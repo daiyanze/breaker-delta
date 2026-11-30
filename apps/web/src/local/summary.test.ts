@@ -308,6 +308,48 @@ describe("a withdrawn summary", () => {
   });
 });
 
+describe("the life of the wave, above", () => {
+  test("names each moment in the site's own words, with no summary text, withdrawn or none", async () => {
+    const t = await topic(BOARD);
+    const kinds = ["formed", "summary", "correction", "withdrawn", "merged", "went_flat", "peak"];
+    const annotations = kinds.map((kind, i) => ({
+      at: `2026-11-1${i + 2}T09:00:00+09:00`,
+      kind: kind as TopicPage["history"]["annotations"][number]["kind"],
+    }));
+    const life = (html: string) => {
+      const from = html.indexOf('<section class="WaveLife"');
+      expect(from).toBeGreaterThan(-1);
+      return html.slice(from, html.indexOf("</section>", from));
+    };
+    for (const slug of [WITHDRAWN, NONE]) {
+      const { summary } = await topic(slug);
+      const history = { ...t.history, annotations };
+      const bare = { summary, history, headlines: [], shortTitles: [], corrections: [] };
+      for (const lang of LANGS) {
+        const full = await changed(
+          BOARD,
+          {
+            ...bare,
+            headlines: planted(lang),
+            shortTitles: planted(lang),
+            corrections: t.corrections.map((c) => ({ ...c, texts: planted(lang) })),
+            earlierVersions: t.earlierVersions.map((v) => ({ ...v, reason: planted(lang) })),
+            mergedFrom: t.mergedFrom.map((m) => ({ ...m, shortTitles: planted(lang) })),
+          },
+          { lang },
+        );
+        expect(full).not.toContain(MARK);
+        // The chart is the same whatever the model wrote.
+        expect(life(full)).toBe(life(await changed(BOARD, bare, { lang })));
+      }
+      const en = life(await changed(BOARD, bare));
+      for (const what of ["new summary", "summary corrected", "summary withdrawn"]) {
+        expect(en).toContain(what);
+      }
+    }
+  });
+});
+
 describe("a wave with no summary", () => {
   test("shows the note and the echo list only", async () => {
     const t = await topic(NONE);

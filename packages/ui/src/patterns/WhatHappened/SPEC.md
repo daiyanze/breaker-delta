@@ -4,8 +4,8 @@
 
 The topic page's "What happened" (#127): the model-written summary in a
 `Band`, or the note in its place when the summary is withdrawn or there is
-none yet. Used on `/topic/<slug>`, under the header. Not an island: the
-earlier versions are a `<details>`.
+none yet. Used on `/topic/<slug>`, under the life of the wave. Not an
+island: the earlier versions are a `<details>`.
 
 Top to bottom, a summary is: its labels, the site's words under
 "Unverified", its corrections, the text with a drop cap, the version line,
