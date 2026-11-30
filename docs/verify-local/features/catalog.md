@@ -20,7 +20,9 @@ page (default light, English); the links at its top go to the other five.
   ja`, `Notice (primitives): default, low, tall, long, zh, ja`, `SearchEntry
   (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
-  front`, `DateStrip (patterns): default, calm, flat, long, zh, ja`,
+  art-link, front`, `ClassifiedAd (patterns): default, sun, inverse, own,
+  long, zh, ja`, `Classifieds (patterns): default, one, none, long, zh, ja`,
+  `DateStrip (patterns): default, calm, flat, long, zh, ja`,
   `EchoStack (patterns): default, mid, low, tallest`, `FadingNotices
   (patterns): default, one, none, long, zh, ja`, `Headline (patterns):
   default, formed, fading, tallest, long, zh, ja`, `Index (patterns):

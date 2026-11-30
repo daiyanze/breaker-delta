@@ -13,7 +13,9 @@
  *
  * A rail with a drawing (`data-art`, #130): at the heading's right on phones
  * ("小插画缩小后放在标题右侧"), under it on desktop. The drawing's own styles
- * are its component's.
+ * are its component's. With a link as well (#124), on desktop the rail's two
+ * parts are laid out with the band's others: heading, link, drawing, as on
+ * board 01.
  */
 @layer patterns {
   :root {
@@ -165,6 +167,39 @@
       @media (min-width: 960px) {
         grid-column: 2;
         grid-row: 1 / span 2;
+      }
+    }
+  }
+
+  .Band[data-link] > .Band-rail[data-art] {
+    @media (min-width: 960px) {
+      display: contents;
+    }
+
+    & > .Band-heading {
+      @media (min-width: 960px) {
+        grid-column: 1;
+        grid-row: 1;
+      }
+    }
+
+    & > :not(.Band-heading) {
+      @media (min-width: 960px) {
+        grid-column: 1;
+        grid-row: 3;
+        align-self: start;
+      }
+    }
+  }
+
+  .Band[data-link]:has(> .Band-rail[data-art]) {
+    @media (min-width: 960px) {
+      grid-template-rows: auto auto 1fr;
+    }
+
+    & > .Band-body {
+      @media (min-width: 960px) {
+        grid-row: 1 / span 3;
       }
     }
   }
