@@ -1,0 +1,67 @@
+# Classifieds
+
+## Purpose
+
+The front page's "Classifieds" section (#124): the echoes that have one
+source so far, one `ClassifiedAd` each, in columns, then the site's own ad,
+in a `Band` with a note, the link to the Echoes page and a message in a
+bottle. With no echo waiting, the section is its name, one sentence and the
+link. Not an island.
+
+## Design
+
+- `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
+  (boards 01 and 02), section "Classifieds".
+- `design/system/components/ClassifiedAd/README.md`: "桌面三列瀑布流，手机
+  两列" (three columns on desktop, two on phones) and the three variants,
+  each used once ("每屏各用一次"). The `sun` box is the second and the
+  inverse one the fourth, as on the boards; the dashed one is the last.
+- `design/system/README.md`, "图和动效清单": "分类广告 | 左栏有漂流瓶插画，
+  轻轻起伏 | 4 秒一循环" (the bottle rises and falls, 4 seconds a cycle);
+  "版式": the small illustration goes to the right of the heading on phones;
+  "插画风格": lines of 2 to 3px, at most one illustration a section.
+- Tokens: `ink`, `ink-2`, `paper`, `tint`, `red`, `sun`, `sky`, `blue`,
+  `space-3`, `space-4`.
+- From `src/tokens/supplement.ts`: `CLASSIFIED` (the narrowest columns,
+  210px and 150px, and the bottle's widths, 260px and 120px, from boards 01
+  and 02; the README's 4s; the 6 units and 2 degrees of the boards'
+  `@keyframes bob`) and `ILLUSTRATION` (the line).
+- Where three columns of 210px, or on phones two of 150px, do not fit, there
+  are fewer: two just above the breakpoint, one on a 320px phone.
+- Departures from the boards: the sea stands still, since the design system
+  names the bottle's motion alone (the boards drift the water); the
+  bottle's lines are all the illustration line (board 01: 1.5 to 3px) and
+  its shine is opaque (the design allows no translucent colour but the
+  beam); the Newsletters box has no drawing of its own (board 01's buoy
+  would be the section's second illustration); the site's own ad is on
+  phones too (the README puts each variant on every screen, board 02 leaves
+  it out); the link is the band's text link on phones (board 02: a button).
+
+## Props
+
+- `name`, `note`: the section's name and the rail's note, finished text.
+- `link`: `{ href, text }`, the link to the Echoes page.
+- `bottle`: the bottle's accessible name.
+- `echoes`: one per box, in the edition's order: `id`, `href`, `source` and
+  `title` as in `ClassifiedAd`.
+- `seeks`: the line under an echo's title, per form of its box: `plain`,
+  `sun`, `inverse`.
+- `own`: the site's own ad: `href`, `title`, `text`.
+- `none`: the one sentence when `echoes` is empty.
+- `children`: after the boxes; the front page's fixture note.
+
+## States
+
+- `default`: six echoes and the site's own ad, as on board 01.
+- `one`: a single echo, so no filled box.
+- `none`: no echo waiting: the name, one sentence and the link.
+- `long`: a long name, note and link, and titles with a word wider than a
+  column.
+- `zh`, `ja`: each language's own text; the titles stay the sources' own.
+
+## Do not
+
+- Write or rewrite a title here, or pick the filled boxes by what an echo
+  says: they are places in the list.
+- Say how many sources make a wave: that is a setting (`waveThreshold`).
+- Add a second illustration to the section.

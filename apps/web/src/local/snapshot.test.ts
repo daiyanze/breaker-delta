@@ -30,7 +30,9 @@ import { handle, type SiteVars } from "../select.ts";
 // the front page's header opens with the date strip, which holds the
 // language menu, the theme switch and the search entry, above a masthead
 // with no row of tools. #130 changed it on purpose: `/record` is a page,
-// in every set and language, and the placeholder without one. Update with `bun test --update-snapshots`
+// in every set and language, and the placeholder without one. #124 changed
+// it on purpose: the classifieds are framed boxes in columns, with a note,
+// the bottle and the link to the Echoes page. Update with `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.
 
 async function render(path: string, vars: SiteVars): Promise<string> {
