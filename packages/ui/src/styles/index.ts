@@ -18,6 +18,7 @@ import headline from "../patterns/Headline/Headline.css" with { type: "text" };
 import index from "../patterns/Index/Index.css" with { type: "text" };
 import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
+import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
@@ -32,6 +33,7 @@ import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type
 import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
 import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
 import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
+import writerScores from "../patterns/WriterScores/WriterScores.css" with { type: "text" };
 import button from "../primitives/Button/Button.css" with { type: "text" };
 import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
 import filters from "../primitives/Filters/Filters.css" with { type: "text" };
@@ -77,6 +79,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Index/Index.css", layer: "patterns", text: index },
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
+  { path: "patterns/Ledger/Ledger.css", layer: "patterns", text: ledger },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
@@ -92,6 +95,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/VerdictSteps/VerdictSteps.css", layer: "patterns", text: verdictSteps },
   { path: "patterns/WaveField/WaveField.css", layer: "patterns", text: waveField },
   { path: "patterns/WaveLife/WaveLife.css", layer: "patterns", text: waveLife },
+  { path: "patterns/WriterScores/WriterScores.css", layer: "patterns", text: writerScores },
 ];
 
 /**

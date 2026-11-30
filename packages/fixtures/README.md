@@ -17,6 +17,9 @@ many values (`editions`, `topics`, `source-details`, `search`,
 `share-cards`, `edition-lists`) are maps keyed by slot, slug, group id,
 query, card key (`topic:<slug>:<lang>`, `site:<card>:<lang>`) or day.
 
+The track record's `ledger` has one row per registered prediction, in the
+order of its `marks` (#131); an overdue row is in `ledger` and in `overdue`.
+
 All data is sample data from the design boards. Sources use the launch group
 ids; URLs are on `.example` hosts.
 

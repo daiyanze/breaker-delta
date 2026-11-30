@@ -45,6 +45,7 @@ export {
   LanguageMenu,
   type LanguageMenuProps,
 } from "./LanguageMenu/LanguageMenu.tsx";
+export { Ledger, type LedgerProps, type LedgerRowProps } from "./Ledger/Ledger.tsx";
 export { Masthead, type MastheadLink, type MastheadProps } from "./Masthead/Masthead.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
 export { RecordHero, type RecordHeroProps } from "./RecordHero/RecordHero.tsx";
@@ -83,3 +84,4 @@ export {
   WaveLife,
   type WaveLifeProps,
 } from "./WaveLife/WaveLife.tsx";
+export { WriterScores, type WriterScoresProps } from "./WriterScores/WriterScores.tsx";

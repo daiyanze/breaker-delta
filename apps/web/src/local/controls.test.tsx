@@ -35,6 +35,7 @@ function controlClasses(): string[] {
  */
 const TEXT_LINKS: Readonly<Record<string, string>> = {
   "Headline-link": "a headline's title (Headline, issue 119)",
+  "Ledger-topic": "the topic's title in a ledger row (Ledger, issue 131)",
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
   "TicketStub-topic": "the topic's title in a ticket stub (TicketStub, issue 115)",
 };
