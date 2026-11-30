@@ -1,0 +1,153 @@
+/*
+ * The ledger's rows (#131, boards 06 to 08; TicketStub README: the stamp at
+ * the left, the test, the wave and the evidence in the middle, the dates at
+ * the right). Phones: two lines, the stamp with the dates at its right, then
+ * the test. From the two-column breakpoint the stamp is a column of its own,
+ * the test is beside it, and the dates are at the test's right, or under it
+ * where both do not fit. Long text wraps inside its part. The test is italic
+ * display type, upright at the CJK weight in Chinese and Japanese. The
+ * markup is `Ledger.tsx`.
+ */
+@layer patterns {
+  .Ledger-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .Ledger-row {
+    display: grid;
+    /* The stamp takes its own width while the dates keep their longest word. */
+    grid-template-columns: minmax(0, max-content) minmax(min-content, 1fr);
+    gap: var(--space-3) var(--space-4);
+    align-items: start;
+    padding-block: var(--space-5);
+    border-bottom: var(--rule-thin) solid var(--hair);
+
+    @media (min-width: 960px) {
+      grid-template-columns: var(--ledger-stamp) minmax(0, 1fr);
+      column-gap: var(--space-6);
+    }
+
+    &:first-child {
+      padding-top: var(--space-1);
+    }
+  }
+
+  /* The section's last row; the one above the button keeps its rule. */
+  .Ledger-list:last-child > .Ledger-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .Ledger-stamp {
+    display: flex;
+    min-width: 0;
+    padding-top: var(--space-1);
+  }
+
+  .Ledger-main {
+    display: contents;
+
+    @media (min-width: 960px) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-6);
+      min-width: 0;
+    }
+  }
+
+  .Ledger-call {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    flex: 1 1 var(--ledger-call);
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: flex-start;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .Ledger-criterion {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--ledger-phone-criterion);
+    line-height: var(--ledger-criterion-line);
+    font-style: italic;
+    text-wrap: pretty;
+
+    @media (min-width: 960px) {
+      font-size: var(--ledger-criterion);
+    }
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+    }
+  }
+
+  .Ledger-topic {
+    color: var(--ink);
+    font-weight: bold;
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .Ledger-evidence {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .Ledger-dates {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+    flex: 0 0 var(--ledger-dates);
+    flex-direction: column;
+    min-width: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--ink-2);
+    text-align: end;
+    text-wrap: balance;
+
+    @media (min-width: 960px) {
+      text-align: start;
+    }
+  }
+
+  .Ledger-empty {
+    margin: 0;
+    max-width: var(--page-hero-measure);
+    font-size: var(--ledger-empty);
+  }
+
+  .Ledger-more {
+    margin-top: var(--space-5);
+
+    & > summary {
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    & > .Ledger-list {
+      margin-top: var(--space-5);
+    }
+
+    &[open] .Ledger-showAll {
+      display: none;
+    }
+
+    &:not([open]) .Ledger-showFewer {
+      display: none;
+    }
+  }
+}

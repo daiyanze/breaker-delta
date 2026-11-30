@@ -3,7 +3,8 @@ import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 
-// The track record's overview (#130), as the site serves it. The site core
+// The track record's overview (#130; the rows under it are in
+// `ledger.test.ts`), as the site serves it. The site core
 // cannot import fixtures (check-deps), so it is checked here.
 
 async function page(q: ReadQueries, path = "/record"): Promise<string> {
@@ -92,17 +93,19 @@ describe("the track record page, issue 130", () => {
     );
   });
 
-  test("the overview's parts in the boards' order, and nothing of the ledger", async () => {
+  test("the page's parts in the boards' order", async () => {
     const html = main(await page(createFixtureReadQueries("busy")));
     expect([...html.matchAll(/<(h[12])[^>]*>([^<]+)<\/h[12]>/g)].map((m) => [m[1], m[2]])).toEqual([
       ["h1", "Were we right?"],
       ["h2", "Every wave so far"],
+      ["h2", "The ledger"],
+      ["h2", "Overdue"],
+      ["h2", "By summary writer"],
       ["h2", "How a verdict is made"],
     ]);
     expect(html.match(/<li class="VerdictSteps-step">/g)).toHaveLength(4);
     expect(html.match(/aria-label="A rubber stamp beside an ink pad"/g)).toHaveLength(1);
     expect(html.match(/<li class="VerdictMarks-key">/g)).toHaveLength(6);
-    expect(html).not.toContain("<a ");
   });
 
   test("the note names the reviewWindowDays setting, in each language", async () => {
@@ -117,7 +120,12 @@ describe("the track record page, issue 130", () => {
     expect(zh).toContain("30 天后对照外部报道检验");
     const ja = main(await page(q, "/ja/record"));
     expect(ja).toContain("30 日後に外部の報道と照らし合わせ");
-    for (const html of [en, zh, ja]) expect(html.replace(/<[^>]*>/g, " ")).not.toContain("14");
+    // The overview's own text: a test in the ledger may name its days itself.
+    for (const html of [en, zh, ja]) {
+      const note = /<p class="RecordHero-note">[^<]*/.exec(html)?.[0] ?? "";
+      expect(note).toContain("30");
+      expect(note).not.toContain("14");
+    }
   });
 
   test("in each language: the heading, the score's text, the legend and the steps", async () => {

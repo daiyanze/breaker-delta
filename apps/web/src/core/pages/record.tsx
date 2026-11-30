@@ -1,8 +1,9 @@
 /** @jsxImportSource preact */
 /**
  * The track record page's overview (#130, boards 06 to 08): the header with
- * the overall score, "Every wave so far" and "How a verdict is made". The
- * ledger, overdue tests and scores by writer come with #131.
+ * the overall score, "Every wave so far" and "How a verdict is made", with
+ * the ledger, the overdue tests and the scores by writer between the last
+ * two (#131, `ledger.tsx`).
  *
  * The score is the read contract's `score.rate` and nothing else: while it
  * is null the page shows no percentage, and says when the first test comes
@@ -17,6 +18,7 @@ import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
+import { ledgerSections } from "./ledger.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
 import { stampDate } from "./verdicts.tsx";
@@ -136,6 +138,7 @@ function overview(
         }}
         empty={t("record.field.empty")}
       />
+      {ledgerSections(record, meta, lang, t)}
       <VerdictSteps
         name={t("record.steps.name")}
         art={t("record.steps.art")}
