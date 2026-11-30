@@ -53,7 +53,13 @@ Each rule applies only within its scope.
   the claim.
 - **Scope:** PR descriptions, component `SPEC.md` files and comments in
   `packages/ui/src` and `apps/web/src`.
-- **Evidence:** the review on #293.
+- **Again:** 2026-11-30, in three component `SPEC.md` or CSS claims that
+  review blocked: #305 ("as the boards' flex row does"), #311 (a state said
+  to hold a Japanese correction that held none) and #312 (tracking said to
+  be the tier's at every width). Written down and repeated, so it is the
+  next to enforce: a check that every state a `SPEC.md` names exists in the
+  states file would have caught the second.
+- **Evidence:** the reviews on #293, #305, #311 and #312.
 
 ## L31 A design value is a token, not a literal in a component's CSS
 
