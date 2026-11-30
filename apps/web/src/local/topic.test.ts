@@ -63,8 +63,9 @@ describe("the topic page, issue 125", () => {
     expect(m).toStartWith(
       '<main class="page"><section class="TopicHeader" aria-labelledby="topic-title">',
     );
+    expect(m).toContain('</ul></section><section class="WaveLife" aria-labelledby="topic-life">');
     expect(m).toContain(
-      '</ul></section><section class="Band" aria-labelledby="band-summary"><div class="Band-rail"><h2 id="band-summary" class="Band-name">What happened</h2>',
+      '</p></section><section class="Band" aria-labelledby="band-summary"><div class="Band-rail"><h2 id="band-summary" class="Band-name">What happened</h2>',
     );
     expect(m).toContain(
       '<a class="TopicHeader-home" href="/">Front page</a><span aria-hidden="true">/</span><span class="TopicHeader-here" aria-current="page">Founder CEO ousted</span>',
@@ -300,6 +301,98 @@ describe("the four cells", () => {
   test("times are the site's, not the machine's", async () => {
     const html = await changed({ formedAt: "2026-12-31T15:05:00Z" });
     expect(cells(html)[3]?.[0]).toBe("Jan 1, 00:05");
+  });
+});
+
+// #126: the life of a wave, under the header. How it words its moments, its
+// ticks and its table: `core/pages/life.test.ts`.
+describe("the life of a wave, issue 126", () => {
+  const items = (html: string) =>
+    [
+      ...html.matchAll(
+        /<time class="WaveLife-time" datetime="[^"]+">([^<]+)<\/time> <span class="[^"]+">([^<]+)</g,
+      ),
+    ].map((m) => `${m[1]?.replaceAll("\u00a0", " ")}: ${m[2]}`);
+  const tables = (html: string) => html.match(/<tbody>(.*?)<\/tbody>/)?.[1] ?? "";
+
+  test("the board's topic: its annotations in order, a point per run, a table of days", async () => {
+    const q = createFixtureReadQueries("busy");
+    const m = main(await (await get(q, `/topic/${SLUG}`)).text());
+    expect(items(m)).toEqual([
+      "Nov 12, 18:00: became a wave",
+      "Nov 12, 18:00: new summary",
+      "Nov 13, 21:00: high water, 205",
+      "Nov 14, 10:00: another topic merged in",
+      "Nov 16, 09:00: new summary",
+      "Nov 18, 09:30: summary corrected",
+      "Nov 19, 14:08: new summary",
+    ]);
+    expect(m.replaceAll("\u00a0", " ")).toContain(
+      'aria-label="Wave height from Nov 12, 18:00 to Nov 19, 14:00: 60 at the first scan, 205 at high water on Nov 13, 21:00, 196 at the last scan."',
+    );
+    expect(tables(m).match(/<tr>/g)).toHaveLength(8);
+    expect(m).not.toContain("data-today");
+  });
+
+  test("in Chinese and Japanese", async () => {
+    const q = createFixtureReadQueries("busy");
+    const zh = main(await (await get(q, `/zh/topic/${SLUG}`)).text());
+    expect(zh).toContain(">一个浪的一生</h2>");
+    expect(items(zh)[2]).toBe("11月13日 21:00: 满潮，205");
+    const ja = main(await (await get(q, `/ja/topic/${SLUG}`)).text());
+    expect(ja).toContain(">波の一生</h2>");
+    expect(items(ja)[5]).toBe("11月18日 09:30: 要約の訂正");
+  });
+
+  test("one point: formed, its height, nothing more", async () => {
+    const q = createFixtureReadQueries("busy");
+    const m = main(await (await get(q, "/topic/open-weights-quarter-price")).text());
+    expect(items(m)).toEqual(["Nov 19, 14:00: became a wave"]);
+    expect(m).toContain("data-today");
+    expect(m).not.toContain("WaveLife-line");
+    expect(m).not.toContain("NaN");
+  });
+
+  test("a withdrawn summary and a flat topic have their moments", async () => {
+    const q = createFixtureReadQueries("busy");
+    const withdrawn = main(await (await get(q, "/topic/retailer-extension-recall")).text());
+    expect(items(withdrawn).at(-1)).toBe("Nov 19, 12:20: summary withdrawn");
+    const flat = main(await (await get(q, "/topic/chipmaker-arizona-plant-delay")).text());
+    expect(items(flat)).toEqual([
+      "Nov 6, 09:00: became a wave",
+      "Nov 6, 09:00: new summary",
+      "Nov 10, 09:00: high water, 142",
+      "Nov 12, 09:00: went flat",
+    ]);
+  });
+
+  test("no annotations: the forming and the peak the topic has in fields", async () => {
+    const base = await topic(createFixtureReadQueries("busy"), SLUG);
+    const html = await changed({ history: { ...base.history, annotations: [] } });
+    expect(items(html)).toEqual(["Nov 12, 18:00: became a wave", "Nov 13, 21:00: high water, 205"]);
+  });
+
+  test("a year of hourly scans and many moments: a small drawing, a row a day", async () => {
+    const start = Date.parse("2025-11-12T18:00:00+09:00");
+    const iso = (h: number) => new Date(start + h * 3_600_000).toISOString();
+    const html = await changed({
+      formedAt: iso(0),
+      history: {
+        points: Array.from({ length: 8900 }, (_, h) => ({
+          slot: "20251112T0900",
+          at: iso(h),
+          height: 100 + 90 * Math.sin(h / 50),
+        })),
+        annotations: Array.from({ length: 80 }, (_, i) => ({
+          at: iso(i * 100),
+          kind: "summary" as const,
+        })),
+      },
+    });
+    expect(items(html)).toHaveLength(82);
+    expect(items(html)[0]).toBe("Nov 12, 2025, 18:00: became a wave");
+    expect(html.match(/WaveLife-line" d="([^"]*)"/)?.[1]?.length).toBeLessThan(20_000);
+    expect(tables(html).match(/<tr>/g)).toHaveLength(372);
   });
 });
 

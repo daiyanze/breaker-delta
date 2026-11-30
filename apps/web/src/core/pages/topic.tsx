@@ -1,8 +1,9 @@
 /** @jsxImportSource preact */
 /**
- * The topic page, `/topic/<slug>` (boards 03 and 04): its header (#125) and
- * "What happened" (#127, `summary.tsx`). The other sections are #126 and
- * #128, the later states of a topic #151.
+ * The topic page, `/topic/<slug>` (boards 03 and 04): its header (#125),
+ * the life of the wave (#126, `life.ts`) and "What happened" (#127,
+ * `summary.tsx`). The sections under them are #128, the later states of a
+ * topic #151.
  *
  * A slug no topic has is a 404. One that was merged into another topic
  * moves permanently to it, in the same language and with the same query.
@@ -16,6 +17,7 @@ import {
   type TopicDots,
   TopicHeader,
   type TopicHeaderProps,
+  WaveLife,
   WhatHappened,
 } from "@bd/ui/patterns";
 import { Document } from "@bd/ui/runtime";
@@ -25,6 +27,7 @@ import { type Translate, translator } from "../strings/index.ts";
 import { siteFooter } from "./footer.tsx";
 import { change, dayBefore, dayIn, headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
+import { waveLife } from "./life.ts";
 import { pageMasthead } from "./masthead.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
 import { echoList, named, whatHappened } from "./summary.tsx";
@@ -187,6 +190,13 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         })}
         <main class="page">
           <TopicHeader {...header} />
+          <WaveLife
+            {...waveLife(topic, {
+              formedToday: formedOn(topic, edition, meta.timeZone) === "today",
+              timeZone: meta.timeZone,
+              t,
+            })}
+          />
           <WhatHappened {...whatHappened(topic, topicPath(topic.slug), meta, ctx.lang, t)} />
           {echoList(topic, t)}
         </main>

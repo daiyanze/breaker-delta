@@ -186,6 +186,18 @@ under no rule and fails `check-deps`.
   `-delta`, `-strip`, `-cell`, `-main`, `-note`, `-long`, `-short`,
   `-dots`, `-dot`, `-ring`. Values: `TOPIC` (`--topic-*`). `SPEC.md` in its
   folder.
+- `WaveLife` (`patterns/WaveLife`, boards 03 and 04, #126): the topic
+  page's chart of one wave's height over time, stretched to its box with
+  strokes and dots that keep their size. Its moments are italic labels over
+  it on desktop, in blocks that never share a grid column (`life.ts`, which
+  says why no label can cover another), and a list under it on phones; a
+  screen reader gets a summary, the list and a table of the heights. Values:
+  `LIFE` (`--life-*`). Classes `.WaveLife`, `-name`, `-chart`, `-labels`,
+  `-block` (`data-column`), `-block-end`, `-label`, `-became`, `-plot`,
+  `-area`, `-leader`, `-line`, `-water`, `-formed`, `-dot` (`-formed`,
+  `-moment`, `-last`, `-edge`, `-fill`), `-axis`, `-tick`, `-tick-wide`,
+  `-tick-mark`, `-tick-label`, `-list`, `-item`, `-time`, `-what`, `-table`,
+  `-note`. `SPEC.md` in its folder.
 - `WhatHappened` (`patterns/WhatHappened`, boards 03, 04 and 51, #127): the
   topic page's summary in a band: labels, corrections (`Notice`), the text
   with a drop cap, the version, the line that says a model wrote it, the
@@ -293,16 +305,18 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   index's values and phone row count, the tide table's height, surface and
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
   notice's ripple rule and cycle, the classifieds' values, the page
-  header's sizes and columns, the topic header's sizes, the summary's
-  sizes and drop cap, the illustration line width, the track record's and its ledger's sizes and the rows it
-  shows first, the CJK weight in place of italic
-  and heading line), each with the text it comes from. No other
-  file holds a design value. All but the breakpoint, the index's and the
-  ledger's row counts and the ripple's numbers are also CSS variables: `--phone-*`,
-  `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
+  header's sizes and columns, the topic header's sizes, the life of a
+  wave's sizes and motion, the summary's sizes and drop cap, the
+  illustration line width, the track record's
+  and its ledger's sizes and the rows it shows first, the CJK weight in
+  place of italic and heading line), each with the text it comes from. No
+  other file holds a design value. All but the breakpoint, the index's and
+  the ledger's row counts and the ripple's numbers are also CSS variables:
+  `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--classified-*`, `--topic-*`, `--summary-*`,
-  `--masthead-*`, `--page-hero-*`, `--record-*`, `--ledger-*`, `--ripple-cycle`,
+  `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
+  `--masthead-*`,
+  `--page-hero-*`, `--record-*`, `--ledger-*`, `--ripple-cycle`,
   `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for

@@ -32,6 +32,7 @@ import verdictMark from "../patterns/VerdictMark/VerdictMark.css" with { type: "
 import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type: "text" };
 import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
 import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
+import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import writerScores from "../patterns/WriterScores/WriterScores.css" with { type: "text" };
 import button from "../primitives/Button/Button.css" with { type: "text" };
@@ -94,6 +95,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/VerdictMarks/VerdictMarks.css", layer: "patterns", text: verdictMarks },
   { path: "patterns/VerdictSteps/VerdictSteps.css", layer: "patterns", text: verdictSteps },
   { path: "patterns/WaveField/WaveField.css", layer: "patterns", text: waveField },
+  { path: "patterns/WaveLife/WaveLife.css", layer: "patterns", text: waveLife },
   { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
   { path: "patterns/WriterScores/WriterScores.css", layer: "patterns", text: writerScores },
 ];

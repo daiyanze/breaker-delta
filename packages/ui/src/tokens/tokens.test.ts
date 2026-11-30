@@ -17,6 +17,7 @@ import {
   INDEX_PHONE_ROWS,
   LEDGER,
   LEDGER_ROWS,
+  LIFE,
   MARK,
   MASTHEAD,
   PAGE_HERO,
@@ -595,6 +596,42 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(TOPIC)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--topic-${kebab}:${v};`);
+    }
+  });
+
+  test("the life of a wave's values are boards 03 and 04's", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Topic2Mobile.dc.html`).text();
+    const n = (v: string) => Number.parseFloat(v);
+    // The red line from 34 (24) up to the waterline at 290 (180), in a drawing 340 high.
+    expect(desk).toContain('viewBox="0 0 1216 340"');
+    expect(desk).toContain(`<path d="M70,${34 + n(LIFE.plot)} V34" style="stroke: var(--red)`);
+    expect(phone).toContain(`<path d="M7,${24 + n(LIFE.plotPhone)} V24" style="stroke: var(--red)`);
+    expect(desk).toContain('<p class="sm" style="margin: -12px 0 0">');
+    expect(desk).toContain(`<path d="M110,290 v${n(LIFE.tick)} M268`);
+    expect(desk).toContain(`<text x="110" y="${290 + n(LIFE.tickLabel)}">Nov 13</text>`);
+    expect(n(LIFE.axis)).toBe(340 - (34 + n(LIFE.plot)) - 12);
+    expect(desk).toContain(`stroke: var(--blue); stroke-width: ${n(LIFE.line)};`);
+    expect(phone).toContain(`stroke: var(--blue); stroke-width: ${n(LIFE.linePhone)};`);
+    expect(desk).toContain(`<circle cx="300" cy="54" r="${n(LIFE.dot)}"`);
+    expect(desk).toContain(`<circle cx="1150" cy="65" r="${n(LIFE.dotLast)}"`);
+    expect(phone).toContain(`<circle cx="76" cy="33.5" r="${n(LIFE.dotPhone)}"`);
+    expect(phone).toContain(`<circle cx="331" cy="40.3" r="${n(LIFE.dotLastPhone)}"`);
+    expect(desk).toContain(`<g class="fr" style="font-size: ${LIFE.label}; font-style: italic">`);
+    expect(phone).toContain(
+      `<g class="fr" style="font-size: ${LIFE.labelPhone}; font-style: italic">`,
+    );
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`animation:rise ${LIFE.rise} cubic-bezier(.2,.8,.2,1) both`);
+      expect(board).toContain(`animation:draw ${LIFE.draw} ease-out both`);
+    }
+  });
+
+  test("the life of a wave's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(LIFE)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--life-${kebab}:${v};`);
     }
   });
 
