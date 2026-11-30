@@ -513,6 +513,13 @@ describe("a clipping's edges", () => {
     expect(cells(html)[2]).toEqual(["31 echoes", "fetched so far"]);
   });
 
+  test("clippings of one source read in the singular, whatever the topic counts", async () => {
+    const html = await changed({ sourceCount: 6, clippings: echoes(3, 1, await clip()) });
+    expect(band(html, "clippings")).toContain("3 echoes from 1 independent source. ");
+    const two = await changed({ sourceCount: 1, clippings: echoes(3, 2, await clip()) });
+    expect(band(two, "clippings")).toContain("3 echoes from 2 independent sources. ");
+  });
+
   test("a source the site does not list has the newspaper icon and its own name", async () => {
     const [known] = screens(await changed({})).shown;
     expect(known?.kind).toBe("forum");
