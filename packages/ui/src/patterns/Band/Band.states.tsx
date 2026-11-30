@@ -20,6 +20,18 @@ export default states(Band, {
     link: { href: "/record", text: "Open the track record" },
     children: <p>The first test comes due on Nov 26.</p>,
   },
+  art: {
+    id: "art",
+    name: "Classifieds",
+    note: "Echoes with one source so far, each seeking a second.",
+    link: { href: "/echoes", text: "Read all 214 echoes" },
+    art: (
+      <svg viewBox="0 0 18 18" width="72" height="72" role="img" aria-label="A circle">
+        <circle cx="9" cy="9" r="8" />
+      </svg>
+    ),
+    children: <p>The boxes.</p>,
+  },
   long: {
     id: "long",
     name: "Everything that formed, rose and went flat since the last edition",

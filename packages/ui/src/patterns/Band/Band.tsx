@@ -10,7 +10,9 @@
  *
  * A band may mark its name with `sun` ("栏目名高亮", #123) and end with one
  * link to more, under the note on desktop and after the content on phones
- * (boards 01 and 02). Styles: `Band.css`.
+ * (boards 01 and 02), and hold one illustration (`art`, #124): beside the
+ * name on phones ("小插画缩小后放在标题右侧"), last in the rail's column on
+ * desktop. Styles: `Band.css`.
  */
 import type { ComponentChildren, VNode } from "preact";
 
@@ -23,6 +25,11 @@ export interface BandProps {
   note?: string;
   /** More of the rail under the note: a link, an illustration (the fading notices' sunset). */
   rail?: ComponentChildren;
+  /**
+   * The section's one illustration: to the right of the name and note on
+   * phones, under them and the link on desktop.
+   */
+  art?: ComponentChildren;
   /** The front page's right rail (the index); the name is then not shown. */
   aside?: ComponentChildren;
   /**
@@ -49,6 +56,7 @@ export function Band(props: BandProps): VNode {
       data-variant={front ? "front" : undefined}
       aria-labelledby={headingId}
       {...(link === undefined ? {} : { "data-link": "" })}
+      {...(props.art === undefined ? {} : { "data-art": "" })}
     >
       <div class="Band-rail">
         <h2 id={headingId} class="Band-name">
@@ -57,6 +65,7 @@ export function Band(props: BandProps): VNode {
         {props.note === undefined ? null : <p class="Band-note">{props.note}</p>}
         {props.rail}
       </div>
+      {props.art === undefined ? null : <div class="Band-art">{props.art}</div>}
       <div class="Band-body">{props.children}</div>
       {front ? <div class="Band-aside">{props.aside}</div> : null}
       {link === undefined ? null : (

@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `Band`,
-`DateStrip`, `LanguageMenu`, `Masthead`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
+`ClassifiedAd`, `Classifieds`, `DateStrip`, `LanguageMenu`, `Masthead`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -75,7 +75,21 @@ under no rule and fails `check-deps`.
   the index) in the right rail, the name read out but not shown.
   `highlight` puts the name on `sun` (`.Band-mark`); `link` ends the band
   with one link (`.Band-link`, the section `data-link`), under the note on
-  desktop and after the content on phones (#123).
+  desktop and after the content on phones (#123); `art` is its one
+  illustration (`.Band-art`, the section `data-art`), right of the name on
+  phones and last in the rail's column on desktop (#124).
+- `ClassifiedAd` (`patterns/ClassifiedAd`, #124): one classified, a framed
+  box that is one link: the small source tile with the source's name and
+  time, the source's own title, one line. `variant` `plain`, `sun`,
+  `inverse` or `own` (the site's own ad, dashed, no source), written as
+  `data-variant`. `Classifieds` (`patterns/Classifieds`, boards 01 and 02)
+  is the front page's section of them in a `Band` with the bottle and the
+  link to the Echoes page, at most two columns on phones and three on
+  desktop; with no echo it is one sentence and the link. Values the type
+  scale lacks are `CLASSIFIED` in the supplement (`--classified-*`). Classes
+  `.ClassifiedAd`, `-title`, `-text`; `.Classifieds`, `-none`, `-list`,
+  `-item`, `-bottle`; in the drawing `-line`, `-far`, `-float`, `-glass`,
+  `-paper`, `-writing`, `-seal`, `-shine`, `-cork`, `-near`, `-ripple`.
 - `DateStrip` (`patterns/DateStrip`, boards 01 and 02, #109): the row
   above the masthead: a tear-off calendar, the date with the issue number
   and the sea state, the yellow wave-count tag, then the page's controls
@@ -225,13 +239,13 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   sizes, the footer's timings, angles, beam opacity and link weight, the
   index's values and phone row count, the tide table's height, surface and
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
-  notice's ripple rule and cycle, the illustration line width, the CJK
+  notice's ripple rule and cycle, the classifieds' values, the illustration line width, the CJK
   weight in place of italic), each with the text it comes from. No other
   file holds a design value. All but the breakpoint, the index's row count
   and the ripple's numbers are also CSS variables: `--phone-*`,
   `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--masthead-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-emphasis-weight`.
+  `--tide-*`, `--classified-*`, `--masthead-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-emphasis-weight`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

@@ -288,6 +288,37 @@ describe("page width and band spacing (moved from apps/web layout.test.ts)", () 
     }
   });
 
+  test("a band's illustration (issue 124): right of the name on phones, last in the rail's column on desktop", () => {
+    const decl = (selector: string, wide: boolean) =>
+      Object.fromEntries(at(selector, wide).declarations);
+    expect(decl(".Band[data-art]", false)).toEqual({
+      "grid-template-columns": "minmax(0,1fr) auto",
+      "column-gap": "var(--space-3)",
+    });
+    expect(decl(".Band[data-art] > .Band-art", false)).toEqual({ "align-self": "end" });
+    for (const part of [".Band-body", ".Band-link"]) {
+      expect(decl(`.Band[data-art] > ${part}`, false)).toEqual({ "grid-column": "1 / -1" });
+    }
+    // The two columns of every other band.
+    expect(decl(".Band[data-art]", true)["grid-template-columns"]).toBe(
+      decl(".Band", true)["grid-template-columns"] as string,
+    );
+    expect(decl(".Band[data-art]", true)["column-gap"]).toBe(
+      decl(".Band", true)["column-gap"] as string,
+    );
+    expect(decl(".Band[data-art] > .Band-art", true)).toEqual({
+      "grid-column": "1",
+      "grid-row": "3",
+      "align-self": "start",
+    });
+    expect(decl(".Band[data-art] > .Band-body", true)).toEqual({
+      "grid-column": "2",
+      "grid-row": "1 / span 3",
+    });
+    expect(decl(".Band[data-art] > .Band-link", true)).toEqual({ "grid-column": "1" });
+    expect(decl(".Band[data-art] > .Band-rail", true)).toEqual({ position: "static" });
+  });
+
   test("a highlighted band name sits on sun, in on-sun text, on every line", () => {
     expect(Object.fromEntries(at(".Band-mark", false).declarations)).toEqual({
       background: "var(--sun)",
@@ -620,6 +651,70 @@ describe("the index and the front band (issue 120)", () => {
       "var(--red)",
     );
     expect(decl(".IndexRow")["min-block-size"]).toBe("var(--control-min-height)");
+  });
+});
+
+describe("the classifieds (issue 124)", () => {
+  const own = rules.filter((r) => r.layer === "patterns" && r.selector.includes(".Classified"));
+  const desktop = [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)];
+  const decl = (selector: string, media: string[] = []) =>
+    Object.fromEntries(
+      own
+        .filter((r) => r.selector === selector && r.media.join() === media.join())
+        .flatMap((r) => r.declarations),
+    );
+
+  test("columns by the width: at most two on phones, three on desktop; no box is split", () => {
+    expect(decl(".Classifieds-list").columns).toBe("2 var(--classified-phone-column)");
+    expect(decl(".Classifieds-list", desktop).columns).toBe("3 var(--classified-column)");
+    expect(decl(".Classifieds-item")["break-inside"]).toBe("avoid");
+  });
+
+  test("a box: a thin ink frame, square, not turned, with the title in clip-headline", () => {
+    const box = decl(".ClassifiedAd");
+    expect(box.border).toBe("var(--rule-thin) solid var(--ink)");
+    expect(box["border-radius"]).toBe("var(--radius-none)");
+    expect(box["overflow-wrap"]).toBe("anywhere");
+    expect(box["--classified-ad-title"]).toBe("var(--classified-phone-title)");
+    expect(decl(".ClassifiedAd", desktop)["--classified-ad-title"]).toBe(
+      "var(--type-clip-headline-size)",
+    );
+    expect(decl(".ClassifiedAd-title")["font-weight"]).toBe("var(--type-clip-headline-weight)");
+    for (const r of own.filter((x) => x.selector.includes(".ClassifiedAd"))) {
+      expect(cssValue(r, "transform")).toBeUndefined();
+      expect(cssValue(r, "rotate")).toBeUndefined();
+    }
+  });
+
+  test("the variants: sun with a larger title, the inverse, the dashed frame", () => {
+    expect(decl('.ClassifiedAd[data-variant="sun"]')).toEqual({
+      "border-color": "var(--sun)",
+      background: "var(--sun)",
+      color: "var(--on-sun)",
+    });
+    expect(decl('.ClassifiedAd[data-variant="sun"] > .ClassifiedAd-title')).toEqual({
+      "font-size": "var(--classified-ad-sun-title)",
+      "font-weight": "var(--classified-sun-weight)",
+    });
+    expect(decl(".ClassifiedAd", desktop)["--classified-ad-sun-title"]).toBe(
+      "var(--classified-sun-title)",
+    );
+    expect(decl('.ClassifiedAd[data-variant="inverse"]')).toEqual({
+      background: "var(--ink)",
+      color: "var(--paper)",
+    });
+    expect(decl('.ClassifiedAd[data-variant="own"]')).toEqual({ "border-style": "dashed" });
+  });
+
+  test("the bottle rises and falls only when motion is allowed, and nothing else moves", () => {
+    const moving = own.filter((r) => cssValue(r, "animation") !== undefined);
+    expect(moving.map((r) => [r.selector, r.media, cssValue(r, "animation")])).toEqual([
+      [
+        ".Classifieds-float",
+        ["(prefers-reduced-motion: no-preference)"],
+        "Classifieds-bob var(--classified-bob) ease-in-out infinite",
+      ],
+    ]);
   });
 });
 

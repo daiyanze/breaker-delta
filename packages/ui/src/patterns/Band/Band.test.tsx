@@ -80,6 +80,21 @@ describe("band markup", () => {
     );
   });
 
+  test("the illustration follows the rail, before the content, and marks the band, issue 124", () => {
+    const html = renderToString(
+      <Band id="a" name="A" link={{ href: "/x", text: "More" }} art={<em>art</em>}>
+        <p>x</p>
+      </Band>,
+    );
+    expect(html).toBe(
+      '<section class="Band" aria-labelledby="band-a" data-link data-art>' +
+        '<div class="Band-rail"><h2 id="band-a" class="Band-name">A</h2></div>' +
+        '<div class="Band-art"><em>art</em></div><div class="Band-body"><p>x</p></div>' +
+        '<a class="Band-link" href="/x">More</a></section>',
+    );
+    expect(renderToString(<Band id="a" name="A" />)).not.toContain("-art");
+  });
+
   test("no aside, no right rail", () => {
     const html = renderToString(<Band id="a" name="A" />);
     expect(html).not.toContain("Band-aside");

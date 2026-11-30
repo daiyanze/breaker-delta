@@ -10,6 +10,11 @@
  * spans both rows. Its rail is not sticky there, so it never slides over
  * the link. A highlighted name sits on `sun`, the design system's
  * "栏目名高亮".
+ *
+ * A band with an illustration (`data-art`, #124) puts it to the right of the
+ * name and note on phones, level with their end, the content and the link
+ * below across both columns; on desktop it is last in the rail's column,
+ * and the rail is not sticky, so it never slides over the illustration.
  */
 @layer patterns {
   :root {
@@ -141,5 +146,54 @@
         grid-row: 1 / span 2;
       }
     }
+  }
+
+  .Band[data-art] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-3);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      row-gap: var(--space-3);
+      column-gap: var(--space-8);
+    }
+
+    & > .Band-rail {
+      @media (min-width: 960px) {
+        position: static;
+      }
+    }
+
+    & > .Band-art {
+      align-self: end;
+
+      @media (min-width: 960px) {
+        grid-column: 1;
+        grid-row: 3;
+        align-self: start;
+      }
+    }
+
+    & > .Band-body {
+      grid-column: 1 / -1;
+
+      @media (min-width: 960px) {
+        grid-column: 2;
+        grid-row: 1 / span 3;
+      }
+    }
+
+    & > .Band-link {
+      grid-column: 1 / -1;
+
+      @media (min-width: 960px) {
+        grid-column: 1;
+      }
+    }
+  }
+
+  .Band-art {
+    min-width: 0;
   }
 }

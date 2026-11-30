@@ -47,6 +47,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
     expect(classes).toEqual([
       "Band-link",
       "Button",
+      "ClassifiedAd",
       "FadingNotices-flat",
       "Filters-item",
       "Footer-field",

@@ -35,6 +35,12 @@ sections with `Band` and nothing of its own.
   and the rail is not sticky, so the rail never slides over it; on phones
   it comes after the content (board 02). At least `control-min-height`
   tall.
+- `art`: the section's one illustration (the classifieds' bottle, #124):
+  to the right of the name and note on phones, level with their end
+  (design system, "版式": "小插画缩小后放在标题右侧"); last in the rail's
+  column on desktop, under the link, where the rail is not sticky. The
+  component that passes it sizes it. With `link` it is the layout of boards
+  01 and 02's "Classifieds".
 - `children`: the content column.
 - `aside`: the front page's right rail (the index, #120). With it the
   band is the front band, the one exception of "版式" ("头版区例外：内容在左，
@@ -49,6 +55,8 @@ sections with `Band` and nothing of its own.
 - `note`: with the note under the name.
 - `link`: a highlighted name, a note and a link, as the front page's
   "Were we right?" band.
+- `art`: a note, a link and an illustration, as the front page's
+  "Classifieds" band.
 - `long`: a long name and note, which set the rail's wrapping.
 - `zh`, `ja`: each language's own text, since the rail's name sets its
   layout.
