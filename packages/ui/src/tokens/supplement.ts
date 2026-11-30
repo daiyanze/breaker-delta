@@ -351,16 +351,15 @@ export const PAGE_HERO = {
  * - `bob`, `bobRise`, `bobPitch`: its motion (`.boat`, `@keyframes bob`).
  *
  * Agent's choice (#130): `labelWidth`, the label's width beside the rate,
- * so that it breaks as board 07's `<br>` does in English and is no wider
- * than its two lines need, so that it stays beside the rate where they fit
- * (`styles/record.test.ts`).
+ * so that it breaks as board 07's `<br>` does in English and stays beside
+ * the rate on phones and at 1024 (`styles/record.test.ts` lists where).
  */
 export const RECORD = {
   leadBasis: "480px",
   sideBasis: "380px",
   score: "148px",
   phoneScore: "96px",
-  labelWidth: "8em",
+  labelWidth: "9em",
   none: "56px",
   noneLine: "1",
   fieldName: "26px",
