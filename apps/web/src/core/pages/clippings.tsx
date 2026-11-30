@@ -73,12 +73,14 @@ export function clippingsBand(
   time: (at: string) => string,
   t: Translate,
 ): VNode | null {
-  const { clippings, sourceCount } = topic;
+  const { clippings } = topic;
   if (clippings.length === 0) return null;
   const { shown, rest } = clippingScreen(clippings, CLIPPINGS_SCREEN);
-  const first = new Set([...firstOfEach([...shown, ...rest]).values()].map((e) => e.id));
   const counts = new Map<string, number>();
   for (const c of clippings) counts.set(c.groupId, (counts.get(c.groupId) ?? 0) + 1);
+  // Both numbers of the note count what is shown here, so they always agree.
+  const sources = counts.size;
+  const first = new Set([...firstOfEach([...shown, ...rest]).values()].map((e) => e.id));
   const item = (e: Echo): ClippingsItem => {
     const href = webUrl(e.url);
     return {
@@ -101,9 +103,9 @@ export function clippingsBand(
     <Clippings
       id="clippings"
       name={t("clippings.name")}
-      note={t(sourceCount === 1 ? "clippings.note.one" : "clippings.note.other", {
+      note={t(sources === 1 ? "clippings.note.one" : "clippings.note.other", {
         echoes: echoCountText(clippings.length, t),
-        count: sourceCount,
+        count: sources,
       })}
       legend={{
         ...(has("origin") ? { solid: t("clippings.started") } : {}),

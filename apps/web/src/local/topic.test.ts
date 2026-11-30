@@ -509,6 +509,7 @@ describe("a clipping's edges", () => {
   test("fewer clippings than the topic counts: N is what is there, the header says fetched so far", async () => {
     const html = await changed({ clippings: echoes(9, 3, await clip()) });
     expect(readAll(html)).toBe("Read all 9 echoes");
+    expect(band(html, "clippings")).toContain("9 echoes from 3 independent sources. ");
     expect(cells(html)[2]).toEqual(["31 echoes", "fetched so far"]);
   });
 
