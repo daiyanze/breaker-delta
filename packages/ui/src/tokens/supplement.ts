@@ -279,6 +279,36 @@ export const INDEX = {
 export const INDEX_PHONE_ROWS = 8;
 
 /**
+ * The classifieds (#124), from
+ * `design/system/components/ClassifiedAd/README.md`, "标题加大到 26px、800
+ * 字重" (the `sun` box's title, 26px at weight 800), and the design system
+ * README's motion list, "分类广告 | 左栏有漂流瓶插画，轻轻起伏 | 4 秒一循环"
+ * (the bottle rises and falls in 4 seconds).
+ *
+ * Not in either, from boards 01 (`Front2.dc.html`) and 02
+ * (`FrontMobile.dc.html`) as drawn: the narrowest a column of boxes gets
+ * (`columns: 3 210px`, `columns: 2 150px`; the counts are the README's and
+ * the list's `columns` in `Classifieds.css`); the titles on phones, 18px
+ * and 21px, which the type scale has no size for; the bottle's widths,
+ * 260px and 120px; and the `@keyframes bob` it rises with, 6px of the
+ * drawing's units and 2 degrees. `tokens.test.ts` checks each against its
+ * text.
+ */
+export const CLASSIFIED = {
+  column: "210px",
+  phoneColumn: "150px",
+  phoneTitle: "18px",
+  sunTitle: "26px",
+  phoneSunTitle: "21px",
+  sunWeight: "800",
+  art: "260px",
+  phoneArt: "120px",
+  bob: "4s",
+  rise: "6px",
+  pitch: "2deg",
+} as const;
+
+/**
  * The list pages' header (#133, `design/system/components/PageHero/README.md`).
  * `tokens.test.ts` checks each against its text.
  *

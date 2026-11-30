@@ -8,6 +8,8 @@
  */
 
 import band from "../patterns/Band/Band.css" with { type: "text" };
+import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type: "text" };
+import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
@@ -68,6 +70,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "primitives/SearchEntry/SearchEntry.css", layer: "primitives", text: searchEntry },
   { path: "primitives/ThemeSwitch/ThemeSwitch.css", layer: "primitives", text: themeSwitch },
   { path: "patterns/Band/Band.css", layer: "patterns", text: band },
+  { path: "patterns/ClassifiedAd/ClassifiedAd.css", layer: "patterns", text: classifiedAd },
+  { path: "patterns/Classifieds/Classifieds.css", layer: "patterns", text: classifieds },
   { path: "patterns/Clipping/Clipping.css", layer: "patterns", text: clipping },
   { path: "patterns/Clippings/Clippings.css", layer: "patterns", text: clippings },
   { path: "patterns/DateStrip/DateStrip.css", layer: "patterns", text: dateStrip },

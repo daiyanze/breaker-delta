@@ -10,7 +10,8 @@
  * with the echo stack (#114). Beside them, the index (#120) lists every
  * wave, the six included, in the front band's right rail. The tide table
  * (#121) follows the front band, before the fading notices, then "Were we
- * right?" (#123, `verdicts.tsx`) and the classifieds (boards 01 and 02).
+ * right?" (#123, `verdicts.tsx`) and the classifieds (#124,
+ * `classifieds.tsx`; boards 01 and 02).
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
 import {
@@ -30,6 +31,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { classifiedsBand } from "./classifieds.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
@@ -265,6 +267,20 @@ export async function frontPage(ctx: RouteContext): Promise<{ document: VNode }>
     edition === null
       ? null
       : await verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord());
+  const classifieds =
+    edition === null
+      ? null
+      : await classifiedsBand(
+          edition,
+          meta,
+          ctx.lang,
+          t,
+          {
+            echoes: () => ctx.queries.echoes({ limit: 1 }),
+            sources: () => ctx.queries.sources(),
+          },
+          fixtureNote(t),
+        );
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
   const tiers = (e: Edition): Tiers => ({
     edition: e,
@@ -299,19 +315,7 @@ export async function frontPage(ctx: RouteContext): Promise<{ document: VNode }>
         {tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang))}
         <FadingNotices {...fadingNotices(edition.ebb, meta, ctx.lang, t)} />
         {verdicts}
-        <Band id="classifieds" name={t("classifieds.name")}>
-          <ul>
-            {edition.classifieds.items.map((echo) => (
-              <li key={echo.url}>
-                {echo.groupName}:{" "}
-                <a href={echo.url} lang={echo.title.lang}>
-                  {echo.title.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-          {fixtureNote(t)}
-        </Band>
+        {classifieds}
       </>
     );
   return {

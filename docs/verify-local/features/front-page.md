@@ -17,7 +17,8 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   November 19, 2026", "No. 323. Sea state: choppy.", "16 waves up", "5 new
   today, scanned 14:00", then the language menu, the theme switch and the
   search entry. In the saved file: "The ... edition. Sea state: ...", an
-  ordered list of topics linking to `/topic/<slug>`, and a Classifieds list.
+  ordered list of topics linking to `/topic/<slug>`, and the Classifieds
+  boxes.
 - `get "/?set=fresh"`: the strip with "Sea state: flat.", "0 waves up" and
   "first scan at 15:00"; "The sea is flat." and the next scan time.
 - `get /zh/` on `busy`: the strip reads "2026年11月19日 星期四" and
@@ -44,6 +45,22 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   verdicts yet." and the band says "The first test comes due on Nov 26.";
   it is never blank. In a browser at 1440 the link sits under the note in
   the rail; at 390 the stubs are one column and the link follows them.
+- The Classifieds (#124), last before the footer: on `busy` 12 boxes
+  (`<a class="ClassifiedAd">`), one for each of the edition's 11
+  `classifieds.items` and the site's own ad last. An echo's box goes to its
+  URL and has a source icon, the source and the time ("Hacker News front
+  page and Show HN, 13:42"), the source's own title and "Seeks a second
+  source."; the second box is on `sun` and the fourth inverted, each with
+  its own line; the last is a dashed "Your source here." to `/about#own`.
+  In the rail the note, "Read all 214 echoes" to `/echoes` (that page
+  comes with #135) and a message in a bottle. On `/zh/` and `/ja/` the
+  titles are the same, the rest is in that language. `?set=quiet`: 7 boxes (6 echoes and the own ad)
+  and "Read all 16 echoes". In a browser: three columns at 1440, two at
+  1100, 960, 600 and 390, one at 320, no horizontal scrollbar; below 960
+  the bottle is right of the name and the link follows the boxes; the
+  bottle bobs every 4 seconds and stands still with reduced motion. An
+  edition with no such echo: one sentence and the link
+  (`apps/web/src/local/pages.test.ts`; no fixture set has one).
 - `get /ja/` on `busy`: `<html lang="ja">`, Japanese headlines where
   the set has them, the source's own headline elsewhere.
 - `get "/ja/?set=quiet"` (English only): redirected to `/?set=quiet`,
