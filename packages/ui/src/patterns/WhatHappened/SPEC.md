@@ -52,8 +52,8 @@ the line that says a model wrote it, the earlier versions.
 - Departures from `tokens.json`'s usage texts, as board 51 (approved
   2026-11-21) draws them, and questions for the owner (lesson L33):
   - `red` on the "Unverified" label and on the bar beside the caution and the
-    withdrawal note. `red`'s usage is new waves, stamps, the calendar page
-    and correction titles; here it marks a summary not to be relied on, which
+    withdrawal note. `red`'s usage is new waves, the lead's height number,
+    stamps, the calendar page and correction titles; here it marks a summary not to be relied on, which
     the label's dashed frame and the words say too;
   - `tint` under the notes. `tint`'s usage is the chart's area, the bottle's
     glass and the comparison column; here it sets the site's own words apart
