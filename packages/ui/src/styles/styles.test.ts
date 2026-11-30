@@ -665,8 +665,10 @@ describe("the page header (issue 133)", () => {
     expect(decl(".PageHero-text").flex).toBe("1 1 var(--page-hero-text-column)");
   });
 
-  test("neither column can push the page wider: both may shrink below their longest word", () => {
-    expect(decl(".PageHero-title")["min-width"]).toBe("0");
+  // Review of #305: `min-width: 0` on the title broke a word on desktop
+  // instead of stacking the two.
+  test("a wide title word stacks the two; neither column can push the page wider", () => {
+    expect(decl(".PageHero-title")).toMatchObject({ "min-width": "auto", "max-width": "100%" });
     expect(decl(".PageHero-text")["min-width"]).toBe("0");
     const body = rules.find((r) => r.selector === "body");
     expect(cssValue(body ?? { declarations: [] }, "overflow-wrap")).toBe("break-word");
@@ -679,6 +681,18 @@ describe("the page header (issue 133)", () => {
         });
       }
     }
+  });
+
+  test("the gaps and the padding: between the two parts, above the filters, around the header", () => {
+    expect(decl(".PageHero-head").gap).toBe("var(--space-4) var(--space-8)");
+    expect(decl(".PageHero")).toMatchObject({
+      gap: "var(--space-5)",
+      "padding-block": "var(--space-5)",
+    });
+    expect(decl(".PageHero", desktop)).toEqual({
+      gap: "var(--space-6)",
+      "padding-block": "var(--space-7) var(--space-6)",
+    });
   });
 
   test("the phone sizes first, the desktop ones from the breakpoint, the text in ink-2", () => {
@@ -714,7 +728,9 @@ describe("the page header (issue 133)", () => {
     const text = CSS_FILES.find((f) => f.path === "patterns/PageHero/PageHero.css")?.text ?? "";
     const code = text
       .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replaceAll(`(min-width: ${TWO_COLUMNS_FROM})`, "");
+      .replaceAll(`(min-width: ${TWO_COLUMNS_FROM})`, "")
+      // The whole of its container: a limit, not a design value.
+      .replaceAll("max-width: 100%;", "");
     const literals = (s: string) =>
       [
         ...s.matchAll(

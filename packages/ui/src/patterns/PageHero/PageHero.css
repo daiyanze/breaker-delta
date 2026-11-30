@@ -4,10 +4,12 @@
  * and the filters under them. The two stack when the row has no room for
  * both columns and the gap, so stacking depends on the header's width and
  * not on a breakpoint; the type and the spacing switch at the two-column
- * breakpoint (`TWO_COLUMNS_FROM`). Both columns may shrink and break a long
- * word, so the header never scrolls sideways. The values are `PAGE_HERO` in
- * `src/tokens/supplement.ts`; the filters are the `Filters` primitive. The
- * markup is `PageHero.tsx`.
+ * breakpoint (`TWO_COLUMNS_FROM`). The title's column is at least as wide
+ * as its longest word, so a wide word stacks the two before it is broken,
+ * and at most as wide as the header, so a word wider than that breaks and
+ * the header never scrolls sideways. The text's column may break a word.
+ * The values are `PAGE_HERO` in `src/tokens/supplement.ts`; the filters are
+ * the `Filters` primitive. The markup is `PageHero.tsx`.
  */
 @layer patterns {
   .PageHero {
@@ -31,7 +33,9 @@
 
   .PageHero-title {
     flex: 1 1 var(--page-hero-title-column);
-    min-width: 0;
+    /* A flex item's automatic minimum, its longest word, is capped by its max-width. */
+    min-width: auto;
+    max-width: 100%;
     margin: 0;
     font-size: var(--page-hero-title-phone);
     line-height: var(--page-hero-title-line);

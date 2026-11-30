@@ -26,8 +26,11 @@ parts that are not built here.
   (`--page-hero-*`): the type scale has no style for a page title or its
   explanation.
 - The parts stack when the header is narrower than both columns and the gap
-  between them (480 + 72 + 380 = 932px), by wrapping; the sizes switch at
-  the two-column breakpoint.
+  between them (480 + 72 + 380 = 932px; more when a word of the title is
+  wider than 480px), by wrapping; the sizes switch at the two-column
+  breakpoint. A title word is broken only when it is wider than the header
+  itself (the boards' title would overflow a phone there). A long word of
+  the text is broken inside its column, where the boards' would widen it.
 - Spacing takes tokens: `space-8` (72px; `tokens.json`: "左栏与右栏的
   间距") between the parts where the boards have 64px, `space-4` when
   stacked; above the filters `space-6` (32px) on desktop and `space-5`
@@ -59,8 +62,9 @@ parts that are not built here.
 - `echoes`: board 13's seven filters, the third current, each URL keeping a
   search beside the filter.
 - `no-filters`: board 15's header: the title and the text alone.
-- `long`: a title with a word wider than a phone, a long text, and twelve
-  filters, some longer than a row on a phone.
+- `long`: a title with a word wider than its column on desktop, where the
+  parts stack, and wider than a phone, where it breaks; a long text, and
+  twelve filters, some longer than a row on a phone.
 - `zh`, `ja`: board 11's header in each language.
 - `long-zh`, `long-ja`: a long title and text and twelve filters, some long.
 
