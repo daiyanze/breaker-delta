@@ -3,6 +3,17 @@
  * per `design/system/components/<Name>`.
  */
 export { Band, type BandProps } from "./Band/Band.tsx";
+export {
+  AD_VARIANTS,
+  type AdVariant,
+  ClassifiedAd,
+  type ClassifiedAdProps,
+} from "./ClassifiedAd/ClassifiedAd.tsx";
+export {
+  type ClassifiedEcho,
+  Classifieds,
+  type ClassifiedsProps,
+} from "./Classifieds/Classifieds.tsx";
 export { DateStrip, type DateStripProps } from "./DateStrip/DateStrip.tsx";
 export {
   EchoStack,

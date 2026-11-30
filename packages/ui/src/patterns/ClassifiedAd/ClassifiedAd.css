@@ -1,0 +1,104 @@
+/*
+ * One classified (`design/system/components/ClassifiedAd`, boards 01 and
+ * 02, #124): a 1px `ink` frame, square corners, the whole box one link. The
+ * source tile, the title in `clip-headline` (`tokens.json` names it for
+ * classifieds) and a line in `small`. Phones first, at board 02's title
+ * sizes; from the two-column breakpoint (`TWO_COLUMNS_FROM`) the desktop
+ * ones. The values the design system's tokens lack are `--classified-*`
+ * (`CLASSIFIED` in `src/tokens/supplement.ts`). The markup is
+ * `ClassifiedAd.tsx`.
+ */
+@layer patterns {
+  .ClassifiedAd {
+    --classified-ad-title: var(--classified-phone-title);
+    --classified-ad-sun-title: var(--classified-phone-sun-title);
+    --classified-ad-text: var(--type-small-size);
+    --classified-ad-pad: var(--space-3);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    min-height: var(--control-min-height);
+    padding: var(--space-3) var(--classified-ad-pad);
+    border: var(--rule-thin) solid var(--ink);
+    border-radius: var(--radius-none);
+    color: var(--ink);
+    font-size: var(--classified-ad-text);
+    text-decoration: none;
+    /* A long word in a narrow column breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      --classified-ad-title: var(--type-clip-headline-size);
+      --classified-ad-sun-title: var(--classified-sun-title);
+      --classified-ad-text: var(--type-body-size);
+      --classified-ad-pad: var(--space-4);
+    }
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .ClassifiedAd-title {
+    font-family: var(--font-display);
+    font-size: var(--classified-ad-title);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+    text-wrap: pretty;
+  }
+
+  .ClassifiedAd-text {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+
+  .ClassifiedAd[data-variant="sun"] {
+    border-color: var(--sun);
+    background: var(--sun);
+    color: var(--on-sun);
+
+    & > .ClassifiedAd-title {
+      font-size: var(--classified-ad-sun-title);
+      font-weight: var(--classified-sun-weight);
+    }
+  }
+
+  .ClassifiedAd[data-variant="inverse"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /*
+   * A filled box keeps its colours: its line is in its text colour (`ink-2`
+   * is for `paper` and `tint` alone), and a hover underlines its title.
+   */
+  .ClassifiedAd[data-variant="sun"],
+  .ClassifiedAd[data-variant="inverse"] {
+    & > .ClassifiedAd-text {
+      color: inherit;
+      font-size: inherit;
+    }
+
+    &:hover > .ClassifiedAd-title {
+      text-decoration: underline;
+    }
+  }
+
+  .ClassifiedAd[data-variant="own"] {
+    border-style: dashed;
+
+    & > .ClassifiedAd-title {
+      font-weight: var(--type-section-weight);
+      font-style: var(--type-section-style);
+    }
+
+    /* Chinese and Japanese have no italic: a weight instead (`--cjk-emphasis-weight`). */
+    & > .ClassifiedAd-title:lang(zh),
+    & > .ClassifiedAd-title:lang(ja) {
+      font-weight: var(--cjk-emphasis-weight);
+      font-style: normal;
+    }
+  }
+}

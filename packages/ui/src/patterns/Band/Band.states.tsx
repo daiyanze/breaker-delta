@@ -55,6 +55,19 @@ export default states(Band, {
     ),
     children: <p>The steps, in order.</p>,
   },
+  // A drawing and a link (#124): the link between them on desktop, last on phones.
+  "art-link": {
+    id: "art-link",
+    name: "Classifieds",
+    note: "Echoes with one source so far, each seeking a second.",
+    link: { href: "/echoes", text: "Read all 214 echoes" },
+    art: (
+      <svg width="96" height="48" viewBox="0 0 96 48" role="img" aria-label="A drawing">
+        <rect x="4" y="4" width="88" height="40" fill="none" stroke="currentColor" />
+      </svg>
+    ),
+    children: <p>The boxes.</p>,
+  },
   // The front page's band (#120): the content left, the aside in the right rail.
   front: {
     id: "front-aside",

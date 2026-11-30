@@ -12,6 +12,8 @@
  */
 import { type ComponentType, h, type VNode } from "preact";
 import bandStates from "../patterns/Band/Band.states.tsx";
+import classifiedAdStates from "../patterns/ClassifiedAd/ClassifiedAd.states.tsx";
+import classifiedsStates from "../patterns/Classifieds/Classifieds.states.tsx";
 import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import fadingNoticesStates from "../patterns/FadingNotices/FadingNotices.states.tsx";
@@ -88,6 +90,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("SearchEntry", "primitives", searchEntryStates),
   entry("ThemeSwitch", "primitives", themeSwitchStates),
   entry("Band", "patterns", bandStates),
+  entry("ClassifiedAd", "patterns", classifiedAdStates),
+  entry("Classifieds", "patterns", classifiedsStates),
   entry("DateStrip", "patterns", dateStripStates),
   entry("EchoStack", "patterns", echoStackStates),
   entry("FadingNotices", "patterns", fadingNoticesStates),
