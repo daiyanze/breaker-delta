@@ -10,7 +10,8 @@
  * with the echo stack (#114). Beside them, the index (#120) lists every
  * wave, the six included, in the front band's right rail. The tide table
  * (#121) follows the front band, before the fading notices, then "Were we
- * right?" (#123, `verdicts.tsx`) and the classifieds (boards 01 and 02).
+ * right?" (#123, `verdicts.tsx`) and the classifieds (#124,
+ * `classifieds.tsx`; boards 01 and 02).
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
 import {
@@ -30,6 +31,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { classifiedsBand } from "./classifieds.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
@@ -38,7 +40,7 @@ import { tideBand } from "./tide.tsx";
 import { verdictsBand } from "./verdicts.tsx";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
-function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
+export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
   return row.headlines.find((h) => h.lang === lang) ?? row.sourceHeadline;
 }
 
@@ -118,7 +120,7 @@ interface Tiers {
 }
 
 /** The calendar day of `instant` in `timeZone`, as "2026-11-19". */
-function dayIn(instant: string, timeZone: string): string {
+export function dayIn(instant: string, timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -130,7 +132,7 @@ function dayIn(instant: string, timeZone: string): string {
 }
 
 /** The day before `day` ("2026-11-19" gives "2026-11-18"). */
-function dayBefore(day: string): string {
+export function dayBefore(day: string): string {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().slice(0, 10);
@@ -144,7 +146,11 @@ function dayBefore(day: string): string {
  * site's time zone. A change is worded as it is shown, rounded: a wave
  * that rounds to 0% is level, not down, and is not set as going out.
  */
-function change(row: RankRow, formed: "today" | "yesterday" | "earlier", t: Translate) {
+export function change(
+  row: Pick<RankRow, "change24h">,
+  formed: "today" | "yesterday" | "earlier",
+  t: Translate,
+) {
   if (row.change24h === null) {
     const key = {
       today: "headline.new",
@@ -261,6 +267,20 @@ export async function frontPage(ctx: RouteContext): Promise<{ document: VNode }>
     edition === null
       ? null
       : await verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord());
+  const classifieds =
+    edition === null
+      ? null
+      : await classifiedsBand(
+          edition,
+          meta,
+          ctx.lang,
+          t,
+          {
+            echoes: () => ctx.queries.echoes({ limit: 1 }),
+            sources: () => ctx.queries.sources(),
+          },
+          fixtureNote(t),
+        );
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
   const tiers = (e: Edition): Tiers => ({
     edition: e,
@@ -295,19 +315,7 @@ export async function frontPage(ctx: RouteContext): Promise<{ document: VNode }>
         {tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang))}
         <FadingNotices {...fadingNotices(edition.ebb, meta, ctx.lang, t)} />
         {verdicts}
-        <Band id="classifieds" name={t("classifieds.name")}>
-          <ul>
-            {edition.classifieds.items.map((echo) => (
-              <li key={echo.url}>
-                {echo.groupName}:{" "}
-                <a href={echo.url} lang={echo.title.lang}>
-                  {echo.title.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-          {fixtureNote(t)}
-        </Band>
+        {classifieds}
       </>
     );
   return {

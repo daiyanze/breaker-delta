@@ -279,6 +279,97 @@ export const INDEX = {
 export const INDEX_PHONE_ROWS = 8;
 
 /**
+ * The classifieds (#124), from
+ * `design/system/components/ClassifiedAd/README.md`, "标题加大到 26px、800
+ * 字重" (the `sun` box's title, 26px at weight 800), and the design system
+ * README's motion list, "分类广告 | 左栏有漂流瓶插画，轻轻起伏 | 4 秒一循环"
+ * (the bottle rises and falls in 4 seconds).
+ *
+ * Not in either, from boards 01 (`Front2.dc.html`) and 02
+ * (`FrontMobile.dc.html`) as drawn: the narrowest a column of boxes gets
+ * (`columns: 3 210px`, `columns: 2 150px`; the counts are the README's and
+ * the list's `columns` in `Classifieds.css`); the titles on phones, 18px
+ * and 21px, which the type scale has no size for; the bottle's widths,
+ * 260px and 120px; and the `@keyframes bob` it rises with, 6px of the
+ * drawing's units and 2 degrees. `tokens.test.ts` checks each against its
+ * text.
+ */
+export const CLASSIFIED = {
+  column: "210px",
+  phoneColumn: "150px",
+  phoneTitle: "18px",
+  sunTitle: "26px",
+  phoneSunTitle: "21px",
+  sunWeight: "800",
+  art: "260px",
+  phoneArt: "120px",
+  bob: "4s",
+  rise: "6px",
+  pitch: "2deg",
+} as const;
+
+/**
+ * The list pages' header (#133, `design/system/components/PageHero/README.md`).
+ * `tokens.test.ts` checks each against its text.
+ *
+ * From the README:
+ * - `titleMin`, `titleFluid`, `titleMax`, `titlePhone`, `titleWeight`: "标题用
+ *   `display`，桌面 clamp(56px, 7.6vw, 116px)，手机 52px，字重 900".
+ * - `textSize`, `textPhone`, `measure`: "说明 22px（手机 19px），用 `ink-2`，
+ *   最宽 30em".
+ *
+ * From the design system README, "中文和日文页面": `cjkTitleLine`,
+ * `cjkTitleTracking`: "标题行高 1.16 到 1.3，字距 0" (the lower end, for the
+ * largest heading of a page).
+ *
+ * Not in either README, from boards 11 to 16, which agree on them (agent's
+ * choice to take them as drawn): `titleLine`, `titleTracking` and `textLine`
+ * (the component's preview has the same), and `titleColumn` and
+ * `textColumn`, the widths under which the two parts stack.
+ */
+export const PAGE_HERO = {
+  titleMin: "56px",
+  titleFluid: "7.6vw",
+  titleMax: "116px",
+  titlePhone: "52px",
+  titleWeight: "900",
+  titleLine: "0.92",
+  titleTracking: "-0.035em",
+  titleColumn: "480px",
+  textSize: "22px",
+  textPhone: "19px",
+  textLine: "1.5",
+  textColumn: "380px",
+  measure: "30em",
+  cjkTitleLine: "1.16",
+  cjkTitleTracking: "0",
+} as const;
+
+/**
+ * The top of the topic page (#125), from boards 03 (`Topic2.dc.html`) and 04
+ * (`Topic2Mobile.dc.html`): no token's usage names these roles. Board 03
+ * sets the headline at `clamp(44px, 6.2vw, 96px)` (the 96px is the
+ * `headline-lead` style's own size), board 04 at 46px. `numberPhone` is the
+ * wave number on phones; on desktop it is `wave-number`, whose usage names
+ * the topic page (board 03 draws 148px). `cellSize`, `cellWeight` and
+ * `cellLine` are the first line of a strip cell on desktop. `dot` and `ring`
+ * are the dots that count sources ("信息带里仍用小圆点表示数量", the
+ * SourceTile README): `.pip,.ring{width:11px…}`, `.ring{border:2px…}`.
+ * `tokens.test.ts` checks that the boards still say so.
+ */
+export const TOPIC = {
+  titleMin: "44px",
+  titleFluid: "6.2vw",
+  titlePhone: "46px",
+  numberPhone: "108px",
+  cellSize: "26px",
+  cellWeight: "800",
+  cellLine: "1.1",
+  dot: "11px",
+  ring: "2px",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,
@@ -312,11 +403,58 @@ export const ILLUSTRATION = {
 } as const;
 
 /**
+ * The track record's overview (#130), as boards 06 (`Record2`), 07
+ * (`Record2Done`) and 08 (`Record2Mobile`) draw it; the type scale has no
+ * style for these roles. `tokens.test.ts` checks that the boards still say
+ * so.
+ *
+ * - `leadBasis`, `sideBasis`: the width the header's two parts start from
+ *   (`flex: 1 1 480px`, `1 1 380px`).
+ * - `score`, `phoneScore`: the rate's size (148px, 96px on board 08).
+ * - `none`, `noneLine`: the sentence in its place (56px, line 1).
+ * - `fieldName`, `fieldNameLine`, `fieldNameWeight`: "Every wave so far"
+ *   (26px, 800, 1.1). `fieldText`, `fieldMarks`: its two parts' widths.
+ * - `stepNumber`, `stepNumberLine`, `stepText`: a step's number (44px, 0.9)
+ *   and text (19px).
+ * - `art`, `phoneArt`: the rubber stamp's width (200px, 120px on board 08).
+ * - `bob`, `bobRise`, `bobPitch`: its motion (`.boat`, `@keyframes bob`).
+ *
+ * Agent's choice (#130): `labelWidth`, the label's width beside the rate,
+ * so that it breaks as board 07's `<br>` does in English and stays beside
+ * the rate on phones and at 1024 (`styles/record.test.ts` lists where).
+ */
+export const RECORD = {
+  leadBasis: "480px",
+  sideBasis: "380px",
+  score: "148px",
+  phoneScore: "96px",
+  labelWidth: "9em",
+  none: "56px",
+  noneLine: "1",
+  fieldName: "26px",
+  fieldNameLine: "1.1",
+  fieldNameWeight: "800",
+  fieldText: "260px",
+  fieldMarks: "320px",
+  stepNumber: "44px",
+  stepNumberLine: "0.9",
+  stepText: "19px",
+  art: "200px",
+  phoneArt: "120px",
+  bob: "4s",
+  bobRise: "6px",
+  bobPitch: "2deg",
+} as const;
+
+/**
  * Chinese and Japanese have no italic: design system README, `display`,
  * "英文用斜体的地方改用字重 500" (where English uses italic, weight 500
- * instead); board 35 says the same. `tokens.test.ts` checks that the README
- * still says so.
+ * instead); board 35 says the same. Their headings: "标题行高 1.16 到 1.3，
+ * 字距 0" (a line of 1.16 to 1.3, no tracking); the tightest of the range.
+ * `tokens.test.ts` checks that the README still says so.
  */
 export const CJK = {
   emphasisWeight: 500,
+  titleLine: 1.16,
+  titleTracking: 0,
 } as const;

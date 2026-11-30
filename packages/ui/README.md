@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `Band`,
-`DateStrip`, `LanguageMenu`, `Masthead`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
+`ClassifiedAd`, `Classifieds`, `DateStrip`, `LanguageMenu`, `Masthead`, `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -75,7 +75,22 @@ under no rule and fails `check-deps`.
   the index) in the right rail, the name read out but not shown.
   `highlight` puts the name on `sun` (`.Band-mark`); `link` ends the band
   with one link (`.Band-link`, the section `data-link`), under the note on
-  desktop and after the content on phones (#123).
+  desktop and after the content on phones (#123). `art` is the rail's one
+  drawing (the rail `data-art`, `.Band-heading` around the name): under
+  the name on desktop, at its right on phones (#130); with a
+  `link` too, under the link on desktop (#124).
+- `ClassifiedAd` (`patterns/ClassifiedAd`, #124): one classified, a framed
+  box that is one link: the small source tile with the source's name and
+  time, the source's own title, one line. `variant` `plain`, `sun`,
+  `inverse` or `own` (the site's own ad, dashed, no source), written as
+  `data-variant`. `Classifieds` (`patterns/Classifieds`, boards 01 and 02)
+  is the front page's section of them in a `Band` with the bottle and the
+  link to the Echoes page, at most two columns on phones and three on
+  desktop; with no echo it is one sentence and the link. Values the type
+  scale lacks are `CLASSIFIED` in the supplement (`--classified-*`). Classes
+  `.ClassifiedAd`, `-title`, `-text`; `.Classifieds`, `-none`, `-list`,
+  `-item`, `-bottle`; in the drawing `-line`, `-far`, `-float`, `-glass`,
+  `-paper`, `-writing`, `-seal`, `-shine`, `-cork`, `-near`, `-ripple`.
 - `DateStrip` (`patterns/DateStrip`, boards 01 and 02, #109): the row
   above the masthead: a tear-off calendar, the date with the issue number
   and the sea state, the yellow wave-count tag, then the page's controls
@@ -133,6 +148,12 @@ under no rule and fails `check-deps`.
   `.Notice`, `-ripple`, `-ripple-line`, `-title`, `-link`, `-text`,
   `-now`; `.FadingNotices`, `-rail`, `-flat`, `-sunset`, `-list`,
   `-item`, `-none`.
+- `PageHero` (`patterns/PageHero`, boards 11 to 16, #133): a list page's
+  header: the page's `h1`, its explanation, and a row of `Filters` where
+  the page has them. The title and the explanation sit side by side and
+  stack when the header is too narrow for both columns. It takes finished
+  text and ready hrefs. Classes `.PageHero`, `-head`, `-title`, `-text`.
+  `SPEC.md` in its folder.
 - `SourceTile` (`patterns/SourceTile`, boards 01 and 03, #113): the small
   square before a source's name, solid where the story started and
   outlined for a later source, with the site's favicon or a generic icon
@@ -155,6 +176,15 @@ under no rule and fails `check-deps`.
   `-hatch`, `-boat`, `-mast`, `-jib`. Its timings, angles, beam opacity
   and link weight are `--footer-*` (`FOOTER` in `supplement.ts`); the
   field's id is unique per footer (`useId`). `SPEC.md` in its folder.
+- `TopicHeader` (`patterns/TopicHeader`, boards 03 and 04, #125): the top of
+  the topic page: the breadcrumb line with Copy link and Get the JSON, the
+  headline with the echo stack and the height, and the strip of four cells
+  whose lines share the strip's rows (`subgrid`). Classes `.TopicHeader`,
+  `-top`, `-crumbs`, `-home`, `-here`, `-actions`, `-lead`, `-words`,
+  `-kicker`, `-title`, `-fading`, `-figures`, `-height`, `-number`,
+  `-delta`, `-strip`, `-cell`, `-main`, `-note`, `-long`, `-short`,
+  `-dots`, `-dot`, `-ring`. Values: `TOPIC` (`--topic-*`). `SPEC.md` in its
+  folder.
 - `ThemeSwitch` (`primitives/ThemeSwitch`, an island): the masthead's
   square icon button (#105) that flips `<html data-theme>` and stores the
   choice. Props `toDark` and `toLight`, its name in each theme, as finished
@@ -164,6 +194,10 @@ under no rule and fails `check-deps`.
   `href`, else a `<button>`. `variant` `default` (2px, 48px high), `solid`
   (the page's main action) or `secondary` (1px, 44px, small type), written
   as `data-variant`. An icon before the text is `.Button-icon`.
+- `CopyLink` (`primitives/CopyLink`, an island, #125): the secondary button
+  that copies a page's address and then reads "Copied", or says the browser
+  refused, without changing width. Hidden with scripting off. Classes
+  `.CopyLink`, `-texts`, `-text`, `-other`, `-status`.
 - `SearchEntry` (`primitives/SearchEntry`, #112): the secondary button with
   a magnifier that links to the search page; on phones the magnifier
   alone, its label read out. Classes `.SearchEntry`, `-label`.
@@ -180,6 +214,20 @@ under no rule and fails `check-deps`.
   or stub wobbles the stamp for 0.2 seconds, unless motion is reduced. The
   values the design gives only in prose are `STAMP`, `STUB` and `MARK` in
   `supplement.ts`. `SPEC.md` in each folder.
+
+- `RecordHero`, `WaveField` and `VerdictSteps` (`patterns`, boards 06 to
+  08, #130): the track record's overview. The header with the overall
+  score, or a sentence in its place while there is none; "Every wave so
+  far", the `VerdictMarks` as a field under a heavy rule; and "How a
+  verdict is made", numbered steps in a `Band` whose drawing is a rubber
+  stamp that bobs when motion is allowed. Finished text, no island. The
+  header's values are `PAGE_HERO`, the rest `RECORD` in `supplement.ts`
+  (`--page-hero-*`, `--record-*`); Chinese and Japanese headings take
+  `--cjk-title-*`. Classes `.RecordHero`, `-lead`, `-title`, `-note`,
+  `-side`, `-score`, `-value`, `-label`, `-none`, `-detail`; `.WaveField`,
+  `-text`, `-name`, `-note`, `-marks`, `-empty`; `.VerdictSteps`, `-step`,
+  `-number`, `-text`, `-art`, `-stamp`, `-blue`, `-solid`, `-red`,
+  `-paper`, `-line`. `SPEC.md` in each folder.
 
 ## `@bd/ui/styles` and `@bd/ui/build`
 
@@ -225,13 +273,17 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   sizes, the footer's timings, angles, beam opacity and link weight, the
   index's values and phone row count, the tide table's height, surface and
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
-  notice's ripple rule and cycle, the illustration line width, the CJK
-  weight in place of italic), each with the text it comes from. No other
+  notice's ripple rule and cycle, the classifieds' values, the page
+  header's sizes and columns, the topic header's sizes, the illustration
+  line width, the track record's sizes, the CJK weight in place of italic
+  and heading line), each with the text it comes from. No other
   file holds a design value. All but the breakpoint, the index's row count
   and the ripple's numbers are also CSS variables: `--phone-*`,
   `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--masthead-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-emphasis-weight`.
+  `--tide-*`, `--classified-*`, `--topic-*`, `--masthead-*`,
+  `--page-hero-*`, `--record-*`, `--ripple-cycle`, `--illustration-stroke`,
+  `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

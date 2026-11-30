@@ -10,6 +10,12 @@
  * spans both rows. Its rail is not sticky there, so it never slides over
  * the link. A highlighted name sits on `sun`, the design system's
  * "栏目名高亮".
+ *
+ * A rail with a drawing (`data-art`, #130): at the heading's right on phones
+ * ("小插画缩小后放在标题右侧"), under it on desktop. The drawing's own styles
+ * are its component's. With a link as well (#124), on desktop the rail's two
+ * parts are laid out with the band's others: heading, link, drawing, as on
+ * board 01.
  */
 @layer patterns {
   :root {
@@ -45,6 +51,28 @@
       position: sticky;
       top: var(--space-5);
       align-self: start;
+    }
+  }
+
+  .Band-rail[data-art] {
+    flex-direction: row;
+    align-items: flex-end;
+
+    @media (min-width: 960px) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .Band-heading {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex: none;
     }
   }
 
@@ -139,6 +167,39 @@
       @media (min-width: 960px) {
         grid-column: 2;
         grid-row: 1 / span 2;
+      }
+    }
+  }
+
+  .Band[data-link] > .Band-rail[data-art] {
+    @media (min-width: 960px) {
+      display: contents;
+    }
+
+    & > .Band-heading {
+      @media (min-width: 960px) {
+        grid-column: 1;
+        grid-row: 1;
+      }
+    }
+
+    & > :not(.Band-heading) {
+      @media (min-width: 960px) {
+        grid-column: 1;
+        grid-row: 3;
+        align-self: start;
+      }
+    }
+  }
+
+  .Band[data-link]:has(> .Band-rail[data-art]) {
+    @media (min-width: 960px) {
+      grid-template-rows: auto auto 1fr;
+    }
+
+    & > .Band-body {
+      @media (min-width: 960px) {
+        grid-row: 1 / span 3;
       }
     }
   }

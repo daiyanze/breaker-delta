@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
   CJK,
+  CLASSIFIED,
   CONTROL,
   colorOf,
   ECHO_STACK,
@@ -16,13 +17,16 @@ import {
   INDEX_PHONE_ROWS,
   MARK,
   MASTHEAD,
+  PAGE_HERO,
   PHONE,
+  RECORD,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
   STUB,
   size,
   TIDE,
+  TOPIC,
   tokensCss,
   typeClassesCss,
   typeStyle,
@@ -272,6 +276,60 @@ describe("supplement: values the design states only in prose", () => {
     expect(readme).toContain(`英文用斜体的地方改用字重 ${CJK.emphasisWeight}`);
   });
 
+  test("the CJK heading line and tracking are the ones the design system README states", async () => {
+    const readme = await Bun.file(`${import.meta.dir}/../../../../design/system/README.md`).text();
+    expect(readme).toContain(`标题行高 ${CJK.titleLine} 到 1.3，字距 ${CJK.titleTracking}`);
+    expect(root).toContain(`--cjk-title-line:${CJK.titleLine};`);
+    expect(root).toContain(`--cjk-title-tracking:${CJK.titleTracking};`);
+  });
+
+  test("the track record's heading and note are the page header's, as board 06 draws them", async () => {
+    const h = PAGE_HERO;
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/Record2.dc.html`,
+    ).text();
+    expect(board).toContain(
+      `font-size: clamp(${h.titleMin}, ${h.titleFluid}, ${h.titleMax}); line-height: ${h.titleLine}; font-weight: ${h.titleWeight}; letter-spacing: ${h.titleTracking}`,
+    );
+    expect(board).toContain(
+      `font-size: ${h.textSize}; line-height: ${h.textLine}; color: var(--ink2); max-width: ${h.measure}`,
+    );
+  });
+
+  test("the track record's values are the ones boards 06, 07 and 08 draw", async () => {
+    const read = (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    const r = RECORD;
+    const before = await read("Record2");
+    const done = await read("Record2Done");
+    const phone = await read("Record2Mobile");
+    const lines = [
+      `<div style="flex: 1 1 ${r.leadBasis}; min-width: 0;`,
+      `<div style="flex: 1 1 ${r.sideBasis}; min-width: 0;`,
+      `font-size: ${r.none}; font-weight: 900; line-height: ${r.noneLine}; letter-spacing: -0.03em">No verdicts yet.`,
+      `<div style="flex: 0 1 ${r.fieldText}; display: flex;`,
+      `font-size: ${r.fieldName}; font-weight: ${r.fieldNameWeight}; line-height: ${r.fieldNameLine}">Every wave so far`,
+      `<div style="flex: 1 1 ${r.fieldMarks}; min-width: 0;`,
+      `flex: 0 0 ${r.stepNumber}; font-size: ${r.stepNumber}; font-weight: 900; line-height: ${r.stepNumberLine};`,
+      `<span style="font-size: ${r.stepText}">On the due date`,
+      `aria-label="A rubber stamp beside an ink pad" style="width: 100%; max-width: ${r.art};`,
+      `.boat{transform-box:fill-box;transform-origin:center;animation:bob ${r.bob} ease-in-out infinite}`,
+      `@keyframes bob{0%,100%{transform:translateY(0) rotate(-${r.bobPitch})}50%{transform:translateY(${r.bobRise}) rotate(${r.bobPitch})}}`,
+    ];
+    for (const line of lines)
+      expect({ line, found: before.includes(line) }).toEqual({ line, found: true });
+    expect(done).toContain(`font-size: ${r.score}; font-weight: 900;`);
+    expect(phone).toContain(`font-size: ${r.phoneScore}; font-weight: 900;`);
+    expect(phone).toContain(`flex: 0 0 ${r.phoneArt}; width: ${r.phoneArt};`);
+  });
+
+  test("the track record's values are variables for its CSS", () => {
+    const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+    for (const [name, v] of Object.entries(RECORD)) {
+      expect(root).toContain(`--record-${kebab(name)}:${v};`);
+    }
+  });
+
   test("the source tile's sizes are the ones its README and boards 01 and 03 state", async () => {
     const design = `${import.meta.dir}/../../../../design`;
     const readme = await Bun.file(`${design}/system/components/SourceTile/README.md`).text();
@@ -468,6 +526,38 @@ describe("supplement: values the design states only in prose", () => {
     }
   });
 
+  test("the topic header's values are boards 03 and 04's", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Topic2Mobile.dc.html`).text();
+    const t = TOPIC;
+    expect(desk).toContain(
+      `font-size: clamp(${t.titleMin}, ${t.titleFluid}, ${typeStyle("headline-lead").size}); line-height: 0.94`,
+    );
+    expect(phone).toContain(`font-size: ${t.titlePhone}; line-height: 0.98; font-weight: 900`);
+    expect(phone).toContain(`font-size: ${t.numberPhone}; font-weight: 900; line-height: 0.76`);
+    expect(desk).toContain(
+      `font-size: ${t.cellSize}; font-weight: ${t.cellWeight}; line-height: ${t.cellLine}">Number 1<`,
+    );
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`.pip,.ring{width:${t.dot};height:${t.dot};border-radius:50%`);
+      expect(board).toContain(`.ring{border:${t.ring} solid var(--ink)}`);
+    }
+    const usage = tokens.type.groups
+      .flatMap((g) => g.styles)
+      .find((s) => s.name === "wave-number")?.usage;
+    expect(usage).toContain("话题页的浪高数字，用 red");
+    const readme = await Bun.file(`${dir}/system/components/SourceTile/README.md`).text();
+    expect(readme).toContain("信息带里仍用小圆点表示数量");
+  });
+
+  test("the topic header's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(TOPIC)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--topic-${kebab}:${v};`);
+    }
+  });
+
   test("the index values are the IndexRow README's and the boards'", async () => {
     const dir = `${import.meta.dir}/../../../../design`;
     const readme = await Bun.file(`${dir}/system/components/IndexRow/README.md`).text();
@@ -488,10 +578,97 @@ describe("supplement: values the design states only in prose", () => {
     );
   });
 
+  test("the classifieds' values are the ClassifiedAd README's, the motion list's and the boards'", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const c = CLASSIFIED;
+    const readme = await Bun.file(`${dir}/system/components/ClassifiedAd/README.md`).text();
+    expect(readme).toContain(`标题加大到 ${c.sunTitle}、${c.sunWeight} 字重`);
+    // The column counts `Classifieds.css` writes: `styles.test.ts`.
+    expect(readme).toContain("桌面三列瀑布流，手机两列");
+    const system = await Bun.file(`${dir}/system/README.md`).text();
+    expect(system).toContain(
+      `| 分类广告 | 左栏有漂流瓶插画，轻轻起伏 | ${Number.parseFloat(c.bob)} 秒一循环 |`,
+    );
+    const desk = await Bun.file(`${dir}/boards/Front2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/FrontMobile.dc.html`).text();
+    expect(desk).toContain(`columns: 3 ${c.column};`);
+    expect(phone).toContain(`columns: 2 ${c.phoneColumn};`);
+    expect(phone).toContain(`font-size: ${c.phoneTitle}; line-height: 1.2; font-weight: 600`);
+    expect(phone).toContain(`font-size: ${c.phoneSunTitle}; line-height: 1.1; font-weight: 800`);
+    const bottle = 'aria-label="A message in a bottle floating on the sea" style=';
+    expect(desk).toContain(`${bottle}"width: 100%; max-width: ${c.art};`);
+    expect(phone).toContain(`${bottle}"flex: 0 0 ${c.phoneArt}; width: ${c.phoneArt};`);
+    for (const board of [desk, phone]) {
+      expect(board).toContain(
+        `@keyframes bob{0%,100%{transform:translateY(0) rotate(-${c.pitch})}50%{transform:translateY(${c.rise}) rotate(${c.pitch})}}`,
+      );
+    }
+  });
+
+  test("the classifieds' values are variables for their CSS", () => {
+    for (const [name, v] of Object.entries(CLASSIFIED)) {
+      const kebab = name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+      expect(root).toContain(`--classified-${kebab}:${v};`);
+    }
+  });
+
   test("the index values are variables for its CSS", () => {
     for (const [name, v] of Object.entries(INDEX)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--index-${kebab}:${v};`);
+    }
+  });
+
+  test("the page header's sizes are the PageHero README's, its CJK values the design system README's", async () => {
+    const dir = `${import.meta.dir}/../../../../design/system`;
+    const readme = await Bun.file(`${dir}/components/PageHero/README.md`).text();
+    const h = PAGE_HERO;
+    expect(readme).toContain(
+      `标题用 \`display\`，桌面 clamp(${h.titleMin}, ${h.titleFluid}, ${h.titleMax})，手机 ${h.titlePhone}，字重 ${h.titleWeight}`,
+    );
+    expect(readme).toContain(
+      `说明 ${h.textSize}（手机 ${h.textPhone}），用 \`ink-2\`，最宽 ${h.measure}`,
+    );
+    const system = await Bun.file(`${dir}/README.md`).text();
+    expect(system).toContain(`标题行高 ${h.cjkTitleLine} 到 1.3，字距 ${h.cjkTitleTracking}`);
+  });
+
+  test("the page header's lines, tracking and columns are the ones boards 11 to 16 draw", async () => {
+    const h = PAGE_HERO;
+    const boards = [
+      ["Changes2", false],
+      ["Changes2Mobile", true],
+      ["Echoes2", false],
+      ["Echoes2Mobile", true],
+      ["Sources2", false],
+      ["Sources2Mobile", true],
+    ] as const;
+    for (const [board, phone] of boards) {
+      const html = await Bun.file(
+        `${import.meta.dir}/../../../../design/boards/${board}.dc.html`,
+      ).text();
+      const title = phone ? h.titlePhone : `clamp(${h.titleMin}, ${h.titleFluid}, ${h.titleMax})`;
+      for (const line of [
+        `<h1 class="fr" style="flex: 1 1 ${h.titleColumn}; margin: 0; font-size: ${title}; line-height: ${h.titleLine}; font-weight: ${h.titleWeight}; letter-spacing: ${h.titleTracking}">`,
+        `<p style="flex: 1 1 ${h.textColumn}; margin: 0; font-size: ${phone ? h.textPhone : h.textSize}; line-height: ${h.textLine}; color: var(--ink2); max-width: ${h.measure}">`,
+      ]) {
+        expect({ board, line, found: html.includes(line) }).toEqual({ board, line, found: true });
+      }
+    }
+    // The component's preview agrees on the line heights and the tracking.
+    const preview = await Bun.file(
+      `${import.meta.dir}/../../../../design/system/components/PageHero/preview.html`,
+    ).text();
+    expect(preview).toContain(
+      `line-height:${h.titleLine.slice(1)};font-weight:${h.titleWeight};letter-spacing:${h.titleTracking.replace("0.", ".")}`,
+    );
+    expect(preview).toContain(`line-height:${h.textLine};color:var(--ink-2)`);
+  });
+
+  test("the page header's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(PAGE_HERO)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--page-hero-${kebab}:${v};`);
     }
   });
 });

@@ -288,6 +288,37 @@ describe("page width and band spacing (moved from apps/web layout.test.ts)", () 
     }
   });
 
+  // The `art` alone: `record.test.ts`, "a band's drawing".
+  test("a band's illustration with a link (issue 124): heading, link, illustration on desktop, nothing moved on phones", () => {
+    const decl = (selector: string, wide: boolean) =>
+      Object.fromEntries(
+        rules
+          .filter(
+            (r) =>
+              r.layer === "patterns" &&
+              r.selector === selector &&
+              r.media.length === (wide ? 1 : 0),
+          )
+          .flatMap((r) => r.declarations),
+      );
+    const rail = ".Band[data-link] > .Band-rail[data-art]";
+    const band = ".Band[data-link]:has(> .Band-rail[data-art])";
+    expect(decl(rail, true)).toEqual({ display: "contents" });
+    expect(decl(`${rail} > .Band-heading`, true)).toEqual({ "grid-column": "1", "grid-row": "1" });
+    expect(decl(`${rail} > :not(.Band-heading)`, true)).toEqual({
+      "grid-column": "1",
+      "grid-row": "3",
+      "align-self": "start",
+    });
+    expect(decl(band, true)).toEqual({ "grid-template-rows": "auto auto 1fr" });
+    expect(decl(`${band} > .Band-body`, true)).toEqual({ "grid-row": "1 / span 3" });
+    // The link keeps its row, between the two (issue 123).
+    expect(decl(".Band-link", true)["grid-row"]).toBe("2");
+    for (const sel of [rail, `${rail} > .Band-heading`, `${rail} > :not(.Band-heading)`, band]) {
+      expect(decl(sel, false)).toEqual({});
+    }
+  });
+
   test("a highlighted band name sits on sun, in on-sun text, on every line", () => {
     expect(Object.fromEntries(at(".Band-mark", false).declarations)).toEqual({
       background: "var(--sun)",
@@ -623,6 +654,70 @@ describe("the index and the front band (issue 120)", () => {
   });
 });
 
+describe("the classifieds (issue 124)", () => {
+  const own = rules.filter((r) => r.layer === "patterns" && r.selector.includes(".Classified"));
+  const desktop = [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)];
+  const decl = (selector: string, media: string[] = []) =>
+    Object.fromEntries(
+      own
+        .filter((r) => r.selector === selector && r.media.join() === media.join())
+        .flatMap((r) => r.declarations),
+    );
+
+  test("columns by the width: at most two on phones, three on desktop; no box is split", () => {
+    expect(decl(".Classifieds-list").columns).toBe("2 var(--classified-phone-column)");
+    expect(decl(".Classifieds-list", desktop).columns).toBe("3 var(--classified-column)");
+    expect(decl(".Classifieds-item")["break-inside"]).toBe("avoid");
+  });
+
+  test("a box: a thin ink frame, square, not turned, with the title in clip-headline", () => {
+    const box = decl(".ClassifiedAd");
+    expect(box.border).toBe("var(--rule-thin) solid var(--ink)");
+    expect(box["border-radius"]).toBe("var(--radius-none)");
+    expect(box["overflow-wrap"]).toBe("anywhere");
+    expect(box["--classified-ad-title"]).toBe("var(--classified-phone-title)");
+    expect(decl(".ClassifiedAd", desktop)["--classified-ad-title"]).toBe(
+      "var(--type-clip-headline-size)",
+    );
+    expect(decl(".ClassifiedAd-title")["font-weight"]).toBe("var(--type-clip-headline-weight)");
+    for (const r of own.filter((x) => x.selector.includes(".ClassifiedAd"))) {
+      expect(cssValue(r, "transform")).toBeUndefined();
+      expect(cssValue(r, "rotate")).toBeUndefined();
+    }
+  });
+
+  test("the variants: sun with a larger title, the inverse, the dashed frame", () => {
+    expect(decl('.ClassifiedAd[data-variant="sun"]')).toEqual({
+      "border-color": "var(--sun)",
+      background: "var(--sun)",
+      color: "var(--on-sun)",
+    });
+    expect(decl('.ClassifiedAd[data-variant="sun"] > .ClassifiedAd-title')).toEqual({
+      "font-size": "var(--classified-ad-sun-title)",
+      "font-weight": "var(--classified-sun-weight)",
+    });
+    expect(decl(".ClassifiedAd", desktop)["--classified-ad-sun-title"]).toBe(
+      "var(--classified-sun-title)",
+    );
+    expect(decl('.ClassifiedAd[data-variant="inverse"]')).toEqual({
+      background: "var(--ink)",
+      color: "var(--paper)",
+    });
+    expect(decl('.ClassifiedAd[data-variant="own"]')).toEqual({ "border-style": "dashed" });
+  });
+
+  test("the bottle rises and falls only when motion is allowed, and nothing else moves", () => {
+    const moving = own.filter((r) => cssValue(r, "animation") !== undefined);
+    expect(moving.map((r) => [r.selector, r.media, cssValue(r, "animation")])).toEqual([
+      [
+        ".Classifieds-float",
+        ["(prefers-reduced-motion: no-preference)"],
+        "Classifieds-bob var(--classified-bob) ease-in-out infinite",
+      ],
+    ]);
+  });
+});
+
 describe("the CSS reader", () => {
   test("reads statements, nesting with &, media inside a rule, comments and strings", () => {
     const read = cssRules(
@@ -642,6 +737,108 @@ describe("the CSS reader", () => {
     expect(() => parseCss(".a { gap: 0;")).toThrow("not closed");
     expect(() => parseCss(".a { } }")).toThrow("closes nothing");
     expect(() => parseCss('.a { content: "x }')).toThrow("not closed");
+  });
+});
+
+// #133: the list pages' header. Its markup: `patterns/PageHero/PageHero.test.tsx`.
+describe("the page header (issue 133)", () => {
+  const own = rules.filter((r) => r.selector.startsWith(".PageHero"));
+  const desktop = [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)];
+  const decl = (selector: string, media: string[] = []) =>
+    Object.fromEntries(
+      own.find((r) => r.selector === selector && r.media.join() === media.join())?.declarations ??
+        [],
+    );
+
+  test("the title and the text wrap onto two rows when both columns do not fit", () => {
+    expect(decl(".PageHero-head")).toMatchObject({
+      display: "flex",
+      "flex-wrap": "wrap",
+      "align-items": "flex-end",
+    });
+    expect(decl(".PageHero-title").flex).toBe("1 1 var(--page-hero-title-column)");
+    expect(decl(".PageHero-text").flex).toBe("1 1 var(--page-hero-text-column)");
+  });
+
+  // Review of #305: `min-width: 0` on the title broke a word on desktop
+  // instead of stacking the two.
+  test("a wide title word stacks the two; neither column can push the page wider", () => {
+    expect(decl(".PageHero-title")).toMatchObject({ "min-width": "auto", "max-width": "100%" });
+    expect(decl(".PageHero-text")["min-width"]).toBe("0");
+    const body = rules.find((r) => r.selector === "body");
+    expect(cssValue(body ?? { declarations: [] }, "overflow-wrap")).toBe("break-word");
+    for (const r of own) {
+      for (const [p] of r.declarations) {
+        expect({ selector: r.selector, p, fixed: /^(width|white-space)$/.test(p) }).toEqual({
+          selector: r.selector,
+          p,
+          fixed: false,
+        });
+      }
+    }
+  });
+
+  test("the gaps and the padding: between the two parts, above the filters, around the header", () => {
+    expect(decl(".PageHero-head").gap).toBe("var(--space-4) var(--space-8)");
+    expect(decl(".PageHero")).toMatchObject({
+      gap: "var(--space-5)",
+      "padding-block": "var(--space-5)",
+    });
+    expect(decl(".PageHero", desktop)).toEqual({
+      gap: "var(--space-6)",
+      "padding-block": "var(--space-7) var(--space-6)",
+    });
+  });
+
+  test("the phone sizes first, the desktop ones from the breakpoint, the text in ink-2", () => {
+    expect(decl(".PageHero-title")["font-size"]).toBe("var(--page-hero-title-phone)");
+    expect(decl(".PageHero-title", desktop)["font-size"]).toBe(
+      normalize(
+        "clamp(var(--page-hero-title-min), var(--page-hero-title-fluid), var(--page-hero-title-max))",
+      ),
+    );
+    expect(decl(".PageHero-text")).toMatchObject({
+      color: "var(--ink-2)",
+      "font-size": "var(--page-hero-text-phone)",
+      "max-width": "var(--page-hero-measure)",
+    });
+    expect(decl(".PageHero-text", desktop)["font-size"]).toBe("var(--page-hero-text-size)");
+  });
+
+  test("a Chinese or Japanese title has the CJK line height and no tracking", () => {
+    const cjk = own.filter((r) => r.selector.includes(":lang("));
+    expect(cjk.map((r) => r.selector)).toEqual([
+      ".PageHero-title:lang(zh), .PageHero-title:lang(ja)",
+    ]);
+    for (const r of cjk) {
+      expect(r.declarations).toEqual([
+        ["line-height", "var(--page-hero-cjk-title-line)"],
+        ["letter-spacing", "var(--page-hero-cjk-title-tracking)"],
+      ]);
+    }
+  });
+
+  // L31: a design value is a token, whatever its unit.
+  test("its CSS holds no length, weight or line height of its own", () => {
+    const text = CSS_FILES.find((f) => f.path === "patterns/PageHero/PageHero.css")?.text ?? "";
+    const code = text
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replaceAll(`(min-width: ${TWO_COLUMNS_FROM})`, "")
+      // The whole of its container: a limit, not a design value.
+      .replaceAll("max-width: 100%;", "");
+    const literals = (s: string) =>
+      [
+        ...s.matchAll(
+          /(?<![\w-])-?\d*\.?\d+(?:px|rem|em|vw|vh|%)|(?:font-weight|line-height|letter-spacing):\s*-?[\d.]+/g,
+        ),
+      ].map((m) => m[0]);
+    expect(code).toContain("var(--page-hero-measure)");
+    expect(literals(code)).toEqual([]);
+    expect(literals(".x { width: 30em; font-size: 7.6vw; line-height: 0.92 }")).toEqual([
+      "30em",
+      "7.6vw",
+      "line-height: 0.92",
+    ]);
   });
 });
 

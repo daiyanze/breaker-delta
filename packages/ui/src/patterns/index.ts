@@ -3,6 +3,17 @@
  * per `design/system/components/<Name>`.
  */
 export { Band, type BandProps } from "./Band/Band.tsx";
+export {
+  AD_VARIANTS,
+  type AdVariant,
+  ClassifiedAd,
+  type ClassifiedAdProps,
+} from "./ClassifiedAd/ClassifiedAd.tsx";
+export {
+  type ClassifiedEcho,
+  Classifieds,
+  type ClassifiedsProps,
+} from "./Classifieds/Classifieds.tsx";
 export { DateStrip, type DateStripProps } from "./DateStrip/DateStrip.tsx";
 export {
   EchoStack,
@@ -35,6 +46,8 @@ export {
   type LanguageMenuProps,
 } from "./LanguageMenu/LanguageMenu.tsx";
 export { Masthead, type MastheadLink, type MastheadProps } from "./Masthead/Masthead.tsx";
+export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
+export { RecordHero, type RecordHeroProps } from "./RecordHero/RecordHero.tsx";
 export {
   kindOf,
   SOURCE_KINDS,
@@ -47,9 +60,18 @@ export { type StubText, TicketStub, type TicketStubProps } from "./TicketStub/Ti
 export { TicketStubs, type TicketStubsProps } from "./TicketStubs/TicketStubs.tsx";
 export { TideTable, type TideTableProps, type TideWave } from "./TideTable/TideTable.tsx";
 export {
+  MAX_DOTS as TOPIC_MAX_DOTS,
+  type TopicCell,
+  type TopicDots,
+  TopicHeader,
+  type TopicHeaderProps,
+} from "./TopicHeader/TopicHeader.tsx";
+export {
   MARK_KINDS,
   type MarkKind,
   VerdictMark,
   type VerdictMarkProps,
 } from "./VerdictMark/VerdictMark.tsx";
 export { VerdictMarks, type VerdictMarksProps } from "./VerdictMarks/VerdictMarks.tsx";
+export { VerdictSteps, type VerdictStepsProps } from "./VerdictSteps/VerdictSteps.tsx";
+export { WaveField, type WaveFieldProps } from "./WaveField/WaveField.tsx";

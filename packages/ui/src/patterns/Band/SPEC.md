@@ -27,6 +27,12 @@ sections with `Band` and nothing of its own.
 - `rail`: more of the rail under the note, optional: a link or the
   section's one illustration, as the fading notices' sunset (#122). The
   component that passes it styles it.
+- `art`: the section's one illustration (#130, #124): under the heading on
+  desktop, and under the `link` when there is one (board 01's
+  "Classifieds"); at the heading's right on phones, level with its end
+  (`design/system/README.md`, "版式": "小插画缩小后放在标题右侧";
+  `design/boards/Record2Mobile.dc.html`, board 08, and board 02). The
+  component that passes it sets its size.
 - `highlight`: the name on a `sun` highlight (design system, colours:
   `sun` is "栏目名高亮", the section name marked "look here"; board 01's
   "Were we right?"). One band on a page at most.
@@ -52,6 +58,9 @@ sections with `Band` and nothing of its own.
 - `long`: a long name and note, which set the rail's wrapping.
 - `zh`, `ja`: each language's own text, since the rail's name sets its
   layout.
+- `art`: a drawing in the rail, beside the heading on phones.
+- `art-link`: a drawing and a link, as the front page's "Classifieds" band:
+  the link between the heading and the drawing on desktop.
 - `front`: with an `aside`, the front band's layout (#120).
 
 ## Do not

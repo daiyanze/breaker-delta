@@ -69,7 +69,10 @@ async function everyPage() {
     const meta = await createFixtureReadQueries(set).siteMeta();
     for (const lang of meta.languages) {
       const prefix = lang === meta.defaultLanguage ? "/" : `/${lang}/`;
-      out.push({ path: `${prefix}?set=${set}`, lang, ...meta });
+      // The front page, and the track record page (#130).
+      for (const page of ["", "record"]) {
+        out.push({ path: `${prefix}${page}?set=${set}`, lang, ...meta });
+      }
     }
   }
   return out;
@@ -131,18 +134,19 @@ describe("switching language lands on the same page in the other language", () =
         followed += 1;
       }
     }
-    // busy and fresh: three pages, three links each.
-    expect(followed).toBe(18);
+    // busy and fresh: two pages in three languages, three links each.
+    expect(followed).toBe(36);
   });
 
   test("links on a page stay in its language", async () => {
     // Every link in the page's content: the topics and the track record (#123).
     const { topics } = await read(await (await visit("/zh/")).text());
     expect(topics.length).toBeGreaterThan(0);
-    // Topic pages, the changes that went flat (issue 122) and the track
-    // record (issue 123).
-    const page = /^\/(?:topic\/[a-z0-9-]+|changes\?type=went_flat|record)$/;
+    // Topic pages, the changes that went flat (issue 122), the track record
+    // (issue 123), and the echoes and the site's own ad (issue 124).
+    const page = /^\/(?:topic\/[a-z0-9-]+|changes\?type=went_flat|record|echoes|about#own)$/;
     expect(topics).toContain("/zh/record");
+    expect(topics).toContain("/zh/echoes");
     for (const href of topics) expect(href.replace(/^\/zh\//, "/")).toMatch(page);
     for (const href of topics) expect(href).toStartWith("/zh/");
     const en = await read(await (await visit("/")).text());

@@ -624,9 +624,11 @@ describe("model text renders as text", () => {
     expect(body(html)).not.toContain("<script");
     expect(html).not.toContain("<img");
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
-    // The site's own links: topics, the changes that went flat (#122) and the
-    // track record (#123).
-    expect(main).not.toMatch(/href="(?!\/topic\/|https:\/\/|\/changes\?type=went_flat"|\/record")/);
+    // The site's own links: topics, the changes that went flat (#122), the
+    // track record (#123), and the echoes and the site's own ad (#124).
+    expect(main).not.toMatch(
+      /href="(?!\/topic\/|https:\/\/|\/changes\?type=went_flat"|\/record"|\/echoes"|\/about#own")/,
+    );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");
   });
@@ -649,9 +651,9 @@ describe("the renderer escapes fixture text", () => {
     };
     const edition = { ...plain, classifieds: { ...plain.classifieds, items: [marked, ...rest] } };
     const html = await front({ ...base, edition: async () => edition }, "en");
-    expect(html).toContain("Group &amp; &lt;script>one&lt;/script>: ");
+    expect(html).toContain("Group &amp; &lt;script>one&lt;/script>, 13:42</span>");
     expect(html).toContain('href="https://example.test/?q=&quot;quoted&quot;"');
-    expect(html).toContain(">A &lt;script>x&lt;/script> &amp; b</a>");
+    expect(html).toContain(">A &lt;script>x&lt;/script> &amp; b</span>");
     expect(body(html)).not.toContain("<script");
     expect(html).not.toContain(" & ");
     expect(html).not.toContain('"quoted"');
@@ -924,5 +926,106 @@ describe("the index, issue 120", () => {
     expect(rowsOf(quiet)).toHaveLength(2);
     expect(quiet).not.toContain("<button");
     expect(await front(createFixtureReadQueries("fresh"))).not.toContain("Index");
+  });
+});
+
+// #124: the classifieds, from the edition's `classifieds`, with the count of
+// `echoes()` and the categories of `sources()`.
+describe("the classifieds", () => {
+  const band = (html: string) => {
+    const start = html.indexOf('<section class="Band" aria-labelledby="band-classifieds"');
+    if (start < 0) throw new Error("no classifieds band");
+    return html.slice(start, html.indexOf("</section>", start) + 10);
+  };
+  /** Each box: its URL, source line, icon, title's language and title. */
+  const boxes = (html: string) =>
+    [
+      ...band(html).matchAll(
+        /<a class="ClassifiedAd" data-variant="\w+" href="([^"]*)"><span class="SourceTile".*?data-kind="(\w+)".*?<span class="SourceTile-name">([^<]*)<\/span><\/span><span class="ClassifiedAd-title" lang="([^"]*)">([^<]*)</g,
+      ),
+    ].map(([, href, kind, source, lang, title]) => ({ href, kind, source, lang, title }));
+
+  test("a box per echo, in the edition's order: its URL, source, time, icon and the source's own title", async () => {
+    const q = createFixtureReadQueries("busy");
+    const edition = await q.edition();
+    if (edition === null) throw new Error("busy has an edition");
+    const html = await front(q);
+    expect(boxes(html).map(({ kind: _, ...box }) => box)).toEqual(
+      edition.classifieds.items.map((e) => ({
+        href: e.url,
+        source: `${e.groupName}, ${e.firstSeenAt.slice(11, 16)}`,
+        lang: e.title.lang,
+        title: e.title.text,
+      })),
+    );
+    expect(
+      boxes(html)
+        .slice(0, 6)
+        .map((b) => b.kind),
+    ).toEqual(["forum", "code", "press", "forum", "press", "account"]);
+    expect(band(html)).toContain("Fixture data.");
+  });
+
+  test("the titles are the sources' own in every language, the rest is the page's", async () => {
+    const q = createFixtureReadQueries("busy");
+    const titles = (html: string) => boxes(html).map((b) => [b.lang, b.title]);
+    const en = titles(await front(q));
+    const cases = [
+      ["zh", "分类广告", "查看全部 214 条回波", "寻第二个来源。", "这里可以是你的来源。"],
+      [
+        "ja",
+        "案内広告",
+        "エコー 214 件をすべて読む",
+        "二つ目の情報源を探しています。",
+        "ここにあなたの情報源を。",
+      ],
+    ] as const;
+    for (const [lang, name, link, seeks, own] of cases) {
+      const html = await front(q, lang);
+      expect(titles(html)).toEqual(en);
+      expect(band(html)).toContain(`class="Band-name">${name}</h2>`);
+      expect(band(html)).toContain(`<a class="Band-link" href="/${lang}/echoes">${link}</a>`);
+      expect(band(html)).toContain(`<span class="ClassifiedAd-text">${seeks}</span>`);
+      expect(band(html)).toContain(
+        `data-variant="own" href="/${lang}/about#own"><span class="ClassifiedAd-title" lang="${lang}">${own}`,
+      );
+    }
+  });
+
+  test("the link counts every echo of the day, as the Echoes page lists them", async () => {
+    const q = createFixtureReadQueries("busy");
+    const { total } = await q.echoes();
+    expect(total).toBe(214);
+    expect(band(await front(q))).toEndWith(
+      '<a class="Band-link" href="/echoes">Read all 214 echoes</a></section>',
+    );
+  });
+
+  test("a source the list does not hold gets the newspaper", async () => {
+    // The quiet set's source list has no Lobsters and no Bluesky.
+    const q = createFixtureReadQueries("quiet");
+    const ids = (await q.sources()).groups.map((g) => g.id);
+    expect(ids).not.toContain("lobsters");
+    const kinds = boxes(await front(q)).map((b) => [b.source?.split(",")[0], b.kind]);
+    expect(kinds).toContainEqual(["Lobsters hottest", "press"]);
+    expect(kinds).toContainEqual(["Hacker News front page and Show HN", "forum"]);
+  });
+
+  test("with no echo waiting: one sentence and the link, never blank", async () => {
+    const base = createFixtureReadQueries("busy");
+    const plain = await base.edition();
+    if (plain === null) throw new Error("busy has an edition");
+    const none = { ...plain, classifieds: { total: 0, items: [] } };
+    const html = band(await front({ ...base, edition: async () => none }));
+    expect(html).toContain(
+      '<p class="Classifieds-none">No echo is waiting for a second source.</p>',
+    );
+    expect(html).toContain('<a class="Band-link" href="/echoes">Read all 214 echoes</a>');
+    expect(html).not.toContain("ClassifiedAd");
+    expect(html).not.toContain("Classifieds-bottle");
+  });
+
+  test("a flat sea has none", async () => {
+    expect(await front(createFixtureReadQueries("fresh"))).not.toContain("band-classifieds");
   });
 });

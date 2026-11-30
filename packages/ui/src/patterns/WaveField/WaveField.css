@@ -1,0 +1,57 @@
+/*
+ * "Every wave so far" (#130, boards 06 to 08): under a `rule-heavy` rule,
+ * the name and its line beside the marks, or above them when both do not
+ * fit (the boards' `flex-wrap`). The boards' thin rule at its foot is the
+ * next band's top rule, so it is not drawn twice. The markup is
+ * `WaveField.tsx`.
+ */
+@layer patterns {
+  .WaveField {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-7);
+    padding-block: var(--space-5);
+    border-top: var(--rule-heavy) solid var(--ink);
+  }
+
+  .WaveField-text {
+    display: flex;
+    flex: 0 1 100%;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex-basis: var(--record-field-text);
+    }
+  }
+
+  .WaveField-name {
+    margin: 0;
+    font-size: var(--record-field-name);
+    line-height: var(--record-field-name-line);
+    font-weight: var(--record-field-name-weight);
+
+    &:lang(zh),
+    &:lang(ja) {
+      line-height: var(--cjk-title-line);
+    }
+  }
+
+  .WaveField-note {
+    margin: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--ink-2);
+  }
+
+  .WaveField-marks {
+    flex: 1 1 var(--record-field-marks);
+    min-width: 0;
+  }
+
+  .WaveField-empty {
+    margin: 0;
+  }
+}

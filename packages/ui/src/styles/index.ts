@@ -8,6 +8,8 @@
  */
 
 import band from "../patterns/Band/Band.css" with { type: "text" };
+import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type: "text" };
+import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import fadingNotices from "../patterns/FadingNotices/FadingNotices.css" with { type: "text" };
@@ -17,14 +19,20 @@ import index from "../patterns/Index/Index.css" with { type: "text" };
 import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
+import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
+import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
 import ticketStubs from "../patterns/TicketStubs/TicketStubs.css" with { type: "text" };
 import tideTable from "../patterns/TideTable/TideTable.css" with { type: "text" };
+import topicHeader from "../patterns/TopicHeader/TopicHeader.css" with { type: "text" };
 import verdictMark from "../patterns/VerdictMark/VerdictMark.css" with { type: "text" };
 import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type: "text" };
+import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
+import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
 import button from "../primitives/Button/Button.css" with { type: "text" };
+import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
 import filters from "../primitives/Filters/Filters.css" with { type: "text" };
 import notice from "../primitives/Notice/Notice.css" with { type: "text" };
 import searchEntry from "../primitives/SearchEntry/SearchEntry.css" with { type: "text" };
@@ -51,13 +59,16 @@ export const FONTS = "/fonts";
 /** Every `.css` file of the package, with its path under `src` and its layer, in layer order. */
 export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] = [
   { path: "styles/base.css", layer: "base", text: base },
-  // Button first: SearchEntry builds on its classes and overrides them.
+  // Button first: CopyLink and SearchEntry build on its classes and override them.
   { path: "primitives/Button/Button.css", layer: "primitives", text: button },
+  { path: "primitives/CopyLink/CopyLink.css", layer: "primitives", text: copyLink },
   { path: "primitives/Filters/Filters.css", layer: "primitives", text: filters },
   { path: "primitives/Notice/Notice.css", layer: "primitives", text: notice },
   { path: "primitives/SearchEntry/SearchEntry.css", layer: "primitives", text: searchEntry },
   { path: "primitives/ThemeSwitch/ThemeSwitch.css", layer: "primitives", text: themeSwitch },
   { path: "patterns/Band/Band.css", layer: "patterns", text: band },
+  { path: "patterns/ClassifiedAd/ClassifiedAd.css", layer: "patterns", text: classifiedAd },
+  { path: "patterns/Classifieds/Classifieds.css", layer: "patterns", text: classifieds },
   { path: "patterns/DateStrip/DateStrip.css", layer: "patterns", text: dateStrip },
   { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
   { path: "patterns/FadingNotices/FadingNotices.css", layer: "patterns", text: fadingNotices },
@@ -66,14 +77,19 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
+  { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
+  { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
   { path: "patterns/SourceTile/SourceTile.css", layer: "patterns", text: sourceTile },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/Stamp/Stamp.css", layer: "patterns", text: stamp },
   { path: "patterns/TicketStub/TicketStub.css", layer: "patterns", text: ticketStub },
   { path: "patterns/TicketStubs/TicketStubs.css", layer: "patterns", text: ticketStubs },
   { path: "patterns/TideTable/TideTable.css", layer: "patterns", text: tideTable },
+  { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
   { path: "patterns/VerdictMark/VerdictMark.css", layer: "patterns", text: verdictMark },
   { path: "patterns/VerdictMarks/VerdictMarks.css", layer: "patterns", text: verdictMarks },
+  { path: "patterns/VerdictSteps/VerdictSteps.css", layer: "patterns", text: verdictSteps },
+  { path: "patterns/WaveField/WaveField.css", layer: "patterns", text: waveField },
 ];
 
 /**

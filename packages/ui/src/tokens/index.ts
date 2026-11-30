@@ -10,6 +10,7 @@
  */
 import {
   CJK,
+  CLASSIFIED,
   CONTROL,
   ECHO_STACK,
   FOCUS,
@@ -20,12 +21,15 @@ import {
   INDEX,
   MARK,
   MASTHEAD,
+  PAGE_HERO,
   PHONE,
+  RECORD,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
   STUB,
   TIDE,
+  TOPIC,
 } from "./supplement.ts";
 import {
   COLORS,
@@ -45,6 +49,7 @@ import {
 export { FONT_FILES, type FontFile, fontFaceCss } from "./fonts.ts";
 export {
   CJK,
+  CLASSIFIED,
   CONTROL,
   ECHO_STACK,
   FOCUS,
@@ -56,12 +61,15 @@ export {
   INDEX_PHONE_ROWS,
   MARK,
   MASTHEAD,
+  PAGE_HERO,
   PHONE,
+  RECORD,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
   STUB,
   TIDE,
+  TOPIC,
   TWO_COLUMNS_FROM,
 } from "./supplement.ts";
 export type {
@@ -168,9 +176,15 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(HEADLINE)) out.push(decl(`headline-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(INDEX)) out.push(decl(`index-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(CLASSIFIED)) {
+    out.push(decl(`classified-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(FOOTER)) out.push(decl(`footer-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(FOCUS)) out.push(decl(`focus-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
   return out.join("");
 }
 
