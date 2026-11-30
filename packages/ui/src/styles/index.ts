@@ -24,11 +24,13 @@ import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
 import ticketStubs from "../patterns/TicketStubs/TicketStubs.css" with { type: "text" };
 import tideTable from "../patterns/TideTable/TideTable.css" with { type: "text" };
+import topicHeader from "../patterns/TopicHeader/TopicHeader.css" with { type: "text" };
 import verdictMark from "../patterns/VerdictMark/VerdictMark.css" with { type: "text" };
 import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type: "text" };
 import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
 import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
 import button from "../primitives/Button/Button.css" with { type: "text" };
+import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
 import filters from "../primitives/Filters/Filters.css" with { type: "text" };
 import notice from "../primitives/Notice/Notice.css" with { type: "text" };
 import searchEntry from "../primitives/SearchEntry/SearchEntry.css" with { type: "text" };
@@ -55,8 +57,9 @@ export const FONTS = "/fonts";
 /** Every `.css` file of the package, with its path under `src` and its layer, in layer order. */
 export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] = [
   { path: "styles/base.css", layer: "base", text: base },
-  // Button first: SearchEntry builds on its classes and overrides them.
+  // Button first: CopyLink and SearchEntry build on its classes and override them.
   { path: "primitives/Button/Button.css", layer: "primitives", text: button },
+  { path: "primitives/CopyLink/CopyLink.css", layer: "primitives", text: copyLink },
   { path: "primitives/Filters/Filters.css", layer: "primitives", text: filters },
   { path: "primitives/Notice/Notice.css", layer: "primitives", text: notice },
   { path: "primitives/SearchEntry/SearchEntry.css", layer: "primitives", text: searchEntry },
@@ -78,6 +81,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/TicketStub/TicketStub.css", layer: "patterns", text: ticketStub },
   { path: "patterns/TicketStubs/TicketStubs.css", layer: "patterns", text: ticketStubs },
   { path: "patterns/TideTable/TideTable.css", layer: "patterns", text: tideTable },
+  { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
   { path: "patterns/VerdictMark/VerdictMark.css", layer: "patterns", text: verdictMark },
   { path: "patterns/VerdictMarks/VerdictMarks.css", layer: "patterns", text: verdictMarks },
   { path: "patterns/VerdictSteps/VerdictSteps.css", layer: "patterns", text: verdictSteps },

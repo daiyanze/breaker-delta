@@ -316,6 +316,30 @@ export const PAGE_HERO = {
 } as const;
 
 /**
+ * The top of the topic page (#125), from boards 03 (`Topic2.dc.html`) and 04
+ * (`Topic2Mobile.dc.html`): no token's usage names these roles. Board 03
+ * sets the headline at `clamp(44px, 6.2vw, 96px)` (the 96px is the
+ * `headline-lead` style's own size), board 04 at 46px. `numberPhone` is the
+ * wave number on phones; on desktop it is `wave-number`, whose usage names
+ * the topic page (board 03 draws 148px). `cellSize`, `cellWeight` and
+ * `cellLine` are the first line of a strip cell on desktop. `dot` and `ring`
+ * are the dots that count sources ("信息带里仍用小圆点表示数量", the
+ * SourceTile README): `.pip,.ring{width:11px…}`, `.ring{border:2px…}`.
+ * `tokens.test.ts` checks that the boards still say so.
+ */
+export const TOPIC = {
+  titleMin: "44px",
+  titleFluid: "6.2vw",
+  titlePhone: "46px",
+  numberPhone: "108px",
+  cellSize: "26px",
+  cellWeight: "800",
+  cellLine: "1.1",
+  dot: "11px",
+  ring: "2px",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,
