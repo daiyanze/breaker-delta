@@ -45,15 +45,16 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   verdicts yet." and the band says "The first test comes due on Nov 26.";
   it is never blank. In a browser at 1440 the link sits under the note in
   the rail; at 390 the stubs are one column and the link follows them.
-- The Classifieds (#124), last before the footer: on `busy` a box per
-  echo of the edition's `classifieds.items` (11), each `<a
-  class="ClassifiedAd">` to the echo's URL with a source icon, the source
-  and the time ("Hacker News front page and Show HN, 13:42"), the source's
-  own title and "Seeks a second source."; the second box on `sun`, the
-  fourth inverted, the last a dashed "Your source here." to `/about#own`.
+- The Classifieds (#124), last before the footer: on `busy` 12 boxes
+  (`<a class="ClassifiedAd">`), one for each of the edition's 11
+  `classifieds.items` and the site's own ad last. An echo's box goes to its
+  URL and has a source icon, the source and the time ("Hacker News front
+  page and Show HN, 13:42"), the source's own title and "Seeks a second
+  source."; the second box is on `sun` and the fourth inverted, each with
+  its own line; the last is a dashed "Your source here." to `/about#own`.
   In the rail the note, "Read all 214 echoes" to `/echoes` (that page
   comes with #135) and a message in a bottle. On `/zh/` and `/ja/` the
-  titles are the same, the rest is in that language. `?set=quiet`: 6 boxes
+  titles are the same, the rest is in that language. `?set=quiet`: 7 boxes (6 echoes and the own ad)
   and "Read all 16 echoes". In a browser: three columns at 1440, two at
   1100, 960, 600 and 390, one at 320, no horizontal scrollbar; below 960
   the bottle is right of the name and the link follows the boxes; the

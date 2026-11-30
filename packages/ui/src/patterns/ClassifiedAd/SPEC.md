@@ -23,7 +23,8 @@ the source's name and time, the source's own title and one line. Used by
   `clip-headline`, 24px at weight 600, which `tokens.json` names for
   classifieds (board 01 and the preview: 20px, the inverse one 22 and 21px
   at 700), and every title has its line height (the boards set the filled
-  ones tighter). The padding is `space-3` and, at the sides on desktop,
+  ones tighter). On phones the inverse title is the plain one's 18px at
+  weight 600 (board 02: 19px at 700). The padding is `space-3` and, at the sides on desktop,
   `space-4` (board 01: 14px and 16px).
 - A hovered plain or `own` box turns `blue`, as the boards' links do; a
   filled box underlines its title instead.
