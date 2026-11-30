@@ -36,10 +36,10 @@ const KNOTS = [
 
 type Text = (hour: number, what: string, formed?: boolean) => LifeEvent;
 const words =
-  (month: string, day: (d: number) => string, time: (day: string, clock: string) => string): Text =>
+  (day: (month: number, d: number) => string, time: (day: string, clock: string) => string): Text =>
   (hour, what, formed) => {
     const local = new Date(START + (hour + 9) * HOUR);
-    const d = `${month}${day(local.getUTCDate())}`;
+    const d = day(local.getUTCMonth() + 1, local.getUTCDate());
     const clock = local.toISOString().slice(11, 16);
     return {
       at: iso(hour),
@@ -49,10 +49,12 @@ const words =
       ...(formed === true ? { formed: true } : {}),
     };
   };
-const en = words("Nov\u00a0", String, (d, c) => `${d}, ${c}`);
+const en = words(
+  (m, d) => `${m === 12 ? "Dec" : "Nov"}\u00a0${d}`,
+  (d, c) => `${d}, ${c}`,
+);
 const zh = words(
-  "11月",
-  (d) => `${d}日`,
+  (m, d) => `${m}月${d}日`,
   (d, c) => `${d} ${c}`,
 );
 

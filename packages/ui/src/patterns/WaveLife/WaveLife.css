@@ -316,6 +316,13 @@
     gap: 0 var(--space-3);
     padding-block: var(--space-2);
     border-top: var(--rule-thin) solid var(--hair);
+
+    /* Clipped with the list, so one over the other: no row's box leaves the section. */
+    @media (min-width: 960px) {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
   }
 
   .WaveLife-time {

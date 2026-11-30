@@ -43,8 +43,7 @@ page (default light, English); the links at its top go to the other five.
   none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
   `WaveField (patterns): default, waiting, empty, long, zh, ja`, `WaveLife
   (patterns): default, formed, one, no-events, flat, crowded, long, zh, ja`.
-  After it,
-  the saved file has one section per component with one
+  After it, the saved file has one section per component with one
   `data-shot="<Name>/<state>"` element per state; its `<html>` is `<html
   lang="en" data-theme="light">`.
 - `get "/_catalog?theme=dark&lang=ja"`: the same, with the page's own

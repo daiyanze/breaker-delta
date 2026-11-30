@@ -52,6 +52,10 @@ describe("on phones the moments are a list under the chart", () => {
     expect(value(".WaveLife-list", "clip-path", WIDE)).toBe(normalize("inset(50%)"));
     expect(value(".WaveLife-list", "display", WIDE)).toBeUndefined();
     expect(value(".WaveLife-list", "visibility", WIDE)).toBeUndefined();
+    // Its rows lie one over the other: however many, none is laid out past the section.
+    expect(value(".WaveLife-item", "position", WIDE)).toBe("absolute");
+    expect(value(".WaveLife-item", "inset", WIDE)).toBe("0");
+    expect(value(".WaveLife-item", "position")).toBeUndefined();
   });
 });
 
