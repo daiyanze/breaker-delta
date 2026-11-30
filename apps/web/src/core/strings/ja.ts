@@ -58,6 +58,31 @@ export const ja: Table = {
   "mark.undetermined": "判定不能",
   "mark.under_review": "検証中",
   "mark.waiting": "期限前",
+  "ledger.name": "台帳",
+  "ledger.note":
+    "各行の検証文は、波になった時刻に固定された原文です。要約を書き直しても変わりません。",
+  "ledger.none": "いまここに載せる検証はありません。",
+  "ledger.since": "{date}から波",
+  "ledger.waiting": "期限前",
+  "ledger.proposed": "モデルは「{outcome}」を提案しています。人の確定を待っています。",
+  "ledger.noProposal": "判定はまだ提案されていません。",
+  "ledger.earlier": "以前の判定：",
+  "ledger.earlier.outcome": "{outcome}。",
+  "ledger.showFewer": "折りたたむ",
+  "overdue.name": "期限超過",
+  "overdue.notYet":
+    "まだ期限の来た検証はありません。期限と猶予期間を過ぎても確定していない判定は、ここに公開します。",
+  "overdue.none":
+    "期限を超過した検証はありません。期限と猶予期間を過ぎても確定していない判定は、ここに公開します。",
+  "writers.name": "要約の書き手別",
+  "writers.note":
+    "要約は複数のモデルが書きます。弱いものが強いものの陰に隠れないよう、別々に採点します。",
+  "writers.none":
+    "どの要約にも書き手を記録しています。判定が出ると、書き手ごとの的中率をここに示します。",
+  "writers.detail.one": "、要約 {count} 件、{held}",
+  "writers.detail.other": "、要約 {count} 件、{held}",
+  "writers.held": "的中率 {rate}",
+  "writers.noRate": "的中率はまだありません",
   "record.steps.name": "判定ができるまで",
   "record.steps.art": "スタンプ台の横に置かれたゴム印",
   "record.steps.1":

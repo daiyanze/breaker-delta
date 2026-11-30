@@ -1,0 +1,48 @@
+/*
+ * "By summary writer" (#131, boards 06 to 08): a line of text per writer
+ * over a bar, `ink` on `hair`, as long as its rate. A long model name wraps
+ * anywhere rather than widen the page. The markup is `WriterScores.tsx`.
+ */
+@layer patterns {
+  .WriterScores-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: var(--ledger-writers);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .WriterScores-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .WriterScores-text {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .WriterScores-bar {
+    display: block;
+    width: 100%;
+    height: var(--ledger-bar);
+  }
+
+  .WriterScores-track {
+    fill: var(--hair);
+  }
+
+  .WriterScores-rate {
+    fill: var(--ink);
+  }
+
+  .WriterScores-empty {
+    margin: 0;
+    max-width: var(--page-hero-measure);
+    font-size: var(--ledger-empty);
+  }
+}

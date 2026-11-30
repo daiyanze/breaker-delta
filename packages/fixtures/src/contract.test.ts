@@ -263,6 +263,16 @@ describe("rules that hold in every set", () => {
       expect(meta.runIntervalMinutes).toBe(settings.runIntervalMinutes);
     });
 
+    test(`${name}: the ledger has one row per registered prediction, oldest first (#131)`, () => {
+      const record = TrackRecordSchema.parse(set.trackRecord);
+      const ids = record.ledger.map((row) => row.prediction.id);
+      expect(ids).toEqual(record.marks.map((m) => m.predictionId));
+      expect(ids).toHaveLength(record.registered);
+      const formed = record.ledger.map((row) => Date.parse(row.formedAt));
+      expect(formed).toEqual([...formed].sort((a, b) => a - b));
+      for (const row of record.overdue) expect(record.ledger).toContainEqual(row);
+    });
+
     test(`${name}: share card keys match their cards`, () => {
       for (const [key, raw] of Object.entries(set.shareCards)) {
         const card = ShareCardDataSchema.parse(raw);

@@ -25,8 +25,9 @@ page (default light, English); the links at its top go to the other five.
   default, formed, fading, tallest, long, zh, ja`, `Index (patterns):
   default, open, quiet, long, zh, ja`, `IndexRow (patterns): default, new,
   down, level, long, zh, ja`, `LanguageMenu (patterns): default, open, long,
-  zh, ja`, `Masthead (patterns): default, current, open, tools, long, zh,
-  ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
+  zh, ja`, `Ledger (patterns): default, folded, open, revised, overdue,
+  empty, long, zh, ja`, `Masthead (patterns): default, current, open, tools,
+  long, zh, ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
   long-zh, long-ja`, `RecordHero (patterns): default, none, long, zh, ja`,
   `SourceTile (patterns): solid, outline, account, search, mail, code,
   favicon, favicon-solid, favicon-failed, small, long, zh, ja`, `Footer
@@ -37,7 +38,8 @@ page (default light, English); the links at its top go to the other five.
   late, long, zh, ja`, `VerdictMark (patterns): hit, partial, miss,
   undetermined, under_review, waiting`, `VerdictMarks (patterns): default,
   none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
-  `WaveField (patterns): default, waiting, empty, long, zh, ja`. After it,
+  `WaveField (patterns): default, waiting, empty, long, zh, ja`,
+  `WriterScores (patterns): default, ends, empty, long, zh, ja`. After it,
   the saved file has one section per component with one
   `data-shot="<Name>/<state>"` element per state; its `<html>` is `<html
   lang="en" data-theme="light">`.
