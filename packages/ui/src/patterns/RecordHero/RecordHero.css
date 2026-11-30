@@ -1,0 +1,120 @@
+/*
+ * The track record's header (#130, boards 06 to 08): the heading and its
+ * note beside the score, bottoms aligned, one above the other when both do
+ * not fit (the boards' `flex-wrap`). The heading and its note are the
+ * PageHero README's (`--page-hero-*`); the score and the sentence in its
+ * place are the boards' (`--record-*`), in `ink`: the design system keeps
+ * `red` for new waves and the lead's height. Chinese and Japanese take the
+ * design system's heading line height and no tracking. The markup is
+ * `RecordHero.tsx`.
+ */
+@layer patterns {
+  .RecordHero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-5) var(--space-8);
+    padding-block: var(--space-6);
+
+    @media (min-width: 960px) {
+      padding-block: var(--space-7);
+    }
+  }
+
+  .RecordHero-lead,
+  .RecordHero-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .RecordHero-lead {
+    flex: 1 1 var(--record-lead-basis);
+  }
+
+  .RecordHero-side {
+    flex: 1 1 var(--record-side-basis);
+  }
+
+  .RecordHero-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--page-hero-title-phone);
+    line-height: var(--page-hero-title-line);
+    font-weight: var(--page-hero-title-weight);
+    letter-spacing: var(--page-hero-title-tracking);
+
+    @media (min-width: 960px) {
+      font-size: clamp(
+        var(--page-hero-title-min),
+        var(--page-hero-title-fluid),
+        var(--page-hero-title-max)
+      );
+    }
+
+    &:lang(zh),
+    &:lang(ja) {
+      line-height: var(--cjk-title-line);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .RecordHero-note {
+    margin: 0;
+    max-width: var(--page-hero-measure);
+    font-size: var(--page-hero-text-phone);
+    line-height: var(--page-hero-text-line);
+    color: var(--ink-2);
+
+    @media (min-width: 960px) {
+      font-size: var(--page-hero-text-size);
+    }
+  }
+
+  .RecordHero-score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+  }
+
+  .RecordHero-value {
+    font-family: var(--font-display);
+    font-size: var(--record-phone-score);
+    line-height: var(--type-wave-number-line);
+    font-weight: var(--type-wave-number-weight);
+    letter-spacing: var(--type-wave-number-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--record-score);
+    }
+  }
+
+  .RecordHero-label {
+    max-width: var(--record-label-width);
+    font-weight: bold;
+  }
+
+  .RecordHero-none {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--record-none);
+    line-height: var(--record-none-line);
+    font-weight: var(--type-headline-lead-weight);
+    letter-spacing: var(--type-headline-lead-tracking);
+
+    &:lang(zh),
+    &:lang(ja) {
+      line-height: var(--cjk-title-line);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .RecordHero-detail {
+    margin: 0;
+    max-width: var(--page-hero-measure);
+    color: var(--ink-2);
+  }
+}

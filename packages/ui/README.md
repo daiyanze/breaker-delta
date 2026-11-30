@@ -75,9 +75,10 @@ under no rule and fails `check-deps`.
   the index) in the right rail, the name read out but not shown.
   `highlight` puts the name on `sun` (`.Band-mark`); `link` ends the band
   with one link (`.Band-link`, the section `data-link`), under the note on
-  desktop and after the content on phones (#123); `art` is its one
-  illustration (`.Band-art`, the section `data-art`), right of the name on
-  phones and last in the rail's column on desktop (#124).
+  desktop and after the content on phones (#123). `art` is the rail's one
+  drawing (the rail `data-art`, `.Band-heading` around the name): under
+  the name on desktop, at its right on phones (#130); with a
+  `link` too, under the link on desktop (#124).
 - `ClassifiedAd` (`patterns/ClassifiedAd`, #124): one classified, a framed
   box that is one link: the small source tile with the source's name and
   time, the source's own title, one line. `variant` `plain`, `sun`,
@@ -201,6 +202,20 @@ under no rule and fails `check-deps`.
   values the design gives only in prose are `STAMP`, `STUB` and `MARK` in
   `supplement.ts`. `SPEC.md` in each folder.
 
+- `RecordHero`, `WaveField` and `VerdictSteps` (`patterns`, boards 06 to
+  08, #130): the track record's overview. The header with the overall
+  score, or a sentence in its place while there is none; "Every wave so
+  far", the `VerdictMarks` as a field under a heavy rule; and "How a
+  verdict is made", numbered steps in a `Band` whose drawing is a rubber
+  stamp that bobs when motion is allowed. Finished text, no island. The
+  header's values are `PAGE_HERO`, the rest `RECORD` in `supplement.ts`
+  (`--page-hero-*`, `--record-*`); Chinese and Japanese headings take
+  `--cjk-title-*`. Classes `.RecordHero`, `-lead`, `-title`, `-note`,
+  `-side`, `-score`, `-value`, `-label`, `-none`, `-detail`; `.WaveField`,
+  `-text`, `-name`, `-note`, `-marks`, `-empty`; `.VerdictSteps`, `-step`,
+  `-number`, `-text`, `-art`, `-stamp`, `-blue`, `-solid`, `-red`,
+  `-paper`, `-line`. `SPEC.md` in each folder.
+
 ## `@bd/ui/styles` and `@bd/ui/build`
 
 - CSS is plain `.css` files, each written inside its cascade layer
@@ -245,13 +260,16 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   sizes, the footer's timings, angles, beam opacity and link weight, the
   index's values and phone row count, the tide table's height, surface and
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
-  notice's ripple rule and cycle, the classifieds' values, the page header's sizes and columns, the illustration line width, the CJK
-  weight in place of italic), each with the text it comes from. No other
+  notice's ripple rule and cycle, the classifieds' values, the page
+  header's sizes and columns, the illustration line width, the track
+  record's sizes, the CJK weight in place of italic and heading line), each
+  with the text it comes from. No other
   file holds a design value. All but the breakpoint, the index's row count
   and the ripple's numbers are also CSS variables: `--phone-*`,
   `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--classified-*`, `--masthead-*`, `--page-hero-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-emphasis-weight`.
+  `--tide-*`, `--classified-*`, `--masthead-*`, `--page-hero-*`,
+  `--record-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

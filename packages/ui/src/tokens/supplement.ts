@@ -379,11 +379,58 @@ export const ILLUSTRATION = {
 } as const;
 
 /**
+ * The track record's overview (#130), as boards 06 (`Record2`), 07
+ * (`Record2Done`) and 08 (`Record2Mobile`) draw it; the type scale has no
+ * style for these roles. `tokens.test.ts` checks that the boards still say
+ * so.
+ *
+ * - `leadBasis`, `sideBasis`: the width the header's two parts start from
+ *   (`flex: 1 1 480px`, `1 1 380px`).
+ * - `score`, `phoneScore`: the rate's size (148px, 96px on board 08).
+ * - `none`, `noneLine`: the sentence in its place (56px, line 1).
+ * - `fieldName`, `fieldNameLine`, `fieldNameWeight`: "Every wave so far"
+ *   (26px, 800, 1.1). `fieldText`, `fieldMarks`: its two parts' widths.
+ * - `stepNumber`, `stepNumberLine`, `stepText`: a step's number (44px, 0.9)
+ *   and text (19px).
+ * - `art`, `phoneArt`: the rubber stamp's width (200px, 120px on board 08).
+ * - `bob`, `bobRise`, `bobPitch`: its motion (`.boat`, `@keyframes bob`).
+ *
+ * Agent's choice (#130): `labelWidth`, the label's width beside the rate,
+ * so that it breaks as board 07's `<br>` does in English and stays beside
+ * the rate on phones and at 1024 (`styles/record.test.ts` lists where).
+ */
+export const RECORD = {
+  leadBasis: "480px",
+  sideBasis: "380px",
+  score: "148px",
+  phoneScore: "96px",
+  labelWidth: "9em",
+  none: "56px",
+  noneLine: "1",
+  fieldName: "26px",
+  fieldNameLine: "1.1",
+  fieldNameWeight: "800",
+  fieldText: "260px",
+  fieldMarks: "320px",
+  stepNumber: "44px",
+  stepNumberLine: "0.9",
+  stepText: "19px",
+  art: "200px",
+  phoneArt: "120px",
+  bob: "4s",
+  bobRise: "6px",
+  bobPitch: "2deg",
+} as const;
+
+/**
  * Chinese and Japanese have no italic: design system README, `display`,
  * "英文用斜体的地方改用字重 500" (where English uses italic, weight 500
- * instead); board 35 says the same. `tokens.test.ts` checks that the README
- * still says so.
+ * instead); board 35 says the same. Their headings: "标题行高 1.16 到 1.3，
+ * 字距 0" (a line of 1.16 to 1.3, no tracking); the tightest of the range.
+ * `tokens.test.ts` checks that the README still says so.
  */
 export const CJK = {
   emphasisWeight: 500,
+  titleLine: 1.16,
+  titleTracking: 0,
 } as const;

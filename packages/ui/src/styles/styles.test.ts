@@ -288,35 +288,35 @@ describe("page width and band spacing (moved from apps/web layout.test.ts)", () 
     }
   });
 
-  test("a band's illustration (issue 124): right of the name on phones, last in the rail's column on desktop", () => {
+  // The `art` alone: `record.test.ts`, "a band's drawing".
+  test("a band's illustration with a link (issue 124): heading, link, illustration on desktop, nothing moved on phones", () => {
     const decl = (selector: string, wide: boolean) =>
-      Object.fromEntries(at(selector, wide).declarations);
-    expect(decl(".Band[data-art]", false)).toEqual({
-      "grid-template-columns": "minmax(0,1fr) auto",
-      "column-gap": "var(--space-3)",
-    });
-    expect(decl(".Band[data-art] > .Band-art", false)).toEqual({ "align-self": "end" });
-    for (const part of [".Band-body", ".Band-link"]) {
-      expect(decl(`.Band[data-art] > ${part}`, false)).toEqual({ "grid-column": "1 / -1" });
-    }
-    // The two columns of every other band.
-    expect(decl(".Band[data-art]", true)["grid-template-columns"]).toBe(
-      decl(".Band", true)["grid-template-columns"] as string,
-    );
-    expect(decl(".Band[data-art]", true)["column-gap"]).toBe(
-      decl(".Band", true)["column-gap"] as string,
-    );
-    expect(decl(".Band[data-art] > .Band-art", true)).toEqual({
+      Object.fromEntries(
+        rules
+          .filter(
+            (r) =>
+              r.layer === "patterns" &&
+              r.selector === selector &&
+              r.media.length === (wide ? 1 : 0),
+          )
+          .flatMap((r) => r.declarations),
+      );
+    const rail = ".Band[data-link] > .Band-rail[data-art]";
+    const band = ".Band[data-link]:has(> .Band-rail[data-art])";
+    expect(decl(rail, true)).toEqual({ display: "contents" });
+    expect(decl(`${rail} > .Band-heading`, true)).toEqual({ "grid-column": "1", "grid-row": "1" });
+    expect(decl(`${rail} > :not(.Band-heading)`, true)).toEqual({
       "grid-column": "1",
       "grid-row": "3",
       "align-self": "start",
     });
-    expect(decl(".Band[data-art] > .Band-body", true)).toEqual({
-      "grid-column": "2",
-      "grid-row": "1 / span 3",
-    });
-    expect(decl(".Band[data-art] > .Band-link", true)).toEqual({ "grid-column": "1" });
-    expect(decl(".Band[data-art] > .Band-rail", true)).toEqual({ position: "static" });
+    expect(decl(band, true)).toEqual({ "grid-template-rows": "auto auto 1fr" });
+    expect(decl(`${band} > .Band-body`, true)).toEqual({ "grid-row": "1 / span 3" });
+    // The link keeps its row, between the two (issue 123).
+    expect(decl(".Band-link", true)["grid-row"]).toBe("2");
+    for (const sel of [rail, `${rail} > .Band-heading`, `${rail} > :not(.Band-heading)`, band]) {
+      expect(decl(sel, false)).toEqual({});
+    }
   });
 
   test("a highlighted band name sits on sun, in on-sun text, on every line", () => {

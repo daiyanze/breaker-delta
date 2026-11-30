@@ -28,7 +28,7 @@ describe("the classifieds", () => {
   test("a band: the note, the bottle, a list of boxes, then the link", () => {
     const out = html(<Classifieds {...state("default")} />);
     expect(out).toStartWith(
-      '<section class="Band" aria-labelledby="band-classifieds" data-link data-art><div class="Band-rail"><h2 id="band-classifieds" class="Band-name">Classifieds</h2><p class="Band-note">Echoes with one source so far, each seeking a second.</p></div><div class="Band-art"><svg class="Classifieds-bottle" viewBox="0 0 260 160" role="img" aria-label="A message in a bottle floating on the sea">',
+      '<section class="Band" aria-labelledby="band-classifieds" data-link><div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-classifieds" class="Band-name">Classifieds</h2><p class="Band-note">Echoes with one source so far, each seeking a second.</p></div><svg class="Classifieds-bottle" viewBox="0 0 260 160" role="img" aria-label="A message in a bottle floating on the sea">',
     );
     expect(out).toContain(
       '<div class="Band-body"><div class="Classifieds"><ul class="Classifieds-list"><li class="Classifieds-item"><a class="ClassifiedAd"',

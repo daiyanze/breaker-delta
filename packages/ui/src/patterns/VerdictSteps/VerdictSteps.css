@@ -1,0 +1,109 @@
+/*
+ * "How a verdict is made" (#130, boards 06 to 08): the steps, a `hair` rule
+ * between two, each a large number and its text. The numbers are `ink`: the
+ * design system keeps `red` for new waves and the lead's height. The
+ * illustration is flat colour with `ink` outlines (design system
+ * "插画风格"); the stamp bobs as the boards' `.boat` does, and stands still
+ * under reduced motion. The rise is in the drawing's units, since a length
+ * in an SVG element's transform is in its user units. The markup is
+ * `VerdictSteps.tsx`.
+ */
+@layer patterns {
+  .VerdictSteps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .VerdictSteps-step {
+    display: flex;
+    gap: var(--space-5);
+    padding-block: var(--space-4);
+    border-bottom: var(--rule-thin) solid var(--hair);
+
+    &:first-child {
+      padding-top: 0;
+    }
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .VerdictSteps-number {
+    flex: none;
+    width: var(--record-step-number);
+    font-family: var(--font-display);
+    font-size: var(--record-step-number);
+    line-height: var(--record-step-number-line);
+    font-weight: var(--type-wave-number-weight);
+  }
+
+  .VerdictSteps-text {
+    min-width: 0;
+    font-size: var(--record-step-text);
+  }
+
+  .VerdictSteps-art {
+    display: block;
+    flex: none;
+    width: var(--record-phone-art);
+    height: auto;
+
+    @media (min-width: 960px) {
+      width: var(--record-art);
+      margin-top: var(--space-2);
+    }
+  }
+
+  .VerdictSteps-blue,
+  .VerdictSteps-solid,
+  .VerdictSteps-red,
+  .VerdictSteps-paper,
+  .VerdictSteps-line {
+    stroke: var(--ink);
+    stroke-width: var(--illustration-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .VerdictSteps-blue {
+    fill: var(--blue);
+  }
+
+  .VerdictSteps-solid {
+    fill: var(--solid);
+  }
+
+  .VerdictSteps-red {
+    fill: var(--red);
+  }
+
+  .VerdictSteps-paper {
+    fill: var(--paper);
+  }
+
+  .VerdictSteps-line {
+    fill: none;
+  }
+
+  .VerdictSteps-stamp {
+    transform-box: fill-box;
+    transform-origin: center;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: VerdictSteps-bob var(--record-bob) ease-in-out infinite;
+    }
+  }
+
+  @keyframes VerdictSteps-bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(calc(-1 * var(--record-bob-pitch)));
+    }
+
+    50% {
+      transform: translateY(var(--record-bob-rise)) rotate(var(--record-bob-pitch));
+    }
+  }
+}

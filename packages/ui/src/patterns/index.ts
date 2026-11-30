@@ -47,6 +47,7 @@ export {
 } from "./LanguageMenu/LanguageMenu.tsx";
 export { Masthead, type MastheadLink, type MastheadProps } from "./Masthead/Masthead.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
+export { RecordHero, type RecordHeroProps } from "./RecordHero/RecordHero.tsx";
 export {
   kindOf,
   SOURCE_KINDS,
@@ -65,3 +66,5 @@ export {
   type VerdictMarkProps,
 } from "./VerdictMark/VerdictMark.tsx";
 export { VerdictMarks, type VerdictMarksProps } from "./VerdictMarks/VerdictMarks.tsx";
+export { VerdictSteps, type VerdictStepsProps } from "./VerdictSteps/VerdictSteps.tsx";
+export { WaveField, type WaveFieldProps } from "./WaveField/WaveField.tsx";

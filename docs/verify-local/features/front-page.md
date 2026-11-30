@@ -40,8 +40,8 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   and the Classifieds: its name on `sun`, then on `busy` a ticket stub per test
   coming due ("Due Nov 26", "Day 7 of 14") and per recent verdict ("Hit",
   "Partial", "Confirmed Nov 19"), each linking to its topic, and the link
-  "Open the track record" to `/record` (`/zh/record`, `/ja/record`; that
-  page comes with #130). On `quiet`, with no stub, the note ends "No
+  "Open the track record" to `/record` (`/zh/record`, `/ja/record`;
+  `record.md`). On `quiet`, with no stub, the note ends "No
   verdicts yet." and the band says "The first test comes due on Nov 26.";
   it is never blank. In a browser at 1440 the link sits under the note in
   the rail; at 390 the stubs are one column and the link follows them.
@@ -66,7 +66,7 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
 - `get "/ja/?set=quiet"` (English only): redirected to `/?set=quiet`,
   `lang="en"`.
 - `get "/?set=nope"`: 404 "unknown fixture set". Any path other than `/`
-  (and its language versions, `languages.md`), `/health`, `/_catalog`
+  and `/record` (and their language versions, `languages.md`), `/health`, `/_catalog`
   (`catalog.md`) and the files under `/fonts/`, `/icons/` and `/client/`:
   404.
 - `get /client/ui.css`: 200 `text/css`, starting with

@@ -80,19 +80,32 @@ describe("band markup", () => {
     );
   });
 
-  test("the illustration follows the rail, before the content, and marks the band, issue 124", () => {
+  test("a drawing follows the heading in the rail, which is marked, issue 130", () => {
     const html = renderToString(
-      <Band id="a" name="A" link={{ href: "/x", text: "More" }} art={<em>art</em>}>
+      <Band id="a" name="A" note="N" art={<svg viewBox="0 0 1 1" />}>
+        <p>x</p>
+      </Band>,
+    );
+    expect(html).toContain(
+      '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-a" class="Band-name">A</h2><p class="Band-note">N</p></div><svg viewBox="0 0 1 1"></svg></div><div class="Band-body">',
+    );
+    const plain = renderToString(<Band id="a" name="A" />);
+    expect(plain).not.toContain("data-art");
+    expect(plain).not.toContain("Band-heading");
+  });
+
+  test("with a link too, the same rail, and the link after the content, issue 124", () => {
+    const html = renderToString(
+      <Band id="a" name="A" link={{ href: "/x", text: "More" }} art={<svg viewBox="0 0 1 1" />}>
         <p>x</p>
       </Band>,
     );
     expect(html).toBe(
-      '<section class="Band" aria-labelledby="band-a" data-link data-art>' +
-        '<div class="Band-rail"><h2 id="band-a" class="Band-name">A</h2></div>' +
-        '<div class="Band-art"><em>art</em></div><div class="Band-body"><p>x</p></div>' +
+      '<section class="Band" aria-labelledby="band-a" data-link>' +
+        '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-a" class="Band-name">A</h2></div>' +
+        '<svg viewBox="0 0 1 1"></svg></div><div class="Band-body"><p>x</p></div>' +
         '<a class="Band-link" href="/x">More</a></section>',
     );
-    expect(renderToString(<Band id="a" name="A" />)).not.toContain("-art");
   });
 
   test("no aside, no right rail", () => {
