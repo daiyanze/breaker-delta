@@ -35,6 +35,7 @@ export {
   type LanguageMenuProps,
 } from "./LanguageMenu/LanguageMenu.tsx";
 export { Masthead, type MastheadLink, type MastheadProps } from "./Masthead/Masthead.tsx";
+export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
 export {
   kindOf,
   SOURCE_KINDS,

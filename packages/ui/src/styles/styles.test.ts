@@ -645,6 +645,108 @@ describe("the CSS reader", () => {
   });
 });
 
+// #133: the list pages' header. Its markup: `patterns/PageHero/PageHero.test.tsx`.
+describe("the page header (issue 133)", () => {
+  const own = rules.filter((r) => r.selector.startsWith(".PageHero"));
+  const desktop = [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)];
+  const decl = (selector: string, media: string[] = []) =>
+    Object.fromEntries(
+      own.find((r) => r.selector === selector && r.media.join() === media.join())?.declarations ??
+        [],
+    );
+
+  test("the title and the text wrap onto two rows when both columns do not fit", () => {
+    expect(decl(".PageHero-head")).toMatchObject({
+      display: "flex",
+      "flex-wrap": "wrap",
+      "align-items": "flex-end",
+    });
+    expect(decl(".PageHero-title").flex).toBe("1 1 var(--page-hero-title-column)");
+    expect(decl(".PageHero-text").flex).toBe("1 1 var(--page-hero-text-column)");
+  });
+
+  // Review of #305: `min-width: 0` on the title broke a word on desktop
+  // instead of stacking the two.
+  test("a wide title word stacks the two; neither column can push the page wider", () => {
+    expect(decl(".PageHero-title")).toMatchObject({ "min-width": "auto", "max-width": "100%" });
+    expect(decl(".PageHero-text")["min-width"]).toBe("0");
+    const body = rules.find((r) => r.selector === "body");
+    expect(cssValue(body ?? { declarations: [] }, "overflow-wrap")).toBe("break-word");
+    for (const r of own) {
+      for (const [p] of r.declarations) {
+        expect({ selector: r.selector, p, fixed: /^(width|white-space)$/.test(p) }).toEqual({
+          selector: r.selector,
+          p,
+          fixed: false,
+        });
+      }
+    }
+  });
+
+  test("the gaps and the padding: between the two parts, above the filters, around the header", () => {
+    expect(decl(".PageHero-head").gap).toBe("var(--space-4) var(--space-8)");
+    expect(decl(".PageHero")).toMatchObject({
+      gap: "var(--space-5)",
+      "padding-block": "var(--space-5)",
+    });
+    expect(decl(".PageHero", desktop)).toEqual({
+      gap: "var(--space-6)",
+      "padding-block": "var(--space-7) var(--space-6)",
+    });
+  });
+
+  test("the phone sizes first, the desktop ones from the breakpoint, the text in ink-2", () => {
+    expect(decl(".PageHero-title")["font-size"]).toBe("var(--page-hero-title-phone)");
+    expect(decl(".PageHero-title", desktop)["font-size"]).toBe(
+      normalize(
+        "clamp(var(--page-hero-title-min), var(--page-hero-title-fluid), var(--page-hero-title-max))",
+      ),
+    );
+    expect(decl(".PageHero-text")).toMatchObject({
+      color: "var(--ink-2)",
+      "font-size": "var(--page-hero-text-phone)",
+      "max-width": "var(--page-hero-measure)",
+    });
+    expect(decl(".PageHero-text", desktop)["font-size"]).toBe("var(--page-hero-text-size)");
+  });
+
+  test("a Chinese or Japanese title has the CJK line height and no tracking", () => {
+    const cjk = own.filter((r) => r.selector.includes(":lang("));
+    expect(cjk.map((r) => r.selector)).toEqual([
+      ".PageHero-title:lang(zh), .PageHero-title:lang(ja)",
+    ]);
+    for (const r of cjk) {
+      expect(r.declarations).toEqual([
+        ["line-height", "var(--page-hero-cjk-title-line)"],
+        ["letter-spacing", "var(--page-hero-cjk-title-tracking)"],
+      ]);
+    }
+  });
+
+  // L31: a design value is a token, whatever its unit.
+  test("its CSS holds no length, weight or line height of its own", () => {
+    const text = CSS_FILES.find((f) => f.path === "patterns/PageHero/PageHero.css")?.text ?? "";
+    const code = text
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replaceAll(`(min-width: ${TWO_COLUMNS_FROM})`, "")
+      // The whole of its container: a limit, not a design value.
+      .replaceAll("max-width: 100%;", "");
+    const literals = (s: string) =>
+      [
+        ...s.matchAll(
+          /(?<![\w-])-?\d*\.?\d+(?:px|rem|em|vw|vh|%)|(?:font-weight|line-height|letter-spacing):\s*-?[\d.]+/g,
+        ),
+      ].map((m) => m[0]);
+    expect(code).toContain("var(--page-hero-measure)");
+    expect(literals(code)).toEqual([]);
+    expect(literals(".x { width: 30em; font-size: 7.6vw; line-height: 0.92 }")).toEqual([
+      "30em",
+      "7.6vw",
+      "line-height: 0.92",
+    ]);
+  });
+});
+
 // #111: the footer's motion and its phone crop, in the view box's units
 // (1440 × 510, from x = 0). The drawing's geometry: `Footer.test.tsx`.
 describe("the footer", () => {

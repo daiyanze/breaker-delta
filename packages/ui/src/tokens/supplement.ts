@@ -279,6 +279,43 @@ export const INDEX = {
 export const INDEX_PHONE_ROWS = 8;
 
 /**
+ * The list pages' header (#133, `design/system/components/PageHero/README.md`).
+ * `tokens.test.ts` checks each against its text.
+ *
+ * From the README:
+ * - `titleMin`, `titleFluid`, `titleMax`, `titlePhone`, `titleWeight`: "标题用
+ *   `display`，桌面 clamp(56px, 7.6vw, 116px)，手机 52px，字重 900".
+ * - `textSize`, `textPhone`, `measure`: "说明 22px（手机 19px），用 `ink-2`，
+ *   最宽 30em".
+ *
+ * From the design system README, "中文和日文页面": `cjkTitleLine`,
+ * `cjkTitleTracking`: "标题行高 1.16 到 1.3，字距 0" (the lower end, for the
+ * largest heading of a page).
+ *
+ * Not in either README, from boards 11 to 16, which agree on them (agent's
+ * choice to take them as drawn): `titleLine`, `titleTracking` and `textLine`
+ * (the component's preview has the same), and `titleColumn` and
+ * `textColumn`, the widths under which the two parts stack.
+ */
+export const PAGE_HERO = {
+  titleMin: "56px",
+  titleFluid: "7.6vw",
+  titleMax: "116px",
+  titlePhone: "52px",
+  titleWeight: "900",
+  titleLine: "0.92",
+  titleTracking: "-0.035em",
+  titleColumn: "480px",
+  textSize: "22px",
+  textPhone: "19px",
+  textLine: "1.5",
+  textColumn: "380px",
+  measure: "30em",
+  cjkTitleLine: "1.16",
+  cjkTitleTracking: "0",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,
