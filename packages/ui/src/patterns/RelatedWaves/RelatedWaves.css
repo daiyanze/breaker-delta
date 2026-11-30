@@ -84,6 +84,7 @@
 
     line-height: var(--type-headline-2-line);
     font-weight: var(--type-headline-2-weight);
+    letter-spacing: var(--type-headline-2-tracking);
     text-wrap: pretty;
 
     @media (min-width: 960px) {
@@ -94,6 +95,12 @@
       font-weight: var(--type-headline-3-weight);
       letter-spacing: var(--type-headline-3-tracking);
       text-wrap: balance;
+    }
+
+    /* The title's language is on its link: Chinese and Japanese take no tracking. */
+    & > :lang(zh),
+    & > :lang(ja) {
+      letter-spacing: var(--cjk-title-tracking);
     }
   }
 

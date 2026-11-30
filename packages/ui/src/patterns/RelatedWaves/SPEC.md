@@ -24,7 +24,8 @@ wave to show.
   desktop the third tier's `17 + height ÷ 200 × 13` (29, 28 and 26px;
   board: 34, 32, 28): the second tier's would be 44px, too large for a
   column that starts at 240px. Weight, line and tracking are
-  the tier's own style.
+  the tier's own style, except that a Chinese or Japanese headline has no
+  tracking at either width (the design system README, "字距 0").
 - Columns from the two-column breakpoint, each at least 240px and wrapping
   (board 03). The gap between them is `space-6` (board: 40px), so that
   three fit beside the rail, and other gaps are the nearest spacing token.
@@ -45,7 +46,8 @@ wave to show.
 - `one`: a single wave with no change to tell.
 - `long`: five waves, so that they wrap, with a word wider than its column
   and heights in four digits.
-- `zh`, `ja`: each language's own text. The CJK type rules are #147's.
+- `zh`, `ja`: each language's own text. The CJK sizes and line heights
+  are #147's.
 
 ## Do not
 

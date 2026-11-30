@@ -75,6 +75,17 @@ describe("the related waves", () => {
     expect(value(title, "--headline-base", WIDE)).toBe("var(--headline-third-base)");
   });
 
+  test("a headline's tracking is its tier's style, and none in Chinese and Japanese", () => {
+    const title = ".RelatedWaves-title";
+    expect(value(title, "letter-spacing")).toBe("var(--type-headline-2-tracking)");
+    expect(value(title, "letter-spacing", WIDE)).toBe("var(--type-headline-3-tracking)");
+    for (const lang of ["zh", "ja"]) {
+      const rule = rules.find((r) => r.selector.includes(`${title} > :lang(${lang})`));
+      expect(rule?.media).toEqual([]);
+      expect(rule && cssValue(rule, "letter-spacing")).toBe("var(--cjk-title-tracking)");
+    }
+  });
+
   test("on phones only the first rule is heavy; from the breakpoint every one is", () => {
     const later = ".RelatedWaves-wave:not(:first-child)";
     expect(value(".RelatedWaves-wave", "border-top")).toBe(
