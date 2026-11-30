@@ -9,7 +9,8 @@
  * With `href` it is a link, for an action that goes to another page; without
  * it a `<button>`, `type="button"` unless it submits a form. Its text says
  * what happens ("Read all 214 echoes"), in the page's language: the page
- * passes finished text. Styles: `Button.css`.
+ * passes finished text. `onClick` is for an island that builds on it
+ * (`CopyLink`, #125). Styles: `Button.css`.
  */
 import type { ComponentChildren, VNode } from "preact";
 
@@ -22,7 +23,10 @@ interface ButtonCommon {
 }
 
 export type ButtonProps = ButtonCommon &
-  ({ href: string; type?: never } | { href?: never; type?: "button" | "submit" });
+  (
+    | { href: string; type?: never; onClick?: never }
+    | { href?: never; type?: "button" | "submit"; onClick?: () => void }
+  );
 
 export function Button(props: ButtonProps): VNode {
   const variant =
@@ -37,7 +41,7 @@ export function Button(props: ButtonProps): VNode {
     );
   }
   return (
-    <button type={props.type ?? "button"} class="Button" {...variant}>
+    <button type={props.type ?? "button"} class="Button" {...variant} onClick={props.onClick}>
       {props.children}
     </button>
   );

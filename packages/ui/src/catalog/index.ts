@@ -29,12 +29,14 @@ import stampStates from "../patterns/Stamp/Stamp.states.tsx";
 import ticketStubStates from "../patterns/TicketStub/TicketStub.states.tsx";
 import ticketStubsStates from "../patterns/TicketStubs/TicketStubs.states.tsx";
 import tideTableStates from "../patterns/TideTable/TideTable.states.tsx";
+import topicHeaderStates from "../patterns/TopicHeader/TopicHeader.states.tsx";
 import verdictMarkStates from "../patterns/VerdictMark/VerdictMark.states.tsx";
 import verdictMarksStates from "../patterns/VerdictMarks/VerdictMarks.states.tsx";
 import verdictStepsStates from "../patterns/VerdictSteps/VerdictSteps.states.tsx";
 import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
 import writerScoresStates from "../patterns/WriterScores/WriterScores.states.tsx";
 import buttonStates from "../primitives/Button/Button.states.tsx";
+import copyLinkStates from "../primitives/CopyLink/CopyLink.states.tsx";
 import filtersStates from "../primitives/Filters/Filters.states.tsx";
 import noticeStates from "../primitives/Notice/Notice.states.tsx";
 import searchEntryStates from "../primitives/SearchEntry/SearchEntry.states.tsx";
@@ -81,6 +83,7 @@ function entry<P>(name: string, layer: ComponentLayer, declared: States<P>): Cat
 /** Every component with its states, primitives first. */
 export const CATALOG: readonly CatalogEntry[] = [
   entry("Button", "primitives", buttonStates),
+  entry("CopyLink", "primitives", copyLinkStates),
   entry("Filters", "primitives", filtersStates),
   entry("Notice", "primitives", noticeStates),
   entry("SearchEntry", "primitives", searchEntryStates),
@@ -103,6 +106,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("TicketStub", "patterns", ticketStubStates),
   entry("TicketStubs", "patterns", ticketStubsStates),
   entry("TideTable", "patterns", tideTableStates),
+  entry("TopicHeader", "patterns", topicHeaderStates),
   entry("VerdictMark", "patterns", verdictMarkStates),
   entry("VerdictMarks", "patterns", verdictMarksStates),
   entry("VerdictSteps", "patterns", verdictStepsStates),
