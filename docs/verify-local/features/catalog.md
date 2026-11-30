@@ -42,7 +42,8 @@ page (default light, English); the links at its top go to the other five.
   many, long, zh, ja`, `VerdictMark (patterns): hit, partial, miss,
   undetermined, under_review, waiting`, `VerdictMarks (patterns): default,
   none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
-  `WaveField (patterns): default, waiting, empty, long, zh, ja`,
+  `WaveField (patterns): default, waiting, empty, long, zh, ja`, `WaveLife
+  (patterns): default, formed, one, no-events, flat, crowded, long, zh, ja`,
   `WriterScores (patterns): default, ends, empty, long, zh, ja`. After it,
   the saved file has one section per component with one
   `data-shot="<Name>/<state>"` element per state; its `<html>` is `<html
