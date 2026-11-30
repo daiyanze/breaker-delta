@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { TopicPage } from "@bd/contracts";
+import { lifeShare } from "@bd/ui/patterns";
 import { translator } from "../strings/index.ts";
 import { moments, waveLife } from "./life.ts";
 
@@ -183,7 +184,94 @@ describe("the ticks", () => {
     expect(labels(short)).toEqual(["18:10"]);
   });
 
-  test("however long the history, at most seven, inside the chart, and phones have every other", () => {
+  test("the day at its first instant where the clocks skip 00:00, each day once", () => {
+    const t = topic({ from: "2026-08-30T09:13:00Z", heights: Array(170).fill(5) });
+    expect(labels(t, "America/Santiago")).toEqual([
+      "Aug 31",
+      "Sep 1",
+      "Sep 2",
+      "Sep 3",
+      "Sep 4",
+      "Sep 5",
+      "Sep 6",
+    ]);
+    const ticks = life(t, { timeZone: "America/Santiago" }).ticks;
+    // Clocks go from 24:00 on the 5th to 01:00 on the 6th.
+    expect(ticks.at(-1)?.at).toBe("2026-09-06T04:00:00.000Z");
+    // An hourly axis names that day at 01:00, the first hour it has.
+    const short = topic({ from: "2026-09-05T20:00:00Z", heights: Array(20).fill(5) });
+    expect(labels(short, "America/Santiago")).toContain("Sep 6");
+  });
+
+  test("a day a time zone left out has no tick of its own", () => {
+    // Apia went from December 29 to December 31, 2011.
+    const t = topic({ from: "2011-12-28T00:00:00Z", heights: Array(120).fill(5) });
+    expect(labels(t, "Pacific/Apia")).toEqual(["Dec 28", "Dec 29", "Dec 31", "Jan 1", "Jan 2"]);
+  });
+
+  test("a wave of under two days that meets a new day shows phones its name", () => {
+    for (let hours = 13; hours <= 48; hours++) {
+      for (let start = 0; start < 24; start++) {
+        const from = at("2026-05-02T15:00:00Z", start);
+        const { ticks } = life(topic({ from, heights: Array(hours).fill(5) }));
+        const shown = ticks.filter((k) => k.phone).map((k) => plain(k.label));
+        const days = ticks.filter((k) => /May/.test(k.label));
+        if (days.length > 0) expect(shown.some((l) => l.startsWith("May"))).toBe(true);
+        // No day: the times are one day's, so none comes twice.
+        else expect(new Set(shown).size).toBe(shown.length);
+      }
+    }
+  });
+
+  // How wide a label can be: a digit, a Latin letter or a mark under 0.66 of
+  // the size, a Chinese or Japanese character its size (`m` and wider are
+  // not in a month's short name). Measured in Chromium: 101.5 of 108.
+  const wide = (label: string, size: number) =>
+    [...label].reduce(
+      (sum, c) => sum + (c === "\u200b" ? 0 : c.charCodeAt(0) > 0x2fff ? size : 0.66 * size),
+      0,
+    );
+
+  test("no label leaves the screen or meets another, from 280 and on a desk, in any language", () => {
+    const histories = [1, 2, 3, 5, 13, 24, 30, 47, 48, 49, 100, 165, 170, 336, 720, 1500, 4000];
+    histories.push(8700, 8759, 8760, 8761, 8762, 8800, 8900, 9000, 9500, 9900);
+    for (const hours of histories) {
+      for (const start of [0, 5, 14]) {
+        const from = at("2025-11-12T09:13:00Z", start);
+        const t = topic({ from, heights: Array(hours).fill(5) });
+        for (const lang of ["en", "zh", "ja"] as const) {
+          const { ticks, points } = life(t, { lang });
+          const span = {
+            from: Date.parse(points[0]?.at ?? ""),
+            to: Date.parse(points.at(-1)?.at ?? ""),
+          };
+          expect(ticks.some((k) => k.phone)).toBe(true);
+          expect(ticks.length).toBeLessThanOrEqual(hours > 8760 ? 5 : 7);
+          // Dates carry their year once one can come twice.
+          expect(ticks.every((k) => /\d{4}/.test(k.label))).toBe(hours > 8760);
+          // The screen, its gutter, the size of a label there, and the ticks it shows.
+          for (const [screen, gutter, size, all] of [
+            [280, 20, 13, false],
+            [320, 20, 13, false],
+            [959, 20, 13, false],
+            [960, 32, 15, true],
+          ] as const) {
+            let edge = 0;
+            for (const k of ticks.filter((tick) => all || tick.phone)) {
+              const x = gutter + lifeShare(Date.parse(k.at), span) * (screen - 2 * gutter);
+              const half = wide(k.label, size) / 2;
+              const where = { hours, start, lang, screen, label: k.label };
+              expect({ ...where, left: x - half >= edge }).toEqual({ ...where, left: true });
+              expect({ ...where, right: x + half <= screen }).toEqual({ ...where, right: true });
+              edge = x + half;
+            }
+          }
+        }
+      }
+    }
+  });
+
+  test("at most seven, inside the chart, however long", () => {
     for (const days of [2, 3, 7, 8, 14, 15, 30, 60, 100, 200, 364, 365, 800]) {
       const t = topic({ heights: Array(days + 1).fill(9), every: 24 });
       const { ticks } = life(t);
@@ -195,11 +283,17 @@ describe("the ticks", () => {
         expect(Date.parse(k.at)).toBeGreaterThanOrEqual(first);
         expect(Date.parse(k.at)).toBeLessThanOrEqual(last);
       }
-      const every = days >= 365 ? 3 : 2;
-      expect(ticks.map((k) => k.phone)).toEqual(ticks.map((_, i) => i % every === 0));
-      // Dates carry their year once one can come twice.
-      expect(/\d{4}$/.test(ticks[0]?.label ?? "")).toBe(days >= 365);
     }
+  });
+
+  test("a week shows phones every other day (board 04)", () => {
+    const { ticks } = life(topic({ heights: Array(165).fill(50) }));
+    expect(ticks.filter((k) => k.phone).map((k) => plain(k.label))).toEqual([
+      "Nov 13",
+      "Nov 15",
+      "Nov 17",
+      "Nov 19",
+    ]);
   });
 });
 

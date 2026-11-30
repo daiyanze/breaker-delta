@@ -203,7 +203,7 @@ export const ja: Table = {
   "life.note":
     "スキャンのたびに波高を測ります。新しいエコーがなければ波高は下がるので、上がり続けることはありません。",
   "life.day": "{month}{day}日",
-  "life.day.year": "{year}年{month}{day}日",
+  "life.day.year": "{year}年\u200b{month}{day}日",
   "life.time": "{day} {time}",
   "life.event.formed": "波になる",
   "life.event.peak": "満潮、{height}",

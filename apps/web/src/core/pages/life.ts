@@ -7,14 +7,22 @@
  * site's.
  */
 import type { TopicPage } from "@bd/contracts";
-import { type LifeEvent, type LifeTick, lifeSpan, type WaveLifeProps } from "@bd/ui/patterns";
+import {
+  type LifeEvent,
+  type LifeSpan,
+  type LifeTick,
+  lifeShare,
+  lifeSpan,
+  type WaveLifeProps,
+} from "@bd/ui/patterns";
 import type { Translate } from "../strings/index.ts";
 import { type LocalTime, localTime } from "./strip.tsx";
 
 type Topic = Pick<TopicPage, "history" | "formedAt" | "peak">;
 type Annotation = Topic["history"]["annotations"][number];
 
-const HOUR = 3_600_000;
+const MINUTE = 60_000;
+const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 /** From this span on a date can come twice, so dates carry their year. */
 const YEAR = 365 * DAY;
@@ -83,64 +91,113 @@ function event(a: Annotation, topic: Topic, words: Wording, t: Translate): LifeE
 
 const HOUR_STEPS = [1, 2, 3, 6, 12] as const;
 
-/** The instant a local day starts, `days` after the day of `local`. */
-function midnight(local: LocalTime, days: number, words: Wording): number {
-  const wall = Date.UTC(local.year, local.month - 1, local.day + days);
-  let at = wall;
-  // Twice: the first guess can be on the other side of a change of the clocks.
-  for (let i = 0; i < 2; i++) {
+/**
+ * Room for a tick's label on phones, as shares of the plot's width: how far
+ * apart two must be, and how far from either side. From a screen of 280,
+ * where the plot is 240: a day or a time at the label size is under 60 wide
+ * in every language, and may reach into the page's gutter; a date with its
+ * year is under 104.
+ */
+const PHONE_ROOM = { apart: 0.25, side: 0 };
+const PHONE_ROOM_YEAR = { apart: 0.46, side: 0.16 };
+
+interface Tick {
+  at: number;
+  label: string;
+  /** Its label is a day. */
+  day: boolean;
+}
+
+/** The first instant of a local day, `days` after the day of `local`: not 00:00 where the clocks skip it. */
+function dayStart(local: LocalTime, days: number, words: Wording): number {
+  const day = Date.UTC(local.year, local.month - 1, local.day + days);
+  const before = (at: number) => {
     const l = words.local(at);
-    at -= Date.UTC(l.year, l.month - 1, l.day, l.hour, l.minute) - wall;
+    return Date.UTC(l.year, l.month - 1, l.day) < day;
+  };
+  // Time zones are at most 14 hours ahead and 12 behind. To the minute.
+  let out = day - 15 * HOUR;
+  let on = day + 13 * HOUR;
+  while (on - out > MINUTE) {
+    const middle = out + Math.floor((on - out) / 2 / MINUTE) * MINUTE;
+    if (before(middle)) out = middle;
+    else on = middle;
   }
-  return at;
+  return on;
+}
+
+/** The whole local hours in the span, with the first one of each day marked. */
+function hourTicks(span: LifeSpan, max: number, words: Wording): Tick[] {
+  const { from, to } = span;
+  const start = words.local(from);
+  const hours: { at: number; local: LocalTime; first: boolean }[] = [];
+  for (let at = (Math.floor(from / MINUTE) - start.minute) * MINUTE; at <= to; at += HOUR) {
+    if (at < from) continue;
+    const local = words.local(at);
+    hours.push({ at, local, first: words.local(at - HOUR).day !== local.day });
+  }
+  for (const step of HOUR_STEPS) {
+    const some = hours.filter((h) => h.first || h.local.hour % step === 0);
+    if (some.length <= max && some.length > 0) {
+      return some.map(({ at, local, first }) => ({
+        at,
+        label: first ? words.dayOf(local) : words.clock(local),
+        day: first,
+      }));
+    }
+  }
+  return [{ at: from, label: words.clock(start), day: false }];
+}
+
+/** The days that start in the span, every one or every so many. */
+function dayTicks(span: LifeSpan, max: number, words: Wording): Tick[] {
+  const { from, to } = span;
+  const start = words.local(from);
+  const days = Math.floor((to - dayStart(start, 1, words) + 2 * HOUR) / DAY) + 1;
+  let step = 1;
+  while (Math.ceil(days / step) > max) step = step === 1 ? 2 : step === 2 ? 7 : step + 7;
+  const out: Tick[] = [];
+  for (let d = 1; ; d += step) {
+    const at = dayStart(start, d, words);
+    if (at > to) return out;
+    // A day a time zone left out starts when the next one does.
+    if (at !== out.at(-1)?.at) out.push({ at, label: words.dayOf(words.local(at)), day: true });
+  }
 }
 
 /**
- * The ticks between `from` and `to`: whole hours while at most `max` fit,
- * else days, each step the smallest that does. A day's tick is its first
- * instant in the site's time zone. On phones every other tick, so their
- * labels have twice the room. With no whole hour inside, the first instant.
+ * The ticks phones show: one that is a day, where there is one, and from it
+ * to both sides the ones whose labels have room.
  */
-export function lifeTicks(
-  span: { from: number; to: number },
-  words: Wording,
-  year: boolean,
-): LifeTick[] {
-  const { from, to } = span;
-  const max = year ? 5 : 7;
-  const every = year ? 3 : 2;
-  const start = words.local(from);
-  const wholeHour = (Math.floor(from / 60_000) - start.minute) * 60_000;
-  const tick = (at: number, label: string) => ({ at: new Date(at).toISOString(), label });
-  const phones = (ticks: { at: string; label: string }[]) =>
-    ticks.map((k, i) => ({ ...k, phone: i % every === 0 }));
+function onPhones(ticks: readonly Tick[], span: LifeSpan, year: boolean): Set<Tick> {
+  const room = year ? PHONE_ROOM_YEAR : PHONE_ROOM;
+  const at = (tick: Tick) => lifeShare(tick.at, span);
+  const fit = ticks.filter((k) => at(k) >= room.side && at(k) <= 1 - room.side);
+  const anchor = fit.find((k) => k.day) ?? fit[0];
+  if (anchor === undefined) return new Set();
+  const kept = [anchor];
+  for (const k of fit) {
+    if (kept.every((other) => Math.abs(at(k) - at(other)) >= room.apart)) kept.push(k);
+  }
+  return new Set(kept);
+}
 
-  if (to - from < 2 * DAY) {
-    const hours: { at: number; local: LocalTime }[] = [];
-    for (let at = wholeHour; at <= to; at += HOUR) {
-      if (at >= from) hours.push({ at, local: words.local(at) });
-    }
-    for (const step of HOUR_STEPS) {
-      const some = hours.filter((h) => h.local.hour % step === 0);
-      if (some.length > max) continue;
-      if (some.length === 0) return phones([tick(from, words.clock(start))]);
-      return phones(
-        some.map((h) =>
-          tick(h.at, h.local.hour === 0 ? words.dayOf(h.local) : words.clock(h.local)),
-        ),
-      );
-    }
-  }
-  // The days that start inside the span, the first of them tomorrow's.
-  const days = Math.floor((to - midnight(start, 1, words)) / DAY) + 1;
-  let step = 1;
-  while (Math.ceil(days / step) > max) step = step === 1 ? 2 : step === 2 ? 7 : step + 7;
-  const out: { at: string; label: string }[] = [];
-  for (let d = 1; d <= days; d += step) {
-    const at = midnight(start, d, words);
-    if (at <= to) out.push(tick(at, words.dayOf(words.local(at))));
-  }
-  return phones(out);
+/**
+ * The ticks between `from` and `to`, `max` at most: whole hours for a wave
+ * of under two days, else days, each step the smallest that does; a day's
+ * tick is its first instant in the site's time zone. With no whole hour
+ * inside, the first instant. Phones show the ones with room (`onPhones`).
+ */
+export function lifeTicks(span: LifeSpan, words: Wording, year: boolean): LifeTick[] {
+  const max = year ? 5 : 7;
+  const ticks =
+    span.to - span.from < 2 * DAY ? hourTicks(span, max, words) : dayTicks(span, max, words);
+  const phone = onPhones(ticks, span, year);
+  return ticks.map((k) => ({
+    at: new Date(k.at).toISOString(),
+    label: k.label,
+    phone: phone.has(k),
+  }));
 }
 
 // --------------------------------------------------------------- the table

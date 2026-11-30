@@ -13,8 +13,9 @@ merge, going flat) written over the chart in italics. Used on
   paragraph of its own, and text wraps inside its block; the row grows with
   it, upwards, away from the plot. Nothing measures text, so this holds at
   every width, in every language and with any number of moments. A word
-  wider than its block breaks rather than leave it; no label of the site
-  has one. Chinese and Japanese labels break between a moment and its day.
+  wider than its block breaks rather than leave it. The site's labels have
+  none that does: Chinese and Japanese ones break between a moment and its
+  day, and a date with its year may break after the year.
 - Moments of one block with the same text are one label that says how many
   and from when to when, so a block has at most one label per different
   text. Every moment keeps its own dot and its own line in the list.
@@ -41,7 +42,7 @@ merge, going flat) written over the chart in italics. Used on
 - Colours `tint` (the area), `blue` (the line), `ink`, `ink-2`, `red`,
   `paper`, `hair`. Type `small`, `label`. Lines `rule-thin`, `rule-dashed`,
   `--illustration-stroke`. From `src/tokens/supplement.ts`: `LIFE`
-  (`--life-*`): the plot's heights, the axis, the strokes, the dots, the
+  (`--life-*`): the plot's heights, the axis and its ticks, the strokes, the dots, the
   labels' sizes, the motion. No token's usage names the labels' role
   (`kicker` is "只在头条使用"), so their 21px and 16px are the boards'.
 - The area rises once and the line is uncovered from left to right once,
@@ -85,8 +86,9 @@ Where this is not as the boards draw it:
   finished text, `formed` on the forming. One outside the points' time is
   inside the chart, level with the line's nearest end.
 - `formedToday`: the wave formed today (red).
-- `ticks`: `at`, `label`, and `phone` for the ones phones show. The page
-  keeps them few enough for their labels.
+- `ticks`: `at`, `label`, and `phone` for the ones phones show. A label is
+  centred on its tick, so the page gives phones only ticks far enough from
+  each other and, for dates with a year, from the sides (`lifeTicks`).
 - `label`: words a label from its text, count and first and last day.
 - `summary`, `table`, `note`: finished text.
 

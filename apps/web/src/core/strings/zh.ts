@@ -197,7 +197,7 @@ export const zh: Table = {
   "life.name": "一个浪的一生",
   "life.note": "每次扫描记一次浪高。没有新的回波，浪高就会下降，所以它不会只涨不落。",
   "life.day": "{month}{day}日",
-  "life.day.year": "{year}年{month}{day}日",
+  "life.day.year": "{year}年\u200b{month}{day}日",
   "life.time": "{day} {time}",
   "life.event.formed": "成浪",
   "life.event.peak": "满潮，{height}",
