@@ -49,6 +49,23 @@ the line that says a model wrote it, the earlier versions.
   - gaps of 14 and 18 are `space-3` and `space-4`; a label's side padding of
     10 is `space-2`, its 1px block padding is left out.
 
+- Departures from `tokens.json`'s usage texts, as board 51 (approved
+  2026-11-21) draws them, and questions for the owner (lesson L33):
+  - `red` on the "Unverified" label and on the bar beside the caution and the
+    withdrawal note. `red`'s usage is new waves, stamps, the calendar page
+    and correction titles; here it marks a summary not to be relied on, which
+    the label's dashed frame and the words say too;
+  - `tint` under the notes. `tint`'s usage is the chart's area, the bottle's
+    glass and the comparison column; here it sets the site's own words apart
+    from the model's.
+- Known gap: once a new version is published after a withdrawal, the page
+  lists every correction again, one that quotes the withdrawn version too.
+  The read contract does not say which version was withdrawn. The history's
+  `withdrawn` annotation has a time but no version, and nothing holds it to
+  list every withdrawal, so guessing from it could hide a correction readers
+  must see. The query layer (#57), read by the topic page (#62), should leave
+  them out.
+
 ## Props
 
 - `id`, `name`: the band's.
@@ -75,7 +92,8 @@ carries it as `lang`.
 - `withdrawn`, `none`: the notes.
 - `long`: two corrections, labels and words wider than a phone.
   `long-word`: the drop cap before a word wider than a phone.
-- `zh`, `ja`: each language's own text; the drop cap is a Han character.
+- `zh`, `ja`: each language's own text, a correction included; the drop cap
+  is a Han character.
 
 ## Do not
 

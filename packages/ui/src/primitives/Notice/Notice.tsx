@@ -79,15 +79,13 @@ export interface NoticeProps {
 /** A correction: its title with the time, what changed, and that the original is kept. */
 export interface CorrectionNoticeProps {
   correction: { title: string; text: { text: string; lang: string }; kept: string };
-  /** As `NoticeProps.lang`. */
-  lang?: string;
 }
 
 export function Notice(props: NoticeProps | CorrectionNoticeProps): VNode {
   if ("correction" in props) {
     const { title, text, kept } = props.correction;
     return (
-      <article class="Notice" data-kind="correction" lang={props.lang}>
+      <article class="Notice" data-kind="correction">
         <h3 class="Notice-title">{title}</h3>
         <p class="Notice-change">
           <span lang={text.lang}>{text.text}</span>

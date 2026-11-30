@@ -106,6 +106,17 @@ describe("what happened", () => {
     expect(zh).not.toContain("。 ");
   });
 
+  test("each language's state has a correction in that language", () => {
+    for (const lang of ["zh", "ja"]) {
+      expect(html(lang)).toMatch(
+        new RegExp(
+          `<article class="Notice" data-kind="correction"><h3 class="Notice-title">[^<]+</h3><p class="Notice-change"><span lang="${lang}">`,
+        ),
+      );
+    }
+    expect(html("ja")).toContain("訂正、11月18日 09:30</h3>");
+  });
+
   test("text is text", () => {
     const props = all.default as WhatHappenedProps;
     if (props.summary.kind !== "published") throw new Error("default");

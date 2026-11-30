@@ -52,7 +52,7 @@ Not an island.
   ripple's accessible name.
 - `correction`, in place of all of the above: `title` (with its time), `text`
   (what changed, in its own language) and `kept` (the original stands).
-- `lang`: the language of the notice's own text when it is not the
+- `lang`, of the ebb notice: the language of its own text when it is not the
   page's. Only the catalog sets it (its `zh` and `ja` states); pages leave
   it out, since their text is in the page's language.
 
@@ -64,9 +64,8 @@ Not an island.
 - `long`: a long title that wraps over several lines.
 - `zh`, `ja`: each language's own text, with `lang` set, so the sentence
   is upright at weight 500 on every catalog page.
-
-- `correction`: board 03's correction. Its long, zh and ja texts are
-  `WhatHappened`'s `long` and `zh` states.
+- `correction`: board 03's correction. Its long, zh and ja texts are in
+  `WhatHappened`'s `long`, `zh` and `ja` states.
 
 ## Do not
 
