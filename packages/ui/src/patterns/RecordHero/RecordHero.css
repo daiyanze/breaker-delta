@@ -62,13 +62,13 @@
 
   .RecordHero-note {
     margin: 0;
-    max-width: var(--page-hero-note-width);
-    font-size: var(--page-hero-note-phone);
-    line-height: var(--page-hero-note-line);
+    max-width: var(--page-hero-measure);
+    font-size: var(--page-hero-text-phone);
+    line-height: var(--page-hero-text-line);
     color: var(--ink-2);
 
     @media (min-width: 960px) {
-      font-size: var(--page-hero-note-size);
+      font-size: var(--page-hero-text-size);
     }
   }
 
@@ -114,7 +114,7 @@
 
   .RecordHero-detail {
     margin: 0;
-    max-width: var(--page-hero-note-width);
+    max-width: var(--page-hero-measure);
     color: var(--ink-2);
   }
 }

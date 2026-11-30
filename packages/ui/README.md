@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `Band`,
-`DateStrip`, `LanguageMenu`, `Masthead`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
+`DateStrip`, `LanguageMenu`, `Masthead`, `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -135,6 +135,12 @@ under no rule and fails `check-deps`.
   `.Notice`, `-ripple`, `-ripple-line`, `-title`, `-link`, `-text`,
   `-now`; `.FadingNotices`, `-rail`, `-flat`, `-sunset`, `-list`,
   `-item`, `-none`.
+- `PageHero` (`patterns/PageHero`, boards 11 to 16, #133): a list page's
+  header: the page's `h1`, its explanation, and a row of `Filters` where
+  the page has them. The title and the explanation sit side by side and
+  stack when the header is too narrow for both columns. It takes finished
+  text and ready hrefs. Classes `.PageHero`, `-head`, `-title`, `-text`.
+  `SPEC.md` in its folder.
 - `SourceTile` (`patterns/SourceTile`, boards 01 and 03, #113): the small
   square before a source's name, solid where the story started and
   outlined for a later source, with the site's favicon or a generic icon
@@ -241,15 +247,15 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   sizes, the footer's timings, angles, beam opacity and link weight, the
   index's values and phone row count, the tide table's height, surface and
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
-  notice's ripple rule and cycle, the illustration line width, the page
-  header's and the track record's sizes, the CJK weight in place of italic
-  and heading line), each with the text it comes from. No other
+  notice's ripple rule and cycle, the page header's sizes and columns, the
+  illustration line width, the track record's sizes, the CJK weight in
+  place of italic and heading line), each with the text it comes from. No other
   file holds a design value. All but the breakpoint, the index's row count
   and the ripple's numbers are also CSS variables: `--phone-*`,
   `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--masthead-*`, `--ripple-cycle`, `--illustration-stroke`,
-  `--page-hero-*`, `--record-*`, `--cjk-*`.
+  `--tide-*`, `--masthead-*`, `--page-hero-*`, `--record-*`,
+  `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

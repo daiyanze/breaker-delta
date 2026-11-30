@@ -281,29 +281,16 @@ describe("supplement: values the design states only in prose", () => {
     expect(root).toContain(`--cjk-title-tracking:${CJK.titleTracking};`);
   });
 
-  test("a page header's values are the PageHero README's, its preview's and board 06's", async () => {
-    const dir = `${import.meta.dir}/../../../../design`;
-    const hero = `${dir}/system/components/PageHero`;
+  test("the track record's heading and note are the page header's, as board 06 draws them", async () => {
     const h = PAGE_HERO;
-    const readme = await Bun.file(`${hero}/README.md`).text();
-    expect(readme).toContain(
-      `桌面 clamp(${h.titleMin}, ${h.titleFluid}, ${h.titleMax})，手机 ${h.titlePhone}，字重 ${h.titleWeight}`,
-    );
-    expect(readme).toContain(
-      `说明 ${h.noteSize}（手机 ${h.notePhone}），用 \`ink-2\`，最宽 ${h.noteWidth}`,
-    );
-    const preview = await Bun.file(`${hero}/preview.html`).text();
-    const bare = (v: string) => v.replace("0.", ".");
-    expect(preview).toContain(
-      `line-height:${bare(h.titleLine)};font-weight:${h.titleWeight};letter-spacing:${bare(h.titleTracking)}`,
-    );
-    expect(preview).toContain(`line-height:${h.noteLine};color:var(--ink-2)`);
-    const board = await Bun.file(`${dir}/boards/Record2.dc.html`).text();
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/Record2.dc.html`,
+    ).text();
     expect(board).toContain(
       `font-size: clamp(${h.titleMin}, ${h.titleFluid}, ${h.titleMax}); line-height: ${h.titleLine}; font-weight: ${h.titleWeight}; letter-spacing: ${h.titleTracking}`,
     );
     expect(board).toContain(
-      `font-size: ${h.noteSize}; line-height: ${h.noteLine}; color: var(--ink2); max-width: ${h.noteWidth}`,
+      `font-size: ${h.textSize}; line-height: ${h.textLine}; color: var(--ink2); max-width: ${h.measure}`,
     );
   });
 
@@ -334,11 +321,8 @@ describe("supplement: values the design states only in prose", () => {
     expect(phone).toContain(`flex: 0 0 ${r.phoneArt}; width: ${r.phoneArt};`);
   });
 
-  test("the page header's and the track record's values are variables for their CSS", () => {
+  test("the track record's values are variables for its CSS", () => {
     const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-    for (const [name, v] of Object.entries(PAGE_HERO)) {
-      expect(root).toContain(`--page-hero-${kebab(name)}:${v};`);
-    }
     for (const [name, v] of Object.entries(RECORD)) {
       expect(root).toContain(`--record-${kebab(name)}:${v};`);
     }
@@ -564,6 +548,59 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(INDEX)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--index-${kebab}:${v};`);
+    }
+  });
+
+  test("the page header's sizes are the PageHero README's, its CJK values the design system README's", async () => {
+    const dir = `${import.meta.dir}/../../../../design/system`;
+    const readme = await Bun.file(`${dir}/components/PageHero/README.md`).text();
+    const h = PAGE_HERO;
+    expect(readme).toContain(
+      `标题用 \`display\`，桌面 clamp(${h.titleMin}, ${h.titleFluid}, ${h.titleMax})，手机 ${h.titlePhone}，字重 ${h.titleWeight}`,
+    );
+    expect(readme).toContain(
+      `说明 ${h.textSize}（手机 ${h.textPhone}），用 \`ink-2\`，最宽 ${h.measure}`,
+    );
+    const system = await Bun.file(`${dir}/README.md`).text();
+    expect(system).toContain(`标题行高 ${h.cjkTitleLine} 到 1.3，字距 ${h.cjkTitleTracking}`);
+  });
+
+  test("the page header's lines, tracking and columns are the ones boards 11 to 16 draw", async () => {
+    const h = PAGE_HERO;
+    const boards = [
+      ["Changes2", false],
+      ["Changes2Mobile", true],
+      ["Echoes2", false],
+      ["Echoes2Mobile", true],
+      ["Sources2", false],
+      ["Sources2Mobile", true],
+    ] as const;
+    for (const [board, phone] of boards) {
+      const html = await Bun.file(
+        `${import.meta.dir}/../../../../design/boards/${board}.dc.html`,
+      ).text();
+      const title = phone ? h.titlePhone : `clamp(${h.titleMin}, ${h.titleFluid}, ${h.titleMax})`;
+      for (const line of [
+        `<h1 class="fr" style="flex: 1 1 ${h.titleColumn}; margin: 0; font-size: ${title}; line-height: ${h.titleLine}; font-weight: ${h.titleWeight}; letter-spacing: ${h.titleTracking}">`,
+        `<p style="flex: 1 1 ${h.textColumn}; margin: 0; font-size: ${phone ? h.textPhone : h.textSize}; line-height: ${h.textLine}; color: var(--ink2); max-width: ${h.measure}">`,
+      ]) {
+        expect({ board, line, found: html.includes(line) }).toEqual({ board, line, found: true });
+      }
+    }
+    // The component's preview agrees on the line heights and the tracking.
+    const preview = await Bun.file(
+      `${import.meta.dir}/../../../../design/system/components/PageHero/preview.html`,
+    ).text();
+    expect(preview).toContain(
+      `line-height:${h.titleLine.slice(1)};font-weight:${h.titleWeight};letter-spacing:${h.titleTracking.replace("0.", ".")}`,
+    );
+    expect(preview).toContain(`line-height:${h.textLine};color:var(--ink-2)`);
+  });
+
+  test("the page header's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(PAGE_HERO)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--page-hero-${kebab}:${v};`);
     }
   });
 });
