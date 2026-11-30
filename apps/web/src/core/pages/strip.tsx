@@ -37,9 +37,13 @@ export interface LocalTime {
   minute: number;
 }
 
-/** `at`'s local date and time in `timeZone`, as numbers. */
-export function localTime(at: Date, timeZone: string): LocalTime {
-  const parts = new Intl.DateTimeFormat("en-US", {
+const formats = new Map<string, Intl.DateTimeFormat>();
+
+/** One format per time zone: a chart asks for the local time of hundreds of points. */
+function format(timeZone: string): Intl.DateTimeFormat {
+  const made = formats.get(timeZone);
+  if (made !== undefined) return made;
+  const next = new Intl.DateTimeFormat("en-US", {
     timeZone,
     year: "numeric",
     month: "numeric",
@@ -47,7 +51,14 @@ export function localTime(at: Date, timeZone: string): LocalTime {
     hour: "numeric",
     minute: "numeric",
     hourCycle: "h23",
-  }).formatToParts(at);
+  });
+  formats.set(timeZone, next);
+  return next;
+}
+
+/** `at`'s local date and time in `timeZone`, as numbers. */
+export function localTime(at: Date, timeZone: string): LocalTime {
+  const parts = format(timeZone).formatToParts(at);
   const part = (type: string) => Number(parts.find((p) => p.type === type)?.value);
   return {
     year: part("year"),

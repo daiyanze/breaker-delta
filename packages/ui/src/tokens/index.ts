@@ -21,6 +21,7 @@ import {
   ILLUSTRATION,
   INDEX,
   LEDGER,
+  LIFE,
   MARK,
   MASTHEAD,
   PAGE_HERO,
@@ -66,6 +67,7 @@ export {
   INDEX_PHONE_ROWS,
   LEDGER,
   LEDGER_ROWS,
+  LIFE,
   MARK,
   MASTHEAD,
   PAGE_HERO,
@@ -192,6 +194,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(LIFE)) out.push(decl(`life-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));

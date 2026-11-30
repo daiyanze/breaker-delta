@@ -1,8 +1,8 @@
 # Read a topic's page
 
 **What it is.** `/topic/<slug>` is one topic's page (boards 03 and 04).
-Today it is its header (#125), the clippings, the call and the waves also
-up (#128); the sections between are #126 and #127.
+Today it is its header (#125), the life of the wave (#126), the clippings,
+the call and the waves also up (#128); the section between is #127.
 
 **How to reach it.** `up --fixtures busy`, then a headline, an index row or
 any other topic link on the front page; `/zh/topic/<slug>` and
@@ -66,6 +66,22 @@ page links to has a page in the fixture set.
   No horizontal scrollbar from 1440 to 320. In the dark theme the headline
   is the dark `ink`. The echo stack drops in, and stands still with reduced
   motion.
+- Under the header, "The life of a wave", a chart. On
+  `/topic/chipmaker-board-founder-ceo` at 1440 its labels stand over the
+  plot: "became a wave, Nov 12", "new summary, Nov 12", "high water, 205,
+  Nov 13", "another topic merged in, Nov 14", "new summary, Nov 16",
+  "summary corrected, Nov 18", "new summary, Nov 19". Below 960 they are
+  gone and the same seven moments are a list under the chart, each with its
+  time. No label overlaps another at 960 to 1440, and no list row or tick
+  label another at 320 to 1440, in en, zh and ja; the same holds on
+  `/_catalog?theme=light&lang=en&shot=WaveLife/crowded`.
+- A wave of one scan (`/topic/open-weights-quarter-price`): one dot, no
+  line, "became a wave" in red (it formed today). Flat
+  (`/topic/chipmaker-arizona-plant-delay`): "went flat, Nov 12". Withdrawn
+  (`/topic/retailer-extension-recall`): "summary withdrawn, Nov 19".
+- The accessibility tree of the section is, at 1440 and at 390: the heading
+  "The life of a wave", one image whose name is the summary, the list of
+  the moments, the table of the heights and the note.
 
 **Check it:**
 
@@ -82,4 +98,6 @@ bun scripts/verify-local.ts down
 
 **Edges.** A headline is shown in its own language: on `/zh/` a topic with
 no Chinese headline keeps its source's, and its breadcrumb is the link
-alone when it has no Chinese short title.
+alone when it has no Chinese short title. The chart's forming and high water
+come from the topic's own fields when its annotations leave them out
+(`/topic/ai-lab-sued-over-agents` has "high water, 181").

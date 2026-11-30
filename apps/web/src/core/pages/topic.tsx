@@ -1,8 +1,9 @@
 /** @jsxImportSource preact */
 /**
  * The topic page, `/topic/<slug>` (boards 03 and 04): its header (#125),
- * then the clippings, the call and the waves also up (#128). The sections
- * between them are #126 and #127, the later states of a topic #151.
+ * the life of the wave (#126, `life.ts`), then the clippings, the call and
+ * the waves also up (#128). The section between them is #127, the later
+ * states of a topic #151.
  *
  * A slug no topic has is a 404. One that was merged into another topic
  * moves permanently to it, in the same language and with the same query.
@@ -15,6 +16,7 @@ import {
   type TopicDots,
   TopicHeader,
   type TopicHeaderProps,
+  WaveLife,
 } from "@bd/ui/patterns";
 import { Document } from "@bd/ui/runtime";
 import { pathIn } from "../languages.ts";
@@ -25,6 +27,7 @@ import { allLinked, clippingsBand } from "./clippings.tsx";
 import { siteFooter } from "./footer.tsx";
 import { change, dayBefore, dayIn, headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
+import { waveLife } from "./life.ts";
 import { pageMasthead } from "./masthead.tsx";
 import { relatedBand } from "./related.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
@@ -191,6 +194,13 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         })}
         <main class="page">
           <TopicHeader {...header} />
+          <WaveLife
+            {...waveLife(topic, {
+              formedToday: formedOn(topic, edition, meta.timeZone) === "today",
+              timeZone: meta.timeZone,
+              t,
+            })}
+          />
           {clippingsBand(topic, groups, time, t)}
           {callBand(topic.prediction, now, meta, ctx.lang, time, t)}
           {relatedBand(topic, edition, formed, meta, ctx.lang, t)}
