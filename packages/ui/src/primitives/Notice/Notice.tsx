@@ -1,10 +1,13 @@
 /** @jsxImportSource preact */
 /**
  * The notice (design system component Notice, boards 01 and 02, #122): a
- * small double-ruled box, as a newspaper prints a notice. This is its ebb
- * form: a ripple on top whose amplitude follows the wave's height, the
- * topic's name, an obituary-style sentence and a bold line with the wave's
- * height now. Styles: `Notice.css`.
+ * small double-ruled box, as a newspaper prints a notice. Two forms:
+ * - ebb: a ripple on top whose amplitude follows the wave's height, the
+ *   topic's name, an obituary-style sentence and a bold line with the
+ *   wave's height now;
+ * - correction (board 03, #127): a red bold title with the time, what
+ *   changed, and that the original stands beside it.
+ * Styles: `Notice.css`.
  */
 import type { VNode } from "preact";
 import { RIPPLE } from "../../tokens/index.ts";
@@ -73,7 +76,26 @@ export interface NoticeProps {
   lang?: string;
 }
 
-export function Notice(props: NoticeProps): VNode {
+/** A correction: its title with the time, what changed, and that the original is kept. */
+export interface CorrectionNoticeProps {
+  correction: { title: string; text: { text: string; lang: string }; kept: string };
+}
+
+export function Notice(props: NoticeProps | CorrectionNoticeProps): VNode {
+  if ("correction" in props) {
+    const { title, text, kept } = props.correction;
+    return (
+      <article class="Notice" data-kind="correction">
+        <h3 class="Notice-title">{title}</h3>
+        <p class="Notice-change">
+          <span lang={text.lang}>{text.text}</span>
+          {/* A full-width stop brings its own space. */}
+          {text.text.endsWith("。") ? "" : " "}
+          {kept}
+        </p>
+      </article>
+    );
+  }
   return (
     <article class="Notice" lang={props.lang}>
       <svg

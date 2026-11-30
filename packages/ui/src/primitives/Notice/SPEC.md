@@ -2,10 +2,10 @@
 
 ## Purpose
 
-A small double-ruled box, as a newspaper prints a notice. Today it has one
-form, the ebb notice (#122): one wave that is going out, on the front
-page's "Fading notices" section (`FadingNotices`). The correction form on
-the topic page (a red title and what changed) comes with that page's issue.
+A small double-ruled box, as a newspaper prints a notice, in two forms: the
+ebb notice (#122), one wave that is going out, on the front page's "Fading
+notices" section (`FadingNotices`); and the correction (#127), a red bold
+title with the time and what changed, on the topic page (`WhatHappened`).
 Not an island.
 
 ## Design
@@ -30,6 +30,10 @@ Not an island.
   (its usage in `tokens.json` names notices, 启事: size, weight and line
   height), `kicker` for the sentence's line height and italic style,
   `body` and `small`.
+- The correction: the README's "更正" (a `red`, bold title, what changed, the
+  original kept beside it) and `design/boards/Topic2.dc.html` (board 03). Its
+  title is `clip-headline` on desktop and `body` on phones, as the ebb
+  title's (its usage names 启事; board 03 draws 17px); its text is `body`.
 - Board departures (the design system's tokens win): the title is 24px on
   desktop (`clip-headline`, board 01 has 22) and 17px on phones (`body`,
   board 02 has 18); the sentence is 17px on desktop (`body`, board 01 has
@@ -46,7 +50,9 @@ Not an island.
 - `now`: the bold last line, finished.
 - `ripple`: the wave's height now, which sets the amplitude, and the
   ripple's accessible name.
-- `lang`: the language of the notice's own text when it is not the
+- `correction`, in place of all of the above: `title` (with its time), `text`
+  (what changed, in its own language) and `kept` (the original stands).
+- `lang`, of the ebb notice: the language of its own text when it is not the
   page's. Only the catalog sets it (its `zh` and `ja` states); pages leave
   it out, since their text is in the page's language.
 
@@ -58,6 +64,8 @@ Not an island.
 - `long`: a long title that wraps over several lines.
 - `zh`, `ja`: each language's own text, with `lang` set, so the sentence
   is upright at weight 500 on every catalog page.
+- `correction`: board 03's correction. Its long, zh and ja texts are in
+  `WhatHappened`'s `long`, `zh` and `ja` states.
 
 ## Do not
 

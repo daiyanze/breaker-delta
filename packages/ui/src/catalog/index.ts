@@ -40,6 +40,7 @@ import verdictMarksStates from "../patterns/VerdictMarks/VerdictMarks.states.tsx
 import verdictStepsStates from "../patterns/VerdictSteps/VerdictSteps.states.tsx";
 import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
 import waveLifeStates from "../patterns/WaveLife/WaveLife.states.tsx";
+import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
 import writerScoresStates from "../patterns/WriterScores/WriterScores.states.tsx";
 import buttonStates from "../primitives/Button/Button.states.tsx";
 import copyLinkStates from "../primitives/CopyLink/CopyLink.states.tsx";
@@ -123,5 +124,6 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("VerdictSteps", "patterns", verdictStepsStates),
   entry("WaveField", "patterns", waveFieldStates),
   entry("WaveLife", "patterns", waveLifeStates),
+  entry("WhatHappened", "patterns", whatHappenedStates),
   entry("WriterScores", "patterns", writerScoresStates),
 ];

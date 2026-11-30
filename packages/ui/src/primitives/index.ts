@@ -5,7 +5,7 @@
 
 export { Button, type ButtonProps, type ButtonVariant } from "./Button/Button.tsx";
 export { type FilterItem, Filters, type FiltersProps } from "./Filters/Filters.tsx";
-export { Notice, type NoticeProps } from "./Notice/Notice.tsx";
+export { type CorrectionNoticeProps, Notice, type NoticeProps } from "./Notice/Notice.tsx";
 export { SearchEntry, type SearchEntryProps } from "./SearchEntry/SearchEntry.tsx";
 export {
   default as ThemeSwitch,

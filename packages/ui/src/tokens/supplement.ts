@@ -404,6 +404,30 @@ export const LIFE = {
 } as const;
 
 /**
+ * "What happened" on the topic page (#127). `tokens.test.ts` checks each
+ * against its board.
+ *
+ * - `phoneSize`: the summary on phones (board 04: 19px); on desktop it is
+ *   `lead-body`, whose usage names it.
+ * - `measure`: the widest the summary and a correction get (boards 03 and
+ *   04: `max-width: 34em`).
+ * - `dropSize`, `dropLine`, `dropWeight`: the drop cap (`lead-body` usage,
+ *   "首字下沉"; boards 03 and 04: `.drop::first-letter`).
+ * - `toggleWeight`: "Earlier versions" (boards 03 and 04: `summary{…
+ *   font-weight:600}`).
+ * - `bar`: the bar beside a note (board 51: `border-left: 6px solid`).
+ */
+export const SUMMARY = {
+  phoneSize: "19px",
+  measure: "34em",
+  dropSize: "4.3em",
+  dropLine: "0.78",
+  dropWeight: "900",
+  toggleWeight: "600",
+  bar: "6px",
+} as const;
+
+/**
  * The clippings (#128). `shadow` is the `shadow-clip` token's offsets without
  * its colour: hovered, the same shadow in `red` (the token's usage, "悬停时投影
  * 颜色换成 red"). `odd` and `even` are the Clipping README's turns, "奇数张
