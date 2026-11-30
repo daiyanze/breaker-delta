@@ -11,7 +11,7 @@
  * A band may mark its name with `sun` ("栏目名高亮", #123) and end with one
  * link to more, under the note on desktop and after the content on phones
  * (boards 01 and 02). Its rail may hold the section's one illustration
- * (`art`, #130). Styles: `Band.css`.
+ * (`art`, #130, #124). Styles: `Band.css`.
  */
 import type { ComponentChildren, VNode } from "preact";
 
@@ -25,9 +25,9 @@ export interface BandProps {
   /** More of the rail under the note: a link, an illustration (the fading notices' sunset). */
   rail?: ComponentChildren;
   /**
-   * The section's one illustration: under the heading on desktop, at its
-   * right on phones (design system "版式", board 08). A band with one takes
-   * no `link`.
+   * The section's one illustration: under the heading on desktop, and
+   * under the `link` when there is one (board 01); at the heading's right on
+   * phones (design system "版式", boards 02 and 08).
    */
   art?: ComponentChildren;
   /** The front page's right rail (the index); the name is then not shown. */

@@ -94,6 +94,20 @@ describe("band markup", () => {
     expect(plain).not.toContain("Band-heading");
   });
 
+  test("with a link too, the same rail, and the link after the content, issue 124", () => {
+    const html = renderToString(
+      <Band id="a" name="A" link={{ href: "/x", text: "More" }} art={<svg viewBox="0 0 1 1" />}>
+        <p>x</p>
+      </Band>,
+    );
+    expect(html).toBe(
+      '<section class="Band" aria-labelledby="band-a" data-link>' +
+        '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-a" class="Band-name">A</h2></div>' +
+        '<svg viewBox="0 0 1 1"></svg></div><div class="Band-body"><p>x</p></div>' +
+        '<a class="Band-link" href="/x">More</a></section>',
+    );
+  });
+
   test("no aside, no right rail", () => {
     const html = renderToString(<Band id="a" name="A" />);
     expect(html).not.toContain("Band-aside");

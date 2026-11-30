@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
   CJK,
+  CLASSIFIED,
   CONTROL,
   colorOf,
   ECHO_STACK,
@@ -614,6 +615,40 @@ describe("supplement: values the design states only in prose", () => {
     expect(phone).toContain(
       `flex: 0 0 ${INDEX.phoneRankColumn}; font-style: italic; color: var(--ink2)">{{ r.rank }}`,
     );
+  });
+
+  test("the classifieds' values are the ClassifiedAd README's, the motion list's and the boards'", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const c = CLASSIFIED;
+    const readme = await Bun.file(`${dir}/system/components/ClassifiedAd/README.md`).text();
+    expect(readme).toContain(`标题加大到 ${c.sunTitle}、${c.sunWeight} 字重`);
+    // The column counts `Classifieds.css` writes: `styles.test.ts`.
+    expect(readme).toContain("桌面三列瀑布流，手机两列");
+    const system = await Bun.file(`${dir}/system/README.md`).text();
+    expect(system).toContain(
+      `| 分类广告 | 左栏有漂流瓶插画，轻轻起伏 | ${Number.parseFloat(c.bob)} 秒一循环 |`,
+    );
+    const desk = await Bun.file(`${dir}/boards/Front2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/FrontMobile.dc.html`).text();
+    expect(desk).toContain(`columns: 3 ${c.column};`);
+    expect(phone).toContain(`columns: 2 ${c.phoneColumn};`);
+    expect(phone).toContain(`font-size: ${c.phoneTitle}; line-height: 1.2; font-weight: 600`);
+    expect(phone).toContain(`font-size: ${c.phoneSunTitle}; line-height: 1.1; font-weight: 800`);
+    const bottle = 'aria-label="A message in a bottle floating on the sea" style=';
+    expect(desk).toContain(`${bottle}"width: 100%; max-width: ${c.art};`);
+    expect(phone).toContain(`${bottle}"flex: 0 0 ${c.phoneArt}; width: ${c.phoneArt};`);
+    for (const board of [desk, phone]) {
+      expect(board).toContain(
+        `@keyframes bob{0%,100%{transform:translateY(0) rotate(-${c.pitch})}50%{transform:translateY(${c.rise}) rotate(${c.pitch})}}`,
+      );
+    }
+  });
+
+  test("the classifieds' values are variables for their CSS", () => {
+    for (const [name, v] of Object.entries(CLASSIFIED)) {
+      const kebab = name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+      expect(root).toContain(`--classified-${kebab}:${v};`);
+    }
   });
 
   test("the index values are variables for its CSS", () => {
