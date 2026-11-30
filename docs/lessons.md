@@ -4,6 +4,22 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L34 Open every baseline that is new or moved before committing it
+
+- **Date:** 2026-11-30. **Status:** active.
+- **What happened:** #305 (issue #133) committed 264 new screenshot
+  baselines after its writer opened four of them. The `long` state's desktop
+  shot showed the title split in the middle of a word ("internationalis /
+  ation"), so the baseline recorded the bug and the `screenshots` job passed
+  on it. The independent review found it
+  ([comment](https://github.com/daiyanze/breaker-delta/pull/305#issuecomment-7274094769)).
+- **Rule:** A new baseline is not evidence until someone has looked at it.
+  Open every new or moved shot before committing it (a contact sheet per
+  state will do), the states with long text first, and write in the PR how
+  many were opened.
+- **Scope:** `apps/web/screenshots/linux`.
+- **Evidence:** rounds 1 and 2 of the review on #305; fixed in the same PR.
+
 ## L33 Before taking a size from a board, look up the token the design system gives that role
 
 - **Date:** 2026-11-27. **Status:** active.
@@ -152,7 +168,8 @@ Each rule applies only within its scope.
   wraps the model call alone; database writes go after it, so their errors
   fail the step (L6).
 - **Scope:** model steps in `apps/pipeline/src/core` (assign, summarize).
-- **Check:** "a usage row that cannot be written fails the assign step" in
+- **Check:** "a usage row that cannot be written fails the ${task} step, not
+  the model call (L6)", run for each model step, in
   `apps/pipeline/test/usage.test.ts`.
 
 ## L23 Test a tool on a database in the state the app leaves it
