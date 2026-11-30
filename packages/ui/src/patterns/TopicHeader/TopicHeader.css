@@ -232,9 +232,10 @@
     }
   }
 
+  /* From the top: beside a note that wraps, the others line up with its first line. */
   .TopicHeader-note {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: var(--space-2);
     min-width: 0;
     min-height: var(--space-5);
@@ -263,6 +264,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
+    min-height: var(--space-5);
   }
 
   .TopicHeader-dot {

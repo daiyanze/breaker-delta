@@ -31,7 +31,7 @@ page links to has a page in the fixture set.
 - In a browser: the two buttons sit on the breadcrumb line at 1440, 1000
   and 768 wide, and under it, filling the line, at 390 and 320; with a
   long breadcrumb (`/_catalog?theme=light&lang=en&shot=TopicHeader/long`)
-  they move under it together at 1000 too. Clicking Copy link, or Enter on
+  they move under it together at 1440 too. Clicking Copy link, or Enter on
   it, puts the page's address (no query, no fragment) on the clipboard and
   the button reads "Copied"; with no `navigator.clipboard` it reads "Not
   copied". With JavaScript off Copy link is not shown and Get the JSON is.

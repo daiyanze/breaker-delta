@@ -81,7 +81,7 @@ export default states(TopicHeader, {
   },
   long: {
     ...EN,
-    here: "A short title that is not short at all and goes on until the breadcrumb line has no room left for the two buttons beside it",
+    here: "A short title that is not short at all and goes on until the breadcrumb line has no room left for the two buttons beside it, whether the page is as wide as a desk or as narrow as a phone",
     title: {
       lang: "en",
       text: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft and eleven other companies announce a merger nobody expected",

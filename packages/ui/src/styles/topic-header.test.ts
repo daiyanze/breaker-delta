@@ -79,6 +79,11 @@ describe("the strip", () => {
     expect(value(".TopicHeader-cell", "grid-template-rows")).toBe("subgrid");
   });
 
+  test("a row's notes line up at their first line", () => {
+    expect(value(".TopicHeader-note", "align-items")).toBe("flex-start");
+    expect(value(".TopicHeader-dots", "min-height")).toBe("var(--space-5)");
+  });
+
   test("phones show the short note in place of the long one, wide screens the other way", () => {
     expect(value(".TopicHeader-long", "display")).toBe("none");
     expect(value(".TopicHeader-long", "display", WIDE)).toBe("inline");
