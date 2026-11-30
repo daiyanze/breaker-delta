@@ -377,6 +377,8 @@ export const TOPIC = {
  * - `plot`, `plotPhone`: from the top of the red line to the waterline (34
  *   to 290 on board 03, 24 to 180 on board 04). `axis`: board 03's 50 under
  *   the waterline less the 12 the line of text under it is pulled up by.
+ * - `tick`, `tickLabel`: board 03's ticks, 8 long, and their labels'
+ *   baseline, 30 under the waterline (320).
  * - `line`, `linePhone`: the line's stroke. `dot`, `dotLast` and theirs on
  *   phones: the radius of a moment's dot and of the last one's.
  * - `label`, `labelPhone`: the italic words on the chart (21px, 16px).
@@ -387,6 +389,8 @@ export const LIFE = {
   plot: "256px",
   plotPhone: "156px",
   axis: "38px",
+  tick: "8px",
+  tickLabel: "30px",
   line: "3.5px",
   linePhone: "3px",
   dot: "6.5px",

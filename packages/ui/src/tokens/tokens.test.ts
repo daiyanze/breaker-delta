@@ -569,6 +569,8 @@ describe("supplement: values the design states only in prose", () => {
     expect(desk).toContain(`<path d="M70,${34 + n(LIFE.plot)} V34" style="stroke: var(--red)`);
     expect(phone).toContain(`<path d="M7,${24 + n(LIFE.plotPhone)} V24" style="stroke: var(--red)`);
     expect(desk).toContain('<p class="sm" style="margin: -12px 0 0">');
+    expect(desk).toContain(`<path d="M110,290 v${n(LIFE.tick)} M268`);
+    expect(desk).toContain(`<text x="110" y="${290 + n(LIFE.tickLabel)}">Nov 13</text>`);
     expect(n(LIFE.axis)).toBe(340 - (34 + n(LIFE.plot)) - 12);
     expect(desk).toContain(`stroke: var(--blue); stroke-width: ${n(LIFE.line)};`);
     expect(phone).toContain(`stroke: var(--blue); stroke-width: ${n(LIFE.linePhone)};`);

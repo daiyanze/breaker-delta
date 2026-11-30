@@ -11,6 +11,7 @@
  * list, so they are not read out. Styles: `WaveLife.css`.
  */
 import type { VNode } from "preact";
+import { LIFE } from "../../tokens/index.ts";
 import {
   areaPath,
   type Block,
@@ -84,9 +85,8 @@ export interface WaveLifeProps {
   note: string;
 }
 
-/** Board 03: the ticks 8 long, their labels' baseline 30 under the waterline. */
-const TICK = 8;
-const TICK_LABEL_Y = 30;
+const TICK = Number.parseFloat(LIFE.tick);
+const TICK_LABEL_Y = Number.parseFloat(LIFE.tickLabel);
 
 /** A dot: a line of no length with round ends, which a stretched plot keeps round. */
 function Dot(props: { kind: string; x: number; y: number }): VNode {

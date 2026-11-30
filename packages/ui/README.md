@@ -287,8 +287,9 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
   notice's ripple rule and cycle, the classifieds' values, the page
   header's sizes and columns, the topic header's sizes, the life of a
-  wave's sizes and motion, the illustration line width, the track record's sizes, the CJK weight in place of italic
-  and heading line), each with the text it comes from. No other
+  wave's sizes and motion, the illustration line width, the track
+  record's sizes, the CJK weight in place of italic and heading line),
+  each with the text it comes from. No other
   file holds a design value. All but the breakpoint, the index's row count
   and the ripple's numbers are also CSS variables: `--phone-*`,
   `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
