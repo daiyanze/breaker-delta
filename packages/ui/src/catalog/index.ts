@@ -24,6 +24,7 @@ import headlineStates from "../patterns/Headline/Headline.states.tsx";
 import indexStates from "../patterns/Index/Index.states.tsx";
 import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
+import ledgerStates from "../patterns/Ledger/Ledger.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
@@ -38,6 +39,7 @@ import verdictMarkStates from "../patterns/VerdictMark/VerdictMark.states.tsx";
 import verdictMarksStates from "../patterns/VerdictMarks/VerdictMarks.states.tsx";
 import verdictStepsStates from "../patterns/VerdictSteps/VerdictSteps.states.tsx";
 import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
+import writerScoresStates from "../patterns/WriterScores/WriterScores.states.tsx";
 import buttonStates from "../primitives/Button/Button.states.tsx";
 import copyLinkStates from "../primitives/CopyLink/CopyLink.states.tsx";
 import filtersStates from "../primitives/Filters/Filters.states.tsx";
@@ -103,6 +105,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Index", "patterns", indexStates),
   entry("IndexRow", "patterns", indexRowStates),
   entry("LanguageMenu", "patterns", languageMenuStates),
+  entry("Ledger", "patterns", ledgerStates),
   entry("Masthead", "patterns", mastheadStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("RecordHero", "patterns", recordHeroStates),
@@ -118,4 +121,5 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("VerdictMarks", "patterns", verdictMarksStates),
   entry("VerdictSteps", "patterns", verdictStepsStates),
   entry("WaveField", "patterns", waveFieldStates),
+  entry("WriterScores", "patterns", writerScoresStates),
 ];
