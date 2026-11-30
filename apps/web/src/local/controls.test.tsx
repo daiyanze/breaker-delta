@@ -38,6 +38,7 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "Ledger-topic": "the topic's title in a ledger row (Ledger, issue 131)",
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
   "TicketStub-topic": "the topic's title in a ticket stub (TicketStub, issue 115)",
+  "WhatHappened-link": "a link inside a sentence under the summary or its name (issue 127)",
 };
 
 describe("no control is shorter than 44px (issue 112)", () => {
@@ -65,6 +66,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "ThemeSwitch",
       "TideTable-link",
       "TopicHeader-home",
+      "WhatHappened-toggle",
     ]);
     expect(controlHeights(uiCss(), classes)).toEqual([]);
   });

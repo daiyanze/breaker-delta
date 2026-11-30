@@ -84,4 +84,13 @@ export {
   WaveLife,
   type WaveLifeProps,
 } from "./WaveLife/WaveLife.tsx";
+export {
+  type PublishedSummary,
+  type SummaryLabel,
+  type SummaryLink,
+  type SummaryNotice,
+  type SummaryText,
+  WhatHappened,
+  type WhatHappenedProps,
+} from "./WhatHappened/WhatHappened.tsx";
 export { WriterScores, type WriterScoresProps } from "./WriterScores/WriterScores.tsx";

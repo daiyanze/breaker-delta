@@ -64,7 +64,9 @@ describe("the topic page, issue 125", () => {
       '<main class="page"><section class="TopicHeader" aria-labelledby="topic-title">',
     );
     expect(m).toContain('</ul></section><section class="WaveLife" aria-labelledby="topic-life">');
-    expect(m).toEndWith("</p></section></main>");
+    expect(m).toContain(
+      '</p></section><section class="Band" aria-labelledby="band-summary"><div class="Band-rail"><h2 id="band-summary" class="Band-name">What happened</h2>',
+    );
     expect(m).toContain(
       '<a class="TopicHeader-home" href="/">Front page</a><span aria-hidden="true">/</span><span class="TopicHeader-here" aria-current="page">Founder CEO ousted</span>',
     );
@@ -133,7 +135,7 @@ describe("the topic page, issue 125", () => {
     expect(zh).not.toContain("TopicHeader-here");
   });
 
-  test("a withdrawn summary changes nothing here: the page is served", async () => {
+  test("a withdrawn summary leaves the height and the strip as they are", async () => {
     const q = createFixtureReadQueries("busy");
     expect((await topic(q, "retailer-extension-recall")).summary.status).toBe("withdrawn");
     const res = await get(q, "/topic/retailer-extension-recall");
@@ -407,6 +409,9 @@ describe("model and source text renders as text", () => {
     expect([...m.matchAll(/href="([^"]+)"/g)].map((x) => x[1])).toEqual([
       "/",
       `/api/v1/topics/${SLUG}`,
+      `/zh/topic/${SLUG}`,
+      `/ja/topic/${SLUG}`,
+      "/about#who",
     ]);
     expect(html.match(/<title>/g)).toHaveLength(1);
   });

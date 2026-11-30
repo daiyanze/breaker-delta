@@ -139,14 +139,15 @@ under no rule and fails `check-deps`.
   phones the navigation is a `<details>` "Sections" disclosure. Its mark is
   `oneInkMark` of `apps/web/src/core/icon.ts` redrawn in Preact;
   `icon.test.ts` compares the shapes. `SPEC.md` in its folder.
-- `Notice` (`primitives/Notice`, #122): the double-ruled notice, in its
-  ebb form: a ripple whose amplitude follows the height (`RIPPLE`), the
+- `Notice` (`primitives/Notice`, #122, #127): the double-ruled notice, in its
+  correction form (a red title and what changed, `data-kind="correction"`) or
+  its ebb form: a ripple whose amplitude follows the height (`RIPPLE`), the
   topic's name, an obituary-style sentence and the height now, all as
   finished text. `FadingNotices` (`patterns/FadingNotices`) is the front
   page's section of them in a `Band`, the rail's link and sunset passed
   through the band's `rail`; with no notice it is one sentence. Classes
   `.Notice`, `-ripple`, `-ripple-line`, `-title`, `-link`, `-text`,
-  `-now`; `.FadingNotices`, `-rail`, `-flat`, `-sunset`, `-list`,
+  `-now`, `-change`; `.FadingNotices`, `-rail`, `-flat`, `-sunset`, `-list`,
   `-item`, `-none`.
 - `PageHero` (`patterns/PageHero`, boards 11 to 16, #133): a list page's
   header: the page's `h1`, its explanation, and a row of `Filters` where
@@ -197,6 +198,13 @@ under no rule and fails `check-deps`.
   `-moment`, `-last`, `-edge`, `-fill`), `-axis`, `-tick`, `-tick-wide`,
   `-tick-mark`, `-tick-label`, `-list`, `-item`, `-time`, `-what`, `-table`,
   `-note`. `SPEC.md` in its folder.
+- `WhatHappened` (`patterns/WhatHappened`, boards 03, 04 and 51, #127): the
+  topic page's summary in a band: labels, corrections (`Notice`), the text
+  with a drop cap, the version, the line that says a model wrote it, the
+  earlier versions in a `<details>`; or the note in its place. Classes
+  `.WhatHappened`, `-also`, `-link`, `-labels`, `-label`, `-aside`, `-body`,
+  `-drop`, `-small`, `-model`, `-earlier`, `-toggle`, `-versions`. Values:
+  `SUMMARY` (`--summary-*`). `SPEC.md` in its folder.
 - `ThemeSwitch` (`primitives/ThemeSwitch`, an island): the masthead's
   square icon button (#105) that flips `<html data-theme>` and stores the
   choice. Props `toDark` and `toLight`, its name in each theme, as finished
@@ -298,14 +306,16 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
   notice's ripple rule and cycle, the classifieds' values, the page
   header's sizes and columns, the topic header's sizes, the life of a
-  wave's sizes and motion, the illustration line width, the track record's
+  wave's sizes and motion, the summary's sizes and drop cap, the
+  illustration line width, the track record's
   and its ledger's sizes and the rows it shows first, the CJK weight in
   place of italic and heading line), each with the text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and
   the ledger's row counts and the ripple's numbers are also CSS variables:
   `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--masthead-*`,
+  `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
+  `--masthead-*`,
   `--page-hero-*`, `--record-*`, `--ledger-*`, `--ripple-cycle`,
   `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and

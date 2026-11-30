@@ -17,7 +17,8 @@ page (default light, English); the links at its top go to the other five.
   list, in this order: `Button (primitives): default, solid, secondary,
   link, long, zh, ja`, `CopyLink (primitives): default, copied, failed,
   long, zh, ja`, `Filters (primitives): default, counts, long, zh,
-  ja`, `Notice (primitives): default, low, tall, long, zh, ja`, `SearchEntry
+  ja`, `Notice (primitives): default, low, tall, long, zh, ja,
+  correction`, `SearchEntry
   (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
   art-link, front`, `ClassifiedAd (patterns): default, sun, inverse, own,
@@ -44,6 +45,8 @@ page (default light, English); the links at its top go to the other five.
   none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
   `WaveField (patterns): default, waiting, empty, long, zh, ja`, `WaveLife
   (patterns): default, formed, one, no-events, flat, crowded, long, zh, ja`,
+  `WhatHappened (patterns): default, open, unverified, unread, both, short,
+  withdrawn, none, long, long-word, zh, ja`,
   `WriterScores (patterns): default, ends, empty, long, zh, ja`. After it,
   the saved file has one section per component with one
   `data-shot="<Name>/<state>"` element per state; its `<html>` is `<html
