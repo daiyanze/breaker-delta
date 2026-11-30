@@ -1,0 +1,338 @@
+/*
+ * "The life of a wave" (#126, boards 03 and 04): the chart, then the moments.
+ * Phones first: the moments are a list under the chart. From the two-column
+ * breakpoint (`TWO_COLUMNS_FROM`) they are labels over it, in a grid of
+ * `COLUMNS` columns (`life.ts`), and the list is read out only. The values
+ * the boards give and the type scale lacks are `--life-*` (`LIFE` in
+ * `src/tokens/supplement.ts`). The markup is `WaveLife.tsx`.
+ */
+@layer patterns {
+  .WaveLife {
+    --wave-life-mark: var(--ink);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block-end: var(--space-7);
+  }
+
+  /* `red` is for a wave formed today only (design system "颜色"). */
+  .WaveLife[data-today] {
+    --wave-life-mark: var(--red);
+  }
+
+  /* Read out, not shown: laid over the section and clipped to nothing. */
+  .WaveLife-name,
+  .WaveLife-table {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .WaveLife-chart {
+    min-width: 0;
+  }
+
+  /* ------------------------------------------------------------ the plot */
+
+  /* Over the axis, so a dot on the waterline covers the tick under it. */
+  .WaveLife-plot {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--life-plot-phone);
+    overflow: visible;
+
+    @media (min-width: 960px) {
+      height: var(--life-plot);
+    }
+
+    & path {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  .WaveLife-plot .WaveLife-area {
+    fill: var(--tint);
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+
+    /* Only when motion is allowed, so at rest the sea is already up. */
+    @media (prefers-reduced-motion: no-preference) {
+      animation: WaveLife-rise var(--life-rise) cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+  }
+
+  @keyframes WaveLife-rise {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* Uncovered from left to right, so the stretch does not touch a dash pattern. */
+  .WaveLife-line {
+    stroke: var(--blue);
+    stroke-width: var(--life-line-phone);
+
+    @media (min-width: 960px) {
+      stroke-width: var(--life-line);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: WaveLife-draw var(--life-draw) ease-out backwards;
+    }
+  }
+
+  @keyframes WaveLife-draw {
+    from {
+      clip-path: inset(-10% 100% -10% 0);
+    }
+    to {
+      clip-path: inset(-10% 0 -10% 0);
+    }
+  }
+
+  .WaveLife-water {
+    stroke: var(--ink);
+    stroke-width: var(--illustration-stroke);
+  }
+
+  .WaveLife-formed {
+    stroke: var(--wave-life-mark);
+    stroke-width: var(--rule-dashed);
+    stroke-dasharray: var(--space-1) var(--space-2);
+  }
+
+  /* From the labels down to their moments: only where the labels are. */
+  .WaveLife-leader {
+    display: none;
+    stroke: var(--ink-2);
+    stroke-width: var(--rule-thin);
+    stroke-dasharray: var(--rule-dashed) var(--space-2);
+
+    @media (min-width: 960px) {
+      display: inline;
+    }
+  }
+
+  .WaveLife-dot {
+    --wave-life-dot: var(--life-dot-phone);
+
+    @media (min-width: 960px) {
+      --wave-life-dot: var(--life-dot);
+    }
+  }
+
+  .WaveLife-dot-last {
+    --wave-life-dot: var(--life-dot-last-phone);
+
+    @media (min-width: 960px) {
+      --wave-life-dot: var(--life-dot-last);
+    }
+  }
+
+  /* The boards' circle, its paper outline half inside and half outside the radius. */
+  .WaveLife-dot-edge {
+    stroke: var(--paper);
+    stroke-width: calc(2 * var(--wave-life-dot) + var(--rule-dashed));
+  }
+
+  .WaveLife-dot-fill {
+    stroke: var(--ink);
+    stroke-width: calc(2 * var(--wave-life-dot) - var(--rule-dashed));
+  }
+
+  .WaveLife-dot-formed .WaveLife-dot-fill,
+  .WaveLife-dot-last .WaveLife-dot-fill {
+    stroke: var(--wave-life-mark);
+  }
+
+  /* ------------------------------------------------------------ the axis */
+
+  .WaveLife-axis {
+    display: block;
+    width: 100%;
+    height: var(--life-axis);
+    overflow: visible;
+  }
+
+  .WaveLife-tick-wide {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: inline;
+    }
+  }
+
+  .WaveLife-tick-mark {
+    stroke: var(--ink);
+    stroke-width: var(--rule-thin);
+  }
+
+  .WaveLife-tick-label {
+    fill: var(--ink-2);
+    font-size: var(--type-label-size);
+    text-anchor: middle;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-small-size);
+    }
+  }
+
+  /* ---------------------------------------------------------- the labels */
+
+  .WaveLife-labels {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: grid;
+      grid-template-columns: repeat(20, minmax(0, 1fr));
+      align-items: end;
+      padding-block-end: var(--space-2);
+    }
+  }
+
+  /* One row, and each block on its own four columns: no two blocks meet. */
+  .WaveLife-block {
+    grid-area: 1 / 1 / auto / span 4;
+    min-width: 0;
+    padding-inline: var(--space-2);
+
+    &[data-column="1"] {
+      grid-column-start: 2;
+    }
+    &[data-column="2"] {
+      grid-column-start: 3;
+    }
+    &[data-column="3"] {
+      grid-column-start: 4;
+    }
+    &[data-column="4"] {
+      grid-column-start: 5;
+    }
+    &[data-column="5"] {
+      grid-column-start: 6;
+    }
+    &[data-column="6"] {
+      grid-column-start: 7;
+    }
+    &[data-column="7"] {
+      grid-column-start: 8;
+    }
+    &[data-column="8"] {
+      grid-column-start: 9;
+    }
+    &[data-column="9"] {
+      grid-column-start: 10;
+    }
+    &[data-column="10"] {
+      grid-column-start: 11;
+    }
+    &[data-column="11"] {
+      grid-column-start: 12;
+    }
+    &[data-column="12"] {
+      grid-column-start: 13;
+    }
+    &[data-column="13"] {
+      grid-column-start: 14;
+    }
+    &[data-column="14"] {
+      grid-column-start: 15;
+    }
+    &[data-column="15"] {
+      grid-column-start: 16;
+    }
+    &[data-column="16"] {
+      grid-column-start: 17;
+    }
+  }
+
+  .WaveLife-block-end {
+    text-align: end;
+  }
+
+  .WaveLife-label,
+  .WaveLife-what {
+    margin: 0;
+    color: var(--ink-2);
+    font-family: var(--font-display);
+    font-style: italic;
+    line-height: var(--type-kicker-line);
+
+    /* Chinese and Japanese have no italic: a weight instead (board 35, `--cjk-emphasis-weight`). */
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+    }
+  }
+
+  .WaveLife-label {
+    font-size: var(--life-label);
+
+    /* Between a moment and its day, not inside either. */
+    &:lang(zh),
+    &:lang(ja) {
+      word-break: keep-all;
+    }
+  }
+
+  .WaveLife-became {
+    color: var(--wave-life-mark);
+  }
+
+  /* ------------------------------------------------------------ the list */
+
+  .WaveLife-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    /* Over the chart instead: read out, not shown. */
+    @media (min-width: 960px) {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      pointer-events: none;
+    }
+  }
+
+  .WaveLife-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-3);
+    padding-block: var(--space-2);
+    border-top: var(--rule-thin) solid var(--hair);
+  }
+
+  .WaveLife-time {
+    flex: none;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .WaveLife-what {
+    min-width: 0;
+    font-size: var(--life-label-phone);
+  }
+
+  .WaveLife-note {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+}
