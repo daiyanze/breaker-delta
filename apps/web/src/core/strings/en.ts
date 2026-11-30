@@ -64,6 +64,31 @@ export const en = {
   "mark.undetermined": "undecided",
   "mark.under_review": "under review",
   "mark.waiting": "waiting",
+  "ledger.name": "The ledger",
+  "ledger.note":
+    "The test in italics is the exact wording locked the hour the wave formed. Rewriting a summary never changes it.",
+  "ledger.none": "No test is listed here right now.",
+  "ledger.since": "A wave since {date}",
+  "ledger.waiting": "Waiting",
+  "ledger.proposed": "The model proposes “{outcome}”. Waiting for a person to confirm.",
+  "ledger.noProposal": "No verdict proposed yet.",
+  "ledger.earlier": "Earlier verdict:",
+  "ledger.earlier.outcome": "{outcome}.",
+  "ledger.showFewer": "Show fewer",
+  "overdue.name": "Overdue",
+  "overdue.notYet":
+    "Nothing is due yet. A verdict left unconfirmed past its due date and the grace period will be listed here, in the open.",
+  "overdue.none":
+    "Nothing is overdue. A verdict left unconfirmed past its due date and the grace period is listed here, in the open.",
+  "writers.name": "By summary writer",
+  "writers.note":
+    "Different models write summaries. They are scored apart, so a weak one cannot hide behind a strong one.",
+  "writers.none":
+    "Every summary records its writer. Once verdicts land, each writer gets its own hit rate here.",
+  "writers.detail.one": ", {count} summary, {held}",
+  "writers.detail.other": ", {count} summaries, {held}",
+  "writers.held": "{rate} held up",
+  "writers.noRate": "no hit rate yet",
   "record.steps.name": "How a verdict is made",
   "record.steps.art": "A rubber stamp beside an ink pad",
   "record.steps.1":

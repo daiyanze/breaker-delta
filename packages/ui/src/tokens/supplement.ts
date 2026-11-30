@@ -471,6 +471,39 @@ export const RECORD = {
 } as const;
 
 /**
+ * The track record's ledger and its scores by writer (#131), as boards 06
+ * (`Record2`), 07 (`Record2Done`) and 08 (`Record2Mobile`) draw them; the
+ * type scale has no style for these roles (the TicketStub README gives a
+ * test its face, "斜体 display 字", and no size). `tokens.test.ts` checks
+ * that the boards still say so.
+ *
+ * - `stamp`, `call`, `dates`: a row's three columns (`flex: 0 0 170px`,
+ *   `1 1 320px`, `0 0 150px`).
+ * - `criterion`, `phoneCriterion`, `criterionLine`: the test (24px, 20px on
+ *   board 08, line 1.25).
+ * - `empty`: the sentence in place of a list (20px).
+ * - `writers`, `bar`: the writers' widest column (620px) and a bar's height
+ *   (14px).
+ */
+export const LEDGER = {
+  stamp: "170px",
+  call: "320px",
+  dates: "150px",
+  criterion: "24px",
+  phoneCriterion: "20px",
+  criterionLine: "1.25",
+  empty: "20px",
+  writers: "620px",
+  bar: "14px",
+} as const;
+
+/**
+ * The rows the ledger shows above its "Show all" button: boards 06, 07 and
+ * 08 each draw six. `tokens.test.ts` checks that they still do.
+ */
+export const LEDGER_ROWS = 6;
+
+/**
  * Chinese and Japanese have no italic: design system README, `display`,
  * "英文用斜体的地方改用字重 500" (where English uses italic, weight 500
  * instead); board 35 says the same. Their headings: "标题行高 1.16 到 1.3，

@@ -236,6 +236,17 @@ under no rule and fails `check-deps`.
   `-text`, `-name`, `-note`, `-marks`, `-empty`; `.VerdictSteps`, `-step`,
   `-number`, `-text`, `-art`, `-stamp`, `-blue`, `-solid`, `-red`,
   `-paper`, `-line`. `SPEC.md` in each folder.
+- `Ledger` and `WriterScores` (`patterns`, boards 06 to 08, #131): the
+  track record's rows and its scores by summary writer, each in a `Band`.
+  A `Ledger` row is a stamp, the locked test, the wave, the evidence and
+  the dates: two lines on phones. With `more`, the rows past `LEDGER_ROWS`
+  (6) are in a `<details>` whose summary is a `.Button`; the overdue list
+  passes none. `WriterScores` draws a bar per writer, as SVG. Finished
+  text, no island. Their values are `LEDGER` in `supplement.ts`
+  (`--ledger-*`). Classes `.Ledger`, `-list`, `-row`, `-stamp`, `-main`,
+  `-call`, `-criterion`, `-topic`, `-evidence`, `-dates`, `-empty`,
+  `-more`, `-showAll`, `-showFewer`; `.WriterScores`, `-list`, `-row`,
+  `-text`, `-bar`, `-track`, `-rate`, `-empty`. `SPEC.md` in each folder.
 
 ## `@bd/ui/styles` and `@bd/ui/build`
 
@@ -283,14 +294,15 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
   notice's ripple rule and cycle, the classifieds' values, the page
   header's sizes and columns, the topic header's sizes, the summary's
-  sizes and drop cap, the illustration line width, the track record's sizes,
-  the CJK weight in place of italic and heading line), each with the text it comes from. No other
-  file holds a design value. All but the breakpoint, the index's row count
-  and the ripple's numbers are also CSS variables: `--phone-*`,
+  sizes and drop cap, the illustration line width, the track record's and its ledger's sizes and the rows it
+  shows first, the CJK weight in place of italic
+  and heading line), each with the text it comes from. No other
+  file holds a design value. All but the breakpoint, the index's and the
+  ledger's row counts and the ripple's numbers are also CSS variables: `--phone-*`,
   `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
   `--tide-*`, `--classified-*`, `--topic-*`, `--summary-*`,
-  `--masthead-*`, `--page-hero-*`, `--record-*`, `--ripple-cycle`,
+  `--masthead-*`, `--page-hero-*`, `--record-*`, `--ledger-*`, `--ripple-cycle`,
   `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for

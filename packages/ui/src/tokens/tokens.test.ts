@@ -15,6 +15,8 @@ import {
   ILLUSTRATION,
   INDEX,
   INDEX_PHONE_ROWS,
+  LEDGER,
+  LEDGER_ROWS,
   MARK,
   MASTHEAD,
   PAGE_HERO,
@@ -328,6 +330,43 @@ describe("supplement: values the design states only in prose", () => {
     const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
     for (const [name, v] of Object.entries(RECORD)) {
       expect(root).toContain(`--record-${kebab(name)}:${v};`);
+    }
+  });
+
+  test("the ledger's values are the ones boards 06, 07 and 08 draw", async () => {
+    const read = (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    const l = LEDGER;
+    const before = await read("Record2");
+    const done = await read("Record2Done");
+    const phone = await read("Record2Mobile");
+    for (const board of [before, done]) {
+      for (const line of [
+        `<div style="flex: 0 0 ${l.stamp}; display: flex;`,
+        `<div style="flex: 1 1 ${l.call}; min-width: 0;`,
+        `<div style="flex: 0 0 ${l.dates}; display: flex;`,
+        `font-size: ${l.criterion}; line-height: ${l.criterionLine}; font-style: italic`,
+      ]) {
+        expect({ line, found: board.includes(line) }).toEqual({ line, found: true });
+      }
+    }
+    expect(phone).toContain(
+      `font-size: ${l.phoneCriterion}; line-height: ${l.criterionLine}; font-style: italic`,
+    );
+    expect(before).toContain(
+      `<p style="margin: 0; font-size: ${l.empty}; max-width: ${PAGE_HERO.measure}">Nothing is due yet.`,
+    );
+    expect(done).toContain(`max-width: ${l.writers}`);
+    expect(done).toContain(`.bar{height:${l.bar};background:var(--hair)}`);
+    for (const board of [before, done, phone]) {
+      expect(board.match(/<article class="lrow">/g)).toHaveLength(LEDGER_ROWS);
+    }
+  });
+
+  test("the ledger's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(LEDGER)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--ledger-${kebab}:${v};`);
     }
   });
 
