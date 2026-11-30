@@ -18,6 +18,7 @@ import {
   MASTHEAD,
   PAGE_HERO,
   PHONE,
+  RECORD,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
@@ -271,6 +272,60 @@ describe("supplement: values the design states only in prose", () => {
   test("the CJK weight in place of italic is the one the design system README states", async () => {
     const readme = await Bun.file(`${import.meta.dir}/../../../../design/system/README.md`).text();
     expect(readme).toContain(`英文用斜体的地方改用字重 ${CJK.emphasisWeight}`);
+  });
+
+  test("the CJK heading line and tracking are the ones the design system README states", async () => {
+    const readme = await Bun.file(`${import.meta.dir}/../../../../design/system/README.md`).text();
+    expect(readme).toContain(`标题行高 ${CJK.titleLine} 到 1.3，字距 ${CJK.titleTracking}`);
+    expect(root).toContain(`--cjk-title-line:${CJK.titleLine};`);
+    expect(root).toContain(`--cjk-title-tracking:${CJK.titleTracking};`);
+  });
+
+  test("the track record's heading and note are the page header's, as board 06 draws them", async () => {
+    const h = PAGE_HERO;
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/Record2.dc.html`,
+    ).text();
+    expect(board).toContain(
+      `font-size: clamp(${h.titleMin}, ${h.titleFluid}, ${h.titleMax}); line-height: ${h.titleLine}; font-weight: ${h.titleWeight}; letter-spacing: ${h.titleTracking}`,
+    );
+    expect(board).toContain(
+      `font-size: ${h.textSize}; line-height: ${h.textLine}; color: var(--ink2); max-width: ${h.measure}`,
+    );
+  });
+
+  test("the track record's values are the ones boards 06, 07 and 08 draw", async () => {
+    const read = (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    const r = RECORD;
+    const before = await read("Record2");
+    const done = await read("Record2Done");
+    const phone = await read("Record2Mobile");
+    const lines = [
+      `<div style="flex: 1 1 ${r.leadBasis}; min-width: 0;`,
+      `<div style="flex: 1 1 ${r.sideBasis}; min-width: 0;`,
+      `font-size: ${r.none}; font-weight: 900; line-height: ${r.noneLine}; letter-spacing: -0.03em">No verdicts yet.`,
+      `<div style="flex: 0 1 ${r.fieldText}; display: flex;`,
+      `font-size: ${r.fieldName}; font-weight: ${r.fieldNameWeight}; line-height: ${r.fieldNameLine}">Every wave so far`,
+      `<div style="flex: 1 1 ${r.fieldMarks}; min-width: 0;`,
+      `flex: 0 0 ${r.stepNumber}; font-size: ${r.stepNumber}; font-weight: 900; line-height: ${r.stepNumberLine};`,
+      `<span style="font-size: ${r.stepText}">On the due date`,
+      `aria-label="A rubber stamp beside an ink pad" style="width: 100%; max-width: ${r.art};`,
+      `.boat{transform-box:fill-box;transform-origin:center;animation:bob ${r.bob} ease-in-out infinite}`,
+      `@keyframes bob{0%,100%{transform:translateY(0) rotate(-${r.bobPitch})}50%{transform:translateY(${r.bobRise}) rotate(${r.bobPitch})}}`,
+    ];
+    for (const line of lines)
+      expect({ line, found: before.includes(line) }).toEqual({ line, found: true });
+    expect(done).toContain(`font-size: ${r.score}; font-weight: 900;`);
+    expect(phone).toContain(`font-size: ${r.phoneScore}; font-weight: 900;`);
+    expect(phone).toContain(`flex: 0 0 ${r.phoneArt}; width: ${r.phoneArt};`);
+  });
+
+  test("the track record's values are variables for its CSS", () => {
+    const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+    for (const [name, v] of Object.entries(RECORD)) {
+      expect(root).toContain(`--record-${kebab(name)}:${v};`);
+    }
   });
 
   test("the source tile's sizes are the ones its README and boards 01 and 03 state", async () => {

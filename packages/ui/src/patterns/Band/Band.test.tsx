@@ -80,6 +80,20 @@ describe("band markup", () => {
     );
   });
 
+  test("a drawing follows the heading in the rail, which is marked, issue 130", () => {
+    const html = renderToString(
+      <Band id="a" name="A" note="N" art={<svg viewBox="0 0 1 1" />}>
+        <p>x</p>
+      </Band>,
+    );
+    expect(html).toContain(
+      '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-a" class="Band-name">A</h2><p class="Band-note">N</p></div><svg viewBox="0 0 1 1"></svg></div><div class="Band-body">',
+    );
+    const plain = renderToString(<Band id="a" name="A" />);
+    expect(plain).not.toContain("data-art");
+    expect(plain).not.toContain("Band-heading");
+  });
+
   test("no aside, no right rail", () => {
     const html = renderToString(<Band id="a" name="A" />);
     expect(html).not.toContain("Band-aside");

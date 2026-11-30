@@ -11,27 +11,36 @@ page (default light, English); the links at its top go to the other five.
 **Correct looks like:**
 
 - `get /_catalog`: 200. `get` prints the first 2000 characters from
-  `<body>`: "This page: light, English.", the links to the six pages, and a list
-  of every component with its layer and state names (`Button
-  (primitives): default, solid, secondary, link, long, zh, ja`, `Filters
-  (primitives): default, counts, long, zh, ja`, `Notice (primitives):
-  default, low, tall, long, zh, ja`, `SearchEntry (primitives):
-  default, long, zh, ja`, `ThemeSwitch (primitives): default, long, zh,
-  ja`, `Band (patterns): default, note, link, long, zh, ja, front`,
-  `DateStrip (patterns): default, calm, flat, long, zh, ja`, `EchoStack
-  (patterns): default, mid, low, tallest`, `FadingNotices (patterns):
-  default, one, none, long, zh, ja`, `Headline (patterns): default,
-  formed, fading, tallest, long, zh, ja`, `Index (patterns): default, open,
-  quiet, long, zh, ja`, `IndexRow (patterns): default, new, down, level,
-  long, zh, ja`, `LanguageMenu (patterns): default, open, long, zh, ja`,
-  `TideTable (patterns): default, two, late, long, zh, ja`,
-  `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
-  long-zh, long-ja`, `SourceTile (patterns): solid, outline, account, search, mail, code,
+  `<body>`: "This page: light, English.", the links to the six pages, and
+  the start of a list of every component with its layer and state names; the
+  2000 characters end inside that list. The file `get` saved has the whole
+  list, in this order: `Button (primitives): default, solid, secondary,
+  link, long, zh, ja`, `Filters (primitives): default, counts, long, zh,
+  ja`, `Notice (primitives): default, low, tall, long, zh, ja`, `SearchEntry
+  (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
+  long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
+  front`, `DateStrip (patterns): default, calm, flat, long, zh, ja`,
+  `EchoStack (patterns): default, mid, low, tallest`, `FadingNotices
+  (patterns): default, one, none, long, zh, ja`, `Headline (patterns):
+  default, formed, fading, tallest, long, zh, ja`, `Index (patterns):
+  default, open, quiet, long, zh, ja`, `IndexRow (patterns): default, new,
+  down, level, long, zh, ja`, `LanguageMenu (patterns): default, open, long,
+  zh, ja`, `Masthead (patterns): default, current, open, tools, long, zh,
+  ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
+  long-zh, long-ja`, `RecordHero (patterns): default, none, long, zh, ja`,
+  `SourceTile (patterns): solid, outline, account, search, mail, code,
   favicon, favicon-solid, favicon-failed, small, long, zh, ja`, `Footer
-  (patterns): default, no-form, long, zh, ja`).
-  The rest is in the file `get` saved: `<html lang="en"
-  data-theme="light">`, and one section per component with one
-  `data-shot="<Name>/<state>"` element per state.
+  (patterns): default, no-form, long, zh, ja`, `Stamp (patterns): due, loud,
+  under_review, hit, partial, miss, undetermined, long, zh, ja`, `TicketStub
+  (patterns): default, stamped, large, long, zh, ja`, `TicketStubs
+  (patterns): default, one, zh, ja`, `TideTable (patterns): default, two,
+  late, long, zh, ja`, `VerdictMark (patterns): hit, partial, miss,
+  undetermined, under_review, waiting`, `VerdictMarks (patterns): default,
+  none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
+  `WaveField (patterns): default, waiting, empty, long, zh, ja`. After it,
+  the saved file has one section per component with one
+  `data-shot="<Name>/<state>"` element per state; its `<html>` is `<html
+  lang="en" data-theme="light">`.
 - `get "/_catalog?theme=dark&lang=ja"`: the same, with the page's own
   text in Japanese from the site's string tables ("カタログ", "このページ：
   ダーク、日本語。"); the saved file has `<html lang="ja" data-theme="dark">`.

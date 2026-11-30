@@ -22,6 +22,7 @@ import {
   MASTHEAD,
   PAGE_HERO,
   PHONE,
+  RECORD,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
@@ -59,6 +60,7 @@ export {
   MASTHEAD,
   PAGE_HERO,
   PHONE,
+  RECORD,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
@@ -174,6 +176,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(FOCUS)) out.push(decl(`focus-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
   return out.join("");
 }
 

@@ -18,6 +18,7 @@ import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
+import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
@@ -25,6 +26,8 @@ import ticketStubs from "../patterns/TicketStubs/TicketStubs.css" with { type: "
 import tideTable from "../patterns/TideTable/TideTable.css" with { type: "text" };
 import verdictMark from "../patterns/VerdictMark/VerdictMark.css" with { type: "text" };
 import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type: "text" };
+import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
+import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
 import button from "../primitives/Button/Button.css" with { type: "text" };
 import filters from "../primitives/Filters/Filters.css" with { type: "text" };
 import notice from "../primitives/Notice/Notice.css" with { type: "text" };
@@ -68,6 +71,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
+  { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
   { path: "patterns/SourceTile/SourceTile.css", layer: "patterns", text: sourceTile },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/Stamp/Stamp.css", layer: "patterns", text: stamp },
@@ -76,6 +80,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/TideTable/TideTable.css", layer: "patterns", text: tideTable },
   { path: "patterns/VerdictMark/VerdictMark.css", layer: "patterns", text: verdictMark },
   { path: "patterns/VerdictMarks/VerdictMarks.css", layer: "patterns", text: verdictMarks },
+  { path: "patterns/VerdictSteps/VerdictSteps.css", layer: "patterns", text: verdictSteps },
+  { path: "patterns/WaveField/WaveField.css", layer: "patterns", text: waveField },
 ];
 
 /**
