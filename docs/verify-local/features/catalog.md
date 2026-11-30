@@ -15,7 +15,8 @@ page (default light, English); the links at its top go to the other five.
   the start of a list of every component with its layer and state names; the
   2000 characters end inside that list. The file `get` saved has the whole
   list, in this order: `Button (primitives): default, solid, secondary,
-  link, long, zh, ja`, `Filters (primitives): default, counts, long, zh,
+  link, long, zh, ja`, `CopyLink (primitives): default, copied, failed,
+  long, zh, ja`, `Filters (primitives): default, counts, long, zh,
   ja`, `Notice (primitives): default, low, tall, long, zh, ja`, `SearchEntry
   (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
@@ -36,7 +37,8 @@ page (default light, English); the links at its top go to the other five.
   under_review, hit, partial, miss, undetermined, long, zh, ja`, `TicketStub
   (patterns): default, stamped, large, long, zh, ja`, `TicketStubs
   (patterns): default, one, zh, ja`, `TideTable (patterns): default, two,
-  late, long, zh, ja`, `VerdictMark (patterns): hit, partial, miss,
+  late, long, zh, ja`, `TopicHeader (patterns): default, fading, flat,
+  many, long, zh, ja`, `VerdictMark (patterns): hit, partial, miss,
   undetermined, under_review, waiting`, `VerdictMarks (patterns): default,
   none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
   `WaveField (patterns): default, waiting, empty, long, zh, ja`. After it,

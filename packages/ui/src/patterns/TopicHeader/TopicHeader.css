@@ -1,0 +1,290 @@
+/*
+ * The top of the topic page (#125, boards 03 and 04). The values the boards
+ * give and the type scale lacks are `--topic-*` (`TOPIC` in
+ * `src/tokens/supplement.ts`). The markup is `TopicHeader.tsx`.
+ */
+@layer patterns {
+  .TopicHeader {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-block: var(--space-4) var(--space-6);
+
+    @media (min-width: 960px) {
+      gap: var(--space-5);
+      padding-block-start: var(--space-5);
+    }
+  }
+
+  /* ------------------------------------------------- the breadcrumb line */
+
+  /*
+   * The buttons are one item, so they wrap together. The breadcrumb takes
+   * nearly all the spare width of a shared line; alone on theirs, the
+   * buttons fill it on phones. They are equally wide there (board 04), and
+   * as wide as their text from the breakpoint (board 03).
+   */
+  .TopicHeader-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .TopicHeader-crumbs {
+    flex: 999 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+
+    @media (min-width: 960px) {
+      font-size: var(--type-body-size);
+    }
+  }
+
+  .TopicHeader-home {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    text-underline-offset: var(--space-1);
+
+    &:hover {
+      color: var(--red);
+    }
+  }
+
+  .TopicHeader-here {
+    min-width: 0;
+  }
+
+  .TopicHeader-actions {
+    flex: 1 1 auto;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+    max-width: 100%;
+
+    /* So that the longest label fits half of a 320px phone on one line. */
+    & .Button {
+      padding-inline: var(--space-3);
+
+      @media (min-width: 960px) {
+        padding-inline: var(--space-4);
+      }
+    }
+
+    @media (min-width: 960px) {
+      flex-grow: 0;
+      grid-auto-columns: auto;
+    }
+  }
+
+  /* ------------------------------------------------ headline and height */
+
+  .TopicHeader-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      column-gap: var(--space-7);
+    }
+  }
+
+  .TopicHeader-words {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .TopicHeader-kicker {
+    margin: 0;
+    color: var(--red);
+    font-family: var(--font-display);
+    font-size: var(--headline-lead-phone-kicker);
+    line-height: var(--type-kicker-line);
+    font-weight: var(--type-kicker-weight);
+    font-style: var(--type-kicker-style);
+    letter-spacing: var(--type-kicker-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--type-kicker-size);
+    }
+
+    /* Chinese and Japanese have no italic: a weight instead (`--cjk-emphasis-weight`). */
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+    }
+  }
+
+  .TopicHeader-title {
+    margin: 0;
+    color: var(--ink);
+    font-size: var(--topic-title-phone);
+    line-height: var(--type-headline-lead-line);
+    font-weight: var(--type-headline-lead-weight);
+    letter-spacing: var(--type-headline-lead-tracking);
+    text-wrap: balance;
+
+    @media (min-width: 960px) {
+      font-size: clamp(
+        var(--topic-title-min),
+        var(--topic-title-fluid),
+        var(--type-headline-lead-size)
+      );
+      text-wrap: pretty;
+    }
+  }
+
+  .TopicHeader-title.TopicHeader-fading {
+    color: var(--ink-2);
+    font-weight: var(--headline-fading-weight);
+  }
+
+  .TopicHeader-figures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4);
+
+    @media (min-width: 960px) {
+      flex-wrap: nowrap;
+    }
+  }
+
+  .TopicHeader-height {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .TopicHeader-number {
+    color: var(--red);
+    font-family: var(--font-display);
+    font-size: var(--topic-number-phone);
+    line-height: var(--type-wave-number-line);
+    font-weight: var(--type-wave-number-weight);
+    letter-spacing: var(--type-wave-number-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--type-wave-number-size);
+    }
+  }
+
+  /* ----------------------------------------------------------- the strip */
+
+  /*
+   * Two columns on phones, four from the breakpoint. Each cell's two lines
+   * sit on the strip's own rows (subgrid), so the lines of the cells beside
+   * each other are equally tall even where one wraps.
+   */
+  .TopicHeader-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--ink);
+    border-bottom: var(--rule-thin) solid var(--ink);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--space-6);
+    }
+  }
+
+  .TopicHeader-cell {
+    grid-row: span 2;
+    display: grid;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    min-width: 0;
+    padding-block: var(--space-3);
+    padding-inline-end: var(--space-2);
+
+    @media (min-width: 960px) {
+      row-gap: var(--space-1);
+      padding-block: var(--space-4);
+      padding-inline-end: 0;
+    }
+  }
+
+  /* The rule under the first row of two on phones (board 04). */
+  .TopicHeader-cell:nth-child(-n + 2) {
+    border-bottom: var(--rule-thin) solid var(--hair);
+
+    @media (min-width: 960px) {
+      border-bottom: 0;
+    }
+  }
+
+  .TopicHeader-main {
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      font-family: var(--font-display);
+      font-size: var(--topic-cell-size);
+      line-height: var(--topic-cell-line);
+      font-weight: var(--topic-cell-weight);
+    }
+  }
+
+  /* From the top: beside a note that wraps, the others line up with its first line. */
+  .TopicHeader-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    min-width: 0;
+    min-height: var(--space-5);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  /* Phones show the dots or the short line in its place. */
+  .TopicHeader-long {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: inline;
+    }
+  }
+
+  .TopicHeader-short {
+    @media (min-width: 960px) {
+      display: none;
+    }
+  }
+
+  .TopicHeader-dots {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--space-5);
+  }
+
+  .TopicHeader-dot {
+    flex: none;
+    inline-size: var(--topic-dot);
+    block-size: var(--topic-dot);
+    border: var(--topic-ring) solid var(--ink);
+    border-radius: var(--radius-round);
+    background: var(--ink);
+  }
+
+  .TopicHeader-ring {
+    background: transparent;
+  }
+}

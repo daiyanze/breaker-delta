@@ -11,6 +11,7 @@ in `../README.md`.
 | Run the current slot again | `tick.md` | `verify-local-selftest.sh` (tick) |
 | Read the run report | `report.md` | not driven in CI; the route: `apps/pipeline/test/report.test.ts` (`bun run check`) |
 | Read the front page | `front-page.md` | `verify-local-selftest.sh` (get /) |
+| Read a topic's page | `topic-page.md` | not driven in CI; the route: `apps/web/src/local/topic.test.ts` (`bun run check`) |
 | Read the track record | `record.md` | not driven in CI; the route: `apps/web/src/local/record.test.ts` (`bun run check`) |
 | Read the site in another language | `languages.md` | not driven in CI; the routes: `apps/web/src/local/languages.test.ts` (`bun run check`) |
 | See every component in every state (`/_catalog`) | `catalog.md` | the route: `apps/web/src/local/catalog.test.ts` (`bun run check`); the screenshots: the `screenshots` job in `ci.yml` |

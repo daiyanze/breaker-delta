@@ -40,7 +40,7 @@ import { tideBand } from "./tide.tsx";
 import { verdictsBand } from "./verdicts.tsx";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
-function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
+export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
   return row.headlines.find((h) => h.lang === lang) ?? row.sourceHeadline;
 }
 
@@ -120,7 +120,7 @@ interface Tiers {
 }
 
 /** The calendar day of `instant` in `timeZone`, as "2026-11-19". */
-function dayIn(instant: string, timeZone: string): string {
+export function dayIn(instant: string, timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -132,7 +132,7 @@ function dayIn(instant: string, timeZone: string): string {
 }
 
 /** The day before `day` ("2026-11-19" gives "2026-11-18"). */
-function dayBefore(day: string): string {
+export function dayBefore(day: string): string {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().slice(0, 10);
@@ -146,7 +146,11 @@ function dayBefore(day: string): string {
  * site's time zone. A change is worded as it is shown, rounded: a wave
  * that rounds to 0% is level, not down, and is not set as going out.
  */
-function change(row: RankRow, formed: "today" | "yesterday" | "earlier", t: Translate) {
+export function change(
+  row: Pick<RankRow, "change24h">,
+  formed: "today" | "yesterday" | "earlier",
+  t: Translate,
+) {
   if (row.change24h === null) {
     const key = {
       today: "headline.new",

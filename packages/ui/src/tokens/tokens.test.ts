@@ -26,6 +26,7 @@ import {
   STUB,
   size,
   TIDE,
+  TOPIC,
   tokensCss,
   typeClassesCss,
   typeStyle,
@@ -522,6 +523,38 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(HEADLINE)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--headline-${kebab}:${v};`);
+    }
+  });
+
+  test("the topic header's values are boards 03 and 04's", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Topic2Mobile.dc.html`).text();
+    const t = TOPIC;
+    expect(desk).toContain(
+      `font-size: clamp(${t.titleMin}, ${t.titleFluid}, ${typeStyle("headline-lead").size}); line-height: 0.94`,
+    );
+    expect(phone).toContain(`font-size: ${t.titlePhone}; line-height: 0.98; font-weight: 900`);
+    expect(phone).toContain(`font-size: ${t.numberPhone}; font-weight: 900; line-height: 0.76`);
+    expect(desk).toContain(
+      `font-size: ${t.cellSize}; font-weight: ${t.cellWeight}; line-height: ${t.cellLine}">Number 1<`,
+    );
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`.pip,.ring{width:${t.dot};height:${t.dot};border-radius:50%`);
+      expect(board).toContain(`.ring{border:${t.ring} solid var(--ink)}`);
+    }
+    const usage = tokens.type.groups
+      .flatMap((g) => g.styles)
+      .find((s) => s.name === "wave-number")?.usage;
+    expect(usage).toContain("话题页的浪高数字，用 red");
+    const readme = await Bun.file(`${dir}/system/components/SourceTile/README.md`).text();
+    expect(readme).toContain("信息带里仍用小圆点表示数量");
+  });
+
+  test("the topic header's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(TOPIC)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--topic-${kebab}:${v};`);
     }
   });
 

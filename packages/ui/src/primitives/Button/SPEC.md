@@ -32,6 +32,8 @@ echoes", "Subscribe", "Copy link"). A link when it goes to another page
   (none for `default`) beside the class `Button`.
 - `href`: makes it a link. Without it, `type` is `button` or `submit`
   (`button` by default).
+- `onClick`: for an island that builds on it (`CopyLink`, #125); not with
+  `href`.
 
 ## States
 

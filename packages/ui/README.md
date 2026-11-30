@@ -176,6 +176,15 @@ under no rule and fails `check-deps`.
   `-hatch`, `-boat`, `-mast`, `-jib`. Its timings, angles, beam opacity
   and link weight are `--footer-*` (`FOOTER` in `supplement.ts`); the
   field's id is unique per footer (`useId`). `SPEC.md` in its folder.
+- `TopicHeader` (`patterns/TopicHeader`, boards 03 and 04, #125): the top of
+  the topic page: the breadcrumb line with Copy link and Get the JSON, the
+  headline with the echo stack and the height, and the strip of four cells
+  whose lines share the strip's rows (`subgrid`). Classes `.TopicHeader`,
+  `-top`, `-crumbs`, `-home`, `-here`, `-actions`, `-lead`, `-words`,
+  `-kicker`, `-title`, `-fading`, `-figures`, `-height`, `-number`,
+  `-delta`, `-strip`, `-cell`, `-main`, `-note`, `-long`, `-short`,
+  `-dots`, `-dot`, `-ring`. Values: `TOPIC` (`--topic-*`). `SPEC.md` in its
+  folder.
 - `ThemeSwitch` (`primitives/ThemeSwitch`, an island): the masthead's
   square icon button (#105) that flips `<html data-theme>` and stores the
   choice. Props `toDark` and `toLight`, its name in each theme, as finished
@@ -185,6 +194,10 @@ under no rule and fails `check-deps`.
   `href`, else a `<button>`. `variant` `default` (2px, 48px high), `solid`
   (the page's main action) or `secondary` (1px, 44px, small type), written
   as `data-variant`. An icon before the text is `.Button-icon`.
+- `CopyLink` (`primitives/CopyLink`, an island, #125): the secondary button
+  that copies a page's address and then reads "Copied", or says the browser
+  refused, without changing width. Hidden with scripting off. Classes
+  `.CopyLink`, `-texts`, `-text`, `-other`, `-status`.
 - `SearchEntry` (`primitives/SearchEntry`, #112): the secondary button with
   a magnifier that links to the search page; on phones the magnifier
   alone, its label read out. Classes `.SearchEntry`, `-label`.
@@ -261,15 +274,16 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   index's values and phone row count, the tide table's height, surface and
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
   notice's ripple rule and cycle, the classifieds' values, the page
-  header's sizes and columns, the illustration line width, the track
-  record's sizes, the CJK weight in place of italic and heading line), each
-  with the text it comes from. No other
+  header's sizes and columns, the topic header's sizes, the illustration
+  line width, the track record's sizes, the CJK weight in place of italic
+  and heading line), each with the text it comes from. No other
   file holds a design value. All but the breakpoint, the index's row count
   and the ripple's numbers are also CSS variables: `--phone-*`,
   `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--classified-*`, `--masthead-*`, `--page-hero-*`,
-  `--record-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
+  `--tide-*`, `--classified-*`, `--topic-*`, `--masthead-*`,
+  `--page-hero-*`, `--record-*`, `--ripple-cycle`, `--illustration-stroke`,
+  `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.
