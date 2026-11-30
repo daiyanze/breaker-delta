@@ -698,6 +698,16 @@ describe("also up right now", () => {
     ).toHaveLength(1);
   });
 
+  test("the topic itself is never listed, even when the read model relates it", async () => {
+    const page = await board03();
+    const [other] = page.related;
+    if (other === undefined) throw new Error("no related wave");
+    const self = { ...other, slug: SLUG };
+    const html = await changed({ related: [self, other] });
+    expect(waves(html).map(([href]) => href)).toEqual([`/topic/${other.slug}`]);
+    expect(band(await changed({ related: [self] }), "related")).toBe("");
+  });
+
   test("a wave the ranking does not list is not said to be new", async () => {
     const { related } = await board03();
     const html = await changed({ related }, { edition: () => null });
