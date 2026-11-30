@@ -33,7 +33,7 @@ import { waveLife } from "./life.ts";
 import { pageMasthead } from "./masthead.tsx";
 import { relatedBand } from "./related.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
-import { echoList, named, whatHappened } from "./summary.tsx";
+import { named, whatHappened } from "./summary.tsx";
 
 export const topicPath = (slug: string) => `/topic/${slug}`;
 
@@ -205,7 +205,6 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
             })}
           />
           <WhatHappened {...whatHappened(topic, topicPath(topic.slug), meta, ctx.lang, t)} />
-          {echoList(topic, t)}
           {clippingsBand(topic, groups, time, t)}
           {callBand(topic.prediction, now, meta, ctx.lang, time, t)}
           {relatedBand(topic, edition, formed, meta, ctx.lang, t)}

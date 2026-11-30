@@ -62,10 +62,16 @@ const published = async (slug: string) => {
   if (summary.status !== "published") throw new Error(slug);
   return summary;
 };
+/** The clippings' band (#128), which holds every topic's echoes. */
+const clippings = (html: string) => {
+  const from = html.indexOf('<section class="Band" aria-labelledby="band-clippings">');
+  expect(from).toBeGreaterThan(html.indexOf('aria-labelledby="band-summary"'));
+  return html.slice(from, html.indexOf("</section>", from));
+};
 const echoLinks = (html: string) =>
-  [...html.slice(html.indexOf('id="band-clippings"')).matchAll(/<li>.*?<a href="([^"]+)"/g)].map(
-    (m) => m[1],
-  );
+  [
+    ...clippings(html).matchAll(/<li class="Clippings-item"><a class="Clipping" href="([^"]+)"/g),
+  ].map((m) => m[1]);
 
 describe("a model-written summary", () => {
   test("always has the line that says a model wrote it, in every language of every set", async () => {
@@ -272,7 +278,7 @@ describe("a withdrawn summary", () => {
       }
       expect(echoLinks(html)).toEqual(t.clippings.map((c) => c.url));
       for (const c of t.clippings)
-        expect(html).toContain(`lang="${c.title.lang}">${c.title.text}<`);
+        expect(clippings(html)).toContain(`lang="${c.title.lang}">${c.title.text}<`);
     }
     expect(section(await page(busy, WITHDRAWN))).toContain(
       '<strong>We withdrew this summary on Nov 19 at 12:20.</strong> <span lang="en">It named the wrong company.',
@@ -361,6 +367,8 @@ describe("a wave with no summary", () => {
         expect(s).not.toContain(gone);
       }
       expect(echoLinks(html)).toEqual(t.clippings.map((c) => c.url));
+      for (const c of t.clippings)
+        expect(clippings(html)).toContain(`lang="${c.title.lang}">${c.title.text}<`);
     }
   });
 
@@ -386,7 +394,13 @@ describe("a wave with no summary", () => {
     );
   });
 
-  test("a topic with a summary has no bare echo list: that is issue 128's", async () => {
-    expect(await page(busy, BOARD)).not.toContain("band-clippings");
+  test("in every state of the summary the echoes are listed once, as clippings, every one linked", async () => {
+    for (const slug of [BOARD, UNVERIFIED, UNREAD, WITHDRAWN, NONE]) {
+      const html = await page(busy, slug);
+      expect(html.match(/id="band-clippings"/g)).toHaveLength(1);
+      const urls = (await topic(slug)).clippings.map((c) => c.url);
+      expect(echoLinks(html).sort()).toEqual(urls.sort());
+      for (const url of urls) expect(html.split(`href="${url}"`)).toHaveLength(2);
+    }
   });
 });
