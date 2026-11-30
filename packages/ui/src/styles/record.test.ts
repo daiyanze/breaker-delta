@@ -3,7 +3,7 @@ import bandCss from "../patterns/Band/Band.css" with { type: "text" };
 import heroCss from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
 import stepsCss from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
 import fieldCss from "../patterns/WaveField/WaveField.css" with { type: "text" };
-import { TWO_COLUMNS_FROM } from "../tokens/index.ts";
+import { PHONE, RECORD, size, TWO_COLUMNS_FROM, typeStyle } from "../tokens/index.ts";
 import { cssRules, normalize, parseCss } from "./css.ts";
 
 // The styles of the track record's overview (#130) that its markup tests
@@ -40,6 +40,42 @@ describe("the track record's header", () => {
     expect(decl(heroCss, ".RecordHero-value", DESKTOP)).toEqual({
       "font-size": "var(--record-score)",
     });
+  });
+
+  // The text widths were measured in Chromium at `labelWidth`: "71%" and
+  // "50%" at the phone and desktop sizes, and the longer of the two lines
+  // "of 28 confirmed" and "verdicts held up". The rest is computed.
+  test("the label is beside the score where its two lines fit, and breaks into no third", () => {
+    expect(decl(heroCss, ".RecordHero-label")).toEqual({
+      "max-width": "var(--record-label-width)",
+      "font-weight": "bold",
+    });
+    expect(decl(heroCss, ".RecordHero-score").gap).toBe("var(--space-2) var(--space-4)");
+    const px = (v: string) => Number.parseFloat(v);
+    const em = px(typeStyle("body").size);
+    const gap = px(size("space-4"));
+    const phone = (page: number) => page - 2 * px(PHONE.gutter.value);
+    // The header's side at a width where both parts fit: its basis and half of what is left.
+    const desktop = (page: number) => {
+      const row = Math.min(page - 2 * px(size("space-6")), px(size("content")));
+      const left = row - px(size("space-8")) - px(RECORD.leadBasis) - px(RECORD.sideBasis);
+      return px(RECORD.sideBasis) + left / 2;
+    };
+    const cases = [
+      { at: "71% at 360", column: phone(360), score: 138.9 },
+      { at: "50% at 360", column: phone(360), score: 167 },
+      { at: "50% at 390", column: phone(390), score: 167 },
+      { at: "71% at 1024", column: desktop(1024), score: 210.5 },
+      { at: "50% at 1440", column: desktop(1440), score: 253.8 },
+    ];
+    expect(cases.map((c) => c.column)).toEqual([320, 320, 350, 394, 554]);
+    const below = (label: string) =>
+      cases.filter((c) => c.score + gap + px(label) * em > c.column).map((c) => c.at);
+    expect(below(RECORD.labelWidth)).toEqual([]);
+    expect(px(RECORD.labelWidth) * em).toBeGreaterThan(128.7);
+    // Wider labels drop under the score, as #308's review found for 10em.
+    expect(below("10em")).toEqual(["71% at 360", "50% at 360", "50% at 390", "71% at 1024"]);
+    expect(below("20em")).toEqual(cases.map((c) => c.at));
   });
 
   test("nothing of the overview is red but the drawing's stamp", () => {
