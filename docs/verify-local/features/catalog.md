@@ -17,7 +17,8 @@ page (default light, English); the links at its top go to the other five.
   (primitives): default, counts, long, zh, ja`, `Notice (primitives):
   default, low, tall, long, zh, ja`, `SearchEntry (primitives):
   default, long, zh, ja`, `ThemeSwitch (primitives): default, long, zh,
-  ja`, `Band (patterns): default, note, link, long, zh, ja, front`,
+  ja`, `Band (patterns): default, note, link, long, zh, ja, art,
+  front`,
   `DateStrip (patterns): default, calm, flat, long, zh, ja`, `EchoStack
   (patterns): default, mid, low, tallest`, `FadingNotices (patterns):
   default, one, none, long, zh, ja`, `Headline (patterns): default,
@@ -25,7 +26,8 @@ page (default light, English); the links at its top go to the other five.
   quiet, long, zh, ja`, `IndexRow (patterns): default, new, down, level,
   long, zh, ja`, `LanguageMenu (patterns): default, open, long, zh, ja`,
   `TideTable (patterns): default, two, late, long, zh, ja`,
-  `SourceTile (patterns): solid, outline, account, search, mail, code,
+  `RecordHero (patterns): default, none, long, zh, ja`, `SourceTile
+  (patterns): solid, outline, account, search, mail, code,
   favicon, favicon-solid, favicon-failed, small, long, zh, ja`, `Footer
   (patterns): default, no-form, long, zh, ja`).
   The rest is in the file `get` saved: `<html lang="en"

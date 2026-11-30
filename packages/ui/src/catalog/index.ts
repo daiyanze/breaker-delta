@@ -21,6 +21,7 @@ import indexStates from "../patterns/Index/Index.states.tsx";
 import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
+import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
 import stampStates from "../patterns/Stamp/Stamp.states.tsx";
 import ticketStubStates from "../patterns/TicketStub/TicketStub.states.tsx";
@@ -28,6 +29,8 @@ import ticketStubsStates from "../patterns/TicketStubs/TicketStubs.states.tsx";
 import tideTableStates from "../patterns/TideTable/TideTable.states.tsx";
 import verdictMarkStates from "../patterns/VerdictMark/VerdictMark.states.tsx";
 import verdictMarksStates from "../patterns/VerdictMarks/VerdictMarks.states.tsx";
+import verdictStepsStates from "../patterns/VerdictSteps/VerdictSteps.states.tsx";
+import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
 import buttonStates from "../primitives/Button/Button.states.tsx";
 import filtersStates from "../primitives/Filters/Filters.states.tsx";
 import noticeStates from "../primitives/Notice/Notice.states.tsx";
@@ -88,6 +91,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("IndexRow", "patterns", indexRowStates),
   entry("LanguageMenu", "patterns", languageMenuStates),
   entry("Masthead", "patterns", mastheadStates),
+  entry("RecordHero", "patterns", recordHeroStates),
   entry("SourceTile", "patterns", sourceTileStates),
   entry("Footer", "patterns", footerStates),
   entry("Stamp", "patterns", stampStates),
@@ -96,4 +100,6 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("TideTable", "patterns", tideTableStates),
   entry("VerdictMark", "patterns", verdictMarkStates),
   entry("VerdictMarks", "patterns", verdictMarksStates),
+  entry("VerdictSteps", "patterns", verdictStepsStates),
+  entry("WaveField", "patterns", waveFieldStates),
 ];
