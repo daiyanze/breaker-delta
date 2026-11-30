@@ -3,7 +3,10 @@
  * The topic page's call (#128, boards 03 and 04): "Will we be right?", the
  * wave's one 14-day test as a large ticket stub. The test is shown word for
  * word, in the language it was written in, with the hash it was locked
- * under. A topic with no test has no band.
+ * under. A topic with no test has no band, nor has one with no summary yet:
+ * the test is the model's own words, and board 51 gives such a page none
+ * ("there is no call stub"). A withdrawn summary takes nothing from it
+ * ("Our 14-day call stays and will still be judged").
  *
  * A verdict a person has confirmed stamps the stub, and the section asks
  * "Were we right?" (board 44). One the model only proposed is never shown:
@@ -12,7 +15,7 @@
  *
  * Days are counted to the edition's own start, never the clock.
  */
-import type { Language, Prediction, SiteMeta } from "@bd/contracts";
+import type { Language, Prediction, SiteMeta, TopicPage } from "@bd/contracts";
 import { Band, TicketStub, type TicketStubProps } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
@@ -56,16 +59,17 @@ function state(
   return { stamp, note, progress: { ...gone, label: t("call.day", gone) } };
 }
 
-/** The band; null with no test. `time` writes an instant in the site's time zone. */
+/** The band; null with no test or no summary yet. `time` writes an instant in the site's time zone. */
 export function callBand(
-  prediction: Prediction | null,
+  topic: Pick<TopicPage, "prediction" | "summary">,
   now: string | null,
   meta: SiteMeta,
   lang: Language,
   time: (at: string) => string,
   t: Translate,
 ): VNode | null {
-  if (prediction === null) return null;
+  const { prediction, summary } = topic;
+  if (prediction === null || summary.status === "none") return null;
   const decided = currentVerdict(prediction) !== undefined;
   const { registeredAt, dueAt } = prediction;
   return (

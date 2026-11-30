@@ -206,7 +206,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
           />
           <WhatHappened {...whatHappened(topic, topicPath(topic.slug), meta, ctx.lang, t)} />
           {clippingsBand(topic, groups, time, t)}
-          {callBand(topic.prediction, now, meta, ctx.lang, time, t)}
+          {callBand(topic, now, meta, ctx.lang, time, t)}
           {relatedBand(topic, edition, formed, meta, ctx.lang, t)}
         </main>
         {siteFooter(ctx, meta)}

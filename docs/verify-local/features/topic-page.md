@@ -48,9 +48,11 @@ page links to has a page in the fixture set.
   The saved file has "We withdrew this summary on Nov 19 at 12:20.", then
   "The clippings" with four source headlines and no button to open more; no `WhatHappened-body`, no
   "A model wrote this summary" and no `<details class="WhatHappened-earlier"`.
+  The call stays: "Will we be right?" and "Due Dec 1".
 - `get /topic/open-weights-quarter-price`: 200. The saved file has "No
   summary yet.", then "The clippings" with seven source headlines, and no
-  "A model wrote this summary".
+  "A model wrote this summary". It has "Read all 7 echoes", no call (no
+  `TicketStub`), and "Also up right now" with sources' own headlines.
 - `get /topic/chipmaker-arizona-plant-delay` (flat): the headline in
   `ink-2`, "Flat", "since Nov 12, 09:00". "Read all 9 echoes", a stub "Due
   Nov 20" on "Day 14 of 14.", one wave also up.
