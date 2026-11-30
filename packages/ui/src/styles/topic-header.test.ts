@@ -29,6 +29,12 @@ describe("the breadcrumb line", () => {
     expect(value(".TopicHeader-actions", "grid-auto-columns", WIDE)).toBe("auto");
   });
 
+  test("their side padding on phones is space-3, so the longest label fits half of a 320px phone on one line", () => {
+    const button = ".TopicHeader-actions .Button";
+    expect(value(button, "padding-inline")).toBe("var(--space-3)");
+    expect(value(button, "padding-inline", WIDE)).toBe("var(--space-4)");
+  });
+
   test("the breadcrumb takes the spare width; the group fills its own line on phones only", () => {
     expect(value(".TopicHeader-crumbs", "flex")).toBe("999 1 auto");
     expect(value(".TopicHeader-actions", "flex")).toBe("1 1 auto");
