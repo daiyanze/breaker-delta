@@ -64,3 +64,12 @@ export {
 export { VerdictMarks, type VerdictMarksProps } from "./VerdictMarks/VerdictMarks.tsx";
 export { VerdictSteps, type VerdictStepsProps } from "./VerdictSteps/VerdictSteps.tsx";
 export { WaveField, type WaveFieldProps } from "./WaveField/WaveField.tsx";
+export {
+  type PublishedSummary,
+  type SummaryLabel,
+  type SummaryLink,
+  type SummaryNotice,
+  type SummaryText,
+  WhatHappened,
+  type WhatHappenedProps,
+} from "./WhatHappened/WhatHappened.tsx";

@@ -54,4 +54,14 @@ export default states(Notice, {
     ripple: { height: 144, label: "平らになっていく波線、現在 144" },
     lang: "ja",
   },
+  correction: {
+    correction: {
+      title: "Correction, Nov 18 at 09:30",
+      text: {
+        text: "Version 2 gave the petition count as “250,000”. It should be “more than 180,000”.",
+        lang: "en",
+      },
+      kept: "The original text is kept and this correction stands.",
+    },
+  },
 });

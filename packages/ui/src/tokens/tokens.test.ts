@@ -23,6 +23,7 @@ import {
   SOURCE_TILE,
   STAMP,
   STUB,
+  SUMMARY,
   size,
   TIDE,
   TOPIC,
@@ -554,6 +555,40 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(TOPIC)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--topic-${kebab}:${v};`);
+    }
+  });
+
+  test("the summary's values are boards 03, 04 and 51's, and variables for its CSS", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Topic2Mobile.dc.html`).text();
+    const states = await Bun.file(`${dir}/boards/SummaryStates2.dc.html`).text();
+    const s = SUMMARY;
+    const lead = typeStyle("lead-body");
+    for (const [board, size] of [
+      [desk, lead.size],
+      [phone, s.phoneSize],
+    ] as const) {
+      expect(board).toContain(
+        `class="drop" style="margin: 0; font-size: ${size}; line-height: ${lead.lineHeight}; max-width: ${s.measure}"`,
+      );
+      expect(board).toContain(
+        `font-weight:${s.dropWeight};font-size:${s.dropSize};line-height:${s.dropLine};float:left;padding:8px 12px 0 0`,
+      );
+      expect(board).toContain(`align-items:center;font-weight:${s.toggleWeight};color:var(--blue)`);
+      expect(board).toContain(
+        `class="notice" style="flex: none; margin: 4px; max-width: ${s.measure}"`,
+      );
+    }
+    expect(states).toContain(`border-left: ${s.bar} solid var(--red); background: var(--tint)`);
+    expect(states).toContain(`border-left: ${s.bar} solid var(--ink2); background: var(--tint)`);
+    const usage = tokens.type.groups
+      .flatMap((g) => g.styles)
+      .find((x) => x.name === "lead-body")?.usage;
+    expect(usage).toBe("话题页摘要正文，首字下沉。");
+    for (const [name, v] of Object.entries(SUMMARY)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--summary-${kebab}:${v};`);
     }
   });
 

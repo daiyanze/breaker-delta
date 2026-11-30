@@ -1,7 +1,8 @@
 # Read a topic's page
 
 **What it is.** `/topic/<slug>` is one topic's page (boards 03 and 04).
-Today it is its header only (#125): the sections under it are #126 to #128.
+Today it is its header (#125) and "What happened" (#127): the other
+sections are #126 and #128.
 
 **How to reach it.** `up --fixtures busy`, then a headline, an index row or
 any other topic link on the front page; `/zh/topic/<slug>` and
@@ -23,7 +24,23 @@ page links to has a page in the fixture set.
   ("第 1 名", "6 个来源", "31 条回波", "11月12日 18:00").
 - `get /topic/chipmaker-founder-ousted`: merged, so it redirects (301) to
   `/topic/chipmaker-board-founder-ceo`; `get` follows it.
+- The saved file of `/topic/chipmaker-board-founder-ceo`, after the header:
+  "What happened", "Also in 中文 and 日本語." (each language a link), the correction ("Correction, Nov 18 at 09:30") before the summary,
+  "Version 3, updated Nov 19 at 14:08.", "A model wrote this summary." with
+  "How Breaker Delta works" (`/about#who`, 404 until the about page), and a
+  closed `<details>` "Earlier versions of this summary (2)".
+- `get /topic/ai-lab-sued-over-agents`: 200. The saved file has the label
+  "Unverified" and "We could not confirm this with enough first-hand
+  sources." before the summary, which has no drop cap.
+- `get /zh/topic/six-banks-offline`: 200. The saved file has the label
+  "未读原文" and, before the model line, "没有读原文。".
 - `get /topic/retailer-extension-recall` (its summary is withdrawn): 200.
+  The saved file has "We withdrew this summary on Nov 19 at 12:20.", then
+  "The clippings" with four source headlines; no `WhatHappened-body`, no
+  "A model wrote this summary" and no `<details class="WhatHappened-earlier"`.
+- `get /topic/open-weights-quarter-price`: 200. The saved file has "No
+  summary yet.", then "The clippings" with seven source headlines, and no
+  "A model wrote this summary".
 - `get /topic/chipmaker-arizona-plant-delay` (flat): the headline in
   `ink-2`, "Flat", "since Nov 12, 09:00".
 - `get /topic/nope`: 404 "not found".
@@ -47,6 +64,9 @@ page links to has a page in the fixture set.
   No horizontal scrollbar from 1440 to 320. In the dark theme the headline
   is the dark `ink`. The echo stack drops in, and stands still with reduced
   motion.
+- "What happened" in a browser: Enter on "Earlier versions of this summary"
+  unfolds it, and with JavaScript off a click does. On phones the rail is
+  above the summary. In the dark theme the drop cap is the dark `ink`.
 
 **Check it:**
 
@@ -55,6 +75,9 @@ bun scripts/verify-local.ts up --fixtures busy
 bun scripts/verify-local.ts get /topic/chipmaker-board-founder-ceo
 bun scripts/verify-local.ts get /zh/topic/chipmaker-board-founder-ceo
 bun scripts/verify-local.ts get /topic/chipmaker-founder-ousted
+bun scripts/verify-local.ts get /topic/ai-lab-sued-over-agents
+bun scripts/verify-local.ts get /zh/topic/six-banks-offline
+bun scripts/verify-local.ts get /topic/open-weights-quarter-price
 bun scripts/verify-local.ts get /topic/retailer-extension-recall
 bun scripts/verify-local.ts get /topic/chipmaker-arizona-plant-delay
 bun scripts/verify-local.ts get /topic/nope
@@ -63,4 +86,5 @@ bun scripts/verify-local.ts down
 
 **Edges.** A headline is shown in its own language: on `/zh/` a topic with
 no Chinese headline keeps its source's, and its breadcrumb is the link
-alone when it has no Chinese short title.
+alone when it has no Chinese short title. A topic whose summary is withdrawn
+or not there yet is named by its first source's headline alone.

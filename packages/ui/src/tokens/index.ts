@@ -27,6 +27,7 @@ import {
   SOURCE_TILE,
   STAMP,
   STUB,
+  SUMMARY,
   TIDE,
   TOPIC,
 } from "./supplement.ts";
@@ -66,6 +67,7 @@ export {
   SOURCE_TILE,
   STAMP,
   STUB,
+  SUMMARY,
   TIDE,
   TOPIC,
   TWO_COLUMNS_FROM,
@@ -179,6 +181,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
   return out.join("");
 }
