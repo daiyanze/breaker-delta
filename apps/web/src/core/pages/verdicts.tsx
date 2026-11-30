@@ -21,7 +21,7 @@ import type { Translate } from "../strings/index.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** The track record page; its route comes with #130. */
+/** The track record page (#130, `record.tsx`). */
 export const TRACK_RECORD_PATH = "/record";
 
 /**

@@ -10,7 +10,8 @@
  *
  * A band may mark its name with `sun` ("栏目名高亮", #123) and end with one
  * link to more, under the note on desktop and after the content on phones
- * (boards 01 and 02). Styles: `Band.css`.
+ * (boards 01 and 02). Its rail may hold the section's one illustration
+ * (`art`, #130). Styles: `Band.css`.
  */
 import type { ComponentChildren, VNode } from "preact";
 
@@ -23,6 +24,12 @@ export interface BandProps {
   note?: string;
   /** More of the rail under the note: a link, an illustration (the fading notices' sunset). */
   rail?: ComponentChildren;
+  /**
+   * The section's one illustration: under the heading on desktop, at its
+   * right on phones (design system "版式", board 08). A band with one takes
+   * no `link`.
+   */
+  art?: ComponentChildren;
   /** The front page's right rail (the index); the name is then not shown. */
   aside?: ComponentChildren;
   /**
@@ -43,6 +50,15 @@ export function Band(props: BandProps): VNode {
   const headingId = `band-${props.id}`;
   const front = props.aside !== undefined;
   const { link } = props;
+  const heading = (
+    <>
+      <h2 id={headingId} class="Band-name">
+        {props.highlight === true ? <span class="Band-mark">{props.name}</span> : props.name}
+      </h2>
+      {props.note === undefined ? null : <p class="Band-note">{props.note}</p>}
+      {props.rail}
+    </>
+  );
   return (
     <section
       class="Band"
@@ -50,13 +66,14 @@ export function Band(props: BandProps): VNode {
       aria-labelledby={headingId}
       {...(link === undefined ? {} : { "data-link": "" })}
     >
-      <div class="Band-rail">
-        <h2 id={headingId} class="Band-name">
-          {props.highlight === true ? <span class="Band-mark">{props.name}</span> : props.name}
-        </h2>
-        {props.note === undefined ? null : <p class="Band-note">{props.note}</p>}
-        {props.rail}
-      </div>
+      {props.art === undefined ? (
+        <div class="Band-rail">{heading}</div>
+      ) : (
+        <div class="Band-rail" data-art="">
+          <div class="Band-heading">{heading}</div>
+          {props.art}
+        </div>
+      )}
       <div class="Band-body">{props.children}</div>
       {front ? <div class="Band-aside">{props.aside}</div> : null}
       {link === undefined ? null : (
