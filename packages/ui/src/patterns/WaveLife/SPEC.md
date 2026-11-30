@@ -15,7 +15,8 @@ merge, going flat) written over the chart in italics. Used on
   every width, in every language and with any number of moments. A word
   wider than its block breaks rather than leave it. The site's labels have
   none that does: Chinese and Japanese ones break between a moment and its
-  day, and a date with its year may break after the year.
+  day, before the count of a merged one, around the word between its two
+  days, and after the year of a date that has one.
 - Moments of one block with the same text are one label that says how many
   and from when to when, so a block has at most one label per different
   text. Every moment keeps its own dot and its own line in the list.
@@ -42,8 +43,8 @@ merge, going flat) written over the chart in italics. Used on
 - Colours `tint` (the area), `blue` (the line), `ink`, `ink-2`, `red`,
   `paper`, `hair`. Type `small`, `label`. Lines `rule-thin`, `rule-dashed`,
   `--illustration-stroke`. From `src/tokens/supplement.ts`: `LIFE`
-  (`--life-*`): the plot's heights, the axis and its ticks, the strokes, the dots, the
-  labels' sizes, the motion. No token's usage names the labels' role
+  (`--life-*`): the plot's heights, the axis and its ticks, the strokes,
+  the dots, the labels' sizes, the motion. No token's usage names the labels' role
   (`kicker` is "只在头条使用"), so their 21px and 16px are the boards'.
 - The area rises once and the line is uncovered from left to right once,
   when motion is allowed. With reduced motion both stand still.

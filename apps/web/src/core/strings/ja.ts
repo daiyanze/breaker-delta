@@ -213,8 +213,8 @@ export const ja: Table = {
   "life.event.merged": "話題を統合",
   "life.event.went_flat": "凪になる",
   "life.label": "{what}、{day}",
-  "life.label.times": "{what} {count} 回、{day}",
-  "life.label.range": "{what} {count} 回、{from} から {to}",
+  "life.label.times": "{what} {count}\u00a0回、{day}",
+  "life.label.range": "{what} {count}\u00a0回、{from} から {to}",
   "life.summary":
     "{from} から {to} までの波高：最初のスキャンで {first}、{peakAt} の満潮で {peak}、最後のスキャンで {last}。",
   "life.summary.one": "スキャンはまだ 1 回です。{at} の波高は {height}。",

@@ -126,8 +126,11 @@ describe("a label", () => {
     expect(label("en", 1, "A")).toBe("X, A");
     expect(label("en", 3, "A")).toBe("X 3 times, A");
     expect(label("en", 3, "B")).toBe("X 3 times, A to B");
-    expect(label("zh", 3, "B")).toBe("X 3 次，A 至 B");
-    expect(label("ja", 3, "B")).toBe("X 3 回、A から B");
+    // The count keeps to its counter.
+    expect(label("zh", 3, "B")).toBe("X 3\u00a0次，A 至 B");
+    expect(label("zh", 3, "A")).toBe("X 3\u00a0次，A");
+    expect(label("ja", 3, "B")).toBe("X 3\u00a0回、A から B");
+    expect(label("ja", 3, "A")).toBe("X 3\u00a0回、A");
   });
 });
 
@@ -201,6 +204,17 @@ describe("the ticks", () => {
     // An hourly axis names that day at 01:00, the first hour it has.
     const short = topic({ from: "2026-09-05T20:00:00Z", heights: Array(20).fill(5) });
     expect(labels(short, "America/Santiago")).toContain("Sep 6");
+  });
+
+  test("every day while seven fit, whatever the hour the history ends at", () => {
+    const week = ["May 2", "May 3", "May 4", "May 5", "May 6", "May 7", "May 8"];
+    for (let hours = 151; hours <= 174; hours++) {
+      // From May 1, 18:00 to every hour of May 8.
+      const t = topic({ from: "2026-05-01T09:00:00Z", heights: Array(hours).fill(5) });
+      expect({ hours, labels: labels(t) }).toEqual({ hours, labels: week });
+    }
+    const next = topic({ from: "2026-05-01T09:00:00Z", heights: Array(175).fill(5) });
+    expect(labels(next)).toEqual(["May 2", "May 4", "May 6", "May 8"]);
   });
 
   test("a day a time zone left out has no tick of its own", () => {

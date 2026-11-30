@@ -207,8 +207,8 @@ export const zh: Table = {
   "life.event.merged": "并入另一话题",
   "life.event.went_flat": "已平息",
   "life.label": "{what}，{day}",
-  "life.label.times": "{what} {count} 次，{day}",
-  "life.label.range": "{what} {count} 次，{from} 至 {to}",
+  "life.label.times": "{what} {count}\u00a0次，{day}",
+  "life.label.range": "{what} {count}\u00a0次，{from} 至 {to}",
   "life.summary":
     "{from} 到 {to} 的浪高：首次扫描 {first}，{peakAt} 满潮 {peak}，最近一次扫描 {last}。",
   "life.summary.one": "目前只扫描过一次，{at} 的浪高是 {height}。",

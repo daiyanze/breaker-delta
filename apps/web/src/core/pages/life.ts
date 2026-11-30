@@ -149,19 +149,25 @@ function hourTicks(span: LifeSpan, max: number, words: Wording): Tick[] {
   return [{ at: from, label: words.clock(start), day: false }];
 }
 
-/** The days that start in the span, every one or every so many. */
-function dayTicks(span: LifeSpan, max: number, words: Wording): Tick[] {
-  const { from, to } = span;
-  const start = words.local(from);
-  const days = Math.floor((to - dayStart(start, 1, words) + 2 * HOUR) / DAY) + 1;
-  let step = 1;
-  while (Math.ceil(days / step) > max) step = step === 1 ? 2 : step === 2 ? 7 : step + 7;
+/** The days that start in the span, every `step`th from tomorrow's; null when more than `max` do. */
+function everyDay(span: LifeSpan, step: number, max: number, words: Wording): Tick[] | null {
+  const start = words.local(span.from);
   const out: Tick[] = [];
   for (let d = 1; ; d += step) {
     const at = dayStart(start, d, words);
-    if (at > to) return out;
+    if (at > span.to) return out;
     // A day a time zone left out starts when the next one does.
-    if (at !== out.at(-1)?.at) out.push({ at, label: words.dayOf(words.local(at)), day: true });
+    if (at === out.at(-1)?.at) continue;
+    if (out.length === max) return null;
+    out.push({ at, label: words.dayOf(words.local(at)), day: true });
+  }
+}
+
+/** Every day, every other day, or every so many weeks: the first that fits. */
+function dayTicks(span: LifeSpan, max: number, words: Wording): Tick[] {
+  for (let step = 1; ; step = step === 1 ? 2 : step === 2 ? 7 : step + 7) {
+    const ticks = everyDay(span, step, max, words);
+    if (ticks !== null) return ticks;
   }
 }
 
