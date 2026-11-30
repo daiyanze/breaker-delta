@@ -1,0 +1,30 @@
+/*
+ * The Copy link button (#125, boards 03 and 04): the secondary button
+ * (`Button.css`). With scripting off it could never copy, so it is not
+ * shown. The markup is `CopyLink.island.tsx`.
+ */
+@layer primitives {
+  .CopyLink {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+
+    .Button {
+      flex: 1 1 auto;
+    }
+
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+
+  /* Read out, not shown: it covers the button and is clipped to nothing. */
+  .CopyLink-status {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+}

@@ -1,0 +1,192 @@
+/** @jsxImportSource preact */
+/**
+ * The topic page, `/topic/<slug>` (boards 03 and 04): its header only
+ * (#125). The sections under it are #126 to #128, the later states of a
+ * topic #151.
+ *
+ * A slug no topic has is a 404. One that was merged into another topic
+ * moves permanently to it, in the same language and with the same query.
+ * The header reads nothing of the summary, so it is the same whatever the
+ * summary's state: published, withdrawn or none.
+ */
+import type { Edition, Language, SiteMeta, TopicPage } from "@bd/contracts";
+import {
+  echoStackLayers,
+  type TopicDots,
+  TopicHeader,
+  type TopicHeaderProps,
+} from "@bd/ui/patterns";
+import { Document } from "@bd/ui/runtime";
+import { pathIn } from "../languages.ts";
+import type { RouteContext, RouteResult } from "../routes.ts";
+import { type Translate, translator } from "../strings/index.ts";
+import { siteFooter } from "./footer.tsx";
+import { change, dayBefore, dayIn, headline } from "./front.tsx";
+import { pageLanguages } from "./head.tsx";
+import { pageMasthead } from "./masthead.tsx";
+import { localTime, pageStrip } from "./strip.tsx";
+
+export const topicPath = (slug: string) => `/topic/${slug}`;
+
+/**
+ * The topic as JSON. `/api/v1` (#68) is not built, and no ADR names its
+ * paths; this is the topic read model's, by the same slug. It holds every
+ * language, so it has no language prefix.
+ */
+export const topicJsonPath = (slug: string) => `/api/v1/topics/${slug}`;
+
+/** An instant as the strip shows it, in the site's time zone: "Nov 12, 18:00". */
+export function stripTime(at: string, timeZone: string, t: Translate): string {
+  const local = localTime(new Date(at), timeZone);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return t("topic.time", {
+    month: t(`month.short.${local.month}`),
+    day: local.day,
+    time: `${pad(local.hour)}:${pad(local.minute)}`,
+  });
+}
+
+/**
+ * The dots of the sources cell: the fetch groups of the topic's echoes, the
+ * ones where the story started apart from the ones that picked it up. None
+ * when they do not add up to `sourceCount`: the dots never show another
+ * number than the one beside them.
+ */
+export function sourceDots(
+  topic: Pick<TopicPage, "clippings" | "sourceCount">,
+  t: Translate,
+): TopicDots | undefined {
+  const groups = new Set(topic.clippings.map((c) => c.groupId));
+  if (groups.size !== topic.sourceCount) return undefined;
+  const started = topic.clippings.filter((c) => c.role === "origin").map((c) => c.groupId);
+  const origin = new Set(started).size;
+  const pickup = groups.size - origin;
+  return { origin, pickup, label: t("topic.sources.split", { origin, pickup }) };
+}
+
+function cells(
+  topic: TopicPage,
+  edition: Edition | null,
+  timeZone: string,
+  t: Translate,
+): TopicHeaderProps["cells"] {
+  const time = (at: string) => stripTime(at, timeZone, t);
+  const dots = sourceDots(topic, t);
+  const of = { count: edition?.waveCount ?? 0 };
+  const rank =
+    topic.rank === null
+      ? {
+          main: t("topic.flat"),
+          note:
+            topic.wentFlatAt === null
+              ? t("topic.flat.now")
+              : t("topic.flat.since", { time: time(topic.wentFlatAt) }),
+        }
+      : {
+          main: t("topic.rank", { rank: topic.rank }),
+          ...(edition === null
+            ? { note: t("topic.rank.alone") }
+            : { note: t("topic.rank.of", of), short: t("topic.rank.of.short", of) }),
+        };
+  const { sourceCount, echoCount } = topic;
+  return [
+    rank,
+    {
+      main: t(sourceCount === 1 ? "topic.sources.one" : "topic.sources.other", {
+        count: sourceCount,
+      }),
+      note: t("topic.sources.note"),
+      ...(dots === undefined ? {} : { dots }),
+    },
+    {
+      main: t(echoCount === 1 ? "topic.echoes.one" : "topic.echoes.other", { count: echoCount }),
+      note: t("topic.echoes.note"),
+    },
+    {
+      main: time(topic.formedAt),
+      note: t(topic.state === "up" ? "topic.since.up" : "topic.since.flat"),
+    },
+  ];
+}
+
+/** "Formed today" is the edition's day in the site's time zone, as on the front page. */
+function formedOn(topic: TopicPage, edition: Edition | null, timeZone: string) {
+  if (edition === null) return "earlier";
+  const today = dayIn(edition.startsAt, timeZone);
+  const day = dayIn(topic.formedAt, timeZone);
+  return day === today ? "today" : day === dayBefore(today) ? "yesterday" : "earlier";
+}
+
+/** The header of `topic` in `lang`; `edition` is the latest run's, null before the first. */
+export function topicHeader(
+  topic: TopicPage,
+  edition: Edition | null,
+  meta: SiteMeta,
+  lang: Language,
+  t: Translate,
+): TopicHeaderProps {
+  const formed = formedOn(topic, edition, meta.timeZone);
+  const moved = change(topic, formed, t);
+  // With no change to show: a wave says when it formed, a flat topic nothing.
+  const told = topic.change24h !== null || (topic.state === "up" && edition !== null);
+  const here = topic.shortTitles.find((s) => s.lang === lang)?.text;
+  const path = pathIn(topicPath(topic.slug), lang, meta);
+  return {
+    id: "topic-title",
+    breadcrumb: t("topic.breadcrumb"),
+    home: { href: pathIn("/", lang, meta), label: t("nav.front") },
+    ...(here === undefined ? {} : { here }),
+    copy: {
+      path,
+      label: t("topic.copy"),
+      copied: t("topic.copied"),
+      failed: t("topic.notCopied"),
+    },
+    json: { href: topicJsonPath(topic.slug), label: t("topic.json") },
+    ...(topic.rank === 1
+      ? { kicker: t(formed === "today" ? "headline.kicker.formed" : "headline.kicker.tallest") }
+      : {}),
+    title: headline(topic, lang),
+    fading: moved.fading || topic.state === "flat",
+    height: topic.height,
+    stackLabel: t("echoStack.label", { layers: echoStackLayers(topic.height) }),
+    ...(told ? { delta: moved.delta } : {}),
+    cells: cells(topic, edition, meta.timeZone, t),
+  };
+}
+
+export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
+  const lookup = await ctx.queries.topic(ctx.params.slug ?? "");
+  if (lookup === null) return new Response("not found", { status: 404 });
+  const meta = await ctx.queries.siteMeta();
+  if (lookup.kind === "redirect") {
+    const location = pathIn(topicPath(lookup.to), ctx.lang, meta) + ctx.url.search;
+    return new Response(null, { status: 301, headers: { location } });
+  }
+  const { topic } = lookup;
+  const edition = await ctx.queries.edition();
+  const t = translator(ctx.lang);
+  const languages = pageLanguages(ctx, meta);
+  const header = topicHeader(topic, edition, meta, ctx.lang, t);
+  return {
+    document: (
+      <Document
+        lang={ctx.lang}
+        title={`${header.title.text} · ${meta.siteName}`}
+        head={languages.head}
+      >
+        {pageMasthead({
+          lang: ctx.lang,
+          site: meta,
+          current: null,
+          name: meta.siteName,
+          strip: pageStrip(ctx, meta, edition, languages.menu),
+        })}
+        <main class="page">
+          <TopicHeader {...header} />
+        </main>
+        {siteFooter(ctx, meta)}
+      </Document>
+    ),
+  };
+}

@@ -1,0 +1,77 @@
+# TopicHeader
+
+## Purpose
+
+The top of the topic page (#125): one breadcrumb line with Copy link and
+Get the JSON on its right, the headline with the echo stack and the wave's
+height, and a strip of four cells, two lines each. Server-rendered; the
+`CopyLink` in it is an island. Used on `/topic/<slug>`.
+
+- The two buttons are one group: they stay on the breadcrumb line, and
+  when it is too narrow they wrap together. On phones a wrapped group
+  fills its line.
+- Each cell's two lines sit on the strip's own grid rows (`subgrid`), so
+  the first lines of a row of cells are equally tall, and so are the
+  second lines, even where one wraps.
+- With scripting off, Copy link is hidden (`CopyLink`'s SPEC) and Get the
+  JSON stays, since it is a link.
+
+## Design
+
+- `design/boards/Topic2.dc.html` (board 03) and
+  `design/boards/Topic2Mobile.dc.html` (board 04);
+  `design/system/components/EchoStack/README.md`;
+  `design/system/components/SourceTile/README.md` ("信息带里仍用小圆点表示数量").
+- Type styles `headline-lead` (weight, line, tracking), `kicker`,
+  `wave-number`, `small`; rules `rule-heavy` above the strip and
+  `rule-thin` under it; `hair` between the two rows of cells on phones.
+- From the boards, through `TOPIC` in `src/tokens/supplement.ts`: the
+  headline's size, the wave number's size on phones, the first line of a
+  cell on desktop, the dots.
+- Where the boards and the design system differ, the design system wins:
+  the number is `wave-number`'s 132px on desktop (board 03: 148px); a wave
+  going out, or a flat topic, has its headline in `ink-2` (that token's
+  usage, "正在退的浪的标题") at weight 500 (the Headline README).
+- `kicker`'s usage is "只在头条使用": only the tallest wave has one.
+- Gaps on the boards that no token has (10, 14, 18, 20, 28, 56) are the
+  nearest spacing token.
+
+## Props
+
+- `id`: the headline's id, which names the section.
+- `breadcrumb`, `home`, `here`: the breadcrumb's name, the link to the
+  front page and this page's short name; finished text. Board 03 shows a
+  category there, which the read contracts do not have. Without `here` the
+  breadcrumb is the link alone.
+- `copy`: `CopyLink`'s props. `json`: the JSON's path and the button's text.
+- `kicker`: the line above the tallest wave's headline.
+- `title`: the headline and its own language.
+- `fading`: the wave is going out, or the topic is flat.
+- `height`, `stackLabel`: the wave's height and the echo stack's label,
+  which names its sheets.
+- `delta`: the change over 24 hours; left out when there is none to tell.
+- `cells`: four of `main`, `note`, with a `short` note for phones and
+  `dots` (solid for sources where the story started, rings for the others;
+  their `label` is read out). On phones the dots or the short note take the
+  note's place, as on board 04. With more than nine sources (`MAX_DOTS`,
+  what fits half of a 320px phone) there are no dots.
+
+## States
+
+- `default`: board 03's topic.
+- `fading`: not the tallest and going out: no kicker, `ink-2`.
+- `flat`: a flat topic with no change to show and no short name.
+- `many`: more sources than dots: the number alone, with its note on
+  phones too.
+- `long`: a breadcrumb that makes the buttons wrap, a word wider than a
+  phone, a four-digit height, a note that wraps.
+- `zh`, `ja`: each language's own text. The CJK type rules (their own
+  sizes and line heights) are #147's.
+
+## Do not
+
+- Nest it in a `Band`: it has no rail.
+- Pass a model-written URL or source name: every link is built by code
+  from the slug.
+- Pass dots that add up to another number than the cell says.
+- Make Copy link a link, or show it where it cannot copy.

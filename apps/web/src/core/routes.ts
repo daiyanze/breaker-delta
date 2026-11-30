@@ -8,6 +8,7 @@ import type { Language, ReadQueries } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { frontPage } from "./pages/front.tsx";
+import { topicPage } from "./pages/topic.tsx";
 
 export interface RouteContext {
   request: Request;
@@ -29,6 +30,7 @@ export interface Route {
 
 export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: "/" }), handle: frontPage },
+  { pattern: new URLPattern({ pathname: "/topic/:slug" }), handle: topicPage },
 ];
 
 /** The first route whose pattern matches the request, with its path parameters. */

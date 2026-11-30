@@ -13,7 +13,8 @@ page (default light, English); the links at its top go to the other five.
 - `get /_catalog`: 200. `get` prints the first 2000 characters from
   `<body>`: "This page: light, English.", the links to the six pages, and a list
   of every component with its layer and state names (`Button
-  (primitives): default, solid, secondary, link, long, zh, ja`, `Filters
+  (primitives): default, solid, secondary, link, long, zh, ja`, `CopyLink
+  (primitives): default, copied, failed, long, zh, ja`, `Filters
   (primitives): default, counts, long, zh, ja`, `Notice (primitives):
   default, low, tall, long, zh, ja`, `SearchEntry (primitives):
   default, long, zh, ja`, `ThemeSwitch (primitives): default, long, zh,
@@ -24,7 +25,8 @@ page (default light, English); the links at its top go to the other five.
   formed, fading, tallest, long, zh, ja`, `Index (patterns): default, open,
   quiet, long, zh, ja`, `IndexRow (patterns): default, new, down, level,
   long, zh, ja`, `LanguageMenu (patterns): default, open, long, zh, ja`,
-  `TideTable (patterns): default, two, late, long, zh, ja`,
+  `TideTable (patterns): default, two, late, long, zh, ja`, `TopicHeader
+  (patterns): default, fading, flat, many, long, zh, ja`,
   `SourceTile (patterns): solid, outline, account, search, mail, code,
   favicon, favicon-solid, favicon-failed, small, long, zh, ja`, `Footer
   (patterns): default, no-form, long, zh, ja`).
