@@ -20,8 +20,13 @@ describe("the breadcrumb line", () => {
   test("wraps, the buttons as one item that does not wrap inside", () => {
     expect(value(".TopicHeader-top", "display")).toBe("flex");
     expect(value(".TopicHeader-top", "flex-wrap")).toBe("wrap");
-    expect(value(".TopicHeader-actions", "display")).toBe("flex");
-    expect(value(".TopicHeader-actions", "flex-wrap")).toBeUndefined();
+    expect(value(".TopicHeader-actions", "display")).toBe("grid");
+    expect(value(".TopicHeader-actions", "grid-auto-flow")).toBe("column");
+  });
+
+  test("the two buttons are equally wide on phones (board 04), as wide as their text from the breakpoint", () => {
+    expect(value(".TopicHeader-actions", "grid-auto-columns")).toBe(normalize("minmax(0, 1fr)"));
+    expect(value(".TopicHeader-actions", "grid-auto-columns", WIDE)).toBe("auto");
   });
 
   test("the breadcrumb takes the spare width; the group fills its own line on phones only", () => {
@@ -101,6 +106,12 @@ describe("Copy link", () => {
   test("hidden with scripting off, and only then", () => {
     expect(value(".CopyLink", "display")).toBe("inline-flex");
     expect(value(".CopyLink", "display", "(scripting: none)")).toBe("none");
+  });
+
+  test("its three texts share one cell, so its width does not change with them", () => {
+    expect(value(".CopyLink-texts", "display")).toBe("inline-grid");
+    expect(value(".CopyLink-text", "grid-area")).toBe(normalize("1 / 1"));
+    expect(value(".CopyLink-other", "visibility")).toBe("hidden");
   });
 
   test("its status is clipped, not shown", () => {

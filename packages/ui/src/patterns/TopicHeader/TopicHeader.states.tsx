@@ -132,7 +132,7 @@ export default states(TopicHeader, {
       path: "/ja/topic/chipmaker-board-founder-ceo",
       label: "リンクをコピー",
       copied: "コピー済み",
-      failed: "コピーできません",
+      failed: "コピー失敗",
     },
     json: { ...EN.json, label: "JSON を取得" },
     kicker: "いまいちばん高い波",

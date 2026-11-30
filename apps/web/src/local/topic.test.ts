@@ -229,6 +229,13 @@ describe("the change under the height", () => {
     expect(delta(await changed({ change24h: null }, { edition: () => null }))).toBeUndefined();
   });
 
+  test("a flat topic is set as going out even when it is level or up", async () => {
+    const flat = { state: "flat" as const, rank: null, wentFlatAt: "2026-11-18T09:00:00+09:00" };
+    for (const change24h of [0, 5, null]) {
+      expect(await changed({ ...flat, change24h })).toContain("TopicHeader-fading");
+    }
+  });
+
   test("down is going out; a rounded 0 is level and is not", async () => {
     const down = await changed({ change24h: -0.6 });
     expect(delta(down)).toBe("Down 1% in 24 hours.");

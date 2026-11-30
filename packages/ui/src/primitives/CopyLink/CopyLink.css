@@ -18,6 +18,23 @@
     }
   }
 
+  /*
+   * The three texts lie in one cell, as wide as the widest; the ones that
+   * do not apply are neither shown nor read out.
+   */
+  .CopyLink-texts {
+    display: inline-grid;
+    justify-items: center;
+  }
+
+  .CopyLink-text {
+    grid-area: 1 / 1;
+  }
+
+  .CopyLink-other {
+    visibility: hidden;
+  }
+
   /* Read out, not shown: it covers the button and is clipped to nothing. */
   .CopyLink-status {
     position: absolute;

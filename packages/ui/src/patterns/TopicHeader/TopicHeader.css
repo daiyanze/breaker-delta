@@ -21,7 +21,8 @@
   /*
    * The buttons are one item, so they wrap together. The breadcrumb takes
    * nearly all the spare width of a shared line; alone on theirs, the
-   * buttons fill it on phones (board 04).
+   * buttons fill it on phones. They are equally wide there (board 04), and
+   * as wide as their text from the breakpoint (board 03).
    */
   .TopicHeader-top {
     display: flex;
@@ -62,17 +63,24 @@
 
   .TopicHeader-actions {
     flex: 1 1 auto;
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: var(--space-2);
     max-width: 100%;
 
-    & .CopyLink,
-    & > .Button {
-      flex: 1 1 auto;
+    /* So that the longest label fits half of a 320px phone on one line. */
+    & .Button {
+      padding-inline: var(--space-3);
+
+      @media (min-width: 960px) {
+        padding-inline: var(--space-4);
+      }
     }
 
     @media (min-width: 960px) {
       flex-grow: 0;
+      grid-auto-columns: auto;
     }
   }
 

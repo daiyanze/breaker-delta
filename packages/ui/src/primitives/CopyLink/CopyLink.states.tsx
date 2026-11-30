@@ -16,5 +16,5 @@ export default states(CopyLink, {
   failed: { ...EN, state: "failed" },
   long: { ...EN, label: "Copy the whole address of this page so that you can paste it anywhere" },
   zh: { ...EN, label: "复制链接", copied: "已复制", failed: "未能复制" },
-  ja: { ...EN, label: "リンクをコピー", copied: "コピー済み", failed: "コピーできません" },
+  ja: { ...EN, label: "リンクをコピー", copied: "コピー済み", failed: "コピー失敗" },
 });

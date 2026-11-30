@@ -123,7 +123,7 @@ export const ja: Table = {
   "topic.breadcrumb": "現在の位置",
   "topic.copy": "リンクをコピー",
   "topic.copied": "コピー済み",
-  "topic.notCopied": "コピーできません",
+  "topic.notCopied": "コピー失敗",
   "topic.json": "JSON を取得",
   "topic.rank": "{rank} 位",
   "topic.rank.of": "一面の {count} の波のうち",

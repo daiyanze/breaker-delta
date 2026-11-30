@@ -28,10 +28,17 @@ page links to has a page in the fixture set.
   `ink-2`, "Flat", "since Nov 12, 09:00".
 - `get /topic/nope`: 404 "not found".
 - With no fixtures, `get /topic/nope` is the placeholder, as `/` is.
-- In a browser: the two buttons sit on the breadcrumb line at 1440, 1000
-  and 768 wide, and under it, filling the line, at 390 and 320; with a
-  long breadcrumb (`/_catalog?theme=light&lang=en&shot=TopicHeader/long`)
-  they move under it together at 1440 too. Clicking Copy link, or Enter on
+- In a browser: the two buttons stay together, on the breadcrumb line where
+  it has room and under it, filling the line, where it has not. Below 960
+  wide they are equally wide. On `/topic/chipmaker-board-founder-ceo` they
+  sit on the line at 1440, 960 and 768 and under it at 414 to 320; on
+  `/zh/topic/open-weights-quarter-price`, whose breadcrumb is the link
+  alone, on the line down to 320; on `/ja/topic/retailer-extension-recall`
+  on the line at 414 and 390 and under it at 360 and 320. With a long
+  breadcrumb (`/_catalog?theme=light&lang=en&shot=TopicHeader/long`) they
+  move under it at 1440 too. Every label is on one line at 320 in all three
+  languages, and no button moves or changes width when Copy link's text
+  does. Clicking Copy link, or Enter on
   it, puts the page's address (no query, no fragment) on the clipboard and
   the button reads "Copied"; with no `navigator.clipboard` it reads "Not
   copied". With JavaScript off Copy link is not shown and Get the JSON is.

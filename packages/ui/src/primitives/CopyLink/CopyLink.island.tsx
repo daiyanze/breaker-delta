@@ -8,7 +8,9 @@
  *
  * Until the island runs, a click does nothing; with scripting off the
  * stylesheet hides it (`CopyLink.css`). The result is also read out, from a
- * `role="status"` beside the button that is clipped to nothing.
+ * `role="status"` beside the button that is clipped to nothing. The button
+ * holds all three texts in one place, the others hidden, so it keeps its
+ * width when its text changes and nothing around it moves.
  *
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
@@ -54,7 +56,7 @@ export async function copyText(
 
 function CopyLink(props: CopyLinkProps) {
   const [state, setState] = useState<CopyState>(props.state ?? "idle");
-  const text = { idle: props.label, copied: props.copied, failed: props.failed }[state];
+  const texts = { idle: props.label, copied: props.copied, failed: props.failed };
   const copy = async () => {
     const address = new URL(props.path, location.href).href;
     setState(await copyText(address, () => navigator.clipboard));
@@ -62,10 +64,16 @@ function CopyLink(props: CopyLinkProps) {
   return (
     <span class="CopyLink">
       <Button variant="secondary" onClick={copy}>
-        {text}
+        <span class="CopyLink-texts">
+          {(["idle", "copied", "failed"] as const).map((s) => (
+            <span key={s} class={s === state ? "CopyLink-text" : "CopyLink-text CopyLink-other"}>
+              {texts[s]}
+            </span>
+          ))}
+        </span>
       </Button>
       <span class="CopyLink-status" role="status">
-        {state === "idle" ? "" : text}
+        {state === "idle" ? "" : texts[state]}
       </span>
     </span>
   );

@@ -175,7 +175,8 @@ under no rule and fails `check-deps`.
   as `data-variant`. An icon before the text is `.Button-icon`.
 - `CopyLink` (`primitives/CopyLink`, an island, #125): the secondary button
   that copies a page's address and then reads "Copied", or says the browser
-  refused. Hidden with scripting off. Classes `.CopyLink`, `-status`.
+  refused, without changing width. Hidden with scripting off. Classes
+  `.CopyLink`, `-texts`, `-text`, `-other`, `-status`.
 - `SearchEntry` (`primitives/SearchEntry`, #112): the secondary button with
   a magnifier that links to the search page; on phones the magnifier
   alone, its label read out. Classes `.SearchEntry`, `-label`.

@@ -8,8 +8,8 @@ height, and a strip of four cells, two lines each. Server-rendered; the
 `CopyLink` in it is an island. Used on `/topic/<slug>`.
 
 - The two buttons are one group: they stay on the breadcrumb line, and
-  when it is too narrow they wrap together. On phones a wrapped group
-  fills its line.
+  when it is too narrow they wrap together. On phones they are equally
+  wide and a wrapped group fills its line (board 04).
 - Each cell's two lines sit on the strip's own grid rows (`subgrid`), so
   the first lines of a row of cells are equally tall, and so are the
   second lines, even where one wraps.
@@ -33,6 +33,8 @@ height, and a strip of four cells, two lines each. Server-rendered; the
   going out, or a flat topic, has its headline in `ink-2` (that token's
   usage, "正在退的浪的标题") at weight 500 (the Headline README).
 - `kicker`'s usage is "只在头条使用": only the tallest wave has one.
+- The buttons' side padding on phones is `space-3` (board 04: 20px), so
+  that the Japanese label fits half of a 320px phone on one line.
 - Gaps on the boards that no token has (10, 14, 18, 20, 28, 56) are the
   nearest spacing token.
 

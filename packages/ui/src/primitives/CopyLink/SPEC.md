@@ -10,6 +10,8 @@ address, then reads "Copied". An island for the click:
   host is the one the reader sees, and a query or a fragment is left out.
 - When the browser refuses, it reads the `failed` text and another click
   tries again. It never reads "Copied" unless the copy succeeded.
+- It is as wide as the widest of its three texts, so it keeps its width
+  and place when the text changes.
 - With scripting off it is hidden (`@media (scripting: none)`). With
   scripting on, a click before the island has loaded does nothing.
 
