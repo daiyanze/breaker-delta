@@ -44,7 +44,7 @@ the source's name and time, the source's own title and one line. Used by
 - `sun`: the `sun` ground with the larger title.
 - `inverse`: the `ink` ground with `paper` text.
 - `own`: the dashed frame, the site's own ad, with no source.
-- `long`: a source that wraps and a word wider than the box.
+- `long`: a long source and, on phones, a word wider than the box.
 - `zh`: a Chinese title and line.
 - `ja`: the site's own ad in Japanese, where a weight replaces the italic.
 
