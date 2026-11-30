@@ -1,7 +1,8 @@
 # Read a topic's page
 
 **What it is.** `/topic/<slug>` is one topic's page (boards 03 and 04).
-Today it is its header only (#125): the sections under it are #126 to #128.
+Today it is its header (#125), the clippings, the call and the waves also
+up (#128); the sections between are #126 and #127.
 
 **How to reach it.** `up --fixtures busy`, then a headline, an index row or
 any other topic link on the front page; `/zh/topic/<slug>` and
@@ -17,15 +18,27 @@ page links to has a page in the fixture set.
   JSON" (`/api/v1/topics/<slug>`, which #68 will serve: 404 until then),
   "Tallest wave right now", the headline as the page's one `<h1>`, the echo
   stack of 12 sheets, 196, "Up 63% in 24 hours." and four cells: "Number 1",
-  "6 sources" with one solid dot and five rings, "31 echoes", "Nov 12,
-  18:00".
+  "6 sources" with one solid dot and five rings, "31 echoes" ("fetched and
+  linked below"), "Nov 12, 18:00".
+- The same file, after the header: "The clippings", "31 echoes from 6
+  independent sources.", six clippings, one per source, from "Hacker News
+  front page and Show HN", "9 echoes", "First seen Nov 12, 16:40" to
+  "DEV.to top posts", "2 echoes", "First seen Nov 19, 13:40", and a closed
+  `<details>` "Read all 31 echoes" with the other 25. Then "Will we be
+  right?", a large stub "Due Nov 26" with "Day 7 of 14." and "Test hash
+  473c…8cc4, registered Nov 12, 18:00". Last, "Also up right now": 181 and
+  171 "New today.", 144 "Down 18% in 24 hours.".
 - `get /zh/topic/chipmaker-board-founder-ceo`: the same in Chinese
-  ("第 1 名", "6 个来源", "31 条回波", "11月12日 18:00").
+  ("第 1 名", "6 个来源", "31 条回波", "11月12日 18:00"; "阅读全部 31
+  条回波", "我们会说对吗？", "此刻还有这些浪"). The clippings' headlines and
+  the test stay in the language they were written in.
 - `get /topic/chipmaker-founder-ousted`: merged, so it redirects (301) to
   `/topic/chipmaker-board-founder-ceo`; `get` follows it.
 - `get /topic/retailer-extension-recall` (its summary is withdrawn): 200.
+  Its four echoes are all shown, with no button to open more.
 - `get /topic/chipmaker-arizona-plant-delay` (flat): the headline in
-  `ink-2`, "Flat", "since Nov 12, 09:00".
+  `ink-2`, "Flat", "since Nov 12, 09:00". "Read all 9 echoes", a stub "Due
+  Nov 20" on "Day 14 of 14.", one wave also up.
 - `get /topic/nope`: 404 "not found".
 - With no fixtures, `get /topic/nope` is the placeholder, as `/` is.
 - In a browser: the two buttons stay together, on the breadcrumb line where
@@ -42,6 +55,12 @@ page links to has a page in the fixture set.
   it, puts the page's address (no query, no fragment) on the clipboard and
   the button reads "Copied"; with no `navigator.clipboard` it reads "Not
   copied". With JavaScript off Copy link is not shown and Get the JSON is.
+- In a browser: the clippings are in two columns at 1440, 1280 and 768, in
+  one at 1024, 960 and 640 to 320; a hovered clipping's shadow is `red` in
+  both themes, and Tab shows the focus ring on it. "Read all 31 echoes",
+  clicked or with Enter, opens the other 25 and then reads "Show fewer
+  echoes"; with JavaScript off a click does the same. The related waves are
+  three columns at 1440 and 1280, two and one at 1024, rows below.
 - The four cells are two rows of text in one row at 1440 and 960, two to a
   row at 768 and below; cells beside each other have equally tall lines.
   No horizontal scrollbar from 1440 to 320. In the dark theme the headline

@@ -8,6 +8,8 @@
  */
 
 import band from "../patterns/Band/Band.css" with { type: "text" };
+import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
+import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import fadingNotices from "../patterns/FadingNotices/FadingNotices.css" with { type: "text" };
@@ -19,6 +21,7 @@ import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
+import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
@@ -65,6 +68,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "primitives/SearchEntry/SearchEntry.css", layer: "primitives", text: searchEntry },
   { path: "primitives/ThemeSwitch/ThemeSwitch.css", layer: "primitives", text: themeSwitch },
   { path: "patterns/Band/Band.css", layer: "patterns", text: band },
+  { path: "patterns/Clipping/Clipping.css", layer: "patterns", text: clipping },
+  { path: "patterns/Clippings/Clippings.css", layer: "patterns", text: clippings },
   { path: "patterns/DateStrip/DateStrip.css", layer: "patterns", text: dateStrip },
   { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
   { path: "patterns/FadingNotices/FadingNotices.css", layer: "patterns", text: fadingNotices },
@@ -75,6 +80,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
+  { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
   { path: "patterns/SourceTile/SourceTile.css", layer: "patterns", text: sourceTile },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/Stamp/Stamp.css", layer: "patterns", text: stamp },

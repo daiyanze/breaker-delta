@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { type Edition, type ReadQueries, type TopicPage, TopicPageSchema } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
+import { CLIPPINGS_SCREEN } from "@bd/ui/tokens";
 import { createSite } from "../core/site.ts";
 
 // #125: the topic page's header, from the read contracts. The site core
@@ -63,7 +64,7 @@ describe("the topic page, issue 125", () => {
     expect(m).toStartWith(
       '<main class="page"><section class="TopicHeader" aria-labelledby="topic-title">',
     );
-    expect(m).toEndWith("</ul></section></main>");
+    expect(m).toContain('</ul></section><section class="Band"');
     expect(m).toContain(
       '<a class="TopicHeader-home" href="/">Front page</a><span aria-hidden="true">/</span><span class="TopicHeader-here" aria-current="page">Founder CEO ousted</span>',
     );
@@ -75,7 +76,7 @@ describe("the topic page, issue 125", () => {
     expect(cells(m)).toEqual([
       ["Number 1", "of 16 on the front page | of 16"],
       ["6 sources", "independent"],
-      ["31 echoes", "fetched so far"],
+      ["31 echoes", "fetched and linked below"],
       ["Nov 12, 18:00", "a wave since then"],
     ]);
     // The page's one h1 is the headline; the wordmark is not a heading, and
@@ -107,7 +108,7 @@ describe("the topic page, issue 125", () => {
     expect(cells(zh)).toEqual([
       ["第 1 名", "头版共 16 个浪 | 共 16 个"],
       ["6 个来源", "各自独立"],
-      ["31 条回波", "目前抓取到的"],
+      ["31 条回波", "已抓取，链接见下"],
       ["11月12日 18:00", "成浪至今"],
     ]);
     const ja = main(await (await get(q, `/ja/topic/${SLUG}`)).text());
@@ -116,7 +117,7 @@ describe("the topic page, issue 125", () => {
     expect(cells(ja)).toEqual([
       ["1 位", "一面の 16 の波のうち | 16 の波のうち"],
       ["情報源 6", "それぞれ独立"],
-      ["エコー 31", "これまでに取得"],
+      ["エコー 31", "取得済み、下にリンク"],
       ["11月12日 18:00", "からの波"],
     ]);
   });
@@ -151,7 +152,7 @@ describe("the topic page, issue 125", () => {
     expect(cells(m)).toEqual([
       ["Flat", "since Nov 12, 09:00"],
       ["3 sources", "independent"],
-      ["9 echoes", "fetched so far"],
+      ["9 echoes", "fetched and linked below"],
       ["Nov 6, 09:00", "became a wave"],
     ]);
   });
@@ -259,7 +260,7 @@ describe("the four cells", () => {
     const html = await changed({ sourceCount: 1, echoCount: 1, clippings: one });
     expect(cells(html).slice(1, 3)).toEqual([
       ["1 source", "independent"],
-      ["1 echo", "fetched so far"],
+      ["1 echo", "fetched and linked below"],
     ]);
   });
 
@@ -311,10 +312,399 @@ describe("model and source text renders as text", () => {
     const m = main(html);
     expect(m).not.toContain("<script");
     expect(m).not.toContain('href="javascript');
-    expect([...m.matchAll(/href="([^"]+)"/g)].map((x) => x[1])).toEqual([
+    const header = m.slice(0, m.indexOf('<section class="Band"'));
+    expect([...header.matchAll(/href="([^"]+)"/g)].map((x) => x[1])).toEqual([
       "/",
       `/api/v1/topics/${SLUG}`,
     ]);
     expect(html.match(/<title>/g)).toHaveLength(1);
+  });
+});
+
+// #128: the clippings, the call and the waves also up, under the header.
+
+type Clip = TopicPage["clippings"][number];
+
+const board03 = () => topic(createFixtureReadQueries("busy"), SLUG);
+const between = (html: string, from: string, to: string) => {
+  const start = html.indexOf(from);
+  return start < 0 ? "" : html.slice(start, html.indexOf(to, start) + to.length);
+};
+/** A band of the page, by its section name's id; empty when it is not there. */
+const band = (html: string, id: string) =>
+  between(html, `<section class="Band" aria-labelledby="band-${id}"`, "</section>");
+const clips = (html: string) =>
+  [
+    ...html.matchAll(
+      /class="Clipping"(?: href="([^"]*)")?>.*?data-fill="(\w+)".*?data-kind="(\w+)".*?SourceTile-name">([^<]*)<\/span><\/span>(?:<span class="Clipping-count">([^<]*)<\/span>)?<\/span><span class="Clipping-title" lang="([^"]*)">([^<]*)<\/span><time [^>]*datetime="([^"]*)">([^<]*)<\/time>/g,
+    ),
+  ].map(([, href, fill, kind, name, count, lang, title, at, seen]) => ({
+    href,
+    fill,
+    kind,
+    name,
+    count,
+    lang,
+    title,
+    at,
+    seen,
+  }));
+/** Splits the clippings into the first screen and what the button opens. */
+const screens = (html: string) => {
+  const section = band(html, "clippings");
+  const cut = section.indexOf("<details");
+  return cut < 0
+    ? { shown: clips(section), rest: [] }
+    : { shown: clips(section.slice(0, cut)), rest: clips(section.slice(cut)) };
+};
+const readAll = (html: string) => /<span class="Clippings-more">([^<]*)</.exec(html)?.[1];
+const inOrder = (times: (string | undefined)[]) =>
+  times.every((t, k) => k === 0 || Date.parse(times[k - 1] ?? "") <= Date.parse(t ?? ""));
+/** `n` echoes from `sources` sources, newest first, the earliest at `start`. */
+function echoes(n: number, sources: number, base: Clip): Clip[] {
+  const start = Date.parse("2026-11-12T16:40:00+09:00");
+  return Array.from({ length: n }, (_, k) => ({
+    ...base,
+    id: `e${k}`,
+    groupId: `g${k % sources}`,
+    groupName: `Source ${k % sources}`,
+    url: `https://e.example/${k}`,
+    firstSeenAt: new Date(start + k * 60_000).toISOString(),
+  })).reverse();
+}
+async function clip(): Promise<Clip> {
+  const first = (await board03()).clippings[0];
+  if (first === undefined) throw new Error("no clippings");
+  return first;
+}
+
+describe("the topic page's sections, issue 128", () => {
+  test("the clippings come first, the stub after, the waves also up last", async () => {
+    const m = main(await changed({}));
+    const at = ["band-clippings", "band-call", "band-related"].map((id) =>
+      m.indexOf(`aria-labelledby="${id}"`),
+    );
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(m.indexOf('class="TopicHeader"')).toBeLessThan(at[0] ?? 0);
+  });
+
+  test("board 03's clippings: one per source, in time order, with its tile, count and time", async () => {
+    const { shown, rest } = screens(await changed({}));
+    expect(shown).toHaveLength(6);
+    expect(shown[0]).toEqual({
+      href: "https://hackernews.example/item/41012",
+      fill: "solid",
+      kind: "forum",
+      name: "Hacker News front page and Show HN",
+      count: "9 echoes",
+      lang: "en",
+      title: "Chipmaker board moves to oust its founder",
+      at: "2026-11-12T16:40:00+09:00",
+      seen: "First seen Nov 12, 16:40",
+    });
+    expect(new Set(shown.map((c) => c.name)).size).toBe(6);
+    expect(inOrder(shown.map((c) => c.at))).toBe(true);
+    expect(shown.every((c) => c.count !== undefined)).toBe(true);
+    expect(rest).toHaveLength(25);
+    expect(inOrder(rest.map((c) => c.at))).toBe(true);
+    expect(rest.some((c) => c.count !== undefined)).toBe(false);
+  });
+
+  test("every echo is there once, in its source's own words, with its own address", async () => {
+    const page = await board03();
+    const { shown, rest } = screens(await changed({}));
+    const row = (href?: string, title?: string) => `${href} ${title}`;
+    expect([...shown, ...rest].map((c) => row(c.href, c.title)).sort()).toEqual(
+      page.clippings.map((c) => row(c.url, c.title.text.replaceAll('"', "&quot;"))).sort(),
+    );
+  });
+
+  test("the rail counts the echoes and the sources, and says what the tiles mean", async () => {
+    const section = band(await changed({}), "clippings");
+    expect(section).toContain(
+      "31 echoes from 6 independent sources. Outlets in the same feed group count as one source.",
+    );
+    expect(section).toContain("where the story started</li>");
+    expect(section).toContain("picked it up later</li>");
+  });
+
+  test("the legend has only the tiles the page shows", async () => {
+    const origin = { ...(await clip()), role: "origin" as const };
+    const section = band(await changed({ clippings: [origin] }), "clippings");
+    expect(section).toContain("where the story started</li>");
+    expect(section).not.toContain("picked it up later</li>");
+  });
+
+  test("in Chinese and Japanese the interface changes, the headlines do not", async () => {
+    const en = screens(await changed({})).shown.map((c) => [c.lang, c.title]);
+    for (const [lang, all, seen] of [
+      ["zh", "阅读全部 31 条回波", "首次出现于 11月12日 16:40"],
+      ["ja", "31 のエコーをすべて読む", "初出 11月12日 16:40"],
+    ]) {
+      const html = await changed({}, { path: `/${lang}/topic/${SLUG}` });
+      expect(readAll(html)).toBe(all);
+      const { shown } = screens(html);
+      expect(shown[0]?.seen).toBe(seen);
+      expect(shown.map((c) => [c.lang, c.title])).toEqual(en);
+    }
+  });
+});
+
+describe("Read all N echoes", () => {
+  test("N is every echo of the topic, the rest in a details that is closed", async () => {
+    const html = await changed({});
+    expect(readAll(html)).toBe("Read all 31 echoes");
+    expect(html).toContain('<details class="Clippings-rest"><summary');
+  });
+
+  test("a full screen has no button; one echo more has one", async () => {
+    const base = await clip();
+    const six = await changed({ clippings: echoes(CLIPPINGS_SCREEN, 2, base) });
+    expect(readAll(six)).toBeUndefined();
+    expect(screens(six).shown).toHaveLength(CLIPPINGS_SCREEN);
+    expect(inOrder(screens(six).shown.map((c) => c.at))).toBe(true);
+    const seven = await changed({ clippings: echoes(CLIPPINGS_SCREEN + 1, 2, base) });
+    expect(readAll(seven)).toBe("Read all 7 echoes");
+    expect(screens(seven).rest).toHaveLength(1);
+  });
+
+  test("hundreds of echoes: one screen, each source's first on it, every other echo behind the button", async () => {
+    const html = await changed({ clippings: echoes(412, 4, await clip()) });
+    const { shown, rest } = screens(html);
+    expect(readAll(html)).toBe("Read all 412 echoes");
+    expect([shown.length, rest.length]).toEqual([CLIPPINGS_SCREEN, 412 - CLIPPINGS_SCREEN]);
+    expect(shown.filter((c) => c.count !== undefined).map((c) => [c.name, c.count])).toEqual(
+      [0, 1, 2, 3].map((k) => [`Source ${k}`, "103 echoes"]),
+    );
+    expect(inOrder(shown.map((c) => c.at))).toBe(true);
+    expect(inOrder(rest.map((c) => c.at))).toBe(true);
+  });
+
+  test("more sources than a screen: the earliest six, the others' first echoes keep their count", async () => {
+    const { shown, rest } = screens(await changed({ clippings: echoes(20, 10, await clip()) }));
+    expect(shown.map((c) => c.name)).toEqual([0, 1, 2, 3, 4, 5].map((k) => `Source ${k}`));
+    expect(rest.filter((c) => c.count === "2 echoes").map((c) => c.name)).toEqual(
+      [6, 7, 8, 9].map((k) => `Source ${k}`),
+    );
+  });
+});
+
+describe("a clipping's edges", () => {
+  test("one echo: singular, and nothing to open", async () => {
+    const html = await changed({ sourceCount: 1, echoCount: 1, clippings: [await clip()] });
+    const section = band(html, "clippings");
+    expect(section).toContain("1 echo from 1 independent source. ");
+    expect(screens(html).shown.map((c) => c.count)).toEqual(["1 echo"]);
+    expect(readAll(html)).toBeUndefined();
+  });
+
+  test("no echo: no clippings, and the header does not say they are linked below", async () => {
+    const html = await changed({ clippings: [] });
+    expect(band(html, "clippings")).toBe("");
+    expect(cells(html)[2]).toEqual(["31 echoes", "fetched so far"]);
+    expect(band(html, "call")).not.toBe("");
+  });
+
+  test("fewer clippings than the topic counts: N is what is there, the header says fetched so far", async () => {
+    const html = await changed({ clippings: echoes(9, 3, await clip()) });
+    expect(readAll(html)).toBe("Read all 9 echoes");
+    expect(cells(html)[2]).toEqual(["31 echoes", "fetched so far"]);
+  });
+
+  test("a source the site does not list has the newspaper icon and its own name", async () => {
+    const [known] = screens(await changed({})).shown;
+    expect(known?.kind).toBe("forum");
+    const clippings = [{ ...(await clip()), groupId: "gone", groupName: "A source taken off" }];
+    expect(screens(await changed({ clippings })).shown[0]).toMatchObject({
+      kind: "press",
+      name: "A source taken off",
+    });
+    // No favicon: the read contract has none.
+    expect(band(await changed({}), "clippings")).not.toContain("SourceTile-favicon");
+  });
+
+  test("markup in a title or a source's name is text", async () => {
+    const text = '<img src=x onerror=alert(1)>"><script>alert(1)</script>';
+    const clippings = [{ ...(await clip()), title: { lang: "en", text }, groupName: text }];
+    const section = band(await changed({ clippings }), "clippings");
+    expect(section).not.toContain("<script");
+    expect(section).not.toContain("<img");
+    expect(section).toContain("&lt;script>alert(1)&lt;/script>");
+  });
+
+  test("an address that is not a web address is not a link, and the header does not say it is", async () => {
+    const base = await clip();
+    for (const url of ["javascript:alert(1)", "data:text/html,x", "ftp://a.example/x"]) {
+      const html = await changed({ echoCount: 1, sourceCount: 1, clippings: [{ ...base, url }] });
+      expect(screens(html).shown[0]).toMatchObject({ href: undefined, title: base.title.text });
+      expect(html).not.toContain(`href="${url}"`);
+      expect(cells(html)[2]).toEqual(["1 echo", "fetched so far"]);
+    }
+  });
+
+  test("echoes out of order are put in order", async () => {
+    const page = await board03();
+    const html = await changed({ clippings: [...page.clippings].reverse() });
+    expect(screens(html)).toEqual(screens(await changed({})));
+  });
+});
+
+describe("the call", () => {
+  const call = (html: string) => band(html, "call");
+  const stamp = (html: string) => {
+    const [, kind, label] =
+      /<span class="Stamp" data-kind="(\w+)"[^>]*>([^<]*)</.exec(call(html)) ?? [];
+    return [kind, label];
+  };
+  const prediction = async (change: Partial<NonNullable<TopicPage["prediction"]>> = {}) => {
+    const { prediction: p } = await board03();
+    if (p === null) throw new Error("no test");
+    return { prediction: { ...p, ...change } };
+  };
+  const reason = [{ lang: "en" as const, text: "Because." }];
+  const verdict = {
+    id: "v1",
+    outcome: "hit" as const,
+    status: "confirmed" as const,
+    decidedAt: "2026-11-26T20:00:00+09:00",
+    reason,
+    revises: null,
+  };
+
+  test("board 03's: due, day 7 of 14, the locked test word for word and its hash", async () => {
+    const html = call(await changed({}));
+    expect(html).toContain('<span class="Band-mark">Will we be right?</span>');
+    expect(html).toContain("checked against outside reporting after 14 days.");
+    expect(html).toContain('<article class="TicketStub" data-size="large">');
+    expect(html).toContain('<span class="Stamp" data-kind="due" data-loud>Due Nov 26</span>');
+    expect(html).toContain(
+      '<p class="TicketStub-criterion" lang="en">By Nov 26, mainstream outlets confirm that the board has named a new or interim chief executive, or that the founder is back.</p>',
+    );
+    expect(html.match(/TicketStub-tick--gone/g)).toHaveLength(7);
+    expect(html).toContain("<strong>Day 7 of 14.</strong> Code locked this test");
+    expect(html).toContain("Test hash 473c…8cc4, registered Nov 12, 18:00");
+    expect(html).toContain('<a class="Band-link" href="/record">See it in the track record</a>');
+  });
+
+  test("no registered test: no stub, the other sections stay", async () => {
+    const html = await changed({ prediction: null });
+    expect(call(html)).toBe("");
+    expect(html).not.toContain("TicketStub");
+    expect(band(html, "clippings")).not.toBe("");
+    expect(band(html, "related")).not.toBe("");
+  });
+
+  test("the days are the test's own", async () => {
+    const html = await changed(await prediction({ dueAt: "2026-11-22T18:00:00+09:00" }));
+    expect(stamp(html)).toEqual(["due", "Due Nov 22"]);
+    expect(call(html)).toContain("after 10 days.");
+    expect(call(html)).toContain("Day 7 of 10.");
+  });
+
+  test("past its due date with no verdict, or with one only proposed: under review", async () => {
+    const past = await prediction({ dueAt: "2026-11-19T14:00:00+09:00" });
+    expect(stamp(await changed(past))).toEqual(["under_review", "Under review"]);
+    const proposed = await changed(
+      await prediction({ verdicts: [{ ...verdict, outcome: "miss", status: "proposed" }] }),
+    );
+    expect(stamp(proposed)).toEqual(["under_review", "Under review"]);
+    expect(call(proposed)).not.toContain("Miss");
+    expect(call(proposed)).toContain("Will we be right?");
+  });
+
+  test("each confirmed verdict stamps the stub: Were we right?, no ticks, when it was confirmed", async () => {
+    for (const [outcome, label] of [
+      ["hit", "Hit"],
+      ["partial", "Partial"],
+      ["miss", "Miss"],
+      ["undetermined", "Undecided"],
+    ] as const) {
+      const html = await changed(await prediction({ verdicts: [{ ...verdict, outcome }] }));
+      expect(stamp(html)).toEqual([outcome, label]);
+      expect(call(html)).toContain("Were we right?");
+      expect(call(html)).not.toContain("TicketStub-tick");
+      expect(call(html)).toContain("Confirmed Nov 26");
+      expect(call(html)).toContain("Test hash 473c…8cc4");
+    }
+  });
+
+  test("the last confirmed verdict is the one shown; a proposal after it is not", async () => {
+    const revised = { ...verdict, id: "v2", outcome: "partial" as const, revises: "v1" };
+    const html = await changed(
+      await prediction({
+        verdicts: [
+          verdict,
+          { ...revised, decidedAt: "2026-11-28T09:00:00+09:00" },
+          { ...revised, id: "v3", outcome: "miss", status: "proposed", revises: "v2" },
+        ],
+      }),
+    );
+    expect(stamp(html)).toEqual(["partial", "Partial"]);
+    expect(call(html)).toContain("Revised Nov 28");
+  });
+
+  test("before the first edition there is no day to name", async () => {
+    const html = await changed({}, { edition: () => null });
+    expect(stamp(html)).toEqual(["due", "Due Nov 26"]);
+    expect(call(html)).not.toContain("Day ");
+    expect(call(html)).toContain("Code locked this test");
+  });
+});
+
+describe("also up right now", () => {
+  const waves = (html: string) =>
+    [
+      ...band(html, "related").matchAll(
+        /<data class="([^"]*)" value="([^"]*)">.*?<a class="Headline-link" href="([^"]*)" lang="\w+">([^<]*)<.*?<\/div>/g,
+      ),
+    ].map(([all, number, height, href, title]) => [
+      href,
+      height,
+      title,
+      number?.includes("RelatedWaves-new"),
+      /RelatedWaves-delta">([^<]*)</.exec(all)?.[1],
+    ]);
+
+  test("board 03's three, red where formed today, with their change", async () => {
+    const html = await changed({});
+    expect(waves(html).map(([href, height, , red, delta]) => [href, height, red, delta])).toEqual([
+      ["/topic/ai-lab-sued-over-agents", "181", true, "New today."],
+      ["/topic/six-banks-offline", "171", true, "New today."],
+      ["/topic/frontier-model-backlash", "144", false, "Down 18% in 24 hours."],
+    ]);
+    expect(band(html, "related")).toContain(
+      '<a class="Band-link" href="/">Back to the front page</a>',
+    );
+  });
+
+  test("links and headlines are in the page's language", async () => {
+    const html = await changed({}, { path: `/zh/topic/${SLUG}` });
+    expect(waves(html).map(([href]) => String(href).startsWith("/zh/topic/"))).toEqual([
+      true,
+      true,
+      true,
+    ]);
+    expect(band(html, "related")).toContain('href="/zh/">回到头版</a>');
+  });
+
+  test("none related, or none of them up: no section", async () => {
+    expect(band(await changed({ related: [] }), "related")).toBe("");
+    const { related } = await board03();
+    const flat = related.map((r) => ({ ...r, state: "flat" as const }));
+    expect(band(await changed({ related: flat }), "related")).toBe("");
+    expect(
+      waves(await changed({ related: [...flat.slice(0, 2), ...related.slice(2)] })),
+    ).toHaveLength(1);
+  });
+
+  test("a wave the ranking does not list is not said to be new", async () => {
+    const { related } = await board03();
+    const html = await changed({ related }, { edition: () => null });
+    expect(waves(html).map(([, , , red, delta]) => [red, delta])).toEqual([
+      [false, undefined],
+      [false, undefined],
+      [false, "Down 18% in 24 hours."],
+    ]);
   });
 });

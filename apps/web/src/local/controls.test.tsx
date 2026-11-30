@@ -34,7 +34,7 @@ function controlClasses(): string[] {
  * here, so a new link is a control until it is listed with its reason.
  */
 const TEXT_LINKS: Readonly<Record<string, string>> = {
-  "Headline-link": "a headline's title (Headline, issue 119)",
+  "Headline-link": "a headline's title (Headline, issue 119; RelatedWaves, issue 128)",
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
   "TicketStub-topic": "the topic's title in a ticket stub (TicketStub, issue 115)",
 };
@@ -47,6 +47,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
     expect(classes).toEqual([
       "Band-link",
       "Button",
+      "Clipping",
       "FadingNotices-flat",
       "Filters-item",
       "Footer-field",

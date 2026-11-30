@@ -340,6 +340,36 @@ export const TOPIC = {
 } as const;
 
 /**
+ * The clippings (#128). `shadow` is the `shadow-clip` token's offsets without
+ * its colour: hovered, the same shadow in `red` (the token's usage, "悬停时投影
+ * 颜色换成 red"). `odd` and `even` are the Clipping README's turns, "奇数张
+ * 旋转 -0.5°，偶数张 +0.6°". `column`, the width a column needs, and
+ * `legend`, the rail's two sample tiles, are board 03's (`columns: 2 300px`,
+ * `width: 22px`). `tokens.test.ts` checks that they still say so.
+ */
+export const CLIPPINGS = {
+  shadow: "5px 5px 0",
+  odd: "-0.5deg",
+  even: "0.6deg",
+  column: "300px",
+  legend: "22px",
+} as const;
+
+/**
+ * The clippings that show before "Read all N echoes" (#128): one screen of
+ * them, the six boards 03 and 04 draw. `tokens.test.ts` counts them.
+ */
+export const CLIPPINGS_SCREEN = 6;
+
+/**
+ * "Also up right now" (#128): the width a wave's column needs on desktop,
+ * board 03's `flex: 1 1 240px`. `tokens.test.ts` checks that it still says so.
+ */
+export const RELATED = {
+  column: "240px",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,

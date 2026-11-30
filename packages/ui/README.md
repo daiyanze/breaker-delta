@@ -172,6 +172,19 @@ under no rule and fails `check-deps`.
   `-delta`, `-strip`, `-cell`, `-main`, `-note`, `-long`, `-short`,
   `-dots`, `-dot`, `-ring`. Values: `TOPIC` (`--topic-*`). `SPEC.md` in its
   folder.
+- `Clipping` and `Clippings` (`patterns`, boards 03 and 04, #128): an echo
+  as a newspaper clipping that links to the original, its shadow `red` on
+  hover; and the topic page's band of them, one screen
+  (`CLIPPINGS_SCREEN`) and the rest in a `<details>`, so it opens without
+  JavaScript. Values: `CLIPPINGS` (`--clippings-*`). Classes `.Clipping`,
+  `-source`, `-count`, `-title`, `-seen`; `.Clippings`, `-legend`, `-key`,
+  `-tile`, `-list`, `-item`, `-rest`, `-all`, `-more`, `-fewer`. `SPEC.md`
+  in each folder.
+- `RelatedWaves` (`patterns/RelatedWaves`, boards 03 and 04, #128): "Also up
+  right now", a few waves with their height, headline and change, sized by
+  height as on the front page. Values: `RELATED` (`--related-*`). Classes
+  `.RelatedWaves`, `-wave`, `-number`, `-new`, `-text`, `-title`, `-delta`.
+  `SPEC.md` in its folder.
 - `ThemeSwitch` (`primitives/ThemeSwitch`, an island): the masthead's
   square icon button (#105) that flips `<html data-theme>` and stores the
   choice. Props `toDark` and `toLight`, its name in each theme, as finished
@@ -261,13 +274,15 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   index's values and phone row count, the tide table's height, surface and
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
   notice's ripple rule and cycle, the page header's sizes and columns, the
-  topic header's sizes, the illustration line width, the track record's sizes, the CJK weight in
+  topic header's sizes, the clippings' shadow offsets, turns, column and
+  screen, the related waves' column, the illustration line width, the track record's sizes, the CJK weight in
   place of italic and heading line), each with the text it comes from. No other
-  file holds a design value. All but the breakpoint, the index's row count
+  file holds a design value. All but the breakpoint, the index's row count, the clippings' screen
   and the ripple's numbers are also CSS variables: `--phone-*`,
   `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
   `--tide-*`, `--topic-*`, `--masthead-*`, `--page-hero-*`, `--record-*`,
+  `--clippings-*`, `--related-*`,
   `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for

@@ -3,6 +3,8 @@
  * per `design/system/components/<Name>`.
  */
 export { Band, type BandProps } from "./Band/Band.tsx";
+export { Clipping, type ClippingProps } from "./Clipping/Clipping.tsx";
+export { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings/Clippings.tsx";
 export { DateStrip, type DateStripProps } from "./DateStrip/DateStrip.tsx";
 export {
   EchoStack,
@@ -37,6 +39,11 @@ export {
 export { Masthead, type MastheadLink, type MastheadProps } from "./Masthead/Masthead.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
 export { RecordHero, type RecordHeroProps } from "./RecordHero/RecordHero.tsx";
+export {
+  type RelatedWave,
+  RelatedWaves,
+  type RelatedWavesProps,
+} from "./RelatedWaves/RelatedWaves.tsx";
 export {
   kindOf,
   SOURCE_KINDS,

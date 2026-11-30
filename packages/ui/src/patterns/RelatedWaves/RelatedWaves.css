@@ -1,0 +1,106 @@
+/*
+ * Also up right now (#128, boards 03 and 04). On phones a row per wave, the
+ * number in a column of its own and the second tier's headline size, as
+ * board 04; from the two-column breakpoint the waves sit side by side, each
+ * at least `--related-column` wide, under heavy rules. There the headline
+ * takes the third tier's size: the second tier's (up to 46px) leaves no room
+ * for a long word in a column that narrow. The colour of a wave going out
+ * and the size's height come from `Headline.css`. The markup is
+ * `RelatedWaves.tsx`.
+ */
+@layer patterns {
+  .RelatedWaves {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      flex-flow: row wrap;
+      gap: var(--space-6);
+    }
+  }
+
+  .RelatedWaves-wave {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+    padding-top: var(--space-3);
+    border-top: var(--rule-heavy) solid var(--ink);
+
+    /* Board 04: only the first row's rule is heavy. */
+    &:not(:first-child) {
+      border-top-width: var(--rule-thin);
+    }
+
+    @media (min-width: 960px) {
+      flex: 1 1 var(--related-column);
+      flex-direction: column;
+      gap: var(--space-2);
+
+      &:not(:first-child) {
+        border-top-width: var(--rule-heavy);
+      }
+    }
+  }
+
+  .RelatedWaves-number {
+    flex: none;
+    min-width: var(--headline-phone-number-column);
+    font-family: var(--font-display);
+    font-size: var(--headline-second-phone-number);
+    font-weight: var(--type-wave-number-weight);
+    line-height: 1;
+    color: var(--ink);
+
+    @media (min-width: 960px) {
+      font-size: var(--headline-second-number);
+    }
+  }
+
+  .RelatedWaves-new {
+    color: var(--red);
+  }
+
+  .RelatedWaves-text {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex: none;
+      align-self: stretch;
+    }
+  }
+
+  .RelatedWaves-title {
+    --headline-base: var(--headline-second-phone-base);
+    --headline-span: var(--headline-second-phone-span);
+
+    line-height: var(--type-headline-2-line);
+    font-weight: var(--type-headline-2-weight);
+    text-wrap: pretty;
+
+    @media (min-width: 960px) {
+      --headline-base: var(--headline-third-base);
+      --headline-span: var(--headline-third-span);
+
+      line-height: var(--type-headline-3-line);
+      font-weight: var(--type-headline-3-weight);
+      letter-spacing: var(--type-headline-3-tracking);
+      text-wrap: balance;
+    }
+  }
+
+  .RelatedWaves-delta {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+}

@@ -1,8 +1,8 @@
 /** @jsxImportSource preact */
 /**
- * The topic page, `/topic/<slug>` (boards 03 and 04): its header only
- * (#125). The sections under it are #126 to #128, the later states of a
- * topic #151.
+ * The topic page, `/topic/<slug>` (boards 03 and 04): its header (#125),
+ * then the clippings, the call and the waves also up (#128). The sections
+ * between them are #126 and #127, the later states of a topic #151.
  *
  * A slug no topic has is a 404. One that was merged into another topic
  * moves permanently to it, in the same language and with the same query.
@@ -20,10 +20,13 @@ import { Document } from "@bd/ui/runtime";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { callBand } from "./call.tsx";
+import { allLinked, clippingsBand } from "./clippings.tsx";
 import { siteFooter } from "./footer.tsx";
 import { change, dayBefore, dayIn, headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
+import { relatedBand } from "./related.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
 
 export const topicPath = (slug: string) => `/topic/${slug}`;
@@ -100,7 +103,7 @@ function cells(
     },
     {
       main: t(echoCount === 1 ? "topic.echoes.one" : "topic.echoes.other", { count: echoCount }),
-      note: t("topic.echoes.note"),
+      note: t(allLinked(topic) ? "topic.echoes.linked" : "topic.echoes.note"),
     },
     {
       main: time(topic.formedAt),
@@ -110,7 +113,7 @@ function cells(
 }
 
 /** "Formed today" is the edition's day in the site's time zone, as on the front page. */
-function formedOn(topic: TopicPage, edition: Edition | null, timeZone: string) {
+function formedOn(topic: Pick<TopicPage, "formedAt">, edition: Edition | null, timeZone: string) {
   if (edition === null) return "earlier";
   const today = dayIn(edition.startsAt, timeZone);
   const day = dayIn(topic.formedAt, timeZone);
@@ -168,6 +171,10 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const t = translator(ctx.lang);
   const languages = pageLanguages(ctx, meta);
   const header = topicHeader(topic, edition, meta, ctx.lang, t);
+  const { groups } = await ctx.queries.sources();
+  const time = (at: string) => stripTime(at, meta.timeZone, t);
+  const formed = (formedAt: string) => formedOn({ formedAt }, edition, meta.timeZone);
+  const now = edition?.startsAt ?? null;
   return {
     document: (
       <Document
@@ -184,6 +191,9 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         })}
         <main class="page">
           <TopicHeader {...header} />
+          {clippingsBand(topic, groups, time, t)}
+          {callBand(topic.prediction, now, meta, ctx.lang, time, t)}
+          {relatedBand(topic, edition, formed, meta, ctx.lang, t)}
         </main>
         {siteFooter(ctx, meta)}
       </Document>

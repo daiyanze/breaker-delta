@@ -12,6 +12,8 @@
  */
 import { type ComponentType, h, type VNode } from "preact";
 import bandStates from "../patterns/Band/Band.states.tsx";
+import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
+import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
 import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import fadingNoticesStates from "../patterns/FadingNotices/FadingNotices.states.tsx";
@@ -23,6 +25,7 @@ import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
+import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
 import stampStates from "../patterns/Stamp/Stamp.states.tsx";
 import ticketStubStates from "../patterns/TicketStub/TicketStub.states.tsx";
@@ -87,6 +90,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("SearchEntry", "primitives", searchEntryStates),
   entry("ThemeSwitch", "primitives", themeSwitchStates),
   entry("Band", "patterns", bandStates),
+  entry("Clipping", "patterns", clippingStates),
+  entry("Clippings", "patterns", clippingsStates),
   entry("DateStrip", "patterns", dateStripStates),
   entry("EchoStack", "patterns", echoStackStates),
   entry("FadingNotices", "patterns", fadingNoticesStates),
@@ -97,6 +102,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Masthead", "patterns", mastheadStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("RecordHero", "patterns", recordHeroStates),
+  entry("RelatedWaves", "patterns", relatedWavesStates),
   entry("SourceTile", "patterns", sourceTileStates),
   entry("Footer", "patterns", footerStates),
   entry("Stamp", "patterns", stampStates),
