@@ -6,14 +6,16 @@
  */
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { SourceCategorySchema } from "@bd/contracts";
 import * as schema from "@bd/db";
 import * as privateSchema from "@bd/private-db";
 import type { SQL } from "drizzle-orm";
 import { getTableConfig, SQLiteSyncDialect, SQLiteTable } from "drizzle-orm/sqlite-core";
 import { migrate } from "../src/local/migrate.ts";
-import type { Migration } from "../src/local/migrations.ts";
+import { MIGRATIONS, type Migration } from "../src/local/migrations.ts";
 
 const tablesOf = (module: Record<string, unknown>) =>
   Object.values(module).filter((v): v is SQLiteTable => v instanceof SQLiteTable);
@@ -348,6 +350,226 @@ describe("content tables", () => {
     expect(() => add.run("e2")).toThrow(/UNIQUE/);
     const row = sqlite.query("SELECT lang, topic_id FROM echoes").get();
     expect(row).toEqual({ lang: "und", topic_id: null });
+  });
+});
+
+describe("source tables (ADR 0021)", () => {
+  const NAMES = ["source_facts", "source_texts", "source_members"];
+
+  test("source_facts: a category outside SourceCategorySchema is refused, and each one in it is not", () => {
+    const add = migrated().query("INSERT INTO source_facts (group_id, category) VALUES (?1, ?2)");
+    for (const category of SourceCategorySchema.options) add.run(category, category);
+    for (const category of ["blog", "", "Forum", "first_hand"]) {
+      expect(() => add.run("g", category)).toThrow(
+        /CHECK constraint failed: source_facts_category/,
+      );
+    }
+  });
+
+  test("source_facts: a row with no category is refused", () => {
+    const sqlite = migrated();
+    const refused = /NOT NULL constraint failed: source_facts\.category/;
+    expect(() => sqlite.run("INSERT INTO source_facts (group_id) VALUES ('g')")).toThrow(refused);
+    expect(() =>
+      sqlite.run("INSERT INTO source_facts (group_id, category) VALUES ('g', NULL)"),
+    ).toThrow(refused);
+  });
+
+  test("source_facts is one row per group, source_texts per language, source_members per position", () => {
+    const sqlite = migrated();
+    const twice = (sql: string) => {
+      sqlite.run(sql);
+      expect(() => sqlite.run(sql)).toThrow(/UNIQUE/);
+    };
+    // Two groups, so that a key without `group_id` refuses the second.
+    for (const g of ["g", "h"]) {
+      twice(`INSERT INTO source_facts (group_id, category) VALUES ('${g}', 'forum')`);
+      twice(`INSERT INTO source_texts (group_id, lang, description) VALUES ('${g}', 'en', 'd')`);
+      twice(`INSERT INTO source_texts (group_id, lang, description) VALUES ('${g}', 'ja', 'd')`);
+      twice(`INSERT INTO source_members (group_id, position, name) VALUES ('${g}', 0, 'n')`);
+      twice(`INSERT INTO source_members (group_id, position, name) VALUES ('${g}', 1, 'n')`);
+    }
+    const facts = sqlite.query("SELECT * FROM source_facts ORDER BY group_id").all();
+    expect(facts).toEqual([
+      { group_id: "g", category: "forum", delisted_at: null },
+      { group_id: "h", category: "forum", delisted_at: null },
+    ]);
+  });
+
+  // The generated comparison reads no column's type, and takes a key column of
+  // the migration as NOT NULL whether or not the migration says so.
+  test("source_facts, source_texts and source_members: every column's type and NOT NULL, both sides", () => {
+    const want: Record<string, unknown[]> = {
+      source_facts: [
+        ["group_id", "text", true],
+        ["category", "text", true],
+        ["delisted_at", "integer", false],
+      ],
+      source_texts: [
+        ["group_id", "text", true],
+        ["lang", "text", true],
+        ["description", "text", true],
+      ],
+      source_members: [
+        ["group_id", "text", true],
+        ["position", "integer", true],
+        ["name", "text", true],
+      ],
+    };
+    const sqlite = migrated();
+    for (const table of [schema.sourceFacts, schema.sourceTexts, schema.sourceMembers]) {
+      const { name, columns } = getTableConfig(table);
+      const inDb = sqlite
+        .query(`PRAGMA table_info("${name}")`)
+        .all()
+        .map((c) => c as Column & { type: string })
+        .map((c) => [c.name, c.type.toLowerCase(), c.notnull === 1]);
+      const declared = columns.map((c) => [c.name, c.getSQLType(), c.notNull]);
+      expect({ name, inDb, declared }).toEqual({
+        name,
+        inDb: want[name] as (typeof inDb)[number][],
+        declared: want[name] as (typeof declared)[number][],
+      });
+    }
+  });
+
+  test("the generated comparison of source_facts, source_texts and source_members sees drift", () => {
+    const original = migrated();
+    const sqlOf = (name: string) =>
+      (original.query("SELECT sql FROM sqlite_master WHERE name = ?1").get(name) as { sql: string })
+        .sql;
+    const planted: [SQLiteTable, [from: string | RegExp, to: string][]][] = [
+      [
+        schema.sourceFacts,
+        [
+          ["'forum', ", ""],
+          ["'charts')", "'charts', 'other')"],
+          ["'forum', 'model_hub'", "'model_hub', 'forum'"],
+          ["CONSTRAINT source_facts_category", "CONSTRAINT source_facts_kind"],
+          [/,\s*CONSTRAINT .*/, ""],
+          ["category TEXT NOT NULL", "category TEXT"],
+          ["category TEXT NOT NULL", "category TEXT NOT NULL DEFAULT 'forum'"],
+          ["category TEXT NOT NULL", "category TEXT NOT NULL UNIQUE"],
+          ["delisted_at INTEGER", "delisted_at INTEGER NOT NULL"],
+          ["  delisted_at INTEGER,\n", ""],
+          ["  delisted_at INTEGER,\n", "  delisted_at INTEGER,\n  listed INTEGER,\n"],
+          [" PRIMARY KEY", ""],
+        ],
+      ],
+      [
+        schema.sourceTexts,
+        [
+          ["description TEXT NOT NULL", "description TEXT"],
+          ["PRIMARY KEY (group_id, lang)", "PRIMARY KEY (lang, group_id)"],
+          ["PRIMARY KEY (group_id, lang)", "PRIMARY KEY (group_id)"],
+          [",\n  PRIMARY KEY (group_id, lang)", ""],
+        ],
+      ],
+      [
+        schema.sourceMembers,
+        [
+          ["name TEXT NOT NULL", "name TEXT"],
+          ["PRIMARY KEY (group_id, position)", "PRIMARY KEY (position, group_id)"],
+          ["PRIMARY KEY (group_id, position)", "PRIMARY KEY (group_id)"],
+          [",\n  PRIMARY KEY (group_id, position)", ""],
+        ],
+      ],
+    ];
+    for (const [table, changes] of planted) {
+      const config = getTableConfig(table);
+      const compare = (sql: string) => {
+        const sqlite = new SQLite(":memory:");
+        sqlite.exec(sql);
+        return sides(sqlite, config);
+      };
+      const sql = sqlOf(config.name);
+      const same = compare(sql);
+      expect(same.db).toEqual(same.declared);
+      for (const [from, to] of changes) {
+        const changed = sql.replace(from, to);
+        // A change that did not apply would prove nothing.
+        expect({ from, applied: changed !== sql }).toEqual({ from, applied: true });
+        const drifted = compare(changed);
+        expect(drifted.db).not.toEqual(drifted.declared);
+      }
+    }
+  });
+
+  test("0005_source_facts leaves every row stored before it as it was, and its own tables empty", () => {
+    const at = MIGRATIONS.findIndex((m) => m.name === "0005_source_facts.sql");
+    expect(at).toBe(5);
+    const dir = mkdtempSync(join(tmpdir(), "bd-source-facts-"));
+    // The file in the journal mode `startPipeline` gives it (L23).
+    const sqlite = new SQLite(join(dir, "content.db"), { create: true });
+    try {
+      sqlite.exec("PRAGMA journal_mode = WAL");
+      migrate(sqlite, MIGRATIONS.slice(0, at));
+      sqlite.exec(`
+        INSERT INTO source_groups (id, name, layer, enabled, min_interval_minutes)
+          VALUES ('devto', 'DEV Community', 2, 0, 1440);
+        INSERT INTO settings (id, json, updated_at) VALUES (1, '{}', 1);
+        INSERT INTO settings_history (json, changed_at) VALUES ('{}', 1);
+        INSERT INTO runs (slot, status, started_at) VALUES ('20261119T0500', 'done', 1);
+        INSERT INTO run_steps (slot, step, status, attempts, finished_at)
+          VALUES ('20261119T0500', 'scan', 'done', 1, 2);
+        INSERT INTO scan_results (slot, group_id, ok) VALUES ('20261119T0500', 'devto', 1);
+        INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot)
+          VALUES ('e1', 'https://example.com/a', 'devto', 'A', 1, '20261119T0500');
+        INSERT INTO echo_metrics (echo_id, slot, seen_at) VALUES ('e1', '20261119T0500', 1);
+        INSERT INTO topics (id, slug, name, created_at) VALUES ('t1', 's1', 'N', 1);
+        INSERT INTO topic_aliases (topic_id, alias, created_at) VALUES ('t1', 'n', 1);
+        INSERT INTO topic_edits (kind, topic_id, editor, at) VALUES ('rename', 't1', 'ed', 1);
+        INSERT INTO wave_points (slot, topic_id, state, height, source_count, echo_count)
+          VALUES ('20261119T0500', 't1', 'up', 1, 1, 1);
+        INSERT INTO summaries (id, topic_id, version, status, reason, writer, slot, created_at)
+          VALUES ('s1', 't1', 1, 'published', 'formed', 'p', '20261119T0500', 1);
+        INSERT INTO summary_texts (summary_id, lang, title, body) VALUES ('s1', 'en', 'T', 'B');
+        INSERT INTO summary_evidence (summary_id, echo_id) VALUES ('s1', 'e1');
+        INSERT INTO events (type, topic_id, slot, at) VALUES ('wave_formed', 't1', '20261119T0500', 1);
+        INSERT INTO predictions (id, topic_id, summary_id, lang, criterion, hash, registered_at, due_at)
+          VALUES ('p1', 't1', 's1', 'en', 'c', 'h', 1, 2);
+        INSERT INTO verdicts (id, prediction_id, outcome, status, lang, reason, decided_at)
+          VALUES ('v1', 'p1', 'hit', 'proposed', 'en', 'r', 1);
+        INSERT INTO corrections (id, summary_id, kind, editor, at)
+          VALUES ('c1', 's1', 'correction', 'ed', 1);
+        INSERT INTO correction_texts (correction_id, lang, text) VALUES ('c1', 'en', 'T');
+        INSERT INTO model_calls (slot, task, provider, model, outcome, at)
+          VALUES ('20261119T0500', 'assign', 'p', 'm', 'ok', 1);
+      `);
+      const tables = (
+        sqlite
+          .query(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name <> '_migrations' ORDER BY name",
+          )
+          .all() as { name: string }[]
+      ).map((t) => t.name);
+      const contents = () =>
+        tables.map((name) => ({
+          name,
+          sql: sqlite
+            .query("SELECT name, sql FROM sqlite_master WHERE tbl_name = ?1 ORDER BY name")
+            .all(name),
+          rows: sqlite.query(`SELECT * FROM "${name}" ORDER BY rowid`).all(),
+        }));
+      const before = contents();
+      // A table with no row would prove nothing about its rows.
+      expect(before.filter((t) => t.rows.length === 0).map((t) => t.name)).toEqual([]);
+      for (const name of NAMES) expect(tables).not.toContain(name);
+
+      expect(migrate(sqlite, MIGRATIONS.slice(0, at + 1))).toEqual(["0005_source_facts.sql"]);
+
+      expect(sqlite.query("SELECT * FROM source_groups").all()).toEqual([
+        { id: "devto", name: "DEV Community", layer: 2, enabled: 0, min_interval_minutes: 1440 },
+      ]);
+      expect(contents()).toEqual(before);
+      for (const name of NAMES) {
+        const rows = sqlite.query(`SELECT * FROM ${name}`).all();
+        expect({ name, rows }).toEqual({ name, rows: [] });
+      }
+    } finally {
+      sqlite.close(true);
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

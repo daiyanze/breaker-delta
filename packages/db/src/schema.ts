@@ -5,7 +5,7 @@
  * describes each table. Times are epoch milliseconds.
  */
 
-import { ChangeTypeSchema, OutcomeSchema } from "@bd/contracts";
+import { ChangeTypeSchema, OutcomeSchema, SourceCategorySchema } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import {
   check,
@@ -49,6 +49,45 @@ export const sourceGroups = sqliteTable("source_groups", {
   enabled: integer("enabled", { mode: "boolean" }).notNull().default(true),
   minIntervalMinutes: integer("min_interval_minutes").notNull().default(60),
 });
+
+// --------------------------------------------- a source group's facts (ADR 0021)
+
+/** What a source group is. Written by `syncSources` only (#325). */
+export const sourceFacts = sqliteTable(
+  "source_facts",
+  {
+    groupId: text("group_id").primaryKey(),
+    category: text("category", { enum: values(SourceCategorySchema.options) }).notNull(),
+    /** When a run found the group gone from the source list; null while it is listed. */
+    delistedAt: integer("delisted_at"),
+  },
+  () => [check("source_facts_category", oneOf("category", SourceCategorySchema.options))],
+);
+
+/** A source group's description in one language. Written by `syncSources` only (#325). */
+export const sourceTexts = sqliteTable(
+  "source_texts",
+  {
+    groupId: text("group_id").notNull(),
+    lang: text("lang").notNull(),
+    description: text("description").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.groupId, t.lang] })],
+);
+
+/** The names of a source group's members. Written by `syncSources` only (#325). */
+export const sourceMembers = sqliteTable(
+  "source_members",
+  {
+    groupId: text("group_id").notNull(),
+    /** The member's place in the source list's order. */
+    position: integer("position").notNull(),
+    name: text("name").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.groupId, t.position] })],
+);
+
+// ---------------------------------------------------------------- runs
 
 /** One pipeline run. `slot` is unique: a slot can only run once. */
 export const runs = sqliteTable("runs", {

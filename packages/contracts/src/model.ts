@@ -1,6 +1,6 @@
 /** Model contracts: what a tool-less model call must return (ADR 0003). */
 import { z } from "zod";
-import { LanguageSchema } from "./shared.ts";
+import { EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 
 /** One model endpoint. Protocol: OpenAI-compatible chat completions. */
 export const ProviderSchema = z.object({
@@ -62,6 +62,12 @@ export const SettingsSchema = z.object({
   reviewWindowDays: z.number().int().positive().default(14),
   /** The front page's tide table band is left out with fewer waves formed today than this (#121, #303). */
   tideMinWaves: z.number().int().min(1).default(2),
+  /**
+   * Calendar days in `timeZone`, today included, whose editions the site
+   * offers; none older is shown, the latest included (ADR 0015). A limit on
+   * what is shown: older runs stay stored.
+   */
+  editionDays: z.number().int().min(1).max(EDITION_DAYS_MAX).default(7),
   languages: z.array(LanguageSchema).min(1).default(["en", "zh", "ja"]),
   keywordsInclude: z.array(z.string()).default([]),
   keywordsExclude: z.array(z.string()).default([]),

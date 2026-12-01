@@ -7,13 +7,14 @@ import { sqliteDatabase } from "../../pipeline/src/local/database.ts";
 import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { d1Limited } from "../../pipeline/test/helpers.ts";
+import { createSite } from "../src/core/site.ts";
 import { queryContext, readOnly } from "../src/queries/context.ts";
 import { seaState } from "../src/queries/editions.ts";
 import { createDatabaseReadQueries } from "../src/queries/index.ts";
 import { narrowBy, rangesIn } from "../src/queries/search.ts";
 import { say, WORD_KEYS } from "../src/queries/words.ts";
 import { queryChecks } from "./checks.ts";
-import { BOARD, NOW, SITE, writeWorld } from "./world.ts";
+import { BOARD, DAY, NOW, SITE, writeWorld } from "./world.ts";
 
 function open(): Database {
   const sqlite = new SQLite(":memory:");
@@ -68,6 +69,7 @@ describe("on a database the pipeline wrote", () => {
     const slugs = ids("SELECT slug FROM topics WHERE state <> 'echo'");
     const langs = ["en", "zh", "ja"] as const;
     const probes = {
+      editionDays: 7,
       slots: ticks.map((t) => t.slot),
       days: ["2026-11-20"],
       slugs,
@@ -98,6 +100,29 @@ describe("on a database the pipeline wrote", () => {
     const record = await q.trackRecord();
     expect(record.byWriter.reduce((n, w) => n + w.summaries, 0)).toBe(summaries.length);
     sqlite.close();
+  });
+});
+
+describe("the pages of a site whose last run is too old to be an edition (editionDays)", () => {
+  test("each answers, in every language, and changes no row", async () => {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db);
+    const before = Bun.hash(sqlite.serialize());
+    const clock = { now: () => NOW + 10 * DAY };
+    const queries = createDatabaseReadQueries({ db, clock, site: SITE });
+    expect([(await queries.siteMeta()).lastSlot, await queries.edition()]).toEqual([BOARD, null]);
+    const site = createSite(() => queries);
+    const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
+    for (const lang of ["", "/zh", "/ja"]) {
+      for (const path of ["/", "/record", ...slugs.map((s) => `/topic/${s}-slug`)]) {
+        const res = await site.fetch(new Request(`http://site.example${lang}${path}`));
+        expect([lang, path, res.status]).toEqual([lang, path, 200]);
+        expect(await res.text()).toEndWith("</html>");
+      }
+    }
+    expect(Bun.hash(sqlite.serialize())).toBe(before);
   });
 });
 
