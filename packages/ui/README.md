@@ -139,14 +139,23 @@ under no rule and fails `check-deps`.
   phones the navigation is a `<details>` "Sections" disclosure. Its mark is
   `oneInkMark` of `apps/web/src/core/icon.ts` redrawn in Preact;
   `icon.test.ts` compares the shapes. `SPEC.md` in its folder.
-- `Notice` (`primitives/Notice`, #122): the double-ruled notice, in its
-  ebb form: a ripple whose amplitude follows the height (`RIPPLE`), the
+- `Mascot` (`patterns/Mascot`, board 33, #146): Delta the cat or Breaker the
+  gull in one of nine poses each, an inline SVG that takes the theme.
+  `mascot` and `pose` (the poses are `DELTA_POSES` and `BREAKER_POSES`; a
+  pose of the other one is a compile error), and `label`, finished text
+  (without it the drawing is `aria-hidden`). It does not move. Its own white
+  and pink are `MASCOT_COLORS`, its widths `MASCOT_WIDTH` (`--mascot-*`).
+  Classes `.Mascot` (`data-mascot`, `data-pose`) and one per paint,
+  `-fill-<paint>` and `-stroke-<paint>`. `SPEC.md` in its folder.
+- `Notice` (`primitives/Notice`, #122, #127): the double-ruled notice, in its
+  correction form (a red title and what changed, `data-kind="correction"`) or
+  its ebb form: a ripple whose amplitude follows the height (`RIPPLE`), the
   topic's name, an obituary-style sentence and the height now, all as
   finished text. `FadingNotices` (`patterns/FadingNotices`) is the front
   page's section of them in a `Band`, the rail's link and sunset passed
   through the band's `rail`; with no notice it is one sentence. Classes
   `.Notice`, `-ripple`, `-ripple-line`, `-title`, `-link`, `-text`,
-  `-now`; `.FadingNotices`, `-rail`, `-flat`, `-sunset`, `-list`,
+  `-now`, `-change`; `.FadingNotices`, `-rail`, `-flat`, `-sunset`, `-list`,
   `-item`, `-none`.
 - `PageHero` (`patterns/PageHero`, boards 11 to 16, #133): a list page's
   header: the page's `h1`, its explanation, and a row of `Filters` where
@@ -185,6 +194,38 @@ under no rule and fails `check-deps`.
   `-delta`, `-strip`, `-cell`, `-main`, `-note`, `-long`, `-short`,
   `-dots`, `-dot`, `-ring`. Values: `TOPIC` (`--topic-*`). `SPEC.md` in its
   folder.
+- `WaveLife` (`patterns/WaveLife`, boards 03 and 04, #126): the topic
+  page's chart of one wave's height over time, stretched to its box with
+  strokes and dots that keep their size. Its moments are italic labels over
+  it on desktop, in blocks that never share a grid column (`life.ts`, which
+  says why no label can cover another), and a list under it on phones; a
+  screen reader gets a summary, the list and a table of the heights. Values:
+  `LIFE` (`--life-*`). Classes `.WaveLife`, `-name`, `-chart`, `-labels`,
+  `-block` (`data-column`), `-block-end`, `-label`, `-became`, `-plot`,
+  `-area`, `-leader`, `-line`, `-water`, `-formed`, `-dot` (`-formed`,
+  `-moment`, `-last`, `-edge`, `-fill`), `-axis`, `-tick`, `-tick-wide`,
+  `-tick-mark`, `-tick-label`, `-list`, `-item`, `-time`, `-what`, `-table`,
+  `-note`. `SPEC.md` in its folder.
+- `WhatHappened` (`patterns/WhatHappened`, boards 03, 04 and 51, #127): the
+  topic page's summary in a band: labels, corrections (`Notice`), the text
+  with a drop cap, the version, the line that says a model wrote it, the
+  earlier versions in a `<details>`; or the note in its place. Classes
+  `.WhatHappened`, `-also`, `-link`, `-labels`, `-label`, `-aside`, `-body`,
+  `-drop`, `-small`, `-model`, `-earlier`, `-toggle`, `-versions`. Values:
+  `SUMMARY` (`--summary-*`). `SPEC.md` in its folder.
+- `Clipping` and `Clippings` (`patterns`, boards 03 and 04, #128): an echo
+  as a newspaper clipping that links to the original, its shadow `red` on
+  hover; and the topic page's band of them, one screen
+  (`CLIPPINGS_SCREEN`) and the rest in a `<details>`, so it opens without
+  JavaScript. Values: `CLIPPINGS` (`--clippings-*`). Classes `.Clipping`,
+  `-source`, `-count`, `-title`, `-seen`; `.Clippings`, `-legend`, `-key`,
+  `-tile`, `-list`, `-item`, `-rest`, `-all`, `-more`, `-fewer`. `SPEC.md`
+  in each folder.
+- `RelatedWaves` (`patterns/RelatedWaves`, boards 03 and 04, #128): "Also up
+  right now", a few waves with their height, headline and change, sized by
+  height as on the front page. Values: `RELATED` (`--related-*`). Classes
+  `.RelatedWaves`, `-wave`, `-number`, `-new`, `-text`, `-title`, `-delta`.
+  `SPEC.md` in its folder.
 - `ThemeSwitch` (`primitives/ThemeSwitch`, an island): the masthead's
   square icon button (#105) that flips `<html data-theme>` and stores the
   choice. Props `toDark` and `toLight`, its name in each theme, as finished
@@ -228,6 +269,17 @@ under no rule and fails `check-deps`.
   `-text`, `-name`, `-note`, `-marks`, `-empty`; `.VerdictSteps`, `-step`,
   `-number`, `-text`, `-art`, `-stamp`, `-blue`, `-solid`, `-red`,
   `-paper`, `-line`. `SPEC.md` in each folder.
+- `Ledger` and `WriterScores` (`patterns`, boards 06 to 08, #131): the
+  track record's rows and its scores by summary writer, each in a `Band`.
+  A `Ledger` row is a stamp, the locked test, the wave, the evidence and
+  the dates: two lines on phones. With `more`, the rows past `LEDGER_ROWS`
+  (6) are in a `<details>` whose summary is a `.Button`; the overdue list
+  passes none. `WriterScores` draws a bar per writer, as SVG. Finished
+  text, no island. Their values are `LEDGER` in `supplement.ts`
+  (`--ledger-*`). Classes `.Ledger`, `-list`, `-row`, `-stamp`, `-main`,
+  `-call`, `-criterion`, `-topic`, `-evidence`, `-dates`, `-empty`,
+  `-more`, `-showAll`, `-showFewer`; `.WriterScores`, `-list`, `-row`,
+  `-text`, `-bar`, `-track`, `-rate`, `-empty`. `SPEC.md` in each folder.
 
 ## `@bd/ui/styles` and `@bd/ui/build`
 
@@ -274,16 +326,22 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   index's values and phone row count, the tide table's height, surface and
   dot, the masthead's sizes and motion, the two-column breakpoint, the ebb
   notice's ripple rule and cycle, the classifieds' values, the page
-  header's sizes and columns, the topic header's sizes, the illustration
-  line width, the track record's sizes, the CJK weight in place of italic
-  and heading line), each with the text it comes from. No other
-  file holds a design value. All but the breakpoint, the index's row count
-  and the ripple's numbers are also CSS variables: `--phone-*`,
-  `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
+  header's sizes and columns, the topic header's sizes, the life of a
+  wave's sizes and motion, the summary's sizes and drop cap, the clippings'
+  shadow offsets, turns, column, sample tile and screen, the related waves'
+  column, the illustration line width, the mascots' white, pink and
+  widths, the track record's
+  and its ledger's sizes and the rows it shows first, the CJK weight in
+  place of italic and heading line), each with the text it comes from. No
+  other file holds a design value. All but the breakpoint, the index's and
+  the ledger's row counts, the clippings' screen and the ripple's numbers
+  are also CSS variables:
+  `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
-  `--tide-*`, `--classified-*`, `--topic-*`, `--masthead-*`,
-  `--page-hero-*`, `--record-*`, `--ripple-cycle`, `--illustration-stroke`,
-  `--cjk-*`.
+  `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
+  `--masthead-*`, `--mascot-*`,
+  `--page-hero-*`, `--record-*`, `--ledger-*`, `--clippings-*`,
+  `--related-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

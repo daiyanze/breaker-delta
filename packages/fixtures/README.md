@@ -17,6 +17,9 @@ many values (`editions`, `topics`, `source-details`, `search`,
 `share-cards`, `edition-lists`) are maps keyed by slot, slug, group id,
 query, card key (`topic:<slug>:<lang>`, `site:<card>:<lang>`) or day.
 
+The track record's `ledger` has one row per registered prediction, in the
+order of its `marks` (#131); an overdue row is in `ledger` and in `overdue`.
+
 All data is sample data from the design boards. Sources use the launch group
 ids; URLs are on `.example` hosts.
 
@@ -45,7 +48,8 @@ validates every file, and checks the cases from #162. The edition checks
 also hold an edition's `seaState` to the design's rule (`seaStateFor`,
 #109): four or more formed today is choppy, two or three moderate,
 otherwise calm. The database query
-layer (#57) and `/api/v1` (#68) run the same checks.
+layer (#57) passes the same checks (`apps/web/test/queries.test.ts` on
+bun:sqlite, `scripts/cloudflare-smoke.ts` on D1); `/api/v1` (#68) will too.
 
 When a contract changes, update the JSON in the same PR. A fixture must parse
 to exactly itself: no field outside the contract.

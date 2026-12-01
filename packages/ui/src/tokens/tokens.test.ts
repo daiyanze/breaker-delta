@@ -3,6 +3,8 @@ import tokens from "../../../../design/system/tokens.json" with { type: "json" }
 import {
   CJK,
   CLASSIFIED,
+  CLIPPINGS,
+  CLIPPINGS_SCREEN,
   CONTROL,
   colorOf,
   ECHO_STACK,
@@ -15,15 +17,22 @@ import {
   ILLUSTRATION,
   INDEX,
   INDEX_PHONE_ROWS,
+  LEDGER,
+  LEDGER_ROWS,
+  LIFE,
   MARK,
+  MASCOT_COLORS,
+  MASCOT_WIDTH,
   MASTHEAD,
   PAGE_HERO,
   PHONE,
   RECORD,
+  RELATED,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
   STUB,
+  SUMMARY,
   size,
   TIDE,
   TOPIC,
@@ -330,6 +339,63 @@ describe("supplement: values the design states only in prose", () => {
     }
   });
 
+  test("the ledger's values are the ones boards 06, 07 and 08 draw", async () => {
+    const read = (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    const l = LEDGER;
+    const before = await read("Record2");
+    const done = await read("Record2Done");
+    const phone = await read("Record2Mobile");
+    for (const board of [before, done]) {
+      for (const line of [
+        `<div style="flex: 0 0 ${l.stamp}; display: flex;`,
+        `<div style="flex: 1 1 ${l.call}; min-width: 0;`,
+        `<div style="flex: 0 0 ${l.dates}; display: flex;`,
+        `font-size: ${l.criterion}; line-height: ${l.criterionLine}; font-style: italic`,
+      ]) {
+        expect({ line, found: board.includes(line) }).toEqual({ line, found: true });
+      }
+    }
+    expect(phone).toContain(
+      `font-size: ${l.phoneCriterion}; line-height: ${l.criterionLine}; font-style: italic`,
+    );
+    expect(before).toContain(
+      `<p style="margin: 0; font-size: ${l.empty}; max-width: ${PAGE_HERO.measure}">Nothing is due yet.`,
+    );
+    expect(done).toContain(`max-width: ${l.writers}`);
+    expect(done).toContain(`.bar{height:${l.bar};background:var(--hair)}`);
+    for (const board of [before, done, phone]) {
+      expect(board.match(/<article class="lrow">/g)).toHaveLength(LEDGER_ROWS);
+    }
+  });
+
+  test("the ledger's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(LEDGER)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--ledger-${kebab}:${v};`);
+    }
+  });
+
+  test("the mascots' colours and widths are the ones their README and board 33 state", async () => {
+    const design = `${import.meta.dir}/../../../../design`;
+    const readme = await Bun.file(`${design}/system/components/Mascot/README.md`).text();
+    expect(readme).toContain(
+      `海鸥的白是纯白 \`${MASCOT_COLORS.white}\`，粉色是 \`${MASCOT_COLORS.pink}\`，都只用在吉祥物身上`,
+    );
+    // The cat lightens on dark (#146); the gull does not change.
+    expect([colorOf("cat", "light"), colorOf("cat", "dark")]).toEqual(["#14263B", "#3A506B"]);
+    for (const t of ["gull-line", "gull-wing"] as const) {
+      expect(colorOf(t, "light")).toBe(colorOf(t, "dark"));
+    }
+    const board = await Bun.file(`${design}/boards/Mascots2.dc.html`).text();
+    const drawn = [...board.matchAll(/<svg viewBox="[^"]*"[^>]*style="width: (\d+px);/g)];
+    expect(drawn.map((m) => m[1] ?? "")).toEqual(Object.values(MASCOT_WIDTH));
+    for (const [name, v] of Object.entries({ ...MASCOT_COLORS, ...MASCOT_WIDTH })) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--mascot-${kebab}:${v};`);
+    }
+  });
+
   test("the source tile's sizes are the ones its README and boards 01 and 03 state", async () => {
     const design = `${import.meta.dir}/../../../../design`;
     const readme = await Bun.file(`${design}/system/components/SourceTile/README.md`).text();
@@ -556,6 +622,104 @@ describe("supplement: values the design states only in prose", () => {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--topic-${kebab}:${v};`);
     }
+  });
+
+  test("the life of a wave's values are boards 03 and 04's", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Topic2Mobile.dc.html`).text();
+    const n = (v: string) => Number.parseFloat(v);
+    // The red line from 34 (24) up to the waterline at 290 (180), in a drawing 340 high.
+    expect(desk).toContain('viewBox="0 0 1216 340"');
+    expect(desk).toContain(`<path d="M70,${34 + n(LIFE.plot)} V34" style="stroke: var(--red)`);
+    expect(phone).toContain(`<path d="M7,${24 + n(LIFE.plotPhone)} V24" style="stroke: var(--red)`);
+    expect(desk).toContain('<p class="sm" style="margin: -12px 0 0">');
+    expect(desk).toContain(`<path d="M110,290 v${n(LIFE.tick)} M268`);
+    expect(desk).toContain(`<text x="110" y="${290 + n(LIFE.tickLabel)}">Nov 13</text>`);
+    expect(n(LIFE.axis)).toBe(340 - (34 + n(LIFE.plot)) - 12);
+    expect(desk).toContain(`stroke: var(--blue); stroke-width: ${n(LIFE.line)};`);
+    expect(phone).toContain(`stroke: var(--blue); stroke-width: ${n(LIFE.linePhone)};`);
+    expect(desk).toContain(`<circle cx="300" cy="54" r="${n(LIFE.dot)}"`);
+    expect(desk).toContain(`<circle cx="1150" cy="65" r="${n(LIFE.dotLast)}"`);
+    expect(phone).toContain(`<circle cx="76" cy="33.5" r="${n(LIFE.dotPhone)}"`);
+    expect(phone).toContain(`<circle cx="331" cy="40.3" r="${n(LIFE.dotLastPhone)}"`);
+    expect(desk).toContain(`<g class="fr" style="font-size: ${LIFE.label}; font-style: italic">`);
+    expect(phone).toContain(
+      `<g class="fr" style="font-size: ${LIFE.labelPhone}; font-style: italic">`,
+    );
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`animation:rise ${LIFE.rise} cubic-bezier(.2,.8,.2,1) both`);
+      expect(board).toContain(`animation:draw ${LIFE.draw} ease-out both`);
+    }
+  });
+
+  test("the life of a wave's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(LIFE)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--life-${kebab}:${v};`);
+    }
+  });
+
+  test("the summary's values are boards 03, 04 and 51's, and variables for its CSS", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Topic2Mobile.dc.html`).text();
+    const states = await Bun.file(`${dir}/boards/SummaryStates2.dc.html`).text();
+    const s = SUMMARY;
+    const lead = typeStyle("lead-body");
+    for (const [board, size] of [
+      [desk, lead.size],
+      [phone, s.phoneSize],
+    ] as const) {
+      expect(board).toContain(
+        `class="drop" style="margin: 0; font-size: ${size}; line-height: ${lead.lineHeight}; max-width: ${s.measure}"`,
+      );
+      expect(board).toContain(
+        `font-weight:${s.dropWeight};font-size:${s.dropSize};line-height:${s.dropLine};float:left;padding:8px 12px 0 0`,
+      );
+      expect(board).toContain(`align-items:center;font-weight:${s.toggleWeight};color:var(--blue)`);
+      expect(board).toContain(
+        `class="notice" style="flex: none; margin: 4px; max-width: ${s.measure}"`,
+      );
+    }
+    expect(states).toContain(`border-left: ${s.bar} solid var(--red); background: var(--tint)`);
+    expect(states).toContain(`border-left: ${s.bar} solid var(--ink2); background: var(--tint)`);
+    const usage = tokens.type.groups
+      .flatMap((g) => g.styles)
+      .find((x) => x.name === "lead-body")?.usage;
+    expect(usage).toBe("话题页摘要正文，首字下沉。");
+    for (const [name, v] of Object.entries(SUMMARY)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--summary-${kebab}:${v};`);
+    }
+  });
+
+  test("the clippings' values are the Clipping README's, the shadow token's and the boards'", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const readme = await Bun.file(`${dir}/system/components/Clipping/README.md`).text();
+    expect(readme).toContain("奇数张旋转 -0.5°，偶数张 +0.6°");
+    expect([CLIPPINGS.odd, CLIPPINGS.even]).toEqual(["-0.5deg", "0.6deg"]);
+    const shadow = tokens.shadow.tokens.find((s) => s.name === "shadow-clip");
+    expect(shadow?.usage).toContain("悬停时投影颜色换成 red");
+    for (const v of [shadow?.value.light, shadow?.value.dark]) {
+      expect(v).toStartWith(`${CLIPPINGS.shadow} #`);
+    }
+    const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Topic2Mobile.dc.html`).text();
+    expect(desk).toContain(`columns: 2 ${CLIPPINGS.column}`);
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`width: ${CLIPPINGS.legend}; height: ${CLIPPINGS.legend}`);
+      expect(board.match(/<a class="clip"/g)).toHaveLength(CLIPPINGS_SCREEN);
+    }
+    const also = desk.slice(desk.indexOf('id="also"'));
+    expect(also).toContain(`<article style="flex: 1 1 ${RELATED.column}; min-width: 0`);
+  });
+
+  test("the clippings' and the related waves' values are variables for their CSS", () => {
+    for (const [name, v] of Object.entries(CLIPPINGS))
+      expect(root).toContain(`--clippings-${name}:${v};`);
+    for (const [name, v] of Object.entries(RELATED))
+      expect(root).toContain(`--related-${name}:${v};`);
   });
 
   test("the index values are the IndexRow README's and the boards'", async () => {

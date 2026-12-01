@@ -11,6 +11,7 @@
 import {
   CJK,
   CLASSIFIED,
+  CLIPPINGS,
   CONTROL,
   ECHO_STACK,
   FOCUS,
@@ -19,15 +20,21 @@ import {
   ICON,
   ILLUSTRATION,
   INDEX,
+  LEDGER,
+  LIFE,
   MARK,
+  MASCOT_COLORS,
+  MASCOT_WIDTH,
   MASTHEAD,
   PAGE_HERO,
   PHONE,
   RECORD,
+  RELATED,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
   STUB,
+  SUMMARY,
   TIDE,
   TOPIC,
 } from "./supplement.ts";
@@ -50,6 +57,8 @@ export { FONT_FILES, type FontFile, fontFaceCss } from "./fonts.ts";
 export {
   CJK,
   CLASSIFIED,
+  CLIPPINGS,
+  CLIPPINGS_SCREEN,
   CONTROL,
   ECHO_STACK,
   FOCUS,
@@ -59,15 +68,22 @@ export {
   ILLUSTRATION,
   INDEX,
   INDEX_PHONE_ROWS,
+  LEDGER,
+  LEDGER_ROWS,
+  LIFE,
   MARK,
+  MASCOT_COLORS,
+  MASCOT_WIDTH,
   MASTHEAD,
   PAGE_HERO,
   PHONE,
   RECORD,
+  RELATED,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
   STUB,
+  SUMMARY,
   TIDE,
   TOPIC,
   TWO_COLUMNS_FROM,
@@ -159,6 +175,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(PHONE)) out.push(decl(`phone-${kebab(name)}`, v.value));
   for (const [name, v] of Object.entries(CONTROL)) out.push(decl(`control-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(ICON)) out.push(decl(`icon-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries({ ...MASCOT_COLORS, ...MASCOT_WIDTH })) {
+    out.push(decl(`mascot-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(MASTHEAD)) out.push(decl(`masthead-${kebab(name)}`, v));
   out.push(decl("ripple-cycle", RIPPLE.cycle));
   for (const [name, v] of Object.entries(ILLUSTRATION)) {
@@ -184,7 +203,12 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(LIFE)) out.push(decl(`life-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
   return out.join("");
 }
 

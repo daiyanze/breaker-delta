@@ -17,20 +17,30 @@ page (default light, English); the links at its top go to the other five.
   list, in this order: `Button (primitives): default, solid, secondary,
   link, long, zh, ja`, `CopyLink (primitives): default, copied, failed,
   long, zh, ja`, `Filters (primitives): default, counts, long, zh,
-  ja`, `Notice (primitives): default, low, tall, long, zh, ja`, `SearchEntry
+  ja`, `Notice (primitives): default, low, tall, long, zh, ja,
+  correction`, `SearchEntry
   (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
   art-link, front`, `ClassifiedAd (patterns): default, sun, inverse, own,
   long, zh, ja`, `Classifieds (patterns): default, one, none, long, zh, ja`,
-  `DateStrip (patterns): default, calm, flat, long, zh, ja`,
+  `Clipping (patterns): default, later, no-link, long, zh, ja`, `Clippings
+  (patterns): default, open, one, long, zh, ja`, `DateStrip (patterns):
+  default, calm, flat, long, zh, ja`,
   `EchoStack (patterns): default, mid, low, tallest`, `FadingNotices
   (patterns): default, one, none, long, zh, ja`, `Headline (patterns):
   default, formed, fading, tallest, long, zh, ja`, `Index (patterns):
   default, open, quiet, long, zh, ja`, `IndexRow (patterns): default, new,
   down, level, long, zh, ja`, `LanguageMenu (patterns): default, open, long,
-  zh, ja`, `Masthead (patterns): default, current, open, tools, long, zh,
-  ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
+  zh, ja`, `Ledger (patterns): default, folded, open, revised, overdue,
+  empty, long, zh, ja`,`Mascot (patterns):
+  delta-napping, delta-half-awake, delta-standing, delta-walking,
+  delta-stretching, delta-sitting, delta-behind, delta-curled-up,
+  delta-peeking, breaker-far, breaker-flying, breaker-letter,
+  breaker-standing, breaker-floating, breaker-front, breaker-behind,
+  breaker-post, breaker-calling`, `Masthead (patterns): default, current,
+  open, tools, long, zh, ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
   long-zh, long-ja`, `RecordHero (patterns): default, none, long, zh, ja`,
+  `RelatedWaves (patterns): default, one, long, zh, ja`,
   `SourceTile (patterns): solid, outline, account, search, mail, code,
   favicon, favicon-solid, favicon-failed, small, long, zh, ja`, `Footer
   (patterns): default, no-form, long, zh, ja`, `Stamp (patterns): due, loud,
@@ -41,7 +51,11 @@ page (default light, English); the links at its top go to the other five.
   many, long, zh, ja`, `VerdictMark (patterns): hit, partial, miss,
   undetermined, under_review, waiting`, `VerdictMarks (patterns): default,
   none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
-  `WaveField (patterns): default, waiting, empty, long, zh, ja`. After it,
+  `WaveField (patterns): default, waiting, empty, long, zh, ja`, `WaveLife
+  (patterns): default, formed, one, no-events, flat, crowded, long, zh, ja`,
+  `WhatHappened (patterns): default, open, unverified, unread, both, short,
+  withdrawn, none, long, long-word, zh, ja`,
+  `WriterScores (patterns): default, ends, empty, long, zh, ja`. After it,
   the saved file has one section per component with one
   `data-shot="<Name>/<state>"` element per state; its `<html>` is `<html
   lang="en" data-theme="light">`.

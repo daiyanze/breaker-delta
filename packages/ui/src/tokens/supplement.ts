@@ -370,6 +370,94 @@ export const TOPIC = {
 } as const;
 
 /**
+ * "The life of a wave" (#126), from boards 03 (`Topic2.dc.html`) and 04
+ * (`Topic2Mobile.dc.html`): the design system names none of these roles.
+ * `tokens.test.ts` checks that the boards still say so.
+ *
+ * - `plot`, `plotPhone`: from the top of the red line to the waterline (34
+ *   to 290 on board 03, 24 to 180 on board 04). `axis`: board 03's 50 under
+ *   the waterline less the 12 the line of text under it is pulled up by.
+ * - `tick`, `tickLabel`: board 03's ticks, 8 long, and their labels'
+ *   baseline, 30 under the waterline (320).
+ * - `line`, `linePhone`: the line's stroke. `dot`, `dotLast` and theirs on
+ *   phones: the radius of a moment's dot and of the last one's.
+ * - `label`, `labelPhone`: the italic words on the chart (21px, 16px).
+ * - `rise`, `draw`: `.crest{animation:rise 1.2s …}`, `.draw{… 1.8s …}`, both
+ *   once.
+ */
+export const LIFE = {
+  plot: "256px",
+  plotPhone: "156px",
+  axis: "38px",
+  tick: "8px",
+  tickLabel: "30px",
+  line: "3.5px",
+  linePhone: "3px",
+  dot: "6.5px",
+  dotLast: "7.5px",
+  dotPhone: "5px",
+  dotLastPhone: "6px",
+  label: "21px",
+  labelPhone: "16px",
+  rise: "1.2s",
+  draw: "1.8s",
+} as const;
+
+/**
+ * "What happened" on the topic page (#127). `tokens.test.ts` checks each
+ * against its board.
+ *
+ * - `phoneSize`: the summary on phones (board 04: 19px); on desktop it is
+ *   `lead-body`, whose usage names it.
+ * - `measure`: the widest the summary and a correction get (boards 03 and
+ *   04: `max-width: 34em`).
+ * - `dropSize`, `dropLine`, `dropWeight`: the drop cap (`lead-body` usage,
+ *   "首字下沉"; boards 03 and 04: `.drop::first-letter`).
+ * - `toggleWeight`: "Earlier versions" (boards 03 and 04: `summary{…
+ *   font-weight:600}`).
+ * - `bar`: the bar beside a note (board 51: `border-left: 6px solid`).
+ */
+export const SUMMARY = {
+  phoneSize: "19px",
+  measure: "34em",
+  dropSize: "4.3em",
+  dropLine: "0.78",
+  dropWeight: "900",
+  toggleWeight: "600",
+  bar: "6px",
+} as const;
+
+/**
+ * The clippings (#128). `shadow` is the `shadow-clip` token's offsets without
+ * its colour: hovered, the same shadow in `red` (the token's usage, "悬停时投影
+ * 颜色换成 red"). `odd` and `even` are the Clipping README's turns, "奇数张
+ * 旋转 -0.5°，偶数张 +0.6°". `column`, the width a column needs, and
+ * `legend`, the rail's two sample tiles, are board 03's (`columns: 2 300px`,
+ * `width: 22px`). `tokens.test.ts` checks that they still say so.
+ */
+export const CLIPPINGS = {
+  shadow: "5px 5px 0",
+  odd: "-0.5deg",
+  even: "0.6deg",
+  column: "300px",
+  legend: "22px",
+} as const;
+
+/**
+ * The clippings that show before "Read all N echoes" (#128): one screen of
+ * them, the six boards 03 and 04 draw. `tokens.test.ts` counts them.
+ */
+export const CLIPPINGS_SCREEN = 6;
+
+/**
+ * "Also up right now" (#128): the width a wave's column needs on desktop,
+ * board 03's `flex: 1 1 240px`. `tokens.test.ts` checks that it still says so.
+ */
+export const RELATED = {
+  column: "240px",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,
@@ -444,6 +532,75 @@ export const RECORD = {
   bob: "4s",
   bobRise: "6px",
   bobPitch: "2deg",
+} as const;
+
+/**
+ * The track record's ledger and its scores by writer (#131), as boards 06
+ * (`Record2`), 07 (`Record2Done`) and 08 (`Record2Mobile`) draw them; the
+ * type scale has no style for these roles (the TicketStub README gives a
+ * test its face, "斜体 display 字", and no size). `tokens.test.ts` checks
+ * that the boards still say so.
+ *
+ * - `stamp`, `call`, `dates`: a row's three columns (`flex: 0 0 170px`,
+ *   `1 1 320px`, `0 0 150px`).
+ * - `criterion`, `phoneCriterion`, `criterionLine`: the test (24px, 20px on
+ *   board 08, line 1.25).
+ * - `empty`: the sentence in place of a list (20px).
+ * - `writers`, `bar`: the writers' widest column (620px) and a bar's height
+ *   (14px).
+ */
+export const LEDGER = {
+  stamp: "170px",
+  call: "320px",
+  dates: "150px",
+  criterion: "24px",
+  phoneCriterion: "20px",
+  criterionLine: "1.25",
+  empty: "20px",
+  writers: "620px",
+  bar: "14px",
+} as const;
+
+/**
+ * The rows the ledger shows above its "Show all" button: boards 06, 07 and
+ * 08 each draw six. `tokens.test.ts` checks that they still do.
+ */
+export const LEDGER_ROWS = 6;
+
+/**
+ * The mascots' own two colours (#146): `design/system/components/Mascot/README.md`,
+ * "海鸥的白是纯白 `#FFFFFF`，粉色是 `#FF7A5C`，都只用在吉祥物身上" (the gull's
+ * white is pure white, the pink `#FF7A5C`, both only on the mascots). The
+ * same in both themes. `tokens.test.ts` checks that the README still says so.
+ */
+export const MASCOT_COLORS = {
+  white: "#FFFFFF",
+  pink: "#FF7A5C",
+} as const;
+
+/**
+ * The width each mascot pose is drawn at on board 33 (`Mascots2`, #146); the
+ * design system gives none. `tokens.test.ts` checks the board.
+ */
+export const MASCOT_WIDTH = {
+  deltaNapping: "200px",
+  deltaHalfAwake: "200px",
+  deltaStanding: "200px",
+  deltaWalking: "200px",
+  deltaStretching: "210px",
+  deltaSitting: "110px",
+  deltaBehind: "114px",
+  deltaCurledUp: "180px",
+  deltaPeeking: "140px",
+  breakerFar: "140px",
+  breakerFlying: "190px",
+  breakerLetter: "190px",
+  breakerStanding: "160px",
+  breakerFloating: "160px",
+  breakerFront: "120px",
+  breakerBehind: "120px",
+  breakerPost: "140px",
+  breakerCalling: "170px",
 } as const;
 
 /**

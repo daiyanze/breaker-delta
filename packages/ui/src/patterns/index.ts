@@ -14,6 +14,8 @@ export {
   Classifieds,
   type ClassifiedsProps,
 } from "./Classifieds/Classifieds.tsx";
+export { Clipping, type ClippingProps } from "./Clipping/Clipping.tsx";
+export { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings/Clippings.tsx";
 export { DateStrip, type DateStripProps } from "./DateStrip/DateStrip.tsx";
 export {
   EchoStack,
@@ -45,9 +47,23 @@ export {
   LanguageMenu,
   type LanguageMenuProps,
 } from "./LanguageMenu/LanguageMenu.tsx";
+export { Ledger, type LedgerProps, type LedgerRowProps } from "./Ledger/Ledger.tsx";
+export {
+  BREAKER_POSES,
+  type BreakerPose,
+  DELTA_POSES,
+  type DeltaPose,
+  Mascot,
+  type MascotProps,
+} from "./Mascot/Mascot.tsx";
 export { Masthead, type MastheadLink, type MastheadProps } from "./Masthead/Masthead.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
 export { RecordHero, type RecordHeroProps } from "./RecordHero/RecordHero.tsx";
+export {
+  type RelatedWave,
+  RelatedWaves,
+  type RelatedWavesProps,
+} from "./RelatedWaves/RelatedWaves.tsx";
 export {
   kindOf,
   SOURCE_KINDS,
@@ -75,3 +91,21 @@ export {
 export { VerdictMarks, type VerdictMarksProps } from "./VerdictMarks/VerdictMarks.tsx";
 export { VerdictSteps, type VerdictStepsProps } from "./VerdictSteps/VerdictSteps.tsx";
 export { WaveField, type WaveFieldProps } from "./WaveField/WaveField.tsx";
+export { type LifeSpan, lifeSpan, share as lifeShare } from "./WaveLife/life.ts";
+export {
+  type LifeEvent,
+  type LifeLabel,
+  type LifeTick,
+  WaveLife,
+  type WaveLifeProps,
+} from "./WaveLife/WaveLife.tsx";
+export {
+  type PublishedSummary,
+  type SummaryLabel,
+  type SummaryLink,
+  type SummaryNotice,
+  type SummaryText,
+  WhatHappened,
+  type WhatHappenedProps,
+} from "./WhatHappened/WhatHappened.tsx";
+export { WriterScores, type WriterScoresProps } from "./WriterScores/WriterScores.tsx";

@@ -183,6 +183,13 @@ export const RULES: Rule[] = [
     allow: [/^@bd\/contracts$/, UI_SITE, PREACT, PORTS, /^bun:test$/],
     why: "the site core reads through the read contracts only (ADR 0018)",
   },
+  // #57: the only folder of the site that names a table. Pages read through
+  // the read contracts, so `src/core` has no `reach` to it.
+  {
+    dir: "apps/web/src/queries",
+    allow: [/^@bd\/(contracts|core|db)$/, PORTS, DRIZZLE, /^bun:test$/],
+    why: "the query layer reads the content database through the port: no pages, no runtime APIs (ADR 0018)",
+  },
   {
     dir: "apps/web/src/cloudflare",
     // No UI_CLIENT (the Worker serves the built files as static assets), no
@@ -194,10 +201,12 @@ export const RULES: Rule[] = [
   },
   {
     dir: "apps/web/src",
-    // UI_CLIENT and UI_CATALOG for `src/local` and PREACT for `src/core`,
-    // which this rule covers too; `src/cloudflare` has its own rule above.
+    // UI_CLIENT and UI_CATALOG for `src/local`, PREACT for `src/core` and
+    // `@bd/core` and DRIZZLE for `src/queries`, which this rule covers too;
+    // `src/cloudflare` has its own rule above.
     allow: [
-      /^@bd\/(contracts|db|fixtures)$/,
+      /^@bd\/(contracts|core|db|fixtures)$/,
+      DRIZZLE,
       UI_SITE,
       UI_CLIENT,
       UI_CATALOG,

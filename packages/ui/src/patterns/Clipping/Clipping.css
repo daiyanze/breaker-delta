@@ -1,0 +1,56 @@
+/*
+ * The clipping (#128, Clipping README, boards 03 and 04): a thin `ink`
+ * frame on `paper` with square corners and the hard `shadow-clip`. Hovered,
+ * a linked one's shadow is `red`; the keyboard's focus shows the page's
+ * ring. Its slight turn comes from its place in the list
+ * (`Clippings.css`). The markup is `Clipping.tsx`.
+ */
+@layer patterns {
+  .Clipping {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-height: var(--control-min-height);
+    padding: var(--space-4);
+    border: var(--rule-thin) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    box-shadow: var(--shadow-clip);
+    color: var(--ink);
+    text-decoration: none;
+
+    @media (min-width: 960px) {
+      padding: var(--space-5);
+    }
+  }
+
+  a.Clipping:hover {
+    box-shadow: var(--clippings-shadow) var(--red);
+  }
+
+  .Clipping-source {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .Clipping-count {
+    flex: none;
+  }
+
+  .Clipping-count,
+  .Clipping-seen {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .Clipping-title {
+    font-family: var(--font-display);
+    font-size: var(--type-clip-headline-size);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+  }
+}

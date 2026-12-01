@@ -10,6 +10,8 @@
 import band from "../patterns/Band/Band.css" with { type: "text" };
 import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type: "text" };
 import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
+import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
+import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import fadingNotices from "../patterns/FadingNotices/FadingNotices.css" with { type: "text" };
@@ -18,9 +20,12 @@ import headline from "../patterns/Headline/Headline.css" with { type: "text" };
 import index from "../patterns/Index/Index.css" with { type: "text" };
 import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
+import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
+import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
+import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
@@ -31,6 +36,9 @@ import verdictMark from "../patterns/VerdictMark/VerdictMark.css" with { type: "
 import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type: "text" };
 import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
 import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
+import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
+import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
+import writerScores from "../patterns/WriterScores/WriterScores.css" with { type: "text" };
 import button from "../primitives/Button/Button.css" with { type: "text" };
 import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
 import filters from "../primitives/Filters/Filters.css" with { type: "text" };
@@ -69,6 +77,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Band/Band.css", layer: "patterns", text: band },
   { path: "patterns/ClassifiedAd/ClassifiedAd.css", layer: "patterns", text: classifiedAd },
   { path: "patterns/Classifieds/Classifieds.css", layer: "patterns", text: classifieds },
+  { path: "patterns/Clipping/Clipping.css", layer: "patterns", text: clipping },
+  { path: "patterns/Clippings/Clippings.css", layer: "patterns", text: clippings },
   { path: "patterns/DateStrip/DateStrip.css", layer: "patterns", text: dateStrip },
   { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
   { path: "patterns/FadingNotices/FadingNotices.css", layer: "patterns", text: fadingNotices },
@@ -76,9 +86,12 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Index/Index.css", layer: "patterns", text: index },
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
+  { path: "patterns/Ledger/Ledger.css", layer: "patterns", text: ledger },
+  { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
+  { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
   { path: "patterns/SourceTile/SourceTile.css", layer: "patterns", text: sourceTile },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/Stamp/Stamp.css", layer: "patterns", text: stamp },
@@ -90,6 +103,9 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/VerdictMarks/VerdictMarks.css", layer: "patterns", text: verdictMarks },
   { path: "patterns/VerdictSteps/VerdictSteps.css", layer: "patterns", text: verdictSteps },
   { path: "patterns/WaveField/WaveField.css", layer: "patterns", text: waveField },
+  { path: "patterns/WaveLife/WaveLife.css", layer: "patterns", text: waveLife },
+  { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
+  { path: "patterns/WriterScores/WriterScores.css", layer: "patterns", text: writerScores },
 ];
 
 /**

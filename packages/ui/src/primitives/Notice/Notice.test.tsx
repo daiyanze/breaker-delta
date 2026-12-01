@@ -91,6 +91,7 @@ describe("notice", () => {
       "long",
       "zh",
       "ja",
+      "correction",
     ]);
   });
 
@@ -104,7 +105,25 @@ describe("notice", () => {
   test("the low state's ripple is the floor, the tall one's the tallest", () => {
     const { low, tall } = noticeStates.states;
     if (low === undefined || tall === undefined) throw new Error("the low and tall states");
+    if ("correction" in low || "correction" in tall) throw new Error("ebb notices");
     expect(rippleAmplitude(low.ripple.height)).toBe(2);
     expect(rippleAmplitude(tall.ripple.height)).toBeGreaterThan(15);
+  });
+});
+
+describe("the correction form (README: 更正, issue 127)", () => {
+  test("a title with the time, what changed in its own language, and that the original is kept", () => {
+    const out = html(
+      <Notice
+        correction={{
+          title: "Correction, Nov 18 at 09:30",
+          text: { text: "第 2 版 <b>", lang: "zh" },
+          kept: "The original text is kept.",
+        }}
+      />,
+    );
+    expect(out).toBe(
+      '<article class="Notice" data-kind="correction"><h3 class="Notice-title">Correction, Nov 18 at 09:30</h3><p class="Notice-change"><span lang="zh">第 2 版 &lt;b></span> The original text is kept.</p></article>',
+    );
   });
 });
