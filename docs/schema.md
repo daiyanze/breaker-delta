@@ -41,7 +41,9 @@ Those waves go first in its order.
 (#26): `ok` is false when the group is missing. A group that was not due,
 or has no adapter yet, gets no row. The step reads a group's last good
 scan from here to decide whether it is due. Its raw responses are a blob,
-`raw/<slot>/<group id>.json` (`apps/pipeline/src/core/scan.ts`).
+`raw/<slot>/<group id>.json` (`apps/pipeline/src/core/scan.ts`). The site's
+sources queries (#57, `apps/web/src/queries/sources.ts`) read each group's
+good and missed scans through the index on `(group_id, slot)`.
 
 ## echoes
 

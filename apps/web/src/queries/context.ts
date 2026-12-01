@@ -13,7 +13,7 @@ import {
 } from "@bd/contracts";
 import { type Db, drizzleOver, runs, settings } from "@bd/db";
 import type { Clock, Database } from "@bd/ports";
-import { desc, eq, type SQL, sql } from "drizzle-orm";
+import { eq, max, type SQL, sql } from "drizzle-orm";
 
 /** A source group's own facts: the part of a `SourceGroup` that no run measures. */
 export type SourceFacts = Pick<
@@ -98,12 +98,11 @@ async function readSettings(db: ReadDb): Promise<Settings> {
 }
 
 async function latestDone(db: ReadDb): Promise<string | null> {
+  // max, not ORDER BY with a limit: SQLite then walks the key from its end.
   const row = await db
-    .select({ slot: runs.slot })
+    .select({ slot: max(runs.slot) })
     .from(runs)
     .where(eq(runs.status, "done"))
-    .orderBy(desc(runs.slot))
-    .limit(1)
     .get();
   return row?.slot ?? null;
 }
