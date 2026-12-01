@@ -42,6 +42,7 @@ export interface Subject {
  */
 export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "FadingNotices",
+  "Newsstand",
   "Notice",
   "PageHero",
   "RecordHero",

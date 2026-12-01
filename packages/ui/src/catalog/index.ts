@@ -18,6 +18,7 @@ import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
 import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
 import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
+import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
 import fadingNoticesStates from "../patterns/FadingNotices/FadingNotices.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
 import headlineStates from "../patterns/Headline/Headline.states.tsx";
@@ -27,6 +28,8 @@ import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx
 import ledgerStates from "../patterns/Ledger/Ledger.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
+import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
+import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
@@ -103,6 +106,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Clippings", "patterns", clippingsStates),
   entry("DateStrip", "patterns", dateStripStates),
   entry("EchoStack", "patterns", echoStackStates),
+  entry("EditionPaper", "patterns", editionPaperStates),
   entry("FadingNotices", "patterns", fadingNoticesStates),
   entry("Headline", "patterns", headlineStates),
   entry("Index", "patterns", indexStates),
@@ -111,6 +115,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Ledger", "patterns", ledgerStates),
   entry("Mascot", "patterns", mascotStates),
   entry("Masthead", "patterns", mastheadStates),
+  entry("Newsstand", "patterns", newsstandStates),
+  entry("NextEdition", "patterns", nextEditionStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("RecordHero", "patterns", recordHeroStates),
   entry("RelatedWaves", "patterns", relatedWavesStates),
