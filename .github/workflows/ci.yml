@@ -98,6 +98,8 @@ jobs:
         uses: ./.github/actions/screens-setup
       - if: steps.needs.outputs.run != 'false'
         run: bun run ui:screens --fetch --shard=${{ matrix.shard }}/6
+        env:
+          EXP_WORKERS: ${{ matrix.shard > 4 && 8 || matrix.shard > 2 && 6 || 4 }}
       # The changed and new shots, with diffs: to read a failure, or to take
       # new baselines from `actual/`.
       - name: Upload the shots

@@ -73,7 +73,7 @@ const OUT = join(ROOT, ".ui-screens");
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
 
 /** How many browsers work at once: one per CPU, up to 8 (each also keeps the site busy). */
-const WORKERS = Math.min(8, availableParallelism());
+const WORKERS = Number(process.env.EXP_WORKERS || Math.min(8, availableParallelism()));
 /** How long an island may take to hydrate, in milliseconds. */
 const HYDRATE_LIMIT = 10_000;
 
@@ -447,6 +447,7 @@ async function main({ update, allLanguages, shard, fetch }: Options): Promise<nu
       ...started,
     ]);
     const stored = new Set(paths);
+    const ready = performance.now();
     const outcomes: Outcome[] = [];
     const fresh: { path: string; png: Uint8Array }[] = [];
     rmSync(OUT, { recursive: true, force: true });
@@ -479,6 +480,10 @@ async function main({ update, allLanguages, shard, fetch }: Options): Promise<nu
       outcomes.push({ path, kind: "changed", ratio, ...(sizes === null ? {} : { sizes }) });
     };
     await Promise.all(browsers.map((b) => work(b, site.url, queue, baseline, done)));
+    const seconds = (ms: number) => (ms / 1000).toFixed(1);
+    console.log(
+      `ui screenshots: ${WORKERS} browsers, ready in ${seconds(ready)} s, shots in ${seconds(performance.now() - ready)} s`,
+    );
     const where = relative(ROOT, BASELINES);
     if (update) {
       rmSync(BASELINES, { recursive: true, force: true });
