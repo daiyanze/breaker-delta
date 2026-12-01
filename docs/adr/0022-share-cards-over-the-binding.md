@@ -108,7 +108,8 @@ bytes (`scripts/cloudflare-smoke.ts`).
 A character in none of these is drawn blank. They lack: GB 2312 level 2 and
 everything rarer, such as 圳, 昇, 麒 and 麟; traditional forms that are not
 Japanese ones; kanji outside jōyō, such as 鴻; Korean, Cyrillic, Greek,
-Arabic, Hebrew, Thai and other scripts; emoji and most symbols.
+Arabic, Hebrew, Thai and other scripts; the Vietnamese letters Latin-extended
+does not have ("Việt Nam" is drawn "Vi t Nam"); emoji and most symbols.
 
 ## What satori 0.32 does that the code works around
 
@@ -127,17 +128,29 @@ such texts out in a process of its own.
   binding (`SiteCacheEntrypoint`) is in the bd-web that is live, so nothing
   in `deploy.yml` changes. From an empty account neither can go first with
   its binding: one has to be deployed once without it.
-- A draw takes about 0.1 s here (local runs), most of it the PNG. The Workers
-  free plan's documented limit is 10 ms of CPU per request, so a draw would
+- A draw takes a median of about 0.1 s in local runs, most of it the PNG. A
+  headline of about 800 characters takes up to 0.56 s (the review's
+  measurement on PR #336), because the size, then the cut, is searched by
+  laying out again. The Workers free plan's documented limit is 10 ms of CPU per request, so a draw would
   fail there. Not run on Cloudflare.
+- **Two origins share one file.** The QR code holds the request's origin, so
+  the origin is in the stamp, and there is one file per topic, language and
+  orientation. Two origins for one site (http beside https, `workers.dev`
+  beside a domain) overwrite each other's card at every request: each one is
+  a draw and an R2 write, and a visitor can cause it on purpose. The review
+  of PR #336 measured it on the local site: 0.104 to 0.107 s for every
+  request with two alternating `Host` headers, against 0.001 s for a stored
+  read. Not changed here (question 2).
 
 ## Open for the owner
 
 1. The Workers plan. The documented limit of the free plan is 10 ms of CPU
-   per request and a draw takes about 0.1 s here, so on the free plan a card
+   per request and a draw takes a median of about 0.1 s here, so on the free plan a card
    would fail to draw. Not run on Cloudflare. Is the account on a paid plan?
-2. Whether resvg-wasm 2.6.2 is accepted beside satori 0.32.0.
-3. Whether the fonts belong in the bundle, and whether a card missing a
+2. Two origins sharing one file (above). The agent's proposal: a setting for
+   the site's canonical origin, in an issue of its own.
+3. Whether resvg-wasm 2.6.2 is accepted beside satori 0.32.0.
+4. Whether the fonts belong in the bundle, and whether a card missing a
    character should do more than leave a gap.
-4. Whether the 3 MB limit is the one to keep: on the paid plan (10 MB) all
+5. Whether the 3 MB limit is the one to keep: on the paid plan (10 MB) all
    of GB 2312 would fit.
