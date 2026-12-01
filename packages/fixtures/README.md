@@ -48,7 +48,8 @@ validates every file, and checks the cases from #162. The edition checks
 also hold an edition's `seaState` to the design's rule (`seaStateFor`,
 #109): four or more formed today is choppy, two or three moderate,
 otherwise calm. The database query
-layer (#57) and `/api/v1` (#68) run the same checks.
+layer (#57) passes the same checks (`apps/web/test/queries.test.ts` on
+bun:sqlite, `scripts/cloudflare-smoke.ts` on D1); `/api/v1` (#68) will too.
 
 When a contract changes, update the JSON in the same PR. A fixture must parse
 to exactly itself: no field outside the contract.

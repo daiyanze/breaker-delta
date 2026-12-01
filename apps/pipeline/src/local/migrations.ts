@@ -8,6 +8,9 @@ import m0000 from "../../../../packages/db/migrations/0000_init.sql" with { type
 import m0001 from "../../../../packages/db/migrations/0001_run_steps.sql" with { type: "text" };
 import m0002 from "../../../../packages/db/migrations/0002_content.sql" with { type: "text" };
 import m0003 from "../../../../packages/db/migrations/0003_model_usage.sql" with { type: "text" };
+import m0004 from "../../../../packages/db/migrations/0004_scan_results_group_ok.sql" with {
+  type: "text",
+};
 
 export interface Migration {
   name: string;
@@ -19,4 +22,5 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0001_run_steps.sql", sql: m0001 },
   { name: "0002_content.sql", sql: m0002 },
   { name: "0003_model_usage.sql", sql: m0003 },
+  { name: "0004_scan_results_group_ok.sql", sql: m0004 },
 ];
