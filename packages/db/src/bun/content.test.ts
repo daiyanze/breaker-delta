@@ -154,6 +154,8 @@ describe("readOnlyContent", () => {
   test("a write is refused with SQLITE_READONLY and changes no row", async () => {
     const w = writer();
     const db = opened();
+    // A writable handle with `query_only` set would take writes after this.
+    await db.run("PRAGMA query_only = 0");
     expect(await rejection(db.run("INSERT INTO t VALUES (9, 'z')"))).toBe("SQLITE_READONLY");
     const batch = [{ sql: "UPDATE t SET name = 'z'" }, { sql: "DELETE FROM t" }];
     expect(await rejection(db.batch(batch))).toBe("SQLITE_READONLY");
@@ -190,8 +192,9 @@ describe("readOnlyContent", () => {
     },
   );
 
-  // Probe P3: Apple's SQLite throws here, SQLite 3.53 reads.
-  test("a WAL file no process has open: read, or a throw that leaves no file open", async () => {
+  // Apple's SQLite throws here (probe P3). SQLite 3.53 makes the two files and
+  // reads; which of the two a system does is not asserted.
+  test("a WAL file with no -wal and -shm: read, or a throw that leaves no file open", async () => {
     const other = await writerProcess();
     copyFileSync(path, join(dir, "copy"));
     await other.stop();

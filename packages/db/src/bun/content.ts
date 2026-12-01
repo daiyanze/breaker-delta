@@ -22,9 +22,12 @@ export interface ReadOnlyContent {
 
 /**
  * The content database of a data folder that the pipeline writes. SQLite
- * refuses every write through it (invariant 7), and it never makes the file.
- * A WAL file that no process has open is a throw on Apple's SQLite (ADR 0021,
- * P3); SQLite 3.53 makes the missing `-wal` and `-shm` beside it and reads.
+ * refuses every write to it (invariant 7), and the file is never made here.
+ * Not refused: a statement that writes elsewhere, such as `VACUUM INTO` a new
+ * file or a temporary table. A WAL file with no `-wal` beside it is a throw
+ * on Apple's SQLite, 3.51 (ADR 0021, P3), until a writer opens it; SQLite
+ * 3.53 makes `-wal` and `-shm` and reads. Both, run on macOS, read one whose
+ * writer ended, whether it closed it or was killed.
  */
 export function readOnlyContent(dataDir: string): ReadOnlyContent {
   const path = join(dataDir, CONTENT_FILE);
