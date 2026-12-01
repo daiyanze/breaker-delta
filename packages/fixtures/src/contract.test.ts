@@ -162,8 +162,8 @@ describe("the days an edition is offered on (editionDays)", () => {
     }
   });
 
-  test("a latest edition on a day the list does not offer fails its check", async () => {
-    const name = "edition() is on an offered day";
+  test("a latest edition older than every day the list offers fails its check", async () => {
+    const name = "edition() is not older than the offered days";
     const plain = await base.edition();
     if (plain === null) throw new Error("busy has an edition");
     // The list's oldest day is 13 November in Tokyo.
@@ -173,11 +173,18 @@ describe("the days an edition is offered on (editionDays)", () => {
     });
     await parse(latest("2026-11-13T00:00:00+09:00"), name);
     await parse(latest("2026-11-12T15:00:00Z"), name);
+    for (const { day } of (await base.editionList())?.days ?? []) {
+      await parse(latest(`${day}T12:00:00+09:00`), name);
+    }
+    // Dated ahead of the site's today, 19 November: not older.
+    await parse(latest("2026-11-20T00:00:00+09:00"), name);
     for (const old of ["2026-11-12T23:59:00+09:00", "2026-11-13T00:00:00+10:00"]) {
-      await expect(parse(latest(old), name)).rejects.toThrow("does not offer its day");
+      await expect(parse(latest(old), name)).rejects.toThrow("older than the days");
     }
     await parse({ ...base, edition: async () => null }, name);
-    await expect(parse({ ...base, editionList: async () => null }, name)).rejects.toThrow();
+    await expect(parse({ ...base, editionList: async () => null }, name)).rejects.toThrow(
+      "older than the days",
+    );
   });
 });
 

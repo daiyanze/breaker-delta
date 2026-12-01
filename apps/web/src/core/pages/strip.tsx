@@ -10,7 +10,8 @@
  * "new today" and the sea state are the edition's own fields: the query
  * layer chooses the sea state by the design's rule, and the contract checks
  * in `@bd/fixtures` hold every query layer to it. With no edition the sea is
- * flat and the tag gives the first scan's time (board 17).
+ * flat and the tag gives the next run's time, worded as the first scan's
+ * (board 17).
  *
  * `Intl` gives only the local date and time as numbers. The names of months
  * and weekdays and the date's form come from the string tables: how a

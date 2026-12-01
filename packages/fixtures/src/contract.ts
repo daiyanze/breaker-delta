@@ -50,12 +50,16 @@ const EditionWithSea = EditionSchema.refine((e) => e.seaState === seaStateFor(e.
 const dayIn = (at: string, timeZone: string) =>
   new Date(at).toLocaleDateString("sv-SE", { timeZone });
 
-/** The latest edition's day (null with no edition) is one of the days the list offers. */
-const OnOfferedDay = {
+/**
+ * The latest edition's day (null with no edition) is not before every day the
+ * list offers: the limit `ReadQueries.edition` states. A day after them all
+ * passes: a run dated ahead of the site's today is not older.
+ */
+const NotOlderThanOffered = {
   parse(value: unknown): unknown {
     const { day, days } = value as { day: string | null; days: string[] };
-    if (day !== null && !days.includes(day)) {
-      throw new Error(`edition() is of ${day}: editionList() does not offer its day`);
+    if (day !== null && days.every((offered) => day < offered)) {
+      throw new Error(`edition() is of ${day}: older than the days editionList() offers`);
     }
     return value;
   },
@@ -89,8 +93,8 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
     { name: "edition()", schema: EditionWithSea.nullable(), run: () => q.edition() },
     { name: "editionList()", schema: EditionListOfSetting.nullable(), run: () => q.editionList() },
     {
-      name: "edition() is on an offered day",
-      schema: OnOfferedDay,
+      name: "edition() is not older than the offered days",
+      schema: NotOlderThanOffered,
       async run() {
         const latest = await q.edition();
         const list = await q.editionList();

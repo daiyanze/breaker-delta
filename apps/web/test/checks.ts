@@ -733,6 +733,9 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(await q.edition({ slot: BOARD }), null);
     // It is not older than the days offered either: still the latest.
     equal((await q.edition())?.slot, BOARD);
+    // And the contract checks take it.
+    const probe = { ...nothing, groupIds: [] };
+    for (const c of readContractChecks(q, probe)) c.schema.parse(await c.run());
   });
 
   // ------------------------------------------------- the editionDays setting
@@ -769,7 +772,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       ],
     ],
     [
-      "America/New_York, the last hour before a clock change",
+      "America/New_York, the last hour of the day before a clock change",
       "America/New_York",
       "20261101T0300",
       [

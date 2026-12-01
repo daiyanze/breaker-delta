@@ -49,7 +49,7 @@ also hold an edition's `seaState` to the design's rule (`seaStateFor`,
 #109): four or more formed today is choppy, two or three moderate,
 otherwise calm. They hold an edition list to the number of days the layer's
 own `editionDays` setting says (`ReadProbes.editionDays`), and the latest
-edition to one of those days. The database query
+edition to be no older than those days. The database query
 layer (#57) passes the same checks (`apps/web/test/queries.test.ts` on
 bun:sqlite, `scripts/cloudflare-smoke.ts` on D1); `/api/v1` (#68) will too.
 
