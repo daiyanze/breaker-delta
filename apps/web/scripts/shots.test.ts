@@ -1,13 +1,21 @@
 import { describe, expect, test } from "bun:test";
+import { CATALOG } from "@bd/ui/catalog";
 import {
   type Box,
+  baselinePath,
   componentOf,
+  gonePaths,
+  hasBaseline,
   inkBox,
+  LANGUAGE_DEPENDENT,
   markChanges,
+  needsShots,
   type Outcome,
   overThreshold,
   paintedBox,
+  parseShard,
   report,
+  shardOf,
   shotPath,
   subjects,
   THRESHOLD,
@@ -65,6 +73,80 @@ describe("what a run takes (#258)", () => {
     );
     expect(all.length).toBe(3 * 2 * 3 * 2);
     expect(new Set(all.map((s) => shotPath({ ...s, pose: "rest" }))).size).toBe(all.length);
+  });
+});
+
+describe("languages, shards and skipping", () => {
+  const all = subjects(
+    [
+      { name: "Band", states: ["default", "note"] },
+      { name: "PageHero", states: ["default"] },
+    ],
+    ["light", "dark"],
+    ["en", "zh", "ja"],
+  );
+  const path = (s: (typeof all)[number]) => shotPath({ ...s, pose: "rest" });
+
+  test("a component that depends on the language has a baseline in each; another only in English", () => {
+    expect(hasBaseline({ component: "Band", lang: "en" })).toBe(true);
+    expect(hasBaseline({ component: "Band", lang: "ja" })).toBe(false);
+    expect(hasBaseline({ component: "PageHero", lang: "ja" })).toBe(true);
+    const shot = {
+      state: "default",
+      theme: "dark",
+      lang: "zh",
+      width: "phone",
+      pose: "hover",
+    } as const;
+    expect(baselinePath({ ...shot, component: "Band" })).toBe(
+      "Band/default.dark.en.phone.hover.png",
+    );
+    expect(baselinePath({ ...shot, component: "PageHero" })).toBe(
+      "PageHero/default.dark.zh.phone.hover.png",
+    );
+  });
+
+  test("LANGUAGE_DEPENDENT names components of the catalog", () => {
+    const names = new Set(CATALOG.map((e) => e.name));
+    expect([...LANGUAGE_DEPENDENT].filter((name) => !names.has(name))).toEqual([]);
+  });
+
+  test("the shards take every subject once", () => {
+    const parts = [1, 2, 3, 4].flatMap((index) => shardOf(all, { index, count: 4 }));
+    expect(parts.map(path).sort()).toEqual(all.map(path).sort());
+    expect(parseShard("2/4")).toEqual({ index: 2, count: 4 });
+    for (const bad of ["0/4", "5/4", "1", "a/b", "1/4/2"]) expect(() => parseShard(bad)).toThrow();
+  });
+
+  test("a stored shot nothing takes is reported by one shard only", () => {
+    const unknown = "Old/default.light.en.desktop.png";
+    const pose = path(all[0] as (typeof all)[number]).replace(".png", ".hover.png");
+    const stored = [...all.map(path), unknown, pose];
+    const taken = new Set(all.map(path));
+    const gone = [1, 2, 3].map((index) => {
+      const shard = { index, count: 3 };
+      return gonePaths(stored, new Set(shardOf(all, shard).map(path)), all, shard);
+    });
+    expect(gone).toEqual([[unknown, pose], [], []]);
+    expect(gonePaths(stored, taken, all, { index: 1, count: 1 })).toEqual([unknown, pose]);
+  });
+
+  test("only a change that cannot reach a shot skips the run", () => {
+    expect(needsShots(["docs/lessons.md", "apps/pipeline/src/core/runner.ts"])).toBe(false);
+    expect(needsShots(["docs/lessons.md", "packages/ui/src/styles/base.css"])).toBe(true);
+    for (const file of [
+      "bun.lock",
+      "package.json",
+      "packages/db/package.json",
+      "packages/contracts/src/read.ts",
+      "design/system/tokens.json",
+      "apps/web/src/local/server.ts",
+      "apps/web/screenshots/linux/Band/default.light.en.desktop.png",
+      ".github/workflows/ci.yml",
+    ]) {
+      expect(needsShots([file])).toBe(true);
+    }
+    expect(needsShots([])).toBe(true);
   });
 });
 

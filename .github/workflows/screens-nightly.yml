@@ -1,0 +1,30 @@
+name: screens-nightly
+
+# The screenshot check on every component in every language: a change's own
+# run (`screenshots` in ci.yml) takes zh and ja only for the components
+# listed in LANGUAGE_DEPENDENT (apps/web/scripts/shots.ts). A component whose
+# zh or ja shot differs from the English baseline fails here by name.
+on:
+  schedule:
+    - cron: "23 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: ./.github/actions/screens-setup
+      - run: bun run ui:screens --all-languages
+      - name: Upload the shots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screens
+          path: .ui-screens/
+          include-hidden-files: true

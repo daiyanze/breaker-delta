@@ -5,6 +5,10 @@
  *
  *   bun run ui:screens     compare; exit 1 and name the components that changed
  *   bun run ui:baseline    write the baselines from this run
+ *   --all-languages        compare every component in every language, not only
+ *                          those in `LANGUAGE_DEPENDENT` (nightly in CI; only
+ *                          on Linux: macOS picks CJK fonts by page language)
+ *   --shard=2/4            take one part of the shots (CI)
  *
  * It starts the local site in process (no Cloudflare tooling) and drives
  * headless Chromium with Playwright's library on Bun. The browser is not
@@ -18,21 +22,30 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { dirname, join, relative } from "node:path";
+import { parseArgs } from "node:util";
 import { CATALOG, THEMES } from "@bd/ui/catalog";
 import { type Browser, type BrowserContext, chromium, type Page } from "playwright-core";
 import { catalogHref, LANGUAGES } from "../src/local/catalog.tsx";
 import { startSite } from "../src/local/index.ts";
 import {
   type Box,
+  baselinePath,
+  componentOf,
   fails,
+  gonePaths,
+  hasBaseline,
   inkBox,
   markChanges,
   type Outcome,
   overThreshold,
   type Pose,
   paintedBox,
+  parseShard,
   report,
+  type Shard,
+  type Shot,
   type Subject,
+  shardOf,
   shotPath,
   subjects,
   THRESHOLD,
@@ -288,7 +301,7 @@ async function work(
   browser: Browser,
   site: string,
   queue: Iterator<Subject>,
-  baseline: (path: string) => Uint8Array | null,
+  baseline: (shot: Shot) => Uint8Array | null,
   done: (path: string, read: Read, expected: Uint8Array | null) => void,
 ): Promise<void> {
   const context = await browser.newContext({ deviceScaleFactor: 1, reducedMotion: "reduce" });
@@ -303,24 +316,35 @@ async function work(
       pages.set(subject.width, page);
     }
     for await (const { pose, boxes, whole } of poses(page, site, subject)) {
-      const path = shotPath({ ...subject, pose });
-      const expected = baseline(path);
-      done(path, await readShot(reader, whole, boxes, expected), expected);
+      const shot: Shot = { ...subject, pose };
+      const expected = baseline(shot);
+      done(shotPath(shot), await readShot(reader, whole, boxes, expected), expected);
     }
   }
 }
 
-async function main(update: boolean): Promise<number> {
+interface Options {
+  update: boolean;
+  allLanguages: boolean;
+  shard: Shard;
+}
+
+async function main({ update, allLanguages, shard }: Options): Promise<number> {
   const site = startSite({ port: 0, vars: {}, log: () => {} });
   const browsers: Browser[] = [];
   try {
-    const queue = subjects(CATALOG, THEMES, LANGUAGES).values();
+    const every = subjects(CATALOG, THEMES, LANGUAGES);
+    const all = allLanguages ? every : every.filter(hasBaseline);
+    const queue = shardOf(all, shard).values();
     const stored = new Set(storedShots());
     const outcomes: Outcome[] = [];
     const fresh: { path: string; png: Uint8Array }[] = [];
     rmSync(OUT, { recursive: true, force: true });
-    const baseline = (path: string) =>
-      !update && stored.has(path) ? new Uint8Array(readFileSync(join(BASELINES, path))) : null;
+    const baseline = (shot: Shot) => {
+      const path = baselinePath(shot);
+      if (update || !stored.has(path)) return null;
+      return new Uint8Array(readFileSync(join(BASELINES, path)));
+    };
     const done = (path: string, read: Read, expected: Uint8Array | null) => {
       const { png, changed, total, sizes, diff } = read;
       const ratio = sizes === null ? changed / total : 1;
@@ -359,7 +383,7 @@ async function main(update: boolean): Promise<number> {
       return 0;
     }
     const taken = new Set(outcomes.map((o) => o.path));
-    for (const path of stored) if (!taken.has(path)) outcomes.push({ path, kind: "gone" });
+    for (const path of gonePaths(stored, taken, all, shard)) outcomes.push({ path, kind: "gone" });
     outcomes.sort((a, b) => (a.path < b.path ? -1 : 1));
     if (stored.size === 0) {
       console.error(
@@ -368,6 +392,13 @@ async function main(update: boolean): Promise<number> {
     }
     const failed = outcomes.some(fails);
     console[failed ? "error" : "log"](report(outcomes, where, relative(ROOT, OUT)));
+    const languages = outcomes.filter((o) => o.kind === "changed" && !stored.has(o.path));
+    if (languages.length > 0) {
+      const names = [...new Set(languages.map((o) => componentOf(o.path)))].sort().join(", ");
+      console.error(
+        `Compared with the English baseline: ${names}. If the English shots match, the page's language changes these: add them to LANGUAGE_DEPENDENT (apps/web/scripts/shots.ts).`,
+      );
+    }
     return failed ? 1 : 0;
   } finally {
     await Promise.all(browsers.map((browser) => browser.close()));
@@ -375,4 +406,19 @@ async function main(update: boolean): Promise<number> {
   }
 }
 
-process.exit(await main(process.argv.includes("--update")));
+const { values } = parseArgs({
+  options: {
+    update: { type: "boolean", default: false },
+    "all-languages": { type: "boolean", default: false },
+    shard: { type: "string", default: "1/1" },
+  },
+});
+const options: Options = {
+  update: values.update,
+  allLanguages: values["all-languages"],
+  shard: parseShard(values.shard),
+};
+if (options.update && (options.allLanguages || options.shard.count > 1)) {
+  throw new Error("--update writes every baseline: no --shard, no --all-languages");
+}
+process.exit(await main(options));
