@@ -5,7 +5,7 @@
  * language, with the page's language menu and the theme switch inside it.
  *
  * Its day is the shown run's (`edition.startsAt`) in the site's time zone,
- * or, before the first scan, the next run's; the issue number is that day's
+ * or, with no edition, the next run's; the issue number is that day's
  * number in its year (board 01: November 19 is No. 323). The wave count,
  * "new today" and the sea state are the edition's own fields: the query
  * layer chooses the sea state by the design's rule, and the contract checks

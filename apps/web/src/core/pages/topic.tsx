@@ -126,7 +126,7 @@ function formedOn(topic: Pick<TopicPage, "formedAt">, edition: Edition | null, t
   return day === today ? "today" : day === dayBefore(today) ? "yesterday" : "earlier";
 }
 
-/** The header of `topic` in `lang`; `edition` is the latest run's, null before the first. */
+/** The header of `topic` in `lang`; `edition` is the latest one, null when there is none. */
 export function topicHeader(
   topic: TopicPage,
   edition: Edition | null,
