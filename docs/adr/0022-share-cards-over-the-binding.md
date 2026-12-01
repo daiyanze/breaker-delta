@@ -18,10 +18,12 @@ Marked per lesson L16.
 | --- | --- |
 | Drawn on first request, stored under `og/`, redrawn when older than the latest scan; one file per topic, language and orientation; `apps/web` read-only | owner, ADR 0009 |
 | The binding carries "draw and store one card" | owner, ADR 0010 |
-| The engine: satori, 0.32.0, pinned, with resvg-wasm 2.6.2 ("使用 0.32.0 先。按照设计好的来，不做多余修改": 0.32.0 for now, as designed, no extra changes) | owner, 2026-12-01, as the session that briefed this work passed it on |
-| The Chinese fonts are not in blob storage | owner, 2026-12-01, likewise |
-| No change to ADR 0020 and no special handling of a missing character, read from "no extra changes" | agent's reading |
-| The fonts are in the bundle, and which characters they hold | agent's proposal |
+| satori 0.32.0 ("使用 0.32.0 先。按照设计好的来，不做多余修改": 0.32.0 for now, as designed, no extra changes) | owner, 2026-12-01 |
+| The Chinese fonts do not live in blob storage (asked; "no") | owner, 2026-12-01 |
+| `@resvg/resvg-wasm`, 2.6.2 | agent's proposal, from the spike's answer (#274); the owner has not named it |
+| The fonts are in the bundle | this run's reading of that "no" (agent's) |
+| A missing character gets no special handling; ADR 0020 is not amended | this run's reading of "no extra changes" (agent's) |
+| Which characters the fonts hold, and `uqr` for the QR code | agent's proposal |
 | Everything under "Decision" that no row above names | agent's proposal |
 
 ## Shapes considered
@@ -125,11 +127,17 @@ such texts out in a process of its own.
   binding (`SiteCacheEntrypoint`) is in the bd-web that is live, so nothing
   in `deploy.yml` changes. From an empty account neither can go first with
   its binding: one has to be deployed once without it.
-- A draw takes about 0.1 s of CPU, most of it the PNG. The free plan allows
-  10 ms per request. Not run on Cloudflare; see the PR.
+- A draw takes about 0.1 s here (local runs), most of it the PNG. The Workers
+  free plan's documented limit is 10 ms of CPU per request, so a draw would
+  fail there. Not run on Cloudflare.
 
 ## Open for the owner
 
-1. Whether a card missing a character should do more than leave a gap.
-2. Whether the 3 MB limit is the one to keep: on the paid plan (10 MB) all
+1. The Workers plan. The documented limit of the free plan is 10 ms of CPU
+   per request and a draw takes about 0.1 s here, so on the free plan a card
+   would fail to draw. Not run on Cloudflare. Is the account on a paid plan?
+2. Whether resvg-wasm 2.6.2 is accepted beside satori 0.32.0.
+3. Whether the fonts belong in the bundle, and whether a card missing a
+   character should do more than leave a gap.
+4. Whether the 3 MB limit is the one to keep: on the paid plan (10 MB) all
    of GB 2312 would fit.
