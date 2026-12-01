@@ -71,7 +71,8 @@ export function baselinePath(shot: Shot): string {
 /** What identifies a subject in its shots' paths: the path without its pose. */
 export const subjectKey = (s: Subject): string =>
   shotPath({ ...s, pose: "rest" }).replace(/\.png$/, "");
-const keyOf = (path: string): string => path.replace(/(\.hover|\.focus)?\.png$/, "");
+/** The `subjectKey` of a stored shot's path. */
+export const keyOf = (path: string): string => path.replace(/(\.hover|\.focus)?\.png$/, "");
 
 /** One part of a run that is split between machines: part `index` (from 1) of `count`. */
 export interface Shard {
@@ -211,10 +212,16 @@ export function inkBox(
   height: number,
   channel: number,
 ): Box | null {
+  // Most pixels are exactly the background: compared whole, they cost one read.
+  const words =
+    rgba instanceof Uint8ClampedArray
+      ? new Uint32Array(rgba.buffer, rgba.byteOffset, width * height)
+      : null;
   const bg = [rgba[0] ?? 0, rgba[1] ?? 0, rgba[2] ?? 0, rgba[3] ?? 0];
   let [x0, y0, x1, y1] = [width, height, -1, -1];
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
+      if (words !== null && words[y * width + x] === words[0]) continue;
       const i = (y * width + x) * 4;
       let drawn = false;
       for (let c = 0; c < 4; c++) {

@@ -67,34 +67,37 @@ jobs:
   screenshots:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    permissions:
-      contents: read
-      pull-requests: read
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4, 5, 6]
     steps:
+      # Without the baselines (150 MB): `--fetch` gets this shard's. Two
+      # commits, trees only, so the step below can list what changed.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/apps/web/screenshots/
       - uses: oven-sh/setup-bun@v2
-      # A pull request that cannot change a shot (`needsShots`) stops here.
-      # One page is read: a pull request of 100 files or more runs the check,
-      # as does a list that cannot be read.
+      # A pull request that cannot change a shot (`needsShots`) stops here. HEAD
+      # is its merge commit, so its first parent is the base. A list that
+      # cannot be read runs the check.
       - name: Does this change need shots?
         id: needs
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
         run: |
           run=true
-          if [ -n "$PR" ] && files="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq 'if length < 100 then .[] | .filename, (.previous_filename // empty) else empty end')"; then
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && files="$(git diff --name-only --no-renames HEAD^1 HEAD)"; then
             run="$(bun apps/web/scripts/needs-shots.ts <<<"$files")"
           fi
           echo "run=$run" | tee -a "$GITHUB_OUTPUT"
       - if: steps.needs.outputs.run != 'false'
         uses: ./.github/actions/screens-setup
       - if: steps.needs.outputs.run != 'false'
-        run: bun run ui:screens --shard=${{ matrix.shard }}/6
+        run: bun run ui:screens --fetch --shard=${{ matrix.shard }}/6
       # The changed and new shots, with diffs: to read a failure, or to take
       # new baselines from `actual/`.
       - name: Upload the shots

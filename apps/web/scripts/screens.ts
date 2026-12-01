@@ -9,6 +9,8 @@
  *                          those in `LANGUAGE_DEPENDENT` (nightly in CI; only
  *                          on Linux: macOS picks CJK fonts by page language)
  *   --shard=2/4            take one part of the shots (CI)
+ *   --fetch                the checkout left the baselines out (CI: a partial
+ *                          clone, sparse): fetch the ones this run needs
  *
  * It starts the local site in process (no Cloudflare tooling) and drives
  * headless Chromium with Playwright's library on Bun. The browser is not
@@ -24,10 +26,17 @@ import { availableParallelism } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { CATALOG, THEMES } from "@bd/ui/catalog";
-import { type Browser, type BrowserContext, chromium, type Page } from "playwright-core";
+import {
+  type Browser,
+  type BrowserContext,
+  type CDPSession,
+  chromium,
+  type Page,
+} from "playwright-core";
 import { catalogHref, LANGUAGES } from "../src/local/catalog.tsx";
 import { startSite } from "../src/local/index.ts";
 import {
+  BASE_LANGUAGE,
   type Box,
   baselinePath,
   componentOf,
@@ -35,6 +44,7 @@ import {
   gonePaths,
   hasBaseline,
   inkBox,
+  keyOf,
   markChanges,
   type Outcome,
   overThreshold,
@@ -47,6 +57,7 @@ import {
   type Subject,
   shardOf,
   shotPath,
+  subjectKey,
   subjects,
   THRESHOLD,
   WIDTHS,
@@ -66,22 +77,21 @@ const WORKERS = Math.min(8, availableParallelism());
 /** How long an island may take to hydrate, in milliseconds. */
 const HYDRATE_LIMIT = 10_000;
 
-/** Pages whose browser cache holds the fonts already. */
-const warm = new WeakSet<Page>();
+/** Contexts whose browser cache holds the fonts already. */
+const warm = new WeakSet<BrowserContext>();
 
 /**
- * Load a page, twice the first time so the fonts (`font-display:
- * optional`) come from the cache, then wait for what the shot depends on:
- * images, fonts and islands. Each is waited for by name: `networkidle`
- * would add half a second of silence to every one of thousands of pages.
+ * Load a page, after loading every font once (`font-display: optional`: a
+ * font not in the cache is not waited for), then wait for what the shot
+ * depends on: images, fonts and islands. Each is waited for by name:
+ * `networkidle` would add half a second of silence to every page.
  */
 async function open(page: Page, url: string): Promise<void> {
-  if (warm.has(page)) {
-    await page.goto(url, { waitUntil: "load" });
-  } else {
-    await page.goto(url, { waitUntil: "networkidle" });
-    await page.reload({ waitUntil: "networkidle" });
-    warm.add(page);
+  await page.goto(url, { waitUntil: "load" });
+  if (!warm.has(page.context())) {
+    await page.evaluate(() => Promise.all([...document.fonts].map((face) => face.load())));
+    await page.reload({ waitUntil: "load" });
+    warm.add(page.context());
   }
   // Both families must be declared (`fonts.check` alone is true for a family
   // no `@font-face` declares), and no face the page asked for may still be
@@ -97,11 +107,18 @@ async function open(page: Page, url: string): Promise<void> {
       await new Promise((done) => setTimeout(done, 2));
     }
     const late = cold().map((e) => `island ${e.getAttribute("name")} (not hydrated)`);
-    // Effects run after a frame, and may render again in the next.
-    await frame();
-    await frame();
-    await new Promise((done) => setTimeout(done, 0));
-    await frame();
+    // An island's effects run after a frame, and may render again in the
+    // next. A page without one is what the server sent.
+    if (document.querySelector("bd-island") !== null) {
+      await frame();
+      await frame();
+      await new Promise((done) => setTimeout(done, 0));
+      await frame();
+    }
+    // No caret in a shot. Not an element, so the page's own rules see nothing new.
+    const still = new CSSStyleSheet();
+    still.replaceSync("* { caret-color: transparent !important; }");
+    document.adoptedStyleSheets.push(still);
     // An image an island put on the page. `decode` fails for a broken one,
     // which then is what the page shows.
     await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
@@ -124,7 +141,7 @@ async function open(page: Page, url: string): Promise<void> {
  * its own (`&shot=`), so its shot does not depend on what else the catalog
  * holds.
  */
-async function* poses(page: Page, site: string, s: Subject) {
+async function* poses(page: Page, cdp: CDPSession, site: string, s: Subject) {
   await open(page, `${site}${catalogHref(s.theme, s.lang, `${s.component}/${s.state}`)}`);
   const element = page.locator("[data-shot]");
   const target = element.locator(FOCUSABLE).first();
@@ -132,16 +149,34 @@ async function* poses(page: Page, site: string, s: Subject) {
   for (const pose of all) {
     await page.mouse.move(0, 0);
     await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-    if (pose === "hover") await target.hover();
+    if (pose === "hover") {
+      // The middle of its first box, as `hover()` does, without the frames
+      // that waits for a moving element to stop: nothing here moves.
+      const at = await target.evaluate((e) => {
+        e.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        const r = [...e.getClientRects()].find((r) => r.width > 0 && r.height > 0);
+        return r === undefined ? null : { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      });
+      if (at === null) throw new Error(`nothing to hover: ${s.component}/${s.state}`);
+      await page.mouse.move(at.x, at.y);
+      if (!(await target.evaluate((e) => e.matches(":hover")))) {
+        throw new Error(`not hovered (covered?): ${s.component}/${s.state}`);
+      }
+    }
     if (pose === "focus") await target.focus();
     // The clip: the wrapper's box, every drawn descendant's box (an open
     // menu's list is positioned outside the wrapper), and every pixel of
     // the page that differs from its background (`inkBox`: focus rings,
     // shadows, pseudo-elements). What is not drawn (a closed
     // `<details>`'s content keeps a box, but `checkVisibility` is false)
-    // counts as no area.
-    const boxes: Box[] = await element.evaluate((root) =>
-      [root, ...root.querySelectorAll("*")].map((e) => {
+    // counts as no area. Animations are stopped first, at their end or, for
+    // one without an end, before it began.
+    const { boxes, size } = await element.evaluate((root) => {
+      for (const a of document.getAnimations()) {
+        if (a.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY) a.cancel();
+        else a.finish();
+      }
+      const boxes = [root, ...root.querySelectorAll("*")].map((e) => {
         const r = e.getBoundingClientRect();
         const drawn = e === root || e.checkVisibility({ visibilityProperty: true });
         return {
@@ -150,13 +185,16 @@ async function* poses(page: Page, site: string, s: Subject) {
           width: drawn ? r.width : 0,
           height: drawn ? r.height : 0,
         };
-      }),
-    );
-    const whole = await page.screenshot({
-      fullPage: true,
-      animations: "disabled",
-      caret: "hide",
-      scale: "css",
+      });
+      const { scrollWidth, scrollHeight } = document.documentElement;
+      return { boxes, size: { width: scrollWidth, height: scrollHeight } };
+    });
+    // Chromium's own command: Playwright's screenshot has no `optimizeForSpeed`.
+    const { data: whole } = await cdp.send("Page.captureScreenshot", {
+      format: "png",
+      optimizeForSpeed: true,
+      captureBeyondViewport: true,
+      clip: { x: 0, y: 0, ...size, scale: 1 },
     });
     yield { pose, boxes, whole };
   }
@@ -184,7 +222,7 @@ interface Read {
  */
 async function readShot(
   page: Page,
-  whole: Uint8Array,
+  whole: string,
   boxes: readonly Box[],
   expected: Uint8Array | null,
 ): Promise<Read> {
@@ -248,7 +286,7 @@ async function readShot(
       };
     },
     {
-      whole: b64(whole),
+      whole,
       boxes: [...boxes],
       expected: expected === null ? null : b64(expected),
       channel: THRESHOLD.channel,
@@ -274,6 +312,56 @@ function storedShots(): string[] {
   return [...new Bun.Glob("**/*.png").scanSync({ cwd: BASELINES })]
     .map((p) => p.replaceAll("\\", "/"))
     .sort();
+}
+
+/** Runs git in the repository, with `input` on stdin; throws with what it printed. */
+async function git(args: string[], input = ""): Promise<string> {
+  const run = Bun.spawn(["git", ...args], {
+    cwd: ROOT,
+    stdin: new Blob([input]),
+    stdout: "pipe",
+    stderr: "pipe",
+  });
+  const [out, err, code] = await Promise.all([
+    new Response(run.stdout).text(),
+    new Response(run.stderr).text(),
+    run.exited,
+  ]);
+  if (code !== 0) throw new Error(`git ${args.join(" ")}: ${err}`);
+  return out;
+}
+
+/**
+ * The baselines git tracks, written to the folder for the subjects given.
+ * Fetched in one request: left to itself, git would ask the server for the
+ * missing files one by one. Returns every tracked path, fetched or not.
+ */
+async function fetchBaselines(wanted: readonly Subject[]): Promise<string[]> {
+  const folder = `${relative(ROOT, BASELINES)}/`;
+  const tracked = (await git(["ls-files", "--stage", "-z", "--", folder]))
+    .split("\0")
+    .filter((line) => line !== "")
+    .map((line) => {
+      const [info = "", file = ""] = line.split("\t");
+      return { oid: info.split(" ")[1] ?? "", file, path: file.slice(folder.length) };
+    });
+  const keys = new Set(wanted.map((s) => subjectKey(s)));
+  const mine = tracked.filter(({ path }) => keys.has(keyOf(path)));
+  if (mine.length > 0) {
+    // What git itself runs to fill in a partial clone.
+    await git(
+      [
+        ...["-c", "fetch.negotiationAlgorithm=noop", "fetch", "origin", "--no-tags"],
+        ...["--no-write-fetch-head", "--recurse-submodules=no", "--filter=blob:none", "--stdin"],
+      ],
+      [...new Set(mine.map(({ oid }) => oid))].join("\n"),
+    );
+    await git(
+      ["checkout-index", "--force", "--ignore-skip-worktree-bits", "-z", "--stdin"],
+      mine.map(({ file }) => `${file}\0`).join(""),
+    );
+  }
+  return tracked.map(({ path }) => path);
 }
 
 function write(path: string, bytes: Uint8Array): void {
@@ -306,20 +394,28 @@ async function work(
 ): Promise<void> {
   const context = await browser.newContext({ deviceScaleFactor: 1, reducedMotion: "reduce" });
   const reader = await comparePage(context);
-  const pages = new Map<Width, Page>();
+  const pages = new Map<Width, { page: Page; cdp: CDPSession }>();
   for (let next = queue.next(); !next.done; next = queue.next()) {
     const subject = next.value;
-    let page = pages.get(subject.width);
-    if (page === undefined) {
-      page = await context.newPage();
+    let at = pages.get(subject.width);
+    if (at === undefined) {
+      const page = await context.newPage();
       await page.setViewportSize({ width: WIDTHS[subject.width], height: 1200 });
-      pages.set(subject.width, page);
+      at = { page, cdp: await context.newCDPSession(page) };
+      pages.set(subject.width, at);
     }
-    for await (const { pose, boxes, whole } of poses(page, site, subject)) {
+    // A shot is read while the next is taken.
+    const reads: Promise<void>[] = [];
+    for await (const { pose, boxes, whole } of poses(at.page, at.cdp, site, subject)) {
       const shot: Shot = { ...subject, pose };
       const expected = baseline(shot);
-      done(shotPath(shot), await readShot(reader, whole, boxes, expected), expected);
+      reads.push(
+        readShot(reader, whole, boxes, expected).then((read) =>
+          done(shotPath(shot), read, expected),
+        ),
+      );
     }
+    await Promise.all(reads);
   }
 }
 
@@ -327,16 +423,30 @@ interface Options {
   update: boolean;
   allLanguages: boolean;
   shard: Shard;
+  fetch: boolean;
 }
 
-async function main({ update, allLanguages, shard }: Options): Promise<number> {
+async function main({ update, allLanguages, shard, fetch }: Options): Promise<number> {
   const site = startSite({ port: 0, vars: {}, log: () => {} });
   const browsers: Browser[] = [];
   try {
     const every = subjects(CATALOG, THEMES, LANGUAGES);
     const all = allLanguages ? every : every.filter(hasBaseline);
-    const queue = shardOf(all, shard).values();
-    const stored = new Set(storedShots());
+    const mine = shardOf(all, shard);
+    const queue = mine.values();
+    // Browsers start while the baselines come.
+    const started = Array.from({ length: WORKERS }, async () => {
+      const browser = await launch();
+      browsers.push(browser);
+      return browser;
+    });
+    const [paths] = await Promise.all([
+      fetch
+        ? fetchBaselines(mine.map((s) => (hasBaseline(s) ? s : { ...s, lang: BASE_LANGUAGE })))
+        : storedShots(),
+      ...started,
+    ]);
+    const stored = new Set(paths);
     const outcomes: Outcome[] = [];
     const fresh: { path: string; png: Uint8Array }[] = [];
     rmSync(OUT, { recursive: true, force: true });
@@ -368,13 +478,7 @@ async function main({ update, allLanguages, shard }: Options): Promise<number> {
       if (diff !== null) write(join(OUT, "diff", path), Buffer.from(diff, "base64"));
       outcomes.push({ path, kind: "changed", ratio, ...(sizes === null ? {} : { sizes }) });
     };
-    await Promise.all(
-      Array.from({ length: WORKERS }, async () => {
-        const browser = await launch();
-        browsers.push(browser);
-        await work(browser, site.url, queue, baseline, done);
-      }),
-    );
+    await Promise.all(browsers.map((b) => work(b, site.url, queue, baseline, done)));
     const where = relative(ROOT, BASELINES);
     if (update) {
       rmSync(BASELINES, { recursive: true, force: true });
@@ -411,14 +515,16 @@ const { values } = parseArgs({
     update: { type: "boolean", default: false },
     "all-languages": { type: "boolean", default: false },
     shard: { type: "string", default: "1/1" },
+    fetch: { type: "boolean", default: false },
   },
 });
 const options: Options = {
   update: values.update,
   allLanguages: values["all-languages"],
   shard: parseShard(values.shard),
+  fetch: values.fetch,
 };
-if (options.update && (options.allLanguages || options.shard.count > 1)) {
-  throw new Error("--update writes every baseline: no --shard, no --all-languages");
+if (options.update && (options.allLanguages || options.shard.count > 1 || options.fetch)) {
+  throw new Error("--update writes every baseline: no --shard, --all-languages or --fetch");
 }
 process.exit(await main(options));

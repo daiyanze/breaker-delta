@@ -7,6 +7,7 @@ import {
   gonePaths,
   hasBaseline,
   inkBox,
+  keyOf,
   LANGUAGE_DEPENDENT,
   markChanges,
   needsShots,
@@ -17,6 +18,7 @@ import {
   report,
   shardOf,
   shotPath,
+  subjectKey,
   subjects,
   THRESHOLD,
 } from "./shots.ts";
@@ -109,6 +111,14 @@ describe("languages, shards and skipping", () => {
   test("LANGUAGE_DEPENDENT names components of the catalog", () => {
     const names = new Set(CATALOG.map((e) => e.name));
     expect([...LANGUAGE_DEPENDENT].filter((name) => !names.has(name))).toEqual([]);
+  });
+
+  test("a stored path names its subject, whatever the pose", () => {
+    for (const s of all) {
+      for (const pose of ["rest", "hover", "focus"] as const) {
+        expect(keyOf(shotPath({ ...s, pose }))).toBe(subjectKey(s));
+      }
+    }
   });
 
   test("the shards take every subject once", () => {
@@ -243,6 +253,16 @@ describe("what a shot covers (#258)", () => {
     expect(inkBox(faint, W, H, THRESHOLD.channel)).toEqual({ x: 3, y: 3, width: 1, height: 1 });
     // Nothing on the page: the clip is the element boxes.
     expect(clipOf(page(() => {}))).toEqual({ x: 5, y: 10, width: 25, height: 6 });
+  });
+
+  test("ink is the same read whole or channel by channel", () => {
+    const rgba = page((put) => {
+      put(3, 4);
+      put(30, 22);
+    });
+    const box = { x: 3, y: 4, width: 28, height: 19 };
+    expect(inkBox(rgba, W, H, THRESHOLD.channel)).toEqual(box);
+    expect(inkBox([...rgba], W, H, THRESHOLD.channel)).toEqual(box);
   });
 
   test("a state that paints inside its wrapper keeps the wrapper's box exactly", () => {
