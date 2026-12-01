@@ -81,7 +81,12 @@ Each rule applies only within its scope.
   description said a replaced drawing changes only `delta.tsx` or
   `breaker.tsx`; the review changed one point and a test failed
   ([comment](https://github.com/daiyanze/breaker-delta/pull/314#issuecomment-7299597381)).
-- **Evidence:** the reviews on #293, #305, #311, #312 and #314.
+- **Again:** 2026-12-02, blocking, in #335 (issue #116): a comment and the
+  description said a copied edition link "keeps showing that run". The review
+  moved the clock on a database: 200 at six days, 404 at seven
+  ([comment](https://github.com/daiyanze/breaker-delta/pull/335#issuecomment-7315449466)).
+  The condition was time, which a run at one fixed clock cannot show.
+- **Evidence:** the reviews on #293, #305, #311, #312, #314 and #335.
 
 ## L31 A design value is a token, not a literal in a component's CSS
 
@@ -368,8 +373,14 @@ Each rule applies only within its scope.
   widen an owner's decision when writing it down. A PR closes a decision
   issue only when every value in it is the owner's.
 - **Scope:** ADRs, `docs/*.md` decision records, settings defaults, issue
-  updates.
-- **Evidence:** fixed in #202 (`docs/settings.md` "Decided" column).
+  updates, briefs to other agents.
+- **Again:** 2026-12-02, in #336 (issue #129), before its review: the brief a
+  session gave its writer agent listed `@resvg/resvg-wasm` 2.6.2 as decided by
+  the owner, who had only named satori 0.32.0, and ADR 0022 copied it. The
+  writer asked, and it was corrected. A brief to another agent is a decision
+  record too: give the owner's words, and mark the rest.
+- **Evidence:** fixed in #202 (`docs/settings.md` "Decided" column); in #336
+  by `899e880`.
 
 ## L15 A red job is red even when it is not required
 
