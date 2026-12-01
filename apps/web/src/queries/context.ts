@@ -27,29 +27,12 @@ export type SourceFacts = Pick<
  * a query (invariant 9). Where each should live is the owner's to decide.
  */
 export interface SiteFacts {
-  siteName: string;
   mail: SiteMeta["mail"];
   analytics: SiteMeta["analytics"];
   /** Summaries are written by a model settings do not name (`MODEL_DRIVER`, local mode). */
   writerOutsideSettings: boolean;
   /** The source list. The `source_groups` table has no column for most of it, and nothing writes it. */
   sources: readonly SourceFacts[];
-  limits: {
-    /** Runs in a ranking row's `trend`. */
-    trendRuns: number;
-    /** Waves in a topic's `related`. */
-    relatedWaves: number;
-    /** Echoes in an edition's classifieds. */
-    classifieds: number;
-    /** Scans in a source's detail. */
-    recentScans: number;
-    /** Scans missed in a row from which a source is failing; with fewer it is late. */
-    failingAfterMissed: number;
-    /** Days around an edition in which a test coming due, or a verdict confirmed, has a stub. */
-    stubDays: number;
-    /** Days past its due date from which a test with no confirmed verdict is overdue. */
-    overdueGraceDays: number;
-  };
 }
 
 /**

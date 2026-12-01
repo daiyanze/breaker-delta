@@ -57,8 +57,9 @@ async function runsIn(ctx: QueryContext, from: number, to: number) {
 
 /** Each wave's heights at the last few finished runs up to `slot`, oldest first. */
 async function trends(ctx: QueryContext, slot: string, ids: readonly string[]) {
+  const { trendRuns } = await ctx.settings();
   const last = sql`(SELECT r.slot FROM ${runs} r WHERE r.status = 'done' AND r.slot <= ${slot}
-    ORDER BY r.slot DESC LIMIT ${ctx.site.limits.trendRuns})`;
+    ORDER BY r.slot DESC LIMIT ${trendRuns})`;
   const rows = await ctx.db
     .select({ id: wavePoints.topicId, height: wavePoints.height })
     .from(wavePoints)
@@ -332,7 +333,7 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
   const [defaultLanguage] = s.languages;
   if (defaultLanguage === undefined) throw new Error("settings name no language");
   return {
-    siteName: ctx.site.siteName,
+    siteName: s.siteName,
     languages: s.languages,
     defaultLanguage,
     timeZone: s.timeZone,

@@ -148,8 +148,8 @@ export async function stubs(
   slot: string,
   until: number,
 ): Promise<Edition["verdicts"]> {
-  const { timeZone } = await ctx.settings();
-  const span = ctx.site.limits.stubDays * DAY_MS;
+  const { timeZone, stubDays } = await ctx.settings();
+  const span = stubDays * DAY_MS;
   const tests = await testsAt(ctx, slot, { until });
   const names = await namesOf(
     ctx,
@@ -197,7 +197,7 @@ function rateOf(tests: readonly Test[]): number | null {
 
 export async function trackRecord(ctx: QueryContext): Promise<TrackRecord> {
   const slot = await ctx.board();
-  const { timeZone } = await ctx.settings();
+  const { timeZone, overdueGraceDays } = await ctx.settings();
   const tests = slot === null ? [] : await testsAt(ctx, slot);
   const names =
     slot === null
@@ -226,7 +226,7 @@ export async function trackRecord(ctx: QueryContext): Promise<TrackRecord> {
   };
   const count = (o: Verdict["outcome"]) => tests.filter((t) => current(t)?.outcome === o).length;
   const decided = tests.filter((t) => current(t) !== undefined);
-  const graceMs = ctx.site.limits.overdueGraceDays * DAY_MS;
+  const graceMs = overdueGraceDays * DAY_MS;
 
   const written =
     slot === null
