@@ -21,3 +21,17 @@ Date: 2026-11-21. Status: accepted.
 The newspaper design is the product's face; a generic component kit would
 fight it. Reading editions from data that already exists keeps one source of
 truth.
+
+## Amendment (2026-12-01): the days are a setting
+
+The owner's decision, 2026-12-01 ("不给。这个7天最好做成设置，可以到admin里去修改",
+asked whether a site stopped for over 7 days still shows its last edition):
+where this ADR says the UI "lets readers look back over the last 7 days",
+read: over the last `editionDays` days. `editionDays` is a setting (ADR
+0008), 7 by default, that the desk can change (its Settings tab is #75 and
+#140). A run older than that is no edition, the latest included, so a site
+that stopped for longer shows none. The limit deletes nothing.
+
+The agent's proposals, not reviewed: the setting's name, its bounds (1 to
+30), and counting calendar days in the site's time zone with today included
+(as #316 counted the 7). `docs/settings.md` says why.
