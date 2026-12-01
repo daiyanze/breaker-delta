@@ -7,7 +7,12 @@
  * since Cloudflare tooling stays out of `bun test` (ADR 0018).
  */
 import { deepStrictEqual as equal, ok } from "node:assert";
-import type { ReadQueries, ShareCardKey, TopicPage } from "@bd/contracts";
+import {
+  EDITION_DAYS_MAX,
+  type ReadQueries,
+  type ShareCardKey,
+  type TopicPage,
+} from "@bd/contracts";
 import { slotId, slotStart } from "@bd/core";
 import {
   corrections,
@@ -18,6 +23,7 @@ import {
   events,
   runs,
   settingsHistory,
+  settings as settingsTable,
   topicEdits,
   topics,
   wavePoints,
@@ -676,19 +682,207 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(await agree(s), 7 * 24 - 1);
   });
 
-  check("editions: an older run stays stored, and the latest edition is always there", async () => {
+  check("editions: an older run stays stored, and is no edition, the latest included", async () => {
     const db = await open();
     await writeWorld(db);
+    const stored = async () =>
+      JSON.stringify([
+        await db.all("SELECT * FROM runs ORDER BY slot"),
+        await db.all("SELECT * FROM wave_points ORDER BY slot, topic_id"),
+      ]);
+    const before = await stored();
     // The site stopped: ten days on, its last run is out of the 7 days.
     const q = layer(db, NOW + 10 * DAY);
-    equal(await q.edition({ slot: BOARD }), null);
+    equal([await q.edition({ slot: BOARD }), await q.edition()], [null, null]);
     equal(await offered(q), []);
-    // "The latest edition when `slot` is omitted; null before the first run."
+    const days = (await q.editionList())?.days ?? [];
+    equal([days.length, days[0]?.day, days.some((d) => d.exists)], [7, "2026-11-29", false]);
+    // So does the front page's card; what is not an edition is still there.
+    for (const lang of langs) {
+      equal(await q.shareCard({ kind: "site", card: "front", lang }), {
+        card: "front",
+        lang,
+        edition: null,
+        waveCount: 0,
+        formedToday: 0,
+        top: [],
+      });
+    }
+    equal((await q.siteMeta()).lastSlot, BOARD);
+    equal((await topicOf(q, "rise-slug")).rank, 1);
+    equal(await stored(), before);
+  });
+
+  check("editions: the latest is the latest finished run, whatever ran after it", async () => {
+    const db = await open();
+    await writeRuns(db, {
+      settings: { timeZone: "UTC", editionDays: 2 },
+      runs: [
+        { slot: "20261117T2300", status: "done" },
+        { slot: "20261119T0100", status: "failed" },
+        { slot: "20261119T0200", status: "running" },
+      ],
+      waves: waves(Date.UTC(2026, 10, 17)),
+    });
+    equal((await layer(db, at(18, 23, 59)).edition())?.slot, "20261117T2300");
+    equal(await layer(db, at(19, 2, 5)).edition(), null);
+  });
+
+  check("editions: a run dated ahead of the site's today is none of its days", async () => {
+    const q = await read(at(18, 14));
+    equal(await q.edition({ slot: BOARD }), null);
+    // It is not older than the days offered either: still the latest.
     equal((await q.edition())?.slot, BOARD);
-    const kept = await db.first<{ n: number }>("SELECT count(*) AS n FROM wave_points");
-    ok((kept?.n ?? 0) > 0);
-    // A run dated ahead of the site's today is not among its last 7 days either.
-    equal(await layer(db, at(18, 14)).edition({ slot: BOARD }), null);
+  });
+
+  // ------------------------------------------------- the editionDays setting
+
+  const store = (db: Database, settings: Record<string, unknown>) =>
+    drizzleOver(db)
+      .update(settingsTable)
+      .set({ json: JSON.stringify(settings) });
+
+  /**
+   * One finished run, and the first instant at which its day is no longer
+   * among the last `editionDays`: midnight in the zone, so not a whole number
+   * of 24 hours after it where the clocks change in between.
+   */
+  const windows: readonly [string, string, string, readonly (readonly [number, number])[]][] = [
+    [
+      "America/New_York, the 25-hour day",
+      "America/New_York",
+      "20261101T0400",
+      [
+        [1, Date.UTC(2026, 10, 2, 5)],
+        [7, Date.UTC(2026, 10, 8, 5)],
+        [EDITION_DAYS_MAX, Date.UTC(2026, 11, 1, 5)],
+      ],
+    ],
+    [
+      "America/New_York, the 23-hour day",
+      "America/New_York",
+      "20260308T0500",
+      [
+        [1, Date.UTC(2026, 2, 9, 4)],
+        [2, Date.UTC(2026, 2, 10, 4)],
+        [EDITION_DAYS_MAX, Date.UTC(2026, 3, 7, 4)],
+      ],
+    ],
+    [
+      "America/New_York, the last hour before a clock change",
+      "America/New_York",
+      "20261101T0300",
+      [
+        [1, Date.UTC(2026, 10, 1, 4)],
+        [2, Date.UTC(2026, 10, 2, 5)],
+      ],
+    ],
+    [
+      "Asia/Kolkata",
+      "Asia/Kolkata",
+      "20261117T1900",
+      [
+        [1, Date.UTC(2026, 10, 18, 18, 30)],
+        [7, Date.UTC(2026, 10, 24, 18, 30)],
+        [EDITION_DAYS_MAX, Date.UTC(2026, 11, 17, 18, 30)],
+      ],
+    ],
+  ];
+  for (const [name, timeZone, slot, edges] of windows) {
+    check(
+      `editionDays: the exact edge of the days, for the latest and by slot: ${name}`,
+      async () => {
+        const db = await open();
+        await writeRuns(db, {
+          settings: { timeZone },
+          runs: [{ slot, status: "done" }],
+          waves: waves(slotStart(slot)),
+        });
+        for (const [editionDays, end] of edges) {
+          await store(db, { timeZone, editionDays });
+          const shown = async (now: number) => {
+            const q = layer(db, now);
+            const { days = [] } = (await q.editionList()) ?? {};
+            const day = days.at(-1);
+            const card = await q.shareCard({ kind: "site", card: "front", lang: "en" });
+            return {
+              days: days.length,
+              oldest: day?.exists,
+              list: (await q.editionList({ day: day?.day ?? "" }))?.slots.filter(
+                (s) => s.status === "printed",
+              ).length,
+              offered: await offered(q),
+              papers: await agree(q),
+              latest: (await q.edition())?.slot ?? null,
+              bySlot: (await q.edition({ slot }))?.slot ?? null,
+              card: card?.card === "front" ? (card.edition?.slot ?? null) : undefined,
+            };
+          };
+          const days = editionDays;
+          equal(await shown(end - 1), {
+            days,
+            oldest: true,
+            list: 1,
+            offered: [slot],
+            papers: 1,
+            latest: slot,
+            bySlot: slot,
+            card: slot,
+          });
+          equal(await shown(end), {
+            days,
+            oldest: false,
+            list: 0,
+            offered: [],
+            papers: 0,
+            latest: null,
+            bySlot: null,
+            card: null,
+          });
+        }
+      },
+    );
+  }
+
+  check("editionDays: a changed setting changes the list, the days and the editions", async () => {
+    const timeZone = "America/New_York";
+    const settings = { timeZone, runIntervalMinutes: 720 };
+    const all = every(Date.UTC(2026, 9, 10), Date.UTC(2026, 10, 18, 12), 720);
+    const db = await open();
+    await writeRuns(db, {
+      settings,
+      runs: all.map((slot) => ({ slot, status: "done" })),
+      waves: { a: waves(Date.UTC(2026, 9, 10)).a },
+    });
+    // 08:00 on 18 November in New York: the 12:00 UTC run (07:00) is the latest.
+    const now = Date.UTC(2026, 10, 18, 13);
+    for (const [editionDays, oldest] of [
+      [1, "2026-11-18"],
+      [2, "2026-11-17"],
+      [7, "2026-11-12"],
+      [undefined, "2026-11-12"],
+      [EDITION_DAYS_MAX, "2026-10-20"],
+    ] as const) {
+      await store(db, editionDays === undefined ? settings : { ...settings, editionDays });
+      const q = layer(db, now);
+      const count = editionDays ?? 7;
+      const days = (await q.editionList())?.days ?? [];
+      equal([days.length, days[0]?.day, days.at(-1)?.day], [count, "2026-11-18", oldest]);
+      ok(days.every((d) => d.exists));
+      const papers = await offered(q);
+      // Two runs a day (07:00 and 19:00, an hour later before the clock change), one so far today.
+      equal([papers.length, papers.includes(all.at(-1) ?? "")], [2 * count - 1, true]);
+      equal(await agree(q), papers.length);
+      // Each run is an edition exactly when the list offers it.
+      const open = [];
+      for (const slot of all) if ((await q.edition({ slot })) !== null) open.push(slot);
+      equal(open, [...papers].sort());
+      const before = new Date(Date.parse(`${oldest}T00:00:00Z`) - DAY).toISOString().slice(0, 10);
+      equal(await q.editionList({ day: before }), null);
+      ok((await q.editionList({ day: oldest })) !== null);
+      const probe = { ...nothing, editionDays: count, days: [oldest], groupIds: [] };
+      for (const c of readContractChecks(q, probe)) c.schema.parse(await c.run());
+    }
   });
 
   check("editions: at 45 minutes, a date and a time still name their own run", async () => {
