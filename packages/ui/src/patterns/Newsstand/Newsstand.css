@@ -1,0 +1,159 @@
+/*
+ * The newsstand (#116, boards 01 and 02). Phones first. The roof is one row
+ * (the sign, and on an older edition the way back beside it) as tall as the
+ * cat of #118; the awning, the posts, the row of papers and the counter
+ * fill the page's width. How many papers show is in `styles/papers.ts`. The
+ * markup is `Newsstand.tsx`.
+ */
+@layer patterns {
+  .Newsstand {
+    padding-block: var(--space-5);
+  }
+
+  .Newsstand-roof {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-3);
+    min-height: var(--newsstand-roof);
+    padding-inline: var(--space-4) var(--space-3);
+
+    @media (min-width: 960px) {
+      gap: var(--space-5);
+      padding-inline: var(--space-5) var(--space-6);
+    }
+  }
+
+  .Newsstand-sign {
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-1) var(--space-3) 0;
+    border: var(--newsstand-line) solid var(--ink);
+    border-bottom: 0;
+    background: var(--paper);
+    font-size: var(--newsstand-sign-phone);
+    font-style: italic;
+    font-weight: var(--newsstand-sign-weight);
+    line-height: var(--newsstand-sign-line);
+
+    /* Chinese and Japanese have no italic: a weight instead (board 35, `--cjk-emphasis-weight`). */
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+    }
+
+    @media (min-width: 960px) {
+      padding-inline: var(--space-4);
+      font-size: var(--newsstand-sign);
+    }
+  }
+
+  .Newsstand-back {
+    position: relative;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    font-size: var(--type-small-size);
+  }
+
+  /* On phones the short words show; the full ones are read out. */
+  .Newsstand-long {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+
+    @media (min-width: 960px) {
+      position: static;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+
+  .Newsstand-short {
+    @media (min-width: 960px) {
+      display: none;
+    }
+  }
+
+  .Newsstand-awning {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: var(--newsstand-awning);
+  }
+
+  .Newsstand-awning-desktop {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: block;
+    }
+  }
+
+  .Newsstand-awning-phone {
+    @media (min-width: 960px) {
+      display: none;
+    }
+  }
+
+  .Newsstand-stripe {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: var(--newsstand-line);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .Newsstand-stripe-red {
+    fill: var(--red);
+  }
+
+  .Newsstand-edge {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: var(--illustration-stroke);
+    vector-effect: non-scaling-stroke;
+  }
+
+  .Newsstand-stand {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-2);
+    padding-inline: var(--space-1);
+    border-inline: var(--newsstand-post) solid var(--ink);
+
+    @media (min-width: 960px) {
+      gap: var(--space-3);
+      padding-inline: var(--space-2);
+    }
+  }
+
+  /*
+   * The row: newest at its right end. Its padding is the room a selected
+   * paper rises, turns and throws its shadow in.
+   */
+  .Newsstand-papers {
+    container: papers / inline-size;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: row-reverse;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-3) var(--space-1) var(--space-2) 0;
+    list-style: none;
+  }
+
+  .Newsstand-paper {
+    flex: none;
+  }
+
+  .Newsstand-counter {
+    height: var(--newsstand-counter);
+    border: var(--newsstand-line) solid var(--ink);
+    background: var(--solid);
+  }
+}

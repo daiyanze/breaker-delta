@@ -14,6 +14,7 @@ import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
+import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
 import fadingNotices from "../patterns/FadingNotices/FadingNotices.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import headline from "../patterns/Headline/Headline.css" with { type: "text" };
@@ -23,6 +24,8 @@ import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type
 import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
+import newsstand from "../patterns/Newsstand/Newsstand.css" with { type: "text" };
+import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
 import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
@@ -47,6 +50,7 @@ import searchEntry from "../primitives/SearchEntry/SearchEntry.css" with { type:
 import themeSwitch from "../primitives/ThemeSwitch/ThemeSwitch.css" with { type: "text" };
 import { fontFaceCss, tokensCss, typeClassesCss } from "../tokens/index.ts";
 import base from "./base.css" with { type: "text" };
+import { papersCss } from "./papers.ts";
 
 export {
   bandColumns,
@@ -81,6 +85,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Clippings/Clippings.css", layer: "patterns", text: clippings },
   { path: "patterns/DateStrip/DateStrip.css", layer: "patterns", text: dateStrip },
   { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
+  { path: "patterns/EditionPaper/EditionPaper.css", layer: "patterns", text: editionPaper },
   { path: "patterns/FadingNotices/FadingNotices.css", layer: "patterns", text: fadingNotices },
   { path: "patterns/Headline/Headline.css", layer: "patterns", text: headline },
   { path: "patterns/Index/Index.css", layer: "patterns", text: index },
@@ -89,6 +94,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Ledger/Ledger.css", layer: "patterns", text: ledger },
   { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
+  { path: "patterns/Newsstand/Newsstand.css", layer: "patterns", text: newsstand },
+  { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
   { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
@@ -112,7 +119,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
  * The stylesheet: the layer order, the font faces (not in a layer: a
  * `@font-face` is not cascaded), the tokens, then every file in layer order.
  * The `.type-<name>` classes go in `base` after its rules, so on an element
- * they win over its default font as they did before the layers.
+ * they win over its default font as they did before the layers. Last, how
+ * many papers fit the newsstand (`papers.ts`), worked out from the tokens.
  */
 export function uiCss(): string {
   const rank = (layer: Layer) => LAYERS.indexOf(layer);
@@ -126,6 +134,7 @@ export function uiCss(): string {
     `@layer base {\n${typeClassesCss()}\n}`,
     ...at("primitives"),
     ...at("patterns"),
+    `@layer patterns {\n${papersCss()}\n}`,
     "",
   ].join("\n");
 }

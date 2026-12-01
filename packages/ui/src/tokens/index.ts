@@ -14,6 +14,7 @@ import {
   CLIPPINGS,
   CONTROL,
   ECHO_STACK,
+  EDITION_PAPER,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -26,6 +27,7 @@ import {
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
+  NEWSSTAND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -61,6 +63,7 @@ export {
   CLIPPINGS_SCREEN,
   CONTROL,
   ECHO_STACK,
+  EDITION_PAPER,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -75,6 +78,8 @@ export {
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
+  NEWSSTAND,
+  NEWSSTAND_PAPERS,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -209,6 +214,10 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(EDITION_PAPER)) {
+    out.push(decl(`edition-paper-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(NEWSSTAND)) out.push(decl(`newsstand-${kebab(name)}`, v));
   return out.join("");
 }
 
