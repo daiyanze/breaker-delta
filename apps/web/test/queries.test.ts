@@ -68,6 +68,7 @@ describe("on a database the pipeline wrote", () => {
     const slugs = ids("SELECT slug FROM topics WHERE state <> 'echo'");
     const langs = ["en", "zh", "ja"] as const;
     const probes = {
+      editionDays: 7,
       slots: ticks.map((t) => t.slot),
       days: ["2026-11-20"],
       slugs,

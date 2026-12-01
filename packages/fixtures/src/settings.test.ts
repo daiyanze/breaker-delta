@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SettingsSchema } from "@bd/contracts";
+import { EDITION_DAYS_MAX, SettingsSchema } from "@bd/contracts";
 import fresh from "../sets/fresh/desk-settings.json" with { type: "json" };
 
 describe("settings defaults (#16)", () => {
@@ -17,6 +17,8 @@ describe("settings defaults (#16)", () => {
     expect(d.reviewWindowDays).toBe(14);
     // The owner, 2026-11-28 (#303).
     expect(d.tideMinWaves).toBe(2);
+    // ADR 0015's 7 days, a setting since the owner's decision of 2026-12-01.
+    expect(d.editionDays).toBe(7);
     expect(d.timeZone).toBe("Asia/Tokyo");
     expect(d.mailSendTime).toBe("08:00");
     expect(d.assignProviders).toEqual([]);
@@ -26,6 +28,16 @@ describe("settings defaults (#16)", () => {
   test("the fresh set, a new install, holds exactly the defaults", () => {
     // contract.test.ts checks the file parses to itself, so this compares the file.
     expect(SettingsSchema.parse(fresh.current)).toEqual(SettingsSchema.parse({}));
+  });
+
+  test("editionDays is a whole number of days, from today alone to the maximum", () => {
+    expect(EDITION_DAYS_MAX).toBe(30);
+    for (const ok of [1, 7, EDITION_DAYS_MAX]) {
+      expect(SettingsSchema.parse({ editionDays: ok }).editionDays).toBe(ok);
+    }
+    for (const bad of [0, -1, 1.5, EDITION_DAYS_MAX + 1, "7", null]) {
+      expect(SettingsSchema.safeParse({ editionDays: bad }).success).toBe(false);
+    }
   });
 
   test("the mail send time is HH:MM on a 24-hour clock", () => {

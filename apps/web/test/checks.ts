@@ -97,6 +97,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     { kind: "site", card: "about", lang },
   ]);
   const probes = {
+    editionDays: 7,
     slots: [BOARD, FIRST, "20261118T1500", "20261119T0200"],
     days: ["2026-11-19", "2026-11-18", "2026-11-13"],
     slugs: ["rise", "today", "fall", "gone", "again", "draft", "flat", "back", "old", "older"].map(
@@ -117,7 +118,14 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       equal(found.schema.parse(value), value);
     });
   }
-  const nothing = { slots: [], days: [], slugs: [], queries: ["chip"], shareCards: [] };
+  const nothing = {
+    editionDays: 7,
+    slots: [],
+    days: [],
+    slugs: [],
+    queries: ["chip"],
+    shareCards: [],
+  };
   const fresh = { ...nothing, days: ["2026-11-19"], groupIds: ["forum_a"] };
   const site = shareCards.filter((k) => k.kind === "site");
   const empty = { ...fresh, shareCards: site };
