@@ -33,9 +33,9 @@ export default states(NextEdition, {
   ja: {
     ...en,
     name: "次の版：",
-    inMinutes: "あと {minutes} 分",
-    inHours: "あと {hours} 時間",
-    inHoursMinutes: "あと {hours} 時間 {minutes} 分",
+    inMinutes: "{minutes}分後",
+    inHours: "{hours}時間後",
+    inHoursMinutes: "{hours}時間 {minutes}分後",
     due: "時間です",
     now: "2026-11-18T15:01:00+09:00",
   },

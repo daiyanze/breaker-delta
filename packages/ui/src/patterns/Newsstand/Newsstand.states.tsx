@@ -111,9 +111,9 @@ export default states(Newsstand, {
     next: {
       ...en.next,
       name: "次の版：",
-      inMinutes: "あと {minutes} 分",
-      inHours: "あと {hours} 時間",
-      inHoursMinutes: "あと {hours} 時間 {minutes} 分",
+      inMinutes: "{minutes}分後",
+      inHours: "{hours}時間後",
+      inHoursMinutes: "{hours}時間 {minutes}分後",
       due: "時間です",
     },
   },

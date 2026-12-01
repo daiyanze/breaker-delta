@@ -5,7 +5,7 @@ import nextCss from "../patterns/NextEdition/NextEdition.css" with { type: "text
 import { EDITION_PAPER, NEWSSTAND_PAPERS, size, TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { type CssBlock, cssRules, normalize, parseCss } from "./css.ts";
 import { uiCss } from "./index.ts";
-import { PAPERS_GAP, papersCss, papersWidth } from "./papers.ts";
+import { PAPERS_GAP, papersCss } from "./papers.ts";
 
 // The newsstand's styles (#116) that its markup tests cannot see. That no
 // two papers' boxes meet is also measured in a browser (the PR).
@@ -17,6 +17,12 @@ const decl = (css: string, selector: string, media: string[] = []) =>
     sheet(css).find((r) => r.selector === selector && r.media.join() === media.join())
       ?.declarations ?? [],
   );
+
+/** The width `n` papers side by side take, the gap between each two. */
+const papersWidth = (n: number, paper: string) => {
+  const gap = Number.parseFloat(size(PAPERS_GAP));
+  return Array.from({ length: n }, () => Number.parseFloat(paper)).reduce((a, b) => a + gap + b);
+};
 
 /** How many of 12 papers `papersCss()` shows in a row `width` wide. */
 function shown(width: number, desktop: boolean): number {
@@ -44,10 +50,8 @@ describe("how many papers show", () => {
       [false, EDITION_PAPER.phoneWidth],
       [true, EDITION_PAPER.width],
     ] as const) {
-      const one = Number.parseFloat(width) + Number.parseFloat(size(PAPERS_GAP));
       for (let n = 1; n < NEWSSTAND_PAPERS; n++) {
         const next = papersWidth(n + 1, width);
-        expect(papersWidth(n + 1, width) - papersWidth(n, width)).toBe(one);
         expect([shown(next - 0.01, desktop), shown(next, desktop)]).toEqual([n, n + 1]);
       }
       expect(shown(5000, desktop)).toBe(NEWSSTAND_PAPERS);

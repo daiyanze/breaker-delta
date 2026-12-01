@@ -17,9 +17,9 @@ export const ja: Table = {
   "newsstand.back": "最新の版に戻る",
   "newsstand.back.short": "最新の版",
   "newsstand.next": "次の版：",
-  "newsstand.in.minutes": "あと {minutes} 分",
-  "newsstand.in.hours": "あと {hours} 時間",
-  "newsstand.in.hoursMinutes": "あと {hours} 時間 {minutes} 分",
+  "newsstand.in.minutes": "{minutes}分後",
+  "newsstand.in.hours": "{hours}時間後",
+  "newsstand.in.hoursMinutes": "{hours}時間 {minutes}分後",
   "newsstand.due": "時間です",
   "verdicts.name": "当たったか？",
   "verdicts.note":

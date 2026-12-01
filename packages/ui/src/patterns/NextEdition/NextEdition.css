@@ -17,7 +17,7 @@
     @media (min-width: 960px) {
       display: flex;
       align-items: center;
-      width: auto;
+      width: max-content;
       min-width: var(--newsstand-bundle-width);
       height: var(--newsstand-bundle);
       border: var(--rule-dashed) solid var(--ink);

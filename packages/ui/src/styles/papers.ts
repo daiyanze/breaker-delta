@@ -24,7 +24,7 @@ export const PAPERS_GAP: SpaceToken = "space-3";
 const px = (value: string) => Number.parseFloat(value);
 
 /** The row width `count` papers of `width` need. */
-export const papersWidth = (count: number, width: string): number =>
+const papersWidth = (count: number, width: string): number =>
   count * px(width) + (count - 1) * px(size(PAPERS_GAP));
 
 function hide(width: string): string {
