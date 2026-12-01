@@ -657,18 +657,27 @@ The owner answered all four questions with the recommendation
 
 1. Three tables beside `source_groups`, not columns on it.
 2. A failed sources step may fail the run.
-3. Yes to each item of question 3. The rows of "Who decided what" that say
-   "awaiting the owner" are the owner's as of this date: they are the items
-   of question 3, the tables (question 1) and the failed step (question 2).
-4. `wire-site` may be merged when ready. The owner means to approve its
-   production deploy once #132, #134, #135, #136 and #142 are in, or earlier
-   with Access confirmed on `bd-web`'s `workers.dev` address. Each deploy
-   still waits for the owner's approval (`AGENTS.md`).
+3. Yes to each item of question 3: the seven limits' defaults; `layer` as the
+   role; the kept `off` page and the kept name of a group out of the list;
+   `enabled` and `minIntervalMinutes` being the desk's, so the sync leaves
+   them alone (and constraint C8 with it); `mastodon` as a forum; and the two
+   corrected counts. The rows of "Who decided what" and C8 that say "awaiting
+   the owner" on those points are the owner's from this date. In the row on a
+   group out of the list, what question 3 does not name stays the agent's: that
+   its history is kept, how it stops being listed, and how the name is kept.
+4. The recommendation, whole: merge `wire-site` when ready, and approve the
+   deploy that holds it once #132, #134, #135, #136 and #142 are in, or
+   earlier only with Access confirmed on `bd-web`'s `workers.dev` address; and
+   after a run with `sources-step` deployed, if ids for names must not show
+   for an hour. Each deploy still waits for the owner's approval
+   (`AGENTS.md`).
 
 Decided later the same day ("都按建议"): the words of a site that stopped for
 longer than `editionDays` are #137's, and `wire-site` (#327) waits for that
 issue, so the plan's `wire-site` depends on it.
 
-Not covered by these answers, and still the agent's proposal: the setting
-names and their minimums and maximums, and the drafted wording of
-`source-list`, which the owner reads in that issue.
+Not covered by these answers, and still the agent's proposal: every row of
+"Who decided what" marked so and not named above, among them the setting names
+and their minimums and maximums, the flag that says a page shows fixtures, and
+"Everything else below"; and the drafted wording of `source-list`, which the
+owner reads in that issue. `siteName`'s default is inherited.
