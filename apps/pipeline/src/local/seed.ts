@@ -22,10 +22,10 @@
  *   part of a seed.
  */
 import { Database as SQLite } from "bun:sqlite";
+import { sqliteDatabase } from "@bd/db/bun";
 import type { Blobs } from "@bd/ports";
 import { createPipeline, pipelineConfig, type TickResult } from "../core/app.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
-import { sqliteDatabase } from "./database.ts";
 import { migrate } from "./migrate.ts";
 import { readFixture } from "./server.ts";
 

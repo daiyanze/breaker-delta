@@ -1,9 +1,9 @@
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
+import { sqliteDatabase } from "@bd/db/bun";
 import { readContractChecks, seaStateFor } from "@bd/fixtures/contract";
 import type { Database, SqlValue } from "@bd/ports";
 import { sql } from "drizzle-orm";
-import { sqliteDatabase } from "../../pipeline/src/local/database.ts";
 import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { d1Limited } from "../../pipeline/test/helpers.ts";
