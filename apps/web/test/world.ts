@@ -522,3 +522,61 @@ export async function writeWorld(database: Database, world: World = {}): Promise
     { id: "unlisted_z", name: "Unlisted Z", layer: 2 },
   ]);
 }
+
+/**
+ * Runs and waves only, for the edition queries (#144): settings, the runs
+ * given, and each wave's points at every run in which it has a height, with
+ * the rank its height gives it. Each wave has one echo, so a name.
+ */
+export async function writeRuns(
+  database: Database,
+  world: {
+    settings: Record<string, unknown>;
+    /** Interval changes, oldest first; the settings' own interval throughout when none. */
+    intervals?: readonly { minutes: number; from: number }[];
+    runs: readonly { slot: string; status: "done" | "failed" | "running" }[];
+    waves: Readonly<Record<string, { formedAt: number; height: (slot: string) => number | null }>>;
+  },
+): Promise<void> {
+  const db = drizzleOver(database);
+  const json = JSON.stringify(world.settings);
+  await db.insert(settings).values({ id: 1, json, updatedAt: 1 });
+  for (const { minutes, from } of world.intervals ?? []) {
+    const then = JSON.stringify({ ...world.settings, runIntervalMinutes: minutes });
+    await db.insert(settingsHistory).values({ json: then, changedAt: from });
+  }
+  const waves = Object.entries(world.waves);
+  for (const [id, { formedAt }] of waves) {
+    const slug = `${id}-slug`;
+    await db.insert(topics).values({ id, slug, name: id, state: "up", createdAt: 1, formedAt });
+    await db.insert(echoes).values({
+      id: `e-${id}`,
+      url: `https://forum-a.example/${id}`,
+      groupId: "forum_a",
+      title: `The echo of ${id}`,
+      firstSeenAt: formedAt,
+      firstSlot: "20260101T0000",
+      topicId: id,
+    });
+  }
+  for (const { slot, status } of world.runs) {
+    await db.insert(runs).values({ slot, status, startedAt: slotStart(slot) });
+    const up = waves
+      .flatMap(([topicId, { height }]) => {
+        const h = height(slot);
+        return h === null ? [] : [{ topicId, height: h }];
+      })
+      .sort((a, b) => b.height - a.height);
+    for (const [i, { topicId, height }] of up.entries()) {
+      await db.insert(wavePoints).values({
+        slot,
+        topicId,
+        state: "up",
+        height,
+        rank: i + 1,
+        sourceCount: 1,
+        echoCount: 1,
+      });
+    }
+  }
+}

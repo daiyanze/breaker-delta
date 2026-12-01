@@ -16,7 +16,7 @@ import { among, DAY_MS, type QueryContext } from "./context.ts";
 import { classifieds } from "./echoes.ts";
 import { stubs } from "./record.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
-import { hasEchoes, peaksOf, type Wave, wavesAt } from "./waves.ts";
+import { hasEchoes, namesOf, peaksOf, type Wave, wavesAt } from "./waves.ts";
 
 /**
  * The sea state of a run: the design's rule (`design/system/README.md`,
@@ -32,16 +32,28 @@ export function seaState(formedToday: number): Edition["seaState"] {
 export const nextSlotStart = (now: number, intervalMinutes: number) =>
   slotStart(slotId(now, intervalMinutes)) + intervalMinutes * 60_000;
 
-/** The slots of the finished runs in [from, to), in order. */
-async function doneIn(ctx: QueryContext, from: number, to: number): Promise<string[]> {
-  const rows = await ctx.db
-    .select({ slot: runs.slot })
+/**
+ * How many days back an edition is offered, today included: the number the
+ * read contract fixes (`EditionList.days`, ADR 0015), so not a setting. A
+ * limit on what the site offers; older runs stay stored (#144).
+ */
+const OFFERED_DAYS = 7;
+/** Bars on a small paper: the number the read contract fixes (`EditionSlot.top`). */
+const BARS = 3;
+
+/** The offered days by the site's calendar, newest first. */
+const offeredDays = (now: number, timeZone: string): string[] => {
+  const today = dayOf(now, timeZone);
+  return Array.from({ length: OFFERED_DAYS }, (_, i) => addDays(today, -i));
+};
+
+/** The runs of the slots in [from, to), in order, finished or not. */
+async function runsIn(ctx: QueryContext, from: number, to: number) {
+  return ctx.db
+    .select({ slot: runs.slot, status: runs.status })
     .from(runs)
-    .where(
-      and(eq(runs.status, "done"), gte(runs.slot, slotId(from, 1)), lt(runs.slot, slotId(to, 1))),
-    )
+    .where(and(gte(runs.slot, slotId(from, 1)), lt(runs.slot, slotId(to, 1))))
     .orderBy(asc(runs.slot));
-  return rows.map((r) => r.slot);
 }
 
 /** Each wave's heights at the last few finished runs up to `slot`, oldest first. */
@@ -90,7 +102,12 @@ async function supersededAt(ctx: QueryContext, slot: string): Promise<number> {
   return next === undefined ? ctx.now : slotStart(next.slot);
 }
 
-/** Only a finished run is an edition; null for any other slot. */
+/**
+ * One run's edition. A slot id is its date and its time (`editionList` gives
+ * a day's). Only a finished run of the offered days is one: null, "not
+ * found", for any other slot. With no slot it is the latest, however old:
+ * the contract's null there is "before the first run".
+ */
 export async function edition(
   ctx: QueryContext,
   opts: { slot?: string } = {},
@@ -107,6 +124,7 @@ export async function edition(
   const { timeZone } = await ctx.settings();
   const at = slotStart(slot);
   const today = dayOf(at, timeZone);
+  if (opts.slot !== undefined && !offeredDays(ctx.now, timeZone).includes(today)) return null;
   const time = (ms: number) => instant(ms, timeZone);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
@@ -165,27 +183,34 @@ export async function edition(
   };
 }
 
-/** The waves up at each of `slots`, by `edition`'s rule: how many, and the three tallest. */
+/**
+ * The waves up at each of `slots`: how many, and the three tallest. The same
+ * waves as `edition`'s ranking: up, ever formed, with an echo and a name.
+ */
 async function barsOf(ctx: QueryContext, slots: readonly string[], day: string) {
   const { timeZone } = await ctx.settings();
-  type Row = [string, number, number | null, number];
+  type Row = [string, string, number, number];
   const rows = await ctx.db.values<Row>(sql`
-    SELECT slot, height, formed_at, total FROM (
-      SELECT wave_points.slot, height, t.formed_at,
-        count(*) OVER (PARTITION BY wave_points.slot) AS total,
-        row_number() OVER (PARTITION BY wave_points.slot ORDER BY rank, topic_id) AS n
-      FROM wave_points JOIN topics t ON t.id = wave_points.topic_id
-      WHERE wave_points.slot IN ${among(slots)} AND wave_points.state = 'up'
-        AND t.formed_at IS NOT NULL AND ${hasEchoes}
-    ) WHERE n <= 3 ORDER BY slot, n`);
+    SELECT wave_points.slot, wave_points.topic_id, wave_points.height, t.formed_at
+    FROM wave_points JOIN topics t ON t.id = wave_points.topic_id
+    WHERE wave_points.slot IN ${among(slots)} AND wave_points.state = 'up'
+      AND t.formed_at IS NOT NULL AND ${hasEchoes}
+    ORDER BY wave_points.slot, wave_points.rank, wave_points.topic_id`);
   const out = new Map<
     string,
     { waveCount: number; top: { height: number; formedToday: boolean }[] }
   >();
-  for (const [slot, height, formedAt, total] of rows) {
-    const bars = out.get(slot) ?? { waveCount: Number(total), top: [] };
-    const formedToday = formedAt !== null && dayOf(formedAt, timeZone) === day;
-    bars.top.push({ height, formedToday });
+  const last = [...slots].sort().at(-1);
+  if (last === undefined) return out;
+  // A topic is named by the rows that named it at any of the day's runs.
+  const names = await namesOf(ctx, last, [...new Set(rows.map(([, id]) => id))]);
+  for (const [slot, id, height, formedAt] of rows) {
+    if (!names.has(id)) continue;
+    const bars = out.get(slot) ?? { waveCount: 0, top: [] };
+    bars.waveCount++;
+    if (bars.top.length < BARS) {
+      bars.top.push({ height, formedToday: dayOf(formedAt, timeZone) === day });
+    }
     out.set(slot, bars);
   }
   return out;
@@ -228,19 +253,20 @@ async function slotsIn(ctx: QueryContext, from: number, to: number): Promise<str
   return [...out];
 }
 
-/** Today when `day` is omitted. Null for a day outside the 7 the contract lists. */
+/** Today when `day` is omitted. Null for a day that is not offered. */
 export async function editionList(
   ctx: QueryContext,
   opts: { day?: string } = {},
 ): Promise<EditionList | null> {
   const { timeZone, runIntervalMinutes } = await ctx.settings();
   const today = dayOf(ctx.now, timeZone);
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, -i));
+  const days = offeredDays(ctx.now, timeZone);
   const day = opts.day ?? today;
   if (!days.includes(day)) return null;
 
   const { from } = dayRange(days.at(-1) ?? today, timeZone);
-  const done = await doneIn(ctx, from, dayRange(today, timeZone).to);
+  const stored = await runsIn(ctx, from, dayRange(today, timeZone).to);
+  const done = stored.filter((r) => r.status === "done").map((r) => r.slot);
   const exists = new Set(done.map((s) => dayOf(slotStart(s), timeZone)));
 
   const first = await ctx.db
@@ -255,10 +281,12 @@ export async function editionList(
     .where(and(eq(runs.slot, nowSlot), eq(runs.status, "failed")))
     .get();
 
-  // Every slot of the day, and every run that finished in it on none of
-  // them, from the site's first run on.
+  // Every slot of the day, and every run in it on none of them, from the
+  // site's first run on.
   const range = dayRange(day, timeZone);
-  const slots = new Set(done.filter((s) => dayOf(slotStart(s), timeZone) === day));
+  const slots = new Set(
+    stored.map((r) => r.slot).filter((s) => dayOf(slotStart(s), timeZone) === day),
+  );
   for (const slot of await slotsIn(ctx, range.from, range.to)) {
     if (slot >= oldest) slots.add(slot);
   }
