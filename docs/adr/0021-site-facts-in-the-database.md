@@ -17,7 +17,7 @@ the page (`scripts/local-site.test.ts`, issue `wire-site`).
 
 Out of scope: an editor for the source list (later work of #76, first-run
 setup #153), the settings page (#75, #140), analytics (#155), mail (#157),
-the `editionDays` setting (a separate change already agreed), and preview
+the `editionDays` setting (a separate change; owner, 2026-12-01), and preview
 bindings (#248, which depends on `wire-site`).
 
 ## Who decided what
@@ -48,7 +48,9 @@ Marked per lesson L16.
 | The mail flag comes from #157's delivery configuration, the analytics switches from #155's settings; both off until those exist | owner, 2026-12-01 |
 | Whether a writer outside settings exists is passed at start | owner, 2026-12-01 |
 | The last issue wires the site; `READ_SOURCE=fixtures` stays | owner, 2026-12-01 |
-| The sync never writes `enabled` and `minIntervalMinutes` of an existing row | agent's proposal (the session that briefed this plan), awaiting the owner; the two are the desk's switches (#76) |
+| The desk, not the source list, owns `source_groups.enabled` and `.min_interval_minutes` | agent's proposal, awaiting the owner (question 3). #76 says only "Enable or disable each fetch group and set its minimum interval", and that the switches live in the Settings tab and first-run setup |
+| The `editionDays` setting is a change of its own | owner, 2026-12-01 |
+| The sync never writes `enabled` and `minIntervalMinutes` of an existing row | agent's proposal (the session that briefed this plan), awaiting the owner; it follows from the row above |
 | A group out of the list keeps its history and its name, and stops being listed without `enabled` | agent's proposal (the session that briefed this plan), awaiting the owner; how is the agent's too (below) |
 | Eight groups' categories, and seven groups' descriptions | the fixtures (#162); the counts in two of the seven are wrong for the list (P6) |
 | Member names of `official_blogs` (17) and `hackernews` (2) | the fixtures. They name members of a third group, `google_news`, which are not used (P6) |
@@ -66,7 +68,7 @@ Marked per lesson L16.
 | C5 | Pages (`apps/web/src/core`) read through the read contracts only | ADR 0017, `check-deps` |
 | C6 | An app core uses the ports and standard Web APIs | ADR 0018 |
 | C7 | Migrations only add; no foreign keys; an enum column has a named CHECK | `AGENTS.md`, `docs/schema.md`, L19 |
-| C8 | `enabled` and `minIntervalMinutes` belong to the desk | owner, #76 |
+| C8 | `enabled` and `minIntervalMinutes` belong to the desk | agent's proposal, awaiting the owner; #76 gives the desk the switches and does not say who owns the columns |
 | C9 | A statement binds at most 100 values on D1 | `apps/web/src/queries/context.ts` (`among`), `scan.ts` |
 | C10 | A step's output holds ids and counts | invariant 6, `runner.ts` |
 | C11 | Every query layer passes the #162 checks on bun:sqlite and D1 | #57, ADR 0017 |
@@ -112,7 +114,10 @@ SQLite 3.51.0. Fixture sources and the fake model only (invariant 6).
 | P27 | Files of the folder the process has open, after one read through `sqliteDatabase` on a read-only handle, each in a fresh process, with no garbage collection (macOS, `lsof`) | `close()` 4, and 0 only after a collection; `close(true)` 0; a finalised statement then `close()` 0 |
 | P28 | A `content.db` that cannot be opened | a directory of that name, or a file nobody may read: the constructor throws `SQLITE_CANTOPEN`; a file that is not a database: the first query throws `SQLITE_NOTADB`. Opened outside `handle`, with `READ_SOURCE=fixtures`: `/` and `/health` are both 500 with Bun's developer page of about 51,200 characters |
 | P29 | Where an error's class and code are | no tables: `DrizzleQueryError` without a code, `cause` `SQLiteError` `SQLITE_ERROR`; refused settings: `ZodError`, no code, no cause; settings not JSON: `SyntaxError`, the same; a D1 call that rejects: `DrizzleQueryError`, `cause` `Error`, no code |
-| P30 | Sketch A's `handle` with the opener (its `handle` is real code; the opener stands in for `readOnlyContent`) | no tables, refused settings, not a database, a directory: `/` 500, `text/plain`, `no-store`, `/health` 200, one log line each: `SQLiteError SQLITE_ERROR`, `ZodError no code`, `SQLiteError SQLITE_NOTADB`, `SQLiteError SQLITE_CANTOPEN`; a D1 that rejects: `Error no code`; the directory with fixtures: `/` and `/health` 200 |
+| P30 | Sketch A's `handle` with the opener (its `handle` is real code; the opener stands in for `readOnlyContent`) | no tables, refused settings, not a database, a directory: `/` 500, `text/plain`, `no-store`, `/health` 200, one log line each: `SQLiteError SQLITE_ERROR`, `ZodError no code`, `SQLiteError SQLITE_NOTADB`, `SQLiteError SQLITE_CANTOPEN`; a D1 that rejects: `Error no code`; the directory with fixtures: `/` and `/health` 200. It looked at `/` and `/health` only: `/nope`, `/favicon.ico` and `/robots.txt` were 500 too (PR review), see P31 |
+| P31 | Sketch A after the PR review: a path with no language and no route answered before the layer is asked for | over a directory named `content.db`: `/`, `/zh/`, `/topic/x`, `/record`, `/zh/nope` and `/en/nope` 500, `/health` 200, `/nope`, `/favicon.ico` and `/robots.txt` 404 with the opener not called; the same 404s with no file and on a migrated database, where `/zh/nope` is 404 and `/en/nope` 302, as today. `bun test apps/web/src`: no snapshot changes; the one failure is the test that makes its own fixture site (`pages.test.ts`) |
+| P32 | A page's own bug, with failures of the reads told apart from it | over a readable database `TypeError: page bug` is thrown on, with no log line; before, it was logged as a database that cannot be read |
+| P33 | An `open()` that runs `PRAGMA schema_version` before it keeps the handle | a file that is not a database: 500, 500, and 200 once it is replaced, with no restart; a file with no tables: 500, and 200 on the same handle once its tables are made; a readable file replaced under a kept handle: `SQLITE_IOERR_VNODE` (macOS) until a restart |
 
 ## Use
 
@@ -365,7 +370,8 @@ export const CONTENT_FILE = "content.db";
 export interface ReadOnlyContent {
   /**
    * Opened read-only at the first call that finds the file; null while there
-   * is none. Throws when it cannot be opened, and tries again at the next call.
+   * is none. Throws when it cannot be opened or its first page cannot be read;
+   * it keeps no handle then, and tries again at the next call (P33).
    */
   open(): Database | null;
   /** `close(true)`: no file of the folder stays open, statements or not (P27). */
@@ -387,7 +393,10 @@ Worker the reverse (P12). The local path gains no Cloudflare code (C2).
 ```ts
 // apps/web/src/select.ts
 export interface SiteVars { READ_SOURCE?: string; FIXTURE_SET?: string; MODEL_DRIVER?: string }
-/** `db` is called only for a page of the database layer, inside `handle`'s try. */
+/**
+ * `db` is called inside `handle`'s try, for every path but `/health` and one
+ * with no language and no route; never with `READ_SOURCE=fixtures`.
+ */
 export interface SiteData { db: () => Database | null; clock: Clock }
 export function handle(request: Request, vars: SiteVars, data?: SiteData): Promise<Response>;
 // apps/web/src/core/site.ts, routes.ts
@@ -419,9 +428,17 @@ export interface RouteContext { /* as today */ fixtures: boolean }
   would show an old state as normal. `handle` answers it itself, as plain
   text with `no-store` and no detail, the same on both runtimes; locally
   Bun's own page would show the SQL (P24). It calls `data.db()` in the query
-  layer's callback, which `createSite` runs after `/health` and only for a
-  page, and never with `READ_SOURCE=fixtures`; so a file that cannot be
-  opened takes down pages of the database and nothing else (P28).
+  layer's callback, never with `READ_SOURCE=fixtures`. `createSite` runs the
+  callback after `/health`, and after one new line: a path that starts with
+  no language and matches no route is 404 at once. Such a path is its own
+  page path, so the answer is the one it gets today, with no statement sent.
+  What an unreadable database takes down is then every page and every path
+  that starts with a language (`/zh/nope` too, since which languages are
+  enabled is a setting); `/health`, `/nope`, `/favicon.ico`, `/robots.txt`
+  and all of fixtures mode answer as usual (P31).
+  Only what reading throws is answered this way: the opener, and the eleven
+  functions of `ReadQueries`, wrapped. A page's own bug is thrown on, as it
+  is over fixtures, with its stack (P32).
   It logs one line, `[site] cannot read the database: <class> <code>`, from
   the error's `cause` when that is an `Error`, else from the error itself
   (P29): the class is its `name`, the code its `code` when that is a string
@@ -483,7 +500,7 @@ export interface RouteContext { /* as today */ fixtures: boolean }
   list such as `mastodon`; the draft uses `forum`.
 - **#316** (`feat/144-edition-queries`, open) changes `editions.ts`,
   `waves.ts`, `checks.ts` and `world.ts`, and the `editionDays` setting, a
-  separate agreed change, will touch `SettingsSchema`, `editions.ts`, the
+  separate change (owner, 2026-12-01), will touch `SettingsSchema`, `editions.ts`, the
   `desk-settings.json` fixtures and `docs/settings.md`. Order: #316, then
   `editionDays`, then `site-settings`. It is not a dependency: whichever
   comes later rebases.
@@ -502,6 +519,17 @@ export interface RouteContext { /* as today */ fixtures: boolean }
   record in `spike-local.ts` moves the folder right after the last stop; on
   Linux and macOS it cannot fail (POSIX lets an open file move), so only
   Windows proves anything there, and P27's test proves the rest.
+- **A file replaced under a running site.** A handle whose first read failed
+  is not kept (P33). A good one is, so a readable file swapped for another
+  while the site runs fails until a restart. The pipeline holds the old file
+  in the same process, so a swap needs a restart anyway.
+- **The first deploy, and the first start after an upgrade.** A database with
+  finished runs and no source facts shows its run with the groups' ids as
+  names, no source in `sources()`, and `source(id)` null, until the next run
+  writes the list: up to `runIntervalMinutes` (60) when the current slot has
+  already run, locally too. It heals by itself. Deploying `sources-step`
+  before `wire-site`, with a run in between, avoids it; a merge alone does
+  neither.
 - **A long `siteName`.** The masthead's wordmark was one fixed name. The
   setting allows 60 characters; on a phone the wordmark is 38px on one line.
   `site-settings` adds a catalog state with 60 and checks it at 390 and 320.
@@ -592,6 +620,17 @@ right. They are fixed here after the round; nobody has challenged the fixes.
 | The dependency test planted only what must fail | it also plants what must pass, and `select.ts` |
 | `sources-step` said the seed's "no fetched text" test must change | it must not: it reads echoes, topics, summaries and predictions only |
 
+The pull request's review, round 1 (on 9fe77a5): two blocking, both right.
+
+| Point | Settled by |
+| --- | --- |
+| "Pages of the database and nothing else" was false: every path but `/health` asked for the layer | one line in `site.ts`, the words, and criteria for `/nope`, `/favicon.ico` and `/robots.txt` (P31) |
+| C8's source, "owner, #76", is not in #76 | the agent's proposal; a row, and question 3 |
+| The try swallowed page bugs | only what reading throws (P32) |
+| Finished runs and no source facts | a risk, with the order of deploys |
+| A kept handle whose first query failed | not kept (P33); a replaced good file is a risk |
+| `editionDays`: who agreed | owner, 2026-12-01 |
+
 ## Questions for the owner
 
 1. Three tables beside `source_groups` instead of columns on it? Recommended:
@@ -601,10 +640,12 @@ right. They are fixed here after the round; nobody has challenged the fixes.
 2. May a failed sources step fail the run? Recommended: yes, like every other
    step (section 3).
 3. The seven limits' defaults, `layer` as the role, the kept `off` page and
-   name of a group out of the list, the sync leaving `enabled` and
-   `minIntervalMinutes` alone, `mastodon` as a forum, and the corrected
+   name of a group out of the list, `enabled` and `minIntervalMinutes` being
+   the desk's (so the sync leaves them alone), `mastodon` as a forum, and the corrected
    counts: as listed in "Who decided what". Recommended: yes to each.
 4. When may production get `wire-site`? Its pages would link to six places
    with no route yet (P23). Recommended: merge it when ready, and approve the
    deploy that holds it once #132, #134, #135, #136 and #142 are in, or
-   earlier only with Access confirmed on `bd-web`'s `workers.dev` address.
+   earlier only with Access confirmed on `bd-web`'s `workers.dev` address;
+   and after a run with `sources-step` deployed, if ids for names must not
+   show for an hour.
