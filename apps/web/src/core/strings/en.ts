@@ -204,6 +204,7 @@ export const en = {
   "source.started": "Source where the story started",
   "source.later": "Source that picked it up later",
   "echoStack.label": "Echoes stacking into a wave, {layers} layers high",
+  // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "Tallest wave right now",
   "headline.kicker.formed": "Formed today, already the tallest",
   "headline.new": "New today.",

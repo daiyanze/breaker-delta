@@ -198,6 +198,7 @@ export const ja: Table = {
   "source.started": "話が始まった情報源",
   "source.later": "後から取り上げた情報源",
   "echoStack.label": "エコーが重なって波に、{layers} 層の高さ",
+  // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "いまいちばん高い波",
   "headline.kicker.formed": "きょうできて、もういちばん高い",
   "headline.new": "きょうできた波。",

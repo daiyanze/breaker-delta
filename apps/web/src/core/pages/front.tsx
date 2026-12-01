@@ -196,6 +196,10 @@ function lead(row: RankRow, tiers: Tiers): HeadlineLead {
   const s = story(row, tiers);
   return {
     ...s,
+    // NOTE: an older edition (`/edition/<slot>`) also says "Tallest wave right
+    // now", though its "now" is past. Accepted for now by the owner,
+    // 2026-12-02 (#116), and meant to be easy to change: give older editions
+    // a string of their own here, in all three languages.
     kicker: t(s.formedToday ? "headline.kicker.formed" : "headline.kicker.tallest"),
     stackLabel: t("echoStack.label", { layers: echoStackLayers(row.height) }),
     trend: row.trend,

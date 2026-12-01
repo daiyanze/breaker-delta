@@ -188,6 +188,7 @@ export const zh: Table = {
   "source.started": "故事开始的来源",
   "source.later": "后来跟进的来源",
   "echoStack.label": "回波叠成浪，高 {layers} 层",
+  // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "此刻最高的浪",
   "headline.kicker.formed": "今天新成，已是最高",
   "headline.new": "今天新成。",
