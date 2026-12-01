@@ -290,6 +290,15 @@ export async function writeWorld(database: Database, world: World = {}): Promise
   line("again", at(15, 4), () => 40, 2);
   line("draft", at(19, 3), () => 30, 2);
   line("next", slotStart(RUNNING), () => 200, 2);
+  // Not a wave yet a day before the board: no base for a 24-hour change.
+  points.push({
+    slot: "20261118T0400",
+    topicId: "draft",
+    state: "echo",
+    height: 3,
+    sourceCount: 1,
+    echoCount: 1,
+  });
   // Not a wave yet in the run before it formed.
   points.push({
     slot: "20261118T2300",

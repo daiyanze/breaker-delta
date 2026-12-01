@@ -8,6 +8,7 @@
  */
 import { deepStrictEqual as equal, ok } from "node:assert";
 import type { ReadQueries, ShareCardKey, TopicPage } from "@bd/contracts";
+import { slotStart } from "@bd/core";
 import { drizzleOver, echoes } from "@bd/db";
 import { readContractChecks } from "@bd/fixtures/contract";
 import type { Database } from "@bd/ports";
@@ -297,6 +298,8 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const list = await layer(db).editionList();
     const grid = list?.slots.filter((s) => s.status !== "printed") ?? [];
     ok(grid.some((s) => s.slot === "20261119T0645" && s.label === "06:45"));
+    const start = (slot: string) => slotStart(slot) / 60_000;
+    equal(list?.slots.filter((s) => start(s.slot) % 45 === 0).length, (24 * 60) / 45);
     // Runs that finished at another interval keep their slot.
     ok(list?.slots.some((s) => s.slot === BOARD && s.status === "printed"));
     const slots = list?.slots.map((s) => s.slot) ?? [];
