@@ -189,7 +189,7 @@ issues:
   - id: wire-site
     title: The site reads the content database, locally and on Cloudflare
     milestone: M3 Site
-    depends_on: [db-adapters, sources-step, site-sources]
+    depends_on: [db-adapters, sources-step, site-sources, "#137"]
     what: |
       ADR 0021, section 7. `handle` takes an opener of what the adapter has to
       read, and calls it for every path but `/health` and one with no language
