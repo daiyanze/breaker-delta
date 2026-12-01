@@ -190,6 +190,22 @@ describe("readOnlyContent", () => {
     },
   );
 
+  // Probe P3: Apple's SQLite throws here, SQLite 3.53 reads.
+  test("a WAL file no process has open: read, or a throw that leaves no file open", async () => {
+    const other = await writerProcess();
+    copyFileSync(path, join(dir, "copy"));
+    await other.stop();
+    for (const name of readdirSync(dir)) if (name.startsWith(CONTENT_FILE)) rmSync(join(dir, name));
+    copyFileSync(join(dir, "copy"), path);
+    const error = openError();
+    if (error) expect(error.code).toBe("SQLITE_CANTOPEN");
+    if (error && process.platform !== "win32") expect(openFiles()).toEqual([]);
+    const w = new SQLite(path);
+    writers.push(w);
+    w.query("SELECT COUNT(*) FROM sqlite_schema").get();
+    expect(await opened().first("SELECT 1 AS one")).toEqual({ one: 1 });
+  });
+
   /** A file that is a database, made elsewhere and put in `content.db`'s place. */
   function replaceWithDatabase() {
     const elsewhere = mkdtempSync(join(tmpdir(), "bd-content-new-"));
