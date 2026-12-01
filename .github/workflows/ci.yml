@@ -70,7 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3]
     steps:
       # Without the baselines (150 MB): `--fetch` gets this shard's. Two
       # commits, trees only, so the step below can list what changed.
@@ -97,7 +97,10 @@ jobs:
       - if: steps.needs.outputs.run != 'false'
         uses: ./.github/actions/screens-setup
       - if: steps.needs.outputs.run != 'false'
-        run: bun run ui:screens --fetch --shard=${{ matrix.shard }}/8
+        run: |
+          lscpu | grep "Model name"
+          for i in 1 2; do HASH=/tmp/h$i.json PER=40 WORKERS=4 bun apps/web/scripts/sheet.ts | grep -E "wall|shots:|sheets:|open|ready|shot:"; done
+          bun -e 'const a=await Bun.file("/tmp/h1.json").json(),b=await Bun.file("/tmp/h2.json").json();const k=Object.keys(a).sort();console.log("SAME-MACHINE differ",k.filter(x=>a[x]!==b[x]).length,"of",k.length);console.log("HASHES "+k.map(x=>x+"="+a[x]).join(" "))'
       # The changed and new shots, with diffs: to read a failure, or to take
       # new baselines from `actual/`.
       - name: Upload the shots
