@@ -6,9 +6,11 @@ import {
   DeskMailSchema,
   DeskSettingsSchema,
   EchoesSchema,
+  EDITION_DAYS_MAX,
   EditionListSchema,
   EditionSchema,
   type Language,
+  type ReadQueries,
   ScanLogSchema,
   SearchResultSchema,
   ShareCardDataSchema,
@@ -127,6 +129,65 @@ describe("the sea state rule", () => {
   });
 });
 
+describe("the days an edition is offered on (editionDays)", () => {
+  const base = createFixtureReadQueries("busy");
+  const probes = fixtureProbes("busy");
+  const parse = async (q: ReadQueries, name: string, editionDays = probes.editionDays) => {
+    const checks = readContractChecks(q, { ...probes, editionDays });
+    const check = checks.find((c) => c.name === name);
+    if (check === undefined) throw new Error(`no check ${name}`);
+    return check.schema.parse(await check.run());
+  };
+
+  test("a list holds one day to the setting's maximum", async () => {
+    const list = await base.editionList();
+    const day = list?.days[0];
+    for (const [count, ok] of [
+      [0, false],
+      [1, true],
+      [EDITION_DAYS_MAX, true],
+      [EDITION_DAYS_MAX + 1, false],
+    ] as const) {
+      const days = Array.from({ length: count }, () => day);
+      expect(EditionListSchema.safeParse({ ...list, days }).success).toBe(ok);
+    }
+  });
+
+  test("a list of another length than the layer's setting fails its checks", async () => {
+    for (const name of ["editionList()", `editionList(${probes.days[0]})`]) {
+      await parse(base, name);
+      for (const days of [probes.editionDays - 1, probes.editionDays + 1]) {
+        await expect(parse(base, name, days)).rejects.toThrow("not the editionDays setting");
+      }
+    }
+  });
+
+  test("a latest edition older than every day the list offers fails its check", async () => {
+    const name = "edition() is not older than the offered days";
+    const plain = await base.edition();
+    if (plain === null) throw new Error("busy has an edition");
+    // The list's oldest day is 13 November in Tokyo.
+    const latest = (startsAt: string): ReadQueries => ({
+      ...base,
+      edition: async () => ({ ...plain, startsAt }),
+    });
+    await parse(latest("2026-11-13T00:00:00+09:00"), name);
+    await parse(latest("2026-11-12T15:00:00Z"), name);
+    for (const { day } of (await base.editionList())?.days ?? []) {
+      await parse(latest(`${day}T12:00:00+09:00`), name);
+    }
+    // Dated ahead of the site's today, 19 November: not older.
+    await parse(latest("2026-11-20T00:00:00+09:00"), name);
+    for (const old of ["2026-11-12T23:59:00+09:00", "2026-11-13T00:00:00+10:00"]) {
+      await expect(parse(latest(old), name)).rejects.toThrow("older than the days");
+    }
+    await parse({ ...base, edition: async () => null }, name);
+    await expect(parse({ ...base, editionList: async () => null }, name)).rejects.toThrow(
+      "older than the days",
+    );
+  });
+});
+
 describe("the cases from issue #162 each have a fixture", () => {
   const busy = RAW_SETS.busy;
   const quiet = RAW_SETS.quiet;
@@ -154,6 +215,10 @@ describe("the cases from issue #162 each have a fixture", () => {
 
   test("a run interval that is not 60 minutes", () => {
     expect(quiet.siteMeta.runIntervalMinutes).not.toBe(60);
+  });
+
+  test("an edition window that is not 7 days", () => {
+    expect(fixtureProbes("quiet").editionDays).not.toBe(7);
   });
 
   test("one enabled language only", () => {

@@ -32,20 +32,19 @@ export function seaState(formedToday: number): Edition["seaState"] {
 export const nextSlotStart = (now: number, intervalMinutes: number) =>
   slotStart(slotId(now, intervalMinutes)) + intervalMinutes * 60_000;
 
-/**
- * How many days back an edition is offered, today included: the number the
- * read contract fixes (`EditionList.days`, ADR 0015), so not a setting. A
- * limit on what the site offers; older runs stay stored (#144).
- */
-const OFFERED_DAYS = 7;
 /** Bars on a small paper: the number the read contract fixes (`EditionSlot.top`). */
 const BARS = 3;
 
-/** The offered days by the site's calendar, newest first. */
-const offeredDays = (now: number, timeZone: string): string[] => {
-  const today = dayOf(now, timeZone);
-  return Array.from({ length: OFFERED_DAYS }, (_, i) => addDays(today, -i));
-};
+/**
+ * The days whose editions are offered by the site's calendar, newest first:
+ * the `editionDays` setting's number of them, today included (ADR 0015). A
+ * limit on what the site offers; older runs stay stored (#144).
+ */
+async function offeredDays(ctx: QueryContext): Promise<string[]> {
+  const { timeZone, editionDays } = await ctx.settings();
+  const today = dayOf(ctx.now, timeZone);
+  return Array.from({ length: editionDays }, (_, i) => addDays(today, -i));
+}
 
 /** The runs of the slots in [from, to), in order, finished or not. */
 async function runsIn(ctx: QueryContext, from: number, to: number) {
@@ -105,8 +104,8 @@ async function supersededAt(ctx: QueryContext, slot: string): Promise<number> {
 /**
  * One run's edition. A slot id is its date and its time (`editionList` gives
  * a day's). Only a finished run of the offered days is one: null, "not
- * found", for any other slot. With no slot it is the latest, however old:
- * the contract's null there is "before the first run".
+ * found", for any other slot. With no slot it is the latest finished run,
+ * null before the first and when that is older than the offered days.
  */
 export async function edition(
   ctx: QueryContext,
@@ -124,7 +123,10 @@ export async function edition(
   const { timeZone } = await ctx.settings();
   const at = slotStart(slot);
   const today = dayOf(at, timeZone);
-  if (opts.slot !== undefined && !offeredDays(ctx.now, timeZone).includes(today)) return null;
+  const offered = await offeredDays(ctx);
+  // A run dated ahead of the site's today is on no offered day, but not older.
+  const older = offered.every((day) => today < day);
+  if (older || (opts.slot !== undefined && !offered.includes(today))) return null;
   const time = (ms: number) => instant(ms, timeZone);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
@@ -260,7 +262,7 @@ export async function editionList(
 ): Promise<EditionList | null> {
   const { timeZone, runIntervalMinutes } = await ctx.settings();
   const today = dayOf(ctx.now, timeZone);
-  const days = offeredDays(ctx.now, timeZone);
+  const days = await offeredDays(ctx);
   const day = opts.day ?? today;
   if (!days.includes(day)) return null;
 
