@@ -10,7 +10,7 @@ import { and, desc, eq, type SQL, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { correctionNotes } from "./summaries.ts";
 import { clockOf, instant } from "./time.ts";
-import { survivors, topicRef, wavesAt } from "./waves.ts";
+import { latestVersion, survivors, topicRef, wavesAt, withdrawn, withheld } from "./waves.ts";
 import { say } from "./words.ts";
 
 /** The desk's types; the others are a run's and wait for the board. */
@@ -74,10 +74,12 @@ export async function changes(
       outcome: verdicts.outcome,
       version: summaries.version,
       sources: wavePoints.sourceCount,
-      // The correction's own summary, whatever the event points at.
-      withdrawn: sql<number>`EXISTS (SELECT 1 FROM ${corrections} c JOIN ${corrections} w
-        ON w.summary_id = c.summary_id AND w.kind = 'withdrawal'
-        WHERE c.id = events.correction_id)`,
+      // The correction's own summary, whatever the event points at: a
+      // withdrawn version, or a latest one that is withheld.
+      withheld: sql<number>`EXISTS (SELECT 1 FROM ${corrections} f
+        JOIN ${summaries} ON summaries.id = f.summary_id
+        WHERE f.id = events.correction_id AND (${withdrawn}
+          OR (${latestVersion(board)} AND ${withheld(board)})))`,
     })
     .from(events)
     .leftJoin(verdicts, eq(verdicts.id, events.verdictId))
@@ -121,8 +123,8 @@ export async function changes(
         return say("change.went_flat", languages);
       case "corrected":
         // A correction may quote the version it corrects: once that version
-        // is withdrawn, only code's line is left.
-        return r.correctionId === null || r.withdrawn
+        // is withheld, only code's line is left.
+        return r.correctionId === null || r.withheld
           ? say("change.corrected", languages)
           : notes(r.correctionId, "change.corrected");
       case "withdrawn":

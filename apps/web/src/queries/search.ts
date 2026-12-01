@@ -16,7 +16,7 @@ import { type EchoRow, echoItems, echoRows } from "./echoes.ts";
 import { testsAt } from "./record.ts";
 import { sourcesWhere } from "./sources.ts";
 import { addDays, dayOf, dayRange, instant } from "./time.ts";
-import { latestVersion, peaksOf, topicRef, type Wave, wavesAt, withdrawn } from "./waves.ts";
+import { latestVersion, peaksOf, topicRef, type Wave, wavesAt, withheld } from "./waves.ts";
 
 type Match = SearchResult["waves"][number]["matches"][number];
 
@@ -86,7 +86,7 @@ async function waveMatches(ctx: QueryContext, slot: string, needle: string, part
         isNull(topics.mergedInto),
         isNotNull(topics.formedAt),
         latestVersion(slot),
-        sql`NOT ${withdrawn}`,
+        sql`NOT ${withheld(slot)}`,
         sql`${summaryTexts.lang} IN ${among(languages)}`,
         or(has(sql`${summaryTexts.title}`), has(sql`${summaryTexts.body}`)),
       ),

@@ -2,15 +2,21 @@
  * Editions: one finished run's time slot read back from `runs` and
  * `wave_points` (ADR 0015). Nothing here assumes a 60-minute interval.
  */
-import type { Edition, EditionList, RankRow, SiteMeta } from "@bd/contracts";
+import {
+  type Edition,
+  type EditionList,
+  type RankRow,
+  SettingsSchema,
+  type SiteMeta,
+} from "@bd/contracts";
 import { slotId, slotStart } from "@bd/core";
-import { events, runs, wavePoints } from "@bd/db";
+import { events, runs, settingsHistory, wavePoints } from "@bd/db";
 import { and, asc, eq, gt, gte, lt, lte, sql } from "drizzle-orm";
 import { among, DAY_MS, type QueryContext } from "./context.ts";
 import { classifieds } from "./echoes.ts";
 import { stubs } from "./record.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
-import { peaksOf, type Wave, wavesAt } from "./waves.ts";
+import { hasEchoes, peaksOf, type Wave, wavesAt } from "./waves.ts";
 
 /**
  * The sea state of a run: the design's rule (`design/system/README.md`,
@@ -159,17 +165,18 @@ export async function edition(
   };
 }
 
-/** The waves up at each of `slots`: how many, and the three tallest. */
+/** The waves up at each of `slots`, by `edition`'s rule: how many, and the three tallest. */
 async function barsOf(ctx: QueryContext, slots: readonly string[], day: string) {
   const { timeZone } = await ctx.settings();
   type Row = [string, number, number | null, number];
   const rows = await ctx.db.values<Row>(sql`
     SELECT slot, height, formed_at, total FROM (
-      SELECT w.slot, w.height, t.formed_at,
-        count(*) OVER (PARTITION BY w.slot) AS total,
-        row_number() OVER (PARTITION BY w.slot ORDER BY w.rank, w.topic_id) AS n
-      FROM wave_points w JOIN topics t ON t.id = w.topic_id
-      WHERE w.slot IN ${among(slots)} AND w.state = 'up'
+      SELECT wave_points.slot, height, t.formed_at,
+        count(*) OVER (PARTITION BY wave_points.slot) AS total,
+        row_number() OVER (PARTITION BY wave_points.slot ORDER BY rank, topic_id) AS n
+      FROM wave_points JOIN topics t ON t.id = wave_points.topic_id
+      WHERE wave_points.slot IN ${among(slots)} AND wave_points.state = 'up'
+        AND t.formed_at IS NOT NULL AND ${hasEchoes}
     ) WHERE n <= 3 ORDER BY slot, n`);
   const out = new Map<
     string,
@@ -182,6 +189,43 @@ async function barsOf(ctx: QueryContext, slots: readonly string[], day: string) 
     out.set(slot, bars);
   }
   return out;
+}
+
+/**
+ * The slots the site had in [from, to): those of each interval while it was
+ * the setting. Every settings change is in `settings_history` (#19), and a
+ * tick takes its slot from the settings as they are then, so a shorter or
+ * longer interval does not rewrite the slots before it. Before the first
+ * stored change, and with none, the earliest known interval holds.
+ */
+async function slotsIn(ctx: QueryContext, from: number, to: number): Promise<string[]> {
+  const current = (await ctx.settings()).runIntervalMinutes;
+  const rows = await ctx.db
+    .select({
+      at: settingsHistory.changedAt,
+      interval: sql<unknown>`json_extract(${settingsHistory.json}, '$.runIntervalMinutes')`,
+    })
+    .from(settingsHistory)
+    .where(lt(settingsHistory.changedAt, to))
+    .orderBy(asc(settingsHistory.changedAt), asc(settingsHistory.id));
+  // A row written before the key existed had its default; one whose value
+  // the schema no longer takes says nothing, so the interval before it holds.
+  const stored = rows.flatMap(({ at, interval }) => {
+    const read = SettingsSchema.shape.runIntervalMinutes.safeParse(interval ?? undefined);
+    return read.success ? [{ at, interval: read.data }] : [];
+  });
+  const out = new Set<string>();
+  const periods = stored.length > 0 ? stored : [{ at: from, interval: current }];
+  for (const [i, { at, interval }] of periods.entries()) {
+    const step = interval * 60_000;
+    const begin = i === 0 ? from : Math.max(from, at);
+    const end = Math.min(to, periods[i + 1]?.at ?? to);
+    // The slot `begin` falls in counts: a tick then would have run it.
+    for (let ms = Math.floor(begin / step) * step; ms < end; ms += step) {
+      if (ms >= from) out.add(slotId(ms, interval));
+    }
+  }
+  return [...out];
 }
 
 /** Today when `day` is omitted. Null for a day outside the 7 the contract lists. */
@@ -211,13 +255,11 @@ export async function editionList(
     .where(and(eq(runs.slot, nowSlot), eq(runs.status, "failed")))
     .get();
 
-  // Every slot of the interval in the day, and every run that finished in it
-  // at another interval, from the site's first run on.
+  // Every slot of the day, and every run that finished in it on none of
+  // them, from the site's first run on.
   const range = dayRange(day, timeZone);
-  const step = runIntervalMinutes * 60_000;
   const slots = new Set(done.filter((s) => dayOf(slotStart(s), timeZone) === day));
-  for (let at = Math.ceil(range.from / step) * step; at < range.to; at += step) {
-    const slot = slotId(at, runIntervalMinutes);
+  for (const slot of await slotsIn(ctx, range.from, range.to)) {
     if (slot >= oldest) slots.add(slot);
   }
   const printed = new Set(done);
@@ -228,7 +270,9 @@ export async function editionList(
   );
   const status = (slot: string) => {
     if (printed.has(slot)) return "printed" as const;
-    if (slot > nowSlot || (slot === nowSlot && failed === undefined)) return "upcoming" as const;
+    // By the clock: a slot of an earlier interval can start after `nowSlot`.
+    if (slotStart(slot) > ctx.now || (slot === nowSlot && failed === undefined))
+      return "upcoming" as const;
     return "missed" as const;
   };
   return {

@@ -6,7 +6,15 @@
  */
 import type { LocalizedText, OriginalText, TopicRef } from "@bd/contracts";
 import { change24h, slotId, slotStart } from "@bd/core";
-import { corrections, summaries, summaryTexts, topics, wavePoints } from "@bd/db";
+import {
+  corrections,
+  echoes,
+  summaries,
+  summaryEvidence,
+  summaryTexts,
+  topics,
+  wavePoints,
+} from "@bd/db";
 import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 import { among, DAY_MS, inSite, type QueryContext } from "./context.ts";
 
@@ -31,9 +39,22 @@ export interface Wave extends Names {
   wentFlatAt: number | null;
 }
 
-/** Whether a summary has been withdrawn; `s` is the outer summaries row. */
+/** Whether a summary has been withdrawn; `summaries` is the outer row. */
 export const withdrawn = sql<number>`EXISTS (SELECT 1 FROM ${corrections} w
   WHERE w.summary_id = summaries.id AND w.kind = 'withdrawal')`;
+
+/**
+ * Whether none of a summary's words may be shown, as of `slot`; `summaries`
+ * is the outer row. It was withdrawn, or it cites no echo its topic still
+ * has: an edit moved them all away, so it rests on nothing (invariant 2). A
+ * topic that was merged away is not judged by the second rule: it has no
+ * page, and its echoes went with the merge.
+ */
+export const withheld = (slot: string) => sql<number>`(${withdrawn}
+  OR (EXISTS (SELECT 1 FROM ${topics} h WHERE h.id = summaries.topic_id AND h.merged_into IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM ${summaryEvidence} v JOIN ${echoes} c ON c.id = v.echo_id
+      WHERE v.summary_id = summaries.id AND c.topic_id = summaries.topic_id
+        AND c.first_slot <= ${slot})))`;
 
 /** The summaries row is its topic's latest published version as of `slot`. */
 export const latestVersion = (slot: string) => sql`summaries.status = 'published'
@@ -65,7 +86,7 @@ async function sourceHeadlines(ctx: QueryContext, slot: string, ids: readonly st
   return new Map(rows.map(([id, lang, text]): [string, OriginalText] => [id, { lang, text }]));
 }
 
-/** The latest version's titles per topic; none when that version was withdrawn (#311, #312). */
+/** The latest version's titles per topic; none when that version is withheld (#311, #312). */
 async function headlines(ctx: QueryContext, slot: string, ids: readonly string[]) {
   const { languages } = await ctx.settings();
   const rows = await ctx.db
@@ -73,14 +94,14 @@ async function headlines(ctx: QueryContext, slot: string, ids: readonly string[]
       topicId: summaries.topicId,
       lang: summaryTexts.lang,
       text: summaryTexts.title,
-      withdrawn,
+      withheld: withheld(slot),
     })
     .from(summaries)
     .innerJoin(summaryTexts, eq(summaryTexts.summaryId, summaries.id))
     .where(and(sql`${summaries.topicId} IN ${among(ids)}`, latestVersion(slot)));
   const byTopic = new Map<string, { lang: string; text: string }[]>();
-  for (const { topicId, lang, text, withdrawn } of rows) {
-    if (withdrawn) continue;
+  for (const { topicId, lang, text, withheld } of rows) {
+    if (withheld) continue;
     byTopic.set(topicId, [...(byTopic.get(topicId) ?? []), { lang, text }]);
   }
   return new Map([...byTopic].map(([id, texts]) => [id, inSite(texts, languages)]));
@@ -105,6 +126,13 @@ export async function namesOf(
     ]),
   );
 }
+
+/**
+ * A wave at a run has at least one echo, so one source: the contract's
+ * counts are positive. The compute step keeps a wave up after edits moved
+ * all its echoes away, with counts of 0, until it is calm.
+ */
+export const hasEchoes = sql`wave_points.source_count > 0 AND wave_points.echo_count > 0`;
 
 /**
  * The waves as of `slot`. `up`: every wave that was up at that run, by rank.
@@ -146,7 +174,7 @@ export async function wavesAt(
           : sql`topics.id IN ${among(which)} AND wave_points.state <> 'echo'
               AND wave_points.slot = (SELECT MAX(p.slot) FROM wave_points p
                 WHERE p.topic_id = topics.id AND p.slot <= ${slot})`,
-        sql`wave_points.source_count > 0 AND wave_points.echo_count > 0`,
+        hasEchoes,
       ),
     )
     .orderBy(...(which === "up" ? [asc(wavePoints.rank)] : []), asc(topics.id));

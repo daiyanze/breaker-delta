@@ -9,10 +9,21 @@
 import { deepStrictEqual as equal, ok } from "node:assert";
 import type { ReadQueries, ShareCardKey, TopicPage } from "@bd/contracts";
 import { slotStart } from "@bd/core";
-import { drizzleOver, echoes } from "@bd/db";
+import {
+  corrections,
+  correctionTexts,
+  type Db,
+  drizzleOver,
+  echoes,
+  events,
+  runs,
+  settingsHistory,
+  topics,
+  wavePoints,
+} from "@bd/db";
 import { readContractChecks } from "@bd/fixtures/contract";
 import type { Database } from "@bd/ports";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { createDatabaseReadQueries, type SiteFacts } from "../src/queries/index.ts";
 import {
   at,
@@ -52,6 +63,22 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     if (found?.kind !== "topic") throw new Error(`no topic ${slug}`);
     return found.topic;
   };
+
+  /** A world of its own, changed by `edit`. */
+  const changed = async (
+    edit: (db: Db) => Promise<unknown>,
+    settings?: Record<string, unknown>,
+  ): Promise<ReadQueries> => {
+    const db = await open();
+    await writeWorld(db, settings === undefined ? {} : { settings });
+    await edit(drizzleOver(db));
+    return layer(db);
+  };
+  const merge = (db: Db, from: string, into: string) =>
+    db
+      .update(topics)
+      .set({ mergedInto: into, mergedAt: at(19, 6, 1) })
+      .where(eq(topics.id, from));
 
   const checks: QueryCheck[] = [];
   const check = (name: string, run: () => Promise<void>) => checks.push({ name, run });
@@ -312,6 +339,140 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     ok((list?.slots.length ?? 0) > 0 && list?.slots.every((s) => s.status === "upcoming"));
   });
 
+  check("edition and editionList count the same waves: none without an echo", async () => {
+    // What the compute step writes for a wave whose echoes all moved away.
+    const q = await changed((db) =>
+      db
+        .update(wavePoints)
+        .set({ sourceCount: 0, echoCount: 0 })
+        .where(and(eq(wavePoints.slot, BOARD), eq(wavePoints.topicId, "fall"))),
+    );
+    const e = await q.edition();
+    const slot = (await q.editionList())?.slots.find((s) => s.slot === BOARD);
+    equal([e?.waveCount, e?.ranking.length, slot?.waveCount], [5, 5, 5]);
+    equal(
+      e?.ranking.map((r) => r.slug),
+      ["rise-slug", "today-slug", "gone-slug", "again-slug", "draft-slug"],
+    );
+    equal(
+      slot?.top.map((t) => t.height),
+      e?.ranking.slice(0, 3).map((r) => r.height),
+    );
+  });
+
+  check("classifieds: a wave's echo is never one, nor is a later run's echo counted", async () => {
+    // After a split, every echo of a wave that is up comes from one group.
+    const split = await changed((db) =>
+      db.update(echoes).set({ groupId: "labs_c" }).where(eq(echoes.id, "d2")),
+    );
+    equal((await split.edition())?.classifieds.total, 3);
+    // The running run found its second source: at the board it had one.
+    const limits = { ...SITE.limits, classifieds: 10 };
+    const db = await open();
+    await writeWorld(db);
+    const write = drizzleOver(db);
+    await write.update(echoes).set({ topicId: "pair" }).where(eq(echoes.id, "n2"));
+    await write.update(echoes).set({ topicId: null }).where(eq(echoes.id, "p2"));
+    const e = await layer(db, NOW, { ...SITE, limits }).edition();
+    ok(e?.classifieds.items.some((i) => i.id === "p1"));
+  });
+
+  check("editionList: the current slot's failed run is missed, not to come", async () => {
+    const q = await changed((db) =>
+      db.update(runs).set({ status: "failed" }).where(eq(runs.slot, RUNNING)),
+    );
+    const list = await q.editionList();
+    equal(list?.slots.find((s) => s.slot === RUNNING)?.status, "missed");
+  });
+
+  check("editionList: a changed interval leaves the slots before it as they were", async () => {
+    const zone = { timeZone: "Asia/Tokyo" };
+    const history = (minutes: number, changedAt: number) => (db: Db) =>
+      db
+        .insert(settingsHistory)
+        .values({ json: JSON.stringify({ ...zone, runIntervalMinutes: minutes }), changedAt });
+    // Hourly until 15:05, every 15 minutes since.
+    const shorter = await (
+      await changed(
+        async (db) => {
+          await db.delete(settingsHistory);
+          await history(60, at(18, 2))(db);
+          await history(15, at(19, 6, 5))(db);
+        },
+        { ...zone, runIntervalMinutes: 15 },
+      )
+    ).editionList();
+    equal(
+      shorter?.slots.filter((s) => s.status === "missed").map((s) => s.slot),
+      [SKIPPED, FAILED],
+    );
+    equal(
+      shorter?.slots
+        .filter((s) => s.slot >= BOARD)
+        .slice(0, 4)
+        .map((s) => [s.slot, s.status]),
+      [
+        [BOARD, "printed"],
+        [RUNNING, "upcoming"],
+        ["20261119T0615", "upcoming"],
+        ["20261119T0630", "upcoming"],
+      ],
+    );
+    equal(shorter?.slots.length, 15 + 9 * 4);
+    // Every 15 minutes until 14:20, hourly since: 14:15 did not run, and is not to come.
+    const longer = await (
+      await changed(
+        async (db) => {
+          await db.delete(settingsHistory);
+          await history(15, at(18, 2))(db);
+          await history(60, at(19, 5, 20))(db);
+        },
+        { ...zone, runIntervalMinutes: 60 },
+      )
+    ).editionList();
+    equal(
+      longer?.slots
+        .filter((s) => s.slot >= BOARD)
+        .slice(0, 4)
+        .map((s) => [s.slot, s.status]),
+      [
+        [BOARD, "printed"],
+        ["20261119T0515", "missed"],
+        [RUNNING, "upcoming"],
+        ["20261119T0700", "upcoming"],
+      ],
+    );
+  });
+
+  check("editionList: a past slot of a shorter interval is missed, not to come", async () => {
+    const zone = { timeZone: "Asia/Tokyo" };
+    const db = await open();
+    await writeWorld(db, { settings: { ...zone, runIntervalMinutes: 60 } });
+    const write = drizzleOver(db);
+    await write.delete(settingsHistory);
+    for (const [runIntervalMinutes, changedAt] of [
+      [15, at(18, 2)],
+      [60, at(19, 6, 35)],
+    ] as const) {
+      const json = JSON.stringify({ ...zone, runIntervalMinutes });
+      await write.insert(settingsHistory).values({ json, changedAt });
+    }
+    // 15:40: the current hour's slot is 15:00, and 15:15 and 15:30 are over.
+    const list = await layer(db, at(19, 6, 40)).editionList();
+    equal(
+      list?.slots
+        .filter((s) => s.slot >= RUNNING)
+        .slice(0, 4)
+        .map((s) => [s.slot, s.status]),
+      [
+        [RUNNING, "upcoming"],
+        ["20261119T0615", "missed"],
+        ["20261119T0630", "missed"],
+        ["20261119T0700", "upcoming"],
+      ],
+    );
+  });
+
   // ---------------------------------------------------------------- changes
 
   check("changes: newest run first, and a run still going adds only the desk's", async () => {
@@ -381,6 +542,17 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       ["20261118T1100", "20261118T1000", "20261118T0900"],
       ["20261118T0500", "20261118T0400", "20261118T0300"],
     ]);
+  });
+
+  check("changes: a run with more changes than feedLimit is still one whole page", async () => {
+    const db = await open();
+    await writeWorld(db, { settings: { feedLimit: 1, timeZone: "Asia/Tokyo" } });
+    const page = await layer(db).changes();
+    equal(
+      page.runs.map((r) => [r.slot, r.changes.length]),
+      [[RUNNING, 2]],
+    );
+    equal(page.nextBefore, RUNNING);
   });
 
   // ----------------------------------------------------------------- topics
@@ -605,6 +777,109 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     ok(record.ledger.some((row) => row.slug === "flat-slug"));
   });
 
+  check("a withheld summary's words are nowhere: title, body, search or correction", async () => {
+    const withCorrection = async (db: Db) => {
+      const id = "fix-flat";
+      await db
+        .insert(corrections)
+        .values({ id, summaryId: "flat-1", kind: "correction", editor: "ed", at: at(18, 12) });
+      await db
+        .insert(correctionTexts)
+        .values({ correctionId: id, lang: "en", text: "Quiet words was wrong." });
+      await db.insert(events).values({
+        type: "corrected",
+        topicId: "flat",
+        slot: "20261118T1200",
+        at: at(18, 12),
+        correctionId: id,
+      });
+    };
+    const everywhere = async (q: ReadQueries) =>
+      JSON.stringify([
+        await topicOf(q, "flat-slug"),
+        await q.edition(),
+        await q.edition({ slot: "20261118T1400" }),
+        await q.changes(),
+        await q.trackRecord(),
+        await q.search("quiet words"),
+        await q.source("labs_c"),
+        await q.shareCard({ kind: "topic", slug: "flat-slug", lang: "en" }),
+      ]);
+    // With its echoes in place all of it is shown: the check can see a leak.
+    const before = await changed(withCorrection);
+    equal((await before.search("quiet words")).counts.waves, 1);
+    for (const words of ["Quiet words title", "Quiet words body", "Quiet words was wrong"]) {
+      ok((await everywhere(before)).includes(words), `${words} is not shown before`);
+    }
+    equal((await topicOf(before, "flat-slug")).corrections.length, 1);
+
+    const after = await changed(async (db) => {
+      await withCorrection(db);
+      await db.update(echoes).set({ topicId: "pair" }).where(eq(echoes.topicId, "flat"));
+    });
+    ok(!(await everywhere(after)).includes("Quiet words"));
+    const t = await topicOf(after, "flat-slug");
+    equal([t.headlines, t.corrections], [[], []]);
+    equal(
+      t.earlierVersions.map((v) => [v.version, v.corrections]),
+      [[1, 0]],
+    );
+    for (const query of ["quiet words body", "quiet words title", "本文", "題"]) {
+      ok(!(await after.search(query)).waves.some((w) => w.slug === "flat-slug"));
+    }
+    const { runs: feed } = await after.changes({ types: ["corrected"] });
+    const line = feed.find((r) => r.slot === "20261118T1200")?.changes[0]?.detail[0]?.text;
+    equal(line, "The summary was corrected.");
+
+    // One cited echo left is enough; the others are no longer cited.
+    const half = await changed((db) =>
+      db.update(echoes).set({ topicId: "pair" }).where(eq(echoes.id, "l1")),
+    );
+    const kept = await topicOf(half, "flat-slug");
+    equal(kept.summary.status === "published" && kept.summary.evidenceEchoIds, ["l2"]);
+    equal(kept.headlines[0]?.text, "Quiet words title");
+    equal((await half.search("quiet words body")).counts.waves, 1);
+  });
+
+  check("a merged topic's own words stay: its echoes went with the merge", async () => {
+    const record = await (await read()).trackRecord();
+    equal(record.ledger[0]?.headlines[0]?.text, "Merged words title");
+  });
+
+  check("topic: related leaves out a topic merged since the run", async () => {
+    const q = await changed((db) => merge(db, "rise", "today"));
+    equal(await q.topic("rise-slug"), { kind: "redirect", to: "today-slug" });
+    for (const slug of ["today-slug", "draft-slug"]) {
+      const t = await topicOf(q, slug);
+      ok(!t.related.some((r) => r.slug === "rise-slug"), `${slug} lists rise-slug`);
+    }
+    equal(
+      (await topicOf(q, "today-slug")).related.map((r) => r.slug),
+      ["fall-slug", "gone-slug", "again-slug"],
+    );
+    // The edition is the run's own record: it still has both.
+    equal((await q.edition())?.ranking[0]?.slug, "rise-slug");
+  });
+
+  check("a merge that loops names no page, and does not hang", async () => {
+    const q = await changed(async (db) => {
+      await merge(db, "fall", "gone");
+      await merge(db, "gone", "fall");
+    });
+    for (const slug of ["fall-slug", "gone-slug"]) {
+      const found = await q.topic(slug);
+      ok(found === null || found.kind === "redirect");
+    }
+  });
+
+  check("topic: a summary in none of the site's languages keeps the ones it has", async () => {
+    const db = await open();
+    await writeWorld(db, { settings: { languages: ["zh"], timeZone: "Asia/Tokyo" } });
+    const t = await topicOf(layer(db), "rise-slug");
+    equal(t.summary.status === "published" && t.summary.texts.map((x) => x.lang), ["en", "ja"]);
+    equal(t.headlines, []);
+  });
+
   // ----------------------------------------------------------------- echoes
 
   check("echoes: today's, in a wave or not, newest first", async () => {
@@ -822,6 +1097,20 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       const r = await q.search(query);
       equal([query, r.waves, r.echoes, r.sources], [query, [], [], []]);
     }
+  });
+
+  check("search and shareCard: a merged topic is not found", async () => {
+    const q = await changed(async (db) => {
+      await merge(db, "fall", "rise");
+      await merge(db, "today", "rise");
+    });
+    // By its summary's words, and by its source's title.
+    ok(!(await q.search("fading words")).waves.some((w) => w.slug === "fall-slug"));
+    ok(!(await q.search("école")).waves.some((w) => w.slug === "today-slug"));
+    equal(await q.shareCard({ kind: "topic", slug: "fall-slug", lang: "en" }), null);
+    const before = await read();
+    equal((await before.search("fading words")).waves[0]?.slug, "fall-slug");
+    equal((await before.search("école")).waves[0]?.slug, "today-slug");
   });
 
   check("search: a long list is cut at feedLimit, its count is not", async () => {

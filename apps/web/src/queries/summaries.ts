@@ -2,7 +2,9 @@
  * A topic's summary and its history. Append-only (invariant 4): the summary
  * is the latest published version, and a version is withdrawn by a row in
  * `corrections`. A withdrawn version's text is never returned, and neither
- * is a correction of it, which may quote it (`WhatHappened/SPEC.md`).
+ * is a correction of it, which may quote it (`WhatHappened/SPEC.md`). The
+ * same holds for a latest version that rests on no echo the topic still has
+ * (`withheld` in `waves.ts`).
  */
 import { LanguageSchema, type LocalizedText, type Summary, type TopicPage } from "@bd/contracts";
 import { corrections, correctionTexts, summaries, summaryEvidence, summaryTexts } from "@bd/db";
@@ -75,14 +77,31 @@ export async function summaryHistory(
   );
   const withdrawals = fixes.filter((f) => f.kind === "withdrawal");
   const withdrawalOf = (id: string) => withdrawals.find((w) => w.summaryId === id);
+  const [latest] = versions;
+  const cited = await evidenceOf(latest?.id);
+  // Citations resolve to the topic's own rows or the text is not shown: an
+  // edit that moved every cited echo away leaves nothing to rest on.
+  const unsupported = latest !== undefined && cited.length === 0 ? latest.id : null;
   const shown = fixes.filter(
-    (f) => f.kind === "correction" && withdrawalOf(f.summaryId) === undefined,
+    (f) =>
+      f.kind === "correction" &&
+      f.summaryId !== unsupported &&
+      withdrawalOf(f.summaryId) === undefined,
   );
   const versionOf = new Map(versions.map((v) => [v.id, v.version ?? 0]));
 
-  const [latest] = versions;
   const summary = await summaryNow();
   const listed = summary.status === "published" ? versions.slice(1) : versions;
+
+  async function evidenceOf(id: string | undefined): Promise<string[]> {
+    if (id === undefined) return [];
+    const rows = await ctx.db
+      .select({ id: summaryEvidence.echoId })
+      .from(summaryEvidence)
+      .where(eq(summaryEvidence.summaryId, id))
+      .orderBy(asc(summaryEvidence.echoId));
+    return rows.map((e) => e.id).filter((echo) => opts.clippings.has(echo));
+  }
 
   async function summaryNow(): Promise<Summary> {
     if (latest === undefined) return none();
@@ -98,18 +117,10 @@ export async function summaryHistory(
       .select({ lang: summaryTexts.lang, title: summaryTexts.title, body: summaryTexts.body })
       .from(summaryTexts)
       .where(eq(summaryTexts.summaryId, latest.id));
-    const evidence = await ctx.db
-      .select({ id: summaryEvidence.echoId })
-      .from(summaryEvidence)
-      .where(eq(summaryEvidence.summaryId, latest.id))
-      .orderBy(asc(summaryEvidence.echoId));
-    const evidenceEchoIds = evidence.map((e) => e.id).filter((id) => opts.clippings.has(id));
     // A version written before the languages changed keeps the ones it has.
     const ours = inSite(texts, languages);
     const inLanguages = ours.length > 0 ? ours : inSite(texts, LanguageSchema.options);
-    // Citations resolve to the topic's own rows or the text is not shown:
-    // an edit that moved every cited echo away leaves nothing to rest on.
-    if (evidenceEchoIds.length === 0 || inLanguages.length === 0) {
+    if (unsupported !== null || inLanguages.length === 0) {
       return { status: "none", reason: "failed_checks", expectedAt: null };
     }
     return {
@@ -121,7 +132,7 @@ export async function summaryHistory(
         ...(latest.sourceTextRead ? [] : (["source_text_not_read"] as const)),
       ],
       texts: inLanguages.map(({ lang, title, body }) => ({ lang, title, body })),
-      evidenceEchoIds,
+      evidenceEchoIds: cited,
       writer: latest.writer,
       reason: say(`reason.${latest.reason}`, languages),
     };

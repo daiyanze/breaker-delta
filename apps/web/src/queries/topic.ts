@@ -134,6 +134,8 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
   }
   const [test] = await testsAt(ctx, board, { topicIds: [wave.id] });
   const up = await wavesAt(ctx, board, "up");
+  // Merged since the run: its slug now leads to another page, maybe this one.
+  const away = await survivors(ctx);
 
   return {
     id: wave.id,
@@ -168,7 +170,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     // No relation between topics is stored: the other waves up now, by rank,
     // are what the page's band is named for ("Also up right now").
     related: up
-      .filter((w) => w.id !== wave.id)
+      .filter((w) => w.id !== wave.id && !away.has(w.id))
       .slice(0, ctx.site.limits.relatedWaves)
       .map(topicRef),
     mergedFrom: merged.map((m) => ({ ...m, mergedAt: time(m.mergedAt) })),
