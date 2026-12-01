@@ -185,7 +185,9 @@ issues:
       `readOnlyContent`; the launcher passes `dataDir` and `MODEL_DRIVER`;
       the front page shows the fixture note only for the fixture layer
       (`RouteContext.fixtures`, set in `select.ts`; it is unconditional today,
-      probe P21); a database that cannot be read is a plain 500 from `handle`;
+      probe P21; `pages.test.ts` makes sites over fixtures itself and passes the
+      flag, and no snapshot changes); a database that cannot be read is a
+      plain 500 from `handle`;
       `bd-web` binds `DB` to `bd-content` at the top level. Its `previews`
       block stays empty: #248 binds previews, and depends on this issue.
       `READ_SOURCE=fixtures` serves fixtures whether or not there is a
