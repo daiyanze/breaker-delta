@@ -91,14 +91,14 @@ field.
 
 ## Fonts
 
-Static TTF in `apps/pipeline/fonts`, 1.48 MB gzip, made by
-`scripts/build-card-fonts.ts`. With them bd-pipeline is 2,835 KiB gzip in a
-dry run (2.90 MB), against the 3 MB of the free plan; CI fails at 3,000,000
+Static TTF in `apps/pipeline/fonts`, 1.50 MB gzip, made by
+`scripts/build-card-fonts.ts`. With them bd-pipeline is 2,854 KiB gzip in a
+dry run (2.92 MB), against the 3 MB of the free plan; CI fails at 3,000,000
 bytes (`scripts/cloudflare-smoke.ts`).
 
 | Text | Characters |
 | --- | --- |
-| Latin | the site's own Fraunces files, weight 900 |
+| Latin | the site's own Fraunces files, weight 900, at two optical sizes |
 | Chinese | GB 2312 level 1 (3,755) but 毖谰耪锨, which the package lacks; CJK punctuation; full-width forms |
 | Japanese | kana; the 2,136 jōyō kanji and 々. Those drawn alike in both languages are in the Chinese file only |
 | Fixed words and digits | only themselves |

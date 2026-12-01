@@ -627,7 +627,6 @@ describe("supplement: values the design states only in prose", () => {
       `viewBox="${t.bandView}" aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: ${t.width}px; height: ${t.bandHeight}px;`,
       `left: ${t.side}px; right: ${t.side}px; top: ${t.headerTop}px;`,
       `padding-bottom: ${t.headerPadding}px; border-bottom: ${t.headerRule}px solid`,
-      `width: ${t.headerHeight}px; height: ${t.headerHeight}px;`,
       `font-size: ${t.edition}px; font-weight: ${both.editionWeight}; text-align: right; line-height: ${t.editionLine}`,
       `top: ${t.textTop}px; display: flex; flex-direction: column; gap: ${t.textGap}px`,
       `font-size: ${t.kicker}px; font-style: italic; color: var(--red)`,

@@ -9,7 +9,10 @@
  * share a name are mixed up.
  */
 export const CARD_FONTS = [
-  // The headline, the wordmark and the kicker.
+  // The headline, the wordmark and the kicker. Fraunces changes its shapes
+  // with the size (its optical size), as browsers apply it: one file for the
+  // landscape card's headline (62) and one for the tall card's (108).
+  "fraunces-900-large",
   "fraunces-900",
   "fraunces-900-ext",
   "fraunces-400-italic-kicker",
@@ -37,11 +40,13 @@ export type CardFontData = Readonly<Record<CardFont, ArrayBuffer>>;
  * looked up. `noto-serif-jp-900` holds the kana and the Japanese kanji whose
  * shape differs from the Chinese one or that the Chinese file lacks; a kanji
  * with one shape for both is in `noto-serif-sc-900` alone. So Japanese text
- * asks the Japanese file first, and all other text the Chinese one.
+ * asks the Japanese file first, and all other text the Chinese one. `large`
+ * puts the Latin file for large text first.
  */
-export function displayFonts(lang: string): CardFont[] {
+export function displayFonts(lang: string, large = false): CardFont[] {
   const ja = /^ja(-|$)/i.test(lang);
   return [
+    ...(large ? (["fraunces-900-large"] as const) : []),
     "fraunces-900",
     "fraunces-900-ext",
     ...(ja

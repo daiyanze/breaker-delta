@@ -11,7 +11,8 @@
  * What the files hold, and so what a card can draw (a character no file has
  * is drawn blank, #274):
  * - `fraunces-900`, `fraunces-900-ext`: every character of the site's own
- *   Latin and Latin-extended files.
+ *   Latin and Latin-extended files, at the optical size of the landscape
+ *   card's headline; `fraunces-900-large`: the Latin one at the tall card's.
  * - `noto-serif-sc-900`: GB 2312 level 1 (3,755 characters, less the four
  *   the package lacks), CJK punctuation and full-width forms.
  * - `noto-serif-jp-900`: kana, punctuation, and of the 2,136 jōyō kanji and
@@ -132,6 +133,7 @@ async function build(tools: Tools): Promise<Record<CardFont, Buffer>> {
   );
   console.log(`Chinese ${chinese.length}, Japanese ${japanese.length} characters`);
   const digits = "0123456789";
+  const opsz = SHARE_CARD.landscape.headline;
   // The weights the files hold, under the names the tokens and boards give them.
   const { editionWeight, countsWeight } = SHARE_CARD;
   const named: [number, number][] = [
@@ -147,10 +149,14 @@ async function build(tools: Tools): Promise<Record<CardFont, Buffer>> {
     if (weight !== name) throw new Error(`a file named ${name} would hold weight ${weight}`);
   }
   return {
-    "fraunces-900": await subset(own("fraunces-latin.woff2"), null, { wght: 900, opsz: 72 }),
+    "fraunces-900-large": await subset(own("fraunces-latin.woff2"), null, {
+      wght: 900,
+      opsz: SHARE_CARD.tall.headline,
+    }),
+    "fraunces-900": await subset(own("fraunces-latin.woff2"), null, { wght: 900, opsz }),
     "fraunces-900-ext": await subset(own("fraunces-latin-ext.woff2"), null, {
       wght: 900,
-      opsz: 72,
+      opsz,
     }),
     "fraunces-400-italic-kicker": await subset(own("fraunces-italic-latin.woff2"), en.kicker, {
       wght: 400,

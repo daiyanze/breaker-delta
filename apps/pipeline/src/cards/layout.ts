@@ -56,9 +56,12 @@ type Layout = (tree: Box, size: Size) => Promise<Laid>;
 
 const oneLine = { whiteSpace: "nowrap", flexShrink: 0 } as const;
 
-/** The fonts of a headline or a name: Noto only where the text needs it. */
-function display(text: string, lang: string): CardFont[] {
-  const fonts = displayFonts(lang);
+/** Text this large takes the Latin file for large text: halfway between the two files' sizes. */
+const LARGE_FROM = (SHARE_CARD.landscape.headline + SHARE_CARD.tall.headline) / 2;
+
+/** The fonts of a headline or a name at `size`: Noto only where the text needs it. */
+function display(text: string, lang: string, size: number): CardFont[] {
+  const fonts = displayFonts(lang, size >= LARGE_FROM);
   const needsNoto = [...text].some((c) => (c.codePointAt(0) ?? 0) >= CJK_FROM);
   return needsNoto ? fonts : fonts.filter((f) => f.startsWith("fraunces"));
 }
@@ -109,7 +112,7 @@ function headlineText({ data }: Card, format: CardFormat, text: string, size: nu
   const cjk = HAN.test(data.headline.text);
   return {
     text,
-    fonts: display(text, lang === "und" ? data.lang : lang),
+    fonts: display(text, lang === "und" ? data.lang : lang, size),
     style: {
       fontSize: size,
       lineHeight: cjk ? CJK.titleLine : format.headlineLine,
@@ -161,17 +164,19 @@ async function headline(
     return used + DESCENT * Number(text.style.fontSize) <= height;
   };
 
-  // Widths grow with the size, so one measure at `max` says where every run
-  // fits. A Chinese or Japanese neighbour may keep to a run on each side.
+  // Widths grow with the size, so one measure says where every run fits. It is
+  // taken below `LARGE_FROM`: the file for large text is the narrower one. A
+  // Chinese or Japanese neighbour may keep to a run on each side.
   const runs = [...new Set(full.split(BREAKS))].filter((run) => run.length > SHORT_RUN);
   const beside = HAN.test(full) ? 2 * max : 0;
   let whole: number = max;
   if (runs.length > 0) {
-    const rows = runs.map((run) => textBox(at(max, oneLine, run)));
+    const sample = Math.min(max, Math.floor(LARGE_FROM) - 1);
+    const rows = runs.map((run) => textBox(at(sample, oneLine, run)));
     const column = box({ display: "flex", flexDirection: "column" }, rows);
-    const size = { height: 2 * max * rows.length };
+    const size = { height: 2 * sample * rows.length };
     const widest = (await layout(column, size)).width + beside;
-    whole = Math.min(max, Math.floor((max * width) / widest));
+    whole = Math.min(max, Math.floor((sample * width) / widest));
   }
   const breaks = whole < format.headlineWhole;
   const broken: Style = { wordBreak: "break-word" };
@@ -243,14 +248,13 @@ function counts(
   return fitLine(layout, make, format.counts, format.countsWidth);
 }
 
-/** The rule under the header: `headerHeight` is what stands above its padding. */
-const headerStyle = (format: CardFormat, headerHeight: number): Style => ({
+/** The header's line and the rule under it, as high as the text in it. */
+const headerStyle = (format: CardFormat): Style => ({
   display: "flex",
   position: "absolute",
   left: format.side,
   top: format.headerTop,
   width: format.width - 2 * format.side,
-  height: headerHeight + format.headerPadding + format.headerRule,
   paddingBottom: format.headerPadding,
   borderBottom: `${format.headerRule}px solid ${PAINT.ink}`,
 });
@@ -273,7 +277,7 @@ async function landscape(layout: Layout, card: Card): Promise<Box[]> {
     layout,
     (size) => ({
       text: card.siteName,
-      fonts: display(card.siteName, data.lang),
+      fonts: display(card.siteName, data.lang, size),
       style: { fontSize: size, lineHeight: 1, letterSpacing: SHARE_CARD.wordmarkTracking * size },
     }),
     format.wordmark,
@@ -281,7 +285,9 @@ async function landscape(layout: Layout, card: Card): Promise<Box[]> {
   );
   const header = box(
     {
-      ...headerStyle(format, format.wordmark),
+      ...headerStyle(format),
+      // The rule stays where it is when a long site name shrinks.
+      height: format.wordmark + format.headerPadding + format.headerRule,
       justifyContent: "space-between",
       alignItems: "baseline",
     },
@@ -330,7 +336,7 @@ async function tall(layout: Layout, card: Card): Promise<Box[]> {
     });
   const header = box(
     {
-      ...headerStyle(format, format.headerHeight),
+      ...headerStyle(format),
       justifyContent: "flex-end",
       alignItems: "center",
     },
@@ -374,12 +380,13 @@ async function tall(layout: Layout, card: Card): Promise<Box[]> {
   return [header, top, figures];
 }
 
-/** The icon over the tall card's rule, where board 34 has the mark. */
+/** The icon, standing on the same line as the edition's two beside it. */
 function mark(icon: string): string {
-  const { side, headerTop, headerHeight, mark: size } = SHARE_CARD.tall;
+  const { side, headerTop, edition, editionLine, mark: size } = SHARE_CARD.tall;
+  const bottom = headerTop + 2 * edition * editionLine;
   return icon.replace(
     /^(<svg [^>]*?)width="\d+" height="\d+"/,
-    `$1x="${side}" y="${headerTop + headerHeight - size}" width="${size}" height="${size}"`,
+    `$1x="${side}" y="${bottom - size}" width="${size}" height="${size}"`,
   );
 }
 
@@ -387,8 +394,8 @@ function mark(icon: string): string {
 function fontsOf({ data, siteName }: Card): CardFont[] {
   const { lang, headline: title } = data;
   const all = [
-    ...display(title.text, title.lang === "und" ? lang : title.lang),
-    ...display(siteName, lang),
+    ...display(title.text, title.lang === "und" ? lang : title.lang, LARGE_FROM),
+    ...display(siteName, lang, 0),
     "fraunces-900-number",
     KICKER[lang],
     "instrument-sans-600-edition",

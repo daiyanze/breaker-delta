@@ -25,7 +25,9 @@ const wave = (y: number, crest: number) =>
 /** The band along the bottom of a card. */
 export function band({ width, height, bandHeight, bandView }: CardFormat): string {
   const { paper, ink, red, blue, sky, sun } = PAINT;
-  const beam = `fill="${sun}" opacity="${FOOTER.beamOpacity}"`;
+  // Not `opacity`: resvg then draws the shape into a layer, and on the tall
+  // card it cut most of the right beam off.
+  const beam = `fill="${sun}" fill-opacity="${FOOTER.beamOpacity}"`;
   return (
     `<svg x="0" y="${height - bandHeight}" width="${width}" height="${bandHeight}" viewBox="${bandView}">` +
     `<polygon points="1132,92 300,6 300,168" ${beam}/>` +

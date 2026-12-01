@@ -10,6 +10,7 @@ import icon from "../../../web/public/icons/icon.svg";
 import fraunces400ItalicKicker from "../../fonts/fraunces-400-italic-kicker.ttf";
 import fraunces900 from "../../fonts/fraunces-900.ttf";
 import fraunces900Ext from "../../fonts/fraunces-900-ext.ttf";
+import fraunces900Large from "../../fonts/fraunces-900-large.ttf";
 import fraunces900Number from "../../fonts/fraunces-900-number.ttf";
 import instrumentSans600Edition from "../../fonts/instrument-sans-600-edition.ttf";
 import instrumentSans700Counts from "../../fonts/instrument-sans-700-counts.ttf";
@@ -28,6 +29,7 @@ const ASSETS: CardAssets = {
   yoga,
   icon,
   fonts: {
+    "fraunces-900-large": fraunces900Large,
     "fraunces-900": fraunces900,
     "fraunces-900-ext": fraunces900Ext,
     "fraunces-400-italic-kicker": fraunces400ItalicKicker,

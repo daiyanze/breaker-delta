@@ -222,7 +222,8 @@ describe("what a card shows", () => {
     expect(at(card, 600, 545)).toEqual([0x9d, 0xb8, 0xe8]); // sky
     expect(at(card, 600, 620)).toEqual([0x14, 0x26, 0x3b]); // the front wave
     const tall = await pixels(request("en", "tall"));
-    expect(at(tall, 90, 118)).toEqual([0x14, 0x26, 0x3b]); // the Night icon's ground
+    expect(at(tall, 110, 129)).toEqual([0x14, 0x26, 0x3b]); // the Night icon's ground
+    expect(at(tall, 1070, 1500)).toEqual([0xf3, 0xd8, 0x84]); // the right beam, to the edge
     expect(at(tall, 630, 1600)).toEqual([0xc8, 0x35, 0x1d]);
   });
 });

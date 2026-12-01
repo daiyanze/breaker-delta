@@ -635,8 +635,8 @@ export const CJK = {
  *   24px gap leave on the landscape card, and what fits beside the other on
  *   the tall one.
  * - `mark` (tall): 100px, where the Icon README's full drawing starts. Board
- *   34 draws the mark at 64px (`headerHeight`) beside the wordmark, which
- *   the tall card does not carry (issue #129).
+ *   34 draws the mark at 64px beside the wordmark, which the tall card does
+ *   not carry (issue #129).
  *
  * `quiet` is the QR code's clear border in modules: `viewBox="-3 -3 39 39"`.
  */
@@ -678,7 +678,6 @@ export const SHARE_CARD = {
     height: 1920,
     side: 60,
     headerTop: 150,
-    headerHeight: 64,
     headerPadding: 22,
     headerRule: 6,
     mark: 100,
