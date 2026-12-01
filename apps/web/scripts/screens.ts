@@ -6,7 +6,8 @@
  *   bun run ui:screens     compare; exit 1 and name the components that changed
  *   bun run ui:baseline    write the baselines from this run
  *   --all-languages        compare every component in every language, not only
- *                          those in `LANGUAGE_DEPENDENT` (nightly in CI)
+ *                          those in `LANGUAGE_DEPENDENT` (nightly in CI; only
+ *                          on Linux: macOS picks CJK fonts by page language)
  *   --shard=2/4            take one part of the shots (CI)
  *
  * It starts the local site in process (no Cloudflare tooling) and drives
