@@ -61,29 +61,47 @@ jobs:
   # The screenshot check (#258, ADR 0020 section 12): every state on the
   # local site's `/_catalog`, compared with `apps/web/screenshots/linux`.
   # Kept out of `check` so `check` downloads no browser. One OS, pinned, is
-  # where the baselines are made: text renders differently on each.
+  # where the baselines are made: text renders differently on each. Split
+  # between machines to stay near a minute; zh and ja of the components that
+  # do not depend on the language are taken by `screens-nightly.yml`.
   screenshots:
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
-      # No Node on PATH (#13), as in `check`: Playwright runs on Bun.
-      - name: Remove Node
+      # A pull request that cannot change a shot (`needsShots`) stops here.
+      # A list that cannot be read, or is cut off (3000 files), runs the check.
+      - name: Does this change need shots?
+        id: needs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
-          for bin in node npm npx corepack; do
-            while p="$(command -v "$bin")"; do echo "removing $p"; sudo rm -f "$p"; hash -r; done
-          done
-          ! command -v node
-      - run: bun install --frozen-lockfile
-      - name: Install headless Chromium and its system libraries
-        run: cd apps/web && bun x --bun playwright-core install --with-deps chromium-headless-shell
-      - run: bun run ui:screens
-      # Every shot of the run, the changed ones with diffs: to read a
-      # failure, or to take new baselines after `bun run ui:baseline`'s change.
+          run=true
+          if [ -n "$PR" ] && files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')"; then
+            if [ "$(wc -l <<<"$files")" -lt 3000 ]; then
+              run="$(bun apps/web/scripts/needs-shots.ts <<<"$files")"
+            fi
+          fi
+          echo "run=$run" | tee -a "$GITHUB_OUTPUT"
+      - if: steps.needs.outputs.run != 'false'
+        uses: ./.github/actions/screens-setup
+      - if: steps.needs.outputs.run != 'false'
+        run: bun run ui:screens --shard=${{ matrix.shard }}/4
+      # The changed and new shots, with diffs: to read a failure, or to take
+      # new baselines from `actual/`.
       - name: Upload the shots
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: ui-screens
+          name: ui-screens-${{ matrix.shard }}
           path: .ui-screens/
           include-hidden-files: true
