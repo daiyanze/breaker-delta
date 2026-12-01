@@ -598,6 +598,10 @@ describe("what a request may hold", () => {
       "a URL with a fragment",
       { ...request("en", "tall"), url: `https://news.example.com/topic/${SLUG}#x` },
     ],
+    [
+      "a URL that is not http",
+      { ...request("en", "tall"), url: `ftp://news.example.com/topic/${SLUG}` },
+    ],
     ["text that is no URL", { ...request("en", "tall"), url: `/topic/${SLUG}` }],
   ];
   for (const [what, r] of refused) {
@@ -628,7 +632,7 @@ describe("what a request may hold", () => {
   });
 
   test("a headline becomes one line of text, without characters that reorder it", () => {
-    expect(plain(" a\n\tb\u0000c d ‮e⁦f﻿ ", 100)).toBe("a b c d ef");
+    expect(plain(" a\n\tb\u0000c\u2028d \u202ee\u2066f\ufeff ", 100)).toBe("a b c d ef");
     expect(plain("x".repeat(MAX_HEADLINE + 1), MAX_HEADLINE)).toBe(`${"x".repeat(MAX_HEADLINE)}…`);
     expect(plain("👩\u200d💻 e\u0301", 100)).toBe("👩\u200d💻 é");
     expect(plain(`a${"\u0489".repeat(4)}b`, 100)).toBe("b");

@@ -81,11 +81,13 @@ describe("the card's own URL", () => {
     });
   }
 
-  test("a language the site does not have has no card", async () => {
-    const { asked, get } = site(createFixtureReadQueries("quiet"));
-    const { slug } = (await createFixtureReadQueries("quiet").edition())?.ranking[0] ?? {};
-    expect((await get(`/og/topic/${slug}/zh-landscape.png`)).status).toBe(404);
+  test("a language the site does not have has no card, whatever the query layer says", async () => {
+    const q = createFixtureReadQueries("busy");
+    const meta = await q.siteMeta();
+    const { asked, get } = site({ ...q, siteMeta: async () => ({ ...meta, languages: ["en"] }) });
+    expect((await get(`/og/topic/${SLUG}/zh-landscape.png`)).status).toBe(404);
     expect(asked).toEqual([]);
+    expect((await get(`/og/topic/${SLUG}/en-landscape.png`)).status).toBe(200);
   });
 
   test("data that is not the topic's card is not passed on", async () => {
