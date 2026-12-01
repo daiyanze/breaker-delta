@@ -4,6 +4,9 @@
  * the components a change touched. `shots.test.ts` covers it in `check`.
  */
 
+import type { Language } from "@bd/contracts";
+import type { Theme } from "@bd/ui/tokens";
+
 /** The widths every state is captured at (#258): desktop and phone. */
 export const WIDTHS = { desktop: 1440, phone: 390 } as const;
 export type Width = keyof typeof WIDTHS;
@@ -18,6 +21,32 @@ export interface Shot {
   lang: string;
   width: Width;
   pose: Pose;
+}
+
+/** What one page load shows: a state in one theme, language and width. Its shots are its poses. */
+export interface Subject {
+  component: string;
+  state: string;
+  theme: Theme;
+  lang: Language;
+  width: Width;
+}
+
+/** Every subject of a run. */
+export function subjects(
+  catalog: readonly { readonly name: string; readonly states: readonly string[] }[],
+  themes: readonly Theme[],
+  languages: readonly Language[],
+): Subject[] {
+  return (Object.keys(WIDTHS) as Width[]).flatMap((width) =>
+    themes.flatMap((theme) =>
+      languages.flatMap((lang) =>
+        catalog.flatMap((entry) =>
+          entry.states.map((state) => ({ component: entry.name, state, theme, lang, width })),
+        ),
+      ),
+    ),
+  );
 }
 
 /**
@@ -37,8 +66,6 @@ export interface Box {
   height: number;
 }
 
-const empty = (b: Box) => b.width <= 0 || b.height <= 0;
-
 /**
  * A shot's clip: the union of the boxes it is given, rounded out to whole
  * pixels. `screens.ts` gives it the state wrapper's box, every drawn
@@ -48,9 +75,11 @@ const empty = (b: Box) => b.width <= 0 || b.height <= 0;
  * (round 4). Boxes with no area (`display: none`, a closed `<details>`'s
  * content) are skipped. The first box is the wrapper's, so a state that
  * paints inside it keeps that box.
+ *
+ * Self-contained, as `inkBox`.
  */
 export function paintedBox(boxes: readonly Box[]): Box {
-  const drawn = boxes.filter((b) => !empty(b));
+  const drawn = boxes.filter((b) => b.width > 0 && b.height > 0);
   const first = drawn[0] ?? boxes[0];
   if (first === undefined) throw new Error("a shot needs at least its wrapper's box");
   let [x0, y0, x1, y1] = [first.x, first.y, first.x + first.width, first.y + first.height];
@@ -187,8 +216,8 @@ export function report(outcomes: readonly Outcome[], baselines: string, out: str
     }
   }
   lines.push(
-    `Every shot of this run is in ${out}/actual, the baselines of the changed ones in ${out}/expected, and a diff in ${out}/diff where the size did not change.`,
-    `If the change is intended: bun run ui:baseline, then commit ${baselines}.`,
+    `The changed and new shots are in ${out}/actual, the baselines of the changed ones in ${out}/expected, and a diff in ${out}/diff where the size did not change.`,
+    `If the change is intended: copy ${out}/actual over ${baselines}, delete the gone ones, and commit; or bun run ui:baseline on the baselines' OS.`,
   );
   return lines.join("\n");
 }

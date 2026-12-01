@@ -9,6 +9,7 @@ import {
   paintedBox,
   report,
   shotPath,
+  subjects,
   THRESHOLD,
 } from "./shots.ts";
 
@@ -49,6 +50,21 @@ describe("screenshot names (#258)", () => {
     expect(shotPath({ ...base, pose: "rest" })).toBe("Band/note.dark.ja.phone.png");
     expect(shotPath({ ...base, pose: "hover" })).toBe("Band/note.dark.ja.phone.hover.png");
     expect(componentOf("ThemeSwitch/default.light.en.desktop.focus.png")).toBe("ThemeSwitch");
+  });
+});
+
+describe("what a run takes (#258)", () => {
+  test("every state, in each theme, language and width, once", () => {
+    const all = subjects(
+      [
+        { name: "Band", states: ["default", "note"] },
+        { name: "Mark", states: ["hit"] },
+      ],
+      ["light", "dark"],
+      ["en", "zh", "ja"],
+    );
+    expect(all.length).toBe(3 * 2 * 3 * 2);
+    expect(new Set(all.map((s) => shotPath({ ...s, pose: "rest" }))).size).toBe(all.length);
   });
 });
 
