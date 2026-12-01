@@ -70,7 +70,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       # Without the baselines (150 MB): `--fetch` gets this shard's. Two
       # commits, trees only, so the step below can list what changed.
@@ -97,7 +97,7 @@ jobs:
       - if: steps.needs.outputs.run != 'false'
         uses: ./.github/actions/screens-setup
       - if: steps.needs.outputs.run != 'false'
-        run: bun run ui:screens --fetch --shard=${{ matrix.shard }}/8
+        run: bun run ui:screens --fetch --shard=${{ matrix.shard }}/12
       # The changed and new shots, with diffs: to read a failure, or to take
       # new baselines from `actual/`.
       - name: Upload the shots
