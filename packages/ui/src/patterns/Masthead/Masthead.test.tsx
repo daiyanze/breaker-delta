@@ -1,5 +1,6 @@
 /** @jsxImportSource preact */
 import { describe, expect, test } from "bun:test";
+import { SettingsSchema } from "@bd/contracts";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import mastheadStates from "./Masthead.states.tsx";
@@ -89,6 +90,12 @@ describe("masthead", () => {
     expect(-240 + periods * 60).toBeGreaterThanOrEqual(1280 + 240);
   });
 
+  test("the name state is as long as the settings let a site name be", () => {
+    const { name } = state("name");
+    expect(SettingsSchema.parse({ siteName: name }).siteName).toBe(name);
+    expect(SettingsSchema.safeParse({ siteName: `${name}!` }).success).toBe(false);
+  });
+
   test("text is text", () => {
     const html = body(
       <Masthead
@@ -106,13 +113,14 @@ describe("masthead", () => {
     expect(html).toContain(">&lt;u></a>");
   });
 
-  test("its states: default, current, open, tools, long, zh, ja", () => {
+  test("its states: default, current, open, tools, long, name, zh, ja", () => {
     expect(Object.keys(mastheadStates.states)).toEqual([
       "default",
       "current",
       "open",
       "tools",
       "long",
+      "name",
       "zh",
       "ja",
     ]);

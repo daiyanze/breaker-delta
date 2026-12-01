@@ -59,3 +59,44 @@ describe("settings defaults (#16)", () => {
     }
   });
 });
+
+describe("display settings (#322, ADR 0021 section 5)", () => {
+  const NUMBERS = {
+    trendRuns: { default: 8, min: 1, max: 168 },
+    relatedWaves: { default: 3, min: 0, max: 20 },
+    classifiedsShown: { default: 11, min: 1, max: 100 },
+    recentScans: { default: 48, min: 1, max: 500 },
+    failingAfterMissed: { default: 3, min: 1, max: 100 },
+    stubDays: { default: 8, min: 1, max: 90 },
+    overdueGraceDays: { default: 3, min: 0, max: 90 },
+  };
+  const parsed = (settings: Record<string, unknown>): Record<string, unknown> =>
+    SettingsSchema.parse(settings);
+  const refused = (settings: Record<string, unknown>) =>
+    !SettingsSchema.safeParse(settings).success;
+
+  test("display settings: the eight defaults, as docs/settings.md states them", () => {
+    expect(parsed({})).toMatchObject({
+      siteName: "Breaker Delta",
+      ...Object.fromEntries(Object.entries(NUMBERS).map(([key, n]) => [key, n.default])),
+    });
+  });
+
+  for (const [key, { min, max }] of Object.entries(NUMBERS)) {
+    test(`display settings: ${key} is a whole number from ${min} to ${max}`, () => {
+      for (const ok of [min, max]) expect(parsed({ [key]: ok })[key]).toBe(ok);
+      for (const bad of [min - 1, max + 1, min + 0.5, String(max), null]) {
+        expect([bad, refused({ [key]: bad })]).toEqual([bad, true]);
+      }
+    });
+  }
+
+  test("display settings: siteName is 1 to 60 characters, trimmed, and not blank", () => {
+    for (const ok of ["B", "n".repeat(60)]) expect(parsed({ siteName: ok }).siteName).toBe(ok);
+    expect(parsed({ siteName: "  The Tide  " }).siteName).toBe("The Tide");
+    // Below its minimum, above its maximum, blank.
+    for (const bad of ["", "n".repeat(61), "   ", "\n\t", null, 7]) {
+      expect([bad, refused({ siteName: bad })]).toEqual([bad, true]);
+    }
+  });
+});

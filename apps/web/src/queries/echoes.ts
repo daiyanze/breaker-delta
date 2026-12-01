@@ -110,10 +110,10 @@ export async function echoItems(
 
 /** An edition's classifieds: its day's echoes with one source so far. */
 export async function classifieds(ctx: QueryContext, slot: string, at: number) {
-  const { timeZone } = await ctx.settings();
+  const { timeZone, classifiedsShown } = await ctx.settings();
   const { from, to } = dayRange(dayOf(at, timeZone), timeZone);
   const where = sql`${seenIn(slot, from, to)} AND ${oneSource(slot)} AND NOT ${inWave(slot)}`;
-  const { total, rows } = await echoRows(ctx, where, ctx.site.limits.classifieds);
+  const { total, rows } = await echoRows(ctx, where, classifiedsShown);
   return { total, items: await echoItems(ctx, slot, rows) };
 }
 

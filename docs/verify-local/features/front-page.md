@@ -85,7 +85,8 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   /client/loader.js` and `get /client/ThemeSwitch.island.js`: 200
   `text/javascript`.
 - Every page's header holds the masthead (#110), `<div class="Masthead">`:
-  the round mark and "Breaker Delta" as one link home (the front page's
+  the round mark and the `siteName` setting ("Breaker Delta" by default and in
+  the fixtures) as one link home (the front page's
   `<h1>`), the navigation (Front page, Changes, Echoes, Track record,
   Sources, About; the front page's item with `aria-current="page"`), on
   `/zh/` and `/ja/` in that language with `/zh/…` and `/ja/…` links, then

@@ -24,7 +24,10 @@ export interface MastheadLink {
 export interface MastheadProps {
   /** The front page in the page's language: where the mark and the wordmark link to. */
   home: string;
-  /** The wordmark: "Breaker Delta" in every language (design system "文字"). */
+  /**
+   * The wordmark: the `siteName` setting's value, "Breaker Delta" by default
+   * (design system "文字"), at most 60 characters. Not translated.
+   */
   name: string;
   /** The sections, in order. At most one is `current`. */
   links: readonly MastheadLink[];

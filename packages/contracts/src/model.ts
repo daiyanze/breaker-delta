@@ -68,6 +68,22 @@ export const SettingsSchema = z.object({
    * what is shown: older runs stay stored.
    */
   editionDays: z.number().int().min(1).max(EDITION_DAYS_MAX).default(7),
+  /** The site's name: page titles and the masthead. */
+  siteName: z.string().trim().min(1).max(60).default("Breaker Delta"),
+  /** Heights in a ranking row's `trend`: the last this many finished runs. */
+  trendRuns: z.number().int().min(1).max(168).default(8),
+  /** Waves in a topic page's related list. */
+  relatedWaves: z.number().int().min(0).max(20).default(3),
+  /** Echoes in an edition's classifieds. */
+  classifiedsShown: z.number().int().min(1).max(100).default(11),
+  /** Scans in a source's detail. */
+  recentScans: z.number().int().min(1).max(500).default(48),
+  /** Scans missed in a row from which a source is failing; with fewer it is late. */
+  failingAfterMissed: z.number().int().min(1).max(100).default(3),
+  /** Days around an edition in which a test coming due, or a verdict confirmed, has a stub. */
+  stubDays: z.number().int().min(1).max(90).default(8),
+  /** Days past its due date from which a test with no confirmed verdict is overdue (board 07). */
+  overdueGraceDays: z.number().int().min(0).max(90).default(3),
   languages: z.array(LanguageSchema).min(1).default(["en", "zh", "ja"]),
   keywordsInclude: z.array(z.string()).default([]),
   keywordsExclude: z.array(z.string()).default([]),

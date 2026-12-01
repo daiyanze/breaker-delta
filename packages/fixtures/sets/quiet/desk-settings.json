@@ -15,6 +15,14 @@
     "reviewWindowDays": 14,
     "tideMinWaves": 2,
     "editionDays": 10,
+    "siteName": "Breaker Delta",
+    "trendRuns": 8,
+    "relatedWaves": 3,
+    "classifiedsShown": 11,
+    "recentScans": 48,
+    "failingAfterMissed": 3,
+    "stubDays": 8,
+    "overdueGraceDays": 3,
     "languages": [
       "en"
     ],

@@ -38,7 +38,7 @@ page (default light, English); the links at its top go to the other five.
   delta-peeking, breaker-far, breaker-flying, breaker-letter,
   breaker-standing, breaker-floating, breaker-front, breaker-behind,
   breaker-post, breaker-calling`, `Masthead (patterns): default, current,
-  open, tools, long, zh, ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
+  open, tools, long, name, zh, ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
   long-zh, long-ja`, `RecordHero (patterns): default, none, long, zh, ja`,
   `RelatedWaves (patterns): default, one, long, zh, ja`,
   `SourceTile (patterns): solid, outline, account, search, mail, code,

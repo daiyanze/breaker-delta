@@ -49,7 +49,6 @@ const iso = (ms: number) => `${new Date(ms + 9 * HOUR).toISOString().slice(0, 19
 export const tokyo = iso;
 
 export const SITE: SiteFacts = {
-  siteName: "Breaker Delta",
   mail: { enabled: false },
   analytics: { googleAnalytics: false, umami: false, plausible: false },
   writerOutsideSettings: false,
@@ -103,21 +102,29 @@ export const SITE: SiteFacts = {
       memberNames: ["Search"],
     },
   ],
-  limits: {
-    trendRuns: 4,
-    relatedWaves: 3,
-    classifieds: 2,
-    recentScans: 3,
-    failingAfterMissed: 2,
-    stubDays: 7,
-    overdueGraceDays: 3,
-  },
+};
+
+/** The display settings the written world stores: low enough for its few rows to reach them. */
+export const DISPLAY = {
+  trendRuns: 4,
+  relatedWaves: 3,
+  classifiedsShown: 2,
+  recentScans: 3,
+  failingAfterMissed: 2,
+  stubDays: 7,
+  overdueGraceDays: 3,
+};
+
+/** What the written world stores when a check names no settings. */
+export const WORLD_SETTINGS = {
+  summarizeProviders: [{ name: "writer-a", baseUrl: "https://llm.example/v1", model: "m" }],
+  timeZone: "Asia/Tokyo",
 };
 
 const HASH = (c: string) => c.repeat(64);
 
 export interface World {
-  /** Stored settings; none when omitted (a fresh install). */
+  /** Stored settings, on top of `DISPLAY`; a writer and Tokyo when omitted. */
   settings?: Record<string, unknown>;
 }
 
@@ -132,12 +139,7 @@ export async function writeWorld(database: Database, world: World = {}): Promise
     for (const row of rows) await db.insert(table).values(row as never);
   };
 
-  const json = JSON.stringify(
-    world.settings ?? {
-      summarizeProviders: [{ name: "writer-a", baseUrl: "https://llm.example/v1", model: "m" }],
-      timeZone: "Asia/Tokyo",
-    },
-  );
+  const json = JSON.stringify({ ...DISPLAY, ...(world.settings ?? WORLD_SETTINGS) });
   await put(settings, [{ id: 1, json, updatedAt: at(18, 2) }]);
   await put(settingsHistory, [{ json, changedAt: at(18, 2) }]);
 
