@@ -112,6 +112,7 @@ SQLite 3.51.0. Fixture sources and the fake model only (invariant 6).
 | P27 | Files of the folder the process has open, after one read through `sqliteDatabase` on a read-only handle, each in a fresh process, with no garbage collection (macOS, `lsof`) | `close()` 4, and 0 only after a collection; `close(true)` 0; a finalised statement then `close()` 0 |
 | P28 | A `content.db` that cannot be opened | a directory of that name, or a file nobody may read: the constructor throws `SQLITE_CANTOPEN`; a file that is not a database: the first query throws `SQLITE_NOTADB`. Opened outside `handle`, with `READ_SOURCE=fixtures`: `/` and `/health` are both 500 with Bun's developer page of about 51,200 characters |
 | P29 | Where an error's class and code are | no tables: `DrizzleQueryError` without a code, `cause` `SQLiteError` `SQLITE_ERROR`; refused settings: `ZodError`, no code, no cause; settings not JSON: `SyntaxError`, the same; a D1 call that rejects: `DrizzleQueryError`, `cause` `Error`, no code |
+| P30 | Sketch A's `handle` with the opener (its `handle` is real code; the opener stands in for `readOnlyContent`) | no tables, refused settings, not a database, a directory: `/` 500, `text/plain`, `no-store`, `/health` 200, one log line each: `SQLiteError SQLITE_ERROR`, `ZodError no code`, `SQLiteError SQLITE_NOTADB`, `SQLiteError SQLITE_CANTOPEN`; a D1 that rejects: `Error no code`; the directory with fixtures: `/` and `/health` 200 |
 
 ## Use
 
