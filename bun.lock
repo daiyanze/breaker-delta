@@ -45,9 +45,12 @@
       "version": "0.0.0",
       "dependencies": {
         "@bd/contracts": "workspace:*",
+        "@bd/core": "workspace:*",
+        "@bd/db": "workspace:*",
         "@bd/fixtures": "workspace:*",
         "@bd/ports": "workspace:*",
         "@bd/ui": "workspace:*",
+        "drizzle-orm": "^0.45.4",
         "preact": "^11.2.0",
       },
       "devDependencies": {
