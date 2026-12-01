@@ -24,6 +24,24 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
 - `get /zh/` on `busy`: the strip reads "2026年11月19日 星期四" and
   "第 323 期。海况：有浪。"; `/ja/`: "2026年11月19日（木）" and
   "第323号。海況：波あり。".
+- The newsstand (#116), the first thing in `<main>` on `busy`: `<section
+  class="Newsstand">` with the sign "The 14:00 edition", 12 papers newest
+  first in the markup (14:00 to 02:00, no 03:00, which was missed), each
+  `<a class="EditionPaper" href="/edition/<slot>">` with the bars of that
+  run's three tallest waves, and the `NextEdition` island with "15:00".
+  `get /edition/20261119T0200`: the front page of 11:00 ("The 11:00
+  edition", "scanned 11:00"), that paper with `aria-current`, and "Back to
+  the latest edition" to `/`; `/zh/edition/20261119T0200` the same in
+  Chinese, back to `/zh/`. `/edition/20261119T0500` is the latest: no way
+  back. The set holds only those two editions: any other paper, and `get
+  /edition/nope`, is a 404. `?set=fresh`: no newsstand. On a database an
+  edition's page answers while its day is among the last `editionDays` days,
+  then 404. In a browser: the countdown counts by the browser's clock
+  ("due now" once the time has come, as with the sets' dates in the past)
+  and is absent with JavaScript off; 12 papers show at 1280 and 1440, 9 at
+  768 and 960, 4 at 390, 3 at 375 and 320, the oldest hidden first and no
+  two papers' boxes meeting; a hovered paper rises 5px; no horizontal
+  scrollbar.
 - On `busy`, a "Fading notices" band (#122) between the front page and
   the classifieds: one `<article class="Notice">` per wave in the
   edition's `ebb.notices`, each "A wave since Nov 13. Peaked at 188.
@@ -65,8 +83,8 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   the set has them, the source's own headline elsewhere.
 - `get "/ja/?set=quiet"` (English only): redirected to `/?set=quiet`,
   `lang="en"`.
-- `get "/?set=nope"`: 404 "unknown fixture set". Any path other than `/`
-  and `/record` (and their language versions, `languages.md`), a topic's page
+- `get "/?set=nope"`: 404 "unknown fixture set". Any path other than `/`,
+  `/edition/<slot>` and `/record` (and their language versions, `languages.md`), a topic's page
   (`topic-page.md`), `/health`, `/_catalog` (`catalog.md`) and the files under
   `/fonts/`, `/icons/` and `/client/`:
   404.

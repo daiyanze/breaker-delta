@@ -1,0 +1,103 @@
+/*
+ * The small paper (#116, `design/system/components/EditionPaper`): `paper`
+ * with an `ink` outline and `shadow-paper`; hovered it rises, selected it
+ * is `sun`, risen and turned, with `shadow-picked`. The link keeps its place
+ * while the sheet in it moves, so a paper never slips from under the
+ * pointer. Phones first (Newsstand README, 56 × 84). The markup is
+ * `EditionPaper.tsx`.
+ */
+@layer patterns {
+  .EditionPaper {
+    display: block;
+    width: max-content;
+    min-height: var(--control-min-height);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .EditionPaper-sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--edition-paper-phone-gap);
+    width: var(--edition-paper-phone-width);
+    height: var(--edition-paper-phone-height);
+    padding: var(--edition-paper-phone-padding);
+    border: var(--edition-paper-border) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    box-shadow: var(--shadow-paper);
+
+    @media (min-width: 960px) {
+      gap: var(--edition-paper-gap);
+      width: var(--edition-paper-width);
+      height: var(--edition-paper-height);
+      padding: var(--space-2);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform var(--edition-paper-move);
+    }
+  }
+
+  .EditionPaper:hover .EditionPaper-sheet {
+    transform: translateY(var(--edition-paper-lift));
+  }
+
+  .EditionPaper[aria-current] .EditionPaper-sheet {
+    border-color: var(--on-sun);
+    background: var(--sun);
+    color: var(--on-sun);
+    box-shadow: var(--shadow-picked);
+    transform: translateY(var(--edition-paper-picked-lift)) rotate(var(--edition-paper-picked-tilt));
+  }
+
+  /* The display numbers' tracking (`wave-number`): on phones "00:00" runs into the border without it. */
+  .EditionPaper-time {
+    font-family: var(--font-display);
+    font-size: var(--edition-paper-phone-time);
+    font-weight: var(--edition-paper-time-weight);
+    line-height: var(--type-button-line);
+    letter-spacing: var(--type-wave-number-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--edition-paper-time);
+    }
+  }
+
+  .EditionPaper-bar {
+    flex: none;
+    display: block;
+    width: 100%;
+    height: var(--edition-paper-bar2);
+    fill: currentColor;
+
+    &[data-bar="1"] {
+      height: var(--edition-paper-bar1);
+    }
+
+    &[data-bar="3"] {
+      height: var(--edition-paper-bar3);
+    }
+
+    &[data-formed] {
+      fill: var(--red);
+    }
+  }
+
+  /*
+   * `sun` is the same in both themes, and the dark theme's `red` all but
+   * disappears on it: on the selected paper the bar is the light theme's.
+   */
+  .EditionPaper[aria-current] .EditionPaper-bar {
+    color-scheme: light;
+  }
+
+  .EditionPaper-up {
+    margin-top: auto;
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+    white-space: nowrap;
+  }
+}

@@ -34,7 +34,8 @@ import { handle, type SiteVars } from "../select.ts";
 // it on purpose: the classifieds are framed boxes in columns, with a note,
 // the bottle and the link to the Echoes page. #131 changed it on purpose:
 // `/record` has the ledger, the overdue tests and the scores by summary
-// writer, and the quiet and busy sets a ledger row per wave. Update with `bun test --update-snapshots`
+// writer, and the quiet and busy sets a ledger row per wave. #116 changed
+// it on purpose: the busy and quiet front pages open with the newsstand. Update with `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.
 
 async function render(path: string, vars: SiteVars): Promise<string> {

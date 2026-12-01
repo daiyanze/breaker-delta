@@ -604,6 +604,81 @@ export const MASCOT_WIDTH = {
 } as const;
 
 /**
+ * One small paper of the newsstand (#116), from
+ * `design/system/components/EditionPaper/README.md`, "1.5px `ink` 框"
+ * (`border`), "悬停上移 5px" (`lift`), "上移 9px、旋转 -3°" (`pickedLift`,
+ * `pickedTilt`: the selected one), and
+ * `design/system/components/Newsstand/README.md`, "手机上小报缩到 56×84"
+ * (`phoneWidth`, `phoneHeight`).
+ *
+ * Not in either, from boards 01 (`Front2.dc.html`) and 02
+ * (`FrontMobile.dc.html`) as drawn (agent's choice, #116): `width` and
+ * `height` on desktop (the two components' previews each draw another size),
+ * `phonePadding`, the gap between a paper's lines (`gap`, `phoneGap`), the
+ * time's sizes and weight, the three bars' heights, and `move`, the time
+ * the lift takes. `tokens.test.ts` checks each against its text.
+ */
+export const EDITION_PAPER = {
+  width: "68px",
+  height: "92px",
+  phoneWidth: "56px",
+  phoneHeight: "84px",
+  phonePadding: "6px",
+  gap: "6px",
+  phoneGap: "5px",
+  border: "1.5px",
+  time: "16px",
+  phoneTime: "15px",
+  timeWeight: "800",
+  bar1: "6px",
+  bar2: "4px",
+  bar3: "3px",
+  lift: "-5px",
+  pickedLift: "-9px",
+  pickedTilt: "-3deg",
+  move: "0.18s",
+} as const;
+
+/**
+ * The newsstand around its papers (#116), from boards 01 and 02 as drawn
+ * (agent's choice): the component README describes the parts and gives no
+ * sizes. `tokens.test.ts` checks each against its board.
+ *
+ * - `sign`, `signPhone`, `signWeight`, `signLine`: the title of the selected
+ *   edition on the sign. `line`: the sign's, the stripes', the counter's and
+ *   the bundle's thin outline.
+ * - `roof`: the height kept above the awning for the cat (#118): 46, and 2
+ *   above it.
+ * - `awning`, `post`, `counter`: the awning's height, the posts' width and
+ *   the counter's height.
+ * - `bundle`, `bundleWidth`: the tied bundle of the next edition, 134 × 44
+ *   in its drawing. `string`: its two strings' stroke. `stringInset`: the
+ *   upright string's distance from the right edge (142 less 128).
+ */
+export const NEWSSTAND = {
+  sign: "26px",
+  signPhone: "20px",
+  signWeight: "600",
+  signLine: "1.3",
+  line: "1.5px",
+  roof: "48px",
+  awning: "44px",
+  post: "3px",
+  counter: "10px",
+  bundle: "44px",
+  bundleWidth: "134px",
+  string: "2.5px",
+  stringInset: "14px",
+} as const;
+
+/**
+ * The most papers on the newsstand: `design/system/components/Newsstand/README.md`,
+ * "一排最多 12 份（最近 12 次运行" (at most 12 in a row, the last 12 runs).
+ * `tokens.test.ts` checks that the README still says so.
+ */
+export const NEWSSTAND_PAPERS = 12;
+
+/**
  * Chinese and Japanese have no italic: design system README, `display`,
  * "英文用斜体的地方改用字重 500" (where English uses italic, weight 500
  * instead); board 35 says the same. Their headings: "标题行高 1.16 到 1.3，

@@ -8,6 +8,7 @@ import {
   CONTROL,
   colorOf,
   ECHO_STACK,
+  EDITION_PAPER,
   FOCUS,
   FONT_FILES,
   FOOTER,
@@ -24,6 +25,8 @@ import {
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
+  NEWSSTAND,
+  NEWSSTAND_PAPERS,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -713,6 +716,75 @@ describe("supplement: values the design states only in prose", () => {
     }
     const also = desk.slice(desk.indexOf('id="also"'));
     expect(also).toContain(`<article style="flex: 1 1 ${RELATED.column}; min-width: 0`);
+  });
+
+  test("a small paper's values are its READMEs', and the rest boards 01 and 02's (#116)", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const desk = await Bun.file(`${dir}/boards/Front2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/FrontMobile.dc.html`).text();
+    const paper = await Bun.file(`${dir}/system/components/EditionPaper/README.md`).text();
+    const stand = await Bun.file(`${dir}/system/components/Newsstand/README.md`).text();
+    const p = EDITION_PAPER;
+    const n = (v: string) => Math.abs(Number.parseFloat(v));
+    expect(paper).toContain(`${p.border} \`ink\` 框`);
+    expect(paper).toContain(`悬停上移 ${n(p.lift)}px`);
+    expect(paper).toContain(`上移 ${n(p.pickedLift)}px、旋转 -${n(p.pickedTilt)}°`);
+    expect([p.lift, p.pickedLift, p.pickedTilt].every((v) => v.startsWith("-"))).toBe(true);
+    expect(stand).toContain(`手机上小报缩到 ${n(p.phoneWidth)}×${n(p.phoneHeight)}`);
+    expect(stand).toContain(`一排最多 ${NEWSSTAND_PAPERS} 份（最近 ${NEWSSTAND_PAPERS} 次运行`);
+    expect(desk).toContain(
+      `.tp .ed{position:relative;flex:0 0 auto;width:${p.width};height:${p.height};`,
+    );
+    expect(desk).toContain(
+      `flex-direction:column;gap:${p.gap};align-items:flex-start;text-align:left`,
+    );
+    expect(desk).toContain(`transition:transform ${p.move.slice(1)}}`);
+    expect(phone).toContain(
+      `.tp .ed{width:${p.phoneWidth};height:${p.phoneHeight};padding:${p.phonePadding} ${p.phonePadding} 5px;gap:${p.phoneGap}}`,
+    );
+    const time = (size: string) =>
+      `font-size: ${size}; font-weight: ${p.timeWeight}; line-height: 1">{{ e.time }}</span>`;
+    expect(desk).toContain(time(p.time));
+    expect(phone).toContain(time(p.phoneTime));
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`width: {{ e.w1 }}%; height: ${p.bar1};`);
+      expect(board).toContain(`width: {{ e.w2 }}%; height: ${p.bar2}"`);
+      expect(board).toContain(`width: {{ e.w3 }}%; height: ${p.bar3}"`);
+    }
+    for (const [name, v] of Object.entries(p)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--edition-paper-${kebab}:${v};`);
+    }
+  });
+
+  test("the newsstand's values are boards 01 and 02's (#116)", async () => {
+    const dir = `${import.meta.dir}/../../../../design/boards`;
+    const desk = await Bun.file(`${dir}/Front2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/FrontMobile.dc.html`).text();
+    const s = NEWSSTAND;
+    const n = (v: string) => Number.parseFloat(v);
+    const sign = (size: string) =>
+      `border: ${s.line} solid var(--ink); border-bottom: 0; background: var(--paper); font-size: ${size}; font-style: italic; font-weight: ${s.signWeight}; line-height: ${s.signLine}">{{ edTitle }}`;
+    expect(desk).toContain(sign(s.sign));
+    expect(phone).toContain(sign(s.signPhone));
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`padding-top: ${s.roof}; margin-top: -${s.roof}; flex: 0 0 auto`);
+      expect(board).toContain(`z-index: 1; width: 100%; height: ${s.awning}; display: block`);
+      expect(board).toContain(`border-left: ${s.post} solid var(--ink)`);
+      expect(board).toContain(
+        `height: ${s.counter}; background: var(--solid); border: ${s.line} solid var(--ink)`,
+      );
+    }
+    expect(desk).toContain(
+      `<rect x="8" y="64" width="${n(s.bundleWidth)}" height="${n(s.bundle)}"`,
+    );
+    expect(desk).toContain(
+      `<path d="M${8 + n(s.bundleWidth) - n(s.stringInset)},64 V108 M8,86 H142" style="stroke: var(--red); stroke-width: ${n(s.string)}"`,
+    );
+    for (const [name, v] of Object.entries(s)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--newsstand-${kebab}:${v};`);
+    }
   });
 
   test("the clippings' and the related waves' values are variables for their CSS", () => {

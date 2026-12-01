@@ -5,13 +5,17 @@
  * Interface text comes from the string tables in the page's language (#107).
  * The header is the date strip (#109) above the masthead (#110); the strip
  * holds the language menu and the theme switch, the page's one island
- * (#105), so the masthead has no row of tools of its own. The six tallest
+ * (#105), so the masthead has no row of tools of its own. First on the
+ * page is the newsstand (#116, `newsstand.tsx`). The six tallest
  * waves are the headlines in three tiers (#119, boards 01 and 02), the lead
  * with the echo stack (#114). Beside them, the index (#120) lists every
  * wave, the six included, in the front band's right rail. The tide table
  * (#121) follows the front band, before the fading notices, then "Were we
  * right?" (#123, `verdicts.tsx`) and the classifieds (#124,
  * `classifieds.tsx`; boards 01 and 02).
+ *
+ * The same page at `/edition/<slot>` shows that run's edition instead of the
+ * latest one; a slot with no edition is a 404.
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
 import {
@@ -29,12 +33,13 @@ import { Document } from "@bd/ui/runtime";
 import { INDEX_PHONE_ROWS } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
-import type { RouteContext } from "../routes.ts";
+import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { classifiedsBand } from "./classifieds.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
+import { editionDay, newsstand } from "./newsstand.tsx";
 import { pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
 import { verdictsBand } from "./verdicts.tsx";
@@ -191,6 +196,10 @@ function lead(row: RankRow, tiers: Tiers): HeadlineLead {
   const s = story(row, tiers);
   return {
     ...s,
+    // NOTE: an older edition (`/edition/<slot>`) also says "Tallest wave right
+    // now", though its "now" is past. Accepted for now by the owner,
+    // 2026-12-02 (#116), and meant to be easy to change: give older editions
+    // a string of their own here, in all three languages.
     kicker: t(s.formedToday ? "headline.kicker.formed" : "headline.kicker.tallest"),
     stackLabel: t("echoStack.label", { layers: echoStackLayers(row.height) }),
     trend: row.trend,
@@ -258,9 +267,12 @@ function index(tiers: Tiers): VNode {
   );
 }
 
-export async function frontPage(ctx: RouteContext): Promise<{ document: VNode }> {
+/** The front page of the run in the path, or of the latest one. */
+export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
+  const { slot } = ctx.params;
+  const edition = await ctx.queries.edition(slot === undefined ? undefined : { slot });
+  if (slot !== undefined && edition === null) return new Response("not found", { status: 404 });
   const meta = await ctx.queries.siteMeta();
-  const edition = await ctx.queries.edition();
   const t = translator(ctx.lang);
   const languages = pageLanguages(ctx, meta);
   const verdicts =
@@ -289,6 +301,14 @@ export async function frontPage(ctx: RouteContext): Promise<{ document: VNode }>
     timeZone: meta.timeZone,
     href,
   });
+  const stand = edition === null ? null : await newsstand(edition, meta, ctx.lang, t, ctx.queries);
+  const title =
+    slot === undefined || edition === null
+      ? meta.siteName
+      : `${t("newsstand.page", {
+          label: edition.label,
+          day: editionDay(edition.startsAt, meta.timeZone, t),
+        })} · ${meta.siteName}`;
   const bands =
     edition === null ? (
       <Band id="front" name={t("front.flat.name")}>
@@ -320,7 +340,7 @@ export async function frontPage(ctx: RouteContext): Promise<{ document: VNode }>
     );
   return {
     document: (
-      <Document lang={ctx.lang} title={meta.siteName} head={languages.head}>
+      <Document lang={ctx.lang} title={title} head={languages.head}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
@@ -329,7 +349,10 @@ export async function frontPage(ctx: RouteContext): Promise<{ document: VNode }>
           heading: true,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">{bands}</main>
+        <main class="page">
+          {stand}
+          {bands}
+        </main>
         {siteFooter(ctx, meta)}
       </Document>
     ),
