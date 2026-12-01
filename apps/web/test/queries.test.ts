@@ -1,9 +1,10 @@
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { seaStateFor } from "@bd/fixtures/contract";
+import { readContractChecks, seaStateFor } from "@bd/fixtures/contract";
 import type { Database, SqlValue } from "@bd/ports";
 import { sqliteDatabase } from "../../pipeline/src/local/database.ts";
 import { migrate } from "../../pipeline/src/local/migrate.ts";
+import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { d1Limited } from "../../pipeline/test/helpers.ts";
 import { readOnly } from "../src/queries/context.ts";
 import { seaState } from "../src/queries/editions.ts";
@@ -46,6 +47,58 @@ async function callAll(db: Database): Promise<void> {
   await q.shareCard({ kind: "site", card: "front", lang: "en" });
   await q.shareCard({ kind: "site", card: "track_record", lang: "en" });
 }
+
+/**
+ * The rows the pipeline itself writes: three runs over the scrubbed fixture
+ * sources with the fake model, as the preview seed has them (#41).
+ */
+describe("on a database the pipeline wrote", () => {
+  test("every contract check passes, and the pages agree with each other", async () => {
+    const { sqlite, ticks } = await seedRun();
+    const db = d1Limited(sqliteDatabase(sqlite));
+    const now = SEED_START + 2 * 60 * 60_000 + 60_000;
+    const site = { ...SITE, writerOutsideSettings: true };
+    const q = createDatabaseReadQueries({ db, clock: { now: () => now }, site });
+    const ids = (sql: string) =>
+      sqlite
+        .query(sql)
+        .values()
+        .map(([id]) => String(id));
+    const slugs = ids("SELECT slug FROM topics WHERE state <> 'echo'");
+    const langs = ["en", "zh", "ja"] as const;
+    const probes = {
+      slots: ticks.map((t) => t.slot),
+      days: ["2026-11-20"],
+      slugs,
+      groupIds: SITE.sources.map((s) => s.id),
+      queries: ["a", "fixture"],
+      shareCards: slugs.flatMap((slug) =>
+        langs.map((lang) => ({ kind: "topic" as const, slug, lang })),
+      ),
+    };
+    expect(slugs.length).toBeGreaterThan(0);
+    for (const check of readContractChecks(q, probes)) {
+      const value = await check.run();
+      expect(check.schema.parse(value)).toEqual(value);
+    }
+    const edition = await q.edition();
+    expect(edition?.slot).toBe(ticks.at(-1)?.slot);
+    expect(edition?.ranking.map((r) => r.rank)).toEqual(edition?.ranking.map((_, i) => i + 1));
+    expect(edition?.ranking.length).toBe(slugs.length);
+    for (const row of edition?.ranking ?? []) {
+      const found = await q.topic(row.slug);
+      if (found?.kind !== "topic") throw new Error(`no page for ${row.slug}`);
+      expect(found.topic.rank).toBe(row.rank);
+      expect(found.topic.height).toBe(row.height);
+      expect(found.topic.clippings).toHaveLength(row.echoCount);
+      expect(new Set(found.topic.clippings.map((c) => c.groupId)).size).toBe(row.sourceCount);
+    }
+    const summaries = ids("SELECT id FROM summaries WHERE status = 'published'");
+    const record = await q.trackRecord();
+    expect(record.byWriter.reduce((n, w) => n + w.summaries, 0)).toBe(summaries.length);
+    sqlite.close();
+  });
+});
 
 describe("the layer never writes (invariant 7)", () => {
   test("every statement is a SELECT, and none goes through run or batch", async () => {
@@ -116,7 +169,7 @@ describe("the layer never writes (invariant 7)", () => {
     await Promise.all([q.siteMeta(), q.siteMeta(), q.edition(), q.changes(), q.echoes()]);
     const reads = (text: string) => sent.filter((s) => s.includes(text)).length;
     expect(reads('from "settings"')).toBe(1);
-    expect(sent.filter((s) => /from "runs".*"status" = \?.*desc/i.test(s))).toHaveLength(1);
+    expect(reads('select max("slot") from "runs"')).toBe(1);
   });
 });
 

@@ -8,7 +8,9 @@
  *   2. the cron handler runs the whole run, publish's RPC to bd-web
  *      included, and a slot runs once; and a preview, which binds no site,
  *      finishes its runs too;
- *   3. the built bd-web answers its front page with 200 and its heading,
+ *   3. the site's database query layer passes its checks on D1, the same
+ *      list `bun test` runs on bun:sqlite (#57);
+ *   4. the built bd-web answers its front page with 200 and its heading,
  *      and `client/ui.css` is in its static assets (wrangler's build
  *      command writes it, #270).
  *
@@ -23,6 +25,7 @@ import { join, resolve } from "node:path";
 import { convertV4MiniflareOptions, Miniflare, Response as MiniflareResponse } from "miniflare";
 import { d1Database } from "../apps/pipeline/src/cloudflare/d1.ts";
 import { r2Blobs } from "../apps/pipeline/src/cloudflare/r2.ts";
+import { queryChecks } from "../apps/web/test/checks.ts";
 import { blobsChecks, databaseChecks } from "../packages/ports/src/conformance.ts";
 
 const root = join(import.meta.dir, "..");
@@ -88,6 +91,17 @@ for (const [label, checks] of [
   }
 }
 await conformance.dispose();
+
+/** Every migration of the content database, applied to a D1 database. */
+async function migrateD1(db: Pick<D1Database, "prepare">) {
+  const migrations = join(root, "packages", "db", "migrations");
+  const files = readdirSync(migrations).filter((f) => f.endsWith(".sql"));
+  for (const file of files.sort()) {
+    for (const sql of statements(readFileSync(join(migrations, file), "utf8"))) {
+      await db.prepare(sql).run();
+    }
+  }
+}
 
 // 2. The built Worker: migrations, cron, a slot runs once, the whole run.
 // Bindings, vars and the compatibility date come from wrangler.jsonc, so the
@@ -156,13 +170,7 @@ async function smoke(label: string, bindings: Bindings) {
   );
   try {
     const db = await mf.getD1Database("DB", config.name);
-    const migrations = join(root, "packages", "db", "migrations");
-    const files = readdirSync(migrations).filter((f) => f.endsWith(".sql"));
-    for (const file of files.sort()) {
-      for (const sql of statements(readFileSync(join(migrations, file), "utf8"))) {
-        await db.prepare(sql).run();
-      }
-    }
+    await migrateD1(db);
 
     const worker = await mf.getWorker(config.name);
     type Health = { lastRun: { slot: string; status: string } | null };
@@ -227,7 +235,43 @@ async function smoke(label: string, bindings: Bindings) {
 await smoke("deployed", config);
 await smoke("preview", config.previews ?? {});
 
-// 3. The built bd-web (#270): its front page renders in the Workers runtime,
+// 3. The query layer (#57) on D1: the list `apps/web/test/queries.test.ts`
+// runs on bun:sqlite. A check that changes rows opens a database of its own.
+async function queryLayer() {
+  const binding = (i: number) => `Q${i}`;
+  let opened = 0;
+  let mf: Miniflare | null = null;
+  const checks = queryChecks(async () => {
+    if (!mf) throw new Error("miniflare not started");
+    const d1 = await mf.getD1Database(binding(opened++));
+    await migrateD1(d1);
+    return d1Database(d1);
+  });
+  mf = new Miniflare(
+    convertV4MiniflareOptions({
+      modules: true,
+      script: "export default { fetch() { return new Response('ok'); } };",
+      compatibilityDate: "2026-11-01",
+      d1Databases: checks.map((_, i) => binding(i)),
+    }),
+  );
+  try {
+    for (const check of checks) {
+      try {
+        await check.run();
+        record(`queries on D1: ${check.name}`, true);
+      } catch (err) {
+        const note = err instanceof Error ? err.message : String(err);
+        record(`queries on D1: ${check.name}`, false, note);
+      }
+    }
+  } finally {
+    await mf.dispose();
+  }
+}
+await queryLayer();
+
+// 4. The built bd-web (#270): its front page renders in the Workers runtime,
 // and wrangler's build command wrote the client files into its static
 // assets, which the Worker's pages link (`/client/ui.css`).
 interface WebConfig {
