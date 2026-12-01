@@ -208,6 +208,9 @@ try {
     const text = readFileSync(join(dir, `node_modules/@fontsource/noto-${family}/LICENSE`));
     writeFileSync(join(out, `OFL-noto-${family}.txt`), text);
   }
+  for (const file of ["OFL-Fraunces.txt", "OFL-InstrumentSans.txt"]) {
+    writeFileSync(join(out, file), readFileSync(join(site, file)));
+  }
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

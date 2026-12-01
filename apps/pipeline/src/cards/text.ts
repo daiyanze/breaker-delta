@@ -2,7 +2,9 @@
  * The words on a share card, per language (#129). The table lives with the
  * caller that draws the image, as the emails' will (ADR 0020, section 6);
  * a missing language or key does not compile. The wording is the site's
- * (`apps/web/src/core/strings`), so a card and its page say the same.
+ * (`apps/web/src/core/strings`), but for one case: the tallest wave's kicker
+ * on the page says when it formed today, and a card's data has no forming
+ * time, so a card always says "Tallest wave right now".
  *
  * Every character here is in the small fixed-text fonts
  * (`scripts/build-card-fonts.ts` reads this table), and a test says so: a
