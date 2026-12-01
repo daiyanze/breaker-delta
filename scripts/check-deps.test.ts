@@ -119,6 +119,28 @@ describe("check-deps", () => {
     expect(found).toContain('web/src/select.ts imports "cloudflare:sockets"');
   });
 
+  test("the query layer reads the content database only, and pages may not reach it (#57)", () => {
+    file("apps/web/src/queries/a.ts", 'import { x } from "@bd/private-db";');
+    file("apps/web/src/queries/b.ts", 'import { x } from "@bd/judge";');
+    file("apps/web/src/queries/c.ts", 'import { drizzle } from "drizzle-orm/d1";');
+    file("apps/web/src/queries/d.ts", 'import { x } from "@bd/fixtures";');
+    file("apps/web/src/queries/ok.ts", 'import { drizzleOver } from "@bd/db";');
+    file("apps/web/src/core/page.ts", 'import { drizzleOver } from "@bd/db";');
+    file("apps/web/src/core/sql.ts", 'import { sql } from "drizzle-orm";');
+    const found = violations(root, RULES).join("\n");
+    expect(found).toContain('queries/a.ts imports "@bd/private-db"');
+    expect(found).toContain('queries/b.ts imports "@bd/judge"');
+    expect(found).toContain('queries/c.ts imports "drizzle-orm/d1"');
+    expect(found).toContain('queries/d.ts imports "@bd/fixtures"');
+    expect(found).not.toContain("queries/ok.ts");
+    expect(found).toContain('core/page.ts imports "@bd/db"');
+    expect(found).toContain('core/sql.ts imports "drizzle-orm"');
+    file("apps/web/src/core/direct.ts", 'import { drizzleOver } from "../queries/ok.ts";');
+    expect(relativeViolations(root, RULES).join("\n")).toContain(
+      'core/direct.ts imports "../queries/ok.ts", which is in apps/web/src/queries',
+    );
+  });
+
   test("content-database code may not reference the private database (#18)", () => {
     const named = 'import { subscribers } from "@bd/private-db";';
     file("packages/db/src/p.ts", named);

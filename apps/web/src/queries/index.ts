@@ -1,0 +1,42 @@
+/**
+ * The database query layer (#57): the read contracts' `ReadQueries` over the
+ * Database port, on bun:sqlite and D1 alike. It passes the same contract
+ * checks as the fixture layer (ADR 0017) and never writes (invariant 7).
+ *
+ * Make one per request: the clock, the settings and the board are read once,
+ * so every part of a page is as of the same run.
+ */
+import type { ReadQueries } from "@bd/contracts";
+import type { Clock, Database } from "@bd/ports";
+import { shareCard } from "./cards.ts";
+import { changes } from "./changes.ts";
+import { queryContext, type SiteFacts } from "./context.ts";
+import { echoes } from "./echoes.ts";
+import { edition, editionList, siteMeta } from "./editions.ts";
+import { trackRecord } from "./record.ts";
+import { search } from "./search.ts";
+import { source, sources } from "./sources.ts";
+import { topic } from "./topic.ts";
+
+export type { SiteFacts, SourceFacts } from "./context.ts";
+
+export function createDatabaseReadQueries(deps: {
+  db: Database;
+  clock: Clock;
+  site: SiteFacts;
+}): ReadQueries {
+  const ctx = queryContext(deps);
+  return {
+    siteMeta: () => siteMeta(ctx),
+    edition: (opts) => edition(ctx, opts),
+    editionList: (opts) => editionList(ctx, opts),
+    changes: (opts) => changes(ctx, opts),
+    topic: (slug) => topic(ctx, slug),
+    echoes: (opts) => echoes(ctx, opts),
+    trackRecord: () => trackRecord(ctx),
+    sources: () => sources(ctx),
+    source: (groupId) => source(ctx, groupId),
+    search: (query) => search(ctx, query),
+    shareCard: (key) => shareCard(ctx, key),
+  };
+}

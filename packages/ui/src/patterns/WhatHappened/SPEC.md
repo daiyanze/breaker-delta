@@ -63,8 +63,8 @@ the line that says a model wrote it, the earlier versions.
   The read contract does not say which version was withdrawn. The history's
   `withdrawn` annotation has a time but no version, and nothing holds it to
   list every withdrawal, so guessing from it could hide a correction readers
-  must see. The query layer (#57), read by the topic page (#62), should leave
-  them out.
+  must see. The database query layer (#57, `apps/web/src/queries`) leaves them
+  out; the topic page reads fixtures until #62.
 
 ## Props
 

@@ -1,6 +1,6 @@
 /**
  * The contract checks. The same list runs against the fixture query layer
- * now, and against the database query layer (#57) and `/api/v1` (#68) later:
+ * and the database query layer (#57), and against `/api/v1` (#68) later:
  * each implementation passes when every check's result parses.
  */
 import {
