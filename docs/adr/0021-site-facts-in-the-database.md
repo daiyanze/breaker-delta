@@ -48,8 +48,8 @@ Marked per lesson L16.
 | The mail flag comes from #157's delivery configuration, the analytics switches from #155's settings; both off until those exist | owner, 2026-12-01 |
 | Whether a writer outside settings exists is passed at start | owner, 2026-12-01 |
 | The last issue wires the site; `READ_SOURCE=fixtures` stays | owner, 2026-12-01 |
-| The sync never writes `enabled` and `minIntervalMinutes` of an existing row | owner, 2026-12-01 |
-| A group out of the list keeps its history and its name, and stops being listed without `enabled` | owner, 2026-12-01; how is the agent's (below) |
+| The sync never writes `enabled` and `minIntervalMinutes` of an existing row | agent's proposal (the session that briefed this plan), awaiting the owner; the two are the desk's switches (#76) |
+| A group out of the list keeps its history and its name, and stops being listed without `enabled` | agent's proposal (the session that briefed this plan), awaiting the owner; how is the agent's too (below) |
 | Eight groups' categories, and seven groups' descriptions | the fixtures (#162); the counts in two of the seven are wrong for the list (P6) |
 | Member names of `official_blogs` (17) and `hackernews` (2) | the fixtures. They name members of a third group, `google_news`, which are not used (P6) |
 | The other twelve groups' descriptions and categories, `google_news`'s description, all in three languages, and every other member name | to be drafted by the agent in `source-list`, marked as drafts, for the owner to review |
@@ -171,9 +171,9 @@ local only. Each passes `bun run typecheck` and `bun run check:deps`.
 | One-way doors | Three tables and a CHECK | A package both apps build from; an editor (#76, #153) then needs A's tables anyway, with this package as a second source to take out |
 | A newcomer's guess | A change to a group is made in the list; `schema.ts` says who writes each table | A change is made in the list; `source_groups` next to it still has `name` and `layer` that nothing fills |
 
-B is smaller (no migration, no step) and loses on the owner's requirement:
-a group taken out of the list must keep its name, which B leaves to a
-person's memory. It also fights the code: `echoes.ts` must import
+B is smaller (no migration, no step) and loses on a rule this plan proposes
+and on the owner's choice of the database: a group taken out of the list
+must keep its name, which B leaves to a person's memory. It also fights the code: `echoes.ts` must import
 `sources.ts`, which imports it. The sketches give no evidence against the
 owner's choice of database columns, so A stands.
 
@@ -600,9 +600,10 @@ right. They are fixed here after the round; nobody has challenged the fixes.
    table stays as it is.
 2. May a failed sources step fail the run? Recommended: yes, like every other
    step (section 3).
-3. The seven limits' defaults, `layer` as the role, the kept `off` page,
-   `mastodon` as a forum, and the corrected counts: as listed in "Who decided
-   what". Recommended: yes to each.
+3. The seven limits' defaults, `layer` as the role, the kept `off` page and
+   name of a group out of the list, the sync leaving `enabled` and
+   `minIntervalMinutes` alone, `mastodon` as a forum, and the corrected
+   counts: as listed in "Who decided what". Recommended: yes to each.
 4. When may production get `wire-site`? Its pages would link to six places
    with no route yet (P23). Recommended: merge it when ready, and approve the
    deploy that holds it once #132, #134, #135, #136 and #142 are in, or
