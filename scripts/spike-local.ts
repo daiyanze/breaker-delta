@@ -13,16 +13,18 @@
  * Prints one line per criterion and exits non-zero if any fails.
  */
 import { Database as SQLite } from "bun:sqlite";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, renameSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
+// By path: the `downloaded` job of `spike-local.yml` has nothing installed.
+import { type ReadOnlyContent, readOnlyContent } from "../packages/db/src/bun/index.ts";
 import { fullRun, fullRunProblem } from "./local-full-run.ts";
 
 const root = join(import.meta.dir, "..");
 const port = Number(process.env.BD_PORT ?? 8799);
 const base = `http://127.0.0.1:${port}`;
 const webPort = Number(process.env.BD_WEB_PORT ?? 8798);
-const dataDir = mkdtempSync(join(tmpdir(), "bd-spike-"));
+let dataDir = mkdtempSync(join(tmpdir(), "bd-spike-"));
 const token = "spike";
 
 interface LastRun {
@@ -121,6 +123,45 @@ async function runsInDatabase(): Promise<StoredRun[]> {
   }
 }
 
+/**
+ * Reads the finished run of `slot` through the handle, then deletes it: ok
+ * when the read gives it and SQLite refuses the write with SQLITE_READONLY.
+ */
+async function readAndTryToWrite(
+  content: ReadOnlyContent,
+  slot: string | null,
+): Promise<{ ok: boolean; note: string }> {
+  try {
+    const db = content.open();
+    if (db === null) return { ok: false, note: "no file" };
+    const run = await db.first<{ slot: string; status: string }>(
+      "SELECT slot, status FROM runs WHERE slot = ?1",
+      slot,
+    );
+    const write = await db.run("DELETE FROM runs WHERE slot = ?1", slot).then(
+      () => "not refused",
+      (err: { code?: string }) => err.code ?? String(err),
+    );
+    return {
+      ok: run?.status === "done" && write === "SQLITE_READONLY",
+      note: `run ${JSON.stringify(run)}, DELETE: ${write}`,
+    };
+  } catch (err) {
+    return { ok: false, note: `${(err as { code?: string }).code ?? ""} ${String(err)}` };
+  }
+}
+
+/** Moves the data folder; the reason when it cannot be moved, else null. */
+function moveDataDir(): string | null {
+  try {
+    renameSync(dataDir, `${dataDir}-moved`);
+    dataDir = `${dataDir}-moved`;
+    return null;
+  } catch (err) {
+    return err instanceof Error ? err.message : String(err);
+  }
+}
+
 let launcher = startLauncher();
 try {
   const up = await waitFor(180, health);
@@ -160,7 +201,20 @@ try {
   await stopLauncher(launcher);
   launcher = startLauncher();
   const again = await waitFor(180, health);
+  // Opened here, beside the running launcher, as the site's process has it.
+  const content = readOnlyContent(dataDir);
+  const read = await readAndTryToWrite(content, before?.slot ?? null);
+  record(
+    "the site's read-only handle reads the finished run and is refused a write",
+    read.ok,
+    read.note,
+  );
+  content.close();
   await stopLauncher(launcher);
+  // At once, with no garbage collection: Windows cannot move a folder that
+  // has an open file. Linux and macOS can, so there this cannot fail.
+  const held = moveDataDir();
+  record("a closed read-only handle does not hold the data folder", held === null, held ?? "moved");
   // Read the database file directly: the run from before the restart must be there.
   const rows = await runsInDatabase();
   const kept = rows.some((r) => r.slot === before?.slot && r.started_at === before?.started_at);

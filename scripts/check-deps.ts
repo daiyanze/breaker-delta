@@ -30,6 +30,9 @@ interface Rule {
 const PORTS = /^@bd\/ports(\/conformance)?$/;
 /** Drizzle core and its proxy driver only: native drivers would bind one runtime. */
 const DRIZZLE = /^drizzle-orm(\/sqlite-core|\/sqlite-proxy)?$/;
+/** The Database adapters, each for its own runtime's adapters only (ADR 0021, section 6). */
+const DB_BUN = /^@bd\/db\/bun$/;
+const DB_D1 = /^@bd\/db\/d1$/;
 /** Preact itself, its hooks and its JSX runtime; not `preact/compat` (ADR 0020, section 2). */
 const PREACT = /^preact(\/hooks|\/jsx-runtime)?$/;
 const UI = "packages/ui/src";
@@ -61,8 +64,21 @@ export const RULES: Rule[] = [
   },
   {
     dir: "packages/db/src",
-    allow: [/^@bd\/contracts$/, PORTS, DRIZZLE, /^bun:test$/],
+    // `bun:sqlite` and `node:` are for `bun/`, which this rule covers too.
+    // Directly under `src`, the package's `types: []` refuses both.
+    allow: [/^@bd\/contracts$/, PORTS, DRIZZLE, /^bun:(test|sqlite)$/, /^node:/],
     why: "db holds schema and queries, on the Database port",
+  },
+  // ADR 0021, section 6: one Database adapter per runtime.
+  {
+    dir: "packages/db/src/bun",
+    allow: [PORTS, /^bun:(test|sqlite)$/, /^node:/],
+    why: "the bun:sqlite adapter: the port, SQLite and files only (ADR 0021)",
+  },
+  {
+    dir: "packages/db/src/d1",
+    allow: [PORTS],
+    why: "the D1 adapter: the port only, no Bun APIs (ADR 0021)",
   },
   // #18: only code with its own rule allowing `@bd/private-db` may name the
   // private tables. No content-database rule allows it.
@@ -139,13 +155,20 @@ export const RULES: Rule[] = [
   },
   {
     dir: "apps/pipeline/src/cloudflare",
-    allow: [/^@bd\/(contracts|core|db|judge)$/, PORTS, DRIZZLE, /^cloudflare:/, /^bun:test$/],
+    allow: [
+      /^@bd\/(contracts|core|db|judge)$/,
+      DB_D1,
+      PORTS,
+      DRIZZLE,
+      /^cloudflare:/,
+      /^bun:test$/,
+    ],
     reach: ["apps/pipeline/src/core"],
     why: "the Cloudflare adapter maps bindings onto ports; no Bun APIs (ADR 0018)",
   },
   {
     dir: "apps/pipeline/src/local",
-    allow: [/^@bd\/(contracts|core|db)$/, PORTS, /^bun:/, /^node:/],
+    allow: [/^@bd\/(contracts|core|db)$/, DB_BUN, PORTS, /^bun:/, /^node:/],
     reach: ["apps/pipeline/src/core"],
     data: ["packages/db/migrations/*.sql", "apps/pipeline/src/sources/fixtures/*"],
     why: "the local adapter runs on Bun, never on Cloudflare APIs (ADR 0018)",
@@ -160,6 +183,7 @@ export const RULES: Rule[] = [
     dir: "apps/web/src/local",
     allow: [
       /^@bd\/(contracts|fixtures)$/,
+      DB_BUN,
       UI_SITE,
       UI_CLIENT,
       UI_CATALOG,
@@ -195,17 +219,19 @@ export const RULES: Rule[] = [
     // No UI_CLIENT (the Worker serves the built files as static assets), no
     // UI_CATALOG (the Cloudflare adapter never has `/_catalog`, #258) and no
     // PREACT (it renders nothing; the core's pages do).
-    allow: [/^@bd\/(contracts|db|fixtures)$/, UI_SITE, PORTS, /^cloudflare:/, /^bun:test$/],
+    allow: [/^@bd\/(contracts|db|fixtures)$/, DB_D1, UI_SITE, PORTS, /^cloudflare:/, /^bun:test$/],
     reach: ["apps/web/src/core", "apps/web/src/select.ts"],
     why: "the Cloudflare site adapter serves the site core: no catalog, no client build (ADR 0020)",
   },
   {
     dir: "apps/web/src",
-    // UI_CLIENT and UI_CATALOG for `src/local`, PREACT for `src/core` and
-    // `@bd/core` and DRIZZLE for `src/queries`, which this rule covers too;
-    // `src/cloudflare` has its own rule above.
+    // UI_CLIENT, UI_CATALOG and DB_BUN for `src/local`, DB_D1 for
+    // `src/cloudflare`, PREACT for `src/core` and `@bd/core` and DRIZZLE for
+    // `src/queries`, which this rule covers too; each has its own rule above.
     allow: [
       /^@bd\/(contracts|core|db|fixtures)$/,
+      DB_BUN,
+      DB_D1,
       DRIZZLE,
       UI_SITE,
       UI_CLIENT,
