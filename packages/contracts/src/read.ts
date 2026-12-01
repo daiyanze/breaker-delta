@@ -11,7 +11,7 @@
  * - Every text field carries the language it is in.
  */
 import { z } from "zod";
-import { type ChangeType, ChangeTypeSchema, LanguageSchema } from "./shared.ts";
+import { type ChangeType, ChangeTypeSchema, EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 
 // ---------------------------------------------------------------- primitives
 
@@ -212,8 +212,15 @@ export const EditionSlotSchema = z.object({
 
 export const EditionListSchema = z.object({
   day: DaySchema,
-  /** The last 7 days, newest first, and whether any edition exists on each. */
-  days: z.array(z.object({ day: DaySchema, exists: z.boolean() })).length(7),
+  /**
+   * The last days, newest first, and whether any edition exists on each: as
+   * many as the `editionDays` setting. The contract checks in `@bd/fixtures`
+   * hold a query layer to its own setting.
+   */
+  days: z
+    .array(z.object({ day: DaySchema, exists: z.boolean() }))
+    .min(1)
+    .max(EDITION_DAYS_MAX),
   /** Every slot of the day in order, including empty ones. */
   slots: z.array(EditionSlotSchema),
 });
@@ -635,7 +642,12 @@ export type ShareCardData = z.infer<typeof ShareCardDataSchema>;
  */
 export interface ReadQueries {
   siteMeta(): Promise<SiteMeta>;
-  /** The latest edition when `slot` is omitted; null before the first run. */
+  /**
+   * The latest edition when `slot` is omitted: null before the first run, and
+   * null when the latest finished run is older than `editionDays` days
+   * (calendar days in the site's time zone, as `editionList` counts them).
+   * The setting's limit holds for a `slot` too: null for an older one.
+   */
   edition(opts?: { slot?: string }): Promise<Edition | null>;
   /** The latest day when `day` is omitted; null for a day with no list. */
   editionList(opts?: { day?: string }): Promise<EditionList | null>;

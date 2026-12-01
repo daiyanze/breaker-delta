@@ -29,6 +29,18 @@
       {
         "day": "2026-11-13",
         "exists": false
+      },
+      {
+        "day": "2026-11-12",
+        "exists": false
+      },
+      {
+        "day": "2026-11-11",
+        "exists": false
+      },
+      {
+        "day": "2026-11-10",
+        "exists": false
       }
     ],
     "slots": [
