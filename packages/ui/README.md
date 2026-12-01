@@ -329,7 +329,8 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   header's sizes and columns, the topic header's sizes, the life of a
   wave's sizes and motion, the summary's sizes and drop cap, the clippings'
   shadow offsets, turns, column, sample tile and screen, the related waves'
-  column, the illustration line width, the mascots' white, pink and widths, the track record's
+  column, the illustration line width, the mascots' white, pink and
+  widths, the track record's
   and its ledger's sizes and the rows it shows first, the CJK weight in
   place of italic and heading line), each with the text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and

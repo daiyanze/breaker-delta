@@ -11,8 +11,10 @@ messages and the empty and error states each take the pose they need.
 
 - `design/system/components/Mascot/README.md`; board 33
   (`design/boards/Mascots2.dc.html`), whose shapes and view boxes the poses
-  are. The README calls the drawings drafts, so a later drawing replaces a
-  pose's shapes in `delta.tsx` or `breaker.tsx` and nothing else.
+  are. The README calls the drawings drafts. A later drawing replaces a
+  pose's shapes in `delta.tsx` or `breaker.tsx`, and with them the board (or
+  `Mascot.test.tsx`, which compares the two), the pose's screenshots, and its
+  width in `MASCOT_WIDTH` if that changes.
 - Colours: `cat`, `gull-line`, `gull-wing`; `sun` (eyes, beak, legs),
   `ink-2` (the cat's fine lines, the post), `red` (the beak's spot, the
   letter's seal), `blue` (the water), `ink` (the edge Delta peeks
@@ -28,7 +30,11 @@ messages and the empty and error states each take the pose they need.
   rectangle, which leaves a sliver of chin and shows on any other ground.
 - The agent's choice (#146), for the owner: the far arcs and the call marks
   are `ink`, as the footer's gulls are, because `gull-line` is the same in
-  both themes and has 1.13:1 against the dark `paper`.
+  both themes and has 1.13:1 against the dark `paper`. `tokens.json` says of
+  `gull-line` "不跟随 ink" (does not follow `ink`), so this goes against its
+  words for those two.
+- For the owner: the README says the beak's tip has a red spot; board 33
+  draws none on the open beak of `calling`, and neither does this.
 
 ## Props
 
