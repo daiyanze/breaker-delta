@@ -41,6 +41,8 @@ Marked per lesson L16.
 | The role is read from `layer`, with no column of its own | agent's proposal, awaiting the owner |
 | A group out of the list keeps its page, as `off` | agent's proposal, awaiting the owner |
 | `mastodon` is a `forum`; a number in a description is the group's member count (so two fixture counts change) | agent's proposal, awaiting the owner |
+| A page knows it shows fixtures from a flag set where the fixture layer is chosen; no contract change | the challenge session asked for it; the form is the agent's proposal |
+| When production first gets `wire-site` | the owner's (question 4) |
 | A failed sources step fails the run | agent's proposal; it changes what can stop a run, so it is the owner's (question 2) |
 | The account is on Workers Paid | owner, 2026-12-01 |
 | The mail flag comes from #157's delivery configuration, the analytics switches from #155's settings; both off until those exist | owner, 2026-12-01 |
@@ -92,7 +94,7 @@ SQLite 3.51.0. Fixture sources and the fake model only (invariant 6).
 | P9 | `classifieds` 2, then 11, on the same rows | the front page has 3 boxes, then 12 (the site's own ad is one) |
 | P10 | `ADD COLUMN ... CONSTRAINT c CHECK (...)` on `source_groups` | SQLite takes it, but `schema.test.ts` fails: its CHECK reader expects one constraint per line of a CREATE statement. `ADD COLUMN ... NOT NULL` with no default is refused |
 | P11 | New tables with the same CHECK | `schema.test.ts` passes (45 tests) |
-| P12 | On sketch A, imports that must not be possible | `check-deps` reports `@bd/db/d1` in the local adapter, `@bd/db/bun` in the Worker and in the core, `@bd/db/d1` in the queries, `bun:sqlite` in the D1 adapter. `bun:sqlite` directly under `packages/db/src` passes `check-deps` (the rule covers `bun/` too) and fails `tsc` (TS2307) |
+| P12 | On sketch A, imports that must not be possible | `check-deps` reports `@bd/db/d1` in the local adapter, `@bd/db/bun` in the Worker and in the core, `@bd/db/d1` in the queries, `bun:sqlite` in the D1 adapter. `bun:sqlite` directly under `packages/db/src` passes `check-deps` (the rule covers `bun/` too) and fails `tsc` (TS2307). `node:fs` in `bun/`, which needs it to look for the file, is refused by the rules as sketched; with `node:` allowed in the parent and the `bun` rule it passes there, `check-deps` still reports it in `d1/`, and directly under `packages/db/src` `tsc` refuses it (TS2591) |
 | P13 | Importing `@bd/db/d1` in a program with Bun's types | does not compile (`D1Database` is unknown) |
 | P14 | The eight settings added to `SettingsSchema` | the three `desk-settings.json` fixtures fail until they list them |
 | P15 | Statements per page through the query layer | on the pipeline's rows `/` 40, `/record` 25, each of 2 topics 49; on the written world of `apps/web/test/world.ts` `/` 35, 11 topics from 5 to 53, one over 50. Cloudflare's limits page (read the same day) says 50 queries per invocation on the free plan and 1000 on the paid one, a `batch()` counting as one; it names no read-only binding. A pipeline run over the fixtures makes 139 port calls, the next 54 |
@@ -101,6 +103,12 @@ SQLite 3.51.0. Fixture sources and the fake model only (invariant 6).
 | P18 | `source(id)` on rows the pipeline wrote, with no facts stored | null, which `SourceDetailSchema` refuses: the seeded contract test needs the step |
 | P19 | A read-only handle in another process beside the running launcher | reads the finished run; `DELETE` -> `SQLITE_READONLY` (macOS; Linux and Windows: the record `db-adapters` adds to `spike-local.ts`) |
 | P20 | A run 250 and 450 ms before midnight in the site's zone, the clock moving 100 ms a look | `done`, and the edition has 0 classifieds (11 at midday). With `timeZone` America/Los_Angeles: 11. In no quarter hour of a year are Asia/Tokyo and America/Los_Angeles both outside 03:00 to 20:59 |
+| P21 | The front page over the database today, seeded and empty, in en, zh and ja | all six hold the fixture note ("Fixture data.", "示例数据。", "サンプルデータです。"): `fixtureNote` in `front.tsx` is unconditional. All six have `noindex` |
+| P22 | A group with a classified echo renamed | its `groupName` changes in all three stored editions, the past ones too; the rest of the last `edition()` is byte for byte the same |
+| P23 | Links of `/`, a topic and `/record` over the database that answer 404 | `/about /changes /echoes /search /sources` and the topic's `/api/v1/topics/<slug>` |
+| P24 | A database with no tables behind `Bun.serve` | 500 with a 51,698-character developer page that holds the SQL; with `development: false`, `Something went wrong!` |
+| P25 | 200,000 reads through `sqliteDatabase` on one read-only handle | resident memory 95 MB after 50,000, 97 after 200,000; a `TRUNCATE` checkpoint is not blocked by the idle reader, nor after 100 `first()` of many rows; `close(true)` is accepted; after both connections closed no handle on the folder is open (macOS) |
+| P26 | No `bun install`, as in `spike-local.yml`'s `downloaded` job | `../packages/db/src/bun/index.ts` loads; `@bd/db/bun` does not (`Cannot find module`). Here neither does `steps.ts`, which the job's script imports and which passes in CI; why was not found |
 
 ## Use
 
@@ -293,24 +301,53 @@ export interface QueryContext { /* as today, without `site` */ writerOutsideSett
   in its first step shows at once, though the run is still going or failed
   later. They are the list, not a measurement, and settings are read the
   same way. A group new in such a run is `not_scanned` until a finished run
-  has scanned it. `site-sources` says so in the comment.
+  has scanned it. A name is a name, not the run's: a renamed group's
+  `groupName` changes wherever an echo shows it, in the last edition, in past
+  ones, in `echoes()` and in clippings, at once (P22). Nothing else in an
+  edition changes. `site-sources` says all this in the comment on
+  `QueryContext.board`.
 - A source is a `source_groups` row of layer 1 or 2 with a `source_facts`
   row. `sources()` and search hold the listed ones, by layer, then id.
   `members` is the number of its member rows.
 - A group out of the list is in no list and no count. `source(id)` still
   answers for it, with the state `off` (the contract's word for a group that
   is not read), so a link from an old echo is not dead. Its echoes keep its
-  name: `groupNames` reads every row of `ctx.sources()`.
+  name: `groupNames` reads every row of `ctx.sources()`. Their icon becomes
+  the newspaper: the pages take the category from `sources()`, and a group
+  the site does not list has that icon (`clippings.tsx`, `classifieds.tsx`).
+  That is today's rule for an unlisted source, and no contract changes for it.
 - The site name and the limits are read from `ctx.settings()`.
 - `siteMeta` reports mail and analytics off from one constant that says why:
   neither feature exists. #157 and #155 replace it with what they store.
 
 ### 5. Settings
 
-In `SettingsSchema`: `siteName`, `trendRuns`, `relatedWaves`,
-`classifiedsShown`, `recentScans`, `failingAfterMissed`, `stubDays`,
-`overdueGraceDays`, with the values in "Who decided what". They apply at the
-next request, as the query layer reads the settings once per request.
+In `SettingsSchema`, with who decided each value in "Who decided what":
+
+```ts
+/** The site's name: page titles and the masthead. */
+siteName: z.string().trim().min(1).max(60).default("Breaker Delta"),
+/** Heights in a ranking row's `trend`: the last this many finished runs. */
+trendRuns: z.number().int().min(1).max(168).default(8),
+/** Waves in a topic page's related list. */
+relatedWaves: z.number().int().min(0).max(20).default(3),
+/** Echoes in an edition's classifieds. */
+classifiedsShown: z.number().int().min(1).max(100).default(11),
+/** Scans in a source's detail. */
+recentScans: z.number().int().min(1).max(500).default(48),
+/** Scans missed in a row from which a source is failing; with fewer it is late. */
+failingAfterMissed: z.number().int().min(1).max(100).default(3),
+/** Days around an edition in which a test coming due, or a verdict confirmed, has a stub. */
+stubDays: z.number().int().min(1).max(90).default(8),
+/** Days past its due date from which a test with no confirmed verdict is overdue (board 07). */
+overdueGraceDays: z.number().int().min(0).max(90).default(3),
+```
+
+They apply at the next request, as the query layer reads the settings once
+per request. A range can be widened later, not narrowed: a stored value
+outside it makes the whole settings row unreadable (`parseStored` in
+`apps/pipeline/src/core/settings.ts`, `readSettings` in `context.ts`), which
+stops runs and pages alike.
 
 ### 6. The adapters' home
 
@@ -329,6 +366,11 @@ export interface ReadOnlyContent {
 export function readOnlyContent(dataDir: string): ReadOnlyContent;
 ```
 
+The `bun` area imports `bun:sqlite` and `node:` (it looks for the file) and
+no package at run time, so a script can load it by path with nothing
+installed (P26). `check-deps` then lets both through directly under
+`packages/db/src`, and `types: []` refuses them there (P12).
+
 The site's local adapter may import `@bd/db/bun` and not `@bd/db/d1`; the
 Worker the reverse (P12). The local path gains no Cloudflare code (C2).
 
@@ -339,6 +381,9 @@ Worker the reverse (P12). The local path gains no Cloudflare code (C2).
 export interface SiteVars { READ_SOURCE?: string; FIXTURE_SET?: string; MODEL_DRIVER?: string }
 export interface SiteData { db: Database | null; clock: Clock }
 export function handle(request: Request, vars: SiteVars, data?: SiteData): Promise<Response>;
+// apps/web/src/core/site.ts, routes.ts
+export function createSite(queries: QueryLayer, options?: { fixtures?: boolean }): Site;
+export interface RouteContext { /* as today */ fixtures: boolean }
 ```
 
 | `READ_SOURCE` | Database | The site shows |
@@ -355,8 +400,17 @@ export function handle(request: Request, vars: SiteVars, data?: SiteData): Promi
   the two (C12) does not change.
 - Invariant 7 is physical locally (P1). On Cloudflare a binding has no
   read-only form (P4), so `readOnly` in `context.ts` is what enforces it.
-- A database with no tables, or stored settings the schema refuses, is an
-  error page, not a placeholder: hiding it would show an old state as normal.
+- **The fixture note.** `select.ts` passes `fixtures: true` where it makes
+  the fixture layer, and nowhere else; the front page shows the note only
+  then. The read contract does not say where data comes from, and should
+  not: both layers must give the same shapes (ADR 0017). Guessing it from the
+  data would be a second rule to keep.
+- **A database that cannot be read** (no tables, stored settings the schema
+  refuses) is a 500, not a placeholder: hiding it would show an old state as
+  normal. `handle` answers it itself, as plain text with `no-store` and no
+  detail, the same on both runtimes, and reports the error's class and
+  SQLite code only; locally Bun's own page would show the SQL (P24). The
+  designed error page is #138.
 - `writerOutsideSettings` is `MODEL_DRIVER` set and not empty, the variable
   the pipeline reads; the launcher passes it to both.
 - `bd-web` binds `DB` to `bd-content` at the top level only. Its `previews`
@@ -372,8 +426,9 @@ export function handle(request: Request, vars: SiteVars, data?: SiteData): Promi
 - **`layer` as the role.** Once rows mean it, a third role is a new column.
 - **`delisted_at` and the kept page.** Links to a group out of the list stay
   valid; taking that back breaks them.
-- **The setting names.** They are stored in `settings` and its history, and
-  an unknown key is refused on change.
+- **The setting names and ranges.** Names are stored in `settings` and its
+  history, and an unknown key is refused on change. A range narrowed later
+  makes a stored value, and with it every setting, unreadable (section 5).
 - **The step name `sources`.** It is stored in `run_steps`.
 - **`@bd/db/bun` and `@bd/db/d1`.** Internal, so cheap to move; named because
   two apps and the scripts import them.
@@ -414,8 +469,20 @@ export function handle(request: Request, vars: SiteVars, data?: SiteData): Promi
   `desk-settings.json` fixtures and `docs/settings.md`. Order: #316, then
   `editionDays`, then `site-settings`. It is not a dependency: whichever
   comes later rebases.
-- The production site shows real scans as soon as the owner approves the
-  deploy that holds `wire-site`.
+- **Production.** The site shows real scans as soon as the owner approves
+  the deploy that holds `wire-site`, with links that answer 404 until their
+  issues land (P23): `/about` (#132), `/changes` (#134), `/echoes` (#135),
+  `/sources` (#136), `/search` (#142), `/api/v1` (#68). `docs/development.md`
+  has the owner put Access on `workers.dev`; whether it is on was not
+  checked. Every page has `noindex` (P21). Question 4. Local mode has the
+  same links.
+- **A read handle that never ends.** `sqliteDatabase` prepares a statement
+  per read and does not finalise it. On macOS neither memory nor the WAL nor
+  `close` suffers (P25). On Windows a file held after `close` is not shown:
+  a second record in `spike-local.ts` moves the folder after both closed. If
+  it fails, the adapter finalises its statements.
+- **The `downloaded` job** runs the spike with nothing installed; its import
+  of the adapter is by path (P26).
 - The fixtures and the fake model are what every check here ran on.
 
 ## Signs the shape is wrong
@@ -436,7 +503,10 @@ Stop and ask the owner, rather than patch around it, when:
 - `apps/web` needs the writable handle, a migration, or a pragma that writes;
 - the site needs to know whether the pipeline has started, beyond "is there
   a file";
-- `@bd/db` without a subpath needs a runtime's types;
+- `@bd/db` without a subpath needs a runtime's types, or `bun/` a package at
+  run time;
+- a page other than through `RouteContext.fixtures` asks which layer it has,
+  or the flag decides anything but the note;
 - a third place reads `MODEL_DRIVER` to decide what a page says.
 
 ## Challenge
@@ -464,6 +534,25 @@ Risks it raised and could not prove:
 | `site-sources` is proved on rows written by hand, not the step's | proved: without the step the seeded contract test fails (P18). `site-sources` now depends on `sources-step` and reads its rows |
 | `local-site.test.ts` near midnight | proved (P20): the test starts with a time zone in which it is day |
 
+Round 2 (on e83c909): the shape stands; four proven findings, all checked
+against the code and all right.
+
+| # | Finding | Settled by |
+| --- | --- | --- |
+| 1 | `fixtureNote` is unconditional, so real pages would say "Fixture data." in three languages (P21), and no criterion saw it | `RouteContext.fixtures`, set in `select.ts` (section 7); criteria in `wire-site` for the database, the fresh page and the fixture sets |
+| 2 | The "unfinished run" criterion contradicted section 4: names inside finished and past editions change at once (P22) | the criterion, section 4 and the comment `site-sources` writes |
+| 3 | The settings' ranges were in no record, and are a one-way door | section 5 holds the eight lines; "One-way doors" |
+| 4 | The rules for `packages/db/src/bun` left out `node:`, which it needs | section 6, P12 (TS2591), `db-adapters` |
+
+| Risk | Settled by |
+| --- | --- |
+| A group out of the list has the "press" icon | true, and today's rule for an unlisted source; stated (section 4) |
+| `local-site.test.ts` without `BD_TICK_SECONDS` could run a second slot | it sets 3600, as `local-full-run.ts` does |
+| `@bd/db/bun` by name in the `downloaded` job | by path (P26) |
+| "An error page" had no criterion | `handle` answers it (section 7, P24); a criterion in `wire-site` |
+| Production shows links with no route | listed (P23); question 4 |
+| Unfinalised statements, and Windows holding the file | P25; the second `spike-local.ts` record |
+
 ## Questions for the owner
 
 1. Three tables beside `source_groups` instead of columns on it? Recommended:
@@ -475,3 +564,7 @@ Risks it raised and could not prove:
 3. The seven limits' defaults, `layer` as the role, the kept `off` page,
    `mastodon` as a forum, and the corrected counts: as listed in "Who decided
    what". Recommended: yes to each.
+4. When may production get `wire-site`? Its pages would link to six places
+   with no route yet (P23). Recommended: merge it when ready, and approve the
+   deploy that holds it once #132, #134, #135, #136 and #142 are in, or
+   earlier only with Access confirmed on `bd-web`'s `workers.dev` address.
