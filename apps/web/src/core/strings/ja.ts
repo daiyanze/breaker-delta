@@ -207,6 +207,7 @@ export const ja: Table = {
   "topic.copied": "コピー済み",
   "topic.notCopied": "コピー失敗",
   "topic.json": "JSON を取得",
+  "topic.save": "画像を保存",
   "topic.rank": "{rank} 位",
   "topic.rank.of": "一面の {count} の波のうち",
   "topic.rank.of.short": "{count} の波のうち",

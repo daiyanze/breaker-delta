@@ -197,6 +197,7 @@ export const zh: Table = {
   "topic.copied": "已复制",
   "topic.notCopied": "未能复制",
   "topic.json": "获取 JSON",
+  "topic.save": "保存图片",
   "topic.rank": "第 {rank} 名",
   "topic.rank.of": "头版共 {count} 个浪",
   "topic.rank.of.short": "共 {count} 个",

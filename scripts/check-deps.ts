@@ -43,6 +43,10 @@ const UI_CLIENT = /^@bd\/ui\/(build|styles)$/;
 /** `/_catalog` is a route of the local site adapter only (ADR 0020, section 12; #258). */
 const UI_CATALOG = /^@bd\/ui\/catalog$/;
 
+/** The share card engine's wasm files, which each pipeline adapter loads its own way (#129). */
+const CARD_WASM = /^(@resvg\/resvg-wasm\/index_bg|satori\/yoga)\.wasm$/;
+const CARD_FILES = ["apps/pipeline/fonts/*.ttf", "apps/web/public/icons/icon.svg"];
+
 export const RULES: Rule[] = [
   { dir: "packages/contracts/src", allow: [/^zod$/], why: "contracts hold schemas only" },
   { dir: "packages/ports/src", allow: [], why: "ports are interfaces: no imports" },
@@ -141,6 +145,21 @@ export const RULES: Rule[] = [
     ],
     why: "the build bundles the client files with Bun (ADR 0020)",
   },
+  // #129: the share card engine draws what it is given and stores it. It
+  // reaches no database and no model, and only it names its packages.
+  {
+    dir: "apps/pipeline/src/cards",
+    allow: [
+      /^@bd\/contracts$/,
+      /^@bd\/ui\/tokens$/,
+      PORTS,
+      /^satori\/standalone$/,
+      /^@resvg\/resvg-wasm$/,
+      /^uqr$/,
+      /^bun:test$/,
+    ],
+    why: "share cards are drawn from contract data and tokens: no database, no model (ADR 0022)",
+  },
   // ADR 0018: app cores run on any runtime, so no `cloudflare:*` and no Bun APIs.
   {
     dir: "apps/pipeline/src/core",
@@ -161,16 +180,18 @@ export const RULES: Rule[] = [
       PORTS,
       DRIZZLE,
       /^cloudflare:/,
+      CARD_WASM,
       /^bun:test$/,
     ],
-    reach: ["apps/pipeline/src/core"],
+    reach: ["apps/pipeline/src/core", "apps/pipeline/src/cards"],
+    data: CARD_FILES,
     why: "the Cloudflare adapter maps bindings onto ports; no Bun APIs (ADR 0018)",
   },
   {
     dir: "apps/pipeline/src/local",
-    allow: [/^@bd\/(contracts|core|db)$/, DB_BUN, PORTS, /^bun:/, /^node:/],
-    reach: ["apps/pipeline/src/core"],
-    data: ["packages/db/migrations/*.sql", "apps/pipeline/src/sources/fixtures/*"],
+    allow: [/^@bd\/(contracts|core|db)$/, DB_BUN, PORTS, CARD_WASM, /^bun:/, /^node:/],
+    reach: ["apps/pipeline/src/core", "apps/pipeline/src/cards"],
+    data: ["packages/db/migrations/*.sql", "apps/pipeline/src/sources/fixtures/*", ...CARD_FILES],
     why: "the local adapter runs on Bun, never on Cloudflare APIs (ADR 0018)",
   },
   {

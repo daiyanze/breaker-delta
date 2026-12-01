@@ -192,7 +192,8 @@ under no rule and fails `check-deps`.
   `-top`, `-crumbs`, `-home`, `-here`, `-actions`, `-lead`, `-words`,
   `-kicker`, `-title`, `-fading`, `-figures`, `-height`, `-number`,
   `-delta`, `-strip`, `-cell`, `-main`, `-note`, `-long`, `-short`,
-  `-dots`, `-dot`, `-ring`. Values: `TOPIC` (`--topic-*`). `SPEC.md` in its
+  `-dots`, `-dot`, `-ring`, `-save` (Save image, phones only, #129). Values:
+  `TOPIC` (`--topic-*`). `SPEC.md` in its
   folder.
 - `WaveLife` (`patterns/WaveLife`, boards 03 and 04, #126): the topic
   page's chart of one wave's height over time, stretched to its box with
@@ -334,8 +335,9 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   and its ledger's sizes and the rows it shows first, the CJK weight in
   place of italic and heading line), each with the text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and
-  the ledger's row counts, the clippings' screen and the ripple's numbers
-  are also CSS variables:
+  the ledger's row counts, the clippings' screen, the ripple's numbers and
+  the share cards' (`SHARE_CARD`, pixels of an image the pipeline draws,
+  #129) are also CSS variables:
   `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,

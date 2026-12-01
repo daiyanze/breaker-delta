@@ -24,8 +24,14 @@ interface ButtonCommon {
 
 export type ButtonProps = ButtonCommon &
   (
-    | { href: string; type?: never; onClick?: never }
-    | { href?: never; type?: "button" | "submit"; onClick?: () => void }
+    | {
+        href: string;
+        /** Saves what the link points to under this file name, instead of opening it. */
+        download?: string;
+        type?: never;
+        onClick?: never;
+      }
+    | { href?: never; download?: never; type?: "button" | "submit"; onClick?: () => void }
   );
 
 export function Button(props: ButtonProps): VNode {
@@ -35,7 +41,12 @@ export function Button(props: ButtonProps): VNode {
       : { "data-variant": props.variant };
   if (props.href !== undefined) {
     return (
-      <a class="Button" href={props.href} {...variant}>
+      <a
+        class="Button"
+        href={props.href}
+        {...(props.download === undefined ? {} : { download: props.download })}
+        {...variant}
+      >
         {props.children}
       </a>
     );

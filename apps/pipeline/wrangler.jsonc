@@ -22,6 +22,13 @@
   ],
   "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "bd-blobs" }],
 
+  // The share cards' fonts and icon (#129, src/cloudflare/cards.ts). `.wasm`
+  // files are compiled modules by default.
+  "rules": [
+    { "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true },
+    { "type": "Text", "globs": ["**/*.svg"], "fallthrough": true }
+  ],
+
   // The publish step's cache purge (#35): RPC to a named entrypoint of
   // bd-web, so the site's public URL has no purge route. Previews do not bind
   // it (no preview of bd-web to point at).

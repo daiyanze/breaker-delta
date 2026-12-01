@@ -98,6 +98,43 @@ describe("check-deps", () => {
     expect(found).toContain('cloudflare/e.ts imports "bun:sqlite"');
   });
 
+  test("the share cards reach no database, model, runtime or other core code, and only they name their engine (#129)", () => {
+    const cards = "apps/pipeline/src/cards";
+    file("apps/pipeline/src/core/runs.ts", "export const q = 1;");
+    file(`${cards}/ok.ts`, 'import satori from "satori/standalone";');
+    file(`${cards}/ok2.ts`, 'import { colorOf } from "@bd/ui/tokens";');
+    const planted: [string, string][] = [
+      ["a", "@bd/db"],
+      ["b", "@bd/judge"],
+      ["c", "drizzle-orm"],
+      ["d", "bun:sqlite"],
+      ["e", "cloudflare:workers"],
+      ["f", "@bd/ui/patterns"],
+      ["g", "satori"],
+      ["h", "node:fs"],
+    ];
+    for (const [name, spec] of planted) file(`${cards}/${name}.ts`, `import "${spec}";`);
+    const engine = ["satori/standalone", "@resvg/resvg-wasm", "uqr"];
+    for (const [i, spec] of engine.entries()) {
+      file(`apps/pipeline/src/core/engine${i}.ts`, `import "${spec}";`);
+      file(`apps/web/src/core/engine${i}.ts`, `import "${spec}";`);
+    }
+    file(`${cards}/up.ts`, 'import { q } from "../core/runs.ts";');
+    file("apps/pipeline/src/core/down.ts", 'import { x } from "../cards/ok.ts";');
+    const found = [...violations(root, RULES), ...relativeViolations(root, RULES)].join("\n");
+    for (const [name, spec] of planted) {
+      expect(found).toContain(`cards/${name}.ts imports "${spec}"`);
+    }
+    for (const [i, spec] of engine.entries()) {
+      expect(found).toContain(`pipeline/src/core/engine${i}.ts imports "${spec}"`);
+      expect(found).toContain(`web/src/core/engine${i}.ts imports "${spec}"`);
+    }
+    expect(found).toContain('cards/up.ts imports "../core/runs.ts"');
+    expect(found).toContain('core/down.ts imports "../cards/ok.ts"');
+    expect(found).not.toContain("ok.ts imports");
+    expect(found).not.toContain("ok2.ts imports");
+  });
+
   test("cores may use drizzle's proxy driver but not a native one", () => {
     file("apps/pipeline/src/core/g.ts", 'import { drizzle } from "drizzle-orm/d1";');
     file("packages/db/src/h.ts", 'import { drizzle } from "drizzle-orm/bun-sqlite";');

@@ -49,6 +49,8 @@ export interface TopicHeaderProps {
   here?: string;
   copy: CopyLinkProps;
   json: { href: string; label: string };
+  /** Saves the topic's tall share card (#129), on phones only; left out when there is no card. */
+  save?: { href: string; file: string; label: string };
   /** The line above the headline of the tallest wave; other topics have none. */
   kicker?: string;
   /** The headline, in its own language. */
@@ -115,6 +117,13 @@ export function TopicHeader(props: TopicHeaderProps): VNode {
           <Button variant="secondary" href={props.json.href}>
             {props.json.label}
           </Button>
+          {props.save === undefined ? null : (
+            <span class="TopicHeader-save">
+              <Button variant="secondary" href={props.save.href} download={props.save.file}>
+                {props.save.label}
+              </Button>
+            </span>
+          )}
         </div>
       </div>
       <div class="TopicHeader-lead">

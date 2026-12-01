@@ -10,6 +10,8 @@
  * language from the path and sends a visitor by their browser's language.
  */
 import type { ReadQueries } from "@bd/contracts";
+import type { ShareCards } from "@bd/ports";
+import { isCardPath, serveCard } from "./cards.ts";
 import { isArrival, isSitePath, locate, pathIn, preferredLanguage, VARY } from "./languages.ts";
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { match, ROUTES, respond } from "./routes.ts";
@@ -42,7 +44,8 @@ function redirect(location: string, vary: boolean): Response {
   return new Response(null, { status: 302, headers });
 }
 
-export function createSite(queries: QueryLayer): Site {
+/** `cards` draws the share cards (#129); null where there is no pipeline to ask. */
+export function createSite(queries: QueryLayer, cards: ShareCards | null = null): Site {
   return {
     async fetch(request) {
       const url = new URL(request.url);
@@ -50,6 +53,7 @@ export function createSite(queries: QueryLayer): Site {
       const q = queries(request);
       if (q === null) return match(ROUTES, url) === null ? notFound() : respond(placeholderPage());
       const meta = await q.siteMeta();
+      if (isCardPath(url.pathname)) return serveCard(url, q, meta, cards);
       const at = locate(url.pathname, meta);
       if (at.kind === "redirect") return redirect(at.location + url.search, false);
       // The path is set, not parsed against the request: `//host` stays a path.
@@ -63,7 +67,14 @@ export function createSite(queries: QueryLayer): Site {
         const wanted = preferredLanguage(request.headers.get("accept-language"), meta);
         if (wanted !== at.lang) return redirect(pathIn(at.path, wanted, meta) + url.search, true);
       }
-      const ctx = { request, url, params: found.params, lang: at.lang, queries: q };
+      const ctx = {
+        request,
+        url,
+        params: found.params,
+        lang: at.lang,
+        queries: q,
+        cards: cards !== null,
+      };
       const res = respond(await found.route.handle(ctx));
       if (!varies) return res;
       const headers = new Headers(res.headers);

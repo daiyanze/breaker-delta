@@ -29,6 +29,7 @@ import {
   RECORD,
   RELATED,
   RIPPLE,
+  SHARE_CARD,
   SOURCE_TILE,
   STAMP,
   STUB,
@@ -590,6 +591,62 @@ describe("supplement: values the design states only in prose", () => {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--headline-${kebab}:${v};`);
     }
+  });
+
+  test("the share cards' values are boards 05 and 34's, and the weights the tokens'", async () => {
+    const dir = `${import.meta.dir}/../../../../design/boards`;
+    const wide = await Bun.file(`${dir}/ShareCard.dc.html`).text();
+    const tall = await Bun.file(`${dir}/ShareCardTall.dc.html`).text();
+    const { landscape: l, tall: t, ...both } = SHARE_CARD;
+    const { headlineTracking, numberTracking, wordmarkTracking, quiet } = both;
+    const header = `font-size: ${l.wordmark}px; font-weight: 900; letter-spacing: ${wordmarkTracking}em; line-height: 1;`;
+    const weight = (style: "masthead" | "headline-lead" | "wave-number") => typeStyle(style).weight;
+    expect([weight("masthead"), weight("headline-lead"), weight("wave-number")]).toEqual([
+      900, 900, 900,
+    ]);
+    for (const text of [
+      `width: ${l.width}px; height: ${l.height}px;`,
+      `viewBox="${l.bandView}" aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: ${l.width}px; height: ${l.bandHeight}px;`,
+      `left: ${l.side}px; right: ${l.side}px; top: ${l.headerTop}px; display: flex; align-items: baseline; gap: ${l.headerGap}px; padding-bottom: ${l.headerPadding}px; border-bottom: ${l.headerRule}px solid`,
+      header,
+      `font-size: ${l.edition}px; font-weight: ${both.editionWeight}">The 14:00 edition`,
+      `left: ${l.side}px; top: ${l.textTop}px; width: ${l.textWidth}px; display: flex; flex-direction: column; gap: ${l.textGap}px`,
+      `font-size: ${l.kicker}px; font-style: italic; color: var(--red)`,
+      `font-size: ${l.headline}px; font-weight: 900; line-height: ${l.headlineLine}; letter-spacing: ${headlineTracking}em; text-wrap: balance`,
+      `right: ${l.side}px; top: ${l.numberTop}px; display: flex; flex-direction: column; align-items: flex-end; gap: ${l.countsGap}px`,
+      `font-size: ${l.number}px; font-weight: 900; line-height: ${l.numberLine}; letter-spacing: ${numberTracking}em; color: var(--red)`,
+      `font-size: ${l.counts}px; font-weight: ${both.countsWeight}">6 sources`,
+      `left: ${l.side}px; bottom: ${l.qrBottom}px;`,
+      `viewBox="${-quiet} ${-quiet} 39 39"`,
+      `width: ${l.qr}px; height: ${l.qr}px; display: block; background: #F2EFE4; border: ${l.qrBorder}px solid`,
+    ]) {
+      expect(wide).toContain(text);
+    }
+    for (const text of [
+      `width: ${t.width}px; height: ${t.height}px;`,
+      `viewBox="${t.bandView}" aria-hidden="true" style="position: absolute; left: 0; bottom: 0; width: ${t.width}px; height: ${t.bandHeight}px;`,
+      `left: ${t.side}px; right: ${t.side}px; top: ${t.headerTop}px;`,
+      `padding-bottom: ${t.headerPadding}px; border-bottom: ${t.headerRule}px solid`,
+      `width: ${t.headerHeight}px; height: ${t.headerHeight}px;`,
+      `font-size: ${t.edition}px; font-weight: ${both.editionWeight}; text-align: right; line-height: ${t.editionLine}`,
+      `top: ${t.textTop}px; display: flex; flex-direction: column; gap: ${t.textGap}px`,
+      `font-size: ${t.kicker}px; font-style: italic; color: var(--red)`,
+      `font-size: ${t.headline}px; font-weight: 900; line-height: ${t.headlineLine}; letter-spacing: ${headlineTracking}em; text-wrap: balance`,
+      `top: ${t.numberTop}px; display: flex; align-items: flex-end; gap: ${t.countsBeside}px`,
+      `font-size: ${t.number}px; font-weight: 900; line-height: ${t.numberLine}; letter-spacing: ${numberTracking}em; color: var(--red)`,
+      `gap: ${t.countsGap}px; padding-bottom: ${t.countsPadding}px; font-size: ${t.counts}px; font-weight: ${both.countsWeight}; line-height: ${t.countsLine}`,
+      `left: ${t.side}px; bottom: ${t.qrBottom}px;`,
+      `width: ${t.qr}px; height: ${t.qr}px; display: block; background: #F2EFE4; border: ${t.qrBorder}px solid`,
+    ]) {
+      expect(tall).toContain(text);
+    }
+    // The agent's own values keep the parts apart.
+    expect(l.headlineBottom).toBeLessThan(l.height - l.qrBottom - l.qr);
+    expect(l.side + l.textWidth + 24 + l.numberWidth + l.side).toBe(l.width);
+    expect(l.countsWidth).toBe(l.numberWidth);
+    expect(t.headlineBottom).toBeLessThan(t.numberTop);
+    expect(2 * t.side + t.numberWidth + t.countsBeside + t.countsWidth).toBe(t.width);
+    expect<number[]>([l.headlineWhole, t.headlineWhole]).toEqual([l.headline / 2, t.headline / 2]);
   });
 
   test("the topic header's values are boards 03 and 04's", async () => {

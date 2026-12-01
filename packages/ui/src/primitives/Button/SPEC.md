@@ -32,6 +32,8 @@ echoes", "Subscribe", "Copy link"). A link when it goes to another page
   (none for `default`) beside the class `Button`.
 - `href`: makes it a link. Without it, `type` is `button` or `submit`
   (`button` by default).
+- `download`: with `href`, saves what it points to under this file name
+  instead of opening it (Save image, #129).
 - `onClick`: for an island that builds on it (`CopyLink`, #125); not with
   `href`.
 

@@ -12,7 +12,10 @@
  *      list `bun test` runs on bun:sqlite (#57);
  *   4. the built bd-web answers its front page with 200 and its heading,
  *      and `client/ui.css` is in its static assets (wrangler's build
- *      command writes it, #270).
+ *      command writes it, #270);
+ *   5. bd-web answers share cards drawn by bd-pipeline over RPC, the same
+ *      bytes local mode draws, one stored file each; a preview has none;
+ *      and the built bd-pipeline is under 3 MB compressed (#129).
  *
  * Cloudflare tooling stays out of `bun test` (ADR 0018): only this script,
  * in its own CI job, needs miniflare.
@@ -20,10 +23,13 @@
  * Usage: bun scripts/cloudflare-smoke.ts <built pipeline dir> [<built web dir>]
  * The web dir defaults to `web` next to the pipeline dir.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { convertV4MiniflareOptions, Miniflare, Response as MiniflareResponse } from "miniflare";
 import { r2Blobs } from "../apps/pipeline/src/cloudflare/r2.ts";
+import { localShareCards } from "../apps/pipeline/src/local/cards.ts";
+import { handle } from "../apps/web/src/select.ts";
 import { queryChecks } from "../apps/web/test/checks.ts";
 import { d1Database } from "../packages/db/src/d1/index.ts";
 import { blobsChecks, databaseChecks } from "../packages/ports/src/conformance.ts";
@@ -137,13 +143,25 @@ const webDir = resolve(process.argv[3] ?? join(outDir, "..", "web"));
 const webScript = readdirSync(webDir).find((f) => f.endsWith(".js"));
 if (!webScript) throw new Error(`no built bd-web worker in ${webDir}`);
 
+/**
+ * The built pipeline's modules, the script first: wrangler writes the share
+ * cards' wasm, fonts and icon beside it, typed by `rules` in wrangler.jsonc.
+ */
+const MODULE_TYPES = { wasm: "CompiledWasm", ttf: "Data", svg: "Text" } as const;
+const modules = [
+  { type: "ESModule" as const, path: join(outDir, script) },
+  ...readdirSync(outDir).flatMap((file) => {
+    const type = MODULE_TYPES[file.split(".").at(-1) as keyof typeof MODULE_TYPES];
+    return type === undefined ? [] : [{ type, path: join(outDir, file) }];
+  }),
+];
+
 async function smoke(label: string, bindings: Bindings) {
   const services = bindings.services ?? [];
   const pipelineWorker = {
     name: config.name,
-    modules: true,
+    modules,
     modulesRoot: outDir,
-    scriptPath: join(outDir, script as string),
     compatibilityDate: config.compatibility_date,
     d1Databases: (bindings.d1_databases ?? []).map((d) => d.binding),
     r2Buckets: (bindings.r2_buckets ?? []).map((r) => r.binding),
@@ -316,6 +334,96 @@ async function webSmoke() {
   );
 }
 await webSmoke();
+
+// 5. Share cards (#129): bd-web over its `CARDS` binding to bd-pipeline's
+// `ShareCardsEntrypoint`, both as built, with the bindings wrangler.jsonc
+// names. The site reads fixtures, as local mode's site does here.
+async function cardsSmoke() {
+  const binding = webConfig.services?.find((s) => s.binding === "CARDS");
+  const worker = (bound: boolean) => ({
+    name: webConfig.name,
+    modules: true,
+    modulesRoot: webDir,
+    scriptPath: join(webDir, webScript as string),
+    compatibilityDate: webConfig.compatibility_date,
+    bindings: { READ_SOURCE: "fixtures" },
+    ...(bound && binding
+      ? {
+          serviceBindings: {
+            CARDS: {
+              name: binding.service,
+              ...(binding.entrypoint ? { entrypoint: binding.entrypoint } : {}),
+            },
+          },
+        }
+      : {}),
+  });
+  const pipelineWorker = {
+    name: config.name,
+    modules,
+    modulesRoot: outDir,
+    compatibilityDate: config.compatibility_date,
+    r2Buckets: ["BLOBS"],
+    outboundService: () => {
+      throw new Error("a share card fetched something");
+    },
+  };
+  const slug = "chipmaker-board-founder-ceo";
+  const paths = ["en", "zh", "ja"].flatMap((lang) =>
+    ["landscape", "tall"].map((o) => `/og/topic/${slug}/${lang}-${o}.png`),
+  );
+  const dir = mkdtempSync(join(tmpdir(), "cards-smoke-"));
+  const mf = new Miniflare(convertV4MiniflareOptions({ workers: [worker(true), pipelineWorker] }));
+  const preview = new Miniflare(convertV4MiniflareOptions({ workers: [worker(false)] }));
+  try {
+    const web = await mf.getWorker(webConfig.name);
+    const local = localShareCards(dir);
+    for (const path of paths) {
+      // Two first requests at once, then one that storage answers.
+      const [a, b] = await Promise.all([0, 1].map(() => web.fetch(`http://bd.test${path}`)));
+      const c = await web.fetch(`http://bd.test${path}`);
+      const bodies = await Promise.all(
+        [a, b, c].map(async (r) => Bun.hash(await r!.arrayBuffer())),
+      );
+      const here = await handle(
+        new Request(`http://bd.test${path}`),
+        { READ_SOURCE: "fixtures" },
+        local,
+      );
+      const expected = Bun.hash(await here.arrayBuffer());
+      record(
+        `bd-web: ${path} is the card local mode draws`,
+        a?.status === 200 && here.status === 200 && bodies.every((h) => h === expected),
+        `${a?.status} ${c.headers.get("content-type")}`,
+      );
+    }
+    const bucket = await mf.getR2Bucket("BLOBS", config.name);
+    const keys = (await bucket.list()).objects.map((o) => o.key);
+    record(
+      "bd-pipeline: one stored file per topic, language and orientation",
+      JSON.stringify(keys.sort()) === JSON.stringify(paths.map((p) => p.slice(1)).sort()),
+      keys.join(" "),
+    );
+    const open = await (await mf.getWorker(config.name)).fetch(`http://bd.test${paths[0]}`);
+    record("bd-pipeline: its public URL has no card route", open.status === 404, `${open.status}`);
+    const none = await (await preview.getWorker(webConfig.name)).fetch(`http://bd.test${paths[0]}`);
+    record("bd-web preview: no CARDS, no card", none.status === 404, `${none.status}`);
+  } catch (err) {
+    record("share cards", false, err instanceof Error ? err.message : String(err));
+  } finally {
+    await mf.dispose();
+    await preview.dispose();
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  // Each module compressed on its own, as the upload's parts are.
+  const LIMIT = 3_000_000;
+  const size = readdirSync(outDir)
+    .filter((f) => /\.(js|wasm|ttf|svg)$/.test(f))
+    .reduce((sum, f) => sum + Bun.gzipSync(readFileSync(join(outDir, f))).length, 0);
+  record(`bd-pipeline: under ${LIMIT} bytes compressed`, size < LIMIT, `${size}`);
+}
+await cardsSmoke();
 
 const summary = failures.length === 0 ? "all checks passed" : `${failures.length} failed`;
 console.log(`[cloudflare] ${summary}`);

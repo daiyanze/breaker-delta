@@ -615,3 +615,103 @@ export const CJK = {
   titleLine: 1.16,
   titleTracking: 0,
 } as const;
+
+/**
+ * The share cards (#129, boards 05 `ShareCard.dc.html` and 34
+ * `ShareCardTall.dc.html`), in pixels of the image. No type style's usage
+ * names a card's text, so sizes, lines and tracking are the boards'; the
+ * weights are the tokens' (`masthead`, `headline-lead` and `wave-number`,
+ * which the boards agree with). A line the boards leave to inherit is
+ * `body`'s. `tokens.test.ts` checks the values against the boards.
+ *
+ * Not on the boards (agent's proposals, #129):
+ * - `headlineMin`, `headlineBottom`: the size a long headline shrinks to
+ *   before it is cut, and the lowest it reaches: 16px above the QR code on
+ *   the landscape card, 40px above the number on the tall one.
+ * - `headlineWhole`: half the full size. A word too wide for its line makes
+ *   the headline shrink this far; a longer one (about 40 letters) is broken.
+ * - `numberWidth`, `countsWidth`: the widest the number and the counts get
+ *   before they shrink: what the headline's column, the side margins and a
+ *   24px gap leave on the landscape card, and what fits beside the other on
+ *   the tall one.
+ * - `mark` (tall): 100px, where the Icon README's full drawing starts. Board
+ *   34 draws the mark at 64px (`headerHeight`) beside the wordmark, which
+ *   the tall card does not carry (issue #129).
+ *
+ * `quiet` is the QR code's clear border in modules: `viewBox="-3 -3 39 39"`.
+ */
+export const SHARE_CARD = {
+  landscape: {
+    width: 1200,
+    height: 630,
+    side: 56,
+    headerTop: 40,
+    headerGap: 24,
+    headerPadding: 14,
+    headerRule: 4,
+    wordmark: 38,
+    edition: 20,
+    textTop: 128,
+    textWidth: 760,
+    textGap: 14,
+    kicker: 26,
+    headline: 62,
+    headlineLine: 0.98,
+    headlineWhole: 31,
+    headlineMin: 16,
+    headlineBottom: 430,
+    numberTop: 122,
+    number: 190,
+    numberLine: 0.78,
+    numberWidth: 304,
+    counts: 22,
+    countsGap: 6,
+    countsWidth: 304,
+    qr: 148,
+    qrBorder: 3,
+    qrBottom: 36,
+    bandHeight: 267,
+    bandView: "0 60 1440 320",
+  },
+  tall: {
+    width: 1080,
+    height: 1920,
+    side: 60,
+    headerTop: 150,
+    headerHeight: 64,
+    headerPadding: 22,
+    headerRule: 6,
+    mark: 100,
+    edition: 30,
+    editionLine: 1.25,
+    textTop: 300,
+    textGap: 22,
+    kicker: 44,
+    headline: 108,
+    headlineLine: 0.98,
+    headlineWhole: 54,
+    headlineMin: 28,
+    headlineBottom: 940,
+    numberTop: 980,
+    number: 400,
+    numberLine: 0.76,
+    numberWidth: 660,
+    counts: 36,
+    countsLine: 1.2,
+    countsGap: 6,
+    countsBeside: 36,
+    countsPadding: 8,
+    countsWidth: 264,
+    qr: 220,
+    qrBorder: 4,
+    qrBottom: 300,
+    bandHeight: 511,
+    bandView: "700 30 740 350",
+  },
+  wordmarkTracking: -0.04,
+  headlineTracking: -0.03,
+  numberTracking: -0.05,
+  editionWeight: 600,
+  countsWeight: 700,
+  quiet: 3,
+} as const;

@@ -117,6 +117,7 @@ describe("the strip", () => {
       "fading",
       "flat",
       "many",
+      "save",
       "long",
       "zh",
       "ja",

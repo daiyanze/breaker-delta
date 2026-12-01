@@ -4,10 +4,13 @@
  * handler runs the core's step runner; Cloudflare Workflows are not used.
  */
 
+import { WorkerEntrypoint } from "cloudflare:workers";
 import { d1Database } from "@bd/db/d1";
-import type { SiteCache } from "@bd/ports";
+import type { ShareCardRequest, ShareCards, SiteCache } from "@bd/ports";
+import { createShareCards } from "../cards/index.ts";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { stringVars } from "../core/model.ts";
+import { engine } from "./cards.ts";
 import { r2Blobs } from "./r2.ts";
 
 export interface Env {
@@ -39,6 +42,17 @@ function pipeline(env: Env): Pipeline {
     },
     pipelineConfig(env),
   );
+}
+
+/**
+ * The `ShareCards` port for bd-web (#129, ADR 0022). A named entrypoint, not
+ * a route: only a Worker with a service binding to it (`entrypoint:
+ * "ShareCardsEntrypoint"`) can call it; the public URL cannot.
+ */
+export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements ShareCards {
+  card(request: ShareCardRequest): Promise<Uint8Array> {
+    return createShareCards(r2Blobs(this.env.BLOBS), engine).card(request);
+  }
 }
 
 export default {
