@@ -1,6 +1,6 @@
 # 0022 How a share card crosses the binding, and what draws it
 
-Date: 2026-12-02. Status: proposed; the owner accepts it by merging it.
+Date: 2026-12-02. Status: accepted (owner, 2026-12-02).
 Builds on 0009, 0010, 0017, 0018 and 0020 (sections 5 and 8). Issue #129.
 
 ## Goal
@@ -20,9 +20,10 @@ Marked per lesson L16.
 | The binding carries "draw and store one card" | owner, ADR 0010 |
 | satori 0.32.0 ("使用 0.32.0 先。按照设计好的来，不做多余修改": 0.32.0 for now, as designed, no extra changes) | owner, 2026-12-01 |
 | The Chinese fonts do not live in blob storage (asked; "no") | owner, 2026-12-01 |
-| `@resvg/resvg-wasm`, 2.6.2 | agent's proposal, from the spike's answer (#274); the owner has not named it |
-| The fonts are in the bundle | this run's reading of that "no" (agent's) |
-| A missing character gets no special handling; ADR 0020 is not amended | this run's reading of "no extra changes" (agent's) |
+| `@resvg/resvg-wasm`, 2.6.2 | agent's proposal, from the spike's answer (#274); accepted by the owner, 2026-12-02 |
+| The fonts are in the bundle | this run's reading of that "no" (agent's); accepted by the owner, 2026-12-02 |
+| A missing character gets no special handling: a gap | this run's reading of "no extra changes" (agent's); accepted by the owner, 2026-12-02 |
+| ADR 0020 is not amended | this run's reading of "no extra changes" (agent's) |
 | Which characters the fonts hold, and `uqr` for the QR code | agent's proposal |
 | Everything under "Decision" that no row above names | agent's proposal |
 
@@ -95,8 +96,12 @@ field.
 
 Static TTF in `apps/pipeline/fonts`, 1.50 MB gzip, made by
 `scripts/build-card-fonts.ts`. With them bd-pipeline is 2,854 KiB gzip in a
-dry run (2.92 MB), against the 3 MB of the free plan; CI fails at 3,000,000
-bytes (`scripts/cloudflare-smoke.ts`).
+dry run (2.92 MB). CI fails at 3,000,000 bytes (`scripts/cloudflare-smoke.ts`).
+That budget was set from a 3 MB compressed limit on the free plan, which
+Cloudflare's documentation no longer has: read on 2026-12-02, it gives 64 MiB
+uncompressed on both plans and no compressed limit
+(developers.cloudflare.com/workers/platform/limits). The check and the fonts
+are unchanged until the owner decides (below).
 
 | Text | Characters |
 | --- | --- |
@@ -140,17 +145,20 @@ such texts out in a process of its own.
   a draw and an R2 write, and a visitor can cause it on purpose. The review
   of PR #336 measured it on the local site: 0.104 to 0.107 s for every
   request with two alternating `Host` headers, against 0.001 s for a stored
-  read. Not changed here (question 2).
+  read. Not changed here (#338).
 
-## Open for the owner
+## The owner's answers, 2026-12-02
 
-1. The Workers plan. The documented limit of the free plan is 10 ms of CPU
-   per request and a draw takes a median of about 0.1 s here, so on the free plan a card
-   would fail to draw. Not run on Cloudflare. Is the account on a paid plan?
-2. Two origins sharing one file (above). The agent's proposal: a setting for
-   the site's canonical origin, in an issue of its own.
-3. Whether resvg-wasm 2.6.2 is accepted beside satori 0.32.0.
-4. Whether the fonts belong in the bundle, and whether a card missing a
-   character should do more than leave a gap.
-5. Whether the 3 MB limit is the one to keep: on the paid plan (10 MB) all
-   of GB 2312 would fit.
+1. The account is on the free plan. Its documented limit, read again on
+   2026-12-02, is 10 ms of CPU per HTTP request. So a first draw is expected
+   to fail on Cloudflare until the plan or the way a card is drawn changes.
+   Local mode is not affected. Not run on Cloudflare.
+2. A setting for the site's canonical origin, in an issue of its own: agreed
+   (#338). Not built here.
+3. resvg-wasm 2.6.2 beside satori 0.32.0: accepted.
+4. The fonts in the bundle, with a gap for a missing character: accepted.
+5. This record: accepted.
+
+Open: what to do about drawing on the free plan (1), and whether the fonts
+grow and the 3,000,000-byte check goes, now that the limit it guarded is gone.
+Question 4 was answered before that was known.
