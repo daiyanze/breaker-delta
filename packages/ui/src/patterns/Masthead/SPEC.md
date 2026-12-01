@@ -16,7 +16,7 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   line under it; the 3.5px `ink` sine wave of 60px periods drifting 240px
   left in 30 seconds; the boat crossing a wave every 2.5 seconds, ±3.5px
   and ±5°; on phones a 34px mark in its simplest drawing, a 38px wordmark
-  on one line and the navigation in a "Sections" disclosure; nothing moves
+  on one line (the default name; a longer one wraps) and the navigation in a "Sections" disclosure; nothing moves
   under reduced motion.
 - `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
   (boards 01 and 02; the other public boards to 23 repeat it): the tools
@@ -33,7 +33,8 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   navigation goes to the line under the wordmark, still at the end. On a
   390px phone the 38px wordmark and the "Sections" button do not fit on one
   line either; the button goes to the line under it, at the end, and the
-  wordmark keeps its size down to where it would not fit alone. From `src/tokens/supplement.ts`: `MASTHEAD` (`--masthead-*`),
+  wordmark keeps its size down to where the default name would not fit alone
+  on one line; a longer name wraps at its size. From `src/tokens/supplement.ts`: `MASTHEAD` (`--masthead-*`),
   `--control-*`, `--icon-stroke` and the two-column breakpoint
   (`TWO_COLUMNS_FROM`), where the navigation unfolds.
 
