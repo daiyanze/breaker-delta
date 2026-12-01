@@ -4,6 +4,9 @@
  * the components a change touched. `shots.test.ts` covers it in `check`.
  */
 
+import type { Language } from "@bd/contracts";
+import type { Theme } from "@bd/ui/tokens";
+
 /** The widths every state is captured at (#258): desktop and phone. */
 export const WIDTHS = { desktop: 1440, phone: 390 } as const;
 export type Width = keyof typeof WIDTHS;
@@ -18,6 +21,129 @@ export interface Shot {
   lang: string;
   width: Width;
   pose: Pose;
+}
+
+/** What one page load shows: a state in one theme, language and width. Its shots are its poses. */
+export interface Subject {
+  component: string;
+  state: string;
+  theme: Theme;
+  lang: Language;
+  width: Width;
+}
+
+/**
+ * The components whose shots depend on the page's language (their CSS asks
+ * `:lang()`, or a fallback font is picked by it). Their shots have a baseline
+ * per language. Every other component's are the same in each, so only the
+ * English one is stored and taken; the nightly run (`--all-languages`) takes
+ * the other languages too, against the English baseline, and fails when
+ * one differs: the component then belongs here.
+ */
+export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
+  "FadingNotices",
+  "Notice",
+  "PageHero",
+  "RecordHero",
+  "TideTable",
+  "TopicHeader",
+  "WaveField",
+  "WaveLife",
+]);
+
+/** The language whose baseline stands for the others'. */
+export const BASE_LANGUAGE: Language = "en";
+
+/** Whether a subject has baselines of its own. */
+export function hasBaseline(s: Pick<Subject, "component" | "lang">): boolean {
+  return s.lang === BASE_LANGUAGE || LANGUAGE_DEPENDENT.has(s.component);
+}
+
+/** The stored shot a shot is compared with: its own, or the base language's. */
+export function baselinePath(shot: Shot): string {
+  return shotPath(
+    hasBaseline({ component: shot.component, lang: shot.lang as Language })
+      ? shot
+      : { ...shot, lang: BASE_LANGUAGE },
+  );
+}
+
+/** What identifies a subject in its shots' paths: the path without its pose. */
+export const subjectKey = (s: Subject): string =>
+  shotPath({ ...s, pose: "rest" }).replace(/\.png$/, "");
+const keyOf = (path: string): string => path.replace(/(\.hover|\.focus)?\.png$/, "");
+
+/** One part of a run that is split between machines: part `index` (from 1) of `count`. */
+export interface Shard {
+  index: number;
+  count: number;
+}
+
+/** `2/4`. */
+export function parseShard(text: string): Shard {
+  const [, index, count] = (/^(\d+)\/(\d+)$/.exec(text) ?? []).map(Number);
+  if (index === undefined || count === undefined || index < 1 || index > count) {
+    throw new Error(`not a shard: ${text} (write 1/4)`);
+  }
+  return { index, count };
+}
+
+/** The subjects of one shard: every `count`th, so each gets every width, theme and language. */
+export function shardOf(all: readonly Subject[], { index, count }: Shard): Subject[] {
+  return all.filter((_, i) => i % count === index - 1);
+}
+
+/**
+ * The stored shots that no shot of the run matches. A shard answers for its
+ * own subjects' shots; the first also for those no subject of the whole run has.
+ */
+export function gonePaths(
+  stored: Iterable<string>,
+  taken: ReadonlySet<string>,
+  all: readonly Subject[],
+  shard: Shard,
+): string[] {
+  const known = new Set(all.map(subjectKey));
+  const mine = new Set(shardOf(all, shard).map(subjectKey));
+  return [...stored].filter((path) => {
+    const key = keyOf(path);
+    if (!known.has(key)) return shard.index === 1;
+    return mine.has(key) && !taken.has(path);
+  });
+}
+
+/**
+ * What cannot change a shot: prose, and code no page in the catalog is made
+ * from. Anything else a pull request touches runs the check.
+ */
+const NO_SHOTS: readonly RegExp[] = [
+  /\.md$/,
+  /^docs\//,
+  /^evals\//,
+  /^apps\/(pipeline|local)\/(?!package\.json$)/,
+  /^packages\/(judge|db|private-db)\/(?!package\.json$)/,
+];
+
+/** Whether a change to these files can change a shot. No files: nothing is known, so yes. */
+export function needsShots(files: readonly string[]): boolean {
+  return files.length === 0 || files.some((f) => !NO_SHOTS.some((p) => p.test(f)));
+}
+
+/** Every subject there is: the nightly run's. A run on a change takes those with `hasBaseline`. */
+export function subjects(
+  catalog: readonly { readonly name: string; readonly states: readonly string[] }[],
+  themes: readonly Theme[],
+  languages: readonly Language[],
+): Subject[] {
+  return (Object.keys(WIDTHS) as Width[]).flatMap((width) =>
+    themes.flatMap((theme) =>
+      languages.flatMap((lang) =>
+        catalog.flatMap((entry) =>
+          entry.states.map((state) => ({ component: entry.name, state, theme, lang, width })),
+        ),
+      ),
+    ),
+  );
 }
 
 /**
@@ -37,8 +163,6 @@ export interface Box {
   height: number;
 }
 
-const empty = (b: Box) => b.width <= 0 || b.height <= 0;
-
 /**
  * A shot's clip: the union of the boxes it is given, rounded out to whole
  * pixels. `screens.ts` gives it the state wrapper's box, every drawn
@@ -48,9 +172,11 @@ const empty = (b: Box) => b.width <= 0 || b.height <= 0;
  * (round 4). Boxes with no area (`display: none`, a closed `<details>`'s
  * content) are skipped. The first box is the wrapper's, so a state that
  * paints inside it keeps that box.
+ *
+ * Self-contained, as `inkBox`.
  */
 export function paintedBox(boxes: readonly Box[]): Box {
-  const drawn = boxes.filter((b) => !empty(b));
+  const drawn = boxes.filter((b) => b.width > 0 && b.height > 0);
   const first = drawn[0] ?? boxes[0];
   if (first === undefined) throw new Error("a shot needs at least its wrapper's box");
   let [x0, y0, x1, y1] = [first.x, first.y, first.x + first.width, first.y + first.height];
@@ -187,8 +313,8 @@ export function report(outcomes: readonly Outcome[], baselines: string, out: str
     }
   }
   lines.push(
-    `Every shot of this run is in ${out}/actual, the baselines of the changed ones in ${out}/expected, and a diff in ${out}/diff where the size did not change.`,
-    `If the change is intended: bun run ui:baseline, then commit ${baselines}.`,
+    `The changed and new shots are in ${out}/actual, the baselines of the changed ones in ${out}/expected, and a diff in ${out}/diff where the size did not change.`,
+    `If the change is intended: copy ${out}/actual over ${baselines}, delete the gone ones, and commit; or bun run ui:baseline on the baselines' OS.`,
   );
   return lines.join("\n");
 }
