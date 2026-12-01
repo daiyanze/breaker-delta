@@ -45,6 +45,40 @@ scan from here to decide whether it is due. Its raw responses are a blob,
 sources queries (#57, `apps/web/src/queries/sources.ts`) read each group's
 good and missed scans through the index on `(group_id, ok, slot)`.
 
+`source_groups` has two writers, by column (ADR 0021, section 2). Neither
+exists yet: today nothing writes the table.
+
+| Columns | Written by |
+| --- | --- |
+| which rows there are, `id`, `name`, `layer` | `syncSources` (#325), from the pipeline's source list: `layer` is 1 for `first_hand` and 2 for `relaying`; it writes no row of layer 3 |
+| `enabled`, `min_interval_minutes` | the desk (#76, #153), by UPDATE. `syncSources` sets them once, on the row it inserts (`enabled` true and the list's interval), and never after |
+
+The next three tables hold the facts of a group that the site shows and
+`source_groups` has no column for. The owner chose three tables beside it
+over columns on it (2026-12-01, ADR 0021, question 1); their names and
+columns are the agent's proposal, accepted with that record. Nothing reads or
+writes them yet: `syncSources` (#325) is to be their only writer, and the
+site's `ctx.sources()` (#326) their reader.
+
+## source_facts
+
+What a source group is; key `group_id`, the id in `source_groups`.
+`category` is one of `SourceCategorySchema` in `@bd/contracts`. `delisted_at`
+is when a run found the group gone from the source list, and null while the
+list has it; the group keeps its row, texts and members. Its role is
+`source_groups.layer`.
+
+## source_texts
+
+A source group's `description` in one language, as the source list words it;
+key `(group_id, lang)`. `lang` has no CHECK, as in `summary_texts`, so a new
+language needs no migration.
+
+## source_members
+
+The name of each member of a source group, in the source list's order; key
+`(group_id, position)`. The group's member count is the number of its rows.
+
 ## echoes
 
 One item on one source, identified by its normalised URL (`url` is unique).
