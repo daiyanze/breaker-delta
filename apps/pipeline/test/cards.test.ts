@@ -88,8 +88,14 @@ async function pixels(r: ShareCardRequest): Promise<Pixels> {
   return { width, height, data };
 }
 
-/** Every text of the card's last layout, with the size it is set in. */
-async function texts(r: ShareCardRequest): Promise<{ text: string; size: number }[]> {
+interface Laid {
+  text: string;
+  size: number;
+  family: string;
+}
+
+/** Every text of the card's last layout, with the size and the families it is set in. */
+async function texts(r: ShareCardRequest): Promise<Laid[]> {
   const real = await engine();
   let last: Box | null = null;
   const spy: CardEngine = {
@@ -100,10 +106,11 @@ async function texts(r: ShareCardRequest): Promise<{ text: string; size: number 
     },
   };
   await cardSvg(spy, parseCard(r));
-  const found: { text: string; size: number }[] = [];
+  const found: Laid[] = [];
   const walk = ({ props }: Box) => {
     if (typeof props.children === "string") {
-      found.push({ text: props.children, size: Number(props.style.fontSize) });
+      const { fontSize, fontFamily } = props.style;
+      found.push({ text: props.children, size: Number(fontSize), family: String(fontFamily) });
     } else for (const child of props.children ?? []) walk(child);
   };
   walk(last as unknown as Box);
@@ -478,6 +485,8 @@ describe("storage", () => {
     await cards.card(request("en", "landscape"));
     const changed: [Data, Partial<ShareCardRequest>][] = [
       [{ headline: { lang: "en", text: "The source's own headline" } }, {}],
+      [{ headline: { lang: "ja", text: HEADLINES.en } }, {}],
+      [{ state: "flat" }, {}],
       [{ height: 12 }, {}],
       [{ rank: 4 }, {}],
       [{ sourceCount: 7 }, {}],
@@ -514,32 +523,44 @@ describe("storage", () => {
     }
   });
 
-  test("first requests at once, on a directory: every reader gets null or the whole file", async () => {
+  test("first requests at once, on a directory: one file, and a reader during a write gets a whole one", async () => {
     const dir = mkdtempSync(join(tmpdir(), "cards-"));
     temp.push(dir);
     const blobs = directoryBlobs(dir);
-    const cards = createShareCards(blobs, engine);
     const r = request("ja", "tall");
+    const key = cardKey(parseCard(r));
     const stamp = await cardStamp(parseCard(r));
-    let done = false;
-    let seen = 0;
-    const reader = (async () => {
-      while (!done) {
-        const bytes = await blobs.get(cardKey(parseCard(r)));
-        if (bytes !== null) {
-          seen++;
-          expect(hasStamp(bytes, stamp)).toBe(true);
-        }
-        await Bun.sleep(0);
-      }
-    })();
+    // An earlier scan's card is there first, so every read finds a file.
+    const edition = { slot: "20261119T0400", label: "13:00", day: "2026-11-19" };
+    const earlier = request("ja", "tall", { edition });
+    const old = await cardStamp(parseCard(earlier));
+    await createShareCards(blobs, engine).card(earlier);
+    let writes = 0;
+    let reads = 0;
+    // Reads for as long as each write takes: at least once per write.
+    const watched: Blobs = {
+      ...blobs,
+      put: async (k, body, type) => {
+        writes++;
+        let writing = true;
+        const write = blobs.put(k, body, type).finally(() => {
+          writing = false;
+        });
+        do {
+          const bytes = await blobs.get(key);
+          reads++;
+          expect(bytes !== null && (hasStamp(bytes, stamp) || hasStamp(bytes, old))).toBe(true);
+        } while (writing);
+        await write;
+      },
+    };
+    const cards = createShareCards(watched, engine);
     const drawn = await Promise.all(Array.from({ length: 6 }, () => cards.card(r)));
-    done = true;
-    await reader;
+    expect(writes).toBe(6);
+    expect(reads).toBeGreaterThanOrEqual(writes);
     expect(new Set(drawn.map((d) => Bun.hash(d))).size).toBe(1);
-    expect(await blobs.list("og/")).toEqual([`og/topic/${SLUG}/ja-tall.png`]);
-    expect(seen).toBeGreaterThanOrEqual(0);
-    expect(hasStamp((await blobs.get(cardKey(parseCard(r)))) as Uint8Array, stamp)).toBe(true);
+    expect(await blobs.list("og/")).toEqual([key]);
+    expect(await blobs.get(key)).toEqual(drawn[0] as Uint8Array);
   });
 
   test("a card that cannot be stored is an error, not a card that is drawn at every request", async () => {
@@ -794,6 +815,19 @@ describe("the fonts", () => {
     }
     const a = await pixels(titled("en", "landscape", "x한Ωx"));
     expect(a.width).toBe(1200);
+  });
+
+  test("large text is set in the Latin file for large text, smaller text in the other", async () => {
+    const first = async (orientation: CardOrientation, text: string) => {
+      const set = (await texts(titled("en", orientation, text))).find((t) => t.text === text);
+      return [set?.size, set?.family.split(",")[0]];
+    };
+    const { landscape, tall } = SHARE_CARD;
+    expect(await first("tall", HEADLINES.en)).toEqual([tall.headline, "'fraunces-900-large'"]);
+    expect(await first("landscape", HEADLINES.en)).toEqual([landscape.headline, "'fraunces-900'"]);
+    const [size, family] = await first("tall", `${HEADLINES.en} `.repeat(8).trim());
+    expect(size).toBeLessThan((landscape.headline + tall.headline) / 2);
+    expect(family).toBe("'fraunces-900'");
   });
 
   test("Japanese text asks the Japanese file first, all other text the Chinese one", () => {
