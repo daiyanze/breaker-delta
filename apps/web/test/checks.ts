@@ -8,7 +8,7 @@
  */
 import { deepStrictEqual as equal, ok } from "node:assert";
 import type { ReadQueries, ShareCardKey, TopicPage } from "@bd/contracts";
-import { slotStart } from "@bd/core";
+import { slotId, slotStart } from "@bd/core";
 import {
   corrections,
   correctionTexts,
@@ -18,6 +18,7 @@ import {
   events,
   runs,
   settingsHistory,
+  topicEdits,
   topics,
   wavePoints,
 } from "@bd/db";
@@ -36,6 +37,7 @@ import {
   SITE,
   SKIPPED,
   tokyo,
+  writeRuns,
   writeWorld,
 } from "./world.ts";
 
@@ -469,6 +471,321 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         ["20261119T0615", "missed"],
         ["20261119T0630", "missed"],
         ["20261119T0700", "upcoming"],
+      ],
+    );
+  });
+
+  // ---------------------------------------------- editions by date (#144)
+
+  /** Every slot from `from` to `to`, both included, `minutes` apart. */
+  const every = (from: number, to: number, minutes: number) => {
+    const slots: string[] = [];
+    for (let ms = from; ms <= to; ms += minutes * 60_000) slots.push(slotId(ms, minutes));
+    return slots;
+  };
+  /** Four waves; which is tallest changes by the run, and the last is never in the top three. */
+  const waves = (formedAt: number) => ({
+    a: { formedAt, height: (slot: string) => 50 + (Number(slot.slice(9, 11)) % 5) * 10 },
+    b: { formedAt, height: () => 75 },
+    c: { formedAt, height: () => 65.5 },
+    d: { formedAt, height: () => 1 },
+  });
+  const offered = async (q: ReadQueries): Promise<string[]> => {
+    const days = (await q.editionList())?.days.map((d) => d.day) ?? [];
+    const lists = await Promise.all(days.map((day) => q.editionList({ day })));
+    return lists.flatMap(
+      (l) => l?.slots.filter((s) => s.status === "printed").map((s) => s.slot) ?? [],
+    );
+  };
+  /** The list's paper and the edition it opens say the same of every finished run. */
+  const agree = async (q: ReadQueries): Promise<number> => {
+    const days = (await q.editionList())?.days ?? [];
+    let papers = 0;
+    for (const { day, exists } of days) {
+      const list = await q.editionList({ day });
+      equal([day, list?.slots.some((s) => s.status === "printed")], [day, exists]);
+      for (const paper of list?.slots ?? []) {
+        const e = await q.edition({ slot: paper.slot });
+        if (paper.status !== "printed") {
+          equal([paper.slot, e, paper.waveCount, paper.top], [paper.slot, null, 0, []]);
+          continue;
+        }
+        papers++;
+        equal([e?.slot, e?.startsAt, e?.label], [paper.slot, paper.startsAt, paper.label]);
+        equal([e?.waveCount, e?.ranking.length], [paper.waveCount, paper.waveCount]);
+        equal(
+          paper.top,
+          e?.ranking.slice(0, 3).map((r) => ({
+            height: r.height,
+            formedToday: e.tideTable.some((t) => t.slug === r.slug),
+          })),
+        );
+        const heights = e?.ranking.map((r) => r.height) ?? [];
+        equal(
+          heights,
+          [...heights].sort((x, y) => y - x),
+        );
+      }
+    }
+    return papers;
+  };
+
+  check("editions: a day and a time name one run, and its paper is that edition", async () => {
+    const papers = await agree(await read());
+    // Every finished run of the world: 27 hours, without the failed and the missing one.
+    equal(papers, 25);
+    const list = await (await read()).editionList({ day: "2026-11-18" });
+    const slot = list?.slots.find((s) => s.label === "23:00")?.slot ?? "";
+    equal(slot, "20261118T1400");
+    const e = await (await read()).edition({ slot });
+    equal(
+      e?.ranking.map((r) => [r.rank, r.slug, r.height, r.state]),
+      [
+        [1, "fall-slug", 75, "up"],
+        [2, "rise-slug", 70, "up"],
+        [3, "gone-slug", 50, "up"],
+        [4, "again-slug", 40, "up"],
+        [5, "flat-slug", 20, "up"],
+      ],
+    );
+  });
+
+  check("editions: what edits did since the run does not change who was up in it", async () => {
+    const was = await (await read()).edition();
+    // How `docs/schema.md` writes a move out of `draft`: a split leaves it in
+    // place, a reassignment names it as the echo's previous topic.
+    for (const [kind, topicId, otherTopicId] of [
+      ["split", "draft", "pair"],
+      ["reassign", "pair", "draft"],
+    ] as const) {
+      const q = await changed(async (db) => {
+        await merge(db, "rise", "today");
+        await db.update(topics).set({ state: "flat" }).where(eq(topics.id, "fall"));
+        for (const echoId of ["d1", "d2"]) {
+          await db.update(echoes).set({ topicId: "pair" }).where(eq(echoes.id, echoId));
+          await db
+            .insert(topicEdits)
+            .values({ kind, topicId, otherTopicId, echoId, editor: "ed", at: at(19, 6, 2) });
+        }
+      });
+      const now = await q.edition();
+      const rows = (e: typeof now) =>
+        e?.ranking.map((r) => [r.rank, r.slug, r.height, r.state, r.sourceCount]);
+      equal(rows(now), rows(was));
+      equal([kind, now?.ranking.at(-1)?.sourceHeadline.text], [kind, "A draft rule"]);
+      equal(await agree(q), 25);
+    }
+  });
+
+  check("editions: a wave nothing names is in neither the edition nor its list", async () => {
+    // No edit is written for this move, so no echo leads back to `draft`.
+    const q = await changed((db) =>
+      db.update(echoes).set({ topicId: "pair" }).where(eq(echoes.topicId, "draft")),
+    );
+    equal((await q.edition())?.waveCount, 5);
+    equal(await agree(q), 25);
+    // Nor one that the topics table does not call a wave.
+    const unformed = await changed((db) =>
+      db.update(topics).set({ formedAt: null }).where(eq(topics.id, "fall")),
+    );
+    equal((await unformed.edition())?.waveCount, 5);
+    equal(await agree(unformed), 25);
+  });
+
+  check("editions: the three bars are the three tallest of that run, tallest first", async () => {
+    const db = await open();
+    const from = Date.UTC(2026, 10, 18, 22);
+    const slots = every(from, Date.UTC(2026, 10, 19, 2), 60);
+    await writeRuns(db, {
+      settings: { timeZone: "UTC" },
+      runs: slots.map((slot) => ({ slot, status: "done" })),
+      waves: waves(from),
+    });
+    const q = layer(db, Date.UTC(2026, 10, 19, 2, 30));
+    const list = await q.editionList({ day: "2026-11-19" });
+    const tops = list?.slots.filter((s) => s.status === "printed").map((s) => s.top);
+    equal(
+      tops?.map((top) => top.map((t) => t.height)),
+      [
+        [75, 65.5, 50],
+        [75, 65.5, 60],
+        [75, 70, 65.5],
+      ],
+    );
+    equal(await agree(q), 5);
+  });
+
+  check("editions: the 7 days are the site's calendar days, across a clock change", async () => {
+    const zone = "America/New_York";
+    // The clocks go back at 06:00 UTC on 1 November 2026: that day has 25 hours.
+    const runs = every(Date.UTC(2026, 9, 30, 0), Date.UTC(2026, 10, 8, 4), 60);
+    const db = await open();
+    await writeRuns(db, {
+      settings: { timeZone: zone },
+      runs: runs.map((slot) => ({ slot, status: "done" })),
+      waves: { a: waves(Date.UTC(2026, 9, 30)).a },
+    });
+    // 23:30 on 7 November in New York, already the 8th in UTC.
+    const q = layer(db, Date.UTC(2026, 10, 8, 4, 30));
+    equal(
+      (await q.editionList())?.days.map((d) => d.day),
+      ["07", "06", "05", "04", "03", "02", "01"].map((d) => `2026-11-${d}`),
+    );
+    const first = "20261101T0400";
+    equal((await q.edition({ slot: first }))?.startsAt, "2026-11-01T00:00:00-04:00");
+    equal(await q.edition({ slot: "20261101T0300" }), null);
+    equal(await q.editionList({ day: "2026-10-31" }), null);
+    equal((await q.edition({ slot: "20261108T0400" }))?.label, "23:00");
+    // The hour that came twice is two editions with one label.
+    const day = await q.editionList({ day: "2026-11-01" });
+    equal(day?.slots.length, 25);
+    equal(
+      day?.slots.filter((s) => s.label === "01:00").map((s) => [s.slot, s.startsAt]),
+      [
+        ["20261101T0500", "2026-11-01T01:00:00-04:00"],
+        ["20261101T0600", "2026-11-01T01:00:00-05:00"],
+      ],
+    );
+    equal(await agree(q), 7 * 24 + 1);
+    // Half an hour later it is the 8th, and the 1st is no longer offered.
+    const next = layer(db, Date.UTC(2026, 10, 8, 5));
+    equal(await next.edition({ slot: first }), null);
+    equal(await next.edition({ slot: "20261102T0400" }), null);
+    equal((await next.edition({ slot: "20261102T0500" }))?.label, "00:00");
+    equal(await next.editionList({ day: "2026-11-01" }), null);
+    // And where an hour is skipped (8 March), the day has 23.
+    const spring = await open();
+    const march = every(Date.UTC(2026, 2, 7, 0), Date.UTC(2026, 2, 15, 3), 60);
+    await writeRuns(spring, {
+      settings: { timeZone: zone },
+      runs: march.map((slot) => ({ slot, status: "done" })),
+      waves: { a: waves(Date.UTC(2026, 2, 7)).a },
+    });
+    const s = layer(spring, Date.UTC(2026, 2, 15, 3, 30));
+    equal((await s.editionList({ day: "2026-03-08" }))?.slots.length, 23);
+    equal((await s.edition({ slot: "20260308T0500" }))?.label, "00:00");
+    equal(await s.edition({ slot: "20260308T0400" }), null);
+    equal(await agree(s), 7 * 24 - 1);
+  });
+
+  check("editions: an older run stays stored, and the latest edition is always there", async () => {
+    const db = await open();
+    await writeWorld(db);
+    // The site stopped: ten days on, its last run is out of the 7 days.
+    const q = layer(db, NOW + 10 * DAY);
+    equal(await q.edition({ slot: BOARD }), null);
+    equal(await offered(q), []);
+    // "The latest edition when `slot` is omitted; null before the first run."
+    equal((await q.edition())?.slot, BOARD);
+    const kept = await db.first<{ n: number }>("SELECT count(*) AS n FROM wave_points");
+    ok((kept?.n ?? 0) > 0);
+    // A run dated ahead of the site's today is not among its last 7 days either.
+    equal(await layer(db, at(18, 14)).edition({ slot: BOARD }), null);
+  });
+
+  check("editions: at 45 minutes, a date and a time still name their own run", async () => {
+    const db = await open();
+    // 45 minutes from the epoch: a local day does not start on a slot.
+    const all = every(Date.UTC(2026, 10, 17, 18), Date.UTC(2026, 10, 19, 9), 45);
+    const [failed = "", running = ""] = [all[40], all.at(-1)];
+    await writeRuns(db, {
+      settings: { timeZone: "Asia/Kolkata", runIntervalMinutes: 45 },
+      intervals: [{ minutes: 45, from: 1 }],
+      runs: all.map((slot) => ({
+        slot,
+        status: slot === failed ? "failed" : slot === running ? "running" : "done",
+      })),
+      // Formed on the 18th in Kolkata, still the 17th in UTC.
+      waves: waves(Date.UTC(2026, 10, 17, 20)),
+    });
+    const q = layer(db, slotStart(running) + 60_000);
+    const day = await q.editionList({ day: "2026-11-18" });
+    equal(day?.slots.length, 32);
+    equal(day?.slots[0]?.startsAt, "2026-11-18T00:15:00+05:30");
+    equal(day?.slots.at(-1)?.startsAt, "2026-11-18T23:30:00+05:30");
+    for (const [i, s] of (day?.slots ?? []).entries()) {
+      equal(Date.parse(s.startsAt), Date.parse(day?.slots[0]?.startsAt ?? "") + i * 45 * 60_000);
+    }
+    // The run that failed and the one still going are empty slots, not errors.
+    const lists = await Promise.all(
+      ["2026-11-18", "2026-11-19"].map((d) => q.editionList({ day: d })),
+    );
+    const of = (slot: string) => lists.flatMap((l) => l?.slots ?? []).find((s) => s.slot === slot);
+    equal([of(failed)?.status, of(failed)?.waveCount, of(failed)?.top], ["missed", 0, []]);
+    equal([of(running)?.status, of(running)?.top], ["upcoming", []]);
+    equal([await q.edition({ slot: failed }), await q.edition({ slot: running })], [null, null]);
+    ok((await agree(q)) > 40);
+  });
+
+  check(
+    "editions: an hourly slot of the day before is not in a day that starts at :30",
+    async () => {
+      const db = await open();
+      const all = every(Date.UTC(2026, 10, 17, 12), Date.UTC(2026, 10, 19, 5), 60);
+      await writeRuns(db, {
+        settings: { timeZone: "Asia/Kolkata" },
+        intervals: [{ minutes: 60, from: 1 }],
+        runs: all.map((slot) => ({ slot, status: "done" })),
+        waves: { a: waves(1).a },
+      });
+      const q = layer(db, Date.UTC(2026, 10, 19, 5, 30));
+      const day = await q.editionList({ day: "2026-11-18" });
+      equal([day?.slots[0]?.label, day?.slots.length], ["00:30", 24]);
+      ok((await agree(q)) > 24);
+    },
+  );
+
+  check(
+    "editions: a run of another interval that did not finish is an empty slot too",
+    async () => {
+      const db = await open();
+      // No settings history says when it was 20 minutes.
+      await writeRuns(db, {
+        settings: { timeZone: "UTC" },
+        runs: [
+          { slot: "20261119T0100", status: "done" },
+          { slot: "20261119T0120", status: "failed" },
+          { slot: "20261119T0140", status: "done" },
+        ],
+        waves: waves(Date.UTC(2026, 10, 19)),
+      });
+      const q = layer(db, Date.UTC(2026, 10, 19, 2, 30));
+      const list = await q.editionList();
+      equal(
+        list?.slots.slice(0, 4).map((s) => [s.slot, s.status, s.top.length]),
+        [
+          ["20261119T0100", "printed", 3],
+          ["20261119T0120", "missed", 0],
+          ["20261119T0140", "printed", 3],
+          ["20261119T0200", "upcoming", 0],
+        ],
+      );
+      equal(await agree(q), 2);
+    },
+  );
+
+  check("editions: the interval in force is the one a change found mid-slot", async () => {
+    const db = await open();
+    // Changed at 03:05 from 120 to 30 minutes: a tick then is in the 03:00 slot.
+    await writeRuns(db, {
+      settings: { timeZone: "UTC", runIntervalMinutes: 30 },
+      intervals: [
+        { minutes: 120, from: 1 },
+        { minutes: 30, from: Date.UTC(2026, 10, 19, 3, 5) },
+      ],
+      runs: [{ slot: "20261119T0000", status: "done" }],
+      waves: waves(1),
+    });
+    const list = await layer(db, Date.UTC(2026, 10, 19, 4, 10)).editionList();
+    equal(
+      list?.slots.slice(0, 6).map((s) => [s.slot, s.status]),
+      [
+        ["20261119T0000", "printed"],
+        ["20261119T0200", "missed"],
+        ["20261119T0300", "missed"],
+        ["20261119T0330", "missed"],
+        ["20261119T0400", "upcoming"],
+        ["20261119T0430", "upcoming"],
       ],
     );
   });

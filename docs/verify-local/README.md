@@ -64,8 +64,10 @@ Baselines are per OS. The committed ones are Linux's, made by the
 `screenshots` job in CI; on another OS run `bun run ui:baseline` before the
 change and `bun run ui:screens` after it for a local before and after. When
 the change is meant to alter a component, take the new Linux baselines
-from that job's `ui-screens` artifact (`actual/`) into
-`apps/web/screenshots/linux`, so the PR shows them.
+from that job's `ui-screens-*` artifacts (one per shard: `gh run download
+<run> -p 'ui-screens-*'`) into `apps/web/screenshots/linux`, so
+the PR shows them: copy `actual/` (the changed and new shots) over it, and
+delete the shots the job's log lists as gone.
 
 ## Evidence
 

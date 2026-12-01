@@ -1,0 +1,45 @@
+name: screens-setup
+description: >-
+  What the screenshot check needs after checkout and setup-bun: no Node, the
+  dependencies, headless Chromium, and the fonts the Linux baselines are made
+  with. The browser and the font packages come from the cache; the runner
+  image already has the system libraries.
+
+runs:
+  using: composite
+  steps:
+    # No Node on PATH (#13), as in `check`: Playwright runs on Bun.
+    - name: Remove Node
+      shell: bash
+      run: |
+        for bin in node npm npx corepack; do
+          while p="$(command -v "$bin")"; do echo "removing $p"; sudo rm -f "$p"; hash -r; done
+        done
+        ! command -v node
+    - run: bun install --frozen-lockfile
+      shell: bash
+    # The browser is pinned by playwright-core's exact version.
+    - name: Browser and fonts from the cache
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/screens-debs
+        key: screens-v1-ubuntu-24.04-${{ hashFiles('apps/web/package.json') }}
+    - name: Download the browser and the fonts
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        (cd apps/web && bun x --bun playwright-core install chromium-headless-shell)
+        sudo apt-get update -qq
+        mkdir -p ~/screens-debs && cd ~/screens-debs
+        # What `playwright-core install --with-deps` adds to this image.
+        apt-get download fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf \
+          fonts-unifont fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings \
+          xfonts-scalable xfonts-utils
+    - name: Install the fonts
+      shell: bash
+      run: |
+        sudo dpkg --force-unsafe-io --no-triggers -i ~/screens-debs/*.deb
+        sudo fc-cache -s
