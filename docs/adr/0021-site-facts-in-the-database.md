@@ -107,8 +107,11 @@ SQLite 3.51.0. Fixture sources and the fake model only (invariant 6).
 | P22 | A group with a classified echo renamed | its `groupName` changes in all three stored editions, the past ones too; the rest of the last `edition()` is byte for byte the same |
 | P23 | Links of `/`, a topic and `/record` over the database that answer 404 | `/about /changes /echoes /search /sources` and the topic's `/api/v1/topics/<slug>` |
 | P24 | A database with no tables behind `Bun.serve` | 500 with a 51,698-character developer page that holds the SQL; with `development: false`, `Something went wrong!` |
-| P25 | 200,000 reads through `sqliteDatabase` on one read-only handle | resident memory 95 MB after 50,000, 97 after 200,000; a `TRUNCATE` checkpoint is not blocked by the idle reader, nor after 100 `first()` of many rows; `close(true)` is accepted; after both connections closed no handle on the folder is open (macOS) |
+| P25 | 200,000 reads through `sqliteDatabase` on one read-only handle | resident memory 95 MB after 50,000, 97 after 200,000; a `TRUNCATE` checkpoint is not blocked by the idle reader, nor after 100 `first()` of many rows; `close(true)` is accepted (macOS). Handles after `close` are P27: the first version of this row, "after both connections closed no handle is open", was wrong, since its script had collected garbage first |
 | P26 | No `bun install`, as in `spike-local.yml`'s `downloaded` job | `../packages/db/src/bun/index.ts` loads; `@bd/db/bun` does not (`Cannot find module`). Here neither does `steps.ts`, which the job's script imports and which passes in CI; why was not found |
+| P27 | Files of the folder the process has open, after one read through `sqliteDatabase` on a read-only handle, each in a fresh process, with no garbage collection (macOS, `lsof`) | `close()` 4, and 0 only after a collection; `close(true)` 0; a finalised statement then `close()` 0 |
+| P28 | A `content.db` that cannot be opened | a directory of that name, or a file nobody may read: the constructor throws `SQLITE_CANTOPEN`; a file that is not a database: the first query throws `SQLITE_NOTADB`. Opened outside `handle`, with `READ_SOURCE=fixtures`: `/` and `/health` are both 500 with Bun's developer page of about 51,200 characters |
+| P29 | Where an error's class and code are | no tables: `DrizzleQueryError` without a code, `cause` `SQLiteError` `SQLITE_ERROR`; refused settings: `ZodError`, no code, no cause; settings not JSON: `SyntaxError`, the same; a D1 call that rejects: `DrizzleQueryError`, `cause` `Error`, no code |
 
 ## Use
 
@@ -143,7 +146,7 @@ await sourcesStep({ groups: LAUNCH_GROUPS.filter((g) => g.id !== "lobsters") }).
 
 ```ts
 const content = readOnlyContent(dataDir); // @bd/db/bun
-handle(request, vars, { db: content.open(), clock }); // null: the placeholder
+handle(request, vars, { db: () => content.open(), clock }); // gives null: the placeholder; throws: a 500
 createDatabaseReadQueries({ db, clock, writerOutsideSettings: false });
 ```
 
@@ -359,8 +362,12 @@ each (`types: ["bun"]`, `types: ["@cloudflare/workers-types"]`), one
 ```ts
 export const CONTENT_FILE = "content.db";
 export interface ReadOnlyContent {
-  /** Opened read-only at the first call that finds the file; null while there is none. */
+  /**
+   * Opened read-only at the first call that finds the file; null while there
+   * is none. Throws when it cannot be opened, and tries again at the next call.
+   */
   open(): Database | null;
+  /** `close(true)`: no file of the folder stays open, statements or not (P27). */
   close(): void;
 }
 export function readOnlyContent(dataDir: string): ReadOnlyContent;
@@ -379,7 +386,8 @@ Worker the reverse (P12). The local path gains no Cloudflare code (C2).
 ```ts
 // apps/web/src/select.ts
 export interface SiteVars { READ_SOURCE?: string; FIXTURE_SET?: string; MODEL_DRIVER?: string }
-export interface SiteData { db: Database | null; clock: Clock }
+/** `db` is called only for a page of the database layer, inside `handle`'s try. */
+export interface SiteData { db: () => Database | null; clock: Clock }
 export function handle(request: Request, vars: SiteVars, data?: SiteData): Promise<Response>;
 // apps/web/src/core/site.ts, routes.ts
 export function createSite(queries: QueryLayer, options?: { fixtures?: boolean }): Site;
@@ -405,18 +413,27 @@ export interface RouteContext { /* as today */ fixtures: boolean }
   then. The read contract does not say where data comes from, and should
   not: both layers must give the same shapes (ADR 0017). Guessing it from the
   data would be a second rule to keep.
-- **A database that cannot be read** (no tables, stored settings the schema
-  refuses) is a 500, not a placeholder: hiding it would show an old state as
-  normal. `handle` answers it itself, as plain text with `no-store` and no
-  detail, the same on both runtimes, and reports the error's class and
-  SQLite code only; locally Bun's own page would show the SQL (P24). The
-  designed error page is #138.
+- **A database that cannot be read** (it cannot be opened, has no tables, or
+  holds settings the schema refuses) is a 500, not a placeholder: hiding it
+  would show an old state as normal. `handle` answers it itself, as plain
+  text with `no-store` and no detail, the same on both runtimes; locally
+  Bun's own page would show the SQL (P24). It calls `data.db()` in the query
+  layer's callback, which `createSite` runs after `/health` and only for a
+  page, and never with `READ_SOURCE=fixtures`; so a file that cannot be
+  opened takes down pages of the database and nothing else (P28).
+  It logs one line, `[site] cannot read the database: <class> <code>`, from
+  the error's `cause` when that is an `Error`, else from the error itself
+  (P29): the class is its `name`, the code its `code` when that is a string
+  of capitals, digits and `_`, else `no code`. No message, SQL or parameter:
+  they can hold fetched text. The designed error page is #138.
 - `writerOutsideSettings` is `MODEL_DRIVER` set and not empty, the variable
   the pipeline reads; the launcher passes it to both.
 - `bd-web` binds `DB` to `bd-content` at the top level only. Its `previews`
   block stays empty until #248; a preview shows the placeholder, as today.
 - The site closes its handle in `stop()`, after the pipeline (as the launcher
   stops them today).
+- The masthead shows `siteName`, as it already does; what the design calls
+  the wordmark, "Breaker Delta", is the setting's default.
 
 ## One-way doors
 
@@ -477,10 +494,16 @@ export interface RouteContext { /* as today */ fixtures: boolean }
   checked. Every page has `noindex` (P21). Question 4. Local mode has the
   same links.
 - **A read handle that never ends.** `sqliteDatabase` prepares a statement
-  per read and does not finalise it. On macOS neither memory nor the WAL nor
-  `close` suffers (P25). On Windows a file held after `close` is not shown:
-  a second record in `spike-local.ts` moves the folder after both closed. If
-  it fails, the adapter finalises its statements.
+  per read and does not finalise it. Open, neither memory nor the WAL suffers
+  (P25); closed with `close()`, the files stay open until a collection (P27).
+  So `readOnlyContent` closes with `close(true)` on every system. The
+  pipeline's own `close()` is left as it is: it ends with the process. A
+  record in `spike-local.ts` moves the folder right after the last stop; on
+  Linux and macOS it cannot fail (POSIX lets an open file move), so only
+  Windows proves anything there, and P27's test proves the rest.
+- **A long `siteName`.** The masthead's wordmark was one fixed name. The
+  setting allows 60 characters; on a phone the wordmark is 38px on one line.
+  `site-settings` adds a catalog state with 60 and checks it at 390 and 320.
 - **The `downloaded` job** runs the spike with nothing installed; its import
   of the adapter is by path (P26).
 - The fixtures and the fake model are what every check here ran on.
@@ -552,6 +575,21 @@ against the code and all right.
 | "An error page" had no criterion | `handle` answers it (section 7, P24); a criterion in `wire-site` |
 | Production shows links with no route | listed (P23); question 4 |
 | Unfinalised statements, and Windows holding the file | P25; the second `spike-local.ts` record |
+
+Round 3, the last (on 1b825c0): the shape stands, and "done" held end to
+end in a scratch build. Two proven findings, both local, both checked and
+right. They are fixed here after the round; nobody has challenged the fixes.
+
+| # | Finding | Settled by |
+| --- | --- | --- |
+| 1 | A file that cannot be opened throws at `open()`, outside `handle`'s try: Bun's developer page on every route, `/health` and fixtures included (P28) | `SiteData.db` is an opener, called in the query layer's callback; the log line is fixed (P29); the criterion has a directory named `content.db` |
+| 2 | P25 was wrong: `close()` leaves the files open until a collection (P27) | `close(true)`, on every system; P25 corrected; a test with no collection; the spike moves the folder right after the last stop |
+
+| Risk | Settled by |
+| --- | --- |
+| `site.ts`'s header, and `Masthead` and its SPEC, which say the wordmark is one name | `wire-site`; `site-settings`, with a long-name state |
+| The dependency test planted only what must fail | it also plants what must pass, and `select.ts` |
+| `sources-step` said the seed's "no fetched text" test must change | it must not: it reads echoes, topics, summaries and predictions only |
 
 ## Questions for the owner
 

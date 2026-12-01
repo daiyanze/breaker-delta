@@ -18,23 +18,27 @@ issues:
       - New in `@bd/db/bun`: `CONTENT_FILE`, used by the pipeline's
         `server.ts` too, and `readOnlyContent(dataDir)`. It sets
         `busy_timeout`, makes no file, and keeps its handle. It opens at the
-        first call that finds the file (probes P1 to P3).
+        first call that finds the file (probes P1 to P3), throws when it
+        cannot and tries again at the next call, and closes with
+        `close(true)`: `close()` leaves the files open until a garbage
+        collection (probe P27).
       - `packages/db`: exports `./bun` and `./d1`, `tsconfig.bun.json` and
         `tsconfig.d1.json`; `@bd/db` itself keeps `types: []`.
       - `scripts/check-deps.ts`: the two areas' rules, the widened parent
-        rule (`bun:sqlite` and `node:`, which `bun/` needs to look for the file), `@bd/db/bun` for the two local adapters and `@bd/db/d1` for the
+        rule (`bun:sqlite` and `node:`, which `bun/` needs to look for the
+        file), `@bd/db/bun` for the two local adapters and `@bd/db/d1` for the
         two Cloudflare ones. The parent rule then lets both through directly
         under `packages/db/src`; that package's `types: []` is what refuses
         them there (TS2307 for `bun:sqlite`, TS2591 for `node:fs`, and it must
         stay so: probe P12). `bun/` imports no package at run time.
-
       - `scripts/spike-local.ts` opens `readOnlyContent(dataDir)` beside the
-        running launcher, after its first run finished, and closes it before
-        it stops the launcher. It imports `../packages/db/src/bun/index.ts` by
-        path: the `downloaded` job has nothing installed (probe P26). After
-        the launcher stopped for the last time it moves the data folder, which
-        Windows refuses while a handle is open. `spike-local.yml` runs no `bun test`, so this
-        is the only run of the read-only open on macOS and Windows.
+        running launcher, after its restart, reads the finished run, closes
+        it, stops the launcher for the last time and at once moves the data
+        folder. On Linux and macOS an open file can be moved, so only Windows
+        can fail that record. It imports `../packages/db/src/bun/index.ts` by
+        path: the `downloaded` job has nothing installed (probe P26).
+        `spike-local.yml` runs no `bun test`, so this is the only run of the
+        read-only open on macOS and Windows.
 
       Nothing in `apps/web` uses them yet: that is `wire-site`.
 
@@ -42,11 +46,11 @@ issues:
       line). The gate: `scripts/check-deps.ts`,
       `packages/db/package.json` (`typecheck`), `packages/db/tsconfig*.json`.
     acceptance:
-      - "`bun test packages/db/src/bun` passes, with tests for: the port's conformance checks on `sqliteDatabase`; `readOnlyContent` on a folder with no file gives null and leaves the folder empty, and gives the database once the file exists; beside a WAL writer it sees a later commit and a later column; `run`, `batch`, and a `DELETE ... RETURNING` through `all` reject with `SQLITE_READONLY` and change no row; after `close()` the next `open()` works."
-      - '`bun test scripts/check-deps.test.ts -t "database adapters"` passes: it plants `@bd/db/d1` in `apps/web/src/local` and `apps/pipeline/src/local`, `@bd/db/bun` in both `src/cloudflare`, either one in both `src/core` and in `apps/web/src/queries`, and `bun:sqlite` and `node:fs` in `packages/db/src/d1`, and each is reported; `node:fs` in `packages/db/src/bun` is not.'
+      - "`bun test packages/db/src/bun` passes, with tests for: the port's conformance checks on `sqliteDatabase`; `readOnlyContent` on a folder with no file gives null and leaves the folder empty, and gives the database once the file exists; beside a WAL writer it sees a later commit and a later column; `run`, `batch`, and a `DELETE ... RETURNING` through `all` reject with `SQLITE_READONLY` and change no row; after `close()` the next `open()` works; after one read, `close()` leaves no file of the folder open in the process, counted at once and with no garbage collection (`lsof`, or `/proc/self/fd`; not on Windows; with `close()` in place of `close(true)` this test fails); `open()` on a directory named `content.db` throws, and works once it is a database."
+      - '`bun test scripts/check-deps.test.ts -t "database adapters"` passes: it plants `@bd/db/d1` in `apps/web/src/local` and `apps/pipeline/src/local`, `@bd/db/bun` in both `src/cloudflare`, either one in both `src/core` and in `apps/web/src/queries`, and `bun:sqlite` and `node:fs` in `packages/db/src/d1`, and each is reported, and so is either one in `apps/web/src/select.ts`; `node:fs` in `packages/db/src/bun` and `@bd/db/bun` in `apps/web/src/local` and `apps/pipeline/src/local` are not, nor `@bd/db/d1` in both `src/cloudflare`.'
       - "`git grep -nE '(local/database([.]test)?|cloudflare/d1|[.]/d1|[.]/database)[.]ts' -- apps scripts packages/ports` prints nothing."
       - "`grep -n 'db/src/d1\\|@bd/db/d1' scripts/cloudflare-smoke.ts` prints its import, and CI's `cloudflare` job is green with it."
-      - "The logs of `spike-local.yml` on the PR, on Linux, macOS and Windows, with `bun run local` and with the executable, each hold `[spike] PASS the site's read-only handle reads the finished run and is refused a write`, with the run's slot and `SQLITE_READONLY` in its note; the record is FAIL when the write is not refused, and the workflow is green (`grep -n 'read-only handle' scripts/spike-local.ts` prints nothing today). The same logs, the `downloaded` jobs' too, hold `[spike] PASS a closed read-only handle does not hold the data folder`, which is FAIL when the folder cannot be moved."
+      - "The logs of `spike-local.yml` on the PR, on Linux, macOS and Windows, with `bun run local` and with the executable, each hold `[spike] PASS the site's read-only handle reads the finished run and is refused a write`, with the run's slot and `SQLITE_READONLY` in its note; the record is FAIL when the write is not refused, and the workflow is green (`grep -n 'read-only handle' scripts/spike-local.ts` prints nothing today). The same logs, the `downloaded` jobs' too, hold `[spike] PASS a closed read-only handle does not hold the data folder`, which on Windows is FAIL when the folder cannot be moved."
 
   - id: site-settings
     title: The site name and the seven display limits are settings
@@ -65,6 +69,11 @@ issues:
       copied from the record's "Who decided what". The three
       `desk-settings.json` fixtures list the new keys (probe P14).
 
+      The wordmark becomes a setting's value: `Masthead`'s `name` comment and
+      its `SPEC.md` say so ("Breaker Delta" is the default; it is still not
+      translated), and `Masthead.states.tsx` gets a `name` state of 60
+      characters, the setting's maximum.
+
       Protected path: `packages/contracts` (`SettingsSchema`). #316 and the
       `editionDays` change touch some of the same files (the record's
       risks): best after both; rebase on whichever has landed.
@@ -73,6 +82,7 @@ issues:
       - '`bun test apps/web/test/queries.test.ts -t "display setting"` passes: one check for each of the eight that stores another value in `settings` and gets a different answer from the function that reads it, with no other change.'
       - "`git grep -nE 'limits|siteName' -- apps/web/src/queries/context.ts` prints nothing."
       - "`grep -cE '^\\| `(siteName|trendRuns|relatedWaves|classifiedsShown|recentScans|failingAfterMissed|stubDays|overdueGraceDays)` ' docs/settings.md` prints 8."
+      - "`git grep -n 'in every language' -- packages/ui/src/patterns/Masthead` prints nothing, and `/_catalog?theme=light&lang=en&shot=Masthead/name` shows the 60-character name with no horizontal scrollbar at 1440, 390 and 320 wide in a browser (no such state today); the PR has the three screenshots."
 
   - id: source-tables
     title: Tables for a source group's own facts
@@ -138,9 +148,9 @@ issues:
       `docs/verify-local/features/first-run.md` says 13 steps and what the
       tables hold; `docs/schema.md` names the step.
 
-      The preview seed exports the new tables by itself (`seedSql`); the test
-      that it holds no fetched text has to know the list's own texts. The
-      shared preview database, already seeded, does not get them: #248.
+      The preview seed exports the new tables by itself (`seedSql`), and its
+      tests need no change: "holds no fetched text" reads echoes, topics,
+      summaries and predictions. The shared preview database, already seeded, does not get them: #248.
     acceptance:
       - "`bun test apps/pipeline/test/sources.test.ts` passes, with tests for: `syncSources` with `LAUNCH_GROUPS` on a database the migrations made, before any run and with no row in `runs`, writes 20 groups with `layer` 1 or 2 from `tier`, the list's interval and `enabled` true, and the first run after it writes nothing; `enabled` 0 set in between stays; two `syncSources` started at once on an empty database both succeed and leave each row once; a second run writes nothing (no `run` or `batch` reaches the port); a changed name, text, member or category is written and nothing else is; `enabled` 0 and another interval set between runs stay after a run that changes the same group's name; a group left out gets `delisted_at` at the first run only and keeps its row, texts and members; back in the list, `delisted_at` is null; a row of layer 3 with no `source_facts` row is not touched; a failing write leaves every table as it was, is the step's failure record (L6), and the run ends `failed` with no scan (or as the owner answers question 2)."
       - "The same file passes over `d1Limited` (at most 100 bound values), with a list of 60 groups."
@@ -180,7 +190,8 @@ issues:
     milestone: M3 Site
     depends_on: [db-adapters, sources-step, site-sources]
     what: |
-      ADR 0021, section 7. `handle` takes what the adapter has to read;
+      ADR 0021, section 7. `handle` takes an opener of what the adapter has to
+      read, and calls it only for a page of the database layer;
       `startSite({ dataDir })` reads the pipeline's file through
       `readOnlyContent`; the launcher passes `dataDir` and `MODEL_DRIVER`;
       the front page shows the fixture note only for the fixture layer
@@ -194,12 +205,12 @@ issues:
       database. Before the pipeline's first run: the placeholder with no file,
       the fresh page on an empty database.
 
-      Update what is no longer true: the headers of `select.ts` and
-      `apps/web/src/core/purge.ts`, the `M3:` comment in
+      Update what is no longer true: the headers of `select.ts`,
+      `apps/web/src/core/site.ts` and `apps/web/src/core/purge.ts`, the `M3:` comment in
       `apps/web/wrangler.jsonc`, and `docs/verify-local` (`README.md`,
       `features/front-page.md`, `features/topic-page.md`,
-      `features/first-run.md`: `up` without `--fixtures` shows the run). `verify-local get` still prints no page
-      of such an instance.
+      `features/first-run.md`: `up` without `--fixtures` shows the run). `verify-local get` still prints
+      no page of such an instance.
 
       Merging deploys nothing. The deploy that holds this issue makes the
       production site show real scans; the owner approves it. The account is
@@ -212,7 +223,7 @@ issues:
     acceptance:
       - "`bun test scripts/local-site.test.ts` passes. It starts `apps/local/start.ts` with `BD_SOURCES=fixtures`, `MODEL_DRIVER=fake` and `BD_TICK_SECONDS=3600` (the start-up tick only, as `local-full-run.ts`) on a data folder that holds only a migrated database whose settings store a time zone, Asia/Tokyo or America/Los_Angeles, in which it is between 03:00 and 20:59 (near midnight an edition has no classifieds, probe P20), waits for the first run, and checks: `/` is 200, has no `2.0 scaffold`, and neither it nor `/zh/` nor `/ja/` holds any of the three `fixture.note` strings (today all three do, probe P21); its `/topic/` links are the slugs of the topics that are `up` in `content.db`; each of those links is 200; every check of `readContractChecks` passes on a query layer over the same file, with every finished run's slot, every wave's slug and every group id in it as probes; `sources()` has the 20 groups of the list with its names, and `source(id)` answers for each; after `changeSettings` sets `classifiedsShown` to 2 the next `/` has 3 classified boxes (the site's own is one) and had more before; after it sets `siteName` the next `/` has it in `<title>`."
       - '`bun test apps/web/src/local/server.test.ts -t "before the pipeline"` passes: with a `dataDir` that has no file the site serves the placeholder and leaves the folder empty; with an empty migrated file it serves the fresh page, and `/`, `/zh/` and `/ja/` hold none of the three `fixture.note` strings; `stop()` closes the file; `READ_SOURCE=fixtures` with a `dataDir` serves the fixture set, with the note in each language.'
-      - '`bun test apps/web/src/local/server.test.ts -t "cannot be read"` passes: over a file with no tables, one whose stored settings the schema refuses, and one that is not a database, `/` is 500, `text/plain`, `no-store`, and its body holds no `select`, no file path and no stack; the log line has the error''s class and code and nothing else; `/health` still answers. `worker.test.ts` has the same for a `DB` whose every call rejects.'
+      - '`bun test apps/web/src/local/server.test.ts -t "cannot be read"` passes: over a file with no tables, one whose stored settings the schema refuses, one that is not a database, and a directory named `content.db`, `/` is 500, `text/plain`, `no-store`, and its body holds no `select`, no file path and no stack; `/health` is 200 in all four, and with `READ_SOURCE=fixtures` so are `/` and `/health`; the one log line is `[site] cannot read the database: ` and `SQLiteError SQLITE_ERROR`, `ZodError no code`, `SQLiteError SQLITE_NOTADB` and `SQLiteError SQLITE_CANTOPEN` in turn; once the directory is replaced by a database, `/` is 200. `worker.test.ts` has the same for a `DB` whose every call rejects (`Error no code`).'
       - '`bun test apps/web/src/cloudflare/worker.test.ts -t "the database"` passes: with `DB` bound the page is made from statements sent to it, each one a SELECT; without it, the placeholder; with `READ_SOURCE=fixtures`, none is sent.'
       - "`scripts/cloudflare-smoke.ts` binds one D1 database to both built Workers, runs the cron, and records `bd-web: the front page is from the database` as PASS; CI's `cloudflare` job is green."
       - "`fullRun` in `scripts/local-full-run.ts` also fetches `/` after the run, and `fullRunProblem` reports a placeholder; a test in `scripts/local-full-run.test.ts` gives it one and it is named. `spike-local.yml`, which calls it with `bun run local` and with the built executable, is green on Linux, macOS and Windows."
