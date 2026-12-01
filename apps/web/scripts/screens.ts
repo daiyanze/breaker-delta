@@ -73,7 +73,7 @@ const OUT = join(ROOT, ".ui-screens");
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
 
 /** How many browsers work at once: one per CPU, up to 8 (each also keeps the site busy). */
-const WORKERS = Number(process.env.EXP_WORKERS || Math.min(8, availableParallelism()));
+const WORKERS = Math.min(8, availableParallelism());
 /** How long an island may take to hydrate, in milliseconds. */
 const HYDRATE_LIMIT = 10_000;
 
@@ -273,8 +273,14 @@ async function readShot(
         const sizes = `${w}x${h}, was ${was.w}x${was.h}`;
         return { png: await encode(shot), changed: 0, total: w * h, sizes, diff: null };
       }
-      const marked = new ImageData(w, h);
       const before = was.ctx.getImageData(0, 0, w, h).data;
+      // Nearly every shot is its baseline exactly: whole pixels tell, fast.
+      const now32 = new Uint32Array(shot.data.buffer);
+      const was32 = new Uint32Array(before.buffer);
+      if (now32.every((pixel, i) => pixel === was32[i])) {
+        return { png: null, changed: 0, total: w * h, sizes: null, diff: null };
+      }
+      const marked = new ImageData(w, h);
       const changed = tools.markChanges(shot.data, before, channel, marked.data);
       if (changed === 0) return { png: null, changed, total: w * h, sizes: null, diff: null };
       return {
