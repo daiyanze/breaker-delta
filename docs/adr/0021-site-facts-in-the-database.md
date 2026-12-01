@@ -27,23 +27,30 @@ Marked per lesson L16.
 | Value | Decided by |
 | --- | --- |
 | Source descriptions per language, category, role, members and member names are stored in the database, written by a pipeline step from its source list | owner, 2026-12-01 |
-| Columns on `source_groups` or child tables; migrations only add | owner, 2026-12-01, left to the agent; child tables are the agent's choice |
+| Those facts are columns on `source_groups` | owner, 2026-12-01 (the agreed table). **This record differs:** it puts them in three tables beside `source_groups`, for P10 and P11. The session that briefed this plan allowed child tables; the owner has not been asked. Awaiting the owner (question 1) |
+| Migrations only add | `AGENTS.md` |
 | `tier` is the role | owner, 2026-12-01 |
 | The site name and the seven display limits are settings | owner, 2026-12-01 |
-| `overdueGraceDays` is 3 | board 07 ("3 days after its due date") |
-| `recentScans` is 48 | board 22 ("The last 48 hourly scans") |
+| `overdueGraceDays` is 3 | board 07 ("3 days after its due date"); as the setting's default, the agent's proposal, awaiting the owner |
+| `recentScans` is 48 | board 22 ("The last 48 hourly scans"); as the setting's default, the agent's proposal, awaiting the owner |
 | `siteName` is "Breaker Delta" | inherited: the fixtures' site name |
-| `classifiedsShown` 11, `trendRuns` 8, `relatedWaves` 3 | agent's proposal: the largest the `busy` fixtures show, not reviewed |
-| `failingAfterMissed` 3 | agent's proposal: the fixtures call 1 missed late and 4 failing, so 2, 3 and 4 all fit; not reviewed |
-| `stubDays` 8 | agent's proposal: the fixtures' 11:00 edition of Nov 19 shows a test due Nov 26 18:00, more than 7 times 24 hours later; not reviewed |
+| `classifiedsShown` 11, `trendRuns` 8, `relatedWaves` 3 | agent's proposal: the largest the `busy` fixtures show, awaiting the owner |
+| `failingAfterMissed` 3 | agent's proposal: the fixtures call 1 missed late and 4 failing, so 2, 3 and 4 all fit; awaiting the owner |
+| `stubDays` 8 | agent's proposal: the fixtures' 11:00 edition of Nov 19 shows a test due Nov 26 18:00, more than 7 times 24 hours later; awaiting the owner |
 | The setting names, and every minimum and maximum | agent's proposal |
+| The role is read from `layer`, with no column of its own | agent's proposal, awaiting the owner |
+| A group out of the list keeps its page, as `off` | agent's proposal, awaiting the owner |
+| `mastodon` is a `forum`; a number in a description is the group's member count (so two fixture counts change) | agent's proposal, awaiting the owner |
+| A failed sources step fails the run | agent's proposal; it changes what can stop a run, so it is the owner's (question 2) |
+| The account is on Workers Paid | owner, 2026-12-01 |
 | The mail flag comes from #157's delivery configuration, the analytics switches from #155's settings; both off until those exist | owner, 2026-12-01 |
 | Whether a writer outside settings exists is passed at start | owner, 2026-12-01 |
 | The last issue wires the site; `READ_SOURCE=fixtures` stays | owner, 2026-12-01 |
 | The sync never writes `enabled` and `minIntervalMinutes` of an existing row | owner, 2026-12-01 |
 | A group out of the list keeps its history and its name, and stops being listed without `enabled` | owner, 2026-12-01; how is the agent's (below) |
-| Eight groups' descriptions and categories | the fixtures (#162); two of the counts in them are wrong (P6) |
-| Twelve groups' descriptions and categories, in three languages; every member name except the 17 of `official_blogs` and the 2 of `hackernews`, which the fixtures hold | to be drafted by the agent in `source-list`, marked as drafts, for the owner to review |
+| Eight groups' categories, and seven groups' descriptions | the fixtures (#162); the counts in two of the seven are wrong for the list (P6) |
+| Member names of `official_blogs` (17) and `hackernews` (2) | the fixtures. They name members of a third group, `google_news`, which are not used (P6) |
+| The other twelve groups' descriptions and categories, `google_news`'s description, all in three languages, and every other member name | to be drafted by the agent in `source-list`, marked as drafts, for the owner to review |
 | Everything else below | agent's proposal |
 
 ## Constraints
@@ -79,7 +86,7 @@ SQLite 3.51.0. Fixture sources and the fake model only (invariant 6).
 | P3 | Read-only open of a WAL file that has no `-wal` and `-shm` | throws `SQLITE_CANTOPEN` at the first query (Apple's SQLite); works once a writer has the file open, even one that wrote nothing |
 | P4 | Keys a D1 binding takes in wrangler 4.164.0's `config-schema.json`, in the top level, an environment and `previews` | `binding database_name database_id jurisdiction preview_database_id migrations_table migrations_dir migrations_pattern database_internal_env remote`; "read only" is nowhere in the schema, in any spelling. `D1Database` in `workers-types` has `prepare`, `batch`, `exec`, `withSession`, `dump`: no read-only form |
 | P5 | The query layer behind the site core, on the pipeline's own rows (three fixture runs) | `/` is 200; on an empty migrated database it is the fresh page; with no tables it throws `no such table: settings` |
-| P6 | The source list against the fixtures | 20 groups, 8 in the fixtures, no role differs; `bluesky` is "40 accounts" there and 7 feeds in the list, `tech_media` "15 outlets" and 16 |
+| P6 | The source list against the fixtures | 20 groups, 8 in the fixtures, no role differs; `bluesky` is "40 accounts" there and 7 feeds in the list, `tech_media` "15 outlets" and 16; `google_news` is "Topic feeds" with the members "Technology" and "Artificial intelligence" (and `members` 1), while its adapter reads one search for `AI` (`adapters/feeds.ts`) and the list gives it no members |
 | P7 | `source_groups` after three runs | 0 rows |
 | P8 | A site that opens the file read-only on request, started before the pipeline | before it: the placeholder, and no file made; just after: the fresh page; 517 pages, every answer 200, while the run wrote and just after; then 2 topic links for 2 waves up; a setting changed on another connection is read; a write through the site's handle throws `SQLITE_READONLY` |
 | P9 | `classifieds` 2, then 11, on the same rows | the front page has 3 boxes, then 12 (the site's own ad is one) |
@@ -89,6 +96,11 @@ SQLite 3.51.0. Fixture sources and the fake model only (invariant 6).
 | P13 | Importing `@bd/db/d1` in a program with Bun's types | does not compile (`D1Database` is unknown) |
 | P14 | The eight settings added to `SettingsSchema` | the three `desk-settings.json` fixtures fail until they list them |
 | P15 | Statements per page through the query layer | on the pipeline's rows `/` 40, `/record` 25, each of 2 topics 49; on the written world of `apps/web/test/world.ts` `/` 35, 11 topics from 5 to 53, one over 50. Cloudflare's limits page (read the same day) says 50 queries per invocation on the free plan and 1000 on the paid one, a `batch()` counting as one; it names no read-only binding. A pipeline run over the fixtures makes 139 port calls, the next 54 |
+| P16 | One SELECT over the four tables (LEFT JOIN, `json_group_array` per group), through the `readOnly` guard, on bun:sqlite and on D1 (Miniflare) | the same rows on both; members in `position` order; a group with no facts has its name and nulls |
+| P17 | Statements naming `source_groups` per request, today | `/` 4, a topic 3, `sources` with `echoes` and `search` 5 |
+| P18 | `source(id)` on rows the pipeline wrote, with no facts stored | null, which `SourceDetailSchema` refuses: the seeded contract test needs the step |
+| P19 | A read-only handle in another process beside the running launcher | reads the finished run; `DELETE` -> `SQLITE_READONLY` (macOS; Linux and Windows: the record `db-adapters` adds to `spike-local.ts`) |
+| P20 | A run 250 and 450 ms before midnight in the site's zone, the clock moving 100 ms a look | `done`, and the edition has 0 classifieds (11 at midday). With `timeZone` America/Los_Angeles: 11. In no quarter hour of a year are Asia/Tokyo and America/Los_Angeles both outside 03:00 to 20:59 |
 
 ## Use
 
@@ -140,7 +152,7 @@ local only. Each passes `bun run typecheck` and `bun run check:deps`.
 
 | | A | B |
 | --- | --- | --- |
-| One owner | The list in `apps/pipeline`; the tables by one step. `source_groups` has two owners, by column | The list in the package. But the fact "the list the last run scanned" has no owner: each app has the list of its own build |
+| One owner | The list in `apps/pipeline`; the tables by `syncSources`. `source_groups` has two owners, by column | The list in the package. But the fact "the list the last run scanned" has no owner: each app has the list of its own build |
 | What a caller must know | `createDatabaseReadQueries({ db, clock, writerOutsideSettings })` | The same; and whoever removes a group must move it to a retired list |
 | Failure and proof | Empty until the first run; then proved by rows (`sql`), by the query checks and on both runtimes | Never empty. A pipeline and a site of two builds disagree, and no check sees it. Deleting an entry type-checks and its echoes turn into an id |
 | Invariants | 7: one more table set, one writer. 3: unchanged, `fetch group` stays the unit | 7: nothing to write. 9: no change |
@@ -194,7 +206,7 @@ counts (P6) would otherwise be copied.
 Migration `0005_source_facts.sql` (or the next free number), add-only.
 
 ```ts
-/** Written by the sources step only. */
+/** Written by `syncSources` only. */
 export const sourceFacts = sqliteTable("source_facts", {
   groupId: text("group_id").primaryKey(),
   category: text("category", { enum: values(SourceCategorySchema.options) }).notNull(),
@@ -219,8 +231,8 @@ so a new language needs no migration.
 | State | Written by |
 | --- | --- |
 | the source list | `launch-groups.ts` |
-| `source_facts`, `source_texts`, `source_members`; `source_groups.name`, `.layer` | the sources step |
-| `source_groups.enabled`, `.min_interval_minutes` | the desk (#76); the step sets them on the row it inserts, `enabled` true and the list's interval, and never after |
+| `source_facts`, `source_texts`, `source_members`; `source_groups.name`, `.layer`; which rows `source_groups` has | `syncSources`, called by the sources step; first-run setup (#153) may call it before the first run, since its switches update rows that must exist |
+| `source_groups.enabled`, `.min_interval_minutes` | the desk (#76, #153), by UPDATE; `syncSources` sets them on the row it inserts, `enabled` true and the list's interval, and never after |
 | settings | `apps/pipeline/src/core/settings.ts` |
 
 ### 3. The sources step
@@ -228,7 +240,10 @@ so a new language needs no migration.
 ```ts
 // apps/pipeline/src/core/sources.ts
 export interface SourcesOutput { listed: number; written: string[]; delisted: string[] }
-export function sourcesStep(deps: { groups: readonly ListedGroup[] }): Step; // name "sources"
+/** The one writer. Needs no run: the step calls it, and #153 may before the first run. */
+export function syncSources(db: Db, groups: readonly ListedGroup[], nowMs: number): Promise<SourcesOutput>;
+/** Named "sources"; `syncSources` with the run's clock, and nothing else. */
+export function sourcesStep(deps: { groups: readonly ListedGroup[] }): Step;
 ```
 
 - First of the run: `STEP_NAMES` gains `"sources"` before `"scan"`, 13 steps.
@@ -240,6 +255,20 @@ export function sourcesStep(deps: { groups: readonly ListedGroup[] }): Step; // 
   once; back in the list, it is null again. Nothing is deleted except member
   and text rows of a listed group that the list no longer has.
 - It writes no row of layer 3 and touches none.
+- `syncSources` is safe to call before any run, twice, and twice at once (a
+  first run's step beside #153): its batch upserts, so both end with the
+  list. This plan adds no caller but the step; the pipeline is the only
+  writer either way.
+- **Failure.** It fails as every step does: retried `stepMaxAttempts` times,
+  then the run is `failed` and nothing after it runs, scan included. Two
+  things can fail it. The database refuses a write, and then ingest's would
+  fail too. Or the list holds what a CHECK refuses, which would stop every
+  run until a fix: `sources.test.ts` writes the real list into a database the
+  real migrations made, so `bun run check` catches it. Catching the error
+  instead would keep echoes coming with old labels, but hides a database
+  error in a `done` step, against L6 and L24; and from #76 on, scan reads
+  what it writes. Last in the run is no better: a run that fails there is no
+  board either. This is question 2 for the owner.
 
 ### 4. The query layer
 
@@ -249,15 +278,29 @@ export function sourcesStep(deps: { groups: readonly ListedGroup[] }): Step; // 
 export interface QueryDeps { db: Database; clock: Clock; writerOutsideSettings: boolean }
 export type SourceFacts = Pick<SourceGroup, "id" | "name" | "description" | "role" | "category" | "members">
   & { memberNames: readonly string[]; listed: boolean; enabled: boolean };
+/** A row of `source_groups`. Its facts are null for layer 3 and until `syncSources` has written it. */
+export interface SourceRow { id: string; name: string; facts: SourceFacts | null }
+export interface QueryContext { /* as today, without `site` */ writerOutsideSettings: boolean; sources(): Promise<readonly SourceRow[]> }
 ```
 
+- `ctx.sources()` is read once per request and kept, like `settings()` and
+  `board()`, with one SELECT over the four tables (P16). One statement sees
+  one state, so no request mixes two lists while a run commits a new one, and
+  no request reads any of the four twice (today `/` reads `source_groups`
+  four times, P17).
+- **An exception to the board.** `QueryContext.board` says no row of a run
+  that has not finished shows. Source facts have no slot: what a run wrote
+  in its first step shows at once, though the run is still going or failed
+  later. They are the list, not a measurement, and settings are read the
+  same way. A group new in such a run is `not_scanned` until a finished run
+  has scanned it. `site-sources` says so in the comment.
 - A source is a `source_groups` row of layer 1 or 2 with a `source_facts`
   row. `sources()` and search hold the listed ones, by layer, then id.
   `members` is the number of its member rows.
 - A group out of the list is in no list and no count. `source(id)` still
   answers for it, with the state `off` (the contract's word for a group that
   is not read), so a link from an old echo is not dead. Its echoes keep its
-  name: `groupNames` reads every row of `source_groups`.
+  name: `groupNames` reads every row of `ctx.sources()`.
 - The site name and the limits are read from `ctx.settings()`.
 - `siteMeta` reports mail and analytics off from one constant that says why:
   neither feature exists. #157 and #155 replace it with what they store.
@@ -342,8 +385,9 @@ export function handle(request: Request, vars: SiteVars, data?: SiteData): Promi
 - **P3 on other systems.** The local site cannot read a WAL file nobody else
   has open on macOS. Local mode always has the pipeline open, and the pages
   after it stopped were served by a handle opened before (P8). Linux and
-  Windows were not run here; `spike-local.yml` runs the executable on all
-  three.
+  Windows were not run here: `spike-local.yml` runs no `bun test`, so
+  `db-adapters` adds a record to `spike-local.ts`, run on all three. If it
+  fails on one, the wiring is planned again.
 - **The preview database is already seeded.** The seed is skipped once `runs`
   has a row (`seed.ts`), so the new tables stay empty there until it is
   emptied and seeded again. #248 owns it.
@@ -354,28 +398,37 @@ export function handle(request: Request, vars: SiteVars, data?: SiteData): Promi
   today. Setting it on `bd-pipeline` alone would make `bd-web` say no writer
   is set up.
 - **40 statements per front page and 49 per topic, not cached** (P15) until
-  #70; the sources reads add up to three to a page that names a source. On
-  Cloudflare's free plan a topic page can pass the limit of 50 and fail. The
-  pipeline's own runs already pass it (139, 54), so the hosted instance
-  needs the paid plan with or without this plan; which one the account has
-  was not checked. It is the owner's to confirm before the deploy that holds
-  `wire-site`. Local mode has no such limit.
-- **Wording.** The 12 drafted descriptions and the categories are the
-  agent's until the owner has read them. No category names a trending-links
+  #70; `ctx.sources()` takes a few off (P17). Cloudflare's free plan stops a
+  request at 50 queries, so a topic page could fail there, and a pipeline run
+  (139, 54) does. The owner is on Workers Paid (2026-12-01), where the limit
+  is 1000. Someone who deploys their own instance on the free plan (#94) is
+  not covered. Local mode has no such limit.
+- **Wording.** The 13 drafted descriptions and the drafted categories are the
+  agent's until the owner has read them. The list's own name for
+  `google_news`, "tech and AI topics", is wider than what its adapter reads;
+  this plan does not change it. No category names a trending-links
   list such as `mastodon`; the draft uses `forum`.
-- **#316** changes `editions.ts`, `waves.ts`, `checks.ts` and `world.ts`;
-  whichever of it and `site-settings` lands second resolves the conflict.
+- **#316** (`feat/144-edition-queries`, open) changes `editions.ts`,
+  `waves.ts`, `checks.ts` and `world.ts`, and the `editionDays` setting, a
+  separate agreed change, will touch `SettingsSchema`, `editions.ts`, the
+  `desk-settings.json` fixtures and `docs/settings.md`. Order: #316, then
+  `editionDays`, then `site-settings`. It is not a dependency: whichever
+  comes later rebases.
 - The production site shows real scans as soon as the owner approves the
   deploy that holds `wire-site`.
-- The shape has not been challenged by an independent agent yet (`brief`,
-  step 5). It is to be, before this record merges.
+- The fixtures and the fake model are what every check here ran on.
 
 ## Signs the shape is wrong
 
 Stop and ask the owner, rather than patch around it, when:
 
-- a second module wants to write `source_facts`, `source_texts`,
-  `source_members`, or `name` and `layer`, or the step wants `enabled`;
+- anything but `syncSources` wants to write `source_facts`, `source_texts`,
+  `source_members`, `name` or `layer`, or to insert a `source_groups` row
+  (the desk and #153 update rows; before there are any, they call it);
+- `syncSources` wants to write `enabled` or the interval of an existing row,
+  or to know which run calls it;
+- a query reads one of the four source tables other than through
+  `ctx.sources()`, or needs the list as it was at a slot;
 - a query needs the source list itself, or a page needs a group's facts other
   than through `SourceGroup`;
 - a value of `SiteMeta` is invented in the query layer because its feature
@@ -385,3 +438,40 @@ Stop and ask the owner, rather than patch around it, when:
   a file";
 - `@bd/db` without a subpath needs a runtime's types;
 - a third place reads `MODEL_DRIVER` to decide what a page says.
+
+## Challenge
+
+An independent agent challenged sketch A against this record on 2026-12-01.
+
+Round 1: the shape stands; six proven findings, all checked against the code
+and all right.
+
+| # | Finding | Settled by |
+| --- | --- | --- |
+| 1 | `spike-local.yml` runs no `bun test`, so nothing ran the read-only open on macOS or Windows | a named record in `spike-local.ts`, a criterion of `db-adapters` (P19) |
+| 2 | #153's switches need `source_groups` rows before the first run, and only the step made them | `syncSources`, exported; the ownership table; a sign. No call for #153 here |
+| 3 | Source facts show before their run finishes, against `QueryContext.board`'s comment | the exception is stated (section 4); `site-sources` amends the comment and checks a running and a failed run |
+| 4 | "One statement per table per request" had no mechanism and no check; today it is 3 to 5 (P17) | `ctx.sources()`, one SELECT (P16), and the once-per-request test extended |
+| 5 | The fixtures' `google_news` does not describe what its adapter reads | P6; its names are not used, its description is a draft |
+| 6 | `topic-page.md` and the path in `packages/ports/src/conformance.ts` would be left wrong | `wire-site` and `db-adapters` |
+
+Risks it raised and could not prove:
+
+| Risk | Settled by |
+| --- | --- |
+| A torn read across the tables while the step commits | gone: one statement (P16) |
+| A display datum can stop a run | stays, as the agent's proposal; question 2 (section 3, "Failure") |
+| `site-sources` is proved on rows written by hand, not the step's | proved: without the step the seeded contract test fails (P18). `site-sources` now depends on `sources-step` and reads its rows |
+| `local-site.test.ts` near midnight | proved (P20): the test starts with a time zone in which it is day |
+
+## Questions for the owner
+
+1. Three tables beside `source_groups` instead of columns on it? Recommended:
+   yes. A column added with a CHECK fails the schema test, and NOT NULL needs
+   a made-up default (P10); the tables need neither (P11), and the desk's
+   table stays as it is.
+2. May a failed sources step fail the run? Recommended: yes, like every other
+   step (section 3).
+3. The seven limits' defaults, `layer` as the role, the kept `off` page,
+   `mastodon` as a forum, and the corrected counts: as listed in "Who decided
+   what". Recommended: yes to each.

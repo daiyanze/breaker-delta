@@ -12,8 +12,9 @@ issues:
       - `sqliteDatabase` moves from `apps/pipeline/src/local/database.ts` to
         `packages/db/src/bun`, `d1Database` from
         `apps/pipeline/src/cloudflare/d1.ts` to `packages/db/src/d1`, with
-        their tests and every import (apps, tests, scripts). Behaviour does
-        not change; the old files are gone.
+        their tests, every import (apps, tests, scripts) and the path named
+        in `packages/ports/src/conformance.ts`. Behaviour does not change;
+        the old files are gone.
       - New in `@bd/db/bun`: `CONTENT_FILE`, used by the pipeline's
         `server.ts` too, and `readOnlyContent(dataDir)`. It sets
         `busy_timeout`, makes no file, and keeps its handle. It opens at the
@@ -26,6 +27,11 @@ issues:
         directly under `packages/db/src`; that package's `types: []` is what
         refuses it (TS2307 today, and it must stay so: probe P12).
 
+      - `scripts/spike-local.ts` opens `readOnlyContent(dataDir)` beside the
+        running launcher, after its first run finished, and closes it before
+        it stops the launcher. `spike-local.yml` runs no `bun test`, so this
+        is the only run of the read-only open on macOS and Windows.
+
       Nothing in `apps/web` uses them yet: that is `wire-site`.
 
       Protected path: `AGENTS.md` (the architecture map's `packages/db`
@@ -34,9 +40,9 @@ issues:
     acceptance:
       - "`bun test packages/db/src/bun` passes, with tests for: the port's conformance checks on `sqliteDatabase`; `readOnlyContent` on a folder with no file gives null and leaves the folder empty, and gives the database once the file exists; beside a WAL writer it sees a later commit and a later column; `run`, `batch`, and a `DELETE ... RETURNING` through `all` reject with `SQLITE_READONLY` and change no row; after `close()` the next `open()` works."
       - '`bun test scripts/check-deps.test.ts -t "database adapters"` passes: it plants `@bd/db/d1` in `apps/web/src/local` and `apps/pipeline/src/local`, `@bd/db/bun` in both `src/cloudflare`, either one in both `src/core` and in `apps/web/src/queries`, and `bun:sqlite` in `packages/db/src/d1`, and each is reported.'
-      - '`git grep -nE ''(local/database|cloudflare/d1|[.]/d1|[.]/database)[.]ts"'' -- apps scripts` prints nothing.'
+      - "`git grep -nE '(local/database([.]test)?|cloudflare/d1|[.]/d1|[.]/database)[.]ts' -- apps scripts packages/ports` prints nothing."
       - "`grep -n 'db/src/d1\\|@bd/db/d1' scripts/cloudflare-smoke.ts` prints its import, and CI's `cloudflare` job is green with it."
-      - The new tests pass in CI on Linux, and a run of `spike-local.yml` on the PR is green on Linux, macOS and Windows.
+      - "The logs of `spike-local.yml` on the PR, on Linux, macOS and Windows, with `bun run local` and with the executable, each hold `[spike] PASS the site's read-only handle reads the finished run and is refused a write`, with the run's slot and `SQLITE_READONLY` in its note; the record is FAIL when the write is not refused, and the workflow is green (`grep -n 'read-only handle' scripts/spike-local.ts` prints nothing today)."
 
   - id: site-settings
     title: The site name and the seven display limits are settings
@@ -55,8 +61,9 @@ issues:
       copied from the record's "Who decided what". The three
       `desk-settings.json` fixtures list the new keys (probe P14).
 
-      Protected path: `packages/contracts` (`SettingsSchema`). #316 edits
-      some of the same query files: rebase on it if it lands first.
+      Protected path: `packages/contracts` (`SettingsSchema`). #316 and the
+      `editionDays` change touch some of the same files (the record's
+      risks): best after both; rebase on whichever has landed.
     acceptance:
       - '`bun test packages/fixtures/src/settings.test.ts -t "display settings"` passes: the eight defaults as `docs/settings.md` states them, and for each a value below its minimum, above its maximum, and (for `siteName`) blank refused.'
       - '`bun test apps/web/test/queries.test.ts -t "display setting"` passes: one check for each of the eight that stores another value in `settings` and gets a different answer from the function that reads it, with no other change.'
@@ -93,21 +100,24 @@ issues:
       adapters that read `members` take the URLs from them; what is fetched
       does not change.
 
-      Wording. Eight groups are in the fixtures (`official_blogs`, `github`,
-      `hackernews`, `bluesky`, `tech_media`, `google_news`, `lobsters`,
-      `devto`): use that text and category, but with the list's counts, since
-      two fixtures differ from it (`bluesky` says 40 accounts and the list
-      has 7, `tech_media` says 15 outlets and the list has 16). The other 12
-      are drafted by the agent in English, Chinese and Japanese, from the
-      list's own names and URLs and nothing fetched (invariant 6), and are
-      the agent's until the owner has reviewed them: the PR marks each one.
-      Member names: the fixtures' 17 for `official_blogs` and 2 for
-      `hackernews`; the rest are drafted too.
+      Wording. Eight groups are in the fixtures. Use the category of all
+      eight, and the text of seven (`official_blogs`, `github`,
+      `hackernews`, `bluesky`, `tech_media`, `lobsters`, `devto`), but with
+      the list's counts, since two differ from it (`bluesky` says 40
+      accounts and the list has 7, `tech_media` says 15 outlets and the list
+      has 16). `google_news`'s text, "Topic feeds", does not describe its
+      adapter, one search for `AI`: its description is corrected as a draft.
+      The other 12 groups are drafted by the agent in English, Chinese and
+      Japanese, from the list's own names and URLs and nothing fetched
+      (invariant 6). Drafts are the agent's until the owner has reviewed
+      them: the PR marks each one. Member names: the fixtures' 17 for
+      `official_blogs` and 2 for `hackernews`; those they give `google_news`
+      are not used (it has one member, itself); the rest are drafted too.
 
       Review, not code: the owner reads the table in the PR. The wording
       changes later by editing the list.
     acceptance:
-      - "`bun test apps/pipeline/src/sources/launch-groups.test.ts` passes: 20 groups; for each, three non-blank descriptions and a category of `SourceCategorySchema`; member names non-blank and unique in their group; every number in a description equals the group's member count (1 without `members`); and every group's `adapter.urls(group, <fixed time>)` equals a snapshot committed, in its own commit, before the list changes."
+      - "`bun test apps/pipeline/src/sources/launch-groups.test.ts` passes: 20 groups; for each, three non-blank descriptions and a category of `SourceCategorySchema`; member names non-blank and unique in their group; every number in a description equals the group's member count (1 without `members`); `google_news` has no `members`; and every group's `adapter.urls(group, <fixed time>)` equals a snapshot committed, in its own commit, before the list changes."
       - "`bun run typecheck` fails when one language is deleted from one description; the PR shows the output."
       - The PR description has a table of 20 rows (id, category, the three descriptions, member names) and marks each cell as from the fixtures, from the fixtures with a corrected count, or the agent's draft.
 
@@ -116,8 +126,11 @@ issues:
     milestone: M3 Site
     depends_on: [source-tables, source-list]
     what: |
-      ADR 0021, section 3: `apps/pipeline/src/core/sources.ts`, the first
-      step of a run. `StepDeps.groups` becomes `readonly ListedGroup[]`.
+      ADR 0021, section 3: `apps/pipeline/src/core/sources.ts`, with
+      `syncSources` exported and the step that wraps it, the first of a run.
+      `StepDeps.groups` becomes `readonly ListedGroup[]`. No other caller:
+      #153 may call `syncSources` later. The owner's answer to question 2 of
+      the record (may a failed sources step fail the run) comes first.
       `docs/verify-local/features/first-run.md` says 13 steps and what the
       tables hold; `docs/schema.md` names the step.
 
@@ -125,28 +138,36 @@ issues:
       that it holds no fetched text has to know the list's own texts. The
       shared preview database, already seeded, does not get them: #248.
     acceptance:
-      - "`bun test apps/pipeline/test/sources.test.ts` passes, with tests for: a first run on an empty database writes 20 groups with `layer` 1 or 2 from `tier`, the list's interval and `enabled` true; a second run writes nothing (no `run` or `batch` reaches the port); a changed name, text, member or category is written and nothing else is; `enabled` 0 and another interval set between runs stay after a run that changes the same group's name; a group left out gets `delisted_at` at the first run only and keeps its row, texts and members; back in the list, `delisted_at` is null; a row of layer 3 with no `source_facts` row is not touched; a failing write leaves every table as it was and is the step's failure record (L6)."
+      - "`bun test apps/pipeline/test/sources.test.ts` passes, with tests for: `syncSources` with `LAUNCH_GROUPS` on a database the migrations made, before any run and with no row in `runs`, writes 20 groups with `layer` 1 or 2 from `tier`, the list's interval and `enabled` true, and the first run after it writes nothing; `enabled` 0 set in between stays; two `syncSources` started at once on an empty database both succeed and leave each row once; a second run writes nothing (no `run` or `batch` reaches the port); a changed name, text, member or category is written and nothing else is; `enabled` 0 and another interval set between runs stay after a run that changes the same group's name; a group left out gets `delisted_at` at the first run only and keeps its row, texts and members; back in the list, `delisted_at` is null; a row of layer 3 with no `source_facts` row is not touched; a failing write leaves every table as it was, is the step's failure record (L6), and the run ends `failed` with no scan (or as the owner answers question 2)."
       - "The same file passes over `d1Limited` (at most 100 bound values), with a list of 60 groups."
       - 'verify-local (`up` from source, fixture sources): `sql "SELECT (SELECT COUNT(*) FROM source_groups) AS g, (SELECT COUNT(*) FROM source_facts WHERE delisted_at IS NULL) AS f, (SELECT COUNT(*) FROM source_texts) AS t, (SELECT COUNT(*) FROM run_steps) AS s"` answers 20, 20, 60, 13 after the first run (today: 0 groups, 12 steps, no such table).'
 
   - id: site-sources
     title: The site reads its sources from the database
     milestone: M3 Site
-    depends_on: [source-tables, site-settings]
+    depends_on: [sources-step, site-settings]
     what: |
       ADR 0021, section 4. `apps/web/src/queries` reads source facts from
-      `source_groups`, `source_facts`, `source_texts` and `source_members`;
-      `SiteFacts` is deleted. `siteMeta` takes mail and analytics from one
+      `source_groups`, `source_facts`, `source_texts` and `source_members`
+      through `ctx.sources()`, one SELECT (probe P16) read once per request
+      like `settings()` and `board()`; `SiteFacts` is deleted. `siteMeta` takes mail and analytics from one
       constant that names #157 and #155; `writerOutsideSettings` is an input.
       The written world in `apps/web/test/world.ts` stores its sources as
-      rows, so this does not wait for `sources-step`. Reads are bounded: one
-      statement per table per request at most.
+      rows. It depends on `sources-step` because the seeded contract test
+      asks for sources by id (probe P18). The comment on
+      `QueryContext.board` states the exception of section 4.
+
+      Cloudflare's free plan allows 50 queries per request and a page has up
+      to 53 today; the owner is on Workers Paid, with 1000 (2026-12-01).
 
       Not here: wiring (`wire-site`), the sources page (#136).
     acceptance:
       - "`git grep -n 'SiteFacts' -- apps/web` prints nothing."
       - '`bun test apps/web/test/queries.test.ts -t "left the source list"` passes: a group with `delisted_at` is in neither `sources()` nor search nor the `reporting` count; `source(id)` answers for it with state `off` and passes the contract; its echoes keep its name; a group switched off at the desk and still listed is in `sources()` as `off`.'
       - "A check in `apps/web/test/checks.ts`, so on bun:sqlite and, through `scripts/cloudflare-smoke.ts`, on D1: a `source_groups` row with no `source_facts` row, and a row of layer 3, are no source; with the tables empty `sources()` is empty and passes the contract; a group's description in none of the settings' languages is still given, and `members` equals the number of `memberNames`."
+      - '`bun test apps/web/test/queries.test.ts -t "the sources once"` passes: the existing once-per-request test, extended and renamed. Over one context, `siteMeta`, `edition`, `changes`, `echoes`, `sources`, `source` and `search` at once, then a topic, send at most 1 statement naming each of `source_groups`, `source_facts`, `source_texts` and `source_members` (today `source_groups`: 4 on `/`, 3 on a topic).'
+      - '`bun test apps/web/test/queries.test.ts -t "an unfinished run"` passes: after `syncSources` adds a group, renames one and drops one, with that run still `running` and, in a second case, `failed`, `sources()` has the added group as `not_scanned`, the new name and not the dropped group, while `lastSlot`, `edition()` and every other group''s counts and state are those of the last finished run.'
+      - '`bun test apps/web/test/queries.test.ts -t "a database the pipeline wrote"` passes with the 20 ids of `LAUNCH_GROUPS` as `groupIds` in place of `SITE.sources`, so every `source(id)` is checked on rows the step wrote, and a new test in that block, `the list as the step wrote it`, finds the 20 names, categories, roles, descriptions and member names of the list in `sources()` and `source(id)` (`-t "the list as the step wrote it"` matches no test today).'
       - '`bun test apps/web/test/queries.test.ts -t "mail and analytics"` passes: `siteMeta` reports every one of them off, and `summariesEnabled` follows `writerOutsideSettings` and `summarizeProviders`.'
 
   - id: wire-site
@@ -166,22 +187,23 @@ issues:
       Update what is no longer true: the headers of `select.ts` and
       `apps/web/src/core/purge.ts`, the `M3:` comment in
       `apps/web/wrangler.jsonc`, and `docs/verify-local` (`README.md`,
-      `features/front-page.md`, `features/first-run.md`: `up` without
-      `--fixtures` shows the run). `verify-local get` still prints no page
+      `features/front-page.md`, `features/topic-page.md`,
+      `features/first-run.md`: `up` without `--fixtures` shows the run). `verify-local get` still prints no page
       of such an instance.
 
       Merging deploys nothing. The deploy that holds this issue makes the
-      production site show real scans; the owner approves it, and
-      confirms the Workers plan first (ADR 0021, risks: statements per page).
+      production site show real scans; the owner approves it. The account is
+      on Workers Paid (owner, 2026-12-01), which the statements per page need
+      (ADR 0021, risks).
 
       Protected path: `AGENTS.md` (the map's `apps/web` line: `queries`, and
       that it reads the content database). The gate: `scripts/check-deps.ts`
       (`select.ts` may reach `queries`).
     acceptance:
-      - "`bun test scripts/local-site.test.ts` passes. It starts `apps/local/start.ts` with `BD_SOURCES=fixtures` and `MODEL_DRIVER=fake` on an empty data folder, waits for the first run, and checks: `/` is 200, has no `2.0 scaffold`, and its `/topic/` links are the slugs of the topics that are `up` in `content.db`; each of those links is 200; every check of `readContractChecks` passes on a query layer over the same file, with every finished run's slot, every wave's slug and every group id in it as probes; `sources()` has the 20 groups of the list with its names, and `source(id)` answers for each; after `changeSettings` sets `classifiedsShown` to 2 the next `/` has 3 classified boxes (the site's own is one) and had more before; after it sets `siteName` the next `/` has it in `<title>`."
+      - "`bun test scripts/local-site.test.ts` passes. It starts `apps/local/start.ts` with `BD_SOURCES=fixtures` and `MODEL_DRIVER=fake` on a data folder that holds only a migrated database whose settings store a time zone, Asia/Tokyo or America/Los_Angeles, in which it is between 03:00 and 20:59 (near midnight an edition has no classifieds, probe P20), waits for the first run, and checks: `/` is 200, has no `2.0 scaffold`, and its `/topic/` links are the slugs of the topics that are `up` in `content.db`; each of those links is 200; every check of `readContractChecks` passes on a query layer over the same file, with every finished run's slot, every wave's slug and every group id in it as probes; `sources()` has the 20 groups of the list with its names, and `source(id)` answers for each; after `changeSettings` sets `classifiedsShown` to 2 the next `/` has 3 classified boxes (the site's own is one) and had more before; after it sets `siteName` the next `/` has it in `<title>`."
       - '`bun test apps/web/src/local/server.test.ts -t "before the pipeline"` passes: with a `dataDir` that has no file the site serves the placeholder and leaves the folder empty; with an empty migrated file it serves the fresh page; `stop()` closes the file; `READ_SOURCE=fixtures` with a `dataDir` serves the fixture set.'
       - '`bun test apps/web/src/cloudflare/worker.test.ts -t "the database"` passes: with `DB` bound the page is made from statements sent to it, each one a SELECT; without it, the placeholder; with `READ_SOURCE=fixtures`, none is sent.'
       - "`scripts/cloudflare-smoke.ts` binds one D1 database to both built Workers, runs the cron, and records `bd-web: the front page is from the database` as PASS; CI's `cloudflare` job is green."
       - "`fullRun` in `scripts/local-full-run.ts` also fetches `/` after the run, and `fullRunProblem` reports a placeholder; a test in `scripts/local-full-run.test.ts` gives it one and it is named. `spike-local.yml`, which calls it with `bun run local` and with the built executable, is green on Linux, macOS and Windows."
       - "`bun test scripts/wrangler-previews.test.ts` passes with a new test that `apps/web/wrangler.jsonc` binds `DB` to the database `apps/pipeline/wrangler.jsonc` binds and that its `previews` block binds nothing (`grep -n d1_databases apps/web/wrangler.jsonc` prints nothing today)."
-      - "verify-local, `up` without `--fixtures`: after the first run `get /` is 200 and its saved file has no `2.0 scaffold` (`grep -c '2.0 scaffold'` prints 0; today 1)."
+      - 'verify-local, `up` without `--fixtures`: after the first run `get /` is 200 and its saved file has no `2.0 scaffold` (`grep -c ''2.0 scaffold''` prints 0; today 1), and `get /topic/nope` is 404 "not found" (today the placeholder, 200).'
