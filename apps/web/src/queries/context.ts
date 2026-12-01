@@ -52,7 +52,10 @@ export interface SiteFacts {
   };
 }
 
-/** The only parts of drizzle this layer uses: none of them writes. */
+/**
+ * The only parts of drizzle this layer uses. `values` takes any SQL text, so
+ * what keeps it from writing is the port under it (`readOnly`).
+ */
 export type ReadDb = Pick<Db, "select" | "values">;
 
 export interface QueryContext {
@@ -71,15 +74,22 @@ export interface QueryContext {
   board(): Promise<string | null>;
 }
 
-/** The port without its writes: a statement that writes cannot be sent through `run` or `batch`. */
+/**
+ * One SELECT and nothing else: it starts with `SELECT` (no `WITH`, which can
+ * lead into a write, and no comment before it) and holds no `;`, so no
+ * second statement. Values are bound, so a `;` is never part of one.
+ */
+const isSelect = (text: string) => /^\s*select\b/i.test(text) && !text.includes(";");
+
+/** The port without its writes: anything but one SELECT is refused before it reaches `db`. */
 export function readOnly(db: Database): Database {
   const refuse = async (): Promise<never> => {
     throw new Error("the site only reads the content database (invariant 7)");
   };
   return {
-    all: (text, ...params) => db.all(text, ...params),
-    values: (text, ...params) => db.values(text, ...params),
-    first: (text, ...params) => db.first(text, ...params),
+    all: (text, ...params) => (isSelect(text) ? db.all(text, ...params) : refuse()),
+    values: (text, ...params) => (isSelect(text) ? db.values(text, ...params) : refuse()),
+    first: (text, ...params) => (isSelect(text) ? db.first(text, ...params) : refuse()),
     run: refuse,
     batch: refuse,
   };

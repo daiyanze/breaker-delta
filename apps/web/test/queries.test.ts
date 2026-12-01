@@ -2,11 +2,12 @@ import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { readContractChecks, seaStateFor } from "@bd/fixtures/contract";
 import type { Database, SqlValue } from "@bd/ports";
+import { sql } from "drizzle-orm";
 import { sqliteDatabase } from "../../pipeline/src/local/database.ts";
 import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { d1Limited } from "../../pipeline/test/helpers.ts";
-import { readOnly } from "../src/queries/context.ts";
+import { queryContext, readOnly } from "../src/queries/context.ts";
 import { seaState } from "../src/queries/editions.ts";
 import { createDatabaseReadQueries } from "../src/queries/index.ts";
 import { narrowBy, rangesIn } from "../src/queries/search.ts";
@@ -152,6 +153,52 @@ describe("the layer never writes (invariant 7)", () => {
     await expect(port.run("DELETE FROM echoes")).rejects.toThrow("only reads");
     await expect(port.batch([{ sql: "DELETE FROM echoes" }])).rejects.toThrow("only reads");
     expect(seen).toEqual([]);
+  });
+
+  const WRITES = [
+    "DELETE FROM echoes",
+    "  delete from echoes returning id",
+    "UPDATE topics SET slug = 'x'",
+    "INSERT INTO echoes (id) VALUES ('x') RETURNING id",
+    "REPLACE INTO settings (id, json, updated_at) VALUES (1, '{}', 1)",
+    "PRAGMA writable_schema = 1",
+    "CREATE TABLE selected (id)",
+    "DROP TABLE echoes",
+    "ATTACH 'x.db' AS x",
+    "WITH x AS (SELECT 1) DELETE FROM echoes",
+    "EXPLAIN SELECT 1",
+    "/* select */ DELETE FROM echoes",
+    "-- select\nDELETE FROM echoes",
+    "SELECT 1; DELETE FROM echoes",
+    "selectx FROM echoes",
+    "",
+  ];
+  for (const method of ["all", "first", "values"] as const) {
+    test(`${method} refuses anything but one SELECT before it reaches the database`, async () => {
+      const seen: string[] = [];
+      const answer = async (text: string) => {
+        seen.push(text);
+        return [];
+      };
+      const port = readOnly({ all: answer, first: answer, values: answer } as unknown as Database);
+      for (const text of WRITES) {
+        await expect(port[method](text)).rejects.toThrow("only reads");
+      }
+      expect(seen).toEqual([]);
+      await port[method](" \n SELECT 1");
+      await port[method]("select(1)");
+      expect(seen).toEqual([" \n SELECT 1", "select(1)"]);
+    });
+  }
+
+  test("the layer's own database handle cannot delete", async () => {
+    const db = open();
+    await writeWorld(db);
+    const ctx = queryContext({ db, clock: { now: () => NOW }, site: SITE });
+    const count = () => db.first<{ n: number }>("SELECT count(*) AS n FROM echoes");
+    const before = await count();
+    await expect((async () => ctx.db.values(sql`DELETE FROM echoes`))()).rejects.toThrow();
+    expect(await count()).toEqual(before);
   });
 
   test("a request reads the settings and the board once", async () => {
