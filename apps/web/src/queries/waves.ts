@@ -63,8 +63,10 @@ export const latestVersion = (slot: string) => sql`summaries.status = 'published
 
 /**
  * The source's own headline of each topic: the title of its first echo. A
- * topic whose echoes have all moved away (it was merged) is named by the
- * first of the echoes an edit moved, else by the first its summaries cite.
+ * topic whose echoes have all moved away is named by the first of the echoes
+ * an edit moved out of it, else by the first its summaries cite. A split
+ * moves them out of the topic it leaves in place (`topic_id`); a merge or a
+ * reassignment, out of the other one (`docs/schema.md`).
  */
 async function sourceHeadlines(ctx: QueryContext, slot: string, ids: readonly string[]) {
   const rows = await ctx.db.values<[string, string, string]>(sql`
@@ -73,9 +75,10 @@ async function sourceHeadlines(ctx: QueryContext, slot: string, ids: readonly st
         SELECT e.topic_id, 0 AS pick, e.first_seen_at AS seen, e.id, e.lang, e.title
           FROM echoes e WHERE e.topic_id IN ${among(ids)} AND e.first_slot <= ${slot}
         UNION ALL
-        SELECT t.other_topic_id, 1, e.first_seen_at, e.id, e.lang, e.title
+        SELECT CASE t.kind WHEN 'split' THEN t.topic_id ELSE t.other_topic_id END AS moved_from,
+          1, e.first_seen_at, e.id, e.lang, e.title
           FROM topic_edits t JOIN echoes e ON e.id = t.echo_id
-          WHERE t.other_topic_id IN ${among(ids)}
+          WHERE moved_from IN ${among(ids)}
         UNION ALL
         SELECT s.topic_id, 2, e.first_seen_at, e.id, e.lang, e.title
           FROM summaries s JOIN summary_evidence v ON v.summary_id = s.id
