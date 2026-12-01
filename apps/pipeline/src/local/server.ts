@@ -6,7 +6,7 @@
 import { Database as SQLite } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { sqliteDatabase } from "@bd/db/bun";
+import { CONTENT_FILE, sqliteDatabase } from "@bd/db/bun";
 import type { SiteCache } from "@bd/ports";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
@@ -67,7 +67,7 @@ export interface LocalPipeline {
 export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   const log = options.log ?? ((line: string) => console.log(line));
   mkdirSync(options.dataDir, { recursive: true });
-  const sqlite = new SQLite(join(options.dataDir, "content.db"), { create: true });
+  const sqlite = new SQLite(join(options.dataDir, CONTENT_FILE), { create: true });
   sqlite.exec("PRAGMA journal_mode = WAL");
   sqlite.exec("PRAGMA busy_timeout = 5000");
   const ran = migrate(sqlite);
