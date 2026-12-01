@@ -21,6 +21,7 @@ import index from "../patterns/Index/Index.css" with { type: "text" };
 import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
 import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
+import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
@@ -86,6 +87,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
   { path: "patterns/Ledger/Ledger.css", layer: "patterns", text: ledger },
+  { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },

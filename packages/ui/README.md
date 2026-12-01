@@ -139,6 +139,14 @@ under no rule and fails `check-deps`.
   phones the navigation is a `<details>` "Sections" disclosure. Its mark is
   `oneInkMark` of `apps/web/src/core/icon.ts` redrawn in Preact;
   `icon.test.ts` compares the shapes. `SPEC.md` in its folder.
+- `Mascot` (`patterns/Mascot`, board 33, #146): Delta the cat or Breaker the
+  gull in one of nine poses each, an inline SVG that takes the theme.
+  `mascot` and `pose` (the poses are `DELTA_POSES` and `BREAKER_POSES`; a
+  pose of the other one is a compile error), and `label`, finished text
+  (without it the drawing is `aria-hidden`). It does not move. Its own white
+  and pink are `MASCOT_COLORS`, its widths `MASCOT_WIDTH` (`--mascot-*`).
+  Classes `.Mascot` (`data-mascot`, `data-pose`) and one per paint,
+  `-fill-<paint>` and `-stroke-<paint>`. `SPEC.md` in its folder.
 - `Notice` (`primitives/Notice`, #122, #127): the double-ruled notice, in its
   correction form (a red title and what changed, `data-kind="correction"`) or
   its ebb form: a ripple whose amplitude follows the height (`RIPPLE`), the
@@ -321,7 +329,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   header's sizes and columns, the topic header's sizes, the life of a
   wave's sizes and motion, the summary's sizes and drop cap, the clippings'
   shadow offsets, turns, column, sample tile and screen, the related waves'
-  column, the illustration line width, the track record's
+  column, the illustration line width, the mascots' white, pink and widths, the track record's
   and its ledger's sizes and the rows it shows first, the CJK weight in
   place of italic and heading line), each with the text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and
@@ -330,7 +338,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
-  `--masthead-*`,
+  `--masthead-*`, `--mascot-*`,
   `--page-hero-*`, `--record-*`, `--ledger-*`, `--clippings-*`,
   `--related-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and

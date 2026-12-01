@@ -21,6 +21,8 @@ import {
   LEDGER_ROWS,
   LIFE,
   MARK,
+  MASCOT_COLORS,
+  MASCOT_WIDTH,
   MASTHEAD,
   PAGE_HERO,
   PHONE,
@@ -371,6 +373,26 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(LEDGER)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--ledger-${kebab}:${v};`);
+    }
+  });
+
+  test("the mascots' colours and widths are the ones their README and board 33 state", async () => {
+    const design = `${import.meta.dir}/../../../../design`;
+    const readme = await Bun.file(`${design}/system/components/Mascot/README.md`).text();
+    expect(readme).toContain(
+      `海鸥的白是纯白 \`${MASCOT_COLORS.white}\`，粉色是 \`${MASCOT_COLORS.pink}\`，都只用在吉祥物身上`,
+    );
+    // The cat lightens on dark (#146); the gull does not change.
+    expect([colorOf("cat", "light"), colorOf("cat", "dark")]).toEqual(["#14263B", "#3A506B"]);
+    for (const t of ["gull-line", "gull-wing"] as const) {
+      expect(colorOf(t, "light")).toBe(colorOf(t, "dark"));
+    }
+    const board = await Bun.file(`${design}/boards/Mascots2.dc.html`).text();
+    const drawn = [...board.matchAll(/<svg viewBox="[^"]*"[^>]*style="width: (\d+px);/g)];
+    expect(drawn.map((m) => m[1] ?? "")).toEqual(Object.values(MASCOT_WIDTH));
+    for (const [name, v] of Object.entries({ ...MASCOT_COLORS, ...MASCOT_WIDTH })) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--mascot-${kebab}:${v};`);
     }
   });
 

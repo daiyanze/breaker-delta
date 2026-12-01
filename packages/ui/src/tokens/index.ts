@@ -23,6 +23,8 @@ import {
   LEDGER,
   LIFE,
   MARK,
+  MASCOT_COLORS,
+  MASCOT_WIDTH,
   MASTHEAD,
   PAGE_HERO,
   PHONE,
@@ -70,6 +72,8 @@ export {
   LEDGER_ROWS,
   LIFE,
   MARK,
+  MASCOT_COLORS,
+  MASCOT_WIDTH,
   MASTHEAD,
   PAGE_HERO,
   PHONE,
@@ -171,6 +175,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(PHONE)) out.push(decl(`phone-${kebab(name)}`, v.value));
   for (const [name, v] of Object.entries(CONTROL)) out.push(decl(`control-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(ICON)) out.push(decl(`icon-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries({ ...MASCOT_COLORS, ...MASCOT_WIDTH })) {
+    out.push(decl(`mascot-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(MASTHEAD)) out.push(decl(`masthead-${kebab(name)}`, v));
   out.push(decl("ripple-cycle", RIPPLE.cycle));
   for (const [name, v] of Object.entries(ILLUSTRATION)) {
