@@ -63,7 +63,6 @@ const fakeDocument = {
 const MINUTE = 60_000;
 const real = {
   document: Object.getOwnPropertyDescriptor(globalThis, "document"),
-  raf: Object.getOwnPropertyDescriptor(globalThis, "requestAnimationFrame"),
   setTimeout: globalThis.setTimeout,
   clearTimeout: globalThis.clearTimeout,
   now: Date.now,
@@ -72,10 +71,14 @@ const real = {
 let clock = 0;
 let timers: { at: number; run: () => void; id: number }[] = [];
 
+/** More timers than any pass here runs: a countdown that goes on at once, for ever. */
+const ENDLESS = 1_000;
+
 /** Let the clock run `ms` on, each timer at its time, Preact's renders in between. */
 async function pass(ms: number): Promise<void> {
   const end = clock + ms;
-  for (;;) {
+  for (let ran = 0; ; ran++) {
+    if (ran > ENDLESS) throw new Error("the countdown never stops setting timers");
     await Promise.resolve();
     const [next] = timers.filter((t) => t.at <= end).sort((a, b) => a.at - b.at);
     if (next === undefined) break;
@@ -91,11 +94,7 @@ async function pass(ms: number): Promise<void> {
 beforeEach(() => {
   timers = [];
   let id = 0;
-  const define = (name: string, value: unknown) =>
-    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-  define("document", fakeDocument);
-  // Effects run in the next frame.
-  define("requestAnimationFrame", (run: () => void) => setTimeout(run, 0));
+  Object.defineProperty(globalThis, "document", { value: fakeDocument, configurable: true });
   globalThis.setTimeout = ((run: () => void, ms = 0) => {
     id += 1;
     timers.push({ at: clock + ms, run, id });
@@ -111,13 +110,8 @@ afterEach(() => {
   globalThis.setTimeout = real.setTimeout;
   globalThis.clearTimeout = real.clearTimeout;
   Date.now = real.now;
-  for (const [name, was] of [
-    ["document", real.document],
-    ["requestAnimationFrame", real.raf],
-  ] as const) {
-    if (was === undefined) Reflect.deleteProperty(globalThis, name);
-    else Object.defineProperty(globalThis, name, was);
-  }
+  if (real.document === undefined) Reflect.deleteProperty(globalThis, "document");
+  else Object.defineProperty(globalThis, "document", real.document);
 });
 
 const at = "2026-11-19T15:00:00+09:00";
@@ -160,7 +154,7 @@ test("a page that goes takes its timer with it", async () => {
   await pass(1_000);
   expect(timers).toHaveLength(1);
   render(null, parent);
-  // Preact runs the clean-up after the next frame.
+  // Preact runs effects and clean-ups from a short timeout where there are no frames.
   await pass(100);
   expect(timers).toEqual([]);
 });
