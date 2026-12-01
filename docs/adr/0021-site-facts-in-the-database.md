@@ -1,6 +1,6 @@
 # 0021 The site's facts live in the content database
 
-Date: 2026-12-01. Status: proposed; the owner accepts it by merging it.
+Date: 2026-12-01. Status: accepted (the owner merged it, #318, 2026-12-01).
 Builds on 0008, 0015, 0017 and 0018. Names every owner of what
 `SiteFacts` (#57, `apps/web/src/queries/context.ts`) lists.
 
@@ -649,3 +649,22 @@ The pull request's review, round 1 (on 9fe77a5): two blocking, both right.
    earlier only with Access confirmed on `bd-web`'s `workers.dev` address;
    and after a run with `sources-step` deployed, if ids for names must not
    show for an hour.
+
+## Answers
+
+The owner answered all four questions with the recommendation
+("都按建议", 2026-12-01, after #318 was merged):
+
+1. Three tables beside `source_groups`, not columns on it.
+2. A failed sources step may fail the run.
+3. Yes to each item of question 3. The rows of "Who decided what" that say
+   "awaiting the owner" are the owner's as of this date: they are the items
+   of question 3, the tables (question 1) and the failed step (question 2).
+4. `wire-site` may be merged when ready. The owner means to approve its
+   production deploy once #132, #134, #135, #136 and #142 are in, or earlier
+   with Access confirmed on `bd-web`'s `workers.dev` address. Each deploy
+   still waits for the owner's approval (`AGENTS.md`).
+
+Not covered by these answers, and still the agent's proposal: the setting
+names and their minimums and maximums, and the drafted wording of
+`source-list`, which the owner reads in that issue.
