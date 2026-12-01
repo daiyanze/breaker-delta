@@ -665,6 +665,10 @@ The owner answered all four questions with the recommendation
    with Access confirmed on `bd-web`'s `workers.dev` address. Each deploy
    still waits for the owner's approval (`AGENTS.md`).
 
+Decided later the same day ("都按建议"): the words of a site that stopped for
+longer than `editionDays` are #137's, and `wire-site` (#327) waits for that
+issue, so the plan's `wire-site` depends on it.
+
 Not covered by these answers, and still the agent's proposal: the setting
 names and their minimums and maximums, and the drafted wording of
 `source-list`, which the owner reads in that issue.
