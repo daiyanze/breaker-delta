@@ -153,7 +153,7 @@ More: https://example.com/a</description>
 
   test("fetches every member account's feed, each parsed on its own", async () => {
     const group = groupOf(bluesky);
-    const members = group.members ?? [];
+    const members = (group.members ?? []).map((m) => m.url);
     expect(members.length).toBeGreaterThan(1);
     expect(bluesky.urls(group, 0)).toEqual(members);
     // One member answering with an error page throws for that URL only.

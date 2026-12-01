@@ -18,7 +18,7 @@ function hit(h: Record<string, unknown>): SourceItem | null {
 export const hackernews: Adapter = {
   groupId: "hackernews",
   format: "json",
-  urls: (group) => group.members ?? [],
+  urls: (group) => (group.members ?? []).map((m) => m.url),
   parse(body) {
     const data = parseJson(body) as Record<string, unknown> | null;
     if (!Array.isArray(data?.hits)) throw new ParseError("hackernews: expected { hits: [...] }");

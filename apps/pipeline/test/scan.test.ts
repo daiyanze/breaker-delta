@@ -72,7 +72,7 @@ function group(id: string, minIntervalMinutes = 0, members?: string[]): LaunchGr
     countsAsOne: members !== undefined,
     minIntervalMinutes,
     probeUrl: `https://${id}.test/`,
-    ...(members ? { members } : {}),
+    ...(members ? { members: members.map((url) => ({ name: url, url })) } : {}),
   };
 }
 
@@ -81,7 +81,7 @@ function adapter(id: string, parse?: Adapter["parse"]): Adapter {
   return {
     groupId: id,
     format: "json",
-    urls: (g) => g.members ?? [`https://${id}.test/feed`],
+    urls: (g) => g.members?.map((m) => m.url) ?? [`https://${id}.test/feed`],
     parse:
       parse ??
       ((body) => {
