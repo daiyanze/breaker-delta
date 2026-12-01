@@ -6,12 +6,12 @@
 import { Database as SQLite } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { sqliteDatabase } from "@bd/db/bun";
 import type { SiteCache } from "@bd/ports";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
 import { stringVars } from "../core/model.ts";
 import { directoryBlobs } from "./blobs.ts";
-import { sqliteDatabase } from "./database.ts";
 import { FIXTURE_FILES } from "./fixtures.ts";
 import { migrate } from "./migrate.ts";
 

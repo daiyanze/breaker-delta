@@ -23,9 +23,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { convertV4MiniflareOptions, Miniflare, Response as MiniflareResponse } from "miniflare";
-import { d1Database } from "../apps/pipeline/src/cloudflare/d1.ts";
 import { r2Blobs } from "../apps/pipeline/src/cloudflare/r2.ts";
 import { queryChecks } from "../apps/web/test/checks.ts";
+import { d1Database } from "../packages/db/src/d1/index.ts";
 import { blobsChecks, databaseChecks } from "../packages/ports/src/conformance.ts";
 
 const root = join(import.meta.dir, "..");
