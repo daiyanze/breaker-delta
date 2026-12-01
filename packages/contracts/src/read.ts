@@ -492,26 +492,29 @@ export type TrackRecord = z.infer<typeof TrackRecordSchema>;
 
 // ------------------------------------------------------------------- sources
 
+export const SourceCategorySchema = z.enum([
+  "lab_blog",
+  "code_host",
+  "forum",
+  "model_hub",
+  "papers",
+  "launches",
+  "government",
+  "key_accounts",
+  "press",
+  "search",
+  "reference",
+  "charts",
+]);
+export type SourceCategory = z.infer<typeof SourceCategorySchema>;
+
 export const SourceGroupSchema = z.object({
   id: IdSchema,
   name: z.string().min(1),
   description: z.array(LocalizedTextSchema).min(1),
   /** first_hand: where stories start; relaying: where they spread. */
   role: z.enum(["first_hand", "relaying"]),
-  category: z.enum([
-    "lab_blog",
-    "code_host",
-    "forum",
-    "model_hub",
-    "papers",
-    "launches",
-    "government",
-    "key_accounts",
-    "press",
-    "search",
-    "reference",
-    "charts",
-  ]),
+  category: SourceCategorySchema,
   members: z.number().int().positive(),
   echoesToday: z.number().int().nonnegative(),
   echoes14d: z.number().int().nonnegative(),
