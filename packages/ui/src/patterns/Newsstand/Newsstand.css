@@ -48,6 +48,7 @@
     }
   }
 
+  /* Positioned, so its focus ring lies over the awning, not under it. */
   .Newsstand-back {
     position: relative;
     flex: none;
@@ -79,7 +80,6 @@
   }
 
   .Newsstand-awning {
-    position: relative;
     display: block;
     width: 100%;
     height: var(--newsstand-awning);

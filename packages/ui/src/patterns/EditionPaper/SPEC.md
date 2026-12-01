@@ -16,7 +16,9 @@ row (#116); the Back issues drawer (#117) draws the same papers.
   is `red` when the tallest wave formed on the run's day, else the paper's
   text colour.
 - `paper`, `ink`, `shadow-paper`, `radius-none`; selected `sun`, `on-sun`,
-  `shadow-picked`. The time in `display`; the count in `label`.
+  `shadow-picked`. The time in `display` with the
+  `wave-number` tracking (on phones "00:00" runs into the border without it); the count in
+  `label`.
 - Sizes, the lift and the turn are `EDITION_PAPER` (`--edition-paper-*`) in
   `src/tokens/supplement.ts`: 68 × 92 on desktop (board 01; the README gives
   no desktop size and the two previews draw 78 × 100 and 64 × 92), 56 × 84

@@ -92,12 +92,14 @@
     font-size: var(--edition-paper-phone-time);
     font-weight: var(--edition-paper-time-weight);
     line-height: var(--type-button-line);
+    letter-spacing: var(--type-wave-number-tracking);
 
     @media (min-width: 960px) {
       font-family: inherit;
       font-size: inherit;
       font-weight: inherit;
       line-height: inherit;
+      letter-spacing: normal;
     }
   }
 }

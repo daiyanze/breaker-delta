@@ -96,10 +96,10 @@ export default states(Newsstand, {
     next: {
       ...en.next,
       name: "下一版：",
-      inMinutes: "{minutes} 分钟后",
-      inHours: "{hours} 小时后",
-      inHoursMinutes: "{hours} 小时 {minutes} 分后",
-      due: "已到时间",
+      inMinutes: "{minutes}分后",
+      inHours: "{hours}小时后",
+      inHoursMinutes: "{hours}小时 {minutes}分后",
+      due: "已到点",
     },
   },
   ja: {
@@ -114,7 +114,7 @@ export default states(Newsstand, {
       inMinutes: "{minutes}分後",
       inHours: "{hours}時間後",
       inHoursMinutes: "{hours}時間 {minutes}分後",
-      due: "時間です",
+      due: "定刻",
     },
   },
 });

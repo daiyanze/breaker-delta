@@ -20,7 +20,7 @@ export const ja: Table = {
   "newsstand.in.minutes": "{minutes}分後",
   "newsstand.in.hours": "{hours}時間後",
   "newsstand.in.hoursMinutes": "{hours}時間 {minutes}分後",
-  "newsstand.due": "時間です",
+  "newsstand.due": "定刻",
   "verdicts.name": "当たったか？",
   "verdicts.note":
     "波ごとに検証の基準を 1 つ、波になったその時に固定し、{days} 日後に外部の報道と照らし合わせます。",

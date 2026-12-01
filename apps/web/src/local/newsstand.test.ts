@@ -161,7 +161,7 @@ describe("the newsstand is the first thing on the front page", () => {
       label: "打开 14:00 版，16 浪",
       up: "16 浪",
     });
-    expect(zh.next).toMatchObject({ time: "15:00", inMinutes: "{minutes} 分钟后" });
+    expect(zh.next).toMatchObject({ time: "15:00", inMinutes: "{minutes}分后" });
     const ja = stand(await html(busy, `/ja/edition/${OLDER}`));
     expect(ja.sign).toBe("11:00 版");
     expect(ja.back).toEqual(["/ja/", "最新の版に戻る"]);

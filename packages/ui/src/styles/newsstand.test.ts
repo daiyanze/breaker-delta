@@ -141,6 +141,11 @@ test("the sign is italic, and upright at the CJK weight", () => {
   });
 });
 
+test("the way back lies over the awning, so its focus ring is whole", () => {
+  expect(decl(standCss, ".Newsstand-back").position).toBe("relative");
+  expect(decl(standCss, ".Newsstand-awning").position).toBeUndefined();
+});
+
 test("the roof is one row that never wraps, as tall as the cat", () => {
   const roof = decl(standCss, ".Newsstand-roof");
   expect(roof).toMatchObject({ display: "flex", "min-height": "var(--newsstand-roof)" });

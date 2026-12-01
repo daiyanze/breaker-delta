@@ -9,6 +9,7 @@
 @layer patterns {
   .EditionPaper {
     display: block;
+    width: max-content;
     min-height: var(--control-min-height);
     color: var(--ink);
     text-decoration: none;
@@ -51,11 +52,13 @@
     transform: translateY(var(--edition-paper-picked-lift)) rotate(var(--edition-paper-picked-tilt));
   }
 
+  /* The display numbers' tracking (`wave-number`): on phones "00:00" runs into the border without it. */
   .EditionPaper-time {
     font-family: var(--font-display);
     font-size: var(--edition-paper-phone-time);
     font-weight: var(--edition-paper-time-weight);
     line-height: var(--type-button-line);
+    letter-spacing: var(--type-wave-number-tracking);
 
     @media (min-width: 960px) {
       font-size: var(--edition-paper-time);
