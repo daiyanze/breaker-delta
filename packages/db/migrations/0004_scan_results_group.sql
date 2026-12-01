@@ -1,3 +1,4 @@
--- M3-02 (#57): the sources queries read each group's scans. Migrations only
--- add. Without it they read every group's scans of every run, once per group.
-CREATE INDEX IF NOT EXISTS scan_results_group ON scan_results (group_id, slot);
+-- M3-02 (#57): the sources queries read each group's good and missed scans.
+-- Migrations only add. `ok` comes before `slot` so that the last missed scan
+-- of a group that never missed is not a walk over all its scans.
+CREATE INDEX IF NOT EXISTS scan_results_group ON scan_results (group_id, ok, slot);

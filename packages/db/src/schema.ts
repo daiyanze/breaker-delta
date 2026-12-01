@@ -88,7 +88,10 @@ export const scanResults = sqliteTable(
     itemCount: integer("item_count").notNull().default(0),
     error: text("error"),
   },
-  (t) => [index("scan_results_slot").on(t.slot), index("scan_results_group").on(t.groupId, t.slot)],
+  (t) => [
+    index("scan_results_slot").on(t.slot),
+    index("scan_results_group").on(t.groupId, t.ok, t.slot),
+  ],
 );
 
 // ------------------------------------------------------------- content (#17)

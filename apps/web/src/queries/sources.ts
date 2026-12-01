@@ -6,7 +6,7 @@
 import type { SourceDetail, SourceGroup, SourceList } from "@bd/contracts";
 import { slotStart } from "@bd/core";
 import { scanResults, settingsHistory, sourceGroups } from "@bd/db";
-import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { DAY_MS, type QueryContext, type SourceFacts } from "./context.ts";
 import { echoItems, echoRows } from "./echoes.ts";
 import { addDays, dayOf, dayRange, instant } from "./time.ts";
@@ -43,7 +43,7 @@ interface Scans {
   missedRun: number;
 }
 
-/** Each group's scans by `slot`, in two looks at the `scan_results_group` index. */
+/** Each group's scans by `slot`: every look is a range of the `scan_results_group` index. */
 async function scans(
   ctx: QueryContext,
   slot: string,
@@ -175,12 +175,13 @@ export async function source(ctx: QueryContext, groupId: string): Promise<Source
   if (slot === null) return { ...detail, scans: [], recentEchoes: [], waves: [] };
 
   const { timeZone } = await ctx.settings();
-  const recent = await ctx.db
-    .select({ slot: scanResults.slot, ok: scanResults.ok })
-    .from(scanResults)
-    .where(and(eq(scanResults.groupId, groupId), lte(scanResults.slot, slot)))
-    .orderBy(desc(scanResults.slot))
-    .limit(ctx.site.limits.recentScans);
+  // The last good ones and the last missed ones, each in the index's order.
+  const last = ctx.site.limits.recentScans;
+  const lastOf = (ok: number) => sql`SELECT * FROM (SELECT s.slot, s.ok FROM ${scanResults} s
+    WHERE s.group_id = ${groupId} AND s.ok = ${ok} AND s.slot <= ${slot}
+    ORDER BY s.slot DESC LIMIT ${last})`;
+  const recent = await ctx.db.values<[string, number]>(sql`
+    SELECT slot, ok FROM (${lastOf(1)} UNION ALL ${lastOf(0)}) ORDER BY slot DESC LIMIT ${last}`);
   const { from, to } = dayRange(dayOf(ctx.now, timeZone), timeZone);
   const { rows } = await echoRows(
     ctx,
@@ -202,7 +203,7 @@ export async function source(ctx: QueryContext, groupId: string): Promise<Source
     // A scan is stored as good or missed; none is stored as late.
     scans: recent
       .reverse()
-      .map((s) => ({ slot: s.slot, result: s.ok ? ("reported" as const) : ("missed" as const) })),
+      .map(([at, ok]) => ({ slot: at, result: ok ? ("reported" as const) : ("missed" as const) })),
     recentEchoes: await echoItems(ctx, slot, rows),
     waves: parts.flatMap((p) => {
       const wave = waves.get(p.topicId);
