@@ -3,6 +3,8 @@ import tokens from "../../../../design/system/tokens.json" with { type: "json" }
 import {
   CJK,
   CLASSIFIED,
+  CLIPPINGS,
+  CLIPPINGS_SCREEN,
   CONTROL,
   colorOf,
   ECHO_STACK,
@@ -23,6 +25,7 @@ import {
   PAGE_HERO,
   PHONE,
   RECORD,
+  RELATED,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
@@ -667,6 +670,34 @@ describe("supplement: values the design states only in prose", () => {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--summary-${kebab}:${v};`);
     }
+  });
+
+  test("the clippings' values are the Clipping README's, the shadow token's and the boards'", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const readme = await Bun.file(`${dir}/system/components/Clipping/README.md`).text();
+    expect(readme).toContain("奇数张旋转 -0.5°，偶数张 +0.6°");
+    expect([CLIPPINGS.odd, CLIPPINGS.even]).toEqual(["-0.5deg", "0.6deg"]);
+    const shadow = tokens.shadow.tokens.find((s) => s.name === "shadow-clip");
+    expect(shadow?.usage).toContain("悬停时投影颜色换成 red");
+    for (const v of [shadow?.value.light, shadow?.value.dark]) {
+      expect(v).toStartWith(`${CLIPPINGS.shadow} #`);
+    }
+    const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Topic2Mobile.dc.html`).text();
+    expect(desk).toContain(`columns: 2 ${CLIPPINGS.column}`);
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`width: ${CLIPPINGS.legend}; height: ${CLIPPINGS.legend}`);
+      expect(board.match(/<a class="clip"/g)).toHaveLength(CLIPPINGS_SCREEN);
+    }
+    const also = desk.slice(desk.indexOf('id="also"'));
+    expect(also).toContain(`<article style="flex: 1 1 ${RELATED.column}; min-width: 0`);
+  });
+
+  test("the clippings' and the related waves' values are variables for their CSS", () => {
+    for (const [name, v] of Object.entries(CLIPPINGS))
+      expect(root).toContain(`--clippings-${name}:${v};`);
+    for (const [name, v] of Object.entries(RELATED))
+      expect(root).toContain(`--related-${name}:${v};`);
   });
 
   test("the index values are the IndexRow README's and the boards'", async () => {

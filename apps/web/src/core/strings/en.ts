@@ -227,6 +227,7 @@ export const en = {
   "topic.echoes.one": "{count} echo",
   "topic.echoes.other": "{count} echoes",
   "topic.echoes.note": "fetched so far",
+  "topic.echoes.linked": "fetched and linked below",
   "topic.time": "{month} {day}, {time}",
   "topic.since.up": "a wave since then",
   "topic.since.flat": "became a wave",
@@ -288,6 +289,25 @@ export const en = {
   "summary.noWriter": "This site does not write summaries.",
   "summary.noWriter.text": "What follows are the sources' own headlines.",
   "clippings.name": "The clippings",
+  "clippings.note.one":
+    "{echoes} from {count} independent source. Outlets in the same feed group count as one source. Headlines are the originals, never rewritten.",
+  "clippings.note.other":
+    "{echoes} from {count} independent sources. Outlets in the same feed group count as one source. Headlines are the originals, never rewritten.",
+  "clippings.started": "where the story started",
+  "clippings.later": "picked it up later",
+  "clippings.seen": "First seen {time}",
+  "clippings.all": "Read all {count} echoes",
+  "clippings.fewer": "Show fewer echoes",
+  "call.name": "Will we be right?",
+  "call.note":
+    "One test per wave, checked against outside reporting after {days} days. A person confirms the verdict, and this stub gets stamped.",
+  "call.link": "See it in the track record",
+  "call.day": "Day {day} of {days}.",
+  "call.lock":
+    "Code locked this test the hour the wave formed. Rewriting the summary does not change it.",
+  "call.hash": "Test hash {hash}, registered {time}",
+  "related.name": "Also up right now",
+  "related.link": "Back to the front page",
   "footer.subscribe": "One email a day, with the new waves.",
   "footer.email": "you@example.com",
   "footer.submit": "Subscribe",

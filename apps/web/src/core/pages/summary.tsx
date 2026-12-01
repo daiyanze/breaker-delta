@@ -17,8 +17,7 @@ import {
   type TopicPage,
   UNVERIFIED_WORDING,
 } from "@bd/contracts";
-import { Band, type SummaryLabel, type WhatHappenedProps } from "@bd/ui/patterns";
-import type { VNode } from "preact";
+import type { SummaryLabel, WhatHappenedProps } from "@bd/ui/patterns";
 import { pathIn } from "../languages.ts";
 import { LANGUAGE_NAMES, type Translate } from "../strings/index.ts";
 import { localTime } from "./strip.tsx";
@@ -200,27 +199,4 @@ export function whatHappened(
           }),
     },
   };
-}
-
-/**
- * The echo list a topic with no summary to show still has: the sources' own
- * headlines, each linked to the echo. Bare on purpose, until the clippings
- * (#128) list every topic's echoes here.
- */
-export function echoList(topic: TopicPage, t: Translate): VNode | null {
-  if (topic.summary.status === "published") return null;
-  return (
-    <Band id="clippings" name={t("clippings.name")}>
-      <ul>
-        {topic.clippings.map((echo) => (
-          <li key={echo.id}>
-            {echo.groupName}:{" "}
-            <a href={echo.url} lang={echo.title.lang}>
-              {echo.title.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </Band>
-  );
 }

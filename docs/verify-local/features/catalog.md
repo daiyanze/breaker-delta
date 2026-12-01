@@ -23,7 +23,9 @@ page (default light, English); the links at its top go to the other five.
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
   art-link, front`, `ClassifiedAd (patterns): default, sun, inverse, own,
   long, zh, ja`, `Classifieds (patterns): default, one, none, long, zh, ja`,
-  `DateStrip (patterns): default, calm, flat, long, zh, ja`,
+  `Clipping (patterns): default, later, no-link, long, zh, ja`, `Clippings
+  (patterns): default, open, one, long, zh, ja`, `DateStrip (patterns):
+  default, calm, flat, long, zh, ja`,
   `EchoStack (patterns): default, mid, low, tallest`, `FadingNotices
   (patterns): default, one, none, long, zh, ja`, `Headline (patterns):
   default, formed, fading, tallest, long, zh, ja`, `Index (patterns):
@@ -33,6 +35,7 @@ page (default light, English); the links at its top go to the other five.
   empty, long, zh, ja`, `Masthead (patterns): default, current, open, tools,
   long, zh, ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
   long-zh, long-ja`, `RecordHero (patterns): default, none, long, zh, ja`,
+  `RelatedWaves (patterns): default, one, long, zh, ja`,
   `SourceTile (patterns): solid, outline, account, search, mail, code,
   favicon, favicon-solid, favicon-failed, small, long, zh, ja`, `Footer
   (patterns): default, no-form, long, zh, ja`, `Stamp (patterns): due, loud,

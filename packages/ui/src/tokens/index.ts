@@ -11,6 +11,7 @@
 import {
   CJK,
   CLASSIFIED,
+  CLIPPINGS,
   CONTROL,
   ECHO_STACK,
   FOCUS,
@@ -26,6 +27,7 @@ import {
   PAGE_HERO,
   PHONE,
   RECORD,
+  RELATED,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
@@ -53,6 +55,8 @@ export { FONT_FILES, type FontFile, fontFaceCss } from "./fonts.ts";
 export {
   CJK,
   CLASSIFIED,
+  CLIPPINGS,
+  CLIPPINGS_SCREEN,
   CONTROL,
   ECHO_STACK,
   FOCUS,
@@ -70,6 +74,7 @@ export {
   PAGE_HERO,
   PHONE,
   RECORD,
+  RELATED,
   RIPPLE,
   SOURCE_TILE,
   STAMP,
@@ -195,6 +200,8 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
   return out.join("");
 }
 

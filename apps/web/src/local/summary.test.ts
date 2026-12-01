@@ -62,10 +62,16 @@ const published = async (slug: string) => {
   if (summary.status !== "published") throw new Error(slug);
   return summary;
 };
+/** The clippings' band (#128), which holds every topic's echoes. */
+const clippings = (html: string) => {
+  const from = html.indexOf('<section class="Band" aria-labelledby="band-clippings">');
+  expect(from).toBeGreaterThan(html.indexOf('aria-labelledby="band-summary"'));
+  return html.slice(from, html.indexOf("</section>", from));
+};
 const echoLinks = (html: string) =>
-  [...html.slice(html.indexOf('id="band-clippings"')).matchAll(/<li>.*?<a href="([^"]+)"/g)].map(
-    (m) => m[1],
-  );
+  [
+    ...clippings(html).matchAll(/<li class="Clippings-item"><a class="Clipping" href="([^"]+)"/g),
+  ].map((m) => m[1]);
 
 describe("a model-written summary", () => {
   test("always has the line that says a model wrote it, in every language of every set", async () => {
@@ -272,7 +278,7 @@ describe("a withdrawn summary", () => {
       }
       expect(echoLinks(html)).toEqual(t.clippings.map((c) => c.url));
       for (const c of t.clippings)
-        expect(html).toContain(`lang="${c.title.lang}">${c.title.text}<`);
+        expect(clippings(html)).toContain(`lang="${c.title.lang}">${c.title.text}<`);
     }
     expect(section(await page(busy, WITHDRAWN))).toContain(
       '<strong>We withdrew this summary on Nov 19 at 12:20.</strong> <span lang="en">It named the wrong company.',
@@ -350,6 +356,95 @@ describe("the life of the wave, above", () => {
   });
 });
 
+describe("the clippings, the call and the related waves, issue 128", () => {
+  const CALL = "Axolotl test";
+  const REASON = "Axolotl reason";
+  const OTHER = "Pangolin headline";
+  /** A topic whose every field the model writes is planted, in a state of its summary. */
+  async function plant(state: string, lang: Language) {
+    const t = await topic(BOARD);
+    const { summary } = await topic(state);
+    if (t.prediction === null) throw new Error("no test");
+    const mine = planted(lang);
+    const other = [{ lang, text: OTHER }];
+    const verdict = {
+      id: "v1",
+      outcome: "miss" as const,
+      status: "confirmed" as const,
+      decidedAt: "2026-11-26T20:00:00+09:00",
+      reason: [{ lang, text: REASON }],
+      revises: null,
+    };
+    const full = {
+      summary,
+      headlines: mine,
+      shortTitles: mine,
+      corrections: t.corrections.map((c) => ({ ...c, texts: mine })),
+      earlierVersions: t.earlierVersions.map((v) => ({ ...v, reason: mine })),
+      mergedFrom: t.mergedFrom.map((m) => ({ ...m, shortTitles: mine })),
+      clippings: t.clippings.map((c) => ({
+        ...c,
+        wave: { slug: t.slug, shortTitles: mine, height: t.height },
+      })),
+      prediction: {
+        ...t.prediction,
+        criterion: { lang, text: CALL },
+        verdicts: [verdict, { ...verdict, id: "v2", status: "proposed" as const, revises: "v1" }],
+      },
+      related: t.related.map((r) => ({ ...r, headlines: other, shortTitles: other })),
+    };
+    return { t, html: await changed(BOARD, full, { lang }) };
+  }
+
+  test("withdrawn: no model-written word of the topic but the locked test, which stays", async () => {
+    for (const lang of LANGS) {
+      const { t, html } = await plant(WITHDRAWN, lang);
+      expect(html).not.toContain(MARK);
+      expect(html).not.toContain(REASON);
+      // The test is there once, as the stub's text, and in no attribute.
+      expect(html.split(CALL)).toHaveLength(2);
+      expect(html).toContain(`<p class="TicketStub-criterion" lang="${lang}">${CALL}</p>`);
+      // Another topic's headline is its own: the contract says nothing of its summary.
+      expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
+      expect([...echoLinks(html)].sort()).toEqual(t.clippings.map((c) => c.url).sort());
+    }
+  });
+
+  test("no summary yet: no model-written word at all, and no stub; related waves by their source's headline", async () => {
+    for (const lang of LANGS) {
+      const { t, html } = await plant(NONE, lang);
+      for (const word of [MARK, CALL, REASON, OTHER]) expect(html).not.toContain(word);
+      expect(html).not.toContain("TicketStub");
+      expect(html).not.toContain("band-call");
+      for (const r of t.related) {
+        expect(html).toContain(`lang="${r.sourceHeadline.lang}">${r.sourceHeadline.text}</a>`);
+      }
+      expect([...echoLinks(html)].sort()).toEqual(t.clippings.map((c) => c.url).sort());
+    }
+  });
+
+  test("published: the same plants show, so the two tests above read them", async () => {
+    for (const lang of LANGS) {
+      const { t, html } = await plant(BOARD, lang);
+      expect(html).toContain(`${MARK} headline`);
+      expect(html).toContain(CALL);
+      expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
+      // A verdict's reason is never shown here, nor the wave of a clipping.
+      expect(html).not.toContain(REASON);
+    }
+  });
+
+  test("the fixtures' withdrawn and summary-less topics: a stub and none, in every language", async () => {
+    for (const lang of LANGS) {
+      const withdrawn = await page(busy, WITHDRAWN, lang);
+      const test = (await topic(WITHDRAWN)).prediction?.criterion.text;
+      expect(withdrawn).toContain(`>${test}</p>`);
+      expect((await topic(NONE)).prediction).not.toBeNull();
+      expect(await page(busy, NONE, lang)).not.toContain("TicketStub");
+    }
+  });
+});
+
 describe("a wave with no summary", () => {
   test("shows the note and the echo list only", async () => {
     const t = await topic(NONE);
@@ -361,6 +456,8 @@ describe("a wave with no summary", () => {
         expect(s).not.toContain(gone);
       }
       expect(echoLinks(html)).toEqual(t.clippings.map((c) => c.url));
+      for (const c of t.clippings)
+        expect(clippings(html)).toContain(`lang="${c.title.lang}">${c.title.text}<`);
     }
   });
 
@@ -386,7 +483,13 @@ describe("a wave with no summary", () => {
     );
   });
 
-  test("a topic with a summary has no bare echo list: that is issue 128's", async () => {
-    expect(await page(busy, BOARD)).not.toContain("band-clippings");
+  test("in every state of the summary the echoes are listed once, as clippings, every one linked", async () => {
+    for (const slug of [BOARD, UNVERIFIED, UNREAD, WITHDRAWN, NONE]) {
+      const html = await page(busy, slug);
+      expect(html.match(/id="band-clippings"/g)).toHaveLength(1);
+      const urls = (await topic(slug)).clippings.map((c) => c.url);
+      expect(echoLinks(html).sort()).toEqual(urls.sort());
+      for (const url of urls) expect(html.split(`href="${url}"`)).toHaveLength(2);
+    }
   });
 });

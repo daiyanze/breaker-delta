@@ -221,6 +221,7 @@ export const ja: Table = {
   "topic.echoes.one": "エコー {count}",
   "topic.echoes.other": "エコー {count}",
   "topic.echoes.note": "これまでに取得",
+  "topic.echoes.linked": "取得済み、下にリンク",
   "topic.time": "{month}{day}日 {time}",
   "topic.since.up": "からの波",
   "topic.since.flat": "に波となる",
@@ -281,6 +282,25 @@ export const ja: Table = {
   "summary.noWriter": "このサイトは要約を書きません。",
   "summary.noWriter.text": "以下は情報源自身の見出しです。",
   "clippings.name": "切り抜き",
+  "clippings.note.one":
+    "独立した情報源 {count} からの{echoes}。同じフィード群の媒体は 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
+  "clippings.note.other":
+    "独立した情報源 {count} からの{echoes}。同じフィード群の媒体は 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
+  "clippings.started": "話が始まった情報源",
+  "clippings.later": "後から取り上げた情報源",
+  "clippings.seen": "初出 {time}",
+  "clippings.all": "{count} のエコーをすべて読む",
+  "clippings.fewer": "エコーの表示を減らす",
+  "call.name": "当たるか？",
+  "call.note":
+    "波ごとに検証の基準を 1 つ、{days} 日後に外部の報道と照らし合わせます。人が判定を確定すると、この半券に印が押されます。",
+  "call.link": "的中記録で見る",
+  "call.day": "{days} 日中 {day} 日目。",
+  "call.lock":
+    "波になったその時に、コードがこの基準を固定しました。要約を書き換えても変わりません。",
+  "call.hash": "基準のハッシュ {hash}、登録 {time}",
+  "related.name": "いま立っているほかの波",
+  "related.link": "一面に戻る",
   "footer.subscribe": "新しい波を、毎日一通のメールで。",
   "footer.email": "you@example.com",
   "footer.submit": "購読する",
