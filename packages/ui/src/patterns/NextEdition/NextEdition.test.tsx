@@ -5,7 +5,7 @@ import { countdown, untilChange } from "./countdown.ts";
 import NextEdition, { type NextEditionProps } from "./NextEdition.island.tsx";
 import nextEditionStates from "./NextEdition.states.tsx";
 
-// The ticking is the browser's: verify-local drives it.
+// That it goes on counting in the browser: `ticking.test.tsx`.
 
 const at = "2026-11-19T15:00:00+09:00";
 const texts = {

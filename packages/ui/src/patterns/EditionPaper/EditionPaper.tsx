@@ -45,7 +45,6 @@ export function EditionPaper(props: EditionPaperProps): VNode {
         <span class="EditionPaper-time">{props.time}</span>
         {props.heights.slice(0, BARS).map((height, i) => (
           <svg
-            // biome-ignore lint/suspicious/noArrayIndexKey: a bar is its place in the top three
             key={i}
             class="EditionPaper-bar"
             data-bar={i + 1}
