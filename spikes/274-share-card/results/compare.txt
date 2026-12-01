@@ -1,0 +1,10 @@
+resvg-ttf en: bun 1200x630 63587 B, workerd 1200x630 63587 B, bytes equal true, different pixels 0
+resvg-ttf zh: bun 1200x630 70291 B, workerd 1200x630 70291 B, bytes equal true, different pixels 0
+resvg-woff2 en: bun 1200x630 63587 B, workerd 1200x630 63587 B, bytes equal true, different pixels 0
+resvg-woff2 zh: bun 1200x630 70291 B, workerd 1200x630 70291 B, bytes equal true, different pixels 0
+satori-ttf en: bun 1200x630 63147 B, workerd 1200x630 63147 B, bytes equal true, different pixels 0
+satori-ttf zh: bun 1200x630 69833 B, workerd 1200x630 69833 B, bytes equal true, different pixels 0
+satori-woff2 en: bun 1200x630 63147 B, workerd 1200x630 63147 B, bytes equal true, different pixels 0
+satori-woff2 zh: bun 1200x630 69833 B, workerd 1200x630 69833 B, bytes equal true, different pixels 0
+satori32-ttf en: bun 1200x630 63423 B, workerd 1200x630 63423 B, bytes equal true, different pixels 0
+satori32-ttf zh: bun 1200x630 70031 B, workerd 1200x630 70031 B, bytes equal true, different pixels 0

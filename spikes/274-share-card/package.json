@@ -1,0 +1,19 @@
+{
+  "name": "spike-274-share-card",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/noto-serif-sc": "5.3.1",
+    "@fontsource/noto-sans-sc": "5.3.1",
+    "@fontsource/noto-serif-sc": "5.3.1",
+    "@resvg/resvg-js": "2.6.2",
+    "@resvg/resvg-wasm": "2.6.2",
+    "fast-png": "^8.0.0",
+    "miniflare": "5.20261117.0-beta",
+    "pixelmatch": "^8.0.0",
+    "satori": "0.64.2",
+    "satori32": "npm:satori@0.32.0",
+    "subset-font": "2.9.0",
+    "wrangler": "4.164.0"
+  }
+}

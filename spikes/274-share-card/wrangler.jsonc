@@ -1,0 +1,6 @@
+{
+  "name": "spike-274",
+  "compatibility_date": "2026-11-01",
+  "send_metrics": false,
+  "rules": [{ "type": "Data", "globs": ["**/*.ttf", "**/*.woff2"], "fallthrough": true }]
+}

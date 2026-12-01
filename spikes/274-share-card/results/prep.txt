@@ -1,0 +1,14 @@
+fraunces-variable: ttf 112988, ttf gzip 81214, woff2 66936
+  (fraunces-latin.woff2 -> static in 12 ms)
+fraunces-900: ttf 33048, ttf gzip 20658, woff2 16736
+  (fraunces-latin-ext.woff2 -> static in 5 ms)
+fraunces-900-ext: ttf 35152, ttf gzip 19428, woff2 15180
+  (fraunces-italic-latin.woff2 -> static in 4 ms)
+fraunces-italic-400: ttf 42800, ttf gzip 25779, woff2 21100
+  (instrument-sans-latin.woff2 -> static in 4 ms)
+instrument-600: ttf 36212, ttf gzip 21627, woff2 16640
+noto-serif-sc-900-7946: ttf 3520740, ttf gzip 2088928, woff2 1441892
+noto-sans-sc-600-7946: ttf 2532008, ttf gzip 1617089, woff2 1163500
+noto-serif-sc-900-3755: ttf 1536180, ttf gzip 937769, woff2 668276
+noto-sans-sc-600-3755: ttf 1121408, ttf gzip 737435, woff2 540016
+noto-sans-sc-600-ui: ttf 10828, ttf gzip 7201, woff2 5800

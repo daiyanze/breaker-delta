@@ -1,0 +1,38 @@
+== compiled executable (bytes, gzip -9 bytes)
+none-none-ttf  58063042  23376524
+resvg-none-ttf  60572866  24348481
+satori32-none-ttf  61514050  24548919
+satori32-latin-ttf  61662658  24630268
+satori32-zh3755-ttf  63231298  25582915
+satori32-zh7946-ttf  65229250  26743445
+satori-none-ttf  63396418  25074328
+satori-latin-ttf  63545026  25156141
+satori-latin-woff2  63462466  25145537
+satori-zh3755-ttf  65097154  26109411
+satori-zh3755-woff2  64139458  25825297
+satori-zh7946-ttf  67095106  27269422
+satori-zh7946-woff2  64915522  26604679
+native+fonts  65344834  27301365
+== worker upload (wrangler deploy --dry-run --minify)
+none-none-ttf Total Upload: 0.24 KiB / gzip: 0.21 KiB
+resvg-none-ttf Total Upload: 2433.98 KiB / gzip: 933.22 KiB
+satori32-none-ttf Total Upload: 2936.21 KiB / gzip: 1100.48 KiB
+satori32-latin-ttf Total Upload: 3080.43 KiB / gzip: 1179.16 KiB
+satori32-zh3755-ttf Total Upload: 4591.43 KiB / gzip: 2100.46 KiB
+satori32-zh7946-ttf Total Upload: 6529.47 KiB / gzip: 3221.24 KiB
+satori-none-ttf Total Upload: 4069.40 KiB / gzip: 1550.28 KiB
+satori-latin-ttf Total Upload: 4213.61 KiB / gzip: 1628.64 KiB
+satori-latin-woff2 Total Upload: 4137.88 KiB / gzip: 1618.96 KiB
+satori-zh3755-ttf Total Upload: 5724.61 KiB / gzip: 2549.49 KiB
+satori-zh3755-woff2 Total Upload: 4796.41 KiB / gzip: 2277.77 KiB
+satori-zh7946-ttf Total Upload: 7662.66 KiB / gzip: 3670.54 KiB
+satori-zh7946-woff2 Total Upload: 5551.90 KiB / gzip: 3034.14 KiB
+satorihb-none-ttf Total Upload: 4442.66 KiB / gzip: 1701.89 KiB
+satorihb-latin-woff2 Total Upload: 4511.15 KiB / gzip: 1771.24 KiB
+satorihb-zh3755-woff2 Total Upload: 5169.68 KiB / gzip: 2429.00 KiB
+satorihb-zh7946-woff2 Total Upload: 5925.17 KiB / gzip: 3184.42 KiB
+resvg-all-ttf Total Upload: 7527.54 KiB / gzip: 3968.01 KiB
+resvg-all-woff2 Total Upload: 4569.22 KiB / gzip: 3068.95 KiB
+satorihb-all-ttf Total Upload: 9536.22 KiB / gzip: 4735.99 KiB
+satorihb-all-woff2 Total Upload: 6577.90 KiB / gzip: 3837.72 KiB
+satori32-all-ttf Total Upload: 8029.77 KiB / gzip: 4135.00 KiB

@@ -1,0 +1,15 @@
+resvg-all-ttf en-7946 cold first request 82.8 ms (bare first request 1.2), 15 runs | warm 36.1 ms (noop 0.2), 100 runs
+resvg-all-ttf zh-3755 cold first request 82.7 ms (bare first request 1.2), 15 runs | warm 36.3 ms (noop 0.2), 100 runs
+resvg-all-ttf zh-7946 cold first request 82.5 ms (bare first request 1.2), 15 runs | warm 36.5 ms (noop 0.2), 100 runs
+resvg-all-woff2 en-7946 cold first request 88.4 ms (bare first request 1.2), 15 runs | warm 37.6 ms (noop 0.2), 100 runs
+resvg-all-woff2 zh-3755 cold first request 107.3 ms (bare first request 1.2), 15 runs | warm 53.2 ms (noop 0.2), 100 runs
+resvg-all-woff2 zh-7946 cold first request 131.9 ms (bare first request 1.2), 15 runs | warm 71.4 ms (noop 0.3), 100 runs
+satorihb-all-ttf en-7946 cold first request 117.9 ms (bare first request 1.2), 15 runs | warm 49.8 ms (noop 0.3), 100 runs
+satorihb-all-ttf zh-3755 cold first request 120.9 ms (bare first request 1.2), 15 runs | warm 49.6 ms (noop 0.3), 100 runs
+satorihb-all-ttf zh-7946 cold first request 121.5 ms (bare first request 1.2), 15 runs | warm 49.6 ms (noop 0.3), 100 runs
+satorihb-all-woff2 en-7946 cold first request 124.0 ms (bare first request 1.2), 15 runs | warm 49.6 ms (noop 0.3), 100 runs
+satorihb-all-woff2 zh-3755 cold first request 158.1 ms (bare first request 1.2), 15 runs | warm 49.5 ms (noop 0.3), 100 runs
+satorihb-all-woff2 zh-7946 cold first request 200.4 ms (bare first request 1.2), 15 runs | warm 49.5 ms (noop 0.3), 100 runs
+satori32-all-ttf en-7946 cold first request 113.5 ms (bare first request 1.8), 15 runs | warm 49.6 ms (noop 0.3), 100 runs
+satori32-all-ttf zh-3755 cold first request 112.9 ms (bare first request 1.8), 15 runs | warm 49.3 ms (noop 0.3), 100 runs
+satori32-all-ttf zh-7946 cold first request 115.3 ms (bare first request 1.8), 15 runs | warm 49.3 ms (noop 0.3), 100 runs
