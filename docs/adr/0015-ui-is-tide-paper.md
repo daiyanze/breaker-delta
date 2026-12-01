@@ -33,14 +33,20 @@ read: over the last `editionDays` days. `editionDays` is a setting (ADR
 latest and not on the front page's share card, so on a site that stopped for
 longer those show none. The limit deletes nothing.
 
-The agent's proposals, awaiting the owner:
+Accepted by the owner as the agent proposed them, 2026-12-01. The agent asked
+in its session whether a topic's share card should be limited too (recommended:
+no) and whether the name, the range 1 to 30 and calendar days are right
+(recommended: yes); the owner answered "都按建议":
 
 - An exception: a topic's share card still names the last finished run (its
   slot, time and day), however old. The read contract's card has no null
   there (`ShareCardData` in `packages/contracts`), and changing it is a
   contract change of its own.
-- The limit is on editions. Topic pages, changes, echoes and sources are read
-  as before, so a topic still shows its rank and height at the last run.
 - The setting's name, its bounds (1 to 30), and counting calendar days in the
   site's time zone with today included (as #316 counted the 7).
   `docs/settings.md` gives the reasons.
+
+Still the agent's proposal, awaiting the owner: the limit is on editions.
+Topic pages, changes, echoes and sources are read as before, so a topic still
+shows its rank and height at the last run. What a stopped site says is #137's,
+and `wire-site` (#327) waits for it (owner, 2026-12-01).

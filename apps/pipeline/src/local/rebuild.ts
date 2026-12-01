@@ -5,8 +5,8 @@
  */
 import { Database as SQLite } from "bun:sqlite";
 import { drizzleOver } from "@bd/db";
+import { sqliteDatabase } from "@bd/db/bun";
 import { type RebuildResult, rebuild } from "../core/rebuild.ts";
-import { sqliteDatabase } from "./database.ts";
 
 export async function rebuildFile(path: string): Promise<RebuildResult> {
   const stored = new SQLite(path, { readonly: true });

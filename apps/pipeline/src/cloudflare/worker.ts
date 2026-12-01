@@ -3,10 +3,11 @@
  * ports and hands every request and cron tick to the app core. The cron
  * handler runs the core's step runner; Cloudflare Workflows are not used.
  */
+
+import { d1Database } from "@bd/db/d1";
 import type { SiteCache } from "@bd/ports";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { stringVars } from "../core/model.ts";
-import { d1Database } from "./d1.ts";
 import { r2Blobs } from "./r2.ts";
 
 export interface Env {

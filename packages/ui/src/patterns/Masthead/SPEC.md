@@ -16,7 +16,7 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   line under it; the 3.5px `ink` sine wave of 60px periods drifting 240px
   left in 30 seconds; the boat crossing a wave every 2.5 seconds, ±3.5px
   and ±5°; on phones a 34px mark in its simplest drawing, a 38px wordmark
-  on one line and the navigation in a "Sections" disclosure; nothing moves
+  on one line (the default name; a longer one wraps) and the navigation in a "Sections" disclosure; nothing moves
   under reduced motion.
 - `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
   (boards 01 and 02; the other public boards to 23 repeat it): the tools
@@ -33,14 +33,17 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   navigation goes to the line under the wordmark, still at the end. On a
   390px phone the 38px wordmark and the "Sections" button do not fit on one
   line either; the button goes to the line under it, at the end, and the
-  wordmark keeps its size down to where it would not fit alone. From `src/tokens/supplement.ts`: `MASTHEAD` (`--masthead-*`),
+  wordmark keeps its size down to where the default name would not fit alone
+  on one line; a longer name wraps at its size. From `src/tokens/supplement.ts`: `MASTHEAD` (`--masthead-*`),
   `--control-*`, `--icon-stroke` and the two-column breakpoint
   (`TWO_COLUMNS_FROM`), where the navigation unfolds.
 
 ## Props
 
 - `home`: the front page in the page's language.
-- `name`: the wordmark, "Breaker Delta" in every language.
+- `name`: the wordmark, the value of the `siteName` setting: "Breaker Delta"
+  by default, at most 60 characters. It is not translated. A name too long
+  for one line takes as many as it needs.
 - `links`: each section's `href`, its `label` in the page's language, and
   `current` on the page's own one.
 - `navLabel`: the navigation's accessible name ("Main"), in the page's
@@ -61,6 +64,8 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
 - `tools`: the row above with the language menu and the theme switch.
 - `long`: long labels, open, so the navigation's wrapping and the list's
   width are in the shots.
+- `name`: a name of 60 characters, the setting's maximum, so its wrapping is
+  in the shots.
 - `zh`, `ja`: board 35's navigation in each language.
 
 ## Do not

@@ -559,6 +559,67 @@ describe("check-deps", () => {
     });
   });
 
+  // #321, ADR 0021 section 6: each runtime's adapter is for that runtime only.
+  describe("database adapters", () => {
+    const bun = 'import { sqliteDatabase } from "@bd/db/bun";';
+    const d1 = 'import { d1Database } from "@bd/db/d1";';
+
+    test("an adapter is refused in the other runtime's code, the cores and the queries", () => {
+      const planted: string[] = [];
+      const plant = (path: string, spec: string) => {
+        file(path, `import { x } from "${spec}";`);
+        planted.push(`${path} imports "${spec}"`);
+      };
+      for (const app of ["web", "pipeline"]) {
+        plant(`apps/${app}/src/local/adapter-d1.ts`, "@bd/db/d1");
+        plant(`apps/${app}/src/cloudflare/adapter-bun.ts`, "@bd/db/bun");
+        plant(`apps/${app}/src/core/adapter-bun.ts`, "@bd/db/bun");
+        plant(`apps/${app}/src/core/adapter-d1.ts`, "@bd/db/d1");
+      }
+      plant("apps/web/src/queries/adapter-bun.ts", "@bd/db/bun");
+      plant("apps/web/src/queries/adapter-d1.ts", "@bd/db/d1");
+      plant("packages/db/src/d1/sqlite.ts", "bun:sqlite");
+      plant("packages/db/src/d1/fs.ts", "node:fs");
+      plant("packages/db/src/bun/drizzle.ts", "drizzle-orm");
+      // select.ts is shared by both site adapters, so it takes neither.
+      file("apps/web/src/select.ts", `${bun}\n${d1}`);
+      planted.push('apps/web/src/select.ts imports "@bd/db/bun"');
+      planted.push('apps/web/src/select.ts imports "@bd/db/d1"');
+      const heads = violations(root, RULES).map((line) => line.replace(/ \(.*$/, ""));
+      expect(planted.filter((head) => !heads.includes(head))).toEqual([]);
+    });
+
+    test("an adapter passes in its own runtime's code", () => {
+      const ok = {
+        "packages/db/src/bun/fs.ts": 'import { statSync } from "node:fs";',
+        "packages/db/src/bun/sqlite.ts": 'import { Database } from "bun:sqlite";',
+        "apps/web/src/local/adapter-bun.ts": bun,
+        "apps/pipeline/src/local/adapter-bun.ts": bun,
+        "apps/web/src/cloudflare/adapter-d1.ts": d1,
+        "apps/pipeline/src/cloudflare/adapter-d1.ts": d1,
+      };
+      for (const [path, source] of Object.entries(ok)) file(path, source);
+      const found = violations(root, RULES);
+      const reported = Object.keys(ok).filter((p) =>
+        found.some((line) => line.startsWith(`${p} `)),
+      );
+      expect(reported).toEqual([]);
+    });
+
+    test("the areas of @bd/db do not import each other by relative path", () => {
+      file("packages/db/src/bun/a.ts", "export const a = 1;");
+      file("packages/db/src/d1/a.ts", 'import { a } from "../bun/a.ts";');
+      file("packages/db/src/up.ts", 'import { a } from "./bun/a.ts";');
+      const found = relativeViolations(root, RULES).join("\n");
+      expect(found).toContain(
+        'packages/db/src/d1/a.ts imports "../bun/a.ts", which is in packages/db/src/bun',
+      );
+      expect(found).toContain(
+        'packages/db/src/up.ts imports "./bun/a.ts", which is in packages/db/src/bun',
+      );
+    });
+  });
+
   describe("every source file is under a rule (#210)", () => {
     test("a source file no rule covers fails and names the fix", () => {
       file("apps/pipeline/src/util.ts", "export const u = 1;");

@@ -3,7 +3,7 @@
  * D1, ...) and every Blobs adapter (a directory, R2) must pass the same
  * list, so the core can rely on one behaviour.
  * Framework-free: each check throws on failure. Run them from any test
- * runner; see `apps/pipeline/src/local/database.test.ts`.
+ * runner; see `packages/db/src/bun/database.test.ts`.
  */
 import type { Blobs, Database } from "./index.ts";
 

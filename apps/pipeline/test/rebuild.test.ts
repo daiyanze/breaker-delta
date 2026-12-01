@@ -12,13 +12,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { slotId, slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
+import { sqliteDatabase } from "@bd/db/bun";
 import { main } from "../../../scripts/rebuild.ts";
 import { changesStep } from "../src/core/changes.ts";
 import { computeStep } from "../src/core/compute.ts";
 import { type Difference, diffRows, formatDifference, rebuild } from "../src/core/rebuild.ts";
 import { runSlot } from "../src/core/runner.ts";
 import { changeSettings } from "../src/core/settings.ts";
-import { sqliteDatabase } from "../src/local/database.ts";
 import { rebuildFile } from "../src/local/rebuild.ts";
 import { migratedDatabase } from "./helpers.ts";
 
