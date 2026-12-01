@@ -568,6 +568,42 @@ export const LEDGER = {
 export const LEDGER_ROWS = 6;
 
 /**
+ * The mascots' own two colours (#146): `design/system/components/Mascot/README.md`,
+ * "海鸥的白是纯白 `#FFFFFF`，粉色是 `#FF7A5C`，都只用在吉祥物身上" (the gull's
+ * white is pure white, the pink `#FF7A5C`, both only on the mascots). The
+ * same in both themes. `tokens.test.ts` checks that the README still says so.
+ */
+export const MASCOT_COLORS = {
+  white: "#FFFFFF",
+  pink: "#FF7A5C",
+} as const;
+
+/**
+ * The width each mascot pose is drawn at on board 33 (`Mascots2`, #146); the
+ * design system gives none. `tokens.test.ts` checks the board.
+ */
+export const MASCOT_WIDTH = {
+  deltaNapping: "200px",
+  deltaHalfAwake: "200px",
+  deltaStanding: "200px",
+  deltaWalking: "200px",
+  deltaStretching: "210px",
+  deltaSitting: "110px",
+  deltaBehind: "114px",
+  deltaCurledUp: "180px",
+  deltaPeeking: "140px",
+  breakerFar: "140px",
+  breakerFlying: "190px",
+  breakerLetter: "190px",
+  breakerStanding: "160px",
+  breakerFloating: "160px",
+  breakerFront: "120px",
+  breakerBehind: "120px",
+  breakerPost: "140px",
+  breakerCalling: "170px",
+} as const;
+
+/**
  * Chinese and Japanese have no italic: design system README, `display`,
  * "英文用斜体的地方改用字重 500" (where English uses italic, weight 500
  * instead); board 35 says the same. Their headings: "标题行高 1.16 到 1.3，
