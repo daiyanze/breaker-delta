@@ -40,7 +40,9 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
 ## Props
 
 - `home`: the front page in the page's language.
-- `name`: the wordmark, "Breaker Delta" in every language.
+- `name`: the wordmark, the value of the `siteName` setting: "Breaker Delta"
+  by default, at most 60 characters. It is not translated. A name too long
+  for one line takes as many as it needs.
 - `links`: each section's `href`, its `label` in the page's language, and
   `current` on the page's own one.
 - `navLabel`: the navigation's accessible name ("Main"), in the page's
@@ -61,6 +63,8 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
 - `tools`: the row above with the language menu and the theme switch.
 - `long`: long labels, open, so the navigation's wrapping and the list's
   width are in the shots.
+- `name`: a name of 60 characters, the setting's maximum, so its wrapping is
+  in the shots.
 - `zh`, `ja`: board 35's navigation in each language.
 
 ## Do not
