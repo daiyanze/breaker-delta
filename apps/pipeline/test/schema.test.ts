@@ -381,16 +381,23 @@ describe("source tables (ADR 0021)", () => {
       sqlite.run(sql);
       expect(() => sqlite.run(sql)).toThrow(/UNIQUE/);
     };
-    twice("INSERT INTO source_facts (group_id, category) VALUES ('g', 'forum')");
-    twice("INSERT INTO source_texts (group_id, lang, description) VALUES ('g', 'en', 'd')");
-    twice("INSERT INTO source_texts (group_id, lang, description) VALUES ('g', 'ja', 'd')");
-    twice("INSERT INTO source_members (group_id, position, name) VALUES ('g', 0, 'n')");
-    twice("INSERT INTO source_members (group_id, position, name) VALUES ('g', 1, 'n')");
-    const facts = sqlite.query("SELECT * FROM source_facts").all();
-    expect(facts).toEqual([{ group_id: "g", category: "forum", delisted_at: null }]);
+    // Two groups, so that a key without `group_id` refuses the second.
+    for (const g of ["g", "h"]) {
+      twice(`INSERT INTO source_facts (group_id, category) VALUES ('${g}', 'forum')`);
+      twice(`INSERT INTO source_texts (group_id, lang, description) VALUES ('${g}', 'en', 'd')`);
+      twice(`INSERT INTO source_texts (group_id, lang, description) VALUES ('${g}', 'ja', 'd')`);
+      twice(`INSERT INTO source_members (group_id, position, name) VALUES ('${g}', 0, 'n')`);
+      twice(`INSERT INTO source_members (group_id, position, name) VALUES ('${g}', 1, 'n')`);
+    }
+    const facts = sqlite.query("SELECT * FROM source_facts ORDER BY group_id").all();
+    expect(facts).toEqual([
+      { group_id: "g", category: "forum", delisted_at: null },
+      { group_id: "h", category: "forum", delisted_at: null },
+    ]);
   });
 
-  // The generated comparison reads neither a column's type nor NOT NULL on a key column.
+  // The generated comparison reads no column's type, and takes a key column of
+  // the migration as NOT NULL whether or not the migration says so.
   test("source_facts, source_texts and source_members: every column's type and NOT NULL, both sides", () => {
     const want: Record<string, unknown[]> = {
       source_facts: [
@@ -501,13 +508,33 @@ describe("source tables (ADR 0021)", () => {
         INSERT INTO source_groups (id, name, layer, enabled, min_interval_minutes)
           VALUES ('devto', 'DEV Community', 2, 0, 1440);
         INSERT INTO settings (id, json, updated_at) VALUES (1, '{}', 1);
+        INSERT INTO settings_history (json, changed_at) VALUES ('{}', 1);
         INSERT INTO runs (slot, status, started_at) VALUES ('20261119T0500', 'done', 1);
         INSERT INTO run_steps (slot, step, status, attempts, finished_at)
           VALUES ('20261119T0500', 'scan', 'done', 1, 2);
         INSERT INTO scan_results (slot, group_id, ok) VALUES ('20261119T0500', 'devto', 1);
         INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot)
           VALUES ('e1', 'https://example.com/a', 'devto', 'A', 1, '20261119T0500');
+        INSERT INTO echo_metrics (echo_id, slot, seen_at) VALUES ('e1', '20261119T0500', 1);
         INSERT INTO topics (id, slug, name, created_at) VALUES ('t1', 's1', 'N', 1);
+        INSERT INTO topic_aliases (topic_id, alias, created_at) VALUES ('t1', 'n', 1);
+        INSERT INTO topic_edits (kind, topic_id, editor, at) VALUES ('rename', 't1', 'ed', 1);
+        INSERT INTO wave_points (slot, topic_id, state, height, source_count, echo_count)
+          VALUES ('20261119T0500', 't1', 'up', 1, 1, 1);
+        INSERT INTO summaries (id, topic_id, version, status, reason, writer, slot, created_at)
+          VALUES ('s1', 't1', 1, 'published', 'formed', 'p', '20261119T0500', 1);
+        INSERT INTO summary_texts (summary_id, lang, title, body) VALUES ('s1', 'en', 'T', 'B');
+        INSERT INTO summary_evidence (summary_id, echo_id) VALUES ('s1', 'e1');
+        INSERT INTO events (type, topic_id, slot, at) VALUES ('wave_formed', 't1', '20261119T0500', 1);
+        INSERT INTO predictions (id, topic_id, summary_id, lang, criterion, hash, registered_at, due_at)
+          VALUES ('p1', 't1', 's1', 'en', 'c', 'h', 1, 2);
+        INSERT INTO verdicts (id, prediction_id, outcome, status, lang, reason, decided_at)
+          VALUES ('v1', 'p1', 'hit', 'proposed', 'en', 'r', 1);
+        INSERT INTO corrections (id, summary_id, kind, editor, at)
+          VALUES ('c1', 's1', 'correction', 'ed', 1);
+        INSERT INTO correction_texts (correction_id, lang, text) VALUES ('c1', 'en', 'T');
+        INSERT INTO model_calls (slot, task, provider, model, outcome, at)
+          VALUES ('20261119T0500', 'assign', 'p', 'm', 'ok', 1);
       `);
       const tables = (
         sqlite
@@ -525,6 +552,8 @@ describe("source tables (ADR 0021)", () => {
           rows: sqlite.query(`SELECT * FROM "${name}" ORDER BY rowid`).all(),
         }));
       const before = contents();
+      // A table with no row would prove nothing about its rows.
+      expect(before.filter((t) => t.rows.length === 0).map((t) => t.name)).toEqual([]);
       for (const name of NAMES) expect(tables).not.toContain(name);
 
       expect(migrate(sqlite, MIGRATIONS.slice(0, at + 1))).toEqual(["0005_source_facts.sql"]);

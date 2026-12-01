@@ -54,11 +54,11 @@ exists yet: today nothing writes the table.
 | `enabled`, `min_interval_minutes` | the desk (#76, #153), by UPDATE. `syncSources` sets them once, on the row it inserts (`enabled` true and the list's interval), and never after |
 
 The next three tables hold the facts of a group that the site shows and
-`source_groups` has no column for. The owner chose three tables beside it
-over columns on it (2026-12-01, ADR 0021, question 1); their names and
-columns are the agent's proposal, accepted with that record. Nothing reads or
-writes them yet: `syncSources` (#325) is to be their only writer, and the
-site's `ctx.sources()` (#326) their reader.
+`source_groups` has no column for. The three tables are the owner's
+choice over columns on it (2026-12-01, ADR 0021, "Answers"); their names and
+columns are the agent's proposal. Nothing reads or writes them yet:
+`syncSources` (#325) is to be their only writer, and the site's
+`ctx.sources()` (#326) their reader.
 
 ## source_facts
 
