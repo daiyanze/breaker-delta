@@ -199,6 +199,32 @@ describe("the newsstand on the database", () => {
   }
 });
 
+describe("an edition's link lasts as long as its day is offered (#116)", () => {
+  for (const editionDays of [7, 2]) {
+    test(`${editionDays} days with editionDays ${editionDays}, then 404`, async () => {
+      const sqlite = new SQLite(":memory:");
+      migrate(sqlite);
+      const db = sqliteDatabase(sqlite);
+      const at = Date.UTC(2026, 10, 19, 6);
+      const slot = slotId(at, 1);
+      await writeRuns(db, {
+        settings: { timeZone: "UTC", editionDays },
+        runs: [{ slot, status: "done" }],
+        waves: { w: { formedAt: at - DAY, height: () => 100 } },
+      });
+      const status = async (days: number) => {
+        const clock = { now: () => at + days * DAY };
+        const queries = createDatabaseReadQueries({ db, clock, site: SITE });
+        const site = createSite(() => queries);
+        const path = `http://site.example/edition/${slot}`;
+        return (await site.fetch(new Request(path))).status;
+      };
+      expect([await status(0), await status(editionDays - 1)]).toEqual([200, 200]);
+      expect([await status(editionDays), await status(editionDays + 1)]).toEqual([404, 404]);
+    });
+  }
+});
+
 describe("the layer never writes (invariant 7)", () => {
   test("every statement is a SELECT, and none goes through run or batch", async () => {
     const db = open();

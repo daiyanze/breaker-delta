@@ -34,8 +34,9 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   the latest edition" to `/`; `/zh/edition/20261119T0200` the same in
   Chinese, back to `/zh/`. `/edition/20261119T0500` is the latest: no way
   back. The set holds only those two editions: any other paper, and `get
-  /edition/nope`, is a 404. `?set=fresh`: no newsstand. In a browser: the
-  countdown counts by the browser's clock ("due now" once the time has
+  /edition/nope`, is a 404. `?set=fresh`: no newsstand. On a database an
+  edition's page answers while its day is among the last `editionDays` days,
+  then 404. In a browser: the countdown counts by the browser's clock ("due now" once the time has
   come, as with the sets' dates in the past) and is absent with JavaScript
   off; 12 papers show at 1280 and 1440, 9 at 768 and 960, 4 at 390, 3 at 375
   and 320, the oldest hidden first and no two papers' boxes meeting; a hovered

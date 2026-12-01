@@ -5,12 +5,14 @@
  *
  * Its papers are the last finished runs (`printed` slots), however far apart
  * the run interval sets them: a day's list holds only that day's, so the
- * lists of earlier days are read until there are enough papers. The next
- * edition is the contract's `nextRunAt`.
+ * lists of earlier days are read until there are enough papers, within the
+ * `editionDays` days offered. The next edition is the contract's `nextRunAt`.
  *
  * Each run has its own address, `/edition/<slot>`, and every paper links to
- * its own, the newest too, so a copied link keeps showing that run; `/` is
- * always the latest.
+ * its own, the newest too; `/` is always the latest. A link shows its run
+ * for as long as the run's day is among the last `editionDays` days (the
+ * setting, 7 by default, today included); after that it is a 404, as an
+ * older run is no edition (ADR 0015).
  */
 import type { Edition, EditionList, Language, ReadQueries, SiteMeta } from "@bd/contracts";
 import { type EditionPaperProps, Newsstand } from "@bd/ui/patterns";
@@ -27,7 +29,7 @@ export const editionPath = (slot: string) => `/edition/${slot}`;
 
 const printed = (list: EditionList): Run[] => list.slots.filter((s) => s.status === "printed");
 
-/** The last `count` finished runs, oldest first; fewer on a young site. */
+/** The last `count` finished runs, oldest first; fewer when the offered days hold fewer. */
 export async function lastRuns(
   queries: Pick<ReadQueries, "editionList">,
   count: number,
