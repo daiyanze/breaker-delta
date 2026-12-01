@@ -29,9 +29,18 @@ asked whether a site stopped for over 7 days still shows its last edition):
 where this ADR says the UI "lets readers look back over the last 7 days",
 read: over the last `editionDays` days. `editionDays` is a setting (ADR
 0008), 7 by default, that the desk can change (its Settings tab is #75 and
-#140). A run older than that is no edition, the latest included, so a site
-that stopped for longer shows none. The limit deletes nothing.
+#140). A run older than that is no edition: not by its slot, not as the
+latest and not on the front page's share card, so on a site that stopped for
+longer those show none. The limit deletes nothing.
 
-The agent's proposals, not reviewed: the setting's name, its bounds (1 to
-30), and counting calendar days in the site's time zone with today included
-(as #316 counted the 7). `docs/settings.md` says why.
+The agent's proposals, awaiting the owner:
+
+- An exception: a topic's share card still names the last finished run (its
+  slot, time and day), however old. The read contract's card has no null
+  there (`ShareCardData` in `packages/contracts`), and changing it is a
+  contract change of its own.
+- The limit is on editions. Topic pages, changes, echoes and sources are read
+  as before, so a topic still shows its rank and height at the last run.
+- The setting's name, its bounds (1 to 30), and counting calendar days in the
+  site's time zone with today included (as #316 counted the 7).
+  `docs/settings.md` gives the reasons.
