@@ -43,7 +43,7 @@ interface Scans {
   missedRun: number;
 }
 
-/** Each group's scans by `slot`: every look is a range of the `scan_results_group` index. */
+/** Each group's scans by `slot`: every look is a range of the `scan_results_group_ok` index. */
 async function scans(
   ctx: QueryContext,
   slot: string,

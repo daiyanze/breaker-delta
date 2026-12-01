@@ -90,7 +90,7 @@ export const scanResults = sqliteTable(
   },
   (t) => [
     index("scan_results_slot").on(t.slot),
-    index("scan_results_group").on(t.groupId, t.ok, t.slot),
+    index("scan_results_group_ok").on(t.groupId, t.ok, t.slot),
   ],
 );
 
