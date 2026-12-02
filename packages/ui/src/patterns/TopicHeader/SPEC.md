@@ -13,6 +13,9 @@ height, and a strip of four cells, two lines each. Server-rendered; the
 - Each cell's two lines sit on the strip's own grid rows (`subgrid`), so
   the first lines of a row of cells are equally tall, and so are the
   second lines, even where one wraps.
+- With a share card there is a third button, Save image (#129), on phones
+  only: under the other two and as wide as both. It is a link that downloads
+  the tall card, so it works with scripting off.
 - With scripting off, Copy link is hidden (`CopyLink`'s SPEC) and Get the
   JSON stays, since it is a link.
 
@@ -46,6 +49,9 @@ height, and a strip of four cells, two lines each. Server-rendered; the
   category there, which the read contracts do not have. Without `here` the
   breadcrumb is the link alone.
 - `copy`: `CopyLink`'s props. `json`: the JSON's path and the button's text.
+- `save`: the tall share card's path, the file name it is saved under and the
+  button's text; left out when the topic has no card. The boards draw no such
+  button; issue #129 asks for it on phones.
 - `kicker`: the line above the tallest wave's headline.
 - `title`: the headline and its own language.
 - `fading`: the wave is going out, or the topic is flat.
@@ -65,6 +71,7 @@ height, and a strip of four cells, two lines each. Server-rendered; the
 - `flat`: a flat topic with no change to show and no short name.
 - `many`: more sources than dots: the number alone, with its note on
   phones too.
+- `save`: board 03's topic with Save image, which shows on phones only.
 - `long`: a breadcrumb that makes the buttons wrap, a word wider than a
   phone, a four-digit height, a note that wraps.
 - `zh`, `ja`: each language's own text. The CJK type rules (their own

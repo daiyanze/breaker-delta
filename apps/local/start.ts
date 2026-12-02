@@ -22,7 +22,7 @@
  *   READ_SOURCE, FIXTURE_SET            what the site reads (see apps/web)
  */
 import { resolve } from "node:path";
-import { startPipeline } from "@bd/pipeline/local";
+import { localShareCards, startPipeline } from "@bd/pipeline/local";
 import { startSite } from "@bd/web/local";
 import { agentEnv, type Bridge, bridgeConfig, isClaudeCommand, startBridge } from "./bridge.ts";
 
@@ -70,6 +70,7 @@ if (config) {
 const site = startSite({
   port: Number(env.BD_WEB_PORT ?? 8788),
   vars: { READ_SOURCE: env.READ_SOURCE, FIXTURE_SET: env.FIXTURE_SET },
+  cards: localShareCards(dataDir),
 });
 const pipeline = startPipeline({
   dataDir,

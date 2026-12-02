@@ -29,6 +29,13 @@ describe("the breadcrumb line", () => {
     expect(value(".TopicHeader-actions", "grid-auto-columns", WIDE)).toBe("auto");
   });
 
+  test("Save image is under the two buttons, as wide as both, and only on phones", () => {
+    expect(value(".TopicHeader-save", "grid-row")).toBe("2");
+    expect(value(".TopicHeader-save", "grid-column")).toBe("1 / span 2");
+    expect(value(".TopicHeader-save", "display")).toBe("grid");
+    expect(value(".TopicHeader-save", "display", WIDE)).toBe("none");
+  });
+
   test("their side padding on phones is space-3, so the longest label fits half of a 320px phone on one line", () => {
     const button = ".TopicHeader-actions .Button";
     expect(value(button, "padding-inline")).toBe("var(--space-3)");

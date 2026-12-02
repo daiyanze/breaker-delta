@@ -3,7 +3,7 @@
  * site core that runs on Cloudflare. The site only reads. It also serves
  * `/_catalog` (#258), which the Cloudflare adapter does not have.
  */
-import type { PurgeRequest, PurgeResult, SiteCache } from "@bd/ports";
+import type { PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
 import { purgeCaches } from "../core/purge.ts";
 import { handle, type SiteVars } from "../select.ts";
 import { serveCatalog } from "./catalog.tsx";
@@ -17,6 +17,8 @@ export interface LocalSiteOptions {
   /** Localhost only unless the owner says otherwise. */
   hostname?: string;
   vars: SiteVars;
+  /** The pipeline's share cards (#129), called in process. None: the site has no cards. */
+  cards?: ShareCards;
   log?: (line: string) => void;
 }
 
@@ -40,7 +42,7 @@ export function startSite(options: LocalSiteOptions): LocalSite {
       serveFont(request) ??
       serveIcon(request) ??
       serveCatalog(request) ??
-      handle(request, options.vars),
+      handle(request, options.vars, options.cards ?? null),
   });
   return {
     url: `http://${server.hostname}:${server.port}`,

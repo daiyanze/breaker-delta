@@ -79,6 +79,14 @@ export default states(TopicHeader, {
       since,
     ],
   },
+  save: {
+    ...EN,
+    save: {
+      href: "/og/topic/chipmaker-board-founder-ceo/en-tall.png",
+      file: "chipmaker-board-founder-ceo-en.png",
+      label: "Save image",
+    },
+  },
   long: {
     ...EN,
     here: "A short title that is not short at all and goes on until the breadcrumb line has no room left for the two buttons beside it, whether the page is as wide as a desk or as narrow as a phone",

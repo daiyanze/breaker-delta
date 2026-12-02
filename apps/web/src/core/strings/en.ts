@@ -249,6 +249,7 @@ export const en = {
   "topic.copied": "Copied",
   "topic.notCopied": "Not copied",
   "topic.json": "Get the JSON",
+  "topic.save": "Save image",
   "topic.rank": "Number {rank}",
   "topic.rank.of": "of {count} on the front page",
   "topic.rank.of.short": "of {count}",

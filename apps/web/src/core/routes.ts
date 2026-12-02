@@ -19,6 +19,8 @@ export interface RouteContext {
   params: Readonly<Record<string, string | undefined>>;
   lang: Language;
   queries: ReadQueries;
+  /** Whether the site has share cards (#129): false where there is no pipeline to ask. */
+  cards: boolean;
 }
 
 /** A document with its status and headers (a 404 page, cache tags), or any other Response. */

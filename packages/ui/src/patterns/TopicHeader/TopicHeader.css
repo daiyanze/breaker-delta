@@ -84,6 +84,17 @@
     }
   }
 
+  /* Save image: phones only, under the two buttons and as wide as both. */
+  .TopicHeader-save {
+    grid-row: 2;
+    grid-column: 1 / span 2;
+    display: grid;
+
+    @media (min-width: 960px) {
+      display: none;
+    }
+  }
+
   /* ------------------------------------------------ headline and height */
 
   .TopicHeader-lead {

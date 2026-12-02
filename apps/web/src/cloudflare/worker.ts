@@ -1,10 +1,17 @@
 /** Cloudflare adapter for bd-web (ADR 0018). */
 import { WorkerEntrypoint } from "cloudflare:workers";
-import type { PurgeRequest, PurgeResult, SiteCache } from "@bd/ports";
+import type { PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
 import { purgeCaches } from "../core/purge.ts";
 import { handle, type SiteVars } from "../select.ts";
 
-export type Env = SiteVars;
+export interface Env extends SiteVars {
+  /**
+   * Share cards (#129): RPC over the service binding to bd-pipeline's
+   * `ShareCardsEntrypoint`, used as the `ShareCards` port as it is. Previews
+   * do not bind it; the site then has no cards.
+   */
+  CARDS?: ShareCards;
+}
 
 /**
  * The `SiteCache` port for bd-pipeline's publish step (#35). A named
@@ -19,6 +26,6 @@ export class SiteCacheEntrypoint extends WorkerEntrypoint<Env> implements SiteCa
 
 export default {
   fetch(request: Request, env: Env): Promise<Response> {
-    return handle(request, env);
+    return handle(request, env, env.CARDS ?? null);
   },
 } satisfies ExportedHandler<Env>;

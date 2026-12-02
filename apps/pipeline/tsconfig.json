@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "lib": ["ES2022", "WebWorker"], "types": [] },
-  "include": ["src/core", "src/sources"],
+  "include": ["src/core", "src/sources", "src/cards"],
   "exclude": ["src/**/*.test.ts"]
 }

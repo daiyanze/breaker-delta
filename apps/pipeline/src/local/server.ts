@@ -12,6 +12,7 @@ import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
 import { stringVars } from "../core/model.ts";
 import { directoryBlobs } from "./blobs.ts";
+import { blobsDir } from "./cards.ts";
 import { FIXTURE_FILES } from "./fixtures.ts";
 import { migrate } from "./migrate.ts";
 
@@ -78,7 +79,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
     {
       db: sqliteDatabase(sqlite),
       clock,
-      blobs: directoryBlobs(join(options.dataDir, "blobs")),
+      blobs: directoryBlobs(blobsDir(options.dataDir)),
       ...(options.site ? { site: options.site } : {}),
       ...(options.sources === "fixtures" ? { fetch: fixtureFetch(readFixture, clock.now) } : {}),
       secret: options.secret ?? stringVars(process.env),

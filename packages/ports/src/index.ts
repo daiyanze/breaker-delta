@@ -11,6 +11,7 @@
  * | Blobs     | a directory                | R2                         |
  * | Clock     | Date.now                   | Date.now                   |
  * | SiteCache | the local site, in process | RPC over a service binding |
+ * | ShareCards | the local pipeline, in process | RPC over a service binding |
  *
  * Running a slot is not a port either: the core's step runner does it the
  * same way on every runtime.
@@ -103,4 +104,32 @@ export interface PurgeResult {
  */
 export interface SiteCache {
   purge(request: PurgeRequest): Promise<PurgeResult>;
+}
+
+/** A share card's shape: 1200x630 for link previews, 1080x1920 for phones (ADR 0009). */
+export type CardOrientation = "landscape" | "tall";
+
+/** What the site asks the pipeline to draw: one topic's card (#129, ADR 0022). */
+export interface ShareCardRequest {
+  orientation: CardOrientation;
+  /** The topic's page in the card's language, as an absolute URL: what the QR code says. */
+  url: string;
+  /** The site's name, the landscape card's wordmark. */
+  siteName: string;
+  /**
+   * The card's data, as `ReadQueries.shareCard` returned it
+   * (`ShareCardData` in `@bd/contracts`; ports import nothing). The
+   * pipeline parses it again and draws nothing it does not accept.
+   */
+  data: unknown;
+}
+
+/**
+ * The pipeline's share cards, as the site sees them (ADR 0009, 0010). The
+ * site never touches object storage: the pipeline reads the stored file,
+ * and draws and stores it when it is missing or was drawn from other data.
+ */
+export interface ShareCards {
+  /** The card as a PNG. Rejects when the request is not one it draws. */
+  card(request: ShareCardRequest): Promise<Uint8Array>;
 }

@@ -89,6 +89,7 @@ export {
   RECORD,
   RELATED,
   RIPPLE,
+  SHARE_CARD,
   SOURCE_TILE,
   STAMP,
   STUB,
