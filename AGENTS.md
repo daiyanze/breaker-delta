@@ -43,7 +43,9 @@ bun run local        # run locally, no cloud account
 - `packages/core` - pure functions. No IO, no clock (time is a parameter), no
   imports except `@bd/contracts`.
 - `packages/db` - schema + migrations, and `drizzleOver` (drizzle on the
-  Database port). Same schema for D1 and local SQLite.
+  Database port). Same schema for D1 and local SQLite. The port's adapters
+  are `@bd/db/bun` (bun:sqlite, and the read-only handle for the local site)
+  and `@bd/db/d1`, each for its own runtime's adapters only (ADR 0021).
 - `packages/fixtures` - fixture data and query layer behind the read
   contracts, plus the contract checks every query layer passes (ADR 0017).
 - `packages/judge` - provider chain over OpenAI-compatible HTTP. No tools.

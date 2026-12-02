@@ -55,6 +55,12 @@ describe("the masthead's stylesheet", () => {
     expect(decls(".Masthead-detail", WIDE).display).toBe("inline");
   });
 
+  test("a site name too long for a line wraps, so nothing scrolls sideways", () => {
+    const wraps = (p: string) => rules.flatMap((r) => r.declarations.filter(([q]) => q === p));
+    expect(wraps("white-space")).toEqual([]);
+    expect(decls(".Masthead-name")).toEqual({ "min-width": "0", "overflow-wrap": "anywhere" });
+  });
+
   test("the wave band clips what moves in it, so nothing scrolls sideways", () => {
     expect(decls(".Masthead-wave").overflow).toBe("hidden");
   });

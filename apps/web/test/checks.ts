@@ -36,6 +36,7 @@ import {
   at,
   BOARD,
   DAY,
+  DISPLAY,
   FAILED,
   FIRST,
   NOW,
@@ -43,6 +44,7 @@ import {
   SITE,
   SKIPPED,
   tokyo,
+  WORLD_SETTINGS,
   writeRuns,
   writeWorld,
 } from "./world.ts";
@@ -383,13 +385,12 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     );
     equal((await split.edition())?.classifieds.total, 3);
     // The running run found its second source: at the board it had one.
-    const limits = { ...SITE.limits, classifieds: 10 };
     const db = await open();
-    await writeWorld(db);
+    await writeWorld(db, { settings: { ...WORLD_SETTINGS, classifiedsShown: 10 } });
     const write = drizzleOver(db);
     await write.update(echoes).set({ topicId: "pair" }).where(eq(echoes.id, "n2"));
     await write.update(echoes).set({ topicId: null }).where(eq(echoes.id, "p2"));
-    const e = await layer(db, NOW, { ...SITE, limits }).edition();
+    const e = await layer(db).edition();
     ok(e?.classifieds.items.some((i) => i.id === "p1"));
   });
 
@@ -1495,8 +1496,9 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
 
   check("trackRecord: overdue counts from the due date plus the grace days", async () => {
     const ids = async (now: number, grace: number) => {
-      const limits = { ...SITE.limits, overdueGraceDays: grace };
-      const r = await (await read(now, { ...SITE, limits })).trackRecord();
+      const db = await open();
+      await writeWorld(db, { settings: { ...WORLD_SETTINGS, overdueGraceDays: grace } });
+      const r = await layer(db, now).trackRecord();
       return r.overdue.map((row) => row.prediction.id);
     };
     const due = at(15, 1);
@@ -1565,6 +1567,95 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     );
     equal(await q.source("unlisted_z"), null);
   });
+
+  // -------------------------------------------------------- display settings
+
+  /** Reads one thing of the written world with its settings, then with each of `stored`. */
+  const display = (
+    key: keyof typeof DISPLAY | "siteName",
+    answer: (q: ReadQueries) => Promise<unknown>,
+    inWorld: unknown,
+    ...others: readonly (readonly [stored: string | number, answer: unknown])[]
+  ) =>
+    check(`display setting: ${key}`, async () => {
+      const db = await open();
+      await writeWorld(db);
+      // Each layer is one request's: the next one reads the changed setting.
+      equal(await answer(layer(db)), inWorld);
+      for (const [stored, expected] of others) {
+        await store(db, { ...DISPLAY, ...WORLD_SETTINGS, [key]: stored });
+        equal(await answer(layer(db)), expected);
+      }
+    });
+
+  display("siteName", async (q) => (await q.siteMeta()).siteName, "Breaker Delta", [
+    "The Tide",
+    "The Tide",
+  ]);
+  display(
+    "trendRuns",
+    async (q) => (await q.edition())?.ranking[0]?.trend,
+    [94, 96, 98, 100],
+    [2, [98, 100]],
+    [5, [88, 94, 96, 98, 100]],
+  );
+  display(
+    "relatedWaves",
+    async (q) => (await topicOf(q, "rise-slug")).related.map((w) => w.slug),
+    ["today-slug", "fall-slug", "gone-slug"],
+    [1, ["today-slug"]],
+    [0, []],
+  );
+  display(
+    "classifiedsShown",
+    async (q) => {
+      const c = (await q.edition())?.classifieds;
+      return [c?.total, c?.items.map((i) => i.id)];
+    },
+    [3, ["s2", "s1"]],
+    [1, [3, ["s2"]]],
+    [3, [3, ["s2", "s1", "s4"]]],
+  );
+  display(
+    "recentScans",
+    async (q) => (await q.source("papers_d"))?.scans.map((s) => s.slot),
+    ["20261119T0300", "20261119T0400", BOARD],
+    [1, [BOARD]],
+    [4, ["20261119T0200", "20261119T0300", "20261119T0400", BOARD]],
+  );
+  display(
+    "failingAfterMissed",
+    async (q) => (await q.sources()).groups.map((g) => g.status.state).slice(0, 3),
+    ["reporting", "late", "failing"],
+    [3, ["reporting", "late", "late"]],
+    [1, ["reporting", "failing", "failing"]],
+  );
+  display(
+    "stubDays",
+    async (q) => {
+      const v = (await q.edition())?.verdicts;
+      return [v?.due, v?.recent].map((stubs) => stubs?.map((s) => s.predictionId));
+    },
+    [
+      ["p-gone", "p-fall"],
+      ["p-flat", "p-old"],
+    ],
+    [
+      8,
+      [
+        ["p-gone", "p-fall", "p-rise"],
+        ["p-flat", "p-old"],
+      ],
+    ],
+    [1, [["p-gone", "p-fall"], ["p-flat"]]],
+  );
+  display(
+    "overdueGraceDays",
+    async (q) => (await q.trackRecord()).overdue.map((row) => row.prediction.id),
+    ["p-gone"],
+    [5, []],
+    [0, ["p-gone", "p-fall"]],
+  );
 
   // ----------------------------------------------------------------- search
 

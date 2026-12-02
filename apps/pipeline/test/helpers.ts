@@ -2,8 +2,8 @@
 import { Database as SQLite } from "bun:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { sqliteDatabase } from "@bd/db/bun";
 import type { Blobs } from "@bd/ports";
-import { sqliteDatabase } from "../src/local/database.ts";
 
 const MIGRATIONS = join(import.meta.dir, "../../../packages/db/migrations");
 

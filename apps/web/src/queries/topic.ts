@@ -85,7 +85,7 @@ async function mergesInto(ctx: QueryContext, board: string, id: string) {
 }
 
 async function page(ctx: QueryContext, board: string, wave: Wave): Promise<TopicPage> {
-  const { timeZone, runIntervalMinutes } = await ctx.settings();
+  const { timeZone, runIntervalMinutes, relatedWaves } = await ctx.settings();
   const time = (ms: number) => instant(ms, timeZone);
   const { merged, slugOf } = await mergesInto(ctx, board, wave.id);
 
@@ -171,7 +171,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     // are what the page's band is named for ("Also up right now").
     related: up
       .filter((w) => w.id !== wave.id && !away.has(w.id))
-      .slice(0, ctx.site.limits.relatedWaves)
+      .slice(0, relatedWaves)
       .map(topicRef),
     mergedFrom: merged.map((m) => ({ ...m, mergedAt: time(m.mergedAt) })),
   };

@@ -604,6 +604,175 @@ export const MASCOT_WIDTH = {
 } as const;
 
 /**
+ * One small paper of the newsstand (#116), from
+ * `design/system/components/EditionPaper/README.md`, "1.5px `ink` 框"
+ * (`border`), "悬停上移 5px" (`lift`), "上移 9px、旋转 -3°" (`pickedLift`,
+ * `pickedTilt`: the selected one), and
+ * `design/system/components/Newsstand/README.md`, "手机上小报缩到 56×84"
+ * (`phoneWidth`, `phoneHeight`).
+ *
+ * Not in either, from boards 01 (`Front2.dc.html`) and 02
+ * (`FrontMobile.dc.html`) as drawn (agent's choice, #116): `width` and
+ * `height` on desktop (the two components' previews each draw another size),
+ * `phonePadding`, the gap between a paper's lines (`gap`, `phoneGap`), the
+ * time's sizes and weight, the three bars' heights, and `move`, the time
+ * the lift takes. `tokens.test.ts` checks each against its text.
+ */
+export const EDITION_PAPER = {
+  width: "68px",
+  height: "92px",
+  phoneWidth: "56px",
+  phoneHeight: "84px",
+  phonePadding: "6px",
+  gap: "6px",
+  phoneGap: "5px",
+  border: "1.5px",
+  time: "16px",
+  phoneTime: "15px",
+  timeWeight: "800",
+  bar1: "6px",
+  bar2: "4px",
+  bar3: "3px",
+  lift: "-5px",
+  pickedLift: "-9px",
+  pickedTilt: "-3deg",
+  move: "0.18s",
+} as const;
+
+/**
+ * The newsstand around its papers (#116), from boards 01 and 02 as drawn
+ * (agent's choice): the component README describes the parts and gives no
+ * sizes. `tokens.test.ts` checks each against its board.
+ *
+ * - `sign`, `signPhone`, `signWeight`, `signLine`: the title of the selected
+ *   edition on the sign. `line`: the sign's, the stripes', the counter's and
+ *   the bundle's thin outline.
+ * - `roof`: the height kept above the awning for the cat (#118): 46, and 2
+ *   above it.
+ * - `awning`, `post`, `counter`: the awning's height, the posts' width and
+ *   the counter's height.
+ * - `bundle`, `bundleWidth`: the tied bundle of the next edition, 134 × 44
+ *   in its drawing. `string`: its two strings' stroke. `stringInset`: the
+ *   upright string's distance from the right edge (142 less 128).
+ */
+export const NEWSSTAND = {
+  sign: "26px",
+  signPhone: "20px",
+  signWeight: "600",
+  signLine: "1.3",
+  line: "1.5px",
+  roof: "48px",
+  awning: "44px",
+  post: "3px",
+  counter: "10px",
+  bundle: "44px",
+  bundleWidth: "134px",
+  string: "2.5px",
+  stringInset: "14px",
+} as const;
+
+/**
+ * The most papers on the newsstand: `design/system/components/Newsstand/README.md`,
+ * "一排最多 12 份（最近 12 次运行" (at most 12 in a row, the last 12 runs).
+ * `tokens.test.ts` checks that the README still says so.
+ */
+export const NEWSSTAND_PAPERS = 12;
+
+/**
+ * Delta the cat on the newsstand's roof (#118). The issue gives two of these:
+ * "the tail flicks every 7 seconds" (`flick`) and "jumps back after 5
+ * seconds" (`hidden`, from the double click, as the board's
+ * `setTimeout(…, 5000)`); the Newsstand README says the same of the 5
+ * seconds. The rest are boards 01 and 02 as drawn (agent's choice): the
+ * README describes the motion and gives no values. `tokens.test.ts` checks
+ * each against the boards.
+ *
+ * - `width`: the drawing, 112 wide in its view box and on the page, on both
+ *   boards. `line`: the roof line in the drawing's units, the bottom of the
+ *   boards' view box (`40 22 112 46`): what lies below it is cut off. The
+ *   Mascot poses' view boxes end lower (`napping` at 71, `standing` at 72),
+ *   so each is sunk by the difference (`sinkLying`, `sinkStanding`).
+ * - `flick`, `flickBack`, `flickForth`, `flickOrigin`: the tail's flick
+ *   while it sleeps (`@keyframes tail`). `wag`, `wagFrom`, `wagTo`,
+ *   `wagOrigin`: the wag after one click (`@keyframes wag`). `awake`: how
+ *   long one click keeps it awake (`petCat`'s `setTimeout(…, 1800)`).
+ * - `away`, `hopUp`, `hopDown`: the jump behind the stand after a double
+ *   click (`@keyframes hopaway`, `.85s`); `back`, `hopBackUp`: the jump back
+ *   (`@keyframes hopback`, `1.1s`). `hopDown` is more than the standing cat
+ *   is tall above the roof line (`newsstand.test.ts`), so the whole cat is
+ *   below it.
+ */
+export const NEWSSTAND_CAT = {
+  width: "112px",
+  line: 68,
+  sinkLying: "3px",
+  sinkStanding: "4px",
+  flick: "7s",
+  flickBack: "-13deg",
+  flickForth: "7deg",
+  flickOrigin: "118px 56px",
+  wag: "0.26s",
+  wagFrom: "-16deg",
+  wagTo: "12deg",
+  wagOrigin: "120px 58px",
+  awake: "1.8s",
+  away: "0.85s",
+  hopUp: "-32px",
+  hopDown: "64px",
+  hidden: "5s",
+  back: "1.1s",
+  hopBackUp: "-26px",
+} as const;
+
+/**
+ * The Earlier pile and the Back issues drawer (#117), from boards 01 and 02
+ * as drawn (agent's choice): the Newsstand README describes them and gives
+ * no sizes. `tokens.test.ts` checks each against its board.
+ *
+ * - `width`, `height` (`phone…`): the pile's box; `sheetWidth`,
+ *   `sheetHeight`: each of its three sheets; `padding`: the top sheet's.
+ * - `pileBack`, `pileMiddle`: where the two lower sheets lie; `fanBack`,
+ *   `fanMiddle`, `fanTop`: where the three lie while the drawer is open, and
+ *   `fanMove`, how long they take. On phones the board's fan would lie on the
+ *   oldest paper (its back sheet turned 7° reaches 79px past the pile's left
+ *   edge, the paper starts at 74), so `phoneFanBack` and `phoneFanMiddle`
+ *   turn less (agent's choice).
+ * - `phoneEarlier`: "Earlier" on the phone pile (desktop: the paper's time).
+ *   The board's 14px is 44.8px wide with the time's tracking, past the
+ *   sheet's 42px inside; 13px is 41.6 (agent's choice, measured in Chromium).
+ * - `move`: how long the drawer takes to open or shut.
+ * - `name`, `nameWeight`: the drawer's heading.
+ * - `columns`, `phoneColumns`: papers to a row, at most on desktop, and on
+ *   phones, where the issue sets five.
+ */
+export const BACK_ISSUES = {
+  width: "86px",
+  height: "102px",
+  phoneWidth: "66px",
+  phoneHeight: "94px",
+  sheetWidth: "72px",
+  sheetHeight: "88px",
+  phoneSheetWidth: "54px",
+  phoneSheetHeight: "82px",
+  padding: "8px 7px 7px",
+  phonePadding: "6px 5px 5px",
+  pileBack: "translate(12px, 12px)",
+  pileMiddle: "translate(6px, 6px)",
+  fanBack: "translate(20px, 6px) rotate(7deg)",
+  fanMiddle: "translate(10px, 3px) rotate(3.5deg)",
+  fanTop: "translate(0, -4px) rotate(-2deg)",
+  phoneFanBack: "translate(14px, 6px) rotate(4deg)",
+  phoneFanMiddle: "translate(7px, 3px) rotate(2deg)",
+  fanMove: "0.25s",
+  phoneEarlier: "13px",
+  move: "0.38s",
+  name: "26px",
+  nameWeight: "800",
+  columns: "12",
+  phoneColumns: "5",
+} as const;
+
+/**
  * Chinese and Japanese have no italic: design system README, `display`,
  * "英文用斜体的地方改用字重 500" (where English uses italic, weight 500
  * instead); board 35 says the same. Their headings: "标题行高 1.16 到 1.3，

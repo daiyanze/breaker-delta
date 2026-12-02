@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
+  BACK_ISSUES,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -8,6 +9,7 @@ import {
   CONTROL,
   colorOf,
   ECHO_STACK,
+  EDITION_PAPER,
   FOCUS,
   FONT_FILES,
   FOOTER,
@@ -24,6 +26,9 @@ import {
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
+  NEWSSTAND,
+  NEWSSTAND_CAT,
+  NEWSSTAND_PAPERS,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -713,6 +718,152 @@ describe("supplement: values the design states only in prose", () => {
     }
     const also = desk.slice(desk.indexOf('id="also"'));
     expect(also).toContain(`<article style="flex: 1 1 ${RELATED.column}; min-width: 0`);
+  });
+
+  test("a small paper's values are its READMEs', and the rest boards 01 and 02's (#116)", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const desk = await Bun.file(`${dir}/boards/Front2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/FrontMobile.dc.html`).text();
+    const paper = await Bun.file(`${dir}/system/components/EditionPaper/README.md`).text();
+    const stand = await Bun.file(`${dir}/system/components/Newsstand/README.md`).text();
+    const p = EDITION_PAPER;
+    const n = (v: string) => Math.abs(Number.parseFloat(v));
+    expect(paper).toContain(`${p.border} \`ink\` 框`);
+    expect(paper).toContain(`悬停上移 ${n(p.lift)}px`);
+    expect(paper).toContain(`上移 ${n(p.pickedLift)}px、旋转 -${n(p.pickedTilt)}°`);
+    expect([p.lift, p.pickedLift, p.pickedTilt].every((v) => v.startsWith("-"))).toBe(true);
+    expect(stand).toContain(`手机上小报缩到 ${n(p.phoneWidth)}×${n(p.phoneHeight)}`);
+    expect(stand).toContain(`一排最多 ${NEWSSTAND_PAPERS} 份（最近 ${NEWSSTAND_PAPERS} 次运行`);
+    expect(desk).toContain(
+      `.tp .ed{position:relative;flex:0 0 auto;width:${p.width};height:${p.height};`,
+    );
+    expect(desk).toContain(
+      `flex-direction:column;gap:${p.gap};align-items:flex-start;text-align:left`,
+    );
+    expect(desk).toContain(`transition:transform ${p.move.slice(1)}}`);
+    expect(phone).toContain(
+      `.tp .ed{width:${p.phoneWidth};height:${p.phoneHeight};padding:${p.phonePadding} ${p.phonePadding} 5px;gap:${p.phoneGap}}`,
+    );
+    const time = (size: string) =>
+      `font-size: ${size}; font-weight: ${p.timeWeight}; line-height: 1">{{ e.time }}</span>`;
+    expect(desk).toContain(time(p.time));
+    expect(phone).toContain(time(p.phoneTime));
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`width: {{ e.w1 }}%; height: ${p.bar1};`);
+      expect(board).toContain(`width: {{ e.w2 }}%; height: ${p.bar2}"`);
+      expect(board).toContain(`width: {{ e.w3 }}%; height: ${p.bar3}"`);
+    }
+    for (const [name, v] of Object.entries(p)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--edition-paper-${kebab}:${v};`);
+    }
+  });
+
+  test("the Earlier pile's and the drawer's values are boards 01 and 02's (#117)", async () => {
+    const dir = `${import.meta.dir}/../../../../design/boards`;
+    const desk = await Bun.file(`${dir}/Front2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/FrontMobile.dc.html`).text();
+    const b = BACK_ISSUES;
+    const t = (v: string) => v.replace(/^0\./, ".");
+    expect(desk).toContain(
+      `.tp .stack{position:relative;flex:0 0 auto;width:${b.width};height:${b.height};`,
+    );
+    expect(desk).toContain(
+      `.stack i{position:absolute;left:0;top:0;width:${b.sheetWidth};height:${b.sheetHeight};`,
+    );
+    expect(desk).toContain(`.stack i:nth-child(1){transform:${b.pileBack.replace(", ", ",")}}`);
+    expect(desk).toContain(`.stack i:nth-child(2){transform:${b.pileMiddle.replace(", ", ",")}}`);
+    expect(desk).toContain(
+      `.stack i:nth-child(3){display:flex;flex-direction:column;padding:${b.padding}}`,
+    );
+    expect(desk).toContain(`.tp .stack i{transition:transform ${t(b.fanMove)} ease}`);
+    const fan = (n: number, v: string) =>
+      `.stack[aria-expanded="true"] i:nth-child(${n}){transform:${v.replace(", ", ",")}}`;
+    expect(desk).toContain(fan(1, b.fanBack));
+    expect(desk).toContain(fan(2, b.fanMiddle));
+    expect(desk).toContain(fan(3, b.fanTop));
+    expect(desk).toContain(
+      `.drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows ${t(b.move)} ease}`,
+    );
+    expect(desk).toContain(`grid-template-columns: repeat(${b.columns}, minmax(0, 1fr))`);
+    expect(phone).toContain(`grid-template-columns: repeat(${b.phoneColumns}, minmax(0, 1fr))`);
+    for (const board of [desk, phone]) {
+      expect(board).toContain(
+        `font-size: ${b.name}; font-weight: ${b.nameWeight}">Back issues</h3>`,
+      );
+    }
+    expect(phone).toContain(`.tp .stack{width:${b.phoneWidth};height:${b.phoneHeight}}`);
+    expect(phone).toContain(`.stack i{width:${b.phoneSheetWidth};height:${b.phoneSheetHeight}}`);
+    expect(phone).toContain(`.stack i:nth-child(3){padding:${b.phonePadding}}`);
+    // The phone's "Earlier" is a step under the board's, which does not fit (supplement.ts).
+    expect(phone).toContain(`font-size: 14px; font-weight: 800; line-height: 1">Earlier`);
+    expect(b.phoneEarlier).toBe("13px");
+    for (const [name, v] of Object.entries(b)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--back-issues-${kebab}:${v};`);
+    }
+  });
+
+  test("the newsstand's values are boards 01 and 02's (#116)", async () => {
+    const dir = `${import.meta.dir}/../../../../design/boards`;
+    const desk = await Bun.file(`${dir}/Front2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/FrontMobile.dc.html`).text();
+    const s = NEWSSTAND;
+    const n = (v: string) => Number.parseFloat(v);
+    const sign = (size: string) =>
+      `border: ${s.line} solid var(--ink); border-bottom: 0; background: var(--paper); font-size: ${size}; font-style: italic; font-weight: ${s.signWeight}; line-height: ${s.signLine}">{{ edTitle }}`;
+    expect(desk).toContain(sign(s.sign));
+    expect(phone).toContain(sign(s.signPhone));
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`padding-top: ${s.roof}; margin-top: -${s.roof}; flex: 0 0 auto`);
+      expect(board).toContain(`z-index: 1; width: 100%; height: ${s.awning}; display: block`);
+      expect(board).toContain(`border-left: ${s.post} solid var(--ink)`);
+      expect(board).toContain(
+        `height: ${s.counter}; background: var(--solid); border: ${s.line} solid var(--ink)`,
+      );
+    }
+    expect(desk).toContain(
+      `<rect x="8" y="64" width="${n(s.bundleWidth)}" height="${n(s.bundle)}"`,
+    );
+    expect(desk).toContain(
+      `<path d="M${8 + n(s.bundleWidth) - n(s.stringInset)},64 V108 M8,86 H142" style="stroke: var(--red); stroke-width: ${n(s.string)}"`,
+    );
+    for (const [name, v] of Object.entries(s)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--newsstand-${kebab}:${v};`);
+    }
+  });
+
+  test("the newsstand cat's values are the issue's and boards 01 and 02's (#118)", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const stand = await Bun.file(`${dir}/system/components/Newsstand/README.md`).text();
+    const c = NEWSSTAND_CAT;
+    // `0.26s` is written `.26s` on the boards; seconds to milliseconds for their timers.
+    const short = (s: string) => s.replace(/^0\./, ".");
+    const ms = (s: string) => Number.parseFloat(s) * 1000;
+    expect(c.flick).toBe("7s");
+    expect(stand).toContain(`${Number.parseFloat(c.hidden)} 秒后跳回顶上再趴下`);
+    for (const name of ["Front2", "FrontMobile"]) {
+      const board = await Bun.file(`${dir}/boards/${name}.dc.html`).text();
+      const lines = [
+        `<svg viewBox="40 22 ${Number.parseFloat(c.width)} ${c.line - 22}" aria-hidden="true" style="width: ${c.width};`,
+        `transform-origin:${c.flickOrigin};animation:tail ${c.flick} ease-in-out infinite`,
+        `72%{transform:rotate(${c.flickBack})}84%{transform:rotate(${c.flickForth})}`,
+        `@keyframes wag{from{transform:rotate(${c.wagFrom})}to{transform:rotate(${c.wagTo})}}`,
+        `transform-origin:${c.wagOrigin};animation:wag ${short(c.wag)} ease-in-out infinite alternate`,
+        `petCat: () => { this.setState({ catAwake: true }); clearTimeout(this._aw); this._aw = setTimeout(() => this.setState({ catAwake: false }), ${ms(c.awake)}); }`,
+        `this._cat = setTimeout(() => this.setState({ catPhase: 'back' }), ${ms(c.hidden)})`,
+        `@keyframes hopaway{0%,22%{transform:translateY(0)}58%{transform:translateY(${c.hopUp})}100%{transform:translateY(${c.hopDown})}}`,
+        `@keyframes hopback{0%{transform:translateY(${c.hopDown})}40%{transform:translateY(${c.hopBackUp})}62%,100%{transform:translateY(0)}}`,
+        `.catbtn.gone{animation:hopaway ${short(c.away)} ease-in forwards}`,
+        `.catbtn.back{animation:hopback ${c.back} ease-out}`,
+      ];
+      for (const line of lines) expect(board).toContain(line);
+    }
+    for (const [name, v] of Object.entries(c)) {
+      const kebab = name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+      if (typeof v === "string") expect(root).toContain(`--newsstand-cat-${kebab}:${v};`);
+    }
   });
 
   test("the clippings' and the related waves' values are variables for their CSS", () => {

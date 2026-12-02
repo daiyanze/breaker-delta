@@ -83,7 +83,7 @@ async function setUpAt(ctx: QueryContext): Promise<number | null> {
 
 async function groups(ctx: QueryContext, wanted: readonly SourceFacts[]): Promise<SourceGroup[]> {
   const slot = await ctx.board();
-  const { timeZone } = await ctx.settings();
+  const { timeZone, failingAfterMissed } = await ctx.settings();
   const ids = wanted.map((s) => s.id);
   const counts = slot === null ? new Map<string, Counts>() : await echoCounts(ctx, slot);
   const scanned = slot === null ? new Map<string, Scans>() : await scans(ctx, slot, ids);
@@ -110,7 +110,7 @@ async function groups(ctx: QueryContext, wanted: readonly SourceFacts[]): Promis
       return { state: "not_scanned", since: at(null), lastScanAt: null };
     }
     if (s.missedRun === 0) return { state: "reporting", since: at(s.goodSince), lastScanAt };
-    const failing = s.missedRun >= ctx.site.limits.failingAfterMissed;
+    const failing = s.missedRun >= failingAfterMissed;
     return { state: failing ? "failing" : "late", since: at(s.missedSince), lastScanAt };
   };
   return wanted.map((s) => ({
@@ -174,14 +174,13 @@ export async function source(ctx: QueryContext, groupId: string): Promise<Source
   const detail = { group, memberNames: [...facts.memberNames] };
   if (slot === null) return { ...detail, scans: [], recentEchoes: [], waves: [] };
 
-  const { timeZone } = await ctx.settings();
+  const { timeZone, recentScans } = await ctx.settings();
   // The last good ones and the last missed ones, each in the index's order.
-  const last = ctx.site.limits.recentScans;
   const lastOf = (ok: number) => sql`SELECT * FROM (SELECT s.slot, s.ok FROM ${scanResults} s
     WHERE s.group_id = ${groupId} AND s.ok = ${ok} AND s.slot <= ${slot}
-    ORDER BY s.slot DESC LIMIT ${last})`;
+    ORDER BY s.slot DESC LIMIT ${recentScans})`;
   const recent = await ctx.db.values<[string, number]>(sql`
-    SELECT slot, ok FROM (${lastOf(1)} UNION ALL ${lastOf(0)}) ORDER BY slot DESC LIMIT ${last}`);
+    SELECT slot, ok FROM (${lastOf(1)} UNION ALL ${lastOf(0)}) ORDER BY slot DESC LIMIT ${recentScans}`);
   const { from, to } = dayRange(dayOf(ctx.now, timeZone), timeZone);
   const { rows } = await echoRows(
     ctx,

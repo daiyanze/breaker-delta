@@ -58,6 +58,12 @@ export default states(Masthead, {
     ),
     open: true,
   },
+  // As long as the `siteName` setting lets a name be: 60 characters.
+  name: {
+    ...en,
+    name: "The Breaker Delta Harbour Gazette and Evening Tide Chronicle",
+    links: nav(EN),
+  },
   zh: {
     home: "/zh/",
     name: "Breaker Delta",

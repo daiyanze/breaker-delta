@@ -1,0 +1,105 @@
+/*
+ * The next edition (#116). Phones first: a ghost paper, 2px dashed `ink-2`
+ * (`rule-dashed`, "「下一版」幽灵报纸的虚线框"), no ground and no shadow, the
+ * size of a small paper. From the two-column breakpoint a tied bundle that
+ * grows with its label: `paper` with folds in `hair`, two red strings, the
+ * label on `sun`. The markup is `NextEdition.island.tsx`.
+ */
+@layer patterns {
+  .NextEdition {
+    position: relative;
+    flex: none;
+    width: var(--edition-paper-phone-width);
+    height: var(--edition-paper-phone-height);
+    border: var(--rule-dashed) dashed var(--ink-2);
+    color: var(--ink-2);
+
+    @media (min-width: 960px) {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      min-width: var(--newsstand-bundle-width);
+      height: var(--newsstand-bundle);
+      border: var(--rule-dashed) solid var(--ink);
+      background: var(--paper);
+    }
+  }
+
+  .NextEdition-bundle {
+    display: none;
+
+    @media (min-width: 960px) {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .NextEdition-fold {
+    stroke: var(--hair);
+    stroke-width: var(--newsstand-line);
+  }
+
+  .NextEdition-string {
+    stroke: var(--red);
+    stroke-width: var(--newsstand-string);
+  }
+
+  .NextEdition-upright {
+    transform: translateX(calc(-1 * var(--newsstand-string-inset)));
+  }
+
+  .NextEdition-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    margin: 0;
+    padding: var(--space-1);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+
+    @media (min-width: 960px) {
+      position: relative;
+      flex: 1;
+      flex-direction: row;
+      justify-content: center;
+      gap: var(--space-1);
+      height: auto;
+      margin-inline: var(--space-1) calc(var(--newsstand-string-inset) + var(--space-2));
+      border: var(--newsstand-line) solid var(--on-sun);
+      background: var(--sun);
+      color: var(--on-sun);
+      font-weight: bold;
+      white-space: nowrap;
+    }
+  }
+
+  /* Read out, not shown. */
+  .NextEdition-name {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .NextEdition-time {
+    font-family: var(--font-display);
+    font-size: var(--edition-paper-phone-time);
+    font-weight: var(--edition-paper-time-weight);
+    line-height: var(--type-button-line);
+    letter-spacing: var(--type-wave-number-tracking);
+
+    @media (min-width: 960px) {
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+      letter-spacing: normal;
+    }
+  }
+}

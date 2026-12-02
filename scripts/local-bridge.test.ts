@@ -31,9 +31,9 @@ import { fixtureFetch } from "../apps/pipeline/src/core/fixture-sources.ts";
 import { changeSettings } from "../apps/pipeline/src/core/settings.ts";
 import type { SummarizeOutput } from "../apps/pipeline/src/core/summarize.ts";
 import { directoryBlobs } from "../apps/pipeline/src/local/blobs.ts";
-import { sqliteDatabase } from "../apps/pipeline/src/local/database.ts";
 import { migrate } from "../apps/pipeline/src/local/migrate.ts";
 import { readFixture } from "../apps/pipeline/src/local/server.ts";
+import { sqliteDatabase } from "../packages/db/src/bun/index.ts";
 import { drizzleOver } from "../packages/db/src/index.ts";
 import { type DriverPrompts, fakeAssign, fakeSummarize } from "../packages/judge/src/index.ts";
 
