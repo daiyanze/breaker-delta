@@ -27,6 +27,7 @@ import {
   MASCOT_WIDTH,
   MASTHEAD,
   NEWSSTAND,
+  NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
   PAGE_HERO,
   PHONE,
@@ -830,6 +831,38 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(s)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--newsstand-${kebab}:${v};`);
+    }
+  });
+
+  test("the newsstand cat's values are the issue's and boards 01 and 02's (#118)", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const stand = await Bun.file(`${dir}/system/components/Newsstand/README.md`).text();
+    const c = NEWSSTAND_CAT;
+    // `0.26s` is written `.26s` on the boards; seconds to milliseconds for their timers.
+    const short = (s: string) => s.replace(/^0\./, ".");
+    const ms = (s: string) => Number.parseFloat(s) * 1000;
+    expect(c.flick).toBe("7s");
+    expect(stand).toContain(`${Number.parseFloat(c.hidden)} 秒后跳回顶上再趴下`);
+    for (const name of ["Front2", "FrontMobile"]) {
+      const board = await Bun.file(`${dir}/boards/${name}.dc.html`).text();
+      const lines = [
+        `<svg viewBox="40 22 ${Number.parseFloat(c.width)} ${c.line - 22}" aria-hidden="true" style="width: ${c.width};`,
+        `transform-origin:${c.flickOrigin};animation:tail ${c.flick} ease-in-out infinite`,
+        `72%{transform:rotate(${c.flickBack})}84%{transform:rotate(${c.flickForth})}`,
+        `@keyframes wag{from{transform:rotate(${c.wagFrom})}to{transform:rotate(${c.wagTo})}}`,
+        `transform-origin:${c.wagOrigin};animation:wag ${short(c.wag)} ease-in-out infinite alternate`,
+        `petCat: () => { this.setState({ catAwake: true }); clearTimeout(this._aw); this._aw = setTimeout(() => this.setState({ catAwake: false }), ${ms(c.awake)}); }`,
+        `this._cat = setTimeout(() => this.setState({ catPhase: 'back' }), ${ms(c.hidden)})`,
+        `@keyframes hopaway{0%,22%{transform:translateY(0)}58%{transform:translateY(${c.hopUp})}100%{transform:translateY(${c.hopDown})}}`,
+        `@keyframes hopback{0%{transform:translateY(${c.hopDown})}40%{transform:translateY(${c.hopBackUp})}62%,100%{transform:translateY(0)}}`,
+        `.catbtn.gone{animation:hopaway ${short(c.away)} ease-in forwards}`,
+        `.catbtn.back{animation:hopback ${c.back} ease-out}`,
+      ];
+      for (const line of lines) expect(board).toContain(line);
+    }
+    for (const [name, v] of Object.entries(c)) {
+      const kebab = name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+      if (typeof v === "string") expect(root).toContain(`--newsstand-cat-${kebab}:${v};`);
     }
   });
 

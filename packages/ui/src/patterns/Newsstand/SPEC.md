@@ -5,7 +5,8 @@
 The first thing on the front page (#116): a newsstand to switch between the
 latest editions. A sign with the title of the edition the page shows, a
 striped awning, a row of `EditionPaper`s (one per run, newest on the right),
-the next edition (`NextEdition`) and a counter.
+the next edition (`NextEdition`), a counter, and Delta the cat on the roof
+(`NewsstandCat`).
 
 ## Design
 
@@ -37,8 +38,14 @@ the next edition (`NextEdition`) and a counter.
   the counter. The papers lie over the drawer's box (`z-index`), so they
   take their clicks. The pile's room makes the row shorter: fewer papers
   show at a width than in #116 (11 at 1280, 7 at 960, 2 at 375 and 320).
-- The cat (#118) is not here. The roof is as tall as the cat and free at
-  its right end.
+- The cat (#118) is `NewsstandCat`, at the roof's right end in
+  `.Newsstand-cat`: the room the sign and the way back leave (a flex basis
+  of 0, so it takes nothing from them; its margin takes the roof's gap
+  back). Where that room is narrower than the cat and the gap, the cat is
+  left out (`styles/papers.ts`), so the sign stays on one line and nothing
+  overlaps. The roof is as tall as the cat. The papers and the Earlier pile
+  do not change with it: they are below the awning, and the cat is cut off
+  at the roof line.
 
 ## Props
 

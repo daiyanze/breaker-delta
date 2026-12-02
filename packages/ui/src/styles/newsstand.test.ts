@@ -2,10 +2,16 @@ import { describe, expect, test } from "bun:test";
 import paperCss from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
 import standCss from "../patterns/Newsstand/Newsstand.css" with { type: "text" };
 import nextCss from "../patterns/NextEdition/NextEdition.css" with { type: "text" };
-import { EDITION_PAPER, NEWSSTAND_PAPERS, size, TWO_COLUMNS_FROM } from "../tokens/index.ts";
+import {
+  EDITION_PAPER,
+  NEWSSTAND_CAT,
+  NEWSSTAND_PAPERS,
+  size,
+  TWO_COLUMNS_FROM,
+} from "../tokens/index.ts";
 import { type CssBlock, cssRules, normalize, parseCss } from "./css.ts";
 import { uiCss } from "./index.ts";
-import { PAPERS_GAP, papersCss } from "./papers.ts";
+import { catCss, catRoom, PAPERS_GAP, papersCss, ROOF_GAP } from "./papers.ts";
 
 // The newsstand's styles (#116) that its markup tests cannot see. That no
 // two papers' boxes meet is also measured in a browser (the PR).
@@ -160,5 +166,56 @@ test("the next edition is a dashed ghost paper on phones, a bundle on desktop", 
   expect(decl(nextCss, ".NextEdition", DESKTOP)).toMatchObject({
     border: "var(--rule-dashed) solid var(--ink)",
     background: "var(--paper)",
+  });
+});
+
+describe("the cat on the roof (issue 118)", () => {
+  /** Whether `catCss()` draws the cat in a room `width` wide. */
+  function drawn(width: number, desktop: boolean): boolean {
+    const root = parseCss(catCss());
+    const queries = (b: CssBlock): CssBlock[] =>
+      b.children.filter((c) => c.prelude.startsWith("@container newsstand-cat "));
+    const media = root.children.filter((c) => c.prelude.startsWith("@media "));
+    const active = [...queries(root), ...(desktop ? media.flatMap(queries) : [])];
+    expect(active).toHaveLength(desktop ? 2 : 1);
+    return !active.some((q) => {
+      const [rule] = q.children;
+      expect(rule?.prelude).toBe(".NewsstandCat");
+      expect(rule?.declarations).toEqual([["display", "none"]]);
+      return width < Number(/\(width < ([\d.]+)px\)/.exec(q.prelude)?.[1]);
+    });
+  }
+
+  test("drawn whole where its room holds it and the roof's gap, and not at all where it does not", () => {
+    for (const desktop of [false, true]) {
+      const room = catRoom(desktop);
+      expect(room).toBe(
+        Number.parseFloat(NEWSSTAND_CAT.width) + Number.parseFloat(size(ROOF_GAP[desktop ? 1 : 0])),
+      );
+      expect([drawn(room - 0.01, desktop), drawn(room, desktop), drawn(5000, desktop)]).toEqual([
+        false,
+        true,
+        true,
+      ]);
+    }
+  });
+
+  test("the gap it counts is the roof's, and its room takes the flex gap back", () => {
+    const [phone, wide] = ROOF_GAP;
+    expect(decl(standCss, ".Newsstand-roof").gap).toBe(`var(--${phone})`);
+    expect(decl(standCss, ".Newsstand-roof", DESKTOP).gap).toBe(`var(--${wide})`);
+    expect(decl(standCss, ".Newsstand-cat")).toMatchObject({
+      container: "newsstand-cat / inline-size",
+      flex: "1 1 0",
+      "min-width": "0",
+      "margin-inline-start": `calc(-1 * var(--${phone}))`,
+    });
+    expect(decl(standCss, ".Newsstand-cat", DESKTOP)["margin-inline-start"]).toBe(
+      `calc(-1 * var(--${wide}))`,
+    );
+  });
+
+  test("its rule is in the sheet with the papers'", () => {
+    expect(papersCss()).toStartWith(catCss());
   });
 });

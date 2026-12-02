@@ -1,7 +1,7 @@
 /*
  * The newsstand (#116, boards 01 and 02). Phones first. The roof is one row
- * (the sign, and on an older edition the way back beside it) as tall as the
- * cat of #118; the awning, the posts, the row of papers and the counter
+ * (the sign, and on an older edition the way back beside it, then the cat
+ * of #118 at its right end) as tall as the cat; the awning, the posts, the row of papers and the counter
  * fill the page's width. How many papers show is in `styles/papers.ts`. The
  * markup is `Newsstand.tsx`.
  */
@@ -76,6 +76,26 @@
   .Newsstand-short {
     @media (min-width: 960px) {
       display: none;
+    }
+  }
+
+  /*
+   * The room the sign and the way back leave, the cat at its right end. It
+   * takes nothing from them (a basis of 0); `styles/papers.ts` leaves the cat
+   * out where the room is narrower than it and the roof's gap. That gap is
+   * the room's own (its margin takes the flex gap back), so a roof with no
+   * cat in it is not one gap short.
+   */
+  .Newsstand-cat {
+    container: newsstand-cat / inline-size;
+    flex: 1 1 0;
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+    margin-inline-start: calc(-1 * var(--space-3));
+
+    @media (min-width: 960px) {
+      margin-inline-start: calc(-1 * var(--space-5));
     }
   }
 

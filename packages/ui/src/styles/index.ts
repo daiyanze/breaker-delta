@@ -26,6 +26,7 @@ import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import newsstand from "../patterns/Newsstand/Newsstand.css" with { type: "text" };
+import newsstandCat from "../patterns/NewsstandCat/NewsstandCat.css" with { type: "text" };
 import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
@@ -96,6 +97,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/Newsstand/Newsstand.css", layer: "patterns", text: newsstand },
+  // After the Mascot's: its sizes give way to the cat's on the roof.
+  { path: "patterns/NewsstandCat/NewsstandCat.css", layer: "patterns", text: newsstandCat },
   // After the newsstand: the pile and the drawer stand in it.
   { path: "patterns/BackIssues/BackIssues.css", layer: "patterns", text: backIssues },
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },

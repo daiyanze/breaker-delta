@@ -3,9 +3,10 @@
 ## Purpose
 
 Delta the cat (black) and Breaker the gull (white), nine poses each, as one
-inline SVG (#146). Server-rendered, not an island, and it does not move. No
-page uses it yet: the newsstand cat (#118), the emails, the subscribe
-messages and the empty and error states each take the pose they need.
+inline SVG (#146). Server-rendered, not an island, and it does not move. The
+newsstand cat (`NewsstandCat`, #118) moves three of Delta's poses; the
+emails, the subscribe messages and the empty and error states will each
+take the pose they need.
 
 ## Design
 
