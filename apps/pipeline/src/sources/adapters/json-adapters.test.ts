@@ -171,7 +171,9 @@ describe("URLs", () => {
   const now = Date.UTC(2026, 10, 23, 0, 30);
 
   test("hackernews fetches each member list", () => {
-    expect(hackernews.urls(groupOf(hackernews), now)).toEqual(groupOf(hackernews).members ?? []);
+    expect(hackernews.urls(groupOf(hackernews), now)).toEqual(
+      (groupOf(hackernews).members ?? []).map((m) => m.url),
+    );
     expect(hackernews.urls(groupOf(hackernews), now)).toHaveLength(2);
   });
 
