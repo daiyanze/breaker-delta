@@ -102,7 +102,7 @@ describe("URLs", () => {
     for (const a of [officialBlogs, techMedia, githubReleases]) {
       const group = groupOf(a);
       expect(group.countsAsOne).toBe(true);
-      expect(a.urls(group, 0)).toEqual(group.members ?? []);
+      expect(a.urls(group, 0)).toEqual((group.members ?? []).map((m) => m.url));
       expect(a.urls(group, 0).length).toBeGreaterThan(1);
     }
   });
@@ -178,7 +178,7 @@ describe("gh_releases", () => {
 
   test("every member's repository is read from its URL", () => {
     const titles = groupOf(githubReleases).members?.map(
-      (url) => githubReleases.parse(atom("v1"), url)[0]?.title,
+      ({ url }) => githubReleases.parse(atom("v1"), url)[0]?.title,
     );
     expect(titles).toEqual([
       "ggml-org/llama.cpp v1",
