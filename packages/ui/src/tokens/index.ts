@@ -29,6 +29,7 @@ import {
   MASCOT_WIDTH,
   MASTHEAD,
   NEWSSTAND,
+  NEWSSTAND_CAT,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -81,6 +82,7 @@ export {
   MASCOT_WIDTH,
   MASTHEAD,
   NEWSSTAND,
+  NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
   PAGE_HERO,
   PHONE,
@@ -220,6 +222,9 @@ function staticVars(): string {
     out.push(decl(`edition-paper-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(NEWSSTAND)) out.push(decl(`newsstand-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(NEWSSTAND_CAT)) {
+    if (typeof v === "string") out.push(decl(`newsstand-cat-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(BACK_ISSUES)) {
     out.push(decl(`back-issues-${kebab(name)}`, v));
   }

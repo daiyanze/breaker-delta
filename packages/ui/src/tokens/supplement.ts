@@ -679,6 +679,52 @@ export const NEWSSTAND = {
 export const NEWSSTAND_PAPERS = 12;
 
 /**
+ * Delta the cat on the newsstand's roof (#118). The issue gives two of these:
+ * "the tail flicks every 7 seconds" (`flick`) and "jumps back after 5
+ * seconds" (`hidden`, from the double click, as the board's
+ * `setTimeout(…, 5000)`); the Newsstand README says the same of the 5
+ * seconds. The rest are boards 01 and 02 as drawn (agent's choice): the
+ * README describes the motion and gives no values. `tokens.test.ts` checks
+ * each against the boards.
+ *
+ * - `width`: the drawing, 112 wide in its view box and on the page, on both
+ *   boards. `line`: the roof line in the drawing's units, the bottom of the
+ *   boards' view box (`40 22 112 46`): what lies below it is cut off. The
+ *   Mascot poses' view boxes end lower (`napping` at 71, `standing` at 72),
+ *   so each is sunk by the difference (`sinkLying`, `sinkStanding`).
+ * - `flick`, `flickBack`, `flickForth`, `flickOrigin`: the tail's flick
+ *   while it sleeps (`@keyframes tail`). `wag`, `wagFrom`, `wagTo`,
+ *   `wagOrigin`: the wag after one click (`@keyframes wag`). `awake`: how
+ *   long one click keeps it awake (`petCat`'s `setTimeout(…, 1800)`).
+ * - `away`, `hopUp`, `hopDown`: the jump behind the stand after a double
+ *   click (`@keyframes hopaway`, `.85s`); `back`, `hopBackUp`: the jump back
+ *   (`@keyframes hopback`, `1.1s`). `hopDown` is more than the standing cat
+ *   is tall above the roof line (`newsstand.test.ts`), so the whole cat is
+ *   below it.
+ */
+export const NEWSSTAND_CAT = {
+  width: "112px",
+  line: 68,
+  sinkLying: "3px",
+  sinkStanding: "4px",
+  flick: "7s",
+  flickBack: "-13deg",
+  flickForth: "7deg",
+  flickOrigin: "118px 56px",
+  wag: "0.26s",
+  wagFrom: "-16deg",
+  wagTo: "12deg",
+  wagOrigin: "120px 58px",
+  awake: "1.8s",
+  away: "0.85s",
+  hopUp: "-32px",
+  hopDown: "64px",
+  hidden: "5s",
+  back: "1.1s",
+  hopBackUp: "-26px",
+} as const;
+
+/**
  * The Earlier pile and the Back issues drawer (#117), from boards 01 and 02
  * as drawn (agent's choice): the Newsstand README describes them and gives
  * no sizes. `tokens.test.ts` checks each against its board.
