@@ -90,7 +90,7 @@ function props(w: Words, at: number, extra: Partial<BackIssuesProps> = {}): Back
     },
     listLabel: "The editions of Nov 19",
     issues: at === 0 ? day(w, "19", 14, 14, 3) : day(w, "18", 23, null),
-    note: "Every edition of the day, one per run. The three bars are that edition's top three waves. An empty place is a run that did not finish.",
+    note: "Every edition of the day, one per scan. The three bars are that edition's top three waves. An empty place is a scan that did not finish.",
     close: "Close",
     ...extra,
   };
