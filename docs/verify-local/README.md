@@ -57,17 +57,16 @@ page, with links to the others. Then run the screenshot check:
 
 ```sh
 bun run ui:browser      # once: downloads headless Chromium
-bun run ui:screens      # compares every state with the baselines; names what changed
+bun run ui:screens      # this checkout against where the branch left develop
 ```
 
-Baselines are per OS. The committed ones are Linux's, made by the
-`screenshots` job in CI; on another OS run `bun run ui:baseline` before the
-change and `bun run ui:screens` after it for a local before and after. When
-the change is meant to alter a component, take the new Linux baselines
-from that job's `ui-screens-*` artifacts (one per shard: `gh run download
-<run> -p 'ui-screens-*'`) into `apps/web/screenshots/linux`, so
-the PR shows them: copy `actual/` (the changed and new shots) over it, and
-delete the shots the job's log lists as gone.
+No picture is committed: the run takes both commits' pictures on the same
+machine, compares every state, and prints one line per component that
+differs. Before, after and a diff of each state are in `.ui-screens/`, and in
+the `ui-screens` artifact of the `screenshots` job. A component the change
+touches may differ, and a new state has nothing to compare with; a component
+it does not touch fails the run. When that is meant, the owner adds the label
+`ui-change-ok` to the pull request. An agent does not add it.
 
 ## Evidence
 
