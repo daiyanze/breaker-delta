@@ -16,8 +16,9 @@
  *
  * The Earlier pile opens the Back issues drawer (#117): the days that have
  * an edition among the offered ones (`editionList().days`), and the runs of
- * one day (`editionList({ day })`). The day is the page's URL's, `?day=`,
- * which opens the drawer, or else the day of the edition shown. The page
+ * one day (`editionList({ day })`); the pile counts the days of that row.
+ * The day is the page's URL's, `?day=`, which opens the drawer, or else the
+ * day of the edition shown. The page
  * reads it like any other: no route of its own, nothing fetched in the
  * browser. Every day's list is read once for the stand and the drawer
  * (`readOnce`), so the drawer reads at most one list more, and on `/` none.
@@ -206,7 +207,6 @@ async function backIssues(d: Drawer): Promise<BackIssuesProps> {
   const own = `${local.year}-${pad(local.month)}-${pad(local.day)}`;
   const shown = (await d.lists.editionList({ day: asked ?? own })) ?? latest;
   const onStand = d.runs.some((run) => run.slot === d.edition.slot);
-  const count = latest.days.length;
   const issue = (run: Run): BackIssue => {
     if (run.status === "printed") return { kind: "printed", ...d.paper(run) };
     if (run.status === "upcoming") {
@@ -219,6 +219,15 @@ async function backIssues(d: Drawer): Promise<BackIssuesProps> {
     const date = dateOf(day);
     return t("backIssues.day", { weekday: t(`weekday.short.${date.weekday}`), day: date.day });
   };
+  // The days the row offers; the pile counts the same ones.
+  const days = latest.days
+    .filter((x) => x.exists || x.day === shown.day)
+    .map(({ day }) => ({
+      href: pathIn(`${page.path}?day=${day}#${BACK_ISSUES_ID}`, lang, meta),
+      label: dayLabel(day),
+      current: day === shown.day,
+    }));
+  const count = days.length;
   return {
     pile: {
       name: t("backIssues.earlier"),
@@ -229,13 +238,7 @@ async function backIssues(d: Drawer): Promise<BackIssuesProps> {
     name: t("backIssues.name"),
     days: {
       label: t("backIssues.dayRow"),
-      items: latest.days
-        .filter((x) => x.exists || x.day === shown.day)
-        .map(({ day }) => ({
-          href: pathIn(`${page.path}?day=${day}#${BACK_ISSUES_ID}`, lang, meta),
-          label: dayLabel(day),
-          current: day === shown.day,
-        })),
+      items: days,
     },
     listLabel: t("backIssues.list", { day: dayName(dateOf(shown.day), t) }),
     issues: shown.slots.map(issue),

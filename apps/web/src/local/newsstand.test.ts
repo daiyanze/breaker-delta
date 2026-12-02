@@ -440,10 +440,17 @@ describe("the Back issues drawer (issue 117)", () => {
       },
     };
     const d = drawer(await html(q));
-    expect(d.pile.text).toEqual(["Earlier", "3 days"]);
+    // The pile counts the days the row offers, not the days the setting names.
+    expect(d.pile.text).toEqual(["Earlier", "2 days"]);
     expect(d.days.map((x) => x.label)).toEqual(["Today", "Tue 17"]);
     expect(drawer(await html(q, "/?day=2026-11-18")).open).toBe(false);
     expect(drawer(await html(q, "/?day=2026-11-17")).open).toBe(true);
+  });
+
+  test("a young site, one day with an edition: the pile says one day, as its row has", async () => {
+    const d = drawer(await html(await every(60, 3, "2026-11-19T06:00:00Z")));
+    expect(d.days.map((x) => x.label)).toEqual(["Today"]);
+    expect(d.pile.text).toEqual(["Earlier", "1 day"]);
   });
 
   test("an edition not on the stand: the pile is selected, with its time, on its day", async () => {
