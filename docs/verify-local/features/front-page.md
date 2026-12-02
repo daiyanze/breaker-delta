@@ -59,6 +59,22 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   on the pile again; with JavaScript off it opens and shuts by the pile, its
   days and papers are links, and there is no Close button. Five places to a
   row below 960 wide, twelve at 1280 and 1440; no horizontal scrollbar.
+- Delta the cat on the newsstand's roof (#118), in `<div
+  class="Newsstand-cat">` after the sign (and the way back): `<bd-island
+  name="NewsstandCat">` around `<span class="NewsstandCat"
+  data-state="asleep" aria-hidden="true">` with three Mascot drawings
+  (`napping`, `half-awake`, `standing`), no link, button or tab stop. In a
+  browser: lying with its eyes shut, its tail flicking every 7 s; a click
+  half opens its eyes and wags the tail for 1.8 s; a double click (or a
+  double tap) stands it up and it jumps behind the awning, gone (no pixel of
+  it in the roof, measured against the page with the cat removed), and
+  back 5 s after the double click, lying asleep again. With reduced motion
+  nothing in its box changes, clicks included; with JavaScript off it lies
+  there, its tail flicking (CSS). It is drawn only where the roof has room
+  for all of it beside the sign: in English from 390 wide on `/` and from
+  768 on an older edition (where "Latest" stands beside the sign), in
+  Chinese and Japanese from 320 on `/` and 375 on an older edition. The
+  sign stays on one line and the paper counts above do not change.
 - On `busy`, a "Fading notices" band (#122) between the front page and
   the classifieds: one `<article class="Notice">` per wave in the
   edition's `ebb.notices`, each "A wave since Nov 13. Peaked at 188.
