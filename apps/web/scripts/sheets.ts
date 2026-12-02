@@ -1,0 +1,177 @@
+/**
+ * What the screenshot check (`screens.ts`, #258) takes, what it makes of a
+ * difference, and what can change a picture at all, with no browser.
+ * `sheets.test.ts` covers it in `check`. Imports types only: CI runs
+ * `screens-key.ts` on it before `bun install`.
+ */
+import type { Language } from "@bd/contracts";
+import type { Theme } from "@bd/ui/tokens";
+
+/** The widths every state is captured at (#258): desktop and phone. */
+export const WIDTHS = { desktop: 1440, phone: 390 } as const;
+export type Width = keyof typeof WIDTHS;
+
+/** Hover and focus are not states: the run forces them (ADR 0020, section 12). */
+export const POSES = ["rest", "hover", "focus"] as const;
+export type Pose = (typeof POSES)[number];
+
+/** One page: every state of a component, in one theme, language and width. */
+export interface Sheet {
+  component: string;
+  theme: Theme;
+  lang: Language;
+  width: Width;
+}
+
+export const sheetKey = (s: Sheet): string => `${s.component}.${s.theme}.${s.lang}.${s.width}`;
+
+/**
+ * The components whose pictures depend on the page's language (their CSS
+ * asks `:lang()`, or a fallback font is picked by it). They are taken in
+ * every language; the others, the same in each, in English. The nightly run
+ * (`--languages`) takes those too and fails when one differs from English:
+ * the component then belongs here.
+ */
+export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
+  "FadingNotices",
+  "Newsstand",
+  "Notice",
+  "PageHero",
+  "RecordHero",
+  "TideTable",
+  "TopicHeader",
+  "WaveField",
+  "WaveLife",
+]);
+
+/** The language whose pictures stand for the others'. */
+export const BASE_LANGUAGE: Language = "en";
+
+/** The sheets of a run; with `everyLanguage`, of the nightly one. */
+export function sheetsOf(
+  components: readonly string[],
+  themes: readonly Theme[],
+  languages: readonly Language[],
+  everyLanguage = false,
+): Sheet[] {
+  return components.flatMap((component) =>
+    (Object.keys(WIDTHS) as Width[]).flatMap((width) =>
+      themes.flatMap((theme) =>
+        languages
+          .filter(
+            (lang) => everyLanguage || lang === BASE_LANGUAGE || LANGUAGE_DEPENDENT.has(component),
+          )
+          .map((lang) => ({ component, theme, lang, width })),
+      ),
+    ),
+  );
+}
+
+/**
+ * A pixel counts as changed when one of its channels moved by more than
+ * `channel` (of 255); a state, when more than `ratio` of its box's pixels
+ * changed, or its size did. A one-pixel rule fails; anti-aliasing noise on
+ * one machine does not. `sheets.test.ts` pins both edges.
+ */
+export const THRESHOLD = { channel: 8, ratio: 0.0001 } as const;
+
+/** Whether `changed` pixels, of a state whose box has `total`, are too many. */
+export function overThreshold(changed: number, total: number): boolean {
+  return changed / total > THRESHOLD.ratio;
+}
+
+/**
+ * Counts the pixels of two RGBA buffers of one size that differ by more
+ * than `channel` in a channel, and writes an image into `out`: changed
+ * pixels red, the rest a faint copy of `before`. Self-contained, because
+ * `screens.ts` runs its source in the browser, where the PNGs are decoded.
+ */
+export function markChanges(
+  after: ArrayLike<number>,
+  before: ArrayLike<number>,
+  channel: number,
+  out: { [i: number]: number },
+): number {
+  let changed = 0;
+  for (let i = 0; i < after.length; i += 4) {
+    let moved = false;
+    for (let c = 0; c < 4; c++) {
+      if (Math.abs((after[i + c] ?? 0) - (before[i + c] ?? 0)) > channel) moved = true;
+    }
+    if (moved) changed++;
+    for (let c = 0; c < 3; c++) {
+      const faint = 255 - ((255 - (before[i + c] ?? 0)) >> 3);
+      out[i + c] = moved ? (c === 0 ? 255 : 0) : faint;
+    }
+    out[i + 3] = 255;
+  }
+  return changed;
+}
+
+/** One state's picture that is not as it was. */
+export interface Difference {
+  component: string;
+  kind: "changed" | "new" | "gone";
+}
+
+/** The components whose folder one of these files is in. */
+export function touchedComponents(files: readonly string[]): Set<string> {
+  return new Set(
+    files.flatMap(
+      (f) => /^packages\/ui\/src\/(?:primitives|patterns)\/([^/]+)\//.exec(f)?.[1] ?? [],
+    ),
+  );
+}
+
+/**
+ * The verdict on a run. A change is expected to alter the components whose
+ * files it touches; a new picture has nothing to compare with. Any other
+ * picture that changed or went is a surprise, which fails the run unless
+ * the owner's label allows it.
+ */
+export function judge(
+  differences: readonly Difference[],
+  touched: ReadonlySet<string>,
+): { surprises: string[]; lines: string[] } {
+  const by = new Map<string, Record<Difference["kind"], number>>();
+  for (const d of differences) {
+    const counts = by.get(d.component) ?? { changed: 0, new: 0, gone: 0 };
+    counts[d.kind]++;
+    by.set(d.component, counts);
+  }
+  const surprises: string[] = [];
+  const lines = [...by].sort().map(([component, counts]) => {
+    const surprise = !touched.has(component) && counts.changed + counts.gone > 0;
+    if (surprise) surprises.push(component);
+    const what = (["changed", "new", "gone"] as const)
+      .filter((kind) => counts[kind] > 0)
+      .map((kind) => `${counts[kind]} ${kind}`);
+    return `  ${component}: ${what.join(", ")}${surprise ? "  (its files are not in this change)" : ""}`;
+  });
+  return { surprises, lines };
+}
+
+/** What cannot change a picture: prose, and code no page in the catalog is made from. */
+const NOT_INPUT: readonly RegExp[] = [
+  /\.md$/,
+  /\.test\.tsx?$/,
+  /^docs\//,
+  /^evals\//,
+  /^apps\/web\/screenshots\//,
+  /^apps\/(pipeline|local)\/(?!package\.json$)/,
+  /^packages\/(judge|db|private-db)\/(?!package\.json$)/,
+  /^\.github\/(?!actions\/screens-setup\/|workflows\/screens)/,
+];
+
+/** Whether a change to this file can change a picture. Unless listed above, it can. */
+export function isInput(path: string): boolean {
+  return !NOT_INPUT.some((p) => p.test(path));
+}
+
+/** What a commit's pictures are made from, of `git ls-tree -r`'s lines (`mode type oid<TAB>path`). */
+export function inputsOf(tree: string): string {
+  return tree
+    .split("\n")
+    .filter((line) => line !== "" && isInput(line.slice(line.indexOf("\t") + 1)))
+    .join("\n");
+}
