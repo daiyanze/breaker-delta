@@ -115,8 +115,13 @@
     color: var(--on-sun);
   }
 
+  /*
+   * One word on one line: where a system draws it wider than the sheet's
+   * inside (the CI's Linux at 13px), it runs into the padding, not onto two.
+   */
   .BackIssues-earlier {
     font-family: var(--font-display);
+    white-space: nowrap;
     font-size: var(--back-issues-phone-earlier);
     font-weight: var(--edition-paper-time-weight);
     line-height: var(--type-button-line);

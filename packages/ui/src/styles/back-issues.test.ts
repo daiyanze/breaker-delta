@@ -59,6 +59,10 @@ describe("the drawer", () => {
     });
   });
 
+  test('"Earlier" stays one word on one line (Linux drew it wider than the sheet\'s inside)', () => {
+    expect(decl(".BackIssues-earlier")["white-space"]).toBe("nowrap");
+  });
+
   test("the pile is a control: at least the control height, its marker gone", () => {
     expect(decl(".BackIssues-pile")).toMatchObject({
       "min-height": "var(--control-min-height)",
