@@ -11,6 +11,7 @@
  * pointer and the focus (section 12).
  */
 import { type ComponentType, h, type VNode } from "preact";
+import backIssuesStates from "../patterns/BackIssues/BackIssues.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
 import classifiedAdStates from "../patterns/ClassifiedAd/ClassifiedAd.states.tsx";
 import classifiedsStates from "../patterns/Classifieds/Classifieds.states.tsx";
@@ -29,6 +30,7 @@ import ledgerStates from "../patterns/Ledger/Ledger.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
 import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
+import newsstandCatStates from "../patterns/NewsstandCat/NewsstandCat.states.tsx";
 import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
@@ -99,6 +101,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Notice", "primitives", noticeStates),
   entry("SearchEntry", "primitives", searchEntryStates),
   entry("ThemeSwitch", "primitives", themeSwitchStates),
+  entry("BackIssues", "patterns", backIssuesStates),
   entry("Band", "patterns", bandStates),
   entry("ClassifiedAd", "patterns", classifiedAdStates),
   entry("Classifieds", "patterns", classifiedsStates),
@@ -116,6 +119,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Mascot", "patterns", mascotStates),
   entry("Masthead", "patterns", mastheadStates),
   entry("Newsstand", "patterns", newsstandStates),
+  entry("NewsstandCat", "patterns", newsstandCatStates),
   entry("NextEdition", "patterns", nextEditionStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("RecordHero", "patterns", recordHeroStates),

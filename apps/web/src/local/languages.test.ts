@@ -144,9 +144,9 @@ describe("switching language lands on the same page in the other language", () =
     expect(topics.length).toBeGreaterThan(0);
     // Topic pages, the changes that went flat (issue 122), the track record
     // (issue 123), the echoes and the site's own ad (issue 124), and the
-    // newsstand's editions (issue 116).
+    // newsstand's editions (issue 116) and the Back issues drawer's days (#117).
     const page =
-      /^\/(?:edition\/\d{8}T\d{4}|topic\/[a-z0-9-]+|changes\?type=went_flat|record|echoes|about#own)$/;
+      /^\/(?:edition\/\d{8}T\d{4}|\?day=\d{4}-\d{2}-\d{2}#back-issues|topic\/[a-z0-9-]+|changes\?type=went_flat|record|echoes|about#own)$/;
     expect(topics).toContain("/zh/record");
     expect(topics).toContain("/zh/echoes");
     for (const href of topics) expect(href.replace(/^\/zh\//, "/")).toMatch(page);

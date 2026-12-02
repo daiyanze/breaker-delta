@@ -52,4 +52,7 @@ row (#116); the Back issues drawer (#117) draws the same papers.
 
 - Draw a run that did not finish with it: that slot stays empty (#117).
 - Give it a height from anything but the run's own waves.
-- Scale it or let it shrink: a row with no room shows fewer papers.
+- Scale it, or narrow it on the stand: a row with no room shows fewer
+  papers. Only a row that holds a set number (the Back issues drawer, five
+  on phones, #117) narrows it, by its side padding (down to `rule-thin`), so
+  its time keeps its room; measured at 320 wide in the PR of #117.

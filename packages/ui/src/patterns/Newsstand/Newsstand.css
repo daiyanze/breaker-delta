@@ -1,7 +1,7 @@
 /*
  * The newsstand (#116, boards 01 and 02). Phones first. The roof is one row
- * (the sign, and on an older edition the way back beside it) as tall as the
- * cat of #118; the awning, the posts, the row of papers and the counter
+ * (the sign, and on an older edition the way back beside it, then the cat
+ * of #118 at its right end) as tall as the cat; the awning, the posts, the row of papers and the counter
  * fill the page's width. How many papers show is in `styles/papers.ts`. The
  * markup is `Newsstand.tsx`.
  */
@@ -79,6 +79,26 @@
     }
   }
 
+  /*
+   * The room the sign and the way back leave, the cat at its right end. It
+   * takes nothing from them (a basis of 0); `styles/papers.ts` leaves the cat
+   * out where the room is narrower than it and the roof's gap. That gap is
+   * the room's own (its margin takes the flex gap back), so a roof with no
+   * cat in it is not one gap short.
+   */
+  .Newsstand-cat {
+    container: newsstand-cat / inline-size;
+    flex: 1 1 0;
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+    margin-inline-start: calc(-1 * var(--space-3));
+
+    @media (min-width: 960px) {
+      margin-inline-start: calc(-1 * var(--space-5));
+    }
+  }
+
   .Newsstand-awning {
     display: block;
     width: 100%;
@@ -118,16 +138,19 @@
     vector-effect: non-scaling-stroke;
   }
 
+  /* At its left end, the room the Earlier pile (`BackIssues`) stands in. */
   .Newsstand-stand {
     display: flex;
     align-items: flex-end;
     gap: var(--space-2);
-    padding-inline: var(--space-1);
+    padding-inline: calc(var(--space-1) + var(--back-issues-phone-width) + var(--space-2))
+      var(--space-1);
     border-inline: var(--newsstand-post) solid var(--ink);
 
     @media (min-width: 960px) {
       gap: var(--space-3);
-      padding-inline: var(--space-2);
+      padding-inline: calc(var(--space-2) + var(--back-issues-width) + var(--space-3))
+        var(--space-2);
     }
   }
 
@@ -135,8 +158,11 @@
    * The row: newest at its right end. Its padding is the room a selected
    * paper rises, turns and throws its shadow in.
    */
+  /* Over the drawer's box, which reaches up beside the pile: the papers take the clicks. */
   .Newsstand-papers {
     container: papers / inline-size;
+    position: relative;
+    z-index: 1;
     flex: 1 1 0;
     display: flex;
     flex-direction: row-reverse;
@@ -155,5 +181,17 @@
     height: var(--newsstand-counter);
     border: var(--newsstand-line) solid var(--ink);
     background: var(--solid);
+  }
+
+  /*
+   * The pile and its drawer: the pile rises into the stand's left end, and
+   * the drawer opens under the counter. Closed, it takes no height.
+   */
+  .Newsstand-issues {
+    margin-top: calc(-1 * (var(--back-issues-phone-height) + var(--newsstand-counter)));
+
+    @media (min-width: 960px) {
+      margin-top: calc(-1 * (var(--back-issues-height) + var(--newsstand-counter)));
+    }
   }
 }

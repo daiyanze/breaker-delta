@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { EditionList, ReadQueries } from "@bd/contracts";
+import { type EditionList, EditionSlotSchema, type ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { lastRuns } from "../core/pages/newsstand.tsx";
 import { createSite } from "../core/site.ts";
@@ -20,7 +20,8 @@ const text = (s: string) => s.replaceAll("&quot;", '"').replaceAll("&amp;", "&")
 /** What one page's newsstand says, oldest paper first, as it stands. */
 function stand(page: string) {
   const at = page.indexOf('<section class="Newsstand"');
-  const part = at === -1 ? "" : page.slice(at, page.indexOf("</section>", at));
+  // The stand alone: the Back issues drawer after it has papers too.
+  const part = at === -1 ? "" : page.slice(at, page.indexOf('<div class="Newsstand-issues">', at));
   const papers = [...part.matchAll(/<a class="EditionPaper"([\s\S]*?)<\/a>/g)]
     .map(([, a = ""]) => ({
       href: /href="([^"]+)"/.exec(a)?.[1],
@@ -262,5 +263,219 @@ describe("papers are runs, not clock hours", () => {
     expect((await lastRuns(queries, 12)).map((r) => r.slot)).toEqual(runs);
     expect(asked).toEqual(["2026-11-19"]);
     expect(await lastRuns({ editionList: async () => null }, 12)).toEqual([]);
+  });
+});
+
+/** `q` with `edition` giving each slot its own time, in UTC, as `every`'s sites have. */
+function timed(q: ReadQueries): ReadQueries {
+  return {
+    ...q,
+    async edition(opts) {
+      const e = await q.edition(opts);
+      if (e === null) return null;
+      const iso = `${e.slot.slice(0, 4)}-${e.slot.slice(4, 6)}-${e.slot.slice(6, 8)}T${e.slot.slice(9, 11)}:${e.slot.slice(11, 13)}:00Z`;
+      return { ...e, startsAt: iso, label: iso.slice(11, 16) };
+    },
+  };
+}
+
+/** What a page's Earlier pile and Back issues drawer say. */
+function drawer(page: string) {
+  const at = page.indexOf('<details class="BackIssues"');
+  const part = at === -1 ? "" : page.slice(at, page.indexOf("</details>", at));
+  const places = [...part.matchAll(/<li class="BackIssues-place">(.*?)<\/li>/g)].map(
+    ([, p = ""]) => {
+      if (p.startsWith('<a class="EditionPaper"')) {
+        return {
+          kind: "printed",
+          href: /href="([^"]+)"/.exec(p)?.[1],
+          time: /EditionPaper-time">([^<]+)</.exec(p)?.[1],
+          current: p.includes("aria-current"),
+        };
+      }
+      const [, kind, time, text] =
+        /^<span class="BackIssues-(\w+)"><span class="BackIssues-time">([^<]+)<\/span> <span class="BackIssues-text">([^<]+)</.exec(
+          p,
+        ) ?? [];
+      return { kind, time, text };
+    },
+  );
+  return {
+    here: at !== -1,
+    open: part.startsWith('<details class="BackIssues" open'),
+    pile: {
+      text: [...part.matchAll(/class="BackIssues-(?:earlier|held)">([^<]+)</g)].map((m) => m[1]),
+      current: part.includes('<summary class="BackIssues-pile" aria-current="true">'),
+    },
+    days: [
+      ...part.matchAll(/<a class="Filters-item" href="([^"]+)"( aria-current="page")?>([^<]+)</g),
+    ].map(([, href, current, label]) => ({ href, label, current: current !== undefined })),
+    list: /<ol class="BackIssues-list" aria-label="([^"]+)"/.exec(part)?.[1],
+    places,
+  };
+}
+
+describe("the Back issues drawer (issue 117)", () => {
+  test("closed on the front page, on the day of the edition shown, its days the list's", async () => {
+    const d = drawer(await html(busy));
+    expect([d.here, d.open]).toEqual([true, false]);
+    expect(d.pile).toEqual({ text: ["Earlier", "7 days"], current: false });
+    expect(d.list).toBe("The editions of Nov 19");
+    const list = await busy.editionList();
+    expect(d.days.map((x) => x.label)).toEqual([
+      "Today",
+      "Wed 18",
+      "Tue 17",
+      "Mon 16",
+      "Sun 15",
+      "Sat 14",
+      "Fri 13",
+    ]);
+    expect(d.days.map((x) => x.href)).toEqual(
+      (list?.days ?? []).map((x) => `/?day=${x.day}#back-issues`),
+    );
+    expect(d.days.filter((x) => x.current).map((x) => x.label)).toEqual(["Today"]);
+  });
+
+  test("one place per slot of the day: printed a paper, missed empty, upcoming not yet", async () => {
+    const list = await busy.editionList();
+    const { places } = drawer(await html(busy));
+    expect(places.map((p) => p.time)).toEqual((list?.slots ?? []).map((s) => s.label));
+    const kinds = { printed: "printed", missed: "missed", upcoming: "later" } as const;
+    expect(places.map((p) => p.kind)).toEqual((list?.slots ?? []).map((s) => kinds[s.status]));
+    expect(places.find((p) => p.time === "03:00")).toEqual({
+      kind: "missed",
+      time: "03:00",
+      text: "not printed",
+    });
+    expect(places.find((p) => p.time === "15:00")).toEqual({
+      kind: "later",
+      time: "15:00",
+      text: "not yet",
+    });
+    expect(places.filter((p) => p.kind === "printed" && "current" in p && p.current)).toEqual([
+      { kind: "printed", href: `/edition/${LATEST}`, time: "14:00", current: true },
+    ]);
+  });
+
+  test("every status a slot can have is drawn: only a printed one is a paper", async () => {
+    const list = await busy.editionList();
+    if (list === null) throw new Error("busy has a list");
+    const statuses = EditionSlotSchema.shape.status.options;
+    const slot = list.slots[0];
+    if (slot === undefined) throw new Error("busy has a slot");
+    const slots = statuses.map((status, i) => ({
+      ...slot,
+      slot: `20261119T0${i}00`,
+      label: `0${i}:00`,
+      status,
+    }));
+    const page = await html({ ...busy, editionList: async () => ({ ...list, slots }) });
+    const want = { printed: "printed", missed: "missed", upcoming: "later" };
+    expect(Object.keys(want).sort()).toEqual([...statuses].sort());
+    expect(drawer(page).places.map((p) => p.kind)).toEqual(statuses.map((s) => want[s]));
+  });
+
+  test("a day in the URL opens the drawer on it; one not offered or with no list does not", async () => {
+    const open = drawer(await html(busy, "/?day=2026-11-19"));
+    expect([open.open, open.list]).toEqual([true, "The editions of Nov 19"]);
+    for (const day of ["2026-11-18", "2026-11-01", "nope", ""]) {
+      const d = drawer(await html(busy, `/?day=${day}`));
+      expect([day, d.open, d.list]).toEqual([day, false, "The editions of Nov 19"]);
+    }
+  });
+
+  test("on an edition's page the days link to that page, in its language", async () => {
+    const d = drawer(await html(busy, `/ja/edition/${OLDER}`));
+    expect(d.days[0]).toEqual({
+      href: `/ja/edition/${OLDER}?day=2026-11-19#back-issues`,
+      label: "今日",
+      current: true,
+    });
+    expect(d.days[1]?.label).toBe("18日（水）");
+    expect(d.pile.text).toEqual(["以前", "7日分"]);
+  });
+
+  test("any interval: a place per run of the day", async () => {
+    for (const [interval, count, last, places] of [
+      [30, 40, "2026-11-19T22:30:00Z", 40],
+      [180, 30, "2026-11-19T06:00:00Z", 3],
+      [1440, 30, "2026-11-19T00:00:00Z", 1],
+    ] as const) {
+      const d = drawer(await html(await every(interval, count, last)));
+      expect([interval, d.places.length]).toEqual([interval, places]);
+      expect(d.places.every((p) => p.kind === "printed")).toBe(true);
+    }
+  });
+
+  test("an older day by its URL, every 3 hours: its 8 runs", async () => {
+    const q = await every(180, 30, "2026-11-19T06:00:00Z");
+    const d = drawer(await html(q, "/?day=2026-11-18"));
+    expect([d.open, d.list, d.places.map((p) => p.time).join(" ")]).toEqual([
+      true,
+      "The editions of Nov 18",
+      "00:00 03:00 06:00 09:00 12:00 15:00 18:00 21:00",
+    ]);
+  });
+
+  test("the days offered are the list's (editionDays), and a day with no edition has none", async () => {
+    const { queries } = lists(60, 30, "2026-11-19T06:00:00Z");
+    const three = {
+      async editionList(opts?: { day?: string }) {
+        const list = await queries.editionList(opts);
+        if (list === null) return null;
+        const days = list.days.slice(0, 3).map((d, i) => ({ ...d, exists: i !== 1 }));
+        return days.some((d) => d.day === list.day) ? { ...list, days } : null;
+      },
+    };
+    const meta = await busy.siteMeta();
+    const q: ReadQueries = {
+      ...busy,
+      ...three,
+      siteMeta: async () => ({ ...meta, timeZone: "UTC", lastSlot: "20261119T0600" }),
+      edition: async (opts) => {
+        const e = await busy.edition();
+        if (e === null) throw new Error("busy has an edition");
+        return { ...e, slot: opts?.slot ?? "20261119T0600", startsAt: "2026-11-19T06:00:00Z" };
+      },
+    };
+    const d = drawer(await html(q));
+    // The pile counts the days the row offers, not the days the setting names.
+    expect(d.pile.text).toEqual(["Earlier", "2 days"]);
+    expect(d.days.map((x) => x.label)).toEqual(["Today", "Tue 17"]);
+    expect(drawer(await html(q, "/?day=2026-11-18")).open).toBe(false);
+    expect(drawer(await html(q, "/?day=2026-11-17")).open).toBe(true);
+  });
+
+  test("a young site, one day with an edition: the pile says one day, as its row has", async () => {
+    const d = drawer(await html(await every(60, 3, "2026-11-19T06:00:00Z")));
+    expect(d.days.map((x) => x.label)).toEqual(["Today"]);
+    expect(d.pile.text).toEqual(["Earlier", "1 day"]);
+  });
+
+  test("an edition not on the stand: the pile is selected, with its time, on its day", async () => {
+    const q = timed(await every(60, 40, "2026-11-19T06:00:00Z"));
+    const first = "20261117T1500";
+    const d = drawer(await html(q, `/edition/${first}`));
+    expect(d.pile).toEqual({ text: ["Earlier", "15:00"], current: true });
+    expect([d.open, d.list]).toEqual([false, "The editions of Nov 17"]);
+    expect(d.places.filter((p) => "current" in p && p.current).map((p) => p.time)).toEqual([
+      "15:00",
+    ]);
+  });
+
+  test("it reads no list the stand has read: on / one per day, on an older day's page one more", async () => {
+    const { queries, asked } = lists(60, 60, "2026-11-19T06:00:00Z");
+    const meta = await busy.siteMeta();
+    const q: ReadQueries = {
+      ...timed(await every(60, 60, "2026-11-19T06:00:00Z")),
+      ...queries,
+      siteMeta: async () => ({ ...meta, timeZone: "UTC", lastSlot: "20261119T0600" }),
+    };
+    await html(q);
+    expect(asked).toEqual(["2026-11-19", "2026-11-18"]);
+    asked.length = 0;
+    await html(q, "/edition/20261117T0600");
+    expect(asked).toEqual(["2026-11-19", "2026-11-18", "2026-11-17"]);
   });
 });

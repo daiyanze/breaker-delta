@@ -5,7 +5,8 @@
 The first thing on the front page (#116): a newsstand to switch between the
 latest editions. A sign with the title of the edition the page shows, a
 striped awning, a row of `EditionPaper`s (one per run, newest on the right),
-the next edition (`NextEdition`) and a counter.
+the next edition (`NextEdition`), a counter, and Delta the cat on the roof
+(`NewsstandCat`).
 
 ## Design
 
@@ -30,10 +31,21 @@ the next edition (`NextEdition`) and a counter.
   own.
 - The other sizes are `NEWSSTAND` (`--newsstand-*`) in
   `src/tokens/supplement.ts`; `NEWSSTAND_PAPERS` (12) is the README's count.
-- The cat (#118) and the Earlier pile with its drawer (#117) are not here.
-  The roof is as tall as the cat and free at its right end; the pile is the
-  first child of `.Newsstand-stand`, before the papers, which then show
-  fewer.
+- The Earlier pile and its drawer are `BackIssues` (#117), after the
+  counter. The stand keeps the pile's room at its left end (its padding),
+  and `.Newsstand-issues` pulls the pile up into it by the pile's and the
+  counter's height, so closed it takes no height and open it opens under
+  the counter. The papers lie over the drawer's box (`z-index`), so they
+  take their clicks. The pile's room makes the row shorter: fewer papers
+  show at a width than in #116 (11 at 1280, 7 at 960, 2 at 375 and 320).
+- The cat (#118) is `NewsstandCat`, at the roof's right end in
+  `.Newsstand-cat`: the room the sign and the way back leave (a flex basis
+  of 0, so it takes nothing from them; its margin takes the roof's gap
+  back). Where that room is narrower than the cat and the gap, the cat is
+  left out (`styles/papers.ts`), so the sign stays on one line and nothing
+  overlaps. The roof is as tall as the cat. The papers and the Earlier pile
+  do not change with it: they are below the awning, and the cat is cut off
+  at the roof line.
 
 ## Props
 
@@ -44,11 +56,13 @@ the next edition (`NextEdition`) and a counter.
 - `papers`: `EditionPaper` props, newest first, at most
   `NEWSSTAND_PAPERS`; the one shown has `current`.
 - `next`: `NextEdition` props.
+- `earlier`: `BackIssues` props, the pile and its drawer.
 
 ## States
 
 - `default`: board 01's twelve papers, the latest selected.
 - `older`: an older edition selected, with the way back.
+- `drawer`: the Earlier pile opened, the drawer under the counter.
 - `few`: a young site with three runs, three hours apart.
 - `zh`, `ja`: each language's text with the way back; the sign is upright.
 
