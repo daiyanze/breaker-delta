@@ -14,6 +14,6 @@ import { parseFeed } from "../parse.ts";
 export const bluesky: Adapter = {
   groupId: "bluesky",
   format: "xml",
-  urls: (group) => group.members ?? [],
+  urls: (group) => (group.members ?? []).map((m) => m.url),
   parse: (body) => parseFeed(body, { titleFallback: "description" }),
 };

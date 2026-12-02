@@ -4,7 +4,8 @@
  * Cloudflare (`SiteCacheEntrypoint` in `src/cloudflare/worker.ts`).
  *
  * Placeholder: the site caches nothing yet, so there is nothing to drop and
- * `purged` is 0. When pages are cached (M3), this drops the front page and
+ * `purged` is 0. When pages are cached (M3), this drops the front page, the
+ * edition pages (`/edition/<slot>`, #116: each holds the newsstand) and
  * the pages of `topicIds`. It never writes the content database: the site
  * only reads (invariant 7), and it has no database binding to write to.
  */

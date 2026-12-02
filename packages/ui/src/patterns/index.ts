@@ -2,6 +2,12 @@
  * `@bd/ui/patterns` (ADR 0020, section 3): the Tide Paper parts, one folder
  * per `design/system/components/<Name>`.
  */
+export {
+  BACK_ISSUES_ID,
+  type BackIssue,
+  BackIssues,
+  type BackIssuesProps,
+} from "./BackIssues/BackIssues.tsx";
 export { Band, type BandProps } from "./Band/Band.tsx";
 export {
   AD_VARIANTS,
@@ -24,6 +30,7 @@ export {
   MAX_LAYERS as ECHO_STACK_MAX_LAYERS,
   MIN_LAYERS as ECHO_STACK_MIN_LAYERS,
 } from "./EchoStack/EchoStack.tsx";
+export { EditionPaper, type EditionPaperProps } from "./EditionPaper/EditionPaper.tsx";
 export { FadingNotices, type FadingNoticesProps } from "./FadingNotices/FadingNotices.tsx";
 export {
   Footer,
@@ -57,6 +64,11 @@ export {
   type MascotProps,
 } from "./Mascot/Mascot.tsx";
 export { Masthead, type MastheadLink, type MastheadProps } from "./Masthead/Masthead.tsx";
+export { Newsstand, type NewsstandProps } from "./Newsstand/Newsstand.tsx";
+export {
+  default as NextEdition,
+  type NextEditionProps,
+} from "./NextEdition/NextEdition.island.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
 export { RecordHero, type RecordHeroProps } from "./RecordHero/RecordHero.tsx";
 export {

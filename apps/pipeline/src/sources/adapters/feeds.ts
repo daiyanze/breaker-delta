@@ -14,7 +14,7 @@ function feedGroup(groupId: string): Adapter {
   return {
     groupId,
     format: "xml",
-    urls: (group) => group.members ?? [],
+    urls: (group) => (group.members ?? []).map((m) => m.url),
     parse: (body) => parseFeed(body),
   };
 }

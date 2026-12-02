@@ -9,11 +9,13 @@
  * overrides it either way.
  */
 import {
+  BACK_ISSUES,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
   CONTROL,
   ECHO_STACK,
+  EDITION_PAPER,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -26,6 +28,8 @@ import {
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
+  NEWSSTAND,
+  NEWSSTAND_CAT,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -55,12 +59,14 @@ import {
 
 export { FONT_FILES, type FontFile, fontFaceCss } from "./fonts.ts";
 export {
+  BACK_ISSUES,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
   CLIPPINGS_SCREEN,
   CONTROL,
   ECHO_STACK,
+  EDITION_PAPER,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -75,6 +81,9 @@ export {
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
+  NEWSSTAND,
+  NEWSSTAND_CAT,
+  NEWSSTAND_PAPERS,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -209,6 +218,16 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(EDITION_PAPER)) {
+    out.push(decl(`edition-paper-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(NEWSSTAND)) out.push(decl(`newsstand-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(NEWSSTAND_CAT)) {
+    if (typeof v === "string") out.push(decl(`newsstand-cat-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(BACK_ISSUES)) {
+    out.push(decl(`back-issues-${kebab(name)}`, v));
+  }
   return out.join("");
 }
 

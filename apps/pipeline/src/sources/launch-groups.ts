@@ -1,5 +1,6 @@
 /**
- * Launch source list (M0-07). One entry per fetch group.
+ * Launch source list (M0-07). One entry per fetch group: what a scan needs,
+ * and the category, descriptions and member names the site shows (#324).
  *
  * A fetch group is the unit of "independent source": a wave needs echoes from
  * at least `waveThreshold` different groups. A bundle group (`countsAsOne`)
@@ -11,7 +12,15 @@
  * for launch, `google_news` despite intermittent 503s from Workers.
  */
 
+import type { Language, SourceCategory } from "@bd/contracts";
+
 export type SourceTier = "first_hand" | "relaying";
+
+/** One feed of a bundle group: the name the site shows, beside the URL a scan fetches. */
+export interface SourceMember {
+  name: string;
+  url: string;
+}
 
 export interface LaunchGroup {
   id: string;
@@ -24,42 +33,64 @@ export interface LaunchGroup {
   minIntervalMinutes: number;
   /** One representative URL, used by the reachability probe. */
   probeUrl: string;
-  /** Feed URLs of a bundle group. */
-  members?: readonly string[];
+  /** The feeds of a bundle group. A group without them has one member, itself. */
+  members?: readonly SourceMember[];
 }
 
-export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
+/** What a scan needs, and the facts the site shows (ADR 0021, section 1). */
+export interface ListedGroup extends LaunchGroup {
+  category: SourceCategory;
+  /** A number in it is the group's member count (`launch-groups.test.ts`). */
+  description: Readonly<Record<Language, string>>;
+}
+
+export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   {
     id: "official_blogs",
     name: "Official blogs",
     tier: "first_hand",
+    category: "lab_blog",
+    description: {
+      en: "17 feeds from labs and engineering teams, counted as one",
+      zh: "17 个实验室与工程团队的订阅源，算作一个来源",
+      ja: "研究所と開発チームの 17 フィード、一つの情報源として数える",
+    },
     countsAsOne: true,
     minIntervalMinutes: 0,
     probeUrl: "https://openai.com/news/rss.xml",
     members: [
-      "https://openai.com/news/rss.xml",
-      "https://deepmind.google/blog/rss.xml",
-      "https://research.google/blog/rss/",
-      "https://huggingface.co/blog/feed.xml",
-      "https://mistral.ai/news/rss",
-      "https://blogs.nvidia.com/feed/",
-      "https://aws.amazon.com/blogs/machine-learning/feed/",
-      "https://github.blog/ai-and-ml/feed/",
-      "https://www.microsoft.com/en-us/research/feed/",
-      "https://bair.berkeley.edu/blog/feed.xml",
-      "https://blog.langchain.com/rss.xml",
-      "https://blog.google/rss/",
-      "https://ollama.com/blog/rss.xml",
-      "https://www.databricks.com/feed",
-      "https://blog.cloudflare.com/rss/",
-      "https://github.blog/changelog/feed/",
-      "https://blog.mozilla.org/en/feed/",
+      { name: "OpenAI news", url: "https://openai.com/news/rss.xml" },
+      { name: "Google DeepMind blog", url: "https://deepmind.google/blog/rss.xml" },
+      { name: "Google Research blog", url: "https://research.google/blog/rss/" },
+      { name: "Hugging Face blog", url: "https://huggingface.co/blog/feed.xml" },
+      { name: "Mistral AI news", url: "https://mistral.ai/news/rss" },
+      { name: "NVIDIA blog", url: "https://blogs.nvidia.com/feed/" },
+      {
+        name: "AWS machine learning blog",
+        url: "https://aws.amazon.com/blogs/machine-learning/feed/",
+      },
+      { name: "GitHub blog, AI and ML", url: "https://github.blog/ai-and-ml/feed/" },
+      { name: "Microsoft Research", url: "https://www.microsoft.com/en-us/research/feed/" },
+      { name: "BAIR blog", url: "https://bair.berkeley.edu/blog/feed.xml" },
+      { name: "LangChain blog", url: "https://blog.langchain.com/rss.xml" },
+      { name: "The Keyword", url: "https://blog.google/rss/" },
+      { name: "Ollama blog", url: "https://ollama.com/blog/rss.xml" },
+      { name: "Databricks blog", url: "https://www.databricks.com/feed" },
+      { name: "Cloudflare blog", url: "https://blog.cloudflare.com/rss/" },
+      { name: "GitHub changelog", url: "https://github.blog/changelog/feed/" },
+      { name: "Mozilla blog", url: "https://blog.mozilla.org/en/feed/" },
     ],
   },
   {
     id: "github",
     name: "GitHub breakout repositories",
     tier: "first_hand",
+    category: "code_host",
+    description: {
+      en: "Repositories gaining stars fast",
+      zh: "星标快速上涨的仓库",
+      ja: "スターが急増しているリポジトリ",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://api.github.com/search/repositories?q=stars:%3E500&sort=updated&per_page=1",
@@ -68,18 +99,33 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "hackernews",
     name: "Hacker News front page and Show HN",
     tier: "first_hand",
+    category: "forum",
+    description: {
+      en: "Front page and Show HN, counted as one",
+      zh: "首页与 Show HN，算作一个来源",
+      ja: "トップページと Show HN、一つの情報源として数える",
+    },
     countsAsOne: true,
     minIntervalMinutes: 0,
     probeUrl: "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=1",
     members: [
-      "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30",
-      "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=30",
+      {
+        name: "Front page",
+        url: "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30",
+      },
+      { name: "Show HN", url: "https://hn.algolia.com/api/v1/search?tags=show_hn&hitsPerPage=30" },
     ],
   },
   {
     id: "huggingface",
     name: "Hugging Face trending models",
     tier: "first_hand",
+    category: "model_hub",
+    description: {
+      en: "Models on the trending list",
+      zh: "趋势榜上的模型",
+      ja: "トレンド入りしたモデル",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit=1",
@@ -88,6 +134,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "hf_spaces",
     name: "Hugging Face trending Spaces",
     tier: "first_hand",
+    category: "model_hub",
+    description: {
+      en: "Spaces on the trending list",
+      zh: "趋势榜上的 Spaces",
+      ja: "トレンド入りした Spaces",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://huggingface.co/api/spaces?sort=trendingScore&direction=-1&limit=1",
@@ -96,6 +148,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "openrouter",
     name: "OpenRouter new models",
     tier: "first_hand",
+    category: "model_hub",
+    description: {
+      en: "Models newly listed",
+      zh: "新上架的模型",
+      ja: "新しく掲載されたモデル",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://openrouter.ai/api/v1/models",
@@ -104,6 +162,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "arxiv",
     name: "arXiv cs.AI, cs.CL, cs.LG",
     tier: "first_hand",
+    category: "papers",
+    description: {
+      en: "Newest submissions in cs.AI, cs.CL and cs.LG",
+      zh: "cs.AI、cs.CL、cs.LG 的最新投稿",
+      ja: "cs.AI、cs.CL、cs.LG の新着論文",
+    },
     countsAsOne: false,
     minIntervalMinutes: 1440,
     probeUrl: "https://export.arxiv.org/api/query?search_query=cat:cs.AI&max_results=1",
@@ -112,6 +176,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "daily_papers",
     name: "Hugging Face Daily Papers",
     tier: "first_hand",
+    category: "papers",
+    description: {
+      en: "The day's featured papers",
+      zh: "当日精选论文",
+      ja: "その日の注目論文",
+    },
     countsAsOne: false,
     minIntervalMinutes: 1440,
     probeUrl: "https://huggingface.co/api/daily_papers?limit=1",
@@ -120,6 +190,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "producthunt",
     name: "Product Hunt public feed",
     tier: "first_hand",
+    category: "launches",
+    description: {
+      en: "Newly launched products",
+      zh: "新发布的产品",
+      ja: "新しく公開されたプロダクト",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://www.producthunt.com/feed",
@@ -128,19 +204,31 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "gh_releases",
     name: "GitHub releases watch list",
     tier: "first_hand",
+    category: "code_host",
+    description: {
+      en: "Releases of 3 watched repositories, counted as one",
+      zh: "3 个关注仓库的版本发布，算作一个来源",
+      ja: "注目する 3 リポジトリのリリース、一つの情報源として数える",
+    },
     countsAsOne: true,
     minIntervalMinutes: 0,
     probeUrl: "https://github.com/ggml-org/llama.cpp/releases.atom",
     members: [
-      "https://github.com/ggml-org/llama.cpp/releases.atom",
-      "https://github.com/vllm-project/vllm/releases.atom",
-      "https://github.com/anthropics/claude-code/releases.atom",
+      { name: "llama.cpp", url: "https://github.com/ggml-org/llama.cpp/releases.atom" },
+      { name: "vLLM", url: "https://github.com/vllm-project/vllm/releases.atom" },
+      { name: "Claude Code", url: "https://github.com/anthropics/claude-code/releases.atom" },
     ],
   },
   {
     id: "federal_register",
     name: "US Federal Register",
     tier: "first_hand",
+    category: "government",
+    description: {
+      en: "Newest documents that mention artificial intelligence",
+      zh: "提及人工智能的最新文件",
+      ja: "人工知能に言及する最新の文書",
+    },
     countsAsOne: false,
     minIntervalMinutes: 1440,
     probeUrl: "https://www.federalregister.gov/api/v1/documents.json?per_page=1",
@@ -149,49 +237,76 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "bluesky",
     name: "Bluesky key accounts",
     tier: "first_hand",
+    category: "key_accounts",
+    description: {
+      en: "7 accounts",
+      zh: "7 个账号",
+      ja: "7 アカウント",
+    },
     countsAsOne: true,
     minIntervalMinutes: 0,
     probeUrl: "https://bsky.app/profile/simonwillison.net/rss",
     members: [
-      "https://bsky.app/profile/simonwillison.net/rss",
-      "https://bsky.app/profile/karpathy.bsky.social/rss",
-      "https://bsky.app/profile/gdb.bsky.social/rss",
-      "https://bsky.app/profile/techcrunch.com/rss",
-      "https://bsky.app/profile/theverge.com/rss",
-      "https://bsky.app/profile/wired.com/rss",
-      "https://bsky.app/profile/arstechnica.com/rss",
+      { name: "simonwillison.net", url: "https://bsky.app/profile/simonwillison.net/rss" },
+      { name: "karpathy.bsky.social", url: "https://bsky.app/profile/karpathy.bsky.social/rss" },
+      { name: "gdb.bsky.social", url: "https://bsky.app/profile/gdb.bsky.social/rss" },
+      { name: "techcrunch.com", url: "https://bsky.app/profile/techcrunch.com/rss" },
+      { name: "theverge.com", url: "https://bsky.app/profile/theverge.com/rss" },
+      { name: "wired.com", url: "https://bsky.app/profile/wired.com/rss" },
+      { name: "arstechnica.com", url: "https://bsky.app/profile/arstechnica.com/rss" },
     ],
   },
   {
     id: "tech_media",
     name: "Tech media and independent authors",
     tier: "relaying",
+    category: "press",
+    description: {
+      en: "16 outlets, counted as one",
+      zh: "16 家媒体，算作一个来源",
+      ja: "16 媒体、一つの情報源として数える",
+    },
     countsAsOne: true,
     minIntervalMinutes: 0,
     probeUrl: "https://techcrunch.com/category/artificial-intelligence/feed/",
     members: [
-      "https://techcrunch.com/category/artificial-intelligence/feed/",
-      "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
-      "https://arstechnica.com/ai/feed/",
-      "https://www.technologyreview.com/topic/artificial-intelligence/feed",
-      "https://the-decoder.com/feed/",
-      "https://simonwillison.net/atom/everything/",
-      "https://importai.substack.com/feed",
-      "https://www.latent.space/feed",
-      "https://www.interconnects.ai/feed",
-      "https://magazine.sebastianraschka.com/feed",
-      "https://www.dwarkesh.com/feed",
-      "https://semianalysis.substack.com/feed",
-      "https://www.oneusefulthing.org/feed",
-      "https://www.platformer.news/feed",
-      "https://www.ycombinator.com/blog/feed",
-      "https://www.lesswrong.com/feed.xml",
+      {
+        name: "TechCrunch, AI",
+        url: "https://techcrunch.com/category/artificial-intelligence/feed/",
+      },
+      {
+        name: "The Verge, AI",
+        url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      },
+      { name: "Ars Technica, AI", url: "https://arstechnica.com/ai/feed/" },
+      {
+        name: "MIT Technology Review, AI",
+        url: "https://www.technologyreview.com/topic/artificial-intelligence/feed",
+      },
+      { name: "The Decoder", url: "https://the-decoder.com/feed/" },
+      { name: "Simon Willison's Weblog", url: "https://simonwillison.net/atom/everything/" },
+      { name: "Import AI", url: "https://importai.substack.com/feed" },
+      { name: "Latent Space", url: "https://www.latent.space/feed" },
+      { name: "Interconnects", url: "https://www.interconnects.ai/feed" },
+      { name: "Sebastian Raschka's magazine", url: "https://magazine.sebastianraschka.com/feed" },
+      { name: "Dwarkesh", url: "https://www.dwarkesh.com/feed" },
+      { name: "SemiAnalysis", url: "https://semianalysis.substack.com/feed" },
+      { name: "One Useful Thing", url: "https://www.oneusefulthing.org/feed" },
+      { name: "Platformer", url: "https://www.platformer.news/feed" },
+      { name: "Y Combinator blog", url: "https://www.ycombinator.com/blog/feed" },
+      { name: "LessWrong", url: "https://www.lesswrong.com/feed.xml" },
     ],
   },
   {
     id: "devto",
     name: "DEV.to top posts",
     tier: "relaying",
+    category: "forum",
+    description: {
+      en: "Top posts of the day",
+      zh: "当日热门文章",
+      ja: "その日の人気記事",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://dev.to/api/articles?top=1&per_page=1",
@@ -200,6 +315,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "lobsters",
     name: "Lobsters hottest",
     tier: "relaying",
+    category: "forum",
+    description: {
+      en: "Hottest stories",
+      zh: "最热门的帖子",
+      ja: "人気の投稿",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://lobste.rs/hottest.json",
@@ -208,6 +329,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "stackexchange",
     name: "Stack Exchange hot questions",
     tier: "relaying",
+    category: "forum",
+    description: {
+      en: "Hot questions across the network",
+      zh: "全站热门问题",
+      ja: "ネットワーク全体の人気の質問",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://stackexchange.com/feeds/questions",
@@ -216,6 +343,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "mastodon",
     name: "Mastodon trending links",
     tier: "relaying",
+    category: "forum",
+    description: {
+      en: "Links trending on mastodon.social",
+      zh: "mastodon.social 上的热门链接",
+      ja: "mastodon.social で話題のリンク",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://mastodon.social/api/v1/trends/links?limit=1",
@@ -224,6 +357,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "wikipedia",
     name: "Wikipedia most read",
     tier: "relaying",
+    category: "reference",
+    description: {
+      en: "The previous day's most read articles on English Wikipedia",
+      zh: "英文维基百科前一天阅读最多的条目",
+      ja: "英語版ウィキペディアで前日に最も読まれた記事",
+    },
     countsAsOne: false,
     minIntervalMinutes: 1440,
     probeUrl:
@@ -233,6 +372,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "app_store",
     name: "App Store charts",
     tier: "relaying",
+    category: "charts",
+    description: {
+      en: "Top free apps in the United States",
+      zh: "美国区免费应用排行榜",
+      ja: "米国の無料アプリランキング",
+    },
     countsAsOne: false,
     minIntervalMinutes: 1440,
     probeUrl: "https://rss.marketingtools.apple.com/api/v2/us/apps/top-free/10/apps.json",
@@ -241,6 +386,12 @@ export const LAUNCH_GROUPS: readonly LaunchGroup[] = [
     id: "google_news",
     name: "Google News, tech and AI topics",
     tier: "relaying",
+    category: "search",
+    description: {
+      en: "A news search for AI",
+      zh: "以“AI”搜索到的新闻",
+      ja: "「AI」のニュース検索",
+    },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://news.google.com/rss/search?q=AI&hl=en-US&gl=US&ceid=US:en",
