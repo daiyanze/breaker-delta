@@ -47,10 +47,12 @@ describe("no control is shorter than 44px (issue 112)", () => {
     expect(found.filter((c) => c in TEXT_LINKS)).toEqual(Object.keys(TEXT_LINKS).sort());
     const classes = found.filter((c) => !(c in TEXT_LINKS));
     expect(classes).toEqual([
+      "BackIssues-pile",
       "Band-link",
       "Button",
       "ClassifiedAd",
       "Clipping",
+      "EditionPaper",
       "FadingNotices-flat",
       "Filters-item",
       "Footer-field",
@@ -64,6 +66,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Masthead-home",
       "Masthead-item",
       "Masthead-link",
+      "Newsstand-back",
       "ThemeSwitch",
       "TideTable-link",
       "TopicHeader-home",

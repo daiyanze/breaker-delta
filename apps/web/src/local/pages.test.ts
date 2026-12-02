@@ -25,7 +25,7 @@ describe("every page uses the band", () => {
     fresh: await front(createFixtureReadQueries("fresh")),
   });
 
-  test("all page content sits in bands inside the page width", async () => {
+  test("all page content sits in bands inside the page width, after the newsstand, issue 116", async () => {
     for (const [name, html] of Object.entries(await pages())) {
       const body = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
       const outside = body
@@ -34,7 +34,7 @@ describe("every page uses the band", () => {
           "",
         )
         .replace(
-          /^<main class="page">(?:<section class="Band"[\s\S]*?<\/section>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="Band"[\s\S]*?<\/section>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -625,9 +625,10 @@ describe("model text renders as text", () => {
     expect(html).not.toContain("<img");
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     // The site's own links: topics, the changes that went flat (#122), the
-    // track record (#123), and the echoes and the site's own ad (#124).
+    // track record (#123), the echoes and the site's own ad (#124), and the
+    // newsstand's editions (#116) and the Back issues drawer's days (#117).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|https:\/\/|\/changes\?type=went_flat"|\/record"|\/echoes"|\/about#own")/,
+      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/record"|\/echoes"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");

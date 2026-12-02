@@ -1,9 +1,8 @@
 name: screens-nightly
 
-# The screenshot check on every component in every language: a change's own
-# run (`screenshots` in ci.yml) takes zh and ja only for the components
-# listed in LANGUAGE_DEPENDENT (apps/web/scripts/shots.ts). A component whose
-# zh or ja shot differs from the English baseline fails here by name.
+# What a change's own run (screens.yml) leaves out: that the components not in
+# LANGUAGE_DEPENDENT (apps/web/scripts/sheets.ts) look the same in every
+# language, and that the check still sees a UI broken on purpose.
 on:
   schedule:
     - cron: "23 17 * * *"
@@ -20,11 +19,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
       - uses: ./.github/actions/screens-setup
-      - run: bun run ui:screens --all-languages
-      - name: Upload the shots
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ui-screens
-          path: .ui-screens/
-          include-hidden-files: true
+      - run: bun run ui:screens --languages
+      - run: bun apps/web/scripts/screens-selftest.ts

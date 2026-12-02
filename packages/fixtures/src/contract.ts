@@ -46,6 +46,25 @@ const EditionWithSea = EditionSchema.refine((e) => e.seaState === seaStateFor(e.
   path: ["seaState"],
 });
 
+/** The calendar day of an instant in `timeZone`; Swedish writes a date as the contracts do. */
+const dayIn = (at: string, timeZone: string) =>
+  new Date(at).toLocaleDateString("sv-SE", { timeZone });
+
+/**
+ * The latest edition's day (null with no edition) is not before every day the
+ * list offers: the limit `ReadQueries.edition` states. A day after them all
+ * passes: a run dated ahead of the site's today is not older.
+ */
+const NotOlderThanOffered = {
+  parse(value: unknown): unknown {
+    const { day, days } = value as { day: string | null; days: string[] };
+    if (day !== null && days.every((offered) => day < offered)) {
+      throw new Error(`edition() is of ${day}: older than the days editionList() offers`);
+    }
+    return value;
+  },
+};
+
 export interface ContractCheck {
   name: string;
   schema: { parse(value: unknown): unknown };
@@ -54,6 +73,8 @@ export interface ContractCheck {
 
 /** Which keys to ask for. A real implementation passes keys it knows exist. */
 export interface ReadProbes {
+  /** The `editionDays` setting the query layer reads: the days a list names. */
+  editionDays: number;
   slots: string[];
   days: string[];
   slugs: string[];
@@ -63,10 +84,27 @@ export interface ReadProbes {
 }
 
 export function readContractChecks(q: ReadQueries, probes: ReadProbes): ContractCheck[] {
+  const EditionListOfSetting = EditionListSchema.refine(
+    (list) => list.days.length === probes.editionDays,
+    { message: "the number of days is not the editionDays setting", path: ["days"] },
+  );
   const checks: ContractCheck[] = [
     { name: "siteMeta()", schema: SiteMetaSchema, run: () => q.siteMeta() },
     { name: "edition()", schema: EditionWithSea.nullable(), run: () => q.edition() },
-    { name: "editionList()", schema: EditionListSchema.nullable(), run: () => q.editionList() },
+    { name: "editionList()", schema: EditionListOfSetting.nullable(), run: () => q.editionList() },
+    {
+      name: "edition() is not older than the offered days",
+      schema: NotOlderThanOffered,
+      async run() {
+        const latest = await q.edition();
+        const list = await q.editionList();
+        const { timeZone } = await q.siteMeta();
+        return {
+          day: latest === null ? null : dayIn(latest.startsAt, timeZone),
+          days: list?.days.map((d) => d.day) ?? [],
+        };
+      },
+    },
     { name: "changes()", schema: ChangesSchema, run: () => q.changes() },
     {
       name: "changes(went_flat)",
@@ -89,7 +127,7 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
   for (const day of probes.days) {
     checks.push({
       name: `editionList(${day})`,
-      schema: EditionListSchema,
+      schema: EditionListOfSetting,
       run: () => q.editionList({ day }),
     });
   }
@@ -140,6 +178,7 @@ export function fixtureProbes(name: FixtureSetName): ReadProbes {
     return ShareCardKeySchema.parse(raw);
   });
   return {
+    editionDays: set.deskSettings.current.editionDays,
     slots: Object.keys(set.editions),
     days: Object.keys(set.editionLists),
     slugs: Object.keys(set.topics),

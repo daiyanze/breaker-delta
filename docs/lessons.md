@@ -4,6 +4,24 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L35 Measure an index on the data that makes it work hardest
+
+- **Date:** 2026-12-01. **Status:** active.
+- **What happened:** #315 (issue #57) added an index on `scan_results
+  (group_id, slot)` and measured it on scans with some misses, where the last
+  missed scan is found at once (0.7 ms). For a source that never missed, the
+  common case, the query walked all of its scans: 42 ms in the review, 0.4 ms
+  with `ok` in the index. The independent review found it
+  ([comment](https://github.com/daiyanze/breaker-delta/pull/315#issuecomment-7300015755)).
+- **Rule:** Before adding an index, list the columns the query filters on and
+  time it on data where each filter matches nothing, everything and one row
+  in many, not on one generated mix. Migrations only add, so do it before
+  the merge.
+- **Scope:** `packages/db/migrations`, `packages/db/src/schema.ts` and the
+  queries that use the index.
+- **Evidence:** round 1 of the review on #315; fixed in the same PR
+  (`2b83473`).
+
 ## L34 Open every baseline that is new or moved before committing it
 
 - **Date:** 2026-11-30. **Status:** active.
@@ -59,7 +77,11 @@ Each rule applies only within its scope.
   be the tier's at every width). Written down and repeated, so it is the
   next to enforce: a check that every state a `SPEC.md` names exists in the
   states file would have caught the second.
-- **Evidence:** the reviews on #293, #305, #311 and #312.
+- **Again:** 2026-12-01, not blocking, in #314 (issue #146): its `SPEC.md` and
+  description said a replaced drawing changes only `delta.tsx` or
+  `breaker.tsx`; the review changed one point and a test failed
+  ([comment](https://github.com/daiyanze/breaker-delta/pull/314#issuecomment-7299597381)).
+- **Evidence:** the reviews on #293, #305, #311, #312 and #314.
 
 ## L31 A design value is a token, not a literal in a component's CSS
 
@@ -205,7 +227,14 @@ Each rule applies only within its scope.
   the test for that exact case, or remove the claim.
 - **Scope:** header comments of `apps/pipeline/src/core` steps and
   `packages/core` rules, and PR descriptions.
-- **Evidence:** review rounds 1 and 2 on #238; fixed in ff46719.
+- **Again:** 2026-12-01, not blocking, in #315 (issue #57): a comment said no
+  part of drizzle the query layer uses writes, and the tests sent writes
+  through `run` and `batch` only. The review emptied a table through
+  `values`
+  ([comment](https://github.com/daiyanze/breaker-delta/pull/315#issuecomment-7300015755)).
+  Now a test sends 16 texts through every method (`apps/web/test/queries.test.ts`).
+- **Evidence:** review rounds 1 and 2 on #238, fixed in ff46719; round 1 on
+  #315, fixed in `d7ab032`.
 
 ## L26 Before writing a field an invariant names, find the step the invariant ties it to
 

@@ -43,7 +43,9 @@ bun run local        # run locally, no cloud account
 - `packages/core` - pure functions. No IO, no clock (time is a parameter), no
   imports except `@bd/contracts`.
 - `packages/db` - schema + migrations, and `drizzleOver` (drizzle on the
-  Database port). Same schema for D1 and local SQLite.
+  Database port). Same schema for D1 and local SQLite. The port's adapters
+  are `@bd/db/bun` (bun:sqlite, and the read-only handle for the local site)
+  and `@bd/db/d1`, each for its own runtime's adapters only (ADR 0021).
 - `packages/fixtures` - fixture data and query layer behind the read
   contracts, plus the contract checks every query layer passes (ADR 0017).
 - `packages/judge` - provider chain over OpenAI-compatible HTTP. No tools.
@@ -127,7 +129,7 @@ repeats, move its rule up this table (`docs/development.md`, "Lessons").
 | UI from Tide Paper tokens and components (ADR 0020, section 12) | `scripts/check-ui.ts`: no literal colour, size or font name in `apps/web/src` or in `packages/ui/src` outside `tokens` (a listed breakpoint in a query excepted); `document` or `window` only in a `*.island.tsx`; `dangerouslySetInnerHTML` only in `Document`; an island imports no island and only types from `@bd/contracts`; no `.css` file, `style=`, `<style>` or class rule in `apps/*`; the JSX pragma; exceptions listed in the script with a reason each | check |
 | Component specs (#259) | `scripts/check-ui.ts`: every component folder has `<Name>.states.tsx` and a `SPEC.md` with the sections of `packages/ui/SPEC.md` and a design file that exists | check |
 | `/_catalog` is local only (ADR 0020, section 12) | the `apps/web/src/cloudflare` rule in `check-deps` keeps `@bd/ui/catalog` out of the Worker; `apps/web/src/cloudflare/worker.test.ts` gets 404 | check, test |
-| A UI change shows in screenshots (#258) | `bun run ui:screens` against `apps/web/screenshots/linux`: the `screenshots` job in `ci.yml` (skipped when `needsShots` says a change cannot reach a shot), not `check`; every language nightly: `screens-nightly.yml` | CI |
+| A UI change shows in screenshots (#258) | `bun run ui:screens` compares every state with the base commit's: the `screenshots` job in `screens.yml` (not on drafts; skipped when no input of a picture changed), not `check`. A component the change does not touch fails it, unless the owner adds the label `ui-change-ok`; an agent never adds it. Nightly: `screens-nightly.yml` breaks the UI on purpose and checks every language | CI |
 | 1. Code decides | model result schemas have no wave, height or rank fields (`packages/contracts/src/model.ts`); core's imports, package and relative (`check-deps`); no IO or clock in core: review checklist 13 | types, check, review |
 | 2. Sources are referenced | model schemas cite echo IDs only (`model.ts`); storing and rendering: review checklist 3 | types, review |
 | 3. Independent sources per fetch group | `packages/core` tests | test |

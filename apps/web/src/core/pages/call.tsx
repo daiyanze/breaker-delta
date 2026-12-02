@@ -32,7 +32,7 @@ export function currentVerdict(prediction: Pick<Prediction, "verdicts">) {
 
 type State = Pick<TicketStubProps, "stamp" | "progress" | "note">;
 
-/** Where the test stands at `now`, the latest edition's start; null before the first edition. */
+/** Where the test stands at `now`, the latest edition's start; null when there is none. */
 function state(
   prediction: Prediction,
   now: string | null,

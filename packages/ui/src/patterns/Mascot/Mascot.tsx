@@ -3,7 +3,7 @@
  * The two mascots (#146, `design/system/components/Mascot`, board 33):
  * Delta the cat and Breaker the gull, nine poses each, as inline SVG that
  * takes the page's theme. One component draws one mascot. Nothing here
- * moves; the newsstand cat's motion is #118's. Styles: `Mascot.css`.
+ * moves; the newsstand cat's motion is `NewsstandCat`'s (#118). Styles: `Mascot.css`.
  */
 import type { VNode } from "preact";
 import { BREAKER } from "./breaker.tsx";

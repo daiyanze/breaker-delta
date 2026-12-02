@@ -1,19 +1,21 @@
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
+import { slotId } from "@bd/core";
+import { sqliteDatabase } from "@bd/db/bun";
 import { readContractChecks, seaStateFor } from "@bd/fixtures/contract";
 import type { Database, SqlValue } from "@bd/ports";
 import { sql } from "drizzle-orm";
-import { sqliteDatabase } from "../../pipeline/src/local/database.ts";
 import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { d1Limited } from "../../pipeline/test/helpers.ts";
+import { createSite } from "../src/core/site.ts";
 import { queryContext, readOnly } from "../src/queries/context.ts";
 import { seaState } from "../src/queries/editions.ts";
 import { createDatabaseReadQueries } from "../src/queries/index.ts";
 import { narrowBy, rangesIn } from "../src/queries/search.ts";
 import { say, WORD_KEYS } from "../src/queries/words.ts";
 import { queryChecks } from "./checks.ts";
-import { BOARD, NOW, SITE, writeWorld } from "./world.ts";
+import { BOARD, DAY, NOW, SITE, writeRuns, writeWorld } from "./world.ts";
 
 function open(): Database {
   const sqlite = new SQLite(":memory:");
@@ -68,6 +70,7 @@ describe("on a database the pipeline wrote", () => {
     const slugs = ids("SELECT slug FROM topics WHERE state <> 'echo'");
     const langs = ["en", "zh", "ja"] as const;
     const probes = {
+      editionDays: 7,
       slots: ticks.map((t) => t.slot),
       days: ["2026-11-20"],
       slugs,
@@ -99,6 +102,193 @@ describe("on a database the pipeline wrote", () => {
     expect(record.byWriter.reduce((n, w) => n + w.summaries, 0)).toBe(summaries.length);
     sqlite.close();
   });
+});
+
+describe("the pages of a site whose last run is too old to be an edition (editionDays)", () => {
+  test("each answers, in every language, and changes no row", async () => {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db);
+    const before = Bun.hash(sqlite.serialize());
+    const clock = { now: () => NOW + 10 * DAY };
+    const queries = createDatabaseReadQueries({ db, clock, site: SITE });
+    expect([(await queries.siteMeta()).lastSlot, await queries.edition()]).toEqual([BOARD, null]);
+    const site = createSite(() => queries);
+    const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
+    for (const lang of ["", "/zh", "/ja"]) {
+      for (const path of ["/", "/record", ...slugs.map((s) => `/topic/${s}-slug`)]) {
+        const res = await site.fetch(new Request(`http://site.example${lang}${path}`));
+        expect([lang, path, res.status]).toEqual([lang, path, 200]);
+        expect(await res.text()).toEndWith("</html>");
+      }
+    }
+    expect(Bun.hash(sqlite.serialize())).toBe(before);
+  });
+});
+
+// #116, on the database the pages will read: a paper is a run whatever the
+// interval, and what it says is what its page says.
+describe("the newsstand on the database", () => {
+  const HOUR = 60 * 60_000;
+  const end = Date.UTC(2026, 10, 19, 6);
+  /** A finished run every `minutes`, `count` of them up to `to`. */
+  const slots = (minutes: number, count: number, to = end) =>
+    Array.from({ length: count }, (_, i) => slotId(to - (count - 1 - i) * minutes * 60_000, 1));
+  const worlds = [
+    { name: "every 30 minutes", minutes: 30, runs: slots(30, 20) },
+    { name: "every 3 hours", minutes: 180, runs: slots(180, 20) },
+    {
+      name: "hourly, then every 3 hours",
+      minutes: 180,
+      intervals: [
+        { minutes: 60, from: end - 40 * HOUR },
+        { minutes: 180, from: end - 12 * HOUR + 1 },
+      ],
+      runs: [...slots(60, 10, end - 12 * HOUR), ...slots(180, 4)],
+    },
+  ];
+  for (const { name, minutes, runs, intervals } of worlds) {
+    test(`${name}: the last 12 runs, each paper's bars its own page's three tallest`, async () => {
+      const sqlite = new SQLite(":memory:");
+      migrate(sqlite);
+      const db = d1Limited(sqliteDatabase(sqlite));
+      const height = (base: number) => (slot: string) => base - runs.indexOf(slot);
+      await writeRuns(db, {
+        settings: { runIntervalMinutes: minutes, timeZone: "UTC" },
+        ...(intervals === undefined ? {} : { intervals }),
+        runs: runs.map((slot) => ({ slot, status: "done" as const })),
+        waves: Object.fromEntries(
+          [190, 150, 110, 70].map((base) => [
+            `w${base}`,
+            { formedAt: end - 100 * HOUR, height: height(base) },
+          ]),
+        ),
+      });
+      const queries = createDatabaseReadQueries({
+        db,
+        clock: { now: () => end + 10 * 60_000 },
+        site: SITE,
+      });
+      const site = createSite(() => queries);
+      const get = async (path: string) =>
+        (await site.fetch(new Request(`http://site.example${path}`))).text();
+      const front = await get("/");
+      const onStand = front.slice(0, front.indexOf('<div class="Newsstand-issues">'));
+      const papers = [...onStand.matchAll(/<a class="EditionPaper" href="([^"]+)"[\s\S]*?<\/a>/g)];
+      expect(papers.map((m) => m[1])).toEqual(
+        runs
+          .slice(-12)
+          .reverse()
+          .map((slot) => `/edition/${slot}`),
+      );
+      // The drawer (#117): a place per slot of the day the list has, whatever
+      // the interval and its change, a paper only for a run that printed.
+      const today = await queries.editionList();
+      const drawer = front.slice(front.indexOf('<details class="BackIssues"'));
+      const places = [
+        ...drawer.matchAll(/<li class="BackIssues-place"><(a|span) class="(\w+)(?:-(\w+))?"/g),
+      ];
+      expect(places.map((m) => (m[1] === "a" ? "printed" : m[3]))).toEqual(
+        (today?.slots ?? []).map(
+          (s) => ({ printed: "printed", upcoming: "later", missed: "missed" })[s.status],
+        ),
+      );
+      expect(places.length).toBeGreaterThan(0);
+      const next = new Date(end + minutes * 60_000).toISOString().slice(0, 16);
+      expect(front).toContain(`<time class="NextEdition-time" datetime="${next}:00+00:00">`);
+      for (const [paper, href = ""] of papers) {
+        const bars = [...paper.matchAll(/<rect width="([\d.]+)%"/g)].map((m) => Number(m[1]));
+        const page = await get(href);
+        const heights = [...page.matchAll(/class="IndexRow-number" value="(\d+)"/g)].map((m) =>
+          Number(m[1]),
+        );
+        expect(heights).toHaveLength(4);
+        expect([href, bars]).toEqual([href, heights.slice(0, 3).map((h) => h / 2)]);
+        // The way back is on every page but the latest edition's.
+        const back = page.includes("Newsstand-back");
+        expect([href, back]).toEqual([href, href !== papers[0]?.[1]]);
+      }
+    });
+  }
+
+  // #117: the drawer's days and places when a run is a day, and a failed run
+  // and a slot with no run, each an empty place.
+  for (const [name, minutes, gaps] of [
+    ["once a day", 1440, []],
+    ["hourly, a run failed and a slot with none", 60, ["fail", "none"]],
+  ] as const) {
+    test(`the drawer, ${name}: a place per slot, its days the offered ones`, async () => {
+      const sqlite = new SQLite(":memory:");
+      migrate(sqlite);
+      const db = d1Limited(sqliteDatabase(sqlite));
+      // A daily run at midnight, its slot's start.
+      const all = minutes === 1440 ? slots(minutes, 10, end - 6 * HOUR) : slots(minutes, 10);
+      const failed = gaps.length > 0 ? all.at(-3) : undefined;
+      const none = gaps.length > 0 ? all.at(-5) : undefined;
+      await writeRuns(db, {
+        settings: { runIntervalMinutes: minutes, timeZone: "UTC" },
+        runs: all
+          .filter((slot) => slot !== none)
+          .map((slot) => ({
+            slot,
+            status: slot === failed ? ("failed" as const) : ("done" as const),
+          })),
+        waves: { w: { formedAt: end - 100 * HOUR, height: () => 100 } },
+      });
+      const queries = createDatabaseReadQueries({
+        db,
+        clock: { now: () => end + 10 * 60_000 },
+        site: SITE,
+      });
+      const site = createSite(() => queries);
+      const front = await (await site.fetch(new Request("http://site.example/"))).text();
+      const drawer = front.slice(front.indexOf('<details class="BackIssues"'));
+      const kinds = [
+        ...drawer.matchAll(/<li class="BackIssues-place"><(a|span) class="(\w+)(?:-(\w+))?"/g),
+      ].map((m) => (m[1] === "a" ? "printed" : m[3]));
+      const days = [
+        ...drawer.matchAll(/<a class="Filters-item" href="\/\?day=([\d-]+)#back-issues"/g),
+      ].map((m) => m[1]);
+      const list = await queries.editionList();
+      expect(days).toEqual((list?.days ?? []).filter((d) => d.exists).map((d) => d.day));
+      if (minutes === 1440) {
+        expect(kinds).toEqual(["printed"]);
+        expect(days).toHaveLength(7);
+      } else {
+        expect(kinds.filter((k) => k === "missed")).toHaveLength(2);
+        expect(kinds.filter((k) => k === "printed")).toHaveLength(5);
+        expect(kinds.filter((k) => k === "later")).toHaveLength(17);
+        expect(kinds).toHaveLength(24);
+      }
+    });
+  }
+});
+
+describe("an edition's link lasts as long as its day is offered (#116)", () => {
+  for (const editionDays of [7, 2]) {
+    test(`${editionDays} days with editionDays ${editionDays}, then 404`, async () => {
+      const sqlite = new SQLite(":memory:");
+      migrate(sqlite);
+      const db = sqliteDatabase(sqlite);
+      const at = Date.UTC(2026, 10, 19, 6);
+      const slot = slotId(at, 1);
+      await writeRuns(db, {
+        settings: { timeZone: "UTC", editionDays },
+        runs: [{ slot, status: "done" }],
+        waves: { w: { formedAt: at - DAY, height: () => 100 } },
+      });
+      const status = async (days: number) => {
+        const clock = { now: () => at + days * DAY };
+        const queries = createDatabaseReadQueries({ db, clock, site: SITE });
+        const site = createSite(() => queries);
+        const path = `http://site.example/edition/${slot}`;
+        return (await site.fetch(new Request(path))).status;
+      };
+      expect([await status(0), await status(editionDays - 1)]).toEqual([200, 200]);
+      expect([await status(editionDays), await status(editionDays + 1)]).toEqual([404, 404]);
+    });
+  }
 });
 
 describe("the layer never writes (invariant 7)", () => {

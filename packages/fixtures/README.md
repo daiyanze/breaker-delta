@@ -9,7 +9,7 @@ query layer must pass. See ADR 0017 and issue #162.
 | Set | What it is |
 | --- | --- |
 | `busy` | Nov 19, 14:00 JST, hourly runs, English, Chinese and Japanese. 16 waves up, verdicts in, a revised verdict, a merged topic, flat topics, all five summary states, a late and a failing source, all seven change types. |
-| `quiet` | Same hour, 30-minute runs, English only. Two waves, no verdict yet, mail off. |
+| `quiet` | Same hour, 30-minute runs, editions of the last 10 days, English only. Two waves, no verdict yet, mail off. |
 | `fresh` | A fresh install before its first scan. No summary writer, no mail. |
 
 Each set has one JSON file per read model in `sets/<set>/`. Files that hold
@@ -47,7 +47,9 @@ cd apps/web && bun run dev -- --var READ_SOURCE:fixtures
 validates every file, and checks the cases from #162. The edition checks
 also hold an edition's `seaState` to the design's rule (`seaStateFor`,
 #109): four or more formed today is choppy, two or three moderate,
-otherwise calm. The database query
+otherwise calm. They hold an edition list to the number of days the layer's
+own `editionDays` setting says (`ReadProbes.editionDays`), and the latest
+edition to be no older than those days. The database query
 layer (#57) passes the same checks (`apps/web/test/queries.test.ts` on
 bun:sqlite, `scripts/cloudflare-smoke.ts` on D1); `/api/v1` (#68) will too.
 

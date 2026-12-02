@@ -362,7 +362,7 @@ export function trial(options: TrialOptions): string {
 /** `--collect`: scan and ingest once for the current slot, with the local adapters. */
 async function collect(dataDir: string): Promise<string> {
   const { mkdirSync } = await import("node:fs");
-  const { sqliteDatabase } = await import("../apps/pipeline/src/local/database.ts");
+  const { sqliteDatabase } = await import("../packages/db/src/bun/index.ts");
   const { migrate } = await import("../apps/pipeline/src/local/migrate.ts");
   const { directoryBlobs } = await import("../apps/pipeline/src/local/blobs.ts");
   const { createPipeline, pipelineConfig } = await import("../apps/pipeline/src/core/app.ts");

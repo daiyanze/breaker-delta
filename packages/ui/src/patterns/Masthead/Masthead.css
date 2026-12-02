@@ -1,8 +1,9 @@
 /*
  * The masthead (`design/system/components/Masthead`, boards 01 to 23, #110).
- * Phones first: the wordmark on one line at `--masthead-wordmark-phone`, the
- * mark at `--masthead-mark-phone` in its simplest drawing, and the
- * navigation folded into the "Sections" disclosure. From the two-column
+ * Phones first: the wordmark at `--masthead-wordmark-phone`, the default name
+ * on one line and a longer one on as many as it needs, the mark at
+ * `--masthead-mark-phone` in its simplest drawing, and the navigation folded
+ * into the "Sections" disclosure. From the two-column
  * breakpoint (`TWO_COLUMNS_FROM`) the wordmark scales with the viewport up to
  * the `masthead` type size, the mark is `--masthead-mark-size` of it, and the
  * navigation sits at the row's end, aligned with the wordmark's foot.
@@ -64,9 +65,8 @@
     min-height: var(--control-min-height);
     color: var(--ink);
     text-decoration: none;
-    white-space: nowrap;
     font-family: var(--font-display);
-    /* Narrow phones: smaller than the board's size, so the wordmark still fits on one line. */
+    /* Narrow phones: smaller than the board's size, so the default name still fits on one line. */
     font-size: min(var(--masthead-wordmark-phone), 10vw);
     font-weight: var(--type-masthead-weight);
     letter-spacing: var(--type-masthead-tracking);
@@ -84,6 +84,12 @@
       );
       line-height: var(--type-masthead-line);
     }
+  }
+
+  /* The name is a setting: one too long for a line wraps, inside a word if it must. */
+  .Masthead-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .Masthead-mark {

@@ -447,14 +447,22 @@ export function buildClient(): Promise<readonly ClientFile[]>;
   that list (#258). Rendering every state on the server is also the test that no
   island touches a browser global while rendering.
 - A state is a set of props. Hover and focus are not props: the screenshot
-  run moves the pointer and the focus. A component whose layout depends on
+  run forces them. A component whose layout depends on
   the language gets a named state per language with its own sample text;
   `@bd/ui` holds no string table. A state an island reaches only by a
   click (an open drawer) is given as a starting prop.
 - Screenshots run with Playwright on Bun, in a CI job of their own on one
-  OS, which is also where baselines are made: a browser is not part of
-  `bun install`, and a baseline made on macOS does not match Linux. `check`
-  stays free of a browser download.
+  OS: a browser is not part of `bun install`, and text renders differently
+  on each. `check` stays free of a browser download.
+- Amended 2026-12-01: no baseline is committed. A change's pictures are
+  compared with its base commit's, taken on the same machine, so develop as
+  it is stands for what was approved. The first design (one page load per
+  shot, PNG baselines) took 44 minutes, 300 MB, and a failed run for every
+  new component. Pictures are now taken per component (a sheet), and a hash
+  from develop's own run saves taking the base's again. A component that
+  differs although the change does not touch it fails the run, unless the
+  owner labels the pull request `ui-change-ok`. Hover and focus are forced CSS
+  states: what pointer events do is for an island's tests.
 - `check-deps` holds the layer rules. A `check-ui` script (#259) fails on:
   a literal colour or size in a `.css` file outside `tokens` (a listed
   breakpoint in a query excepted); `document` or `window` outside a
@@ -482,7 +490,7 @@ A. Round 1 proved eight things; each is settled above.
 
 | Finding | Settled by |
 | --- | --- |
-| Screenshot checks need a browser download in CI and per-OS baselines | section 12: a job of their own on one OS |
+| Screenshot checks need a browser download in CI | section 12: a job of their own on one OS |
 | A build in `scripts/` cannot be imported by a ruled file, and a `package.json` pre-step is skipped by everything that starts the site directly | section 11: `@bd/ui/build`, called by the adapter, in memory |
 | A `.tsx` reached from the adapters or `apps/local` fails without JSX settings; mail files compile for Preact there | section 3 |
 | `light-dark()` rejects a whole shadow | section 4: non-colour themed tokens keep three blocks |
