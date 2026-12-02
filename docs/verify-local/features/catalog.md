@@ -64,11 +64,9 @@ page (default light, English); the links at its top go to the other five.
   ダーク、日本語。"); the saved file has `<html lang="ja" data-theme="dark">`.
 - `get "/_catalog?theme=light&lang=en&shot=Band/long"`: that one state
   alone, the page the screenshot run captures; an unknown component or
-  state, or anything after the state (`Band/long/x`): 404. A shot's
-  clip is the state's box, every drawn descendant's box, and every pixel
-  of the page more than 8 (in a channel) from its background, rounded out
-  to whole pixels: an open LanguageMenu's list below the menu and a focus
-  ring outside the button are in the shot (`packages/ui/README.md`).
+  state, or anything after the state (`Band/long/x`): 404. The run
+  puts every state of a component on one sheet, with room around each
+  (`packages/ui/README.md`).
 - `get "/_catalog?theme=sepia"` or `?lang=fr`: 404.
 - In a browser: each state rendered with the site's stylesheet; in the
   dark page the paper is dark. The theme switch in the catalog is live
@@ -80,8 +78,8 @@ page (default light, English); the links at its top go to the other five.
   it and leaves the focus on the button; a click outside an open menu
   closes it. Every control is at least 44px high, and at 390 wide nothing
   scrolls sideways.
-- `bun run ui:screens` passes against the baselines of its OS, and names
-  the components whose shots changed when it fails.
+- `bun run ui:screens` passes when no component outside the change differs
+  from the base commit, and names the components that do.
 
 **Check it:**
 

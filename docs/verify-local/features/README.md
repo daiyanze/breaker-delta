@@ -15,7 +15,7 @@ in `../README.md`.
 | Get a topic's share card | `share-cards.md` | not driven in CI; the drawing and the routes: `apps/pipeline/test/cards.test.ts`, `apps/web/src/local/cards.test.ts` (`bun run check`); both Workers: the `cloudflare` job in `ci.yml` |
 | Read the track record | `record.md` | not driven in CI; the route: `apps/web/src/local/record.test.ts` (`bun run check`) |
 | Read the site in another language | `languages.md` | not driven in CI; the routes: `apps/web/src/local/languages.test.ts` (`bun run check`) |
-| See every component in every state (`/_catalog`) | `catalog.md` | the route: `apps/web/src/local/catalog.test.ts` (`bun run check`); the screenshots: the `screenshots` job in `ci.yml` |
+| See every component in every state (`/_catalog`) | `catalog.md` | the route: `apps/web/src/local/catalog.test.ts` (`bun run check`); the screenshots: the `screenshots` job in `screens.yml` |
 | Answer model calls through the local bridge | `model-bridge.md` | not driven in CI; the bridge's behaviour: `apps/local/test/bridge.test.ts`, a run through it: `scripts/local-bridge.test.ts` (`bun run check`) |
 
 Not driven by this procedure, and where each is checked instead:

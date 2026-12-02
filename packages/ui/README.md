@@ -412,24 +412,18 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   `apps/web/src/cloudflare` and `src/core`): `/_catalog` in
   `apps/web/src/local/catalog.tsx` shows every state, one theme and one
   language per page. `bun run ui:screens` (`apps/web/scripts/screens.ts`)
-  captures each state alone on a page (`&shot=`, so adding a state never
-  moves another's shot), at 1440 and 390 wide, in both themes, at rest,
-  hovered and focused, in English, and in every language for a component
-  listed in `LANGUAGE_DEPENDENT` (`apps/web/scripts/shots.ts`): add one
-  whose CSS uses the page's `:lang()`. `--all-languages`, run nightly,
-  takes the others in every language too, against their English baselines.
-  It compares the shots with
-  `apps/web/screenshots/<platform>`; `bun run ui:baseline` rewrites them.
-  The committed baselines are Linux's, from the `screenshots` CI job.
-- A shot's clip is the union of three things, rounded out to whole pixels:
-  the state wrapper's box, the box of every descendant that is drawn
-  (`checkVisibility()`), and the box of every pixel of the page that
-  differs from the page's background by more than the comparison's noise
-  level (8 in a channel). The page holds the state alone, so the last one
-  takes in an open menu's list, focus rings, outlines, box shadows and
-  pseudo-elements outside the element boxes. Not in a shot: paint within 8
-  of the background's colour in every channel, which the comparison would
-  count as noise anyway.
+  puts every state of a component on one page (a sheet; each state's own
+  page is `&shot=`), at 1440 and 390 wide, in both themes, at rest, hovered
+  and focused, in English, and in every language for a component listed in
+  `LANGUAGE_DEPENDENT` (`apps/web/scripts/sheets.ts`): add one whose CSS uses
+  the page's `:lang()`. `--languages`, run nightly, fails when another
+  component differs between languages. Hover and focus are forced on the
+  first control of every state at once, so they show CSS, not what pointer
+  events do; an island's behaviour is for its tests.
+- The pictures are compared with another commit's, taken on the same machine:
+  none is committed. Each state is cut out with 48px above and below it, so
+  focus rings, outlines and shadows are in it, and compared pixel by pixel.
+  A change within 8 in every channel is noise.
 
 ## Where a new thing goes
 

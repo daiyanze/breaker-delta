@@ -18,28 +18,33 @@ runs:
         ! command -v node
     - run: bun install --frozen-lockfile
       shell: bash
-    # The browser is pinned by playwright-core's exact version.
+    # The browser is pinned by playwright-core's exact version. The fonts are
+    # a copy of the installed font folders, the packages that
+    # `playwright-core install --with-deps` adds included: unpacking it takes
+    # a second, installing the packages several.
     - name: Browser and fonts from the cache
       id: cache
       uses: actions/cache@v4
       with:
         path: |
           ~/.cache/ms-playwright
-          ~/screens-debs
-        key: screens-v1-ubuntu-24.04-${{ hashFiles('apps/web/package.json') }}
-    - name: Download the browser and the fonts
+          ~/screens-fonts.tar
+        key: screens-v2-ubuntu-24.04-${{ hashFiles('apps/web/package.json') }}
+    - name: Download the browser, install the fonts
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
       run: |
         (cd apps/web && bun x --bun playwright-core install chromium-headless-shell)
         sudo apt-get update -qq
-        mkdir -p ~/screens-debs && cd ~/screens-debs
-        # What `playwright-core install --with-deps` adds to this image.
-        apt-get download fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf \
-          fonts-unifont fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings \
+        sudo apt-get install -y --no-install-recommends fonts-freefont-ttf fonts-ipafont-gothic \
+          fonts-tlwg-loma-otf fonts-unifont fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings \
           xfonts-scalable xfonts-utils
-    - name: Install the fonts
-      shell: bash
-      run: |
-        sudo dpkg --force-unsafe-io --no-triggers -i ~/screens-debs/*.deb
         sudo fc-cache -s
+        sudo tar -C / -cf ~/screens-fonts.tar usr/share/fonts usr/share/fontconfig etc/fonts \
+          etc/alternatives/fonts-japanese-gothic.ttf var/cache/fontconfig
+        sudo chown "$(id -u)" ~/screens-fonts.tar
+    # Folder times are kept, so fontconfig's cache in the copy stays valid.
+    - name: Unpack the fonts
+      if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: sudo tar -C / -xf ~/screens-fonts.tar

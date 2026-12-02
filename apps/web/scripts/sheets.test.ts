@@ -1,0 +1,135 @@
+import { describe, expect, test } from "bun:test";
+import { CATALOG } from "@bd/ui/catalog";
+import {
+  inputsOf,
+  isInput,
+  judge,
+  LANGUAGE_DEPENDENT,
+  markChanges,
+  overThreshold,
+  sheetKey,
+  sheetsOf,
+  THRESHOLD,
+  touchedComponents,
+} from "./sheets.ts";
+
+describe("the pixel comparison and its threshold (#258)", () => {
+  /** An RGBA buffer of `n` opaque pixels of one grey. */
+  const grey = (n: number, v: number) =>
+    new Uint8ClampedArray(n * 4).map((_, i) => (i % 4 === 3 ? 255 : v));
+
+  test("a channel moved by 8 is noise; by 9 it is a change, and the pixel is marked red", () => {
+    const out = new Uint8ClampedArray(8);
+    const a = grey(2, 100);
+    const b = grey(2, 100);
+    b[0] = 108;
+    expect(markChanges(a, b, THRESHOLD.channel, out)).toBe(0);
+    b[0] = 109;
+    expect(markChanges(a, b, THRESHOLD.channel, out)).toBe(1);
+    expect([...out.slice(0, 4)]).toEqual([255, 0, 0, 255]);
+    expect(out[4]).not.toBe(255);
+  });
+
+  test("a state changed above one pixel in ten thousand", () => {
+    expect(overThreshold(1, 10_000)).toBe(false);
+    expect(overThreshold(2, 10_000)).toBe(true);
+    // A one-pixel line across a 1280x200 state.
+    expect(overThreshold(1280, 1280 * 200)).toBe(true);
+  });
+});
+
+describe("what a run takes (#258)", () => {
+  const take = (every: boolean) =>
+    sheetsOf(["Band", "PageHero"], ["light", "dark"], ["en", "zh", "ja"], every).map(sheetKey);
+
+  test("a component in each theme and width, once; in every language only when it depends on it", () => {
+    const keys = take(false);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys.filter((k) => k.startsWith("Band."))).toHaveLength(2 * 2);
+    expect(keys.filter((k) => k.startsWith("PageHero."))).toHaveLength(2 * 2 * 3);
+    expect(take(true)).toHaveLength(2 * 2 * 2 * 3);
+  });
+
+  test("LANGUAGE_DEPENDENT names components of the catalog", () => {
+    const names = new Set(CATALOG.map((e) => e.name));
+    expect([...LANGUAGE_DEPENDENT].filter((name) => !names.has(name))).toEqual([]);
+  });
+});
+
+describe("the verdict", () => {
+  const touched = touchedComponents([
+    "packages/ui/src/primitives/Button/Button.css",
+    "packages/ui/src/patterns/Stamp/Stamp.tsx",
+    "packages/ui/src/tokens/supplement.ts",
+    "docs/Band/x.md",
+  ]);
+
+  test("the touched components are those whose folder a file is in", () => {
+    expect([...touched].sort()).toEqual(["Button", "Stamp"]);
+  });
+
+  test("a touched component may change; a new picture of any is fine", () => {
+    const { surprises, lines } = judge(
+      [
+        { component: "Button", kind: "changed" },
+        { component: "Button", kind: "gone" },
+        { component: "Band", kind: "new" },
+      ],
+      touched,
+    );
+    expect(surprises).toEqual([]);
+    expect(lines).toEqual(["  Band: 1 new", "  Button: 1 changed, 1 gone"]);
+  });
+
+  test("a component nobody touched that changed, or lost a state, is a surprise: one line each", () => {
+    const { surprises, lines } = judge(
+      [
+        ...Array.from({ length: 400 }, () => ({ component: "Ledger", kind: "changed" as const })),
+        { component: "Band", kind: "gone" },
+        { component: "Stamp", kind: "changed" },
+      ],
+      touched,
+    );
+    expect(surprises).toEqual(["Band", "Ledger"]);
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toBe("  Ledger: 400 changed  (its files are not in this change)");
+  });
+});
+
+describe("what can change a picture", () => {
+  test("prose, tests and code behind no catalog page cannot; anything else can", () => {
+    for (const path of [
+      "docs/lessons.md",
+      "packages/ui/README.md",
+      "packages/ui/src/patterns/Band/Band.test.tsx",
+      "apps/pipeline/src/core/runner.ts",
+      "packages/db/src/schema.ts",
+      ".github/workflows/ci.yml",
+    ]) {
+      expect([path, isInput(path)]).toEqual([path, false]);
+    }
+    for (const path of [
+      "bun.lock",
+      "package.json",
+      "packages/db/package.json",
+      "packages/contracts/src/read.ts",
+      "packages/ui/src/styles/base.css",
+      "design/system/tokens.json",
+      "apps/web/src/local/server.ts",
+      "apps/web/scripts/screens.ts",
+      "apps/web/public/fonts/fraunces-latin.woff2",
+      ".github/workflows/screens.yml",
+      ".github/actions/screens-setup/action.yml",
+      "somewhere/new.ts",
+    ]) {
+      expect([path, isInput(path)]).toEqual([path, true]);
+    }
+  });
+
+  test("a commit's inputs are its listed files, by content", () => {
+    const css = "100644 blob aaa\tpackages/ui/src/styles/base.css";
+    const doc = "100644 blob bbb\tdocs/x.md";
+    expect(inputsOf(`${doc}\n${css}\n`)).toBe(css);
+    expect(inputsOf(`${css.replace("aaa", "ccc")}\n`)).not.toBe(inputsOf(`${css}\n`));
+  });
+});

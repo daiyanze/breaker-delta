@@ -1,285 +1,152 @@
 /**
- * The screenshot check (#258, ADR 0020 section 12): every state on
- * `/_catalog`, in each theme, language and width, at rest, under the
- * pointer and with the focus, compared with the committed baselines.
+ * The screenshot check (#258, ADR 0020 section 12): every state in the
+ * catalog, in each theme and width, at rest, hovered and focused, compared
+ * with the same states of another commit, on this machine.
  *
- *   bun run ui:screens     compare; exit 1 and name the components that changed
- *   bun run ui:baseline    write the baselines from this run
- *   --all-languages        compare every component in every language, not only
- *                          those in `LANGUAGE_DEPENDENT` (nightly in CI; only
- *                          on Linux: macOS picks CJK fonts by page language)
- *   --shard=2/4            take one part of the shots (CI)
+ *   bun run ui:screens               compare with where this branch left develop
+ *   --base=<ref>                     compare with another commit
+ *   --hashes=<file>                  the base's hashes, from its `--write`: a
+ *                                    picture with the base's hash is not taken again
+ *   --allow-surprises                a changed component whose files are not in
+ *                                    this change does not fail the run
+ *   --write=<file>                   only take the pictures and write their hashes
+ *   --languages                      only check that the components not in
+ *                                    LANGUAGE_DEPENDENT look the same in every
+ *                                    language (Linux: macOS picks CJK fonts by
+ *                                    page language)
+ *
+ * No picture is committed. A component's states share one page (a sheet), so
+ * a run loads hundreds of pages, not thousands, and hover and focus are
+ * forced on every state of it at once (CDP `forcePseudoState`): CSS, not
+ * pointer events, is what they show. Pictures that differ by a byte are
+ * taken again for both commits and compared state by state, pixel by pixel.
  *
  * It starts the local site in process (no Cloudflare tooling) and drives
  * headless Chromium with Playwright's library on Bun. The browser is not
- * part of `bun install`: `bun run ui:browser` downloads it once. Baselines
- * are per OS (`screenshots/<platform>`), since text renders differently on
- * each; the CI job `screenshots` runs on Linux, so `screenshots/linux` is
- * the one committed. The pixels are cut out and compared in the browser (a
- * canvas), so no image library is needed. Several browsers work through the
- * states at once, one per CPU.
+ * part of `bun install`: `bun run ui:browser` downloads it once.
  */
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { availableParallelism } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { parseArgs } from "node:util";
-import { CATALOG, THEMES } from "@bd/ui/catalog";
-import { type Browser, type BrowserContext, chromium, type Page } from "playwright-core";
-import { catalogHref, LANGUAGES } from "../src/local/catalog.tsx";
-import { startSite } from "../src/local/index.ts";
+import { type Browser, type CDPSession, chromium, type Page } from "playwright-core";
 import {
-  type Box,
-  baselinePath,
-  componentOf,
-  fails,
-  gonePaths,
-  hasBaseline,
-  inkBox,
+  BASE_LANGUAGE,
+  type Difference,
+  judge,
+  LANGUAGE_DEPENDENT,
   markChanges,
-  type Outcome,
   overThreshold,
+  POSES,
   type Pose,
-  paintedBox,
-  parseShard,
-  report,
-  type Shard,
-  type Shot,
-  type Subject,
-  shardOf,
-  shotPath,
-  subjects,
+  type Sheet,
+  sheetKey,
+  sheetsOf,
   THRESHOLD,
+  touchedComponents,
   WIDTHS,
-  type Width,
-} from "./shots.ts";
+} from "./sheets.ts";
 
 const ROOT = join(import.meta.dir, "../../..");
-const BASELINES = join(import.meta.dir, "..", "screenshots", process.platform);
 const OUT = join(ROOT, ".ui-screens");
 // The first in document order is hovered and focused. `summary` is a
 // `<details>` button (LanguageMenu): without it the first match of a closed
-// menu is a hidden link, which can never be hovered.
+// menu is a hidden link.
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
-
-/** How many browsers work at once: one per CPU, up to 8 (each also keeps the site busy). */
+/** How many browsers work at once: one per CPU, up to 8. */
 const WORKERS = Math.min(8, availableParallelism());
 /** How long an island may take to hydrate, in milliseconds. */
 const HYDRATE_LIMIT = 10_000;
+/** Room above and below a state for what paints outside its box: rings, shadows. */
+const ROOM = 48;
+/** The tallest piece of a sheet taken at once: Chromium draws at most 16384 pixels. */
+const STRIP = 8000;
 
-/** Pages whose browser cache holds the fonts already. */
-const warm = new WeakSet<Page>();
-
-/**
- * Load a page, twice the first time so the fonts (`font-display:
- * optional`) come from the cache, then wait for what the shot depends on:
- * images, fonts and islands. Each is waited for by name: `networkidle`
- * would add half a second of silence to every one of thousands of pages.
- */
-async function open(page: Page, url: string): Promise<void> {
-  if (warm.has(page)) {
-    await page.goto(url, { waitUntil: "load" });
-  } else {
-    await page.goto(url, { waitUntil: "networkidle" });
-    await page.reload({ waitUntil: "networkidle" });
-    warm.add(page);
-  }
-  // Both families must be declared (`fonts.check` alone is true for a family
-  // no `@font-face` declares), and no face the page asked for may still be
-  // loading or have failed. A face the page does not use stays unloaded.
-  const problems = await page.evaluate(async (limit) => {
-    const frame = () => new Promise((done) => requestAnimationFrame(done));
-    const end = performance.now() + limit;
-    // Preact keeps its tree on the element it hydrates, as `__k` (its
-    // build's name for `_children`). Were that renamed, every island would
-    // time out here, and say so.
-    const cold = () => [...document.querySelectorAll("bd-island")].filter((e) => !("__k" in e));
-    while (cold().length > 0 && performance.now() < end) {
-      await new Promise((done) => setTimeout(done, 2));
-    }
-    const late = cold().map((e) => `island ${e.getAttribute("name")} (not hydrated)`);
-    // Effects run after a frame, and may render again in the next.
-    await frame();
-    await frame();
-    await new Promise((done) => setTimeout(done, 0));
-    await frame();
-    // An image an island put on the page. `decode` fails for a broken one,
-    // which then is what the page shows.
-    await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
-    await document.fonts.ready;
-    const faces = [...document.fonts];
-    const missing = ["Instrument Sans", "Fraunces"].filter(
-      (family) => !faces.some((f) => f.family.replaceAll('"', "") === family),
-    );
-    const bad = faces
-      .filter((f) => f.status === "loading" || f.status === "error")
-      .map((f) => `${f.family} ${f.style} (${f.status})`);
-    return [...late, ...missing.map((family) => `${family} (not declared)`), ...bad];
-  }, HYDRATE_LIMIT);
-  if (problems.length > 0) throw new Error(`not ready: ${url}: ${problems.join(", ")}`);
+/** One checkout's catalog, served. */
+interface Side {
+  url: string;
+  states: ReadonlyMap<string, readonly string[]>;
+  themes: readonly Sheet["theme"][];
+  languages: readonly Sheet["lang"][];
+  href(theme: Sheet["theme"], lang: Sheet["lang"], shot: string): string;
+  stop(): Promise<void>;
 }
 
-/**
- * Every pose of one subject: a screenshot of the whole page, and the boxes
- * of the state and its drawn descendants. The state is loaded on a page of
- * its own (`&shot=`), so its shot does not depend on what else the catalog
- * holds.
- */
-async function* poses(page: Page, site: string, s: Subject) {
-  await open(page, `${site}${catalogHref(s.theme, s.lang, `${s.component}/${s.state}`)}`);
-  const element = page.locator("[data-shot]");
-  const target = element.locator(FOCUSABLE).first();
-  const all: Pose[] = (await target.count()) > 0 ? ["rest", "hover", "focus"] : ["rest"];
-  for (const pose of all) {
-    await page.mouse.move(0, 0);
-    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-    if (pose === "hover") await target.hover();
-    if (pose === "focus") await target.focus();
-    // The clip: the wrapper's box, every drawn descendant's box (an open
-    // menu's list is positioned outside the wrapper), and every pixel of
-    // the page that differs from its background (`inkBox`: focus rings,
-    // shadows, pseudo-elements). What is not drawn (a closed
-    // `<details>`'s content keeps a box, but `checkVisibility` is false)
-    // counts as no area.
-    const boxes: Box[] = await element.evaluate((root) =>
-      [root, ...root.querySelectorAll("*")].map((e) => {
-        const r = e.getBoundingClientRect();
-        const drawn = e === root || e.checkVisibility({ visibilityProperty: true });
-        return {
-          x: r.x + scrollX,
-          y: r.y + scrollY,
-          width: drawn ? r.width : 0,
-          height: drawn ? r.height : 0,
-        };
-      }),
-    );
-    const whole = await page.screenshot({
-      fullPage: true,
-      animations: "disabled",
-      caret: "hide",
-      scale: "css",
-    });
-    yield { pose, boxes, whole };
-  }
+async function serve(dir: string): Promise<Side> {
+  type Catalog = typeof import("@bd/ui/catalog");
+  type Page = typeof import("../src/local/catalog.tsx");
+  type Local = typeof import("../src/local/index.ts");
+  const catalog: Catalog = await import(join(dir, "packages/ui/src/catalog/index.ts"));
+  const page: Page = await import(join(dir, "apps/web/src/local/catalog.tsx"));
+  const local: Local = await import(join(dir, "apps/web/src/local/index.ts"));
+  const site = local.startSite({ port: 0, vars: {}, log: () => {} });
+  return {
+    url: site.url,
+    states: new Map(catalog.CATALOG.map((e) => [e.name, e.states])),
+    themes: catalog.THEMES,
+    languages: page.LANGUAGES,
+    href: page.catalogHref,
+    stop: async () => void (await site.stop()),
+  };
 }
 
-const b64 = (bytes: Uint8Array) => Buffer.from(bytes).toString("base64");
-
-/** What `readShot` finds in one page screenshot. */
-interface Read {
-  /** The shot, cut out of the page: only when it is asked for or it changed. */
-  png: string | null;
-  changed: number;
-  total: number;
-  /** The two sizes, when they differ. */
-  sizes: string | null;
-  /** An image marking the changed pixels. */
-  diff: string | null;
+/** Runs a command, returning what it printed; throws with its errors when it fails. */
+async function run(cmd: string[], cwd = ROOT): Promise<string> {
+  const child = Bun.spawn(cmd, { cwd, stdout: "pipe", stderr: "pipe" });
+  const [out, err, code] = await Promise.all([
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
+  ]);
+  if (code !== 0) throw new Error(`${cmd.join(" ")}: ${err}`);
+  return out;
 }
 
-/**
- * A page screenshot read in the browser, where the PNGs are decoded (a
- * canvas): the shot is the page's painted box (`inkBox`, `paintedBox`),
- * compared pixel by pixel with the baseline (`markChanges`). Those are the
- * tested ones from `shots.ts`, which `comparePage` puts in the page.
- */
-async function readShot(
-  page: Page,
-  whole: Uint8Array,
-  boxes: readonly Box[],
-  expected: Uint8Array | null,
-): Promise<Read> {
-  return page.evaluate(
-    async ({ whole, boxes, expected, channel }) => {
-      const tools = globalThis as unknown as {
-        markChanges: typeof markChanges;
-        inkBox: typeof inkBox;
-        paintedBox: typeof paintedBox;
-      };
-      const canvasOf = (w: number, h: number) => {
-        const canvas = new OffscreenCanvas(w, h);
-        const ctx = canvas.getContext("2d", {
-          willReadFrequently: true,
-        }) as OffscreenCanvasRenderingContext2D;
-        return { canvas, ctx };
-      };
-      const decode = async (data: string) => {
-        const blob = await (await fetch(`data:image/png;base64,${data}`)).blob();
-        const image = await createImageBitmap(blob);
-        const { ctx } = canvasOf(image.width, image.height);
-        ctx.drawImage(image, 0, 0);
-        return { w: image.width, h: image.height, ctx };
-      };
-      const encode = async (pixels: ImageData) => {
-        const { canvas, ctx } = canvasOf(pixels.width, pixels.height);
-        ctx.putImageData(pixels, 0, 0);
-        const bytes = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer());
-        let text = "";
-        for (const byte of bytes) text += String.fromCharCode(byte);
-        return btoa(text);
-      };
-      const full = await decode(whole);
-      const pixels = full.ctx.getImageData(0, 0, full.w, full.h).data;
-      const ink = tools.inkBox(pixels, full.w, full.h, channel);
-      const box = tools.paintedBox(ink === null ? boxes : [...boxes, ink]);
-      // A box can reach off the page; a shot cannot.
-      const x = Math.max(0, box.x);
-      const y = Math.max(0, box.y);
-      const w = Math.min(full.w, box.x + box.width) - x;
-      const h = Math.min(full.h, box.y + box.height) - y;
-      const shot = full.ctx.getImageData(x, y, w, h);
-      if (expected === null) {
-        return { png: await encode(shot), changed: 0, total: w * h, sizes: null, diff: null };
-      }
-      const was = await decode(expected);
-      if (was.w !== w || was.h !== h) {
-        const sizes = `${w}x${h}, was ${was.w}x${was.h}`;
-        return { png: await encode(shot), changed: 0, total: w * h, sizes, diff: null };
-      }
-      const marked = new ImageData(w, h);
-      const before = was.ctx.getImageData(0, 0, w, h).data;
-      const changed = tools.markChanges(shot.data, before, channel, marked.data);
-      if (changed === 0) return { png: null, changed, total: w * h, sizes: null, diff: null };
-      return {
-        png: await encode(shot),
-        changed,
-        total: w * h,
-        sizes: null,
-        diff: await encode(marked),
-      };
-    },
-    {
-      whole: b64(whole),
-      boxes: [...boxes],
-      expected: expected === null ? null : b64(expected),
-      channel: THRESHOLD.channel,
-    },
-  );
+/** The files this checkout changed since `base`, not committed ones included. */
+async function changedFiles(base: string): Promise<string[]> {
+  const tracked = await run(["git", "diff", "--name-only", "--no-renames", "-z", base]);
+  const added = await run(["git", "ls-files", "--others", "--exclude-standard", "-z"]);
+  return `${tracked}${added}`.split("\0").filter((f) => f !== "");
 }
 
-/** A blank page holding what `readShot` uses from `shots.ts`. */
-async function comparePage(context: BrowserContext): Promise<Page> {
-  const page = await context.newPage();
-  const tools = { markChanges, inkBox, paintedBox };
-  await page.addScriptTag({
-    content: Object.entries(tools)
-      .map(([name, tool]) => `globalThis.${name} = ${tool.toString()};`)
-      .join("\n"),
-  });
-  return page;
+/** A copy of another commit, with its own dependencies. */
+async function checkout(ref: string, dir: string): Promise<void> {
+  const tar = join(dir, "..", "base.tar");
+  mkdirSync(dir, { recursive: true });
+  const paths = ["--", ".", ":(exclude)apps/web/screenshots"];
+  await run(["git", "archive", "--format=tar", "-o", tar, ref, ...paths]);
+  await run(["tar", "-xf", tar, "-C", dir]);
+  await run(["bun", "install", "--frozen-lockfile"], dir);
 }
 
-/** Every `.png` under the baseline folder, relative to it. */
-function storedShots(): string[] {
-  if (!existsSync(BASELINES)) return [];
-  return [...new Bun.Glob("**/*.png").scanSync({ cwd: BASELINES })]
-    .map((p) => p.replaceAll("\\", "/"))
-    .sort();
+/** One state on a sheet. `area` is its own box's, without the room around it. */
+interface Cell {
+  state: string;
+  top: number;
+  height: number;
+  area: number;
+  /** Something in it can be hovered and focused. */
+  live: boolean;
 }
 
-function write(path: string, bytes: Uint8Array): void {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, bytes);
+/** A sheet in one pose: a picture, in strips of at most `STRIP` pixels. */
+interface Picture {
+  pose: Pose;
+  cells: Cell[];
+  strips: string[];
 }
+
+/** A browser: a page to load sheets in, and one to compare pictures in. */
+interface Worker {
+  page: Page;
+  cdp: CDPSession;
+  reader: Page;
+  /** The document `page` gets for `SHEET_PATH`. */
+  html: string;
+  /** Sites whose fonts are in the browser's cache. */
+  warm: Set<string>;
+}
+const SHEET_PATH = "/__sheet";
 
 async function launch(): Promise<Browser> {
   try {
@@ -293,132 +160,429 @@ async function launch(): Promise<Browser> {
   }
 }
 
-/**
- * One browser working through `queue` until it is empty, handing every shot
- * to `done`. Pages are kept: one per width, and one to read shots in.
- */
-async function work(
-  browser: Browser,
-  site: string,
-  queue: Iterator<Subject>,
-  baseline: (shot: Shot) => Uint8Array | null,
-  done: (path: string, read: Read, expected: Uint8Array | null) => void,
-): Promise<void> {
+async function startWorker(browser: Browser): Promise<Worker> {
   const context = await browser.newContext({ deviceScaleFactor: 1, reducedMotion: "reduce" });
-  const reader = await comparePage(context);
-  const pages = new Map<Width, Page>();
-  for (let next = queue.next(); !next.done; next = queue.next()) {
-    const subject = next.value;
-    let page = pages.get(subject.width);
-    if (page === undefined) {
-      page = await context.newPage();
-      await page.setViewportSize({ width: WIDTHS[subject.width], height: 1200 });
-      pages.set(subject.width, page);
+  const reader = await context.newPage();
+  await reader.addScriptTag({ content: `globalThis.markChanges = ${markChanges.toString()};` });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const worker: Worker = { page, cdp, reader, html: "", warm: new Set() };
+  await page.route(`**${SHEET_PATH}`, (route) =>
+    route.fulfill({ contentType: "text/html; charset=utf-8", body: worker.html }),
+  );
+  return worker;
+}
+
+/** A state's own page: its document up to `<body>`, and what is in it. */
+async function statePage(side: Side, s: Sheet, state: string) {
+  const path = side.href(s.theme, s.lang, `${s.component}/${state}`);
+  const answer = await fetch(`${side.url}${path}`);
+  const text = await answer.text();
+  const start = text.indexOf("<body>");
+  const end = text.lastIndexOf("</body>");
+  if (!answer.ok || start < 0 || end < 0) throw new Error(`no page: ${path} (${answer.status})`);
+  return { head: text.slice(0, start), body: text.slice(start + "<body>".length, end) };
+}
+
+/**
+ * Load a sheet: every state's page body, one under the other, in the first's
+ * document. The fonts (`font-display: optional`) are loaded once before, so
+ * they come from the cache. Then wait for what the pictures depend on, each
+ * by name: images, fonts and islands.
+ */
+async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly string[]) {
+  const { page } = worker;
+  const pages = await Promise.all(states.map((state) => statePage(side, sheet, state)));
+  const cells = pages.map(({ body }) => `<div data-sheet-cell>${body}</div>`);
+  worker.html = `${pages[0]?.head}<body>${cells.join("")}</body></html>`;
+  await page.setViewportSize({ width: WIDTHS[sheet.width], height: 1200 });
+  const go = () => page.goto(`${side.url}${SHEET_PATH}`, { waitUntil: "load" });
+  await go();
+  if (!worker.warm.has(side.url)) {
+    await page.evaluate(() => Promise.all([...document.fonts].map((face) => face.load())));
+    await go();
+    worker.warm.add(side.url);
+  }
+  // Both families must be declared (`fonts.check` alone is true for a family
+  // no `@font-face` declares), and no face the page asked for may still be
+  // loading or have failed. A face the page does not use stays unloaded.
+  const problems = await page.evaluate(
+    async ({ limit, room, focusable }) => {
+      const frame = () => new Promise((done) => requestAnimationFrame(done));
+      // No caret in a picture; room above each state, and nothing collapses into it.
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(
+        `* { caret-color: transparent !important; }
+         [data-sheet-cell] { display: flow-root; box-sizing: border-box; padding-top: ${room}px; }`,
+      );
+      document.adoptedStyleSheets.push(sheet);
+      const end = performance.now() + limit;
+      // Preact keeps its tree on the element it hydrates, as `__k` (its
+      // build's name for `_children`). Were that renamed, every island would
+      // time out here, and say so.
+      const cold = () => [...document.querySelectorAll("bd-island")].filter((e) => !("__k" in e));
+      while (cold().length > 0 && performance.now() < end) {
+        await new Promise((done) => setTimeout(done, 2));
+      }
+      const late = cold().map((e) => `island ${e.getAttribute("name")} (not hydrated)`);
+      // An island's effects run after a frame, and may render again in the next.
+      if (document.querySelector("bd-island") !== null) {
+        await frame();
+        await frame();
+        await new Promise((done) => setTimeout(done, 0));
+        await frame();
+      }
+      // `decode` fails for a broken image, which then is what the page shows.
+      await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+      await document.fonts.ready;
+      // Whole-pixel cells, as tall as all they draw, so each starts on a pixel.
+      for (const cell of document.querySelectorAll<HTMLElement>("[data-sheet-cell]")) {
+        const { top } = cell.getBoundingClientRect();
+        let bottom = top + cell.scrollHeight;
+        for (const e of cell.querySelectorAll("*")) {
+          if (!e.checkVisibility({ visibilityProperty: true })) continue;
+          bottom = Math.max(bottom, e.getBoundingClientRect().bottom);
+        }
+        cell.style.height = `${Math.ceil(bottom - top) + room}px`;
+        cell.querySelector(`[data-shot] :is(${focusable})`)?.setAttribute("data-sheet-target", "");
+      }
+      const faces = [...document.fonts];
+      const missing = ["Instrument Sans", "Fraunces"].filter(
+        (family) => !faces.some((f) => f.family.replaceAll('"', "") === family),
+      );
+      const bad = faces
+        .filter((f) => f.status === "loading" || f.status === "error")
+        .map((f) => `${f.family} ${f.style} (${f.status})`);
+      return [...late, ...missing.map((family) => `${family} (not declared)`), ...bad];
+    },
+    { limit: HYDRATE_LIMIT, room: ROOM, focusable: FOCUSABLE },
+  );
+  if (problems.length > 0) throw new Error(`not ready: ${sheetKey(sheet)}: ${problems.join(", ")}`);
+}
+
+/** A sheet's pictures, one per pose; none of a side without the component. */
+async function* capture(worker: Worker, side: Side, sheet: Sheet): AsyncGenerator<Picture> {
+  const states = side.states.get(sheet.component) ?? [];
+  if (states.length === 0) return;
+  await open(worker, side, sheet, states);
+  const { page, cdp } = worker;
+  const { root } = await cdp.send("DOM.getDocument", { depth: 0 });
+  const find = async (selector: string) =>
+    (await cdp.send("DOM.querySelectorAll", { nodeId: root.nodeId, selector })).nodeIds;
+  const targets = await find("[data-sheet-target]");
+  const around = await find("[data-sheet-cell] :has([data-sheet-target])");
+  const force = (nodeIds: number[], forcedPseudoClasses: string[]) =>
+    Promise.all(
+      nodeIds.map((nodeId) => cdp.send("CSS.forcePseudoState", { nodeId, forcedPseudoClasses })),
+    );
+  for (const pose of POSES) {
+    if (pose !== "rest" && targets.length === 0) return;
+    // What contains the target is hovered, and has the focus within, too.
+    await force(
+      targets,
+      { rest: [], hover: ["hover"], focus: ["focus", "focus-visible", "focus-within"] }[pose],
+    );
+    await force(around, { rest: [], hover: ["hover"], focus: ["focus-within"] }[pose]);
+    // Animations are stopped first, at their end or, for one without an end,
+    // before it began.
+    const { cells, width, height } = await page.evaluate(() => {
+      for (const a of document.getAnimations()) {
+        if (a.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY) a.cancel();
+        else a.finish();
+      }
+      const cells = [...document.querySelectorAll("[data-sheet-cell]")].map((cell) => {
+        const at = cell.getBoundingClientRect();
+        const box = (cell.querySelector("[data-shot]") as Element).getBoundingClientRect();
+        return {
+          top: Math.round(at.top + scrollY),
+          height: Math.round(at.height),
+          area: Math.max(1, box.width * box.height),
+          live: cell.querySelector("[data-sheet-target]") !== null,
+        };
+      });
+      const { scrollWidth: width, scrollHeight: height } = document.documentElement;
+      return { cells, width, height };
+    });
+    if (cells.length !== states.length) throw new Error(`${sheetKey(sheet)}: a state is missing`);
+    const strips: string[] = [];
+    for (let y = 0; y < height; y += STRIP) {
+      const { data } = await cdp.send("Page.captureScreenshot", {
+        format: "png",
+        optimizeForSpeed: true,
+        captureBeyondViewport: true,
+        clip: { x: 0, y, width, height: Math.min(STRIP, height - y), scale: 1 },
+      });
+      strips.push(data);
     }
-    for await (const { pose, boxes, whole } of poses(page, site, subject)) {
-      const shot: Shot = { ...subject, pose };
-      const expected = baseline(shot);
-      done(shotPath(shot), await readShot(reader, whole, boxes, expected), expected);
+    yield { pose, strips, cells: cells.map((c, i) => ({ ...c, state: states[i] as string })) };
+  }
+}
+
+/** Names a picture's bytes and where its states are in it. */
+const hashOf = (p: Picture): string => Bun.hash(JSON.stringify([p.strips, p.cells])).toString(36);
+const pictureKey = (sheet: Sheet, pose: Pose): string => `${sheetKey(sheet)}.${pose}`;
+
+interface StateDifference {
+  state: string;
+  kind: Difference["kind"];
+  /** PNGs, in base64. */
+  images: { before?: string; after?: string; diff?: string };
+}
+
+/** The states two pictures of a sheet show differently, compared in the browser (a canvas). */
+async function compare(
+  reader: Page,
+  before: Picture | undefined,
+  after: Picture | undefined,
+): Promise<StateDifference[]> {
+  const used = (p: Picture | undefined) =>
+    p === undefined ? null : { ...p, cells: p.cells.filter((c) => c.live || p.pose === "rest") };
+  const read = await reader.evaluate(
+    async ({ before, after, channel, strip }) => {
+      const tools = globalThis as unknown as { markChanges: typeof markChanges };
+      const draw = (w: number, h: number) => {
+        const canvas = new OffscreenCanvas(w, h);
+        const ctx = canvas.getContext("2d", {
+          willReadFrequently: true,
+        }) as OffscreenCanvasRenderingContext2D;
+        return { canvas, ctx };
+      };
+      const encode = async (pixels: ImageData) => {
+        const { canvas, ctx } = draw(pixels.width, pixels.height);
+        ctx.putImageData(pixels, 0, 0);
+        const bytes = new Uint8Array(await (await canvas.convertToBlob()).arrayBuffer());
+        let text = "";
+        for (const byte of bytes) text += String.fromCharCode(byte);
+        return btoa(text);
+      };
+      const load = async (picture: typeof before) => {
+        const states = new Map<string, { pixels: () => ImageData; area: number }>();
+        if (picture === null) return states;
+        const images = await Promise.all(
+          picture.strips.map(async (data) =>
+            createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob()),
+          ),
+        );
+        const width = images[0]?.width ?? 1;
+        for (const { state, top, height, area } of picture.cells) {
+          const pixels = () => {
+            const { ctx } = draw(width, height);
+            for (const [i, image] of images.entries()) ctx.drawImage(image, 0, i * strip - top);
+            return ctx.getImageData(0, 0, width, height);
+          };
+          states.set(state, { pixels, area });
+        }
+        return states;
+      };
+      const [was, is] = [await load(before), await load(after)];
+      const out = [];
+      for (const state of new Set([...was.keys(), ...is.keys()])) {
+        const b = was.get(state)?.pixels();
+        const now = is.get(state);
+        const a = now?.pixels();
+        const base = { state, changed: 0, area: now?.area ?? 1, resized: false };
+        if (a === undefined || b === undefined) {
+          const images = {
+            ...(b === undefined ? {} : { before: await encode(b) }),
+            ...(a === undefined ? {} : { after: await encode(a) }),
+          };
+          out.push({ ...base, kind: a === undefined ? "gone" : "new", images } as const);
+          continue;
+        }
+        if (a.width !== b.width || a.height !== b.height) {
+          const images = { before: await encode(b), after: await encode(a) };
+          out.push({ ...base, kind: "changed", resized: true, images } as const);
+          continue;
+        }
+        // Most states are the same exactly: whole pixels tell, fast.
+        const words = new Uint32Array(b.data.buffer);
+        if (new Uint32Array(a.data.buffer).every((pixel, i) => pixel === words[i])) continue;
+        const marked = new ImageData(a.width, a.height);
+        const changed = tools.markChanges(a.data, b.data, channel, marked.data);
+        if (changed === 0) continue;
+        const images = {
+          before: await encode(b),
+          after: await encode(a),
+          diff: await encode(marked),
+        };
+        out.push({ ...base, kind: "changed", changed, images } as const);
+      }
+      return out;
+    },
+    { before: used(before), after: used(after), channel: THRESHOLD.channel, strip: STRIP },
+  );
+  return read.filter((d) => d.kind !== "changed" || d.resized || overThreshold(d.changed, d.area));
+}
+
+/** Runs `each` on every item, one browser per CPU. */
+async function inBrowsers<T>(
+  items: readonly T[],
+  each: (worker: Worker, item: T) => Promise<void>,
+) {
+  const queue = items.values();
+  const browsers: Browser[] = [];
+  try {
+    await Promise.all(
+      Array.from({ length: Math.min(WORKERS, items.length) }, async () => {
+        const browser = await launch();
+        browsers.push(browser);
+        const worker = await startWorker(browser);
+        for (let next = queue.next(); !next.done; next = queue.next()) {
+          await each(worker, next.value);
+        }
+      }),
+    );
+  } finally {
+    await Promise.all(browsers.map((browser) => browser.close()));
+  }
+}
+
+/** The hash of every picture of these sheets. */
+async function hashes(side: Side, sheets: readonly Sheet[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  await inBrowsers(sheets, async (worker, sheet) => {
+    for await (const picture of capture(worker, side, sheet)) {
+      out[pictureKey(sheet, picture.pose)] = hashOf(picture);
+    }
+  });
+  return out;
+}
+
+const sheetsIn = (side: Side, every = false): Sheet[] =>
+  sheetsOf([...side.states.keys()], side.themes, side.languages, every);
+
+/** `--languages`: the components not listed must look the same in every language. */
+async function checkLanguages(side: Side): Promise<number> {
+  const sheets = sheetsIn(side, true).filter((s) => !LANGUAGE_DEPENDENT.has(s.component));
+  const taken = await hashes(side, sheets);
+  const differ = new Set<string>();
+  for (const sheet of sheets) {
+    for (const pose of POSES) {
+      const same = taken[pictureKey({ ...sheet, lang: BASE_LANGUAGE }, pose)];
+      if (taken[pictureKey(sheet, pose)] !== same) differ.add(sheet.component);
     }
   }
+  if (differ.size === 0) {
+    console.log(`ui screenshots: ${sheets.length} sheets are the same in every language`);
+    return 0;
+  }
+  console.error(
+    `ui screenshots: the page's language changes ${[...differ].sort().join(", ")}: add them to LANGUAGE_DEPENDENT (apps/web/scripts/sheets.ts)`,
+  );
+  return 1;
 }
 
 interface Options {
-  update: boolean;
-  allLanguages: boolean;
-  shard: Shard;
+  base: string | undefined;
+  hashes: string | undefined;
+  allow: boolean;
 }
 
-async function main({ update, allLanguages, shard }: Options): Promise<number> {
-  const site = startSite({ port: 0, vars: {}, log: () => {} });
-  const browsers: Browser[] = [];
-  try {
-    const every = subjects(CATALOG, THEMES, LANGUAGES);
-    const all = allLanguages ? every : every.filter(hasBaseline);
-    const queue = shardOf(all, shard).values();
-    const stored = new Set(storedShots());
-    const outcomes: Outcome[] = [];
-    const fresh: { path: string; png: Uint8Array }[] = [];
-    rmSync(OUT, { recursive: true, force: true });
-    const baseline = (shot: Shot) => {
-      const path = baselinePath(shot);
-      if (update || !stored.has(path)) return null;
-      return new Uint8Array(readFileSync(join(BASELINES, path)));
-    };
-    const done = (path: string, read: Read, expected: Uint8Array | null) => {
-      const { png, changed, total, sizes, diff } = read;
-      const ratio = sizes === null ? changed / total : 1;
-      const moved = sizes !== null || overThreshold(changed, total);
-      if (expected !== null && !moved) {
-        outcomes.push({ path, kind: "same" });
-        return;
-      }
-      if (png === null) throw new Error(`no image for ${path}`);
-      const bytes = Buffer.from(png, "base64");
-      if (update) {
-        fresh.push({ path, png: bytes });
-        return;
-      }
-      write(join(OUT, "actual", path), bytes);
-      if (expected === null) {
-        outcomes.push({ path, kind: "new" });
-        return;
-      }
-      write(join(OUT, "expected", path), expected);
-      if (diff !== null) write(join(OUT, "diff", path), Buffer.from(diff, "base64"));
-      outcomes.push({ path, kind: "changed", ratio, ...(sizes === null ? {} : { sizes }) });
-    };
-    await Promise.all(
-      Array.from({ length: WORKERS }, async () => {
-        const browser = await launch();
-        browsers.push(browser);
-        await work(browser, site.url, queue, baseline, done);
-      }),
+async function check(head: Side, options: Options, temp: string): Promise<number> {
+  const base = options.base ?? (await run(["git", "merge-base", "origin/develop", "HEAD"])).trim();
+  const touched = touchedComponents(await changedFiles(base));
+  const all = sheetsIn(head);
+  let sheets = all;
+  let known = 0;
+  if (options.hashes !== undefined && existsSync(options.hashes)) {
+    const was: Record<string, string> = await Bun.file(options.hashes).json();
+    const is = await hashes(head, all);
+    const differ = new Set(
+      [...Object.keys(was), ...Object.keys(is)].filter((key) => was[key] !== is[key]),
     );
-    const where = relative(ROOT, BASELINES);
-    if (update) {
-      rmSync(BASELINES, { recursive: true, force: true });
-      for (const { path, png } of fresh) write(join(BASELINES, path), png);
-      console.log(`ui screenshots: wrote ${fresh.length} baselines to ${where}`);
+    known = Object.keys(is).length;
+    if (differ.size === 0) {
+      console.log(`ui screenshots: ${known} pictures, all as in the base`);
       return 0;
     }
-    const taken = new Set(outcomes.map((o) => o.path));
-    for (const path of gonePaths(stored, taken, all, shard)) outcomes.push({ path, kind: "gone" });
-    outcomes.sort((a, b) => (a.path < b.path ? -1 : 1));
-    if (stored.size === 0) {
-      console.error(
-        `ui screenshots: no baselines for ${process.platform} in ${where}. Run \`bun run ui:baseline\` to make them; only the CI job's (linux) are committed.`,
-      );
+    sheets = all.filter((s) => POSES.some((pose) => differ.has(pictureKey(s, pose))));
+  }
+  const dir = join(temp, "base");
+  await checkout(base, dir);
+  const before = await serve(dir);
+  try {
+    // A component only the base has.
+    const gone = sheetsIn(before).filter((s) => !head.states.has(s.component));
+    const differences: Difference[] = [];
+    await inBrowsers([...sheets, ...gone], async (worker, sheet) => {
+      const was = new Map<Pose, Picture>();
+      for await (const picture of capture(worker, before, sheet)) was.set(picture.pose, picture);
+      const is = new Map<Pose, Picture>();
+      for await (const picture of capture(worker, head, sheet)) is.set(picture.pose, picture);
+      for (const pose of POSES) {
+        const [a, b] = [was.get(pose), is.get(pose)];
+        if (a === undefined && b === undefined) continue;
+        if (a !== undefined && b !== undefined && hashOf(a) === hashOf(b)) continue;
+        for (const d of await compare(worker.reader, a, b)) {
+          differences.push({ component: sheet.component, kind: d.kind });
+          const name = `${d.state}.${sheet.theme}.${sheet.lang}.${sheet.width}.${pose}`;
+          for (const [which, png] of Object.entries(d.images)) {
+            const path = join(OUT, sheet.component, `${name}.${which}.png`);
+            mkdirSync(dirname(path), { recursive: true });
+            writeFileSync(path, Buffer.from(png, "base64"));
+          }
+        }
+      }
+    });
+    if (differences.length === 0) {
+      console.log(`ui screenshots: ${sheets.length} sheets compared, no state differs`);
+      return 0;
     }
-    const failed = outcomes.some(fails);
-    console[failed ? "error" : "log"](report(outcomes, where, relative(ROOT, OUT)));
-    const languages = outcomes.filter((o) => o.kind === "changed" && !stored.has(o.path));
-    if (languages.length > 0) {
-      const names = [...new Set(languages.map((o) => componentOf(o.path)))].sort().join(", ");
-      console.error(
-        `Compared with the English baseline: ${names}. If the English shots match, the page's language changes these: add them to LANGUAGE_DEPENDENT (apps/web/scripts/shots.ts).`,
-      );
-    }
+    const { surprises, lines } = judge(differences, touched);
+    const failed = surprises.length > 0 && !options.allow;
+    console[failed ? "error" : "log"](
+      [
+        `ui screenshots: ${differences.length} states differ (pictures in ${relative(ROOT, OUT)})`,
+        ...lines,
+        ...(surprises.length === 0
+          ? []
+          : [
+              options.allow
+                ? "Allowed by the label."
+                : `Not expected: ${surprises.join(", ")}. Fix it, or, when it is meant, the owner adds the label ui-change-ok.`,
+            ]),
+      ].join("\n"),
+    );
     return failed ? 1 : 0;
   } finally {
-    await Promise.all(browsers.map((browser) => browser.close()));
-    await site.stop();
+    await before.stop();
   }
 }
 
-const { values } = parseArgs({
-  options: {
-    update: { type: "boolean", default: false },
-    "all-languages": { type: "boolean", default: false },
-    shard: { type: "string", default: "1/1" },
-  },
-});
-const options: Options = {
-  update: values.update,
-  allLanguages: values["all-languages"],
-  shard: parseShard(values.shard),
-};
-if (options.update && (options.allLanguages || options.shard.count > 1)) {
-  throw new Error("--update writes every baseline: no --shard, no --all-languages");
+async function main(): Promise<number> {
+  const { values } = parseArgs({
+    options: {
+      base: { type: "string" },
+      hashes: { type: "string" },
+      write: { type: "string" },
+      languages: { type: "boolean", default: false },
+      "allow-surprises": { type: "boolean", default: false },
+    },
+  });
+  rmSync(OUT, { recursive: true, force: true });
+  const temp = mkdtempSync(join(tmpdir(), "ui-screens-"));
+  const head = await serve(ROOT);
+  const began = performance.now();
+  try {
+    if (values.languages) return await checkLanguages(head);
+    if (values.write !== undefined) {
+      const taken = await hashes(head, sheetsIn(head));
+      await Bun.write(values.write, JSON.stringify(taken));
+      console.log(`ui screenshots: ${Object.keys(taken).length} pictures taken`);
+      return 0;
+    }
+    return await check(
+      head,
+      { base: values.base, hashes: values.hashes, allow: values["allow-surprises"] },
+      temp,
+    );
+  } finally {
+    console.log(`(${((performance.now() - began) / 1000).toFixed(1)} s, ${WORKERS} browsers)`);
+    await head.stop();
+    rmSync(temp, { recursive: true, force: true });
+  }
 }
-process.exit(await main(options));
+
+process.exit(await main());
