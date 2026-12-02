@@ -118,16 +118,19 @@
     vector-effect: non-scaling-stroke;
   }
 
+  /* At its left end, the room the Earlier pile (`BackIssues`) stands in. */
   .Newsstand-stand {
     display: flex;
     align-items: flex-end;
     gap: var(--space-2);
-    padding-inline: var(--space-1);
+    padding-inline: calc(var(--space-1) + var(--back-issues-phone-width) + var(--space-2))
+      var(--space-1);
     border-inline: var(--newsstand-post) solid var(--ink);
 
     @media (min-width: 960px) {
       gap: var(--space-3);
-      padding-inline: var(--space-2);
+      padding-inline: calc(var(--space-2) + var(--back-issues-width) + var(--space-3))
+        var(--space-2);
     }
   }
 
@@ -135,8 +138,11 @@
    * The row: newest at its right end. Its padding is the room a selected
    * paper rises, turns and throws its shadow in.
    */
+  /* Over the drawer's box, which reaches up beside the pile: the papers take the clicks. */
   .Newsstand-papers {
     container: papers / inline-size;
+    position: relative;
+    z-index: 1;
     flex: 1 1 0;
     display: flex;
     flex-direction: row-reverse;
@@ -155,5 +161,17 @@
     height: var(--newsstand-counter);
     border: var(--newsstand-line) solid var(--ink);
     background: var(--solid);
+  }
+
+  /*
+   * The pile and its drawer: the pile rises into the stand's left end, and
+   * the drawer opens under the counter. Closed, it takes no height.
+   */
+  .Newsstand-issues {
+    margin-top: calc(-1 * (var(--back-issues-phone-height) + var(--newsstand-counter)));
+
+    @media (min-width: 960px) {
+      margin-top: calc(-1 * (var(--back-issues-height) + var(--newsstand-counter)));
+    }
   }
 }

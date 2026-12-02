@@ -38,10 +38,27 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   edition's page answers while its day is among the last `editionDays` days,
   then 404. In a browser: the countdown counts by the browser's clock
   ("due now" once the time has come, as with the sets' dates in the past)
-  and is absent with JavaScript off; 12 papers show at 1280 and 1440, 9 at
-  768 and 960, 4 at 390, 3 at 375 and 320, the oldest hidden first and no
-  two papers' boxes meeting; a hovered paper rises 5px; no horizontal
+  and is absent with JavaScript off; 12 papers show at 1440, 11 at 1280, 8
+  at 768, 7 at 960, 3 at 390, 2 at 375 and 320 (the Earlier pile takes the
+  row's left end, #117), the oldest hidden first and no two boxes meeting,
+  the pile's included; a hovered paper rises 5px; no horizontal
   scrollbar.
+- The Earlier pile and the Back issues drawer (#117), after the counter:
+  `<details class="BackIssues">`, closed, its pile "Earlier" and "7 days".
+  Inside, the days that have an edition among the offered ones (`busy`:
+  "Today", "Wed 18" ... "Fri 13", each `/?day=<day>#back-issues`, "Today"
+  current) and one place per slot of the day: 14 papers (`<a
+  class="EditionPaper">`, 14:00 with `aria-current`), the missed 03:00 an
+  empty place ("03:00", "not printed" read out) and 15:00 to 23:00 dashed
+  "not yet". `get "/?day=2026-11-19"`: the same drawer `open`; a day that
+  is not offered, or that the set has no list for (`busy` has only Nov
+  19's), leaves it closed on the day of the edition shown. On
+  `/edition/<slot>` the days link to that page with `?day=`. In a browser:
+  the pile opens and shuts the drawer with a slide (none with reduced
+  motion), by click and by Enter; Escape and Close shut it and the focus is
+  on the pile again; with JavaScript off it opens and shuts by the pile, its
+  days and papers are links, and there is no Close button. Five places to a
+  row below 960 wide, twelve at 1280 and 1440; no horizontal scrollbar.
 - On `busy`, a "Fading notices" band (#122) between the front page and
   the classifieds: one `<article class="Notice">` per wave in the
   edition's `ebb.notices`, each "A wave since Nov 13. Peaked at 188.

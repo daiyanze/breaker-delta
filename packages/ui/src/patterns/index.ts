@@ -2,6 +2,12 @@
  * `@bd/ui/patterns` (ADR 0020, section 3): the Tide Paper parts, one folder
  * per `design/system/components/<Name>`.
  */
+export {
+  BACK_ISSUES_ID,
+  type BackIssue,
+  BackIssues,
+  type BackIssuesProps,
+} from "./BackIssues/BackIssues.tsx";
 export { Band, type BandProps } from "./Band/Band.tsx";
 export {
   AD_VARIANTS,

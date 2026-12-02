@@ -30,10 +30,15 @@ the next edition (`NextEdition`) and a counter.
   own.
 - The other sizes are `NEWSSTAND` (`--newsstand-*`) in
   `src/tokens/supplement.ts`; `NEWSSTAND_PAPERS` (12) is the README's count.
-- The cat (#118) and the Earlier pile with its drawer (#117) are not here.
-  The roof is as tall as the cat and free at its right end; the pile is the
-  first child of `.Newsstand-stand`, before the papers, which then show
-  fewer.
+- The Earlier pile and its drawer are `BackIssues` (#117), after the
+  counter. The stand keeps the pile's room at its left end (its padding),
+  and `.Newsstand-issues` pulls the pile up into it by the pile's and the
+  counter's height, so closed it takes no height and open it opens under
+  the counter. The papers lie over the drawer's box (`z-index`), so they
+  take their clicks. The pile's room makes the row shorter: fewer papers
+  show at a width than in #116 (11 at 1280, 7 at 960, 2 at 375 and 320).
+- The cat (#118) is not here. The roof is as tall as the cat and free at
+  its right end.
 
 ## Props
 
@@ -44,11 +49,13 @@ the next edition (`NextEdition`) and a counter.
 - `papers`: `EditionPaper` props, newest first, at most
   `NEWSSTAND_PAPERS`; the one shown has `current`.
 - `next`: `NextEdition` props.
+- `earlier`: `BackIssues` props, the pile and its drawer.
 
 ## States
 
 - `default`: board 01's twelve papers, the latest selected.
 - `older`: an older edition selected, with the way back.
+- `drawer`: the Earlier pile opened, the drawer under the counter.
 - `few`: a young site with three runs, three hours apart.
 - `zh`, `ja`: each language's text with the way back; the sign is upright.
 

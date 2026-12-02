@@ -174,13 +174,27 @@ describe("the newsstand on the database", () => {
       const get = async (path: string) =>
         (await site.fetch(new Request(`http://site.example${path}`))).text();
       const front = await get("/");
-      const papers = [...front.matchAll(/<a class="EditionPaper" href="([^"]+)"[\s\S]*?<\/a>/g)];
+      const onStand = front.slice(0, front.indexOf('<div class="Newsstand-issues">'));
+      const papers = [...onStand.matchAll(/<a class="EditionPaper" href="([^"]+)"[\s\S]*?<\/a>/g)];
       expect(papers.map((m) => m[1])).toEqual(
         runs
           .slice(-12)
           .reverse()
           .map((slot) => `/edition/${slot}`),
       );
+      // The drawer (#117): a place per slot of the day the list has, whatever
+      // the interval and its change, a paper only for a run that printed.
+      const today = await queries.editionList();
+      const drawer = front.slice(front.indexOf('<details class="BackIssues"'));
+      const places = [
+        ...drawer.matchAll(/<li class="BackIssues-place"><(a|span) class="(\w+)(?:-(\w+))?"/g),
+      ];
+      expect(places.map((m) => (m[1] === "a" ? "printed" : m[3]))).toEqual(
+        (today?.slots ?? []).map(
+          (s) => ({ printed: "printed", upcoming: "later", missed: "missed" })[s.status],
+        ),
+      );
+      expect(places.length).toBeGreaterThan(0);
       const next = new Date(end + minutes * 60_000).toISOString().slice(0, 16);
       expect(front).toContain(`<time class="NextEdition-time" datetime="${next}:00+00:00">`);
       for (const [paper, href = ""] of papers) {
@@ -194,6 +208,58 @@ describe("the newsstand on the database", () => {
         // The way back is on every page but the latest edition's.
         const back = page.includes("Newsstand-back");
         expect([href, back]).toEqual([href, href !== papers[0]?.[1]]);
+      }
+    });
+  }
+
+  // #117: the drawer's days and places when a run is a day, and a failed run
+  // and a slot with no run, each an empty place.
+  for (const [name, minutes, gaps] of [
+    ["once a day", 1440, []],
+    ["hourly, a run failed and a slot with none", 60, ["fail", "none"]],
+  ] as const) {
+    test(`the drawer, ${name}: a place per slot, its days the offered ones`, async () => {
+      const sqlite = new SQLite(":memory:");
+      migrate(sqlite);
+      const db = d1Limited(sqliteDatabase(sqlite));
+      // A daily run at midnight, its slot's start.
+      const all = minutes === 1440 ? slots(minutes, 10, end - 6 * HOUR) : slots(minutes, 10);
+      const failed = gaps.length > 0 ? all.at(-3) : undefined;
+      const none = gaps.length > 0 ? all.at(-5) : undefined;
+      await writeRuns(db, {
+        settings: { runIntervalMinutes: minutes, timeZone: "UTC" },
+        runs: all
+          .filter((slot) => slot !== none)
+          .map((slot) => ({
+            slot,
+            status: slot === failed ? ("failed" as const) : ("done" as const),
+          })),
+        waves: { w: { formedAt: end - 100 * HOUR, height: () => 100 } },
+      });
+      const queries = createDatabaseReadQueries({
+        db,
+        clock: { now: () => end + 10 * 60_000 },
+        site: SITE,
+      });
+      const site = createSite(() => queries);
+      const front = await (await site.fetch(new Request("http://site.example/"))).text();
+      const drawer = front.slice(front.indexOf('<details class="BackIssues"'));
+      const kinds = [
+        ...drawer.matchAll(/<li class="BackIssues-place"><(a|span) class="(\w+)(?:-(\w+))?"/g),
+      ].map((m) => (m[1] === "a" ? "printed" : m[3]));
+      const days = [
+        ...drawer.matchAll(/<a class="Filters-item" href="\/\?day=([\d-]+)#back-issues"/g),
+      ].map((m) => m[1]);
+      const list = await queries.editionList();
+      expect(days).toEqual((list?.days ?? []).filter((d) => d.exists).map((d) => d.day));
+      if (minutes === 1440) {
+        expect(kinds).toEqual(["printed"]);
+        expect(days).toHaveLength(7);
+      } else {
+        expect(kinds.filter((k) => k === "missed")).toHaveLength(2);
+        expect(kinds.filter((k) => k === "printed")).toHaveLength(5);
+        expect(kinds.filter((k) => k === "later")).toHaveLength(17);
+        expect(kinds).toHaveLength(24);
       }
     });
   }

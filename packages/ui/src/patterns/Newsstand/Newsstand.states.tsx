@@ -1,5 +1,7 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
+import backIssuesStates from "../BackIssues/BackIssues.states.tsx";
+import type { BackIssue, BackIssuesProps } from "../BackIssues/BackIssues.tsx";
 import type { EditionPaperProps } from "../EditionPaper/EditionPaper.tsx";
 import { Newsstand, type NewsstandProps } from "./Newsstand.tsx";
 
@@ -55,6 +57,23 @@ const JA: Words = {
   up: (count) => `${count} 波`,
 };
 
+const issues = backIssuesStates.states as Record<string, BackIssuesProps>;
+/**
+ * A `BackIssues` state for the stand of `on`: a run the stand has is its very
+ * paper in the drawer (count, bars, selection), as the page builds both from
+ * one `paper(run)`.
+ */
+const drawer = (state: string, on: readonly EditionPaperProps[], open = false): BackIssuesProps => {
+  const found = issues[state];
+  if (found === undefined) throw new Error(`BackIssues has no state ${state}`);
+  const stand = new Map(on.map((p) => [p.time, p]));
+  const same = (i: BackIssue): BackIssue => {
+    const p = i.kind === "printed" ? stand.get(i.time) : undefined;
+    return p === undefined ? i : { kind: "printed", ...p };
+  };
+  return { ...found, issues: found.issues.map(same), open };
+};
+
 const en: NewsstandProps = {
   name: "Newsstand",
   title: "The 14:00 edition",
@@ -70,6 +89,7 @@ const en: NewsstandProps = {
     due: "due now",
     now: "2026-11-19T14:29:00+09:00",
   },
+  earlier: drawer("default", papers(EN, "14:00")),
 };
 
 export default states(Newsstand, {
@@ -87,6 +107,8 @@ export default states(Newsstand, {
     papers: papers(EN, "14:00").filter((_, i) => i % 3 === 0 && i < 9),
     next: { ...en.next, at: "2026-11-19T17:00:00+09:00", time: "17:00" },
   },
+  // The Earlier pile opened: the drawer under the counter.
+  drawer: { ...en, earlier: drawer("open", papers(EN, "14:00"), true) },
   zh: {
     name: "报摊",
     title: "13:00 版",
@@ -101,6 +123,7 @@ export default states(Newsstand, {
       inHoursMinutes: "{hours}小时 {minutes}分后",
       due: "已到点",
     },
+    earlier: drawer("zh", papers(ZH, "13:00")),
   },
   ja: {
     name: "新聞スタンド",
@@ -116,5 +139,6 @@ export default states(Newsstand, {
       inHoursMinutes: "{hours}時間 {minutes}分後",
       due: "定刻",
     },
+    earlier: drawer("ja", papers(JA, "13:00")),
   },
 });

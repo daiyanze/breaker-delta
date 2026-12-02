@@ -626,9 +626,9 @@ describe("model text renders as text", () => {
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     // The site's own links: topics, the changes that went flat (#122), the
     // track record (#123), the echoes and the site's own ad (#124), and the
-    // newsstand's editions (#116).
+    // newsstand's editions (#116) and the Back issues drawer's days (#117).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/record"|\/echoes"|\/about#own")/,
+      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/record"|\/echoes"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");

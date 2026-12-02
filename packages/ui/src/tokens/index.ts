@@ -9,6 +9,7 @@
  * overrides it either way.
  */
 import {
+  BACK_ISSUES,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -57,6 +58,7 @@ import {
 
 export { FONT_FILES, type FontFile, fontFaceCss } from "./fonts.ts";
 export {
+  BACK_ISSUES,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -218,6 +220,9 @@ function staticVars(): string {
     out.push(decl(`edition-paper-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(NEWSSTAND)) out.push(decl(`newsstand-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(BACK_ISSUES)) {
+    out.push(decl(`back-issues-${kebab(name)}`, v));
+  }
   return out.join("");
 }
 

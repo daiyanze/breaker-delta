@@ -39,7 +39,7 @@ import { classifiedsBand } from "./classifieds.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { editionDay, newsstand } from "./newsstand.tsx";
+import { editionDay, editionPath, newsstand } from "./newsstand.tsx";
 import { pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
 import { verdictsBand } from "./verdicts.tsx";
@@ -301,7 +301,13 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     timeZone: meta.timeZone,
     href,
   });
-  const stand = edition === null ? null : await newsstand(edition, meta, ctx.lang, t, ctx.queries);
+  const stand =
+    edition === null
+      ? null
+      : await newsstand(edition, meta, ctx.lang, t, ctx.queries, {
+          path: slot === undefined ? "/" : editionPath(slot),
+          day: ctx.url.searchParams.get("day"),
+        });
   const title =
     slot === undefined || edition === null
       ? meta.siteName
