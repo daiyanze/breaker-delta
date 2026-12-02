@@ -11,6 +11,7 @@
  * pointer and the focus (section 12).
  */
 import { type ComponentType, h, type VNode } from "preact";
+import backIssuesStates from "../patterns/BackIssues/BackIssues.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
 import classifiedAdStates from "../patterns/ClassifiedAd/ClassifiedAd.states.tsx";
 import classifiedsStates from "../patterns/Classifieds/Classifieds.states.tsx";
@@ -99,6 +100,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Notice", "primitives", noticeStates),
   entry("SearchEntry", "primitives", searchEntryStates),
   entry("ThemeSwitch", "primitives", themeSwitchStates),
+  entry("BackIssues", "patterns", backIssuesStates),
   entry("Band", "patterns", bandStates),
   entry("ClassifiedAd", "patterns", classifiedAdStates),
   entry("Classifieds", "patterns", classifiedsStates),

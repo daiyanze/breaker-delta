@@ -7,6 +7,7 @@
  * `/client/ui.css` (`@bd/ui/build`).
  */
 
+import backIssues from "../patterns/BackIssues/BackIssues.css" with { type: "text" };
 import band from "../patterns/Band/Band.css" with { type: "text" };
 import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type: "text" };
 import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
@@ -95,6 +96,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/Newsstand/Newsstand.css", layer: "patterns", text: newsstand },
+  // After the newsstand: the pile and the drawer stand in it.
+  { path: "patterns/BackIssues/BackIssues.css", layer: "patterns", text: backIssues },
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },

@@ -3,13 +3,17 @@
  * with an `ink` outline and `shadow-paper`; hovered it rises, selected it
  * is `sun`, risen and turned, with `shadow-picked`. The link keeps its place
  * while the sheet in it moves, so a paper never slips from under the
- * pointer. Phones first (Newsstand README, 56 × 84). The markup is
+ * pointer. Phones first (Newsstand README, 56 × 84). Where a row holds a set
+ * number of papers (five in the Back issues drawer, #117) and is narrower
+ * than they are, a paper narrows by its side padding first, so its time
+ * keeps its room. The markup is
  * `EditionPaper.tsx`.
  */
 @layer patterns {
   .EditionPaper {
     display: block;
     width: max-content;
+    max-width: 100%;
     min-height: var(--control-min-height);
     color: var(--ink);
     text-decoration: none;
@@ -21,8 +25,14 @@
     align-items: flex-start;
     gap: var(--edition-paper-phone-gap);
     width: var(--edition-paper-phone-width);
+    max-width: 100%;
     height: var(--edition-paper-phone-height);
     padding: var(--edition-paper-phone-padding);
+    padding-inline: clamp(
+      var(--rule-thin),
+      calc(var(--edition-paper-phone-padding) - (var(--edition-paper-phone-width) - 100%)),
+      var(--edition-paper-phone-padding)
+    );
     border: var(--edition-paper-border) solid var(--ink);
     border-radius: var(--radius-none);
     background: var(--paper);

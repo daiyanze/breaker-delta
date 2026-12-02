@@ -1,0 +1,323 @@
+/*
+ * Back issues (#117, boards 01 and 02). Phones first. The pile: three
+ * sheets, each a step down and right of the one above, that fan out while
+ * the drawer is open. The drawer slides open and shut: the grid row that
+ * holds it grows from `0fr` to `1fr` on `::details-content`, whose content
+ * stays drawn until it is shut (`allow-discrete`). With reduced motion it
+ * opens and shuts at once. The markup is `BackIssues.tsx`; where it stands
+ * is in `Newsstand.css`.
+ */
+@layer patterns {
+  .BackIssues {
+    color: var(--ink);
+  }
+
+  /*
+   * Inside the stand's left post; below it, the room of the counter. As big
+   * as the pile: the top sheet and, right of and under it, the room the
+   * lower two lie in.
+   */
+  .BackIssues-pile {
+    position: relative;
+    display: flow-root;
+    width: fit-content;
+    min-height: var(--control-min-height);
+    margin-block-end: var(--newsstand-counter);
+    margin-inline-start: calc(var(--newsstand-post) + var(--space-1));
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      margin-inline-start: calc(var(--newsstand-post) + var(--space-2));
+    }
+  }
+
+  .BackIssues-sheet {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    display: block;
+    width: var(--back-issues-phone-sheet-width);
+    height: var(--back-issues-phone-sheet-height);
+    border: var(--edition-paper-border) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+
+    @media (min-width: 960px) {
+      width: var(--back-issues-sheet-width);
+      height: var(--back-issues-sheet-height);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform var(--back-issues-fan-move);
+    }
+
+    &:nth-child(1) {
+      transform: var(--back-issues-pile-back);
+    }
+
+    &:nth-child(2) {
+      transform: var(--back-issues-pile-middle);
+    }
+
+    &:nth-child(3) {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      margin-block-end: calc(
+        var(--back-issues-phone-height) -
+        var(--back-issues-phone-sheet-height)
+      );
+      margin-inline-end: calc(
+        var(--back-issues-phone-width) -
+        var(--back-issues-phone-sheet-width)
+      );
+      padding: var(--back-issues-phone-padding);
+
+      @media (min-width: 960px) {
+        margin-block-end: calc(var(--back-issues-height) - var(--back-issues-sheet-height));
+        margin-inline-end: calc(var(--back-issues-width) - var(--back-issues-sheet-width));
+        padding: var(--back-issues-padding);
+      }
+    }
+  }
+
+  .BackIssues[open] .BackIssues-sheet {
+    &:nth-child(1) {
+      transform: var(--back-issues-phone-fan-back);
+
+      @media (min-width: 960px) {
+        transform: var(--back-issues-fan-back);
+      }
+    }
+
+    &:nth-child(2) {
+      transform: var(--back-issues-phone-fan-middle);
+
+      @media (min-width: 960px) {
+        transform: var(--back-issues-fan-middle);
+      }
+    }
+
+    &:nth-child(3) {
+      transform: var(--back-issues-fan-top);
+    }
+  }
+
+  /* The edition the page shows is in the pile: its top sheet is the selected one. */
+  .BackIssues-pile[aria-current] .BackIssues-sheet:nth-child(3) {
+    border-color: var(--on-sun);
+    background: var(--sun);
+    color: var(--on-sun);
+  }
+
+  .BackIssues-earlier {
+    font-family: var(--font-display);
+    font-size: var(--back-issues-phone-earlier);
+    font-weight: var(--edition-paper-time-weight);
+    line-height: var(--type-button-line);
+    letter-spacing: var(--type-wave-number-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--edition-paper-time);
+    }
+  }
+
+  .BackIssues-held {
+    margin-top: auto;
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+  }
+
+  .BackIssues::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        grid-template-rows var(--back-issues-move) ease,
+        content-visibility var(--back-issues-move) allow-discrete;
+    }
+  }
+
+  .BackIssues[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  .BackIssues-drawer {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /*
+   * A link to the drawer keeps the stand above it in view. On a narrow phone
+   * the sides give way first (to `space-2`), so five papers keep their width.
+   */
+  .BackIssues-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    padding-inline: clamp(
+      var(--space-2),
+      calc(
+        (
+          100% -
+          2 *
+          var(--newsstand-post) -
+          (var(--back-issues-phone-columns) - 1) *
+          var(--space-1) -
+          var(--back-issues-phone-columns) *
+          var(--edition-paper-phone-width)
+        ) /
+        2
+      ),
+      var(--space-4)
+    );
+    border: var(--newsstand-post) solid var(--ink);
+    border-top: 0;
+    scroll-margin-top: calc(
+      var(--space-5) +
+      var(--newsstand-roof) +
+      var(--newsstand-awning) +
+      var(--space-3) +
+      var(--edition-paper-height) +
+      var(--space-2) +
+      var(--newsstand-counter)
+    );
+
+    @media (min-width: 960px) {
+      padding: var(--space-5);
+    }
+  }
+
+  .BackIssues-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .BackIssues-name {
+    margin: 0;
+    margin-inline-end: auto;
+    font-size: var(--back-issues-name);
+    font-weight: var(--back-issues-name-weight);
+    line-height: var(--newsstand-sign-line);
+  }
+
+  .BackIssues-close {
+    display: inline-flex;
+
+    @media (scripting: none) {
+      display: none;
+    }
+  }
+
+  /*
+   * Five to a row on phones; on desktop as many as fit, twelve at most.
+   * Above the first row, the room a selected paper rises in.
+   */
+  .BackIssues-list {
+    display: grid;
+    grid-template-columns: repeat(var(--back-issues-phone-columns), minmax(0, 1fr));
+    gap: var(--space-5) var(--space-1);
+    margin: 0;
+    padding: var(--space-3) 0 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(
+          auto-fill,
+          minmax(
+            max(
+              var(--edition-paper-width),
+              calc(
+                (100% - (var(--back-issues-columns) - 1) * var(--space-2)) /
+                var(--back-issues-columns)
+              )
+            ),
+            1fr
+          )
+        );
+      column-gap: var(--space-2);
+    }
+  }
+
+  .BackIssues-place {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  /* A small paper's box and lines (`EditionPaper.css`), without the paper. */
+  .BackIssues-later,
+  .BackIssues-missed {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: var(--edition-paper-phone-width);
+    max-width: 100%;
+    height: var(--edition-paper-phone-height);
+    padding-block: var(--edition-paper-phone-padding);
+    padding-inline: clamp(
+      var(--rule-thin),
+      calc(var(--edition-paper-phone-padding) - (var(--edition-paper-phone-width) - 100%)),
+      var(--edition-paper-phone-padding)
+    );
+    border: var(--rule-dashed) solid transparent;
+    color: var(--ink-2);
+
+    @media (min-width: 960px) {
+      width: var(--edition-paper-width);
+      height: var(--edition-paper-height);
+      padding: var(--space-2);
+    }
+  }
+
+  .BackIssues-later {
+    border: var(--rule-dashed) dashed var(--ink-2);
+  }
+
+  .BackIssues-time {
+    font-family: var(--font-display);
+    font-size: var(--edition-paper-phone-time);
+    font-weight: var(--edition-paper-time-weight);
+    line-height: var(--type-button-line);
+    letter-spacing: var(--type-wave-number-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--edition-paper-time);
+    }
+  }
+
+  .BackIssues-text {
+    margin-top: auto;
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+  }
+
+  /* An empty place shows its time alone; why it is empty is read out. */
+  .BackIssues-missed .BackIssues-text {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .BackIssues-note {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+}

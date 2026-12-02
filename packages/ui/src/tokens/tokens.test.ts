@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
+  BACK_ISSUES,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -754,6 +755,51 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(p)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--edition-paper-${kebab}:${v};`);
+    }
+  });
+
+  test("the Earlier pile's and the drawer's values are boards 01 and 02's (#117)", async () => {
+    const dir = `${import.meta.dir}/../../../../design/boards`;
+    const desk = await Bun.file(`${dir}/Front2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/FrontMobile.dc.html`).text();
+    const b = BACK_ISSUES;
+    const t = (v: string) => v.replace(/^0\./, ".");
+    expect(desk).toContain(
+      `.tp .stack{position:relative;flex:0 0 auto;width:${b.width};height:${b.height};`,
+    );
+    expect(desk).toContain(
+      `.stack i{position:absolute;left:0;top:0;width:${b.sheetWidth};height:${b.sheetHeight};`,
+    );
+    expect(desk).toContain(`.stack i:nth-child(1){transform:${b.pileBack.replace(", ", ",")}}`);
+    expect(desk).toContain(`.stack i:nth-child(2){transform:${b.pileMiddle.replace(", ", ",")}}`);
+    expect(desk).toContain(
+      `.stack i:nth-child(3){display:flex;flex-direction:column;padding:${b.padding}}`,
+    );
+    expect(desk).toContain(`.tp .stack i{transition:transform ${t(b.fanMove)} ease}`);
+    const fan = (n: number, v: string) =>
+      `.stack[aria-expanded="true"] i:nth-child(${n}){transform:${v.replace(", ", ",")}}`;
+    expect(desk).toContain(fan(1, b.fanBack));
+    expect(desk).toContain(fan(2, b.fanMiddle));
+    expect(desk).toContain(fan(3, b.fanTop));
+    expect(desk).toContain(
+      `.drawer{display:grid;grid-template-rows:0fr;transition:grid-template-rows ${t(b.move)} ease}`,
+    );
+    expect(desk).toContain(`grid-template-columns: repeat(${b.columns}, minmax(0, 1fr))`);
+    expect(phone).toContain(`grid-template-columns: repeat(${b.phoneColumns}, minmax(0, 1fr))`);
+    for (const board of [desk, phone]) {
+      expect(board).toContain(
+        `font-size: ${b.name}; font-weight: ${b.nameWeight}">Back issues</h3>`,
+      );
+    }
+    expect(phone).toContain(`.tp .stack{width:${b.phoneWidth};height:${b.phoneHeight}}`);
+    expect(phone).toContain(`.stack i{width:${b.phoneSheetWidth};height:${b.phoneSheetHeight}}`);
+    expect(phone).toContain(`.stack i:nth-child(3){padding:${b.phonePadding}}`);
+    // The phone's "Earlier" is a step under the board's, which does not fit (supplement.ts).
+    expect(phone).toContain(`font-size: 14px; font-weight: 800; line-height: 1">Earlier`);
+    expect(b.phoneEarlier).toBe("13px");
+    for (const [name, v] of Object.entries(b)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--back-issues-${kebab}:${v};`);
     }
   });
 
