@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `LanguageMenu`, `Masthead`, `Newsstand`, `NextEdition` (an island), `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
+`ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -167,12 +167,25 @@ under no rule and fails `check-deps`.
 - `Newsstand` (`patterns/Newsstand`, boards 01 and 02, #116): the first
   thing on the front page: the sign, the awning, the row of `EditionPaper`s
   (newest first in the markup, newest on the right), the next edition,
-  the counter, then the Earlier pile and its drawer (`BackIssues`). How many papers show is `styles/papers.ts`: container
+  the counter, then the Earlier pile and its drawer (`BackIssues`), and the
+  cat (`NewsstandCat`) at the roof's right end. How many papers show, and
+  whether the cat fits, is `styles/papers.ts`: container
   queries worked out from the tokens, the oldest hidden first. Values:
   `NEWSSTAND` (`--newsstand-*`), `NEWSSTAND_PAPERS`. Classes `.Newsstand`,
-  `-roof`, `-sign`, `-back`, `-long`, `-short`, `-awning` (`-desktop`,
+  `-roof`, `-sign`, `-back`, `-long`, `-short`, `-cat`, `-awning` (`-desktop`,
   `-phone`), `-stripe` (`-red`), `-edge`, `-stand`, `-papers`, `-paper`,
   `-counter`. `SPEC.md` in its folder.
+- `NewsstandCat` (`patterns/NewsstandCat`, an island, boards 01 and 02,
+  #118): Delta the cat on the newsstand's roof, the Mascot's `napping`,
+  `half-awake` and `standing` poses on top of each other, one shown at a
+  time and cut off at the roof line. Asleep, its tail flicks; a click wakes
+  it, a double click sends it behind the stand for 5 seconds. Decoration:
+  `aria-hidden`, no focus, the clicks only change the drawing. Every
+  movement, and every rule that reads its `data-state`, is inside
+  `prefers-reduced-motion: no-preference`, and the island ignores clicks
+  with motion reduced. Values: `NEWSSTAND_CAT` (`--newsstand-cat-*`).
+  Classes `.NewsstandCat` (`data-state`), `-body`, `-pose`, `-asleep`,
+  `-awake`, `-standing`. `SPEC.md` in its folder.
 - `NextEdition` (`patterns/NextEdition`, an island, #116): the next run's
   time and a countdown by the reader's clock, a tied bundle on desktop and
   a dashed ghost paper on phones; without JavaScript the time alone.
@@ -363,18 +376,19 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   column, the illustration line width, the mascots' white, pink and
   widths, the track record's
   and its ledger's sizes and the rows it shows first, the small paper's and
-  the newsstand's sizes and its most papers, the Earlier pile's and the
+  the newsstand's sizes and its most papers, the newsstand cat's size,
+  roof line, motion and times, the Earlier pile's and the
   drawer's sizes, motion and columns, the CJK weight in
   place of italic and heading line), each with the text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and
-  the ledger's row counts, the newsstand's papers, the clippings' screen and the ripple's numbers
+  the ledger's row counts, the newsstand's papers, the cat's roof line, the clippings' screen and the ripple's numbers
   are also CSS variables:
   `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
   `--page-hero-*`, `--record-*`, `--ledger-*`, `--clippings-*`,
-  `--related-*`, `--edition-paper-*`, `--newsstand-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
+  `--related-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

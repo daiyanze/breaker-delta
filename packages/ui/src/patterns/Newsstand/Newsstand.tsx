@@ -11,15 +11,18 @@
  * is the row's width (`styles/papers.ts`): the oldest hide first, and none
  * lies on another. The papers stand at the row's right end and shrink in
  * number, never in size; the Earlier pile and its drawer (`BackIssues`,
- * #117) take the left end, and the row keeps the pile's room. The roof
- * keeps the cat's height (#118).
+ * #117) take the left end, and the row keeps the pile's room. The cat
+ * (`NewsstandCat`, #118) lies at the roof's right end, in the room the sign
+ * and the way back leave; where that room is narrower than the cat, it is
+ * not drawn (`styles/papers.ts`), so the sign never gives way to it.
  *
  * Every paper is a link and the drawer a `<details>`, so it works without
- * JavaScript; the countdown and the drawer's Close button are its islands. Styles: `Newsstand.css`.
+ * JavaScript; the countdown, the drawer's Close button and the cat are its islands. Styles: `Newsstand.css`.
  */
 import type { VNode } from "preact";
 import { BackIssues, type BackIssuesProps } from "../BackIssues/BackIssues.tsx";
 import { EditionPaper, type EditionPaperProps } from "../EditionPaper/EditionPaper.tsx";
+import NewsstandCat from "../NewsstandCat/NewsstandCat.island.tsx";
 import NextEdition, { type NextEditionProps } from "../NextEdition/NextEdition.island.tsx";
 
 export interface NewsstandProps {
@@ -80,6 +83,9 @@ export function Newsstand(props: NewsstandProps): VNode {
             </span>
           </a>
         )}
+        <div class="Newsstand-cat">
+          <NewsstandCat />
+        </div>
       </div>
       <Awning stripes={DESKTOP_STRIPES} kind="desktop" />
       <Awning stripes={PHONE_STRIPES} kind="phone" />

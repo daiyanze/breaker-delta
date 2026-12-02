@@ -21,7 +21,7 @@ describe("the newsstand", () => {
   test("the sign, the awning, the papers newest first, the next edition, the counter, the drawer", () => {
     const out = stand(latest);
     expect(out).toContain(
-      '<section class="Newsstand" aria-label="Newsstand"><div class="Newsstand-roof"><h2 class="Newsstand-sign">The 14:00 edition</h2></div><svg',
+      '<section class="Newsstand" aria-label="Newsstand"><div class="Newsstand-roof"><h2 class="Newsstand-sign">The 14:00 edition</h2><div class="Newsstand-cat"><bd-island name="NewsstandCat"',
     );
     const times = [...out.matchAll(/EditionPaper-time">([\d:]+)</g)].map((m) => m[1]);
     expect(times).toEqual(latest.papers.map((p) => p.time));
@@ -49,8 +49,21 @@ describe("the newsstand", () => {
   test("the way back is on an older edition only, in the sign's own row", () => {
     expect(html(latest)).not.toContain("Newsstand-back");
     expect(html(older)).toContain(
-      '<h2 class="Newsstand-sign">The 13:00 edition</h2><a class="Newsstand-back" href="/"><span class="Newsstand-long">Back to the latest edition</span><span class="Newsstand-short" aria-hidden="true">Latest</span></a></div><svg',
+      '<h2 class="Newsstand-sign">The 13:00 edition</h2><a class="Newsstand-back" href="/"><span class="Newsstand-long">Back to the latest edition</span><span class="Newsstand-short" aria-hidden="true">Latest</span></a><div class="Newsstand-cat">',
     );
+  });
+
+  test("the cat lies at the roof's right end, after the sign and the way back (issue 118)", () => {
+    for (const p of Object.values(newsstandStates.states)) {
+      const roof =
+        /<div class="Newsstand-roof">([\s\S]*?)<\/div><svg class="Newsstand-awning/.exec(
+          html(p),
+        )?.[1] ?? "";
+      expect(roof).toMatch(
+        /<div class="Newsstand-cat"><bd-island name="NewsstandCat" props="\{\}">[\s\S]*<\/bd-island><\/div>$/,
+      );
+      expect(roof.match(/name="NewsstandCat"/g)).toHaveLength(1);
+    }
   });
 
   test("one paper is selected, and only the papers and the way back are links", () => {
