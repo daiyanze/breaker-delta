@@ -458,6 +458,54 @@ export const RELATED = {
 } as const;
 
 /**
+ * The search page (#142), as boards 26 (`Search2`), 27 (`Search2Mobile`) and
+ * 28 (`SearchNone2`) draw it; no token's usage names these roles. The other
+ * sizes are tokens: a wave's title is `headline-3` (its usage: a wave going
+ * out drops to weight 500), an echo's `clip-headline`, the sentence under
+ * the box `lead-body`'s size. `tokens.test.ts` checks that the boards still
+ * say so.
+ *
+ * - `query`, `queryPhone`, `queryWeight`, `queryTracking`, `queryLine`,
+ *   `queryPadding`: the search box's text (`.q`, `font-size: 84px` and
+ *   `40px`, `line-height: 1`, `padding: 0 0 6px`).
+ * - `queryBasis`: the box's starting width beside its button (`flex: 1 1
+ *   320px`), also a result title's beside its number.
+ * - `summaryPhone`: the sentence under the box on phones (`19px`).
+ * - `wavePhone`, `echoPhone`: a wave's and an echo's title on phones (`22px`,
+ *   `20px`).
+ * - `number`, `numberLine`: a wave's height at a row's right (`44px`, `0.9`).
+ * - `mark`: the padding of a matched word's yellow ground (`mark{… padding:0
+ *   3px}`).
+ * - `source`, `textBasis`: an echo's or a source's name column, and the text
+ *   beside it (`flex: 0 0 250px`, `flex: 1 1 280px`).
+ * - `art`, `rim`: the telescope's width (`width: 220px`) and its rims'
+ *   stroke (`stroke-width: 7`).
+ * - `underline`, `underlineOffset`: a hovered result's title
+ *   (`text-decoration-thickness:3px;text-underline-offset:5px`).
+ */
+export const SEARCH = {
+  query: "84px",
+  queryPhone: "40px",
+  queryWeight: "900",
+  queryTracking: "-0.03em",
+  queryLine: "1",
+  queryPadding: "6px",
+  queryBasis: "320px",
+  summaryPhone: "19px",
+  wavePhone: "22px",
+  echoPhone: "20px",
+  number: "44px",
+  numberLine: "0.9",
+  mark: "3px",
+  source: "250px",
+  textBasis: "280px",
+  art: "220px",
+  rim: "7px",
+  underline: "3px",
+  underlineOffset: "5px",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,

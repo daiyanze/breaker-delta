@@ -35,6 +35,7 @@ import {
   RECORD,
   RELATED,
   RIPPLE,
+  SEARCH,
   SOURCE_TILE,
   STAMP,
   STUB,
@@ -89,6 +90,7 @@ export {
   RECORD,
   RELATED,
   RIPPLE,
+  SEARCH,
   SHARE_CARD,
   SOURCE_TILE,
   STAMP,
@@ -219,6 +221,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(SEARCH)) out.push(decl(`search-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(EDITION_PAPER)) {
     out.push(decl(`edition-paper-${kebab(name)}`, v));
   }
