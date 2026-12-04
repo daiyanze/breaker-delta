@@ -143,7 +143,8 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
       </p>
       {resend === undefined ? null : (
         <form class="SubscribeForm-resend" method="post" action={resend.action}>
-          <input type="hidden" name="email" value={value} />
+          {/* The address the server answered for, not what the field holds since. */}
+          <input type="hidden" name="email" value={props.value ?? ""} />
           <Button variant="secondary" type="submit">
             {resend.text}
           </Button>

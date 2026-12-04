@@ -79,7 +79,8 @@ A server's answer arrives on a new page with its message already in the
 status region, which a screen reader does not read out by itself. So with
 an answer the field has `autofocus` (its `aria-describedby` is the
 message), and in `sent` the message itself has it (`tabindex="-1"`). This
-works without scripts.
+works without scripts. The resend form posts the address the server
+answered for (`value`), not what the field holds after an edit.
 
 ## Do not
 

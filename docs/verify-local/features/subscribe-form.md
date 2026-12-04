@@ -43,6 +43,9 @@ The states: `/_catalog?theme=light|dark&lang=en&shot=SubscribeForm/<state>`
   its own, `shot=`), `document.activeElement` is the field, whose
   `aria-describedby` names the message; on `sent` it is the message
   (`p.SubscribeForm-sent-text`); on `resting` and `sending` it is `body`.
+- On `SubscribeForm/already`, typing another address over the one answered
+  for and pressing "Not arriving? Send the last edition again" posts the
+  answered address, `email=reader%40example.com`, not the edited one.
 - With scripts off: "reader" and Subscribe stay on the page with the
   browser's own message; the check runs on submit only.
 - Every `SubscribeForm` and `MailAnswer` state, in both themes, at 1440 and

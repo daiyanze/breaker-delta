@@ -177,6 +177,14 @@ describe("the six states", () => {
     );
   });
 
+  test("the resend form posts the address the server answered for", () => {
+    // The island starts its field from `value` too; that a later edit of the
+    // field does not change what resend posts is driven in Chromium by
+    // `docs/verify-local/features/subscribe-form.md`.
+    const html = body({ ...state("already"), value: "a@example.com" });
+    expect(html).toContain('<input type="hidden" name="email" value="a@example.com"/>');
+  });
+
   test("every state but sent is the island; text is text", () => {
     for (const [name, props] of Object.entries(subscribeStates.states)) {
       const island = renderDocument(<SubscribeForm {...props} />).includes(
