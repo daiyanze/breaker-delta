@@ -1,0 +1,161 @@
+/*
+ * The search page's results (#142, boards 26 and 27). Each row is one link
+ * that wraps: the text beside the wave's number, the source's name beside
+ * an echo's or a source's text, and on phones the name above the text. A
+ * hovered row underlines its title in `red`. Long words break inside the
+ * row, so the page never scrolls sideways. The markup is
+ * `SearchResults.tsx`.
+ */
+@layer patterns {
+  /* The box above closes the page's header; the first band opens under a heavy rule (board 26). */
+  .SearchResults > .Band:first-child {
+    border-top-width: var(--rule-heavy);
+  }
+
+  .SearchResults-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .SearchResults-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+    min-height: var(--control-min-height);
+    padding-block: var(--space-5);
+    border-bottom: var(--rule-thin) solid var(--hair);
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .SearchResults-item:first-child .SearchResults-row {
+    padding-top: var(--space-1);
+  }
+
+  .SearchResults-text {
+    display: flex;
+    flex: 1 1 var(--search-text-basis);
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .SearchResults-row[data-kind="wave"] .SearchResults-text {
+    flex-basis: var(--search-query-basis);
+  }
+
+  /* An echo's or a source's name: above the text on phones, a column beside it from the breakpoint. */
+  .SearchResults-source {
+    flex: 0 0 100%;
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex-basis: var(--search-source);
+    }
+  }
+
+  .SearchResults-title {
+    &[data-kind="wave"] {
+      font-family: var(--font-display);
+      font-size: var(--search-wave-phone);
+      font-weight: var(--type-headline-3-weight);
+      line-height: var(--type-headline-3-line);
+      letter-spacing: var(--type-headline-3-tracking);
+      text-wrap: pretty;
+
+      @media (min-width: 960px) {
+        font-size: var(--type-headline-3-size);
+      }
+    }
+
+    &[data-kind="echo"] {
+      font-family: var(--font-display);
+      font-size: var(--search-echo-phone);
+      font-weight: var(--type-clip-headline-weight);
+      line-height: var(--type-clip-headline-line);
+      text-wrap: pretty;
+
+      @media (min-width: 960px) {
+        font-size: var(--type-clip-headline-size);
+      }
+    }
+
+    &:lang(zh),
+    &:lang(ja) {
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  /* A wave that went flat: `ink-2` at the third tier's lighter weight (`headline-3`'s usage). */
+  .SearchResults-flat {
+    color: var(--ink-2);
+
+    &[data-kind="wave"] {
+      font-weight: var(--headline-fading-weight);
+    }
+  }
+
+  .SearchResults-row:hover .SearchResults-title {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: var(--search-underline);
+    text-underline-offset: var(--search-underline-offset);
+  }
+
+  .SearchResults-meta {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .SearchResults-number {
+    flex: none;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--search-number);
+    font-weight: var(--type-wave-number-weight);
+    line-height: var(--search-number-line);
+  }
+
+  .SearchResults-new {
+    color: var(--red);
+  }
+
+  .SearchResults-tag {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    padding-inline: var(--space-2);
+    border: var(--rule-dashed) dashed var(--ink-2);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .SearchResults-mark {
+    padding-inline: var(--search-mark);
+    background: var(--sun);
+    color: var(--on-sun);
+  }
+
+  .SearchResults-more {
+    margin: var(--space-5) 0 0;
+  }
+
+  .SearchResults-empty,
+  .SearchResults-after {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .SearchResults-after {
+    margin-top: var(--space-3);
+    font-size: var(--type-small-size);
+  }
+}

@@ -36,6 +36,9 @@ import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
 import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
 import scanHistory from "../patterns/ScanHistory/ScanHistory.css" with { type: "text" };
+import searchBox from "../patterns/SearchBox/SearchBox.css" with { type: "text" };
+import searchNone from "../patterns/SearchNone/SearchNone.css" with { type: "text" };
+import searchResults from "../patterns/SearchResults/SearchResults.css" with { type: "text" };
 import sourceEchoes from "../patterns/SourceEchoes/SourceEchoes.css" with { type: "text" };
 import sourceHeader from "../patterns/SourceHeader/SourceHeader.css" with { type: "text" };
 import sourceList from "../patterns/SourceList/SourceList.css" with { type: "text" };
@@ -120,6 +123,9 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
   { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
+  { path: "patterns/SearchBox/SearchBox.css", layer: "patterns", text: searchBox },
+  { path: "patterns/SearchNone/SearchNone.css", layer: "patterns", text: searchNone },
+  { path: "patterns/SearchResults/SearchResults.css", layer: "patterns", text: searchResults },
   { path: "patterns/SourceTile/SourceTile.css", layer: "patterns", text: sourceTile },
   // After the source tile: a row and a group page's header set it in their own type.
   { path: "patterns/SourceRow/SourceRow.css", layer: "patterns", text: sourceRow },

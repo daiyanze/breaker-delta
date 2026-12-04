@@ -1,0 +1,77 @@
+/*
+ * The search page's header (#142, boards 26 to 28): the label on its own
+ * line in small `ink-2` type, then the box, a heavy rule under display type
+ * at the board's size, with its button at the right while both fit and
+ * under it when they do not; then the sentence and the filters. The values
+ * are `SEARCH` in `src/tokens/supplement.ts`. The markup is `SearchBox.tsx`.
+ */
+@layer patterns {
+  .SearchBox {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+
+    @media (min-width: 960px) {
+      gap: var(--space-6);
+      padding-block: var(--space-7) var(--space-6);
+    }
+  }
+
+  .SearchBox-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .SearchBox-label {
+    flex: 0 0 100%;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-small-weight);
+    line-height: var(--type-small-line);
+  }
+
+  .SearchBox-field {
+    flex: 1 1 var(--search-query-basis);
+    min-width: 0;
+    min-height: var(--control-min-height);
+    margin: 0;
+    padding: 0 0 var(--search-query-padding);
+    border: 0;
+    border-bottom: var(--rule-heavy) solid var(--ink);
+    border-radius: var(--radius-none);
+    appearance: none;
+    background: none;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--search-query-phone);
+    font-weight: var(--search-query-weight);
+    line-height: var(--search-query-line);
+    letter-spacing: var(--search-query-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--search-query);
+    }
+
+    &:lang(zh),
+    &:lang(ja) {
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .SearchBox-summary {
+    max-width: var(--search-measure);
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--search-summary-phone);
+    line-height: var(--type-lead-body-line);
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-lead-body-size);
+    }
+  }
+}

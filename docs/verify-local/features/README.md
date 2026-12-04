@@ -17,6 +17,7 @@ in `../README.md`.
 | Get the site's own share cards | `site-cards.md` | not driven in CI; the drawing and the routes: `apps/pipeline/test/site-cards.test.ts`, `apps/web/src/local/cards.test.ts` (`bun run check`) |
 | Read what changed | `changes.md` | not driven in CI; the route: `apps/web/src/local/changes.test.ts` (`bun run check`) |
 | Read the track record | `record.md` | not driven in CI; the route: `apps/web/src/local/record.test.ts` (`bun run check`) |
+| Search the waves, echoes and sources | `search.md` | not driven in CI; the route: `apps/web/src/local/search.test.ts` (`bun run check`) |
 | Read the sources page and a source group's page | `sources.md` | not driven in CI; the routes: `apps/web/src/local/sources.test.ts` (`bun run check`) |
 | Read every echo of the day | `echoes.md` | not driven in CI; the route: `apps/web/src/local/echoes.test.ts` (`bun run check`) |
 | Use the subscribe form; the unsubscribed page's states | `subscribe-form.md` | not driven in CI; the markup and the address rule: `packages/ui/src/patterns/SubscribeForm/SubscribeForm.test.tsx`, `MailAnswer/MailAnswer.test.tsx` (`bun run check`) |
