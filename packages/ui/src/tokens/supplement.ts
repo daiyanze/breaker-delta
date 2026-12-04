@@ -458,6 +458,16 @@ export const RELATED = {
 } as const;
 
 /**
+ * The empty state's widest line (#137): the component's preview,
+ * `design/system/components/EmptyState/preview.html`, sets
+ * `max-width:34em`; its README gives no width. `tokens.test.ts` checks that
+ * the preview still says so.
+ */
+export const EMPTY_STATE = {
+  measure: "34em",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,

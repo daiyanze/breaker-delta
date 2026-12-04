@@ -38,6 +38,7 @@ export {
   MIN_LAYERS as ECHO_STACK_MIN_LAYERS,
 } from "./EchoStack/EchoStack.tsx";
 export { EditionPaper, type EditionPaperProps } from "./EditionPaper/EditionPaper.tsx";
+export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState.tsx";
 export { FadingNotices, type FadingNoticesProps } from "./FadingNotices/FadingNotices.tsx";
 export {
   Footer,

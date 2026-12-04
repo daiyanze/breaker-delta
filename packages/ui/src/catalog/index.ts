@@ -22,6 +22,7 @@ import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
 import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
+import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
 import fadingNoticesStates from "../patterns/FadingNotices/FadingNotices.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
 import headlineStates from "../patterns/Headline/Headline.states.tsx";
@@ -114,6 +115,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("DateStrip", "patterns", dateStripStates),
   entry("EchoStack", "patterns", echoStackStates),
   entry("EditionPaper", "patterns", editionPaperStates),
+  entry("EmptyState", "patterns", emptyStateStates),
   entry("FadingNotices", "patterns", fadingNoticesStates),
   entry("Headline", "patterns", headlineStates),
   entry("Index", "patterns", indexStates),
