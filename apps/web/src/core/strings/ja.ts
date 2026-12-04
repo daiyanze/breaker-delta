@@ -8,6 +8,7 @@ export const ja: Table = {
   "empty.first":
     "二つ目の独立したソースが取り上げると、話題は波になります。最初のスキャンは {time} です。",
   "empty.sources": "ソースを見る",
+  "empty.sunrise": "日の出の穏やかな海と小さな帆船",
   "empty.none":
     "{label} 版には、波になるだけの独立したソースがそろった話題はまだありません。次のスキャンは {time} です。",
   "stopped.title": "最近の版はありません。",

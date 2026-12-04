@@ -15,9 +15,11 @@
  * `classifieds.tsx`; boards 01 and 02).
  *
  * With nothing to show (#137, boards 17 to 19), the page says so with the
- * `EmptyState`: before the first scan, when the site has stopped, and in
- * place of the front band for an edition with no wave. On a calm day the
- * "Quiet seas" band stands where the tide table was left out.
+ * `EmptyState`: before the first scan (with the sunrise of boards 17 and
+ * 18), when the site has stopped, and in place of the front band for an
+ * edition with no wave. On a calm day the
+ * "Quiet seas" band, with board 19's sunset, stands where the tide table
+ * was left out.
  *
  * The same page at `/edition/<slot>` shows that run's edition instead of the
  * latest one; a slot with no edition is a 404.
@@ -34,6 +36,7 @@ import {
   type HeadlineStory,
   Index,
   type IndexRowProps,
+  Sunset,
 } from "@bd/ui/patterns";
 import { Document } from "@bd/ui/runtime";
 import { INDEX_PHONE_ROWS } from "@bd/ui/tokens";
@@ -292,6 +295,7 @@ function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
         title={t("empty.title")}
         text={t("empty.first", { time: clock(meta.nextRunAt, meta) })}
         action={{ href: pathIn("/sources", lang, meta), label: t("empty.sources") }}
+        sunrise={t("empty.sunrise")}
       />
     );
   }
@@ -318,7 +322,7 @@ function quietBand(edition: Edition, meta: SiteMeta, t: Translate): VNode | null
   if (count === 0 || edition.seaState !== "calm") return null;
   const min = meta.tideMinWaves;
   return (
-    <Band id="quiet" name={t("quiet.name")}>
+    <Band id="quiet" name={t("quiet.name")} art={<Sunset label={t("ebb.sunset")} />}>
       <p>{count === 1 ? t("quiet.one", { min }) : t("quiet.other", { count, min })}</p>
     </Band>
   );

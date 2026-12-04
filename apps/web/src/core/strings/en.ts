@@ -13,6 +13,7 @@ export const en = {
   "empty.first":
     "A story becomes a wave when a second independent source picks it up. The first scan runs at {time}.",
   "empty.sources": "Check the sources",
+  "empty.sunrise": "A calm sea at sunrise with a small sailboat",
   "empty.none":
     "No story in the {label} edition has enough independent sources yet to be a wave. The next scan runs at {time}.",
   "stopped.title": "No recent edition.",

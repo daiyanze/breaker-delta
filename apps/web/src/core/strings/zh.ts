@@ -7,6 +7,7 @@ export const zh: Table = {
   "empty.title": "还没有浪。",
   "empty.first": "一条消息被第二个独立来源跟进，就成了浪。第一次扫描在 {time}。",
   "empty.sources": "查看数据源",
+  "empty.sunrise": "日出时平静的海面和一条小帆船",
   "empty.none": "{label} 版里还没有消息得到足够多的独立来源，成为浪。下次扫描在 {time}。",
   "stopped.title": "最近没有新的一版。",
   "stopped.text": "上次扫描是 {date} {time}，此后没有新内容进来，所以没有可显示的一版。",

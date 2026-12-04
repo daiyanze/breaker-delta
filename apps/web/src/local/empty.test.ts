@@ -62,12 +62,22 @@ function stopped(lastRunAt = "2026-11-12T14:02:00+09:00"): ReadQueries {
 
 describe("before the first scan (boards 17 and 18)", () => {
   test("the page says what is missing, when the first scan runs and what to do now", async () => {
-    const html = await page(fresh());
-    expect(main(html)).toBe(
-      '<main class="page"><section class="EmptyState"><h2 class="EmptyState-title">No waves yet.</h2>' +
+    const html = main(await page(fresh()));
+    expect(html.slice(0, html.indexOf("<path"))).toBe(
+      '<main class="page"><section class="EmptyState"><div class="EmptyState-body">' +
+        '<h2 class="EmptyState-title">No waves yet.</h2>' +
         '<p class="EmptyState-text">A story becomes a wave when a second independent source picks it up. The first scan runs at 15:00.</p>' +
-        '<a class="Button" href="/sources">Check the sources</a></section></main>',
+        '<a class="Button" href="/sources">Check the sources</a></div>' +
+        '<svg class="EmptyState-sunrise" viewBox="0 0 1216 230" role="img" aria-label="A calm sea at sunrise with a small sailboat">',
     );
+    // The sunrise (boards 17 and 18) is the page's one drawing, and the last thing in it.
+    expect(html.match(/<svg/g)?.length).toBe(1);
+    expect(html.endsWith("</svg></section></main>")).toBe(true);
+  });
+
+  test("the sunrise is named in the page's language", async () => {
+    const html = main(await page(fresh(), home("zh")));
+    expect(html).toContain('aria-label="日出时平静的海面和一条小帆船"');
   });
 
   test("the next scan time is the site meta's nextRunAt in the site's time zone", async () => {
@@ -124,8 +134,8 @@ describe("a scan that found no wave", () => {
   test("the front band gives way to one honest sentence, and the strip has words for the count", async () => {
     const html = await page(none());
     expect(main(html)).toContain(
-      '<section class="EmptyState"><h2 class="EmptyState-title">No waves yet.</h2>' +
-        '<p class="EmptyState-text">No story in the 14:00 edition has enough independent sources yet to be a wave. The next scan runs at 14:30.</p></section>',
+      '<section class="EmptyState"><div class="EmptyState-body"><h2 class="EmptyState-title">No waves yet.</h2>' +
+        '<p class="EmptyState-text">No story in the 14:00 edition has enough independent sources yet to be a wave. The next scan runs at 14:30.</p></div></section>',
     );
     expect(main(html)).not.toContain('id="band-front"');
     expect(strip(html)).toContain(">No waves up<");
@@ -151,8 +161,13 @@ describe("a quiet day (board 19)", () => {
     const html = main(await page(createFixtureReadQueries("quiet")));
     expect(html).toContain('aria-labelledby="band-front"');
     expect(html).not.toContain('aria-labelledby="band-tide"');
+    // Board 19's sunset is the band's drawing, under its name.
     expect(html).toContain(
-      '<h2 id="band-quiet" class="Band-name">Quiet seas</h2></div><div class="Band-body"><p>2 waves are up. The tide table is left out until 2 or more form in a day.</p></div>',
+      '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-quiet" class="Band-name">Quiet seas</h2></div>' +
+        '<svg class="FadingNotices-sunset" viewBox="0 0 240 120" role="img" aria-label="The sun setting over a flat sea">',
+    );
+    expect(html).toContain(
+      '</svg></div><div class="Band-body"><p>2 waves are up. The tide table is left out until 2 or more form in a day.</p></div>',
     );
     // In the board's place: after the front band, before the fading notices.
     expect(html.indexOf('id="band-front"')).toBeLessThan(html.indexOf('id="band-quiet"'));
@@ -214,9 +229,9 @@ describe("a site stopped longer than it keeps editions (issue 330)", () => {
     }
     const html = await page(stopped());
     expect(main(html)).toBe(
-      '<main class="page"><section class="EmptyState"><h2 class="EmptyState-title">No recent edition.</h2>' +
+      '<main class="page"><section class="EmptyState"><div class="EmptyState-body"><h2 class="EmptyState-title">No recent edition.</h2>' +
         '<p class="EmptyState-text">The last scan ran on Nov 12 at 14:02, and nothing newer has come in since, so there is no edition to show.</p>' +
-        '<a class="Button" href="/record">Open the track record</a></section></main>',
+        '<a class="Button" href="/record">Open the track record</a></div></section></main>',
     );
   });
 
