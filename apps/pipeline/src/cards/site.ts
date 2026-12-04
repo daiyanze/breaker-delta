@@ -215,10 +215,10 @@ async function list(layout: Layout, data: Of<"front">): Promise<Box> {
       f.height,
       f.heightColumn,
     );
-    const style = headlineStyle(item, data.lang);
-    const shift = await baselineShift(layout, height, style, text);
-    const one = row(height, style, text, shift, 1);
-    const two = row(height, style, text, shift, 2);
+    const headline = headlineStyle(item, data.lang);
+    const shift = await baselineShift(layout, height, headline, text);
+    const one = row(height, headline, text, shift, 1);
+    const two = row(height, headline, text, shift, 2);
     const measure = async (tree: Box) => (await layout(tree, { width })).height;
     rows.push({ one, two, heights: [await measure(one), await measure(two)] });
   }

@@ -255,7 +255,9 @@ describe("what each card shows", () => {
     }
     expect(
       (
-        await words(record("zh", { score: NO_SCORE, marks: [], firstDueAt: due.data.firstDueAt }))
+        await words(
+          record("zh", { score: NO_SCORE, marks: [], firstDueAt: "2026-11-26T18:00:00+09:00" }),
+        )
       ).at(-1),
     ).toBe("第一条复核将于11月26日到期。");
   });

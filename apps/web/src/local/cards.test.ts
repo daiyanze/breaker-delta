@@ -171,7 +171,7 @@ describe("the topic page", () => {
     }
   });
 
-  test("a topic with no card shows the front page's, and offers none to save (#154)", async () => {
+  test("a topic with no card shows the front page's, and offers none to save (issue 154)", async () => {
     const { get } = site();
     // The fixture set has no card for this one.
     const html = await (await get("/zh/topic/ai-lab-sued-over-agents")).text();
