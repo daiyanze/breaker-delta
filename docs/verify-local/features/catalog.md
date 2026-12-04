@@ -47,7 +47,8 @@ page (default light, English); the links at its top go to the other five.
   zh, ja`, `SourceList (patterns): first-hand, relaying, not-scanned, long,
   zh, ja`, `SourceHeader (patterns): healthy, failing, not-scanned, long,
   zh, ja`, `ScanHistory (patterns): default, failing, few, empty, zh, ja`,
-  `SourceEchoes (patterns): default, no-link, empty, long, zh, ja`, `Footer
+  `SourceEchoes (patterns): default, no-link, empty, long, zh, ja`,
+  `SourceMembers (patterns): default, few, long, zh, ja`, `Footer
   (patterns): default, no-form, long, zh, ja`, `Stamp (patterns): due, loud,
   under_review, hit, partial, miss, undetermined, long, zh, ja`, `TicketStub
   (patterns): default, stamped, large, long, zh, ja`, `TicketStubs

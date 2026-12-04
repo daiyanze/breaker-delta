@@ -908,6 +908,8 @@ export const SHARE_CARD = {
  * - `echoTime`, `echoNote`: an echo row's time and note, `flex: 0 0 60px`
  *   and `flex: 0 0 250px` on board 22; `echoPhone`, its headline on board
  *   23, `font-size: 20px` (desktop: the `clip-headline` style).
+ * - `membersColumn`, `memberPad`: "Who is inside", `columns: 2 260px` and
+ *   each name's `padding: 10px 0` on board 22 (board 23: one column).
  */
 export const SOURCES = {
   bar: "12px",
@@ -924,4 +926,6 @@ export const SOURCES = {
   echoTime: "60px",
   echoNote: "250px",
   echoPhone: "20px",
+  membersColumn: "260px",
+  memberPad: "10px",
 } as const;

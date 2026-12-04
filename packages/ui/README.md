@@ -227,18 +227,19 @@ under no rule and fails `check-deps`.
   (`--sources-*`). Classes `.SourceRow`, `-source`, `-link`,
   `-description`, `-count`, `-bar`, `-track`, `-value`, `-number`,
   `-status`; `.SourceList`, `-item`. `SPEC.md` in each folder.
-- `SourceHeader`, `ScanHistory` and `SourceEchoes` (`patterns`, boards 22
+- `SourceHeader`, `ScanHistory`, `SourceEchoes` and `SourceMembers` (`patterns`, boards 22
   and 23, #136): a source group's page. The breadcrumb, the large tile and
   name as the `h1`, the sentence and the figures with the status; the last
   scans as a strip of cells (reported, late, missed by shape and colour)
   with a legend and the counts; the day's echoes, each a row linking to
   the original. The waves the group took part in are `RelatedWaves` with
-  a note and no link. Classes `.SourceHeader`, `-crumbs`, `-home`, `-here`,
+  a note and no link; last, who is inside: the member names in columns.
+  Classes `.SourceHeader`, `-crumbs`, `-home`, `-here`,
   `-head`, `-title`, `-text`, `-figures`, `-figure`, `-value`, `-label`;
   `.ScanHistory`, `-strip`, `-reported`, `-late`, `-missed`, `-cross`,
   `-legend`, `-item`, `-key`, `-summary`, `-empty`; `.SourceEchoes`,
-  `-list`, `-item`, `-row`, `-time`, `-title`, `-note`, `-empty`. `SPEC.md`
-  in each folder.
+  `-list`, `-item`, `-row`, `-time`, `-title`, `-note`, `-empty`;
+  `.SourceMembers`, `-item`. `SPEC.md` in each folder.
 - `Footer` (`patterns/Footer`, boards 01 and 02, #111): the footer every
   public page ends with: the subscribe form (left out with no `subscribe`
   prop, when the site sends no email), the links, the lighthouse drawing

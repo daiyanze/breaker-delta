@@ -97,6 +97,7 @@ export {
   type SourceListProps,
   type SourceListRow,
 } from "./SourceList/SourceList.tsx";
+export { SourceMembers, type SourceMembersProps } from "./SourceMembers/SourceMembers.tsx";
 export { SourceRow, type SourceRowProps } from "./SourceRow/SourceRow.tsx";
 export {
   kindOf,

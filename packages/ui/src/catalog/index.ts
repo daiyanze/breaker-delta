@@ -39,6 +39,7 @@ import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
 import sourceEchoesStates from "../patterns/SourceEchoes/SourceEchoes.states.tsx";
 import sourceHeaderStates from "../patterns/SourceHeader/SourceHeader.states.tsx";
 import sourceListStates from "../patterns/SourceList/SourceList.states.tsx";
+import sourceMembersStates from "../patterns/SourceMembers/SourceMembers.states.tsx";
 import sourceRowStates from "../patterns/SourceRow/SourceRow.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
 import stampStates from "../patterns/Stamp/Stamp.states.tsx";
@@ -135,6 +136,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("SourceHeader", "patterns", sourceHeaderStates),
   entry("ScanHistory", "patterns", scanHistoryStates),
   entry("SourceEchoes", "patterns", sourceEchoesStates),
+  entry("SourceMembers", "patterns", sourceMembersStates),
   entry("Footer", "patterns", footerStates),
   entry("Stamp", "patterns", stampStates),
   entry("TicketStub", "patterns", ticketStubStates),

@@ -4,11 +4,12 @@ import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { ScanHistory } from "../ScanHistory/ScanHistory.tsx";
 import { SourceEchoes } from "../SourceEchoes/SourceEchoes.tsx";
+import { SourceMembers } from "../SourceMembers/SourceMembers.tsx";
 import sourceHeaderStates from "./SourceHeader.states.tsx";
 import { SourceHeader, type SourceHeaderProps } from "./SourceHeader.tsx";
 
-// A group's page's parts (issue 136): SourceHeader, ScanHistory and
-// SourceEchoes. Their styles: `styles/sources.test.ts`.
+// A group's page's parts (issue 136): SourceHeader, ScanHistory,
+// SourceEchoes and SourceMembers. Their styles: `styles/sources.test.ts`.
 
 function body(node: VNode): string {
   const html = renderDocument(
@@ -119,5 +120,24 @@ describe("the day's echoes", () => {
     expect(body(echoes([]))).toContain(
       '<div class="SourceEchoes"><p class="SourceEchoes-empty">None.</p></div>',
     );
+  });
+});
+
+describe("who is inside a group", () => {
+  test("a band with one list item per member, in the given order, names as given", () => {
+    const html = body(
+      <SourceMembers
+        id="inside"
+        name="Who is inside"
+        note="2 names, read as one source."
+        members={["Technology", "Artificial intelligence"]}
+      />,
+    );
+    expect(html).toContain('<h2 id="band-inside" class="Band-name">Who is inside</h2>');
+    expect(html).toContain("2 names, read as one source.");
+    expect(html).toContain(
+      '<ul class="SourceMembers"><li class="SourceMembers-item">Technology</li><li class="SourceMembers-item">Artificial intelligence</li></ul>',
+    );
+    expect(html).not.toContain("<a ");
   });
 });

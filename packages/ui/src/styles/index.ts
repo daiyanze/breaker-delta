@@ -35,6 +35,7 @@ import scanHistory from "../patterns/ScanHistory/ScanHistory.css" with { type: "
 import sourceEchoes from "../patterns/SourceEchoes/SourceEchoes.css" with { type: "text" };
 import sourceHeader from "../patterns/SourceHeader/SourceHeader.css" with { type: "text" };
 import sourceList from "../patterns/SourceList/SourceList.css" with { type: "text" };
+import sourceMembers from "../patterns/SourceMembers/SourceMembers.css" with { type: "text" };
 import sourceRow from "../patterns/SourceRow/SourceRow.css" with { type: "text" };
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
@@ -117,6 +118,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/SourceHeader/SourceHeader.css", layer: "patterns", text: sourceHeader },
   { path: "patterns/ScanHistory/ScanHistory.css", layer: "patterns", text: scanHistory },
   { path: "patterns/SourceEchoes/SourceEchoes.css", layer: "patterns", text: sourceEchoes },
+  { path: "patterns/SourceMembers/SourceMembers.css", layer: "patterns", text: sourceMembers },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/Stamp/Stamp.css", layer: "patterns", text: stamp },
   { path: "patterns/TicketStub/TicketStub.css", layer: "patterns", text: ticketStub },

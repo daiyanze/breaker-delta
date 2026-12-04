@@ -456,6 +456,13 @@ describe("supplement: values the design states only in prose", () => {
     expect(detail).toContain(`flex: 0 0 ${s.echoTime}; font-weight: 700`);
     expect(detail).toContain(`flex: 0 0 ${s.echoNote}; text-align: right`);
     expect(detailPhone).toContain(`min-width: 0; font-size: ${s.echoPhone}; line-height: 1.2`);
+    expect(detail).toContain(
+      `columns: 2 ${s.membersColumn}; column-gap: 48px; font-size: ${s.name}`,
+    );
+    expect(detailPhone).toContain(`columns: 1; column-gap: 48px; font-size: ${s.name}`);
+    for (const page of [detail, detailPhone]) {
+      expect(page).toContain(`<li style="padding: ${s.memberPad} 0; border-bottom: 1px solid`);
+    }
   });
 
   test("the sources pages' values are variables for their CSS", () => {

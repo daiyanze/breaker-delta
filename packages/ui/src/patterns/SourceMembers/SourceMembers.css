@@ -1,0 +1,25 @@
+/*
+ * "Who is inside" on a source group's page (#136, boards 22 and 23): the
+ * members' names, each on a `hair` rule, in columns at least
+ * `sources-members-column` wide with `space-7` between them. Board 22 has
+ * two where there is room; at a phone's width only one fits, as board 23
+ * draws it. A name is `sources-name`, like a row's on the sources page.
+ * The markup is `SourceMembers.tsx`.
+ */
+@layer patterns {
+  .SourceMembers {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    columns: 2 var(--sources-members-column);
+    column-gap: var(--space-7);
+    font-size: var(--sources-name);
+  }
+
+  .SourceMembers-item {
+    padding-block: var(--sources-member-pad);
+    border-bottom: var(--rule-thin) solid var(--hair);
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+  }
+}

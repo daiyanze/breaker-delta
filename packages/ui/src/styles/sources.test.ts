@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import scanCss from "../patterns/ScanHistory/ScanHistory.css" with { type: "text" };
 import echoesCss from "../patterns/SourceEchoes/SourceEchoes.css" with { type: "text" };
 import headerCss from "../patterns/SourceHeader/SourceHeader.css" with { type: "text" };
+import membersCss from "../patterns/SourceMembers/SourceMembers.css" with { type: "text" };
 import rowCss from "../patterns/SourceRow/SourceRow.css" with { type: "text" };
 import { TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { cssRules, normalize, parseCss } from "./css.ts";
@@ -97,5 +98,18 @@ describe("a group's page", () => {
       "0 1 var(--sources-echo-note)",
     );
     expect(decl(echoesCss, ".SourceEchoes-row")["min-height"]).toBe("var(--control-min-height)");
+  });
+});
+
+describe("who is inside", () => {
+  test("columns at least 260px wide, so two on desktop and one on a phone (boards 22 and 23)", () => {
+    const list = decl(membersCss, ".SourceMembers");
+    expect(list.columns).toBe("2 var(--sources-members-column)");
+    expect(list["column-gap"]).toBe("var(--space-7)");
+    expect(list["font-size"]).toBe("var(--sources-name)");
+    const item = decl(membersCss, ".SourceMembers-item");
+    expect(item["padding-block"]).toBe("var(--sources-member-pad)");
+    expect(item["border-bottom"]).toBe("var(--rule-thin) solid var(--hair)");
+    expect(item["break-inside"]).toBe("avoid");
   });
 });
