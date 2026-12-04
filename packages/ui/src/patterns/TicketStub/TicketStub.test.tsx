@@ -72,11 +72,37 @@ describe("ticket stub", () => {
     expect(html).not.toContain("<script>");
   });
 
-  test("its states: default, stamped, large, long, zh, ja", () => {
+  test("#151: the verdict's reason after the test, in its own language, then who ruled when", () => {
+    const html = body(
+      <TicketStub {...state("verdict")} reason={{ text: "<b>Sí.</b>", lang: "es" }} />,
+    );
+    expect(html).toContain(
+      '</p><p class="TicketStub-reason" lang="es">&lt;b>Sí.&lt;/b></p><p class="TicketStub-small">Ruled by the desk on Nov 20.</p>',
+    );
+    expect(body(<TicketStub {...state("large")} />)).not.toContain("TicketStub-reason");
+  });
+
+  test("#151: a revised verdict keeps each earlier ruling, struck through, after its label", () => {
+    const html = body(<TicketStub {...state("revised")} />);
+    expect(html).toContain(
+      '<p class="TicketStub-small">Ruled Nov 16, changed Nov 18: <s>Undecided. <span lang="en">No second browser maker had said anything either way.</span></s></p><p class="TicketStub-small">Revised by the desk on Nov 18.</p>',
+    );
+    const bare = body(
+      <TicketStub
+        {...state("revised")}
+        earlier={[{ id: "a", label: "Ruled:", outcome: "Miss." }]}
+      />,
+    );
+    expect(bare).toContain('<p class="TicketStub-small">Ruled: <s>Miss.</s></p>');
+  });
+
+  test("its states", () => {
     expect(Object.keys(stubStates.states)).toEqual([
       "default",
       "stamped",
       "large",
+      "verdict",
+      "revised",
       "long",
       "zh",
       "ja",

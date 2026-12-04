@@ -3,7 +3,8 @@ import { states } from "../../runtime/index.ts";
 import { TopicHeader, type TopicHeaderProps } from "./TopicHeader.tsx";
 
 // Board 03's topic, in each language with its own sample text; the other
-// states change what the layout depends on.
+// states change what the layout depends on. `flat` and `merged` are board
+// 44's later states (#151).
 const EN: TopicHeaderProps = {
   id: "topic-title",
   breadcrumb: "Breadcrumb",
@@ -51,19 +52,29 @@ export default states(TopicHeader, {
   },
   flat: {
     ...bare,
+    notes: [
+      ["This wave went flat on Nov 12. The page stays as a record; no new echoes are added to it."],
+    ],
     title: { lang: "en", text: "Chipmaker delays its Arizona plant by a year" },
     fading: true,
     height: 6,
+    peak: { height: 142, label: "at its peak" },
     stackLabel: "Echoes stacking into a wave, 3 layers high",
     cells: [
-      { main: "Flat", note: "since Nov 12, 09:00" },
-      {
-        main: "3 sources",
-        note: "independent",
-        dots: { origin: 2, pickup: 1, label: "2 where it started, 1 that picked it up" },
-      },
-      { main: "9 echoes", note: "fetched so far" },
       { main: "Nov 6, 09:00", note: "became a wave" },
+      { main: "Nov 10", note: "high water, 142" },
+      { main: "Nov 12", note: "went flat" },
+      { main: "Nov 20", note: "verdict due" },
+    ],
+  },
+  merged: {
+    ...EN,
+    notes: [
+      [
+        "Includes “",
+        { lang: "ja", text: "創業者 CEO 退任" },
+        "”, merged on Nov 14. Its 9 echoes are in the clippings below.",
+      ],
     ],
   },
   many: {
@@ -89,6 +100,17 @@ export default states(TopicHeader, {
   },
   long: {
     ...EN,
+    notes: [
+      [
+        "Includes “",
+        {
+          lang: "en",
+          text: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft and eleven other companies deny a merger",
+        },
+        "”, merged on Nov 14. Its 1,204 echoes are in the clippings below.",
+      ],
+      ["Includes “Founder CEO ousted”, merged on Nov 15. Its 9 echoes are in the clippings below."],
+    ],
     here: "A short title that is not short at all and goes on until the breadcrumb line has no room left for the two buttons beside it, whether the page is as wide as a desk or as narrow as a phone",
     title: {
       lang: "en",

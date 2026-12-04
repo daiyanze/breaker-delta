@@ -55,6 +55,29 @@ describe("the topic header", () => {
     expect(html({ fading: true })).toContain('class="TopicHeader-title TopicHeader-fading"');
   });
 
+  test("#151: lines under the breadcrumb, one paragraph each, a name in its own language", () => {
+    expect(html()).not.toContain("TopicHeader-aside");
+    const out = html({
+      notes: [["Went flat."], ["Includes “", { lang: "ja", text: "<b>名</b>" }, "”."]],
+    });
+    expect(out).toContain(
+      '</div></div><p class="TopicHeader-aside">Went flat.</p><p class="TopicHeader-aside">Includes “<span lang="ja">&lt;b>名&lt;/b></span>”.</p><div class="TopicHeader-lead">',
+    );
+  });
+
+  test("#151: a flat topic's number is its peak, faded and labelled; the stack keeps the height", () => {
+    const out = html({
+      height: 6,
+      peak: { height: 141.6, label: "at its peak" },
+      delta: undefined,
+    });
+    expect(out).toContain(
+      '<data class="TopicHeader-number TopicHeader-fading" value="141.6">142</data><span class="TopicHeader-peak">at its peak</span>',
+    );
+    expect(out).toContain('aria-label="Echoes stacking into a wave, 12 layers high"');
+    expect(html()).not.toContain("TopicHeader-peak");
+  });
+
   test("text is text", () => {
     const out = html({ title: { lang: "en", text: "<img src=x>" }, here: "<b>" });
     expect(out).not.toContain("<img");
@@ -116,6 +139,7 @@ describe("the strip", () => {
       "default",
       "fading",
       "flat",
+      "merged",
       "many",
       "save",
       "long",

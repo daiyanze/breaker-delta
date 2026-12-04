@@ -676,6 +676,10 @@ describe("supplement: values the design states only in prose", () => {
     expect(usage).toContain("话题页的浪高数字，用 red");
     const readme = await Bun.file(`${dir}/system/components/SourceTile/README.md`).text();
     expect(readme).toContain("信息带里仍用小圆点表示数量");
+    const states = await Bun.file(`${dir}/boards/TopicStates2.dc.html`).text();
+    expect(
+      states.match(new RegExp(`border-left: ${t.noteBar} solid var\\(--ink2\\)`, "g")),
+    ).toHaveLength(2);
   });
 
   test("the topic header's values are variables for its CSS", () => {

@@ -4,7 +4,10 @@
  * 14-day test, in a dashed frame, with its stamp. Small on the front page
  * (side by side, in `TicketStubs`), large on the topic page with the
  * day ticks and the test's hash. The test is in the language it was written
- * in; every other text is finished text in the page's language. Hovering
+ * in; every other text is finished text in the page's language. Stamped
+ * on the topic page (#151, board 44), the large stub also gives the
+ * verdict's reason and, when it was revised, each earlier ruling struck
+ * through (ADR 0013). Hovering
  * the stub wobbles its stamp. Styles: `TicketStub.css`.
  */
 import type { VNode } from "preact";
@@ -30,7 +33,18 @@ export interface TicketStubProps {
    * none; it has `note` instead.
    */
   progress?: { day: number; days: number; label: string };
-  /** A line after the progress: on the large stub, that code locked the test. */
+  /**
+   * The verdict's reason, after the test, in the language it was written
+   * in (board 44: "It did. It peaked at 188 on Nov 9").
+   */
+  reason?: StubText;
+  /**
+   * The rulings a revision replaced, oldest first (ADR 0013): each shown
+   * struck through after its `label` ("Ruled Nov 20, changed Nov 28:"), as
+   * its `outcome` ("Undecided.") and its reason in its own language.
+   */
+  earlier?: readonly { id: string; label: string; outcome: string; reason?: StubText }[];
+  /** A line after the progress: on the large stub, that code locked the test, or who ruled when. */
   note?: string;
   /** The large stub's last line: the test's hash and when it was registered. */
   hash?: string;
@@ -64,13 +78,32 @@ function Ticks(props: { day: number; days: number }): VNode {
 
 export function TicketStub(props: TicketStubProps): VNode {
   const size = props.size ?? "small";
-  const { progress } = props;
+  const { progress, reason, earlier = [] } = props;
   return (
     <article class="TicketStub" data-size={size}>
       <Stamp {...props.stamp} />
       <p class="TicketStub-criterion" lang={props.criterion.lang}>
         {props.criterion.text}
       </p>
+      {reason === undefined ? null : (
+        <p class="TicketStub-reason" lang={reason.lang}>
+          {reason.text}
+        </p>
+      )}
+      {earlier.map((e) => (
+        <p key={e.id} class="TicketStub-small">
+          {e.label}{" "}
+          <s>
+            {e.outcome}
+            {e.reason === undefined ? null : (
+              <>
+                {" "}
+                <span lang={e.reason.lang}>{e.reason.text}</span>
+              </>
+            )}
+          </s>
+        </p>
+      ))}
       {props.topic === undefined ? null : (
         <a class="TicketStub-topic" href={props.topic.href} lang={props.topic.lang}>
           {props.topic.text}
