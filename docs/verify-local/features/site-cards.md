@@ -8,10 +8,11 @@ first asked for and stores it under `og/site/`, as it does a topic's card
 
 **How to reach it.** `up --fixtures busy`. Every page names one card in its
 `<head>` (`og:image`, `twitter:card` `summary_large_image`): the track
-record's page names the track record's card; the front page, an edition, a
-topic, the changes, echoes, sources and search pages name the front page's;
-every other page names the About card. A topic with a card of its own names
-that one instead.
+record's page names the track record's card; the front page and the
+changes, echoes, sources and search pages name the front page's (board 47),
+and so does an edition (the agent's choice: the board does not name it);
+every other page names the About card, a topic with no card of its own
+included. A topic with a card of its own names that one instead.
 
 **Correct looks like:**
 
@@ -24,7 +25,7 @@ that one instead.
   "of 4 confirmed verdicts held up", "1 hit, 2 partial, 1 miss.", and one
   mark per verdict (circle hit, square partial, cross miss). It never shows
   "0 of 0": with no confirmed verdict it says so, and names the first one
-  due when there is one (`up --fixtures fresh`).
+  due when there is one (`up --fixtures quiet`, English only: "The first is due Nov 26.").
 - `/og/site/about/en.png`: the site's address on the right, "News, measured
   as waves." and one line on what an echo and a wave are.
 - `zh` and `ja`: the same in Chinese and Japanese.
@@ -35,7 +36,7 @@ that one instead.
 - The `<head>` of `/` has `og:image` ending in `/og/site/front/en.png`,
   `/zh/` in `/front/zh.png`, `/record` in `/track_record/en.png`,
   `/topic/ai-lab-sued-over-agents` (no card of its own) in
-  `/front/en.png`, and `/zh/topic/chipmaker-board-founder-ceo` in
+  `/about/en.png`, and `/zh/topic/chipmaker-board-founder-ceo` in
   `/og/topic/chipmaker-board-founder-ceo/zh-landscape.png`.
 - Started without `--fixtures`, no page names an image and every path under
   `/og/` is a 404.

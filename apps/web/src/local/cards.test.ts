@@ -171,12 +171,12 @@ describe("the topic page", () => {
     }
   });
 
-  test("a topic with no card shows the front page's, and offers none to save (issue 154)", async () => {
+  test("a topic with no card shows the About card, and offers none to save (issue 154)", async () => {
     const { get } = site();
     // The fixture set has no card for this one.
     const html = await (await get("/zh/topic/ai-lab-sued-over-agents")).text();
     expect(html).toContain("TopicHeader-actions");
-    expect(metas(html)[0]).toEqual(["og:image", "https://news.example/og/site/front/zh.png"]);
+    expect(metas(html)[0]).toEqual(["og:image", "https://news.example/og/site/about/zh.png"]);
     expect(save(html)).toBeUndefined();
   });
 
@@ -261,11 +261,11 @@ describe("the site's own cards", () => {
     expect(res.status).toBe(404);
   });
 
-  test("which card a page shows, by rule (board 47)", () => {
+  test("which card a page shows: board 47's rule, and an edition shows the front page's (the agent's choice)", () => {
     const cases: [string, string][] = [
       ["/", "front"],
       ["/edition/20261119T0500", "front"],
-      ["/topic/anything", "front"],
+      ["/topic/anything", "about"],
       ["/changes", "front"],
       ["/echoes", "front"],
       ["/sources", "front"],

@@ -25,14 +25,19 @@ export function siteHead(languages: readonly { hreflang: string; href: string }[
   );
 }
 
-/** Sections whose pages show the front page's card: the board names Changes, Echoes, Sources and Search. */
-const FRONT_SECTIONS = ["", "edition", "topic", "changes", "echoes", "sources", "search"];
+/**
+ * Sections whose pages show the front page's card: the front page, and the
+ * ones board 47 names (Changes, Echoes, Sources, Search). An edition is the
+ * agent's choice: the board does not name it.
+ */
+const FRONT_SECTIONS = ["", "edition", "changes", "echoes", "sources", "search"];
 
 /**
- * Which of the site's own cards a page without one of its own shows (#154,
- * board 47): the track record's on the track record, the front page's on the
- * front page, an edition, a topic with no card, and Changes, Echoes, Sources
- * and Search; About's on every other page (About, Privacy, Terms).
+ * Which of the site's own cards a page without one of its own shows (#154):
+ * the track record's on the track record; the front page's on the front page
+ * and on Changes, Echoes, Sources and Search (board 47), and on an edition
+ * (the agent's choice); About's on every other page, a topic with no card of
+ * its own included (board 47: "any page without a card of its own").
  */
 export function siteCardOf(path: string): SiteCardName {
   if (path === TRACK_RECORD_PATH) return "track_record";
