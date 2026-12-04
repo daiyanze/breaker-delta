@@ -109,20 +109,14 @@ describe("ticket stub", () => {
     // A full-width digit or letter, or half-width katakana, is not punctuation: the space stays.
     for (const label of ["判定 １２", "Ｒｕｌｅｄ", "ﾃﾞｽｸ"]) {
       const html = body(
-        <TicketStub
-          {...state("revised")}
-          earlier={[{ id: "a", label, outcome: "Miss." }]}
-        />,
+        <TicketStub {...state("revised")} earlier={[{ id: "a", label, outcome: "Miss." }]} />,
       );
       expect(html).toContain(`<p class="TicketStub-small">${label} <s>Miss.</s></p>`);
     }
     // Full-width brackets and the half-width stop are punctuation: no space.
     for (const label of ["判定（１２）", "判定｡"]) {
       const html = body(
-        <TicketStub
-          {...state("revised")}
-          earlier={[{ id: "a", label, outcome: "Miss." }]}
-        />,
+        <TicketStub {...state("revised")} earlier={[{ id: "a", label, outcome: "Miss." }]} />,
       );
       expect(html).toContain(`<p class="TicketStub-small">${label}<s>Miss.</s></p>`);
     }
