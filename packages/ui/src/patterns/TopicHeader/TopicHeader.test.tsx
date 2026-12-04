@@ -55,7 +55,7 @@ describe("the topic header", () => {
     expect(html({ fading: true })).toContain('class="TopicHeader-title TopicHeader-fading"');
   });
 
-  test("#151: lines under the breadcrumb, one paragraph each, a name in its own language", () => {
+  test("issue 151: lines under the breadcrumb, one paragraph each, a name in its own language", () => {
     expect(html()).not.toContain("TopicHeader-aside");
     const out = html({
       notes: [["Went flat."], ["Includes “", { lang: "ja", text: "<b>名</b>" }, "”."]],
@@ -65,7 +65,7 @@ describe("the topic header", () => {
     );
   });
 
-  test("#151: a flat topic's number is its peak, faded and labelled; the stack keeps the height", () => {
+  test("issue 151: a flat topic's number is its peak, faded and labelled; the stack keeps the height", () => {
     const out = html({
       height: 6,
       peak: { height: 141.6, label: "at its peak" },

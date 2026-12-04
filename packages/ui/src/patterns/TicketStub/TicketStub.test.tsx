@@ -72,7 +72,7 @@ describe("ticket stub", () => {
     expect(html).not.toContain("<script>");
   });
 
-  test("#151: the verdict's reason after the test, in its own language, then who ruled when", () => {
+  test("issue 151: the verdict's reason after the test, in its own language, then who ruled when", () => {
     const html = body(
       <TicketStub {...state("verdict")} reason={{ text: "<b>Sí.</b>", lang: "es" }} />,
     );
@@ -82,7 +82,7 @@ describe("ticket stub", () => {
     expect(body(<TicketStub {...state("large")} />)).not.toContain("TicketStub-reason");
   });
 
-  test("#151: a revised verdict keeps each earlier ruling, struck through, after its label", () => {
+  test("issue 151: a revised verdict keeps each earlier ruling, struck through, after its label", () => {
     const html = body(<TicketStub {...state("revised")} />);
     expect(html).toContain(
       '<p class="TicketStub-small">Ruled Nov 16, changed Nov 18: <s>Undecided. <span lang="en">No second browser maker had said anything either way.</span></s></p><p class="TicketStub-small">Revised by the desk on Nov 18.</p>',

@@ -148,7 +148,7 @@ describe("the topic page, issue 125", () => {
     expect(cells(m)[0]).toEqual(["Number 14", "of 16 on the front page | of 16"]);
   });
 
-  test("a flat topic (#151, board 44): a line at the top, its peak, faded, and when it formed, peaked, went flat and is judged", async () => {
+  test("a flat topic (issue 151, board 44): a line at the top, its peak, faded, and when it formed, peaked, went flat and is judged", async () => {
     const q = createFixtureReadQueries("busy");
     const m = main(await (await get(q, "/topic/chipmaker-arizona-plant-delay")).text());
     expect(m).toContain(
