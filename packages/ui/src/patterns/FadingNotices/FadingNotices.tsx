@@ -24,8 +24,12 @@ export interface FadingNoticesProps {
   none: string;
 }
 
-/** The sun setting over a flat sea (board 01): flat colour with `ink` outlines. */
-function Sunset(props: { label: string }): VNode {
+/**
+ * The sun setting over a flat sea (board 01): flat colour with `ink`
+ * outlines. Board 19 draws the same sun for the front page's quiet seas
+ * band, so the page passes it as that band's `art`.
+ */
+export function Sunset(props: { label: string }): VNode {
   return (
     <svg class="FadingNotices-sunset" viewBox="0 0 240 120" role="img" aria-label={props.label}>
       <path class="FadingNotices-sun" d="M70,84 A50,50 0 0 1 170,84 Z" />

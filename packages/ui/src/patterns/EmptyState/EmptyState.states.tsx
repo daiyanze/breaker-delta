@@ -12,6 +12,7 @@ export default states(EmptyState, {
     title: "No waves yet.",
     text: "A story becomes a wave when a second independent source picks it up. The first scan runs at 15:00.",
     action: { href: "/sources", label: "Check the sources" },
+    sunrise: "A calm sea at sunrise with a small sailboat",
   },
   "no-action": {
     title: "No waves yet.",
@@ -30,10 +31,12 @@ export default states(EmptyState, {
     title: "还没有浪。",
     text: "一条消息被第二个独立来源跟进，就成了浪。第一次扫描在 15:00。",
     action: { href: "/zh/sources", label: "查看数据源" },
+    sunrise: "日出时平静的海面和一条小帆船",
   },
   ja: {
     title: "まだ波はありません。",
     text: "二つ目の独立したソースが取り上げると、話題は波になります。最初のスキャンは 15:00 です。",
     action: { href: "/ja/sources", label: "ソースを見る" },
+    sunrise: "日の出の穏やかな海と小さな帆船",
   },
 });

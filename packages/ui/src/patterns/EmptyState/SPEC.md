@@ -30,9 +30,17 @@ keeps editions. Made so the list pages (Changes #134, Echoes #135, Sources
   sits in a page as a band would.
 - The button is the `Button` primitive, default variant, as the preview's
   `.btn`.
-- Board 17 draws a hero with two buttons, a drawing and two more bands of
-  setup steps; the README, which wins over a board, makes the empty state
-  one paragraph with at most one button. No drawing is built here.
+- The first run's drawing is board 17's and 18's: "A calm sea at sunrise
+  with a small sailboat", the board's `svg` (`viewBox 0 0 1216 230`) with
+  its shapes, colours (`sun`, `ink`, `blue`, `red`, `paper`, `solid`) and
+  line widths, under the paragraph across the content width, `space-7`
+  below the button (the board's 40px is `space-7`). The README allows one
+  drawing per case, so the drawing is optional: only the first run passes
+  one. It does not move: the board gives it no motion.
+- Board 17 also draws a second button and two more bands of setup steps
+  ("Before the first edition", "What shows up, and when"); the README makes
+  the empty state one paragraph with at most one button, so the second
+  button is left out here and the two bands are left to the owner (#137).
 
 ## Props
 
@@ -43,10 +51,13 @@ keeps editions. Made so the list pages (Changes #134, Echoes #135, Sources
 - `action`: `{ href, label }`, the one thing a reader can do now, as a
   link; left out when there is nothing to do. One object, so a second
   button cannot be passed.
+- `sunrise`: the accessible name of the sunrise drawing, finished text;
+  left out, there is no drawing. The front page passes it on the first run
+  only.
 
 ## States
 
-- `default`: the README's sample with its button.
+- `default`: the README's sample with its button and the sunrise.
 - `no-action`: the title and the text alone, as after a scan that found no
   wave.
 - `long`: a long title, a text with a word wider than a phone, and a long
@@ -57,5 +68,7 @@ keeps editions. Made so the list pages (Changes #134, Echoes #135, Sources
 
 - Pass more than one action, or put a second button next to it.
 - Put it inside a `Band`: it carries its own rule and space.
-- Add a drawing here without the design giving the case one (one per case,
-  none reused from another page).
+- Pass the sunrise in any case but the first run, or add another drawing
+  without the design giving the case one (one per case, none reused from
+  another page).
+- Animate the sunrise: the board does not.

@@ -3,23 +3,28 @@
  * rule, the title in the `section` style (32px on phones, as the band's
  * name), the text in `body` and `ink-2`, then the one button, stacked and
  * left-aligned, at most `--empty-state-measure` wide. Space above and below
- * is the band's, so the state sits in a page as a band would. The markup is
- * `EmptyState.tsx`; the button is the `Button` primitive.
+ * is the band's, so the state sits in a page as a band would. The first
+ * run's sunrise (boards 17 and 18) spans the content width under the
+ * paragraph, as the boards draw it, scaled with its line widths. The markup
+ * is `EmptyState.tsx`; the button is the `Button` primitive.
  */
 @layer patterns {
   .EmptyState {
+    margin-block: var(--space-7);
+
+    @media (min-width: 960px) {
+      margin-block: var(--space-8);
+    }
+  }
+
+  .EmptyState-body {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: var(--space-3);
     max-width: var(--empty-state-measure);
-    margin-block: var(--space-7);
     padding-top: var(--space-5);
     border-top: var(--rule-thin) solid var(--ink);
-
-    @media (min-width: 960px) {
-      margin-block: var(--space-8);
-    }
   }
 
   .EmptyState-title {
@@ -52,5 +57,50 @@
     margin: 0;
     color: var(--ink-2);
     overflow-wrap: anywhere;
+  }
+
+  .EmptyState-sunrise {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: var(--space-7);
+  }
+
+  .EmptyState-sun,
+  .EmptyState-ink,
+  .EmptyState-glint,
+  .EmptyState-jib,
+  .EmptyState-hull {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .EmptyState-sun {
+    fill: var(--sun);
+    stroke: var(--ink);
+  }
+
+  .EmptyState-ink {
+    fill: none;
+    stroke: var(--ink);
+  }
+
+  .EmptyState-glint {
+    fill: none;
+    stroke: var(--blue);
+  }
+
+  .EmptyState-red {
+    fill: var(--red);
+  }
+
+  .EmptyState-jib {
+    fill: var(--paper);
+    stroke: var(--ink);
+  }
+
+  .EmptyState-hull {
+    fill: var(--solid);
+    stroke: var(--ink);
   }
 }

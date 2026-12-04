@@ -126,10 +126,12 @@ under no rule and fails `check-deps`.
 - `EmptyState` (`patterns/EmptyState`, boards 17 to 19, #137): one paragraph
   where a page has nothing to show yet: an italic title (`section`), a
   sentence in `ink-2` and at most one button (the props take one action),
-  under a thin rule, at most `--empty-state-measure` wide (`EMPTY_STATE`).
+  under a thin rule, at most `--empty-state-measure` wide (`EMPTY_STATE`);
+  the first run adds the sunrise of boards 17 and 18 (`sunrise`, its name).
   The front page's first run, a run with no wave and a stopped site; the
-  list pages can use it the same way. Classes `.EmptyState`, `-title`,
-  `-text`. `SPEC.md` in its folder.
+  list pages can use it the same way. Classes `.EmptyState`, `-body`, `-title`,
+  `-text`, `-sunrise`. `SPEC.md` in its folder. `Sunset` (`FadingNotices`)
+  is exported for board 19's quiet seas band.
 - `Headline` (`patterns/Headline`, boards 01 and 02, #119): the front
   page's three tiers of headlines, the lead (red kicker, headline, echo
   stack, height, a trend line that draws itself once) and ranks 2 and 3,
