@@ -10,8 +10,10 @@
  *
  * Every search is a page load (a GET form, no island). The new count reaches
  * a screen reader through the page's title, which says it first; the
- * sentence under the box says it too, in a status (ADR 0020's open question
- * on #142, settled here without an island).
+ * sentence under the box says it too, in a status. ADR 0020 lists this
+ * criterion under its risks (results that update without a load would need
+ * an island); this page reads it as "announced on each page load", which the
+ * owner is to confirm.
  *
  * A wave's title is its headline in the page's language, else its first
  * source's own headline. A headline match is marked only on the text it was
@@ -32,6 +34,7 @@ import {
   type SearchWaveRow,
 } from "@bd/ui/patterns";
 import { Document } from "@bd/ui/runtime";
+import { SEARCH_ECHOES_FIRST } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -51,9 +54,6 @@ export const SEARCH_PATH = "/search";
 /** The sections, in the page's order; each is also a filter (`&in=`). */
 export const SEARCH_SECTIONS = ["waves", "echoes", "sources"] as const;
 export type SearchSectionId = (typeof SEARCH_SECTIONS)[number];
-
-/** The echoes shown before "Show N more echoes" when every section is on the page: board 26's three. */
-export const SEARCH_ECHOES_FIRST = 3;
 
 type Wave = SearchResult["waves"][number];
 type Echo = SearchResult["echoes"][number];
