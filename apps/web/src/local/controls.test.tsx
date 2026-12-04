@@ -34,6 +34,7 @@ function controlClasses(): string[] {
  * here, so a new link is a control until it is listed with its reason.
  */
 const TEXT_LINKS: Readonly<Record<string, string>> = {
+  "ChangeRow-title": "the topic's title in a change row (ChangeRow, issue 134)",
   "Headline-link": "a headline's title (Headline, issue 119; RelatedWaves, issue 128)",
   "Ledger-topic": "the topic's title in a ledger row (Ledger, issue 131)",
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
@@ -67,9 +68,13 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Masthead-item",
       "Masthead-link",
       "Newsstand-back",
+      "SourceEchoes-row",
+      "SourceHeader-home",
+      "SourceRow-link",
       "ThemeSwitch",
       "TideTable-link",
       "TopicHeader-home",
+      "WaveEchoes-row",
       "WhatHappened-toggle",
     ]);
     expect(controlHeights(uiCss(), classes)).toEqual([]);

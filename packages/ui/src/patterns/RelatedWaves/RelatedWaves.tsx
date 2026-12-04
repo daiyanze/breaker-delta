@@ -4,7 +4,8 @@
  * other waves, each with its height, its headline and its change, side by
  * side on desktop and in rows on phones. A headline's size follows its
  * wave's height, as on the front page (`Headline.css` reads `data-height`).
- * Styles: `RelatedWaves.css`.
+ * A source group's page (#136, boards 22 and 23) uses it for the waves the
+ * group took part in, with a note and no link. Styles: `RelatedWaves.css`.
  */
 import type { VNode } from "preact";
 import { Band } from "../Band/Band.tsx";
@@ -18,15 +19,22 @@ export interface RelatedWavesProps {
   id: string;
   /** The section's name in the rail. */
   name: string;
-  /** The link back to the front page. */
-  link: { href: string; text: string };
+  /** One sentence under the name; a group's page (#136) has one. */
+  note?: string;
+  /** The link back to the front page; a group's page (#136) has none. */
+  link?: { href: string; text: string };
   /** The waves, in the order to show them. */
   waves: readonly RelatedWave[];
 }
 
 export function RelatedWaves(props: RelatedWavesProps): VNode {
   return (
-    <Band id={props.id} name={props.name} link={props.link}>
+    <Band
+      id={props.id}
+      name={props.name}
+      {...(props.note === undefined ? {} : { note: props.note })}
+      {...(props.link === undefined ? {} : { link: props.link })}
+    >
       <ul class="RelatedWaves">
         {props.waves.map((w) => (
           <li key={w.href} class="RelatedWaves-wave">

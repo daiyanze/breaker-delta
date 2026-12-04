@@ -13,6 +13,8 @@
 import { type ComponentType, h, type VNode } from "preact";
 import backIssuesStates from "../patterns/BackIssues/BackIssues.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
+import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
+import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
 import classifiedAdStates from "../patterns/ClassifiedAd/ClassifiedAd.states.tsx";
 import classifiedsStates from "../patterns/Classifieds/Classifieds.states.tsx";
 import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
@@ -20,6 +22,7 @@ import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
 import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
+import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
 import fadingNoticesStates from "../patterns/FadingNotices/FadingNotices.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
 import headlineStates from "../patterns/Headline/Headline.states.tsx";
@@ -35,6 +38,12 @@ import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
+import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
+import sourceEchoesStates from "../patterns/SourceEchoes/SourceEchoes.states.tsx";
+import sourceHeaderStates from "../patterns/SourceHeader/SourceHeader.states.tsx";
+import sourceListStates from "../patterns/SourceList/SourceList.states.tsx";
+import sourceMembersStates from "../patterns/SourceMembers/SourceMembers.states.tsx";
+import sourceRowStates from "../patterns/SourceRow/SourceRow.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
 import stampStates from "../patterns/Stamp/Stamp.states.tsx";
 import ticketStubStates from "../patterns/TicketStub/TicketStub.states.tsx";
@@ -44,6 +53,7 @@ import topicHeaderStates from "../patterns/TopicHeader/TopicHeader.states.tsx";
 import verdictMarkStates from "../patterns/VerdictMark/VerdictMark.states.tsx";
 import verdictMarksStates from "../patterns/VerdictMarks/VerdictMarks.states.tsx";
 import verdictStepsStates from "../patterns/VerdictSteps/VerdictSteps.states.tsx";
+import waveEchoesStates from "../patterns/WaveEchoes/WaveEchoes.states.tsx";
 import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
 import waveLifeStates from "../patterns/WaveLife/WaveLife.states.tsx";
 import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
@@ -103,6 +113,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("ThemeSwitch", "primitives", themeSwitchStates),
   entry("BackIssues", "patterns", backIssuesStates),
   entry("Band", "patterns", bandStates),
+  entry("ChangeRow", "patterns", changeRowStates),
+  entry("ChangeRows", "patterns", changeRowsStates),
   entry("ClassifiedAd", "patterns", classifiedAdStates),
   entry("Classifieds", "patterns", classifiedsStates),
   entry("Clipping", "patterns", clippingStates),
@@ -110,6 +122,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("DateStrip", "patterns", dateStripStates),
   entry("EchoStack", "patterns", echoStackStates),
   entry("EditionPaper", "patterns", editionPaperStates),
+  entry("EmptyState", "patterns", emptyStateStates),
   entry("FadingNotices", "patterns", fadingNoticesStates),
   entry("Headline", "patterns", headlineStates),
   entry("Index", "patterns", indexStates),
@@ -125,6 +138,12 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("RecordHero", "patterns", recordHeroStates),
   entry("RelatedWaves", "patterns", relatedWavesStates),
   entry("SourceTile", "patterns", sourceTileStates),
+  entry("SourceRow", "patterns", sourceRowStates),
+  entry("SourceList", "patterns", sourceListStates),
+  entry("SourceHeader", "patterns", sourceHeaderStates),
+  entry("ScanHistory", "patterns", scanHistoryStates),
+  entry("SourceEchoes", "patterns", sourceEchoesStates),
+  entry("SourceMembers", "patterns", sourceMembersStates),
   entry("Footer", "patterns", footerStates),
   entry("Stamp", "patterns", stampStates),
   entry("TicketStub", "patterns", ticketStubStates),
@@ -134,6 +153,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("VerdictMark", "patterns", verdictMarkStates),
   entry("VerdictMarks", "patterns", verdictMarksStates),
   entry("VerdictSteps", "patterns", verdictStepsStates),
+  entry("WaveEchoes", "patterns", waveEchoesStates),
   entry("WaveField", "patterns", waveFieldStates),
   entry("WaveLife", "patterns", waveLifeStates),
   entry("WhatHappened", "patterns", whatHappenedStates),

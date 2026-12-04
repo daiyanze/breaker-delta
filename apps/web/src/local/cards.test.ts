@@ -281,7 +281,11 @@ describe("the site's own cards", () => {
   });
 
   test("every page the routes serve names a preview image in its language, and it answers", async () => {
-    const values: Record<string, string> = { slug: SLUG, slot: "20261119T0500" };
+    const values: Record<string, string> = {
+      slug: SLUG,
+      slot: "20261119T0500",
+      group: "google_news",
+    };
     const { get } = site();
     for (const route of ROUTES) {
       const path = route.pattern.pathname.replace(/:(\w+)/g, (_, name: string) => {

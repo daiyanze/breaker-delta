@@ -85,3 +85,52 @@ describe("the classifieds", () => {
     }
   });
 });
+
+describe("on the Echoes page, issue 135", () => {
+  test("no link: the band has no data-link and ends with its body", () => {
+    const out = html(<Classifieds {...state("echoes")} />);
+    expect(out).toStartWith('<section class="Band" aria-labelledby="band-classifieds"><div');
+    expect(out).not.toContain("Band-link");
+    expect(out).toEndWith("</div></div></section>");
+    const none = html(<Classifieds {...state("echoes")} echoes={[]} />);
+    expect(none).not.toContain("Band-link");
+    expect(none).toContain(
+      '<p class="Classifieds-none">No echo is waiting for another source.</p>',
+    );
+  });
+
+  test("with more, the first ECHOES_SHOWN.boxes and the site's own ad, then the rest folded", () => {
+    const props = state("echoes");
+    expect(props.echoes).toHaveLength(14);
+    const out = html(<Classifieds {...props} />);
+    const [shown = "", rest = ""] = out.split('<details class="Classifieds-more">');
+    expect(variants(shown)).toEqual([
+      "plain",
+      "sun",
+      "plain",
+      "inverse",
+      ...Array(7).fill("plain"),
+      "own",
+    ]);
+    expect(rest).toStartWith(
+      '<summary class="Button"><span class="Classifieds-showAll">Show 3 more</span><span class="Classifieds-showFewer">Show fewer</span></summary><ul class="Classifieds-list">',
+    );
+    expect(variants(rest)).toEqual(["plain", "plain", "plain"]);
+    const ids = [...out.matchAll(/href="https:\/\/source\.example\/item\/(e\d+)"/g)].map(
+      (m) => m[1],
+    );
+    expect(ids).toEqual(props.echoes.slice(6).map((e) => e.id));
+  });
+
+  test("the open state starts unfolded; no more, or no more than the screen, folds nothing", () => {
+    expect(html(<Classifieds {...state("open")} />)).toContain(
+      '<details class="Classifieds-more" open>',
+    );
+    const { more: _, ...unfolded } = state("echoes");
+    expect(html(<Classifieds {...unfolded} />)).not.toContain("<details");
+    const props = state("echoes");
+    expect(html(<Classifieds {...props} echoes={props.echoes.slice(0, 11)} />)).not.toContain(
+      "<details",
+    );
+  });
+});

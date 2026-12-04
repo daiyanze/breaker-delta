@@ -130,7 +130,9 @@ export async function newsstand(
   const day = (run: Run) => editionDay(run.startsAt, meta.timeZone, t);
   const today = day(newest);
   const paper = (run: Run): EditionPaperProps => {
-    const up = t("newsstand.up", { count: run.waveCount });
+    // A run with no wave says so in words, not a 0 (#137).
+    const up =
+      run.waveCount === 0 ? t("newsstand.up.none") : t("newsstand.up", { count: run.waveCount });
     const label = run.label;
     return {
       href: pathIn(editionPath(run.slot), lang, meta),

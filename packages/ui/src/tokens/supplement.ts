@@ -141,13 +141,19 @@ export const MASTHEAD = {
  * a 1.5px outline). Its icon is 20 × 20 in the 34px tile on board 03
  * (`<svg width="20" height="20">`); in the 30px tile of board 01's
  * classifieds it is 18 × 18, the interface icon size (`ICON.size`).
- * `tokens.test.ts` checks that the README and both boards still say so.
+ * The large tile in the source detail page's title (#136) is not in the
+ * README: boards 22 and 23 draw it 56px with 12px corners and a 34 × 34
+ * icon (`largeSize`, `largeRadius`, `largeIcon`).
+ * `tokens.test.ts` checks that the README and the boards still say so.
  */
 export const SOURCE_TILE = {
   size: "34px",
   smallSize: "30px",
   border: "1.5px",
   icon: "20px",
+  largeSize: "56px",
+  largeRadius: "12px",
+  largeIcon: "34px",
 } as const;
 
 /**
@@ -355,6 +361,9 @@ export const PAGE_HERO = {
  * `cellLine` are the first line of a strip cell on desktop. `dot` and `ring`
  * are the dots that count sources ("信息带里仍用小圆点表示数量", the
  * SourceTile README): `.pip,.ring{width:11px…}`, `.ring{border:2px…}`.
+ * `noteBar` is the bar beside a line under the breadcrumb of a topic that
+ * went flat or took in another (board 44, `TopicStates2.dc.html`:
+ * `border-left: 6px solid var(--ink2)`).
  * `tokens.test.ts` checks that the boards still say so.
  */
 export const TOPIC = {
@@ -367,6 +376,7 @@ export const TOPIC = {
   cellLine: "1.1",
   dot: "11px",
   ring: "2px",
+  noteBar: "6px",
 } as const;
 
 /**
@@ -455,6 +465,16 @@ export const CLIPPINGS_SCREEN = 6;
  */
 export const RELATED = {
   column: "240px",
+} as const;
+
+/**
+ * The empty state's widest line (#137): the component's preview,
+ * `design/system/components/EmptyState/preview.html`, sets
+ * `max-width:34em`; its README gives no width. `tokens.test.ts` checks that
+ * the preview still says so.
+ */
+export const EMPTY_STATE = {
+  measure: "34em",
 } as const;
 
 /**
@@ -566,6 +586,56 @@ export const LEDGER = {
  * 08 each draw six. `tokens.test.ts` checks that they still do.
  */
 export const LEDGER_ROWS = 6;
+
+/**
+ * The Echoes page's rows of echoes already in a wave (#135), as boards 13
+ * (`Echoes2`) and 14 (`Echoes2Mobile`) draw them; the type scale has no
+ * style for a row's height number, and the design system names no width.
+ * `tokens.test.ts` checks that the boards still say so.
+ *
+ * - `source`, `title`, `wave`: a row's three parts on desktop (`flex: 0 0
+ *   230px`, `1 1 280px`, `0 0 250px`); they wrap, as on board 14, when the
+ *   row is narrower.
+ * - `phoneTitle`: the title on board 14 (20px); on desktop it is
+ *   `clip-headline`, the boards' 24px.
+ * - `height`: the wave's height at the row's end (26px, weight 900, the
+ *   `wave-number` weight).
+ */
+export const ECHOES = {
+  source: "230px",
+  title: "280px",
+  wave: "250px",
+  phoneTitle: "20px",
+  height: "26px",
+} as const;
+
+/**
+ * How many of each list the Echoes page shows before its "Show N more"
+ * button (#135): boards 13 and 14 each draw eleven boxes, the site's own ad
+ * besides, and four rows. `tokens.test.ts` counts them.
+ */
+export const ECHOES_SHOWN = { boxes: 11, rows: 4 } as const;
+
+/**
+ * A row of the Changes page (#134): `design/system/components/ChangeRow/`,
+ * whose preview draws the tag `.kd{… border:2px solid var(--ink); …
+ * padding:1px 10px …}` (`tagBorder`, `tagPadding`), the Withdrawn tag
+ * `border-style:double;border-width:4px; … padding:0 9px` (`tagDouble`,
+ * `tagDoublePadding`: the frame is 2px thicker and the padding 1px less, so
+ * this tag is 2px taller than the others and its text sits 1px further in)
+ * and the tag's column `.k{flex:0 0 170px}` (`tag`), as boards 11 and 12 do.
+ * Boards 11 and 12 draw the title's column at `flex: 1 1 300px` (`main`);
+ * here it is the basis of the title and the time together. `tokens.test.ts`
+ * checks that they still say so.
+ */
+export const CHANGE_ROW = {
+  tag: "170px",
+  main: "300px",
+  tagBorder: "2px",
+  tagPadding: "1px 10px",
+  tagDouble: "4px",
+  tagDoublePadding: "0 9px",
+} as const;
 
 /**
  * The mascots' own two colours (#146): `design/system/components/Mascot/README.md`,
@@ -965,4 +1035,44 @@ export const SITE_CARD = {
     pitchLine: 1.3,
     pitchWidth: 820,
   },
+} as const;
+
+/**
+ * The sources page and a source's own page (#136), boards 15, 16, 22 and 23.
+ * From `design/system/components/SourceRow/README.md`: `bar`, "横条高 12px"
+ * (the bar is 12px high). The rest the design system does not state, from
+ * the boards, which agree on them (agent's choice to take them as drawn):
+ *
+ * - `name`: a row's name, `<strong style="font-size: 19px">` on boards 15
+ *   and 16. No type style names a list row's name.
+ * - `nameColumn`, `countColumn`, `statusColumn`: a row's three parts,
+ *   `flex: 1 1 260px`, `flex: 1 1 200px` and `flex: 0 0 190px` on board 15.
+ * - `figure`, `figureWeight`, `figureLine`: the figures under a source's
+ *   title, `font-size: 26px; font-weight: 800; line-height: 1.1` on boards
+ *   22 and 23; `figureColumn`, `figurePhoneColumn`: their grid's
+ *   `minmax(220px, 1fr)` and `minmax(150px, 1fr)`.
+ * - `scans`: the scan strip's widest, `max-width: 522px` on board 22.
+ * - `echoTime`, `echoNote`: an echo row's time and note, `flex: 0 0 60px`
+ *   and `flex: 0 0 250px` on board 22; `echoPhone`, its headline on board
+ *   23, `font-size: 20px` (desktop: the `clip-headline` style).
+ * - `membersColumn`, `memberPad`: "Who is inside", `columns: 2 260px` and
+ *   each name's `padding: 10px 0` on board 22 (board 23: one column).
+ */
+export const SOURCES = {
+  bar: "12px",
+  name: "19px",
+  nameColumn: "260px",
+  countColumn: "200px",
+  statusColumn: "190px",
+  figure: "26px",
+  figureWeight: "800",
+  figureLine: "1.1",
+  figureColumn: "220px",
+  figurePhoneColumn: "150px",
+  scans: "522px",
+  echoTime: "60px",
+  echoNote: "250px",
+  echoPhone: "20px",
+  membersColumn: "260px",
+  memberPad: "10px",
 } as const;
