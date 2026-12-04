@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
+`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -90,6 +90,16 @@ under no rule and fails `check-deps`.
   drawing (the rail `data-art`, `.Band-heading` around the name): under
   the name on desktop, at its right on phones (#130); with a
   `link` too, under the link on desktop (#124).
+- `ChangeRow` and `ChangeRows` (`patterns`, boards 11 and 12, #134): one
+  change of the Changes page, its kind's tag, the topic's title as the link
+  to its page with a line of detail, and the time; and the page's list, a
+  `Band` per run (its time and how many changes in the rail), then the
+  button to earlier runs, or one sentence with no run. The seven tags, one
+  per change type (`CHANGE_KINDS`), differ by fill and frame (solid, double,
+  dashed) as well as colour. Finished text, no island. Values:
+  `CHANGE_ROW` (`--change-row-*`). Classes `.ChangeRow` (`data-kind`),
+  `-kind`, `-tag`, `-body`, `-main`, `-title`, `-detail`, `-time`; `.ChangeRows`,
+  `-list`, `-item`, `-empty`, `-earlier`. `SPEC.md` in each folder.
 - `ClassifiedAd` (`patterns/ClassifiedAd`, #124): one classified, a framed
   box that is one link: the small source tile with the source's name and
   time, the source's own title, one line. `variant` `plain`, `sun`,
@@ -97,10 +107,13 @@ under no rule and fails `check-deps`.
   `data-variant`. `Classifieds` (`patterns/Classifieds`, boards 01 and 02)
   is the front page's section of them in a `Band` with the bottle and the
   link to the Echoes page, at most two columns on phones and three on
-  desktop; with no echo it is one sentence and the link. Values the type
+  desktop; with no echo it is one sentence and the link. The Echoes page
+  (#135) passes no link and `more`, which folds the boxes past
+  `ECHOES_SHOWN.boxes` (11) into a `<details>`. Values the type
   scale lacks are `CLASSIFIED` in the supplement (`--classified-*`). Classes
   `.ClassifiedAd`, `-title`, `-text`; `.Classifieds`, `-none`, `-list`,
-  `-item`, `-bottle`; in the drawing `-line`, `-far`, `-float`, `-glass`,
+  `-item`, `-more`, `-showAll`, `-showFewer`, `-bottle`; in the drawing
+  `-line`, `-far`, `-float`, `-glass`,
   `-paper`, `-writing`, `-seal`, `-shine`, `-cork`, `-near`, `-ripple`.
 - `DateStrip` (`patterns/DateStrip`, boards 01 and 02, #109): the row
   above the masthead: a tear-off calendar, the date with the issue number
@@ -123,6 +136,14 @@ under no rule and fails `check-deps`.
   Values: `EDITION_PAPER` (`--edition-paper-*`). Classes `.EditionPaper`,
   `-sheet`, `-time`, `-bar` (`data-bar`, `data-formed`), `-up`. `SPEC.md`
   in its folder.
+- `EmptyState` (`patterns/EmptyState`, boards 17 to 19, #137): one paragraph
+  where a page has nothing to show yet: an italic title (`section`), a
+  sentence in `ink-2` and at most one button (the props take one action),
+  under a thin rule, at most `--empty-state-measure` wide (`EMPTY_STATE`);
+  the first run adds the sunrise of boards 17 and 18 (`sunrise`, its name).
+  The front page's first run, a run with no wave and a stopped site; the
+  list pages can use it the same way. Classes `.EmptyState`, `-body`, `-title`,
+  `-text`, `-sunrise`. `SPEC.md` in its folder.
 - `Headline` (`patterns/Headline`, boards 01 and 02, #119): the front
   page's three tiers of headlines, the lead (red kicker, headline, echo
   stack, height, a trend line that draws itself once) and ranks 2 and 3,
@@ -217,18 +238,62 @@ under no rule and fails `check-deps`.
   without it the tile is `aria-hidden`), `size` (`small` in the
   classifieds). Classes `.SourceTile`, `-tile`, `-favicon`, `-glyph`,
   `-name`. `SPEC.md` in its folder.
+  Its `large` size (56px) is a group page's heading (#136).
+- `SourceRow` and `SourceList` (`patterns`, boards 15 and 16, #136): a
+  source group on the sources page, its tile and name (a link to its page),
+  the line under the name, its 14-day echoes as a bar with the number
+  beside it, and its status in words, `red` for a problem; and one of the
+  page's two groups in a `Band`, each bar against the longest in its list.
+  On phones the bar goes under the name. Values: `SOURCES`
+  (`--sources-*`). Classes `.SourceRow`, `-source`, `-link`,
+  `-description`, `-count`, `-bar`, `-track`, `-value`, `-number`,
+  `-status`; `.SourceList`, `-item`. `SPEC.md` in each folder.
+- `SourceHeader`, `ScanHistory`, `SourceEchoes` and `SourceMembers` (`patterns`, boards 22
+  and 23, #136): a source group's page. The breadcrumb, the large tile and
+  name as the `h1`, the sentence and the figures with the status; the last
+  scans as a strip of cells (reported, late, missed by shape and colour)
+  with a legend and the counts; the day's echoes, each a row linking to
+  the original. The waves the group took part in are `RelatedWaves` with
+  a note and no link; last, who is inside: the member names in columns.
+  Classes `.SourceHeader`, `-crumbs`, `-home`, `-here`,
+  `-head`, `-title`, `-text`, `-figures`, `-figure`, `-value`, `-label`;
+  `.ScanHistory`, `-strip`, `-reported`, `-late`, `-missed`, `-cross`,
+  `-legend`, `-item`, `-key`, `-summary`, `-empty`; `.SourceEchoes`,
+  `-list`, `-item`, `-row`, `-time`, `-title`, `-note`, `-empty`;
+  `.SourceMembers`, `-item`. `SPEC.md` in each folder.
 - `Footer` (`patterns/Footer`, boards 01 and 02, #111): the footer every
-  public page ends with: the subscribe form (left out with no `subscribe`
-  prop, when the site sends no email), the links, the lighthouse drawing
-  with its CSS-only motion (still under reduced motion), and the solid
-  bar. On phones the drawing shows its right half. Classes `.Footer`,
-  `-top`, `-form`, `-label`, `-field`, `-submit`, `-nav`, `-link`,
+  public page ends with: the subscribe form (`SubscribeForm`, left out
+  with no `subscribe` prop, when the site sends no email), the links, the
+  lighthouse drawing with its CSS-only motion (still under reduced motion),
+  and the solid bar. On phones the drawing shows its right half. Classes
+  `.Footer`, `-top`, `-nav`, `-link`,
   `-long`, `-short`, `-art`, `-svg`, `-bar`, `-notes`, `-note`; in the
   drawing `-beam`, `-gulls`, `-solid`, `-edge`, `-tower`, `-red`, `-lamp`,
   `-drift` (`-drift-back`, `-drift-mid`, `-drift-front`), `-sky`, `-blue`,
   `-hatch`, `-boat`, `-mast`, `-jib`. Its timings, angles, beam opacity
   and link weight are `--footer-*` (`FOOTER` in `supplement.ts`); the
   field's id is unique per footer (`useId`). `SPEC.md` in its folder.
+- `SubscribeForm` (`patterns/SubscribeForm`, an island, board 32, #145):
+  the footer's form in its six states. The island checks the address on
+  submit (`isEmailAddress`, never while typing), keeps what was typed, and
+  while sending makes the field read-only and disables the button; a whole
+  address is posted by the browser, and the server's answer (`sent`,
+  `invalid`, `already`, `failed`, #81) comes back as `answer`. Messages are
+  in a `role="status"` region that is always there; errors have the warning
+  icon. `sent` replaces the form with Breaker the gull and the message,
+  drawn without script. Values: `SUBSCRIBE` (`--subscribe-*`). Classes
+  `.SubscribeForm` (`data-state`), `-form`, `-label`, `-field`, `-submit`,
+  `-message` (`data-error`), `-icon`, `-resend`, `-sent`, `-sent-text`.
+  `SPEC.md` in its folder.
+- `MailAnswer` (`patterns/MailAnswer`, boards 30 and 31, #145): the page a
+  link in an email lands on ("You are unsubscribed."): the title (the page
+  header's sizes), then a band with a mascot in the rail and the heading,
+  what happened, what else the reader can do, each button a plain form that
+  posts where the page says, and the front-page link. No page uses it until
+  the subscription backend (#81). Values: `MAIL_ANSWER`
+  (`--mail-answer-*`). Classes `.MailAnswer`, `-title`, `-band`, `-art`,
+  `-body`, `-heading`, `-lead`, `-note`, `-actions`, `-action`, `-home`.
+  `SPEC.md` in its folder.
 - `TopicHeader` (`patterns/TopicHeader`, boards 03 and 04, #125): the top of
   the topic page: the breadcrumb line with Copy link and Get the JSON, the
   headline with the echo stack and the height, and the strip of four cells
@@ -341,6 +406,16 @@ under no rule and fails `check-deps`.
   `-call`, `-criterion`, `-topic`, `-evidence`, `-dates`, `-empty`,
   `-more`, `-showAll`, `-showFewer`; `.WriterScores`, `-list`, `-row`,
   `-text`, `-bar`, `-track`, `-rate`, `-empty`. `SPEC.md` in each folder.
+- `WaveEchoes` (`patterns/WaveEchoes`, boards 13 and 14, #135): the Echoes
+  page's "Already in a wave", in a `Band`: one row per echo, the row a link
+  to the wave's topic page, with the source tile (drawn as in a
+  `ClassifiedAd`), name and time, the source's own title, the wave it is
+  part of and its height. Three lines on phones. With `more`, the rows past
+  `ECHOES_SHOWN.rows` (4) are in a `<details>` whose summary is a
+  `.Button`. Finished text, no island. Values: `ECHOES` (`--echoes-*`).
+  Classes `.WaveEchoes`, `-empty`, `-list`, `-item`, `-row`, `-source`,
+  `-time`, `-title`, `-wave`, `-part`, `-height`, `-more`, `-showAll`,
+  `-showFewer`. `SPEC.md` in its folder.
 
 ## `@bd/ui/styles` and `@bd/ui/build`
 
@@ -390,23 +465,28 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   header's sizes and columns, the topic header's sizes, the life of a
   wave's sizes and motion, the summary's sizes and drop cap, the clippings'
   shadow offsets, turns, column, sample tile and screen, the related waves'
-  column, the search page's sizes, the illustration line width, the mascots' white, pink and
+  column, the empty state's measure, the search page's sizes, the illustration line width, the subscribe form's answers, the
+  mail answer page's sizes, the mascots' white, pink and
   widths, the track record's
-  and its ledger's sizes and the rows it shows first, the small paper's and
+  and its ledger's sizes and the rows it shows first, a change row's tag
+  and columns, the Echoes page's
+  rows' sizes and how many boxes and rows it shows first, the small paper's and
   the newsstand's sizes and its most papers, the newsstand cat's size,
   roof line, motion and times, the Earlier pile's and the
-  drawer's sizes, motion and columns, the CJK weight in
-  place of italic and heading line), each with the text it comes from. No
+  drawer's sizes, motion and columns, the sources pages' bar, columns and figures, the CJK weight in
+  place of italic and heading line, the share cards' sizes), each with the
+  text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and
-  the ledger's row counts, the newsstand's papers, the cat's roof line, the
-  clippings' screen, the ripple's numbers and the share cards' (`SHARE_CARD`,
-  pixels of an image the pipeline draws, #129) are also CSS variables:
+  the ledger's row counts, the Echoes page's counts, the newsstand's papers, the cat's roof line, the
+  clippings' screen, the ripple's numbers and the share cards' (`SHARE_CARD`
+  and `SITE_CARD`, pixels of an image the pipeline draws, #129 and #154) are
+  also CSS variables:
   `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
-  `--page-hero-*`, `--record-*`, `--ledger-*`, `--clippings-*`,
-  `--related-*`, `--search-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
+  `--page-hero-*`, `--record-*`, `--ledger-*`, `--change-row-*`, `--echoes-*`, `--clippings-*`,
+  `--related-*`, `--search-*`, `--empty-state-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--sources-*`, `--subscribe-*`, `--mail-answer-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

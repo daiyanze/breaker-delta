@@ -16,6 +16,7 @@ export const PAINT = {
   blue: colorOf("blue", "light"),
   sky: colorOf("sky", "light"),
   sun: colorOf("sun", "light"),
+  onSun: colorOf("on-sun", "light"),
 } as const;
 
 /** One layer of the sea: crests every 240 units, down to the bottom of the drawing. */

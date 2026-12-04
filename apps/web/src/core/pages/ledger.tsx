@@ -20,7 +20,10 @@ type Row = TrackRecord["ledger"][number];
 type Mark = TrackRecord["marks"][number]["mark"];
 
 /** A text in the page's language, else the first one there is. */
-function textIn<T extends { lang: Language; text: string }>(texts: readonly T[], lang: Language) {
+export function textIn<T extends { lang: Language; text: string }>(
+  texts: readonly T[],
+  lang: Language,
+) {
   return texts.find((t) => t.lang === lang) ?? texts[0];
 }
 

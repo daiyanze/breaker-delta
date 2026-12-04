@@ -2,7 +2,9 @@
 
 **What it is.** `/topic/<slug>` is one topic's page (boards 03 and 04).
 Today it is its header (#125), the life of the wave (#126), "What happened"
-(#127), the clippings, the call and the waves also up (#128).
+(#127), the clippings, the call and the waves also up (#128), and the
+states later in a topic's life: flat, judged and merged into (#151, board
+44).
 
 **How to reach it.** `up --fixtures busy`, then a headline, an index row or
 any other topic link on the front page; `/zh/topic/<slug>` and
@@ -33,7 +35,16 @@ page links to has a page in the fixture set.
   条回波", "我们会说对吗？", "此刻还有这些浪"). The clippings' headlines and
   the test stay in the language they were written in.
 - `get /topic/chipmaker-founder-ousted`: merged, so it redirects (301) to
-  `/topic/chipmaker-board-founder-ceo`; `get` follows it.
+  `/topic/chipmaker-board-founder-ceo`; `get` follows it. So do
+  `/zh/topic/chipmaker-founder-ousted` and `/ja/...` (to the same language)
+  and any query on them (a QR code's `?utm_source=qr`): old links, share
+  cards and QR codes carry this address.
+- Merged into (#151): the saved file of `/topic/chipmaker-board-founder-ceo`
+  has, right under the breadcrumb line, `<p class="TopicHeader-aside">`
+  "Includes “Chipmaker founder ousted”, merged on Nov 14. Its 9 echoes are
+  in the clippings below." On `/zh/` "包含“芯片厂创始人出局”，于11月14日并入。…",
+  on `/ja/` "「半導体創業者の解任」を11月14日に統合しました。…". The cell
+  "Nov 12, 18:00" is the surviving topic's formation; the stub is its call.
 - The saved file of `/topic/chipmaker-board-founder-ceo`, after the header:
   "What happened", "Also in 中文 and 日本語." (each language a link), the correction ("Correction, Nov 18 at 09:30") before the summary,
   "Version 3, updated Nov 19 at 14:08.", "A model wrote this summary." with
@@ -53,9 +64,20 @@ page links to has a page in the fixture set.
   summary yet.", then "The clippings" with seven source headlines, and no
   "A model wrote this summary". It has "Read all 7 echoes", no call (no
   `TicketStub`), and "Also up right now" with sources' own headlines.
-- `get /topic/chipmaker-arizona-plant-delay` (flat): the headline in
-  `ink-2`, "Flat", "since Nov 12, 09:00". "Read all 9 echoes", a stub "Due
-  Nov 20" on "Day 14 of 14.", one wave also up.
+- `get /topic/chipmaker-arizona-plant-delay` (flat, #151): under the
+  breadcrumb "This wave went flat on Nov 12. The page stays as a record; no
+  new echoes are added to it."; the headline and the number in `ink-2` at
+  weight 500, the number 142 with "at its peak" under it and no change
+  beside it; the four cells "Nov 6, 09:00" "became a wave", "Nov 10" "high
+  water, 142", "Nov 12" "went flat", "Nov 20" "verdict due". Everything
+  below stays: the life of the wave, "What happened", "Read all 9 echoes",
+  a stub "Due Nov 20" on "Day 14 of 14.", one wave also up.
+- `get /topic/browser-ships-local-model` (flat, its verdict revised, #151):
+  "Were we right?", the stamp "Partial", the verdict's reason, then "Ruled
+  Nov 16, changed Nov 18:" with "Undecided." and its reason struck through
+  (`<s>`), then "Revised by the desk on Nov 18." The last cell is "Nov 18"
+  "verdict in". On `/zh/` "11月18日由编辑台改判。", on `/ja/`
+  "11月18日、デスクが判定を改訂。".
 - `get /topic/nope`: 404 "not found".
 - With no fixtures, `get /topic/nope` is the placeholder, as `/` is.
 - In a browser: the two buttons stay together, on the breadcrumb line where
@@ -81,7 +103,12 @@ page links to has a page in the fixture set.
 - The four cells are two rows of text in one row at 1440 and 960, two to a
   row at 768 and below; cells beside each other have equally tall lines.
   No horizontal scrollbar from 1440 to 320. In the dark theme the headline
-  is the dark `ink`. The echo stack drops in, and stands still with reduced
+  is the dark `ink`. The later states (#151) on
+  `/topic/chipmaker-arizona-plant-delay`, `/topic/browser-ships-local-model`
+  and `/topic/chipmaker-board-founder-ceo`: no horizontal scrollbar at 1440
+  and 390; in the dark theme the line under the breadcrumb is on the dark
+  `tint` with an `ink-2` bar, and the faded headline and peak are the dark
+  `ink-2`. The echo stack drops in, and stands still with reduced
   motion.
 - Under the header, "The life of a wave", a chart. On
   `/topic/chipmaker-board-founder-ceo` at 1440 its labels stand over the
@@ -115,6 +142,9 @@ bun scripts/verify-local.ts get /zh/topic/six-banks-offline
 bun scripts/verify-local.ts get /topic/open-weights-quarter-price
 bun scripts/verify-local.ts get /topic/retailer-extension-recall
 bun scripts/verify-local.ts get /topic/chipmaker-arizona-plant-delay
+bun scripts/verify-local.ts get /topic/browser-ships-local-model
+bun scripts/verify-local.ts get /ja/topic/browser-ships-local-model
+bun scripts/verify-local.ts get "/ja/topic/chipmaker-founder-ousted?utm_source=qr"
 bun scripts/verify-local.ts get /topic/nope
 bun scripts/verify-local.ts down
 ```

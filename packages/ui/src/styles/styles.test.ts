@@ -403,6 +403,18 @@ describe("the source tile", () => {
     expect(own(".SourceTile-tile")["block-size"]).toBe("var(--source-tile-box)");
   });
 
+  test("56px with a 34px icon and rounder corners in a group page's heading, in its type (issue 136)", () => {
+    expect(own('.SourceTile[data-size="large"]')).toEqual({
+      "--source-tile-box": "var(--source-tile-large-size)",
+      "--source-tile-glyph": "var(--source-tile-large-icon)",
+      gap: "var(--space-5)",
+      "font-weight": "inherit",
+    });
+    expect(own('.SourceTile[data-size="large"] .SourceTile-tile')).toEqual({
+      "border-radius": "var(--source-tile-large-radius)",
+    });
+  });
+
   test("a favicon is drawn only once marked loaded, and only then hides the generic icon", () => {
     // Not loaded (failed, still loading, or JavaScript off): nothing drawn,
     // so no broken-image mark, and the generic icon stays.

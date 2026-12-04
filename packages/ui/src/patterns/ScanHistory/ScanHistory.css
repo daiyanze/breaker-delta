@@ -1,0 +1,73 @@
+/*
+ * The scan strip (#136, boards 22 and 23): the strip as wide as its column,
+ * at most `sources-scans`, its cells scaling with it; then the legend's
+ * three keys, each as tall as the small type, and the sentence. Reported is
+ * `ink`, late `sun` in an `ink` frame, missed a `red` frame with a cross.
+ * The markup is `ScanHistory.tsx`.
+ */
+@layer patterns {
+  .ScanHistory {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .ScanHistory-strip {
+    display: block;
+    width: 100%;
+    max-width: var(--sources-scans);
+    height: auto;
+  }
+
+  .ScanHistory-reported {
+    fill: var(--ink);
+  }
+
+  .ScanHistory-late {
+    fill: var(--sun);
+    stroke: var(--ink);
+  }
+
+  .ScanHistory-missed {
+    fill: none;
+    stroke: var(--red);
+  }
+
+  .ScanHistory-cross {
+    fill: none;
+    stroke: var(--red);
+    stroke-linecap: round;
+  }
+
+  .ScanHistory-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .ScanHistory-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .ScanHistory-key {
+    flex: none;
+    block-size: var(--type-small-size);
+    /* The width follows from the viewBox's ratio. */
+    inline-size: auto;
+  }
+
+  .ScanHistory-summary,
+  .ScanHistory-empty {
+    margin: 0;
+    max-width: var(--page-hero-measure);
+  }
+}

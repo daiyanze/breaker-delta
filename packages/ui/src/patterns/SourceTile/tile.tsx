@@ -34,8 +34,12 @@ export interface SourceTileProps {
    * classifieds, where the fill carries no meaning.
    */
   label?: string;
-  /** `small` is the classifieds' 30px tile; `regular` (the default) 34px. */
-  size?: "regular" | "small";
+  /**
+   * `small` is the classifieds' 30px tile; `regular` (the default) 34px;
+   * `large` the 56px tile of a group's own page, whose name takes the type
+   * of the heading it sits in.
+   */
+  size?: "regular" | "small" | "large";
 }
 
 /**

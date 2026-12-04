@@ -41,6 +41,11 @@ describe("source tile markup", () => {
     expect(html).not.toContain("role=");
   });
 
+  test("the large tile says so, for its CSS (issue 136)", () => {
+    const html = body(<SourceTile name="Official blogs" fill="solid" kind="press" size="large" />);
+    expect(html).toStartWith('<span class="SourceTile" data-size="large">');
+  });
+
   test("with a favicon, an island; the favicon starts not loaded, before the generic icon", () => {
     const html = body(
       <SourceTile name="A" fill="outline" kind="press" favicon="https://example.com/f.ico" />,

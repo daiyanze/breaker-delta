@@ -8,6 +8,8 @@ const EN: FooterProps = {
     label: "One email a day, with the new waves.",
     placeholder: "you@example.com",
     button: "Subscribe",
+    sending: "Sending…",
+    invalid: "That is not a complete email address. Check the part after the @.",
   },
   navLabel: "Footer",
   links: [
@@ -25,7 +27,7 @@ const { subscribe: _form, ...NO_FORM } = EN;
 // The form's heading line and the links wrap with their text, so long text
 // and each language's own text are states (ADR 0020, section 12). The form
 // is hidden when the site sends no email (#81): `no-form`. The form's
-// answers (sending, sent, errors) are #145's states.
+// answers are `SubscribeForm`'s states (#145).
 export default states(Footer, {
   default: EN,
   "no-form": NO_FORM,
@@ -37,6 +39,8 @@ export default states(Footer, {
         "One email a day, with every new wave, the ones still rising and the ones that went flat since yesterday.",
       placeholder: "someone.with.a.long.address@example.com",
       button: "Subscribe to the daily edition",
+      sending: "Sending…",
+      invalid: "That is not a complete email address. Check the part after the @.",
     },
     links: [
       {
@@ -57,6 +61,8 @@ export default states(Footer, {
       label: "每天一封邮件，带来新成的浪。",
       placeholder: "you@example.com",
       button: "订阅",
+      sending: "发送中…",
+      invalid: "这不是完整的邮箱地址。请检查 @ 后面的部分。",
     },
     navLabel: "页脚",
     links: [
@@ -74,6 +80,8 @@ export default states(Footer, {
       label: "新しい波を、毎日一通のメールで。",
       placeholder: "you@example.com",
       button: "購読する",
+      sending: "送信中…",
+      invalid: "メールアドレスが最後までありません。@ のあとを確かめてください。",
     },
     navLabel: "フッター",
     links: [
