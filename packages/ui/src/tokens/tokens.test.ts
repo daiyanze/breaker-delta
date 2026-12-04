@@ -406,7 +406,9 @@ describe("supplement: values the design states only in prose", () => {
     expect(phone).toContain(`<span class="fr" style="font-size: ${e.height}; font-weight: 900">`);
     for (const board of [desktop, phone]) {
       // The echoes' boxes, not the site's own dashed one, then the rows.
-      const boxes = board.match(/<a class="(plain )?ad" href="#"(?! style="border-style: dashed")/g);
+      const boxes = board.match(
+        /<a class="(plain )?ad" href="#"(?! style="border-style: dashed")/g,
+      );
       expect(boxes).toHaveLength(ECHOES_SHOWN.boxes);
       expect(board.match(/<a class="plain crow"/g)).toHaveLength(ECHOES_SHOWN.rows);
     }

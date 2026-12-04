@@ -34,6 +34,35 @@
     padding-bottom: var(--classifieds-gap);
   }
 
+  /*
+   * The Echoes page's fold (#135): the button under the first boxes, the
+   * rest under it once open. The summary is a `.Button`; its marker is
+   * hidden, and its text says what a press does.
+   */
+  .Classifieds-more {
+    margin-top: var(--space-3);
+
+    & > summary {
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    & > .Classifieds-list {
+      margin-top: var(--space-5);
+    }
+
+    &[open] .Classifieds-showAll {
+      display: none;
+    }
+
+    &:not([open]) .Classifieds-showFewer {
+      display: none;
+    }
+  }
+
   .Classifieds-bottle {
     display: block;
     width: var(--classified-phone-art);
