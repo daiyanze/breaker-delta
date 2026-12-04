@@ -1,0 +1,96 @@
+/*
+ * A row of the sources page (#136, boards 15 and 16, SourceRow README): the
+ * tile and the name with its line under it, the bar with its number, and the
+ * status. A wrapping flex row: on phones the name takes the whole line, so
+ * the bar moves under it (README, "手机上横条移到名字下面一行"); from the
+ * two-column breakpoint the three parts share a line where it is wide
+ * enough, at the boards' column widths. The bar is `hair` with a `blue`
+ * value, `sources-bar` high; a problem's status is `red` and bold. The
+ * markup is `SourceRow.tsx`.
+ */
+@layer patterns {
+  .SourceRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    min-width: 0;
+  }
+
+  .SourceRow-source {
+    display: flex;
+    flex: 1 1 100%;
+    flex-direction: column;
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex: 1 1 var(--sources-name-column);
+    }
+  }
+
+  .SourceRow-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    color: var(--ink);
+    font-size: var(--sources-name);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  /* Under the name, not the tile. */
+  .SourceRow-description {
+    padding-inline-start: calc(var(--source-tile-size) + var(--space-3));
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    overflow-wrap: anywhere;
+  }
+
+  .SourceRow-count {
+    display: flex;
+    flex: 1 1 var(--sources-count-column);
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .SourceRow-bar {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--sources-bar);
+  }
+
+  .SourceRow-track {
+    fill: var(--hair);
+  }
+
+  .SourceRow-value {
+    fill: var(--blue);
+  }
+
+  .SourceRow-number {
+    flex: none;
+    font-weight: bold;
+  }
+
+  .SourceRow-status {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
+
+    @media (min-width: 960px) {
+      flex: 0 0 var(--sources-status-column);
+    }
+
+    &[data-problem] {
+      color: var(--red);
+      font-weight: bold;
+    }
+  }
+}
