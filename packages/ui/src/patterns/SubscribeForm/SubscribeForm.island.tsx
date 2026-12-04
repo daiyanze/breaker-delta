@@ -63,12 +63,16 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
       e.preventDefault();
       return;
     }
-    const next = onSubmit(value);
+    // The field as it is now, not the last render's copy: a browser's autofill,
+    // or a press right after typing, may come before that render.
+    const field = (e.currentTarget as HTMLFormElement).elements.namedItem("email");
+    if (!(field instanceof HTMLInputElement)) return;
+    setValue(field.value);
+    const next = onSubmit(field.value);
     setPhase(next);
     if (next === "invalid") {
       e.preventDefault();
-      const field = (e.currentTarget as HTMLFormElement).elements.namedItem("email");
-      if (field instanceof HTMLInputElement) field.focus();
+      field.focus();
     }
   };
 
