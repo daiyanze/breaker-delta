@@ -126,6 +126,13 @@
     font-size: var(--sources-figure);
     font-weight: var(--sources-figure-weight);
     line-height: var(--sources-figure-line);
+
+    /*
+     * A figure breaks between its words ("108 件のエコー" before 件), not
+     * inside one, where Japanese would leave "ー" alone on a line; a word
+     * too long for the column still breaks.
+     */
+    word-break: keep-all;
     overflow-wrap: anywhere;
 
     &[data-problem] {

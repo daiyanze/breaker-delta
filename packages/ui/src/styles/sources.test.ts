@@ -71,6 +71,12 @@ describe("a group's page", () => {
     expect(decl(headerCss, ".SourceHeader-value[data-problem]")).toEqual({ color: "var(--red)" });
   });
 
+  test("a figure breaks between words, so Japanese leaves no ー alone on a line", () => {
+    const value = decl(headerCss, ".SourceHeader-value");
+    expect(value["word-break"]).toBe("keep-all");
+    expect(value["overflow-wrap"]).toBe("anywhere");
+  });
+
   test("scans: reported ink, late sun in an ink frame, missed a red frame with a cross", () => {
     expect(decl(scanCss, ".ScanHistory-reported")).toEqual({ fill: "var(--ink)" });
     expect(decl(scanCss, ".ScanHistory-late")).toEqual({
