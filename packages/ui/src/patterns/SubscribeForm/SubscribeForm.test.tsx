@@ -99,7 +99,7 @@ describe("the six states", () => {
   test("not an email address: the typed text kept, the field marked, the message with an icon under it", () => {
     const html = body(state("invalid"));
     expect(html).toContain(
-      'value="reader@example" aria-invalid="true" aria-describedby="subscribe-invalid-message"/>',
+      'value="reader@example" aria-invalid="true" aria-describedby="subscribe-invalid-message" autofocus/>',
     );
     expect(html).toContain(
       `<p class="SubscribeForm-message" id="subscribe-invalid-message" role="status" data-error>${ERROR_ICON}`,
@@ -113,7 +113,7 @@ describe("the six states", () => {
   test("already subscribed: a plain message, no icon, and the second form that posts the address", () => {
     const html = body(state("already"));
     expect(html).toContain(
-      'value="reader@example.com" aria-describedby="subscribe-already-message"/>',
+      'value="reader@example.com" aria-describedby="subscribe-already-message" autofocus/>',
     );
     expect(html).toContain(
       '<p class="SubscribeForm-message" id="subscribe-already-message" role="status"><span>reader@example.com already gets the morning edition. Nothing more to do.</span></p>',
@@ -131,7 +131,7 @@ describe("the six states", () => {
   test("could not save: the address kept, the error with its icon, the button says Try again", () => {
     const html = body(state("failed"));
     expect(html).toContain(
-      'value="reader@example.com" aria-describedby="subscribe-failed-message"/>',
+      'value="reader@example.com" aria-describedby="subscribe-failed-message" autofocus/>',
     );
     expect(html).toContain(`role="status" data-error>${ERROR_ICON}`);
     expect(html).toContain(
@@ -151,10 +151,29 @@ describe("the six states", () => {
     );
     expect(html).toContain('data-mascot="breaker" data-pose="flying" aria-hidden="true">');
     expect(html).toContain(
-      '<p class="SubscribeForm-sent-text" role="status"><strong>Check your inbox.</strong> We sent a link to reader@example.com.',
+      '<p class="SubscribeForm-sent-text" role="status" tabindex="-1" autofocus><strong>Check your inbox.</strong> We sent a link to reader@example.com.',
     );
     expect(html).toContain(
       '<a class="Button" href="/" data-variant="secondary">Use a different address</a>',
+    );
+  });
+
+  test("a server's answer takes focus on its new page, so its message is read out; no other state does", () => {
+    // A live region reads out changes, not text already there when the page loads.
+    for (const [name, props] of Object.entries(subscribeStates.states)) {
+      const html = body(props);
+      const focused = (html.match(/ autofocus[ />]/g) ?? []).length;
+      const answered = props.answer !== undefined && props.start !== "sending";
+      expect({ name, focused }).toEqual({ name, focused: answered ? 1 : 0 });
+      if (answered && props.answer?.kind !== "sent") {
+        // The field takes it, and its description is the message.
+        expect(html).toMatch(/aria-describedby="[^"]+-message" autofocus\/>/);
+      }
+    }
+    // The server's own invalid answer, for a browser without scripts.
+    const invalid = body({ ...state("resting"), value: "reader", answer: { kind: "invalid" } });
+    expect(invalid).toContain(
+      'aria-invalid="true" aria-describedby="subscribe-resting-message" autofocus/>',
     );
   });
 

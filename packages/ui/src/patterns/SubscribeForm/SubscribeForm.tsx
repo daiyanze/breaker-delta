@@ -31,7 +31,8 @@ export function SubscribeForm(props: SubscribeFormProps): VNode {
       <div class="SubscribeForm-sent">
         {/* The words say what happened; the gull is decoration. */}
         <Mascot mascot="breaker" pose="flying" />
-        <p class="SubscribeForm-sent-text" role="status">
+        {/* On the new page that answers the post, focus goes here so it is read out. */}
+        <p class="SubscribeForm-sent-text" role="status" tabindex={-1} autofocus>
           <strong>{answer.title}</strong> {answer.text}
         </p>
       </div>

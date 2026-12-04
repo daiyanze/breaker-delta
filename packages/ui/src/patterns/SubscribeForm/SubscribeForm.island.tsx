@@ -14,6 +14,11 @@
  * there, so a change to it is read out; the field points at it with
  * `aria-describedby`. Errors have an icon and words, not only red.
  *
+ * A server's answer comes on a new page with its message already there,
+ * which a live region does not read out; so the field has `autofocus`
+ * then, and a screen reader reads the message through the field's
+ * description. It works without scripts too.
+ *
  * Without scripts the form posts as it is, and the browser checks the
  * field's `type="email"` on submit. A page brought back from the browser's
  * cache while sending (the Back button) starts over.
@@ -117,6 +122,7 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
           readOnly={sending}
           aria-invalid={phase === "invalid" ? "true" : undefined}
           aria-describedby={message === null ? undefined : messageId}
+          autofocus={answer !== undefined && phase !== "sending"}
         />
         <button class="SubscribeForm-submit" type="submit" disabled={sending}>
           {button}

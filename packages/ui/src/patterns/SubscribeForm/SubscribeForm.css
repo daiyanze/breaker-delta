@@ -1,6 +1,9 @@
 /*
  * The subscribe form (#145, board 32; its resting look is #111's, moved
- * here from `Footer.css` unchanged): the heading line over the field and
+ * here from `Footer.css` with two declarations added, `margin: 0` on the
+ * label, which became a `<p>` in the `sent` state, and `max-width: 100%` on
+ * the button, so a long text wraps; the footer looks the same): the
+ * heading line over the field and
  * the solid button, which wrap onto two rows when there is no room, and
  * the message under them. The message's region is always in the page, so
  * a screen reader hears it change; empty, it takes no room. An error is
@@ -133,5 +136,11 @@
   .SubscribeForm-sent-text {
     min-width: 0;
     margin: 0;
+
+    /* Focused on load only so a screen reader reads it (`tabindex="-1"`): it
+       is no control, so no ring, which board 32 does not draw. */
+    &:focus-visible {
+      outline: none;
+    }
   }
 }

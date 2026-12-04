@@ -37,6 +37,12 @@ The states: `/_catalog?theme=light|dark&lang=en&shot=SubscribeForm/<state>`
   `email=reader%40example.com`. Then the browser goes to `/subscribe`
   (404 until #81). Back from there shows the form at rest again: the
   button enabled and reading "Subscribe", the field editable.
+- A server's answer comes on a page of its own, its message already in the
+  page, which a live region does not read out. So on load of
+  `SubscribeForm/failed`, `already` and `invalid` (each catalog state on
+  its own, `shot=`), `document.activeElement` is the field, whose
+  `aria-describedby` names the message; on `sent` it is the message
+  (`p.SubscribeForm-sent-text`); on `resting` and `sending` it is `body`.
 - With scripts off: "reader" and Subscribe stay on the page with the
   browser's own message; the check runs on submit only.
 - Every `SubscribeForm` and `MailAnswer` state, in both themes, at 1440 and

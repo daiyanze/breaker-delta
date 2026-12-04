@@ -75,6 +75,12 @@ All text is finished text in the page's language.
 - `zh`, `ja`: each language's own text, in the `invalid` state, the one
   with the most text.
 
+A server's answer arrives on a new page with its message already in the
+status region, which a screen reader does not read out by itself. So with
+an answer the field has `autofocus` (its `aria-describedby` is the
+message), and in `sent` the message itself has it (`tabindex="-1"`). This
+works without scripts.
+
 ## Do not
 
 - Validate while the reader types, or clear the field on an error.
