@@ -9,6 +9,13 @@ export {
   type BackIssuesProps,
 } from "./BackIssues/BackIssues.tsx";
 export { Band, type BandProps } from "./Band/Band.tsx";
+export { CHANGE_KINDS, ChangeRow, type ChangeRowProps } from "./ChangeRow/ChangeRow.tsx";
+export {
+  ChangeRows,
+  type ChangeRowsItem,
+  type ChangeRowsProps,
+  type ChangeRun,
+} from "./ChangeRows/ChangeRows.tsx";
 export {
   AD_VARIANTS,
   type AdVariant,
@@ -31,6 +38,7 @@ export {
   MIN_LAYERS as ECHO_STACK_MIN_LAYERS,
 } from "./EchoStack/EchoStack.tsx";
 export { EditionPaper, type EditionPaperProps } from "./EditionPaper/EditionPaper.tsx";
+export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState.tsx";
 export { FadingNotices, type FadingNoticesProps } from "./FadingNotices/FadingNotices.tsx";
 export {
   Footer,

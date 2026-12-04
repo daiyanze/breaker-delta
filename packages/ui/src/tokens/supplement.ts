@@ -458,6 +458,16 @@ export const RELATED = {
 } as const;
 
 /**
+ * The empty state's widest line (#137): the component's preview,
+ * `design/system/components/EmptyState/preview.html`, sets
+ * `max-width:34em`; its README gives no width. `tokens.test.ts` checks that
+ * the preview still says so.
+ */
+export const EMPTY_STATE = {
+  measure: "34em",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,
@@ -595,6 +605,27 @@ export const ECHOES = {
  * besides, and four rows. `tokens.test.ts` counts them.
  */
 export const ECHOES_SHOWN = { boxes: 11, rows: 4 } as const;
+
+/**
+ * A row of the Changes page (#134): `design/system/components/ChangeRow/`,
+ * whose preview draws the tag `.kd{… border:2px solid var(--ink); …
+ * padding:1px 10px …}` (`tagBorder`, `tagPadding`), the Withdrawn tag
+ * `border-style:double;border-width:4px; … padding:0 9px` (`tagDouble`,
+ * `tagDoublePadding`: the frame is 2px thicker and the padding 1px less, so
+ * this tag is 2px taller than the others and its text sits 1px further in)
+ * and the tag's column `.k{flex:0 0 170px}` (`tag`), as boards 11 and 12 do.
+ * Boards 11 and 12 draw the title's column at `flex: 1 1 300px` (`main`);
+ * here it is the basis of the title and the time together. `tokens.test.ts`
+ * checks that they still say so.
+ */
+export const CHANGE_ROW = {
+  tag: "170px",
+  main: "300px",
+  tagBorder: "2px",
+  tagPadding: "1px 10px",
+  tagDouble: "4px",
+  tagDoublePadding: "0 9px",
+} as const;
 
 /**
  * The mascots' own two colours (#146): `design/system/components/Mascot/README.md`,

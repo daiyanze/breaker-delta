@@ -10,6 +10,7 @@
  */
 import {
   BACK_ISSUES,
+  CHANGE_ROW,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -17,6 +18,7 @@ import {
   ECHO_STACK,
   ECHOES,
   EDITION_PAPER,
+  EMPTY_STATE,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -61,6 +63,7 @@ import {
 export { FONT_FILES, type FontFile, fontFaceCss } from "./fonts.ts";
 export {
   BACK_ISSUES,
+  CHANGE_ROW,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -70,6 +73,7 @@ export {
   ECHOES,
   ECHOES_SHOWN,
   EDITION_PAPER,
+  EMPTY_STATE,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -221,8 +225,13 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(ECHOES)) out.push(decl(`echoes-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(CHANGE_ROW))
+    out.push(decl(`change-row-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(EMPTY_STATE)) {
+    out.push(decl(`empty-state-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(EDITION_PAPER)) {
     out.push(decl(`edition-paper-${kebab(name)}`, v));
   }
