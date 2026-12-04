@@ -94,6 +94,18 @@ describe("ticket stub", () => {
       />,
     );
     expect(bare).toContain('<p class="TicketStub-small">Ruled: <s>Miss.</s></p>');
+    // A full-width colon or stop brings its own space.
+    const zh = body(
+      <TicketStub
+        {...state("revised")}
+        earlier={[
+          { id: "a", label: "判定：", outcome: "无法判定。", reason: { text: "理由", lang: "zh" } },
+        ]}
+      />,
+    );
+    expect(zh).toContain(
+      '<p class="TicketStub-small">判定：<s>无法判定。<span lang="zh">理由</span></s></p>',
+    );
   });
 
   test("its states", () => {

@@ -76,6 +76,9 @@ function Ticks(props: { day: number; days: number }): VNode {
   );
 }
 
+/** The space after `text`: none after a full-width colon or stop, which brings its own. */
+const gap = (text: string) => (/[\u3000-\u303f\uff00-\uffef]$/.test(text) ? "" : " ");
+
 export function TicketStub(props: TicketStubProps): VNode {
   const size = props.size ?? "small";
   const { progress, reason, earlier = [] } = props;
@@ -92,12 +95,13 @@ export function TicketStub(props: TicketStubProps): VNode {
       )}
       {earlier.map((e) => (
         <p key={e.id} class="TicketStub-small">
-          {e.label}{" "}
+          {e.label}
+          {gap(e.label)}
           <s>
             {e.outcome}
             {e.reason === undefined ? null : (
               <>
-                {" "}
+                {gap(e.outcome)}
                 <span lang={e.reason.lang}>{e.reason.text}</span>
               </>
             )}
