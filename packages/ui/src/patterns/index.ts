@@ -101,6 +101,7 @@ export {
   type TopicDots,
   TopicHeader,
   type TopicHeaderProps,
+  type TopicNoteRun,
 } from "./TopicHeader/TopicHeader.tsx";
 export {
   MARK_KINDS,

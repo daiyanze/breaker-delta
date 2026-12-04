@@ -317,6 +317,16 @@ export const ja: Table = {
   "topic.time": "{month}{day}日 {time}",
   "topic.since.up": "からの波",
   "topic.since.flat": "に波となる",
+  "topic.wentFlat":
+    "この波は{date}に凪になりました。このページは記録として残り、新しいエコーは加わりません。",
+  "topic.wentFlat.undated":
+    "この波は凪になりました。このページは記録として残り、新しいエコーは加わりません。",
+  "topic.peak": "最高時",
+  "topic.verdict.due": "判定期限",
+  "topic.verdict.in": "判定済み",
+  "topic.merged.one": "「{name}」を{date}に統合しました。そのエコーは下の切り抜きにあります。",
+  "topic.merged.other":
+    "「{name}」を{date}に統合しました。そのエコー {count} 件は下の切り抜きにあります。",
   "life.name": "波の一生",
   "life.note":
     "スキャンのたびに波高を測ります。新しいエコーがなければ波高は下がるので、上がり続けることはありません。",
@@ -391,6 +401,9 @@ export const ja: Table = {
   "call.lock":
     "波になったその時に、コードがこの基準を固定しました。要約を書き換えても変わりません。",
   "call.hash": "基準のハッシュ {hash}、登録 {time}",
+  "call.ruled": "{date}、デスクが判定。",
+  "call.revised": "{date}、デスクが判定を改訂。",
+  "call.earlier": "{date}の判定（{changed}に改訂）：",
   "related.name": "いま立っているほかの波",
   "related.link": "一面に戻る",
   "footer.subscribe": "新しい波を、毎日一通のメールで。",

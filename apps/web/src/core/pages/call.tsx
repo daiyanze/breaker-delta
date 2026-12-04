@@ -9,9 +9,13 @@
  * ("Our 14-day call stays and will still be judged").
  *
  * A verdict a person has confirmed stamps the stub, and the section asks
- * "Were we right?" (board 44). One the model only proposed is never shown:
- * the test is under review, as it is past its due date with no verdict. The
- * struck-through verdicts of a revision are #151's.
+ * "Were we right?" (board 44). The stub then gives the verdict's reason and
+ * says who ruled on which day: a person at the desk confirms every verdict,
+ * so "the desk" (#151). A revision is a new record (ADR 0013): the stamp is
+ * the latest ruling, and each earlier one stays, struck through, with the
+ * day it was made and the day it changed. One the model only proposed is
+ * never shown: the test is under review, as it is past its due date with no
+ * verdict.
  *
  * Days are counted to the edition's own start, never the clock.
  */
@@ -20,6 +24,7 @@ import { Band, TicketStub, type TicketStubProps } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
+import { textIn } from "./ledger.tsx";
 import { stampDate, stubDay, TRACK_RECORD_PATH } from "./verdicts.tsx";
 
 /** A hash as the stub shows it: its first four and last four digits. */
@@ -30,20 +35,42 @@ export function currentVerdict(prediction: Pick<Prediction, "verdicts">) {
   return prediction.verdicts.filter((v) => v.status === "confirmed").at(-1);
 }
 
-type State = Pick<TicketStubProps, "stamp" | "progress" | "note">;
+type State = Pick<TicketStubProps, "stamp" | "progress" | "note" | "reason" | "earlier">;
 
-/** Where the test stands at `now`, the latest edition's start; null when there is none. */
+/**
+ * Where the test stands at `now`, the latest edition's start; null when
+ * there is none. Reasons are shown as stored, in the page's language when
+ * there is one in it, else in the first, and only beside a published
+ * summary: with it withdrawn the page shows no model-written word but the
+ * locked test, and a reason may be the model's (#128).
+ */
 function state(
   prediction: Prediction,
   now: string | null,
   date: (at: string) => string,
+  reasons: boolean,
+  lang: Language,
   t: Translate,
 ): State {
-  const verdict = currentVerdict(prediction);
+  const confirmed = prediction.verdicts.filter((v) => v.status === "confirmed");
+  const verdict = confirmed.at(-1);
   if (verdict !== undefined) {
+    const reason = reasons ? textIn(verdict.reason, lang) : undefined;
+    const earlier = confirmed.slice(0, -1).map((v, k) => {
+      const changed = confirmed[k + 1] ?? verdict;
+      const said = reasons ? textIn(v.reason, lang) : undefined;
+      return {
+        id: v.id,
+        label: t("call.earlier", { date: date(v.decidedAt), changed: date(changed.decidedAt) }),
+        outcome: t("ledger.earlier.outcome", { outcome: t(`stamp.${v.outcome}`) }),
+        ...(said === undefined ? {} : { reason: said }),
+      };
+    });
     return {
       stamp: { kind: verdict.outcome, label: t(`stamp.${verdict.outcome}`) },
-      note: t(verdict.revises === null ? "stub.confirmed" : "stub.revised", {
+      ...(reason === undefined ? {} : { reason }),
+      ...(earlier.length === 0 ? {} : { earlier }),
+      note: t(earlier.length === 0 && verdict.revises === null ? "call.ruled" : "call.revised", {
         date: date(verdict.decidedAt),
       }),
     };
@@ -83,7 +110,14 @@ export function callBand(
       <TicketStub
         size="large"
         criterion={prediction.criterion}
-        {...state(prediction, now, (at) => stampDate(at, lang, meta.timeZone), t)}
+        {...state(
+          prediction,
+          now,
+          (at) => stampDate(at, lang, meta.timeZone),
+          summary.status === "published",
+          lang,
+          t,
+        )}
         hash={t("call.hash", { hash: shortHash(prediction.hash), time: time(registeredAt) })}
       />
     </Band>

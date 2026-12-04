@@ -389,7 +389,18 @@ describe("the clippings, the call and the related waves, issue 128", () => {
       prediction: {
         ...t.prediction,
         criterion: { lang, text: CALL },
-        verdicts: [verdict, { ...verdict, id: "v2", status: "proposed" as const, revises: "v1" }],
+        // A confirmed revision, so the struck-through earlier ruling's reason is planted too.
+        verdicts: [
+          verdict,
+          {
+            ...verdict,
+            id: "v2",
+            outcome: "hit" as const,
+            decidedAt: "2026-11-28T20:00:00+09:00",
+            revises: "v1",
+          },
+          { ...verdict, id: "v3", status: "proposed" as const, revises: "v2" },
+        ],
       },
       related: t.related.map((r) => ({ ...r, headlines: other, shortTitles: other })),
     };
@@ -429,8 +440,11 @@ describe("the clippings, the call and the related waves, issue 128", () => {
       expect(html).toContain(`${MARK} headline`);
       expect(html).toContain(CALL);
       expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
-      // A verdict's reason is never shown here, nor the wave of a clipping.
-      expect(html).not.toContain(REASON);
+      // A confirmed verdict's reason shows beside a published summary (#151,
+      // board 44), the current one and the struck-through earlier one, so the
+      // withdrawn test above reads both; a proposed one never.
+      expect(html.split(REASON)).toHaveLength(3);
+      expect(html).toMatch(new RegExp(`<s>[^<]*<span[^>]*>${REASON}</span></s>`));
     }
   });
 

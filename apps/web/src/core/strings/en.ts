@@ -323,6 +323,16 @@ export const en = {
   "topic.time": "{month} {day}, {time}",
   "topic.since.up": "a wave since then",
   "topic.since.flat": "became a wave",
+  "topic.wentFlat":
+    "This wave went flat on {date}. The page stays as a record; no new echoes are added to it.",
+  "topic.wentFlat.undated":
+    "This wave went flat. The page stays as a record; no new echoes are added to it.",
+  "topic.peak": "at its peak",
+  "topic.verdict.due": "verdict due",
+  "topic.verdict.in": "verdict in",
+  "topic.merged.one": "Includes “{name}”, merged on {date}. Its echo is in the clippings below.",
+  "topic.merged.other":
+    "Includes “{name}”, merged on {date}. Its {count} echoes are in the clippings below.",
   "life.name": "The life of a wave",
   "life.note":
     "Measured at every scan. With no new echoes the height falls, so it cannot only go up.",
@@ -398,6 +408,9 @@ export const en = {
   "call.lock":
     "Code locked this test the hour the wave formed. Rewriting the summary does not change it.",
   "call.hash": "Test hash {hash}, registered {time}",
+  "call.ruled": "Ruled by the desk on {date}.",
+  "call.revised": "Revised by the desk on {date}.",
+  "call.earlier": "Ruled {date}, changed {changed}:",
   "related.name": "Also up right now",
   "related.link": "Back to the front page",
   "footer.subscribe": "One email a day, with the new waves.",

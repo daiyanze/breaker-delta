@@ -355,6 +355,9 @@ export const PAGE_HERO = {
  * `cellLine` are the first line of a strip cell on desktop. `dot` and `ring`
  * are the dots that count sources ("信息带里仍用小圆点表示数量", the
  * SourceTile README): `.pip,.ring{width:11px…}`, `.ring{border:2px…}`.
+ * `noteBar` is the bar beside a line under the breadcrumb of a topic that
+ * went flat or took in another (board 44, `TopicStates2.dc.html`:
+ * `border-left: 6px solid var(--ink2)`).
  * `tokens.test.ts` checks that the boards still say so.
  */
 export const TOPIC = {
@@ -367,6 +370,7 @@ export const TOPIC = {
   cellLine: "1.1",
   dot: "11px",
   ring: "2px",
+  noteBar: "6px",
 } as const;
 
 /**
