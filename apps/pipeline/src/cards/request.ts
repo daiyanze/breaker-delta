@@ -39,7 +39,7 @@ const MAX_SLUG = 200;
 export const MAX_HEADLINE = 800;
 /** The `siteName` setting's limit. */
 const MAX_NAME = 60;
-/** A front page card's headline: more than its two lines hold. */
+/** A front page card's headline: more than its two lines hold (the agent's value, #154). */
 export const MAX_TOP_HEADLINE = 200;
 
 /** Code points of one character as it is read: a letter and a few marks. */

@@ -895,7 +895,7 @@ export const SHARE_CARD = {
  * Weights: the board sets "waves up" and the score's words at 800 and the
  * front page's headlines at 700. The cards' display files hold weight 900
  * only (`apps/pipeline/src/cards/fonts.ts`): a Chinese or Japanese file of
- * another weight would add about 2 MB to a Worker that is near its budget
+ * another weight would add about 1.4 MB (the two 900 files gzip to 945,077 and 460,185 bytes) to a Worker that is near its budget
  * (ADR 0022). So every display text on a site card is 900.
  *
  * Not on the board (agent's proposals, #154):
