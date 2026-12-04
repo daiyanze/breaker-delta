@@ -25,6 +25,19 @@
 
       gap: var(--space-2);
     }
+
+    /* A group's own page (#136, boards 22 and 23): the tile in its heading, the name in the heading's type. */
+    &[data-size="large"] {
+      --source-tile-box: var(--source-tile-large-size);
+      --source-tile-glyph: var(--source-tile-large-icon);
+
+      gap: var(--space-5);
+      font-weight: inherit;
+
+      & .SourceTile-tile {
+        border-radius: var(--source-tile-large-radius);
+      }
+    }
   }
 
   .SourceTile-tile {

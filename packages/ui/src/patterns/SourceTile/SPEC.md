@@ -21,7 +21,9 @@ The markup is `tile.tsx`.
 - Tokens: `ink`, `paper`, `radius-tile`, `space-3` (`space-2` in the small
   tile), `icon-stroke`, `icon-size` (the small tile's icon).
 - From `src/tokens/supplement.ts`: `SOURCE_TILE` (the 34px and 30px tiles,
-  the 1.5px outline, the 20px icon).
+  the 1.5px outline, the 20px icon; the large tile's 56px, 12px corners and
+  34px icon, from boards 22 and 23, with `space-5` beside it where the
+  boards draw 20px).
 
 ## Props
 
@@ -36,7 +38,9 @@ The markup is `tile.tsx`.
 - `label`: what the fill means, read out for the tile, finished text in the
   page's language (`source.started` and `source.later` in the site's string
   tables). Left out, the tile is hidden from assistive technology.
-- `size`: `regular` (34px, the default) or `small` (30px, the classifieds).
+- `size`: `regular` (34px, the default), `small` (30px, the classifieds) or
+  `large` (56px, in a group's own page's heading, #136; the name takes the
+  heading's type, so a page puts the component inside its `h1`).
 
 ## States
 
@@ -47,6 +51,8 @@ The markup is `tile.tsx`.
   stays.
 - `small`: the classifieds' tile, outlined in the text's colour, with no
   label.
+- `large`: the group page's tile (boards 22 and 23), here in body type:
+  the heading's type comes from where a page puts it.
 - `long`: a name that wraps beside the tile.
 - `zh`, `ja`: each language's own name, since the name sets the width.
 
