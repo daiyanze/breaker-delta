@@ -35,8 +35,7 @@ the link to its page, one line of what happened, and the time. Used by
     row lets the time wrap alone onto a line of its own.
   - `CHANGE_ROW.main` (300px) is the basis of the title and the time
     together (`ChangeRow-body`). On the boards 300px is the title's column
-    alone, with the 60px height beside it. That is why a row wraps at 960,
-    where on the boards it would not.
+    alone, with the 60px height beside it.
 
 ## Props
 

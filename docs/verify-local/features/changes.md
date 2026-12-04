@@ -43,10 +43,11 @@ strip; the rest is in the file it saves.
   column, then the title with its detail and the time at its right. At
   960 the tag keeps its column width but the title and the time go under
   it together, since the band is too narrow for both. Below 960 the tag
-  is on a line of its own and the title and the time share the next. Each tag is drawn as
-  the ChangeRow README says: New wave filled red, Rising fast an ink frame,
-  Summary updated a grey frame, Correction a red frame, Withdrawn a double
-  red frame, Verdict in filled ink, Went flat a dashed grey frame.
+  is on a line of its own and the title and the time share the next.
+  Each tag is drawn as the ChangeRow README says: New wave filled red,
+  Rising fast an ink frame, Summary updated a grey frame, Correction a red
+  frame, Withdrawn a double red frame, Verdict in filled ink, Went flat a
+  dashed grey frame.
 
 **Check it:**
 

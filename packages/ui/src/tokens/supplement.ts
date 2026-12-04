@@ -573,10 +573,11 @@ export const LEDGER_ROWS = 6;
  * padding:1px 10px …}` (`tagBorder`, `tagPadding`), the Withdrawn tag
  * `border-style:double;border-width:4px; … padding:0 9px` (`tagDouble`,
  * `tagDoublePadding`: the frame is 2px thicker and the padding 1px less, so
- * this tag is 2px taller than the others and its text sits 1px further in) and the tag's column `.k{flex:0 0 170px}` (`tag`), as
- * boards 11 and 12 do. Boards 11 and 12 draw the title's column at `flex: 1
- * 1 300px` (`main`); here it is the basis of the title and the time together,
- * so a row wraps under the tag at 960 where the boards' would not. `tokens.test.ts` checks that they still say so.
+ * this tag is 2px taller than the others and its text sits 1px further in)
+ * and the tag's column `.k{flex:0 0 170px}` (`tag`), as boards 11 and 12 do.
+ * Boards 11 and 12 draw the title's column at `flex: 1 1 300px` (`main`);
+ * here it is the basis of the title and the time together. `tokens.test.ts`
+ * checks that they still say so.
  */
 export const CHANGE_ROW = {
   tag: "170px",
