@@ -4,7 +4,7 @@
  * names of the feeds, accounts or outlets the group reads, which all count
  * as one source (invariant 3). The names are as the read model gives them
  * (`SourceDetail.memberNames`); each is its source's own name, so it is not
- * translated. Two columns where there is room, one on phones. Styles:
+ * translated. At most two columns, each at least 260px wide. Styles:
  * `SourceMembers.css`.
  */
 import type { VNode } from "preact";

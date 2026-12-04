@@ -36,7 +36,8 @@ opens its group's page, and the breadcrumb's "Sources" goes back.
   echoes, each "Seeks a second source" or "Part of <wave>, <height>"; three
   waves, "It was the first source, Nov 19." and "It joined as source 2, Nov
   17."; last, "Who is inside", "17 names, read as one source.", from "OpenAI
-  news" to "Mozilla blog", in two columns at 1440 and one at 390.
+  news" to "Mozilla blog": two columns at 1440 and 768, one at 1024, 960
+  and 390 (columns at least 260px wide, at most two).
 - `get "/sources/hackernews?set=fresh"`: "no scan yet", "It has not been
   scanned yet." in the strip's place, no waves band.
 - `get /sources/nobody`: 404.

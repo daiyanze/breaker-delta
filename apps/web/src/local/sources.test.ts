@@ -191,6 +191,19 @@ describe("a source group's page, issue 136", () => {
     expect(html).toContain('<li class="SourceMembers-item">Artificial intelligence</li>');
   });
 
+  test("a group with no member names has no 'Who is inside' band; its waves band stays", async () => {
+    const q = busy();
+    const detail = await q.source("official_blogs");
+    if (detail === null) throw new Error("the busy fixtures have official_blogs");
+    const html = await page(
+      { ...q, source: async () => ({ ...detail, memberNames: [] }) },
+      "/sources/official_blogs",
+    );
+    expect(html).not.toContain('id="band-inside"');
+    expect(html).not.toContain("SourceMembers");
+    expect(html).toContain('<h2 id="band-waves" class="Band-name">Waves it took part in</h2>');
+  });
+
   test("a group the read model does not know is a 404", async () => {
     expect((await get(busy(), "/sources/nobody")).status).toBe(404);
   });

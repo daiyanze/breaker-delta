@@ -102,7 +102,7 @@ describe("a group's page", () => {
 });
 
 describe("who is inside", () => {
-  test("columns at least 260px wide, so two on desktop and one on a phone (boards 22 and 23)", () => {
+  test("at most two columns, each at least 260px wide: board 22's rule", () => {
     const list = decl(membersCss, ".SourceMembers");
     expect(list.columns).toBe("2 var(--sources-members-column)");
     expect(list["column-gap"]).toBe("var(--space-7)");

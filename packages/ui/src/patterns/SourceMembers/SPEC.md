@@ -15,9 +15,11 @@ source is made of. Not an island.
   columns). From `src/tokens/supplement.ts`: `SOURCES` (`membersColumn`,
   the 260px a column needs; `memberPad`, a name's 10px above and below;
   `name`, the 19px a name is set in, as on the sources page).
-- Board 22 sets two columns and board 23 one. A single rule (`columns: 2`
-  at least `membersColumn` wide) gives two where they fit and one at a
-  phone's width.
+- Board 22's rule, `columns: 2 260px`, is kept as it is: at most two
+  columns, each at least `membersColumn` wide with `space-7` between. Two
+  fit only in a body at least 568px wide, so the count follows the band's
+  body, not the device: two at 1440 and at 768, one at 1024 and 960 (a
+  548px and a 484px body beside the rail) and on phones, as board 23 draws it.
 - Departure from the boards: the note under the name gives the count
   ("17 names, read as one source."), not the boards' "12 feeds. Sample
   names.", since the read model does not say whether a member is a feed,
