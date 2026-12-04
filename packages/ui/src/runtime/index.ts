@@ -4,7 +4,13 @@
  * catalog. The loader (`loader.ts`) is not exported: `@bd/ui/build` bundles
  * it for the browser.
  */
-export { CLIENT, Document, type DocumentProps, renderDocument } from "./Document.tsx";
+export {
+  CLIENT,
+  cjkFontsHref,
+  Document,
+  type DocumentProps,
+  renderDocument,
+} from "./Document.tsx";
 export { ISLAND_TAG, type Island, island, type Jsonable } from "./island.ts";
 export { MENU_ATTRIBUTE } from "./menu.ts";
 export { type States, states } from "./states.ts";

@@ -53,8 +53,10 @@ wave to show.
   and heights in four digits.
 - `source`: a source group's page (board 22): two waves, a note, no link,
   and the group's place among each wave's sources in the line.
-- `zh`, `ja`: each language's own text. The CJK sizes and line heights
-  are #147's.
+- `zh`, `ja`: each language's own text. On a Chinese or Japanese page
+  (#147) the titles take the CJK second- and third-tier sizes, weight 900,
+  line and no tracking through the `--headline-*` and `headline-2`
+  variables.
 
 ## Do not
 

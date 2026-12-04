@@ -437,7 +437,8 @@ under no rule and fails `check-deps`.
   tabular figures, no type under 13px, fonts preloaded and never swapped
   late, the band's columns.
 - `buildClient()` returns the files served under `/client/`: `ui.css`,
-  `loader.js`, one `<Name>.island.js` per island and the shared
+  `fonts-zh.css` and `fonts-ja.css` (the Noto faces only Chinese and
+  Japanese pages link, #147), `loader.js`, one `<Name>.island.js` per island and the shared
   `chunk-<hash>.js` files (Preact), bundled with `Bun.build` from
   the package folder (`packages/ui`), so the names do not depend on the working directory.
   `scripts/write-client.ts <dir>/client` writes them: `build:local` embeds
@@ -474,8 +475,9 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   the newsstand's sizes and its most papers, the newsstand cat's size,
   roof line, motion and times, the Earlier pile's and the
   drawer's sizes, motion and columns, the sources pages' bar, columns and figures, the CJK weight in
-  place of italic and heading line, the share cards' sizes), each with the
-  text it comes from. No
+  place of italic and heading line, the share cards' sizes, and the Chinese and Japanese pages'
+  body, headline sizes, weights and lines and the size of the site's name
+  beside the wordmark, #147), each with the text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and
   the ledger's row counts, the Echoes page's counts, the newsstand's papers, the cat's roof line, the
   clippings' screen, the ripple's numbers and the share cards' (`SHARE_CARD`
@@ -490,9 +492,16 @@ no Bun or Cloudflare types, so emails and share cards can import it.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.
-- `fonts.ts` lists the self-hosted font files (in `apps/web/public/fonts`).
+- `fonts.ts` lists the self-hosted font files (in `apps/web/public/fonts`),
+  and the Chinese and Japanese pages' families and faces (#147): the Noto
+  slices in `cjk-fonts.gen.ts`, written with the files in
+  `apps/web/public/fonts/noto` by `scripts/build-site-cjk-fonts.ts`. The
+  English stack with the language's Noto family second is set on
+  `:root:lang(zh|ja)` by `tokensCss()`; the page's other CJK rules are in
+  `styles/base.css`.
 - `index.ts` exports `colorOf`, `size`, `typeStyle`, `tokensCss`,
-  `typeClassesCss`, `FONT_FILES` and `fontFaceCss`.
+  `typeClassesCss`, `FONT_FILES`, `fontFaceCss`, `CJK_FONT_FILES`,
+  `CJK_LANGUAGES`, `isCjk`, `cjkFamilies` and `cjkFontFaceCss`.
 
 ## `@bd/ui/catalog`
 

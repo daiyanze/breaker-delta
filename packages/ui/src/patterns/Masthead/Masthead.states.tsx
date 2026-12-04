@@ -69,6 +69,7 @@ export default states(Masthead, {
     name: "Breaker Delta",
     navLabel: "主导航",
     sectionsLabel: "栏目",
+    localName: { text: "浪尖" },
     links: nav(ZH),
   },
   ja: {
@@ -76,6 +77,7 @@ export default states(Masthead, {
     name: "Breaker Delta",
     navLabel: "メイン",
     sectionsLabel: "セクション",
+    localName: { text: "波頭", reading: "なみがしら" },
     links: nav(JA),
   },
 });

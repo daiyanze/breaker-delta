@@ -10,7 +10,7 @@ import type { Language } from "@bd/contracts";
 import { Masthead } from "@bd/ui/patterns";
 import type { ComponentChildren, VNode } from "preact";
 import { type Languages, pathIn } from "../languages.ts";
-import { type StringKey, translator } from "../strings/index.ts";
+import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
 
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
@@ -53,6 +53,7 @@ export function pageMasthead(o: MastheadOptions): VNode {
       <Masthead
         home={path("/")}
         name={o.name}
+        {...(LOCAL_NAMES[o.lang] === undefined ? {} : { localName: LOCAL_NAMES[o.lang] })}
         navLabel={t("nav.label")}
         sectionsLabel={t("nav.sections")}
         links={SECTIONS.map((s) => ({

@@ -1,20 +1,22 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { FONT_FILES } from "@bd/ui/tokens";
+import { CJK_FONT_FILES, FONT_FILES } from "@bd/ui/tokens";
 import { startSite } from "./server.ts";
 
 const site = startSite({ port: 0, vars: {} });
 afterAll(() => site.stop());
 
 const folder = `${import.meta.dir}/../../public/fonts`;
+// The Latin files and the Chinese and Japanese pages' Noto slices (#147).
+const ALL = [...FONT_FILES, ...CJK_FONT_FILES];
 
 describe("self-hosted fonts on local mode", () => {
   test("every font the styles name is in public/fonts, and nothing else is", () => {
-    const files = [...new Bun.Glob("*.woff2").scanSync(folder)];
-    expect(files.sort()).toEqual(FONT_FILES.map((f) => f.file).sort());
+    const files = [...new Bun.Glob("**/*.woff2").scanSync(folder)];
+    expect(files.sort()).toEqual(ALL.map((f) => f.file).sort());
   });
 
   test("the local server serves each one, byte for byte", async () => {
-    for (const f of FONT_FILES) {
+    for (const f of ALL) {
       const res = await fetch(`${site.url}/fonts/${f.file}`);
       expect(res.status).toBe(200);
       expect(res.headers.get("content-type")).toBe("font/woff2");

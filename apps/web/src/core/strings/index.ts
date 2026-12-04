@@ -23,6 +23,18 @@ export const LANGUAGE_NAMES: { readonly [L in Language]: string } = {
   ja: "日本語",
 };
 
+/**
+ * The site's own name in Chinese and Japanese, beside the wordmark on those
+ * pages (#147; design system README: "中文名是「浪尖」，日文名是「波頭」
+ * （なみがしら）"). English has none: the wordmark is the name.
+ */
+export const LOCAL_NAMES: {
+  readonly [L in Language]?: { readonly text: string; readonly reading?: string };
+} = {
+  zh: { text: "浪尖" },
+  ja: { text: "波頭", reading: "なみがしら" },
+};
+
 /** The `{name}`s in a string, as a union. */
 type Names<S extends string> = S extends `${string}{${infer N}}${infer Rest}`
   ? N | Names<Rest>

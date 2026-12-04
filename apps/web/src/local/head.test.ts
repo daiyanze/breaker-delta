@@ -1,8 +1,9 @@
 import { afterAll, describe, expect, test } from "bun:test";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
 import { buildClient } from "@bd/ui/build";
-import { CLIENT } from "@bd/ui/runtime";
+import { CLIENT, cjkFontsHref } from "@bd/ui/runtime";
 import { FONTS, fontLoading, uiCss } from "@bd/ui/styles";
+import { isCjk } from "@bd/ui/tokens";
 import { ICON_LINKS } from "../core/icon.ts";
 import { handle } from "../select.ts";
 import { startSite } from "./server.ts";
@@ -69,11 +70,13 @@ describe("every page links the stylesheet (ADR 0020, section 4)", () => {
   test("no page holds a <style> or a style attribute, and each links /client/ui.css", async () => {
     for (const { name, html } of await pages()) {
       const h = await head(html);
+      // A Chinese or Japanese page also links its own font faces (issue 147); English, none.
+      const lang = name.split(" ")[1] ?? "";
       expect({ name, ...h, fontPreloads: [], others: [] }).toEqual({
         name,
         styles: 0,
         inlineStyle: 0,
-        stylesheets: [CLIENT.css],
+        stylesheets: isCjk(lang) ? [CLIENT.css, cjkFontsHref(lang)] : [CLIENT.css],
         fontPreloads: [],
         others: [],
       });

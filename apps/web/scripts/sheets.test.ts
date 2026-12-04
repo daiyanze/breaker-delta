@@ -40,12 +40,12 @@ describe("the pixel comparison and its threshold (#258)", () => {
 
 describe("what a run takes (#258)", () => {
   const take = (every: boolean) =>
-    sheetsOf(["Band", "PageHero"], ["light", "dark"], ["en", "zh", "ja"], every).map(sheetKey);
+    sheetsOf(["EchoStack", "PageHero"], ["light", "dark"], ["en", "zh", "ja"], every).map(sheetKey);
 
   test("a component in each theme and width, once; in every language only when it depends on it", () => {
     const keys = take(false);
     expect(new Set(keys).size).toBe(keys.length);
-    expect(keys.filter((k) => k.startsWith("Band."))).toHaveLength(2 * 2);
+    expect(keys.filter((k) => k.startsWith("EchoStack."))).toHaveLength(2 * 2);
     expect(keys.filter((k) => k.startsWith("PageHero."))).toHaveLength(2 * 2 * 3);
     expect(take(true)).toHaveLength(2 * 2 * 2 * 3);
   });

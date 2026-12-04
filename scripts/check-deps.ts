@@ -213,7 +213,11 @@ export const RULES: Rule[] = [
       /^node:/,
     ],
     reach: ["apps/web/src/core", "apps/web/src/select.ts"],
-    data: ["apps/web/public/fonts/*.woff2", "apps/web/public/icons/*"],
+    data: [
+      "apps/web/public/fonts/*.woff2",
+      "apps/web/public/fonts/noto/*.woff2",
+      "apps/web/public/icons/*",
+    ],
     why: "the local site adapter runs on Bun, never on Cloudflare APIs (ADR 0018)",
   },
   {

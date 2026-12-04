@@ -7,7 +7,7 @@
  */
 import type { ComponentChildren, VNode } from "preact";
 import { renderToString } from "preact-render-to-string";
-import { FONT_FILES, type Theme } from "../tokens/index.ts";
+import { type CjkLanguage, FONT_FILES, isCjk, type Theme } from "../tokens/index.ts";
 import { THEME_SCRIPT } from "./theme.ts";
 
 /** Where both adapters serve the client files and the fonts (ADR 0020, section 11). */
@@ -16,6 +16,9 @@ export const CLIENT = {
   loader: "/client/loader.js",
   fonts: "/fonts",
 } as const;
+
+/** A Chinese or Japanese page's font faces (#147), from `@bd/ui/build`. */
+export const cjkFontsHref = (lang: CjkLanguage): string => `/client/fonts-${lang}.css`;
 
 export interface DocumentProps {
   lang: string;
@@ -54,6 +57,7 @@ export function Document(props: DocumentProps): VNode {
           />
         ))}
         <link rel="stylesheet" href={CLIENT.css} />
+        {isCjk(props.lang) ? <link rel="stylesheet" href={cjkFontsHref(props.lang)} /> : null}
         <script type="module" src={CLIENT.loader} />
         {props.head}
       </head>

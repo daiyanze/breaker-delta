@@ -57,12 +57,54 @@ import {
 import { TYPE_STYLES, type TypeStyle } from "./tokens.gen.ts";
 
 // Checked against `tokens.json` itself, not against the generated file.
-const [root = "", forcedLight = "", systemDark = "", forcedDark = ""] = tokensCss().split("\n");
+const [root = "", forcedLight = "", systemDark = "", forcedDark = "", zhPage = "", jaPage = ""] =
+  tokensCss().split("\n");
 
 // How `uiCss()` holds these, read as rules: `../styles/styles.test.ts`.
 describe("design tokens as CSS", () => {
-  test("four blocks: the root, light by choice, dark from the system, dark by choice", () => {
-    expect(tokensCss().split("\n")).toHaveLength(4);
+  test("six blocks: the root, light by choice, dark from the system, dark by choice, the zh and ja pages", () => {
+    expect(tokensCss().split("\n")).toHaveLength(6);
+  });
+
+  test("a Chinese or Japanese page puts its Noto families second in each stack (issue 147)", () => {
+    expect(zhPage).toBe(
+      ':root:lang(zh){--font-display:"Fraunces", "Noto Serif SC", Georgia, serif;' +
+        '--font-body:"Instrument Sans", "Noto Sans SC", system-ui, sans-serif;}',
+    );
+    expect(jaPage).toBe(
+      ':root:lang(ja){--font-display:"Fraunces", "Noto Serif JP", Georgia, serif;' +
+        '--font-body:"Instrument Sans", "Noto Sans JP", system-ui, sans-serif;}',
+    );
+    // Numbers and Latin letters stay in Fraunces and Instrument Sans: they come first.
+    expect(root).toContain('--font-display:"Fraunces", Georgia, serif;');
+    expect(root).not.toContain("Noto");
+  });
+
+  test("the CJK pages' type values are variables, and are the ones the design system README states (issue 147)", async () => {
+    const readme = await Bun.file(`${import.meta.dir}/../../../../design/system/README.md`).text();
+    const n = (v: string) => v.replace("px", "");
+    expect(readme).toContain(`${CJK.bodySize}、行高 ${CJK.bodyLine}`);
+    expect(readme).toContain(`标题字重 ${CJK.headlineWeight}`);
+    expect(readme).toContain(`头条字号 = ${n(CJK.leadBase)} + 浪高 ÷ 200 × ${n(CJK.leadSpan)}`);
+    expect(readme).toContain(`第二层 ${n(CJK.secondBase)} + 浪高 ÷ 200 × ${n(CJK.secondSpan)}`);
+    expect(readme).toContain(`第三层 ${n(CJK.thirdBase)} + 浪高 ÷ 200 × ${n(CJK.thirdSpan)}`);
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/Cjk2.dc.html`,
+    ).text();
+    expect(board).toContain(`font-size: 60px; line-height: ${CJK.leadLine}; font-weight: 900`);
+    expect(board).toContain(`font-size: 30px; line-height: ${CJK.secondLine}; font-weight: 900`);
+    expect(board).toContain(`font-size: 24px; line-height: ${CJK.thirdLine}; font-weight: 500`);
+    expect(board).toContain(`font-size: 32px; font-weight: 500; line-height: ${CJK.sectionLine}`);
+    expect(board).toContain("font-size: 58px; font-weight: 900");
+    expect(board).toContain("font-size: 26px; font-weight: 900");
+    expect(CJK.nameSize as string).toBe(`${Math.round((26 / 58) * 100) / 100}em`);
+    for (const line of [CJK.leadLine, CJK.secondLine, CJK.thirdLine, CJK.sectionLine]) {
+      expect(line).toBeGreaterThanOrEqual(1.16);
+      expect(line).toBeLessThanOrEqual(1.3);
+    }
+    for (const [name, v] of Object.entries(CJK)) {
+      expect(root).toContain(`--cjk-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${v};`);
+    }
   });
 
   test("every colour is one variable for both themes, each shadow one per theme block", () => {

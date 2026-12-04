@@ -125,12 +125,75 @@ describe("tabular figures", () => {
   });
 });
 
+// #147: the Chinese and Japanese pages' rules sit on <html lang>, after the tokens.
+describe("Chinese and Japanese pages", () => {
+  const page = rules.filter((r) => r.selector === ":root:lang(zh), :root:lang(ja)");
+  const value = (p: string) => cssValue(page.at(-1) ?? { declarations: [] }, p);
+
+  test("one rule in base, keyed on the page's language, with strict line breaking", () => {
+    expect(page.map((r) => [r.layer, r.media.length])).toEqual([["base", 0]]);
+    expect(value("line-break")).toBe("strict");
+  });
+
+  test("body 16px at 1.75, the CJK headline sizes from the breakpoint, weight 900 and no tracking", () => {
+    expect(value("--type-body-size")).toBe("var(--cjk-body-size)");
+    expect(value("--type-body-line")).toBe("var(--cjk-body-line)");
+    for (const tier of ["lead", "second", "third"]) {
+      expect(value(`--headline-${tier}-base`)).toBe(`var(--cjk-${tier}-base)`);
+      expect(value(`--headline-${tier}-span`)).toBe(`var(--cjk-${tier}-span)`);
+      // Phones keep the Headline README's sizes: the phone variables are not set here.
+      expect(value(`--headline-${tier}-phone-base`)).toBeUndefined();
+    }
+    for (const style of ["headline-lead", "headline-2", "headline-3"]) {
+      expect(value(`--type-${style}-weight`)).toBe("var(--cjk-headline-weight)");
+    }
+    for (const style of [
+      "headline-lead",
+      "headline-2",
+      "headline-3",
+      "section",
+      "kicker",
+      "clip-headline",
+    ]) {
+      expect(value(`--type-${style}-tracking`)).toBe("var(--cjk-title-tracking)");
+    }
+    // The wordmark and the wave numbers are Latin and keep theirs.
+    expect(value("--type-masthead-tracking")).toBeUndefined();
+    expect(value("--type-wave-number-tracking")).toBeUndefined();
+  });
+
+  test("where English is italic, upright at the CJK weight", () => {
+    const italic = Object.entries(TYPE_STYLES).filter(([, s]) => "fontStyle" in s);
+    expect(italic.map(([name]) => name).sort()).toEqual(["kicker", "section"]);
+    for (const [name] of italic) {
+      expect(value(`--type-${name}-style`)).toBe("normal");
+      expect(value(`--type-${name}-weight`)).toBe("var(--cjk-emphasis-weight)");
+    }
+    // No component sets italic outright on text in the page's language but the ones that
+    // switch it back on these pages themselves (`:lang(zh)`), and the index's rank, a number.
+    const outright = rules.filter(
+      (r) => r.layer === "patterns" && cssValue(r, "font-style") === "italic",
+    );
+    for (const r of outright) {
+      const upright = rules.some(
+        (o) =>
+          o.selector.includes(":lang(zh)") && o.selector.includes(r.selector.split(",")[0] ?? ""),
+      );
+      expect({ selector: r.selector, upright }).toEqual({
+        selector: r.selector,
+        upright: r.selector !== ".IndexRow-rank",
+      });
+    }
+  });
+});
+
 describe("no type under 13px", () => {
   test("the stylesheet has none", () => {
     expect(smallType(css)).toEqual([]);
     const sizes = rules.flatMap((r) =>
       r.declarations
-        .filter(([p]) => /^--type-.*-size$/.test(p))
+        // A Chinese or Japanese page's body size is a variable (`--cjk-body-size`, read by `smallType`).
+        .filter(([p, v]) => /^--type-.*-size$/.test(p) && !v.startsWith("var("))
         .map(([, v]) => Number.parseFloat(v)),
     );
     expect(Math.min(...sizes)).toBe(13);

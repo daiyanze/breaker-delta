@@ -31,7 +31,8 @@
     font-size: var(--type-kicker-size);
     line-height: var(--type-kicker-line);
     font-weight: var(--type-kicker-weight);
-    font-style: italic;
+    /* Italic, upright at the CJK weight on Chinese and Japanese pages (#147). */
+    font-style: var(--type-kicker-style);
     text-wrap: pretty;
 
     .TicketStub[data-size="large"] > & {

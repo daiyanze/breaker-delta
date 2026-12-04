@@ -29,6 +29,13 @@ export interface MastheadProps {
    * (design system "文字"), at most 60 characters. Not translated.
    */
   name: string;
+  /**
+   * The site's name in the page's language, beside the wordmark: 浪尖 on
+   * Chinese pages, 波頭 with its reading なみがしら above it on Japanese ones
+   * (design system README, "中文和日文页面", board 35, #147). English pages
+   * leave it out.
+   */
+  localName?: { text: string; reading?: string };
   /** The sections, in order. At most one is `current`. */
   links: readonly MastheadLink[];
   /** The navigation's accessible name, in the page's language ("Main"). */
@@ -183,6 +190,18 @@ export function Masthead(props: MastheadProps): VNode {
           <a class="Masthead-home" href={props.home}>
             <Mark />
             <span class="Masthead-name">{props.name}</span>
+            {props.localName === undefined ? null : (
+              <span class="Masthead-local">
+                {props.localName.reading === undefined ? (
+                  props.localName.text
+                ) : (
+                  <ruby>
+                    {props.localName.text}
+                    <rt>{props.localName.reading}</rt>
+                  </ruby>
+                )}
+              </span>
+            )}
           </a>
         </Title>
         <nav class="Masthead-nav" aria-label={props.navLabel}>

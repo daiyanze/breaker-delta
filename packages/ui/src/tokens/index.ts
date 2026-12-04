@@ -8,6 +8,7 @@
  * Themes: the system's choice by default, and `<html data-theme="light|dark">`
  * overrides it either way.
  */
+import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
 import {
   BACK_ISSUES,
   CHANGE_ROW,
@@ -64,7 +65,18 @@ import {
   type TypeStyle,
 } from "./tokens.gen.ts";
 
-export { FONT_FILES, type FontFile, fontFaceCss } from "./fonts.ts";
+export {
+  CJK_FONT_FILES,
+  CJK_LANGUAGES,
+  type CjkFontFile,
+  type CjkLanguage,
+  cjkFamilies,
+  cjkFontFaceCss,
+  FONT_FILES,
+  type FontFile,
+  fontFaceCss,
+  isCjk,
+} from "./fonts.ts";
 export {
   BACK_ISSUES,
   CHANGE_ROW,
@@ -265,7 +277,9 @@ function staticVars(): string {
  * CSS variables for every token, one block per line. The page takes the
  * system's theme (`color-scheme: light dark`) unless `<html data-theme>`
  * picks one. The shadows have three blocks: the root (light), dark from
- * the system, dark by choice.
+ * the system, dark by choice. A Chinese or Japanese page (`<html lang>`, not
+ * an element's own `lang`, so an echo title in Chinese on the English page
+ * names no Noto font) takes its language's two families (#147).
  */
 export function tokensCss(): string {
   return [
@@ -273,6 +287,10 @@ export function tokensCss(): string {
     `:root[data-theme="light"]{color-scheme:light}`,
     `@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){${shadowVars("dark")}}}`,
     `:root[data-theme="dark"]{color-scheme:dark;${shadowVars("dark")}}`,
+    ...CJK_LANGUAGES.map((lang) => {
+      const f = cjkFamilies(lang);
+      return `:root:lang(${lang}){${decl("font-display", f.display)}${decl("font-body", f.body)}}`;
+    }),
   ].join("\n");
 }
 

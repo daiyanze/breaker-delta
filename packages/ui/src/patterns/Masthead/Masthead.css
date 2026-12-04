@@ -76,6 +76,11 @@
       color: var(--blue);
     }
 
+    /* With the Chinese or Japanese name, a part that does not fit goes to the next line whole. */
+    &:has(.Masthead-local) {
+      flex-wrap: wrap;
+    }
+
     @media (min-width: 960px) {
       font-size: clamp(
         var(--masthead-wordmark-min),
@@ -90,6 +95,28 @@
   .Masthead-name {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  /*
+   * The site's Chinese or Japanese name beside the wordmark (#147, board 35):
+   * `--cjk-name-size` of the wordmark, at its foot, without the wordmark's
+   * tracking; the Japanese one with its reading above it at the smallest
+   * type size and the CJK weight in place of italic. It never shrinks: when
+   * it does not fit beside the wordmark, it goes under it.
+   */
+  .Masthead-local {
+    flex: none;
+    align-self: flex-end;
+    padding-bottom: var(--space-1);
+    font-size: var(--cjk-name-size);
+    letter-spacing: var(--cjk-title-tracking);
+    /* The name keeps its two characters together under a wider reading. */
+    ruby-align: center;
+
+    & rt {
+      font-size: var(--type-label-size);
+      font-weight: var(--cjk-emphasis-weight);
+    }
   }
 
   .Masthead-mark {
