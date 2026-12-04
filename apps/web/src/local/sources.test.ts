@@ -171,6 +171,26 @@ describe("a source group's page, issue 136", () => {
     expect(html).not.toContain('id="band-waves"');
   });
 
+  test("who is inside: every member name, in the read model's order, last on the page (boards 22 and 23)", async () => {
+    const q = busy();
+    const detail = await q.source("official_blogs");
+    const html = await page(q, "/sources/official_blogs");
+    expect(html).toContain('<h2 id="band-inside" class="Band-name">Who is inside</h2>');
+    expect(html).toContain("17 names, read as one source.");
+    const names = [...html.matchAll(/<li class="SourceMembers-item">([^<]*)<\/li>/g)].map(
+      (m) => m[1],
+    );
+    expect(names).toEqual(detail?.memberNames ?? []);
+    expect(html.indexOf('id="band-inside"')).toBeGreaterThan(html.indexOf('id="band-waves"'));
+  });
+
+  test("who is inside, in Japanese: the band's text is the language's, the names stay", async () => {
+    const html = await page(busy(), "/ja/sources/google_news");
+    expect(html).toContain("中にいるのは");
+    expect(html).toContain("2 件、1 つの情報源として数えます。");
+    expect(html).toContain('<li class="SourceMembers-item">Artificial intelligence</li>');
+  });
+
   test("a group the read model does not know is a 404", async () => {
     expect((await get(busy(), "/sources/nobody")).status).toBe(404);
   });

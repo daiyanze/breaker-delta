@@ -259,6 +259,9 @@ export const ja: Table = {
   "group.waves.note": "今週の波と、それぞれの情報源の中で何番目だったか。",
   "group.waves.first": "最初の情報源でした（{date}）。",
   "group.waves.nth": "{position} 番目の情報源でした（{date}）。",
+  "group.members.name": "中にいるのは",
+  "group.members.one": "1 件、1 つの情報源として数えます。",
+  "group.members.other": "{count} 件、1 つの情報源として数えます。",
   "echoStack.label": "エコーが重なって波に、{layers} 層の高さ",
   // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "いまいちばん高い波",

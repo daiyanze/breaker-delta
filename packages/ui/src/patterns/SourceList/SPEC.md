@@ -18,6 +18,10 @@ against the most any group in this list has. Not an island.
   - The first band's heavy top rule (board 15, `border-top: 4px`) is not
     drawn: `Band` draws every band's rule the same.
   - A row's padding is `space-5` (boards: 20px).
+  - The relaying band's note (a page's text, set where the page uses the
+    component) says a relaying source "counts toward a wave", where board
+    16 says "it becomes a wave": one source alone never makes a wave, which
+    takes the threshold's count of independent sources.
   - "Show all 24 groups" and "Run your own with different sources" are left
     out: the read contract gives every group, so there is nothing to show
     more of, and the about page that link goes to is not built.

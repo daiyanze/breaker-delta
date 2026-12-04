@@ -246,6 +246,9 @@ export const zh: Table = {
   "group.waves.note": "本周的浪，以及它在每个浪的来源中排第几。",
   "group.waves.first": "它是第一个来源，{date}。",
   "group.waves.nth": "它是第 {position} 个来源，{date}。",
+  "group.members.name": "里面有谁",
+  "group.members.one": "只有 1 个，算作一个来源。",
+  "group.members.other": "共 {count} 个，算作一个来源。",
   "echoStack.label": "回波叠成浪，高 {layers} 层",
   // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "此刻最高的浪",

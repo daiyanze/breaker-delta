@@ -232,6 +232,9 @@ export const en = {
   "sources.started.note":
     "First-hand sources. A story that begins here is an echo until someone else picks it up.",
   "sources.spread.name": "Where they spread",
+  // Board 16 says "it becomes a wave"; one relaying source alone does not
+  // make a wave (it takes the threshold's count of independent sources), so
+  // the text says it counts toward one (#136).
   "sources.spread.note":
     "Relaying sources. When one of these carries a story from a first-hand source, it counts toward a wave.",
   "sources.status.reporting": "Healthy",
@@ -265,6 +268,9 @@ export const en = {
   "group.waves.note": "This week, with where it came in among each wave's sources.",
   "group.waves.first": "It was the first source, {date}.",
   "group.waves.nth": "It joined as source {position}, {date}.",
+  "group.members.name": "Who is inside",
+  "group.members.one": "One name, read as one source.",
+  "group.members.other": "{count} names, read as one source.",
   "echoStack.label": "Echoes stacking into a wave, {layers} layers high",
   // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "Tallest wave right now",

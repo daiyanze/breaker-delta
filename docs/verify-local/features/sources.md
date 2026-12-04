@@ -6,8 +6,8 @@ groups) and "Where they spread" (relaying groups). Each row has the group's
 tile and name with its line under it, a bar of its echoes over the last 14
 days with the number beside it, and its status in words. `/sources/<group>`
 (boards 22 and 23) is one group's page: a breadcrumb, the large tile and the
-name, four figures, "Has it missed scans?", "What it brought today" and
-"Waves it took part in".
+name, four figures, "Has it missed scans?", "What it brought today",
+"Waves it took part in" and "Who is inside".
 
 **How to reach it.** "Sources" in the masthead; a row's name on `/sources`
 opens its group's page, and the breadcrumb's "Sources" goes back.
@@ -35,7 +35,8 @@ opens its group's page, and the breadcrumb's "Sources" goes back.
 - `get /sources/official_blogs`: "45 reported, 2 late and 1 missed.", five
   echoes, each "Seeks a second source" or "Part of <wave>, <height>"; three
   waves, "It was the first source, Nov 19." and "It joined as source 2, Nov
-  17.".
+  17."; last, "Who is inside", "17 names, read as one source.", from "OpenAI
+  news" to "Mozilla blog", in two columns at 1440 and one at 390.
 - `get "/sources/hackernews?set=fresh"`: "no scan yet", "It has not been
   scanned yet." in the strip's place, no waves band.
 - `get /sources/nobody`: 404.

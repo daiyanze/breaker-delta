@@ -11,6 +11,9 @@
  * The bars are each group's echoes over the last 14 days, against the most
  * in its own list (first-hand or relaying).
  *
+ * A group's page ends with "Who is inside", the names of what it reads
+ * (`memberNames`), all of which count as one source (invariant 3).
+ *
  * A group id the read model does not know is a 404.
  */
 import type {
@@ -34,6 +37,7 @@ import {
   SourceHeader,
   SourceList,
   type SourceListRow,
+  SourceMembers,
 } from "@bd/ui/patterns";
 import { Document } from "@bd/ui/runtime";
 import type { VNode } from "preact";
@@ -276,6 +280,7 @@ export async function sourcePage(ctx: RouteContext): Promise<RouteResult> {
   const { group } = detail;
   const status = statusText(group.status, lastRunDay(meta), meta.timeZone, t);
   const waves = detail.waves.length;
+  const members = detail.memberNames.length;
   return {
     document: shell(
       ctx,
@@ -323,6 +328,16 @@ export async function sourcePage(ctx: RouteContext): Promise<RouteResult> {
             name={t("group.waves.name")}
             note={t("group.waves.note")}
             waves={detail.waves.map((w) => waveCard(w, edition, meta, lang, t))}
+          />
+        )}
+        {members === 0 ? null : (
+          <SourceMembers
+            id="inside"
+            name={t("group.members.name")}
+            note={t(members === 1 ? "group.members.one" : "group.members.other", {
+              count: members,
+            })}
+            members={detail.memberNames}
           />
         )}
       </>,
