@@ -176,7 +176,8 @@ describe("Chinese and Japanese pages", () => {
     );
     for (const r of outright) {
       const upright = rules.some(
-        (o) => o.selector.includes(":lang(zh)") && o.selector.includes(r.selector.split(",")[0] ?? ""),
+        (o) =>
+          o.selector.includes(":lang(zh)") && o.selector.includes(r.selector.split(",")[0] ?? ""),
       );
       expect({ selector: r.selector, upright }).toEqual({
         selector: r.selector,
