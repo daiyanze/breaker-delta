@@ -778,11 +778,43 @@ export const BACK_ISSUES = {
  * instead); board 35 says the same. Their headings: "标题行高 1.16 到 1.3，
  * 字距 0" (a line of 1.16 to 1.3, no tracking); the tightest of the range.
  * `tokens.test.ts` checks that the README still says so.
+ *
+ * The rest are the Chinese and Japanese pages' own type rules (#147), set
+ * on `<html lang="zh|ja">` by `styles/base.css`. From the design system
+ * README, "中文和日文页面", which board 35 repeats:
+ * - `bodySize`, `bodyLine`: "16px、行高 1.75".
+ * - `headlineWeight`: "标题字重 900" (the three tiers of headlines).
+ * - `leadBase`, `leadSpan`: "头条字号 = 34 + 浪高 ÷ 200 × 34"; `secondBase`,
+ *   `secondSpan`: "第二层 20 + 浪高 ÷ 200 × 16"; `thirdBase`, `thirdSpan`:
+ *   "第三层 16 + 浪高 ÷ 200 × 9". These are the desktop sizes: neither text
+ *   gives phone ones, so phones keep the Headline README's (agent's choice,
+ *   #147; they are smaller than these at every height).
+ *
+ * From board 35, inside the README's "标题行高 1.16 到 1.3" (agent's choice
+ * to take them as drawn): `leadLine` (the lead, `line-height: 1.16`),
+ * `secondLine` (the second tier, 1.25), `thirdLine` (the fading story, 1.3)
+ * and `sectionLine` (the section name 潮汐表, 1.2). `nameSize` is the
+ * Chinese or Japanese name beside the wordmark: the board sets it at 26px
+ * beside a 58px wordmark, so 0.45em of the wordmark's size.
  */
 export const CJK = {
   emphasisWeight: 500,
   titleLine: 1.16,
   titleTracking: 0,
+  bodySize: "16px",
+  bodyLine: 1.75,
+  headlineWeight: 900,
+  leadBase: "34px",
+  leadSpan: "34px",
+  secondBase: "20px",
+  secondSpan: "16px",
+  thirdBase: "16px",
+  thirdSpan: "9px",
+  leadLine: 1.16,
+  secondLine: 1.25,
+  thirdLine: 1.3,
+  sectionLine: 1.2,
+  nameSize: "0.45em",
 } as const;
 
 /**

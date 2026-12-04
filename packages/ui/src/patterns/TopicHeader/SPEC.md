@@ -74,8 +74,10 @@ height, and a strip of four cells, two lines each. Server-rendered; the
 - `save`: board 03's topic with Save image, which shows on phones only.
 - `long`: a breadcrumb that makes the buttons wrap, a word wider than a
   phone, a four-digit height, a note that wraps.
-- `zh`, `ja`: each language's own text. The CJK type rules (their own
-  sizes and line heights) are #147's.
+- `zh`, `ja`: each language's own text. On a Chinese or Japanese page
+  (#147) the title takes the page's heading line (1.16), weight and no
+  tracking through the `headline-lead` variables; the design gives no CJK
+  size for it, so it keeps its own.
 
 ## Do not
 

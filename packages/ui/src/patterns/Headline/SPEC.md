@@ -60,8 +60,14 @@ an island; the trend line's motion is CSS alone. Used on the front page.
 - `fading`: the tallest wave going out, and one story under it.
 - `tallest`: a lead taller than 200, at its tier's full size.
 - `long`: headlines long enough to wrap in every tier.
-- `zh`, `ja`: the same front page in Chinese and Japanese text. The CJK
-  type rules (their own sizes) are #147's.
+- `zh`, `ja`: the same front page in Chinese and Japanese text. On a
+  Chinese or Japanese page (`:root:lang()` in `src/styles/base.css`, #147)
+  the tiers take the design system README's CJK sizes from the breakpoint
+  (34 + h ÷ 200 × 34, 20 + h ÷ 200 × 16, 16 + h ÷ 200 × 9), weight 900,
+  board 35's lines (1.16, 1.25, 1.3) and no tracking, and the kicker is
+  upright at weight 500; phones keep the README's phone sizes, since no
+  text gives CJK ones. The catalog shows that on its Chinese and Japanese
+  pages.
 
 ## Do not
 

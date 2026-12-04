@@ -46,8 +46,10 @@ wave to show.
 - `one`: a single wave with no change to tell.
 - `long`: five waves, so that they wrap, with a word wider than its column
   and heights in four digits.
-- `zh`, `ja`: each language's own text. The CJK sizes and line heights
-  are #147's.
+- `zh`, `ja`: each language's own text. On a Chinese or Japanese page
+  (#147) the titles take the CJK second- and third-tier sizes, weight 900,
+  line and no tracking through the `--headline-*` and `headline-2`
+  variables.
 
 ## Do not
 

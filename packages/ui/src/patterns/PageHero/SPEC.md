@@ -42,8 +42,9 @@ parts that are not built here.
   columns (380px and 320px), in a card; the README's sizes and the boards'
   columns are used.
 - A Chinese or Japanese title: line height 1.16 and no tracking
-  (`design/system/README.md`, "标题行高 1.16 到 1.3，字距 0"). The other CJK
-  type rules are #147's.
+  (`design/system/README.md`, "标题行高 1.16 到 1.3，字距 0"). On a Chinese or
+  Japanese page the page's own rules (#147, `src/styles/base.css`) set the
+  text around it.
 - The filters are the `Filters` primitive (`src/primitives/Filters`).
 
 ## Props

@@ -29,6 +29,46 @@
     display: contents;
   }
 
+  /*
+   * Chinese and Japanese pages (#147, design system README "中文和日文页面",
+   * board 35), keyed on `<html lang>`: an echo title in its own language on
+   * another page keeps that page's rules. Body 16px at 1.75; headlines at
+   * their own sizes from the breakpoint (`--cjk-*-base`, `--cjk-*-span`),
+   * weight 900, lines of 1.16 to 1.3 and no tracking; weight 500 where
+   * English is italic. Strict line breaking keeps punctuation off the start
+   * of a line. The families are the tokens layer's (`tokensCss`).
+   */
+  :root:lang(zh),
+  :root:lang(ja) {
+    --type-body-size: var(--cjk-body-size);
+    --type-body-line: var(--cjk-body-line);
+    --type-headline-lead-line: var(--cjk-lead-line);
+    --type-headline-lead-weight: var(--cjk-headline-weight);
+    --type-headline-lead-tracking: var(--cjk-title-tracking);
+    --type-headline-2-line: var(--cjk-second-line);
+    --type-headline-2-weight: var(--cjk-headline-weight);
+    --type-headline-2-tracking: var(--cjk-title-tracking);
+    --type-headline-3-line: var(--cjk-third-line);
+    --type-headline-3-weight: var(--cjk-headline-weight);
+    --type-headline-3-tracking: var(--cjk-title-tracking);
+    --type-section-line: var(--cjk-section-line);
+    --type-section-weight: var(--cjk-emphasis-weight);
+    --type-section-style: normal;
+    --type-section-tracking: var(--cjk-title-tracking);
+    --type-kicker-weight: var(--cjk-emphasis-weight);
+    --type-kicker-style: normal;
+    --type-kicker-tracking: var(--cjk-title-tracking);
+    --type-clip-headline-tracking: var(--cjk-title-tracking);
+    --headline-lead-base: var(--cjk-lead-base);
+    --headline-lead-span: var(--cjk-lead-span);
+    --headline-second-base: var(--cjk-second-base);
+    --headline-second-span: var(--cjk-second-span);
+    --headline-third-base: var(--cjk-third-base);
+    --headline-third-span: var(--cjk-third-span);
+
+    line-break: strict;
+  }
+
   body {
     margin: 0;
     overflow-wrap: break-word;
