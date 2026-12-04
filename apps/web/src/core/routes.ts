@@ -10,6 +10,7 @@ import type { VNode } from "preact";
 import { frontPage } from "./pages/front.tsx";
 import { editionPath } from "./pages/newsstand.tsx";
 import { recordPage } from "./pages/record.tsx";
+import { SEARCH_PATH, searchPage } from "./pages/search.tsx";
 import { topicPage } from "./pages/topic.tsx";
 import { TRACK_RECORD_PATH } from "./pages/verdicts.tsx";
 
@@ -38,6 +39,7 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: editionPath(":slot") }), handle: frontPage },
   { pattern: new URLPattern({ pathname: "/topic/:slug" }), handle: topicPage },
   { pattern: new URLPattern({ pathname: TRACK_RECORD_PATH }), handle: recordPage },
+  { pattern: new URLPattern({ pathname: SEARCH_PATH }), handle: searchPage },
 ];
 
 /** The first route whose pattern matches the request, with its path parameters. */
