@@ -37,9 +37,11 @@ lands. Not an island: the motion is CSS only.
 
 ## Props
 
-- `subscribe`: the form's `action`, its heading line `label`, the field's
-  `placeholder` and the `button` text. Left out, no form: the site hides it
-  when it sends no email (#81).
+- `subscribe`: `SubscribeForm`'s props but the field's id, which is the
+  footer's own: the form's `action`, its heading line `label`, the field's
+  `placeholder`, the `button`, `sending` and `invalid` texts, and the
+  server's `answer` with the typed `value` (#145). Left out, no form: the
+  site hides it when it sends no email (#81).
 - `navLabel`: the links' landmark name ("Footer").
 - `links`: each `href`, `label` and an optional `short` label for phones,
   where two links share a row.
@@ -58,7 +60,7 @@ All text is finished text in the page's language.
 - `zh`, `ja`: each language's own text.
 
 The form's answers (sending, sent, wrong format, already subscribed, could
-not save) are #145's.
+not save) are `SubscribeForm`'s states (#145).
 
 ## Do not
 

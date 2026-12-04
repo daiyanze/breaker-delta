@@ -43,7 +43,9 @@ page (default light, English); the links at its top go to the other five.
   `RelatedWaves (patterns): default, one, long, zh, ja`,
   `SourceTile (patterns): solid, outline, account, search, mail, code,
   favicon, favicon-solid, favicon-failed, small, long, zh, ja`, `Footer
-  (patterns): default, no-form, long, zh, ja`, `Stamp (patterns): due, loud,
+  (patterns): default, no-form, long, zh, ja`, `SubscribeForm (patterns):
+  resting, sending, sent, invalid, already, failed, long, zh, ja`,
+  `MailAnswer (patterns): default, long, zh, ja`, `Stamp (patterns): due, loud,
   under_review, hit, partial, miss, undetermined, long, zh, ja`, `TicketStub
   (patterns): default, stamped, large, long, zh, ja`, `TicketStubs
   (patterns): default, one, zh, ja`, `TideTable (patterns): default, two,

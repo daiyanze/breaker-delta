@@ -218,17 +218,38 @@ under no rule and fails `check-deps`.
   classifieds). Classes `.SourceTile`, `-tile`, `-favicon`, `-glyph`,
   `-name`. `SPEC.md` in its folder.
 - `Footer` (`patterns/Footer`, boards 01 and 02, #111): the footer every
-  public page ends with: the subscribe form (left out with no `subscribe`
-  prop, when the site sends no email), the links, the lighthouse drawing
-  with its CSS-only motion (still under reduced motion), and the solid
-  bar. On phones the drawing shows its right half. Classes `.Footer`,
-  `-top`, `-form`, `-label`, `-field`, `-submit`, `-nav`, `-link`,
+  public page ends with: the subscribe form (`SubscribeForm`, left out
+  with no `subscribe` prop, when the site sends no email), the links, the
+  lighthouse drawing with its CSS-only motion (still under reduced motion),
+  and the solid bar. On phones the drawing shows its right half. Classes
+  `.Footer`, `-top`, `-nav`, `-link`,
   `-long`, `-short`, `-art`, `-svg`, `-bar`, `-notes`, `-note`; in the
   drawing `-beam`, `-gulls`, `-solid`, `-edge`, `-tower`, `-red`, `-lamp`,
   `-drift` (`-drift-back`, `-drift-mid`, `-drift-front`), `-sky`, `-blue`,
   `-hatch`, `-boat`, `-mast`, `-jib`. Its timings, angles, beam opacity
   and link weight are `--footer-*` (`FOOTER` in `supplement.ts`); the
   field's id is unique per footer (`useId`). `SPEC.md` in its folder.
+- `SubscribeForm` (`patterns/SubscribeForm`, an island, board 32, #145):
+  the footer's form in its six states. The island checks the address on
+  submit (`isEmailAddress`, never while typing), keeps what was typed, and
+  while sending makes the field read-only and disables the button; a whole
+  address is posted by the browser, and the server's answer (`sent`,
+  `invalid`, `already`, `failed`, #81) comes back as `answer`. Messages are
+  in a `role="status"` region that is always there; errors have the warning
+  icon. `sent` replaces the form with Breaker the gull and the message,
+  drawn without script. Values: `SUBSCRIBE` (`--subscribe-*`). Classes
+  `.SubscribeForm` (`data-state`), `-form`, `-label`, `-field`, `-submit`,
+  `-message` (`data-error`), `-icon`, `-resend`, `-sent`, `-sent-text`.
+  `SPEC.md` in its folder.
+- `MailAnswer` (`patterns/MailAnswer`, boards 30 and 31, #145): the page a
+  link in an email lands on ("You are unsubscribed."): the title (the page
+  header's sizes), then a band with a mascot in the rail and the heading,
+  what happened, what else the reader can do, each button a plain form that
+  posts where the page says, and the front-page link. No page uses it until
+  the subscription backend (#81). Values: `MAIL_ANSWER`
+  (`--mail-answer-*`). Classes `.MailAnswer`, `-title`, `-band`, `-art`,
+  `-body`, `-heading`, `-lead`, `-note`, `-actions`, `-action`, `-home`.
+  `SPEC.md` in its folder.
 - `TopicHeader` (`patterns/TopicHeader`, boards 03 and 04, #125): the top of
   the topic page: the breadcrumb line with Copy link and Get the JSON, the
   headline with the echo stack and the height, and the strip of four cells
@@ -374,7 +395,8 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   header's sizes and columns, the topic header's sizes, the life of a
   wave's sizes and motion, the summary's sizes and drop cap, the clippings'
   shadow offsets, turns, column, sample tile and screen, the related waves'
-  column, the illustration line width, the mascots' white, pink and
+  column, the illustration line width, the subscribe form's answers, the
+  mail answer page's sizes, the mascots' white, pink and
   widths, the track record's
   and its ledger's sizes and the rows it shows first, the small paper's and
   the newsstand's sizes and its most papers, the newsstand cat's size,
@@ -390,7 +412,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
   `--page-hero-*`, `--record-*`, `--ledger-*`, `--clippings-*`,
-  `--related-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
+  `--related-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--subscribe-*`, `--mail-answer-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.
