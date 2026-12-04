@@ -1,0 +1,73 @@
+/*
+ * The day's echoes on a source group's page (#136, boards 22 and 23): a
+ * wrapping row per echo on a `hair` rule. On desktop the time, the headline
+ * and the note share a line, the note at the right; on phones the note goes
+ * under the headline. The headline is the `clip-headline` style
+ * (`sources-echo-phone` on phones). The markup is `SourceEchoes.tsx`.
+ */
+@layer patterns {
+  .SourceEchoes-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .SourceEchoes-item {
+    border-bottom: var(--rule-thin) solid var(--hair);
+  }
+
+  .SourceEchoes-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+    min-height: var(--control-min-height);
+    padding-block: var(--space-5);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .SourceEchoes-item:first-child .SourceEchoes-row {
+    padding-top: var(--space-1);
+  }
+
+  a.SourceEchoes-row:hover {
+    color: var(--blue);
+  }
+
+  .SourceEchoes-time {
+    flex: 0 0 var(--sources-echo-time);
+    font-weight: bold;
+  }
+
+  .SourceEchoes-title {
+    flex: 1 1 0;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: var(--sources-echo-phone);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-clip-headline-size);
+    }
+  }
+
+  .SourceEchoes-note {
+    flex: 1 1 100%;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    @media (min-width: 960px) {
+      flex: 0 1 var(--sources-echo-note);
+      text-align: end;
+    }
+  }
+
+  .SourceEchoes-empty {
+    margin: 0;
+    max-width: var(--page-hero-measure);
+  }
+}

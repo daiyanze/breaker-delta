@@ -13,6 +13,7 @@ import { echoesPage } from "./pages/echoes.tsx";
 import { frontPage } from "./pages/front.tsx";
 import { editionPath } from "./pages/newsstand.tsx";
 import { recordPage } from "./pages/record.tsx";
+import { SOURCES_PATH, sourcePage, sourcesPage } from "./pages/sources.tsx";
 import { topicPage } from "./pages/topic.tsx";
 import { TRACK_RECORD_PATH } from "./pages/verdicts.tsx";
 
@@ -41,6 +42,8 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: editionPath(":slot") }), handle: frontPage },
   { pattern: new URLPattern({ pathname: "/topic/:slug" }), handle: topicPage },
   { pattern: new URLPattern({ pathname: TRACK_RECORD_PATH }), handle: recordPage },
+  { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesPage },
+  { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
   { pattern: new URLPattern({ pathname: ECHOES_PATH }), handle: echoesPage },
   { pattern: new URLPattern({ pathname: CHANGES_PATH }), handle: changesPage },
 ];

@@ -40,6 +40,7 @@ import {
   RIPPLE,
   SHARE_CARD,
   SOURCE_TILE,
+  SOURCES,
   STAMP,
   STUB,
   SUMMARY,
@@ -486,6 +487,59 @@ describe("supplement: values the design states only in prose", () => {
     expect(front).toContain(
       `width: ${SOURCE_TILE.smallSize}; height: ${SOURCE_TILE.smallSize}; border: ${SOURCE_TILE.border} solid currentColor; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center"><svg width="${small}" height="${small}"`,
     );
+  });
+
+  test("the large source tile and the sources pages' values are the ones boards 15, 16, 22 and 23 draw", async () => {
+    const design = `${import.meta.dir}/../../../../design`;
+    const board = (name: string) => Bun.file(`${design}/boards/${name}.dc.html`).text();
+    const list = await board("Sources2");
+    const listPhone = await board("Sources2Mobile");
+    const detail = await board("SourceDetail2");
+    const detailPhone = await board("SourceDetail2Mobile");
+    const readme = await Bun.file(`${design}/system/components/SourceRow/README.md`).text();
+    const s = SOURCES;
+    const t = SOURCE_TILE;
+    for (const page of [detail, detailPhone]) {
+      expect(page).toContain(
+        `width: ${t.largeSize}; height: ${t.largeSize}; border: ${t.border} solid var(--ink); border-radius: ${t.largeRadius};`,
+      );
+      const icon = Number.parseFloat(t.largeIcon);
+      expect(page).toContain(`<svg width="${icon}" height="${icon}" viewBox="0 0 18 18"`);
+      expect(page).toContain(
+        `font-size: ${s.figure}; font-weight: ${s.figureWeight}; line-height: ${s.figureLine};`,
+      );
+    }
+    expect(readme).toContain(`横条高 ${s.bar}`);
+    for (const page of [list, listPhone]) {
+      expect(page).toContain(`<strong style="font-size: ${s.name}">`);
+      expect(page).toContain(`.bar{height:${s.bar};`);
+    }
+    expect(list).toContain(`flex: 1 1 ${s.nameColumn}; min-width: 0;`);
+    expect(list).toContain(`flex: 1 1 ${s.countColumn}; min-width: 0;`);
+    expect(list).toContain(`flex: 0 0 ${s.statusColumn}`);
+    expect(detail).toContain(`minmax(${s.figureColumn}, 1fr)`);
+    expect(detailPhone).toContain(`minmax(${s.figurePhoneColumn}, 1fr)`);
+    expect(detail).toContain(`max-width: ${s.scans};`);
+    expect(detail).toContain(`flex: 0 0 ${s.echoTime}; font-weight: 700`);
+    expect(detail).toContain(`flex: 0 0 ${s.echoNote}; text-align: right`);
+    expect(detailPhone).toContain(`min-width: 0; font-size: ${s.echoPhone}; line-height: 1.2`);
+    expect(detail).toContain(
+      `columns: 2 ${s.membersColumn}; column-gap: 48px; font-size: ${s.name}`,
+    );
+    expect(detailPhone).toContain(`columns: 1; column-gap: 48px; font-size: ${s.name}`);
+    for (const page of [detail, detailPhone]) {
+      expect(page).toContain(`<li style="padding: ${s.memberPad} 0; border-bottom: 1px solid`);
+    }
+  });
+
+  test("the sources pages' values are variables for their CSS", () => {
+    for (const [name, v] of Object.entries(SOURCES)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--sources-${kebab}:${v};`);
+    }
+    expect(root).toContain(`--source-tile-large-size:${SOURCE_TILE.largeSize};`);
+    expect(root).toContain(`--source-tile-large-radius:${SOURCE_TILE.largeRadius};`);
+    expect(root).toContain(`--source-tile-large-icon:${SOURCE_TILE.largeIcon};`);
   });
 
   test("the source tile's values are variables for its CSS", () => {

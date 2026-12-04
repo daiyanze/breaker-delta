@@ -40,9 +40,15 @@ page (default light, English); the links at its top go to the other five.
   breaker-post, breaker-calling`, `Masthead (patterns): default, current,
   open, tools, long, name, zh, ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
   long-zh, long-ja`, `RecordHero (patterns): default, none, long, zh, ja`,
-  `RelatedWaves (patterns): default, one, long, zh, ja`,
+  `RelatedWaves (patterns): default, one, long, source, zh, ja`,
   `SourceTile (patterns): solid, outline, account, search, mail, code,
-  favicon, favicon-solid, favicon-failed, small, long, zh, ja`, `Footer
+  favicon, favicon-solid, favicon-failed, small, large, long, zh, ja`,
+  `SourceRow (patterns): healthy, slow, failing, paused, not-scanned, long,
+  zh, ja`, `SourceList (patterns): first-hand, relaying, not-scanned, long,
+  zh, ja`, `SourceHeader (patterns): healthy, failing, not-scanned, long,
+  zh, ja`, `ScanHistory (patterns): default, failing, few, empty, zh, ja`,
+  `SourceEchoes (patterns): default, no-link, empty, long, zh, ja`,
+  `SourceMembers (patterns): default, few, long, zh, ja`, `Footer
   (patterns): default, no-form, long, zh, ja`, `Stamp (patterns): due, loud,
   under_review, hit, partial, miss, undetermined, long, zh, ja`, `TicketStub
   (patterns): default, stamped, large, long, zh, ja`, `TicketStubs

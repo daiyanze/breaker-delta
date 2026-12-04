@@ -53,3 +53,16 @@ describe("the related waves' markup", () => {
     expect(body({ ...WAVE, title: { lang: "en", text: "<b>x" } })).toContain("&lt;b>x</a>");
   });
 });
+
+describe("on a source group's page (issue 136)", () => {
+  test("a note under the name and no link back", () => {
+    const html = renderDocument(
+      <Document lang="en" title="T">
+        <RelatedWaves id="waves" name="Waves it took part in" note="This week." waves={[WAVE]} />
+      </Document>,
+    );
+    expect(html).toContain('<p class="Band-note">This week.</p>');
+    expect(html).not.toContain("Band-link");
+    expect(html).not.toContain("data-link");
+  });
+});
