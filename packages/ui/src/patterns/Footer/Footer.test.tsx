@@ -29,14 +29,16 @@ describe("footer markup", () => {
   test("a footer landmark: the form, the named links, the drawing, the notes", () => {
     const html = body(<Footer {...props} />);
     expect(html).toStartWith('<footer class="Footer">');
-    expect(html).toContain('<form class="Footer-form" method="post" action="/subscribe">');
+    // The form is the SubscribeForm island (#145), with the footer's field id.
+    expect(html).toContain('<div class="Footer-top"><bd-island name="SubscribeForm"');
+    expect(html).toContain('<form class="SubscribeForm-form" method="post" action="/subscribe">');
     const id =
-      /<label class="Footer-label" for="(footer-email-[^"]+)">One email a day, with the new waves.<\/label>/.exec(
+      /<label class="SubscribeForm-label" for="(footer-email-[^"]+)">One email a day, with the new waves.<\/label>/.exec(
         html,
       )?.[1];
     expect(id).toBeDefined();
     expect(html).toContain(`id="${id}" name="email" type="email" autocomplete="email"`);
-    expect(html).toContain('<button class="Footer-submit" type="submit">Subscribe</button>');
+    expect(html).toContain('<button class="SubscribeForm-submit" type="submit">Subscribe</button>');
     expect(html).toContain('<nav class="Footer-nav" aria-label="Footer">');
     expect(html).toContain(
       'role="img" aria-label="A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat"',
@@ -74,7 +76,7 @@ describe("footer markup", () => {
         <Footer {...state("zh")} />
       </>,
     );
-    const ids = [...html.matchAll(/ id="(footer-email-[^"]+)"/g)].map((m) => m[1]);
+    const ids = [...html.matchAll(/ id="(footer-email-[^"]+)" name="email"/g)].map((m) => m[1]);
     const fors = [...html.matchAll(/ for="(footer-email-[^"]+)"/g)].map((m) => m[1]);
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);

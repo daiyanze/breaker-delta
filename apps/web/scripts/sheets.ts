@@ -35,6 +35,7 @@ export const sheetKey = (s: Sheet): string => `${s.component}.${s.theme}.${s.lan
 export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "EmptyState",
   "FadingNotices",
+  "MailAnswer",
   "Newsstand",
   "Notice",
   "PageHero",

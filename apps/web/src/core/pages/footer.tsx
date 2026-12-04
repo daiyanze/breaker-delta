@@ -3,7 +3,8 @@
  * The footer every public page ends with (#111), in the page's language.
  * The subscribe form shows only when the site sends email (`mail.enabled`;
  * #81 hides it when no delivery method is set up) and posts to
- * `/subscribe`, which #81 serves. Three links go to sections of the about
+ * `/subscribe`, which #81 serves; the form checks the address and shows
+ * "Sending…" itself (#145), and #81 passes its answer. Three links go to sections of the about
  * page (board 09: `#height`, `#own`, `#open`), the fourth to the source.
  */
 import type { SiteMeta } from "@bd/contracts";
@@ -31,6 +32,8 @@ export function siteFooter(
               label: t("footer.subscribe"),
               placeholder: t("footer.email"),
               button: t("footer.submit"),
+              sending: t("footer.sending"),
+              invalid: t("footer.invalid"),
             },
           }
         : {})}

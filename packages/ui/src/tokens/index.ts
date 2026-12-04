@@ -27,6 +27,7 @@ import {
   INDEX,
   LEDGER,
   LIFE,
+  MAIL_ANSWER,
   MARK,
   MASCOT_COLORS,
   MASCOT_WIDTH,
@@ -42,6 +43,7 @@ import {
   SOURCES,
   STAMP,
   STUB,
+  SUBSCRIBE,
   SUMMARY,
   TIDE,
   TOPIC,
@@ -85,6 +87,7 @@ export {
   LEDGER,
   LEDGER_ROWS,
   LIFE,
+  MAIL_ANSWER,
   MARK,
   MASCOT_COLORS,
   MASCOT_WIDTH,
@@ -103,6 +106,7 @@ export {
   SOURCES,
   STAMP,
   STUB,
+  SUBSCRIBE,
   SUMMARY,
   TIDE,
   TOPIC,
@@ -204,6 +208,10 @@ function staticVars(): string {
     out.push(decl(`illustration-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(CJK)) out.push(decl(`cjk-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(SUBSCRIBE)) out.push(decl(`subscribe-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(MAIL_ANSWER)) {
+    out.push(decl(`mail-answer-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(SOURCE_TILE)) {
     out.push(decl(`source-tile-${kebab(name)}`, v));
   }

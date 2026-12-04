@@ -19,6 +19,7 @@ in `../README.md`.
 | Read the track record | `record.md` | not driven in CI; the route: `apps/web/src/local/record.test.ts` (`bun run check`) |
 | Read the sources page and a source group's page | `sources.md` | not driven in CI; the routes: `apps/web/src/local/sources.test.ts` (`bun run check`) |
 | Read every echo of the day | `echoes.md` | not driven in CI; the route: `apps/web/src/local/echoes.test.ts` (`bun run check`) |
+| Use the subscribe form; the unsubscribed page's states | `subscribe-form.md` | not driven in CI; the markup and the address rule: `packages/ui/src/patterns/SubscribeForm/SubscribeForm.test.tsx`, `MailAnswer/MailAnswer.test.tsx` (`bun run check`) |
 | Read the site in another language | `languages.md` | not driven in CI; the routes: `apps/web/src/local/languages.test.ts` (`bun run check`) |
 | See every component in every state (`/_catalog`) | `catalog.md` | the route: `apps/web/src/local/catalog.test.ts` (`bun run check`); the screenshots: the `screenshots` job in `screens.yml` |
 | Answer model calls through the local bridge | `model-bridge.md` | not driven in CI; the bridge's behaviour: `apps/local/test/bridge.test.ts`, a run through it: `scripts/local-bridge.test.ts` (`bun run check`) |

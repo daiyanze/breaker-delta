@@ -30,6 +30,7 @@ import indexStates from "../patterns/Index/Index.states.tsx";
 import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
 import ledgerStates from "../patterns/Ledger/Ledger.states.tsx";
+import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
 import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
@@ -46,6 +47,7 @@ import sourceMembersStates from "../patterns/SourceMembers/SourceMembers.states.
 import sourceRowStates from "../patterns/SourceRow/SourceRow.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
 import stampStates from "../patterns/Stamp/Stamp.states.tsx";
+import subscribeFormStates from "../patterns/SubscribeForm/SubscribeForm.states.tsx";
 import ticketStubStates from "../patterns/TicketStub/TicketStub.states.tsx";
 import ticketStubsStates from "../patterns/TicketStubs/TicketStubs.states.tsx";
 import tideTableStates from "../patterns/TideTable/TideTable.states.tsx";
@@ -145,6 +147,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("SourceEchoes", "patterns", sourceEchoesStates),
   entry("SourceMembers", "patterns", sourceMembersStates),
   entry("Footer", "patterns", footerStates),
+  entry("SubscribeForm", "patterns", subscribeFormStates),
+  entry("MailAnswer", "patterns", mailAnswerStates),
   entry("Stamp", "patterns", stampStates),
   entry("TicketStub", "patterns", ticketStubStates),
   entry("TicketStubs", "patterns", ticketStubsStates),
