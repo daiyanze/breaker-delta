@@ -93,6 +93,10 @@ describe("a change row's layout", () => {
     });
   });
 
+  test("the title's link is as wide as its words, not its column", () => {
+    expect(decl(rowCss, ".ChangeRow-title")["align-self"]).toBe("flex-start");
+  });
+
   test("long text breaks inside its part", () => {
     expect(decl(rowCss, ".ChangeRow-main")["overflow-wrap"]).toBe("anywhere");
     expect(decl(rowCss, ".ChangeRow-tag")).toMatchObject({
