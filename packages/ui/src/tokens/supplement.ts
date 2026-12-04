@@ -508,6 +508,13 @@ export const SEARCH = {
 } as const;
 
 /**
+ * The echoes the search page lists before "Show N more echoes" when every
+ * section is on it (#142): board 26 draws three. Agent's choice to cap the
+ * Echoes section only; Waves and Sources are listed whole.
+ */
+export const SEARCH_ECHOES_FIRST = 3;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,
