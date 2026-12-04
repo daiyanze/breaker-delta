@@ -416,12 +416,28 @@ describe("text the engine would not return from", () => {
     "a giant word among words": `AI ${"W".repeat(400)} i ${"w".repeat(44)}`,
   };
 
-  test("is laid out, in both shapes", async () => {
-    const requests = ORIENTATIONS.flatMap((o) =>
+  test("is laid out, in both shapes, and on the front page's card (#154)", async () => {
+    const topics = ORIENTATIONS.flatMap((o) =>
       (["en", "ja"] as const).flatMap((lang) =>
         Object.values(texts).map((text) => titled(lang, o, text)),
       ),
     );
+    const fronts = (["en", "ja"] as const).flatMap((lang) =>
+      Object.values(texts).map((text) => ({
+        orientation: "landscape" as const,
+        url: `https://news.example.com/${lang === "en" ? "" : `${lang}/`}`,
+        siteName: "Breaker Delta",
+        data: {
+          card: "front",
+          lang,
+          edition: { slot: "20261119T0500", label: "14:00", day: "2026-11-19" },
+          waveCount: 3,
+          formedToday: 1,
+          top: [0, 1, 2].map(() => ({ headline: { lang, text }, height: 100 })),
+        },
+      })),
+    );
+    const requests = [...topics, ...fronts];
     const child = Bun.spawn(["bun", join(import.meta.dir, "draw-cards.ts")], {
       stdin: new Blob([JSON.stringify(requests)]),
       stdout: "pipe",
@@ -584,7 +600,18 @@ describe("storage", () => {
 
 describe("what a request may hold", () => {
   const refused: [string, ShareCardRequest][] = [
-    ["a site card (#154)", { ...request("en", "tall"), data: { card: "about", lang: "en" } }],
+    [
+      "a site card in the tall shape (#154)",
+      {
+        ...request("en", "tall"),
+        url: "https://news.example.com/",
+        data: { card: "about", lang: "en" },
+      },
+    ],
+    [
+      "a site card for a topic's page (#154)",
+      { ...request("en", "landscape"), data: { card: "about", lang: "en" } },
+    ],
     ["no data", { ...request("en", "tall"), data: null }],
     ["a slug with a path in it", request("en", "tall", { slug: "../../raw/x" })],
     ["a slug longer than a file name", request("en", "tall", { slug: "a".repeat(201) })],
@@ -778,7 +805,27 @@ describe("the fonts", () => {
       expect(await holds(`noto-sans-${noto}-700-counts`, own.counts)).toBe("");
       expect(await holds(`noto-serif-${noto}-500-kicker`, own.kicker)).toBe("");
     }
-    expect(await holds("fraunces-900-number", "0123456789")).toBe("");
+    expect(await holds("fraunces-900-number", "0123456789%")).toBe("");
+  });
+
+  test("the site cards' display words are in the display files, in every language (#154)", async () => {
+    for (const lang of LANGUAGES) {
+      const w = CARD_WORDS[lang];
+      const text = [
+        ...w.aboutTitle,
+        w.wavesUp(1),
+        w.wavesUp(2),
+        w.held(1),
+        w.held(2),
+        w.tally(1, 2, 3),
+        w.noVerdicts,
+        w.noRate,
+        w.firstDue(11, 26),
+      ].join("");
+      let missing = text;
+      for (const font of displayFonts(lang)) missing = await holds(font, missing);
+      expect([lang, missing]).toEqual([lang, ""]);
+    }
   });
 
   test("no Noto file holds ASCII, which would take the digits beside its characters", async () => {

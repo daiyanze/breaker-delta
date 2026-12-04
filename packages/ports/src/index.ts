@@ -109,10 +109,14 @@ export interface SiteCache {
 /** A share card's shape: 1200x630 for link previews, 1080x1920 for phones (ADR 0009). */
 export type CardOrientation = "landscape" | "tall";
 
-/** What the site asks the pipeline to draw: one topic's card (#129, ADR 0022). */
+/** What the site asks the pipeline to draw: one topic's card (#129, ADR 0022), or one of the site's own (#154). */
 export interface ShareCardRequest {
   orientation: CardOrientation;
-  /** The topic's page in the card's language, as an absolute URL: what the QR code says. */
+  /**
+   * The topic's page in the card's language, as an absolute URL: what the QR
+   * code says. For a site card, the front page in the card's language, whose
+   * host the About card shows.
+   */
   url: string;
   /** The site's name, the landscape card's wordmark. */
   siteName: string;

@@ -12,31 +12,31 @@ import { CARD_WORDS, type CardWords, monthDay } from "./text.ts";
 
 export type CardFormat = (typeof SHARE_CARD)["landscape" | "tall"];
 
-const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+export const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 /** The first code point the Noto files are for; before it, the Latin files. */
 const CJK_FROM = 0x2e80;
 
-const EDITION = {
+export const EDITION = {
   en: [],
   zh: ["noto-sans-sc-600-edition"],
   ja: ["noto-sans-jp-600-edition"],
 } as const;
-const COUNTS = {
+export const COUNTS = {
   en: [],
   zh: ["noto-sans-sc-700-counts"],
   ja: ["noto-sans-jp-700-counts"],
 } as const;
-const KICKER = {
+export const KICKER = {
   en: "fraunces-400-italic-kicker",
   zh: "noto-serif-sc-500-kicker",
   ja: "noto-serif-jp-500-kicker",
 } as const;
 
 /** The line of text the boards set none for: the page's, `body`. */
-const INHERITED_LINE = typeStyle("body").lineHeight;
+export const INHERITED_LINE = typeStyle("body").lineHeight;
 
 /** A line of text in its fonts. Each file holds one weight, so none is set (`fonts.ts`). */
-interface Text {
+export interface Text {
   text: string;
   fonts: readonly CardFont[];
   style: Style;
@@ -44,7 +44,7 @@ interface Text {
 
 const family = (fonts: readonly CardFont[]) => fonts.map((f) => `'${f}'`).join(", ");
 
-const textBox = ({ text, fonts, style }: Text): Box =>
+export const textBox = ({ text, fonts, style }: Text): Box =>
   box({ display: "flex", fontFamily: family(fonts), ...style }, text);
 
 /**
@@ -52,15 +52,15 @@ const textBox = ({ text, fonts, style }: Text): Box =>
  * itself use the same list: a character no family of its text has is as
  * wide as the first font of the list makes it.
  */
-type Layout = (tree: Box, size: Size) => Promise<Laid>;
+export type Layout = (tree: Box, size: Size) => Promise<Laid>;
 
-const oneLine = { whiteSpace: "nowrap", flexShrink: 0 } as const;
+export const oneLine = { whiteSpace: "nowrap", flexShrink: 0 } as const;
 
 /** Text this large takes the Latin file for large text: halfway between the two files' sizes. */
 const LARGE_FROM = (SHARE_CARD.landscape.headline + SHARE_CARD.tall.headline) / 2;
 
 /** The fonts of a headline or a name at `size`: Noto only where the text needs it. */
-function display(text: string, lang: string, size: number): CardFont[] {
+export function display(text: string, lang: string, size: number): CardFont[] {
   const fonts = displayFonts(lang, size >= LARGE_FROM);
   const needsNoto = [...text].some((c) => (c.codePointAt(0) ?? 0) >= CJK_FROM);
   return needsNoto ? fonts : fonts.filter((f) => f.startsWith("fraunces"));
@@ -88,7 +88,7 @@ export async function largest(
 }
 
 /** A line shrunk, if it must, to `width`. */
-async function fitLine(
+export async function fitLine(
   layout: Layout,
   make: (size: number) => Text,
   max: number,
@@ -249,7 +249,7 @@ function counts(
 }
 
 /** The header's line and the rule under it, as high as the text in it. */
-const headerStyle = (format: CardFormat): Style => ({
+export const headerStyle = (format: CardFormat): Style => ({
   display: "flex",
   position: "absolute",
   left: format.side,

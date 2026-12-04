@@ -28,8 +28,7 @@ import {
   WhatHappened,
 } from "@bd/ui/patterns";
 import { Document } from "@bd/ui/runtime";
-import type { VNode } from "preact";
-import { CARD_SIZE, cardPath } from "../card-path.ts";
+import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -249,20 +248,6 @@ export function topicHeader(
   };
 }
 
-/** The preview image of a shared link: the landscape card in the page's language (#129). */
-function cardHead(href: string): VNode {
-  const { width, height } = CARD_SIZE.landscape;
-  return (
-    <>
-      <meta property="og:image" content={href} />
-      <meta property="og:image:type" content="image/png" />
-      <meta property="og:image:width" content={String(width)} />
-      <meta property="og:image:height" content={String(height)} />
-      <meta name="twitter:card" content="summary_large_image" />
-    </>
-  );
-}
-
 export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const lookup = await ctx.queries.topic(ctx.params.slug ?? "");
   if (lookup === null) return new Response("not found", { status: 404 });
@@ -274,11 +259,16 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const { topic } = lookup;
   const edition = await ctx.queries.edition();
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
   const { slug } = topic;
   // A page names only a card there is: the query layer may have none for it.
+  // Without one, the preview image is the About card (`siteCardOf`).
   const card =
     ctx.cards && (await ctx.queries.shareCard({ kind: "topic", slug, lang: ctx.lang })) !== null;
+  const languages = pageLanguages(
+    ctx,
+    meta,
+    card ? cardPath(slug, ctx.lang, "landscape") : undefined,
+  );
   const header: TopicHeaderProps = {
     ...topicHeader(named(topic), edition, meta, ctx.lang, t),
     ...(card
@@ -300,12 +290,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
       <Document
         lang={ctx.lang}
         title={`${header.title.text} · ${meta.siteName}`}
-        head={
-          <>
-            {languages.head}
-            {card ? cardHead(ctx.url.origin + cardPath(slug, ctx.lang, "landscape")) : null}
-          </>
-        }
+        head={languages.head}
       >
         {pageMasthead({
           lang: ctx.lang,

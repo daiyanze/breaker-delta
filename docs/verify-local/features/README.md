@@ -14,6 +14,7 @@ in `../README.md`.
 | See the front page with nothing, or little, to show | `empty-states.md` | not driven in CI; the pages: `apps/web/src/local/empty.test.ts` (`bun run check`) |
 | Read a topic's page | `topic-page.md` | not driven in CI; the route: `apps/web/src/local/topic.test.ts` (`bun run check`) |
 | Get a topic's share card | `share-cards.md` | not driven in CI; the drawing and the routes: `apps/pipeline/test/cards.test.ts`, `apps/web/src/local/cards.test.ts` (`bun run check`); both Workers: the `cloudflare` job in `ci.yml` |
+| Get the site's own share cards | `site-cards.md` | not driven in CI; the drawing and the routes: `apps/pipeline/test/site-cards.test.ts`, `apps/web/src/local/cards.test.ts` (`bun run check`) |
 | Read what changed | `changes.md` | not driven in CI; the route: `apps/web/src/local/changes.test.ts` (`bun run check`) |
 | Read the track record | `record.md` | not driven in CI; the route: `apps/web/src/local/record.test.ts` (`bun run check`) |
 | Read the sources page and a source group's page | `sources.md` | not driven in CI; the routes: `apps/web/src/local/sources.test.ts` (`bun run check`) |
