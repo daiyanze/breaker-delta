@@ -29,7 +29,11 @@ island.
   verdict's stamp is its new outcome, with "Revised" in the line on who
   ruled, as on the front page and the track record (`Ledger`'s SPEC):
   `design/system/README.md` says the stamp reads "Revised", but the
-  TicketStub README has six stamps and that is not one.
+  TicketStub README has six stamps and that is not one. The sheet's second
+  sentence after "Ruled by the desk on …", that the call was written by the
+  summary model on a date and has not been edited since, is left out: the
+  locked test is shown word for word with its hash already, and the page
+  that renders the stub decides what it says beside a withdrawn summary.
 
 ## Props
 
