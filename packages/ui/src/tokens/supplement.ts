@@ -141,13 +141,19 @@ export const MASTHEAD = {
  * a 1.5px outline). Its icon is 20 × 20 in the 34px tile on board 03
  * (`<svg width="20" height="20">`); in the 30px tile of board 01's
  * classifieds it is 18 × 18, the interface icon size (`ICON.size`).
- * `tokens.test.ts` checks that the README and both boards still say so.
+ * The large tile in the source detail page's title (#136) is not in the
+ * README: boards 22 and 23 draw it 56px with 12px corners and a 34 × 34
+ * icon (`largeSize`, `largeRadius`, `largeIcon`).
+ * `tokens.test.ts` checks that the README and the boards still say so.
  */
 export const SOURCE_TILE = {
   size: "34px",
   smallSize: "30px",
   border: "1.5px",
   icon: "20px",
+  largeSize: "56px",
+  largeRadius: "12px",
+  largeIcon: "34px",
 } as const;
 
 /**
@@ -882,4 +888,40 @@ export const SHARE_CARD = {
   editionWeight: 600,
   countsWeight: 700,
   quiet: 3,
+} as const;
+
+/**
+ * The sources page and a source's own page (#136), boards 15, 16, 22 and 23.
+ * From `design/system/components/SourceRow/README.md`: `bar`, "横条高 12px"
+ * (the bar is 12px high). The rest the design system does not state, from
+ * the boards, which agree on them (agent's choice to take them as drawn):
+ *
+ * - `name`: a row's name, `<strong style="font-size: 19px">` on boards 15
+ *   and 16. No type style names a list row's name.
+ * - `nameColumn`, `countColumn`, `statusColumn`: a row's three parts,
+ *   `flex: 1 1 260px`, `flex: 1 1 200px` and `flex: 0 0 190px` on board 15.
+ * - `figure`, `figureWeight`, `figureLine`: the figures under a source's
+ *   title, `font-size: 26px; font-weight: 800; line-height: 1.1` on boards
+ *   22 and 23; `figureColumn`, `figurePhoneColumn`: their grid's
+ *   `minmax(220px, 1fr)` and `minmax(150px, 1fr)`.
+ * - `scans`: the scan strip's widest, `max-width: 522px` on board 22.
+ * - `echoTime`, `echoNote`: an echo row's time and note, `flex: 0 0 60px`
+ *   and `flex: 0 0 250px` on board 22; `echoPhone`, its headline on board
+ *   23, `font-size: 20px` (desktop: the `clip-headline` style).
+ */
+export const SOURCES = {
+  bar: "12px",
+  name: "19px",
+  nameColumn: "260px",
+  countColumn: "200px",
+  statusColumn: "190px",
+  figure: "26px",
+  figureWeight: "800",
+  figureLine: "1.1",
+  figureColumn: "220px",
+  figurePhoneColumn: "150px",
+  scans: "522px",
+  echoTime: "60px",
+  echoNote: "250px",
+  echoPhone: "20px",
 } as const;

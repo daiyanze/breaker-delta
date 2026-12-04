@@ -36,6 +36,7 @@ import {
   RELATED,
   RIPPLE,
   SOURCE_TILE,
+  SOURCES,
   STAMP,
   STUB,
   SUMMARY,
@@ -91,6 +92,7 @@ export {
   RIPPLE,
   SHARE_CARD,
   SOURCE_TILE,
+  SOURCES,
   STAMP,
   STUB,
   SUMMARY,
@@ -197,6 +199,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(SOURCE_TILE)) {
     out.push(decl(`source-tile-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(SOURCES)) out.push(decl(`sources-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(STAMP)) out.push(decl(`stamp-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(STUB)) out.push(decl(`stub-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MARK)) out.push(decl(`mark-${kebab(name)}`, v));
