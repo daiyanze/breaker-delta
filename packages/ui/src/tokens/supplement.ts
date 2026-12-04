@@ -568,6 +568,25 @@ export const LEDGER = {
 export const LEDGER_ROWS = 6;
 
 /**
+ * A row of the Changes page (#134): `design/system/components/ChangeRow/`,
+ * whose preview draws the tag `.kd{… border:2px solid var(--ink); …
+ * padding:1px 10px …}` (`tagBorder`, `tagPadding`), the Withdrawn tag
+ * `border-style:double;border-width:4px; … padding:0 9px` (`tagDouble`,
+ * `tagDoublePadding`: the frame grows inwards, so the text sits where the
+ * other tags' does) and the tag's column `.k{flex:0 0 170px}` (`tag`), as
+ * boards 11 and 12 do. Boards 11 and 12 draw the title's column at `flex: 1
+ * 1 300px` (`main`). `tokens.test.ts` checks that they still say so.
+ */
+export const CHANGE_ROW = {
+  tag: "170px",
+  main: "300px",
+  tagBorder: "2px",
+  tagPadding: "1px 10px",
+  tagDouble: "4px",
+  tagDoublePadding: "0 9px",
+} as const;
+
+/**
  * The mascots' own two colours (#146): `design/system/components/Mascot/README.md`,
  * "海鸥的白是纯白 `#FFFFFF`，粉色是 `#FF7A5C`，都只用在吉祥物身上" (the gull's
  * white is pure white, the pink `#FF7A5C`, both only on the mascots). The

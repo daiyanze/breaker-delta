@@ -1,0 +1,42 @@
+/*
+ * The Changes page's list (#134, boards 11 and 12): a `Band` per run, its
+ * rows one under another with a `hair` rule between two (ChangeRow README),
+ * the first row's top in line with the run's time; then the button to
+ * earlier runs. With no run, one sentence under a rule, as a band would be.
+ * The markup is `ChangeRows.tsx`.
+ */
+@layer patterns {
+  .ChangeRows-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ChangeRows-item {
+    padding-block: var(--space-5);
+
+    &:first-child {
+      padding-top: var(--space-1);
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
+
+    & + & {
+      border-top: var(--rule-thin) solid var(--hair);
+    }
+  }
+
+  .ChangeRows-empty {
+    margin: 0;
+    padding-block: var(--space-7);
+    border-top: var(--rule-thin) solid var(--ink);
+    max-width: var(--page-hero-measure);
+  }
+
+  .ChangeRows-earlier {
+    margin: 0;
+    padding-block: var(--space-5) var(--space-8);
+  }
+}

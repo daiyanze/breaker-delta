@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
   BACK_ISSUES,
+  CHANGE_ROW,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -379,6 +380,32 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(LEDGER)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--ledger-${kebab}:${v};`);
+    }
+  });
+
+  test("a change row's values are the ChangeRow preview's and boards 11 and 12's (#134)", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const preview = await Bun.file(`${dir}/system/components/ChangeRow/preview.html`).text();
+    const desk = await Bun.file(`${dir}/boards/Changes2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Changes2Mobile.dc.html`).text();
+    const c = CHANGE_ROW;
+    const tag = `border:${c.tagBorder} solid var(--ink);font-weight:700;font-size:15px;padding:${c.tagPadding}`;
+    const double = `border-style:double;border-width:${c.tagDouble};border-color:var(--red);color:var(--red);padding:${c.tagDoublePadding}`;
+    expect(preview).toContain(`.k{flex:0 0 ${c.tag}}`);
+    for (const page of [preview, desk, phone]) {
+      expect(page).toContain(tag);
+      expect(page).toContain(double);
+    }
+    expect(desk).toContain(`<span style="flex: 0 0 ${c.tag}; display: flex; padding-top: 4px">`);
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`<span style="flex: 1 1 ${c.main}; min-width: 0;`);
+    }
+  });
+
+  test("a change row's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(CHANGE_ROW)) {
+      const kebab = name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+      expect(root).toContain(`--change-row-${kebab}:${v};`);
     }
   });
 

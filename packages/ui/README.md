@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
+`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -90,6 +90,16 @@ under no rule and fails `check-deps`.
   drawing (the rail `data-art`, `.Band-heading` around the name): under
   the name on desktop, at its right on phones (#130); with a
   `link` too, under the link on desktop (#124).
+- `ChangeRow` and `ChangeRows` (`patterns`, boards 11 and 12, #134): one
+  change of the Changes page, its kind's tag, the topic's title as the link
+  to its page with a line of detail, and the time; and the page's list, a
+  `Band` per run (its time and how many changes in the rail), then the
+  button to earlier runs, or one sentence with no run. The seven tags, one
+  per change type (`CHANGE_KINDS`), differ by fill and frame (solid, double,
+  dashed) as well as colour. Finished text, no island. Values:
+  `CHANGE_ROW` (`--change-row-*`). Classes `.ChangeRow` (`data-kind`),
+  `-kind`, `-tag`, `-main`, `-title`, `-detail`, `-time`; `.ChangeRows`,
+  `-list`, `-item`, `-empty`, `-earlier`. `SPEC.md` in each folder.
 - `ClassifiedAd` (`patterns/ClassifiedAd`, #124): one classified, a framed
   box that is one link: the small source tile with the source's name and
   time, the source's own title, one line. `variant` `plain`, `sun`,
@@ -376,7 +386,8 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   shadow offsets, turns, column, sample tile and screen, the related waves'
   column, the illustration line width, the mascots' white, pink and
   widths, the track record's
-  and its ledger's sizes and the rows it shows first, the small paper's and
+  and its ledger's sizes and the rows it shows first, a change row's tag
+  and columns, the small paper's and
   the newsstand's sizes and its most papers, the newsstand cat's size,
   roof line, motion and times, the Earlier pile's and the
   drawer's sizes, motion and columns, the CJK weight in
@@ -389,7 +400,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
-  `--page-hero-*`, `--record-*`, `--ledger-*`, `--clippings-*`,
+  `--page-hero-*`, `--record-*`, `--ledger-*`, `--change-row-*`, `--clippings-*`,
   `--related-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
