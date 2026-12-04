@@ -374,6 +374,7 @@ export const ja: Table = {
   "changes.earlier": "前の版を見る",
   "changes.none": "まだ変化はありません。スキャンのたびに、変わったことがここに並びます。",
   "changes.none.kind": "これらの版にこの種類の変化はありません。",
+  "changes.none.earlier": "これより前の変化はありません。",
   "footer.open": "Breaker Delta はオープンソースです。",
   "scaffold.name": "足場",
   "scaffold.text": "2.0 の足場です。サイトはマイルストーン M3 で公開されます。",

@@ -359,6 +359,7 @@ export const zh: Table = {
   "changes.earlier": "查看更早的版次",
   "changes.none": "还没有任何变化。每次扫描之后，变化会列在这里。",
   "changes.none.kind": "这几版里没有这一类变化。",
+  "changes.none.earlier": "没有更早的变化了。",
   "footer.open": "Breaker Delta 是开源项目。",
   "scaffold.name": "脚手架",
   "scaffold.text": "2.0 脚手架。网站将在 M3 里程碑上线。",

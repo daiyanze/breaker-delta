@@ -187,6 +187,14 @@ describe("the Changes page, issue 134", () => {
     );
   });
 
+  test("past the oldest run it says there is nothing earlier, not that nothing changed", async () => {
+    const html = main(
+      await page(createFixtureReadQueries("busy"), "/changes?before=20261119T0200"),
+    );
+    expect(runs(html)).toEqual([]);
+    expect(html).toContain('<p class="ChangeRows-empty">There are no earlier changes.</p>');
+  });
+
   test("the masthead marks Changes", async () => {
     const html = await page(createFixtureReadQueries("busy"));
     expect(html).toContain(

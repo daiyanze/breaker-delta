@@ -381,6 +381,7 @@ export const en = {
   "changes.earlier": "Show earlier editions",
   "changes.none": "Nothing has changed yet. After each scan, what changed shows here.",
   "changes.none.kind": "No change of this kind in these editions.",
+  "changes.none.earlier": "There are no earlier changes.",
   "footer.open": "Breaker Delta is open source.",
   "scaffold.name": "Scaffold",
   "scaffold.text": "2.0 scaffold. The site arrives in milestone M3.",

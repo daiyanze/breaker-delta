@@ -131,7 +131,13 @@ export function changeList(
       }),
       rows: run.changes.map((c) => changeRow(c, lang, meta, t)),
     })),
-    empty: t(view.type === null ? "changes.none" : "changes.none.kind"),
+    empty: t(
+      view.type !== null
+        ? "changes.none.kind"
+        : view.before !== null
+          ? "changes.none.earlier"
+          : "changes.none",
+    ),
     ...(nextBefore === null
       ? {}
       : {
