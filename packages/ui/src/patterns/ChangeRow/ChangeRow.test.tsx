@@ -45,11 +45,11 @@ describe("a change row", () => {
     expect(body(<ChangeRow {...rowState("corrected")} />)).toBe(
       '<div class="ChangeRow" data-kind="corrected">' +
         '<span class="ChangeRow-kind"><span class="ChangeRow-tag">Correction</span></span>' +
-        '<span class="ChangeRow-main">' +
+        '<span class="ChangeRow-body"><span class="ChangeRow-main">' +
         '<a class="ChangeRow-title" href="/topic/sample" lang="en">Six US banks go offline on the same afternoon</a>' +
         '<span class="ChangeRow-detail" lang="en">The outage report count now reads “more than 500”.</span>' +
         "</span>" +
-        '<time class="ChangeRow-time" datetime="2026-11-19T12:05:00+09:00">12:05</time></div>',
+        '<time class="ChangeRow-time" datetime="2026-11-19T12:05:00+09:00">12:05</time></span></div>',
     );
   });
 

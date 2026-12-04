@@ -43,19 +43,21 @@ export function ChangeRow(props: ChangeRowProps): VNode {
       <span class="ChangeRow-kind">
         <span class="ChangeRow-tag">{props.tag}</span>
       </span>
-      <span class="ChangeRow-main">
-        <a class="ChangeRow-title" href={title.href} lang={title.lang}>
-          {title.text}
-        </a>
-        {detail === undefined ? null : (
-          <span class="ChangeRow-detail" lang={detail.lang}>
-            {detail.text}
-          </span>
-        )}
+      <span class="ChangeRow-body">
+        <span class="ChangeRow-main">
+          <a class="ChangeRow-title" href={title.href} lang={title.lang}>
+            {title.text}
+          </a>
+          {detail === undefined ? null : (
+            <span class="ChangeRow-detail" lang={detail.lang}>
+              {detail.text}
+            </span>
+          )}
+        </span>
+        <time class="ChangeRow-time" dateTime={time.at}>
+          {time.text}
+        </time>
       </span>
-      <time class="ChangeRow-time" dateTime={time.at}>
-        {time.text}
-      </time>
     </div>
   );
 }

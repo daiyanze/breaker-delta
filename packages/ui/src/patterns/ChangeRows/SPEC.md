@@ -15,8 +15,8 @@ run, one sentence in their place. Used on `/changes`. Not an island.
   `design/system/components/ChangeRow/README.md` ("按每次运行分组", a
   `hair` rule between rows).
 - Tokens: `ink`, `hair`, `rule-thin`, `space-1`, `space-5`, `space-7`,
-  `space-8`, the `Band` and the `Button`. From `src/tokens/supplement.ts`:
-  `PAGE_HERO.measure` (the empty sentence's width).
+  `space-8`, the `Band` and the `Button`. Nothing from
+  `src/tokens/supplement.ts`.
 - Departures from the boards:
   - The run's time is the band's name in the `section` style (italic, 38px,
     32px on phones), the design system's style for a name in the rail. The

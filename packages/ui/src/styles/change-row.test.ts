@@ -74,15 +74,21 @@ describe("a change row's layout", () => {
       "align-items": "baseline",
     });
     expect(decl(rowCss, ".ChangeRow-kind").flex).toBe("0 0 100%");
+    expect(decl(rowCss, ".ChangeRow-body")).toMatchObject({
+      display: "flex",
+      flex: "1 1 100%",
+      "align-items": "baseline",
+    });
+    expect(decl(rowCss, ".ChangeRow-body")["flex-wrap"]).toBeUndefined();
     expect(decl(rowCss, ".ChangeRow-main")).toMatchObject({ flex: "1 1 0", "min-width": "0" });
     expect(decl(rowCss, ".ChangeRow-time").flex).toBe("none");
   });
 
-  test("on desktop the tag's column, then the title's, as the boards draw them", () => {
+  test("on desktop the tag's column, then the title's with the time, wrapping as one", () => {
     expect(decl(rowCss, ".ChangeRow-kind", DESKTOP)).toEqual({
       "flex-basis": "var(--change-row-tag)",
     });
-    expect(decl(rowCss, ".ChangeRow-main", DESKTOP)).toEqual({
+    expect(decl(rowCss, ".ChangeRow-body", DESKTOP)).toEqual({
       "flex-basis": "var(--change-row-main)",
     });
   });
@@ -102,5 +108,11 @@ describe("the list of runs", () => {
       "border-top": "var(--rule-thin) solid var(--hair)",
     });
     expect(decl(rowsCss, ".ChangeRows-item")["border-top"]).toBeUndefined();
+  });
+
+  test("with no run, the sentence's rule runs the page's width, as a band's does", () => {
+    const empty = decl(rowsCss, ".ChangeRows-empty");
+    expect(empty["border-top"]).toBe("var(--rule-thin) solid var(--ink)");
+    expect(empty["max-width"]).toBeUndefined();
   });
 });

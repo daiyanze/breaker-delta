@@ -78,6 +78,19 @@
     color: var(--ink-2);
   }
 
+  /* The title and the time: they wrap under the tag together, never apart. */
+  .ChangeRow-body {
+    display: flex;
+    flex: 1 1 100%;
+    gap: var(--space-5);
+    align-items: baseline;
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex-basis: var(--change-row-main);
+    }
+  }
+
   .ChangeRow-main {
     display: flex;
     flex: 1 1 0;
@@ -85,10 +98,6 @@
     gap: var(--space-1);
     min-width: 0;
     overflow-wrap: anywhere;
-
-    @media (min-width: 960px) {
-      flex-basis: var(--change-row-main);
-    }
   }
 
   .ChangeRow-title {

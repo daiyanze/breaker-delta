@@ -32,7 +32,6 @@
     margin: 0;
     padding-block: var(--space-7);
     border-top: var(--rule-thin) solid var(--ink);
-    max-width: var(--page-hero-measure);
   }
 
   .ChangeRows-earlier {

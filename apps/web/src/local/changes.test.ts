@@ -18,7 +18,7 @@ const main = (html: string) => html.slice(html.indexOf("<main"), html.indexOf("<
 const rows = (html: string) =>
   [
     ...html.matchAll(
-      /<div class="ChangeRow" data-kind="(\w+)"><span class="ChangeRow-kind"><span class="ChangeRow-tag">([^<]+)<\/span><\/span><span class="ChangeRow-main"><a class="ChangeRow-title" href="([^"]+)" lang="(\w+)">[^<]+<\/a>[\s\S]*?<time class="ChangeRow-time" datetime="([^"]+)">([^<]+)<\/time>/g,
+      /<div class="ChangeRow" data-kind="(\w+)"><span class="ChangeRow-kind"><span class="ChangeRow-tag">([^<]+)<\/span><\/span><span class="ChangeRow-body"><span class="ChangeRow-main"><a class="ChangeRow-title" href="([^"]+)" lang="(\w+)">[^<]+<\/a>[\s\S]*?<time class="ChangeRow-time" datetime="([^"]+)">([^<]+)<\/time>/g,
     ),
   ].map(([, kind, tag, href, lang, at, time]) => ({ kind, tag, href, lang, at, time }));
 

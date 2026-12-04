@@ -26,9 +26,11 @@ the link to its page, one line of what happened, and the time. Used by
     title in a list row (L33).
   - The tag, the title and the time share a baseline, as in the README's
     preview; the boards push the tag down 4px by hand.
-  - On phones the title and the time share the line under the tag, the
-    title taking what the time leaves; board 12 gives the title a 300px
-    basis instead.
+  - The title and the time are one part that wraps as a whole: on phones
+    it is the line under the tag, the title taking what the time leaves;
+    on desktop it goes under the tag where the band is too narrow for both
+    (1024 wide). The boards' flex row lets the time wrap alone onto a line
+    of its own.
 
 ## Props
 

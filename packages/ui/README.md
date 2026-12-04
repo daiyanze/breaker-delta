@@ -98,7 +98,7 @@ under no rule and fails `check-deps`.
   per change type (`CHANGE_KINDS`), differ by fill and frame (solid, double,
   dashed) as well as colour. Finished text, no island. Values:
   `CHANGE_ROW` (`--change-row-*`). Classes `.ChangeRow` (`data-kind`),
-  `-kind`, `-tag`, `-main`, `-title`, `-detail`, `-time`; `.ChangeRows`,
+  `-kind`, `-tag`, `-body`, `-main`, `-title`, `-detail`, `-time`; `.ChangeRows`,
   `-list`, `-item`, `-empty`, `-earlier`. `SPEC.md` in each folder.
 - `ClassifiedAd` (`patterns/ClassifiedAd`, #124): one classified, a framed
   box that is one link: the small source tile with the source's name and
