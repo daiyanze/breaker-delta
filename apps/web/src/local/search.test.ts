@@ -97,6 +97,22 @@ describe("the search page, issue 142", () => {
     expect(hrefs).toEqual(["taller", up.slug, flat.slug]);
   });
 
+  test("everything on the page: the first echoes, then a link to the rest under &in=echoes", async () => {
+    const real = await busy.search("chipmaker");
+    const [first] = real.echoes;
+    if (first === undefined) throw new Error("fixture changed");
+    const six = [1, 2, 3, 4, 5, 6].map((n) => ({ ...first, id: `${first.id}-${n}` }));
+    const q: ReadQueries = { ...busy, search: async () => ({ ...real, echoes: six }) };
+    const everything = main(await page(q, "/search?q=chipmaker"));
+    expect([...everything.matchAll(/class="SearchResults-title" data-kind="echo"/g)]).toHaveLength(
+      3,
+    );
+    expect(everything).toContain('href="/search?q=chipmaker&amp;in=echoes">Show 3 more echoes</a>');
+    const echoes = main(await page(q, "/search?q=chipmaker&in=echoes"));
+    expect([...echoes.matchAll(/class="SearchResults-title" data-kind="echo"/g)]).toHaveLength(6);
+    expect(echoes).not.toContain("more echoes");
+  });
+
   test("nothing found: the telescope, one sentence and two ways out, with today's numbers", async () => {
     const html = main(await page(busy, "/search?q=quantum%20toaster"));
     expect(html).not.toContain("SearchBox-summary");
