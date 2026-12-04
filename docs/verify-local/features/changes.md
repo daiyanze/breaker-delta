@@ -39,10 +39,11 @@ strip; the rest is in the file it saves.
 - `get "/changes?type=nope"`: the same bands, rows and current filter as
   `/changes` (only the language links keep the query).
 - In a browser, light and dark, at 1440, 1024, 960, 768, 390 and 320 wide:
-  no horizontal scrollbar. From 960 a row is the tag's column, then the
-  title with its detail and the time at its right; at 960 the title and
-  the time go under the tag together. Below 960 the tag is on a line of
-  its own and the title and the time share the next. Each tag is drawn as
+  no horizontal scrollbar. From 1024 up a row is one line: the tag's
+  column, then the title with its detail and the time at its right. At
+  960 the tag keeps its column width but the title and the time go under
+  it together, since the band is too narrow for both. Below 960 the tag
+  is on a line of its own and the title and the time share the next. Each tag is drawn as
   the ChangeRow README says: New wave filled red, Rising fast an ink frame,
   Summary updated a grey frame, Correction a red frame, Withdrawn a double
   red frame, Verdict in filled ink, Went flat a dashed grey frame.
@@ -63,5 +64,7 @@ bun scripts/verify-local.ts down
 
 **Edges.** The site only reads. No fixture set has runs before `busy`'s
 `nextBefore`, so the earlier page is always empty here; the query it
-makes is checked in `apps/web/src/local/changes.test.ts`. A topic linked
-from a row may have no page in the fixtures (`smart-glasses-teardown`).
+makes is checked in `apps/web/src/local/changes.test.ts`. On `busy`, three
+of the nine rows link to a topic with no page in the fixtures (#162), so
+they answer 404: `smart-glasses-teardown`, `state-sues-ai-lab-training-data`
+and `decoy-discounts`.

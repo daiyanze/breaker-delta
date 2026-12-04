@@ -28,9 +28,15 @@ the link to its page, one line of what happened, and the time. Used by
     preview; the boards push the tag down 4px by hand.
   - The title and the time are one part that wraps as a whole: on phones
     it is the line under the tag, the title taking what the time leaves;
-    on desktop it goes under the tag where the band is too narrow for both
-    (1024 wide). The boards' flex row lets the time wrap alone onto a line
-    of its own.
+    on desktop it goes under the tag where the band is too narrow for both.
+    That is at 960 wide; from 1024 up the tag, the title and the time are
+    one line (Playwright on `verify-local up --fixtures busy`, PR #342: 9
+    of 9 rows on the tag's line at 1024, 0 of 9 at 960). The boards' flex
+    row lets the time wrap alone onto a line of its own.
+  - `CHANGE_ROW.main` (300px) is the basis of the title and the time
+    together (`ChangeRow-body`). On the boards 300px is the title's column
+    alone, with the 60px height beside it. That is why a row wraps at 960,
+    where on the boards it would not.
 
 ## Props
 
