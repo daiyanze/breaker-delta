@@ -35,7 +35,12 @@ import { handle, type SiteVars } from "../select.ts";
 // the bottle and the link to the Echoes page. #131 changed it on purpose:
 // `/record` has the ledger, the overdue tests and the scores by summary
 // writer, and the quiet and busy sets a ledger row per wave. #116 changed
-// it on purpose: the busy and quiet front pages open with the newsstand. Update with `bun test --update-snapshots`
+// it on purpose: the busy and quiet front pages open with the newsstand.
+// #135 changed it on purpose: `/echoes` is a page, in every set and
+// language, and the placeholder without one.
+// #137 changed it on purpose: the fresh front page is the empty state and
+// its strip has words for the count, `/record` in the fresh set gets those
+// strip words too, and the quiet front page has "Quiet seas". Update with `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.
 
 async function render(path: string, vars: SiteVars): Promise<string> {
@@ -47,7 +52,7 @@ async function render(path: string, vars: SiteVars): Promise<string> {
 
 describe("rendered output", () => {
   test("the placeholder site", async () => {
-    for (const path of ["/", "/record", "/health", "/nope"]) {
+    for (const path of ["/", "/record", "/echoes", "/health", "/nope"]) {
       expect(await render(path, {})).toMatchSnapshot(`placeholder ${path}`);
     }
   });
@@ -58,6 +63,7 @@ describe("rendered output", () => {
       const { languages } = await createFixtureReadQueries(set).siteMeta();
       const paths = ["/", ...languages.map((l) => `/${l}/`), "/nope"];
       paths.push("/record", ...languages.map((l) => `/${l}/record`));
+      paths.push("/echoes", ...languages.map((l) => `/${l}/echoes`));
       for (const path of paths) {
         expect(await render(path, vars)).toMatchSnapshot(`${set} ${path}`);
       }

@@ -139,3 +139,23 @@ describe("Copy link", () => {
     expect(moving).toEqual([]);
   });
 });
+
+// #151: the later states of board 44.
+describe("a topic later in its life", () => {
+  test("a line under the breadcrumb: a bar in ink-2 on tint", () => {
+    expect(value(".TopicHeader-aside", "border-inline-start")).toBe(
+      normalize("var(--topic-note-bar) solid var(--ink-2)"),
+    );
+    expect(value(".TopicHeader-aside", "background")).toBe("var(--tint)");
+  });
+
+  test("a flat topic's number is ink-2 at weight 500, as its headline", () => {
+    for (const selector of [
+      ".TopicHeader-number.TopicHeader-fading",
+      ".TopicHeader-title.TopicHeader-fading",
+    ]) {
+      expect(value(selector, "color")).toBe("var(--ink-2)");
+      expect(value(selector, "font-weight")).toBe("var(--headline-fading-weight)");
+    }
+  });
+});

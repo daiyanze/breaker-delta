@@ -1,16 +1,19 @@
 /** @jsxImportSource preact */
 /**
- * The front page's "Classifieds" section (boards 01 and 02, #124): the
- * echoes that have one source so far, one `ClassifiedAd` each, in columns,
- * then the site's own ad. Its band holds a note, the link to the Echoes page
- * and a message in a bottle. With no echo waiting the section is its name,
- * one sentence and the link. Styles: `Classifieds.css`.
+ * The "Classifieds" section (boards 01 and 02, #124; boards 13 and 14,
+ * #135): echoes not yet in a wave, one `ClassifiedAd` each, in columns, then
+ * the site's own ad. Its band holds a note, a message in a bottle and, on
+ * the front page, the link to the Echoes page. With no echo waiting the
+ * section is its name, one sentence and the link. On the Echoes page, with
+ * `more`, the boxes past `ECHOES_SHOWN.boxes` fold into a `<details>`, which
+ * opens without JavaScript. Styles: `Classifieds.css`.
  *
  * The second box is the `sun` one and the fourth the inverse one, as on the
  * boards: places in the list, whatever the echoes are. The order is the
  * edition's.
  */
 import type { ComponentChildren, VNode } from "preact";
+import { ECHOES_SHOWN } from "../../tokens/index.ts";
 import { Band } from "../Band/Band.tsx";
 import {
   type AdVariant,
@@ -31,8 +34,8 @@ export interface ClassifiedsProps {
   name: string;
   /** The rail's note, under the name. */
   note: string;
-  /** The link to the Echoes page. */
-  link: { href: string; text: string };
+  /** The link to the Echoes page; left out on the Echoes page itself. */
+  link?: { href: string; text: string };
   /** The bottle's accessible name. */
   bottle: string;
   /** The echoes that have one source so far, in the edition's order. */
@@ -43,6 +46,10 @@ export interface ClassifiedsProps {
   own: Pick<ClassifiedAdProps, "href" | "title" | "text">;
   /** The one sentence the section says when `echoes` is empty. */
   none: string;
+  /** Fold the boxes past `ECHOES_SHOWN.boxes`: the button while folded, and while open. */
+  more?: { showAll: string; showFewer: string };
+  /** Start unfolded (the catalog's `open` state); pages leave it out. */
+  open?: boolean;
   /** After the boxes: the front page's fixture note. */
   children?: ComponentChildren;
 }
@@ -90,10 +97,40 @@ function Bottle(props: { label: string }): VNode {
   );
 }
 
+/** The boxes, from place `from` in the whole list on, each in the form its place gives it. */
+function Boxes(props: {
+  echoes: readonly ClassifiedEcho[];
+  from: number;
+  seeks: ClassifiedsProps["seeks"];
+  children?: ComponentChildren;
+}): VNode {
+  return (
+    <ul class="Classifieds-list">
+      {props.echoes.map(({ id, href, source, title }, i) => {
+        const variant = variantAt(props.from + i);
+        return (
+          <li key={id} class="Classifieds-item">
+            <ClassifiedAd
+              href={href}
+              source={source}
+              title={title}
+              text={props.seeks[variant]}
+              variant={variant}
+            />
+          </li>
+        );
+      })}
+      {props.children}
+    </ul>
+  );
+}
+
 export function Classifieds(props: ClassifiedsProps): VNode {
-  if (props.echoes.length === 0) {
+  const { echoes, more, link } = props;
+  const linked = link === undefined ? {} : { link };
+  if (echoes.length === 0) {
     return (
-      <Band id="classifieds" name={props.name} link={props.link}>
+      <Band id="classifieds" name={props.name} {...linked}>
         <div class="Classifieds">
           <p class="Classifieds-none">{props.none}</p>
           {props.children}
@@ -101,34 +138,38 @@ export function Classifieds(props: ClassifiedsProps): VNode {
       </Band>
     );
   }
+  const folded = more !== undefined && echoes.length > ECHOES_SHOWN.boxes;
   return (
     <Band
       id="classifieds"
       name={props.name}
       note={props.note}
-      link={props.link}
+      {...linked}
       art={<Bottle label={props.bottle} />}
     >
       <div class="Classifieds">
-        <ul class="Classifieds-list">
-          {props.echoes.map(({ id, href, source, title }, place) => {
-            const variant = variantAt(place);
-            return (
-              <li key={id} class="Classifieds-item">
-                <ClassifiedAd
-                  href={href}
-                  source={source}
-                  title={title}
-                  text={props.seeks[variant]}
-                  variant={variant}
-                />
-              </li>
-            );
-          })}
+        <Boxes
+          echoes={folded ? echoes.slice(0, ECHOES_SHOWN.boxes) : echoes}
+          from={0}
+          seeks={props.seeks}
+        >
           <li class="Classifieds-item">
             <ClassifiedAd {...props.own} variant="own" />
           </li>
-        </ul>
+        </Boxes>
+        {folded ? (
+          <details class="Classifieds-more" open={props.open === true}>
+            <summary class="Button">
+              <span class="Classifieds-showAll">{more.showAll}</span>
+              <span class="Classifieds-showFewer">{more.showFewer}</span>
+            </summary>
+            <Boxes
+              echoes={echoes.slice(ECHOES_SHOWN.boxes)}
+              from={ECHOES_SHOWN.boxes}
+              seeks={props.seeks}
+            />
+          </details>
+        ) : null}
         {props.children}
       </div>
     </Band>

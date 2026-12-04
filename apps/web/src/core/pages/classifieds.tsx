@@ -21,7 +21,7 @@ import type { Translate } from "../strings/index.ts";
 import { localClock } from "./tide.tsx";
 import { stampDate } from "./verdicts.tsx";
 
-/** The Echoes page, at the masthead's path for it (`SECTIONS`); its route comes with #135. */
+/** The Echoes page (#135, `echoes.tsx`), at the masthead's path for it (`SECTIONS`). */
 export const ECHOES_PATH = "/echoes";
 
 /** The link's text: how many echoes the Echoes page lists. */

@@ -19,8 +19,8 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   search entry. In the saved file: "The ... edition. Sea state: ...", an
   ordered list of topics linking to `/topic/<slug>`, and the Classifieds
   boxes.
-- `get "/?set=fresh"`: the strip with "Sea state: flat.", "0 waves up" and
-  "first scan at 15:00"; "The sea is flat." and the next scan time.
+- `get "/?set=fresh"`: the strip with "Sea state: flat.", "No waves yet"
+  and "first scan at 15:00"; the empty state (`empty-states.md`, #137).
 - `get /zh/` on `busy`: the strip reads "2026年11月19日 星期四" and
   "第 323 期。海况：有浪。"; `/ja/`: "2026年11月19日（木）" and
   "第323号。海況：波あり。".
