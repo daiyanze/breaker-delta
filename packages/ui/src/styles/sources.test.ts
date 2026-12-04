@@ -23,7 +23,9 @@ describe("a source row", () => {
     expect(decl(rowCss, ".SourceRow")["flex-wrap"]).toBe("wrap");
     expect(decl(rowCss, ".SourceRow-source").flex).toBe("1 1 100%");
     expect(decl(rowCss, ".SourceRow-source", DESKTOP).flex).toBe("1 1 var(--sources-name-column)");
-    expect(decl(rowCss, ".SourceRow-count").flex).toBe("1 1 var(--sources-count-column)");
+    // On phones the bar's column does not grow, so a wrapped status leaves every bar one length.
+    expect(decl(rowCss, ".SourceRow-count").flex).toBe("0 1 var(--sources-count-column)");
+    expect(decl(rowCss, ".SourceRow-count", DESKTOP).flex).toBe("1 1 var(--sources-count-column)");
     expect(decl(rowCss, ".SourceRow-status", DESKTOP).flex).toBe(
       "0 0 var(--sources-status-column)",
     );

@@ -51,12 +51,20 @@
     overflow-wrap: anywhere;
   }
 
+  /*
+   * On phones the bar's column does not grow: a long problem status wraps
+   * to the next line, and the bar keeps the length of every other row's.
+   */
   .SourceRow-count {
     display: flex;
-    flex: 1 1 var(--sources-count-column);
+    flex: 0 1 var(--sources-count-column);
     align-items: center;
     gap: var(--space-3);
     min-width: 0;
+
+    @media (min-width: 960px) {
+      flex: 1 1 var(--sources-count-column);
+    }
   }
 
   .SourceRow-bar {
