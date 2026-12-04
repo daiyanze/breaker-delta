@@ -380,11 +380,13 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   the newsstand's sizes and its most papers, the newsstand cat's size,
   roof line, motion and times, the Earlier pile's and the
   drawer's sizes, motion and columns, the CJK weight in
-  place of italic and heading line), each with the text it comes from. No
+  place of italic and heading line, the share cards' sizes), each with the
+  text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and
   the ledger's row counts, the newsstand's papers, the cat's roof line, the
-  clippings' screen, the ripple's numbers and the share cards' (`SHARE_CARD`,
-  pixels of an image the pipeline draws, #129) are also CSS variables:
+  clippings' screen, the ripple's numbers and the share cards' (`SHARE_CARD`
+  and `SITE_CARD`, pixels of an image the pipeline draws, #129 and #154) are
+  also CSS variables:
   `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
