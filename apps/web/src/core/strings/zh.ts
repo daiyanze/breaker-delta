@@ -326,6 +326,8 @@ export const zh: Table = {
   "footer.subscribe": "每天一封邮件，带来新成的浪。",
   "footer.email": "you@example.com",
   "footer.submit": "订阅",
+  "footer.sending": "发送中…",
+  "footer.invalid": "这不是完整的邮箱地址。请检查 @ 后面的部分。",
   "footer.nav": "页脚",
   "footer.scoring": "浪高是怎么算的",
   "footer.scoring.short": "浪高怎么算",

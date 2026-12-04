@@ -1,0 +1,132 @@
+/*
+ * The subscribe form (#145, board 32; its resting look is #111's, moved
+ * here from `Footer.css` unchanged): the heading line over the field and
+ * the solid button, which wrap onto two rows when there is no room, and
+ * the message under them. The message's region is always in the page, so
+ * a screen reader hears it change; empty, it takes no room. An error is
+ * `red` words with the warning icon before them, and a `red` field with a
+ * line under it (`--subscribe-*`, `SUBSCRIBE` in `src/tokens/supplement.ts`).
+ * While sending, the field is read-only and the button greyed out. The
+ * `sent` answer is the label, the gull and the message, then a secondary
+ * button. The markup is `SubscribeForm.tsx` and `SubscribeForm.island.tsx`.
+ */
+@layer patterns {
+  .SubscribeForm {
+    min-width: 0;
+  }
+
+  .SubscribeForm-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .SubscribeForm-label {
+    flex-basis: 100%;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-3-size);
+    line-height: var(--type-headline-3-line);
+    font-weight: var(--type-headline-3-weight);
+    letter-spacing: var(--type-headline-3-tracking);
+  }
+
+  .SubscribeForm-field {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: var(--control-height);
+    padding-inline: var(--space-4);
+    border: var(--control-outline) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+
+    &[readonly] {
+      color: var(--ink-2);
+    }
+
+    &[aria-invalid="true"] {
+      border-color: var(--red);
+      box-shadow: inset 0 calc(-1 * var(--subscribe-invalid-rule)) 0 var(--red);
+    }
+  }
+
+  /* The solid button (Button README: ink ground, paper text, only for subscribing). */
+  .SubscribeForm-submit {
+    flex: none;
+    max-width: 100%;
+    min-height: var(--control-height);
+    padding-inline: var(--space-5);
+    border: var(--control-outline) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: var(--type-button-size);
+    line-height: var(--type-button-line);
+    font-weight: var(--type-button-weight);
+    cursor: pointer;
+
+    &:disabled {
+      border-color: var(--ink-2);
+      background: transparent;
+      color: var(--ink-2);
+      cursor: default;
+    }
+  }
+
+  .SubscribeForm-message {
+    margin: 0;
+
+    &:not(:empty) {
+      display: flex;
+      gap: var(--space-2);
+      margin-top: var(--space-3);
+    }
+
+    &[data-error] {
+      color: var(--red);
+      font-weight: var(--subscribe-message-weight);
+    }
+  }
+
+  /* The interface icon, on the first line of the message. */
+  .SubscribeForm-icon {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-top: calc((1lh - var(--icon-size)) / 2);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .SubscribeForm-resend {
+    margin-top: var(--space-3);
+  }
+
+  .SubscribeForm[data-state="sent"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .SubscribeForm-sent {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-width: 0;
+
+    & .Mascot {
+      flex: none;
+      inline-size: var(--subscribe-gull);
+    }
+  }
+
+  .SubscribeForm-sent-text {
+    min-width: 0;
+    margin: 0;
+  }
+}

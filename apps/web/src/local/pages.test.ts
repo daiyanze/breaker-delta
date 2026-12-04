@@ -200,8 +200,9 @@ describe("the footer", () => {
   test("the busy set sends email, so its footer has the form; fresh and quiet do not", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '</main><footer class="Footer"><div class="Footer-top"><form class="Footer-form" method="post" action="/subscribe">',
+      '</main><footer class="Footer"><div class="Footer-top"><bd-island name="SubscribeForm"',
     );
+    expect(busy).toContain('<form class="SubscribeForm-form" method="post" action="/subscribe">');
     expect(busy).toContain(">One email a day, with the new waves.</label>");
     for (const set of ["fresh", "quiet"] as const) {
       const html = await front(createFixtureReadQueries(set));

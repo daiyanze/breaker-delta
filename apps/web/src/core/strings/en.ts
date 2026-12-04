@@ -348,6 +348,8 @@ export const en = {
   "footer.subscribe": "One email a day, with the new waves.",
   "footer.email": "you@example.com",
   "footer.submit": "Subscribe",
+  "footer.sending": "Sending…",
+  "footer.invalid": "That is not a complete email address. Check the part after the @.",
   "footer.nav": "Footer",
   "footer.scoring": "How wave height is scored",
   "footer.scoring.short": "How it is scored",

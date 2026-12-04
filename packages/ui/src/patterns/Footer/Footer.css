@@ -37,47 +37,6 @@
     }
   }
 
-  .Footer-form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    min-width: 0;
-  }
-
-  .Footer-label {
-    flex-basis: 100%;
-    font-family: var(--font-display);
-    font-size: var(--type-headline-3-size);
-    line-height: var(--type-headline-3-line);
-    font-weight: var(--type-headline-3-weight);
-    letter-spacing: var(--type-headline-3-tracking);
-  }
-
-  .Footer-field {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: var(--control-height);
-    padding-inline: var(--space-4);
-    border: var(--control-outline) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--paper);
-  }
-
-  /* The solid button (Button README: ink ground, paper text, only for subscribing). */
-  .Footer-submit {
-    flex: none;
-    min-height: var(--control-height);
-    padding-inline: var(--space-5);
-    border: var(--control-outline) solid var(--ink);
-    border-radius: var(--radius-none);
-    background: var(--ink);
-    color: var(--paper);
-    font-size: var(--type-button-size);
-    line-height: var(--type-button-line);
-    font-weight: var(--type-button-weight);
-    cursor: pointer;
-  }
-
   .Footer-nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

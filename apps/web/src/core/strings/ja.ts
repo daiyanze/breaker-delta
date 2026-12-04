@@ -341,6 +341,8 @@ export const ja: Table = {
   "footer.subscribe": "新しい波を、毎日一通のメールで。",
   "footer.email": "you@example.com",
   "footer.submit": "購読する",
+  "footer.sending": "送信中…",
+  "footer.invalid": "メールアドレスが最後までありません。@ のあとを確かめてください。",
   "footer.nav": "フッター",
   "footer.scoring": "波の高さの決め方",
   "footer.scoring.short": "高さの決め方",
