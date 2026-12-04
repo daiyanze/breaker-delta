@@ -2,9 +2,12 @@ import { describe, expect, spyOn, test } from "bun:test";
 import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import type { ShareCardRequest, ShareCards } from "@bd/ports";
+import { SITE_CARDS, siteCardPath } from "../core/card-path.ts";
+import { siteCardOf } from "../core/pages/head.tsx";
+import { ROUTES } from "../core/routes.ts";
 import { createSite } from "../core/site.ts";
 
-// #129: a topic's share card as the site answers it. The drawing is the
+// #129 and #154: a share card as the site answers it. The drawing is the
 // pipeline's (`apps/pipeline/test/cards.test.ts`); here the port is a stand-in.
 
 const SLUG = "chipmaker-board-founder-ceo";
@@ -168,19 +171,158 @@ describe("the topic page", () => {
     }
   });
 
-  test("a topic with no card, and a site with no pipeline, name none", async () => {
+  test("a topic with no card shows the front page's, and offers none to save (#154)", async () => {
     const { get } = site();
     // The fixture set has no card for this one.
-    const without = await (await get("/topic/ai-lab-sued-over-agents")).text();
-    const bare = await (
-      await createSite(() => createFixtureReadQueries("busy")).fetch(
-        new Request(`https://news.example/topic/${SLUG}`),
-      )
-    ).text();
-    for (const html of [without, bare]) {
-      expect(html).toContain("TopicHeader-actions");
+    const html = await (await get("/zh/topic/ai-lab-sued-over-agents")).text();
+    expect(html).toContain("TopicHeader-actions");
+    expect(metas(html)[0]).toEqual(["og:image", "https://news.example/og/site/front/zh.png"]);
+    expect(save(html)).toBeUndefined();
+  });
+
+  test("a site with no pipeline names no image", async () => {
+    const bare = createSite(() => createFixtureReadQueries("busy"));
+    for (const path of [`/topic/${SLUG}`, "/", "/record", "/ja/"]) {
+      const html = await (await bare.fetch(new Request(`https://news.example${path}`))).text();
+      expect(html).toContain("</head>");
       expect(metas(html)).toEqual([]);
       expect(save(html)).toBeUndefined();
+    }
+  });
+});
+
+// #154: the site's own cards, and the preview image of every other page.
+describe("the site's own cards", () => {
+  const metas = (html: string) =>
+    [
+      ...html.matchAll(/<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)"\/?>/g),
+    ].map((m) => [m[1], m[2]]);
+
+  for (const lang of ["en", "zh", "ja"] as const) {
+    for (const card of SITE_CARDS) {
+      test(`${card}, ${lang}: asks the pipeline with the read contract's data and the front page`, async () => {
+        const { asked, get } = site();
+        const res = await get(siteCardPath(card, lang));
+        expect(res.status).toBe(200);
+        expect(res.headers.get("content-type")).toBe("image/png");
+        expect(res.headers.get("cache-control")).toBe("no-cache");
+        const data = await createFixtureReadQueries("busy").shareCard({ kind: "site", card, lang });
+        expect(data).not.toBeNull();
+        expect(asked as unknown[]).toEqual([
+          {
+            orientation: "landscape",
+            url: `https://news.example${lang === "en" ? "/" : `/${lang}/`}`,
+            siteName: "Breaker Delta",
+            data,
+          },
+        ]);
+      });
+    }
+  }
+
+  const missing = [
+    "/og/site/front/fr.png",
+    "/og/site/topic/en.png",
+    "/og/site/Front/en.png",
+    "/og/site/front/en.png/x",
+    "/og/site/front/en.jpg",
+    "/og/site/front/en-tall.png",
+    "/og/site/front.png",
+    "/og/site//en.png",
+    "/og/site/..%2Ffront/en.png",
+    "/zh/og/site/front/zh.png",
+  ];
+  for (const path of missing) {
+    test(`${path} is a 404 and asks the pipeline nothing`, async () => {
+      const { asked, get } = site();
+      expect((await get(path)).status).toBe(404);
+      expect(asked).toEqual([]);
+    });
+  }
+
+  test("a language the site does not have has none: the quiet set is English only", async () => {
+    const { asked, get } = site(createFixtureReadQueries("quiet"));
+    expect((await get("/og/site/front/zh.png")).status).toBe(404);
+    expect(asked).toEqual([]);
+    expect((await get("/og/site/front/en.png")).status).toBe(200);
+  });
+
+  test("a topic's data for a site card, or a site card's for a topic, is not passed on", async () => {
+    const q = createFixtureReadQueries("busy");
+    const topic = await q.shareCard({ kind: "topic", slug: SLUG, lang: "en" });
+    const swapped = site({ ...q, shareCard: async () => topic });
+    expect((await swapped.get("/og/site/about/en.png")).status).toBe(404);
+    expect(swapped.asked).toEqual([]);
+  });
+
+  test("with no pipeline to ask there are none", async () => {
+    const bare = createSite(() => createFixtureReadQueries("busy"));
+    const res = await bare.fetch(new Request("https://news.example/og/site/front/en.png"));
+    expect(res.status).toBe(404);
+  });
+
+  test("which card a page shows, by rule (board 47)", () => {
+    const cases: [string, string][] = [
+      ["/", "front"],
+      ["/edition/20261119T0500", "front"],
+      ["/topic/anything", "front"],
+      ["/changes", "front"],
+      ["/echoes", "front"],
+      ["/sources", "front"],
+      ["/sources/github-trending", "front"],
+      ["/search", "front"],
+      ["/record", "track_record"],
+      ["/about", "about"],
+      ["/privacy", "about"],
+      ["/terms", "about"],
+      ["/subscribe/confirmed", "about"],
+    ];
+    expect(cases.map(([path]) => [path, siteCardOf(path)])).toEqual(cases);
+  });
+
+  test("every page the routes serve names a preview image in its language, and it answers", async () => {
+    const values: Record<string, string> = { slug: SLUG, slot: "20261119T0500" };
+    const { get } = site();
+    for (const route of ROUTES) {
+      const path = route.pattern.pathname.replace(/:(\w+)/g, (_, name: string) => {
+        const value = values[name];
+        if (value === undefined) throw new Error(`no value for :${name}; add one here`);
+        return value;
+      });
+      for (const lang of ["en", "zh", "ja"] as const) {
+        const page = lang === "en" ? path : `/${lang}${path === "/" ? "/" : path}`;
+        const res = await get(page);
+        expect([page, res.status]).toEqual([page, 200]);
+        const [name, image] = metas(await res.text())[0] ?? [];
+        expect([page, name]).toEqual([page, "og:image"]);
+        const url = new URL(image ?? "");
+        expect(url.origin).toBe("https://news.example");
+        expect(url.pathname).toMatch(new RegExp(`/${lang}(-landscape)?\\.png$`));
+        expect([page, (await get(url.pathname)).status]).toEqual([page, 200]);
+      }
+    }
+  });
+
+  test("the front page, an edition and the track record show their own", async () => {
+    const { get } = site();
+    for (const [path, image] of [
+      ["/", "/og/site/front/en.png"],
+      ["/ja/", "/og/site/front/ja.png"],
+      ["/zh/edition/20261119T0500", "/og/site/front/zh.png"],
+      ["/record", "/og/site/track_record/en.png"],
+      ["/zh/record", "/og/site/track_record/zh.png"],
+    ] as const) {
+      const html = await (await get(path)).text();
+      expect([path, metas(html)]).toEqual([
+        path,
+        [
+          ["og:image", `https://news.example${image}`],
+          ["og:image:type", "image/png"],
+          ["og:image:width", "1200"],
+          ["og:image:height", "630"],
+          ["twitter:card", "summary_large_image"],
+        ],
+      ]);
     }
   });
 });
