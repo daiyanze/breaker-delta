@@ -31,6 +31,9 @@ import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
 import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
+import searchBox from "../patterns/SearchBox/SearchBox.css" with { type: "text" };
+import searchNone from "../patterns/SearchNone/SearchNone.css" with { type: "text" };
+import searchResults from "../patterns/SearchResults/SearchResults.css" with { type: "text" };
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
@@ -105,6 +108,9 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
   { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
+  { path: "patterns/SearchBox/SearchBox.css", layer: "patterns", text: searchBox },
+  { path: "patterns/SearchNone/SearchNone.css", layer: "patterns", text: searchNone },
+  { path: "patterns/SearchResults/SearchResults.css", layer: "patterns", text: searchResults },
   { path: "patterns/SourceTile/SourceTile.css", layer: "patterns", text: sourceTile },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/Stamp/Stamp.css", layer: "patterns", text: stamp },

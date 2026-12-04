@@ -470,7 +470,8 @@ export const RELATED = {
  *   `40px`, `line-height: 1`, `padding: 0 0 6px`).
  * - `queryBasis`: the box's starting width beside its button (`flex: 1 1
  *   320px`), also a result title's beside its number.
- * - `summaryPhone`: the sentence under the box on phones (`19px`).
+ * - `summaryPhone`, `measure`: the sentence under the box on phones
+ *   (`19px`), and its widest line (`max-width: 34em`).
  * - `wavePhone`, `echoPhone`: a wave's and an echo's title on phones (`22px`,
  *   `20px`).
  * - `number`, `numberLine`: a wave's height at a row's right (`44px`, `0.9`).
@@ -492,6 +493,7 @@ export const SEARCH = {
   queryPadding: "6px",
   queryBasis: "320px",
   summaryPhone: "19px",
+  measure: "34em",
   wavePhone: "22px",
   echoPhone: "20px",
   number: "44px",

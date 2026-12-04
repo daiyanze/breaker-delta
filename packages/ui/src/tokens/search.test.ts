@@ -37,7 +37,9 @@ describe("the search page's values", () => {
     ] as const) {
       expect(html).toContain(`font-size: ${wave}; line-height: 1.15; font-weight: 800`);
       expect(html).toContain(`font-size: ${echo}; line-height: 1.2; font-weight: 600`);
-      expect(html).toContain(`font-size: ${summary}; line-height: 1.5; color: var(--ink2)`);
+      expect(html).toContain(
+        `font-size: ${summary}; line-height: 1.5; color: var(--ink2); max-width: ${s.measure}`,
+      );
       expect(html).toContain(
         `font-size: ${s.number}; line-height: ${s.numberLine}; font-weight: 900`,
       );

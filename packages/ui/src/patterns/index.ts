@@ -76,6 +76,20 @@ export {
   RelatedWaves,
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
+export { SearchBox, type SearchBoxProps } from "./SearchBox/SearchBox.tsx";
+export { SearchNone, type SearchNoneProps } from "./SearchNone/SearchNone.tsx";
+export {
+  type MarkedText,
+  type MarkRange,
+  markedParts,
+  type SearchEchoRow,
+  SearchResults,
+  type SearchResultsProps,
+  type SearchRow,
+  type SearchSection,
+  type SearchSourceRow,
+  type SearchWaveRow,
+} from "./SearchResults/SearchResults.tsx";
 export {
   kindOf,
   SOURCE_KINDS,

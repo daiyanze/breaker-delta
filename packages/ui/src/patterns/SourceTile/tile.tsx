@@ -13,7 +13,7 @@
  * no browser's broken-image mark can show.
  */
 import type { SourceGroup } from "@bd/contracts";
-import type { Ref, VNode } from "preact";
+import type { ComponentChildren, Ref, VNode } from "preact";
 
 /** The generic icons, one per kind of source (README, "图标内容"). */
 export const SOURCE_KINDS = ["forum", "account", "press", "search", "mail", "code"] as const;
@@ -104,8 +104,14 @@ export interface FaviconState {
   onLoad: () => void;
 }
 
-/** The tile and the name. */
-export function Tile(props: SourceTileProps & { faviconState?: FaviconState }): VNode {
+/**
+ * The tile and the name. `marked` is the name with its matched words marked,
+ * in place of `name`'s plain text (the search page's rows, #142); only the
+ * plain component takes it, since an island's props are JSON.
+ */
+export function Tile(
+  props: SourceTileProps & { faviconState?: FaviconState; marked?: ComponentChildren },
+): VNode {
   const named =
     props.label === undefined
       ? { "aria-hidden": true as const }
@@ -128,7 +134,7 @@ export function Tile(props: SourceTileProps & { faviconState?: FaviconState }): 
         ) : null}
         <Glyph kind={props.kind} />
       </span>
-      <span class="SourceTile-name">{props.name}</span>
+      <span class="SourceTile-name">{props.marked ?? props.name}</span>
     </span>
   );
 }

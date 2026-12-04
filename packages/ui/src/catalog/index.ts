@@ -35,6 +35,9 @@ import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
+import searchBoxStates from "../patterns/SearchBox/SearchBox.states.tsx";
+import searchNoneStates from "../patterns/SearchNone/SearchNone.states.tsx";
+import searchResultsStates from "../patterns/SearchResults/SearchResults.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
 import stampStates from "../patterns/Stamp/Stamp.states.tsx";
 import ticketStubStates from "../patterns/TicketStub/TicketStub.states.tsx";
@@ -124,6 +127,9 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("PageHero", "patterns", pageHeroStates),
   entry("RecordHero", "patterns", recordHeroStates),
   entry("RelatedWaves", "patterns", relatedWavesStates),
+  entry("SearchBox", "patterns", searchBoxStates),
+  entry("SearchNone", "patterns", searchNoneStates),
+  entry("SearchResults", "patterns", searchResultsStates),
   entry("SourceTile", "patterns", sourceTileStates),
   entry("Footer", "patterns", footerStates),
   entry("Stamp", "patterns", stampStates),

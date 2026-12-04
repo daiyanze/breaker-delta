@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
+`ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -271,6 +271,22 @@ under no rule and fails `check-deps`.
   height as on the front page. Values: `RELATED` (`--related-*`). Classes
   `.RelatedWaves`, `-wave`, `-number`, `-new`, `-text`, `-title`, `-delta`.
   `SPEC.md` in its folder.
+- `SearchBox`, `SearchResults` and `SearchNone` (`patterns`, boards 26 to
+  28, #142): the search page. `SearchBox` is its header, a plain GET form
+  whose large box is the header itself, the label the page's `h1`, then the
+  sentence of counts (`role="status"`) and the `Filters`. `SearchResults`
+  is a `Band` per section (Waves, Echoes, Sources), rows that are links with
+  the matched words in `<mark>` (`markedParts`: the read contract's UTF-16
+  ranges, sorted, merged, and left out when they do not fit), an up wave's
+  height or a flat wave's dashed tag, an echo's or a source's tile
+  (`tile.tsx`'s `Tile`, whose `marked` takes the name with its marks).
+  `SearchNone` is the telescope, one sentence, a button and a link. Finished
+  text, no island. Values: `SEARCH` (`--search-*`). Classes `.SearchBox`,
+  `-form`, `-label`, `-field`, `-summary`; `.SearchResults`, `-list`,
+  `-item`, `-row` (`data-kind`), `-source`, `-text`, `-title`, `-flat`,
+  `-meta`, `-number`, `-new`, `-tag`, `-mark`, `-more`, `-empty`, `-after`;
+  `.SearchNone`, `-rail`, `-art`, `-sea`, `-far`, `-tube`, `-sun`, `-rim`,
+  `-body`, `-title`, `-text`, `-ways`, `-link`. `SPEC.md` in each folder.
 - `ThemeSwitch` (`primitives/ThemeSwitch`, an island): the masthead's
   square icon button (#105) that flips `<html data-theme>` and stores the
   choice. Props `toDark` and `toLight`, its name in each theme, as finished
@@ -374,7 +390,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   header's sizes and columns, the topic header's sizes, the life of a
   wave's sizes and motion, the summary's sizes and drop cap, the clippings'
   shadow offsets, turns, column, sample tile and screen, the related waves'
-  column, the illustration line width, the mascots' white, pink and
+  column, the search page's sizes, the illustration line width, the mascots' white, pink and
   widths, the track record's
   and its ledger's sizes and the rows it shows first, the small paper's and
   the newsstand's sizes and its most papers, the newsstand cat's size,
@@ -390,7 +406,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
   `--page-hero-*`, `--record-*`, `--ledger-*`, `--clippings-*`,
-  `--related-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
+  `--related-*`, `--search-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.
