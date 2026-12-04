@@ -1,7 +1,14 @@
 /** @jsxImportSource preact */
 import { describe, expect, test } from "bun:test";
 import { FONT_FILES } from "../tokens/index.ts";
-import { CLIENT, Document, renderDocument, THEME_KEY, THEME_SCRIPT } from "./index.ts";
+import {
+  CLIENT,
+  cjkFontsHref,
+  Document,
+  renderDocument,
+  THEME_KEY,
+  THEME_SCRIPT,
+} from "./index.ts";
 
 describe("Document and renderDocument", () => {
   test("a document starts with its doctype and holds the language and title", () => {
@@ -27,6 +34,25 @@ describe("Document and renderDocument", () => {
       expect(head).toContain(`href="${CLIENT.fonts}/${f.file}" as="font"`);
     }
     expect(head.indexOf(`href="${CLIENT.css}"`)).toBeLessThan(head.indexOf('name="robots"'));
+  });
+
+  test("a Chinese or Japanese page links its own font faces; an English page names no Noto file (issue 147)", () => {
+    const head = (lang: string) => {
+      const html = renderDocument(
+        <Document lang={lang} title="T">
+          {null}
+        </Document>,
+      );
+      return html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
+    };
+    expect(head("zh")).toContain(`<link rel="stylesheet" href="${cjkFontsHref("zh")}"/>`);
+    expect(head("ja")).toContain(`<link rel="stylesheet" href="${cjkFontsHref("ja")}"/>`);
+    expect(head("zh")).not.toContain("fonts-ja");
+    expect(head("ja")).not.toContain("fonts-zh");
+    expect(head("en")).not.toContain("fonts-");
+    expect(head("en")).not.toContain("noto");
+    // After the stylesheet, so the tokens' families come first.
+    expect(head("zh").indexOf(CLIENT.css)).toBeLessThan(head("zh").indexOf(cjkFontsHref("zh")));
   });
 
   test("a theme sets data-theme on <html>", () => {

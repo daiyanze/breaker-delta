@@ -15,21 +15,37 @@ const text = (path: string) => {
 const STATIC_IMPORT = /\bimport\s*(?:[{*"'`]|[\w$]+\s*(?:,|from))/;
 
 describe("buildClient (ADR 0020, section 11)", () => {
-  test("returns ui.css, the loader, one module per island and the shared chunks", async () => {
+  test("returns ui.css, the CJK pages' faces, the loader, one module per island and the shared chunks", async () => {
     const islands = await islandFiles();
     expect(islands.map((p) => basename(p))).toContain("ThemeSwitch.island.tsx");
     const want = islands.map((p) => basename(p).replace(/\.tsx$/, ".js"));
     const paths = files.map((f) => f.path);
-    expect(paths).toContain("ui.css");
-    expect(paths).toContain("loader.js");
-    for (const path of want) expect(paths).toContain(path);
-    const rest = paths.filter((p) => p !== "ui.css" && p !== "loader.js" && !want.includes(p));
+    const fixed = ["ui.css", "fonts-zh.css", "fonts-ja.css", "loader.js"];
+    for (const path of [...fixed, ...want]) expect(paths).toContain(path);
+    const rest = paths.filter((p) => !fixed.includes(p) && !want.includes(p));
     for (const path of rest) expect(path).toMatch(/^chunk-[a-z0-9]+\.js$/);
     for (const f of files) {
       expect(f.type).toBe(
         f.path.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8",
       );
     }
+  });
+
+  test("each CJK language's sheet has its own two Noto families' faces and no other (issue 147)", () => {
+    const cases = [
+      ["fonts-zh.css", ["Noto Sans SC", "Noto Serif SC"], "JP"],
+      ["fonts-ja.css", ["Noto Sans JP", "Noto Serif JP"], "SC"],
+    ] as const;
+    for (const [path, own, other] of cases) {
+      const sheet = text(path);
+      const families = new Set([...sheet.matchAll(/font-family:"([^"]+)"/g)].map((m) => m[1]));
+      expect([...families].sort()).toEqual([...own]);
+      expect(sheet).not.toContain(other);
+      expect(sheet.match(/@font-face/g)?.length).toBe(
+        sheet.match(/font-display:optional/g)?.length,
+      );
+    }
+    expect(text("ui.css")).not.toContain("/fonts/noto/");
   });
 
   test("an island's name is its file name, so the loader finds its module", async () => {

@@ -1,6 +1,7 @@
 /**
  * `@bd/ui/build` (ADR 0020, section 11): the files the browser loads from
- * `/client/`: `ui.css`, the loader, one module per `*.island.tsx` and their
+ * `/client/`: `ui.css`, the Chinese and Japanese pages' font faces
+ * (`fonts-zh.css`, `fonts-ja.css`, #147), the loader, one module per `*.island.tsx` and their
  * shared chunks (Preact). The only area of `@bd/ui` that may use a Bun API.
  *
  * - Local, from source: the site's local adapter calls `buildClient()` at
@@ -14,7 +15,8 @@
  * chunk names do not change with where it is run from.
  */
 import { basename, join } from "node:path";
-import { uiCss } from "../styles/index.ts";
+import { cjkFontsCss, uiCss } from "../styles/index.ts";
+import { CJK_LANGUAGES } from "../tokens/index.ts";
 
 export interface ClientFile {
   /** Under `/client/`: "ui.css", "loader.js", "ThemeSwitch.island.js", "chunk-ab12.js". */
@@ -101,6 +103,11 @@ function renameChunks(texts: Map<string, string>): Map<string, string> {
 export async function buildClient(): Promise<readonly ClientFile[]> {
   return [
     { path: "ui.css", type: "text/css; charset=utf-8", body: new TextEncoder().encode(uiCss()) },
+    ...CJK_LANGUAGES.map((lang) => ({
+      path: `fonts-${lang}.css`,
+      type: "text/css; charset=utf-8" as const,
+      body: new TextEncoder().encode(cjkFontsCss(lang)),
+    })),
     ...(await scripts()),
   ];
 }

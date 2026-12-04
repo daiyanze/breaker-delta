@@ -50,7 +50,13 @@ import filters from "../primitives/Filters/Filters.css" with { type: "text" };
 import notice from "../primitives/Notice/Notice.css" with { type: "text" };
 import searchEntry from "../primitives/SearchEntry/SearchEntry.css" with { type: "text" };
 import themeSwitch from "../primitives/ThemeSwitch/ThemeSwitch.css" with { type: "text" };
-import { fontFaceCss, tokensCss, typeClassesCss } from "../tokens/index.ts";
+import {
+  type CjkLanguage,
+  cjkFontFaceCss,
+  fontFaceCss,
+  tokensCss,
+  typeClassesCss,
+} from "../tokens/index.ts";
 import base from "./base.css" with { type: "text" };
 import { papersCss } from "./papers.ts";
 
@@ -143,4 +149,13 @@ export function uiCss(): string {
     `@layer patterns {\n${papersCss()}\n}`,
     "",
   ].join("\n");
+}
+
+/**
+ * A Chinese or Japanese page's own stylesheet (#147): the faces of its
+ * language's two Noto families, and nothing else. Only those pages link it
+ * (`Document`), so no other page names a Noto file.
+ */
+export function cjkFontsCss(lang: CjkLanguage): string {
+  return `${cjkFontFaceCss(FONTS, lang)}\n`;
 }
