@@ -689,7 +689,7 @@ describe("supplement: values the design states only in prose", () => {
     const perRow = Math.floor((r.marksWidth + r.markGap) / (r.mark + r.markGap));
     expect(Math.ceil(31 / perRow)).toBe(r.markRows);
     // The agent's own values keep the parts apart.
-    expect(f.numberWidth).toBe(f.listLeft - l.side - f.rowGap);
+    expect<number>(f.numberWidth).toBe(f.listLeft - l.side - f.rowGap);
     expect(f.listBottom).toBeLessThan(361);
     expect(f.listTop + 3 * f.headline * f.headlineLine + 2 * f.listGap).toBeLessThan(f.listBottom);
   });
