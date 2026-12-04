@@ -16,18 +16,18 @@ export default states(SearchNone, {
     ...EN,
     title:
       "Nothing on the horizon for “Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft”.",
-    primary: { href: "/", text: "See the 1,204 waves up now" },
-    secondary: { href: "/echoes", text: "Browse today’s 31,415 echoes" },
+    primary: { href: "/", text: "See the 1204 waves up now" },
+    secondary: { href: "/echoes", text: "Browse today’s 31415 echoes" },
   },
   zh: {
     title: "“量子烤面包机”在海平线上毫无踪影。",
-    text: "最近 14 天没有浪、回声或来源提到它。回声标题按原文搜索，所以一个词或公司名通常比一句话好用。",
+    text: "最近 14 天没有浪、回波或来源提到它。回波标题按原文搜索，所以一个词或公司名通常比一句话好用。",
     primary: { href: "/zh/", text: "查看此刻的 16 个浪" },
-    secondary: { href: "/zh/echoes", text: "浏览今天的 214 条回声" },
+    secondary: { href: "/zh/echoes", text: "浏览今天的 214 条回波" },
   },
   ja: {
     title: "「量子トースター」は水平線のどこにも見えません。",
-    text: "直近 14 日の波・エコー・情報源のどれにも出てきません。エコーの見出しは公開されたままの言葉で検索するので、文より一語や会社名のほうが見つかりやすくなります。",
+    text: "直近 14 日の波・エコー・ソースのどれにも出てきません。エコーの見出しは公開されたままの言葉で検索するので、文より一語や会社名のほうが見つかりやすくなります。",
     primary: { href: "/ja/", text: "いま立っている 16 の波を見る" },
     secondary: { href: "/ja/echoes", text: "今日のエコー 214 件を見る" },
   },

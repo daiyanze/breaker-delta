@@ -33,7 +33,7 @@ export default states(SearchBox, {
     ...EN,
     query: "Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft",
     summary:
-      "1,204 waves, 31,415 echoes and 12 sources mention “Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft”. Echo headlines are searched exactly as their sources published them.",
+      "1204 waves, 31415 echoes and 12 sources mention “Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft”. Echo headlines are searched exactly as their sources published them.",
     filters: filters("x", [1204, 31415, 12]),
   },
   zh: {
@@ -41,31 +41,31 @@ export default states(SearchBox, {
     label: "搜索标题、摘要和来源名称",
     query: "芯片厂商",
     button: "搜索",
-    summary: "3 个浪、31 条回声和 1 个来源提到“芯片厂商”。回声标题按来源发布时的原文搜索。",
+    summary: "3 个浪、31 条回波和 1 个来源提到“芯片厂商”。回波标题按来源发布时的原文搜索。",
     filters: {
       label: "筛选",
       items: [
         { href: "/zh/search?q=x", label: "全部", current: true },
         { href: "/zh/search?q=x&in=waves", label: "浪，3", current: false },
-        { href: "/zh/search?q=x&in=echoes", label: "回声，31", current: false },
+        { href: "/zh/search?q=x&in=echoes", label: "回波，31", current: false },
         { href: "/zh/search?q=x&in=sources", label: "来源，1", current: false },
       ],
     },
   },
   ja: {
     action: "/ja/search",
-    label: "見出し・要約・情報源名を検索",
+    label: "見出し・要約・ソース名を検索",
     query: "半導体メーカー",
     button: "検索",
     summary:
-      "「半導体メーカー」を含むのは波 3、エコー 31、情報源 1。エコーの見出しは情報源が公開したままの言葉で検索します。",
+      "「半導体メーカー」を含むのは波 3 件、エコー 31 件、ソース 1 件。エコーの見出しはソースが公開したままの言葉で検索します。",
     filters: {
       label: "絞り込み",
       items: [
         { href: "/ja/search?q=x", label: "すべて", current: true },
         { href: "/ja/search?q=x&in=waves", label: "波、3", current: false },
         { href: "/ja/search?q=x&in=echoes", label: "エコー、31", current: false },
-        { href: "/ja/search?q=x&in=sources", label: "情報源、1", current: false },
+        { href: "/ja/search?q=x&in=sources", label: "ソース、1", current: false },
       ],
     },
   },
