@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
+`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -107,10 +107,13 @@ under no rule and fails `check-deps`.
   `data-variant`. `Classifieds` (`patterns/Classifieds`, boards 01 and 02)
   is the front page's section of them in a `Band` with the bottle and the
   link to the Echoes page, at most two columns on phones and three on
-  desktop; with no echo it is one sentence and the link. Values the type
+  desktop; with no echo it is one sentence and the link. The Echoes page
+  (#135) passes no link and `more`, which folds the boxes past
+  `ECHOES_SHOWN.boxes` (11) into a `<details>`. Values the type
   scale lacks are `CLASSIFIED` in the supplement (`--classified-*`). Classes
   `.ClassifiedAd`, `-title`, `-text`; `.Classifieds`, `-none`, `-list`,
-  `-item`, `-bottle`; in the drawing `-line`, `-far`, `-float`, `-glass`,
+  `-item`, `-more`, `-showAll`, `-showFewer`, `-bottle`; in the drawing
+  `-line`, `-far`, `-float`, `-glass`,
   `-paper`, `-writing`, `-seal`, `-shine`, `-cork`, `-near`, `-ripple`.
 - `DateStrip` (`patterns/DateStrip`, boards 01 and 02, #109): the row
   above the masthead: a tear-off calendar, the date with the issue number
@@ -343,6 +346,16 @@ under no rule and fails `check-deps`.
   `-call`, `-criterion`, `-topic`, `-evidence`, `-dates`, `-empty`,
   `-more`, `-showAll`, `-showFewer`; `.WriterScores`, `-list`, `-row`,
   `-text`, `-bar`, `-track`, `-rate`, `-empty`. `SPEC.md` in each folder.
+- `WaveEchoes` (`patterns/WaveEchoes`, boards 13 and 14, #135): the Echoes
+  page's "Already in a wave", in a `Band`: one row per echo, the row a link
+  to the wave's topic page, with the source tile (drawn as in a
+  `ClassifiedAd`), name and time, the source's own title, the wave it is
+  part of and its height. Three lines on phones. With `more`, the rows past
+  `ECHOES_SHOWN.rows` (4) are in a `<details>` whose summary is a
+  `.Button`. Finished text, no island. Values: `ECHOES` (`--echoes-*`).
+  Classes `.WaveEchoes`, `-empty`, `-list`, `-item`, `-row`, `-source`,
+  `-time`, `-title`, `-wave`, `-part`, `-height`, `-more`, `-showAll`,
+  `-showFewer`. `SPEC.md` in its folder.
 
 ## `@bd/ui/styles` and `@bd/ui/build`
 
@@ -395,20 +408,21 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   column, the empty state's measure, the illustration line width, the mascots' white, pink and
   widths, the track record's
   and its ledger's sizes and the rows it shows first, a change row's tag
-  and columns, the small paper's and
+  and columns, the Echoes page's
+  rows' sizes and how many boxes and rows it shows first, the small paper's and
   the newsstand's sizes and its most papers, the newsstand cat's size,
   roof line, motion and times, the Earlier pile's and the
   drawer's sizes, motion and columns, the CJK weight in
   place of italic and heading line), each with the text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and
-  the ledger's row counts, the newsstand's papers, the cat's roof line, the
+  the ledger's row counts, the Echoes page's counts, the newsstand's papers, the cat's roof line, the
   clippings' screen, the ripple's numbers and the share cards' (`SHARE_CARD`,
   pixels of an image the pipeline draws, #129) are also CSS variables:
   `--phone-*`, `--control-*`, `--focus-*`, `--icon-*`, `--source-tile-*`,
   `--echo-stack-*`, `--headline-*`, `--footer-*`, `--index-*`,
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
-  `--page-hero-*`, `--record-*`, `--ledger-*`, `--change-row-*`, `--clippings-*`,
+  `--page-hero-*`, `--record-*`, `--ledger-*`, `--change-row-*`, `--echoes-*`, `--clippings-*`,
   `--related-*`, `--empty-state-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for

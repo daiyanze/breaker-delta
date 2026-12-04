@@ -71,6 +71,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "ThemeSwitch",
       "TideTable-link",
       "TopicHeader-home",
+      "WaveEchoes-row",
       "WhatHappened-toggle",
     ]);
     expect(controlHeights(uiCss(), classes)).toEqual([]);

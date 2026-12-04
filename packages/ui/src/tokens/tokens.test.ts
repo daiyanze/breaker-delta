@@ -10,6 +10,8 @@ import {
   CONTROL,
   colorOf,
   ECHO_STACK,
+  ECHOES,
+  ECHOES_SHOWN,
   EDITION_PAPER,
   EMPTY_STATE,
   FOCUS,
@@ -381,6 +383,43 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(LEDGER)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--ledger-${kebab}:${v};`);
+    }
+  });
+
+  test("the Echoes page's values are the ones boards 13 and 14 draw", async () => {
+    const read = (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    const e = ECHOES;
+    const desktop = await read("Echoes2");
+    const phone = await read("Echoes2Mobile");
+    for (const line of [
+      `<span style="flex: 0 0 ${e.source}; display: flex; gap: 10px;`,
+      `<span class="fr" style="flex: 1 1 ${e.title}; min-width: 0; font-size: 24px;`,
+      `<span style="flex: 0 0 ${e.wave}; display: flex; gap: 12px;`,
+      `<span class="fr" style="font-size: ${e.height}; font-weight: 900">196</span>`,
+    ]) {
+      expect({ line, found: desktop.includes(line) }).toEqual({ line, found: true });
+    }
+    // On desktop the title is `clip-headline`, which the boards' 24px is.
+    expect(TYPE_STYLES["clip-headline"].fontSize).toBe("24px");
+    expect(phone).toContain(
+      `<span class="fr" style="flex: 1 1 ${e.title}; min-width: 0; font-size: ${e.phoneTitle}; line-height: 1.2; font-weight: 600">`,
+    );
+    expect(phone).toContain(`<span class="fr" style="font-size: ${e.height}; font-weight: 900">`);
+    for (const board of [desktop, phone]) {
+      // The echoes' boxes, not the site's own dashed one, then the rows.
+      const boxes = board.match(
+        /<a class="(plain )?ad" href="#"(?! style="border-style: dashed")/g,
+      );
+      expect(boxes).toHaveLength(ECHOES_SHOWN.boxes);
+      expect(board.match(/<a class="plain crow"/g)).toHaveLength(ECHOES_SHOWN.rows);
+    }
+  });
+
+  test("the Echoes page's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(ECHOES)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--echoes-${kebab}:${v};`);
     }
   });
 

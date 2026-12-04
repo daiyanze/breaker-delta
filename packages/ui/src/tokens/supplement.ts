@@ -578,6 +578,35 @@ export const LEDGER = {
 export const LEDGER_ROWS = 6;
 
 /**
+ * The Echoes page's rows of echoes already in a wave (#135), as boards 13
+ * (`Echoes2`) and 14 (`Echoes2Mobile`) draw them; the type scale has no
+ * style for a row's height number, and the design system names no width.
+ * `tokens.test.ts` checks that the boards still say so.
+ *
+ * - `source`, `title`, `wave`: a row's three parts on desktop (`flex: 0 0
+ *   230px`, `1 1 280px`, `0 0 250px`); they wrap, as on board 14, when the
+ *   row is narrower.
+ * - `phoneTitle`: the title on board 14 (20px); on desktop it is
+ *   `clip-headline`, the boards' 24px.
+ * - `height`: the wave's height at the row's end (26px, weight 900, the
+ *   `wave-number` weight).
+ */
+export const ECHOES = {
+  source: "230px",
+  title: "280px",
+  wave: "250px",
+  phoneTitle: "20px",
+  height: "26px",
+} as const;
+
+/**
+ * How many of each list the Echoes page shows before its "Show N more"
+ * button (#135): boards 13 and 14 each draw eleven boxes, the site's own ad
+ * besides, and four rows. `tokens.test.ts` counts them.
+ */
+export const ECHOES_SHOWN = { boxes: 11, rows: 4 } as const;
+
+/**
  * A row of the Changes page (#134): `design/system/components/ChangeRow/`,
  * whose preview draws the tag `.kd{… border:2px solid var(--ink); …
  * padding:1px 10px …}` (`tagBorder`, `tagPadding`), the Withdrawn tag

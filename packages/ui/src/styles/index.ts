@@ -43,6 +43,7 @@ import topicHeader from "../patterns/TopicHeader/TopicHeader.css" with { type: "
 import verdictMark from "../patterns/VerdictMark/VerdictMark.css" with { type: "text" };
 import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type: "text" };
 import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
+import waveEchoes from "../patterns/WaveEchoes/WaveEchoes.css" with { type: "text" };
 import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
 import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
@@ -121,6 +122,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/VerdictMark/VerdictMark.css", layer: "patterns", text: verdictMark },
   { path: "patterns/VerdictMarks/VerdictMarks.css", layer: "patterns", text: verdictMarks },
   { path: "patterns/VerdictSteps/VerdictSteps.css", layer: "patterns", text: verdictSteps },
+  { path: "patterns/WaveEchoes/WaveEchoes.css", layer: "patterns", text: waveEchoes },
   { path: "patterns/WaveField/WaveField.css", layer: "patterns", text: waveField },
   { path: "patterns/WaveLife/WaveLife.css", layer: "patterns", text: waveLife },
   { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
