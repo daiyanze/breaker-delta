@@ -34,6 +34,21 @@ describe("masthead", () => {
     expect(html).not.toContain("style=");
   });
 
+  test("the Chinese and Japanese names sit beside the wordmark in the same link, the Japanese with its reading (issue 147)", () => {
+    const zh = body(<Masthead {...state("zh")} />);
+    expect(zh).toContain(
+      '<span class="Masthead-name">Breaker Delta</span><span class="Masthead-local">浪尖</span></a>',
+    );
+    const ja = body(<Masthead {...state("ja")} />);
+    expect(ja).toContain(
+      '<span class="Masthead-name">Breaker Delta</span><span class="Masthead-local"><ruby>波頭<rt>なみがしら</rt></ruby></span></a>',
+    );
+    // English has none: the wordmark is the name, and it is never translated.
+    expect(body(<Masthead {...state("default")} />)).not.toContain("Masthead-local");
+    expect(state("zh").name).toBe("Breaker Delta");
+    expect(state("ja").name).toBe("Breaker Delta");
+  });
+
   test("on the front page the wordmark is the page's heading", () => {
     const html = body(<Masthead {...state("default")} heading />);
     expect(html).toContain('<h1 class="Masthead-title"><a class="Masthead-home" href="/">');

@@ -192,6 +192,18 @@ describe("every page has the masthead", () => {
     const ja = masthead(await front(createFixtureReadQueries("busy"), "ja"));
     expect(ja).toContain('<a class="Masthead-link" href="/ja/changes">変更</a>');
   });
+
+  // #147: the wordmark is never translated; the site's own name in the page's language is beside it.
+  test("the Chinese and Japanese pages add the site's name in their language beside the wordmark", async () => {
+    const busy = createFixtureReadQueries("busy");
+    expect(masthead(await front(busy, "zh"))).toContain(
+      '<span class="Masthead-name">Breaker Delta</span><span class="Masthead-local">浪尖</span></a>',
+    );
+    expect(masthead(await front(busy, "ja"))).toContain(
+      '<span class="Masthead-name">Breaker Delta</span><span class="Masthead-local"><ruby>波頭<rt>なみがしら</rt></ruby></span></a>',
+    );
+    expect(masthead(await front(busy, "en"))).not.toContain("Masthead-local");
+  });
 });
 
 // #111: every page ends with the footer, in the page's language. The form

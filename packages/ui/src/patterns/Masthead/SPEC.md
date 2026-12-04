@@ -44,6 +44,14 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
 - `name`: the wordmark, the value of the `siteName` setting: "Breaker Delta"
   by default, at most 60 characters. It is not translated. A name too long
   for one line takes as many as it needs.
+- `localName`: the site's name in the page's language beside the
+  wordmark, in the same link (#147, board 35): `{ text: "浪尖" }` on Chinese
+  pages, `{ text: "波頭", reading: "なみがしら" }` on Japanese ones, where the
+  reading is set above it as ruby. At `--cjk-name-size` (0.45em) of the
+  wordmark, at its foot; the reading at `label` size (the 13px minimum,
+  where the board draws 11px) and weight 500. Where it does not fit beside
+  the wordmark (the Japanese one on a 390px phone, its reading being wider
+  than the name) it goes to the next line whole. English pages leave it out.
 - `links`: each section's `href`, its `label` in the page's language, and
   `current` on the page's own one.
 - `navLabel`: the navigation's accessible name ("Main"), in the page's
@@ -66,13 +74,14 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   width are in the shots.
 - `name`: a name of 60 characters, the setting's maximum, so its wrapping is
   in the shots.
-- `zh`, `ja`: board 35's navigation in each language.
+- `zh`, `ja`: board 35's navigation in each language, with the site's
+  name in that language beside the wordmark.
 
 ## Do not
 
 - Put two mastheads on one page: the mark's clip has one id.
-- Translate the wordmark: the Chinese and Japanese names beside it belong
-  to #147, not to a page.
+- Translate the wordmark: the Chinese and Japanese names go beside it, in
+  `localName`.
 - Move the wave or the boat with script, or keep them moving under reduced
   motion.
 - Restyle it per page, or use it on the desk, which has its own top bar.
