@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
+`ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `TideTable` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -123,6 +123,13 @@ under no rule and fails `check-deps`.
   Values: `EDITION_PAPER` (`--edition-paper-*`). Classes `.EditionPaper`,
   `-sheet`, `-time`, `-bar` (`data-bar`, `data-formed`), `-up`. `SPEC.md`
   in its folder.
+- `EmptyState` (`patterns/EmptyState`, boards 17 to 19, #137): one paragraph
+  where a page has nothing to show yet: an italic title (`section`), a
+  sentence in `ink-2` and at most one button (the props take one action),
+  under a thin rule, at most `--empty-state-measure` wide (`EMPTY_STATE`).
+  The front page's first run, a run with no wave and a stopped site; the
+  list pages can use it the same way. Classes `.EmptyState`, `-title`,
+  `-text`. `SPEC.md` in its folder.
 - `Headline` (`patterns/Headline`, boards 01 and 02, #119): the front
   page's three tiers of headlines, the lead (red kicker, headline, echo
   stack, height, a trend line that draws itself once) and ranks 2 and 3,
@@ -374,7 +381,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   header's sizes and columns, the topic header's sizes, the life of a
   wave's sizes and motion, the summary's sizes and drop cap, the clippings'
   shadow offsets, turns, column, sample tile and screen, the related waves'
-  column, the illustration line width, the mascots' white, pink and
+  column, the empty state's measure, the illustration line width, the mascots' white, pink and
   widths, the track record's
   and its ledger's sizes and the rows it shows first, the small paper's and
   the newsstand's sizes and its most papers, the newsstand cat's size,
@@ -390,7 +397,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
   `--page-hero-*`, `--record-*`, `--ledger-*`, `--clippings-*`,
-  `--related-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
+  `--related-*`, `--empty-state-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

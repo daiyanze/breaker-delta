@@ -16,6 +16,7 @@ import {
   CONTROL,
   ECHO_STACK,
   EDITION_PAPER,
+  EMPTY_STATE,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -67,6 +68,7 @@ export {
   CONTROL,
   ECHO_STACK,
   EDITION_PAPER,
+  EMPTY_STATE,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -219,6 +221,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(EMPTY_STATE)) {
+    out.push(decl(`empty-state-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(EDITION_PAPER)) {
     out.push(decl(`edition-paper-${kebab(name)}`, v));
   }
