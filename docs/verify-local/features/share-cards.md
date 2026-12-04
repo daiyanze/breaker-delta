@@ -25,7 +25,8 @@ and, below 960 wide, has "Save image" under Copy link and Get the JSON.
   a merged topic's (`chipmaker-founder-ousted`): 404, and nothing is stored.
 - The `<head>` of `/zh/topic/chipmaker-board-founder-ceo` has `og:image`
   ending in `/zh-landscape.png`. `/topic/ai-lab-sued-over-agents` has no
-  card in the fixtures: no `og:image` and no Save image.
+  card in the fixtures: no Save image, and its `og:image` is the front
+  page's card (`site-cards.md`).
 - Started without `--fixtures`, the site has no query layer and every path
   under `/og/` is a 404.
 
