@@ -403,7 +403,7 @@ describe("the source tile", () => {
     expect(own(".SourceTile-tile")["block-size"]).toBe("var(--source-tile-box)");
   });
 
-  test("56px with a 34px icon and rounder corners in a group page's heading, in its type (#136)", () => {
+  test("56px with a 34px icon and rounder corners in a group page's heading, in its type (issue 136)", () => {
     expect(own('.SourceTile[data-size="large"]')).toEqual({
       "--source-tile-box": "var(--source-tile-large-size)",
       "--source-tile-glyph": "var(--source-tile-large-icon)",

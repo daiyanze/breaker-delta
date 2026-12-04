@@ -35,6 +35,11 @@ import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
+import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
+import sourceEchoesStates from "../patterns/SourceEchoes/SourceEchoes.states.tsx";
+import sourceHeaderStates from "../patterns/SourceHeader/SourceHeader.states.tsx";
+import sourceListStates from "../patterns/SourceList/SourceList.states.tsx";
+import sourceRowStates from "../patterns/SourceRow/SourceRow.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
 import stampStates from "../patterns/Stamp/Stamp.states.tsx";
 import ticketStubStates from "../patterns/TicketStub/TicketStub.states.tsx";
@@ -125,6 +130,11 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("RecordHero", "patterns", recordHeroStates),
   entry("RelatedWaves", "patterns", relatedWavesStates),
   entry("SourceTile", "patterns", sourceTileStates),
+  entry("SourceRow", "patterns", sourceRowStates),
+  entry("SourceList", "patterns", sourceListStates),
+  entry("SourceHeader", "patterns", sourceHeaderStates),
+  entry("ScanHistory", "patterns", scanHistoryStates),
+  entry("SourceEchoes", "patterns", sourceEchoesStates),
   entry("Footer", "patterns", footerStates),
   entry("Stamp", "patterns", stampStates),
   entry("TicketStub", "patterns", ticketStubStates),

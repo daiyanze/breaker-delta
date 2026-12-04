@@ -217,6 +217,28 @@ under no rule and fails `check-deps`.
   without it the tile is `aria-hidden`), `size` (`small` in the
   classifieds). Classes `.SourceTile`, `-tile`, `-favicon`, `-glyph`,
   `-name`. `SPEC.md` in its folder.
+  Its `large` size (56px) is a group page's heading (#136).
+- `SourceRow` and `SourceList` (`patterns`, boards 15 and 16, #136): a
+  source group on the sources page, its tile and name (a link to its page),
+  the line under the name, its 14-day echoes as a bar with the number
+  beside it, and its status in words, `red` for a problem; and one of the
+  page's two groups in a `Band`, each bar against the longest in its list.
+  On phones the bar goes under the name. Values: `SOURCES`
+  (`--sources-*`). Classes `.SourceRow`, `-source`, `-link`,
+  `-description`, `-count`, `-bar`, `-track`, `-value`, `-number`,
+  `-status`; `.SourceList`, `-item`. `SPEC.md` in each folder.
+- `SourceHeader`, `ScanHistory` and `SourceEchoes` (`patterns`, boards 22
+  and 23, #136): a source group's page. The breadcrumb, the large tile and
+  name as the `h1`, the sentence and the figures with the status; the last
+  scans as a strip of cells (reported, late, missed by shape and colour)
+  with a legend and the counts; the day's echoes, each a row linking to
+  the original. The waves the group took part in are `RelatedWaves` with
+  a note and no link. Classes `.SourceHeader`, `-crumbs`, `-home`, `-here`,
+  `-head`, `-title`, `-text`, `-figures`, `-figure`, `-value`, `-label`;
+  `.ScanHistory`, `-strip`, `-reported`, `-late`, `-missed`, `-cross`,
+  `-legend`, `-item`, `-key`, `-summary`, `-empty`; `.SourceEchoes`,
+  `-list`, `-item`, `-row`, `-time`, `-title`, `-note`, `-empty`. `SPEC.md`
+  in each folder.
 - `Footer` (`patterns/Footer`, boards 01 and 02, #111): the footer every
   public page ends with: the subscribe form (left out with no `subscribe`
   prop, when the site sends no email), the links, the lighthouse drawing
@@ -379,7 +401,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   and its ledger's sizes and the rows it shows first, the small paper's and
   the newsstand's sizes and its most papers, the newsstand cat's size,
   roof line, motion and times, the Earlier pile's and the
-  drawer's sizes, motion and columns, the CJK weight in
+  drawer's sizes, motion and columns, the sources pages' bar, columns and figures, the CJK weight in
   place of italic and heading line), each with the text it comes from. No
   other file holds a design value. All but the breakpoint, the index's and
   the ledger's row counts, the newsstand's papers, the cat's roof line, the
@@ -390,7 +412,7 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   `--tide-*`, `--classified-*`, `--topic-*`, `--life-*`, `--summary-*`,
   `--masthead-*`, `--mascot-*`,
   `--page-hero-*`, `--record-*`, `--ledger-*`, `--clippings-*`,
-  `--related-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
+  `--related-*`, `--edition-paper-*`, `--newsstand-*`, `--newsstand-cat-*`, `--back-issues-*`, `--sources-*`, `--ripple-cycle`, `--illustration-stroke`, `--cjk-*`.
 - `contrast.test.ts` computes the WCAG 2.2 contrast of every text and
   background pair the design uses, in both themes: 4.5:1 for text, 3:1 for
   a control's outline. A new colour token fails it until it is placed.

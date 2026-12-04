@@ -41,7 +41,7 @@ describe("source tile markup", () => {
     expect(html).not.toContain("role=");
   });
 
-  test("the large tile says so, for its CSS (#136)", () => {
+  test("the large tile says so, for its CSS (issue 136)", () => {
     const html = body(<SourceTile name="Official blogs" fill="solid" kind="press" size="large" />);
     expect(html).toStartWith('<span class="SourceTile" data-size="large">');
   });

@@ -33,10 +33,6 @@
 
       gap: var(--space-5);
       font-weight: inherit;
-
-      & .SourceTile-tile {
-        border-radius: var(--source-tile-large-radius);
-      }
     }
   }
 
@@ -59,6 +55,10 @@
       color: var(--paper);
       forced-color-adjust: none;
     }
+  }
+
+  .SourceTile[data-size="large"] .SourceTile-tile {
+    border-radius: var(--source-tile-large-radius);
   }
 
   .SourceTile-glyph {
