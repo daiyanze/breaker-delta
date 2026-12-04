@@ -34,7 +34,7 @@ describe("every page uses the band", () => {
           "",
         )
         .replace(
-          /^<main class="page">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="Band"[\s\S]*?<\/section>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -52,8 +52,9 @@ describe("every page uses the band", () => {
     expect(busy).toContain('<h2 id="band-classifieds" class="Band-name">Classifieds</h2>');
     expect(busy).toContain("edition. Sea state");
     expect(busy).toContain("16 waves up");
-    expect(fresh).toContain('<h2 id="band-front" class="Band-name">The sea is flat.</h2>');
-    expect(fresh).toContain("Nothing has been scanned yet. Next scan: ");
+    // Before the first scan the page's content is the empty state (#137).
+    expect(fresh).toContain('<h2 class="EmptyState-title">No waves yet.</h2>');
+    expect(fresh).not.toContain('class="Band"');
   });
 
   test("the front page holds the theme switch island; the placeholder holds no island, issues 272 and 105", async () => {
@@ -119,7 +120,8 @@ describe("the date strip", () => {
     expect(when(html)).toContain('datetime="2026-11-19"');
     expect(when(html)).toContain(">2026年11月19日 星期四</time>");
     expect(when(html)).toContain("第 323 期。海况：无浪。");
-    expect(when(html)).toContain(">0 个浪<");
+    // Words, not a 0 (#137).
+    expect(when(html)).toContain(">还没有浪<");
     expect(when(html)).toContain(
       '<span class="DateStrip-note">15:00 首次扫描</span><span class="DateStrip-short">15:00 首次扫描</span>',
     );

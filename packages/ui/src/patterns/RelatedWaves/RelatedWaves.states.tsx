@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
-import { RelatedWaves, type RelatedWavesProps } from "./RelatedWaves.tsx";
+import { type RelatedWave, RelatedWaves, type RelatedWavesProps } from "./RelatedWaves.tsx";
 
 const en = (text: string) => ({ lang: "en", text });
 
@@ -61,6 +61,21 @@ export default states(RelatedWaves, {
         ),
       })),
       ...EN.waves.slice(0, 2).map((w) => ({ ...w, href: `${w.href}-2` })),
+    ],
+  },
+  // A source group's page (#136, board 22): the waves it took part in, a
+  // note, no link, and its place among each wave's sources in the line.
+  source: {
+    id: "waves",
+    name: "Waves it took part in",
+    note: "This week, with where it came in among each wave's sources.",
+    waves: [
+      { ...(EN.waves[0] as RelatedWave), delta: "It was the first source, Nov 19." },
+      {
+        ...(EN.waves[2] as RelatedWave),
+        fading: false,
+        delta: "It joined as source 2, Nov 17.",
+      },
     ],
   },
   zh: {

@@ -19,7 +19,7 @@
  *   々 (CLDR's main characters for Japanese) the ones `noto-serif-sc-900`
  *   lacks or draws in another shape. A kanji with the same outline in both
  *   is kept once.
- * - the others: the fixed words of a card, and digits.
+ * - the others: the fixed words of a card, and digits (with a percent sign).
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -132,7 +132,8 @@ async function build(tools: Tools): Promise<Record<CardFont, Buffer>> {
     (c) => has(jpFont, c) && (!inChinese.has(c) || outline(scFont, c) !== outline(jpFont, c)),
   );
   console.log(`Chinese ${chinese.length}, Japanese ${japanese.length} characters`);
-  const digits = "0123456789";
+  // The digits of a wave height, and the track record card's rate (#154).
+  const digits = "0123456789%";
   const opsz = SHARE_CARD.landscape.headline;
   // The weights the files hold, under the names the tokens and boards give them.
   const { editionWeight, countsWeight } = SHARE_CARD;

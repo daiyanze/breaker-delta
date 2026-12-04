@@ -1,4 +1,4 @@
-/** Where a topic's share cards are on the site (#129). */
+/** Where the share cards are on the site: a topic's (#129) and the site's own (#154). */
 import type { Language } from "@bd/contracts";
 import type { CardOrientation } from "@bd/ports";
 
@@ -11,3 +11,9 @@ export const CARD_SIZE = {
 /** A card names its language itself, so its path has no language prefix. */
 export const cardPath = (slug: string, lang: Language, orientation: CardOrientation) =>
   `/og/topic/${slug}/${lang}-${orientation}.png`;
+
+/** The site's own cards (#154, board 47): one of each per language, landscape only. */
+export const SITE_CARDS = ["front", "track_record", "about"] as const;
+export type SiteCardName = (typeof SITE_CARDS)[number];
+
+export const siteCardPath = (card: SiteCardName, lang: Language) => `/og/site/${card}/${lang}.png`;

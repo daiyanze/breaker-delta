@@ -10,12 +10,15 @@
  */
 import {
   BACK_ISSUES,
+  CHANGE_ROW,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
   CONTROL,
   ECHO_STACK,
+  ECHOES,
   EDITION_PAPER,
+  EMPTY_STATE,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -37,6 +40,7 @@ import {
   RELATED,
   RIPPLE,
   SOURCE_TILE,
+  SOURCES,
   STAMP,
   STUB,
   SUBSCRIBE,
@@ -62,13 +66,17 @@ import {
 export { FONT_FILES, type FontFile, fontFaceCss } from "./fonts.ts";
 export {
   BACK_ISSUES,
+  CHANGE_ROW,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
   CLIPPINGS_SCREEN,
   CONTROL,
   ECHO_STACK,
+  ECHOES,
+  ECHOES_SHOWN,
   EDITION_PAPER,
+  EMPTY_STATE,
   FOCUS,
   FOOTER,
   HEADLINE,
@@ -93,7 +101,9 @@ export {
   RELATED,
   RIPPLE,
   SHARE_CARD,
+  SITE_CARD,
   SOURCE_TILE,
+  SOURCES,
   STAMP,
   STUB,
   SUBSCRIBE,
@@ -205,6 +215,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(SOURCE_TILE)) {
     out.push(decl(`source-tile-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(SOURCES)) out.push(decl(`sources-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(STAMP)) out.push(decl(`stamp-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(STUB)) out.push(decl(`stub-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MARK)) out.push(decl(`mark-${kebab(name)}`, v));
@@ -225,8 +236,14 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(ECHOES)) out.push(decl(`echoes-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(CHANGE_ROW))
+    out.push(decl(`change-row-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(EMPTY_STATE)) {
+    out.push(decl(`empty-state-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(EDITION_PAPER)) {
     out.push(decl(`edition-paper-${kebab(name)}`, v));
   }

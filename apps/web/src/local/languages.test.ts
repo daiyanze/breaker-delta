@@ -69,8 +69,8 @@ async function everyPage() {
     const meta = await createFixtureReadQueries(set).siteMeta();
     for (const lang of meta.languages) {
       const prefix = lang === meta.defaultLanguage ? "/" : `/${lang}/`;
-      // The front page, and the track record page (#130).
-      for (const page of ["", "record"]) {
+      // The front page, the track record page (#130) and the Echoes page (#135).
+      for (const page of ["", "record", "echoes"]) {
         out.push({ path: `${prefix}${page}?set=${set}`, lang, ...meta });
       }
     }
@@ -134,8 +134,8 @@ describe("switching language lands on the same page in the other language", () =
         followed += 1;
       }
     }
-    // busy and fresh: two pages in three languages, three links each.
-    expect(followed).toBe(36);
+    // busy and fresh: three pages in three languages, three links each.
+    expect(followed).toBe(54);
   });
 
   test("links on a page stay in its language", async () => {

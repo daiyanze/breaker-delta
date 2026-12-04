@@ -64,6 +64,45 @@ const EN: Omit<ClassifiedsProps, "echoes"> = {
   none: "No echo is waiting for a second source.",
 };
 
+/** Board 13's other boxes, after the six of board 01: fourteen in all, three past the fold. */
+const box = (
+  id: string,
+  name: string,
+  kind: ClassifiedsProps["echoes"][number]["source"]["kind"],
+  text: string,
+): ClassifiedsProps["echoes"][number] => ({
+  id,
+  href: `https://source.example/item/${id}`,
+  source: { name, kind },
+  title: { text, lang: "en" },
+});
+
+const MORE_ECHOES: ClassifiedsProps["echoes"] = [
+  ...ECHOES,
+  box("e41007", "GitHub trending, 10:52", "code", "A spreadsheet engine written in 900 lines"),
+  box("e41008", "Lab blogs, 10:15", "press", "What we learned from a year of agent evaluations"),
+  box("e41009", "Hacker News, 09:38", "forum", "Ask HN: who still self-hosts their email?"),
+  box("e41010", "Tech press, 08:00", "press", "Chip export rules, explained in five charts"),
+  box("e41011", "Lobsters hottest, 07:44", "forum", "A keyboard firmware that learns your typos"),
+  box("e41012", "DEV Community, 07:10", "forum", "Writing a scheduler in a weekend"),
+  box("e41013", "GitHub trending, 06:30", "code", "A tiny static site generator, again"),
+  box("e41014", "News search, 05:58", "search", "A port reopens after a storm"),
+];
+
+/** The Echoes page's section (board 13): no link, other lines, the fold. */
+const { link: _, ...UNLINKED } = EN;
+const ECHOES_PAGE: Omit<ClassifiedsProps, "echoes" | "link"> = {
+  ...UNLINKED,
+  note: "171 of today’s echoes are not in a wave yet, each seeking another source.",
+  seeks: {
+    plain: "Seeks another source.",
+    sun: "Wanted: another source.",
+    inverse: "Wanted: anyone else who saw this.",
+  },
+  none: "No echo is waiting for another source.",
+  more: { showAll: "Show 3 more", showFewer: "Show fewer" },
+};
+
 export default states(Classifieds, {
   default: { ...EN, echoes: ECHOES },
   one: { ...EN, echoes: ECHOES.slice(0, 1) },
@@ -120,4 +159,6 @@ export default states(Classifieds, {
     none: "いま二つ目の情報源を待っているエコーはありません。",
     echoes: ECHOES,
   },
+  echoes: { ...ECHOES_PAGE, echoes: MORE_ECHOES },
+  open: { ...ECHOES_PAGE, echoes: MORE_ECHOES, open: true },
 });

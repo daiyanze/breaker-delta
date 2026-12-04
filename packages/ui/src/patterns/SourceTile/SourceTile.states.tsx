@@ -39,6 +39,7 @@ export default states(SourceTile, {
     label: STARTED,
   },
   small: { name: "Hacker News, 13:42", fill: "outline", kind: "forum", size: "small" },
+  large: { name: "Official blogs", fill: "solid", kind: "press", label: STARTED, size: "large" },
   long: {
     name: "Official blogs of the model labs, research groups and their engineering teams",
     fill: "outline",

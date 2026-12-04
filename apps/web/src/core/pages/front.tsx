@@ -14,12 +14,21 @@
  * right?" (#123, `verdicts.tsx`) and the classifieds (#124,
  * `classifieds.tsx`; boards 01 and 02).
  *
+ * With nothing to show (#137, boards 17 to 19), the page says so with the
+ * `EmptyState`: before the first scan (with the sunrise of boards 17 and
+ * 18), when the site has stopped, and in place of the front band for an
+ * edition with no wave. On a calm day the
+ * "Quiet seas" band stands where the tide table was left out. Board 19
+ * draws the fading notices' sunset under it too; the EmptyState README
+ * forbids drawing it twice, so the band has none.
+ *
  * The same page at `/edition/<slot>` shows that run's edition instead of the
  * latest one; a slot with no edition is a 404.
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
 import {
   Band,
+  EmptyState,
   echoStackLayers,
   FadingNotices,
   type FadingNoticesProps,
@@ -40,9 +49,9 @@ import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { editionDay, editionPath, newsstand } from "./newsstand.tsx";
-import { pageStrip } from "./strip.tsx";
+import { clockOf, localTime, pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
-import { verdictsBand } from "./verdicts.tsx";
+import { stampDate, TRACK_RECORD_PATH, verdictsBand } from "./verdicts.tsx";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
 export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
@@ -267,6 +276,58 @@ function index(tiers: Tiers): VNode {
   );
 }
 
+/** An instant's local clock time in the site's time zone: "15:00". */
+const clock = (instant: string, meta: Pick<SiteMeta, "timeZone">) =>
+  clockOf(localTime(new Date(instant), meta.timeZone));
+
+/**
+ * The front page without an edition (#137, boards 17 and 18): before the
+ * first scan, what is missing, when the first scan runs (`nextRunAt`) and
+ * the sources to look at meanwhile; after a run, the site has stopped for
+ * longer than it keeps editions (#330), so it says when the last scan was
+ * (`lastRunAt`) and points to the track record, which still reads. Never a
+ * first scan to come once one has run.
+ */
+function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
+  if (meta.lastRunAt === null) {
+    return (
+      <EmptyState
+        title={t("empty.title")}
+        text={t("empty.first", { time: clock(meta.nextRunAt, meta) })}
+        action={{ href: pathIn("/sources", lang, meta), label: t("empty.sources") }}
+        sunrise={t("empty.sunrise")}
+      />
+    );
+  }
+  return (
+    <EmptyState
+      title={t("stopped.title")}
+      text={t("stopped.text", {
+        date: stampDate(meta.lastRunAt, lang, meta.timeZone),
+        time: clock(meta.lastRunAt, meta),
+      })}
+      action={{ href: pathIn(TRACK_RECORD_PATH, lang, meta), label: t("verdicts.link") }}
+    />
+  );
+}
+
+/**
+ * "Quiet seas" (#137, board 19): on a calm day with a wave or two up, the
+ * tide table is left out (`tideMinWaves`), and this band says so in its
+ * place, so the page has no gap and no silent omission. Null on any other
+ * day, and when the tide table shows.
+ */
+function quietBand(edition: Edition, meta: SiteMeta, t: Translate): VNode | null {
+  const count = edition.ranking.length;
+  if (count === 0 || edition.seaState !== "calm") return null;
+  const min = meta.tideMinWaves;
+  return (
+    <Band id="quiet" name={t("quiet.name")}>
+      <p>{count === 1 ? t("quiet.one", { min }) : t("quiet.other", { count, min })}</p>
+    </Band>
+  );
+}
+
 /** The front page of the run in the path, or of the latest one. */
 export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const { slot } = ctx.params;
@@ -315,30 +376,34 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           label: edition.label,
           day: editionDay(edition.startsAt, meta.timeZone, t),
         })} · ${meta.siteName}`;
+  const tide =
+    edition === null
+      ? null
+      : tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang));
   const bands =
     edition === null ? (
-      <Band id="front" name={t("front.flat.name")}>
-        <p>{t("front.flat.text", { next: meta.nextRunAt })}</p>
-        {fixtureNote(t)}
-      </Band>
+      noEdition(meta, ctx.lang, t)
     ) : (
       <>
-        <Band
-          id="front"
-          name={t("front.name")}
-          aside={edition.ranking.length === 0 ? undefined : index(tiers(edition))}
-        >
-          <p>
-            {t("front.edition", {
-              label: edition.label,
-              sea: t(`sea.${edition.seaState}`),
-              waves: edition.waveCount,
-              formed: edition.formedToday,
-            })}
-          </p>
-          {headlines(tiers(edition))}
-        </Band>
-        {tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang))}
+        {edition.ranking.length === 0 ? (
+          <EmptyState
+            title={t("empty.title")}
+            text={t("empty.none", { label: edition.label, time: clock(meta.nextRunAt, meta) })}
+          />
+        ) : (
+          <Band id="front" name={t("front.name")} aside={index(tiers(edition))}>
+            <p>
+              {t("front.edition", {
+                label: edition.label,
+                sea: t(`sea.${edition.seaState}`),
+                waves: edition.waveCount,
+                formed: edition.formedToday,
+              })}
+            </p>
+            {headlines(tiers(edition))}
+          </Band>
+        )}
+        {tide ?? quietBand(edition, meta, t)}
         <FadingNotices {...fadingNotices(edition.ebb, meta, ctx.lang, t)} />
         {verdicts}
         {classifieds}
