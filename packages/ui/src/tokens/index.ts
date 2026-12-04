@@ -15,6 +15,7 @@ import {
   CLIPPINGS,
   CONTROL,
   ECHO_STACK,
+  ECHOES,
   EDITION_PAPER,
   FOCUS,
   FOOTER,
@@ -66,6 +67,8 @@ export {
   CLIPPINGS_SCREEN,
   CONTROL,
   ECHO_STACK,
+  ECHOES,
+  ECHOES_SHOWN,
   EDITION_PAPER,
   FOCUS,
   FOOTER,
@@ -217,6 +220,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(ECHOES)) out.push(decl(`echoes-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(EDITION_PAPER)) {
