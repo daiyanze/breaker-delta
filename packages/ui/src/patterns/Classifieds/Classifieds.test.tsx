@@ -86,7 +86,7 @@ describe("the classifieds", () => {
   });
 });
 
-describe("on the Echoes page (#135)", () => {
+describe("on the Echoes page, issue 135", () => {
   test("no link: the band has no data-link and ends with its body", () => {
     const out = html(<Classifieds {...state("echoes")} />);
     expect(out).toStartWith('<section class="Band" aria-labelledby="band-classifieds"><div');
