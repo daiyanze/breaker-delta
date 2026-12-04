@@ -60,6 +60,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "IndexRow",
       "LanguageMenu-button",
       "LanguageMenu-link",
+      "MailAnswer-home",
       "Masthead-button",
       "Masthead-home",
       "Masthead-item",

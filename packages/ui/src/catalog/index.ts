@@ -27,6 +27,7 @@ import indexStates from "../patterns/Index/Index.states.tsx";
 import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
 import ledgerStates from "../patterns/Ledger/Ledger.states.tsx";
+import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
 import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
@@ -128,6 +129,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("SourceTile", "patterns", sourceTileStates),
   entry("Footer", "patterns", footerStates),
   entry("SubscribeForm", "patterns", subscribeFormStates),
+  entry("MailAnswer", "patterns", mailAnswerStates),
   entry("Stamp", "patterns", stampStates),
   entry("TicketStub", "patterns", ticketStubStates),
   entry("TicketStubs", "patterns", ticketStubsStates),
