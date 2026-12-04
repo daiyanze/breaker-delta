@@ -57,7 +57,10 @@
     }
   }
 
+  /* The time stays whole beside a long name, which wraps instead. */
   .WaveEchoes-time {
+    flex: none;
+    white-space: nowrap;
     color: var(--ink-2);
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
@@ -77,22 +80,25 @@
     }
   }
 
+  /* The height keeps its place at the end; a long wave name wraps beside it. */
   .WaveEchoes-wave {
     flex: 0 0 100%;
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
     justify-content: flex-start;
     gap: var(--space-3);
     min-width: 0;
 
+    /* It grows, so on a line of its own the height still ends the row. */
     @media (min-width: 960px) {
-      flex-basis: var(--echoes-wave);
+      flex: 1 0 var(--echoes-wave);
       justify-content: flex-end;
+      text-align: end;
     }
   }
 
   .WaveEchoes-part {
+    flex: 0 1 auto;
     min-width: 0;
     color: var(--ink-2);
     font-size: var(--type-small-size);
@@ -100,6 +106,7 @@
   }
 
   .WaveEchoes-height {
+    flex: none;
     font-family: var(--font-display);
     font-size: var(--echoes-height);
     font-weight: var(--type-wave-number-weight);
