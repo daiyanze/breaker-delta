@@ -35,6 +35,7 @@ import {
   RELATED,
   RIPPLE,
   SHARE_CARD,
+  SITE_CARD,
   SOURCE_TILE,
   STAMP,
   STUB,
@@ -651,6 +652,46 @@ describe("supplement: values the design states only in prose", () => {
     expect(t.headlineBottom).toBeLessThan(t.numberTop);
     expect(2 * t.side + t.numberWidth + t.countsBeside + t.countsWidth).toBe(t.width);
     expect<number[]>([l.headlineWhole, t.headlineWhole]).toEqual([l.headline / 2, t.headline / 2]);
+  });
+
+  test("the site cards' values are board 47's", async () => {
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/SiteCards2.dc.html`,
+    ).text();
+    const { landscape: l, numberTracking, wordmarkTracking } = SHARE_CARD;
+    const { front: f, record: r, about: a, icon, iconGap, label } = SITE_CARD;
+    for (const text of [
+      `left: ${l.side}px; right: ${l.side}px; top: ${l.headerTop}px; display: flex; align-items: center; gap: ${iconGap}px; padding-bottom: ${l.headerPadding}px; border-bottom: ${l.headerRule}px solid var(--ink)`,
+      `style="width: ${icon}px; height: ${icon}px; display: block; flex: none"`,
+      `font-size: ${l.wordmark}px; font-weight: 900; letter-spacing: ${wordmarkTracking}em; line-height: 1; margin-right: auto">Breaker Delta`,
+      `font-size: ${label}px; font-weight: ${SHARE_CARD.editionWeight}">The 14:00 edition, Nov 19`,
+      `font-size: ${label}px; font-weight: ${SHARE_CARD.editionWeight}">Track record`,
+      `left: ${l.side}px; top: ${f.numberTop}px; display: flex; flex-direction: column; gap: ${f.numberGap}px`,
+      `font-size: ${f.number}px; font-weight: 900; line-height: ${f.numberLine}; letter-spacing: ${numberTracking}em">16`,
+      `font-size: ${f.label}px; font-weight: 800">waves up`,
+      `margin-top: ${f.badgeTop}px; background: var(--sun); color: var(--onsun); padding: ${f.badgePaddingY}px ${f.badgePaddingX}px; font-size: ${f.badge}px; font-weight: ${SHARE_CARD.countsWeight}; transform: rotate(${f.badgeTurn}deg)">5 new today`,
+      `left: ${f.listLeft}px; right: ${l.side}px; top: ${f.listTop}px; display: flex; flex-direction: column; gap: ${f.listGap}px`,
+      `display: flex; gap: ${f.rowGap}px; align-items: baseline"><span class="fr" style="flex: 0 0 ${f.heightColumn}px; font-size: ${f.height}px; font-weight: 900; line-height: ${f.heightLine}; color: var(--red)">196`,
+      `font-size: ${f.headline}px; font-weight: 700; line-height: ${f.headlineLine}">Chipmaker`,
+      `left: ${l.side}px; right: ${l.side}px; top: ${r.top}px; display: flex; flex-direction: column; gap: ${r.gap}px`,
+      `font-size: ${r.kicker}px; font-style: italic; color: var(--red)">Were we right?`,
+      `display: flex; align-items: flex-end; gap: ${r.scoreGap}px"><span class="fr" style="font-size: ${r.score}px; font-weight: 900; line-height: ${r.scoreLine}; letter-spacing: ${numberTracking}em">21`,
+      `font-size: ${r.held}px; font-weight: 800; line-height: ${r.heldLine}; padding-bottom: ${r.heldPadding}px">of 31`,
+      `display: flex; gap: ${r.markGap}px; flex-wrap: wrap; max-width: ${r.marksWidth}px"><svg width="${r.mark}" height="${r.mark}"`,
+      `font-size: ${r.none}px; font-weight: 900; line-height: ${r.noneLine}; letter-spacing: ${r.noneTracking}em">No verdicts yet.`,
+      `left: ${l.side}px; right: ${l.side}px; top: ${a.top}px; display: flex; flex-direction: column; gap: ${a.gap}px`,
+      `font-size: ${a.title}px; font-weight: 900; line-height: ${a.titleLine}; letter-spacing: ${a.titleTracking}em">News, measured`,
+      `font-size: ${a.pitch}px; font-weight: ${SHARE_CARD.editionWeight}; max-width: ${a.pitchWidth}px; line-height: ${a.pitchLine}">One source`,
+    ]) {
+      expect(board).toContain(text);
+    }
+    // The board's 31 marks take two rows.
+    const perRow = Math.floor((r.marksWidth + r.markGap) / (r.mark + r.markGap));
+    expect(Math.ceil(31 / perRow)).toBe(r.markRows);
+    // The agent's own values keep the parts apart.
+    expect(f.numberWidth).toBe(f.listLeft - l.side - f.rowGap);
+    expect(f.listBottom).toBeLessThan(361);
+    expect(f.listTop + 3 * f.headline * f.headlineLine + 2 * f.listGap).toBeLessThan(f.listBottom);
   });
 
   test("the topic header's values are boards 03 and 04's", async () => {

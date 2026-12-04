@@ -883,3 +883,86 @@ export const SHARE_CARD = {
   countsWeight: 700,
   quiet: 3,
 } as const;
+
+/**
+ * The site's own share cards (#154, board 47 `SiteCards2.dc.html`): front
+ * page, track record and About, 1200x630 each, in pixels of the image. The
+ * paper, the band and the header's rule are the topic card's
+ * (`SHARE_CARD.landscape`); these are what board 47 adds. No type style's
+ * usage names a card's text, so sizes, lines and tracking are the board's.
+ * `tokens.test.ts` checks them against it.
+ *
+ * Weights: the board sets "waves up" and the score's words at 800 and the
+ * front page's headlines at 700. The cards' display files hold weight 900
+ * only (`apps/pipeline/src/cards/fonts.ts`): a Chinese or Japanese file of
+ * another weight would add about 2 MB to a Worker that is near its budget
+ * (ADR 0022). So every display text on a site card is 900.
+ *
+ * Not on the board (agent's proposals, #154):
+ * - `numberWidth`: the widest the front page's count gets before it
+ *   shrinks: up to the list, less its row gap.
+ * - `listBottom`: the lowest the front page's list reaches, just above the
+ *   lighthouse's roof (at 361 in the image). A headline takes two lines
+ *   while the rows below it still fit at one; past that it is cut.
+ * - `scoreWidth`: the widest the track record's score gets before it
+ *   shrinks: "100%" at the board's size.
+ * - `markRows`: the track record's marks take two rows at most, as the
+ *   board's 31 do; with more calls the newest are shown.
+ */
+export const SITE_CARD = {
+  icon: 40,
+  iconGap: 14,
+  label: 20,
+  front: {
+    numberTop: 122,
+    numberGap: 4,
+    number: 150,
+    numberLine: 0.82,
+    numberWidth: 256,
+    label: 34,
+    badge: 22,
+    badgeTop: 8,
+    badgePaddingY: 2,
+    badgePaddingX: 12,
+    badgeTurn: -2,
+    listLeft: 330,
+    listTop: 132,
+    listGap: 16,
+    listBottom: 360,
+    rowGap: 18,
+    height: 44,
+    heightLine: 1,
+    heightColumn: 84,
+    headline: 30,
+    headlineLine: 1.15,
+  },
+  record: {
+    top: 124,
+    gap: 14,
+    kicker: 26,
+    score: 150,
+    scoreLine: 0.8,
+    scoreWidth: 360,
+    scoreGap: 24,
+    held: 40,
+    heldLine: 1.1,
+    heldPadding: 6,
+    mark: 28,
+    markGap: 6,
+    marksWidth: 760,
+    markRows: 2,
+    none: 76,
+    noneLine: 0.98,
+    noneTracking: -0.03,
+  },
+  about: {
+    top: 130,
+    gap: 18,
+    title: 92,
+    titleLine: 0.95,
+    titleTracking: -0.035,
+    pitch: 28,
+    pitchLine: 1.3,
+    pitchWidth: 820,
+  },
+} as const;
