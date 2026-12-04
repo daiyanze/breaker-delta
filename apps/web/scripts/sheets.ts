@@ -30,18 +30,49 @@ export const sheetKey = (s: Sheet): string => `${s.component}.${s.theme}.${s.lan
  * asks `:lang()`, or a fallback font is picked by it). They are taken in
  * every language; the others, the same in each, in English. The nightly run
  * (`--languages`) takes those too and fails when one differs from English:
- * the component then belongs here.
+ * the component then belongs here. Since #147 a Chinese or Japanese page has
+ * type rules and fonts of its own (body size and line, the Noto families), so
+ * almost every component is here; the ones left out looked the same in every
+ * language in a `--languages` run on #147's branch.
  */
 export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
+  "BackIssues",
+  "Band",
+  "Button",
+  "ClassifiedAd",
+  "Classifieds",
+  "Clipping",
+  "Clippings",
+  "CopyLink",
+  "DateStrip",
   "FadingNotices",
+  "Filters",
+  "Footer",
+  "Headline",
+  "Index",
+  "IndexRow",
+  "LanguageMenu",
+  "Ledger",
+  "Masthead",
   "Newsstand",
+  "NextEdition",
   "Notice",
   "PageHero",
   "RecordHero",
+  "RelatedWaves",
+  "SearchEntry",
+  "SourceTile",
+  "Stamp",
+  "TicketStub",
+  "TicketStubs",
   "TideTable",
   "TopicHeader",
+  "VerdictMarks",
+  "VerdictSteps",
   "WaveField",
   "WaveLife",
+  "WhatHappened",
+  "WriterScores",
 ]);
 
 /** The language whose pictures stand for the others'. */
