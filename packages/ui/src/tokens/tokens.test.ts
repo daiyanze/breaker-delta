@@ -22,6 +22,7 @@ import {
   LEDGER,
   LEDGER_ROWS,
   LIFE,
+  MAIL_ANSWER,
   MARK,
   MASCOT_COLORS,
   MASCOT_WIDTH,
@@ -38,6 +39,7 @@ import {
   SOURCE_TILE,
   STAMP,
   STUB,
+  SUBSCRIBE,
   SUMMARY,
   size,
   TIDE,
@@ -399,6 +401,38 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries({ ...MASCOT_COLORS, ...MASCOT_WIDTH })) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--mascot-${kebab}:${v};`);
+    }
+  });
+
+  test("the subscribe form's and the mail answer's values are the ones boards 30 to 32 draw", async () => {
+    const boards = `${import.meta.dir}/../../../../design/boards`;
+    const forms = await Bun.file(`${boards}/Forms2.dc.html`).text();
+    expect(forms).toContain(`aria-label="The white seabird flying" style="width: ${SUBSCRIBE.gull};`);
+    expect(forms).toContain(`box-shadow: inset 0 -${SUBSCRIBE.invalidRule} 0 var(--red)`);
+    expect(forms).toContain(`color: var(--red); font-weight: ${SUBSCRIBE.messageWeight}`);
+    const desktop = await Bun.file(`${boards}/Unsub2.dc.html`).text();
+    const phone = await Bun.file(`${boards}/Unsub2Mobile.dc.html`).text();
+    expect(desktop).toContain(`aria-label="The white seabird flying" style="width: ${MAIL_ANSWER.art};`);
+    expect(phone).toContain(
+      `aria-label="The white seabird flying" style="width: ${MAIL_ANSWER.artPhone};`,
+    );
+    for (const board of [desktop, phone]) {
+      expect(board).toContain(
+        `font-size: ${MAIL_ANSWER.lead}; max-width: ${MAIL_ANSWER.measure}">reader@example.com`,
+      );
+    }
+    // The title is the page header's, drawn at the same sizes.
+    expect(desktop).toContain(
+      `font-size: clamp(${PAGE_HERO.titleMin}, ${PAGE_HERO.titleFluid}, ${PAGE_HERO.titleMax}); line-height: ${PAGE_HERO.titleLine}; font-weight: ${PAGE_HERO.titleWeight}; letter-spacing: ${PAGE_HERO.titleTracking}">You are unsubscribed.`,
+    );
+    expect(phone).toContain(`font-size: ${PAGE_HERO.titlePhone}; line-height: ${PAGE_HERO.titleLine}`);
+    for (const [name, v] of Object.entries(SUBSCRIBE)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--subscribe-${kebab}:${v};`);
+    }
+    for (const [name, v] of Object.entries(MAIL_ANSWER)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--mail-answer-${kebab}:${v};`);
     }
   });
 

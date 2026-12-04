@@ -786,6 +786,38 @@ export const CJK = {
 } as const;
 
 /**
+ * The subscribe form's answers (#145), from board 32 (`Forms2.dc.html`); no
+ * token's usage names them. `gull` is the width of Breaker the gull beside
+ * the "sent" message (`width: 96px`); `invalidRule` the line under a field
+ * whose address is not complete (`box-shadow: inset 0 -3px 0 var(--red)`);
+ * `messageWeight` the weight of an error message (`font-weight: 600`).
+ * Taken as drawn (agent's choice, #145). `tokens.test.ts` checks that the
+ * board still says so.
+ */
+export const SUBSCRIBE = {
+  gull: "96px",
+  invalidRule: "3px",
+  messageWeight: "600",
+} as const;
+
+/**
+ * The page a link in an email lands on (#145), from boards 30
+ * (`Unsub2.dc.html`) and 31 (`Unsub2Mobile.dc.html`); no token's usage
+ * names these. `art` and `artPhone` are the width of the mascot in the
+ * rail (`width: 200px`, `width: 110px`); `lead` the size of the first
+ * paragraph (`font-size: 19px`) and `measure` the paragraphs' longest line
+ * (`max-width: 34em`). Taken as drawn (agent's choice, #145). The title is
+ * the page header's (`PAGE_HERO`), which the boards draw at the same sizes.
+ * `tokens.test.ts` checks the boards.
+ */
+export const MAIL_ANSWER = {
+  art: "200px",
+  artPhone: "110px",
+  lead: "19px",
+  measure: "34em",
+} as const;
+
+/**
  * The share cards (#129, boards 05 `ShareCard.dc.html` and 34
  * `ShareCardTall.dc.html`), in pixels of the image. No type style's usage
  * names a card's text, so sizes, lines and tracking are the boards'; the
