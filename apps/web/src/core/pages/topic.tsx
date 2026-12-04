@@ -178,7 +178,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const t = translator(ctx.lang);
   const { slug } = topic;
   // A page names only a card there is: the query layer may have none for it.
-  // Without one, the preview image is the front page's (`siteCardOf`).
+  // Without one, the preview image is the About card (`siteCardOf`).
   const card =
     ctx.cards && (await ctx.queries.shareCard({ kind: "topic", slug, lang: ctx.lang })) !== null;
   const languages = pageLanguages(

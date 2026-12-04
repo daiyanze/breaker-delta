@@ -10,7 +10,9 @@ first asked for and stores it under `og/site/`, as it does a topic's card
 `<head>` (`og:image`, `twitter:card` `summary_large_image`): the track
 record's page names the track record's card; the front page and the
 changes, echoes, sources and search pages name the front page's (board 47),
-and so does an edition (the agent's choice: the board does not name it);
+and so does an edition (the agent's choice, for the owner: the board's
+catch-all, "any page without a card of its own", would give it the About
+card);
 every other page names the About card, a topic with no card of its own
 included. A topic with a card of its own names that one instead.
 

@@ -261,7 +261,7 @@ describe("the site's own cards", () => {
     expect(res.status).toBe(404);
   });
 
-  test("which card a page shows: board 47's rule, and an edition shows the front page's (the agent's choice)", () => {
+  test("which card a page shows: board 47's rule, except an edition shows the front page's (the agent's choice, departing from the board's catch-all)", () => {
     const cases: [string, string][] = [
       ["/", "front"],
       ["/edition/20261119T0500", "front"],

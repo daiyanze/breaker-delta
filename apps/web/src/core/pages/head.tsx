@@ -27,8 +27,10 @@ export function siteHead(languages: readonly { hreflang: string; href: string }[
 
 /**
  * Sections whose pages show the front page's card: the front page, and the
- * ones board 47 names (Changes, Echoes, Sources, Search). An edition is the
- * agent's choice: the board does not name it.
+ * ones board 47 names (Changes, Echoes, Sources, Search). An edition departs
+ * from the board: its catch-all ("any page without a card of its own") would
+ * give it the About card. Showing the front page's is the agent's choice,
+ * left for the owner.
  */
 const FRONT_SECTIONS = ["", "edition", "changes", "echoes", "sources", "search"];
 
@@ -36,7 +38,7 @@ const FRONT_SECTIONS = ["", "edition", "changes", "echoes", "sources", "search"]
  * Which of the site's own cards a page without one of its own shows (#154):
  * the track record's on the track record; the front page's on the front page
  * and on Changes, Echoes, Sources and Search (board 47), and on an edition
- * (the agent's choice); About's on every other page, a topic with no card of
+ * (the agent's choice, departing from the board's catch-all); About's on every other page, a topic with no card of
  * its own included (board 47: "any page without a card of its own").
  */
 export function siteCardOf(path: string): SiteCardName {
