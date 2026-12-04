@@ -22,7 +22,7 @@ page (default light, English); the links at its top go to the other five.
   (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
   art-link, front`, `ClassifiedAd (patterns): default, sun, inverse, own,
-  long, zh, ja`, `Classifieds (patterns): default, one, none, long, zh, ja`,
+  long, zh, ja`, `Classifieds (patterns): default, one, none, long, zh, ja, echoes, open`,
   `Clipping (patterns): default, later, no-link, long, zh, ja`, `Clippings
   (patterns): default, open, one, long, zh, ja`, `DateStrip (patterns):
   default, calm, flat, long, zh, ja`,
@@ -51,6 +51,7 @@ page (default light, English); the links at its top go to the other five.
   many, long, zh, ja`, `VerdictMark (patterns): hit, partial, miss,
   undetermined, under_review, waiting`, `VerdictMarks (patterns): default,
   none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
+  `WaveEchoes (patterns): default, folded, open, empty, long, zh, ja`,
   `WaveField (patterns): default, waiting, empty, long, zh, ja`, `WaveLife
   (patterns): default, formed, one, no-events, flat, crowded, long, zh, ja`,
   `WhatHappened (patterns): default, open, unverified, unread, both, short,
