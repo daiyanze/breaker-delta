@@ -11,9 +11,16 @@ in `../README.md`.
 | Run the current slot again | `tick.md` | `verify-local-selftest.sh` (tick) |
 | Read the run report | `report.md` | not driven in CI; the route: `apps/pipeline/test/report.test.ts` (`bun run check`) |
 | Read the front page | `front-page.md` | `verify-local-selftest.sh` (get /) |
+| See the front page with nothing, or little, to show | `empty-states.md` | not driven in CI; the pages: `apps/web/src/local/empty.test.ts` (`bun run check`) |
 | Read a topic's page | `topic-page.md` | not driven in CI; the route: `apps/web/src/local/topic.test.ts` (`bun run check`) |
 | Get a topic's share card | `share-cards.md` | not driven in CI; the drawing and the routes: `apps/pipeline/test/cards.test.ts`, `apps/web/src/local/cards.test.ts` (`bun run check`); both Workers: the `cloudflare` job in `ci.yml` |
+| Get the site's own share cards | `site-cards.md` | not driven in CI; the drawing and the routes: `apps/pipeline/test/site-cards.test.ts`, `apps/web/src/local/cards.test.ts` (`bun run check`) |
+| Read what changed | `changes.md` | not driven in CI; the route: `apps/web/src/local/changes.test.ts` (`bun run check`) |
 | Read the track record | `record.md` | not driven in CI; the route: `apps/web/src/local/record.test.ts` (`bun run check`) |
+| Search the waves, echoes and sources | `search.md` | not driven in CI; the route: `apps/web/src/local/search.test.ts` (`bun run check`) |
+| Read the sources page and a source group's page | `sources.md` | not driven in CI; the routes: `apps/web/src/local/sources.test.ts` (`bun run check`) |
+| Read every echo of the day | `echoes.md` | not driven in CI; the route: `apps/web/src/local/echoes.test.ts` (`bun run check`) |
+| Use the subscribe form; the unsubscribed page's states | `subscribe-form.md` | not driven in CI; the markup and the address rule: `packages/ui/src/patterns/SubscribeForm/SubscribeForm.test.tsx`, `MailAnswer/MailAnswer.test.tsx` (`bun run check`) |
 | Read the site in another language | `languages.md` | not driven in CI; the routes: `apps/web/src/local/languages.test.ts` (`bun run check`) |
 | Read a Chinese or Japanese page (its type and fonts) | `cjk-type.md` | not driven in CI; the markup and the rules: `packages/ui/src/runtime/Document.test.tsx`, `packages/ui/src/styles/styles.test.ts`, `packages/ui/src/build/build.test.ts` (`bun run check`); the pictures: the `screenshots` job in `screens.yml` |
 | See every component in every state (`/_catalog`) | `catalog.md` | the route: `apps/web/src/local/catalog.test.ts` (`bun run check`); the screenshots: the `screenshots` job in `screens.yml` |

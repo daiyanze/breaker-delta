@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
   BACK_ISSUES,
+  CHANGE_ROW,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -9,7 +10,10 @@ import {
   CONTROL,
   colorOf,
   ECHO_STACK,
+  ECHOES,
+  ECHOES_SHOWN,
   EDITION_PAPER,
+  EMPTY_STATE,
   FOCUS,
   FONT_FILES,
   FOOTER,
@@ -22,6 +26,7 @@ import {
   LEDGER,
   LEDGER_ROWS,
   LIFE,
+  MAIL_ANSWER,
   MARK,
   MASCOT_COLORS,
   MASCOT_WIDTH,
@@ -35,9 +40,12 @@ import {
   RELATED,
   RIPPLE,
   SHARE_CARD,
+  SITE_CARD,
   SOURCE_TILE,
+  SOURCES,
   STAMP,
   STUB,
+  SUBSCRIBE,
   SUMMARY,
   size,
   TIDE,
@@ -424,6 +432,69 @@ describe("supplement: values the design states only in prose", () => {
     }
   });
 
+  test("the Echoes page's values are the ones boards 13 and 14 draw", async () => {
+    const read = (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    const e = ECHOES;
+    const desktop = await read("Echoes2");
+    const phone = await read("Echoes2Mobile");
+    for (const line of [
+      `<span style="flex: 0 0 ${e.source}; display: flex; gap: 10px;`,
+      `<span class="fr" style="flex: 1 1 ${e.title}; min-width: 0; font-size: 24px;`,
+      `<span style="flex: 0 0 ${e.wave}; display: flex; gap: 12px;`,
+      `<span class="fr" style="font-size: ${e.height}; font-weight: 900">196</span>`,
+    ]) {
+      expect({ line, found: desktop.includes(line) }).toEqual({ line, found: true });
+    }
+    // On desktop the title is `clip-headline`, which the boards' 24px is.
+    expect(TYPE_STYLES["clip-headline"].fontSize).toBe("24px");
+    expect(phone).toContain(
+      `<span class="fr" style="flex: 1 1 ${e.title}; min-width: 0; font-size: ${e.phoneTitle}; line-height: 1.2; font-weight: 600">`,
+    );
+    expect(phone).toContain(`<span class="fr" style="font-size: ${e.height}; font-weight: 900">`);
+    for (const board of [desktop, phone]) {
+      // The echoes' boxes, not the site's own dashed one, then the rows.
+      const boxes = board.match(
+        /<a class="(plain )?ad" href="#"(?! style="border-style: dashed")/g,
+      );
+      expect(boxes).toHaveLength(ECHOES_SHOWN.boxes);
+      expect(board.match(/<a class="plain crow"/g)).toHaveLength(ECHOES_SHOWN.rows);
+    }
+  });
+
+  test("the Echoes page's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(ECHOES)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--echoes-${kebab}:${v};`);
+    }
+  });
+
+  test("a change row's values are the ChangeRow preview's and boards 11 and 12's (#134)", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const preview = await Bun.file(`${dir}/system/components/ChangeRow/preview.html`).text();
+    const desk = await Bun.file(`${dir}/boards/Changes2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Changes2Mobile.dc.html`).text();
+    const c = CHANGE_ROW;
+    const tag = `border:${c.tagBorder} solid var(--ink);font-weight:700;font-size:15px;padding:${c.tagPadding}`;
+    const double = `border-style:double;border-width:${c.tagDouble};border-color:var(--red);color:var(--red);padding:${c.tagDoublePadding}`;
+    expect(preview).toContain(`.k{flex:0 0 ${c.tag}}`);
+    for (const page of [preview, desk, phone]) {
+      expect(page).toContain(tag);
+      expect(page).toContain(double);
+    }
+    expect(desk).toContain(`<span style="flex: 0 0 ${c.tag}; display: flex; padding-top: 4px">`);
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`<span style="flex: 1 1 ${c.main}; min-width: 0;`);
+    }
+  });
+
+  test("a change row's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(CHANGE_ROW)) {
+      const kebab = name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+      expect(root).toContain(`--change-row-${kebab}:${v};`);
+    }
+  });
+
   test("the mascots' colours and widths are the ones their README and board 33 state", async () => {
     const design = `${import.meta.dir}/../../../../design`;
     const readme = await Bun.file(`${design}/system/components/Mascot/README.md`).text();
@@ -444,6 +515,44 @@ describe("supplement: values the design states only in prose", () => {
     }
   });
 
+  test("the subscribe form's and the mail answer's values are the ones boards 30 to 32 draw", async () => {
+    const boards = `${import.meta.dir}/../../../../design/boards`;
+    const forms = await Bun.file(`${boards}/Forms2.dc.html`).text();
+    expect(forms).toContain(
+      `aria-label="The white seabird flying" style="width: ${SUBSCRIBE.gull};`,
+    );
+    expect(forms).toContain(`box-shadow: inset 0 -${SUBSCRIBE.invalidRule} 0 var(--red)`);
+    expect(forms).toContain(`color: var(--red); font-weight: ${SUBSCRIBE.messageWeight}`);
+    const desktop = await Bun.file(`${boards}/Unsub2.dc.html`).text();
+    const phone = await Bun.file(`${boards}/Unsub2Mobile.dc.html`).text();
+    expect(desktop).toContain(
+      `aria-label="The white seabird flying" style="width: ${MAIL_ANSWER.art};`,
+    );
+    expect(phone).toContain(
+      `aria-label="The white seabird flying" style="width: ${MAIL_ANSWER.artPhone};`,
+    );
+    for (const board of [desktop, phone]) {
+      expect(board).toContain(
+        `font-size: ${MAIL_ANSWER.lead}; max-width: ${MAIL_ANSWER.measure}">reader@example.com`,
+      );
+    }
+    // The title is the page header's, drawn at the same sizes.
+    expect(desktop).toContain(
+      `font-size: clamp(${PAGE_HERO.titleMin}, ${PAGE_HERO.titleFluid}, ${PAGE_HERO.titleMax}); line-height: ${PAGE_HERO.titleLine}; font-weight: ${PAGE_HERO.titleWeight}; letter-spacing: ${PAGE_HERO.titleTracking}">You are unsubscribed.`,
+    );
+    expect(phone).toContain(
+      `font-size: ${PAGE_HERO.titlePhone}; line-height: ${PAGE_HERO.titleLine}`,
+    );
+    for (const [name, v] of Object.entries(SUBSCRIBE)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--subscribe-${kebab}:${v};`);
+    }
+    for (const [name, v] of Object.entries(MAIL_ANSWER)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--mail-answer-${kebab}:${v};`);
+    }
+  });
+
   test("the source tile's sizes are the ones its README and boards 01 and 03 state", async () => {
     const design = `${import.meta.dir}/../../../../design`;
     const readme = await Bun.file(`${design}/system/components/SourceTile/README.md`).text();
@@ -461,6 +570,59 @@ describe("supplement: values the design states only in prose", () => {
     expect(front).toContain(
       `width: ${SOURCE_TILE.smallSize}; height: ${SOURCE_TILE.smallSize}; border: ${SOURCE_TILE.border} solid currentColor; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center"><svg width="${small}" height="${small}"`,
     );
+  });
+
+  test("the large source tile and the sources pages' values are the ones boards 15, 16, 22 and 23 draw", async () => {
+    const design = `${import.meta.dir}/../../../../design`;
+    const board = (name: string) => Bun.file(`${design}/boards/${name}.dc.html`).text();
+    const list = await board("Sources2");
+    const listPhone = await board("Sources2Mobile");
+    const detail = await board("SourceDetail2");
+    const detailPhone = await board("SourceDetail2Mobile");
+    const readme = await Bun.file(`${design}/system/components/SourceRow/README.md`).text();
+    const s = SOURCES;
+    const t = SOURCE_TILE;
+    for (const page of [detail, detailPhone]) {
+      expect(page).toContain(
+        `width: ${t.largeSize}; height: ${t.largeSize}; border: ${t.border} solid var(--ink); border-radius: ${t.largeRadius};`,
+      );
+      const icon = Number.parseFloat(t.largeIcon);
+      expect(page).toContain(`<svg width="${icon}" height="${icon}" viewBox="0 0 18 18"`);
+      expect(page).toContain(
+        `font-size: ${s.figure}; font-weight: ${s.figureWeight}; line-height: ${s.figureLine};`,
+      );
+    }
+    expect(readme).toContain(`横条高 ${s.bar}`);
+    for (const page of [list, listPhone]) {
+      expect(page).toContain(`<strong style="font-size: ${s.name}">`);
+      expect(page).toContain(`.bar{height:${s.bar};`);
+    }
+    expect(list).toContain(`flex: 1 1 ${s.nameColumn}; min-width: 0;`);
+    expect(list).toContain(`flex: 1 1 ${s.countColumn}; min-width: 0;`);
+    expect(list).toContain(`flex: 0 0 ${s.statusColumn}`);
+    expect(detail).toContain(`minmax(${s.figureColumn}, 1fr)`);
+    expect(detailPhone).toContain(`minmax(${s.figurePhoneColumn}, 1fr)`);
+    expect(detail).toContain(`max-width: ${s.scans};`);
+    expect(detail).toContain(`flex: 0 0 ${s.echoTime}; font-weight: 700`);
+    expect(detail).toContain(`flex: 0 0 ${s.echoNote}; text-align: right`);
+    expect(detailPhone).toContain(`min-width: 0; font-size: ${s.echoPhone}; line-height: 1.2`);
+    expect(detail).toContain(
+      `columns: 2 ${s.membersColumn}; column-gap: 48px; font-size: ${s.name}`,
+    );
+    expect(detailPhone).toContain(`columns: 1; column-gap: 48px; font-size: ${s.name}`);
+    for (const page of [detail, detailPhone]) {
+      expect(page).toContain(`<li style="padding: ${s.memberPad} 0; border-bottom: 1px solid`);
+    }
+  });
+
+  test("the sources pages' values are variables for their CSS", () => {
+    for (const [name, v] of Object.entries(SOURCES)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--sources-${kebab}:${v};`);
+    }
+    expect(root).toContain(`--source-tile-large-size:${SOURCE_TILE.largeSize};`);
+    expect(root).toContain(`--source-tile-large-radius:${SOURCE_TILE.largeRadius};`);
+    expect(root).toContain(`--source-tile-large-icon:${SOURCE_TILE.largeIcon};`);
   });
 
   test("the source tile's values are variables for its CSS", () => {
@@ -695,6 +857,46 @@ describe("supplement: values the design states only in prose", () => {
     expect<number[]>([l.headlineWhole, t.headlineWhole]).toEqual([l.headline / 2, t.headline / 2]);
   });
 
+  test("the site cards' values are board 47's", async () => {
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/SiteCards2.dc.html`,
+    ).text();
+    const { landscape: l, numberTracking, wordmarkTracking } = SHARE_CARD;
+    const { front: f, record: r, about: a, icon, iconGap, label } = SITE_CARD;
+    for (const text of [
+      `left: ${l.side}px; right: ${l.side}px; top: ${l.headerTop}px; display: flex; align-items: center; gap: ${iconGap}px; padding-bottom: ${l.headerPadding}px; border-bottom: ${l.headerRule}px solid var(--ink)`,
+      `style="width: ${icon}px; height: ${icon}px; display: block; flex: none"`,
+      `font-size: ${l.wordmark}px; font-weight: 900; letter-spacing: ${wordmarkTracking}em; line-height: 1; margin-right: auto">Breaker Delta`,
+      `font-size: ${label}px; font-weight: ${SHARE_CARD.editionWeight}">The 14:00 edition, Nov 19`,
+      `font-size: ${label}px; font-weight: ${SHARE_CARD.editionWeight}">Track record`,
+      `left: ${l.side}px; top: ${f.numberTop}px; display: flex; flex-direction: column; gap: ${f.numberGap}px`,
+      `font-size: ${f.number}px; font-weight: 900; line-height: ${f.numberLine}; letter-spacing: ${numberTracking}em">16`,
+      `font-size: ${f.label}px; font-weight: 800">waves up`,
+      `margin-top: ${f.badgeTop}px; background: var(--sun); color: var(--onsun); padding: ${f.badgePaddingY}px ${f.badgePaddingX}px; font-size: ${f.badge}px; font-weight: ${SHARE_CARD.countsWeight}; transform: rotate(${f.badgeTurn}deg)">5 new today`,
+      `left: ${f.listLeft}px; right: ${l.side}px; top: ${f.listTop}px; display: flex; flex-direction: column; gap: ${f.listGap}px`,
+      `display: flex; gap: ${f.rowGap}px; align-items: baseline"><span class="fr" style="flex: 0 0 ${f.heightColumn}px; font-size: ${f.height}px; font-weight: 900; line-height: ${f.heightLine}; color: var(--red)">196`,
+      `font-size: ${f.headline}px; font-weight: 700; line-height: ${f.headlineLine}">Chipmaker`,
+      `left: ${l.side}px; right: ${l.side}px; top: ${r.top}px; display: flex; flex-direction: column; gap: ${r.gap}px`,
+      `font-size: ${r.kicker}px; font-style: italic; color: var(--red)">Were we right?`,
+      `display: flex; align-items: flex-end; gap: ${r.scoreGap}px"><span class="fr" style="font-size: ${r.score}px; font-weight: 900; line-height: ${r.scoreLine}; letter-spacing: ${numberTracking}em">21`,
+      `font-size: ${r.held}px; font-weight: 800; line-height: ${r.heldLine}; padding-bottom: ${r.heldPadding}px">of 31`,
+      `display: flex; gap: ${r.markGap}px; flex-wrap: wrap; max-width: ${r.marksWidth}px"><svg width="${r.mark}" height="${r.mark}"`,
+      `font-size: ${r.none}px; font-weight: 900; line-height: ${r.noneLine}; letter-spacing: ${r.noneTracking}em">No verdicts yet.`,
+      `left: ${l.side}px; right: ${l.side}px; top: ${a.top}px; display: flex; flex-direction: column; gap: ${a.gap}px`,
+      `font-size: ${a.title}px; font-weight: 900; line-height: ${a.titleLine}; letter-spacing: ${a.titleTracking}em">News, measured`,
+      `font-size: ${a.pitch}px; font-weight: ${SHARE_CARD.editionWeight}; max-width: ${a.pitchWidth}px; line-height: ${a.pitchLine}">One source`,
+    ]) {
+      expect(board).toContain(text);
+    }
+    // The board's 31 marks take two rows.
+    const perRow = Math.floor((r.marksWidth + r.markGap) / (r.mark + r.markGap));
+    expect(Math.ceil(31 / perRow)).toBe(r.markRows);
+    // The agent's own values keep the parts apart.
+    expect<number>(f.numberWidth).toBe(f.listLeft - l.side - f.rowGap);
+    expect(f.listBottom).toBeLessThan(361);
+    expect(f.listTop + 3 * f.headline * f.headlineLine + 2 * f.listGap).toBeLessThan(f.listBottom);
+  });
+
   test("the topic header's values are boards 03 and 04's", async () => {
     const dir = `${import.meta.dir}/../../../../design`;
     const desk = await Bun.file(`${dir}/boards/Topic2.dc.html`).text();
@@ -718,6 +920,10 @@ describe("supplement: values the design states only in prose", () => {
     expect(usage).toContain("话题页的浪高数字，用 red");
     const readme = await Bun.file(`${dir}/system/components/SourceTile/README.md`).text();
     expect(readme).toContain("信息带里仍用小圆点表示数量");
+    const states = await Bun.file(`${dir}/boards/TopicStates2.dc.html`).text();
+    expect(
+      states.match(new RegExp(`border-left: ${t.noteBar} solid var\\(--ink2\\)`, "g")),
+    ).toHaveLength(2);
   });
 
   test("the topic header's values are variables for its CSS", () => {
@@ -969,6 +1175,14 @@ describe("supplement: values the design states only in prose", () => {
       expect(root).toContain(`--clippings-${name}:${v};`);
     for (const [name, v] of Object.entries(RELATED))
       expect(root).toContain(`--related-${name}:${v};`);
+  });
+
+  test("the empty state's measure is its preview's, and a variable for its CSS (#137)", async () => {
+    const preview = await Bun.file(
+      `${import.meta.dir}/../../../../design/system/components/EmptyState/preview.html`,
+    ).text();
+    expect(preview).toContain(`max-width:${EMPTY_STATE.measure}`);
+    expect(root).toContain(`--empty-state-measure:${EMPTY_STATE.measure};`);
   });
 
   test("the index values are the IndexRow README's and the boards'", async () => {

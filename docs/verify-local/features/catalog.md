@@ -22,7 +22,7 @@ page (default light, English); the links at its top go to the other five.
   (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
   art-link, front`, `ClassifiedAd (patterns): default, sun, inverse, own,
-  long, zh, ja`, `Classifieds (patterns): default, one, none, long, zh, ja`,
+  long, zh, ja`, `Classifieds (patterns): default, one, none, long, zh, ja, echoes, open`,
   `Clipping (patterns): default, later, no-link, long, zh, ja`, `Clippings
   (patterns): default, open, one, long, zh, ja`, `DateStrip (patterns):
   default, calm, flat, long, zh, ja`,
@@ -40,10 +40,18 @@ page (default light, English); the links at its top go to the other five.
   breaker-post, breaker-calling`, `Masthead (patterns): default, current,
   open, tools, long, name, zh, ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
   long-zh, long-ja`, `RecordHero (patterns): default, none, long, zh, ja`,
-  `RelatedWaves (patterns): default, one, long, zh, ja`,
+  `RelatedWaves (patterns): default, one, long, source, zh, ja`,
   `SourceTile (patterns): solid, outline, account, search, mail, code,
-  favicon, favicon-solid, favicon-failed, small, long, zh, ja`, `Footer
-  (patterns): default, no-form, long, zh, ja`, `Stamp (patterns): due, loud,
+  favicon, favicon-solid, favicon-failed, small, large, long, zh, ja`,
+  `SourceRow (patterns): healthy, slow, failing, paused, not-scanned, long,
+  zh, ja`, `SourceList (patterns): first-hand, relaying, not-scanned, long,
+  zh, ja`, `SourceHeader (patterns): healthy, failing, not-scanned, long,
+  zh, ja`, `ScanHistory (patterns): default, failing, few, empty, zh, ja`,
+  `SourceEchoes (patterns): default, no-link, empty, long, zh, ja`,
+  `SourceMembers (patterns): default, few, long, zh, ja`, `Footer
+  (patterns): default, no-form, long, zh, ja`, `SubscribeForm (patterns):
+  resting, sending, sent, invalid, already, failed, long, zh, ja`,
+  `MailAnswer (patterns): default, long, zh, ja`, `Stamp (patterns): due, loud,
   under_review, hit, partial, miss, undetermined, long, zh, ja`, `TicketStub
   (patterns): default, stamped, large, long, zh, ja`, `TicketStubs
   (patterns): default, one, zh, ja`, `TideTable (patterns): default, two,
@@ -51,6 +59,7 @@ page (default light, English); the links at its top go to the other five.
   many, long, zh, ja`, `VerdictMark (patterns): hit, partial, miss,
   undetermined, under_review, waiting`, `VerdictMarks (patterns): default,
   none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
+  `WaveEchoes (patterns): default, folded, open, empty, long, zh, ja`,
   `WaveField (patterns): default, waiting, empty, long, zh, ja`, `WaveLife
   (patterns): default, formed, one, no-events, flat, crowded, long, zh, ja`,
   `WhatHappened (patterns): default, open, unverified, unread, both, short,

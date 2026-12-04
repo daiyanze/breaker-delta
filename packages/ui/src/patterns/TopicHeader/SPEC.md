@@ -18,6 +18,11 @@ height, and a strip of four cells, two lines each. Server-rendered; the
   the tall card, so it works with scripting off.
 - With scripting off, Copy link is hidden (`CopyLink`'s SPEC) and Get the
   JSON stays, since it is a link.
+- Later in a topic's life (#151, board 44) the header takes a line or two
+  under the breadcrumb, each a paragraph with a bar beside it: that the wave
+  went flat, that another topic was merged into this one. A flat topic's
+  number is its peak, in `ink-2` at weight 500 like its headline, with a
+  label under it ("at its peak"); the echo stack still draws the height.
 
 ## Design
 
@@ -36,6 +41,15 @@ height, and a strip of four cells, two lines each. Server-rendered; the
   going out, or a flat topic, has its headline in `ink-2` (that token's
   usage, "正在退的浪的标题") at weight 500 (the Headline README).
 - `kicker`'s usage is "只在头条使用": only the tallest wave has one.
+- `design/boards/TopicStates2.dc.html` (board 44, a reference sheet) for
+  the later states. The line under the breadcrumb is a `space-3` /
+  `space-4` padded paragraph on `tint` with a `ink-2` bar of
+  `--topic-note-bar` (6px, `TOPIC.noteBar`), as the summary's own notes.
+  The peak's label is the `small` type style in `ink-2`. Departures from
+  board 44: the number keeps the header's size (the sheet draws it at 84px
+  to fit three columns); and the strip of a flat topic keeps the header's
+  cell form, the value first and its label under it, where the sheet puts
+  the label first.
 - The buttons' side padding on phones is `space-3` (board 04: 20px), so
   that the Japanese label fits half of a 320px phone on one line.
 - Gaps on the boards that no token has (10, 14, 18, 20, 28, 56) are the
@@ -52,11 +66,16 @@ height, and a strip of four cells, two lines each. Server-rendered; the
 - `save`: the tall share card's path, the file name it is saved under and the
   button's text; left out when the topic has no card. The boards draw no such
   button; issue #129 asks for it on phones.
+- `notes`: lines under the breadcrumb, each a list of runs: finished text in
+  the page's language, or a `{ text, lang }` in its own language (the name
+  of the topic merged in). Left out when there is none.
 - `kicker`: the line above the tallest wave's headline.
 - `title`: the headline and its own language.
 - `fading`: the wave is going out, or the topic is flat.
 - `height`, `stackLabel`: the wave's height and the echo stack's label,
   which names its sheets.
+- `peak`: a flat topic's peak height and its label; the number shows it,
+  faded, in place of `height`.
 - `delta`: the change over 24 hours; left out when there is none to tell.
 - `cells`: four of `main`, `note`, with a `short` note for phones and
   `dots` (solid for sources where the story started, rings for the others;
@@ -68,12 +87,17 @@ height, and a strip of four cells, two lines each. Server-rendered; the
 
 - `default`: board 03's topic.
 - `fading`: not the tallest and going out: no kicker, `ink-2`.
-- `flat`: a flat topic with no change to show and no short name.
+- `flat`: board 44's flat topic: the line under the breadcrumb, the peak,
+  faded and labelled, no change and no short name, and the strip of
+  formed, peaked, went flat and verdict due.
+- `merged`: board 03's topic with board 44's line for a topic merged into
+  it, the merged topic's name in Japanese (its own language).
 - `many`: more sources than dots: the number alone, with its note on
   phones too.
 - `save`: board 03's topic with Save image, which shows on phones only.
 - `long`: a breadcrumb that makes the buttons wrap, a word wider than a
-  phone, a four-digit height, a note that wraps.
+  phone, a four-digit height, a note that wraps, and two merged lines, one
+  with a word wider than a phone.
 - `zh`, `ja`: each language's own text. On a Chinese or Japanese page
   (#147) the title takes the page's heading line (1.16), weight and no
   tracking through the `headline-lead` variables; the design gives no CJK

@@ -9,9 +9,12 @@
  * number in its year (board 01: November 19 is No. 323). The wave count,
  * "new today" and the sea state are the edition's own fields: the query
  * layer chooses the sea state by the design's rule, and the contract checks
- * in `@bd/fixtures` hold every query layer to it. With no edition the sea is
- * flat and the tag gives the next run's time, worded as the first scan's
- * (board 17).
+ * in `@bd/fixtures` hold every query layer to it. Before the first run the
+ * sea is flat and the tag gives the next run's time, worded as the first
+ * scan's (board 17), with words for the count, not a 0 (#137). With no
+ * edition after a run (the site stopped longer than it keeps editions), the
+ * strip is the last scan's day, and the tag says there is no new edition and
+ * when the last scan was. An edition with no wave says so in words too.
  *
  * `Intl` gives only the local date and time as numbers. The names of months
  * and weekdays and the date's form come from the string tables: how a
@@ -77,22 +80,43 @@ export function dayOfYear(d: Pick<LocalTime, "year" | "month" | "day">): number 
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** `HH:MM`, the local clock time a strip shows. */
+export const clockOf = (local: Pick<LocalTime, "hour" | "minute">) =>
+  `${pad(local.hour)}:${pad(local.minute)}`;
+
 export function pageStrip(
   ctx: Pick<RouteContext, "lang">,
-  meta: Pick<SiteMeta, "timeZone" | "nextRunAt" | "languages" | "defaultLanguage">,
+  meta: Pick<SiteMeta, "timeZone" | "nextRunAt" | "lastRunAt" | "languages" | "defaultLanguage">,
   edition: Pick<Edition, "startsAt" | "label" | "seaState" | "waveCount" | "formedToday"> | null,
   menu: VNode | null,
 ): VNode {
   const t = translator(ctx.lang);
-  const local = localTime(new Date(edition?.startsAt ?? meta.nextRunAt), meta.timeZone);
+  // With no edition but a finished run, the site has stopped for longer than
+  // it keeps editions (#137, #330): the strip shows the last scan's day and
+  // time, never a first scan to come.
+  const stopped = edition === null && meta.lastRunAt !== null;
+  const shown = edition?.startsAt ?? (stopped ? meta.lastRunAt : null) ?? meta.nextRunAt;
+  const local = localTime(new Date(shown), meta.timeZone);
   const weekday = new Date(Date.UTC(local.year, local.month - 1, local.day)).getUTCDay() as Weekday;
   const waves = edition?.waveCount ?? 0;
   const sea = t(`sea.${edition?.seaState ?? "flat"}`);
+  const count =
+    edition === null
+      ? t(stopped ? "strip.count.stopped" : "strip.count.none")
+      : waves === 0
+        ? t("strip.count.zero")
+        : t(waves === 1 ? "strip.count.one" : "strip.count.other", { count: waves });
   const note =
     edition === null
-      ? t("strip.first", { time: `${pad(local.hour)}:${pad(local.minute)}` })
-      : t("strip.note", { formed: edition.formedToday, time: edition.label });
-  const shortNote = edition === null ? note : t("strip.short", { formed: edition.formedToday });
+      ? t(stopped ? "strip.last" : "strip.first", { time: clockOf(local) })
+      : edition.formedToday === 0
+        ? t("strip.scanned", { time: edition.label })
+        : t("strip.note", { formed: edition.formedToday, time: edition.label });
+  const shortNote =
+    edition === null || edition.formedToday === 0
+      ? note
+      : t("strip.short", { formed: edition.formedToday });
+  const number = dayOfYear(local);
   return (
     <DateStrip
       month={t(`month.short.${local.month}`)}
@@ -104,8 +128,8 @@ export function pageStrip(
         year: local.year,
       })}
       dateTime={`${local.year}-${pad(local.month)}-${pad(local.day)}`}
-      line={t("strip.line", { number: dayOfYear(local), sea })}
-      count={t(waves === 1 ? "strip.count.one" : "strip.count.other", { count: waves })}
+      line={stopped ? t("strip.line.stopped", { number }) : t("strip.line", { number, sea })}
+      count={count}
       note={note}
       shortNote={shortNote}
       search={{ href: pathIn("/search", ctx.lang, meta), label: t("search.name") }}

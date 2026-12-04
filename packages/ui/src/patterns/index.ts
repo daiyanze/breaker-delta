@@ -9,6 +9,13 @@ export {
   type BackIssuesProps,
 } from "./BackIssues/BackIssues.tsx";
 export { Band, type BandProps } from "./Band/Band.tsx";
+export { CHANGE_KINDS, ChangeRow, type ChangeRowProps } from "./ChangeRow/ChangeRow.tsx";
+export {
+  ChangeRows,
+  type ChangeRowsItem,
+  type ChangeRowsProps,
+  type ChangeRun,
+} from "./ChangeRows/ChangeRows.tsx";
 export {
   AD_VARIANTS,
   type AdVariant,
@@ -31,6 +38,7 @@ export {
   MIN_LAYERS as ECHO_STACK_MIN_LAYERS,
 } from "./EchoStack/EchoStack.tsx";
 export { EditionPaper, type EditionPaperProps } from "./EditionPaper/EditionPaper.tsx";
+export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState.tsx";
 export { FadingNotices, type FadingNoticesProps } from "./FadingNotices/FadingNotices.tsx";
 export {
   Footer,
@@ -56,6 +64,11 @@ export {
 } from "./LanguageMenu/LanguageMenu.tsx";
 export { Ledger, type LedgerProps, type LedgerRowProps } from "./Ledger/Ledger.tsx";
 export {
+  MailAnswer,
+  type MailAnswerAction,
+  type MailAnswerProps,
+} from "./MailAnswer/MailAnswer.tsx";
+export {
   BREAKER_POSES,
   type BreakerPose,
   DELTA_POSES,
@@ -77,6 +90,43 @@ export {
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
 export {
+  SCANS_PER_ROW,
+  ScanHistory,
+  type ScanHistoryProps,
+  type ScanResult,
+} from "./ScanHistory/ScanHistory.tsx";
+export { SearchBox, type SearchBoxProps } from "./SearchBox/SearchBox.tsx";
+export { SearchNone, type SearchNoneProps } from "./SearchNone/SearchNone.tsx";
+export {
+  type MarkedText,
+  type MarkRange,
+  markedParts,
+  type SearchEchoRow,
+  SearchResults,
+  type SearchResultsProps,
+  type SearchRow,
+  type SearchSection,
+  type SearchSourceRow,
+  type SearchWaveRow,
+} from "./SearchResults/SearchResults.tsx";
+export {
+  type SourceEcho,
+  SourceEchoes,
+  type SourceEchoesProps,
+} from "./SourceEchoes/SourceEchoes.tsx";
+export {
+  type SourceFigure,
+  SourceHeader,
+  type SourceHeaderProps,
+} from "./SourceHeader/SourceHeader.tsx";
+export {
+  SourceList,
+  type SourceListProps,
+  type SourceListRow,
+} from "./SourceList/SourceList.tsx";
+export { SourceMembers, type SourceMembersProps } from "./SourceMembers/SourceMembers.tsx";
+export { SourceRow, type SourceRowProps } from "./SourceRow/SourceRow.tsx";
+export {
   kindOf,
   SOURCE_KINDS,
   type SourceKind,
@@ -84,6 +134,13 @@ export {
   type SourceTileProps,
 } from "./SourceTile/SourceTile.tsx";
 export { STAMP_KINDS, Stamp, type StampKind, type StampProps } from "./Stamp/Stamp.tsx";
+export {
+  isEmailAddress,
+  type SubscribeAnswer,
+  SubscribeForm,
+  type SubscribeFormProps,
+  type SubscribeState,
+} from "./SubscribeForm/SubscribeForm.tsx";
 export { type StubText, TicketStub, type TicketStubProps } from "./TicketStub/TicketStub.tsx";
 export { TicketStubs, type TicketStubsProps } from "./TicketStubs/TicketStubs.tsx";
 export { TideTable, type TideTableProps, type TideWave } from "./TideTable/TideTable.tsx";
@@ -93,6 +150,7 @@ export {
   type TopicDots,
   TopicHeader,
   type TopicHeaderProps,
+  type TopicNoteRun,
 } from "./TopicHeader/TopicHeader.tsx";
 export {
   MARK_KINDS,
@@ -102,6 +160,7 @@ export {
 } from "./VerdictMark/VerdictMark.tsx";
 export { VerdictMarks, type VerdictMarksProps } from "./VerdictMarks/VerdictMarks.tsx";
 export { VerdictSteps, type VerdictStepsProps } from "./VerdictSteps/VerdictSteps.tsx";
+export { WaveEchoes, type WaveEchoesProps, type WaveEchoRow } from "./WaveEchoes/WaveEchoes.tsx";
 export { WaveField, type WaveFieldProps } from "./WaveField/WaveField.tsx";
 export { type LifeSpan, lifeSpan, share as lifeShare } from "./WaveLife/life.ts";
 export {

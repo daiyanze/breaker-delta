@@ -1,0 +1,129 @@
+/*
+ * A row of the Changes page (#134, ChangeRow README, boards 11 and 12): the
+ * tag, the title with its detail, and the time at the right. The three sit
+ * on one baseline. Phones: the tag on a line of its own, then the title and
+ * the time. From the two-column breakpoint the tag has its own column, and
+ * where the title's column does not fit beside it (a narrow band), the
+ * title and the time wrap under the tag, as the boards' flex row does.
+ *
+ * The seven tags differ by fill and frame as well as colour (README): New
+ * wave filled `red`, Rising fast an `ink` frame, Summary updated an `ink-2`
+ * frame, Correction a `red` frame, Withdrawn a double `red` frame, Verdict
+ * in filled `ink`, Went flat a dashed `ink-2` frame. The markup is
+ * `ChangeRow.tsx`.
+ */
+@layer patterns {
+  .ChangeRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    align-items: baseline;
+  }
+
+  .ChangeRow-kind {
+    display: flex;
+    flex: 0 0 100%;
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex-basis: var(--change-row-tag);
+    }
+  }
+
+  .ChangeRow-tag {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: var(--change-row-tag-padding);
+    border: var(--change-row-tag-border) solid var(--ink);
+    color: var(--ink);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  .ChangeRow[data-kind="wave_formed"] .ChangeRow-tag {
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--paper);
+  }
+
+  .ChangeRow[data-kind="summary_updated"] .ChangeRow-tag {
+    border-color: var(--ink-2);
+    color: var(--ink-2);
+  }
+
+  .ChangeRow[data-kind="corrected"] .ChangeRow-tag {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .ChangeRow[data-kind="withdrawn"] .ChangeRow-tag {
+    padding: var(--change-row-tag-double-padding);
+    border-width: var(--change-row-tag-double);
+    border-style: double;
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .ChangeRow[data-kind="verdict"] .ChangeRow-tag {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .ChangeRow[data-kind="went_flat"] .ChangeRow-tag {
+    border-style: dashed;
+    border-color: var(--ink-2);
+    color: var(--ink-2);
+  }
+
+  /* The title and the time: they wrap under the tag together, never apart. */
+  .ChangeRow-body {
+    display: flex;
+    flex: 1 1 100%;
+    gap: var(--space-5);
+    align-items: baseline;
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex-basis: var(--change-row-main);
+    }
+  }
+
+  .ChangeRow-main {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The link is as wide as its words, so its focus ring hugs them. */
+  .ChangeRow-title {
+    align-self: flex-start;
+    font-family: var(--font-display);
+    font-size: var(--type-clip-headline-size);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+    color: var(--ink);
+    text-decoration: none;
+    text-wrap: pretty;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .ChangeRow-detail,
+  .ChangeRow-time {
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--ink-2);
+  }
+
+  .ChangeRow-time {
+    flex: none;
+  }
+}

@@ -1,0 +1,108 @@
+/*
+ * Nothing found (#142, board 28): laid out as a band (`Band.css`), the
+ * telescope in the rail and the sentence, the advice and the two ways out in
+ * the content column; on phones the drawing above them. It opens under a
+ * heavy rule. The heading is the `EmptyState` README's: `section` type,
+ * italic, 32px on phones; the advice `body` in `ink-2`. The markup is
+ * `SearchNone.tsx`.
+ */
+@layer patterns {
+  .SearchNone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: var(--space-7);
+    border-top: var(--rule-heavy) solid var(--ink);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
+      column-gap: var(--space-8);
+      padding-block: var(--space-8);
+    }
+  }
+
+  .SearchNone-art {
+    display: block;
+    inline-size: var(--search-art);
+    max-inline-size: 100%;
+    block-size: auto;
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .SearchNone-sea {
+    stroke: var(--blue);
+    stroke-width: var(--illustration-stroke);
+  }
+
+  .SearchNone-far {
+    stroke: var(--sky);
+  }
+
+  .SearchNone-tube {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: var(--illustration-stroke);
+  }
+
+  .SearchNone-sun {
+    fill: var(--sun);
+  }
+
+  .SearchNone-rim {
+    stroke: var(--ink);
+    stroke-width: var(--search-rim);
+    stroke-linecap: butt;
+  }
+
+  .SearchNone-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .SearchNone-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--phone-section-size);
+    font-style: var(--type-section-style);
+    font-weight: var(--type-section-weight);
+    line-height: var(--type-section-line);
+    letter-spacing: var(--type-section-tracking);
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-section-size);
+    }
+
+    /* Han and kana have no italic: the CJK weight in its place and no tracking. */
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .SearchNone-text {
+    max-width: var(--search-measure);
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .SearchNone-ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin: 0;
+  }
+
+  .SearchNone-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+  }
+}

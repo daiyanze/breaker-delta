@@ -10,7 +10,9 @@ wave to show.
 ## Design
 
 - Boards 03 (`design/boards/Topic2.dc.html`) and 04
-  (`design/boards/Topic2Mobile.dc.html`), "Also up right now";
+  (`design/boards/Topic2Mobile.dc.html`), "Also up right now"; boards 22
+  and 23 (`design/boards/SourceDetail2.dc.html`), "Waves it helped start",
+  which draw the same cards;
   `design/system/components/Headline/README.md` for a headline's size, a
   wave going out (`ink-2`, weight 500), the red number of a wave formed
   today and the hover.
@@ -34,7 +36,10 @@ wave to show.
 
 ## Props
 
-- `id`, `name`, `link`: the band's, finished text.
+- `id`, `name`, `link`: the band's, finished text. `note`: a sentence
+  under the name. A source group's page (#136, boards 22 and 23, "Waves it
+  helped start") passes a note and no link, and puts where the group came
+  in among the wave's sources in `delta`.
 - `waves`: in the order to show them: `href` (the topic page), `title` with
   its language, `height`, `formedToday`, `fading`, and `delta`, the change
   as finished text, left out when it is not known.
@@ -46,6 +51,8 @@ wave to show.
 - `one`: a single wave with no change to tell.
 - `long`: five waves, so that they wrap, with a word wider than its column
   and heights in four digits.
+- `source`: a source group's page (board 22): two waves, a note, no link,
+  and the group's place among each wave's sources in the line.
 - `zh`, `ja`: each language's own text. On a Chinese or Japanese page
   (#147) the titles take the CJK second- and third-tier sizes, weight 900,
   line and no tracking through the `--headline-*` and `headline-2`

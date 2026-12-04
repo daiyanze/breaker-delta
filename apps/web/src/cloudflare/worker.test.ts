@@ -40,7 +40,7 @@ describe("bd-web", () => {
 
   test("renders a fresh install", async () => {
     const body = await (await get("/?set=fresh", { READ_SOURCE: "fixtures" })).text();
-    expect(body).toContain("The sea is flat.");
+    expect(body).toContain("No waves yet.");
   });
 
   test("has no component catalog: /_catalog is a local route only (issue 258)", async () => {

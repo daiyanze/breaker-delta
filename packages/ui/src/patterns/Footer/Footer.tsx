@@ -5,11 +5,13 @@
  * (three layers of waves drifting, a sailboat riding them, the beam
  * sweeping back and forth), then a solid bar of short notes. The form is
  * left out when the page passes none: the site hides it when no delivery
- * method is set up (#81). Its answers (sending, sent, errors) are #145.
- * Not an island: the motion is CSS only. Styles: `Footer.css`.
+ * method is set up (#81). The form and its answers are `SubscribeForm`
+ * (#145), an island; the rest is not, the motion is CSS only. Styles:
+ * `Footer.css`.
  */
 import type { VNode } from "preact";
 import { useId } from "preact/hooks";
+import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 
 export interface FooterLink {
   href: string;
@@ -19,16 +21,12 @@ export interface FooterLink {
   short?: string;
 }
 
-export interface FooterSubscribe {
-  /** Where the form posts. */
-  action: string;
-  /** The field's label, the footer's heading line: "One email a day, with the new waves." */
-  label: string;
-  /** The field's placeholder, an example address. */
-  placeholder: string;
-  /** The button's text: "Subscribe". */
-  button: string;
-}
+/**
+ * The subscribe form (`SubscribeForm`): where it posts, its texts, and the
+ * server's answer to the last post if this page is one. The field's id is
+ * the footer's own.
+ */
+export type FooterSubscribe = Omit<SubscribeFormProps, "id">;
 
 export interface FooterProps {
   /** The subscribe form; left out when the site sends no email. */
@@ -134,25 +132,7 @@ export function Footer(props: FooterProps): VNode {
   return (
     <footer class="Footer">
       <div class="Footer-top">
-        {form === undefined ? null : (
-          <form class="Footer-form" method="post" action={form.action}>
-            <label class="Footer-label" for={fieldId}>
-              {form.label}
-            </label>
-            <input
-              class="Footer-field"
-              id={fieldId}
-              name="email"
-              type="email"
-              autocomplete="email"
-              required
-              placeholder={form.placeholder}
-            />
-            <button class="Footer-submit" type="submit">
-              {form.button}
-            </button>
-          </form>
-        )}
+        {form === undefined ? null : <SubscribeForm id={fieldId} {...form} />}
         <nav class="Footer-nav" aria-label={props.navLabel}>
           {props.links.map((l) => (
             <a key={l.href} class="Footer-link" href={l.href}>

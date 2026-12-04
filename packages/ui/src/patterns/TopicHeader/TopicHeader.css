@@ -95,6 +95,18 @@
     }
   }
 
+  /*
+   * A line under the breadcrumb (board 44): a topic that went flat, or one
+   * another topic was merged into. A bar in `ink-2` on `tint`, as the
+   * summary's notes (`WhatHappened-aside`).
+   */
+  .TopicHeader-aside {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: var(--topic-note-bar) solid var(--ink-2);
+    background: var(--tint);
+  }
+
   /* ------------------------------------------------ headline and height */
 
   .TopicHeader-lead {
@@ -191,6 +203,18 @@
     @media (min-width: 960px) {
       font-size: var(--type-wave-number-size);
     }
+  }
+
+  /* A flat topic's peak (board 44): `ink-2` at weight 500, as its headline. */
+  .TopicHeader-number.TopicHeader-fading {
+    color: var(--ink-2);
+    font-weight: var(--headline-fading-weight);
+  }
+
+  .TopicHeader-peak {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
   }
 
   /* ----------------------------------------------------------- the strip */

@@ -1,0 +1,93 @@
+# SubscribeForm
+
+## Purpose
+
+The subscribe form in the footer of every public page (#145), in its six
+states: resting, sending, sent, not an email address, already subscribed,
+could not save. `Footer` renders it inside its own top row (#111). The form
+and its messages are an island, client file
+`/client/SubscribeForm.island.js`: it checks the address when the form is
+sent, never while the reader types, and disables the button until the next
+page comes. A `sent` answer replaces the form and is drawn on the server
+alone, so it loads no script.
+
+The server's answer to a post (`sent`, `invalid`, `already`, `failed`) is
+decided by the subscription backend (#81), which renders the page with it
+in `answer`. Nothing here sends a request of its own: a whole address is
+posted by the browser as the form would be without scripts.
+
+## Design
+
+- `design/boards/Forms2.dc.html` (board 32): the six states, their texts
+  and the rule that messages sit under the field, are read out, and never
+  clear the typed address.
+- `design/system/components/Button/README.md`: the solid button is only for
+  subscribing; the secondary buttons ("Use a different address", "Not
+  arriving? …") are `Button`'s `secondary`.
+- `design/system/components/Mascot/README.md`: Breaker the gull carries
+  "订阅成功"; the `sent` answer shows the `flying` pose, without a label,
+  as the words beside it say what happened.
+- `design/system/README.md`, "图标" (an 18px board, a line of about 1.8px)
+  for the warning icon, and "颜色" (`red` for errors).
+- Tokens: `headline-3` for the heading line, `button` for the submit
+  button, `space-2` to `space-5`, `radius-none`; colours `ink`, `ink-2`,
+  `paper`, `red`.
+- From `src/tokens/supplement.ts`: `--control-height`, `--control-outline`,
+  `--icon-size`, `--icon-stroke`, and `SUBSCRIBE` (`--subscribe-*`): the
+  gull's width, the line under a field in error and the error's weight,
+  taken from board 32 as drawn (agent's choice, #145).
+- Where this differs from the board: the gaps are the nearest `space-*`
+  (board 10px, here 12px; board 16px beside the gull is `space-4`). The
+  sending field is read-only, not `disabled`: a disabled field is left out
+  of the post. The heading line is `headline-3` as in the footer (#111);
+  the board's sheet draws it at the same 30px.
+
+## Props
+
+- `id`: the field's id, unique on the page; the message's is
+  `<id>-message`. `Footer` passes its own.
+- `action`: where the form posts.
+- `label`, `placeholder`, `button`: the heading line (the field's label),
+  an example address, the button's text.
+- `sending`: the button's text while sending ("Sending…").
+- `invalid`: the message for an address that is not whole.
+- `value`: the address the reader typed, kept in the field with an answer.
+- `answer`: the server's answer to the last post: `sent` (its bold
+  `title`, `text`, and `again`, the link back to an empty form), `invalid`,
+  `already` (`text`, and an optional `resend` form's `action` and button
+  `text`), `failed` (`text`, and `retry`, the button's text in its place).
+- `start`: `"sending"` for the catalog's state that a press reaches;
+  pages leave it out.
+
+All text is finished text in the page's language.
+
+## States
+
+- `resting`: before anything is typed.
+- `sending`: reached by a press of the button, so a starting prop.
+- `sent`: the gull, the message and the secondary button.
+- `invalid`: "reader@example" kept, the field marked, the message with
+  the warning icon.
+- `already`: the plain message and the secondary resend button.
+- `failed`: the error with its icon, the button reading "Try again".
+- `long`: a long heading line and address, and a long message and resend
+  button, so the wrapping is in the shot.
+- `zh`, `ja`: each language's own text, in the `invalid` state, the one
+  with the most text.
+
+A server's answer arrives on a new page with its message already in the
+status region, which a screen reader does not read out by itself. So with
+an answer the field has `autofocus` (its `aria-describedby` is the
+message), and in `sent` the message itself has it (`tabindex="-1"`). This
+works without scripts. The resend form posts the address the server
+answered for (`value`), not what the field holds after an edit.
+
+## Do not
+
+- Validate while the reader types, or clear the field on an error.
+- Show an error by colour alone: the icon and the words go with it.
+- Put a second solid button beside it, or send the address with a request
+  of its own: the post is the browser's, and the answer is the server's
+  (#81).
+- Put the form on a page whose site sends no email (`Footer` leaves it
+  out).
