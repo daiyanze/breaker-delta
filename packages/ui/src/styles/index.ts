@@ -16,6 +16,7 @@ import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" 
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
+import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
 import fadingNotices from "../patterns/FadingNotices/FadingNotices.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import headline from "../patterns/Headline/Headline.css" with { type: "text" };
@@ -88,6 +89,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/DateStrip/DateStrip.css", layer: "patterns", text: dateStrip },
   { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
   { path: "patterns/EditionPaper/EditionPaper.css", layer: "patterns", text: editionPaper },
+  { path: "patterns/EmptyState/EmptyState.css", layer: "patterns", text: emptyState },
   { path: "patterns/FadingNotices/FadingNotices.css", layer: "patterns", text: fadingNotices },
   { path: "patterns/Headline/Headline.css", layer: "patterns", text: headline },
   { path: "patterns/Index/Index.css", layer: "patterns", text: index },

@@ -58,9 +58,7 @@ describe("string tables", () => {
 describe("translator", () => {
   test("fills each {name} and leaves a text without one as it is", () => {
     const t = translator("en");
-    expect(t("front.flat.text", { next: "09:00" })).toBe(
-      "Nothing has been scanned yet. Next scan: 09:00.",
-    );
+    expect(t("strip.first", { time: "09:00" })).toBe("first scan at 09:00");
     expect(t("classifieds.name")).toBe("Classifieds");
   });
 
@@ -72,7 +70,7 @@ describe("translator", () => {
 
   test("a key that needs values cannot be called without them", () => {
     const t = translator("en");
-    // @ts-expect-error `front.flat.text` needs `{ next }`.
-    expect(t("front.flat.text")).toContain("{next}");
+    // @ts-expect-error `strip.first` needs `{ time }`.
+    expect(t("strip.first")).toContain("{time}");
   });
 });

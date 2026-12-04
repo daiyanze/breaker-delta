@@ -10,6 +10,7 @@ import {
   colorOf,
   ECHO_STACK,
   EDITION_PAPER,
+  EMPTY_STATE,
   FOCUS,
   FONT_FILES,
   FOOTER,
@@ -927,6 +928,14 @@ describe("supplement: values the design states only in prose", () => {
       expect(root).toContain(`--clippings-${name}:${v};`);
     for (const [name, v] of Object.entries(RELATED))
       expect(root).toContain(`--related-${name}:${v};`);
+  });
+
+  test("the empty state's measure is its preview's, and a variable for its CSS (#137)", async () => {
+    const preview = await Bun.file(
+      `${import.meta.dir}/../../../../design/system/components/EmptyState/preview.html`,
+    ).text();
+    expect(preview).toContain(`max-width:${EMPTY_STATE.measure}`);
+    expect(root).toContain(`--empty-state-measure:${EMPTY_STATE.measure};`);
   });
 
   test("the index values are the IndexRow README's and the boards'", async () => {
