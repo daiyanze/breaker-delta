@@ -429,8 +429,9 @@ describe("the clippings, the call and the related waves, issue 128", () => {
       expect(html).toContain(`${MARK} headline`);
       expect(html).toContain(CALL);
       expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
-      // A verdict's reason is never shown here, nor the wave of a clipping.
-      expect(html).not.toContain(REASON);
+      // A confirmed verdict's reason shows beside a published summary (#151,
+      // board 44), so the withdrawn test above reads it; a proposed one never.
+      expect(html.split(REASON)).toHaveLength(2);
     }
   });
 

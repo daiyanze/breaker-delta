@@ -148,16 +148,23 @@ describe("the topic page, issue 125", () => {
     expect(cells(m)[0]).toEqual(["Number 14", "of 16 on the front page | of 16"]);
   });
 
-  test("a flat topic says so, with when it went flat and when it became a wave", async () => {
+  test("a flat topic (#151, board 44): a line at the top, its peak, faded, and when it formed, peaked, went flat and is judged", async () => {
     const q = createFixtureReadQueries("busy");
     const m = main(await (await get(q, "/topic/chipmaker-arizona-plant-delay")).text());
+    expect(m).toContain(
+      '</div></div><p class="TopicHeader-aside">This wave went flat on Nov 12. The page stays as a record; no new echoes are added to it.</p><div class="TopicHeader-lead">',
+    );
     expect(m).toContain('class="TopicHeader-title TopicHeader-fading"');
-    expect(delta(m)).toBe("Down 14% in 24 hours.");
+    expect(m).toContain(
+      '<data class="TopicHeader-number TopicHeader-fading" value="142">142</data><span class="TopicHeader-peak">at its peak</span>',
+    );
+    // The number is the peak, so no change is told beside it.
+    expect(delta(m)).toBeUndefined();
     expect(cells(m)).toEqual([
-      ["Flat", "since Nov 12, 09:00"],
-      ["3 sources", "independent"],
-      ["9 echoes", "fetched and linked below"],
       ["Nov 6, 09:00", "became a wave"],
+      ["Nov 10", "high water, 142"],
+      ["Nov 12", "went flat"],
+      ["Nov 20", "verdict due"],
     ]);
   });
 
@@ -172,6 +179,97 @@ describe("the topic page, issue 125", () => {
           const want = (await q.topic(row.slug)) === null ? 404 : 200;
           expect({ path, status: (await get(q, path)).status }).toEqual({ path, status: want });
         }
+      }
+    }
+  });
+});
+
+// #151: the topic page later in its life (board 44). The verdict's states are
+// under "the call".
+describe("a topic later in its life, issue 151", () => {
+  const aside = (html: string) =>
+    [...html.matchAll(/<p class="TopicHeader-aside">(.*?)<\/p>/g)].map((m) => m[1]);
+
+  test("merged: one line under the breadcrumb per topic taken in, its name in its own language", async () => {
+    const q = createFixtureReadQueries("busy");
+    const want = {
+      "": 'Includes “<span lang="en">Chipmaker founder ousted</span>”, merged on Nov 14. Its 9 echoes are in the clippings below.',
+      "/zh":
+        '包含“<span lang="zh">芯片厂创始人出局</span>”，于11月14日并入。它的 9 条回波都在下面的剪报里。',
+      "/ja":
+        '「<span lang="ja">半導体創業者の解任</span>」を11月14日に統合しました。そのエコー 9 件は下の切り抜きにあります。',
+    };
+    for (const [prefix, line] of Object.entries(want)) {
+      const html = await (await get(q, `${prefix}/topic/${SLUG}`)).text();
+      expect(aside(html)).toEqual([line]);
+      expect(html).toContain('</nav><div class="TopicHeader-actions">');
+    }
+  });
+
+  test("merged, with no published summary: the topic taken in is named by its source's headline", async () => {
+    const { mergedFrom } = await topic(createFixtureReadQueries("busy"), SLUG);
+    const one = mergedFrom.map((m) => ({
+      ...m,
+      echoCount: 1,
+      sourceHeadline: { lang: "de", text: "Gründer weg" },
+    }));
+    const summary = {
+      status: "withdrawn" as const,
+      withdrawnAt: "2026-11-15T09:00:00+09:00",
+      reason: [{ lang: "en" as const, text: "x" }],
+    };
+    expect(aside(await changed({ mergedFrom: one, summary }))).toEqual([
+      'Includes “<span lang="de">Gründer weg</span>”, merged on Nov 14. Its echo is in the clippings below.',
+    ]);
+    expect(aside(await changed({ mergedFrom: [] }))).toEqual([]);
+  });
+
+  test("a flat topic that took in another: the flat line first, then the merge", async () => {
+    const flat = { state: "flat" as const, rank: null, wentFlatAt: "2026-11-18T09:00:00+09:00" };
+    const lines = aside(await changed(flat));
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toStartWith("This wave went flat on Nov 18.");
+    expect(lines[1]).toStartWith("Includes “");
+  });
+
+  test("a flat topic keeps every section: the life, the summary, the clippings, the call", async () => {
+    const q = createFixtureReadQueries("busy");
+    for (const slug of ["chipmaker-arizona-plant-delay", "browser-ships-local-model"]) {
+      const html = await (await get(q, `/topic/${slug}`)).text();
+      expect(html).toContain('<section class="WaveLife"');
+      for (const id of ["summary", "clippings", "call"]) expect(band(html, id)).not.toBe("");
+    }
+  });
+
+  test("a flat topic's strip: a verdict in names its day; with no test, the sources", async () => {
+    const flat = { state: "flat" as const, rank: null, wentFlatAt: "2026-11-18T09:00:00+09:00" };
+    const { prediction } = await board03();
+    if (prediction === null) throw new Error("no test");
+    const verdict = {
+      id: "v1",
+      outcome: "hit" as const,
+      status: "confirmed" as const,
+      decidedAt: "2026-11-26T20:00:00+09:00",
+      reason: [{ lang: "en" as const, text: "Yes." }],
+      revises: null,
+    };
+    const judged = await changed({ ...flat, prediction: { ...prediction, verdicts: [verdict] } });
+    expect(cells(judged)[3]).toEqual(["Nov 26", "verdict in"]);
+    expect(cells(await changed({ ...flat, prediction: null }))[3]?.[1]).toBe("independent");
+  });
+
+  test("old links, old share cards and QR codes: every address of the merged topic moves permanently", async () => {
+    const q = createFixtureReadQueries("busy");
+    const meta = await q.siteMeta();
+    // A card and its QR code carry the topic's page in the card's language (#129).
+    for (const lang of meta.languages) {
+      const prefix = lang === meta.defaultLanguage ? "" : `/${lang}`;
+      for (const query of ["", "?utm_source=qr"]) {
+        const res = await get(q, `${prefix}/topic/chipmaker-founder-ousted${query}`);
+        expect(res.status).toBe(301);
+        expect(res.headers.get("location")).toBe(`${prefix}/topic/${SLUG}${query}`);
+        const to = await get(q, res.headers.get("location") ?? "");
+        expect(to.status).toBe(200);
       }
     }
   });
@@ -297,7 +395,11 @@ describe("the four cells", () => {
       "by wave height",
     ]);
     const flat = { state: "flat" as const, rank: null, wentFlatAt: null };
-    expect(cells(await changed(flat))[0]).toEqual(["Flat", "not a wave right now"]);
+    const html = await changed(flat);
+    expect(cells(html)[2]).toEqual(["Flat", "not a wave right now"]);
+    expect(html).toContain(
+      '<p class="TopicHeader-aside">This wave went flat. The page stays as a record; no new echoes are added to it.</p>',
+    );
   });
 
   test("times are the site's, not the machine's", async () => {
@@ -731,7 +833,10 @@ describe("the call", () => {
       expect(stamp(html)).toEqual([outcome, label]);
       expect(call(html)).toContain("Were we right?");
       expect(call(html)).not.toContain("TicketStub-tick");
-      expect(call(html)).toContain("Confirmed Nov 26");
+      expect(call(html)).toContain(
+        '<p class="TicketStub-reason" lang="en">Because.</p><p class="TicketStub-small">Ruled by the desk on Nov 26.</p>',
+      );
+      expect(call(html)).not.toContain("<s>");
       expect(call(html)).toContain("Test hash 473c…8cc4");
     }
   });
@@ -748,7 +853,73 @@ describe("the call", () => {
       }),
     );
     expect(stamp(html)).toEqual(["partial", "Partial"]);
-    expect(call(html)).toContain("Revised Nov 28");
+    expect(call(html)).toContain("Revised by the desk on Nov 28.");
+  });
+
+  // #151: all five verdicts, a revision as a new record with the original struck through.
+  test("a revised verdict: the latest stamps the stub, each earlier ruling stays struck through, with when it was made and changed", async () => {
+    const v2 = {
+      ...verdict,
+      id: "v2",
+      outcome: "miss" as const,
+      decidedAt: "2026-11-28T09:00:00+09:00",
+      reason: [{ lang: "en" as const, text: "Not after all." }],
+      revises: "v1",
+    };
+    const v3 = {
+      ...v2,
+      id: "v3",
+      outcome: "partial" as const,
+      decidedAt: "2026-11-30T09:00:00+09:00",
+      reason: [{ lang: "en" as const, text: "Partly." }],
+      revises: "v2",
+    };
+    const html = call(await changed(await prediction({ verdicts: [verdict, v2, v3] })));
+    expect(stamp(html)).toEqual(["partial", "Partial"]);
+    expect(html).toContain("Were we right?");
+    expect(html).toContain(
+      '<p class="TicketStub-reason" lang="en">Partly.</p><p class="TicketStub-small">Ruled Nov 26, changed Nov 28: <s>Hit. <span lang="en">Because.</span></s></p><p class="TicketStub-small">Ruled Nov 28, changed Nov 30: <s>Miss. <span lang="en">Not after all.</span></s></p><p class="TicketStub-small">Revised by the desk on Nov 30.</p>',
+    );
+  });
+
+  test("the five verdicts each show: hit, partial, miss, undecided, and a revision of any of them", async () => {
+    const shown = [];
+    for (const outcome of ["hit", "partial", "miss", "undetermined"] as const) {
+      shown.push(
+        stamp(await changed(await prediction({ verdicts: [{ ...verdict, outcome }] })))[1],
+      );
+    }
+    const revised = { ...verdict, id: "v2", outcome: "hit" as const, revises: "v1" };
+    const html = await changed(
+      await prediction({ verdicts: [{ ...verdict, outcome: "miss" }, revised] }),
+    );
+    expect(call(html)).toContain("<s>Miss.");
+    expect(call(html)).toContain("Revised by the desk on Nov 26.");
+    expect(shown).toEqual(["Hit", "Partial", "Miss", "Undecided"]);
+  });
+
+  test("the fixtures' revised verdict, in every language", async () => {
+    const q = createFixtureReadQueries("busy");
+    const want = {
+      en: [
+        "Partial",
+        "Ruled Nov 16, changed Nov 18: <s>Undecided.",
+        "Revised by the desk on Nov 18.",
+      ],
+      zh: ["部分命中", "11月16日的判定，11月18日改判：<s>无法判定。", "11月18日由编辑台改判。"],
+      ja: [
+        "部分的中",
+        "11月16日の判定（11月18日に改訂）：<s>判定不能。",
+        "11月18日、デスクが判定を改訂。",
+      ],
+    } as const;
+    for (const [lang, [label, earlier, note]] of Object.entries(want)) {
+      const prefix = lang === "en" ? "" : `/${lang}`;
+      const html = call(await (await get(q, `${prefix}/topic/browser-ships-local-model`)).text());
+      expect(stamp(html)).toEqual(["partial", label]);
+      expect(html).toContain(earlier);
+      expect(html).toContain(note);
+    }
   });
 
   test("before the first edition there is no day to name", async () => {
