@@ -10,6 +10,7 @@
  */
 import {
   BACK_ISSUES,
+  CHANGE_ROW,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -61,6 +62,7 @@ import {
 export { FONT_FILES, type FontFile, fontFaceCss } from "./fonts.ts";
 export {
   BACK_ISSUES,
+  CHANGE_ROW,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -219,6 +221,8 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RECORD)) out.push(decl(`record-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LEDGER)) out.push(decl(`ledger-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(CHANGE_ROW))
+    out.push(decl(`change-row-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLIPPINGS)) out.push(decl(`clippings-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(RELATED)) out.push(decl(`related-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(EMPTY_STATE)) {

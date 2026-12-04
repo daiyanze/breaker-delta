@@ -9,6 +9,8 @@
 
 import backIssues from "../patterns/BackIssues/BackIssues.css" with { type: "text" };
 import band from "../patterns/Band/Band.css" with { type: "text" };
+import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
+import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
 import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type: "text" };
 import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
@@ -82,6 +84,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "primitives/SearchEntry/SearchEntry.css", layer: "primitives", text: searchEntry },
   { path: "primitives/ThemeSwitch/ThemeSwitch.css", layer: "primitives", text: themeSwitch },
   { path: "patterns/Band/Band.css", layer: "patterns", text: band },
+  { path: "patterns/ChangeRow/ChangeRow.css", layer: "patterns", text: changeRow },
+  { path: "patterns/ChangeRows/ChangeRows.css", layer: "patterns", text: changeRows },
   { path: "patterns/ClassifiedAd/ClassifiedAd.css", layer: "patterns", text: classifiedAd },
   { path: "patterns/Classifieds/Classifieds.css", layer: "patterns", text: classifieds },
   { path: "patterns/Clipping/Clipping.css", layer: "patterns", text: clipping },
