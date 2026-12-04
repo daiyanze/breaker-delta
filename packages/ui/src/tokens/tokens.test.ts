@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
   BACK_ISSUES,
+  CHANGE_ROW,
   CJK,
   CLASSIFIED,
   CLIPPINGS,
@@ -9,7 +10,10 @@ import {
   CONTROL,
   colorOf,
   ECHO_STACK,
+  ECHOES,
+  ECHOES_SHOWN,
   EDITION_PAPER,
+  EMPTY_STATE,
   FOCUS,
   FONT_FILES,
   FOOTER,
@@ -379,6 +383,69 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(LEDGER)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--ledger-${kebab}:${v};`);
+    }
+  });
+
+  test("the Echoes page's values are the ones boards 13 and 14 draw", async () => {
+    const read = (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    const e = ECHOES;
+    const desktop = await read("Echoes2");
+    const phone = await read("Echoes2Mobile");
+    for (const line of [
+      `<span style="flex: 0 0 ${e.source}; display: flex; gap: 10px;`,
+      `<span class="fr" style="flex: 1 1 ${e.title}; min-width: 0; font-size: 24px;`,
+      `<span style="flex: 0 0 ${e.wave}; display: flex; gap: 12px;`,
+      `<span class="fr" style="font-size: ${e.height}; font-weight: 900">196</span>`,
+    ]) {
+      expect({ line, found: desktop.includes(line) }).toEqual({ line, found: true });
+    }
+    // On desktop the title is `clip-headline`, which the boards' 24px is.
+    expect(TYPE_STYLES["clip-headline"].fontSize).toBe("24px");
+    expect(phone).toContain(
+      `<span class="fr" style="flex: 1 1 ${e.title}; min-width: 0; font-size: ${e.phoneTitle}; line-height: 1.2; font-weight: 600">`,
+    );
+    expect(phone).toContain(`<span class="fr" style="font-size: ${e.height}; font-weight: 900">`);
+    for (const board of [desktop, phone]) {
+      // The echoes' boxes, not the site's own dashed one, then the rows.
+      const boxes = board.match(
+        /<a class="(plain )?ad" href="#"(?! style="border-style: dashed")/g,
+      );
+      expect(boxes).toHaveLength(ECHOES_SHOWN.boxes);
+      expect(board.match(/<a class="plain crow"/g)).toHaveLength(ECHOES_SHOWN.rows);
+    }
+  });
+
+  test("the Echoes page's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(ECHOES)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--echoes-${kebab}:${v};`);
+    }
+  });
+
+  test("a change row's values are the ChangeRow preview's and boards 11 and 12's (#134)", async () => {
+    const dir = `${import.meta.dir}/../../../../design`;
+    const preview = await Bun.file(`${dir}/system/components/ChangeRow/preview.html`).text();
+    const desk = await Bun.file(`${dir}/boards/Changes2.dc.html`).text();
+    const phone = await Bun.file(`${dir}/boards/Changes2Mobile.dc.html`).text();
+    const c = CHANGE_ROW;
+    const tag = `border:${c.tagBorder} solid var(--ink);font-weight:700;font-size:15px;padding:${c.tagPadding}`;
+    const double = `border-style:double;border-width:${c.tagDouble};border-color:var(--red);color:var(--red);padding:${c.tagDoublePadding}`;
+    expect(preview).toContain(`.k{flex:0 0 ${c.tag}}`);
+    for (const page of [preview, desk, phone]) {
+      expect(page).toContain(tag);
+      expect(page).toContain(double);
+    }
+    expect(desk).toContain(`<span style="flex: 0 0 ${c.tag}; display: flex; padding-top: 4px">`);
+    for (const board of [desk, phone]) {
+      expect(board).toContain(`<span style="flex: 1 1 ${c.main}; min-width: 0;`);
+    }
+  });
+
+  test("a change row's values are variables for its CSS", () => {
+    for (const [name, v] of Object.entries(CHANGE_ROW)) {
+      const kebab = name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+      expect(root).toContain(`--change-row-${kebab}:${v};`);
     }
   });
 
@@ -931,6 +998,14 @@ describe("supplement: values the design states only in prose", () => {
       expect(root).toContain(`--clippings-${name}:${v};`);
     for (const [name, v] of Object.entries(RELATED))
       expect(root).toContain(`--related-${name}:${v};`);
+  });
+
+  test("the empty state's measure is its preview's, and a variable for its CSS (#137)", async () => {
+    const preview = await Bun.file(
+      `${import.meta.dir}/../../../../design/system/components/EmptyState/preview.html`,
+    ).text();
+    expect(preview).toContain(`max-width:${EMPTY_STATE.measure}`);
+    expect(root).toContain(`--empty-state-measure:${EMPTY_STATE.measure};`);
   });
 
   test("the index values are the IndexRow README's and the boards'", async () => {
