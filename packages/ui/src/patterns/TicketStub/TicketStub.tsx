@@ -76,8 +76,13 @@ function Ticks(props: { day: number; days: number }): VNode {
   );
 }
 
-/** The space after `text`: none after a full-width colon or stop, which brings its own. */
-const gap = (text: string) => (/[\u3000-\u303f\uff00-\uffef]$/.test(text) ? "" : " ");
+/**
+ * The space after `text`: none after CJK or full-width punctuation (a colon,
+ * a stop, a bracket), which brings its own. Full-width digits and letters and
+ * half-width katakana are not punctuation and keep the space.
+ */
+const gap = (text: string) =>
+  /[\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]$/.test(text) ? "" : " ";
 
 export function TicketStub(props: TicketStubProps): VNode {
   const size = props.size ?? "small";
