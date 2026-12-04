@@ -87,6 +87,11 @@
       color: var(--red);
       font-weight: var(--subscribe-message-weight);
     }
+
+    /* The words may be narrower than a long address, which then breaks. */
+    & > span {
+      min-width: 0;
+    }
   }
 
   /* The interface icon, on the first line of the message. */

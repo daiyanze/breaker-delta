@@ -91,9 +91,10 @@
     }
   }
 
+  /* Never wider than the column, so a long address breaks instead of scrolling the page. */
   .MailAnswer-lead,
   .MailAnswer-note {
-    max-width: var(--mail-answer-measure);
+    max-width: min(var(--mail-answer-measure), 100%);
     margin: 0;
   }
 
