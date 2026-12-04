@@ -9,8 +9,19 @@
 export const en = {
   "front.name": "Front page",
   "front.edition": "The {label} edition. Sea state: {sea}. {waves} waves up, {formed} new today.",
-  "front.flat.name": "The sea is flat.",
-  "front.flat.text": "Nothing has been scanned yet. Next scan: {next}.",
+  "empty.title": "No waves yet.",
+  "empty.first":
+    "A story becomes a wave when a second independent source picks it up. The first scan runs at {time}.",
+  "empty.sources": "Check the sources",
+  "empty.none":
+    "No story in the {label} edition has enough independent sources yet to be a wave. The next scan runs at {time}.",
+  "stopped.title": "No recent edition.",
+  "stopped.text":
+    "The last scan ran on {date} at {time}, and nothing newer has come in since, so there is no edition to show.",
+  "quiet.name": "Quiet seas",
+  "quiet.one": "One wave is up. The tide table is left out until {min} or more form in a day.",
+  "quiet.other":
+    "{count} waves are up. The tide table is left out until {min} or more form in a day.",
   "newsstand.name": "Newsstand",
   "newsstand.title": "The {label} edition",
   "newsstand.page": "The {label} edition, {day}",
@@ -19,6 +30,7 @@ export const en = {
   "newsstand.open": "Open the {label} edition, {up}",
   "newsstand.open.day": "Open the {label} edition of {day}, {up}",
   "newsstand.up": "{count} up",
+  "newsstand.up.none": "none up",
   "newsstand.back": "Back to the latest edition",
   "newsstand.back.short": "Latest",
   "newsstand.next": "Next edition:",
@@ -209,6 +221,12 @@ export const en = {
   "strip.note": "{formed} new today, scanned {time}",
   "strip.short": "{formed} new today",
   "strip.first": "first scan at {time}",
+  "strip.count.none": "No waves yet",
+  "strip.count.zero": "No waves up",
+  "strip.count.stopped": "No new edition",
+  "strip.last": "last scan at {time}",
+  "strip.scanned": "scanned {time}",
+  "strip.line.stopped": "No. {number}. The last edition.",
   "search.name": "Search",
   "language.menu": "Language: {language}",
   "theme.toDark": "Switch to dark mode",
