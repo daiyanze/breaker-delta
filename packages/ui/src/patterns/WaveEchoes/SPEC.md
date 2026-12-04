@@ -31,7 +31,7 @@ rows past the first screen are in a `<details>`.
   where the column is narrower than that.
 - Departures from the boards: the gaps are tokens, `space-2` and `space-5`
   where the boards have 10px and 28px, and a row's padding `space-5` where
-  they have 20px; the first row's top `space-1` where they have 4px. The
+  they have 20px. The
   boards' "Show 39 more" is a `<button>`; here it is the summary of a
   `<details>`, so it works without JavaScript and the rows are in the page.
 
