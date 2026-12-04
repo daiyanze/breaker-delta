@@ -28,16 +28,16 @@ fixture's edition and site meta.
   "第一次扫描在 15:00", the button to `/zh/sources`) and Japanese
   ("まだ波はありません。", "最初のスキャンは 15:00", `/ja/sources`).
 - `get "/?set=quiet"`: the front band with its two headlines and the index,
-  then `<h2 id="band-quiet" class="Band-name">Quiet seas</h2>` with board
-  19's sunset under it ("The sun setting over a flat sea") and "2 waves
+  then `<h2 id="band-quiet" class="Band-name">Quiet seas</h2>` and "2 waves
   are up. The tide table is left out until 2 or more form in a day.", then
-  the fading notices. No tide table band.
+  the fading notices. No tide table band. One sunset on the page, the fading
+  notices' ("The sun setting over a flat sea"): board 19 also draws it under
+  "Quiet seas", but the EmptyState README forbids using a drawing twice.
 - `get /` on `busy`: no "Quiet seas" band.
 - In a browser, `fresh` at 1440 and 390 wide, light and dark: the title in
   the italic section style, the text in `ink-2`, the button under it, a thin
   rule above, the sunrise across the content width under it, no horizontal
-  scrollbar. `quiet` at 1440 and 390: the sunset under "Quiet seas" on
-  desktop, small at the name's right on phones.
+  scrollbar.
 
 **Commands:**
 

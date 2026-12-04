@@ -161,13 +161,14 @@ describe("a quiet day (board 19)", () => {
     const html = main(await page(createFixtureReadQueries("quiet")));
     expect(html).toContain('aria-labelledby="band-front"');
     expect(html).not.toContain('aria-labelledby="band-tide"');
-    // Board 19's sunset is the band's drawing, under its name.
     expect(html).toContain(
-      '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-quiet" class="Band-name">Quiet seas</h2></div>' +
-        '<svg class="FadingNotices-sunset" viewBox="0 0 240 120" role="img" aria-label="The sun setting over a flat sea">',
+      '<h2 id="band-quiet" class="Band-name">Quiet seas</h2></div><div class="Band-body"><p>2 waves are up. The tide table is left out until 2 or more form in a day.</p></div>',
     );
-    expect(html).toContain(
-      '</svg></div><div class="Band-body"><p>2 waves are up. The tide table is left out until 2 or more form in a day.</p></div>',
+    // No drawing of its own: board 19's sunset is the fading notices' drawing,
+    // and the EmptyState README forbids drawing it twice (README over board).
+    expect(html.match(/class="FadingNotices-sunset"/g)?.length).toBe(1);
+    expect(html).not.toContain(
+      '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-quiet"',
     );
     // In the board's place: after the front band, before the fading notices.
     expect(html.indexOf('id="band-front"')).toBeLessThan(html.indexOf('id="band-quiet"'));

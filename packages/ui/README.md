@@ -130,8 +130,7 @@ under no rule and fails `check-deps`.
   the first run adds the sunrise of boards 17 and 18 (`sunrise`, its name).
   The front page's first run, a run with no wave and a stopped site; the
   list pages can use it the same way. Classes `.EmptyState`, `-body`, `-title`,
-  `-text`, `-sunrise`. `SPEC.md` in its folder. `Sunset` (`FadingNotices`)
-  is exported for board 19's quiet seas band.
+  `-text`, `-sunrise`. `SPEC.md` in its folder.
 - `Headline` (`patterns/Headline`, boards 01 and 02, #119): the front
   page's three tiers of headlines, the lead (red kicker, headline, echo
   stack, height, a trend line that draws itself once) and ranks 2 and 3,

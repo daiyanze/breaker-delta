@@ -32,11 +32,7 @@ export {
 } from "./EchoStack/EchoStack.tsx";
 export { EditionPaper, type EditionPaperProps } from "./EditionPaper/EditionPaper.tsx";
 export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState.tsx";
-export {
-  FadingNotices,
-  type FadingNoticesProps,
-  Sunset,
-} from "./FadingNotices/FadingNotices.tsx";
+export { FadingNotices, type FadingNoticesProps } from "./FadingNotices/FadingNotices.tsx";
 export {
   Footer,
   type FooterLink,
