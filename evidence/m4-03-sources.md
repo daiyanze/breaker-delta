@@ -1,7 +1,7 @@
 # Evidence: m4-03-sources
 
-**pass** · 1 of 1 checks pass · head d5330baf · plan 09031b6 · lock 782ddebae11e
-2026-12-05T12:29:44.792Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 1 of 1 checks pass · head 6b89cff7 · plan 09031b6 · lock 782ddebae11e
+2026-12-05T12:41:10.229Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
