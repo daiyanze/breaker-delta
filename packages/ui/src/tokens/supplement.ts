@@ -1226,3 +1226,25 @@ export const DESK = {
   measure: "980px",
   controlWeight: "500",
 } as const;
+
+/**
+ * The desk's sign-in page (#152), board 45 (`DeskSignin2.dc.html`). No
+ * token's usage names these roles; taken as drawn (agent's choice, #152):
+ *
+ * - `rail`: the cat's column, `flex: 0 0 200px`, beside the text.
+ * - `art`: the cat in it, `width: 170px` (Delta sitting, facing you). On
+ *   phones the cat keeps `MASCOT_WIDTH.deltaSitting`, board 33's 110px.
+ * - `column`: the text's column, `flex: 0 1 460px`.
+ * - `title`: "Open the desk", `font-size: 64px`; its line, weight and
+ *   tracking (`0.95`, `900`, `-0.03em`) are `headline-lead`'s. On phones
+ *   the page header's `PAGE_HERO.titlePhone`, since board 45 has no phone
+ *   width.
+ *
+ * `tokens.test.ts` checks that the board still says so.
+ */
+export const DESK_SIGN_IN = {
+  rail: "200px",
+  art: "170px",
+  column: "460px",
+  title: "64px",
+} as const;
