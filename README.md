@@ -7,6 +7,27 @@ checked again 14 days later, and the track record is public.
 
 > Status: 2.0 rewrite, milestone M0 (scaffold). Nothing here publishes yet.
 
+## Quickstart
+
+Local mode, on your own machine, with no cloud account. You need git and
+[Bun](https://bun.sh):
+
+```sh
+curl -fsSL https://bun.sh/install | bash    # skip if Bun is installed
+git clone https://github.com/daiyanze/breaker-delta.git
+cd breaker-delta
+bun install
+bun run local
+```
+
+Open http://127.0.0.1:8788. Ctrl+C stops it.
+
+Today the site shows a placeholder page while the pipeline runs and stores
+what it finds; start with `READ_SOURCE=fixtures bun run local` to see the
+whole site on sample data. Where the data lives, how to add a model, the
+settings, the download that needs no clone, and what to do when something
+is wrong: [docs/local-mode.md](docs/local-mode.md).
+
 ## Two ways to run
 
 | Mode | Needs | Command |
