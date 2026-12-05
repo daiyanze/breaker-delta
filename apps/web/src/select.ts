@@ -7,7 +7,8 @@
  * `data.db`: the placeholder while there is none (no binding, or no file
  * yet), the fresh page on an empty one, the last finished run after that.
  * `cards` draws the share cards (#129); null where there is no pipeline to
- * ask.
+ * ask. `cache` is the adapter's page cache (#70), kept across requests;
+ * null caches nothing.
  *
  * A database that cannot be read (it cannot be opened, has no tables, or
  * holds settings the schema refuses) is a plain 500 answered here, the same
@@ -15,12 +16,13 @@
  * throw (`createSite` passes them on to here). A page's own error is the
  * page that did not load (#138), answered by the site core.
  */
-import type { ReadQueries } from "@bd/contracts";
+import type { ReadQueries, Settings } from "@bd/contracts";
 import { createFixtureReadQueries, DEFAULT_FIXTURE_SET, isFixtureSetName } from "@bd/fixtures";
 import type { Clock, Database, DeskActions, ShareCards } from "@bd/ports";
 import { createRateLimiter } from "./core/api.ts";
+import { type PageCache, stampOf } from "./core/cache.ts";
 import { type Connection, createSite, type DeskVars } from "./core/site.ts";
-import { createDatabaseReadQueries } from "./queries/index.ts";
+import { createDatabaseLayer } from "./queries/index.ts";
 
 export interface SiteVars extends DeskVars {
   /** "fixtures" reads from `@bd/fixtures`. */
@@ -114,6 +116,7 @@ export async function handle(
   vars: SiteVars,
   data?: SiteData,
   pipeline: Pipeline = { cards: null, desk: null },
+  cache: PageCache | null = null,
   connection: Connection = { address: null },
 ): Promise<Response> {
   const { cards } = pipeline;
@@ -129,6 +132,8 @@ export async function handle(
       fixtures: true,
       desk,
       api,
+      cache,
+      cacheScope: () => Promise.resolve(`fixtures ${name}`),
     }).fetch(request, connection);
   }
   if (data === undefined) {
@@ -142,19 +147,30 @@ export async function handle(
       throw new ReadFailure(err);
     }
     if (db === null) return null;
-    return guarded(
-      createDatabaseReadQueries({
-        db,
-        clock: data.clock,
-        writerOutsideSettings: (vars.MODEL_DRIVER ?? "") !== "",
-      }),
-    );
+    const made = createDatabaseLayer({
+      db,
+      clock: data.clock,
+      writerOutsideSettings: (vars.MODEL_DRIVER ?? "") !== "",
+    });
+    settings = made.settings;
+    return guarded(made.queries);
+  };
+  // The settings this request's layer read (`siteMeta` read them first): a
+  // page is cached under them, so a settings change is seen at once (#70).
+  let settings: (() => Promise<Settings>) | null = null;
+  const cacheScope = async () => {
+    const read = settings === null ? "none" : JSON.stringify(await settings().catch(failed));
+    return `db ${await stampOf(read)}`;
   };
   try {
-    return await createSite(layer, { cards, passes: isReadFailure, desk, api }).fetch(
-      request,
-      connection,
-    );
+    return await createSite(layer, {
+      cards,
+      passes: isReadFailure,
+      desk,
+      api,
+      cache,
+      cacheScope,
+    }).fetch(request, connection);
   } catch (err) {
     if (!(err instanceof ReadFailure)) throw err;
     (data.log ?? console.error)(`[site] cannot read the database: ${describeReadError(err.cause)}`);
