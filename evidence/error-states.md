@@ -1,7 +1,7 @@
 # Evidence: error-states
 
-**pass** · 9 of 9 checks pass · head 235e5d88+changes · plan b5d4f3f · lock f6b8e488f158
-2026-12-05T01:45:55.394Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 9 of 9 checks pass · head fecc230b · plan b5d4f3f · lock f6b8e488f158
+2026-12-05T07:18:09.150Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -70,10 +70,10 @@ Now (0):
 29 |     out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
                                               ^
 error: read failed: topic
-      at <anonymous> (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:29:42)
-      at topicPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/topic.tsx:252:36)
-      at fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+      at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
+      at topicPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/topic.tsx:252:36)
+      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 /sources did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
 25 | export function queries(set: string, failing: readonly string[] = []): Queries {
@@ -83,10 +83,10 @@ error: read failed: topic
 29 |     out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
                                               ^
 error: read failed: sources
-      at <anonymous> (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:29:42)
-      at sourcesPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/sources.tsx:162:34)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+      at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
+      at sourcesPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/sources.tsx:162:34)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
 ### 2-unknown-404.sh: pass
@@ -117,10 +117,10 @@ PASS: no reference-sheet route (7 addresses 404), none of 117 linked pages shows
 29 |     out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
                                               ^
 error: read failed: edition
-      at <anonymous> (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:29:42)
-      at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:353:37)
-      at fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+      at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
+      at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:353:37)
+      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
 ### 4-desktop-phone.sh: pass
@@ -131,9 +131,9 @@ FAIL: desktop: the not-found page has no content
 ```
 Now (0):
 ```
-at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:365:15)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:367:15)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 the front page's newsstand did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
 25 | export function queries(set: string, failing: readonly string[] = []): Queries {
@@ -143,14 +143,14 @@ the front page's newsstand did not load 24 | /** The fixture set's queries, with
 29 |     out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
                                               ^
 error: read failed: editionList
-      at <anonymous> (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:29:42)
-      at editionList (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:75:26)
-      at lastRuns (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:52:32)
-      at newsstand (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:126:22)
-      at section (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:343:18)
-      at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:389:15)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+      at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
+      at editionList (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:75:26)
+      at lastRuns (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:52:32)
+      at newsstand (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:126:22)
+      at section (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:343:18)
+      at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:391:15)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 ![did-not-load-front.desktop.png](error-states/4-desktop-phone.sh/did-not-load-front.desktop.png)
 ![did-not-load-front.phone.png](error-states/4-desktop-phone.sh/did-not-load-front.phone.png)
@@ -173,9 +173,9 @@ FAIL: light /no-such-page: no page content
 ```
 Now (0):
 ```
-at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:365:15)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:367:15)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 the front page's newsstand did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
 25 | export function queries(set: string, failing: readonly string[] = []): Queries {
@@ -185,14 +185,14 @@ the front page's newsstand did not load 24 | /** The fixture set's queries, with
 29 |     out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
                                               ^
 error: read failed: editionList
-      at <anonymous> (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:29:42)
-      at editionList (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:75:26)
-      at lastRuns (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:52:32)
-      at newsstand (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:126:22)
-      at section (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:343:18)
-      at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:389:15)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+      at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
+      at editionList (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:75:26)
+      at lastRuns (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:52:32)
+      at newsstand (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:126:22)
+      at section (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:343:18)
+      at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:391:15)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 ![did-not-load.dark.png](error-states/5-themes.sh/did-not-load.dark.png)
 ![did-not-load.light.png](error-states/5-themes.sh/did-not-load.light.png)
@@ -211,9 +211,9 @@ FAIL: /no-such-page: not an error page, no content (status 404)
 ```
 Now (0):
 ```
-at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:365:15)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:367:15)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 the front page's newsstand did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
 25 | export function queries(set: string, failing: readonly string[] = []): Queries {
@@ -223,14 +223,14 @@ the front page's newsstand did not load 24 | /** The fixture set's queries, with
 29 |     out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
                                               ^
 error: read failed: editionList
-      at <anonymous> (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:29:42)
-      at editionList (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:75:26)
-      at lastRuns (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:52:32)
-      at newsstand (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:126:22)
-      at section (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:343:18)
-      at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:389:15)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+      at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
+      at editionList (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:75:26)
+      at lastRuns (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:52:32)
+      at newsstand (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:126:22)
+      at section (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:343:18)
+      at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:391:15)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
 ### 7-partial-failure.sh: pass
@@ -241,9 +241,9 @@ FAIL: /?fail=echoes: status 500, the page did not render
 ```
 Now (0):
 ```
-at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:365:15)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:367:15)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 the front page's newsstand did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
 25 | export function queries(set: string, failing: readonly string[] = []): Queries {
@@ -253,14 +253,14 @@ the front page's newsstand did not load 24 | /** The fixture set's queries, with
 29 |     out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
                                               ^
 error: read failed: editionList
-      at <anonymous> (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:29:42)
-      at editionList (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:75:26)
-      at lastRuns (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:52:32)
-      at newsstand (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/newsstand.tsx:126:22)
-      at section (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:343:18)
-      at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:389:15)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+      at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
+      at editionList (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:75:26)
+      at lastRuns (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:52:32)
+      at newsstand (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:126:22)
+      at section (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:343:18)
+      at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:391:15)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
 ### 8-whole-page-failure.sh: pass
@@ -274,10 +274,10 @@ Now (0):
 29 |     out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
                                               ^
 error: read failed: edition
-      at <anonymous> (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:29:42)
-      at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:353:37)
-      at fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+      at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
+      at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:353:37)
+      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 / did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
 25 | export function queries(set: string, failing: readonly string[] = []): Queries {
@@ -287,10 +287,10 @@ error: read failed: edition
 29 |     out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
                                               ^
 error: read failed: edition
-      at <anonymous> (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:29:42)
-      at frontPage (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/pages/front.tsx:353:37)
-      at fetch (/Users/daiyanze/Documents/work/breaker-delta/apps/web/src/core/site.ts:102:41)
-      at async fetch (/Users/daiyanze/Documents/work/breaker-delta/acceptance/error-states/harness.ts:50:50)
+      at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
+      at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:353:37)
+      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
 ### 9-not-found-page.sh: pass
