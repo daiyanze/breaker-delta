@@ -1,4 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { issueSession } from "../src/core/desk/session.ts";
+import type { DeskVars } from "../src/core/site.ts";
+import { createSite } from "../src/core/site.ts";
 import { STRINGS } from "../src/core/strings/index.ts";
 
 const LANGS = ["en", "zh", "ja"] as const;
@@ -54,5 +57,136 @@ describe("the desk's approved strings (#139)", () => {
       'zh: desk.back is "回到网站", approved "回到站点"',
       'ja: desk.rvTopic is "{topic}", approved "セキュリティ機関がオープンソースの AI ハッキングツールに警告"',
     ]);
+  });
+});
+
+/** Where `bun run local` serves the site: a loopback host, as the `local` method needs. */
+const LOCAL = "http://127.0.0.1:8788";
+
+/** A site with the desk set up by `vars`; `address` is the socket's, loopback by default. */
+function site(vars: DeskVars = {}) {
+  const s = createSite(() => null, null, { vars, actions: null });
+  return (path: string, init: RequestInit = {}, address: string | null = "127.0.0.1") =>
+    s.fetch(new Request(`${LOCAL}${path}`, init), { address });
+}
+
+const choose = (lang: string, origin = LOCAL): RequestInit => ({
+  method: "POST",
+  headers: { origin, "content-type": "application/x-www-form-urlencoded" },
+  body: new URLSearchParams({ lang }).toString(),
+});
+
+/** Each tab's name and whether it is selected, in order. */
+const tabs = (html: string) =>
+  [
+    ...html.matchAll(/<a class="DeskTabs-tab" role="tab"[^>]*aria-selected="(\w+)"[^>]*>([^<]*)</g),
+  ].map(([, selected, name]) => `${name}${selected === "true" ? " (selected)" : ""}`);
+
+/** The sign-in select's options, the picked one marked. */
+const methods = (html: string) =>
+  [...html.matchAll(/<option value="(\w+)"( selected)?>/g)].map(
+    ([, value, picked]) => `${value}${picked === undefined ? "" : " (picked)"}`,
+  );
+
+describe("the desk shell (#139)", () => {
+  test("the top bar, the five tabs with Settings open, and who can open the desk", async () => {
+    const res = await site()("/admin");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html.match(/<header\b/g)?.length).toBe(1);
+    expect(html).toContain('<span class="DeskBar-name">Breaker Delta</span>');
+    expect(html).toContain("Signed in as this-machine");
+    expect(tabs(html)).toEqual([
+      "Settings (selected)",
+      "Verdicts",
+      "Topics",
+      "Corrections",
+      "Scans",
+    ]);
+    expect(html).toContain(
+      '<label class="DeskSetting-name" for="desk-sign-in">Who can open the desk</label>',
+    );
+    expect(methods(html)).toEqual(["local (picked)", "password", "access", "proxy"]);
+    expect(html).toContain("Nobody signs in: the desk opens only in a browser");
+    // This machine has no sign-out.
+    expect(html).not.toContain("/admin/sign-out");
+  });
+
+  test("the option shows the configured method, with its help line", async () => {
+    const res = await site({
+      DESK_SIGN_IN: "proxy",
+      DESK_PROXY_SECRET: "s",
+      DESK_EDITORS: "ana",
+    })("/admin", { headers: { "x-desk-proxy-secret": "s", "x-forwarded-user": "ana" } });
+    const html = await res.text();
+    expect(methods(html)).toEqual(["local", "password", "access", "proxy (picked)"]);
+    expect(html).toContain("Your sign-in proxy signs editors in");
+    expect(html).toContain("Signed in as ana");
+  });
+
+  test("a tab asked for in the address opens, for a browser without scripts", async () => {
+    const html = await (await site()("/admin?tab=topics")).text();
+    expect(tabs(html)).toEqual([
+      "Settings",
+      "Verdicts",
+      "Topics (selected)",
+      "Corrections",
+      "Scans",
+    ]);
+    expect(html).toContain(
+      '<section class="DeskTabs-panel" role="tabpanel" id="DeskTabs-panel-settings" aria-labelledby="DeskTabs-tab-settings" hidden>',
+    );
+    const unknown = await (await site()("/admin?tab=mail")).text();
+    expect(tabs(unknown)[0]).toBe("Settings (selected)");
+  });
+
+  test("the language picked in the page is remembered for the desk", async () => {
+    const get = site();
+    const res = await get("/admin/language", choose("ja"));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/admin");
+    const set = res.headers.get("set-cookie") ?? "";
+    expect(set).toBe(
+      `bd_desk_lang=ja; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${365 * 24 * 60 * 60}`,
+    );
+    const cookie = set.split(";")[0] ?? "";
+    // The browser still asks for English.
+    const html = await (
+      await get("/admin", { headers: { cookie, "accept-language": "en" } })
+    ).text();
+    expect(html).toContain('<html lang="ja"');
+    expect(html).toContain("デスクを開ける人");
+    expect(html).toContain('aria-pressed="true">日本語</button>');
+  });
+
+  test("without a choice the browser's language decides; a choice the desk lacks is ignored", async () => {
+    const get = site();
+    const zh = await (await get("/admin", { headers: { "accept-language": "zh-CN" } })).text();
+    expect(zh).toContain('<html lang="zh"');
+    const odd = await (
+      await get("/admin", { headers: { cookie: "bd_desk_lang=fr", "accept-language": "zh" } })
+    ).text();
+    expect(odd).toContain('<html lang="zh"');
+    const res = await get("/admin/language", choose("fr"));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("set-cookie")).toBeNull();
+  });
+
+  test("the switch is a desk action: refused from another site or another machine", async () => {
+    const get = site();
+    expect((await get("/admin/language", choose("zh", "http://evil.test"))).status).toBe(403);
+    const away = await get("/admin/language", choose("zh"), "10.0.0.2");
+    expect(away.status).toBe(403);
+    expect(away.headers.get("set-cookie")).toBeNull();
+  });
+
+  test("the password method's desk has sign-out in the top bar, others none", async () => {
+    const vars = { DESK_SIGN_IN: "password", DESK_PASSWORD: "pw" };
+    const session = await issueSession("pw", Date.now() + 60 * 60 * 1000);
+    const res = await site(vars)("/admin", { headers: { cookie: `bd_desk=${session}` } });
+    const html = await res.text();
+    expect(res.status).toBe(200);
+    expect(html).toContain('<form class="DeskBar-out" method="post" action="/admin/sign-out">');
+    expect(methods(html)).toEqual(["local", "password (picked)", "access", "proxy"]);
   });
 });
