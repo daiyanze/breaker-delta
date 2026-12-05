@@ -28,6 +28,12 @@ function fakeActions(
     async signOut(editor) {
       calls.signOut.push(editor);
     },
+    async settings() {
+      throw new Error("not asked in these tests");
+    },
+    async changeSettings() {
+      throw new Error("not asked in these tests");
+    },
   };
   return { actions, calls };
 }

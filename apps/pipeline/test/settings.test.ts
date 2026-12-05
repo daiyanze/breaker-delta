@@ -76,7 +76,10 @@ describe("changeSettings", () => {
   test("every change leaves a history row with the settings after it", async () => {
     const { sqlite, db } = setup();
     await changeSettings(db, NOW, { runIntervalMinutes: 30 });
-    const second = await changeSettings(db, NOW + 1, { waveThreshold: 4, languages: ["en"] });
+    const { changes, ...second } = await changeSettings(db, NOW + 1, {
+      waveThreshold: 4,
+      languages: ["en"],
+    });
     const expected: typeof DEFAULTS = {
       ...DEFAULTS,
       runIntervalMinutes: 30,
@@ -84,6 +87,10 @@ describe("changeSettings", () => {
       languages: ["en"],
     };
     expect(second).toEqual({ settings: expected, updatedAt: NOW + 1 });
+    expect(changes).toEqual([
+      { key: "waveThreshold", from: 3, to: 4 },
+      { key: "languages", from: ["en", "zh", "ja"], to: ["en"] },
+    ]);
     expect(await readSettings(db, NOW + 2)).toEqual(second);
     expect(history(sqlite)).toEqual([
       { settings: DEFAULTS, changedAt: NOW },
