@@ -2,6 +2,7 @@
  * `@bd/ui/patterns` (ADR 0020, section 3): the Tide Paper parts, one folder
  * per `design/system/components/<Name>`.
  */
+export { AboutComic, type AboutComicProps, type AboutPanel } from "./AboutComic/AboutComic.tsx";
 export {
   BACK_ISSUES_ID,
   type BackIssue,
@@ -29,6 +30,7 @@ export {
 } from "./Classifieds/Classifieds.tsx";
 export { Clipping, type ClippingProps } from "./Clipping/Clipping.tsx";
 export { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings/Clippings.tsx";
+export { type DataLink, DataLinks, type DataLinksProps } from "./DataLinks/DataLinks.tsx";
 export { DateStrip, type DateStripProps } from "./DateStrip/DateStrip.tsx";
 export {
   EchoStack,
@@ -55,6 +57,11 @@ export {
   type HeadlineTier,
   headlineSize,
 } from "./Headline/Headline.tsx";
+export {
+  IndependentSources,
+  type IndependentSourcesProps,
+  type SourceRole,
+} from "./IndependentSources/IndependentSources.tsx";
 export { default as Index, type IndexProps } from "./Index/Index.island.tsx";
 export { IndexRow, type IndexRowProps } from "./IndexRow/IndexRow.tsx";
 export {
@@ -90,6 +97,7 @@ export {
   RelatedWaves,
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
+export { type RunWay, RunYourOwn, type RunYourOwnProps } from "./RunYourOwn/RunYourOwn.tsx";
 export {
   SCANS_PER_ROW,
   ScanHistory,
@@ -163,6 +171,7 @@ export { VerdictMarks, type VerdictMarksProps } from "./VerdictMarks/VerdictMark
 export { VerdictSteps, type VerdictStepsProps } from "./VerdictSteps/VerdictSteps.tsx";
 export { WaveEchoes, type WaveEchoesProps, type WaveEchoRow } from "./WaveEchoes/WaveEchoes.tsx";
 export { WaveField, type WaveFieldProps } from "./WaveField/WaveField.tsx";
+export { WaveHeight, type WaveHeightPart, type WaveHeightProps } from "./WaveHeight/WaveHeight.tsx";
 export { type LifeSpan, lifeSpan, share as lifeShare } from "./WaveLife/life.ts";
 export {
   type LifeEvent,
@@ -180,4 +189,5 @@ export {
   WhatHappened,
   type WhatHappenedProps,
 } from "./WhatHappened/WhatHappened.tsx";
+export { WhoDoesWhat, type WhoDoesWhatProps, type WhoSide } from "./WhoDoesWhat/WhoDoesWhat.tsx";
 export { WriterScores, type WriterScoresProps } from "./WriterScores/WriterScores.tsx";

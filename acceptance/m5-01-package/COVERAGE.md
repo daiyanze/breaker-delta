@@ -1,0 +1,5 @@
+- not verified: Starts without cloning the repository. (check 1 runs the packaged executable for real, but the published download is checked only as a release workflow's text; no check sees a real GitHub release, and only macOS hides the repository from the executable)
+- not covered: Follow the approach from M0-06. (no M0-06 document in the repository names its approach; check 1 follows ADR 0018 and docs/spikes/m0.md, one `bun build --compile` executable per OS)
+- not covered: `bun run check` passes.
+- not covered: Rule changes are tested.
+- not covered: No invariant in `CLAUDE.md` is broken.

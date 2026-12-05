@@ -1,0 +1,52 @@
+/*
+ * "Take the data" (#132, boards 09 and 10): a grid under a `rule-heavy`
+ * `ink` line, as many columns as fit at `ABOUT.dataColumn` each (never
+ * wider than the band's body), `space-6` between them (the boards draw
+ * 40px). Each item over a `hair` rule: the title in the `clip-headline`
+ * style and `ink`, the line in `small` and `ink-2`. A linked item takes
+ * `blue` on hover, as the boards' plain links do. The markup is
+ * `DataLinks.tsx`.
+ */
+@layer patterns {
+  .DataLinks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--about-data-column)), 1fr));
+    column-gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--ink);
+  }
+
+  .DataLinks-cell {
+    min-width: 0;
+    border-bottom: var(--rule-thin) solid var(--hair);
+  }
+
+  .DataLinks-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-height: var(--control-min-height);
+    padding-block: var(--space-4);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .DataLinks-title {
+    font-family: var(--font-display);
+    font-size: var(--type-clip-headline-size);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+  }
+
+  a.DataLinks-item:hover .DataLinks-title {
+    color: var(--blue);
+  }
+
+  .DataLinks-text {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+}
