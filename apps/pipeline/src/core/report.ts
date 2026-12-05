@@ -17,7 +17,7 @@
  * workflow reports as source health and review statistics.
  */
 import { type Db, predictions, runSteps, runs, scanResults, verdicts } from "@bd/db";
-import { asc, sql } from "drizzle-orm";
+import { asc, type SQLWrapper, sql } from "drizzle-orm";
 import { type DailyUsage, usageByDay } from "./usage.ts";
 
 const DAY_MS = 86_400_000;
@@ -147,8 +147,7 @@ export async function runReport(db: Db, nowMs: number, days: number): Promise<Ru
     Number(fromDay.slice(6, 8)),
   );
   const toMs = fromMs + days * DAY_MS;
-  const between = (col: typeof predictions.registeredAt) =>
-    sql`${col} >= ${fromMs} AND ${col} < ${toMs}`;
+  const between = (col: SQLWrapper) => sql`${col} >= ${fromMs} AND ${col} < ${toMs}`;
   const reviewTotals = await db
     .select({
       registered: sql<number>`coalesce(sum(${between(predictions.registeredAt)}), 0)`,
