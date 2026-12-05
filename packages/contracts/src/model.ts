@@ -62,6 +62,8 @@ export const SettingsSchema = z.object({
   reviewWindowDays: z.number().int().positive().default(14),
   /** The front page's tide table band is left out with fewer waves formed today than this (#121, #303). */
   tideMinWaves: z.number().int().min(1).default(2),
+  /** Requests one client may make to the public API (`/api/v1`) per minute; past it, a 429 (#68). */
+  apiRateLimit: z.number().int().min(1).default(60),
   /**
    * Calendar days in `timeZone`, today included, whose editions the site
    * offers; none older is shown, the latest included (ADR 0015). A limit on

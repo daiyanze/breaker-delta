@@ -11,13 +11,7 @@
  */
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
-import {
-  type ApiOptions,
-  createRateLimiter,
-  DEFAULT_API_RATE,
-  isApiPath,
-  serveApi,
-} from "./api.ts";
+import { type ApiOptions, createRateLimiter, isApiPath, serveApi } from "./api.ts";
 import { isCardPath, serveCard } from "./cards.ts";
 import { isArrival, isSitePath, locate, pathIn, preferredLanguage, VARY } from "./languages.ts";
 import { placeholderPage } from "./pages/placeholder.tsx";
@@ -59,7 +53,7 @@ function redirect(location: string, vary: boolean): Response {
 export function createSite(
   queries: QueryLayer,
   cards: ShareCards | null = null,
-  api: ApiOptions = { limiter: createRateLimiter(() => Date.now()), rate: DEFAULT_API_RATE },
+  api: ApiOptions = { limiter: createRateLimiter(() => Date.now()) },
 ): Site {
   return {
     async fetch(request) {

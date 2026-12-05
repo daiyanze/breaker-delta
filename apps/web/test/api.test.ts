@@ -4,22 +4,28 @@
  * endpoint, and a client past the rate gets a 429.
  */
 import { describe, expect, test } from "bun:test";
-import type { ReadQueries } from "@bd/contracts";
+import { type ReadQueries, SettingsSchema } from "@bd/contracts";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
 import { fixtureProbes, readContractChecks } from "@bd/fixtures/contract";
-import { createRateLimiter, DEFAULT_API_RATE } from "../src/core/api.ts";
+import { createRateLimiter, DEFAULT_API_RATE_LIMIT } from "../src/core/api.ts";
 import { createSite } from "../src/core/site.ts";
-import { apiRate } from "../src/select.ts";
 
 const BASE = "https://bd.test";
 
-/** A site with a fake clock, so the window is the test's to move. */
-function siteOver(q: ReadQueries | null, limit = 1000) {
+/** The query layer with its `apiRateLimit` setting at `limit`. */
+const limitedTo = (q: ReadQueries, limit: number): ReadQueries => ({
+  ...q,
+  siteMeta: async () => ({ ...(await q.siteMeta()), apiRateLimit: limit }),
+});
+
+/**
+ * A site with a fake clock, so the window is the test's to move. `limit`
+ * overrides the `apiRateLimit` setting; omitted, the set's own setting holds.
+ */
+function siteOver(q: ReadQueries | null, limit?: number) {
   let now = 0;
-  const site = createSite(() => q, null, {
-    limiter: createRateLimiter(() => now),
-    rate: { limit, windowMs: 60_000 },
-  });
+  const layer = q === null || limit === undefined ? q : limitedTo(q, limit);
+  const site = createSite(() => layer, null, { limiter: createRateLimiter(() => now) });
   return {
     get: (path: string, init?: RequestInit) => site.fetch(new Request(BASE + path, init)),
     advance: (ms: number) => {
@@ -30,7 +36,7 @@ function siteOver(q: ReadQueries | null, limit = 1000) {
 
 /** The fixture layer, with the four the API serves read back over HTTP. */
 function overApi(q: ReadQueries): ReadQueries {
-  const site = siteOver(q);
+  const site = siteOver(q, 1000);
   const json = async (path: string) => {
     const res = await site.get(path);
     if (res.status === 404) return null;
@@ -84,6 +90,14 @@ describe("/api/v1 reads", () => {
 });
 
 describe("/api/v1 has no write endpoint", () => {
+  test("HEAD is answered like GET", async () => {
+    const res = await siteOver(createFixtureReadQueries("busy")).get("/api/v1/board", {
+      method: "HEAD",
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/json");
+  });
+
   for (const method of ["POST", "PUT", "PATCH", "DELETE"]) {
     test(`${method} is a 405 on every path`, async () => {
       const site = siteOver(createFixtureReadQueries("busy"));
@@ -124,11 +138,20 @@ describe("/api/v1 rate limit", () => {
     expect((await site.get("/changes")).status).toBe(200);
   });
 
-  test("API_RATE_LIMIT sets the limit; unset or invalid is the default", () => {
-    expect(apiRate({})).toEqual(DEFAULT_API_RATE);
-    expect(apiRate({ API_RATE_LIMIT: "5" })).toEqual({ ...DEFAULT_API_RATE, limit: 5 });
-    for (const bad of ["", "0", "-1", "1.5", "lots"]) {
-      expect(apiRate({ API_RATE_LIMIT: bad })).toEqual(DEFAULT_API_RATE);
+  test("the limit is the apiRateLimit setting, read from SiteMeta (invariant 9)", async () => {
+    const q = createFixtureReadQueries("busy");
+    expect((await q.siteMeta()).apiRateLimit).toBe(60);
+    const site = siteOver(q);
+    for (let i = 0; i < 60; i++) expect((await site.get("/api/v1/changes")).status).toBe(200);
+    expect((await site.get("/api/v1/changes")).status).toBe(429);
+  });
+
+  test("with no query layer the limit is the setting's default from @bd/contracts", async () => {
+    expect(DEFAULT_API_RATE_LIMIT).toBe(SettingsSchema.parse({}).apiRateLimit);
+    const site = siteOver(null);
+    for (let i = 0; i < DEFAULT_API_RATE_LIMIT; i++) {
+      expect((await site.get("/api/v1/board")).status).toBe(404);
     }
+    expect((await site.get("/api/v1/board")).status).toBe(429);
   });
 });

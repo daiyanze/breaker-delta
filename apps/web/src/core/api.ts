@@ -2,12 +2,13 @@
  * The public read-only API (#68): `/api/v1` serves four of the read models
  * (#162) as JSON, unchanged, so it passes the same contract checks as the
  * query layer behind it. It answers GET and HEAD only; there is no write
- * endpoint, and any other method is a 405. Each client has a request budget
- * per window; past it, a 429 with `Retry-After`.
+ * endpoint, and any other method is a 405. Each client may make the
+ * `apiRateLimit` setting's requests a minute, read from `SiteMeta` like the
+ * site's other settings (invariant 9); past it, a 429 with `Retry-After`.
  *
  * The read models hold every language, so the API has no language prefix.
  */
-import type { ReadQueries } from "@bd/contracts";
+import { type ReadQueries, SettingsSchema } from "@bd/contracts";
 
 export const API_PREFIX = "/api/v1";
 
@@ -17,8 +18,14 @@ export interface ApiRate {
   windowMs: number;
 }
 
-/** 60 requests a minute per client, unless the adapter configures another limit. */
-export const DEFAULT_API_RATE: ApiRate = { limit: 60, windowMs: 60_000 };
+/** The `apiRateLimit` setting counts requests per minute. */
+export const API_WINDOW_MS = 60_000;
+
+/**
+ * The setting's default from `@bd/contracts`: the limit with no query layer
+ * configured, when there is no `SiteMeta` to read it from.
+ */
+export const DEFAULT_API_RATE_LIMIT: number = SettingsSchema.shape.apiRateLimit.parse(undefined);
 
 /**
  * Counts requests per client in fixed windows. The state is in memory: on
@@ -52,7 +59,6 @@ export function createRateLimiter(now: () => number): RateLimiter {
 
 export interface ApiOptions {
   limiter: RateLimiter;
-  rate: ApiRate;
 }
 
 /** The read model each path serves; null when the key names nothing. */
@@ -89,7 +95,8 @@ export async function serveApi(
   q: ReadQueries | null,
   options: ApiOptions,
 ): Promise<Response> {
-  const wait = options.limiter.take(clientOf(request), options.rate);
+  const limit = q === null ? DEFAULT_API_RATE_LIMIT : (await q.siteMeta()).apiRateLimit;
+  const wait = options.limiter.take(clientOf(request), { limit, windowMs: API_WINDOW_MS });
   if (wait !== null) {
     return error(429, "rate limit exceeded", { "retry-after": String(wait) });
   }

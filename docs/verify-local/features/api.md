@@ -4,8 +4,8 @@
 exactly as the query layer returns them: the board (the latest edition),
 the changes, a topic, and the track record. It only reads: GET and HEAD
 are answered, any other method is a 405 with `Allow: GET, HEAD`. Each
-client may make `API_RATE_LIMIT` requests a minute (60 when unset), counted
-in fixed windows by `CF-Connecting-IP` on Cloudflare and as one client
+client may make `apiRateLimit` requests a minute (a setting, default 60,
+read through `SiteMeta`; `docs/settings.md`), counted in fixed windows by `CF-Connecting-IP` on Cloudflare and as one client
 locally; past it every `/api/v1` request is a 429 with `Retry-After` until
 the window ends. The pages are not limited.
 
@@ -25,7 +25,7 @@ so there is no language prefix.
 - `get /api/v1/topics/nope`, `get /api/v1/nope`: 404 `{"error":"not found"}`.
   `get "/api/v1/board?set=fresh"`: 404, since there is no edition yet.
 - `curl -X POST <siteUrl>/api/v1/changes`: 405. More than 60 requests to
-  `/api/v1` within one minute: the rest of that minute answers 429 with
+  `/api/v1` within one minute (the fixture sets' `apiRateLimit`): the rest of that minute answers 429 with
   `retry-after` in seconds; `/changes` still answers 200.
 
 **Check it:**
