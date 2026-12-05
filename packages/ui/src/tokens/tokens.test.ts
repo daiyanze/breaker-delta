@@ -34,6 +34,7 @@ import {
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
+  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -1196,6 +1197,15 @@ describe("supplement: values the design states only in prose", () => {
     ).text();
     expect(preview).toContain(`max-width:${EMPTY_STATE.measure}`);
     expect(root).toContain(`--empty-state-measure:${EMPTY_STATE.measure};`);
+  });
+
+  test("the lifebuoy's width is board 21's, and a variable for its CSS (#138)", async () => {
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/NotFound2.dc.html`,
+    ).text();
+    expect(board).toContain(`flex: 0 1 ${NOT_FOUND.art}`);
+    expect(board).toContain(`max-width: ${NOT_FOUND.art}`);
+    expect(root).toContain(`--not-found-art:${NOT_FOUND.art};`);
   });
 
   test("the index values are the IndexRow README's and the boards'", async () => {

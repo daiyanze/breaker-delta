@@ -1,0 +1,4 @@
+- not verified: Topics that are not waves yet, showing original titles and links only. (1-no-model-text.mjs requires each echo not yet in a wave, from the fixtures' Echoes read model, to be listed by its original title and its own link, and requires no model-written text; it does not prove that nothing else is shown, nor that the read model's "not in a wave" matches the pipeline's topics, and that part passes today)
+- not covered: `bun run check` passes
+- not covered: Rule changes are tested
+- not covered: No invariant in `CLAUDE.md` is broken

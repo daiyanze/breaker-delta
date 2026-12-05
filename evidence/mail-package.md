@@ -1,7 +1,7 @@
 # Evidence: mail-package
 
-**pass** · 8 of 8 checks pass · head 4ed7a838 · plan 1e459e4 · lock d1d9d0e13f91
-2026-12-05T03:45:14.502Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 8 of 8 checks pass · head 30d37e99 · plan 1e459e4 · lock d1d9d0e13f91
+2026-12-05T07:59:07.262Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -124,7 +124,7 @@ FAIL: packages/mail/src does not exist
 ```
 Now (0):
 ```
-PASS: the smoke run renders the template in workerd ("[cloudflare] PASS queries on D1: edition: stubs due within the window, and verdicts confirmed in it") and fails when renderConfirm throws there; pipeline dry-run bundle 2876017 bytes (packages/mail/src/index.ts mutated and restored)
+PASS: the smoke run renders the template in workerd ("[cloudflare] PASS queries on D1: edition: stubs due within the window, and verdicts confirmed in it") and fails when renderConfirm throws there; pipeline dry-run bundle 2882093 bytes (packages/mail/src/index.ts mutated and restored)
 ```
 
 ### 5-no-react-in-web-or-ui.mjs: pass
