@@ -21,15 +21,16 @@
  * Every row is written only while the version is not withdrawn, read in the
  * same statement: SQLite and D1 run one statement at a time, so two editors
  * withdrawing at once add one withdrawal, and the later one hears
- * `withdrawn`. A version has at most one withdrawal, so its id is made from
- * the summary id; a correction's from the summary, the time and the editor.
+ * `withdrawn`. Each call makes a fresh random id, so it can tell its own
+ * row from another's: the same editor acting twice in one millisecond
+ * writes two corrections, or hears `withdrawn` for a second withdrawal,
+ * never `ok` for a row it did not write (#78 review).
  */
 import { LanguageSchema } from "@bd/contracts";
 import { slotId } from "@bd/core";
 import { corrections, type Db, summaries } from "@bd/db";
 import type { DeskEditor, SiteCache, SummaryFix, SummaryFixResult } from "@bd/ports";
 import { and, eq, sql } from "drizzle-orm";
-import { sha256 } from "./commit.ts";
 import { peekSettings } from "./settings.ts";
 
 type Kind = "withdrawal" | "correction";
@@ -78,13 +79,9 @@ async function fixSummary(
     return { kind: "unknown" };
   }
 
-  const id =
-    kind === "withdrawal"
-      ? `w${(await sha256(`${target.id}\nwithdrawn`)).slice(0, 24)}`
-      : `c${(await sha256(`${target.id}\ncorrected\n${nowMs}\n${editor.id}`)).slice(0, 24)}`;
+  const id = `${kind === "withdrawal" ? "w" : "c"}${crypto.randomUUID().replaceAll("-", "").slice(0, 24)}`;
   const open = sql`NOT EXISTS (SELECT 1 FROM corrections
-    WHERE summary_id = ${target.id} AND kind = 'withdrawal')
-    AND NOT EXISTS (SELECT 1 FROM corrections WHERE id = ${id})`;
+    WHERE summary_id = ${target.id} AND kind = 'withdrawal')`;
   const { audit, event } = ACTIONS[kind];
   const detail = JSON.stringify({
     correctionId: id,
@@ -109,11 +106,11 @@ async function fixSummary(
       SELECT ${id}, ${target.id}, ${kind}, ${editor.id}, ${nowMs} WHERE ${open}`),
   ]);
   const stored = await db
-    .select({ editor: corrections.editor, at: corrections.at })
+    .select({ id: corrections.id })
     .from(corrections)
     .where(eq(corrections.id, id))
     .get();
-  if (!stored || stored.editor !== editor.id || stored.at !== nowMs) return { kind: "withdrawn" };
+  if (!stored) return { kind: "withdrawn" };
 
   let purged = true;
   try {

@@ -328,8 +328,9 @@ and no prediction: a withdrawn summary's prediction stays. Each row is
 written in one batch with its `correction_texts`, its `withdrawn` or
 `corrected` event (`summary_id` and `correction_id` set) and a `desk_audit`
 row, and only while the version is not withdrawn: a version has at most one
-withdrawal (id `w` and 24 hex digits of the SHA-256 of the summary id and
-`\nwithdrawn`), and a withdrawn version takes no correction. Corrections
+withdrawal, and a withdrawn version takes no correction. Ids are `w`
+(withdrawal) or `c` (correction) and 24 random hex digits, fresh per call,
+so the action knows whether its own row was written. Corrections
 may repeat. The action then purges the site's cached pages for the topic
 through the `SiteCache` port.
 
