@@ -1,7 +1,7 @@
 # Evidence: m3-12-feed
 
-**pass** · 2 of 2 checks pass · head d5271a7f · plan 382c578 · lock c0daab961c11
-2026-12-05T02:30:59.729Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 2 of 2 checks pass · head 0273aacb · plan 382c578 · lock c0daab961c11
+2026-12-05T03:21:55.810Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
