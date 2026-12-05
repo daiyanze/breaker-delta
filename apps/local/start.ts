@@ -107,6 +107,8 @@ const site = startSite({
     settings: () => pipeline.desk.settings(),
     changeSettings: (editor, patch, version) =>
       pipeline.desk.changeSettings(editor, patch, version),
+    verdicts: () => pipeline.desk.verdicts(),
+    ruleVerdict: (editor, ruling) => pipeline.desk.ruleVerdict(editor, ruling),
   },
 });
 const pipeline = startPipeline({

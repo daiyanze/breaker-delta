@@ -77,7 +77,10 @@ export function ledgerRow(
   const revised = current !== undefined && current.revises !== null;
   return {
     ...shared,
-    stamp: { kind: stands, label: t(`stamp.${stands}`) },
+    stamp: {
+      kind: stands,
+      label: revised ? t("stamp.revised", { outcome: t(`stamp.${stands}`) }) : t(`stamp.${stands}`),
+    },
     ...(evidence === undefined ? {} : { evidence }),
     earlier: confirmed.slice(0, -1).flatMap((v) => {
       const reason = textIn(v.reason, lang);

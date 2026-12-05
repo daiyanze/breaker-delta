@@ -37,6 +37,9 @@ export function deskPage(lang: Language, account: string, canSignOut: boolean): 
     <>
       <p>{t("desk.signed", { account })}</p>
       <p>
+        <a href="/admin/verdicts">{t("desk.verdicts")}</a>
+      </p>
+      <p>
         <a href="/admin/settings">{t("desk.settings")}</a>
       </p>
       {canSignOut ? (
