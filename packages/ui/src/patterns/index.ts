@@ -163,6 +163,7 @@ export { VerdictMarks, type VerdictMarksProps } from "./VerdictMarks/VerdictMark
 export { VerdictSteps, type VerdictStepsProps } from "./VerdictSteps/VerdictSteps.tsx";
 export { WaveEchoes, type WaveEchoesProps, type WaveEchoRow } from "./WaveEchoes/WaveEchoes.tsx";
 export { WaveField, type WaveFieldProps } from "./WaveField/WaveField.tsx";
+export { WaveHeight, type WaveHeightPart, type WaveHeightProps } from "./WaveHeight/WaveHeight.tsx";
 export { type LifeSpan, lifeSpan, share as lifeShare } from "./WaveLife/life.ts";
 export {
   type LifeEvent,

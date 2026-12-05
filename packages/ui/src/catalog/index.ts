@@ -61,6 +61,7 @@ import verdictMarksStates from "../patterns/VerdictMarks/VerdictMarks.states.tsx
 import verdictStepsStates from "../patterns/VerdictSteps/VerdictSteps.states.tsx";
 import waveEchoesStates from "../patterns/WaveEchoes/WaveEchoes.states.tsx";
 import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
+import waveHeightStates from "../patterns/WaveHeight/WaveHeight.states.tsx";
 import waveLifeStates from "../patterns/WaveLife/WaveLife.states.tsx";
 import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
 import writerScoresStates from "../patterns/WriterScores/WriterScores.states.tsx";
@@ -154,6 +155,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("SourceEchoes", "patterns", sourceEchoesStates),
   entry("SourceMembers", "patterns", sourceMembersStates),
   entry("AboutComic", "patterns", aboutComicStates),
+  entry("WaveHeight", "patterns", waveHeightStates),
   entry("Footer", "patterns", footerStates),
   entry("SubscribeForm", "patterns", subscribeFormStates),
   entry("MailAnswer", "patterns", mailAnswerStates),

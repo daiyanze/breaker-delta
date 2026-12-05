@@ -57,6 +57,7 @@ import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type
 import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
 import waveEchoes from "../patterns/WaveEchoes/WaveEchoes.css" with { type: "text" };
 import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
+import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
 import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import writerScores from "../patterns/WriterScores/WriterScores.css" with { type: "text" };
@@ -142,6 +143,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/SourceEchoes/SourceEchoes.css", layer: "patterns", text: sourceEchoes },
   { path: "patterns/SourceMembers/SourceMembers.css", layer: "patterns", text: sourceMembers },
   { path: "patterns/AboutComic/AboutComic.css", layer: "patterns", text: aboutComic },
+  { path: "patterns/WaveHeight/WaveHeight.css", layer: "patterns", text: waveHeight },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/SubscribeForm/SubscribeForm.css", layer: "patterns", text: subscribeForm },
   { path: "patterns/MailAnswer/MailAnswer.css", layer: "patterns", text: mailAnswer },
