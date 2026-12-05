@@ -68,6 +68,12 @@ export const SettingsSchema = z.object({
    * what is shown: older runs stay stored.
    */
   editionDays: z.number().int().min(1).max(EDITION_DAYS_MAX).default(7),
+  /**
+   * Seconds a page the site cached stays served without a purge (#70). The
+   * pipeline purges after compute and after commit; this bounds what a purge
+   * cannot reach (another Worker isolate). 0: the site caches nothing.
+   */
+  siteCacheSeconds: z.number().int().min(0).max(60).default(60),
   /** The site's name: page titles and the masthead. */
   siteName: z.string().trim().min(1).max(60).default("Breaker Delta"),
   /** Heights in a ranking row's `trend`: the last this many finished runs. */

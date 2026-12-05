@@ -343,6 +343,7 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     runIntervalMinutes: s.runIntervalMinutes,
     reviewWindowDays: s.reviewWindowDays,
     tideMinWaves: s.tideMinWaves,
+    siteCacheSeconds: s.siteCacheSeconds,
     summariesEnabled: ctx.site.writerOutsideSettings || s.summarizeProviders.length > 0,
     mail: ctx.site.mail,
     analytics: ctx.site.analytics,

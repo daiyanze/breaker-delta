@@ -11,6 +11,7 @@
   "runIntervalMinutes": 30,
   "reviewWindowDays": 14,
   "tideMinWaves": 2,
+  "siteCacheSeconds": 60,
   "summariesEnabled": true,
   "mail": {
     "enabled": false
