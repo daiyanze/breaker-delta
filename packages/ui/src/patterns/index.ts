@@ -38,6 +38,12 @@ export {
   type DeskSettingProps,
   default as DeskSetting,
 } from "./DeskSetting/DeskSetting.island.tsx";
+export {
+  DeskSignIn,
+  type DeskSignInPassword,
+  type DeskSignInProps,
+  type DeskSignInText,
+} from "./DeskSignIn/DeskSignIn.tsx";
 export { type DeskTab, DeskTabs, type DeskTabsProps } from "./DeskTabs/DeskTabs.tsx";
 export {
   EchoStack,

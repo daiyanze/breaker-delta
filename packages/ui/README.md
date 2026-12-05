@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `DeskBar`, `DeskSetting` (an island), `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
+`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `DeskBar`, `DeskSetting` (an island), `DeskSignIn`, `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -147,6 +147,16 @@ under no rule and fails `check-deps`.
   the option picked before anything is saved. Holds no form. Classes
   `.DeskSetting` and `-text`, `-name`, `-note`, `-help`, `-select`.
   `SPEC.md` in its folder.
+- `DeskSignIn` (`patterns/DeskSignIn`, board 45, #152): the desk's
+  sign-in page under the desk's bar: Delta the cat sitting on the left
+  (above the text on phones), "Open the desk", and what the method and
+  its outcome call for: the password form (the field invalid after a
+  wrong try, no field and the button disabled while paused), the identity
+  and the button to the desk, or a refusal; failures in `red` with the
+  warning icon, `role="alert"`. Values: `DESK_SIGN_IN`
+  (`--desk-sign-in-*`). Classes `.DeskSignIn` and `-art`, `-body`,
+  `-title`, `-intro`, `-message`, `-form`, `-label`,
+  `-field`, `-alert`, `-icon`, `-note`. `SPEC.md` in its folder.
 - `EchoStack` (`patterns/EchoStack`, boards 01 to 03, #114): the stack of
   sheets beside a wave-height number, an SVG of `echoStackLayers(height)`
   sheets (height ÷ 200 × 12, 3 to 15) that drop in on a CSS loop when

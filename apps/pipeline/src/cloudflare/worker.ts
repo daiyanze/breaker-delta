@@ -104,6 +104,9 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   signOut(editor: DeskEditor): Promise<void> {
     return this.actions().signOut(editor);
   }
+  pausedUntil(): Promise<number | null> {
+    return this.actions().pausedUntil();
+  }
   setSourceGroup(editor: DeskEditor, change: SourceGroupChange): Promise<SourceGroupResult> {
     return this.actions().setSourceGroup(editor, change);
   }

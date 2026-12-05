@@ -41,8 +41,13 @@
     letter-spacing: var(--desk-wordmark-tracking);
   }
 
-  .DeskBar-sub {
+  /* Without "the desk" (the sign-in page, board 45) the name itself pushes the rest. */
+  .DeskBar-sub,
+  .DeskBar-name:not(:has(~ .DeskBar-sub)) {
     margin-inline-end: auto;
+  }
+
+  .DeskBar-sub {
     font-size: var(--desk-sub-size);
     font-style: italic;
 

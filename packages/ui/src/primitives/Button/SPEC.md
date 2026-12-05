@@ -20,6 +20,9 @@ echoes", "Subscribe", "Copy link"). A link when it goes to another page
   the text is `.Button-icon` (`--icon-size`, `--icon-stroke`).
 - `--control-*` from `src/tokens/supplement.ts`. The focus ring is the
   page's (`styles/base.css`, `--focus-*`).
+- Disabled (#152, board 45, `DeskSignin2.dc.html`: `disabled`,
+  `border-color: var(--ink2); color: var(--ink2)`): `ink-2` outline and
+  text, no fill, no hover; the README has no disabled button.
 - Hovered, `solid` inverts the other way (clear ground, `ink` text): the
   README gives it no hover, and every other button changes under the
   pointer (#112).
@@ -36,11 +39,14 @@ echoes", "Subscribe", "Copy link"). A link when it goes to another page
   instead of opening it (Save image, #129).
 - `onClick`: for an island that builds on it (`CopyLink`, #125); not with
   `href`.
+- `disabled`: shown but not pressable (#152), not with `href`.
 
 ## States
 
 - `default`, `solid`, `secondary`: the README's three, with its sample text.
 - `link`: with `href`, the same look as `default`.
+- `disabled`: board 45's sign-in button while sign-in is paused: `ink-2`
+  outline and text on a clear ground, whatever the variant.
 - `long`: text that wraps inside the button at phone width.
 - `zh`, `ja`: each language's own text.
 

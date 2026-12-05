@@ -10,7 +10,8 @@
  * it a `<button>`, `type="button"` unless it submits a form. Its text says
  * what happens ("Read all 214 echoes"), in the page's language: the page
  * passes finished text. `onClick` is for an island that builds on it
- * (`CopyLink`, #125). Styles: `Button.css`.
+ * (`CopyLink`, #125). `disabled` shows an action that cannot be taken now,
+ * in `ink-2` (#152, board 45). Styles: `Button.css`.
  */
 import type { ComponentChildren, VNode } from "preact";
 
@@ -31,7 +32,14 @@ export type ButtonProps = ButtonCommon &
         type?: never;
         onClick?: never;
       }
-    | { href?: never; download?: never; type?: "button" | "submit"; onClick?: () => void }
+    | {
+        href?: never;
+        download?: never;
+        type?: "button" | "submit";
+        onClick?: () => void;
+        /** Shown but not pressable, in `ink-2`, whatever the variant (#152: sign-in paused). */
+        disabled?: boolean;
+      }
   );
 
 export function Button(props: ButtonProps): VNode {
@@ -52,7 +60,13 @@ export function Button(props: ButtonProps): VNode {
     );
   }
   return (
-    <button type={props.type ?? "button"} class="Button" {...variant} onClick={props.onClick}>
+    <button
+      type={props.type ?? "button"}
+      class="Button"
+      {...variant}
+      {...(props.disabled === true ? { disabled: true } : {})}
+      onClick={props.onClick}
+    >
       {props.children}
     </button>
   );

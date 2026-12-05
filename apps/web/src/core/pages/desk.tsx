@@ -3,16 +3,25 @@
  * The desk's pages under `/admin` (#74). The desk itself is the shell of
  * board 24 (#139): the dark top bar, five tabs and the Settings tab's
  * sign-in option; the other tabs' content comes with their own issues. The
- * password form and the page that says why the desk did not open are still
- * one band with the desk's name, until the sign-in page (#152). Strings:
- * `desk.*`, the shell's under the keys of `design/strings/desk-shell.json`.
+ * sign-in page and the pages that say why the desk did not open are board
+ * 45's (#152). Strings: `desk.*`, the shell's under the keys of
+ * `design/strings/desk-shell.json`; `signin.*`, the sign-in page's, of
+ * `design/strings/desk-signin.json`.
  */
 import type { Language } from "@bd/contracts";
 import type { DeskSignInMethod } from "@bd/ports";
-import { Band, DeskBar, DeskSetting, type DeskTab, DeskTabs } from "@bd/ui/patterns";
+import {
+  DeskBar,
+  DeskSetting,
+  DeskSignIn,
+  type DeskSignInProps,
+  type DeskSignInText,
+  type DeskTab,
+  DeskTabs,
+} from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
-import { LANGUAGE_NAMES, type StringKey, translator } from "../strings/index.ts";
+import { LANGUAGE_NAMES, STRINGS, type StringKey, translator } from "../strings/index.ts";
 import { siteHead } from "./head.tsx";
 
 export const DESK_PATH = "/admin";
@@ -33,19 +42,6 @@ const METHODS = [
   { method: "access", name: "desk.ac3", help: "desk.ac3H" },
   { method: "proxy", name: "desk.ac4", help: "desk.ac4H" },
 ] as const satisfies readonly { method: DeskSignInMethod; name: StringKey; help: StringKey }[];
-
-function deskDocument(lang: Language, children: VNode): VNode {
-  const t = translator(lang);
-  return (
-    <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
-      <main class="page" id={MAIN_ID} tabIndex={-1}>
-        <Band id="desk" name={t("desk.name")} note={t("desk.intro")}>
-          {children}
-        </Band>
-      </main>
-    </Document>
-  );
-}
 
 export interface DeskView {
   /** Who is signed in. */
@@ -134,59 +130,129 @@ export function deskPage(lang: Language, view: DeskView): VNode {
   );
 }
 
-/** What the last password attempt said, if anything. */
-export type SignInNotice =
-  | { kind: "wrong"; triesLeft: number }
-  | { kind: "paused"; until: number }
-  | null;
-
-/** `HH:MM UTC`: the site does not know the editor's time zone. */
-function clock(at: number): string {
-  return `${new Date(at).toISOString().slice(11, 16)} UTC`;
-}
-
-/** The password method's form (#152 draws the real one). */
-export function deskSignInPage(lang: Language, notice: SignInNotice): VNode {
-  const t = translator(lang);
-  return deskDocument(
-    lang,
-    <>
-      {notice?.kind === "wrong" ? (
-        <p role="alert">{t("desk.wrong", { left: notice.triesLeft })}</p>
-      ) : null}
-      {notice?.kind === "paused" ? (
-        <p role="alert">{t("desk.paused", { time: clock(notice.until) })}</p>
-      ) : null}
-      <form method="post" action={DESK_SIGN_IN_PATH}>
-        <label>
-          {t("desk.password")}{" "}
-          <input type="password" name="password" autocomplete="current-password" required />
-        </label>{" "}
-        <button type="submit">{t("desk.open")}</button>
-      </form>
-      <p>{t("desk.forgot")}</p>
-    </>,
-  );
-}
+/**
+ * The sign-in page (#152, board 45), by method and outcome, under the
+ * desk's bar with only the name and the language switch:
+ *
+ * - `password`: the form; `triesLeft` after a wrong try;
+ * - `paused`: after too many tries, until `until` (epoch ms), said as a
+ *   clock time in `timeZone`, the site's (`SiteMeta.timeZone`);
+ * - `in`: this machine, Cloudflare Access or a sign-in proxy let the
+ *   editor in: who they are, and the button that goes to the desk.
+ */
+export type SignInView =
+  | { kind: "password"; triesLeft: number | null }
+  | { kind: "paused"; until: number; timeZone: string }
+  | { kind: "in"; method: Exclude<DeskSignInMethod, "password">; account: string };
 
 export type Refusal =
   | { kind: "not-this-machine" }
   | { kind: "unlisted"; account: string }
   | { kind: "closed" };
 
-/** Why the desk did not open, in one or two sentences. */
+/** `HH:MM` in `timeZone`; in UTC when the zone is not one the runtime knows. */
+export function clockIn(at: number, timeZone: string): string {
+  const format = (zone: string) =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: zone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date(at));
+  try {
+    return format(timeZone);
+  } catch {
+    return format("UTC");
+  }
+}
+
+/** A sentence that names someone, split around its `{account}` so the name is drawn strong. */
+function naming(
+  lang: Language,
+  key: "signin.cf" | "signin.px" | "signin.nl",
+  account: string,
+): DeskSignInText {
+  const [before = "", after = ""] = STRINGS[lang][key].split("{account}");
+  return [before, account, after];
+}
+
+function signInDocument(lang: Language, content: DeskSignInProps): VNode {
+  const t = translator(lang);
+  return (
+    <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
+      <DeskBar
+        name={t("signin.bar")}
+        plain
+        language={{
+          label: t("signin.lang"),
+          action: DESK_LANGUAGE_PATH,
+          field: "lang",
+          options: LANGUAGES.map((l) => ({
+            lang: l,
+            name: LANGUAGE_NAMES[l],
+            current: l === lang,
+          })),
+        }}
+      />
+      <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <DeskSignIn {...content} />
+      </main>
+    </Document>
+  );
+}
+
+/** The sign-in page: the password form and its outcomes, or who the method let in. */
+export function deskSignInPage(lang: Language, view: SignInView): VNode {
+  const t = translator(lang);
+  const password = {
+    action: DESK_SIGN_IN_PATH,
+    field: "password",
+    label: t("signin.pw"),
+    button: t("signin.open"),
+  };
+  const title = t("signin.open");
+  switch (view.kind) {
+    case "password":
+      return signInDocument(lang, {
+        title,
+        intro: t("signin.intro"),
+        password: { ...password, invalid: view.triesLeft !== null },
+        ...(view.triesLeft === null ? {} : { alert: t("signin.wrong", { left: view.triesLeft }) }),
+        note: t("signin.forgot"),
+      });
+    case "paused":
+      return signInDocument(lang, {
+        title,
+        password: { ...password, paused: true },
+        alert: t("signin.many", { time: clockIn(view.until, view.timeZone) }),
+        note: t("signin.forgot"),
+      });
+    case "in":
+      return signInDocument(lang, {
+        title,
+        message:
+          view.method === "local"
+            ? t("signin.local")
+            : naming(lang, view.method === "access" ? "signin.cf" : "signin.px", view.account),
+        go: { href: DESK_PATH, text: t("signin.go") },
+      });
+  }
+}
+
+/** Why the desk did not open: one sentence, or the failure and whom to ask; no way in. */
 export function deskRefusedPage(lang: Language, refusal: Refusal): VNode {
   const t = translator(lang);
-  const body =
-    refusal.kind === "not-this-machine" ? (
-      <p>{t("desk.local")}</p>
-    ) : refusal.kind === "unlisted" ? (
-      <>
-        <p>{t("desk.unlisted", { account: refusal.account })}</p>
-        <p>{t("desk.ask")}</p>
-      </>
-    ) : (
-      <p>{t("desk.closed")}</p>
-    );
-  return deskDocument(lang, body);
+  const title = t("signin.open");
+  switch (refusal.kind) {
+    case "not-this-machine":
+      return signInDocument(lang, { title, message: t("signin.localx") });
+    case "unlisted":
+      return signInDocument(lang, {
+        title,
+        alert: naming(lang, "signin.nl", refusal.account),
+        note: t("signin.ask"),
+      });
+    case "closed":
+      return signInDocument(lang, { title, message: t("desk.closed") });
+  }
 }

@@ -80,6 +80,7 @@ function fakeActions(answer: DeskVerdictResult) {
   const actions: DeskActions = {
     signIn: async () => ({ kind: "wrong", triesLeft: 1 }),
     signOut: async () => {},
+    pausedUntil: async () => null,
     setSourceGroup: async () => ({ kind: "unknown" }),
     settings: async () => {
       throw new Error("not asked in these tests");

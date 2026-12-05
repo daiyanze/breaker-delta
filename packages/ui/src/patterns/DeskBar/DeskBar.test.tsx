@@ -59,6 +59,16 @@ describe("the desk's top bar (issue 139)", () => {
     expect(html.match(/<form\b/g)?.length).toBe(1);
   });
 
+  test("the sign-in page's bar: the whole name and the language switch only (issue 152)", () => {
+    const html = body(<DeskBar {...state("sign-in")} />);
+    expect(html).toContain('<span class="DeskBar-name">Breaker Delta, the desk</span><details');
+    expect(html).toContain('aria-label="Language"><span>English</span></summary>');
+    expect(html).not.toContain("<svg");
+    for (const part of ["DeskBar-sub", "DeskBar-signed", "DeskBar-out", "DeskBar-link"]) {
+      expect(html).not.toContain(part);
+    }
+  });
+
   test("text is text, and no script, island or style attribute", () => {
     const html = body(<DeskBar {...state("default")} signedIn="Signed in as <b>x</b>" />);
     expect(html).toContain("Signed in as &lt;b>x&lt;/b>");
@@ -73,6 +83,7 @@ describe("the desk's top bar (issue 139)", () => {
       "default",
       "no-sign-out",
       "open",
+      "sign-in",
       "long",
       "zh",
       "ja",

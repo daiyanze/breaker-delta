@@ -58,6 +58,22 @@ describe("desk actions (#74)", () => {
     expect(await desk.signIn({ editor, matched: false })).toEqual({ kind: "wrong", triesLeft: 4 });
   });
 
+  test("the pause can be read, without writing anything (#152)", async () => {
+    const { desk, rows, advance, at } = setup();
+    expect(await desk.pausedUntil()).toBeNull();
+    for (let i = 0; i < 4; i++) await desk.signIn({ editor, matched: false });
+    expect(await desk.pausedUntil()).toBeNull();
+    await desk.signIn({ editor, matched: false });
+    const until = at() + SIGN_IN_PAUSE_MS;
+    const written = rows().length;
+    advance(60_000);
+    expect(await desk.pausedUntil()).toBe(until);
+    expect(await desk.pausedUntil()).toBe(until);
+    expect(rows()).toHaveLength(written);
+    advance(SIGN_IN_PAUSE_MS);
+    expect(await desk.pausedUntil()).toBeNull();
+  });
+
   test("a success resets the count", async () => {
     const { desk } = setup();
     for (let i = 0; i < 4; i++) await desk.signIn({ editor, matched: false });

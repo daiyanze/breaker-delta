@@ -140,8 +140,18 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
     async fetch(request, connection = { address: null }) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
-      // The desk reads no query layer and has no language prefix.
-      if (isDeskPath(url.pathname)) return serveDesk(request, desk, connection);
+      // The desk has no language prefix, and reads from the query layer
+      // only the site's time zone, for the time sign-in opens again (#152).
+      if (isDeskPath(url.pathname)) {
+        const timeZone = async () => {
+          try {
+            return (await queries(request)?.siteMeta())?.timeZone ?? "UTC";
+          } catch {
+            return "UTC";
+          }
+        };
+        return serveDesk(request, desk, connection, timeZone);
+      }
       // The API (#68) has no language and no page route: served before the 404 for such paths.
       if (isApiPath(url.pathname)) return serveApi(request, url, queries(request), api);
       const bare: FailedContext = { url, lang: "en", meta: null };

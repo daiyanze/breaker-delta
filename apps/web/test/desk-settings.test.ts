@@ -25,6 +25,7 @@ function fakeActions(answer: (patch: Record<string, unknown>) => DeskSettingsRes
   const actions: DeskActions = {
     signIn: async () => ({ kind: "wrong", triesLeft: 1 }),
     signOut: async () => {},
+    pausedUntil: async () => null,
     setSourceGroup: async () => ({ kind: "unknown" }),
     settings: async () => view,
     async changeSettings(editor, patch, version) {

@@ -108,6 +108,10 @@ const FAILURES = `SELECT COUNT(*) AS n FROM desk_audit
 WHERE method = 'password' AND action = 'sign_in_failed' AND at > ?1 - ?2
   AND id <= ?3 AND id > ${lastReset("id < ?3")}`;
 
+/** The latest pause still in force at ?1, or null. A read: it writes nothing. */
+const PAUSED_UNTIL = `SELECT MAX(json_extract(detail, '$.until')) AS until FROM desk_audit
+WHERE method = 'password' AND action = 'sign_in_paused' AND json_extract(detail, '$.until') > ?1`;
+
 export function createDeskActions(
   database: Database,
   clock: Clock,
@@ -147,6 +151,10 @@ export function createDeskActions(
     },
     async signOut(editor: DeskEditor): Promise<void> {
       await audit(db, editor, "sign_out", clock.now());
+    },
+    async pausedUntil(): Promise<number | null> {
+      const row = await database.first<{ until: number | null }>(PAUSED_UNTIL, clock.now());
+      return row?.until === null || row?.until === undefined ? null : Number(row.until);
     },
     async setSourceGroup(
       editor: DeskEditor,

@@ -24,6 +24,7 @@ import dataLinksStates from "../patterns/DataLinks/DataLinks.states.tsx";
 import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import deskBarStates from "../patterns/DeskBar/DeskBar.states.tsx";
 import deskSettingStates from "../patterns/DeskSetting/DeskSetting.states.tsx";
+import deskSignInStates from "../patterns/DeskSignIn/DeskSignIn.states.tsx";
 import deskTabsStates from "../patterns/DeskTabs/DeskTabs.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
@@ -192,4 +193,5 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("DeskBar", "patterns", deskBarStates),
   entry("DeskTabs", "patterns", deskTabsStates),
   entry("DeskSetting", "patterns", deskSettingStates),
+  entry("DeskSignIn", "patterns", deskSignInStates),
 ];

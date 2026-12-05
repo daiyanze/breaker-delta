@@ -4,7 +4,7 @@ import { clearAccessKeys } from "../src/core/desk/access.ts";
 import { deskConfig } from "../src/core/desk/config.ts";
 import { isLoopback } from "../src/core/desk/gate.ts";
 import type { DeskVars } from "../src/core/site.ts";
-import { createSite } from "../src/core/site.ts";
+import { createSite, type QueryLayer } from "../src/core/site.ts";
 
 const ORIGIN = "http://desk.test";
 /** Where `bun run local` serves the site: a loopback host, as the `local` method needs. */
@@ -18,6 +18,7 @@ function fakeActions(
     kind: "ok",
     sessionUntil: SESSION_UNTIL,
   }),
+  pausedUntil: number | null = null,
 ) {
   const calls: { signIn: DeskSignInAttempt[]; signOut: DeskEditor[] } = { signIn: [], signOut: [] };
   const actions: DeskActions = {
@@ -27,6 +28,9 @@ function fakeActions(
     },
     async signOut(editor) {
       calls.signOut.push(editor);
+    },
+    async pausedUntil() {
+      return pausedUntil;
     },
     async setSourceGroup() {
       return { kind: "unknown" };
@@ -59,8 +63,9 @@ function site(
   fetcher: typeof fetch = (() => {
     throw new Error("no network");
   }) as unknown as typeof fetch,
+  queries: QueryLayer = () => null,
 ) {
-  const s = createSite(() => null, { desk: { vars, actions, fetch: fetcher, now: () => NOW } });
+  const s = createSite(queries, { desk: { vars, actions, fetch: fetcher, now: () => NOW } });
   /** `path` is on `ORIGIN`, or a full URL. */
   return (path: string, init: RequestInit = {}, address: string | null = null) =>
     s.fetch(new Request(path.startsWith("http") ? path : `${ORIGIN}${path}`, init), { address });
@@ -117,7 +122,22 @@ describe("this machine only", () => {
       "::1",
     );
     expect(proxied.status).toBe(403);
-    expect(await proxied.text()).toContain("only opens on the computer it runs on");
+    const html = await proxied.text();
+    expect(html).toContain(
+      '<p class="DeskSignIn-message">The desk only opens on the computer it runs on.</p></div>',
+    );
+    for (const part of ["<input", "Go to the desk", "DeskSignIn-note", "DeskSignIn-intro"]) {
+      expect(html).not.toContain(part);
+    }
+  });
+  test("the sign-in page says it opened from this computer, and goes to the desk (issue 152)", async () => {
+    const res = await site({})(`${LOCAL}/admin/sign-in`, {}, "127.0.0.1");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain(
+      '<p class="DeskSignIn-message">Opened from this computer. No password is needed.</p><a class="Button" href="/admin" data-variant="solid">Go to the desk</a>',
+    );
+    expect(html).not.toContain('type="password"');
   });
   test("a post from another site is refused, even from this machine", async () => {
     const { actions, calls } = fakeActions();
@@ -241,7 +261,13 @@ describe("password", () => {
     const res = await site(vars, actions)("/admin/sign-in", post({ password: "nope" }));
     expect(res.status).toBe(401);
     expect(res.headers.get("set-cookie")).toBeNull();
-    expect(await res.text()).toContain("4 attempts left");
+    const html = await res.text();
+    expect(html).toContain("4 attempts left");
+    // The sign-in page again (board 45), the field empty and marked invalid.
+    expect(html).toContain('<h1 class="DeskSignIn-title">Open the desk</h1>');
+    expect(html).toContain(
+      'type="password" name="password" autocomplete="current-password" required aria-invalid="true" aria-describedby="desk-sign-in-alert"/>',
+    );
     expect(calls.signIn[0]?.matched).toBe(false);
   });
 
@@ -251,7 +277,57 @@ describe("password", () => {
     const res = await site(vars, actions)("/admin/sign-in", post({ password: "correct horse" }));
     expect(res.status).toBe(429);
     expect(res.headers.get("set-cookie")).toBeNull();
-    expect(await res.text()).toContain("09:15 UTC");
+    const html = await res.text();
+    // Without a query layer the time is UTC's; no field, the button disabled.
+    expect(html).toContain("Too many attempts. Try again at 09:15.");
+    expect(html).not.toContain('type="password"');
+    expect(html).toContain('data-variant="solid" disabled>Open the desk</button>');
+  });
+
+  test("the time to try again is the site's time zone's (issue 152)", async () => {
+    const until = NOW + 15 * 60 * 1000;
+    const { actions } = fakeActions(() => ({ kind: "paused", until }));
+    const tokyo = (async () => ({ timeZone: "Asia/Tokyo" })) as unknown;
+    const queries = (() => ({ siteMeta: tokyo })) as unknown as QueryLayer;
+    const res = await site(
+      vars,
+      actions,
+      undefined,
+      queries,
+    )("/admin/sign-in", post({ password: "nope" }));
+    expect(await res.text()).toContain("Try again at 18:15.");
+  });
+
+  test("a fresh visit during the pause is told the time and cannot send a password (issue 152)", async () => {
+    const until = NOW + 10 * 60 * 1000;
+    const { actions, calls } = fakeActions(undefined, until);
+    const res = await site(vars, actions)("/admin/sign-in");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain("Too many attempts. Try again at 09:10.");
+    expect(html).not.toContain('type="password"');
+    expect(html).toContain("disabled>Open the desk</button>");
+    // Reading the pause is not a sign-in attempt.
+    expect(calls.signIn).toEqual([]);
+    // A pause that has ended shows the form.
+    const over = fakeActions(undefined, NOW - 1);
+    expect(await (await site(vars, over.actions)("/admin/sign-in")).text()).toContain(
+      'type="password"',
+    );
+  });
+
+  test("the form says the password is in the configuration file, and nothing about email", async () => {
+    const html = await (await site(vars, fakeActions().actions)("/admin/sign-in")).text();
+    expect(html).toContain("The password is set in the configuration file");
+    expect(html).not.toContain('type="email"');
+  });
+
+  test("the language can be switched from the sign-in page (issue 152)", async () => {
+    const res = await site(vars)("/admin/language", post({ lang: "ja" }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("set-cookie")).toContain("bd_desk_lang=ja");
+    const page = await site(vars)("/admin/sign-in", { headers: { cookie: "bd_desk_lang=ja" } });
+    expect(await page.text()).toContain('<h1 class="DeskSignIn-title">デスクを開く</h1>');
   });
 
   test("with no pipeline to ask, nobody signs in", async () => {
@@ -370,7 +446,23 @@ describe("Cloudflare Access", () => {
       certs,
     )("/admin", { headers: { "cf-access-jwt-assertion": t } });
     expect(res.status).toBe(403);
-    expect(await res.text()).toContain("someone@example.org is not on the list");
+    const html = await res.text();
+    expect(html).toContain("<strong>someone@example.org</strong> is not on the list");
+    expect(html).toContain("add you in Settings");
+    expect(html).not.toContain("Go to the desk");
+  });
+
+  test("the sign-in page names the Access account and goes to the desk (issue 152)", async () => {
+    const t = await token(good());
+    const res = await site(
+      vars,
+      null,
+      certs,
+    )("/admin/sign-in", { headers: { "cf-access-jwt-assertion": t } });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain(
+      'Signed in through Cloudflare Access as <strong>editor@example.org</strong>.</p><a class="Button" href="/admin" data-variant="solid">Go to the desk</a>',
+    );
   });
 });
 
@@ -385,6 +477,25 @@ describe("sign-in proxy", () => {
       headers: { "x-desk-proxy-secret": "proxy-secret", "x-forwarded-user": "Ana" },
     });
     expect(res.status).toBe(200);
+  });
+  test("the sign-in page names the proxy's user and goes to the desk (issue 152)", async () => {
+    const res = await site(vars)("/admin/sign-in", {
+      headers: { "x-desk-proxy-secret": "proxy-secret", "x-forwarded-user": "ana" },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain(
+      'Signed in through your proxy as <strong>ana</strong>.</p><a class="Button" href="/admin"',
+    );
+  });
+  test("someone not on the list can switch the language, and still has no way in", async () => {
+    const headers = { "x-desk-proxy-secret": "proxy-secret", "x-forwarded-user": "bo" };
+    const res = await site(vars)("/admin/language", post({ lang: "zh" }, headers));
+    expect(res.headers.get("set-cookie")).toContain("bd_desk_lang=zh");
+    const page = await site(vars)("/admin", { headers: { ...headers, cookie: "bd_desk_lang=zh" } });
+    expect(page.status).toBe(403);
+    const html = await page.text();
+    expect(html).toContain("<strong>bo</strong> 不在可以打开编辑台的名单上。");
+    expect(html).not.toContain("进入编辑台");
   });
   test("without the secret, with a wrong one, or an unlisted user, it is refused", async () => {
     const get = site(vars);

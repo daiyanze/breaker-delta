@@ -58,6 +58,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "DeskBar-link",
       "DeskBar-pick",
       "DeskSetting-select",
+      "DeskSignIn-field",
       "DeskTabs-tab",
       "EditionPaper",
       "FadingNotices-flat",

@@ -2,7 +2,8 @@
 /**
  * The desk's top bar (#139, board 24): a dark band across the page with the
  * name, "the desk", who is signed in, the language switch, sign-out where
- * the sign-in method has one, and the link back to the site.
+ * the sign-in method has one, and the link back to the site. On the
+ * sign-in page (#152, board 45) only the name and the language switch.
  *
  * The language switch is in-page, unlike the public site's `LanguageMenu`
  * (DeskTabs README: "管理端在页面内切换英文、中文、日文，记住选择"): a
@@ -24,12 +25,18 @@ export interface DeskLanguage {
 }
 
 export interface DeskBarProps {
-  /** The name, "Breaker Delta". */
+  /**
+   * The name, "Breaker Delta"; on the sign-in page (#152, board 45) the
+   * whole of it, "Breaker Delta, the desk", with no `sub`.
+   */
   name: string;
-  /** Beside it, "the desk", in the page's language. */
-  sub: string;
-  /** Who is signed in, a finished sentence: "Signed in as editor@example.org". */
-  signedIn: string;
+  /** Beside it, "the desk", in the page's language; left out on the sign-in page. */
+  sub?: string;
+  /**
+   * Who is signed in, a finished sentence: "Signed in as editor@example.org";
+   * left out where nobody is yet (the sign-in page).
+   */
+  signedIn?: string;
   language: {
     /** The switch's accessible name, "Desk language". */
     label: string;
@@ -40,8 +47,13 @@ export interface DeskBarProps {
   };
   /** The sign-out form; left out when the sign-in method has none (the editor signs out elsewhere). */
   signOut?: { action: string; label: string };
-  /** The link back to the public site. */
-  back: { href: string; label: string };
+  /** The link back to the public site; left out on the sign-in page, as board 45 draws it. */
+  back?: { href: string; label: string };
+  /**
+   * Leaves out the globe before the language's name: board 45's sign-in
+   * bar draws none.
+   */
+  plain?: boolean;
   /**
    * Starts with the language list open. The list opens by a click, so the
    * catalog gives its open state as this prop; pages leave it out.
@@ -57,18 +69,22 @@ export function DeskBar(props: DeskBarProps): VNode {
       <header class="DeskBar-bar">
         <div class="DeskBar-wrap">
           <span class="DeskBar-name">{props.name}</span>
-          <span class="DeskBar-sub">{props.sub}</span>
-          <span class="DeskBar-signed">{props.signedIn}</span>
+          {props.sub === undefined ? null : <span class="DeskBar-sub">{props.sub}</span>}
+          {props.signedIn === undefined ? null : (
+            <span class="DeskBar-signed">{props.signedIn}</span>
+          )}
           <details
             class="DeskBar-language"
             {...{ [MENU_ATTRIBUTE]: "" }}
             open={props.open === true}
           >
             <summary class="DeskBar-button" aria-label={language.label}>
-              <svg class="DeskBar-icon" viewBox="0 0 18 18" aria-hidden="true">
-                <circle cx="9" cy="9" r="7" />
-                <path d="M2 9 H16 M9 2 C5.5 5.5 5.5 12.5 9 16 C12.5 12.5 12.5 5.5 9 2" />
-              </svg>
+              {props.plain === true ? null : (
+                <svg class="DeskBar-icon" viewBox="0 0 18 18" aria-hidden="true">
+                  <circle cx="9" cy="9" r="7" />
+                  <path d="M2 9 H16 M9 2 C5.5 5.5 5.5 12.5 9 16 C12.5 12.5 12.5 5.5 9 2" />
+                </svg>
+              )}
               {current === undefined ? null : <span>{current.name}</span>}
             </summary>
             <form class="DeskBar-languages" method="post" action={language.action}>
@@ -94,9 +110,11 @@ export function DeskBar(props: DeskBarProps): VNode {
               </button>
             </form>
           )}
-          <a class="DeskBar-link" href={props.back.href}>
-            {props.back.label}
-          </a>
+          {props.back === undefined ? null : (
+            <a class="DeskBar-link" href={props.back.href}>
+              {props.back.label}
+            </a>
+          )}
         </div>
       </header>
     </div>
