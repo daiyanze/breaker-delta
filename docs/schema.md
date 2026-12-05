@@ -139,8 +139,9 @@ the pipeline in the same call that does it (`apps/pipeline/src/core/desk.ts`).
 `editor` is the id the sign-in method gives (an email, a proxy's user,
 `this-machine`, or `password` for the shared password), `method` one of
 `local`, `password`, `access`, `proxy`. `action` is open: `sign_in`,
-`sign_in_failed`, `sign_in_paused`, `sign_in_refused` and `sign_out` so
-far; each desk tab adds its own. `detail` is JSON with ids only, never a
+`sign_in_failed`, `sign_in_paused`, `sign_in_refused`, `sign_out` and
+`settings_changed` (#75; its detail lists the keys changed, written in the
+batch that stores the change) so far; each desk tab adds its own. `detail` is JSON with ids only, never a
 password. Password sign-in reads its failures back from here: the fifth
 failure within 15 minutes since the last success or pause writes a
 `sign_in_paused` row whose detail holds `until`.
