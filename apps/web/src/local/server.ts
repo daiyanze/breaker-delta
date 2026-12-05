@@ -3,7 +3,7 @@
  * site core that runs on Cloudflare. The site only reads. It also serves
  * `/_catalog` (#258), which the Cloudflare adapter does not have.
  */
-import type { PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
+import type { DeskActions, PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
 import { purgeCaches } from "../core/purge.ts";
 import { handle, type SiteVars } from "../select.ts";
 import { serveCatalog } from "./catalog.tsx";
@@ -19,6 +19,11 @@ export interface LocalSiteOptions {
   vars: SiteVars;
   /** The pipeline's share cards (#129), called in process. None: the site has no cards. */
   cards?: ShareCards;
+  /**
+   * The pipeline's desk actions (#74), called in process. None: the desk
+   * opens for this machine but password sign-in is refused.
+   */
+  desk?: DeskActions;
   log?: (line: string) => void;
 }
 
@@ -37,12 +42,18 @@ export function startSite(options: LocalSiteOptions): LocalSite {
   const server = Bun.serve({
     port: options.port,
     hostname: options.hostname ?? "127.0.0.1",
-    fetch: (request) =>
+    fetch: (request, server) =>
       client.serve(request) ??
       serveFont(request) ??
       serveIcon(request) ??
       serveCatalog(request) ??
-      handle(request, options.vars, options.cards ?? null),
+      handle(
+        request,
+        options.vars,
+        { cards: options.cards ?? null, desk: options.desk ?? null },
+        // The socket's address, for the desk's "this machine only" (#74).
+        { address: server.requestIP(request)?.address ?? null },
+      ),
   });
   return {
     url: `http://${server.hostname}:${server.port}`,

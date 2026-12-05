@@ -1,0 +1,46 @@
+# Open the desk
+
+**What it is.** The desk (the admin interface, #74) lives at `/admin` on the
+site. Who may open it is configuration, one of four methods (ADR 0011):
+`DESK_SIGN_IN` = `local` (this machine only, the default), `password`,
+`access` (Cloudflare Access) or `proxy` (a sign-in proxy). The variables
+each method needs are listed in `apps/web/src/core/desk/config.ts`; a
+method missing one opens the desk to nobody. The site never writes: a
+password attempt and a sign-out go to the pipeline (`DeskActions`), which
+records each in `desk_audit`. The desk's tabs come with #139 and #140; for
+now the page says who is signed in.
+
+**How to reach it.** `bun scripts/verify-local.ts get /admin` asks from
+this machine, which the default method lets in.
+
+**Correct looks like:**
+
+- From this machine, with the default method: 200, "Signed in as
+  this-machine".
+- With `X-Forwarded-For` or `Forwarded` (a proxy in front of local mode):
+  403, "The desk only opens on the computer it runs on."
+- A `POST` whose `Origin` is not the site: 403, and nothing in `desk_audit`.
+- With `DESK_SIGN_IN=password DESK_PASSWORD=...` set before `up`: `/admin`
+  answers 303 to `/admin/sign-in`, a form. A wrong password answers 401 with
+  the tries left and adds a `sign_in_failed` row; the fifth in 15 minutes
+  answers 429 with the time to try again and adds `sign_in_paused`.
+- On Cloudflare, with the default method, every `/admin` request is 403:
+  the Worker sees no client address.
+
+**Check it:**
+
+```sh
+bun scripts/verify-local.ts up --fixtures busy
+bun scripts/verify-local.ts get /admin
+bun scripts/verify-local.ts sql "SELECT editor, method, action FROM desk_audit"
+bun scripts/verify-local.ts down
+DESK_SIGN_IN=password DESK_PASSWORD=local-test bun scripts/verify-local.ts up
+bun scripts/verify-local.ts get /admin
+bun scripts/verify-local.ts down
+```
+
+**Edges.** `get` cannot send headers or a form; the forwarded, cross-site
+and password cases are driven by `apps/web/test/desk.test.ts` and the
+acceptance checks in `acceptance/m4-01-admin/`. Access and the proxy need a
+real Access team or proxy; their tests use a generated key pair and set
+headers.

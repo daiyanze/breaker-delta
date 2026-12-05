@@ -11,9 +11,12 @@ function setup() {
   const clock = { now: () => now };
   const desk = createDeskActions(db, clock);
   const rows = () =>
-    sqlite
-      .query("SELECT editor, method, action, detail, at FROM desk_audit ORDER BY id")
-      .all() as { editor: string; method: string; action: string; detail: string | null }[];
+    sqlite.query("SELECT editor, method, action, detail, at FROM desk_audit ORDER BY id").all() as {
+      editor: string;
+      method: string;
+      action: string;
+      detail: string | null;
+    }[];
   return { desk, rows, advance: (ms: number) => (now += ms), at: () => now };
 }
 

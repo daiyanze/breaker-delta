@@ -20,6 +20,10 @@
  *   BD_BRIDGE_TIMEOUT_SECONDS  a bridge call running longer is killed (default 120)
  *   BD_BRIDGE_ENV     more variable names the agent gets, comma-separated (bridge.ts `AGENT_ENV`)
  *   READ_SOURCE, FIXTURE_SET            what the site reads (see apps/web)
+ *   DESK_SIGN_IN      how the desk lets an editor in (#74): local (default, this
+ *                     machine only), password, access or proxy; with DESK_PASSWORD,
+ *                     DESK_EDITORS, DESK_ACCESS_TEAM, DESK_ACCESS_AUD,
+ *                     DESK_PROXY_HEADER, DESK_PROXY_SECRET (apps/web/src/core/desk/config.ts)
  */
 import { resolve } from "node:path";
 import { localShareCards, startPipeline } from "@bd/pipeline/local";
@@ -67,10 +71,26 @@ if (config) {
 
 // The site first: the pipeline's first tick runs at start and its publish
 // step purges the site's cache in process.
+// The desk's writes go to the pipeline in process (#74); it starts below,
+// before any request can reach the desk.
 const site = startSite({
   port: Number(env.BD_WEB_PORT ?? 8788),
-  vars: { READ_SOURCE: env.READ_SOURCE, FIXTURE_SET: env.FIXTURE_SET },
+  vars: {
+    READ_SOURCE: env.READ_SOURCE,
+    FIXTURE_SET: env.FIXTURE_SET,
+    DESK_SIGN_IN: env.DESK_SIGN_IN,
+    DESK_PASSWORD: env.DESK_PASSWORD,
+    DESK_EDITORS: env.DESK_EDITORS,
+    DESK_ACCESS_TEAM: env.DESK_ACCESS_TEAM,
+    DESK_ACCESS_AUD: env.DESK_ACCESS_AUD,
+    DESK_PROXY_HEADER: env.DESK_PROXY_HEADER,
+    DESK_PROXY_SECRET: env.DESK_PROXY_SECRET,
+  },
   cards: localShareCards(dataDir),
+  desk: {
+    signIn: (attempt) => pipeline.desk.signIn(attempt),
+    signOut: (editor) => pipeline.desk.signOut(editor),
+  },
 });
 const pipeline = startPipeline({
   dataDir,

@@ -12,10 +12,13 @@
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
 import { isCardPath, serveCard } from "./cards.ts";
+import { type Connection, type DeskOptions, isDeskPath, serveDesk } from "./desk/serve.ts";
 import { isArrival, isSitePath, locate, pathIn, preferredLanguage, VARY } from "./languages.ts";
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { match, ROUTES, respond } from "./routes.ts";
 
+export type { DeskVars } from "./desk/config.ts";
+export type { Connection, DeskOptions } from "./desk/serve.ts";
 export { frontPage } from "./pages/front.tsx";
 export { placeholderPage } from "./pages/placeholder.tsx";
 export type { Route, RouteContext, RouteResult } from "./routes.ts";
@@ -27,7 +30,8 @@ export type { Route, RouteContext, RouteResult } from "./routes.ts";
 export type QueryLayer = (request: Request) => ReadQueries | null;
 
 export interface Site {
-  fetch(request: Request): Promise<Response>;
+  /** `connection`: what the adapter saw on the socket; none on Cloudflare. */
+  fetch(request: Request, connection?: Connection): Promise<Response>;
 }
 
 const notFound = () => new Response("not found", { status: 404 });
@@ -44,12 +48,23 @@ function redirect(location: string, vary: boolean): Response {
   return new Response(null, { status: 302, headers });
 }
 
-/** `cards` draws the share cards (#129); null where there is no pipeline to ask. */
-export function createSite(queries: QueryLayer, cards: ShareCards | null = null): Site {
+/**
+ * `cards` draws the share cards (#129); null where there is no pipeline to
+ * ask. `desk` is the desk's sign-in configuration and the pipeline's desk
+ * actions (#74); without it every desk request is refused as if nothing
+ * were configured for a machine the site cannot see.
+ */
+export function createSite(
+  queries: QueryLayer,
+  cards: ShareCards | null = null,
+  desk: DeskOptions = { vars: {}, actions: null },
+): Site {
   return {
-    async fetch(request) {
+    async fetch(request, connection = { address: null }) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
+      // The desk reads no query layer and has no language prefix.
+      if (isDeskPath(url.pathname)) return serveDesk(request, desk, connection);
       const q = queries(request);
       if (q === null) return match(ROUTES, url) === null ? notFound() : respond(placeholderPage());
       const meta = await q.siteMeta();

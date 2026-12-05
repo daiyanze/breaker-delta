@@ -21,8 +21,12 @@
   // which draws and stores them. This Worker binds no R2 bucket: a bucket
   // binding cannot be read-only. Previews do not bind it (no preview of
   // bd-pipeline to point at), so they have no cards.
+  // The desk (#74, ADR 0010): every desk write, audited, by bd-pipeline's
+  // DeskEntrypoint. Sign-in is DESK_SIGN_IN and its vars and secrets
+  // (src/core/desk/config.ts); unset, "this machine only" lets nobody in here.
   "services": [
-    { "binding": "CARDS", "service": "bd-pipeline", "entrypoint": "ShareCardsEntrypoint" }
+    { "binding": "CARDS", "service": "bd-pipeline", "entrypoint": "ShareCardsEntrypoint" },
+    { "binding": "DESK", "service": "bd-pipeline", "entrypoint": "DeskEntrypoint" }
   ],
 
   // Per-PR previews (#11). Bindings are not inherited from the top level; any
