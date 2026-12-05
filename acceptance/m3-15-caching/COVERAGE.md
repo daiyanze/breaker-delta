@@ -1,0 +1,11 @@
+- not covered: Tag responses. (No check reads a cache tag: how a response is tagged, a `Cache-Tag` header or a key the site keeps, is left to the work. Checks 1 and 2 see only that requested pages are cached and that the purge drops them.)
+- not verified: the site exposes an internal purge method. (Check 2 calls the local site's in-process `purge` and sees it drop cached pages. The Cloudflare side, `SiteCacheEntrypoint` over the service binding and whatever cache it drops on Cloudflare, is not run.)
+- not verified: the pipeline calls it after steps 4 and 10. (Check 1 sees a real local run purge the site once compute has written the board and before enrich, and again once the run has reached commit. On Cloudflare the RPC is not run.)
+- not verified: After a run the board reflects new data within one minute. (Check 1 sees the cached board dropped within 60 s of compute writing it, and again after commit, on the local site. The local site reads fixtures, not the run's data, until the site reads the content database (`wire-site` in `docs/plans/site-facts.yaml`), so no check sees new rows on the board; the Cloudflare cache is not run.)
+- not verified: The purge method cannot be called from the public internet. (Check 2 sends 180 purge-like HTTP requests to the local site on localhost and sees that none dropped a cached page. The deployed bd-web on the internet, and its `workers.dev` and preview URLs, are not reached; that the entrypoint is RPC-only there is already covered by `apps/web/src/cloudflare/worker.test.ts`.)
+- not covered: M3-05, M1-19
+- not covered: Acceptance criteria met
+- not covered: `bun run check` passes
+- not covered: Rule changes are tested
+- not covered: No invariant in `CLAUDE.md` is broken
+- not covered: Size: M (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.
