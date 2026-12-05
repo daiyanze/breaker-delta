@@ -17,6 +17,8 @@ describe("settings defaults (#16)", () => {
     expect(d.reviewWindowDays).toBe(14);
     // The owner, 2026-11-28 (#303).
     expect(d.tideMinWaves).toBe(2);
+    // The agent's proposal (#68), not reviewed.
+    expect(d.apiRateLimit).toBe(60);
     // ADR 0015's 7 days, a setting since the owner's decision of 2026-12-01.
     expect(d.editionDays).toBe(7);
     expect(d.timeZone).toBe("Asia/Tokyo");

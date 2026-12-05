@@ -6,9 +6,11 @@
  *
  * - **What is kept.** A GET with no query string whose page answered 200:
  *   paths only name things that exist, so the cache cannot be filled with
- *   made-up keys. The key is the request's origin and the page's language
- *   and path, after the language redirect: a page links to its own origin
- *   (hreflang, share card), so one host's page is never served to another.
+ *   made-up keys. The key is the adapter's scope (which query layer, and a
+ *   stamp of the settings it read), the request's origin and the page's
+ *   language and path, after the language redirect: a page links to its own
+ *   origin (hreflang, share card), so one host's page is never served to
+ *   another, and a settings change is seen on the next request.
  * - **Tags.** Every page shows the board as of the latest run, so every
  *   page is tagged `board`; a topic's page is also tagged `topic-<id>`. The
  *   tags are sent as the `Cache-Tag` header. A purge drops what is tagged
@@ -21,6 +23,18 @@
  * (invariant 7).
  */
 import type { PurgeRequest } from "@bd/ports";
+
+/**
+ * A short stamp of what a page is made from besides its path (the query
+ * layer and its settings), for the cache key: a settings change makes new
+ * keys, so the next request renders anew.
+ */
+export async function stampOf(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest).slice(0, 12)]
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
 
 /** The tag on every cached page: it shows the board of the latest run. */
 export const BOARD_TAG = "board";

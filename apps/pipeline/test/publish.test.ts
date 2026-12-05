@@ -143,8 +143,10 @@ describe("publish-board (#70)", () => {
     expect(calls).toHaveLength(1);
   });
 
-  test("it runs right after compute (step 4), and publish right after commit (step 10)", () => {
+  test("it runs right after compute, and publish after commit with only review between", () => {
     expect(STEP_NAMES.indexOf("publish-board")).toBe(STEP_NAMES.indexOf("compute") + 1);
-    expect(STEP_NAMES.indexOf("publish")).toBe(STEP_NAMES.indexOf("commit") + 1);
+    // Review (#79) proposes verdicts after commit; publish purges after both.
+    expect(STEP_NAMES.indexOf("review")).toBe(STEP_NAMES.indexOf("commit") + 1);
+    expect(STEP_NAMES.indexOf("publish")).toBe(STEP_NAMES.indexOf("review") + 1);
   });
 });

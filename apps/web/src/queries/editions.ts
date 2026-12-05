@@ -319,6 +319,16 @@ export async function editionList(
   };
 }
 
+/**
+ * Mail and analytics are off because neither feature exists yet: nothing
+ * stores whether they are on. #157 (mail delivery) and #155 (analytics)
+ * replace this with what they store (ADR 0021, section 4).
+ */
+const NOT_BUILT: Pick<SiteMeta, "mail" | "analytics"> = {
+  mail: { enabled: false },
+  analytics: { googleAnalytics: false, umami: false, plausible: false },
+};
+
 export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
   const s = await ctx.settings();
   const slot = await ctx.board();
@@ -344,8 +354,9 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     reviewWindowDays: s.reviewWindowDays,
     tideMinWaves: s.tideMinWaves,
     siteCacheSeconds: s.siteCacheSeconds,
-    summariesEnabled: ctx.site.writerOutsideSettings || s.summarizeProviders.length > 0,
-    mail: ctx.site.mail,
-    analytics: ctx.site.analytics,
+    apiRateLimit: s.apiRateLimit,
+    summariesEnabled: ctx.writerOutsideSettings || s.summarizeProviders.length > 0,
+    mail: NOT_BUILT.mail,
+    analytics: NOT_BUILT.analytics,
   };
 }

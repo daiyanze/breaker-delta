@@ -334,4 +334,15 @@ export {
   NAMED_RISK_FLAGS,
   unverifiedWording,
 } from "./fact-gate.ts";
+export {
+  comparableTitle,
+  type DecidedVerdict,
+  decideVerdict,
+  enoughEvidence,
+  type OwnEcho,
+  type ProposedVerdict,
+  type ReviewOutcome,
+  tooLittleEvidenceReason,
+  withoutOwnEchoes,
+} from "./review.ts";
 export { normaliseUrl } from "./url.ts";

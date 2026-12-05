@@ -1,0 +1,174 @@
+/** @jsxImportSource preact */
+/**
+ * Where the button in the confirm email leads (#148, boards 36 to 38): "You
+ * are in." when the link is good, opened the first time or again; "That
+ * link has expired." when it is older than 48 hours, with a button that
+ * sends a new link; and "Sent." after that button. Each is the site's
+ * masthead and footer around a `MailAnswer` of `@bd/ui`, in the page's
+ * language.
+ *
+ * These are renderers only. Checking the link's token, recording the
+ * subscription, switching it to weekly and sending a new link are the
+ * subscription backend's (#81, the pipeline over the service binding): #81
+ * adds the routes, `CONFIRM_PATH` and the two the forms post to, decides
+ * which page to show, and passes what the page says. Nothing here reads a
+ * token or writes anything; a form posts the `token` it is given back to
+ * #81 as a hidden field.
+ *
+ * No search engine indexes these pages: each sends an `x-robots-tag:
+ * noindex` header of its own, and its head has the site's robots `noindex`
+ * (`siteHead`). When launch opens the rest of the site to search engines,
+ * these pages keep a `noindex` meta: `src/local/confirm.test.ts` fails
+ * without it. None is cached, since a page shows the reader's address.
+ */
+import type { SiteMeta } from "@bd/contracts";
+import { MailAnswer, type MailAnswerProps } from "@bd/ui/patterns";
+import { Document } from "@bd/ui/runtime";
+import type { VNode } from "preact";
+import { pathIn } from "../languages.ts";
+import type { RouteContext } from "../routes.ts";
+import { type Translate, translator } from "../strings/index.ts";
+import { siteFooter } from "./footer.tsx";
+import { pageLanguages } from "./head.tsx";
+import { pageMasthead } from "./masthead.tsx";
+import { pageStrip } from "./strip.tsx";
+
+/** Where the confirm email's link goes (#81 serves it, board 36). */
+export const CONFIRM_PATH = "/confirm";
+/** Where the expired page's button posts to send a new link (#81). */
+export const CONFIRM_AGAIN_PATH = "/confirm/again";
+/** Where the confirmed page's button posts to switch to the weekly edition (#81). */
+export const WEEKLY_PATH = "/subscription/weekly";
+
+/** The link was good: the subscription is recorded (#81). */
+export interface Confirmed {
+  /** The address the editions go to. */
+  address: string;
+  /** When the first edition arrives: the mail send time, in the site's time zone. */
+  first: { day: "today" | "tomorrow"; time: string };
+  /** What the weekly button posts back as `token`. */
+  token: string;
+}
+
+/** The link was older than 48 hours: nothing was subscribed (#81). */
+export interface Expired {
+  /** What the button posts back as `token`, so #81 can send a new link. */
+  token: string;
+  /** Where the new link will go, when #81 can say; else the page says "the address you gave". */
+  address?: string;
+}
+
+/** A new link went out after the expired page's button (#81). */
+export interface Sent {
+  /** Where it went, when #81 can say. */
+  address?: string;
+}
+
+/** What every landing page's response carries besides its document. */
+const HEADERS = { "x-robots-tag": "noindex", "cache-control": "private, no-store" } as const;
+
+/** The page's title, and the answer's text and buttons, from the site's settings. */
+type Answer = (
+  meta: SiteMeta,
+  t: Translate,
+) => { title: string; answer: Omit<MailAnswerProps, "home"> };
+
+async function landing(
+  ctx: RouteContext,
+  build: Answer,
+): Promise<{ document: VNode; headers: Readonly<Record<string, string>> }> {
+  const meta = await ctx.queries.siteMeta();
+  const edition = await ctx.queries.edition();
+  const t = translator(ctx.lang);
+  const { title, answer } = build(meta, t);
+  const languages = pageLanguages(ctx, meta);
+  return {
+    document: (
+      <Document lang={ctx.lang} title={`${title} · ${meta.siteName}`} head={languages.head}>
+        {pageMasthead({
+          lang: ctx.lang,
+          site: meta,
+          current: null,
+          name: meta.siteName,
+          strip: pageStrip(ctx, meta, edition, languages.menu),
+        })}
+        <main class="page">
+          <MailAnswer
+            {...answer}
+            home={{ href: pathIn("/", ctx.lang, meta), text: t("confirm.home") }}
+          />
+        </main>
+        {siteFooter(ctx, meta)}
+      </Document>
+    ),
+    headers: HEADERS,
+  };
+}
+
+/** "You are in.": board 36, and board 37 on a phone. */
+export function confirmedPage(ctx: RouteContext, confirmed: Confirmed) {
+  return landing(ctx, (meta, t) => ({
+    title: t("confirm.done.title"),
+    answer: {
+      id: "confirmed",
+      title: t("confirm.done.title"),
+      heading: t(confirmed.first.day === "today" ? "confirm.done.today" : "confirm.done.tomorrow", {
+        time: confirmed.first.time,
+      }),
+      lead: t("confirm.done.lead", { address: confirmed.address }),
+      note: t("confirm.done.note"),
+      actions: [
+        {
+          action: pathIn(WEEKLY_PATH, ctx.lang, meta),
+          text: t("confirm.done.weekly"),
+          fields: { token: confirmed.token },
+        },
+      ],
+      mascot: { mascot: "breaker", pose: "front", label: t("confirm.done.art") },
+    },
+  }));
+}
+
+/** "That link has expired.": board 38, and board 37's layout on a phone. */
+export function expiredPage(ctx: RouteContext, expired: Expired) {
+  return landing(ctx, (meta, t) => ({
+    title: t("confirm.expired.title"),
+    answer: {
+      id: "expired",
+      title: t("confirm.expired.title"),
+      heading: t("confirm.expired.heading"),
+      lead: t("confirm.expired.lead"),
+      note:
+        expired.address === undefined
+          ? t("confirm.expired.note.unknown")
+          : t("confirm.expired.note", { address: expired.address }),
+      actions: [
+        {
+          action: pathIn(CONFIRM_AGAIN_PATH, ctx.lang, meta),
+          text: t("confirm.expired.again"),
+          fields: { token: expired.token },
+          solid: true,
+        },
+      ],
+      mascot: { mascot: "breaker", pose: "post", label: t("confirm.expired.art") },
+    },
+  }));
+}
+
+/** "Sent.": the expired page after its button. No board draws it. */
+export function sentPage(ctx: RouteContext, sent: Sent) {
+  return landing(ctx, (_meta, t) => ({
+    title: t("confirm.sent.title"),
+    answer: {
+      id: "sent",
+      title: t("confirm.sent.title"),
+      heading: t("confirm.sent.heading"),
+      lead:
+        sent.address === undefined
+          ? t("confirm.sent.lead.unknown")
+          : t("confirm.sent.lead", { address: sent.address }),
+      note: t("confirm.sent.note"),
+      mascot: { mascot: "breaker", pose: "letter", label: t("confirm.sent.art") },
+    },
+  }));
+}

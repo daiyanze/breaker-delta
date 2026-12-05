@@ -14,6 +14,7 @@
     "summariesPerRun": 10,
     "reviewWindowDays": 14,
     "tideMinWaves": 2,
+    "apiRateLimit": 60,
     "editionDays": 7,
     "siteCacheSeconds": 60,
     "siteName": "Breaker Delta",
@@ -71,7 +72,11 @@
     "enrichPagesPerRun": 9,
     "enrichPageMaxChars": 4000,
     "enrichPageMaxKB": 1024,
-    "factGateFirstHandSources": 2
+    "factGateFirstHandSources": 2,
+    "reviewProviders": [],
+    "reviewsPerRun": 3,
+    "reviewMinEvidence": 1,
+    "reviewEvidencePerSource": 10
   },
   "updatedAt": "2026-11-18T21:15:00+09:00",
   "history": [

@@ -25,7 +25,7 @@ function setup(overrides: Partial<ReadQueries> = {}) {
   let now = 1_000_000;
   const cache = createPageCache(() => now);
   const { q, reads } = counted(overrides);
-  const site = createSite(() => q, null, cache);
+  const site = createSite(() => q, { cache });
   const get = (path: string, init?: RequestInit, origin = "http://localhost") =>
     site.fetch(new Request(`${origin}${path}`, init));
   return { cache, get, reads, tick: (ms: number) => (now += ms) };

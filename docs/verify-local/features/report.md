@@ -3,9 +3,13 @@
 **What it is.** The pipeline's `/__report` (#53) answers with aggregate
 metrics over the last `reportWindowDays` (default 7) UTC days of run slots:
 run counts and durations, per-day run counts, per-step results and
-attempts, and model calls with their tokens per day, task, provider and
-model. It holds counts, durations, names and days only: no echo or topic
-text, no URL, no step output or error message, no email address. It never
+attempts, model calls with their tokens per day, task, provider and
+model, source health (per fetch group scanned in the window: scans, good,
+missed, items, last good slot) and review statistics (predictions
+registered, due and due with no verdict; verdicts by outcome and status;
+#86). It holds counts, durations, names, slots and days only: no echo or
+topic text, no URL, no step output or error message, no prediction or
+verdict text, no email address. It never
 writes, not even the settings seed.
 
 **How to reach it.** `GET /__report` on the pipeline with
@@ -17,7 +21,11 @@ instance's token.
 **Correct looks like:**
 
 - `200` and JSON with `window` (`days`, `fromDay`, `toDay`), `runs`,
-  `days`, `steps` and `models`.
+  `days`, `steps`, `models`, `sources` and `reviews`.
+- `sources` lists each group in `scan_results` for the window.
+- The weekly self-check (`.github/workflows/self-check.yml`) turns it into
+  an issue: `bun scripts/self-check.ts body <saved report> 200 <outdated.txt>`
+  prints that issue's body from a saved report.
 - After the start-up tick, `runs.total` is the number of `runs` rows in the
   window, and `steps` lists the steps in `run_steps`.
 

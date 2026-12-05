@@ -106,6 +106,8 @@ export const SiteMetaSchema = z.object({
   tideMinWaves: z.number().int().min(1),
   /** The `siteCacheSeconds` setting: how long the site serves a cached page without a purge (#70). */
   siteCacheSeconds: z.number().int().min(0).max(60),
+  /** The `apiRateLimit` setting: requests one client may make to `/api/v1` per minute (#68). */
+  apiRateLimit: z.number().int().min(1),
   /** False when no summary writer is set up: pages show sources' own headlines only. */
   summariesEnabled: z.boolean(),
   mail: z.object({ enabled: z.boolean() }),
