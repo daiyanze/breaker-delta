@@ -4,9 +4,11 @@ import { drizzleOver, runSteps } from "@bd/db";
 import type { PurgeRequest, SiteCache } from "@bd/ports";
 import { createPipeline, pipelineConfig } from "../src/core/app.ts";
 import type { CommitOutput } from "../src/core/commit.ts";
-import { publishStep } from "../src/core/publish.ts";
+import type { ComputeOutput } from "../src/core/compute.ts";
+import { boardPublishStep, publishStep } from "../src/core/publish.ts";
 import type { Step } from "../src/core/runner.ts";
 import { changeSettings } from "../src/core/settings.ts";
+import { STEP_NAMES } from "../src/core/steps.ts";
 import { memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 /** A site that records each purge and fails the first `failures` calls. */
@@ -104,5 +106,47 @@ describe("publish", () => {
     const { site, calls } = recordingSite();
     expect(await t.tick([publishStep({ site })])).toMatchObject({ status: "failed" });
     expect(calls).toEqual([]);
+  });
+});
+
+/** Stands in for the compute step: its output is what publish-board reads. */
+const compute = (output: ComputeOutput): Step => ({ name: "compute", run: async () => output });
+
+describe("publish-board (#70)", () => {
+  test("after compute, the site receives the slot and the topics that formed or went flat", async () => {
+    const t = setup();
+    const { site, calls } = recordingSite(0, 2);
+    const out: ComputeOutput = { topics: 5, up: 3, formed: ["t1", "t2"], wentFlat: ["t2", "t3"] };
+    const outcome = await t.tick([compute(out), boardPublishStep({ site })]);
+    expect(outcome).toMatchObject({ slot: SLOT, status: "done" });
+    expect(calls).toEqual([{ slot: SLOT, topicIds: ["t1", "t2", "t3"] }]);
+  });
+
+  test("the site is called when nothing formed or went flat: the heights moved", async () => {
+    const t = setup();
+    const { site, calls } = recordingSite();
+    const out: ComputeOutput = { topics: 0, up: 0, formed: [], wentFlat: [] };
+    expect(await t.tick([compute(out), boardPublishStep({ site })])).toMatchObject({
+      status: "done",
+    });
+    expect(calls).toEqual([{ slot: SLOT, topicIds: [] }]);
+  });
+
+  test("a site that cannot be reached does not fail it: the run goes on to commit", async () => {
+    const t = setup(3);
+    const { site, calls } = recordingSite(5);
+    const out: ComputeOutput = { topics: 1, up: 1, formed: ["t1"], wentFlat: [] };
+    const after: Step = { name: "after", run: async () => ({ ran: true }) };
+    expect(await t.tick([compute(out), boardPublishStep({ site }), after])).toMatchObject({
+      status: "done",
+    });
+    expect(calls).toHaveLength(1);
+  });
+
+  test("it runs right after compute, and publish after commit with only review between", () => {
+    expect(STEP_NAMES.indexOf("publish-board")).toBe(STEP_NAMES.indexOf("compute") + 1);
+    // Review (#79) proposes verdicts after commit; publish purges after both.
+    expect(STEP_NAMES.indexOf("review")).toBe(STEP_NAMES.indexOf("commit") + 1);
+    expect(STEP_NAMES.indexOf("publish")).toBe(STEP_NAMES.indexOf("review") + 1);
   });
 });

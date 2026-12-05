@@ -16,6 +16,7 @@
     "tideMinWaves": 2,
     "apiRateLimit": 60,
     "editionDays": 7,
+    "siteCacheSeconds": 60,
     "siteName": "Breaker Delta",
     "trendRuns": 8,
     "relatedWaves": 3,

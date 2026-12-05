@@ -133,9 +133,11 @@ describe("bd-web reads the database bound as DB (ADR 0021)", () => {
 });
 
 describe("the SiteCache entrypoint (#35)", () => {
-  test("receives the publish step's purge and answers with the placeholder", async () => {
+  test("receives the publish step's purge and empties the page cache (#70)", async () => {
+    await get("/", { READ_SOURCE: "fixtures" });
     const entry = new SiteCacheEntrypoint({} as ExecutionContext, {});
     const request = { slot: "20261119T0500", topicIds: ["t1", "t2"] };
+    expect((await entry.purge(request)).purged).toBeGreaterThanOrEqual(1);
     expect(await entry.purge(request)).toEqual({ purged: 0 });
   });
 
