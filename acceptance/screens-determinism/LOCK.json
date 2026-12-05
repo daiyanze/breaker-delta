@@ -9,7 +9,8 @@
     "2-one-pixel-change-fails.mjs": "6079b47b34a5614e324965af0543d621d6f64539794929e663b4541dc08fe377",
     "COVERAGE.md": "8f343f323d522eada619090d7dc4d1b866b16d688972d38a21088e1c7a8c61c4",
     "REQUEST.md": "5b85848ae0738342dbc9a179b7a8c69333a7de86a2c6a2bacbf7916bc83f4c5e",
-    "screens-copy.mjs": "1a064958a427fa24c194de932a08fea8bad007eb49db50583e1e36477981a714"
+    "screens-copy.mjs": "1a064958a427fa24c194de932a08fea8bad007eb49db50583e1e36477981a714",
+    "3-docs-only-change-passes.mjs": "8fcebb5919fdd469dae6a655207481599091fcb21b5c69c49167167ba865a8a6"
   },
   "checks": [
     {
@@ -23,5 +24,11 @@
       "failOutput": "ui:screens --base=HEAD^1 after a one-pixel move of WriterScores: expected exit 1 naming WriterScores alone; got exit 1, components: Band, Button, DateStrip, Filters, WriterScores\nui screenshots: 94 states differ (pictures in .ui-screens)\n  Band: 4 changed  (its files are not in this change)\n  Button: 6 changed  (its files are not in this change)\n  DateStrip: 6 changed  (its files are not in this change)\n  Filters: 6 changed  (its files are not in this change)\n  WriterScores: 72 changed  (its files are not in this change)"
     }
   ],
-  "added": []
+  "added": [
+    {
+      "file": "3-docs-only-change-passes.mjs",
+      "failExit": 1,
+      "failOutput": "ui:screens --base=HEAD^1 on a docs-only change: exit 1\nui screenshots: 6 states differ (pictures in .ui-screens)\n  Filters: 6 changed  (its files are not in this change)"
+    }
+  ]
 }
