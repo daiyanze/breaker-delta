@@ -47,6 +47,7 @@ import {
   STUB,
   SUBSCRIBE,
   SUMMARY,
+  TEXT_PAGE,
   TIDE,
   TOPIC,
 } from "./supplement.ts";
@@ -123,6 +124,7 @@ export {
   STUB,
   SUBSCRIBE,
   SUMMARY,
+  TEXT_PAGE,
   TIDE,
   TOPIC,
   TWO_COLUMNS_FROM,
@@ -227,6 +229,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(MAIL_ANSWER)) {
     out.push(decl(`mail-answer-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(TEXT_PAGE)) out.push(decl(`text-page-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SOURCE_TILE)) {
     out.push(decl(`source-tile-${kebab(name)}`, v));
   }

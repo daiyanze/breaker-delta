@@ -141,6 +141,14 @@ export {
   type SubscribeFormProps,
   type SubscribeState,
 } from "./SubscribeForm/SubscribeForm.tsx";
+export {
+  type TextBlock,
+  type TextLine,
+  TextPage,
+  type TextPageProps,
+  type TextPart,
+  type TextSection,
+} from "./TextPage/TextPage.tsx";
 export { type StubText, TicketStub, type TicketStubProps } from "./TicketStub/TicketStub.tsx";
 export { TicketStubs, type TicketStubsProps } from "./TicketStubs/TicketStubs.tsx";
 export { TideTable, type TideTableProps, type TideWave } from "./TideTable/TideTable.tsx";

@@ -48,6 +48,7 @@ import {
   SUBSCRIBE,
   SUMMARY,
   size,
+  TEXT_PAGE,
   TIDE,
   TOPIC,
   tokensCss,
@@ -550,6 +551,21 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(MAIL_ANSWER)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--mail-answer-${kebab}:${v};`);
+    }
+  });
+
+  test("the text page's measure and list inset are the ones boards 41 to 43 draw", async () => {
+    const boards = `${import.meta.dir}/../../../../design/boards`;
+    for (const file of ["Privacy2", "Privacy2Mobile", "Terms2"]) {
+      const board = await Bun.file(`${boards}/${file}.dc.html`).text();
+      expect(board).toContain(`<p style="margin: 0; max-width: ${TEXT_PAGE.measure}">`);
+    }
+    const privacy = await Bun.file(`${boards}/Privacy2.dc.html`).text();
+    expect(privacy).toContain(
+      `<ul style="margin: 0; padding-left: ${TEXT_PAGE.indent}; max-width: ${TEXT_PAGE.measure};`,
+    );
+    for (const [name, v] of Object.entries(TEXT_PAGE)) {
+      expect(root).toContain(`--text-page-${name}:${v};`);
     }
   });
 
