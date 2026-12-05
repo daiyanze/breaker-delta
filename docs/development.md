@@ -157,6 +157,19 @@ The owner sets this up once:
    one Cloudflare setting not kept in `wrangler.jsonc` (ADR 0019 amendment).
    The workflow fails if a preview's `/health` answers 200 without signing
    in.
+4. **Smoke-test token.** After the previews are up, the job walks the key
+   pages of the web preview in headless Chromium
+   (`apps/web/scripts/preview-smoke.ts`, #73): the masthead's sections,
+   search and one topic, each answering 200 with a heading and no failed
+   stylesheet, script or uncaught error. To get past Access it sends an
+   Access service token. In Zero Trust, Access, Service credentials, create
+   a service token; add to the `bd-web` Preview URLs application a policy
+   of action Service Auth that includes that token; put its Client ID and
+   Client Secret in the `preview` environment as `CF_ACCESS_CLIENT_ID` and
+   `CF_ACCESS_CLIENT_SECRET`. Without them the smoke step fails on Access's
+   sign-in page. Run it by hand against any site with
+   `bun apps/web/scripts/preview-smoke.ts <web URL>` (headless Chromium from
+   `bun run ui:browser`).
 
 ## The loop
 
