@@ -33,6 +33,12 @@ import {
   SETTINGS_VERSION_FIELD,
   type SettingsNotice,
 } from "../pages/desk-settings.tsx";
+import {
+  DESK_VERDICTS_PATH,
+  deskVerdictsPage,
+  VERDICT_FIELDS,
+  type VerdictsNotice,
+} from "../pages/desk-verdicts.tsx";
 import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
 import { issueSession, sessionCookie } from "./session.ts";
@@ -167,6 +173,63 @@ async function serveSettings(
   return page(deskSettingsPage(lang, { view, notice: "invalid", submitted, issues }), 422);
 }
 
+/**
+ * The Verdicts tab (#80): GET shows the verdicts waiting for the desk and
+ * the confirmed ones; POST sends one ruling to the pipeline, then goes back
+ * to the tab (303) when it was stored, or shows the tab again with the
+ * reason it was refused beside the form, and what was typed into it: 422 for
+ * a ruling with no reason or an unknown outcome, 404 for a verdict that is
+ * not there, 409 when it was ruled on since the page was rendered.
+ */
+async function serveVerdicts(
+  request: Request,
+  url: URL,
+  lang: Language,
+  editor: DeskEditor,
+  actions: DeskActions | null,
+): Promise<Response> {
+  if (actions === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
+  if (request.method === "GET" || request.method === "HEAD") {
+    const done = url.searchParams.get("done");
+    const notice: VerdictsNotice = done === "confirmed" || done === "ruled" ? { kind: done } : null;
+    return page(deskVerdictsPage(lang, { view: await actions.verdicts(), notice }), 200);
+  }
+  if (request.method !== "POST") {
+    return new Response("method not allowed", {
+      status: 405,
+      headers: { allow: "GET, POST", ...PRIVATE },
+    });
+  }
+  const form = await request.formData().catch(() => new FormData());
+  const text = (name: string) => {
+    const value = form.get(name);
+    return typeof value === "string" ? value : "";
+  };
+  const verdictId = text(VERDICT_FIELDS.verdict);
+  const outcome = text(VERDICT_FIELDS.outcome);
+  const reason = text(VERDICT_FIELDS.reason);
+  const reasonLang = text(VERDICT_FIELDS.lang);
+  const confirm = text(VERDICT_FIELDS.action) === "confirm";
+  const result = await actions.ruleVerdict(
+    editor,
+    confirm
+      ? { kind: "confirm", verdictId }
+      : { kind: "rule", verdictId, outcome, reason, lang: reasonLang },
+  );
+  if (result.kind === "ok") {
+    return seeOther(`${DESK_VERDICTS_PATH}?done=${confirm ? "confirmed" : "ruled"}`);
+  }
+  const status = { "no-reason": 422, invalid: 422, unknown: 404, stale: 409 }[result.kind];
+  const notice: VerdictsNotice = {
+    kind: result.kind,
+    verdictId,
+    outcome,
+    reason,
+    lang: reasonLang,
+  };
+  return page(deskVerdictsPage(lang, { view: await actions.verdicts(), notice }), status);
+}
+
 export async function serveDesk(
   request: Request,
   options: DeskOptions,
@@ -206,6 +269,9 @@ export async function serveDesk(
   }
   if (url.pathname === DESK_SETTINGS_PATH) {
     return serveSettings(request, url, lang, editor, options.actions);
+  }
+  if (url.pathname === DESK_VERDICTS_PATH) {
+    return serveVerdicts(request, url, lang, editor, options.actions);
   }
   if (url.pathname === DESK_PATH || url.pathname === `${DESK_PATH}/`) {
     if (!reading)

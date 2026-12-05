@@ -106,7 +106,12 @@ export async function verdictsBand(
     }),
     ...edition.verdicts.recent.map((s) => ({
       id: s.predictionId,
-      stamp: { kind: s.outcome, label: t(`stamp.${s.outcome}`) },
+      stamp: {
+        kind: s.outcome,
+        label: s.revised
+          ? t("stamp.revised", { outcome: t(`stamp.${s.outcome}`) })
+          : t(`stamp.${s.outcome}`),
+      },
       criterion: s.criterion,
       topic: topic(s),
       note: t(s.revised ? "stub.revised" : "stub.confirmed", { date: date(s.confirmedAt) }),

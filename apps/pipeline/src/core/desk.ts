@@ -16,6 +16,9 @@
  * sources step (`syncSources`, #325) adds rows. The next run's scan reads
  * them (`scan.ts`).
  *
+ * The Verdicts tab (#80) is `desk-verdicts.ts`: every ruling adds a verdict
+ * row, never edits one (ADR 0013).
+ *
  * Each attempt is written before it is judged, in one statement that reads
  * only the rows before it (smaller `id`): SQLite and D1 run one statement
  * at a time, so attempts sent at once are judged one after another, and at
@@ -34,6 +37,7 @@ import type {
 } from "@bd/ports";
 import { eq, sql } from "drizzle-orm";
 import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
+import { readDeskVerdicts, ruleDeskVerdict } from "./desk-verdicts.ts";
 import { peekSettings } from "./settings.ts";
 
 const MINUTE = 60 * 1000;
@@ -168,5 +172,7 @@ export function createDeskActions(database: Database, clock: Clock): DeskActions
     settings: () => readDeskSettings(db),
     changeSettings: (editor, patch, version) =>
       changeDeskSettings(db, clock.now(), editor, patch, version),
+    verdicts: () => readDeskVerdicts(db),
+    ruleVerdict: (editor, ruling) => ruleDeskVerdict(db, clock.now(), editor, ruling),
   };
 }

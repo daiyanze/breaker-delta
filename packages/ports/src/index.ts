@@ -240,7 +240,90 @@ export interface DeskActions {
     patch: Record<string, unknown>,
     version: string,
   ): Promise<DeskSettingsResult>;
+  /** The Verdicts tab's view (#80). Reads only. */
+  verdicts(): Promise<DeskVerdictsView>;
+  /**
+   * Confirms or overrules a proposed verdict, or revises a confirmed one
+   * (#80, ADR 0013). Every ruling is a new verdict row, never an edit, and
+   * is audited in the same batch.
+   */
+  ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult>;
 }
+
+/** One verdict row of a test, as stored. Times are epoch ms. */
+export interface DeskVerdict {
+  id: string;
+  /** `hit`, `partial`, `miss` or `undetermined`. */
+  outcome: string;
+  /** `proposed` (by the model) or `confirmed` (by a desk editor). */
+  status: string;
+  lang: string;
+  reason: string;
+  /** The confirmed verdict this one revises; null for the first. */
+  revises: string | null;
+  /** The provider that proposed it, when a model did. */
+  writer: string | null;
+  /** The desk editor who confirmed or wrote it. */
+  editor: string | null;
+  decidedAt: number;
+}
+
+/** Outside evidence the review fetched for a test (#79), as stored. */
+export interface DeskVerdictEvidence {
+  id: string;
+  kind: string;
+  url: string;
+  title: string;
+  publisher: string;
+}
+
+/** A test with a verdict: its words, its verdicts oldest first, and the evidence. */
+export interface DeskVerdictTest {
+  predictionId: string;
+  slug: string;
+  /** The first summary's title in the test's language; null with none. */
+  title: string | null;
+  criterion: { lang: string; text: string };
+  dueAt: number;
+  verdicts: DeskVerdict[];
+  evidence: DeskVerdictEvidence[];
+}
+
+/**
+ * The Verdicts tab (#80). `waiting`: tests whose verdict the model proposed
+ * and no editor has ruled on, oldest due first. `confirmed`: tests with a
+ * confirmed verdict, most recently ruled first; the last confirmed one is
+ * where the test stands and the one a revision names.
+ */
+export interface DeskVerdictsView {
+  waiting: DeskVerdictTest[];
+  confirmed: DeskVerdictTest[];
+}
+
+/**
+ * A ruling on one verdict. On a proposed verdict: `confirm` stores it as
+ * proposed, confirmed; `rule` stores the editor's outcome and reason instead
+ * (overruling it). On the last confirmed verdict: `rule` revises it. `rule`
+ * needs a reason; `lang` is the reason's language.
+ */
+export type DeskVerdictRuling =
+  | { kind: "confirm"; verdictId: string }
+  | { kind: "rule"; verdictId: string; outcome: string; reason: string; lang: string };
+
+/**
+ * - ok: the new verdict row's id.
+ * - no-reason: a `rule` with an empty reason; nothing written.
+ * - invalid: an unknown outcome or language; nothing written.
+ * - unknown: no such verdict; nothing written.
+ * - stale: the verdict was ruled on already (another editor, another tab),
+ *   or `confirm` named a confirmed one; nothing written.
+ */
+export type DeskVerdictResult =
+  | { kind: "ok"; verdictId: string }
+  | { kind: "no-reason" }
+  | { kind: "invalid" }
+  | { kind: "unknown" }
+  | { kind: "stale" };
 
 /**
  * A desk change to one fetch group (#76): either field, or both. The next

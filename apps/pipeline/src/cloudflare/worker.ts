@@ -15,6 +15,9 @@ import type {
   DeskSettingsView,
   DeskSignInAttempt,
   DeskSignInResult,
+  DeskVerdictResult,
+  DeskVerdictRuling,
+  DeskVerdictsView,
   ShareCardRequest,
   ShareCards,
   SiteCache,
@@ -106,6 +109,12 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
     version: string,
   ): Promise<DeskSettingsResult> {
     return this.actions().changeSettings(editor, patch, version);
+  }
+  verdicts(): Promise<DeskVerdictsView> {
+    return this.actions().verdicts();
+  }
+  ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult> {
+    return this.actions().ruleVerdict(editor, ruling);
   }
 }
 

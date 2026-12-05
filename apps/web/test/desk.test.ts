@@ -37,6 +37,12 @@ function fakeActions(
     async changeSettings() {
       throw new Error("not asked in these tests");
     },
+    async verdicts() {
+      throw new Error("not asked in these tests");
+    },
+    async ruleVerdict() {
+      throw new Error("not asked in these tests");
+    },
   };
   return { actions, calls };
 }
