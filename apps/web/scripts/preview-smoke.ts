@@ -56,9 +56,13 @@ async function launch(): Promise<Browser> {
   try {
     // A page fulfilled by the token route below has no address, so Chromium
     // counts it as public and blocks its requests to a local or private
-    // host. Off, the page loads as it would without the route; that matters
-    // when the site is on this machine, as in preview-smoke.test.ts.
-    return await chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks"] });
+    // host. For a site on this machine (preview-smoke.test.ts) that check is
+    // turned off, so the page loads as it would without the route; for a
+    // real preview it stays on.
+    const local = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(origin).hostname);
+    return await chromium.launch({
+      args: local ? ["--disable-features=LocalNetworkAccessChecks"] : [],
+    });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (message.includes("Executable doesn't exist")) {
