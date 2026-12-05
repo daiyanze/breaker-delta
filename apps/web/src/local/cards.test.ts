@@ -22,7 +22,7 @@ function site(q: ReadQueries = createFixtureReadQueries("busy"), answer = async 
     },
   };
   const get = (path: string, headers: Record<string, string> = {}) =>
-    createSite(() => q, cards).fetch(new Request(`https://news.example${path}`, { headers }));
+    createSite(() => q, { cards }).fetch(new Request(`https://news.example${path}`, { headers }));
   return { asked, get };
 }
 
@@ -118,7 +118,7 @@ describe("the card's own URL", () => {
     const bare = createSite(() => q);
     const url = `https://news.example/og/topic/${SLUG}/en-landscape.png`;
     expect((await bare.fetch(new Request(url))).status).toBe(404);
-    const placeholder = createSite(() => null, { card: async () => PNG });
+    const placeholder = createSite(() => null, { cards: { card: async () => PNG } });
     expect((await placeholder.fetch(new Request(url))).status).toBe(404);
   });
 });

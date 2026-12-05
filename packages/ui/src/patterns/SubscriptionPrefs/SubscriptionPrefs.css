@@ -1,0 +1,227 @@
+/*
+ * The subscription preferences page (#149, boards 39 and 40). The title is
+ * the page header's (`--page-hero-title-*`, as the boards draw it), with
+ * `MailAnswer`'s spacing. Under it a band with a heavy rule: on phones one
+ * column, Breaker above the notice at his phone width; from the two-column
+ * breakpoint (`TWO_COLUMNS_FROM`) Breaker in the rail and the column beside
+ * him, as a `Band`'s rail and body. The notice is on `sun` with `on-sun`
+ * text in both themes. The options are stacked frames in `ink`; the chosen
+ * one has the thicker frame on `tint` (board 39), keyed on the checked
+ * radio so it follows the keyboard. The heading is the section style
+ * (italic; in Chinese and Japanese weight 500 instead). Sizes the tokens do
+ * not hold are `SUBSCRIPTION_PREFS` (`--subscription-prefs-*`) in
+ * `src/tokens/supplement.ts`. The markup is `SubscriptionPrefs.tsx`.
+ */
+@layer patterns {
+  .SubscriptionPrefs-title {
+    margin: 0;
+    padding-block: var(--space-5);
+    font-size: var(--page-hero-title-phone);
+    line-height: var(--page-hero-title-line);
+    font-weight: var(--page-hero-title-weight);
+    letter-spacing: var(--page-hero-title-tracking);
+
+    /* Han and kana fill their box: taller lines and no tracking (design system README). */
+    &:lang(zh),
+    &:lang(ja) {
+      line-height: var(--page-hero-cjk-title-line);
+      letter-spacing: var(--page-hero-cjk-title-tracking);
+    }
+
+    @media (min-width: 960px) {
+      padding-block: var(--space-7) var(--space-6);
+      font-size: clamp(
+        var(--page-hero-title-min),
+        var(--page-hero-title-fluid),
+        var(--page-hero-title-max)
+      );
+    }
+  }
+
+  .SubscriptionPrefs-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: var(--space-7);
+    border-top: var(--rule-heavy) solid var(--ink);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
+      gap: var(--space-6) var(--space-8);
+      padding-block: var(--space-8);
+    }
+  }
+
+  .SubscriptionPrefs-art {
+    min-width: 0;
+
+    & .Mascot {
+      display: block;
+      inline-size: var(--subscription-prefs-art-phone);
+
+      @media (min-width: 960px) {
+        inline-size: var(--subscription-prefs-art);
+      }
+    }
+  }
+
+  .SubscriptionPrefs-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+    max-width: var(--subscription-prefs-measure);
+  }
+
+  /* The undo button runs on after the text, as board 39 draws it, and wraps with it. */
+  .SubscriptionPrefs-notice {
+    padding: var(--space-3) var(--space-4);
+    background: var(--sun);
+    color: var(--on-sun);
+    font-weight: var(--subscription-prefs-notice-weight);
+  }
+
+  .SubscriptionPrefs-change,
+  .SubscriptionPrefs-undo {
+    display: inline;
+    margin: 0;
+  }
+
+  .SubscriptionPrefs-undo {
+    margin-inline-start: var(--space-2);
+  }
+
+  /* On `sun` the button keeps `on-sun` in both themes, so its frame shows in dark too. */
+  .SubscriptionPrefs-undo-button {
+    max-width: 100%;
+    min-height: var(--control-min-height);
+    padding-block: var(--space-1);
+    padding-inline: var(--space-3);
+    border: var(--rule-thin) solid var(--on-sun);
+    border-radius: var(--radius-none);
+    background: transparent;
+    color: var(--on-sun);
+    font-weight: bold;
+    text-decoration: underline;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--on-sun);
+      color: var(--sun);
+    }
+  }
+
+  .SubscriptionPrefs-heading {
+    margin: 0;
+    font-size: var(--phone-section-size);
+    line-height: var(--type-section-line);
+    font-weight: var(--type-section-weight);
+    font-style: var(--type-section-style);
+    letter-spacing: var(--type-section-tracking);
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+      line-height: var(--cjk-title-line);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+
+    @media (min-width: 960px) {
+      font-size: var(--type-section-size);
+    }
+  }
+
+  .SubscriptionPrefs-note {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .SubscriptionPrefs-form,
+  .SubscriptionPrefs-editions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .SubscriptionPrefs-editions {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .SubscriptionPrefs-legend,
+  .SubscriptionPrefs-label,
+  .SubscriptionPrefs-footnote,
+  .SubscriptionPrefs-option-about {
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    color: var(--ink-2);
+  }
+
+  .SubscriptionPrefs-legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
+  }
+
+  .SubscriptionPrefs-option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: var(--rule-thin) solid var(--ink);
+    cursor: pointer;
+
+    &:has(:checked) {
+      border-width: var(--subscription-prefs-chosen-rule);
+      background: var(--tint);
+    }
+  }
+
+  /*
+   * The radio has no class of its own: the whole option, its label, is
+   * what a pointer takes (at least 44px high with its padding), so the
+   * 22px circle is not a control of its own (#112).
+   */
+  .SubscriptionPrefs-option > input {
+    flex: none;
+    width: var(--subscription-prefs-radio);
+    height: var(--subscription-prefs-radio);
+    margin: var(--subscription-prefs-radio-nudge) 0 0;
+    accent-color: var(--ink);
+  }
+
+  .SubscriptionPrefs-option-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .SubscriptionPrefs-option-title {
+    font-size: var(--subscription-prefs-option-title);
+  }
+
+  .SubscriptionPrefs-label {
+    margin-top: var(--space-3);
+  }
+
+  .SubscriptionPrefs-language {
+    max-width: min(var(--subscription-prefs-language-width), 100%);
+    min-height: var(--control-height);
+    padding-inline: var(--space-3);
+    border: var(--control-outline) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .SubscriptionPrefs-form > .Button {
+    align-self: flex-start;
+    margin-top: var(--space-3);
+  }
+
+  .SubscriptionPrefs-footnote {
+    margin: 0;
+  }
+}
