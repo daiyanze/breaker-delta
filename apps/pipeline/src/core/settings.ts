@@ -88,6 +88,19 @@ export interface SettingsEditor {
   method: string;
 }
 
+/**
+ * Names the settings an editor saw (#75): the SHA-256 of their JSON, in hex.
+ * A desk change carries the version its form was rendered from, so a change
+ * saved meanwhile by another editor is a conflict, not silently reverted.
+ */
+export async function settingsVersion(value: Settings): Promise<string> {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify(value)),
+  );
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 export function parseStored(json: string): Settings {
   let value: unknown;
   try {
@@ -147,19 +160,32 @@ async function load(db: Db, nowMs: number): Promise<StoredSettings & { stored: s
  * Apply `patch` over the current settings. The result is validated as a
  * whole; an invalid result or an unknown key throws `InvalidSettingsError`
  * and writes nothing. A patch that changes nothing writes nothing.
+ *
+ * `editor` adds the change's audit row. `version`, when given, is the
+ * `settingsVersion` the change was made against: if the settings are no
+ * longer those, it throws `SettingsConflictError` and writes nothing.
  */
 export async function changeSettings(
   db: Db,
   nowMs: number,
   patch: Record<string, unknown>,
-  editor: SettingsEditor | null = null,
+  options: { editor?: SettingsEditor; version?: string } = {},
 ): Promise<StoredSettings & { changes: SettingChange[] }> {
+  const editor = options.editor ?? null;
   if (typeof patch !== "object" || patch === null || Array.isArray(patch)) {
     throw new InvalidSettingsError([
       { path: "", code: "invalid_type", message: "expected an object" },
     ]);
   }
   const current = await load(db, nowMs);
+  // The batch below only applies while the row holds what `load` read, so a
+  // change landing after this comparison is still caught there.
+  if (
+    options.version !== undefined &&
+    options.version !== (await settingsVersion(current.settings))
+  ) {
+    throw new SettingsConflictError();
+  }
   const parsed = ChangeSchema.safeParse({ ...current.settings, ...patch });
   if (!parsed.success) {
     throw new InvalidSettingsError(

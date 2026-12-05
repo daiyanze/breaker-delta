@@ -84,8 +84,12 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   settings(): Promise<DeskSettingsView> {
     return this.actions().settings();
   }
-  changeSettings(editor: DeskEditor, patch: Record<string, unknown>): Promise<DeskSettingsResult> {
-    return this.actions().changeSettings(editor, patch);
+  changeSettings(
+    editor: DeskEditor,
+    patch: Record<string, unknown>,
+    version: string,
+  ): Promise<DeskSettingsResult> {
+    return this.actions().changeSettings(editor, patch, version);
   }
 }
 

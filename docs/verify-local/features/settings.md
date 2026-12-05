@@ -15,7 +15,9 @@ rows of the tab come with #140; the source-group switches with #76.
 **How to reach it.** `bun scripts/verify-local.ts get /admin/settings`
 asks from this machine, which the default desk method lets in. `get` cannot
 send a form: post one with `curl` to the site URL `up` printed, with an
-`Origin` equal to that URL (the desk refuses a change from another page).
+`Origin` equal to that URL (the desk refuses a change from another page)
+and the form's hidden `settings-version` field, the version of the
+settings the page showed.
 
 **Correct looks like:**
 
@@ -30,7 +32,10 @@ send a form: post one with `curl` to the site URL `up` printed, with an
   JSON that does not parse): 422, "Nothing was saved", the values as sent,
   and the reason beside each refused one. `settings` and
   `settings_history` are unchanged.
-- A change overtaken by another writer: 409 with the values now.
+- A change made from a page showing settings that are no longer current
+  (another editor saved since it was loaded, or a post with no
+  `settings-version`): 409, "the settings changed while you were editing",
+  with the values now, and nothing stored. The other editor's change stays.
 - The next `tick` after a change uses it, for example a new
   `runIntervalMinutes` gives the slot that interval names.
 
@@ -40,7 +45,9 @@ send a form: post one with `curl` to the site URL `up` printed, with an
 bun scripts/verify-local.ts up --fixtures busy
 bun scripts/verify-local.ts get /admin/settings
 SITE=http://127.0.0.1:<site port>
+VERSION=$(curl -s "$SITE/admin/settings" | grep -o 'name="settings-version" value="[0-9a-f]*"' | cut -d'"' -f4)
 curl -si -X POST "$SITE/admin/settings" -H "Origin: $SITE" \
+  --data-urlencode settings-version="$VERSION" \
   --data-urlencode waveThreshold=1   # 422, nothing stored
 bun scripts/verify-local.ts sql "SELECT COUNT(*) FROM settings_history"
 bun scripts/verify-local.ts down

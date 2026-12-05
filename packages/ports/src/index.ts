@@ -178,12 +178,15 @@ export interface DeskSettingChange {
 /**
  * The Settings tab's view (#75), the shape of `DeskSettings` in
  * `@bd/contracts`: the settings now, when they last changed (ISO 8601, null
- * before the first run stores them), and every change, newest first.
+ * before the first run stores them), and every change, newest first. Plus
+ * `version`, which names these settings: a change made from this view
+ * passes it back.
  */
 export interface DeskSettingsView {
   current: Record<string, unknown>;
   updatedAt: string | null;
   history: { changedAt: string; changes: DeskSettingChange[] }[];
+  version: string;
 }
 
 /** Why one key of a change was refused, from the settings schema. */
@@ -201,6 +204,8 @@ export interface DeskSettingIssue {
 /**
  * What the pipeline answers to a settings change. `saved` and `unchanged`
  * take effect from the next run; `invalid` and `conflict` stored nothing.
+ * `conflict`: the settings are no longer the version the change was made
+ * against (another editor saved meanwhile).
  */
 export type DeskSettingsResult =
   | { kind: "saved"; changes: DeskSettingChange[] }
@@ -223,8 +228,14 @@ export interface DeskActions {
   settings(): Promise<DeskSettingsView>;
   /**
    * Sets the keys in `patch` (#75), validated as a whole by the settings
-   * schema; an invalid result stores nothing. A change is audited with the
-   * keys it changed, in the same batch as the settings row.
+   * schema; an invalid result stores nothing. `version` is the view's
+   * `version` the change was made from; when the settings moved on since,
+   * the answer is `conflict` and nothing is stored. A change is audited with
+   * the keys it changed, in the same batch as the settings row.
    */
-  changeSettings(editor: DeskEditor, patch: Record<string, unknown>): Promise<DeskSettingsResult>;
+  changeSettings(
+    editor: DeskEditor,
+    patch: Record<string, unknown>,
+    version: string,
+  ): Promise<DeskSettingsResult>;
 }

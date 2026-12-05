@@ -589,7 +589,6 @@ export const en = {
   "desk.settings.invalid": "Nothing was saved. Fix the values marked below.",
   "desk.settings.conflict":
     "Nothing was saved: the settings changed while you were editing. These are the values now.",
-  "desk.settings.away": "The settings cannot be read here: the desk has no pipeline to ask.",
   "desk.settings.updated": "Last changed {time}.",
   "desk.settings.defaults":
     "Nothing stored yet: these are the defaults. The first run stores them.",

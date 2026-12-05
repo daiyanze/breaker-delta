@@ -91,7 +91,8 @@ const site = startSite({
     signIn: (attempt) => pipeline.desk.signIn(attempt),
     signOut: (editor) => pipeline.desk.signOut(editor),
     settings: () => pipeline.desk.settings(),
-    changeSettings: (editor, patch) => pipeline.desk.changeSettings(editor, patch),
+    changeSettings: (editor, patch, version) =>
+      pipeline.desk.changeSettings(editor, patch, version),
   },
 });
 const pipeline = startPipeline({

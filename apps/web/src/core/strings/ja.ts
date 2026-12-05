@@ -577,7 +577,6 @@ export const ja: Table = {
   "desk.settings.invalid": "保存していません。下に示した値を直してください。",
   "desk.settings.conflict":
     "保存していません。編集中に設定が変更されました。現在の値を表示しています。",
-  "desk.settings.away": "ここでは設定を読めません。デスクが問い合わせるパイプラインがありません。",
   "desk.settings.updated": "最終変更：{time}",
   "desk.settings.defaults":
     "まだ保存されていません。表示しているのは既定値で、最初の実行で保存されます。",

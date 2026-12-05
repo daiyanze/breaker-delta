@@ -19,14 +19,15 @@ function fakeActions(answer: (patch: Record<string, unknown>) => DeskSettingsRes
         changes: [{ key: "waveThreshold", from: 2, to: 3 }],
       },
     ],
+    version: "v-rendered",
   };
-  const changes: { editor: DeskEditor; patch: Record<string, unknown> }[] = [];
+  const changes: { editor: DeskEditor; patch: Record<string, unknown>; version: string }[] = [];
   const actions: DeskActions = {
     signIn: async () => ({ kind: "wrong", triesLeft: 1 }),
     signOut: async () => {},
     settings: async () => view,
-    async changeSettings(editor, patch) {
-      changes.push({ editor, patch });
+    async changeSettings(editor, patch, version) {
+      changes.push({ editor, patch, version });
       return answer(patch);
     },
   };
@@ -48,7 +49,11 @@ function body(changes: Record<string, string>): string {
         ? String(value)
         : JSON.stringify(value);
   }
-  return new URLSearchParams({ ...values, ...changes }).toString();
+  return new URLSearchParams({
+    "settings-version": "v-rendered",
+    ...values,
+    ...changes,
+  }).toString();
 }
 
 const post = (changes: Record<string, string>, origin = LOCAL): RequestInit => ({
@@ -69,6 +74,23 @@ describe("settings tab (#75)", () => {
     expect(html).toContain("<code>waveThreshold</code>: 2 → 3");
   });
 
+  test("the form carries the version it was rendered from", async () => {
+    const { actions } = fakeActions(() => ({ kind: "unchanged" }));
+    const html = await (await site(actions)("/admin/settings")).text();
+    expect(html).toContain('<input type="hidden" name="settings-version" value="v-rendered"/>');
+  });
+
+  test("a post without the version is sent as made against nothing current", async () => {
+    const { actions, changes } = fakeActions(() => ({ kind: "conflict" }));
+    const res = await site(actions)("/admin/settings", {
+      method: "POST",
+      headers: { origin: LOCAL, "content-type": "application/x-www-form-urlencoded" },
+      body: "waveThreshold=4",
+    });
+    expect(res.status).toBe(409);
+    expect(changes[0]?.version).toBe("");
+  });
+
   test("the desk links to it", async () => {
     const { actions } = fakeActions(() => ({ kind: "unchanged" }));
     expect(await (await site(actions)("/admin")).text()).toContain('href="/admin/settings"');
@@ -86,6 +108,8 @@ describe("settings tab (#75)", () => {
     expect(changes).toHaveLength(1);
     expect(changes[0]?.editor).toEqual({ id: "this-machine", method: "local" });
     expect(changes[0]?.patch).toEqual({ ...DEFAULTS, waveThreshold: 4, languages: ["en"] });
+    // The version the form was rendered from goes with it, and is no setting.
+    expect(changes[0]?.version).toBe("v-rendered");
     const after = await (await go("/admin/settings?done=saved")).text();
     expect(after).toContain("Saved. The next run uses the new values.");
   });

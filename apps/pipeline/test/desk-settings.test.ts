@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { DeskSettingsSchema, SettingsSchema } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
-import type { DeskEditor } from "@bd/ports";
+import type { DeskActions, DeskEditor } from "@bd/ports";
 import { createPipeline, pipelineConfig } from "../src/core/app.ts";
 import { createDeskActions } from "../src/core/desk.ts";
 import type { Step } from "../src/core/runner.ts";
@@ -12,6 +12,12 @@ import { memoryBlobs, migratedDatabase, NOW } from "./helpers.ts";
 const DEFAULTS = SettingsSchema.parse({});
 const editor: DeskEditor = { id: "a@example.org", method: "access" };
 const HOUR = 60 * 60 * 1000;
+
+/** A change made from the view as it is now, as the form does. */
+async function change(desk: DeskActions, who: DeskEditor, patch: Record<string, unknown>) {
+  const { version } = await desk.settings();
+  return desk.changeSettings(who, patch, version);
+}
 
 function setup() {
   const { sqlite, db: port } = migratedDatabase();
@@ -52,9 +58,9 @@ describe("settings view (#75)", () => {
     const { desk, db, advance } = setup();
     await readSettings(db, NOW);
     advance(HOUR);
-    await desk.changeSettings(editor, { waveThreshold: 4, languages: ["en"] });
+    await change(desk, editor, { waveThreshold: 4, languages: ["en"] });
     advance(HOUR);
-    await desk.changeSettings(editor, { waveThreshold: 5 });
+    await change(desk, editor, { waveThreshold: 5 });
     const view = DeskSettingsSchema.parse(await desk.settings());
     expect(view.updatedAt).toBe(new Date(NOW + 2 * HOUR).toISOString());
     expect(view.current).toEqual({ ...DEFAULTS, waveThreshold: 5, languages: ["en"] });
@@ -101,7 +107,7 @@ describe("settings view (#75)", () => {
 describe("settings change (#75)", () => {
   test("a saved change names what it changed and writes its audit row with the keys only", async () => {
     const { desk, audit } = setup();
-    const result = await desk.changeSettings(editor, { waveThreshold: 4, siteName: "Tide" });
+    const result = await change(desk, editor, { waveThreshold: 4, siteName: "Tide" });
     expect(result).toEqual({
       kind: "saved",
       changes: [
@@ -122,7 +128,7 @@ describe("settings change (#75)", () => {
 
   test("a change to the values already there stores and audits nothing", async () => {
     const { desk, audit, historyRows } = setup();
-    expect(await desk.changeSettings(editor, { waveThreshold: 3 })).toEqual({ kind: "unchanged" });
+    expect(await change(desk, editor, { waveThreshold: 3 })).toEqual({ kind: "unchanged" });
     expect(audit()).toEqual([]);
     expect(historyRows()).toBe(1);
   });
@@ -151,7 +157,7 @@ describe("settings change (#75)", () => {
       const { desk, db, audit, historyRows } = setup();
       await readSettings(db, NOW);
       const before = await desk.settings();
-      const result = await desk.changeSettings(editor, patch);
+      const result = await change(desk, editor, patch);
       expect(result.kind).toBe("invalid");
       if (result.kind !== "invalid") return;
       expect(result.issues).toContainEqual(expect.objectContaining(issue));
@@ -177,8 +183,51 @@ describe("settings change (#75)", () => {
       },
       { now: () => NOW + 2 },
     );
-    expect(await racing.changeSettings(editor, { waveThreshold: 4 })).toEqual({ kind: "conflict" });
+    expect(await change(racing, editor, { waveThreshold: 4 })).toEqual({ kind: "conflict" });
     expect(audit()).toEqual([]);
+  });
+
+  test("two editors: a change saved while the other has the form open is not reverted (409)", async () => {
+    const { desk, audit, advance } = setup();
+    const b: DeskEditor = { id: "b@example.org", method: "access" };
+    // A and B both open the tab, on the defaults (nothing stored yet).
+    const seenByA = await desk.settings();
+    const seenByB = await desk.settings();
+    expect(seenByA.version).toBe(seenByB.version);
+    // B saves a new threshold.
+    advance(HOUR);
+    expect(
+      await desk.changeSettings(b, { ...seenByB.current, waveThreshold: 5 }, seenByB.version),
+    ).toEqual({ kind: "saved", changes: [{ key: "waveThreshold", from: 3, to: 5 }] });
+    // A's form still holds the old threshold; A changes only the site name.
+    advance(HOUR);
+    expect(
+      await desk.changeSettings(editor, { ...seenByA.current, siteName: "Tide" }, seenByA.version),
+    ).toEqual({ kind: "conflict" });
+    const now = await desk.settings();
+    expect(now.current).toEqual({ ...DEFAULTS, waveThreshold: 5 });
+    expect(now.history.map((h) => h.changes)).toEqual([[{ key: "waveThreshold", from: 3, to: 5 }]]);
+    expect(audit().map((r) => r.editor)).toEqual(["b@example.org"]);
+    // From the view as it is now, A's change goes through and keeps B's.
+    expect(
+      await desk.changeSettings(editor, { ...now.current, siteName: "Tide" }, now.version),
+    ).toEqual({ kind: "saved", changes: [{ key: "siteName", from: "Breaker Delta", to: "Tide" }] });
+    expect((await desk.settings()).current).toEqual({
+      ...DEFAULTS,
+      waveThreshold: 5,
+      siteName: "Tide",
+    });
+  });
+
+  test("a change naming no version, or a made-up one, is a conflict", async () => {
+    const { desk, historyRows } = setup();
+    for (const version of ["", "0".repeat(64)]) {
+      expect(await desk.changeSettings(editor, { waveThreshold: 4 }, version)).toEqual({
+        kind: "conflict",
+      });
+    }
+    expect((await desk.settings()).current.waveThreshold).toBe(3);
+    expect(historyRows()).toBe(1);
   });
 
   test("a saved change takes effect from the next run, not the run in progress", async () => {
@@ -195,7 +244,7 @@ describe("settings change (#75)", () => {
     const late: Step = {
       name: "late",
       run: async () => {
-        if (changeDuringRun) await desk.changeSettings(editor, { waveThreshold: 6 });
+        if (changeDuringRun) await change(desk, editor, { waveThreshold: 6 });
         return null;
       },
     };

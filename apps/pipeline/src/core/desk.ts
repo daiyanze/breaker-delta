@@ -119,6 +119,7 @@ export function createDeskActions(database: Database, clock: Clock): DeskActions
       await audit(db, editor, "sign_out", clock.now());
     },
     settings: () => readDeskSettings(db),
-    changeSettings: (editor, patch) => changeDeskSettings(db, clock.now(), editor, patch),
+    changeSettings: (editor, patch, version) =>
+      changeDeskSettings(db, clock.now(), editor, patch, version),
   };
 }

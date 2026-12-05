@@ -30,6 +30,7 @@ import {
   deskSettingsPage,
   NOT_JSON,
   readSettingsForm,
+  SETTINGS_VERSION_FIELD,
   type SettingsNotice,
 } from "../pages/desk-settings.tsx";
 import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
@@ -119,7 +120,8 @@ async function signIn(
  * The Settings tab (#75): GET shows the form and the history; POST sends the
  * change to the pipeline, then goes back to the tab (303) when it was
  * stored, or shows the form again with the submitted values and the
- * reasons when it was refused (422) or overtaken by another change (409).
+ * reasons when it was refused (422), or with the values now when another
+ * editor saved since the form was rendered (409).
  */
 async function serveSettings(
   request: Request,
@@ -143,7 +145,15 @@ async function serveSettings(
   const view = await actions.settings();
   const form = await request.formData().catch(() => new FormData());
   const { patch, submitted, notJson } = readSettingsForm(form, view.current);
-  const result = await actions.changeSettings(editor, patch);
+  // The version the form was rendered from: a change saved by another editor
+  // since then is a conflict, never overwritten by this form's older values.
+  // A post without one is treated as made against nothing current.
+  const version = form.get(SETTINGS_VERSION_FIELD);
+  const result = await actions.changeSettings(
+    editor,
+    patch,
+    typeof version === "string" ? version : "",
+  );
   if (result.kind === "saved" || result.kind === "unchanged") {
     return seeOther(`${DESK_SETTINGS_PATH}?done=${result.kind}`);
   }

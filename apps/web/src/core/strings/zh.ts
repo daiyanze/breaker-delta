@@ -548,7 +548,6 @@ export const zh: Table = {
   "desk.settings.unchanged": "没有改动，所以什么也没保存。",
   "desk.settings.invalid": "什么也没保存。请改正下面标出的值。",
   "desk.settings.conflict": "什么也没保存：你编辑期间设置已被改过。下面是现在的值。",
-  "desk.settings.away": "这里读不到设置：编辑台没有可以询问的流水线。",
   "desk.settings.updated": "上次改动：{time}。",
   "desk.settings.defaults": "还没有存储：这些是默认值。第一次运行时会存下来。",
   "desk.settings.history": "改动记录",

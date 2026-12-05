@@ -22,6 +22,7 @@ import {
   parseStored,
   SettingsConflictError,
   settingChanges,
+  settingsVersion,
 } from "./settings.ts";
 
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -38,7 +39,8 @@ function readHistoryJson(json: string): Settings {
   }
 }
 
-export async function readDeskSettings(db: Db): Promise<DeskSettings> {
+/** The view, with the version a change from it must name. */
+export async function readDeskSettings(db: Db): Promise<DeskSettings & { version: string }> {
   const row = await db
     .select({ json: settings.json, updatedAt: settings.updatedAt })
     .from(settings)
@@ -60,10 +62,12 @@ export async function readDeskSettings(db: Db): Promise<DeskSettings> {
     before = after;
   }
   history.reverse();
+  const current = row ? parseStored(row.json) : SettingsSchema.parse({});
   return {
-    current: row ? parseStored(row.json) : SettingsSchema.parse({}),
+    current,
     updatedAt: row ? iso(row.updatedAt) : null,
     history,
+    version: await settingsVersion(current),
   };
 }
 
@@ -72,9 +76,10 @@ export async function changeDeskSettings(
   nowMs: number,
   editor: DeskEditor,
   patch: Record<string, unknown>,
+  version: string,
 ): Promise<DeskSettingsResult> {
   try {
-    const { changes } = await changeSettings(db, nowMs, patch, editor);
+    const { changes } = await changeSettings(db, nowMs, patch, { editor, version });
     return changes.length === 0 ? { kind: "unchanged" } : { kind: "saved", changes };
   } catch (error) {
     if (error instanceof InvalidSettingsError) {

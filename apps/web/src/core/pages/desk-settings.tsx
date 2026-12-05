@@ -46,6 +46,12 @@ function shown(value: unknown): string {
   return String(value);
 }
 
+/**
+ * The hidden field holding the view's `version`. Not a settings key (they
+ * are camelCase words), so it never reads as one.
+ */
+export const SETTINGS_VERSION_FIELD = "settings-version";
+
 /** A value sent through the form that is not valid JSON, flagged for the page. */
 export const NOT_JSON = "invalid_json";
 
@@ -205,6 +211,7 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): VNod
               : t("desk.settings.updated", { time: when(view.updatedAt) })}
           </p>
           <form method="post" action={DESK_SETTINGS_PATH}>
+            <input type="hidden" name={SETTINGS_VERSION_FIELD} value={view.version} />
             <p>{t("desk.settings.list")}</p>
             {Object.entries(view.current).map(([key, value]) => {
               const own = issues.get(key) ?? [];
