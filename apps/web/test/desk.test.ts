@@ -36,7 +36,7 @@ function fakeActions(
       return { kind: "unknown" };
     },
     async settings() {
-      throw new Error("not asked in these tests");
+      return { current: {}, updatedAt: null, history: [], version: "v" };
     },
     async changeSettings() {
       throw new Error("not asked in these tests");
@@ -47,8 +47,12 @@ function fakeActions(
     reassignEcho: async () => ({ kind: "unknown" }),
     withdrawSummary: async () => ({ kind: "unknown" }),
     correctSummary: async () => ({ kind: "unknown" }),
+    sourceGroups: async () => [],
+    findTopics: async () => [],
+    summaries: async () => [],
+    scans: async () => [],
     async verdicts() {
-      throw new Error("not asked in these tests");
+      return { waiting: [], confirmed: [] };
     },
     async ruleVerdict() {
       throw new Error("not asked in these tests");

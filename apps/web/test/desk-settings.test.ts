@@ -38,6 +38,10 @@ function fakeActions(answer: (patch: Record<string, unknown>) => DeskSettingsRes
     reassignEcho: async () => ({ kind: "unknown" }),
     withdrawSummary: async () => ({ kind: "unknown" }),
     correctSummary: async () => ({ kind: "unknown" }),
+    sourceGroups: async () => [],
+    findTopics: async () => [],
+    summaries: async () => [],
+    scans: async () => [],
     verdicts: async () => ({ waiting: [], confirmed: [] }),
     ruleVerdict: async () => ({ kind: "unknown" }),
   };
