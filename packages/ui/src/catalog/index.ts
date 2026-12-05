@@ -20,6 +20,7 @@ import classifiedAdStates from "../patterns/ClassifiedAd/ClassifiedAd.states.tsx
 import classifiedsStates from "../patterns/Classifieds/Classifieds.states.tsx";
 import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
 import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
+import dataLinksStates from "../patterns/DataLinks/DataLinks.states.tsx";
 import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
@@ -162,6 +163,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("IndependentSources", "patterns", independentSourcesStates),
   entry("WhoDoesWhat", "patterns", whoDoesWhatStates),
   entry("RunYourOwn", "patterns", runYourOwnStates),
+  entry("DataLinks", "patterns", dataLinksStates),
   entry("Footer", "patterns", footerStates),
   entry("SubscribeForm", "patterns", subscribeFormStates),
   entry("MailAnswer", "patterns", mailAnswerStates),

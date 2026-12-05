@@ -16,6 +16,7 @@ import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type
 import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
+import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
@@ -156,6 +157,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   },
   { path: "patterns/WhoDoesWhat/WhoDoesWhat.css", layer: "patterns", text: whoDoesWhat },
   { path: "patterns/RunYourOwn/RunYourOwn.css", layer: "patterns", text: runYourOwn },
+  { path: "patterns/DataLinks/DataLinks.css", layer: "patterns", text: dataLinks },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/SubscribeForm/SubscribeForm.css", layer: "patterns", text: subscribeForm },
   { path: "patterns/MailAnswer/MailAnswer.css", layer: "patterns", text: mailAnswer },
