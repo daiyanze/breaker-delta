@@ -401,6 +401,36 @@ export const verdicts = sqliteTable(
   ],
 );
 
+export const EVIDENCE_KINDS = ["news", "pageviews"] as const;
+
+/**
+ * Outside evidence the review run fetched for a prediction (#79), never one
+ * of the system's own echoes. A verdict cites these by id.
+ */
+export const evidence = sqliteTable(
+  "evidence",
+  {
+    id: text("id").primaryKey(),
+    predictionId: text("prediction_id").notNull(),
+    /** The verification adapter's `sourceId`. */
+    sourceId: text("source_id").notNull(),
+    kind: text("kind", { enum: EVIDENCE_KINDS }).notNull(),
+    /** Normalised, as fetched; never an echo's URL. */
+    url: text("url").notNull(),
+    /** As the source gave it (fetched text). */
+    title: text("title").notNull(),
+    publisher: text("publisher").notNull(),
+    publishedAt: integer("published_at"),
+    /** JSON with numbers written by code (pageviews: views, days). */
+    detail: text("detail"),
+    fetchedAt: integer("fetched_at").notNull(),
+  },
+  (t) => [
+    index("evidence_prediction").on(t.predictionId),
+    check("evidence_kind", oneOf("kind", EVIDENCE_KINDS)),
+  ],
+);
+
 const CORRECTION_KINDS = ["correction", "withdrawal"] as const;
 
 /** A correction or withdrawal of one summary version (ADR 0006). */

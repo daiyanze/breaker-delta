@@ -1,8 +1,9 @@
 /**
  * The steps of one run, in order (#36): scan -> ingest -> assign -> compute
- * -> changes -> select -> enrich -> summarize -> validate -> commit ->
+ * -> changes -> select -> enrich -> summarize -> validate -> commit -> review ->
  * publish -> retention. Enrich (#45) fetches evidence pages for the waves
- * select chose; a page it cannot fetch does not fail it.
+ * select chose; a page it cannot fetch does not fail it. Review (#79)
+ * proposes verdicts on due predictions from outside evidence (`review.ts`).
  *
  * Each step reads ids and counts from the outputs of the steps before it
  * (`run_steps`, kept by the runner) and the rows they wrote, never fetched
@@ -30,6 +31,7 @@ import { ingestStep } from "./ingest.ts";
 import type { RunModel } from "./model.ts";
 import { publishStep } from "./publish.ts";
 import { retentionStep } from "./retention.ts";
+import { reviewStep } from "./review.ts";
 import type { Step } from "./runner.ts";
 import { scanStep } from "./scan.ts";
 import { selectStep } from "./select.ts";
@@ -48,6 +50,7 @@ export const STEP_NAMES = [
   "summarize",
   "validate",
   "commit",
+  "review",
   "publish",
   "retention",
 ] as const;
@@ -76,6 +79,7 @@ export function buildSteps(deps: StepDeps): Step[] {
     summarizeStep({ driver: deps.model.summarize, blobs }),
     validateStep({ blobs }),
     commitStep({ blobs, groups: deps.groups }),
+    reviewStep({ driver: deps.model.review ?? null, fetch: deps.fetch }),
     publishStep({ site: deps.site }),
     retentionStep({ blobs }),
   ];

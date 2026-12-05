@@ -19,8 +19,8 @@ provider and fetches nothing real. By hand:
 - The pipeline's `/health` returns `ok: true` and a `lastRun` whose status
   is `done` once the first tick ends.
 - The `runs` table has one row for the current slot, status `done`, and
-  `run_steps` has 12 rows for it (scan, ingest, assign, compute, changes,
-  select, enrich, summarize, validate, commit, publish, retention), all
+  `run_steps` has 13 rows for it (scan, ingest, assign, compute, changes,
+  select, enrich, summarize, validate, commit, review, publish, retention), all
   `done`.
 - Enrich (#45) tries the selected waves' pages. The fixture `fetch`
   answers echo URLs with 404, so every page fails: its output has `read`

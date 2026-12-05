@@ -50,7 +50,11 @@
     "enrichPagesPerRun": 9,
     "enrichPageMaxChars": 4000,
     "enrichPageMaxKB": 1024,
-    "factGateFirstHandSources": 2
+    "factGateFirstHandSources": 2,
+    "reviewProviders": [],
+    "reviewsPerRun": 3,
+    "reviewMinEvidence": 1,
+    "reviewEvidencePerSource": 10
   },
   "updatedAt": null,
   "history": []

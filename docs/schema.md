@@ -233,7 +233,24 @@ without this row: both, and the `wave_formed` event, are one batch.
 Only added (ADR 0013). `status` is `proposed` (by the model, with `writer`)
 or `confirmed` (by a desk `editor`). A revision is a new row whose `revises`
 names the earlier one. `evidence_ids` is the outside evidence it cites as
-JSON; the evidence itself is stored by the review run (#79), not here.
+JSON: ids of `evidence` rows. The review step (#79,
+`apps/pipeline/src/core/review.ts`) writes the first, `proposed` row of a
+due prediction, in one batch with its evidence; `writer` is null when code
+decided it without asking the model (too little evidence). Its id is
+`v` and 24 hex digits of the SHA-256 of the prediction id.
+
+## evidence
+
+Outside evidence the review step fetched for one prediction (#79), from the
+verification adapters (`apps/pipeline/src/sources/verification/`). Never one
+of the system's own echoes: an item whose normalised URL is an echo's is
+left out before it is stored (`withoutOwnEchoes` in `packages/core`).
+`source_id` is the adapter's, `kind` is `news` or `pageviews`. `url` is
+normalised; `title` and `publisher` as fetched (pageviews: the article's
+title and `Wikipedia`); `published_at` is the item's date when the source
+gave one. `detail` is JSON written by code: for pageviews `{ views, days }`
+over the review window. The id is `ev` and 24 hex digits of the SHA-256 of
+the prediction id and the URL. Only added; nothing removes these rows yet.
 
 ## corrections
 
@@ -266,7 +283,10 @@ rows yet.
 
 - Model-written short titles (`shortTitles` in the read contracts): the
   summarize contract has no such field yet (#44).
-- Outside evidence for verdicts (#79), and editors (desk sign-in, #74).
+- Editors (desk sign-in, #74).
+- Usage of the review's model calls: `model_calls.task` is checked against
+  `assign` and `summarize` only, and a CHECK cannot be widened by an adding
+  migration, so verdict calls are not recorded yet.
 - Subscriber data: the private database, below.
 - Fetched page text for enrich (#45, `raw/<slot>/enrich/`) and raw
   responses (#26), both removed by retention (#38): blob storage.
