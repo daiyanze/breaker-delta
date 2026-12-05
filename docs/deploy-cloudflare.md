@@ -41,10 +41,19 @@ bun x --bun wrangler login
 bun x --bun wrangler whoami
 ```
 
-`login` opens a browser. On a machine with no browser, make an API token
-instead (dashboard, My Profile, API Tokens, the "Edit Cloudflare Workers"
-template, plus D1 Edit) and set `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` in the shell that runs the commands below.
+`login` opens a browser. On a machine with no browser, make an account API
+token instead (dashboard, Manage Account, Account API Tokens, Create Token,
+Custom token) with these account permissions, as ADR 0019 lists them for
+this project's own token:
+
+- Workers: Admin, at the Workers product scope. Creating a Worker needs
+  it; Workers Scripts Edit can only change Workers that already exist.
+- D1: Edit
+- Workers R2 Storage: Edit
+- Account Settings: Read
+
+Then set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (the 32 hex
+digits in the dashboard's URL) in the shell that runs the commands below.
 `whoami` names the account the commands will act on; if you belong to
 several, set `CLOUDFLARE_ACCOUNT_ID` to the right one.
 
@@ -61,13 +70,19 @@ answer no: the last line does it.
 
 Both `wrangler.jsonc` files name the database by its ID, and the IDs
 checked in belong to this project's own account. `scripts/use-database.ts`
-reads your account's list of databases and writes the ID of `bd-content`
-into `apps/pipeline/wrangler.jsonc` and `apps/web/wrangler.jsonc`. It prints
-the ID it wrote. Commit the change in your fork.
+reads the database name the configurations bind as `DB`, looks it up in
+your account's list of databases, and writes its ID into
+`apps/pipeline/wrangler.jsonc` and `apps/web/wrangler.jsonc`. It prints the
+name and ID it wrote.
+
+Commit the change to your own fork only. Your database ID means nothing to
+anyone else, so leave it out of any pull request to this repository.
 
 The names `bd-content` and `bd-blobs` are the ones the configurations use.
 To pick other names, change `database_name` and `bucket_name` in both files
-(and `bd-content` in the commands of this guide) before you run this step.
+before you run this step, and use your names in place of `bd-content` and
+`bd-blobs` in the commands of this guide. The script reads the new
+database name from the files.
 
 ## 4. Create the tables
 
