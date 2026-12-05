@@ -77,6 +77,25 @@ async function matches(typed: string, password: string): Promise<boolean> {
   return diff === 0;
 }
 
+/**
+ * The password form, or, while sign-in is paused, the time to try again:
+ * the pipeline's pause read over the same binding (it writes nothing), so a
+ * fresh visit is told too. If the read fails the form is shown; the
+ * pipeline still judges every try.
+ */
+async function signInForm(
+  lang: Language,
+  options: DeskOptions,
+  now: number,
+  timeZone: () => Promise<string>,
+): Promise<Response> {
+  const until = await (options.actions?.pausedUntil() ?? Promise.resolve(null)).catch(() => null);
+  if (until !== null && until > now) {
+    return page(deskSignInPage(lang, { kind: "paused", until, timeZone: await timeZone() }), 200);
+  }
+  return page(deskSignInPage(lang, { kind: "password", triesLeft: null }), 200);
+}
+
 async function signIn(
   request: Request,
   url: URL,
@@ -84,6 +103,7 @@ async function signIn(
   config: Extract<DeskConfig, { method: "password" }>,
   options: DeskOptions,
   now: number,
+  timeZone: () => Promise<string>,
 ): Promise<Response> {
   if (options.actions === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
   const form = await request.formData().catch(() => null);
@@ -99,17 +119,23 @@ async function signIn(
     return seeOther(DESK_PATH, { "set-cookie": sessionCookie(value, request, url, maxAge) });
   }
   if (result.kind === "wrong") {
-    return page(deskSignInPage(lang, { kind: "wrong", triesLeft: result.triesLeft }), 401);
+    return page(deskSignInPage(lang, { kind: "password", triesLeft: result.triesLeft }), 401);
   }
-  return page(deskSignInPage(lang, { kind: "paused", until: result.until }), 429, {
+  const zone = await timeZone();
+  return page(deskSignInPage(lang, { kind: "paused", until: result.until, timeZone: zone }), 429, {
     "retry-after": String(Math.max(1, Math.ceil((result.until - now) / 1000))),
   });
 }
 
+/**
+ * `timeZone` is the site's (`SiteMeta.timeZone`), asked only when the page
+ * says the time sign-in opens again; UTC without one.
+ */
 export async function serveDesk(
   request: Request,
   options: DeskOptions,
   connection: Connection,
+  timeZone: () => Promise<string> = async () => "UTC",
 ): Promise<Response> {
   const url = new URL(request.url);
   const now = (options.now ?? Date.now)();
@@ -127,10 +153,38 @@ export async function serveDesk(
     fetch: options.fetch ?? fetch,
   });
 
+  // The top bar's language switch (#139): remembered, then the desk again,
+  // which the gate lets in or not. Also from the sign-in page and from
+  // someone signed in but not on the list (#152), who see the same bar;
+  // never from another machine or a desk that is not set up.
+  const switching =
+    admission.kind === "in" || admission.kind === "sign-in" || admission.kind === "unlisted";
+  if (url.pathname === DESK_LANGUAGE_PATH && request.method === "POST" && switching) {
+    const form = await request.formData().catch(() => null);
+    const picked = deskLanguageOf(form?.get("lang"));
+    return seeOther(
+      DESK_PATH,
+      picked === null ? {} : { "set-cookie": languageCookie(picked, request, url) },
+    );
+  }
+
   if (url.pathname === DESK_SIGN_IN_PATH && config.method === "password") {
     if (admission.kind === "in") return seeOther(DESK_PATH);
-    if (reading) return page(deskSignInPage(lang, null), 200);
-    if (request.method === "POST") return signIn(request, url, lang, config, options, now);
+    if (reading) return signInForm(lang, options, now, timeZone);
+    if (request.method === "POST") {
+      return signIn(request, url, lang, config, options, now, timeZone);
+    }
+  }
+  // The methods without a password (#152, board 45): who they let in, and
+  // the button that goes to the desk. `/admin` itself opens the desk.
+  if (url.pathname === DESK_SIGN_IN_PATH && admission.kind === "in" && reading) {
+    const { editor } = admission;
+    if (editor.method !== "password") {
+      return page(
+        deskSignInPage(lang, { kind: "in", method: editor.method, account: editor.id }),
+        200,
+      );
+    }
   }
 
   if (admission.kind !== "in") return refused(lang, admission);
@@ -141,15 +195,6 @@ export async function serveDesk(
     return seeOther(
       "/",
       editor.method === "password" ? { "set-cookie": sessionCookie("", request, url, 0) } : {},
-    );
-  }
-  // The top bar's language switch (#139): remembered, then the desk again.
-  if (url.pathname === DESK_LANGUAGE_PATH && request.method === "POST") {
-    const form = await request.formData().catch(() => null);
-    const picked = deskLanguageOf(form?.get("lang"));
-    return seeOther(
-      DESK_PATH,
-      picked === null ? {} : { "set-cookie": languageCookie(picked, request, url) },
     );
   }
   if (url.pathname === DESK_PATH || url.pathname === `${DESK_PATH}/`) {

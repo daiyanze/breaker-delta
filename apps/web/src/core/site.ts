@@ -63,8 +63,18 @@ export function createSite(
     async fetch(request, connection = { address: null }) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
-      // The desk reads no query layer and has no language prefix.
-      if (isDeskPath(url.pathname)) return serveDesk(request, desk, connection);
+      // The desk has no language prefix, and reads from the query layer
+      // only the site's time zone, for the time sign-in opens again (#152).
+      if (isDeskPath(url.pathname)) {
+        const timeZone = async () => {
+          try {
+            return (await queries(request)?.siteMeta())?.timeZone ?? "UTC";
+          } catch {
+            return "UTC";
+          }
+        };
+        return serveDesk(request, desk, connection, timeZone);
+      }
       const q = queries(request);
       if (q === null) return match(ROUTES, url) === null ? notFound() : respond(placeholderPage());
       const meta = await q.siteMeta();
