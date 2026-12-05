@@ -1,0 +1,62 @@
+name: self-check
+
+# The weekly self-check (M4-13, #86): read the run report (/__report, #53)
+# and open one issue for the ISO week, covering source health, review
+# statistics and dependency updates (scripts/self-check.ts).
+#
+# Its token can read the repository and write issues, nothing else. The only
+# secret it sees is REPORT_TOKEN, sent to the report with GET. REPORT_URL is
+# a repository variable: the pipeline Worker's origin, no path.
+#
+# Once a week: Monday 06:17 UTC. A second run in the same week (by hand, or
+# a retry) finds the week's issue by its title and opens none.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: self-check
+  cancel-in-progress: false
+
+jobs:
+  self-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Read the run report
+        id: report
+        env:
+          REPORT_URL: ${{ vars.REPORT_URL }}
+          REPORT_TOKEN: ${{ secrets.REPORT_TOKEN }}
+        run: |
+          code=000
+          if [ -n "$REPORT_URL" ] && [ -n "$REPORT_TOKEN" ]; then
+            code=$(curl -sS -o "$RUNNER_TEMP/report.json" -w '%{http_code}' --max-time 60 \
+              -H "Authorization: Bearer $REPORT_TOKEN" "${REPORT_URL%/}/__report" || echo 000)
+          fi
+          echo "status=$code" >> "$GITHUB_OUTPUT"
+      - name: List dependency updates
+        run: bun outdated -r > "$RUNNER_TEMP/outdated.txt" || true
+      - name: Open the week's issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.report.outputs.status }}
+        run: |
+          title=$(bun scripts/self-check.ts title)
+          found=$(gh issue list --state all --limit 20 --search "\"$title\" in:title" --json title \
+            --jq "[.[] | select(.title == \"$title\")] | length")
+          if [ "$found" != "0" ]; then
+            echo "\"$title\" exists; no new issue."
+            exit 0
+          fi
+          bun scripts/self-check.ts body "$RUNNER_TEMP/report.json" "$STATUS" "$RUNNER_TEMP/outdated.txt" \
+            > "$RUNNER_TEMP/body.md"
+          gh issue create --title "$title" --body-file "$RUNNER_TEMP/body.md"
