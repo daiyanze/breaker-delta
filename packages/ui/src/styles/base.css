@@ -104,7 +104,8 @@
 
   /*
    * The skip link (#377): the first stop for Tab on every page, off the
-   * screen until it has focus. Focused, it floats at the top left as a small
+   * screen and transparent until it has focus, so nothing reads it as text
+   * on the page (#152's sign-in page is one sentence). Focused, it floats at the top left as a small
    * paper label with ink text and the page's focus ring, over the masthead,
    * so nothing moves. Its target, `<main id="main" tabindex="-1">`, takes
    * focus without a ring: the reader asked to go there, and a ring round the
@@ -121,9 +122,11 @@
     font-family: var(--font-body);
     white-space: nowrap;
     translate: 0 -200vh;
+    opacity: 0;
 
     &:focus {
       translate: none;
+      opacity: 1;
     }
   }
 
