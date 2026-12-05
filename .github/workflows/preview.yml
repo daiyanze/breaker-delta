@@ -112,6 +112,30 @@ jobs:
           else
             gh pr comment "$PR" --body-file comment.md
           fi
+      # Smoke tests (#73): walk the key pages of the web preview in headless
+      # Chromium (apps/web/scripts/preview-smoke.ts). After the comment, so the
+      # URLs are posted even when a page fails. The browser is pinned by
+      # playwright-core's exact version and cached like the screenshot job's; the
+      # runner image already has its system libraries.
+      - name: Browser from the cache
+        id: browser
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: preview-smoke-v1-${{ runner.os }}-${{ hashFiles('apps/web/package.json') }}
+      - name: Download the browser
+        if: steps.browser.outputs.cache-hit != 'true'
+        working-directory: apps/web
+        run: bun x --bun playwright-core install chromium-headless-shell
+      # Access lets the smoke test through with a service token: an Access
+      # policy of action Service Auth on both Workers' Preview URLs, its token
+      # in the `preview` environment (docs/development.md, "Previews").
+      - name: Smoke tests on the web preview
+        env:
+          WEB: ${{ steps.urls.outputs.web }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: bun apps/web/scripts/preview-smoke.ts "$WEB"
 
   # A closed PR's previews are deleted. The preview database is shared and kept.
   cleanup:
