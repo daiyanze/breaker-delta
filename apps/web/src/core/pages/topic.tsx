@@ -266,12 +266,22 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     ctx.cards && (await ctx.queries.shareCard({ kind: "topic", slug, lang: ctx.lang })) !== null;
   const base = topicHeader(named(topic), edition, meta, ctx.lang, t);
   const title = `${base.title.text} · ${meta.siteName}`;
-  const languages = pageLanguages(
-    ctx,
-    meta,
-    card ? cardPath(slug, ctx.lang, "landscape") : undefined,
+  const languages = pageLanguages(ctx, meta, {
     title,
-  );
+    description: t("meta.topic", {
+      headline: base.title.text,
+      sources: topic.sourceCount,
+      echoes: topic.echoCount,
+    }),
+    type: "article",
+    card: card ? cardPath(slug, ctx.lang, "landscape") : undefined,
+    node: {
+      "@type": "NewsArticle",
+      headline: base.title.text,
+      datePublished: topic.formedAt,
+      publisher: { "@type": "Organization", name: meta.siteName },
+    },
+  });
   const header: TopicHeaderProps = {
     ...base,
     ...(card
@@ -290,7 +300,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const now = edition?.startsAt ?? null;
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head}>
+      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,

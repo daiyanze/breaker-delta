@@ -359,7 +359,6 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
   const meta = await ctx.queries.siteMeta();
   const edition = await ctx.queries.edition();
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
   const query = ctx.url.searchParams.get("q") ?? "";
   const only = sectionOf(ctx.url);
   const c: RowContext = {
@@ -374,13 +373,15 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
       ? null
       : await results(ctx.queries, query, only, meta, edition?.waveCount ?? 0, c);
   const name = t("search.name");
+  const title = [...(found === null ? [] : [found.title]), name, meta.siteName].join(" · ");
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description: t("meta.search", { site: meta.siteName }),
+    node: { "@type": "SearchResultsPage" },
+  });
   return {
     document: (
-      <Document
-        lang={ctx.lang}
-        title={[...(found === null ? [] : [found.title]), name, meta.siteName].join(" · ")}
-        head={languages.head}
-      >
+      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,

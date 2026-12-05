@@ -139,7 +139,7 @@ describe("the topic page", () => {
     ]) {
       const html = await (await get(path as string)).text();
       const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
-      expect(metas(html)).toEqual([
+      expect(metas(html).slice(0, 6)).toEqual([
         ["og:image", `https://news.example/og/topic/${SLUG}/${lang}-landscape.png`],
         ["og:image:type", "image/png"],
         ["og:image:width", "1200"],
@@ -187,7 +187,11 @@ describe("the topic page", () => {
     for (const path of [`/topic/${SLUG}`, "/", "/record", "/ja/"]) {
       const html = await (await bare.fetch(new Request(`https://news.example${path}`))).text();
       expect(html).toContain("</head>");
-      expect(metas(html).filter(([name]) => name !== "og:title")).toEqual([]);
+      expect(metas(html).filter(([name]) => name?.startsWith("og:image"))).toEqual([]);
+      // Without an image, the small Twitter card (#71).
+      expect(metas(html).filter(([name]) => name === "twitter:card")).toEqual([
+        ["twitter:card", "summary"],
+      ]);
       expect(save(html)).toBeUndefined();
     }
   });
@@ -211,11 +215,15 @@ describe("the topic page", () => {
     }
   });
 
-  test("other pages name no preview title", async () => {
+  test("other pages' previews are titled by their own <title> (#71)", async () => {
     const { get } = site();
     for (const path of ["/", "/record", "/ja/", "/changes"]) {
       const html = await (await get(path)).text();
-      expect([path, metas(html).some(([name]) => name === "og:title")]).toEqual([path, false]);
+      const own = /<title>([^<]*)<\/title>/.exec(html)?.[1];
+      expect([path, metas(html).filter(([name]) => name === "og:title")]).toEqual([
+        path,
+        [["og:title", own]],
+      ]);
     }
   });
 });
@@ -346,7 +354,7 @@ describe("the site's own cards", () => {
       ["/zh/record", "/og/site/track_record/zh.png"],
     ] as const) {
       const html = await (await get(path)).text();
-      expect([path, metas(html)]).toEqual([
+      expect([path, metas(html).slice(0, 5)]).toEqual([
         path,
         [
           ["og:image", `https://news.example${image}`],
