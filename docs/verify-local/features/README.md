@@ -16,6 +16,7 @@ in `../README.md`.
 | Get a topic's share card | `share-cards.md` | not driven in CI; the drawing and the routes: `apps/pipeline/test/cards.test.ts`, `apps/web/src/local/cards.test.ts` (`bun run check`); both Workers: the `cloudflare` job in `ci.yml` |
 | Get the site's own share cards | `site-cards.md` | not driven in CI; the drawing and the routes: `apps/pipeline/test/site-cards.test.ts`, `apps/web/src/local/cards.test.ts` (`bun run check`) |
 | Read what changed | `changes.md` | not driven in CI; the route: `apps/web/src/local/changes.test.ts` (`bun run check`) |
+| Read the board, changes, a topic and the track record as JSON (`/api/v1`) | `api.md` | not driven in CI; the routes, the contract checks and the rate limit: `apps/web/test/api.test.ts` (`bun run check`) |
 | Read the track record | `record.md` | not driven in CI; the route: `apps/web/src/local/record.test.ts` (`bun run check`) |
 | Search the waves, echoes and sources | `search.md` | not driven in CI; the route: `apps/web/src/local/search.test.ts` (`bun run check`) |
 | Read the sources page and a source group's page | `sources.md` | not driven in CI; the routes: `apps/web/src/local/sources.test.ts` (`bun run check`) |

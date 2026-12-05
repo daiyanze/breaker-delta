@@ -11,6 +11,13 @@
  */
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
+import {
+  type ApiOptions,
+  createRateLimiter,
+  DEFAULT_API_RATE,
+  isApiPath,
+  serveApi,
+} from "./api.ts";
 import { isCardPath, serveCard } from "./cards.ts";
 import { isArrival, isSitePath, locate, pathIn, preferredLanguage, VARY } from "./languages.ts";
 import { placeholderPage } from "./pages/placeholder.tsx";
@@ -44,13 +51,22 @@ function redirect(location: string, vary: boolean): Response {
   return new Response(null, { status: 302, headers });
 }
 
-/** `cards` draws the share cards (#129); null where there is no pipeline to ask. */
-export function createSite(queries: QueryLayer, cards: ShareCards | null = null): Site {
+/**
+ * `cards` draws the share cards (#129); null where there is no pipeline to
+ * ask. `api` holds the API's rate limiter (#68): an adapter that makes a
+ * site per request passes one that outlives the site.
+ */
+export function createSite(
+  queries: QueryLayer,
+  cards: ShareCards | null = null,
+  api: ApiOptions = { limiter: createRateLimiter(() => Date.now()), rate: DEFAULT_API_RATE },
+): Site {
   return {
     async fetch(request) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
       const q = queries(request);
+      if (isApiPath(url.pathname)) return serveApi(request, url, q, api);
       if (q === null) return match(ROUTES, url) === null ? notFound() : respond(placeholderPage());
       const meta = await q.siteMeta();
       if (isCardPath(url.pathname)) return serveCard(url, q, meta, cards);
