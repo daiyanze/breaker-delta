@@ -39,6 +39,7 @@ import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
 import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
+import runYourOwn from "../patterns/RunYourOwn/RunYourOwn.css" with { type: "text" };
 import scanHistory from "../patterns/ScanHistory/ScanHistory.css" with { type: "text" };
 import searchBox from "../patterns/SearchBox/SearchBox.css" with { type: "text" };
 import searchNone from "../patterns/SearchNone/SearchNone.css" with { type: "text" };
@@ -154,6 +155,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
     text: independentSources,
   },
   { path: "patterns/WhoDoesWhat/WhoDoesWhat.css", layer: "patterns", text: whoDoesWhat },
+  { path: "patterns/RunYourOwn/RunYourOwn.css", layer: "patterns", text: runYourOwn },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/SubscribeForm/SubscribeForm.css", layer: "patterns", text: subscribeForm },
   { path: "patterns/MailAnswer/MailAnswer.css", layer: "patterns", text: mailAnswer },

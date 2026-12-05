@@ -41,6 +41,7 @@ import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
+import runYourOwnStates from "../patterns/RunYourOwn/RunYourOwn.states.tsx";
 import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
 import searchBoxStates from "../patterns/SearchBox/SearchBox.states.tsx";
 import searchNoneStates from "../patterns/SearchNone/SearchNone.states.tsx";
@@ -160,6 +161,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("WaveHeight", "patterns", waveHeightStates),
   entry("IndependentSources", "patterns", independentSourcesStates),
   entry("WhoDoesWhat", "patterns", whoDoesWhatStates),
+  entry("RunYourOwn", "patterns", runYourOwnStates),
   entry("Footer", "patterns", footerStates),
   entry("SubscribeForm", "patterns", subscribeFormStates),
   entry("MailAnswer", "patterns", mailAnswerStates),

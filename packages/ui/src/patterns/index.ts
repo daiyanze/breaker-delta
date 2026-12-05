@@ -95,6 +95,7 @@ export {
   RelatedWaves,
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
+export { type RunWay, RunYourOwn, type RunYourOwnProps } from "./RunYourOwn/RunYourOwn.tsx";
 export {
   SCANS_PER_ROW,
   ScanHistory,
