@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import whoStates from "./WhoDoesWhat.states.tsx";
-import { WhoDoesWhat } from "./WhoDoesWhat.tsx";
+import { WhoDoesWhat, type WhoDoesWhatProps } from "./WhoDoesWhat.tsx";
 
 function body(node: VNode): string {
   const html = renderDocument(
@@ -14,7 +14,7 @@ function body(node: VNode): string {
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }
 
-const props = whoStates.states.default;
+const props = whoStates.states.default as WhoDoesWhatProps;
 
 /** Each side: who, its heading, its items and its line. */
 const sides = (html: string) =>
@@ -36,8 +36,8 @@ describe("who does what (issue 132)", () => {
     const html = body(<WhoDoesWhat {...props} />);
     expect(html).toStartWith('<section class="Band" id="who" aria-labelledby="band-who">');
     expect(sides(html)).toEqual([
-      { who: "model", ...props.model, note: undefined },
-      { who: "code", ...props.code },
+      { who: "model", title: props.model.title, items: [...props.model.items], note: undefined },
+      { who: "code", title: props.code.title, items: [...props.code.items], note: props.code.note },
     ]);
   });
 

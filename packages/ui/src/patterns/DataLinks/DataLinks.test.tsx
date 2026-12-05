@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import dataStates from "./DataLinks.states.tsx";
-import { DataLinks } from "./DataLinks.tsx";
+import { DataLinks, type DataLinksProps } from "./DataLinks.tsx";
 
 function body(node: VNode): string {
   const html = renderDocument(
@@ -14,7 +14,7 @@ function body(node: VNode): string {
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }
 
-const props = dataStates.states.default;
+const props = dataStates.states.default as DataLinksProps;
 
 describe("take the data (issue 132)", () => {
   test("a band with its anchor; each item a title and a line, a link when it has an href", () => {

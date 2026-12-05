@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import runStates from "./RunYourOwn.states.tsx";
-import { RunYourOwn } from "./RunYourOwn.tsx";
+import { RunYourOwn, type RunYourOwnProps } from "./RunYourOwn.tsx";
 
 function body(node: VNode): string {
   const html = renderDocument(
@@ -14,7 +14,7 @@ function body(node: VNode): string {
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }
 
-const props = runStates.states.default;
+const props = runStates.states.default as RunYourOwnProps;
 
 describe("run your own (issue 132)", () => {
   test("a band with its anchor and link; each way a heading, a sentence, its command if any, and a link", () => {

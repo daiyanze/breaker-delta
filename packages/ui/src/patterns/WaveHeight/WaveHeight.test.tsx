@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import waveHeightStates from "./WaveHeight.states.tsx";
-import { WaveHeight } from "./WaveHeight.tsx";
+import { WaveHeight, type WaveHeightProps } from "./WaveHeight.tsx";
 
 function body(node: VNode): string {
   const html = renderDocument(
@@ -14,7 +14,7 @@ function body(node: VNode): string {
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }
 
-const props = waveHeightStates.states.default;
+const props = waveHeightStates.states.default as WaveHeightProps;
 
 describe("how tall is a wave (issue 132)", () => {
   test("a band with its anchor; the parts as a list of names and sentences, then the chart and its line", () => {

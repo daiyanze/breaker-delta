@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import comicStates from "./AboutComic.states.tsx";
-import { AboutComic } from "./AboutComic.tsx";
+import { AboutComic, type AboutComicProps } from "./AboutComic.tsx";
 
 function body(node: VNode): string {
   const html = renderDocument(
@@ -14,7 +14,7 @@ function body(node: VNode): string {
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }
 
-const props = comicStates.states.default;
+const props = comicStates.states.default as AboutComicProps;
 
 describe("the about page's comic (issue 132)", () => {
   test("an ordered list of three panels: echo, wave, verdict, each a drawing, a heading and a sentence", () => {

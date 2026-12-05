@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import independentStates from "./IndependentSources.states.tsx";
-import { IndependentSources } from "./IndependentSources.tsx";
+import { IndependentSources, type IndependentSourcesProps } from "./IndependentSources.tsx";
 
 function body(node: VNode): string {
   const html = renderDocument(
@@ -14,7 +14,7 @@ function body(node: VNode): string {
   return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 }
 
-const props = independentStates.states.default;
+const props = independentStates.states.default as IndependentSourcesProps;
 
 describe("what counts as independent (issue 132)", () => {
   test("the paragraph, the two roles with their squares, the rule, and the band's one link", () => {

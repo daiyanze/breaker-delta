@@ -32,15 +32,15 @@
     text-decoration: none;
   }
 
-  a.DataLinks-item:hover .DataLinks-title {
-    color: var(--blue);
-  }
-
   .DataLinks-title {
     font-family: var(--font-display);
     font-size: var(--type-clip-headline-size);
     line-height: var(--type-clip-headline-line);
     font-weight: var(--type-clip-headline-weight);
+  }
+
+  a.DataLinks-item:hover .DataLinks-title {
+    color: var(--blue);
   }
 
   .DataLinks-text {
