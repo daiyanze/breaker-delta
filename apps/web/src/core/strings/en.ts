@@ -654,6 +654,35 @@ export const en = {
   "about.open.mail": "Daily email",
   "about.open.mail.text": "One message with the new waves.",
   "footer.open": "Breaker Delta is open source.",
+  "confirm.home": "Go to the front page",
+  "confirm.done.title": "You are in.",
+  "confirm.done.today": "The first edition arrives today at {time}.",
+  "confirm.done.tomorrow": "The first edition arrives tomorrow at {time}.",
+  "confirm.done.lead":
+    "Breaker the gull will bring it to {address} every morning, with the waves that formed since the last one.",
+  "confirm.done.note":
+    "Every email has an unsubscribe link. Opening this confirmation link again changes nothing; you stay subscribed.",
+  "confirm.done.weekly": "Switch to weekly",
+  "confirm.done.art": "Breaker the gull, seen from the front",
+  "confirm.expired.title": "That link has expired.",
+  "confirm.expired.heading": "Confirmation links last 48 hours.",
+  "confirm.expired.lead":
+    "Nothing was subscribed, and we have not kept the address on any list. Ask for a new link and open it within 48 hours.",
+  "confirm.expired.note":
+    "The new link goes to {address}. To use another address, start again from the form at the bottom of any page.",
+  "confirm.expired.note.unknown":
+    "The new link goes to the address you gave. To use another address, start again from the form at the bottom of any page.",
+  "confirm.expired.again": "Send a new link",
+  "confirm.expired.art": "Breaker the gull, perched on a post",
+  "confirm.sent.title": "Sent.",
+  "confirm.sent.heading": "A new link is on its way.",
+  "confirm.sent.lead":
+    "It goes to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+  "confirm.sent.lead.unknown":
+    "It goes to the address you gave. Open it within 48 hours and the first edition arrives the next morning.",
+  "confirm.sent.note":
+    "Nothing yet? Look in the spam folder, or start again from the form at the bottom of any page.",
+  "confirm.sent.art": "Breaker the gull, flying with a letter",
   "footer.privacy": "Privacy",
   "footer.terms": "Terms",
   "text.updated": "Last updated",

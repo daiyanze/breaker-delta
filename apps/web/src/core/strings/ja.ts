@@ -643,6 +643,33 @@ export const ja: Table = {
   "about.open.mail": "毎日のメール",
   "about.open.mail.text": "新しい波をまとめた一通。",
   "footer.open": "Breaker Delta はオープンソースです。",
+  "confirm.home": "一面へ戻る",
+  "confirm.done.title": "購読が始まりました。",
+  "confirm.done.today": "最初の朝刊は今日 {time} に届きます。",
+  "confirm.done.tomorrow": "最初の朝刊は明日 {time} に届きます。",
+  "confirm.done.lead": "カモメの Breaker が毎朝 {address} へ、前の版から立った波を届けます。",
+  "confirm.done.note":
+    "どのメールにも配信停止のリンクがあります。この確認リンクをもう一度開いても何も変わらず、購読はそのまま続きます。",
+  "confirm.done.weekly": "週刊に切り替える",
+  "confirm.done.art": "カモメの Breaker、正面から",
+  "confirm.expired.title": "このリンクは期限切れです。",
+  "confirm.expired.heading": "確認リンクの有効期限は 48 時間です。",
+  "confirm.expired.lead":
+    "購読は成立しておらず、アドレスはどの名簿にも残していません。新しいリンクを受け取り、48 時間以内に開いてください。",
+  "confirm.expired.note":
+    "新しいリンクは {address} に届きます。別のアドレスを使うときは、どのページの下にもあるフォームからやり直してください。",
+  "confirm.expired.note.unknown":
+    "新しいリンクは、お知らせいただいたアドレスに届きます。別のアドレスを使うときは、どのページの下にもあるフォームからやり直してください。",
+  "confirm.expired.again": "新しいリンクを送る",
+  "confirm.expired.art": "カモメの Breaker、杭の上に",
+  "confirm.sent.title": "送信しました。",
+  "confirm.sent.heading": "新しいリンクがそちらへ向かっています。",
+  "confirm.sent.lead": "{address} に届きます。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+  "confirm.sent.lead.unknown":
+    "お知らせいただいたアドレスに届きます。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+  "confirm.sent.note":
+    "届かないときは、迷惑メールのフォルダを確かめるか、どのページの下にもあるフォームからやり直してください。",
+  "confirm.sent.art": "カモメの Breaker、手紙をくわえて",
   "footer.privacy": "プライバシー",
   "footer.terms": "利用規約",
   "text.updated": "最終更新",

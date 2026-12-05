@@ -67,6 +67,27 @@ describe("the unsubscribed page's content", () => {
     expect(html).toContain('value="&quot;>&lt;i>"');
   });
 
+  test("the confirm pages (issue 148): Breaker from the front, on his post, with a letter", () => {
+    const pose = (state: string) => {
+      const html = body(mailAnswerStates.states[state] as MailAnswerProps);
+      return /data-mascot="breaker" data-pose="([a-z-]+)" role="img" aria-label="[^"]+"/.exec(
+        html,
+      )?.[1];
+    };
+    for (const lang of ["", "-zh", "-ja"]) {
+      expect(pose(`confirmed${lang}`)).toBe("front");
+      expect(pose(`expired${lang}`)).toBe("post");
+      expect(pose(`sent${lang}`)).toBe("letter");
+    }
+    const expired = body(mailAnswerStates.states.expired as MailAnswerProps);
+    expect(expired).toContain(
+      '<form class="MailAnswer-action" method="post" action="/confirm/again"><input type="hidden" name="token" value="sample-token"/><button type="submit" class="Button" data-variant="solid">Send a new link</button></form>',
+    );
+    const sent = body(mailAnswerStates.states.sent as MailAnswerProps);
+    expect(sent).toContain('<h1 class="MailAnswer-title">Sent.</h1>');
+    expect(sent).not.toContain("<form");
+  });
+
   test("every state renders", () => {
     for (const props of Object.values(mailAnswerStates.states)) {
       expect(body(props)).toStartWith('<div class="MailAnswer">');

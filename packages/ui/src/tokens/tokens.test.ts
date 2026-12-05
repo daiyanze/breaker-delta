@@ -518,7 +518,7 @@ describe("supplement: values the design states only in prose", () => {
     }
   });
 
-  test("the subscribe form's and the mail answer's values are the ones boards 30 to 32 draw", async () => {
+  test("the subscribe form's and the mail answer's values are the ones boards 30 to 32 and 36 to 38 draw", async () => {
     const boards = `${import.meta.dir}/../../../../design/boards`;
     const forms = await Bun.file(`${boards}/Forms2.dc.html`).text();
     expect(forms).toContain(
@@ -539,6 +539,19 @@ describe("supplement: values the design states only in prose", () => {
         `font-size: ${MAIL_ANSWER.lead}; max-width: ${MAIL_ANSWER.measure}">reader@example.com`,
       );
     }
+    // Boards 36 to 38 (#148) draw the upright gull narrower.
+    const confirmed = await Bun.file(`${boards}/Confirmed2.dc.html`).text();
+    const confirmedPhone = await Bun.file(`${boards}/Confirmed2Mobile.dc.html`).text();
+    const expired = await Bun.file(`${boards}/Expired2.dc.html`).text();
+    expect(confirmed).toContain(
+      `aria-label="Breaker standing, seen from the front" style="width: ${MAIL_ANSWER.artUpright};`,
+    );
+    expect(expired).toContain(
+      `aria-label="Breaker perched on a post" style="width: ${MAIL_ANSWER.artUpright};`,
+    );
+    expect(confirmedPhone).toContain(
+      `aria-label="Breaker standing, seen from the front" style="width: ${MAIL_ANSWER.artUprightPhone};`,
+    );
     // The title is the page header's, drawn at the same sizes.
     expect(desktop).toContain(
       `font-size: clamp(${PAGE_HERO.titleMin}, ${PAGE_HERO.titleFluid}, ${PAGE_HERO.titleMax}); line-height: ${PAGE_HERO.titleLine}; font-weight: ${PAGE_HERO.titleWeight}; letter-spacing: ${PAGE_HERO.titleTracking}">You are unsubscribed.`,
