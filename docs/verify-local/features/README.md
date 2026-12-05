@@ -29,7 +29,13 @@ in `../README.md`.
 Not driven by this procedure, and where each is checked instead:
 
 - The single-file executable a user downloads: `spike-local.yml`, jobs
-  `local` and `downloaded`.
+  `local` and `downloaded`; published per OS for each `v*` tag by
+  `release.yml`. Where it keeps its data (the user's data folder unless
+  `BD_DATA_DIR` is set, `apps/local/data-dir.ts`): `apps/local/test/data-dir.test.ts`
+  (`bun run check`). By hand: `bun run build:local`, then run
+  `dist/breaker-delta` from any folder with a throwaway `HOME`, stop it,
+  start it again from another folder; its start line names the same data
+  folder and `/health` on the pipeline shows the earlier run.
 - Source reachability (`bun run probe`): needs the network, so it is run by
   hand (`docs/spikes/m0.md`).
 - The Cloudflare adapter: the `cloudflare` job in `ci.yml` (miniflare).
