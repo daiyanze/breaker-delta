@@ -2,8 +2,8 @@
 
 **What it is.** A user runs `bun run local` (or the downloaded executable)
 with no cloud account. One process starts the pipeline and the site, creates
-the database, and runs the current slot straight away: every step, from scan
-to retention (#40).
+the database, and runs the current slot straight away: every step, from sources
+to retention (#40, #325).
 
 **How to reach it.** `bun scripts/verify-local.ts up` starts it the same way,
 with its own data folder and free ports. It always sets `BD_SOURCES=fixtures`
@@ -19,9 +19,15 @@ provider and fetches nothing real. By hand:
 - The pipeline's `/health` returns `ok: true` and a `lastRun` whose status
   is `done` once the first tick ends.
 - The `runs` table has one row for the current slot, status `done`, and
-  `run_steps` has 12 rows for it (scan, ingest, assign, compute, changes,
-  select, enrich, summarize, validate, commit, publish, retention), all
-  `done`.
+  `run_steps` has 13 rows for it (sources, scan, ingest, assign, compute,
+  changes, select, enrich, summarize, validate, commit, publish, retention),
+  all `done`.
+- The sources step (#325) wrote the source list: `source_groups` has the 20
+  groups of `LAUNCH_GROUPS` (layer 1 or 2, `enabled` 1), `source_facts` 20
+  rows with `delisted_at` null, `source_texts` 60 (three languages each) and
+  `source_members` one row per member of a bundle group. Its output in
+  `run_steps` is `listed` 20 and the 20 ids under `written`; a second run's
+  is `written` empty.
 - Enrich (#45) tries the selected waves' pages. The fixture `fetch`
   answers echo URLs with 404, so every page fails: its output has `read`
   empty and `fetched` equal to `failed`, and every summary has
@@ -45,6 +51,7 @@ bun scripts/verify-local.ts doctor
 bun scripts/verify-local.ts get /health --pipeline
 bun scripts/verify-local.ts sql "SELECT slot, status, started_at, finished_at FROM runs"
 bun scripts/verify-local.ts sql "SELECT step, status, attempts FROM run_steps ORDER BY rowid"
+bun scripts/verify-local.ts sql "SELECT (SELECT COUNT(*) FROM source_groups) AS g, (SELECT COUNT(*) FROM source_facts WHERE delisted_at IS NULL) AS f, (SELECT COUNT(*) FROM source_texts) AS t, (SELECT COUNT(*) FROM run_steps) AS s"
 bun scripts/verify-local.ts sql "SELECT (SELECT COUNT(*) FROM echoes) AS echoes, (SELECT COUNT(*) FROM topics) AS topics, (SELECT COUNT(*) FROM wave_points) AS wave_points, (SELECT COUNT(*) FROM events) AS events"
 bun scripts/verify-local.ts sql "SELECT type, COUNT(*) AS n FROM events GROUP BY type"
 bun scripts/verify-local.ts sql "SELECT output FROM run_steps WHERE step = 'enrich'"
