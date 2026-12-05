@@ -35,6 +35,7 @@ import {
   MASTHEAD,
   NEWSSTAND,
   NEWSSTAND_CAT,
+  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -109,6 +110,7 @@ export {
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
+  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -270,6 +272,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(NEWSSTAND_CAT)) {
     if (typeof v === "string") out.push(decl(`newsstand-cat-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(NOT_FOUND)) out.push(decl(`not-found-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(BACK_ISSUES)) {
     out.push(decl(`back-issues-${kebab(name)}`, v));
   }

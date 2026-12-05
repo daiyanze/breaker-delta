@@ -19,6 +19,27 @@ export const en = {
   "stopped.title": "No recent edition.",
   "stopped.text":
     "The last scan ran on {date} at {time}, and nothing newer has come in since, so there is no edition to show.",
+  "failed.page": "Did not load",
+  "failed.title": "This page did not load.",
+  "failed.text":
+    "Check your connection. If you run your own instance, check that it is still running.",
+  "failed.retry": "Try again",
+  "failed.newsstand.title": "The earlier editions did not load.",
+  "failed.newsstand.text":
+    "The list of past editions could not be read. The waves below are this edition's and complete. Load the page again to see the list.",
+  "failed.verdicts.title": "The track record did not load.",
+  "failed.verdicts.text":
+    "Whether our past calls were right could not be read. The waves above are complete. Load the page again to see the record.",
+  "failed.classifieds.title": "The echoes did not load.",
+  "failed.classifieds.text":
+    "The latest echoes could not be read. The waves above are complete. Load the page again to see the echoes.",
+  "notFound.page": "Not found",
+  "notFound.title": "This wave never formed.",
+  "notFound.text":
+    "There is no page at this address. It may have been an echo that never found a second source, or the link may be mistyped.",
+  "notFound.home": "Go to the front page",
+  "notFound.search": "Search {name}",
+  "notFound.lifebuoy": "A red and white lifebuoy floating on the sea",
   "quiet.name": "Quiet seas",
   "quiet.one": "One wave is up. The tide table is left out until {min} or more form in a day.",
   "quiet.other":
