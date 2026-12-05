@@ -65,6 +65,7 @@ import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
 import waveHeightStates from "../patterns/WaveHeight/WaveHeight.states.tsx";
 import waveLifeStates from "../patterns/WaveLife/WaveLife.states.tsx";
 import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
+import whoDoesWhatStates from "../patterns/WhoDoesWhat/WhoDoesWhat.states.tsx";
 import writerScoresStates from "../patterns/WriterScores/WriterScores.states.tsx";
 import buttonStates from "../primitives/Button/Button.states.tsx";
 import copyLinkStates from "../primitives/CopyLink/CopyLink.states.tsx";
@@ -158,6 +159,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("AboutComic", "patterns", aboutComicStates),
   entry("WaveHeight", "patterns", waveHeightStates),
   entry("IndependentSources", "patterns", independentSourcesStates),
+  entry("WhoDoesWhat", "patterns", whoDoesWhatStates),
   entry("Footer", "patterns", footerStates),
   entry("SubscribeForm", "patterns", subscribeFormStates),
   entry("MailAnswer", "patterns", mailAnswerStates),

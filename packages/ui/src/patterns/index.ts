@@ -186,4 +186,5 @@ export {
   WhatHappened,
   type WhatHappenedProps,
 } from "./WhatHappened/WhatHappened.tsx";
+export { WhoDoesWhat, type WhoDoesWhatProps, type WhoSide } from "./WhoDoesWhat/WhoDoesWhat.tsx";
 export { WriterScores, type WriterScoresProps } from "./WriterScores/WriterScores.tsx";
