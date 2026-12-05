@@ -1,10 +1,12 @@
 /**
- * The steps of one run, in order (#36): scan -> ingest -> assign -> compute
- * -> publish-board -> changes -> select -> enrich -> summarize -> validate ->
- * commit -> publish -> retention. Both publish steps purge the site's cached
+ * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
+ * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
+ * validate -> commit -> publish -> retention. Sources (ADR 0021, #325)
+ * writes the source list into the database first; a write it cannot make
+ * fails the run before scan. Both publish steps purge the site's cached
  * pages (#70): publish-board as soon as compute wrote the board, publish
- * once commit published the summaries. Enrich (#45) fetches evidence pages for the waves
- * select chose; a page it cannot fetch does not fail it.
+ * once commit published the summaries. Enrich (#45) fetches evidence pages
+ * for the waves select chose; a page it cannot fetch does not fail it.
  *
  * Each step reads ids and counts from the outputs of the steps before it
  * (`run_steps`, kept by the runner) and the rows they wrote, never fetched
@@ -22,7 +24,7 @@
  */
 import type { Blobs, SiteCache } from "@bd/ports";
 import type { Adapter } from "../sources/adapter.ts";
-import type { LaunchGroup } from "../sources/launch-groups.ts";
+import type { ListedGroup } from "../sources/launch-groups.ts";
 import { assignStep } from "./assign.ts";
 import { changesStep } from "./changes.ts";
 import { commitStep } from "./commit.ts";
@@ -35,11 +37,13 @@ import { retentionStep } from "./retention.ts";
 import type { Step } from "./runner.ts";
 import { scanStep } from "./scan.ts";
 import { selectStep } from "./select.ts";
+import { sourcesStep } from "./sources.ts";
 import { summarizeStep } from "./summarize.ts";
 import { validateStep } from "./validate.ts";
 
 /** The step names of a run, in the order they run. */
 export const STEP_NAMES = [
+  "sources",
   "scan",
   "ingest",
   "assign",
@@ -62,13 +66,14 @@ export interface StepDeps {
   /** The model per task; null skips that step (`model.ts`). */
   model: RunModel;
   site: SiteCache;
-  groups: readonly LaunchGroup[];
+  groups: readonly ListedGroup[];
   adapters: Readonly<Record<string, Adapter>>;
 }
 
 export function buildSteps(deps: StepDeps): Step[] {
   const { blobs, adapters } = deps;
   return [
+    sourcesStep({ groups: deps.groups }),
     scanStep({ blobs, fetch: deps.fetch, groups: deps.groups, adapters }),
     ingestStep({ blobs, adapters }),
     assignStep({ driver: deps.model.assign }),

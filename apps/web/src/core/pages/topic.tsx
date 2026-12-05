@@ -265,13 +265,16 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   // Without one, the preview image is the About card (`siteCardOf`).
   const card =
     ctx.cards && (await ctx.queries.shareCard({ kind: "topic", slug, lang: ctx.lang })) !== null;
+  const base = topicHeader(named(topic), edition, meta, ctx.lang, t);
+  const title = `${base.title.text} · ${meta.siteName}`;
   const languages = pageLanguages(
     ctx,
     meta,
     card ? cardPath(slug, ctx.lang, "landscape") : undefined,
+    title,
   );
   const header: TopicHeaderProps = {
-    ...topicHeader(named(topic), edition, meta, ctx.lang, t),
+    ...base,
     ...(card
       ? {
           save: {
@@ -288,11 +291,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const now = edition?.startsAt ?? null;
   return {
     document: (
-      <Document
-        lang={ctx.lang}
-        title={`${header.title.text} · ${meta.siteName}`}
-        head={languages.head}
-      >
+      <Document lang={ctx.lang} title={title} head={languages.head}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,

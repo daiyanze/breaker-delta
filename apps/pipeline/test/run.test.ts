@@ -12,7 +12,7 @@ import type { Step } from "../src/core/runner.ts";
 import { changeSettings } from "../src/core/settings.ts";
 import { buildSteps, STEP_NAMES } from "../src/core/steps.ts";
 import type { Adapter } from "../src/sources/adapter.ts";
-import type { LaunchGroup } from "../src/sources/launch-groups.ts";
+import type { ListedGroup } from "../src/sources/launch-groups.ts";
 import { d1Limited, memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const HOUR = 3_600_000;
@@ -20,10 +20,12 @@ const NEXT = "20261119T0600";
 
 /** Test groups: one JSON URL each, `{ items: [{ url, title }] }`. */
 const GROUP_IDS = ["alpha", "beta", "gamma", "delta"];
-const GROUPS: LaunchGroup[] = GROUP_IDS.map((id) => ({
+const GROUPS: ListedGroup[] = GROUP_IDS.map((id) => ({
   id,
   name: id,
   tier: "first_hand",
+  category: "press",
+  description: { en: id, zh: id, ja: id },
   countsAsOne: false,
   minIntervalMinutes: 0,
   probeUrl: `https://${id}.example.com/feed`,
@@ -134,7 +136,7 @@ function setup() {
 type StepRow = { step: string; status: string };
 
 describe("the wired run", () => {
-  test("runs every step in order: scan to retention, enrich between select and summarize", () => {
+  test("runs every step in order: sources to retention, enrich between select and summarize", () => {
     const names = buildSteps({
       blobs: memoryBlobs().blobs,
       fetch: fetch,
@@ -145,6 +147,7 @@ describe("the wired run", () => {
     }).map((s) => s.name);
     expect(names).toEqual([...STEP_NAMES]);
     expect(names).toEqual([
+      "sources",
       "scan",
       "ingest",
       "assign",
