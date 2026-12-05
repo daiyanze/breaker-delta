@@ -1,7 +1,7 @@
 # Evidence: m5-05-local-docs
 
-**pass** · 1 of 1 checks pass · head 4cb20362 · plan e6f4692 · lock cbcb4c5c6f44
-2026-12-05T06:10:01.271Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 1 of 1 checks pass · head c021b160 · plan e6f4692 · lock cbcb4c5c6f44
+2026-12-05T06:16:44.843Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
