@@ -13,6 +13,12 @@ describe("the site's machine-readable files (#67)", () => {
     expect(xml(`a & <b> "c" 'd'`)).toBe("a &amp; &lt;b&gt; &quot;c&quot; &apos;d&apos;");
   });
 
+  test("xml drops characters XML 1.0 forbids from a fetched headline", () => {
+    const headline = "Rates rise\u0007 again\u0000\u001F\uFFFE\uFFFF\uD800 \u{1F30A}";
+    expect(xml(headline)).toBe("Rates rise again \u{1F30A}");
+    expect(xml("tab\tline\ncr\r\u00E9\uE000\uFFFD")).toBe("tab\tline\ncr\r\u00E9\uE000\uFFFD");
+  });
+
   test("the feed holds the waves formed, in the language of its address", async () => {
     const res = await get("/zh/feed.xml");
     expect(res.status).toBe(200);

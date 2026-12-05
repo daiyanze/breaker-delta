@@ -35,9 +35,15 @@ export const FEED_ENTRIES = 100;
 /** Sections every language has, listed in the sitemap. */
 const SECTIONS = ["/", TRACK_RECORD_PATH, CHANGES_PATH, ECHOES_PATH, SOURCES_PATH];
 
-/** Text for XML content and attribute values. */
+/**
+ * Text for XML content and attribute values. Characters outside XML 1.0's
+ * Char production (C0 controls but tab, LF and CR; U+FFFE, U+FFFF; lone
+ * surrogates) are dropped: a fetched headline holding one would make the
+ * whole document ill-formed.
+ */
 export function xml(text: string): string {
   return text
+    .replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
