@@ -80,7 +80,8 @@ export function cookie(request: Request, name: string): string | null {
  * in front ended TLS and says so (`X-Forwarded-Proto`); a forged header can
  * only add `Secure`, never take it away.
  */
-export function sessionCookie(
+export function deskCookie(
+  name: string,
   value: string,
   request: Request,
   url: URL,
@@ -88,5 +89,15 @@ export function sessionCookie(
 ): string {
   const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
   const secure = url.protocol === "https:" || proto === "https" ? "; Secure" : "";
-  return `${SESSION_COOKIE}=${value}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secure}`;
+  return `${name}=${value}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secure}`;
+}
+
+/** The password session's cookie (`deskCookie`). */
+export function sessionCookie(
+  value: string,
+  request: Request,
+  url: URL,
+  maxAgeSeconds: number,
+): string {
+  return deskCookie(SESSION_COOKIE, value, request, url, maxAgeSeconds);
 }

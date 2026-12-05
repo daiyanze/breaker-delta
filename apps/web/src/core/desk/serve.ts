@@ -16,8 +16,8 @@ import type { Language } from "@bd/contracts";
 import type { DeskActions } from "@bd/ports";
 import { renderDocument } from "@bd/ui/runtime";
 import type { VNode } from "preact";
-import { type Languages, preferredLanguage } from "../languages.ts";
 import {
+  DESK_LANGUAGE_PATH,
   DESK_PATH,
   DESK_SIGN_IN_PATH,
   DESK_SIGN_OUT_PATH,
@@ -27,6 +27,7 @@ import {
 } from "../pages/desk.tsx";
 import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
+import { deskLanguage, deskLanguageOf, languageCookie } from "./language.ts";
 import { issueSession, sessionCookie } from "./session.ts";
 
 export interface DeskOptions {
@@ -43,9 +44,6 @@ export interface Connection {
   /** The client address on the socket; null where the adapter has none (Cloudflare). */
   address: string | null;
 }
-
-/** The desk's languages: all three, whichever the site publishes (#139). */
-const DESK_LANGUAGES: Languages = { languages: ["en", "zh", "ja"], defaultLanguage: "en" };
 
 export function isDeskPath(pathname: string): boolean {
   return pathname === DESK_PATH || pathname.startsWith(`${DESK_PATH}/`);
@@ -115,7 +113,7 @@ export async function serveDesk(
 ): Promise<Response> {
   const url = new URL(request.url);
   const now = (options.now ?? Date.now)();
-  const lang = preferredLanguage(request.headers.get("accept-language"), DESK_LANGUAGES);
+  const lang = deskLanguage(request);
   const config = deskConfig(options.vars);
   const reading = request.method === "GET" || request.method === "HEAD";
   if (!reading && request.headers.get("origin") !== url.origin) {
@@ -145,13 +143,30 @@ export async function serveDesk(
       editor.method === "password" ? { "set-cookie": sessionCookie("", request, url, 0) } : {},
     );
   }
+  // The top bar's language switch (#139): remembered, then the desk again.
+  if (url.pathname === DESK_LANGUAGE_PATH && request.method === "POST") {
+    const form = await request.formData().catch(() => null);
+    const picked = deskLanguageOf(form?.get("lang"));
+    return seeOther(
+      DESK_PATH,
+      picked === null ? {} : { "set-cookie": languageCookie(picked, request, url) },
+    );
+  }
   if (url.pathname === DESK_PATH || url.pathname === `${DESK_PATH}/`) {
     if (!reading)
       return new Response("method not allowed", {
         status: 405,
         headers: { allow: "GET", ...PRIVATE },
       });
-    return page(deskPage(lang, editor.id, editor.method === "password"), 200);
+    return page(
+      deskPage(lang, {
+        account: editor.id,
+        method: editor.method,
+        canSignOut: editor.method === "password",
+        tab: url.searchParams.get("tab"),
+      }),
+      200,
+    );
   }
   return new Response("not found", { status: 404, headers: PRIVATE });
 }
