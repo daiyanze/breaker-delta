@@ -9,10 +9,12 @@
  * and `DeskTabs.island.tsx`.
  */
 @layer patterns {
+  /* Board 24's `main`: 28px above (`space-6`) and 72px below (`space-8`). */
   .DeskTabs {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
+    padding-block: var(--space-6) var(--space-8);
   }
 
   .DeskTabs-list {

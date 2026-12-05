@@ -22,9 +22,10 @@ row works without scripts. The panels are drawn on the server.
   phones) with its sentence (`type-small`, `ink-2`) beside it, baselines
   level, wrapping.
 - From `src/tokens/supplement.ts`: `DESK.tabHeight`, `DESK.measure`.
-- Spacing: `space-6` between the row and a panel and inside a panel where
-  the board has 28px; `space-2` and `space-5` between a title and its
-  sentence (the board's 8px and 24px).
+- Spacing: `space-6` above the row, between the row and a panel and
+  inside a panel where the board has 28px; `space-8` (72px) below;
+  `space-2` and `space-5` between a title and its sentence (the board's
+  8px and 24px).
 - The README names a sixth tab, Mail (board 49); it is #156's and not
   built here: the tabs are what the page passes.
 
