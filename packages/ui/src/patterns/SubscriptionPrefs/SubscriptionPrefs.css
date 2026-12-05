@@ -179,7 +179,12 @@
     }
   }
 
-  .SubscriptionPrefs-radio {
+  /*
+   * The radio has no class of its own: the whole option, its label, is
+   * what a pointer takes (at least 44px high with its padding), so the
+   * 22px circle is not a control of its own (#112).
+   */
+  .SubscriptionPrefs-option > input {
     flex: none;
     width: var(--subscription-prefs-radio);
     height: var(--subscription-prefs-radio);

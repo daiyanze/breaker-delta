@@ -99,7 +99,6 @@ export function SubscriptionPrefs(props: SubscriptionPrefsProps): VNode {
               {props.editions.options.map((o) => (
                 <label key={o.value} class="SubscriptionPrefs-option">
                   <input
-                    class="SubscriptionPrefs-radio"
                     type="radio"
                     name="edition"
                     value={o.value}

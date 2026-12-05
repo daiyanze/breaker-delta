@@ -44,9 +44,7 @@ describe("the subscription preferences page's content", () => {
     expect(form).toStartWith(
       '<form class="SubscriptionPrefs-form" method="post" action="/subscription"><input type="hidden" name="token" value="sample-token"/><fieldset class="SubscriptionPrefs-editions"><legend class="SubscriptionPrefs-legend">Edition</legend>',
     );
-    expect(
-      form.match(/<input class="SubscriptionPrefs-radio" type="radio" name="edition"/g),
-    ).toHaveLength(3);
+    expect(form.match(/<input type="radio" name="edition"/g)).toHaveLength(3);
     expect(form).toContain('type="radio" name="edition" value="daily"/>');
     expect(form).toContain('type="radio" name="edition" value="weekly" checked/>');
     expect(form).toContain('type="radio" name="edition" value="none"/>');
