@@ -129,6 +129,17 @@ export const SettingsSchema = z.object({
    * evidence; with fewer it is published as "unverified" (ADR 0006, #47).
    */
   factGateFirstHandSources: z.number().int().min(1).max(10).default(2),
+  /** Review (#79): the chain that proposes verdicts, its own as assign's and summarize's are (ADR 0005). */
+  reviewProviders: z.array(ProviderSchema).default([]),
+  /** Review: due predictions reviewed per run at most, oldest due first (#79). 0: none. */
+  reviewsPerRun: z.number().int().min(0).max(50).default(3),
+  /**
+   * Review: outside evidence items a verdict needs. With fewer offered, or
+   * fewer cited, the verdict is undetermined, whatever the model said (#79).
+   */
+  reviewMinEvidence: z.number().int().min(1).max(20).default(1),
+  /** Review: evidence items kept per verification source and prediction at most (#79). */
+  reviewEvidencePerSource: z.number().int().min(1).max(50).default(10),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
