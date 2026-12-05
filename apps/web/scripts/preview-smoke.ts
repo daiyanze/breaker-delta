@@ -15,7 +15,8 @@
  *
  * Previews are behind Cloudflare Access. With `CF_ACCESS_CLIENT_ID` and
  * `CF_ACCESS_CLIENT_SECRET` set (an Access service token, held by the
- * `preview` environment), every request carries them; without them the
+ * `preview` environment), every request to the preview's origin carries
+ * them, and no request to another host does; without them the
  * pages answer Access's sign-in and the test fails.
  *
  * Needs headless Chromium: `bun run ui:browser` once.
@@ -53,7 +54,11 @@ if (id && secret) {
 
 async function launch(): Promise<Browser> {
   try {
-    return await chromium.launch();
+    // A page fulfilled by the token route below has no address, so Chromium
+    // counts it as public and blocks its requests to a local or private
+    // host. Off, the page loads as it would without the route; that matters
+    // when the site is on this machine, as in preview-smoke.test.ts.
+    return await chromium.launch({ args: ["--disable-features=LocalNetworkAccessChecks"] });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (message.includes("Executable doesn't exist")) {
@@ -64,7 +69,21 @@ async function launch(): Promise<Browser> {
 }
 
 const browser = await launch();
-const context = await browser.newContext({ extraHTTPHeaders: headers });
+const context = await browser.newContext();
+// The token goes only to the preview's own origin. Its requests are fetched
+// here without following redirects, so a redirect to another host is a new
+// request that comes back through this route and gets no token.
+if (Object.keys(headers).length > 0) {
+  await context.route("**/*", async (route) => {
+    const request = route.request();
+    if (new URL(request.url()).origin !== origin) return route.continue();
+    const response = await route.fetch({
+      headers: { ...request.headers(), ...headers },
+      maxRedirects: 0,
+    });
+    return route.fulfill({ response });
+  });
+}
 const failures: string[] = [];
 const links = new Set<string>();
 
