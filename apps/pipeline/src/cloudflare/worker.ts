@@ -5,20 +5,45 @@
  */
 
 import { WorkerEntrypoint } from "cloudflare:workers";
+import { drizzleOver } from "@bd/db";
 import { d1Database } from "@bd/db/d1";
+import type { Rendered } from "@bd/mail";
 import type {
   DeskActions,
   DeskEditor,
+  DeskSettingsResult,
+  DeskSettingsView,
   DeskSignInAttempt,
   DeskSignInResult,
+  DeskVerdictResult,
+  DeskVerdictRuling,
+  DeskVerdictsView,
+  EchoReassign,
   ShareCardRequest,
   ShareCards,
   SiteCache,
+  SourceGroupChange,
+  SourceGroupResult,
+  SummaryFix,
+  SummaryFixResult,
+  TopicEditResult,
+  TopicMerge,
+  TopicRename,
+  TopicSplit,
 } from "@bd/ports";
 import { createShareCards } from "../cards/index.ts";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { createDeskActions } from "../core/desk.ts";
+import {
+  type ConfirmInput,
+  confirmEmail,
+  type MorningInput,
+  morningEmail,
+  type WeeklyInput,
+  weeklyEmail,
+} from "../core/mail.ts";
 import { stringVars } from "../core/model.ts";
+import { peekSettings } from "../core/settings.ts";
 import { engine } from "./cards.ts";
 import { r2Blobs } from "./r2.ts";
 
@@ -71,7 +96,7 @@ export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements Share
  */
 export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions {
   private actions(): DeskActions {
-    return createDeskActions(d1Database(this.env.DB), { now: () => Date.now() });
+    return createDeskActions(d1Database(this.env.DB), { now: () => Date.now() }, this.env.SITE);
   }
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
     return this.actions().signIn(attempt);
@@ -81,6 +106,70 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   pausedUntil(): Promise<number | null> {
     return this.actions().pausedUntil();
+  }
+  setSourceGroup(editor: DeskEditor, change: SourceGroupChange): Promise<SourceGroupResult> {
+    return this.actions().setSourceGroup(editor, change);
+  }
+  settings(): Promise<DeskSettingsView> {
+    return this.actions().settings();
+  }
+  changeSettings(
+    editor: DeskEditor,
+    patch: Record<string, unknown>,
+    version: string,
+  ): Promise<DeskSettingsResult> {
+    return this.actions().changeSettings(editor, patch, version);
+  }
+  mergeTopics(editor: DeskEditor, change: TopicMerge): Promise<TopicEditResult> {
+    return this.actions().mergeTopics(editor, change);
+  }
+  splitTopic(editor: DeskEditor, change: TopicSplit): Promise<TopicEditResult> {
+    return this.actions().splitTopic(editor, change);
+  }
+  renameTopic(editor: DeskEditor, change: TopicRename): Promise<TopicEditResult> {
+    return this.actions().renameTopic(editor, change);
+  }
+  reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult> {
+    return this.actions().reassignEcho(editor, change);
+  }
+  verdicts(): Promise<DeskVerdictsView> {
+    return this.actions().verdicts();
+  }
+  ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult> {
+    return this.actions().ruleVerdict(editor, ruling);
+  }
+  withdrawSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult> {
+    return this.actions().withdrawSummary(editor, fix);
+  }
+  correctSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult> {
+    return this.actions().correctSummary(editor, fix);
+  }
+}
+
+/**
+ * The emails, rendered (#273): a named entrypoint like the cards', so only a
+ * Worker bound to it can call it. The subscribe flow (#81) builds on it; the
+ * Cloudflare smoke run renders through it in the Workers runtime.
+ */
+export class MailEntrypoint extends WorkerEntrypoint<Env> {
+  confirmEmail(input: ConfirmInput): Promise<Rendered> {
+    return confirmEmail(input);
+  }
+
+  /**
+   * The morning edition (#143). `input.queries` is the caller's read
+   * queries, over RPC; the `risingPercent24h` setting is read here, where
+   * the settings live.
+   */
+  async morningEmail(input: MorningInput): Promise<Rendered> {
+    const db = drizzleOver(d1Database(this.env.DB));
+    const settings = await peekSettings(db);
+    return morningEmail({ ...input, risingPercent24h: settings.risingPercent24h });
+  }
+
+  /** The weekly edition (#143). `input.queries` is the caller's read queries, over RPC. */
+  weeklyEmail(input: WeeklyInput): Promise<Rendered> {
+    return weeklyEmail(input);
   }
 }
 

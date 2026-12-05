@@ -28,7 +28,7 @@ import {
   PageHero,
   type PageHeroProps,
 } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -158,13 +158,20 @@ export async function changesPage(ctx: RouteContext): Promise<{ document: VNode 
     ...(view.type === null ? {} : { types: [view.type] }),
   });
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
+  const title = `${t("nav.changes")} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description: t("meta.changes", { site: meta.siteName }),
+    node: { "@type": "CollectionPage" },
+  });
   return {
     document: (
       <Document
         lang={ctx.lang}
-        title={`${t("nav.changes")} · ${meta.siteName}`}
+        skip={t("skip.main")}
+        title={title}
         head={languages.head}
+        data={languages.data}
       >
         {pageMasthead({
           lang: ctx.lang,
@@ -173,7 +180,7 @@ export async function changesPage(ctx: RouteContext): Promise<{ document: VNode 
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
           <PageHero
             title={t("changes.title")}
             text={t("changes.text")}

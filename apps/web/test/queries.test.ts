@@ -1,12 +1,16 @@
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
+import { SourceDetailSchema, SourceListSchema } from "@bd/contracts";
 import { slotId } from "@bd/core";
+import { drizzleOver } from "@bd/db";
 import { sqliteDatabase } from "@bd/db/bun";
 import { readContractChecks, seaStateFor } from "@bd/fixtures/contract";
 import type { Database, SqlValue } from "@bd/ports";
 import { sql } from "drizzle-orm";
+import { syncSources } from "../../pipeline/src/core/sources.ts";
 import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
+import { LAUNCH_GROUPS, type ListedGroup } from "../../pipeline/src/sources/launch-groups.ts";
 import { d1Limited } from "../../pipeline/test/helpers.ts";
 import { createSite } from "../src/core/site.ts";
 import { queryContext, readOnly } from "../src/queries/context.ts";
@@ -15,7 +19,7 @@ import { createDatabaseReadQueries } from "../src/queries/index.ts";
 import { narrowBy, rangesIn } from "../src/queries/search.ts";
 import { say, WORD_KEYS } from "../src/queries/words.ts";
 import { queryChecks } from "./checks.ts";
-import { BOARD, DAY, NOW, SITE, writeRuns, writeWorld } from "./world.ts";
+import { BOARD, DAY, NOW, writeRuns, writeWorld } from "./world.ts";
 
 function open(): Database {
   const sqlite = new SQLite(":memory:");
@@ -30,7 +34,11 @@ describe("the database query layer on bun:sqlite", () => {
 
 /** Every query of the layer, with every option. */
 async function callAll(db: Database): Promise<void> {
-  const q = createDatabaseReadQueries({ db, clock: { now: () => NOW }, site: SITE });
+  const q = createDatabaseReadQueries({
+    db,
+    clock: { now: () => NOW },
+    writerOutsideSettings: false,
+  });
   await q.siteMeta();
   await q.edition();
   await q.edition({ slot: BOARD });
@@ -60,8 +68,11 @@ describe("on a database the pipeline wrote", () => {
     const { sqlite, ticks } = await seedRun();
     const db = d1Limited(sqliteDatabase(sqlite));
     const now = SEED_START + 2 * 60 * 60_000 + 60_000;
-    const site = { ...SITE, writerOutsideSettings: true };
-    const q = createDatabaseReadQueries({ db, clock: { now: () => now }, site });
+    const q = createDatabaseReadQueries({
+      db,
+      clock: { now: () => now },
+      writerOutsideSettings: true,
+    });
     const ids = (sql: string) =>
       sqlite
         .query(sql)
@@ -74,7 +85,8 @@ describe("on a database the pipeline wrote", () => {
       slots: ticks.map((t) => t.slot),
       days: ["2026-11-20"],
       slugs,
-      groupIds: SITE.sources.map((s) => s.id),
+      // Every group of the list, on the rows the sources step wrote.
+      groupIds: LAUNCH_GROUPS.map((g) => g.id),
       queries: ["a", "fixture"],
       shareCards: slugs.flatMap((slug) =>
         langs.map((lang) => ({ kind: "topic" as const, slug, lang })),
@@ -100,7 +112,207 @@ describe("on a database the pipeline wrote", () => {
     const summaries = ids("SELECT id FROM summaries WHERE status = 'published'");
     const record = await q.trackRecord();
     expect(record.byWriter.reduce((n, w) => n + w.summaries, 0)).toBe(summaries.length);
+    expect(probes.groupIds).toHaveLength(20);
+    for (const id of probes.groupIds) expect(await q.source(id)).not.toBeNull();
     sqlite.close();
+  });
+
+  test("the list as the step wrote it", async () => {
+    const { sqlite } = await seedRun();
+    const now = SEED_START + 2 * 60 * 60_000 + 60_000;
+    const q = createDatabaseReadQueries({
+      db: sqliteDatabase(sqlite),
+      clock: { now: () => now },
+      writerOutsideSettings: true,
+    });
+    const { languages } = await q.siteMeta();
+    const list = await q.sources();
+    expect(list.groups.map((g) => g.id).sort()).toEqual(LAUNCH_GROUPS.map((g) => g.id).sort());
+    for (const g of LAUNCH_GROUPS) {
+      const facts = {
+        id: g.id,
+        name: g.name,
+        category: g.category,
+        role: g.tier,
+        description: languages.map((lang) => ({ lang, text: g.description[lang] })),
+      };
+      // A group the list gives no members is its one member.
+      const memberNames = g.members?.map((m) => m.name) ?? [g.name];
+      const listed = list.groups.find((s) => s.id === g.id);
+      const detail = await q.source(g.id);
+      for (const shown of [listed, detail?.group]) {
+        const { id, name, category, role, description, members } = shown ?? {};
+        expect({ id, name, category, role, description }).toEqual(facts);
+        expect([g.id, members]).toEqual([g.id, memberNames.length]);
+      }
+      expect([g.id, detail?.memberNames]).toEqual([g.id, memberNames]);
+    }
+    sqlite.close();
+  });
+});
+
+describe("the source list", () => {
+  const NOW_SEEDED = SEED_START + 2 * 60 * 60_000 + 60_000;
+  const layer = (db: Database, now = NOW_SEEDED) =>
+    createDatabaseReadQueries({ db, clock: { now: () => now }, writerOutsideSettings: true });
+  const names = (items: readonly { groupId: string; groupName: string }[], id: string) =>
+    items.filter((e) => e.groupId === id).map((e) => e.groupName);
+
+  test("left the source list: in no list, search or count; its page is off; its echoes keep its name", async () => {
+    const { sqlite } = await seedRun();
+    const db = sqliteDatabase(sqlite);
+    const before = await layer(db).sources();
+    const devto = before.groups.find((g) => g.id === "devto");
+    expect(devto?.status.state).toBe("reporting");
+    const name = devto?.name ?? "";
+
+    await syncSources(
+      drizzleOver(db),
+      LAUNCH_GROUPS.filter((g) => g.id !== "devto"),
+      NOW_SEEDED,
+    );
+    // Switched off at the desk, and still in the list.
+    sqlite.run("UPDATE source_groups SET enabled = 0 WHERE id = 'arxiv'");
+    const q = layer(db);
+    const list = await q.sources();
+    expect(SourceListSchema.parse(list)).toEqual(list);
+    expect(list.groups.map((g) => g.id)).not.toContain("devto");
+    expect(list.groups.find((g) => g.id === "arxiv")?.status.state).toBe("off");
+    expect(list.reporting).toBe(before.reporting - 2);
+    expect(list.reporting).toBe(list.groups.filter((g) => g.status.state === "reporting").length);
+    const found = await q.search(name);
+    expect(found.sources.map((s) => s.id)).not.toContain("devto");
+    expect(found.counts.sources).toBe(found.sources.length);
+
+    const detail = await q.source("devto");
+    if (detail === null) throw new Error("no page for a group out of the list");
+    expect(SourceDetailSchema.parse(detail)).toEqual(detail);
+    expect([detail.group.status.state, detail.group.name]).toEqual(["off", name]);
+    const echoes = await q.echoes();
+    const shown = [
+      ...names([...echoes.single.items, ...(echoes.inWave?.items ?? [])], "devto"),
+      ...names(detail.recentEchoes, "devto"),
+    ];
+    expect(shown.length).toBeGreaterThan(0);
+    expect(new Set(shown)).toEqual(new Set([name]));
+    sqlite.close();
+  });
+
+  const ADDED: ListedGroup = {
+    id: "added_group",
+    name: "Added group",
+    tier: "relaying",
+    category: "forum",
+    description: { en: "Added", zh: "新加的", ja: "追加" },
+    countsAsOne: false,
+    minIntervalMinutes: 0,
+    probeUrl: "https://added.example/feed",
+  };
+  const RENAMED = "Hacker News, renamed";
+  /** `value` with `groupName` set to `name` wherever `groupId` is `id`. */
+  const renamed = <T>(value: T, id: string, name: string): T =>
+    JSON.parse(JSON.stringify(value), (_k, v) =>
+      v && typeof v === "object" && v.groupId === id && "groupName" in v
+        ? { ...v, groupName: name }
+        : v,
+    );
+
+  for (const status of ["running", "failed"] as const) {
+    test(`an unfinished run (${status}): the list shows at once, its measurements do not`, async () => {
+      const { sqlite, ticks } = await seedRun();
+      const db = sqliteDatabase(sqlite);
+      const now = NOW_SEEDED + 60 * 60_000;
+      const slugs = sqlite
+        .query("SELECT slug FROM topics WHERE state <> 'echo'")
+        .values()
+        .map(([s]) => String(s));
+      const earlier = ticks[0]?.slot ?? "";
+      const read = async () => {
+        const q = layer(db, now);
+        return {
+          sources: await q.sources(),
+          edition: await q.edition(),
+          earlier: await q.edition({ slot: earlier }),
+          echoes: await q.echoes(),
+          topics: await Promise.all(slugs.map((s) => q.topic(s))),
+          dropped: await q.source("lobsters"),
+        };
+      };
+      const before = await read();
+      for (const e of [before.edition, before.earlier]) {
+        expect(e?.classifieds.items.map((i) => i.groupId)).toContain("hackernews");
+      }
+
+      // Its first step wrote the list; then it scanned, and did not finish.
+      const slot = slotId(now, 60);
+      sqlite.run("INSERT INTO runs (slot, status, started_at) VALUES (?, ?, ?)", [
+        slot,
+        status,
+        now - 60_000,
+      ]);
+      const list = [
+        ...LAUNCH_GROUPS.filter((g) => g.id !== "lobsters").map((g) =>
+          g.id === "hackernews" ? { ...g, name: RENAMED } : g,
+        ),
+        ADDED,
+      ];
+      await syncSources(drizzleOver(db), list, now - 50_000);
+      for (const g of list) {
+        sqlite.run(
+          "INSERT INTO scan_results (slot, group_id, ok, item_count) VALUES (?, ?, ?, 0)",
+          [slot, g.id, g.id === ADDED.id ? 1 : 0],
+        );
+      }
+
+      const after = await read();
+      const groups = after.sources.groups;
+      expect(groups.find((g) => g.id === ADDED.id)?.status.state).toBe("not_scanned");
+      expect(groups.find((g) => g.id === "hackernews")?.name).toBe(RENAMED);
+      expect(groups.map((g) => g.id)).not.toContain("lobsters");
+      expect(after.sources.lastSlot).toBe(before.sources.lastSlot);
+      const others = (gs: typeof groups) =>
+        gs
+          .filter((g) => g.id !== ADDED.id && g.id !== "lobsters")
+          .map((g) => ({ ...g, name: g.id === "hackernews" ? RENAMED : g.name }));
+      expect(others(groups)).toEqual(others(before.sources.groups));
+      expect(after.edition).toEqual(renamed(before.edition, "hackernews", RENAMED));
+      expect(after.earlier).toEqual(renamed(before.earlier, "hackernews", RENAMED));
+      expect(after.echoes).toEqual(renamed(before.echoes, "hackernews", RENAMED));
+      expect(after.topics).toEqual(renamed(before.topics, "hackernews", RENAMED));
+
+      const dropped = [
+        ...names(after.dropped?.recentEchoes ?? [], "lobsters"),
+        ...names([...after.echoes.single.items, ...(after.echoes.inWave?.items ?? [])], "lobsters"),
+      ];
+      expect(dropped.length).toBeGreaterThan(0);
+      expect(new Set(dropped)).toEqual(new Set(["Lobsters hottest"]));
+      sqlite.close();
+    });
+  }
+
+  test("mail and analytics are off; summaries follow writerOutsideSettings and summarizeProviders", async () => {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    const meta = async (providers: unknown[], writerOutsideSettings: boolean) => {
+      sqlite.run("DELETE FROM settings");
+      const json = JSON.stringify({ summarizeProviders: providers });
+      sqlite.run("INSERT INTO settings (id, json, updated_at) VALUES (1, ?, 0)", [json]);
+      const q = createDatabaseReadQueries({ db, clock: { now: () => NOW }, writerOutsideSettings });
+      return q.siteMeta();
+    };
+    const writer = { name: "writer-a", baseUrl: "https://llm.example/v1", model: "m" };
+    const seen = [
+      await meta([], false),
+      await meta([], true),
+      await meta([writer], false),
+      await meta([writer], true),
+    ];
+    expect(seen.map((m) => m.summariesEnabled)).toEqual([false, true, true, true]);
+    for (const m of seen) {
+      expect(m.mail).toEqual({ enabled: false });
+      expect(m.analytics).toEqual({ googleAnalytics: false, umami: false, plausible: false });
+    }
   });
 });
 
@@ -112,7 +324,7 @@ describe("the pages of a site whose last run is too old to be an edition (editio
     await writeWorld(db);
     const before = Bun.hash(sqlite.serialize());
     const clock = { now: () => NOW + 10 * DAY };
-    const queries = createDatabaseReadQueries({ db, clock, site: SITE });
+    const queries = createDatabaseReadQueries({ db, clock, writerOutsideSettings: false });
     expect([(await queries.siteMeta()).lastSlot, await queries.edition()]).toEqual([BOARD, null]);
     const site = createSite(() => queries);
     const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
@@ -168,7 +380,7 @@ describe("the newsstand on the database", () => {
       const queries = createDatabaseReadQueries({
         db,
         clock: { now: () => end + 10 * 60_000 },
-        site: SITE,
+        writerOutsideSettings: false,
       });
       const site = createSite(() => queries);
       const get = async (path: string) =>
@@ -239,7 +451,7 @@ describe("the newsstand on the database", () => {
       const queries = createDatabaseReadQueries({
         db,
         clock: { now: () => end + 10 * 60_000 },
-        site: SITE,
+        writerOutsideSettings: false,
       });
       const site = createSite(() => queries);
       const front = await (await site.fetch(new Request("http://site.example/"))).text();
@@ -280,7 +492,7 @@ describe("an edition's link lasts as long as its day is offered (#116)", () => {
       });
       const status = async (days: number) => {
         const clock = { now: () => at + days * DAY };
-        const queries = createDatabaseReadQueries({ db, clock, site: SITE });
+        const queries = createDatabaseReadQueries({ db, clock, writerOutsideSettings: false });
         const site = createSite(() => queries);
         const path = `http://site.example/edition/${slot}`;
         return (await site.fetch(new Request(path))).status;
@@ -384,29 +596,52 @@ describe("the layer never writes (invariant 7)", () => {
   test("the layer's own database handle cannot delete", async () => {
     const db = open();
     await writeWorld(db);
-    const ctx = queryContext({ db, clock: { now: () => NOW }, site: SITE });
+    const ctx = queryContext({ db, clock: { now: () => NOW }, writerOutsideSettings: false });
     const count = () => db.first<{ n: number }>("SELECT count(*) AS n FROM echoes");
     const before = await count();
     await expect((async () => ctx.db.values(sql`DELETE FROM echoes`))()).rejects.toThrow();
     expect(await count()).toEqual(before);
   });
 
-  test("a request reads the settings and the board once", async () => {
+  test("a request reads the settings, the board and the sources once", async () => {
     const db = open();
     await writeWorld(db);
     const sent: string[] = [];
-    const counting: Database = {
-      ...db,
-      values(sql: string, ...params: SqlValue[]) {
+    const counted =
+      (method: "all" | "first" | "values") =>
+      (sql: string, ...params: SqlValue[]) => {
         sent.push(sql);
-        return db.values(sql, ...params);
-      },
-    };
-    const q = createDatabaseReadQueries({ db: counting, clock: { now: () => NOW }, site: SITE });
-    await Promise.all([q.siteMeta(), q.siteMeta(), q.edition(), q.changes(), q.echoes()]);
+        return db[method](sql, ...params);
+      };
+    const counting = {
+      ...db,
+      all: counted("all"),
+      first: counted("first"),
+      values: counted("values"),
+    } as Database;
+    const q = createDatabaseReadQueries({
+      db: counting,
+      clock: { now: () => NOW },
+      writerOutsideSettings: false,
+    });
+    await Promise.all([
+      q.siteMeta(),
+      q.siteMeta(),
+      q.edition(),
+      q.changes(),
+      q.echoes(),
+      q.sources(),
+      q.source("forum_a"),
+      q.search("chip"),
+    ]);
+    await q.topic("rise-slug");
     const reads = (text: string) => sent.filter((s) => s.includes(text)).length;
     expect(reads('from "settings"')).toBe(1);
     expect(reads('select max("slot") from "runs"')).toBe(1);
+    for (const table of ["source_groups", "source_facts", "source_texts", "source_members"]) {
+      const naming = sent.filter((s) => new RegExp(`\\b${table}\\b`).test(s));
+      expect([table, naming.length]).toEqual([table, 1]);
+    }
   });
 });
 

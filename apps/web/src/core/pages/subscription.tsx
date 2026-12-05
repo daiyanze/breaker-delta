@@ -1,0 +1,140 @@
+/** @jsxImportSource preact */
+/**
+ * The subscription preferences page (#149, boards 39 and 40): where the
+ * "Switch to weekly" and "Switch to daily" links in the emails, and the
+ * confirmation page's button, land once the change is made. The site's
+ * masthead and footer around a `SubscriptionPrefs` of `@bd/ui`, in the
+ * page's language: a yellow notice that says what changed and when the
+ * next email arrives, with undo, then the three editions, the emails'
+ * language and a save button.
+ *
+ * A renderer only. Reading the link's token, changing the subscription,
+ * undoing it, saving the form and, for "not at all", unsubscribing and
+ * showing the unsubscribed page are the subscription backend's (#81, the
+ * pipeline over the service binding): #81 wires the route (the links'
+ * addresses, `WEEKLY_PATH` among them, and the two the forms post to,
+ * `SUBSCRIPTION_PATH` and `SUBSCRIPTION_UNDO_PATH`), makes the change
+ * first, and passes what the page shows. Nothing here reads a token or
+ * writes anything; both forms post the `token` they are given back to #81
+ * as a hidden field, and the save form posts `edition` (`daily`, `weekly`
+ * or `none`) and `language`.
+ *
+ * No search engine indexes it: it sends an `x-robots-tag: noindex` header
+ * of its own, and its head has the site's robots `noindex` (`siteHead`).
+ * It is never cached, since it shows the reader's address.
+ */
+import type { Language } from "@bd/contracts";
+import { SubscriptionPrefs } from "@bd/ui/patterns";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
+import type { VNode } from "preact";
+import { pathIn } from "../languages.ts";
+import type { RouteContext } from "../routes.ts";
+import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
+import { siteFooter } from "./footer.tsx";
+import { pageLanguages } from "./head.tsx";
+import { pageMasthead } from "./masthead.tsx";
+import { pageStrip } from "./strip.tsx";
+
+/** Where the page's save form posts the edition and the language (#81, board 39). */
+export const SUBSCRIPTION_PATH = "/subscription";
+/** Where the notice's undo button posts (#81). */
+export const SUBSCRIPTION_UNDO_PATH = "/subscription/undo";
+
+/** What #81 passes once it has made the change the link asked for. */
+export interface Preferences {
+  /** The address the editions go to. */
+  address: string;
+  /** The edition the subscriber gets now, after the change. */
+  edition: "daily" | "weekly";
+  /** When the next one arrives: today, tomorrow, or on Monday for the weekly edition. */
+  next: "today" | "tomorrow" | "monday";
+  /** The mail send time, in the site's time zone: "08:00". */
+  time: string;
+  /** The emails' language now. */
+  language: Language;
+  /** What both forms post back as `token`. */
+  token: string;
+}
+
+/** What the response carries besides its document. */
+const HEADERS = { "x-robots-tag": "noindex", "cache-control": "private, no-store" } as const;
+
+const LANGUAGES = Object.keys(LANGUAGE_NAMES) as Language[];
+
+/** The preferences page after a change: board 39, and board 40 on a phone. */
+export async function subscriptionPage(
+  ctx: RouteContext,
+  prefs: Preferences,
+): Promise<{ document: VNode; headers: Readonly<Record<string, string>> }> {
+  const meta = await ctx.queries.siteMeta();
+  const edition = await ctx.queries.edition();
+  const t = translator(ctx.lang);
+  const fields = { token: prefs.token };
+  const time = { time: prefs.time };
+  const title = t("prefs.title");
+  // The site's own description: this page is one reader's, so its tags name no address or schedule.
+  const languages = pageLanguages(ctx, meta, {
+    title: `${title} · ${meta.siteName}`,
+    description: t("meta.front"),
+  });
+  return {
+    document: (
+      <Document
+        lang={ctx.lang}
+        skip={t("skip.main")}
+        title={`${title} · ${meta.siteName}`}
+        head={languages.head}
+        data={languages.data}
+      >
+        {pageMasthead({
+          lang: ctx.lang,
+          site: meta,
+          current: null,
+          name: meta.siteName,
+          strip: pageStrip(ctx, meta, edition, languages.menu),
+        })}
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
+          <SubscriptionPrefs
+            id="prefs"
+            title={title}
+            notice={{
+              text: t("prefs.notice", {
+                changed: t(
+                  prefs.edition === "daily" ? "prefs.changed.daily" : "prefs.changed.weekly",
+                ),
+                next: t(`prefs.next.${prefs.next}`, time),
+              }),
+              undo: {
+                action: pathIn(SUBSCRIPTION_UNDO_PATH, ctx.lang, meta),
+                text: t("prefs.undo"),
+                fields,
+              },
+            }}
+            heading={t("prefs.heading")}
+            note={t("prefs.for", { address: prefs.address })}
+            form={{ action: pathIn(SUBSCRIPTION_PATH, ctx.lang, meta), fields }}
+            editions={{
+              legend: t("prefs.edition"),
+              options: [
+                { value: "daily", title: t("prefs.daily"), text: t("prefs.daily.text", time) },
+                { value: "weekly", title: t("prefs.weekly"), text: t("prefs.weekly.text", time) },
+                { value: "none", title: t("prefs.none"), text: t("prefs.none.text") },
+              ],
+              chosen: prefs.edition,
+            }}
+            language={{
+              label: t("prefs.language"),
+              options: LANGUAGES.map((l) => ({ value: l, text: LANGUAGE_NAMES[l], lang: l })),
+              chosen: prefs.language,
+            }}
+            save={t("prefs.save")}
+            footnote={t("prefs.footnote")}
+            mascot={{ mascot: "breaker", pose: "standing" }}
+          />
+        </main>
+        {siteFooter(ctx, meta)}
+      </Document>
+    ),
+    headers: HEADERS,
+  };
+}

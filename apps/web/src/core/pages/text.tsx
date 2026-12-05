@@ -1,0 +1,175 @@
+/** @jsxImportSource preact */
+/**
+ * The text pages (#150, boards 41 to 43): `/privacy` and `/terms`, each in
+ * every enabled language, on the `TextPage` template. Their text is the
+ * string tables' (`privacy.*`, `terms.*`), written for this site: email
+ * subscriptions, no accounts, no cookies. The retention periods and the
+ * two addresses are the owner's (issue #150). The wording has had no legal
+ * review; that is a step for the owner before launch.
+ *
+ * `UPDATED` is the day the text last changed, shown as "Last updated" in
+ * the page's language. Change it with the text.
+ */
+import type { Language, SiteMeta } from "@bd/contracts";
+import { type TextBlock, type TextLine, TextPage, type TextSection } from "@bd/ui/patterns";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
+import type { VNode } from "preact";
+import type { RouteContext } from "../routes.ts";
+import { type Translate, translator } from "../strings/index.ts";
+import { siteFooter } from "./footer.tsx";
+import { pageLanguages } from "./head.tsx";
+import { pageMasthead } from "./masthead.tsx";
+import { pageStrip } from "./strip.tsx";
+
+export { PRIVACY_PATH, TERMS_PATH } from "./footer.tsx";
+
+/** The day both texts were last changed (agent's choice for #150: the day they were written). */
+export const UPDATED = "2026-12-05";
+
+/** Where to ask about the data we hold, and where to send a correction (issue #150). */
+export const PRIVACY_EMAIL = "privacy@breakerdelta.com";
+export const CORRECTIONS_EMAIL = "corrections@breakerdelta.com";
+
+/** A day (`YYYY-MM-DD`) as the page's language writes a date in full: "December 5, 2026". */
+export function longDate(day: string, lang: Language): string {
+  return new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(
+    Date.parse(`${day}T00:00:00Z`),
+  );
+}
+
+/** A line with `email` in it as a mail link. */
+function mailLine(text: string, email: string): TextLine {
+  const at = text.indexOf(email);
+  if (at < 0) return text;
+  return [
+    text.slice(0, at),
+    { text: email, href: `mailto:${email}` },
+    text.slice(at + email.length),
+  ];
+}
+
+/** A list item with a bold lead: "**Your email address**, if you subscribe, …". */
+const lead = (bold: string, rest: string): TextLine => [{ text: bold, strong: true }, rest];
+
+function section(id: string, heading: string, body: readonly TextBlock[]): TextSection {
+  return { id, heading, body };
+}
+
+export function privacySections(t: Translate): TextSection[] {
+  return [
+    section("keep", t("privacy.keep.heading"), [
+      t("privacy.keep.text"),
+      {
+        list: [
+          lead(t("privacy.keep.email.lead"), t("privacy.keep.email")),
+          lead(t("privacy.keep.theme.lead"), t("privacy.keep.theme")),
+          lead(t("privacy.keep.logs.lead"), t("privacy.keep.logs")),
+        ],
+      },
+    ]),
+    section("not", t("privacy.not.heading"), [
+      {
+        list: [
+          t("privacy.not.ads"),
+          t("privacy.not.cookies"),
+          t("privacy.not.sharing"),
+          t("privacy.not.accounts"),
+        ],
+      },
+    ]),
+    section("cookies", t("privacy.cookies.heading"), [t("privacy.cookies.text")]),
+    section("time", t("privacy.time.heading"), [t("privacy.time.text")]),
+    section("choices", t("privacy.choices.heading"), [
+      mailLine(t("privacy.choices.text", { email: PRIVACY_EMAIL }), PRIVACY_EMAIL),
+    ]),
+    section("others", t("privacy.others.heading"), [t("privacy.others.text")]),
+    section("copies", t("privacy.copies.heading"), [t("privacy.copies.text")]),
+    section("changes", t("privacy.changes.heading"), [t("privacy.changes.text")]),
+  ];
+}
+
+export function termsSections(t: Translate): TextSection[] {
+  return [
+    section("what", t("terms.what.heading"), [t("terms.what.text")]),
+    section("links", t("terms.links.heading"), [t("terms.links.text")]),
+    section("accuracy", t("terms.accuracy.heading"), [t("terms.accuracy.text")]),
+    section("data", t("terms.data.heading"), [t("terms.data.text")]),
+    section("corrections", t("terms.corrections.heading"), [
+      mailLine(t("terms.corrections.text", { email: CORRECTIONS_EMAIL }), CORRECTIONS_EMAIL),
+    ]),
+    section("changes", t("terms.changes.heading"), [t("terms.changes.text")]),
+  ];
+}
+
+async function textPage(
+  ctx: RouteContext,
+  page: { name: string; title: string; summary: string; sections: readonly TextSection[] },
+  meta: SiteMeta,
+): Promise<{ document: VNode }> {
+  const t = translator(ctx.lang);
+  const edition = await ctx.queries.edition();
+  const title = `${page.name} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, { title, description: page.summary });
+  return {
+    document: (
+      <Document
+        lang={ctx.lang}
+        skip={t("skip.main")}
+        title={title}
+        head={languages.head}
+        data={languages.data}
+      >
+        {pageMasthead({
+          lang: ctx.lang,
+          site: meta,
+          current: null,
+          name: meta.siteName,
+          strip: pageStrip(ctx, meta, edition, languages.menu),
+        })}
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
+          <TextPage
+            title={page.title}
+            summary={page.summary}
+            updated={{
+              label: t("text.updated"),
+              date: UPDATED,
+              text: longDate(UPDATED, ctx.lang),
+            }}
+            sections={page.sections}
+          />
+        </main>
+        {siteFooter(ctx, meta)}
+      </Document>
+    ),
+  };
+}
+
+export async function privacyPage(ctx: RouteContext): Promise<{ document: VNode }> {
+  const t = translator(ctx.lang);
+  const meta = await ctx.queries.siteMeta();
+  return textPage(
+    ctx,
+    {
+      name: t("privacy.name"),
+      title: t("privacy.title"),
+      summary: t("privacy.summary"),
+      sections: privacySections(t),
+    },
+    meta,
+  );
+}
+
+export async function termsPage(ctx: RouteContext): Promise<{ document: VNode }> {
+  const t = translator(ctx.lang);
+  const meta = await ctx.queries.siteMeta();
+  return textPage(
+    ctx,
+    {
+      name: t("terms.name"),
+      title: t("terms.title"),
+      summary: t("terms.summary"),
+      sections: termsSections(t),
+    },
+    meta,
+  );
+}

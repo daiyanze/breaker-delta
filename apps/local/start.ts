@@ -6,7 +6,8 @@
  * Build the executable: `bun run build:local` (see package.json).
  *
  * Environment:
- *   BD_DATA_DIR       where the data lives (default .bd-data in the current folder)
+ *   BD_DATA_DIR       where the data lives (default: the user's data folder in the
+ *                     executable, .bd-data in the current folder from source; data-dir.ts)
  *   BD_PORT           pipeline port (default 8787)
  *   BD_WEB_PORT       site port (default 8788)
  *   BD_TICK_SECONDS   seconds between ticks (default 60)
@@ -25,15 +26,22 @@
  *                     DESK_EDITORS, DESK_ACCESS_TEAM, DESK_ACCESS_AUD,
  *                     DESK_PROXY_HEADER, DESK_PROXY_SECRET (apps/web/src/core/desk/config.ts)
  */
-import { resolve } from "node:path";
+import { homedir } from "node:os";
 import { localShareCards, startPipeline } from "@bd/pipeline/local";
 import { startSite } from "@bd/web/local";
 import { agentEnv, type Bridge, bridgeConfig, isClaudeCommand, startBridge } from "./bridge.ts";
+import { dataDir as chooseDataDir, isCompiled } from "./data-dir.ts";
 
 const env = process.env;
-// The current folder, not this file's: in the executable, files live in a
-// virtual filesystem.
-const dataDir = resolve(env.BD_DATA_DIR ?? ".bd-data");
+// Never this file's folder: in the executable, files live in a virtual
+// filesystem (`/$bunfs/` or `B:\~BUN\`), which also tells an executable from
+// a run from source.
+const dataDir = chooseDataDir({
+  env,
+  platform: process.platform,
+  home: homedir(),
+  compiled: isCompiled(import.meta.path),
+});
 
 const sources = env.BD_SOURCES ?? "live";
 if (sources !== "live" && sources !== "fixtures") {
@@ -70,7 +78,10 @@ if (config) {
 }
 
 // The site first: the pipeline's first tick runs at start and its publish
-// step purges the site's cache in process.
+// step purges the site's cache in process. The site reads the content
+// database the pipeline writes in `dataDir`, read-only, from the first
+// request that finds it (ADR 0021); the pipeline migrates it in this same
+// synchronous stretch, so no request meets a file without tables.
 // The desk's writes go to the pipeline in process (#74); it starts below,
 // before any request can reach the desk.
 const site = startSite({
@@ -78,6 +89,7 @@ const site = startSite({
   vars: {
     READ_SOURCE: env.READ_SOURCE,
     FIXTURE_SET: env.FIXTURE_SET,
+    MODEL_DRIVER: env.MODEL_DRIVER,
     DESK_SIGN_IN: env.DESK_SIGN_IN,
     DESK_PASSWORD: env.DESK_PASSWORD,
     DESK_EDITORS: env.DESK_EDITORS,
@@ -86,11 +98,24 @@ const site = startSite({
     DESK_PROXY_HEADER: env.DESK_PROXY_HEADER,
     DESK_PROXY_SECRET: env.DESK_PROXY_SECRET,
   },
+  dataDir,
   cards: localShareCards(dataDir),
   desk: {
     signIn: (attempt) => pipeline.desk.signIn(attempt),
     signOut: (editor) => pipeline.desk.signOut(editor),
     pausedUntil: () => pipeline.desk.pausedUntil(),
+    setSourceGroup: (editor, change) => pipeline.desk.setSourceGroup(editor, change),
+    settings: () => pipeline.desk.settings(),
+    changeSettings: (editor, patch, version) =>
+      pipeline.desk.changeSettings(editor, patch, version),
+    mergeTopics: (editor, change) => pipeline.desk.mergeTopics(editor, change),
+    splitTopic: (editor, change) => pipeline.desk.splitTopic(editor, change),
+    renameTopic: (editor, change) => pipeline.desk.renameTopic(editor, change),
+    reassignEcho: (editor, change) => pipeline.desk.reassignEcho(editor, change),
+    verdicts: () => pipeline.desk.verdicts(),
+    ruleVerdict: (editor, ruling) => pipeline.desk.ruleVerdict(editor, ruling),
+    withdrawSummary: (editor, fix) => pipeline.desk.withdrawSummary(editor, fix),
+    correctSummary: (editor, fix) => pipeline.desk.correctSummary(editor, fix),
   },
 });
 const pipeline = startPipeline({

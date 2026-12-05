@@ -1,7 +1,7 @@
 # Evidence: desk-shell
 
-**pass** · 6 of 6 checks pass · head b32bf296 · plan aff604e · lock ce8451e114e5
-2026-12-05T05:46:59.173Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 6 of 6 checks pass · head 0ae2071a · plan aff604e · lock ce8451e114e5
+2026-12-05T14:29:37.061Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -124,7 +124,7 @@ FAIL: the desk does not match board 24:
 ```
 Now (0):
 ```
-PASS: at 1440 and 390 pixels the desk has board 24's dark top bar (name, desk, account, language, back) and the five tabs in order, Settings selected with the sign-in option, Topics selectable; pictures: /private/tmp/claude-501/s/292216290613/scratchpad/wt-139/evidence/desk-shell/4-matches-boards.mjs/desk-shell-desktop-settings.png, /private/tmp/claude-501/s/292216290613/scratchpad/wt-139/evidence/desk-shell/4-matches-boards.mjs/desk-shell-phone-settings.png
+PASS: at 1440 and 390 pixels the desk has board 24's dark top bar (name, desk, account, language, back) and the five tabs in order, Settings selected with the sign-in option, Topics selectable; pictures: /private/tmp/claude-501/s/758068079866/scratchpad/wt373/evidence/desk-shell/4-matches-boards.mjs/desk-shell-desktop-settings.png, /private/tmp/claude-501/s/758068079866/scratchpad/wt373/evidence/desk-shell/4-matches-boards.mjs/desk-shell-phone-settings.png
 ```
 ![desk-shell-desktop-settings.png](desk-shell/4-matches-boards.mjs/desk-shell-desktop-settings.png)
 ![desk-shell-phone-settings.png](desk-shell/4-matches-boards.mjs/desk-shell-phone-settings.png)
@@ -141,7 +141,7 @@ FAIL: the desk in light and dark themes:
 ```
 Now (0):
 ```
-PASS: in light and dark themes the desk's page follows the theme, its top bar stays dark, and every visible text on all five tabs meets AA contrast; pictures: /private/tmp/claude-501/s/292216290613/scratchpad/wt-139/evidence/desk-shell/5-themes.mjs/desk-shell-light-settings.png, /private/tmp/claude-501/s/292216290613/scratchpad/wt-139/evidence/desk-shell/5-themes.mjs/desk-shell-dark-settings.png
+PASS: in light and dark themes the desk's page follows the theme, its top bar stays dark, and every visible text on all five tabs meets AA contrast; pictures: /private/tmp/claude-501/s/758068079866/scratchpad/wt373/evidence/desk-shell/5-themes.mjs/desk-shell-light-settings.png, /private/tmp/claude-501/s/758068079866/scratchpad/wt373/evidence/desk-shell/5-themes.mjs/desk-shell-dark-settings.png
 ```
 ![desk-shell-dark-settings.png](desk-shell/5-themes.mjs/desk-shell-dark-settings.png)
 ![desk-shell-light-settings.png](desk-shell/5-themes.mjs/desk-shell-light-settings.png)

@@ -39,14 +39,19 @@ Those waves go first in its order.
 
 `scan_results` gets one row per fetch group the scan step tried in a slot
 (#26): `ok` is false when the group is missing. A group that was not due,
-or has no adapter yet, gets no row. The step reads a group's last good
+was switched off at the desk (`source_groups.enabled`, #76), or has no
+adapter yet, gets no row. A group with a `source_groups` row is due by that
+row's `min_interval_minutes`; a group with none yet, by the list's. The step reads a group's last good
 scan from here to decide whether it is due. Its raw responses are a blob,
 `raw/<slot>/<group id>.json` (`apps/pipeline/src/core/scan.ts`). The site's
 sources queries (#57, `apps/web/src/queries/sources.ts`) read each group's
 good and missed scans through the index on `(group_id, ok, slot)`.
 
-`source_groups` has two writers, by column (ADR 0021, section 2). Neither
-exists yet: today nothing writes the table.
+`source_groups` has two writers, by column (ADR 0021, section 2). The
+pipeline's `sources` step, the first of a run, calls `syncSources` (#325,
+`apps/pipeline/src/core/sources.ts`); the desk's is `setSourceGroup`
+(`apps/pipeline/src/core/desk.ts`, #76). The scan step reads both desk
+columns.
 
 | Columns | Written by |
 | --- | --- |
@@ -56,9 +61,10 @@ exists yet: today nothing writes the table.
 The next three tables hold the facts of a group that the site shows and
 `source_groups` has no column for. The three tables are the owner's
 choice over columns on it (2026-12-01, ADR 0021, "Answers"); their names and
-columns are the agent's proposal. Nothing reads or writes them yet:
-`syncSources` (#325) is to be their only writer, and the site's
-`ctx.sources()` (#326) their reader.
+columns are the agent's proposal. `syncSources` (#325), called by the
+`sources` step, is their only writer: it writes the difference between the
+list and the rows, and nothing when there is none. Nothing reads them yet:
+the site's `ctx.sources()` (#326) is to be their reader.
 
 ## source_facts
 
@@ -76,8 +82,11 @@ language needs no migration.
 
 ## source_members
 
-The name of each member of a source group, in the source list's order; key
-`(group_id, position)`. The group's member count is the number of its rows.
+The name of each member of a bundle group, in the source list's order; key
+`(group_id, position)`, from 0. A group the list gives no `members` has no
+rows here: its one member is itself, named by `source_groups.name`, so a
+rename writes one row. Its member count is the number of its rows, or 1
+when it has none.
 
 ## echoes
 
@@ -126,6 +135,18 @@ Other names a topic is known by, for the assign shortlist (#32).
 The audit trail of topic corrections: `merge`, `split`, `rename`,
 `reassign` (#77). A merge or a split writes one row per echo it moves.
 `editor` is the desk editor's id or `pipeline`.
+The desk's corrections (`apps/pipeline/src/core/topic-corrections.ts`)
+write these rows in the batch that makes the change, with a `desk_audit`
+row. A merge: `topic_id` the survivor, `other_topic_id` the topic merged
+away, one row per echo (one with no echo when it held none); the survivor's
+`formed_at` becomes the earlier of the two (owner's rule, 2026-11-20). A
+split: `topic_id` the topic left in place, `other_topic_id` the new one. A
+reassign: `other_topic_id` the echo's topic before (null when it had none).
+A rename: no echo; `detail` holds the old and new name, and the old name
+becomes a `topic_aliases` row. After a merge, split or reassign the compute
+step runs again for the latest slot whose compute finished, so that run's
+`wave_points` and the topics' states match the echoes as they are now; a
+merge first drops the merged-away topic's point of that slot.
 
 ## desk_audit
 
@@ -134,8 +155,17 @@ the pipeline in the same call that does it (`apps/pipeline/src/core/desk.ts`).
 `editor` is the id the sign-in method gives (an email, a proxy's user,
 `this-machine`, or `password` for the shared password), `method` one of
 `local`, `password`, `access`, `proxy`. `action` is open: `sign_in`,
-`sign_in_failed`, `sign_in_paused`, `sign_in_refused` and `sign_out` so
-far; each desk tab adds its own. `detail` is JSON with ids only, never a
+`sign_in_failed`, `sign_in_paused`, `sign_in_refused`, `sign_out` and
+`settings_changed` (#75; its detail lists the keys changed, written in the
+batch that stores the change), `source_group` (#76: detail `groupId` and
+the fields changed, `enabled` and/or `minIntervalMinutes`),
+`verdict_confirm`, `verdict_overrule` and `verdict_revise` (#80: detail the
+new verdict's id, the verdict it rules on, the prediction and the outcome),
+and `topic_merge`, `topic_split`, `topic_rename`, `topic_reassign` (#77:
+detail the topic and echo ids; `topic_edits` holds the rest), and
+`summary_withdraw`, `summary_correct` (#78: detail the correction, summary
+and topic ids and the languages of its notes) so far; each desk
+tab adds its own. `detail` is JSON with ids only, never a
 password. Password sign-in reads its failures back from here: the fifth
 failure within 15 minutes since the last success or pause writes a
 `sign_in_paused` row whose detail holds `until`.
@@ -233,7 +263,9 @@ the wave forming is recorded by that batch: the first summary, its
 board shows a wave whose summary is still queued (owner's decision,
 2026-11-24, #237). `summary_id` is the
 first summary, which proposed it. Never edited; it stays when its summary is
-withdrawn (ADR 0006).
+withdrawn (ADR 0006). A topic merged into another keeps its prediction row;
+the survivor's page shows the earliest registered among its own and those
+of the topics merged into it (#77, owner's rule of 2026-11-20).
 `lang` is the first of the languages the summary was asked to write. The
 summarize prompt (`summarize-v1`, #44) asks for the criterion in that
 language; nothing checks that the model did.
@@ -246,11 +278,61 @@ without this row: both, and the `wave_formed` event, are one batch.
 Only added (ADR 0013). `status` is `proposed` (by the model, with `writer`)
 or `confirmed` (by a desk `editor`). A revision is a new row whose `revises`
 names the earlier one. `evidence_ids` is the outside evidence it cites as
-JSON; the evidence itself is stored by the review run (#79), not here.
+JSON: ids of `evidence` rows. The review step (#79,
+`apps/pipeline/src/core/review.ts`) writes the first, `proposed` row of a
+due prediction, in one batch with its evidence; `writer` is null when code
+decided it without asking the model (too little evidence). Its id is
+`v` and 24 hex digits of the SHA-256 of the prediction id.
+The desk's Verdicts tab (#80, `apps/pipeline/src/core/desk-verdicts.ts`)
+adds every `confirmed` row and edits none: confirming copies the proposal's
+outcome, reason, language, evidence and writer; overruling stores the
+editor's outcome and reason with no writer and no evidence ids. Either is
+the test's first confirmed row, `revises` null, id `v` and 24 hex digits of
+the SHA-256 of the prediction id and `\nconfirmed`. A revision of the last
+confirmed row names it in `revises`, id from its id and `\nrevised`. Each is
+written only while what it rules on has not been ruled on, in one batch
+with its `verdict` event and its `desk_audit` row. The proposed row stays.
+
+## evidence
+
+Outside evidence the review step fetched for one prediction (#79), from the
+verification adapters (`apps/pipeline/src/sources/verification/`). Never one
+of the system's own echoes: an item whose normalised URL is an echo's is
+left out before it is stored (`withoutOwnEchoes` in `packages/core`).
+`source_id` is the adapter's, `kind` is `news` or `pageviews`. `url` is
+normalised; `title` and `publisher` as fetched (pageviews: the article's
+title and `Wikipedia`); `published_at` is the item's date when the source
+gave one. `detail` is JSON written by code: for pageviews `{ views, days }`
+over the review window. The id is `ev` and 24 hex digits of the SHA-256 of
+the prediction id and the URL. Only added; nothing removes these rows yet.
+An aggregator's result is matched by title too: a news item whose title, as
+listed or without its " - Outlet" suffix, is the title of the topic's own
+echoes (or of an echo at its URL) is left out, since Google News links an
+article under its own URL.
+
+## review_attempts
+
+A due prediction the review step tried without writing a verdict (#79):
+every source down, the model call failed, or its answer's reason named an
+address or held markup. `attempts` counts them, `last_attempt_at` is the
+latest. The step takes predictions never tried first, then the least
+recently tried, so these do not hold the others back. The row stays when a
+verdict is written later.
 
 ## corrections
 
 A correction or a withdrawal of one summary version (ADR 0006, #78).
+The desk adds them (`apps/pipeline/src/core/summary-corrections.ts`) to
+any published version, the latest or an earlier one, and edits no summary
+and no prediction: a withdrawn summary's prediction stays. Each row is
+written in one batch with its `correction_texts`, its `withdrawn` or
+`corrected` event (`summary_id` and `correction_id` set) and a `desk_audit`
+row, and only while the version is not withdrawn: a version has at most one
+withdrawal, and a withdrawn version takes no correction. Ids are `w`
+(withdrawal) or `c` (correction) and 24 random hex digits, fresh per call,
+so the action knows whether its own row was written. Corrections
+may repeat. The action then purges the site's cached pages for the topic
+through the `SiteCache` port.
 
 ## correction_texts
 
@@ -279,8 +361,10 @@ rows yet.
 
 - Model-written short titles (`shortTitles` in the read contracts): the
   summarize contract has no such field yet (#44).
-- Outside evidence for verdicts (#79). Editors are not stored: the desk's
-  sign-in method names them (#74).
+- Editors: the desk's sign-in method names them (#74).
+- Usage of the review's model calls: `model_calls.task` is checked against
+  `assign` and `summarize` only, and a CHECK cannot be widened by an adding
+  migration, so verdict calls are not recorded yet.
 - Subscriber data: the private database, below.
 - Fetched page text for enrich (#45, `raw/<slot>/enrich/`) and raw
   responses (#26), both removed by retention (#38): blob storage.

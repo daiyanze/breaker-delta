@@ -1,0 +1,49 @@
+/*
+ * The text page (#150, boards 41 to 43). The header is `PageHero`'s; under
+ * it the date line in `small` and `ink-2`. Then one `Band` per section, the
+ * first under a `rule-heavy` rule as the boards draw it, the rest under the
+ * band's own `rule-thin`. The band lays the heading beside the text from the
+ * two-column breakpoint and above it on phones. In the text, paragraphs and
+ * lists are at most `--text-page-measure` long (36em of their own size), a
+ * list inset by `--text-page-indent`; both are `TEXT_PAGE` in
+ * `src/tokens/supplement.ts`. The boards' 14px between blocks and 6px
+ * between items take the nearest spacing tokens, `space-3` and `space-2`.
+ * The markup is `TextPage.tsx`.
+ */
+@layer patterns {
+  .TextPage-updated {
+    margin: 0;
+    padding-bottom: var(--space-5);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    @media (min-width: 960px) {
+      padding-bottom: var(--space-6);
+    }
+  }
+
+  .TextPage-sections > .Band:first-child {
+    border-top-width: var(--rule-heavy);
+  }
+
+  .TextPage-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .TextPage-text,
+  .TextPage-list {
+    margin: 0;
+    max-width: var(--text-page-measure);
+  }
+
+  .TextPage-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-inline-start: var(--text-page-indent);
+  }
+}

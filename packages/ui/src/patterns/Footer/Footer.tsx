@@ -3,7 +3,8 @@
  * The footer every public page ends with (boards 01 and 02, #111): the
  * subscribe form and a column of links, then the lighthouse illustration
  * (three layers of waves drifting, a sailboat riding them, the beam
- * sweeping back and forth), then a solid bar of short notes. The form is
+ * sweeping back and forth), then a solid bar of short notes and, after
+ * them, links such as the privacy policy and the terms (board 48). The form is
  * left out when the page passes none: the site hides it when no delivery
  * method is set up (#81). The form and its answers are `SubscribeForm`
  * (#145), an island; the rest is not, the motion is CSS only. Styles:
@@ -38,6 +39,8 @@ export interface FooterProps {
   art: string;
   /** The bar's short lines, first one at the start: "Breaker Delta is open source." */
   notes: readonly string[];
+  /** Links in the bar, after the notes: Privacy, Terms (board 48). */
+  barLinks?: readonly FooterLink[];
 }
 
 /**
@@ -155,6 +158,11 @@ export function Footer(props: FooterProps): VNode {
             <span key={n} class="Footer-note">
               {n}
             </span>
+          ))}
+          {(props.barLinks ?? []).map((l) => (
+            <a key={l.href} class="Footer-bar-link Footer-note" href={l.href}>
+              {l.label}
+            </a>
           ))}
         </div>
       </div>

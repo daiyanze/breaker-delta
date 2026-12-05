@@ -10,12 +10,28 @@
  * sign-in for `deskSignInPauseMinutes` (ADR 0011 gives the defaults, 5 and
  * 15; invariant 9 puts them in settings).
  *
+ * A source group's switch and minimum interval (#76) are the desk's columns
+ * of `source_groups` (ADR 0021, section 2): this changes them by UPDATE
+ * only, in the same batch as its audit row, and never adds a group; the
+ * sources step (`syncSources`, #325) adds rows. The next run's scan reads
+ * them (`scan.ts`).
+ *
+ * Topic corrections (#77: merge, split, rename, reassign) are
+ * `topic-corrections.ts`; each audits itself in the batch that makes it.
+ *
+ * The Verdicts tab (#80) is `desk-verdicts.ts`: every ruling adds a verdict
+ * row, never edits one (ADR 0013).
+ *
+ * Withdrawing and correcting a summary (#78) is `summary-corrections.ts`:
+ * each adds a `corrections` row, then purges the site's cached pages
+ * through `site` (the publish step's `SiteCache`; `NO_SITE` where none).
+ *
  * Each attempt is written before it is judged, in one statement that reads
  * only the rows before it (smaller `id`): SQLite and D1 run one statement
  * at a time, so attempts sent at once are judged one after another, and at
  * most `deskSignInTries` of them are evaluated per pause window.
  */
-import { type Db, deskAudit, drizzleOver } from "@bd/db";
+import { type Db, deskAudit, drizzleOver, sourceGroups } from "@bd/db";
 import type {
   Clock,
   Database,
@@ -23,8 +39,19 @@ import type {
   DeskEditor,
   DeskSignInAttempt,
   DeskSignInResult,
+  SiteCache,
+  SourceGroupChange,
+  SourceGroupResult,
 } from "@bd/ports";
+import { eq, sql } from "drizzle-orm";
+import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
+import { readDeskVerdicts, ruleDeskVerdict } from "./desk-verdicts.ts";
 import { peekSettings } from "./settings.ts";
+import { createSummaryCorrections } from "./summary-corrections.ts";
+import { createTopicCorrections } from "./topic-corrections.ts";
+
+/** No site bound (tests, previews): nothing is cached, so nothing is dropped. */
+const NO_SITE: SiteCache = { purge: async () => ({ purged: 0 }) };
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -85,7 +112,11 @@ WHERE method = 'password' AND action = 'sign_in_failed' AND at > ?1 - ?2
 const PAUSED_UNTIL = `SELECT MAX(json_extract(detail, '$.until')) AS until FROM desk_audit
 WHERE method = 'password' AND action = 'sign_in_paused' AND json_extract(detail, '$.until') > ?1`;
 
-export function createDeskActions(database: Database, clock: Clock): DeskActions {
+export function createDeskActions(
+  database: Database,
+  clock: Clock,
+  site: SiteCache = NO_SITE,
+): DeskActions {
   const db = drizzleOver(database);
   return {
     async signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
@@ -125,5 +156,50 @@ export function createDeskActions(database: Database, clock: Clock): DeskActions
       const row = await database.first<{ until: number | null }>(PAUSED_UNTIL, clock.now());
       return row?.until === null || row?.until === undefined ? null : Number(row.until);
     },
+    async setSourceGroup(
+      editor: DeskEditor,
+      change: SourceGroupChange,
+    ): Promise<SourceGroupResult> {
+      const set: { enabled?: boolean; minIntervalMinutes?: number } = {};
+      if (change.enabled !== undefined) {
+        if (typeof change.enabled !== "boolean") return { kind: "invalid" };
+        set.enabled = change.enabled;
+      }
+      if (change.minIntervalMinutes !== undefined) {
+        const minutes = change.minIntervalMinutes;
+        if (!Number.isSafeInteger(minutes) || minutes < 0) return { kind: "invalid" };
+        set.minIntervalMinutes = minutes;
+      }
+      if (Object.keys(set).length === 0 || typeof change.groupId !== "string") {
+        return { kind: "invalid" };
+      }
+      const where = eq(sourceGroups.id, change.groupId);
+      const detail = JSON.stringify({ groupId: change.groupId, ...set });
+      // One transaction: the change and its audit row are written together,
+      // and the audit row only when the group exists (it reads the same row).
+      await db.batch([
+        db.update(sourceGroups).set(set).where(where),
+        db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)
+          SELECT ${editor.id}, ${editor.method}, 'source_group', ${detail}, ${clock.now()}
+          FROM source_groups WHERE id = ${change.groupId}`),
+      ]);
+      const row = await db
+        .select({
+          enabled: sourceGroups.enabled,
+          minIntervalMinutes: sourceGroups.minIntervalMinutes,
+        })
+        .from(sourceGroups)
+        .where(where)
+        .get();
+      if (!row) return { kind: "unknown" };
+      return { kind: "ok", enabled: row.enabled, minIntervalMinutes: row.minIntervalMinutes };
+    },
+    settings: () => readDeskSettings(db),
+    changeSettings: (editor, patch, version) =>
+      changeDeskSettings(db, clock.now(), editor, patch, version),
+    ...createTopicCorrections(db, clock),
+    verdicts: () => readDeskVerdicts(db),
+    ruleVerdict: (editor, ruling) => ruleDeskVerdict(db, clock.now(), editor, ruling),
+    ...createSummaryCorrections(db, clock, site),
   };
 }

@@ -33,7 +33,7 @@ import {
   type SearchSourceRow,
   type SearchWaveRow,
 } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { SEARCH_ECHOES_FIRST } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
@@ -359,7 +359,6 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
   const meta = await ctx.queries.siteMeta();
   const edition = await ctx.queries.edition();
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
   const query = ctx.url.searchParams.get("q") ?? "";
   const only = sectionOf(ctx.url);
   const c: RowContext = {
@@ -374,12 +373,20 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
       ? null
       : await results(ctx.queries, query, only, meta, edition?.waveCount ?? 0, c);
   const name = t("search.name");
+  const title = [...(found === null ? [] : [found.title]), name, meta.siteName].join(" · ");
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description: t("meta.search", { site: meta.siteName }),
+    node: { "@type": "SearchResultsPage" },
+  });
   return {
     document: (
       <Document
         lang={ctx.lang}
-        title={[...(found === null ? [] : [found.title]), name, meta.siteName].join(" · ")}
+        skip={t("skip.main")}
+        title={title}
         head={languages.head}
+        data={languages.data}
       >
         {pageMasthead({
           lang: ctx.lang,
@@ -388,7 +395,7 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
           <SearchBox
             action={pathIn(SEARCH_PATH, ctx.lang, meta)}
             label={t("search.label")}

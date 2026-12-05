@@ -65,7 +65,7 @@ const LOCAL = "http://127.0.0.1:8788";
 
 /** A site with the desk set up by `vars`; `address` is the socket's, loopback by default. */
 function site(vars: DeskVars = {}) {
-  const s = createSite(() => null, null, { vars, actions: null });
+  const s = createSite(() => null, { desk: { vars, actions: null } });
   return (path: string, init: RequestInit = {}, address: string | null = "127.0.0.1") =>
     s.fetch(new Request(`${LOCAL}${path}`, init), { address });
 }

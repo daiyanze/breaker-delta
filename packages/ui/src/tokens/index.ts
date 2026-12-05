@@ -10,6 +10,7 @@
  */
 import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
 import {
+  ABOUT,
   BACK_ISSUES,
   CHANGE_ROW,
   CJK,
@@ -37,6 +38,7 @@ import {
   MASTHEAD,
   NEWSSTAND,
   NEWSSTAND_CAT,
+  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -48,7 +50,9 @@ import {
   STAMP,
   STUB,
   SUBSCRIBE,
+  SUBSCRIPTION_PREFS,
   SUMMARY,
+  TEXT_PAGE,
   TIDE,
   TOPIC,
 } from "./supplement.ts";
@@ -80,6 +84,7 @@ export {
   isCjk,
 } from "./fonts.ts";
 export {
+  ABOUT,
   BACK_ISSUES,
   CHANGE_ROW,
   CJK,
@@ -112,6 +117,7 @@ export {
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
+  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -126,7 +132,9 @@ export {
   STAMP,
   STUB,
   SUBSCRIBE,
+  SUBSCRIPTION_PREFS,
   SUMMARY,
+  TEXT_PAGE,
   TIDE,
   TOPIC,
   TWO_COLUMNS_FROM,
@@ -231,6 +239,10 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(MAIL_ANSWER)) {
     out.push(decl(`mail-answer-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(SUBSCRIPTION_PREFS)) {
+    out.push(decl(`subscription-prefs-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(TEXT_PAGE)) out.push(decl(`text-page-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SOURCE_TILE)) {
     out.push(decl(`source-tile-${kebab(name)}`, v));
   }
@@ -271,6 +283,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(NEWSSTAND_CAT)) {
     if (typeof v === "string") out.push(decl(`newsstand-cat-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(NOT_FOUND)) out.push(decl(`not-found-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(BACK_ISSUES)) {
     out.push(decl(`back-issues-${kebab(name)}`, v));
   }
@@ -278,6 +291,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(DESK_SIGN_IN)) {
     out.push(decl(`desk-sign-in-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(ABOUT)) out.push(decl(`about-${kebab(name)}`, v));
   return out.join("");
 }
 

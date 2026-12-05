@@ -1,0 +1,118 @@
+/*
+ * Not found (#138, board 21): the sentence, the line under it and the two
+ * ways out in one column, the lifebuoy beside them on desktop, level with
+ * them, and under them on phones. The heading is the `EmptyState` README's:
+ * `section` type, italic, 32px on phones; the text `body` in `ink-2`. Space
+ * above and below is the band's. The markup is `NotFound.tsx`.
+ */
+@layer patterns {
+  .NotFound {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-6) var(--space-8);
+    padding-block: var(--space-7);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--not-found-art));
+      padding-block: var(--space-8);
+    }
+  }
+
+  .NotFound-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  .NotFound-title {
+    max-width: 100%;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--phone-section-size);
+    font-style: var(--type-section-style);
+    font-weight: var(--type-section-weight);
+    line-height: var(--type-section-line);
+    letter-spacing: var(--type-section-tracking);
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-section-size);
+    }
+
+    /* Han and kana have no italic: the CJK weight in its place and no tracking. */
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+      line-height: var(--cjk-title-line);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .NotFound-text {
+    max-width: min(100%, var(--empty-state-measure));
+    margin: 0;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  .NotFound-ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .NotFound-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    overflow-wrap: anywhere;
+  }
+
+  .NotFound-art {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: var(--not-found-art);
+    block-size: auto;
+    overflow: hidden;
+  }
+
+  .NotFound-ink,
+  .NotFound-white,
+  .NotFound-red,
+  .NotFound-foam {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .NotFound-ink {
+    stroke: var(--ink);
+  }
+
+  .NotFound-white {
+    stroke: var(--paper);
+  }
+
+  .NotFound-red {
+    stroke: var(--red);
+    stroke-linecap: butt;
+  }
+
+  .NotFound-sky {
+    fill: var(--sky);
+  }
+
+  .NotFound-blue {
+    fill: var(--blue);
+  }
+
+  .NotFound-foam {
+    stroke: var(--sky);
+  }
+}

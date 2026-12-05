@@ -29,6 +29,18 @@
     { "type": "Text", "globs": ["**/*.svg"], "fallthrough": true }
   ],
 
+  // React Email (#273) imports Prettier only to pretty-print, which the
+  // emails never do: a stub keeps it out of the bundle (src/cloudflare/no-prettier.ts).
+  // Its edge build calls only React's stream renderer; React's own
+  // `server.edge` entry also loads the legacy string renderer (about 47 kB
+  // compressed), so the alias points at the stream renderer's file alone.
+  "alias": {
+    "react-dom/server.edge": "../../packages/mail/node_modules/react-dom/cjs/react-dom-server.edge.production.js",
+    "react-dom/server": "../../packages/mail/node_modules/react-dom/cjs/react-dom-server.edge.production.js",
+    "prettier/standalone": "./src/cloudflare/no-prettier.ts",
+    "prettier/plugins/html": "./src/cloudflare/no-prettier.ts"
+  },
+
   // The publish step's cache purge (#35): RPC to a named entrypoint of
   // bd-web, so the site's public URL has no purge route. Previews do not bind
   // it (no preview of bd-web to point at).

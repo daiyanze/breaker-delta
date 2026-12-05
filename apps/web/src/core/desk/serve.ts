@@ -13,7 +13,7 @@
  * cookie is `SameSite=Strict` and bound to the real host.
  */
 import type { Language } from "@bd/contracts";
-import type { DeskActions } from "@bd/ports";
+import type { DeskActions, DeskEditor } from "@bd/ports";
 import { renderDocument } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import {
@@ -25,6 +25,20 @@ import {
   deskRefusedPage,
   deskSignInPage,
 } from "../pages/desk.tsx";
+import {
+  DESK_SETTINGS_PATH,
+  deskSettingsPage,
+  NOT_JSON,
+  readSettingsForm,
+  SETTINGS_VERSION_FIELD,
+  type SettingsNotice,
+} from "../pages/desk-settings.tsx";
+import {
+  DESK_VERDICTS_PATH,
+  deskVerdictsPage,
+  VERDICT_FIELDS,
+  type VerdictsNotice,
+} from "../pages/desk-verdicts.tsx";
 import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
 import { deskLanguage, deskLanguageOf, languageCookie } from "./language.ts";
@@ -128,6 +142,114 @@ async function signIn(
 }
 
 /**
+ * The Settings tab (#75): GET shows the form and the history; POST sends the
+ * change to the pipeline, then goes back to the tab (303) when it was
+ * stored, or shows the form again with the submitted values and the
+ * reasons when it was refused (422), or with the values now when another
+ * editor saved since the form was rendered (409).
+ */
+async function serveSettings(
+  request: Request,
+  url: URL,
+  lang: Language,
+  editor: DeskEditor,
+  actions: DeskActions | null,
+): Promise<Response> {
+  if (actions === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
+  if (request.method === "GET" || request.method === "HEAD") {
+    const done = url.searchParams.get("done");
+    const notice: SettingsNotice = done === "saved" || done === "unchanged" ? done : null;
+    return page(deskSettingsPage(lang, { view: await actions.settings(), notice }), 200);
+  }
+  if (request.method !== "POST") {
+    return new Response("method not allowed", {
+      status: 405,
+      headers: { allow: "GET, POST", ...PRIVATE },
+    });
+  }
+  const view = await actions.settings();
+  const form = await request.formData().catch(() => new FormData());
+  const { patch, submitted, notJson } = readSettingsForm(form, view.current);
+  // The version the form was rendered from: a change saved by another editor
+  // since then is a conflict, never overwritten by this form's older values.
+  // A post without one is treated as made against nothing current.
+  const version = form.get(SETTINGS_VERSION_FIELD);
+  const result = await actions.changeSettings(
+    editor,
+    patch,
+    typeof version === "string" ? version : "",
+  );
+  if (result.kind === "saved" || result.kind === "unchanged") {
+    return seeOther(`${DESK_SETTINGS_PATH}?done=${result.kind}`);
+  }
+  if (result.kind === "conflict") {
+    const now = await actions.settings();
+    return page(deskSettingsPage(lang, { view: now, notice: "conflict" }), 409);
+  }
+  const issues = result.issues.map((issue) =>
+    notJson.includes(issue.key) ? { ...issue, code: NOT_JSON } : issue,
+  );
+  return page(deskSettingsPage(lang, { view, notice: "invalid", submitted, issues }), 422);
+}
+
+/**
+ * The Verdicts tab (#80): GET shows the verdicts waiting for the desk and
+ * the confirmed ones; POST sends one ruling to the pipeline, then goes back
+ * to the tab (303) when it was stored, or shows the tab again with the
+ * reason it was refused beside the form, and what was typed into it: 422 for
+ * a ruling with no reason or an unknown outcome, 404 for a verdict that is
+ * not there, 409 when it was ruled on since the page was rendered.
+ */
+async function serveVerdicts(
+  request: Request,
+  url: URL,
+  lang: Language,
+  editor: DeskEditor,
+  actions: DeskActions | null,
+): Promise<Response> {
+  if (actions === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
+  if (request.method === "GET" || request.method === "HEAD") {
+    const done = url.searchParams.get("done");
+    const notice: VerdictsNotice = done === "confirmed" || done === "ruled" ? { kind: done } : null;
+    return page(deskVerdictsPage(lang, { view: await actions.verdicts(), notice }), 200);
+  }
+  if (request.method !== "POST") {
+    return new Response("method not allowed", {
+      status: 405,
+      headers: { allow: "GET, POST", ...PRIVATE },
+    });
+  }
+  const form = await request.formData().catch(() => new FormData());
+  const text = (name: string) => {
+    const value = form.get(name);
+    return typeof value === "string" ? value : "";
+  };
+  const verdictId = text(VERDICT_FIELDS.verdict);
+  const outcome = text(VERDICT_FIELDS.outcome);
+  const reason = text(VERDICT_FIELDS.reason);
+  const reasonLang = text(VERDICT_FIELDS.lang);
+  const confirm = text(VERDICT_FIELDS.action) === "confirm";
+  const result = await actions.ruleVerdict(
+    editor,
+    confirm
+      ? { kind: "confirm", verdictId }
+      : { kind: "rule", verdictId, outcome, reason, lang: reasonLang },
+  );
+  if (result.kind === "ok") {
+    return seeOther(`${DESK_VERDICTS_PATH}?done=${confirm ? "confirmed" : "ruled"}`);
+  }
+  const status = { "no-reason": 422, invalid: 422, unknown: 404, stale: 409 }[result.kind];
+  const notice: VerdictsNotice = {
+    kind: result.kind,
+    verdictId,
+    outcome,
+    reason,
+    lang: reasonLang,
+  };
+  return page(deskVerdictsPage(lang, { view: await actions.verdicts(), notice }), status);
+}
+
+/**
  * `timeZone` is the site's (`SiteMeta.timeZone`), asked only when the page
  * says the time sign-in opens again; UTC without one.
  */
@@ -196,6 +318,12 @@ export async function serveDesk(
       "/",
       editor.method === "password" ? { "set-cookie": sessionCookie("", request, url, 0) } : {},
     );
+  }
+  if (url.pathname === DESK_SETTINGS_PATH) {
+    return serveSettings(request, url, lang, editor, options.actions);
+  }
+  if (url.pathname === DESK_VERDICTS_PATH) {
+    return serveVerdicts(request, url, lang, editor, options.actions);
   }
   if (url.pathname === DESK_PATH || url.pathname === `${DESK_PATH}/`) {
     if (!reading)

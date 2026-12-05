@@ -42,7 +42,7 @@ export async function topic(ctx: QueryContext, slug: string): Promise<TopicLooku
 /** The topics merged into `id`, directly or through another, with their edits' echoes. */
 async function mergesInto(ctx: QueryContext, board: string, id: string) {
   const ids = [...(await survivors(ctx))].filter(([, end]) => end === id).map(([from]) => from);
-  if (ids.length === 0) return { merged: [], slugOf: new Map<string, string>() };
+  if (ids.length === 0) return { ids, merged: [], slugOf: new Map<string, string>() };
   const rows = await ctx.db
     .select({
       id: topics.id,
@@ -81,13 +81,13 @@ async function mergesInto(ctx: QueryContext, board: string, id: string) {
       },
     ];
   });
-  return { merged, slugOf };
+  return { ids, merged, slugOf };
 }
 
 async function page(ctx: QueryContext, board: string, wave: Wave): Promise<TopicPage> {
   const { timeZone, runIntervalMinutes, relatedWaves } = await ctx.settings();
   const time = (ms: number) => instant(ms, timeZone);
-  const { merged, slugOf } = await mergesInto(ctx, board, wave.id);
+  const { ids: mergedIds, merged, slugOf } = await mergesInto(ctx, board, wave.id);
 
   const { rows } = await echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`);
   const items = await echoItems(ctx, board, rows.reverse());
@@ -132,7 +132,10 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
   if (last !== undefined && peak.at !== slotStart(last.slot)) {
     moments.push({ at: peak.at, kind: "peak" });
   }
-  const [test] = await testsAt(ctx, board, { topicIds: [wave.id] });
+  // A merge keeps the earlier prediction (#77, owner's rule of 2026-11-20):
+  // the earliest registered among this topic's and those merged into it.
+  // Predictions are never edited (invariant 5), so none is moved.
+  const [test] = await testsAt(ctx, board, { topicIds: [wave.id, ...mergedIds] });
   const up = await wavesAt(ctx, board, "up");
   // Merged since the run: its slug now leads to another page, maybe this one.
   const away = await survivors(ctx);

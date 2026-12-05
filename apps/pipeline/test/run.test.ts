@@ -12,7 +12,7 @@ import type { Step } from "../src/core/runner.ts";
 import { changeSettings } from "../src/core/settings.ts";
 import { buildSteps, STEP_NAMES } from "../src/core/steps.ts";
 import type { Adapter } from "../src/sources/adapter.ts";
-import type { LaunchGroup } from "../src/sources/launch-groups.ts";
+import type { ListedGroup } from "../src/sources/launch-groups.ts";
 import { d1Limited, memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const HOUR = 3_600_000;
@@ -20,10 +20,12 @@ const NEXT = "20261119T0600";
 
 /** Test groups: one JSON URL each, `{ items: [{ url, title }] }`. */
 const GROUP_IDS = ["alpha", "beta", "gamma", "delta"];
-const GROUPS: LaunchGroup[] = GROUP_IDS.map((id) => ({
+const GROUPS: ListedGroup[] = GROUP_IDS.map((id) => ({
   id,
   name: id,
   tier: "first_hand",
+  category: "press",
+  description: { en: id, zh: id, ja: id },
   countsAsOne: false,
   minIntervalMinutes: 0,
   probeUrl: `https://${id}.example.com/feed`,
@@ -134,7 +136,7 @@ function setup() {
 type StepRow = { step: string; status: string };
 
 describe("the wired run", () => {
-  test("runs every step in order: scan to retention, enrich between select and summarize", () => {
+  test("runs every step in order: sources to retention, enrich between select and summarize", () => {
     const names = buildSteps({
       blobs: memoryBlobs().blobs,
       fetch: fetch,
@@ -145,16 +147,19 @@ describe("the wired run", () => {
     }).map((s) => s.name);
     expect(names).toEqual([...STEP_NAMES]);
     expect(names).toEqual([
+      "sources",
       "scan",
       "ingest",
       "assign",
       "compute",
+      "publish-board",
       "changes",
       "select",
       "enrich",
       "summarize",
       "validate",
       "commit",
+      "review",
       "publish",
       "retention",
     ]);
@@ -174,7 +179,11 @@ describe("the wired run", () => {
     expect(t.output<{ published: string[] }>(SLOT, "commit").published).toEqual([
       point?.topic_id ?? "",
     ]);
-    expect(t.purges).toEqual([{ slot: SLOT, topicIds: [point?.topic_id ?? ""] }]);
+    // After compute (the wave formed) and after commit (its summary, #70).
+    expect(t.purges).toEqual([
+      { slot: SLOT, topicIds: [point?.topic_id ?? ""] },
+      { slot: SLOT, topicIds: [point?.topic_id ?? ""] },
+    ]);
   });
 });
 
@@ -207,7 +216,11 @@ describe("a model failure (acceptance 1)", () => {
     expect(t.output(SLOT, "commit")).toEqual({ published: [], formed: [], discarded: [] });
     expect(t.q("SELECT COUNT(*) AS n FROM summaries")).toEqual([{ n: 0 }]);
     expect(t.q("SELECT COUNT(*) AS n FROM predictions")).toEqual([{ n: 0 }]);
-    expect(t.purges).toEqual([{ slot: SLOT, topicIds: [] }]);
+    // The board was purged after compute (#70); commit changed no topic.
+    expect(t.purges).toEqual([
+      { slot: SLOT, topicIds: [topicId] },
+      { slot: SLOT, topicIds: [] },
+    ]);
 
     // Next run, model back: the wave is still due and gets its first summary.
     t.model.summarizeDown = false;
@@ -271,7 +284,7 @@ describe("a slot never runs twice (acceptance 2)", () => {
     const before = snapshot();
     expect(await t.tick()).toEqual({ slot: SLOT, started: false, reason: "slot already ran" });
     expect(t.fetches()).toBe(fetched);
-    expect(t.purges).toHaveLength(1);
+    expect(t.purges).toHaveLength(2);
     expect(t.model.summarizeCalls).toBe(1);
     expect(snapshot()).toBe(before);
   });
@@ -284,7 +297,7 @@ describe("a slot never runs twice (acceptance 2)", () => {
       status: "failed",
       reason: "step publish failed: Error: site unreachable",
     });
-    // Retention, after publish, did not run.
+    // Retention, after the publish steps, did not run.
     expect(t.q("SELECT step FROM run_steps WHERE slot = ? AND step = 'retention'", SLOT)).toEqual(
       [],
     );
@@ -292,7 +305,8 @@ describe("a slot never runs twice (acceptance 2)", () => {
     const fetched = t.fetches();
     expect(await t.tick()).toEqual({ slot: SLOT, started: false, reason: "slot already ran" });
     expect(t.fetches()).toBe(fetched);
-    expect(t.purges).toHaveLength(1);
+    // publish-board's purge failed and the run went on; publish's failed the run.
+    expect(t.purges).toHaveLength(2);
   });
 
   test("a run that stopped halfway resumes after its last finished step", async () => {
