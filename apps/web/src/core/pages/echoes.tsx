@@ -35,7 +35,7 @@ import {
   type SourceGroup,
 } from "@bd/contracts";
 import { type ClassifiedEcho, Classifieds, kindOf, PageHero, WaveEchoes } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { ECHOES_SHOWN } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
@@ -201,7 +201,13 @@ export async function echoesPage(ctx: RouteContext): Promise<{ document: VNode }
   });
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
+      <Document
+        lang={ctx.lang}
+        skip={t("skip.main")}
+        title={title}
+        head={languages.head}
+        data={languages.data}
+      >
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
@@ -209,7 +215,9 @@ export async function echoesPage(ctx: RouteContext): Promise<{ document: VNode }
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">{lists(echoes, sources.groups, ctx, meta, t)}</main>
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
+          {lists(echoes, sources.groups, ctx, meta, t)}
+        </main>
         {siteFooter(ctx, meta)}
       </Document>
     ),

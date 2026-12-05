@@ -33,6 +33,7 @@ export const en = {
   "failed.classifieds.title": "The echoes did not load.",
   "failed.classifieds.text":
     "The latest echoes could not be read. The waves above are complete. Load the page again to see the echoes.",
+  "skip.main": "Skip to content",
   "notFound.page": "Not found",
   "notFound.title": "This wave never formed.",
   "notFound.text":

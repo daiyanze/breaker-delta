@@ -33,7 +33,7 @@ import {
   type SearchSourceRow,
   type SearchWaveRow,
 } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { SEARCH_ECHOES_FIRST } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
@@ -381,7 +381,13 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
   });
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
+      <Document
+        lang={ctx.lang}
+        skip={t("skip.main")}
+        title={title}
+        head={languages.head}
+        data={languages.data}
+      >
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
@@ -389,7 +395,7 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
           <SearchBox
             action={pathIn(SEARCH_PATH, ctx.lang, meta)}
             label={t("search.label")}

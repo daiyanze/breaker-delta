@@ -39,7 +39,7 @@ import {
   type SourceListRow,
   SourceMembers,
 } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
@@ -148,7 +148,13 @@ function shell(
     node: { "@type": "CollectionPage" },
   });
   return (
-    <Document lang={ctx.lang} title={full} head={languages.head} data={languages.data}>
+    <Document
+      lang={ctx.lang}
+      skip={translator(ctx.lang)("skip.main")}
+      title={full}
+      head={languages.head}
+      data={languages.data}
+    >
       {pageMasthead({
         lang: ctx.lang,
         site: meta,
@@ -156,7 +162,9 @@ function shell(
         name: meta.siteName,
         strip: pageStrip(ctx, meta, edition, languages.menu),
       })}
-      <main class="page">{main}</main>
+      <main class="page" id={MAIN_ID} tabIndex={-1}>
+        {main}
+      </main>
       {siteFooter(ctx, meta)}
     </Document>
   );

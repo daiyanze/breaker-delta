@@ -12,6 +12,7 @@ export {
   type JsonLd,
   type JsonValue,
   jsonLd,
+  MAIN_ID,
   renderDocument,
 } from "./Document.tsx";
 export { ISLAND_TAG, type Island, island, type Jsonable } from "./island.ts";

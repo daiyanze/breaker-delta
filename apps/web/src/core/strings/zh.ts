@@ -22,6 +22,7 @@ export const zh: Table = {
     "读不到我们过去的判断对不对。上面的浪是完整的。重新加载页面即可看到战绩。",
   "failed.classifieds.title": "回声没有载入。",
   "failed.classifieds.text": "最新回声读取失败。上面的浪内容完整。重新载入页面即可看到回声。",
+  "skip.main": "跳到正文",
   "notFound.page": "找不到页面",
   "notFound.title": "这个浪没有形成。",
   "notFound.text": "这个地址没有页面。它可能是一条始终没有第二个来源的回声，也可能是链接写错了。",

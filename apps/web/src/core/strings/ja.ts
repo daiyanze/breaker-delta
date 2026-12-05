@@ -28,6 +28,7 @@ export const ja: Table = {
   "failed.classifieds.title": "エコーを読み込めませんでした。",
   "failed.classifieds.text":
     "最新のエコーを読めませんでした。上の波は欠けていません。ページを読み込み直すとエコーが出ます。",
+  "skip.main": "本文へスキップ",
   "notFound.page": "見つかりません",
   "notFound.title": "この波は生まれませんでした。",
   "notFound.text":

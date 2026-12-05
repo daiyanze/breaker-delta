@@ -62,7 +62,7 @@ describe("the topic page, issue 125", () => {
       "<title>Chipmaker board rules out bringing back its founder CEO · Breaker Delta</title>",
     );
     expect(m).toStartWith(
-      '<main class="page"><section class="TopicHeader" aria-labelledby="topic-title">',
+      '<main class="page" id="main" tabindex="-1"><section class="TopicHeader" aria-labelledby="topic-title">',
     );
     expect(m).toContain('</ul></section><section class="WaveLife" aria-labelledby="topic-life">');
     expect(m).toContain(

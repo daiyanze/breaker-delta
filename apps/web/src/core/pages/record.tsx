@@ -12,7 +12,7 @@
  */
 import type { Edition, Language, SiteMeta, TrackRecord } from "@bd/contracts";
 import { RecordHero, type RecordHeroProps, VerdictSteps, WaveField } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -160,7 +160,13 @@ export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }
   });
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
+      <Document
+        lang={ctx.lang}
+        skip={t("skip.main")}
+        title={title}
+        head={languages.head}
+        data={languages.data}
+      >
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
@@ -168,7 +174,9 @@ export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">{overview(record, edition, meta, ctx.lang, t)}</main>
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
+          {overview(record, edition, meta, ctx.lang, t)}
+        </main>
         {siteFooter(ctx, meta)}
       </Document>
     ),
