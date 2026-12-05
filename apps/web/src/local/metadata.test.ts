@@ -16,7 +16,9 @@ const VALUES: Record<string, string> = { slug: SLUG, slot: "20261119T0500", grou
 const LANGS = ["en", "zh", "ja"] as const;
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
 
-const withCards = createSite(() => createFixtureReadQueries("busy"), { card: async () => PNG });
+const withCards = createSite(() => createFixtureReadQueries("busy"), {
+  cards: { card: async () => PNG },
+});
 const bare = createSite(() => createFixtureReadQueries("busy"));
 
 async function page(path: string, site = withCards) {

@@ -13,7 +13,15 @@ const queries = createFixtureReadQueries("busy");
 
 function ctx(lang: Language = "en", path = "/confirm?token=t"): RouteContext {
   const url = new URL(`http://x${lang === "en" ? "" : `/${lang}`}${path}`);
-  return { request: new Request(url), url, params: {}, lang, queries, cards: false };
+  return {
+    request: new Request(url),
+    url,
+    params: {},
+    lang,
+    queries,
+    cards: false,
+    fixtures: false,
+  };
 }
 
 async function html(page: Promise<Parameters<typeof respond>[0]>) {

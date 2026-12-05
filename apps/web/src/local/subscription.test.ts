@@ -13,7 +13,15 @@ const queries = createFixtureReadQueries("busy");
 
 function ctx(lang: Language = "en"): RouteContext {
   const url = new URL(`http://x${lang === "en" ? "" : `/${lang}`}/subscription/weekly?token=t`);
-  return { request: new Request(url), url, params: {}, lang, queries, cards: false };
+  return {
+    request: new Request(url),
+    url,
+    params: {},
+    lang,
+    queries,
+    cards: false,
+    fixtures: false,
+  };
 }
 
 const WEEKLY: Preferences = {

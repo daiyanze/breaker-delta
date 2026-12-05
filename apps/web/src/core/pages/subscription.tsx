@@ -69,13 +69,22 @@ export async function subscriptionPage(
   const meta = await ctx.queries.siteMeta();
   const edition = await ctx.queries.edition();
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
   const fields = { token: prefs.token };
   const time = { time: prefs.time };
   const title = t("prefs.title");
+  // The site's own description: this page is one reader's, so its tags name no address or schedule.
+  const languages = pageLanguages(ctx, meta, {
+    title: `${title} · ${meta.siteName}`,
+    description: t("meta.front"),
+  });
   return {
     document: (
-      <Document lang={ctx.lang} title={`${title} · ${meta.siteName}`} head={languages.head}>
+      <Document
+        lang={ctx.lang}
+        title={`${title} · ${meta.siteName}`}
+        head={languages.head}
+        data={languages.data}
+      >
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
