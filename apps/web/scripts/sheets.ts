@@ -211,3 +211,16 @@ export function inputsOf(tree: string): string {
     .filter((line) => line !== "" && isInput(line.slice(line.indexOf("\t") + 1)))
     .join("\n");
 }
+
+/**
+ * A stylesheet whose `@font-face` rules all swap their face in when its file
+ * comes (`font-display: swap`). The site's are `optional`: a face whose file
+ * comes after a short wait is not used on that page. Under the screenshot run
+ * every file is fetched again through Playwright, cache off, so that wait was
+ * a race, and the same page gave pictures with and without a Noto slice
+ * (#354). A picture shows the page with its fonts, which the run waits for;
+ * whether a font came in time is not part of the design.
+ */
+export function fontsSwap(css: string): string {
+  return css.replace(/font-display\s*:\s*[a-z-]+/gi, "font-display:swap");
+}

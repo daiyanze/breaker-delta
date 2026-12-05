@@ -33,6 +33,7 @@ import { type Browser, type CDPSession, chromium, type Page } from "playwright-c
 import {
   BASE_LANGUAGE,
   type Difference,
+  fontsSwap,
   judge,
   LANGUAGE_DEPENDENT,
   markChanges,
@@ -143,10 +144,10 @@ interface Worker {
   reader: Page;
   /** The document `page` gets for `SHEET_PATH`. */
   html: string;
-  /** Sites whose fonts are in the browser's cache. */
-  warm: Set<string>;
 }
 const SHEET_PATH = "/__sheet";
+/** Each side's stylesheets, by URL, as the sheets get them (`fontsSwap`). */
+const stylesheets = new Map<string, string>();
 
 async function launch(): Promise<Browser> {
   try {
@@ -168,11 +169,40 @@ async function startWorker(browser: Browser): Promise<Worker> {
   const cdp = await context.newCDPSession(page);
   await cdp.send("DOM.enable");
   await cdp.send("CSS.enable");
-  const worker: Worker = { page, cdp, reader, html: "", warm: new Set() };
+  const worker: Worker = { page, cdp, reader, html: "" };
   await page.route(`**${SHEET_PATH}`, (route) =>
     route.fulfill({ contentType: "text/html; charset=utf-8", body: worker.html }),
   );
   return worker;
+}
+
+/**
+ * A page's head with each linked stylesheet put in its place as a `<style>`,
+ * its faces made to swap in (`fontsSwap`). The sheet is served by a route,
+ * and a route turns the browser's cache off and sends every request through
+ * this process, so a font is never sure to be in time for the site's
+ * `font-display: optional`: a slice that came late was not used, and the
+ * same page gave pictures with and without it (#354). The pictures show the
+ * page with its fonts, so each face swaps in when its file comes, and `open`
+ * and `capture` wait for it. (`block` is no better: a slice that came in its
+ * block period could leave its text undrawn in a picture.)
+ */
+async function withStyles(side: Side, head: string): Promise<string> {
+  const links = [...head.matchAll(/<link rel="stylesheet" href="([^"]+)"\s*\/?>/g)];
+  if (links.length === 0) throw new Error("no stylesheet in the page's head");
+  let out = head;
+  for (const [tag, href] of links) {
+    const url = new URL(href as string, side.url).href;
+    let css = stylesheets.get(url);
+    if (css === undefined) {
+      const answer = await fetch(url);
+      if (!answer.ok) throw new Error(`no stylesheet: ${url} (${answer.status})`);
+      css = fontsSwap(await answer.text());
+      stylesheets.set(url, css);
+    }
+    out = out.replace(tag, () => `<style>${css}</style>`);
+  }
+  return out;
 }
 
 /** A state's own page: its document up to `<body>`, and what is in it. */
@@ -188,26 +218,23 @@ async function statePage(side: Side, s: Sheet, state: string) {
 
 /**
  * Load a sheet: every state's page body, one under the other, in the first's
- * document. The fonts (`font-display: optional`) are loaded once before, so
- * they come from the cache. Then wait for what the pictures depend on, each
- * by name: images, fonts and islands.
+ * document. Every face swaps in when its file comes (`fontsSwap`), so a face
+ * the page uses is in the picture however long it took. Then wait for what
+ * the pictures depend on, each by name: images, fonts and islands.
  */
 async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly string[]) {
   const { page } = worker;
   const pages = await Promise.all(states.map((state) => statePage(side, sheet, state)));
   const cells = pages.map(({ body }) => `<div data-sheet-cell>${body}</div>`);
-  worker.html = `${pages[0]?.head}<body>${cells.join("")}</body></html>`;
+  const head = await withStyles(side, pages[0]?.head ?? "");
+  worker.html = `${head}<body>${cells.join("")}</body></html>`;
   await page.setViewportSize({ width: WIDTHS[sheet.width], height: 1200 });
   const go = () => page.goto(`${side.url}${SHEET_PATH}`, { waitUntil: "load" });
   await go();
-  if (!worker.warm.has(side.url)) {
-    await page.evaluate(() => Promise.all([...document.fonts].map((face) => face.load())));
-    await go();
-    worker.warm.add(side.url);
-  }
   // Both families must be declared (`fonts.check` alone is true for a family
-  // no `@font-face` declares), and no face the page asked for may still be
-  // loading or have failed. A face the page does not use stays unloaded.
+  // no `@font-face` declares), every face must swap in when it comes, and no face
+  // the page asked for may still be loading or have failed. A face the page
+  // does not use stays unloaded.
   const problems = await page.evaluate(
     async ({ limit, room, focusable }) => {
       const frame = () => new Promise((done) => requestAnimationFrame(done));
@@ -236,7 +263,15 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
       }
       // `decode` fails for a broken image, which then is what the page shows.
       await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
-      await document.fonts.ready;
+      // A face starts loading when a layout first needs it, and `fonts.ready`
+      // does not wait for one no layout has asked for yet: lay out, then wait,
+      // until no face is loading.
+      const loading = () => [...document.fonts].some((f) => f.status === "loading");
+      const fontsEnd = performance.now() + limit;
+      do {
+        await frame();
+        await document.fonts.ready;
+      } while (loading() && performance.now() < fontsEnd);
       // Whole-pixel cells, as tall as all they draw, so each starts on a pixel.
       for (const cell of document.querySelectorAll<HTMLElement>("[data-sheet-cell]")) {
         const { top } = cell.getBoundingClientRect();
@@ -255,7 +290,10 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
       const bad = faces
         .filter((f) => f.status === "loading" || f.status === "error")
         .map((f) => `${f.family} ${f.style} (${f.status})`);
-      return [...late, ...missing.map((family) => `${family} (not declared)`), ...bad];
+      const early = faces
+        .filter((f) => f.display !== "swap")
+        .map((f) => `${f.family} ${f.style} (font-display: ${f.display})`);
+      return [...late, ...missing.map((family) => `${family} (not declared)`), ...bad, ...early];
     },
     { limit: HYDRATE_LIMIT, room: ROOM, focusable: FOCUSABLE },
   );
@@ -286,12 +324,22 @@ async function* capture(worker: Worker, side: Side, sheet: Sheet): AsyncGenerato
     );
     await force(around, { rest: [], hover: ["hover"], focus: ["focus-within"] }[pose]);
     // Animations are stopped first, at their end or, for one without an end,
-    // before it began.
-    const { cells, width, height } = await page.evaluate(() => {
+    // before it began. A pose can ask for a face no layout needed before (a
+    // bolder weight on hover): it is waited for as in `open`.
+    const { cells, width, height, loading } = await page.evaluate(async (limit) => {
       for (const a of document.getAnimations()) {
         if (a.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY) a.cancel();
         else a.finish();
       }
+      const pending = () =>
+        [...document.fonts]
+          .filter((f) => f.status === "loading")
+          .map((f) => `${f.family} ${f.style} ${f.weight}`);
+      const end = performance.now() + limit;
+      do {
+        await new Promise((done) => requestAnimationFrame(done));
+        await document.fonts.ready;
+      } while (pending().length > 0 && performance.now() < end);
       const cells = [...document.querySelectorAll("[data-sheet-cell]")].map((cell) => {
         const at = cell.getBoundingClientRect();
         const box = (cell.querySelector("[data-shot]") as Element).getBoundingClientRect();
@@ -303,9 +351,12 @@ async function* capture(worker: Worker, side: Side, sheet: Sheet): AsyncGenerato
         };
       });
       const { scrollWidth: width, scrollHeight: height } = document.documentElement;
-      return { cells, width, height };
-    });
+      return { cells, width, height, loading: pending() };
+    }, HYDRATE_LIMIT);
     if (cells.length !== states.length) throw new Error(`${sheetKey(sheet)}: a state is missing`);
+    if (loading.length > 0) {
+      throw new Error(`not ready: ${sheetKey(sheet)}.${pose}: ${loading.join(", ")} (loading)`);
+    }
     const strips: string[] = [];
     for (let y = 0; y < height; y += STRIP) {
       const { data } = await cdp.send("Page.captureScreenshot", {
