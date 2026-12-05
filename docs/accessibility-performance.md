@@ -24,16 +24,16 @@ All on the local site over the fixtures, in headless Chromium (the browser
 
 | Area | What was checked | Result |
 | --- | --- | --- |
-| Keyboard | Tab from the top reaches every visible focusable element, and each looks different while it has keyboard focus (pictures with and without focus compared), light and dark, 1280 px: 596 elements | Pass |
-| Keyboard | Tab order on the front page: language menu, theme switch, search, wordmark, sections, then the stories | Pass. No skip link: ticketed as #377 (keyboard). Bypass Blocks (2.4.1) is met by the landmarks below |
+| Keyboard | Tab from the top reaches every visible focusable element, and each looks different while it has keyboard focus (pictures with and without focus compared), 1280 px: 298 elements, each pictured in light and dark | Pass |
+| Keyboard | Tab order on the front page: language menu, theme switch, search, wordmark, sections, then the stories (checked by hand; no committed test) | Pass. No skip link: ticketed as #377 (keyboard). Bypass Blocks (2.4.1) is met by the landmarks below |
 | Keyboard | Names: every link, button and form field has one; no image without `alt`; no duplicate `id` | Pass |
 | Contrast | Every visible text against what is behind it, WCAG 2.2 AA (4.5:1, 3:1 for large text), light and dark, 1280 and 320 px: 12,213 texts | Pass |
 | Mobile | A device-width viewport that allows zoom; no page wider than a 320 or 375 px screen | Pass |
-| Mobile | Targets under 24 by 24 px (2.5.8): the language links and one footer link on the topic page are smaller, with enough space around them for the spacing exception | Pass |
+| Mobile | Targets under 24 by 24 px (2.5.8): the language links and one footer link on the topic page are smaller, with enough space around them for the spacing exception (checked by hand; no committed test) | Pass |
 | Mobile | The stylesheet has `prefers-reduced-motion` rules (present; what each one stops was not checked) | Pass |
 | Structure | `lang` on `<html>` matches the page language; one `<main>`; one `<h1>`; `<nav>` landmarks named in the page language, one "Main" shown at each width | Pass |
 | Load | English front page, empty cache: about 250 KiB (13 KiB HTML, 41 KiB CSS, 179 KiB fonts, 15 KiB JS, at gzip size where text) | Pass |
-| Load | Chinese and Japanese pages, empty cache: 1674 to 2082 KiB, almost all Noto font slices (36 on `/zh/`) | Over the 1600 KiB budget the audit uses: ticketed as #376 (load), since every fix changes the type of every Chinese and Japanese page |
+| Load | Chinese and Japanese pages, empty cache: 5 of the 18 weigh 1674 to 2082 KiB (`/zh/`, `/zh/changes`, `/zh/topic/<slug>`, `/ja/`, `/ja/topic/<slug>`), almost all Noto font slices (36 on `/zh/`); the other 13 weigh 787 to 1593 KiB | Those 5 are over the 1600 KiB budget the audit uses: ticketed as #376 (load), since every fix changes the type of every Chinese and Japanese page |
 | Load | The unknown path answers a plain-text 404 with no page around it | Not judged here; the 404 page is #138 |
 
 ## Not checked
