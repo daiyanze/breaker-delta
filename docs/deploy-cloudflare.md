@@ -1,0 +1,228 @@
+# Deploy to Cloudflare
+
+How to run your own Breaker Delta on your own Cloudflare account: the
+pipeline (`bd-pipeline`) and the site (`bd-web`) as two Workers, a D1
+database and an R2 bucket. Local mode needs none of this
+([local-mode.md](local-mode.md)); both modes run the same code (ADR 0018).
+
+Every command below runs from the root of your clone unless it says
+otherwise, and wrangler runs from the repository's own dependencies
+(`bun x --bun wrangler`), so its version is the one the project tests with.
+
+## Before you start
+
+- **A Cloudflare account on the Workers Paid plan.** The built pipeline is
+  over 3 MB compressed, the free plan's limit for a Worker, and a run uses
+  more CPU time than the free plan allows.
+- **R2 turned on.** In the dashboard, open R2 once and accept its plan (the
+  free allowance covers this project's use). Until then, creating a bucket
+  fails.
+- **A `workers.dev` subdomain.** In the dashboard, open Workers & Pages once
+  and pick one. Your Workers will answer at
+  `https://bd-web.<subdomain>.workers.dev` and
+  `https://bd-pipeline.<subdomain>.workers.dev`.
+- **git and [Bun](https://bun.sh).**
+
+## 1. Get the code
+
+```sh
+git clone https://github.com/daiyanze/breaker-delta.git
+cd breaker-delta
+bun install
+```
+
+Fork the repository first if you want to keep your own changes (step 3
+edits two files) and deploy from GitHub Actions later.
+
+## 2. Sign in
+
+```sh
+bun x --bun wrangler login
+bun x --bun wrangler whoami
+```
+
+`login` opens a browser. On a machine with no browser, make an API token
+instead (dashboard, My Profile, API Tokens, the "Edit Cloudflare Workers"
+template, plus D1 Edit) and set `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` in the shell that runs the commands below.
+`whoami` names the account the commands will act on; if you belong to
+several, set `CLOUDFLARE_ACCOUNT_ID` to the right one.
+
+## 3. Create the database and the bucket
+
+```sh
+bun x --bun wrangler d1 create bd-content
+bun x --bun wrangler r2 bucket create bd-blobs
+bun x --bun wrangler d1 list --json | bun scripts/use-database.ts
+```
+
+If `d1 create` asks whether to add the database to a configuration file,
+answer no: the last line does it.
+
+Both `wrangler.jsonc` files name the database by its ID, and the IDs
+checked in belong to this project's own account. `scripts/use-database.ts`
+reads your account's list of databases and writes the ID of `bd-content`
+into `apps/pipeline/wrangler.jsonc` and `apps/web/wrangler.jsonc`. It prints
+the ID it wrote. Commit the change in your fork.
+
+The names `bd-content` and `bd-blobs` are the ones the configurations use.
+To pick other names, change `database_name` and `bucket_name` in both files
+(and `bd-content` in the commands of this guide) before you run this step.
+
+## 4. Create the tables
+
+```sh
+(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)
+```
+
+This applies every file in `packages/db/migrations` to the new database.
+A migration cannot be undone; on a new database there is nothing to lose.
+
+## 5. Deploy the two Workers
+
+The two Workers bind each other: `bd-pipeline` calls `bd-web` to empty the
+site's cache after a run (`SITE`), and `bd-web` calls `bd-pipeline` for share
+cards and the desk (`CARDS`, `DESK`). Cloudflare refuses a binding to a
+Worker the account does not have yet, so the first deploy puts a stand-in
+`bd-web` in place first. It has no bindings and answers 503 until the real
+site replaces it a minute later.
+
+```sh
+bun x --bun wrangler deploy scripts/deploy/web-placeholder.js --name bd-web --compatibility-date 2026-11-01
+(cd apps/pipeline && bun x --bun wrangler deploy)
+(cd apps/web && bun x --bun wrangler deploy)
+```
+
+Run the first line from the repository root, where there is no
+`wrangler.jsonc`, so wrangler takes only the arguments given. It is needed
+once per account: after that both Workers exist and either can be deployed
+on its own. Deploy `bd-pipeline` before `bd-web` when a change touches
+both, as `deploy.yml` does.
+
+Each deploy prints the Worker's URL. `bd-pipeline` has a cron trigger every
+15 minutes; it only checks whether a run is due, and the first run starts
+within 15 minutes. Its interval is the `runIntervalMinutes` setting (60 by
+default, `docs/settings.md`).
+
+To check, open `https://bd-pipeline.<subdomain>.workers.dev/health`: after
+the first run, `lastRun` shows its slot and status. Then open
+`https://bd-web.<subdomain>.workers.dev/`.
+
+## 6. Open the desk
+
+The desk (`/admin` on the site) is where you change settings and sources.
+On Cloudflare its default sign-in, "this machine only", lets nobody in. Pick
+a method (ADR 0011). The simplest is a password:
+
+```sh
+(cd apps/web && bun x --bun wrangler secret put DESK_SIGN_IN)
+(cd apps/web && bun x --bun wrangler secret put DESK_PASSWORD)
+```
+
+Type `password` at the first prompt and a long password at the second.
+`DESK_SIGN_IN` is set as a secret rather than a var because `wrangler
+deploy` replaces a Worker's vars with the ones in `wrangler.jsonc`, and
+keeps its secrets.
+
+The other methods, with the names they read
+(`apps/web/src/core/desk/config.ts`):
+
+| `DESK_SIGN_IN` | Also set |
+| --- | --- |
+| `password` | `DESK_PASSWORD` |
+| `access` (Cloudflare Access in front of the site) | `DESK_ACCESS_TEAM` (`<team>.cloudflareaccess.com`), `DESK_ACCESS_AUD` (the application's audience tag), `DESK_EDITORS` (emails, comma-separated) |
+| `proxy` (your own sign-in proxy) | `DESK_PROXY_SECRET`, `DESK_EDITORS`, and `DESK_PROXY_HEADER` if it is not `x-forwarded-user` |
+
+A value the site cannot use keeps the desk closed to everyone.
+
+## 7. Give it a model
+
+Out of the box no model is called: the pipeline fetches, stores and ranks,
+but groups no echoes into topics and writes no summaries until you set the
+provider chains (`docs/providers.md`). A provider names the secret that
+holds its key (`apiKeyRef`); the key itself never goes into the settings.
+For Groq, for example:
+
+```sh
+(cd apps/pipeline && bun x --bun wrangler secret put GROQ_API_KEY)
+```
+
+Then, in the desk's Settings tab (`/admin/settings`), set
+`assignProviders` and `summarizeProviders`, for example:
+
+```json
+[{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }]
+```
+
+The next run reads the new value. The keys the project uses and where each
+comes from are in `docs/providers.md`, "Keys". A provider whose secret is
+not set is left out of its chain.
+
+## Optional secrets
+
+On `bd-pipeline` (`cd apps/pipeline` first), each one turns on a route that
+does not exist without it, for requests with
+`Authorization: Bearer <value>`:
+
+| Secret | Route |
+| --- | --- |
+| `PROBE_TOKEN` | `/__tick` (start a run now) and `/__probe` (can each source be reached) |
+| `REPORT_TOKEN` | `/__report` (run counts and model usage of the last days) |
+
+Set them with `bun x --bun wrangler secret put <name>` like the others.
+
+## What does not run on Cloudflare yet
+
+- **Email.** The subscription flow and sending (#81, #82, #83) are not
+  built. The private database `bd-private` they will use is not bound by
+  either Worker, so this guide does not create it.
+- **The export** (#85) and **alerts** (#84).
+
+When those land, this guide gains their steps.
+
+## Deploying on every merge
+
+`.github/workflows/deploy.yml` does steps 4 and 5 (without the stand-in)
+on every push to `develop`, in a GitHub environment named `production`. In
+your fork, create that environment, add the secrets
+`CLOUDFLARE_API_TOKEN` (a token with Workers Scripts Edit, D1 Edit and
+Account Settings Read on your account) and `CLOUDFLARE_ACCOUNT_ID`, and add
+yourself as a required reviewer so nothing deploys before you approve it.
+The job applies pending migrations, which cannot be undone: read them in
+the merged diff before you approve.
+
+## Updating
+
+```sh
+git pull
+bun install
+(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)
+(cd apps/pipeline && bun x --bun wrangler deploy)
+(cd apps/web && bun x --bun wrangler deploy)
+```
+
+Migrations only add tables, columns and indexes, so applying them before
+the new code is deployed leaves the running Workers working. If `git pull`
+reports a conflict in a `wrangler.jsonc`, keep your database ID.
+
+## Custom domain
+
+Add a `routes` entry to `apps/web/wrangler.jsonc` (for example
+`"routes": [{ "pattern": "news.example.com", "custom_domain": true }]`) for
+a domain on the same account, and deploy `bd-web` again.
+
+## Troubleshooting
+
+- **`binding ... Worker bd-web does not exist` (code 10143)** on the
+  first deploy of `bd-pipeline`: the stand-in was not deployed. Run the
+  first line of step 5.
+- **`database ... could not be found`** or a binding to a database that
+  does not exist: the configurations still name another account's ID. Run
+  the last line of step 3.
+- **The front page answers 503 "bd-web is being set up"**: the stand-in is
+  still in place. Deploy `apps/web`.
+- **The front page has no waves and `/health` has no `lastRun`**: no run
+  has finished yet. Wait for the next quarter hour, or set
+  `PROBE_TOKEN` and call `/__tick`.
+- **`stored settings are invalid`** in a run's status: a setting is out of
+  its range (`docs/settings.md`). Put the old value back in the desk.
