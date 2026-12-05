@@ -16,6 +16,8 @@ const FIELDS: (keyof ConfirmData)[] = [
   "href",
   "siteHref",
   "siteLabel",
+  "unsubscribe",
+  "unsubscribeHref",
 ];
 
 /** Every field a distinct marker, shaped like a URL so the links take it. */

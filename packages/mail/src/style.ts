@@ -14,12 +14,20 @@ export const WIDTH = 600;
 export const PAPER = colorOf("paper", "light");
 export const INK = colorOf("ink", "light");
 export const INK_2 = colorOf("ink-2", "light");
+/** Thin rules between rows. */
+export const HAIR = colorOf("hair", "light");
+/** The tag's ground and its text (board 29's yellow tag). */
+export const SUN = colorOf("sun", "light");
+export const ON_SUN = colorOf("on-sun", "light");
 /** Text on the dark footer: the paper colour on ink, as board 29 draws it. */
 export const DARK_TEXT = PAPER;
 export const RULE = size("rule-heavy");
+export const THIN = size("rule-thin");
 
 /** Board 29's padding: 32px at the sides, 24px and 16px between parts. */
 export const SPACE = {
+  xs: size("space-2"),
+  sm: size("space-3"),
   md: size("space-4"),
   lg: size("space-5"),
   xl: size("space-6"),
