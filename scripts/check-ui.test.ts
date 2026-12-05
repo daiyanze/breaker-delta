@@ -182,7 +182,7 @@ describe("check-ui (issue 259)", () => {
     ]);
   });
 
-  test("an exception with a text pattern allows only the lines it matches (#71)", () => {
+  test("an exception with a text pattern allows only the uses it matches (#71)", () => {
     const r = tree({
       "packages/ui/src/runtime/Document.tsx": `${PRAGMA}export const a = <script dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }} />;\nexport const b = <div dangerouslySetInnerHTML={{ __html: other }} />;\n`,
     });
@@ -197,14 +197,55 @@ describe("check-ui (issue 259)", () => {
     ]);
   });
 
-  test("the repository's exceptions allow the theme script and jsonLd in Document, nothing else (#71)", () => {
-    const r = tree({
-      "packages/ui/src/runtime/Document.tsx": `${PRAGMA}export const a = <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />;\nexport const b = <script dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }} />;\nexport const c = <script dangerouslySetInnerHTML={{ __html: props.raw }} />;\n`,
-    });
-    const found = uiProblems(r).filter((l) => l.includes(": inner-html: "));
-    expect(found).toEqual([
-      "packages/ui/src/runtime/Document.tsx:4: inner-html: dangerouslySetInnerHTML outside Document",
-    ]);
+  // Document's two uses as the formatter writes them (#71).
+  const DOC = "packages/ui/src/runtime/Document.tsx";
+  const ALLOWED = [
+    "export const a = (",
+    "  <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />",
+    ");",
+    "export const b = (",
+    "  <script",
+    '    type="application/ld+json"',
+    "    dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }}",
+    "  />",
+    ");",
+  ];
+  const innerHtml = (lines: readonly string[]) =>
+    uiProblems(tree({ [DOC]: `${PRAGMA}${lines.join("\n")}\n` })).filter(
+      (l) => l.includes(": inner-html: ") || l.includes(": parse: "),
+    );
+  const at = (line: number) =>
+    `${DOC}:${line}: inner-html: dangerouslySetInnerHTML outside Document`;
+
+  test("the repository's exceptions allow the theme script and jsonLd in Document (#71)", () => {
+    expect(innerHtml(ALLOWED)).toEqual([]);
+  });
+
+  test("any other use in Document fails (#71)", () => {
+    const other = "export const c = <script dangerouslySetInnerHTML={{ __html: props.raw }} />;";
+    expect(innerHtml([...ALLOWED, other])).toEqual([at(11)]);
+  });
+
+  test("a second use on the allowed line fails (#378 review)", () => {
+    const lines = [...ALLOWED];
+    lines[1] =
+      "  <><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /><i dangerouslySetInnerHTML={{ __html: page.data }} /></>";
+    // The page data's use is read on its own; the line is no longer the allowed one either.
+    expect(innerHtml(lines)).toEqual([at(3), at(3)]);
+  });
+
+  test("a string holding the allowed text does not allow a use beside it (#378 review)", () => {
+    const line =
+      'export const d = ["dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />", <i dangerouslySetInnerHTML={{ __html: page.data }} />];';
+    const found = innerHtml([...ALLOWED, line]);
+    expect(found).toContain(at(11));
+    expect(found.filter((f) => f === at(11)).length).toBe(2);
+  });
+
+  test("an allowed use with more after it on its line fails (#378 review)", () => {
+    const lines = [...ALLOWED];
+    lines[6] = "    dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }} data-x={page.data}";
+    expect(innerHtml(lines)).toEqual([at(8)]);
   });
 
   test("a style string that spans lines is read on every line (#284 review)", () => {

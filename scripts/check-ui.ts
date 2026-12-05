@@ -53,8 +53,10 @@ export interface Exception {
   rule: Rule;
   reason: string;
   /**
-   * When given, the exception covers only a finding whose source line
-   * this matches, so it allows one use, not the whole file.
+   * When given, the exception covers only a finding whose own text this
+   * matches, so it allows one use, not the whole file. For `inner-html`
+   * the text is that one use: from `dangerouslySetInnerHTML` to the next
+   * use on its line or the line's end, trailing spaces kept.
    */
   text?: RegExp;
 }
@@ -64,14 +66,14 @@ export const EXCEPTIONS: readonly Exception[] = [
   {
     file: "packages/ui/src/runtime/Document.tsx",
     rule: "inner-html",
-    text: /dangerouslySetInnerHTML=\{\{ __html: THEME_SCRIPT \}\}/,
+    text: /^dangerouslySetInnerHTML=\{\{ __html: THEME_SCRIPT \}\} \/>$/,
     reason:
       "the constant theme script, applied before first paint (ADR 0020, sections 2 and 4); one of the two uses the ADR allows",
   },
   {
     file: "packages/ui/src/runtime/Document.tsx",
     rule: "inner-html",
-    text: /dangerouslySetInnerHTML=\{\{ __html: jsonLd\(props\.data\) \}\}/,
+    text: /^dangerouslySetInnerHTML=\{\{ __html: jsonLd\(props\.data\) \}\}$/,
     reason:
       "the page's JSON-LD, written only by Document's escaping serializer `jsonLd` (#71; ADR 0020, section 2, amended by the owner on 2026-12-05); the other use the ADR allows",
   },
@@ -385,9 +387,14 @@ function scan(root: string, files: readonly string[]): Found[] {
             );
           }
         }
-        for (const _ of line.matchAll(INNER_HTML)) {
-          add(file, at, "inner-html", "dangerouslySetInnerHTML outside Document", line);
-        }
+        // Each use is matched with its own text only: from its name to the
+        // next use on the line, so an exception's pattern cannot be met by
+        // another use or a string beside it.
+        const uses = [...line.matchAll(INNER_HTML)].map((m) => m.index ?? 0);
+        uses.forEach((start, i) => {
+          const own = line.slice(start, uses[i + 1] ?? line.length);
+          add(file, at, "inner-html", "dangerouslySetInnerHTML outside Document", own);
+        });
         if (inApp) {
           for (const m of line.matchAll(STYLE_ATTR)) {
             add(file, at, "app-css", `"${m[0]}" in an app: use a @bd/ui component`);

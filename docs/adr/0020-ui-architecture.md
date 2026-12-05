@@ -245,8 +245,10 @@ export function island<P extends object>(
   JSON does not read. So a page passes its schema.org data to `Document`
   as a plain object, and `jsonLd` writes it as JSON with `<`, `>`, `&`,
   U+2028 and U+2029 as `\uXXXX` escapes, so no page data can close the
-  script. A page still builds no markup. The `check-ui` exception covers
-  those two lines only, not the whole file.
+  script. A page still builds no markup. The `check-ui` exceptions cover
+  those two uses only, not the whole file: each use is matched on its own
+  text, from `dangerouslySetInnerHTML` to the next use or the line's end,
+  against a pattern anchored at both ends.
 - In the browser one loader defines the `bd-island` element, imports the
   island's module and hydrates it. Shared code (Preact) is a shared chunk.
 - A component that is not an island runs on the server only. An island also
