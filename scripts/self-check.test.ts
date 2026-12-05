@@ -3,9 +3,12 @@
  * built only from the report's known fields and `bun outdated`'s table.
  * The report below is made up; it holds no fetched text.
  */
-import { describe, expect, test } from "bun:test";
+import { afterAll, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { RunReport } from "../apps/pipeline/src/core/report.ts";
-import { isoWeek, issueBody, issueTitle, parseOutdated } from "./self-check.ts";
+import { isoWeek, issueBody, issueTitle, parseOutdated, readOutdated } from "./self-check.ts";
 
 describe("isoWeek", () => {
   test("Monday to Sunday is one week; years turn on the ISO rule", () => {
@@ -150,6 +153,60 @@ describe("issueBody", () => {
     expect(body).not.toContain("SHOULD-NOT-APPEAR");
     expect(body).not.toContain("injected");
     expect(body).toContain("| **?** | ? | 0 | 1 | 0 | never |");
-    expect(body).toContain("`bun outdated` did not run.");
+    expect(body).toContain("Dependency status is unknown");
+  });
+
+  test("no URL or @mention gets through a name, in the report or bun outdated", () => {
+    const bad = ["https://evil.example/run", "see @someone", "a b", "x:y", "@scope/pkg/extra"];
+    const report = {
+      ...REPORT,
+      sources: bad.map((group) => ({ ...REPORT.sources[0], group })),
+      steps: bad.map((step) => ({ step, done: 0, failed: 1, attempts: 1 })),
+      reviews: {
+        ...REPORT.reviews,
+        verdicts: bad.map((outcome) => ({ outcome, status: "proposed", count: 1 })),
+      },
+    } as RunReport;
+    const rows = bad.map((p) => `| ${p} | 1.0.0 | 1.0.1 | https://x.example | @someone |`);
+    const outdated = parseOutdated(
+      ["| Package | Current | Update | Latest | Workspace |", ...rows].join("\n"),
+    );
+    const body = issueBody({ report, status: 200, outdated });
+    expect(body).not.toContain("://");
+    expect(body).not.toContain("@");
+    expect(body).not.toContain("evil");
+    // Real names still pass.
+    const good = parseOutdated(OUTDATED);
+    expect(good.map((o) => o.name)).toEqual(["satori", "@types/bun (dev)"]);
+    expect(good[0]?.workspace).toBe("@bd/pipeline");
+  });
+});
+
+describe("readOutdated", () => {
+  const dir = mkdtempSync(join(tmpdir(), "self-check-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  test("a missing or empty file (bun outdated failed) is unknown, never 'all latest'", () => {
+    expect(readOutdated(join(dir, "missing.txt"))).toBeNull();
+    const empty = join(dir, "empty.txt");
+    writeFileSync(empty, "\n");
+    expect(readOutdated(empty)).toBeNull();
+    const body = issueBody({ report: REPORT, status: 200, outdated: readOutdated(empty) });
+    expect(body).toContain(
+      "**Dependency status is unknown:** `bun outdated` failed or did not run.",
+    );
+    expect(body).not.toContain("latest version");
+  });
+
+  test("a run with nothing outdated says so; a table is read", () => {
+    const none = join(dir, "none.txt");
+    writeFileSync(none, "bun outdated v1.4.2 (50a8a8387)\n");
+    expect(readOutdated(none)).toEqual([]);
+    expect(issueBody({ report: REPORT, status: 200, outdated: [] })).toContain(
+      "Every dependency is at its latest version.",
+    );
+    const some = join(dir, "some.txt");
+    writeFileSync(some, OUTDATED);
+    expect(readOutdated(some)).toHaveLength(2);
   });
 });

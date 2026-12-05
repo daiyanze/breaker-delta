@@ -9,7 +9,9 @@
  *
  * Only the report's known number, name and slot fields are written, each
  * checked for its kind, never the report's text as it came: the report holds
- * no fetched text (invariant 6), and this keeps it so if that ever breaks.
+ * no fetched text (invariant 6). A name is written only when it has no
+ * space, `:` or `@` (a package's scope excepted), so no URL, link or
+ * @mention reaches the issue even if that ever breaks.
  */
 import { existsSync, readFileSync } from "node:fs";
 import type { RunReport } from "../apps/pipeline/src/core/report.ts";
@@ -40,10 +42,21 @@ export interface Outdated {
   workspace: string | null;
 }
 
-/** A name, version or slot as written; anything else becomes `?`. */
+/** A group, step, outcome, status or slot as written; anything else becomes `?`. */
 function word(v: unknown): string {
   const s = String(v ?? "");
-  return /^[\w@./^~:+ ()-]{1,100}$/.test(s) ? s : "?";
+  return /^[\w.+-]{1,100}$/.test(s) ? s : "?";
+}
+
+/**
+ * A package name, version or workspace from `bun outdated`: an `@` only as
+ * a scope's first character, a `/` only after a scope, and only ` (dev)`,
+ * ` (peer)` or ` (optional)` after it; no `:`, so no URL. Anything else
+ * becomes `?`.
+ */
+function pkg(v: unknown): string {
+  const s = String(v ?? "");
+  return /^(@[\w.-]+\/)?[\w.^~+-]{1,100}( \((dev|peer|optional)\))?$/.test(s) ? s : "?";
 }
 
 /** A count as written; anything that is not a finite number becomes `?`. */
@@ -72,11 +85,11 @@ export function parseOutdated(text: string): Outdated[] {
     };
     const ws = at("workspace");
     rows.push({
-      name: word(at("package")),
-      current: word(at("current")),
-      update: word(at("update")),
-      latest: word(at("latest")),
-      workspace: ws ? word(ws) : null,
+      name: pkg(at("package")),
+      current: pkg(at("current")),
+      update: pkg(at("update")),
+      latest: pkg(at("latest")),
+      workspace: ws ? pkg(ws) : null,
     });
   }
   return rows;
@@ -151,7 +164,9 @@ function runs(report: Partial<RunReport>): string {
 }
 
 function dependencies(outdated: Outdated[] | null): string {
-  if (outdated === null) return "`bun outdated` did not run.";
+  if (outdated === null) {
+    return "**Dependency status is unknown:** `bun outdated` failed or did not run.";
+  }
   if (outdated.length === 0) return "Every dependency is at its latest version.";
   return table(
     ["Package", "Current", "Update", "Latest", "Workspace"],
@@ -200,6 +215,17 @@ export function issueBody({ report, status, outdated }: SelfCheckInput): string 
   return parts.join("\n");
 }
 
+/**
+ * `bun outdated`'s saved output, or null when its status is unknown: the
+ * workflow removes the file when the command fails, and a run that worked
+ * always prints at least its version line, so an empty file is a failure too.
+ */
+export function readOutdated(path: string): Outdated[] | null {
+  if (!existsSync(path)) return null;
+  const text = readFileSync(path, "utf8");
+  return text.trim() === "" ? null : parseOutdated(text);
+}
+
 function readReport(path: string, status: number): Partial<RunReport> | null {
   if (status !== 200 || !existsSync(path)) return null;
   try {
@@ -216,9 +242,7 @@ if (import.meta.main) {
     console.log(issueTitle(Date.now()));
   } else if (mode === "body" && reportPath && outdatedPath) {
     const status = Number(statusText) || 0;
-    const outdated = existsSync(outdatedPath)
-      ? parseOutdated(readFileSync(outdatedPath, "utf8"))
-      : null;
+    const outdated = readOutdated(outdatedPath);
     console.log(issueBody({ report: readReport(reportPath, status), status, outdated }));
   } else {
     console.error(

@@ -28,8 +28,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      # Pinned to commits: this job holds issues: write and REPORT_TOKEN.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
       - name: Read the run report
         id: report
@@ -44,7 +47,8 @@ jobs:
           fi
           echo "status=$code" >> "$GITHUB_OUTPUT"
       - name: List dependency updates
-        run: bun outdated -r > "$RUNNER_TEMP/outdated.txt" || true
+        # On failure no file is left, so the issue says the status is unknown.
+        run: bun outdated -r > "$RUNNER_TEMP/outdated.txt" || rm -f "$RUNNER_TEMP/outdated.txt"
       - name: Open the week's issue
         env:
           GH_TOKEN: ${{ github.token }}
