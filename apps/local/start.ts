@@ -90,6 +90,7 @@ const site = startSite({
   desk: {
     signIn: (attempt) => pipeline.desk.signIn(attempt),
     signOut: (editor) => pipeline.desk.signOut(editor),
+    setSourceGroup: (editor, change) => pipeline.desk.setSourceGroup(editor, change),
   },
 });
 const pipeline = startPipeline({
