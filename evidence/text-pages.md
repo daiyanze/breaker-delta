@@ -1,7 +1,7 @@
 # Evidence: text-pages
 
-**pass** · 7 of 7 checks pass · head d76f5477 · plan 4f125a3 · lock b429ce81453a
-2026-12-05T05:09:52.908Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 7 of 7 checks pass · head 433b2058 · plan 4f125a3 · lock b429ce81453a
+2026-12-05T07:09:26.096Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
