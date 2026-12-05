@@ -1,7 +1,7 @@
 # Evidence: m3-12-metadata
 
-**pass** · 1 of 1 checks pass · head db955709 · plan 6c1573a · lock 29f1b93b881e
-2026-12-05T07:26:23.835Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 1 of 1 checks pass · head 41ca4676 · plan 6c1573a · lock 29f1b93b881e
+2026-12-05T11:48:05.622Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
