@@ -1014,5 +1014,7 @@ describe("the footer", () => {
     const notes = footer(".Footer-notes");
     expect(cssValue(notes, "color-scheme")).toBe("light");
     expect(cssValue(notes, "color")).toBe("var(--paper)");
+    // The bar's links (#150) take the notes' colour, not the page's link blue.
+    expect(cssValue(footer(".Footer-bar-link"), "color")).toBe("inherit");
   });
 });

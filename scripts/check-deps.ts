@@ -151,6 +151,13 @@ export const RULES: Rule[] = [
     ],
     why: "the build bundles the client files with Bun (ADR 0020)",
   },
+  // ADR 0020 section 7 (#273): the emails, in React and React Email, with
+  // literal values from the tokens. Only `apps/pipeline` imports `@bd/mail`.
+  {
+    dir: "packages/mail/src",
+    allow: [/^react(\/jsx-runtime)?$/, /^@react-email\/render$/, /^@bd\/ui\/tokens$/, /^bun:test$/],
+    why: "emails are React with literal token values; React never reaches a browser (ADR 0020)",
+  },
   // #129: the share card engine draws what it is given and stores it. It
   // reaches no database and no model, and only it names its packages.
   {
@@ -169,7 +176,7 @@ export const RULES: Rule[] = [
   // ADR 0018: app cores run on any runtime, so no `cloudflare:*` and no Bun APIs.
   {
     dir: "apps/pipeline/src/core",
-    allow: [/^@bd\/(contracts|core|db|judge)$/, PORTS, DRIZZLE, /^bun:test$/],
+    allow: [/^@bd\/(contracts|core|db|judge|mail)$/, PORTS, DRIZZLE, /^bun:test$/],
     reach: ["apps/pipeline/src/sources"],
     why: "the pipeline core depends on ports only (ADR 0018)",
   },
@@ -181,7 +188,7 @@ export const RULES: Rule[] = [
   {
     dir: "apps/pipeline/src/cloudflare",
     allow: [
-      /^@bd\/(contracts|core|db|judge)$/,
+      /^@bd\/(contracts|core|db|judge|mail)$/,
       DB_D1,
       PORTS,
       DRIZZLE,

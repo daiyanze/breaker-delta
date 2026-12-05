@@ -261,7 +261,7 @@ describe("a database that cannot be read", () => {
     expect(opened).toBe(1);
   });
 
-  test("cannot be read: a page's own read that fails is the plain 500 too, not #138's page that did not load", async () => {
+  test("cannot be read: a page's own read that fails is the plain 500 too, not the page that did not load (issue 138)", async () => {
     const dir = dataDir();
     migrated(join(dir, "content.db"));
     const sqlite = new SQLite(join(dir, "content.db"), { readonly: true });

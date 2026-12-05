@@ -604,6 +604,33 @@ describe("check-deps", () => {
         'apps/web/src/cloudflare/local.ts imports "../local/catalog.tsx", which is in apps/web/src/local',
       );
     });
+
+    test("only the pipeline imports @bd/mail; the mail package imports React, React Email and tokens only (#273, L7)", () => {
+      const mail = 'import { renderConfirm } from "@bd/mail";';
+      file("apps/pipeline/src/core/mail-ok.ts", mail);
+      file("apps/pipeline/src/cloudflare/mail-ok.ts", mail);
+      for (const area of ["core", "local", "cloudflare", "queries"]) {
+        file(`apps/web/src/${area}/mail.ts`, mail);
+      }
+      file("apps/local/mail.ts", mail);
+      file("packages/ui/src/patterns/Mail/Mail.tsx", mail);
+      file("packages/mail/src/ok.tsx", 'import { render } from "@react-email/render";');
+      file("packages/mail/src/tokens.ts", 'import { colorOf } from "@bd/ui/tokens";');
+      file("packages/mail/src/preact.tsx", 'import { h } from "preact";');
+      file("packages/mail/src/patterns.tsx", 'import { Band } from "@bd/ui/patterns";');
+      const found = all();
+      expect(found).not.toContain("apps/pipeline/src/core/mail-ok.ts");
+      expect(found).not.toContain("apps/pipeline/src/cloudflare/mail-ok.ts");
+      expect(found).not.toContain("packages/mail/src/ok.tsx");
+      expect(found).not.toContain("packages/mail/src/tokens.ts");
+      for (const area of ["core", "local", "cloudflare", "queries"]) {
+        expect(found).toContain(`apps/web/src/${area}/mail.ts imports "@bd/mail"`);
+      }
+      expect(found).toContain('apps/local/mail.ts imports "@bd/mail"');
+      expect(found).toContain('packages/ui/src/patterns/Mail/Mail.tsx imports "@bd/mail"');
+      expect(found).toContain('packages/mail/src/preact.tsx imports "preact"');
+      expect(found).toContain('packages/mail/src/patterns.tsx imports "@bd/ui/patterns"');
+    });
   });
 
   // #321, ADR 0021 section 6: each runtime's adapter is for that runtime only.

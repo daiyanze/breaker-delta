@@ -25,6 +25,7 @@
     "build:local": "bun packages/ui/scripts/write-client.ts dist/client && bun build apps/local/start.ts --compile --asset dist/client --outfile dist/breaker-delta"
   },
   "devDependencies": {
+    "@bd/mail": "workspace:*",
     "@babel/parser": "8.1.3",
     "@babel/types": "8.1.3",
     "@biomejs/biome": "2.6.8",

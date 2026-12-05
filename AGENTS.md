@@ -58,6 +58,10 @@ bun run local        # run locally, no cloud account
   `design/system/tokens.json`. `runtime` holds `Document` and
   `renderDocument`, the one place HTML text is made (Preact rendered on the
   server, so escaping is the renderer's). Imports no app. See its README.
+- `packages/mail` - the emails (ADR 0020, section 7): React and React Email,
+  rendered on the server only, values from `@bd/ui/tokens` as literals. A
+  template holds no text of its own; the pipeline passes its entry of
+  `apps/pipeline/src/core/mail-strings.ts`. Only `apps/pipeline` imports it.
 - `apps/pipeline` - the only writer. Ticker -> step runner -> steps. The step
   runner (`src/core/runner.ts`) records each step in `run_steps`, so a run
   resumes where it stopped; no Cloudflare Workflows.

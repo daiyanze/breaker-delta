@@ -654,6 +654,68 @@ export const en = {
   "about.open.mail": "Daily email",
   "about.open.mail.text": "One message with the new waves.",
   "footer.open": "Breaker Delta is open source.",
+  "footer.privacy": "Privacy",
+  "footer.terms": "Terms",
+  "text.updated": "Last updated",
+  "privacy.name": "Privacy",
+  "privacy.title": "Privacy.",
+  "privacy.summary":
+    "We keep your email address if you subscribe, and almost nothing else. No ads, no accounts, no cookies.",
+  "privacy.keep.heading": "What we keep",
+  "privacy.keep.text": "Very little.",
+  "privacy.keep.email.lead": "Your email address",
+  "privacy.keep.email":
+    ", if you subscribe, with the edition you chose, its language, and when you subscribed and confirmed.",
+  "privacy.keep.theme.lead": "Your theme choice",
+  "privacy.keep.theme":
+    " (light or dark), if you pick one. It is stored in your browser, not on our servers.",
+  "privacy.keep.logs.lead": "Server logs",
+  "privacy.keep.logs":
+    ": the address a request came from, the page and the time. They keep the site running and help stop abuse.",
+  "privacy.not.heading": "What we do not do",
+  "privacy.not.ads": "No advertising and no trackers.",
+  "privacy.not.cookies": "No cookies.",
+  "privacy.not.sharing": "No selling, renting or sharing of email addresses.",
+  "privacy.not.accounts": "No accounts, so no password and no profile.",
+  "privacy.cookies.heading": "Cookies",
+  "privacy.cookies.text":
+    "The site sets no cookies and loads no visitor statistics. If that changes, this page will say so first.",
+  "privacy.time.heading": "How long we keep it",
+  "privacy.time.text":
+    "Your email address stays until you unsubscribe. After that it is deleted within 30 days. An address that was never confirmed is deleted after 48 hours. Server logs are deleted after 14 days.",
+  "privacy.choices.heading": "Your choices",
+  "privacy.choices.text":
+    "Every email has a link to unsubscribe. You can also ask us to delete what we hold about you, or to send you a copy: write to {email}.",
+  "privacy.others.heading": "Who else handles it",
+  "privacy.others.text":
+    "The site runs on Cloudflare, and emails are sent through an email delivery service. They handle the data above for us, and for no purpose of their own.",
+  "privacy.copies.heading": "Copies run by other people",
+  "privacy.copies.text":
+    "Breaker Delta is open source, and anyone can run their own copy. This page covers breakerdelta.com only; a copy at another address is run by someone else, under their own rules.",
+  "privacy.changes.heading": "Changes",
+  "privacy.changes.text":
+    "If this page changes in a way that matters, subscribers hear about it by email before it takes effect.",
+  "terms.name": "Terms",
+  "terms.title": "Terms.",
+  "terms.summary": "What Breaker Delta is, what it is not, and what you may do with it.",
+  "terms.what.heading": "What this is",
+  "terms.what.text":
+    "Breaker Delta reads public sources about once an hour and measures which stories several independent sources are carrying. It is a reading aid, not a news organisation.",
+  "terms.links.heading": "Headlines and links",
+  "terms.links.text":
+    "Headlines are shown as their sources published them and link back to the source; they belong to their publishers. Summaries on topic pages are written by a model and say so.",
+  "terms.accuracy.heading": "No promises about accuracy",
+  "terms.accuracy.text":
+    "Wave heights measure attention, not truth. Our 14-day calls can be wrong, and the track record shows how often. Do not rely on anything here for financial, medical, legal or safety decisions.",
+  "terms.data.heading": "Using the data",
+  "terms.data.text":
+    "The feed, the API and the open data are free to use with credit to Breaker Delta. Please keep automated requests to about one a minute from each address. The code is open source under the licence in its repository.",
+  "terms.corrections.heading": "Corrections",
+  "terms.corrections.text":
+    "If a summary is wrong, or you publish a source and want it handled differently, write to {email}. Corrections are shown on the topic page and in the list of changes.",
+  "terms.changes.heading": "Changes to these terms",
+  "terms.changes.text":
+    "The date at the top changes when these terms do. Using the site after that means you accept the new version.",
   "scaffold.name": "Scaffold",
   "scaffold.text": "2.0 scaffold. The site arrives in milestone M3.",
   "catalog.name": "Catalog",

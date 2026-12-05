@@ -54,6 +54,7 @@ import sourceRow from "../patterns/SourceRow/SourceRow.css" with { type: "text" 
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import subscribeForm from "../patterns/SubscribeForm/SubscribeForm.css" with { type: "text" };
+import textPage from "../patterns/TextPage/TextPage.css" with { type: "text" };
 import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
 import ticketStubs from "../patterns/TicketStubs/TicketStubs.css" with { type: "text" };
 import tideTable from "../patterns/TideTable/TideTable.css" with { type: "text" };
@@ -137,6 +138,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
   { path: "patterns/NotFound/NotFound.css", layer: "patterns", text: notFound },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
+  // After the page header and the band: the text page sets its first band's rule.
+  { path: "patterns/TextPage/TextPage.css", layer: "patterns", text: textPage },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
   { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
   { path: "patterns/SearchBox/SearchBox.css", layer: "patterns", text: searchBox },

@@ -17,7 +17,9 @@
  *      command writes it, #270);
  *   5. bd-web answers share cards drawn by bd-pipeline over RPC, the same
  *      bytes local mode draws, one stored file each; a preview has none;
- *      and the built bd-pipeline is under 3 MB compressed (#129).
+ *      and the built bd-pipeline is under 3.25 MB compressed (#129);
+ *   6. bd-pipeline's `MailEntrypoint` renders the confirm email in each
+ *      language in workerd, the same HTML and text Bun renders (#273).
  *
  * Cloudflare tooling stays out of `bun test` (ADR 0018): only this script,
  * in its own CI job, needs miniflare.
@@ -30,6 +32,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { convertV4MiniflareOptions, Miniflare, Response as MiniflareResponse } from "miniflare";
 import { r2Blobs } from "../apps/pipeline/src/cloudflare/r2.ts";
+import { confirmEmail } from "../apps/pipeline/src/core/mail.ts";
 import { localShareCards } from "../apps/pipeline/src/local/cards.ts";
 import { handle } from "../apps/web/src/select.ts";
 import { queryChecks } from "../apps/web/test/checks.ts";
@@ -448,15 +451,84 @@ async function cardsSmoke() {
     await preview.dispose();
     rmSync(dir, { recursive: true, force: true });
   }
+}
+await cardsSmoke();
 
-  // Each module compressed on its own, as the upload's parts are.
-  const LIMIT = 3_000_000;
+// 6. Emails (#273): a caller Worker asks bd-pipeline's `MailEntrypoint`, as
+// built, for the confirm email in each language. React Email renders in
+// workerd, and the HTML and text match what Bun renders from the same source.
+async function mailSmoke() {
+  const caller = {
+    name: "mail-caller",
+    modules: true,
+    script: `export default {
+      async fetch(request, env) {
+        const input = await request.json();
+        try {
+          return Response.json(await env.MAIL.confirmEmail(input));
+        } catch (err) {
+          return new Response(String(err && err.message || err), { status: 500 });
+        }
+      },
+    };`,
+    compatibilityDate: config.compatibility_date,
+    serviceBindings: { MAIL: { name: config.name, entrypoint: "MailEntrypoint" } },
+  };
+  const pipelineWorker = {
+    name: config.name,
+    modules,
+    modulesRoot: outDir,
+    compatibilityDate: config.compatibility_date,
+    outboundService: () => {
+      throw new Error("an email render fetched something");
+    },
+  };
+  const mf = new Miniflare(convertV4MiniflareOptions({ workers: [caller, pipelineWorker] }));
+  try {
+    const worker = await mf.getWorker("mail-caller");
+    for (const lang of ["en", "zh", "ja"] as const) {
+      const input = {
+        lang,
+        siteName: "Breaker Delta",
+        origin: "https://bd.test",
+        href: "https://bd.test/subscribe/confirm?t=smoke",
+      };
+      const res = await worker.fetch("http://mail.test/", {
+        method: "POST",
+        body: JSON.stringify(input),
+      });
+      if (res.status !== 200) {
+        record(
+          `bd-pipeline: the ${lang} confirm email renders in workerd`,
+          false,
+          await res.text(),
+        );
+        continue;
+      }
+      const got = (await res.json()) as { html: string; text: string };
+      const want = await confirmEmail(input);
+      record(
+        `bd-pipeline: the ${lang} confirm email renders in workerd as in Bun`,
+        got.html === want.html && got.text === want.text,
+        `${got.html.length} bytes of HTML`,
+      );
+    }
+  } catch (err) {
+    record("confirm email template", false, err instanceof Error ? err.message : String(err));
+  } finally {
+    await mf.dispose();
+  }
+
+  // Each module compressed on its own, as the upload's parts are. The budget
+  // was 3,000,000 bytes, from a free-plan limit Cloudflare no longer
+  // documents (ADR 0022); React Email's renderer took it past that (#273).
+  const LIMIT = 3_250_000;
   const size = readdirSync(outDir)
     .filter((f) => /\.(js|wasm|ttf|svg)$/.test(f))
     .reduce((sum, f) => sum + Bun.gzipSync(readFileSync(join(outDir, f))).length, 0);
   record(`bd-pipeline: under ${LIMIT} bytes compressed`, size < LIMIT, `${size}`);
 }
-await cardsSmoke();
+await mailSmoke();
 
 const summary = failures.length === 0 ? "all checks passed" : `${failures.length} failed`;
 console.log(`[cloudflare] ${summary}`);
