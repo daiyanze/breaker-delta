@@ -8,7 +8,7 @@
  * section 7): the placeholder while the pipeline has not made the file.
  */
 import { readOnlyContent } from "@bd/db/bun";
-import type { PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
+import type { DeskActions, PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
 import { createPageCache } from "../core/cache.ts";
 import { purgeCaches } from "../core/purge.ts";
 import { handle, type SiteVars } from "../select.ts";
@@ -27,6 +27,11 @@ export interface LocalSiteOptions {
   dataDir?: string;
   /** The pipeline's share cards (#129), called in process. None: the site has no cards. */
   cards?: ShareCards;
+  /**
+   * The pipeline's desk actions (#74), called in process. None: the desk
+   * opens for this machine but password sign-in is refused.
+   */
+  desk?: DeskActions;
   log?: (line: string) => void;
 }
 
@@ -50,12 +55,20 @@ export function startSite(options: LocalSiteOptions): LocalSite {
   const server = Bun.serve({
     port: options.port,
     hostname: options.hostname ?? "127.0.0.1",
-    fetch: (request) =>
+    fetch: (request, server) =>
       client.serve(request) ??
       serveFont(request) ??
       serveIcon(request) ??
       serveCatalog(request) ??
-      handle(request, options.vars, data, options.cards ?? null, cache),
+      handle(
+        request,
+        options.vars,
+        data,
+        { cards: options.cards ?? null, desk: options.desk ?? null },
+        cache,
+        // The socket's address, for the desk's "this machine only" (#74).
+        { address: server.requestIP(request)?.address ?? null },
+      ),
   });
   return {
     url: `http://${server.hostname}:${server.port}`,

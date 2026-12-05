@@ -1,0 +1,121 @@
+/**
+ * The desk's actions (#74, ADR 0010, 0011): the site signs editors in and
+ * shows the desk, but every write a desk action makes happens here, over
+ * the service binding (`DeskEntrypoint`) or in process locally. Each action
+ * writes its row in `desk_audit` in the same call, so none goes unaudited.
+ *
+ * Password sign-in keeps no state of its own: it reads its failures back
+ * from the audit log. `deskSignInTries` failures within
+ * `deskSignInPauseMinutes`, counted since the last success or pause, pause
+ * sign-in for `deskSignInPauseMinutes` (ADR 0011 gives the defaults, 5 and
+ * 15; invariant 9 puts them in settings).
+ *
+ * Each attempt is written before it is judged, in one statement that reads
+ * only the rows before it (smaller `id`): SQLite and D1 run one statement
+ * at a time, so attempts sent at once are judged one after another, and at
+ * most `deskSignInTries` of them are evaluated per pause window.
+ */
+import { type Db, deskAudit, drizzleOver } from "@bd/db";
+import type {
+  Clock,
+  Database,
+  DeskActions,
+  DeskEditor,
+  DeskSignInAttempt,
+  DeskSignInResult,
+} from "@bd/ports";
+import { peekSettings } from "./settings.ts";
+
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+
+async function audit(
+  db: Db,
+  editor: DeskEditor,
+  action: string,
+  at: number,
+  detail: Record<string, unknown> | null = null,
+): Promise<void> {
+  await db.insert(deskAudit).values({
+    editor: editor.id,
+    method: editor.method,
+    action,
+    detail: detail === null ? null : JSON.stringify(detail),
+    at,
+  });
+}
+
+/** The id of the last password success or pause matching `where`, or 0. */
+const lastReset = (where: string) => `(SELECT COALESCE(MAX(id), 0) FROM desk_audit
+  WHERE method = 'password' AND action IN ('sign_in', 'sign_in_paused') AND ${where})`;
+
+/**
+ * Writes the attempt and judges it in one statement, from the rows already
+ * there: refused while a pause is in force, or once ?4 failures since the
+ * last success or pause fall within the window (?5 ms) even if the pause row
+ * is not written yet. Params: ?1 editor, ?2 matched (0/1), ?3 now, ?4 tries,
+ * ?5 window ms.
+ */
+const ATTEMPT = `INSERT INTO desk_audit (editor, method, action, detail, at)
+SELECT ?1, 'password',
+  CASE WHEN b.blocked THEN 'sign_in_refused' WHEN ?2 = 1 THEN 'sign_in' ELSE 'sign_in_failed' END,
+  CASE WHEN b.blocked THEN json_object('until', b.until) ELSE NULL END,
+  ?3
+FROM (
+  SELECT p.until IS NOT NULL OR f.n >= ?4 AS blocked, COALESCE(p.until, ?3 + ?5) AS until
+  FROM
+    (SELECT MAX(json_extract(detail, '$.until')) AS until FROM desk_audit
+      WHERE method = 'password' AND action = 'sign_in_paused'
+        AND json_extract(detail, '$.until') > ?3) AS p,
+    (SELECT COUNT(*) AS n FROM desk_audit
+      WHERE method = 'password' AND action = 'sign_in_failed' AND at > ?3 - ?5
+        AND id > ${lastReset("1 = 1")}) AS f
+) AS b
+RETURNING id, action, detail`;
+
+/**
+ * Failures up to and including attempt ?3, since the last success or pause
+ * before it, in the window. Params: ?1 now, ?2 window ms, ?3 the attempt's id.
+ */
+const FAILURES = `SELECT COUNT(*) AS n FROM desk_audit
+WHERE method = 'password' AND action = 'sign_in_failed' AND at > ?1 - ?2
+  AND id <= ?3 AND id > ${lastReset("id < ?3")}`;
+
+export function createDeskActions(database: Database, clock: Clock): DeskActions {
+  const db = drizzleOver(database);
+  return {
+    async signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
+      const now = clock.now();
+      const settings = await peekSettings(db);
+      const tries = settings.deskSignInTries;
+      const window = settings.deskSignInPauseMinutes * MINUTE;
+      const row = await database.first<{ id: number; action: string; detail: string | null }>(
+        ATTEMPT,
+        attempt.editor.id,
+        attempt.matched ? 1 : 0,
+        now,
+        tries,
+        window,
+      );
+      if (row === null) throw new Error("desk sign-in attempt was not recorded");
+      if (row.action === "sign_in") {
+        return { kind: "ok", sessionUntil: now + settings.deskSessionHours * HOUR };
+      }
+      if (row.action === "sign_in_refused") {
+        const until = Number((JSON.parse(row.detail ?? "{}") as { until?: unknown }).until);
+        return { kind: "paused", until };
+      }
+      const counted = await database.first<{ n: number }>(FAILURES, now, window, row.id);
+      const failures = Number(counted?.n ?? 0);
+      if (failures >= tries) {
+        const until = now + window;
+        await audit(db, attempt.editor, "sign_in_paused", now, { until });
+        return { kind: "paused", until };
+      }
+      return { kind: "wrong", triesLeft: tries - failures };
+    },
+    async signOut(editor: DeskEditor): Promise<void> {
+      await audit(db, editor, "sign_out", clock.now());
+    },
+  };
+}

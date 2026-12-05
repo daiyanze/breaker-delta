@@ -62,6 +62,9 @@ agent's proposal for `summariesPerRun`.
 | `reviewsPerRun` | 3 | agent's proposal (#79), not reviewed | Due predictions reviewed per run, oldest due first; the rest wait for the next run. Three, as `summariesPerRun`. Each review makes one fetch per verification source (two today) and at most one model call. |
 | `reviewMinEvidence` | 1 | agent's proposal (#79), not reviewed | With fewer outside evidence items offered, or cited by the model, the verdict is `undetermined` whatever the model said (`decideVerdict` in `packages/core`). One means "no evidence at all" is undetermined; a verdict is only proposed, and an editor confirms it (#80). The owner may raise it once news evidence is seen in practice. |
 | `reviewEvidencePerSource` | 10 | agent's proposal (#79), not reviewed | Evidence items kept per verification source and prediction (news results in the feed's order; pageviews give one per article), so a review call stays small. |
+| `deskSignInTries` | 5 | ADR 0011 | Wrong desk passwords within `deskSignInPauseMinutes`, counted since the last sign-in or pause, that pause password sign-in (#74). Each try is recorded before it is judged, so tries sent at once count too. |
+| `deskSignInPauseMinutes` | 15 | ADR 0011 | How long password sign-in stays paused, even for the right password, and the window the wrong tries are counted in (#74). |
+| `deskSessionHours` | 12 | agent's proposal (#74), not reviewed | How long a desk password sign-in lasts. A working day; signing out clears the cookie, but a copied cookie stays valid until it expires (the session is stateless). |
 
 The eight settings from `siteName` to `overdueGraceDays` are ADR 0021,
 section 5. The site reads them at each request. A range can be widened

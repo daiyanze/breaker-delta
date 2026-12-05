@@ -148,6 +148,12 @@ export const SettingsSchema = z.object({
   reviewMinEvidence: z.number().int().min(1).max(20).default(1),
   /** Review: evidence items kept per verification source and prediction at most (#79). */
   reviewEvidencePerSource: z.number().int().min(1).max(50).default(10),
+  /** Desk password: wrong tries within `deskSignInPauseMinutes` that pause sign-in (ADR 0011, #74). */
+  deskSignInTries: z.number().int().min(1).max(100).default(5),
+  /** Desk password: how long the pause lasts, and the window the wrong tries are counted in (ADR 0011, #74). */
+  deskSignInPauseMinutes: z.number().int().min(1).max(1440).default(15),
+  /** Desk password: how long a sign-in lasts before the editor signs in again (#74). */
+  deskSessionHours: z.number().int().min(1).max(720).default(12),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
