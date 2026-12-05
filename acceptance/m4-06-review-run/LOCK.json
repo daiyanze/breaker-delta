@@ -10,7 +10,9 @@
     "REQUEST.md": "9b4ab2cb8c4da79cdb753b37910701c90cf74c132344c9b200e8182b2540e52d",
     "harness.ts": "eba4d03b83812e90caffea2d14d569a61d37408c1265647bf6d444c760ef8a07",
     "own-echoes.ts": "d5c8a3437c3816d72a0327afe77201fd60466bd9d6811f5abcf1b7133c8093b5",
-    "thin-evidence.ts": "48c669e6c7f04e2ae02ccfa669b35f6dae3f492199190d5af1cbd75462a78012"
+    "thin-evidence.ts": "48c669e6c7f04e2ae02ccfa669b35f6dae3f492199190d5af1cbd75462a78012",
+    "3-own-echoes-never-evidence.sh": "784ef30091b7ce89e6d97eddfc6f1c62bb127b223b87902fb385124373812e2c",
+    "4-too-little-evidence-undetermined.sh": "f69cbadbd010ff39048f98b12e4da544ac242a653694bff112648e6fbb26d1bd"
   },
   "checks": [
     {
@@ -24,5 +26,16 @@
       "failOutput": "FAIL: no verdict was proposed for the due prediction in the run after it came due"
     }
   ],
-  "added": []
+  "added": [
+    {
+      "file": "3-own-echoes-never-evidence.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: no verdict was proposed for the due prediction in the run after it came due"
+    },
+    {
+      "file": "4-too-little-evidence-undetermined.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: no outside evidence: no verdict was proposed for the due prediction in the run after it came due"
+    }
+  ]
 }
