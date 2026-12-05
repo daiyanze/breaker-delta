@@ -111,6 +111,8 @@ const site = startSite({
     splitTopic: (editor, change) => pipeline.desk.splitTopic(editor, change),
     renameTopic: (editor, change) => pipeline.desk.renameTopic(editor, change),
     reassignEcho: (editor, change) => pipeline.desk.reassignEcho(editor, change),
+    verdicts: () => pipeline.desk.verdicts(),
+    ruleVerdict: (editor, ruling) => pipeline.desk.ruleVerdict(editor, ruling),
   },
 });
 const pipeline = startPipeline({

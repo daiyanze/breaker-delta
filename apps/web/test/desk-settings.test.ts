@@ -35,6 +35,8 @@ function fakeActions(answer: (patch: Record<string, unknown>) => DeskSettingsRes
     splitTopic: async () => ({ kind: "unknown" }),
     renameTopic: async () => ({ kind: "unknown" }),
     reassignEcho: async () => ({ kind: "unknown" }),
+    verdicts: async () => ({ waiting: [], confirmed: [] }),
+    ruleVerdict: async () => ({ kind: "unknown" }),
   };
   return { actions, changes };
 }

@@ -15,6 +15,9 @@ import type {
   DeskSettingsView,
   DeskSignInAttempt,
   DeskSignInResult,
+  DeskVerdictResult,
+  DeskVerdictRuling,
+  DeskVerdictsView,
   EchoReassign,
   ShareCardRequest,
   ShareCards,
@@ -123,6 +126,12 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult> {
     return this.actions().reassignEcho(editor, change);
+  }
+  verdicts(): Promise<DeskVerdictsView> {
+    return this.actions().verdicts();
+  }
+  ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult> {
+    return this.actions().ruleVerdict(editor, ruling);
   }
 }
 

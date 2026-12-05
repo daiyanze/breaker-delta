@@ -158,9 +158,11 @@ the pipeline in the same call that does it (`apps/pipeline/src/core/desk.ts`).
 `sign_in_failed`, `sign_in_paused`, `sign_in_refused`, `sign_out` and
 `settings_changed` (#75; its detail lists the keys changed, written in the
 batch that stores the change), `source_group` (#76: detail `groupId` and
-the fields changed, `enabled` and/or `minIntervalMinutes`) and
-`topic_merge`, `topic_split`, `topic_rename`, `topic_reassign` (#77: detail
-the topic and echo ids; `topic_edits` holds the rest) so far; each desk
+the fields changed, `enabled` and/or `minIntervalMinutes`),
+`verdict_confirm`, `verdict_overrule` and `verdict_revise` (#80: detail the
+new verdict's id, the verdict it rules on, the prediction and the outcome),
+and `topic_merge`, `topic_split`, `topic_rename`, `topic_reassign` (#77:
+detail the topic and echo ids; `topic_edits` holds the rest) so far; each desk
 tab adds its own. `detail` is JSON with ids only, never a
 password. Password sign-in reads its failures back from here: the fifth
 failure within 15 minutes since the last success or pause writes a
@@ -279,6 +281,15 @@ JSON: ids of `evidence` rows. The review step (#79,
 due prediction, in one batch with its evidence; `writer` is null when code
 decided it without asking the model (too little evidence). Its id is
 `v` and 24 hex digits of the SHA-256 of the prediction id.
+The desk's Verdicts tab (#80, `apps/pipeline/src/core/desk-verdicts.ts`)
+adds every `confirmed` row and edits none: confirming copies the proposal's
+outcome, reason, language, evidence and writer; overruling stores the
+editor's outcome and reason with no writer and no evidence ids. Either is
+the test's first confirmed row, `revises` null, id `v` and 24 hex digits of
+the SHA-256 of the prediction id and `\nconfirmed`. A revision of the last
+confirmed row names it in `revises`, id from its id and `\nrevised`. Each is
+written only while what it rules on has not been ruled on, in one batch
+with its `verdict` event and its `desk_audit` row. The proposed row stays.
 
 ## evidence
 

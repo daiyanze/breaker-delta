@@ -29,7 +29,7 @@ the header's note; the rest is in the file it saves.
   - `busy`: "The ledger" has 22 rows, oldest first, six of them before "Show
     all 22 waves" and the rest in the `<details class="Ledger-more">`. The
     first is stamped "Partial": "A wave since Oct 28", "Due Nov 11",
-    "Confirmed Nov 12". The third is revised: "Earlier verdict:" and the
+    "Confirmed Nov 12". The third is revised: stamped "Partial, revised" (#80), "Earlier verdict:" and the
     earlier one in `<s>`, "Revised Nov 18". "Overdue" has the 23rd wave,
     "Export rule draft", "Under review", "The model proposes “hit”. Waiting
     for a person to confirm.", and the ledger does not. "By summary writer":

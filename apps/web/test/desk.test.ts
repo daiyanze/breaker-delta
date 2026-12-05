@@ -41,6 +41,12 @@ function fakeActions(
     splitTopic: async () => ({ kind: "unknown" }),
     renameTopic: async () => ({ kind: "unknown" }),
     reassignEcho: async () => ({ kind: "unknown" }),
+    async verdicts() {
+      throw new Error("not asked in these tests");
+    },
+    async ruleVerdict() {
+      throw new Error("not asked in these tests");
+    },
   };
   return { actions, calls };
 }
