@@ -33,6 +33,7 @@ import type {
   SourceGroupResult,
 } from "@bd/ports";
 import { eq, sql } from "drizzle-orm";
+import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
 import { peekSettings } from "./settings.ts";
 
 const MINUTE = 60 * 1000;
@@ -164,5 +165,8 @@ export function createDeskActions(database: Database, clock: Clock): DeskActions
       if (!row) return { kind: "unknown" };
       return { kind: "ok", enabled: row.enabled, minIntervalMinutes: row.minIntervalMinutes };
     },
+    settings: () => readDeskSettings(db),
+    changeSettings: (editor, patch, version) =>
+      changeDeskSettings(db, clock.now(), editor, patch, version),
   };
 }

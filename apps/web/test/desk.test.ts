@@ -31,6 +31,12 @@ function fakeActions(
     async setSourceGroup() {
       return { kind: "unknown" };
     },
+    async settings() {
+      throw new Error("not asked in these tests");
+    },
+    async changeSettings() {
+      throw new Error("not asked in these tests");
+    },
   };
   return { actions, calls };
 }
