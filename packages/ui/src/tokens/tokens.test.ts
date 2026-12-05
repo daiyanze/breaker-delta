@@ -10,6 +10,7 @@ import {
   CONTROL,
   colorOf,
   DESK,
+  DESK_SIGN_IN,
   ECHO_STACK,
   ECHOES,
   ECHOES_SHOWN,
@@ -1326,6 +1327,32 @@ describe("the desk's frame (#139)", () => {
     for (const [name, v] of Object.entries(DESK)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(css).toContain(`--desk-${kebab}:${v};`);
+    }
+  });
+});
+
+describe("the desk's sign-in page (#152)", () => {
+  test("its values are the ones board 45 draws", async () => {
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/DeskSignin2.dc.html`,
+    ).text();
+    const d = DESK_SIGN_IN;
+    const lead = TYPE_STYLES["headline-lead"];
+    for (const line of [
+      `flex: 0 0 ${d.rail}; padding-top: 12px`,
+      `aria-label="The black cat sitting, facing you" style="width: ${d.art};`,
+      `flex: 0 1 ${d.column}; display: flex`,
+      `font-size: ${d.title}; line-height: ${lead.lineHeight}; font-weight: ${lead.fontWeight}; letter-spacing: ${lead.letterSpacing}">{{ s.open }}`,
+    ]) {
+      expect({ line, found: board.includes(line) }).toEqual({ line, found: true });
+    }
+  });
+
+  test("they are variables for its CSS", () => {
+    const css = tokensCss();
+    for (const [name, v] of Object.entries(DESK_SIGN_IN)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(css).toContain(`--desk-sign-in-${kebab}:${v};`);
     }
   });
 });

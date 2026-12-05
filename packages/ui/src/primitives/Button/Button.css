@@ -43,6 +43,19 @@
     }
   }
 
+  /*
+   * Not pressable now (#152, board 45: the sign-in button while sign-in is
+   * paused): `ink-2` outline and text on a clear ground, whatever the
+   * variant, and no change under the pointer.
+   */
+  .Button:disabled,
+  .Button:disabled:hover {
+    border-color: var(--ink-2);
+    background: transparent;
+    color: var(--ink-2);
+    cursor: default;
+  }
+
   .Button[data-variant="secondary"] {
     min-height: var(--control-min-height);
     padding-inline: var(--space-4);
