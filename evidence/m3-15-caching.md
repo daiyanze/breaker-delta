@@ -1,7 +1,7 @@
 # Evidence: m3-15-caching
 
-**pass** · 2 of 2 checks pass · head 3e7a1a3f · plan 1943d05 · lock 678a53b8c5e9
-2026-12-05T03:35:21.021Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 2 of 2 checks pass · head 14f00ccd · plan 1943d05 · lock 678a53b8c5e9
+2026-12-05T03:59:21.232Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -56,7 +56,7 @@ FAIL: no purge once compute wrote the board and before enrich/summarize; purges 
 ```
 Now (0):
 ```
-PASS: one local run purged the site's cached board right after compute wrote it (1 ms, 1 dropped) and again after commit (1 dropped)
+PASS: one local run purged the site's cached board right after compute wrote it (0 ms, 1 dropped) and again after commit (1 dropped)
 ```
 
 ### 2-purge-not-public.mjs: pass
