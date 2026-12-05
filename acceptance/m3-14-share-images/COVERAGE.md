@@ -1,0 +1,13 @@
+- not verified: Draw share images the first time they are requested and store them; redraw when the stored file is missing or older than the latest scan. (Check 1 sees a first request draw a topic card and store it under `og/` on the local site. A redraw after a newer scan, or after the file is deleted, is not exercised by any check; R2 on Cloudflare is not exercised.)
+- not covered: Topic cards (landscape and tall) are specified in #129, site-level cards in #154. (Check 1 fetches only the landscape topic card, the one a page names as its preview; the tall card, the site-level cards and their layout against the boards are not checked.)
+- not verified: `apps/web` is read-only, so on a miss it asks `apps/pipeline` over the service binding to draw and store the image under `og/`. (Check 1 runs the local adapter, where the port is called in process. The RPC over a real Cloudflare service binding is not run.)
+- not verified: A topic page's share preview shows the right image and title. (Check 1 reads the head a link preview reads (`og:title`, `og:image`) on the local site and fetches the image; no real link-preview service is asked, and whether the picture is right is judged by a person from the saved PNGs.)
+- not covered: `apps/web` has no write access to object storage. (Already true before this work: #129 left bd-web with no R2 binding, only the `CARDS` service binding to bd-pipeline's `ShareCardsEntrypoint`, and no `Blobs` or R2 type in `apps/web/src`. A check of it passed before the work, so the lock refused it; it was removed.)
+- not covered: An ADR records the change: the publish step no longer generates share images, and the service binding carries one more method. (Already true before this work: ADR 0009 says so, and ADR 0010 and 0022 describe the binding's card method. A check of it passed before the work, so the lock refused it; it was removed.)
+- not covered: M3-07
+- not covered: Acceptance criteria met
+- not covered: `bun run check` passes
+- not covered: Rule changes are tested
+- not covered: No invariant in `CLAUDE.md` is broken
+- not covered: Size: M (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.
+- not covered: Changed from "generate at publish" to "draw on first request, then store" (owner decision, 2026-11-20).
