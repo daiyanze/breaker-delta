@@ -16,10 +16,11 @@
  * hours and "a second source" are sample text, and the owner set 24 hours
  * and three sources (`docs/settings.md`).
  *
- * Links go only where something exists: the sources page, and the
- * repository (`REPOSITORY`) for the local and deploy guides, the Atom
- * feed, the JSON API and the open data, none of which exists yet. The
- * command is the one the repository's README gives. "Daily email" is shown
+ * Links go only where something exists: the sources page; the Atom feed
+ * in the page's language (`FEED_PATH`); the repository's setup notes
+ * (`REPOSITORY#two-ways-to-run`) for both ways to run it; and, for the
+ * JSON API and the open data export, which are planned, their issues
+ * (#68, #85). The command is the one the repository's README gives. "Daily email" is shown
  * only when the site sends mail, as text: its form is the footer's.
  */
 import { SettingsSchema, type SiteMeta } from "@bd/contracts";
