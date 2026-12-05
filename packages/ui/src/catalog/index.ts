@@ -36,6 +36,7 @@ import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
 import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
 import newsstandCatStates from "../patterns/NewsstandCat/NewsstandCat.states.tsx";
 import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
+import notFoundStates from "../patterns/NotFound/NotFound.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
@@ -139,6 +140,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Newsstand", "patterns", newsstandStates),
   entry("NewsstandCat", "patterns", newsstandCatStates),
   entry("NextEdition", "patterns", nextEditionStates),
+  entry("NotFound", "patterns", notFoundStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("RecordHero", "patterns", recordHeroStates),
   entry("RelatedWaves", "patterns", relatedWavesStates),
