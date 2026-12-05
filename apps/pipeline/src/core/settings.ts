@@ -8,6 +8,11 @@
  * in and on the way out. A key the schema gained since the row was written
  * reads as its default; a stored value the schema refuses is an error, not
  * a silent fallback to the defaults.
+ *
+ * A change from the desk (#75) passes who made it: its `desk_audit` row,
+ * with the keys it changed, is written in the same batch and under the same
+ * guard as the settings row, so a change is never stored unaudited and a
+ * refused or lost change is never audited.
  */
 import { type Settings, SettingsSchema } from "@bd/contracts";
 import { type Db, settings, settingsHistory } from "@bd/db";
@@ -21,9 +26,17 @@ export interface StoredSettings {
   updatedAt: number;
 }
 
+/** One reason a change was refused. `limit`: the bound a number crossed. */
+export interface SettingsIssue {
+  path: string;
+  code: string;
+  message: string;
+  limit?: number;
+}
+
 /** A change refused because the result is not valid settings. */
 export class InvalidSettingsError extends Error {
-  constructor(readonly issues: { path: string; message: string }[]) {
+  constructor(readonly issues: SettingsIssue[]) {
     super(
       `invalid settings: ${issues.map((i) => `${i.path || "(root)"}: ${i.message}`).join("; ")}`,
     );
@@ -50,7 +63,32 @@ async function readRow(db: Db) {
     .get();
 }
 
-function parseStored(json: string): Settings {
+/** One key a change set from one value to another. */
+export interface SettingChange {
+  key: string;
+  from: unknown;
+  to: unknown;
+}
+
+/** The keys whose values differ between two settings, in the schema's order. */
+export function settingChanges(before: Settings, after: Settings): SettingChange[] {
+  const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+  const changes: SettingChange[] = [];
+  for (const key of keys) {
+    const from = (before as Record<string, unknown>)[key];
+    const to = (after as Record<string, unknown>)[key];
+    if (JSON.stringify(from) !== JSON.stringify(to)) changes.push({ key, from, to });
+  }
+  return changes;
+}
+
+/** Who made a change, for its `desk_audit` row (#75). */
+export interface SettingsEditor {
+  id: string;
+  method: string;
+}
+
+export function parseStored(json: string): Settings {
   let value: unknown;
   try {
     value = JSON.parse(json);
@@ -114,22 +152,34 @@ export async function changeSettings(
   db: Db,
   nowMs: number,
   patch: Record<string, unknown>,
-): Promise<StoredSettings> {
+  editor: SettingsEditor | null = null,
+): Promise<StoredSettings & { changes: SettingChange[] }> {
   if (typeof patch !== "object" || patch === null || Array.isArray(patch)) {
-    throw new InvalidSettingsError([{ path: "", message: "expected an object" }]);
+    throw new InvalidSettingsError([
+      { path: "", code: "invalid_type", message: "expected an object" },
+    ]);
   }
   const current = await load(db, nowMs);
   const parsed = ChangeSchema.safeParse({ ...current.settings, ...patch });
   if (!parsed.success) {
     throw new InvalidSettingsError(
-      parsed.error.issues.map((i) => ({ path: i.path.join("."), message: i.message })),
+      parsed.error.issues.flatMap((i): SettingsIssue[] => {
+        if (i.code === "unrecognized_keys") {
+          return [{ path: "", code: "unknown_key", message: i.message }];
+        }
+        const bound = i.code === "too_small" ? i.minimum : i.code === "too_big" ? i.maximum : null;
+        const issue: SettingsIssue = { path: i.path.join("."), code: i.code, message: i.message };
+        if (typeof bound === "number" || typeof bound === "bigint") issue.limit = Number(bound);
+        return [issue];
+      }),
     );
   }
   const before = current.stored;
   const after = JSON.stringify(parsed.data);
   if (after === JSON.stringify(current.settings)) {
-    return { settings: current.settings, updatedAt: current.updatedAt };
+    return { settings: current.settings, updatedAt: current.updatedAt, changes: [] };
   }
+  const changes = settingChanges(current.settings, parsed.data);
 
   const last = await db
     .select({ id: settingsHistory.id })
@@ -139,9 +189,22 @@ export async function changeSettings(
     .get();
   // Both statements only apply while the row still holds what was read, so
   // two changes at once cannot lose one or leave history without a change.
+  const unchanged = sql`EXISTS (SELECT 1 FROM settings WHERE id = ${ROW} AND json = ${before})`;
+  const audit =
+    editor === null
+      ? []
+      : [
+          db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)
+            SELECT ${editor.id}, ${editor.method}, 'settings_changed',
+              ${JSON.stringify({ keys: changes.map((c) => c.key) })},
+              ${nowMs}
+            WHERE ${unchanged}`),
+        ];
+  // The settings row is updated last, so both inserts still see it as read.
   await db.batch([
     db.run(sql`INSERT INTO settings_history (json, changed_at)
-      SELECT ${after}, ${nowMs} WHERE EXISTS (SELECT 1 FROM settings WHERE id = ${ROW} AND json = ${before})`),
+      SELECT ${after}, ${nowMs} WHERE ${unchanged}`),
+    ...audit,
     db
       .update(settings)
       .set({ json: after, updatedAt: nowMs })
@@ -161,5 +224,5 @@ export async function changeSettings(
     )
     .get();
   if (!written) throw new SettingsConflictError();
-  return { settings: parsed.data, updatedAt: nowMs };
+  return { settings: parsed.data, updatedAt: nowMs, changes };
 }

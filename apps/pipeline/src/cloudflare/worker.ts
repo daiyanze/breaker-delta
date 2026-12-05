@@ -9,6 +9,8 @@ import { d1Database } from "@bd/db/d1";
 import type {
   DeskActions,
   DeskEditor,
+  DeskSettingsResult,
+  DeskSettingsView,
   DeskSignInAttempt,
   DeskSignInResult,
   ShareCardRequest,
@@ -78,6 +80,12 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   signOut(editor: DeskEditor): Promise<void> {
     return this.actions().signOut(editor);
+  }
+  settings(): Promise<DeskSettingsView> {
+    return this.actions().settings();
+  }
+  changeSettings(editor: DeskEditor, patch: Record<string, unknown>): Promise<DeskSettingsResult> {
+    return this.actions().changeSettings(editor, patch);
   }
 }
 

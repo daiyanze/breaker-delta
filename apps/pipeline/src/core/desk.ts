@@ -24,6 +24,7 @@ import type {
   DeskSignInAttempt,
   DeskSignInResult,
 } from "@bd/ports";
+import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
 import { peekSettings } from "./settings.ts";
 
 const MINUTE = 60 * 1000;
@@ -117,5 +118,7 @@ export function createDeskActions(database: Database, clock: Clock): DeskActions
     async signOut(editor: DeskEditor): Promise<void> {
       await audit(db, editor, "sign_out", clock.now());
     },
+    settings: () => readDeskSettings(db),
+    changeSettings: (editor, patch) => changeDeskSettings(db, clock.now(), editor, patch),
   };
 }

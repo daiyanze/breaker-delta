@@ -168,6 +168,46 @@ export type DeskSignInResult =
   | { kind: "wrong"; triesLeft: number }
   | { kind: "paused"; until: number };
 
+/** One setting that a change set from one value to another. */
+export interface DeskSettingChange {
+  key: string;
+  from: unknown;
+  to: unknown;
+}
+
+/**
+ * The Settings tab's view (#75), the shape of `DeskSettings` in
+ * `@bd/contracts`: the settings now, when they last changed (ISO 8601, null
+ * before the first run stores them), and every change, newest first.
+ */
+export interface DeskSettingsView {
+  current: Record<string, unknown>;
+  updatedAt: string | null;
+  history: { changedAt: string; changes: DeskSettingChange[] }[];
+}
+
+/** Why one key of a change was refused, from the settings schema. */
+export interface DeskSettingIssue {
+  /** The setting's key; "" when the change as a whole was refused. */
+  key: string;
+  /** `too_small`, `too_big`, `invalid_type`, `unknown_key`, ... (zod's issue codes). */
+  code: string;
+  /** The bound that was crossed, for `too_small` and `too_big`. */
+  limit?: number;
+  /** The schema's own message, in English. */
+  message: string;
+}
+
+/**
+ * What the pipeline answers to a settings change. `saved` and `unchanged`
+ * take effect from the next run; `invalid` and `conflict` stored nothing.
+ */
+export type DeskSettingsResult =
+  | { kind: "saved"; changes: DeskSettingChange[] }
+  | { kind: "unchanged" }
+  | { kind: "invalid"; issues: DeskSettingIssue[] }
+  | { kind: "conflict" };
+
 /**
  * The desk's actions, as the site sees them (ADR 0010: every desk write goes
  * to the pipeline over the service binding). Each method names its editor,
@@ -179,4 +219,12 @@ export interface DeskActions {
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult>;
   /** Records that the editor signed out. */
   signOut(editor: DeskEditor): Promise<void>;
+  /** The Settings tab's view (#75). Reads only. */
+  settings(): Promise<DeskSettingsView>;
+  /**
+   * Sets the keys in `patch` (#75), validated as a whole by the settings
+   * schema; an invalid result stores nothing. A change is audited with the
+   * keys it changed, in the same batch as the settings row.
+   */
+  changeSettings(editor: DeskEditor, patch: Record<string, unknown>): Promise<DeskSettingsResult>;
 }
