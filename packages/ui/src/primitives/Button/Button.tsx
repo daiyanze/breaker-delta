@@ -39,6 +39,9 @@ export type ButtonProps = ButtonCommon &
         onClick?: () => void;
         /** Shown but not pressable, in `ink-2`, whatever the variant (#152: sign-in paused). */
         disabled?: boolean;
+        /** A submit button's field, sent with its form: which of a form's buttons was pressed (#140). */
+        name?: string;
+        value?: string;
       }
   );
 
@@ -65,6 +68,8 @@ export function Button(props: ButtonProps): VNode {
       class="Button"
       {...variant}
       {...(props.disabled === true ? { disabled: true } : {})}
+      {...(props.name === undefined ? {} : { name: props.name })}
+      {...(props.value === undefined ? {} : { value: props.value })}
       onClick={props.onClick}
     >
       {props.children}

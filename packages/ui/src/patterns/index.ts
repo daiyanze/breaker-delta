@@ -33,6 +33,10 @@ export { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings/
 export { type DataLink, DataLinks, type DataLinksProps } from "./DataLinks/DataLinks.tsx";
 export { DateStrip, type DateStripProps } from "./DateStrip/DateStrip.tsx";
 export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";
+export { DeskField, type DeskFieldControl, type DeskFieldProps } from "./DeskField/DeskField.tsx";
+export { DeskList, type DeskListItem, type DeskListProps } from "./DeskList/DeskList.tsx";
+export { DeskPreview, type DeskPreviewProps } from "./DeskPreview/DeskPreview.tsx";
+export { DeskRow, type DeskRowControl, type DeskRowProps } from "./DeskRow/DeskRow.tsx";
 export {
   type DeskSettingOption,
   type DeskSettingProps,

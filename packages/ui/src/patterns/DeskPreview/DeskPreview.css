@@ -1,0 +1,49 @@
+/*
+ * The preview step of a desk action (#140): the heading in the section
+ * type, a sentence in `ink-2`, then the public look in a `hair` frame on
+ * the page's own background with `space-5` round it, as it sits on the
+ * public page; then the send button and the link back on one line that
+ * wraps. The link back is at least `control-min-height` high. The markup is
+ * `DeskPreview.tsx`.
+ */
+@layer patterns {
+  .DeskPreview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-block: var(--space-4);
+  }
+
+  .DeskPreview-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-section-size);
+    line-height: var(--type-section-line);
+  }
+
+  .DeskPreview-note {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+
+  .DeskPreview-look {
+    min-width: 0;
+    padding: var(--space-5);
+    border: var(--rule-thin) solid var(--hair);
+  }
+
+  .DeskPreview-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .DeskPreview-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    color: var(--ink);
+  }
+}

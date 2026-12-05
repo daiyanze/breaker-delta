@@ -1272,6 +1272,8 @@ export const SOURCES = {
  * - `measure`: a tab's content, `max-width: 980px`.
  * - `controlWeight`: a settings row's select, the preview's
  *   `font:500 15px var(--font-body)`.
+ * - `number`: a settings row's number field (#140), the board's
+ *   `.in{…width:110px}`.
  * `tokens.test.ts` checks that the board and the preview still say so.
  */
 export const DESK = {
@@ -1282,6 +1284,7 @@ export const DESK = {
   subSize: "22px",
   measure: "980px",
   controlWeight: "500",
+  number: "110px",
 } as const;
 
 /**

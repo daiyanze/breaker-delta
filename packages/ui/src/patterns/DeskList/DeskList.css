@@ -1,0 +1,72 @@
+/*
+ * A list on the desk (#140, board 24): items one under another, a `hair`
+ * line under each; on the left a short lead in `ink-2` small type (the
+ * scan's time, a provider's place); the title in bold with a badge after
+ * it, a thin `ink` frame round small type (the board's scan "Done"); lines
+ * in `type-small`, `ink-2`; the actions as secondary buttons that wrap.
+ * Long text wraps and never widens the page. The markup is `DeskList.tsx`.
+ */
+@layer patterns {
+  .DeskList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .DeskList-item {
+    display: flex;
+    gap: var(--space-4);
+    padding-block: var(--space-3);
+    border-bottom: var(--rule-thin) solid var(--hair);
+  }
+
+  .DeskList-lead {
+    flex: none;
+    min-inline-size: var(--space-7);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .DeskList-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .DeskList-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+  }
+
+  .DeskList-title {
+    min-width: 0;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  .DeskList-badge {
+    padding: 0 var(--space-2);
+    border: var(--rule-thin) solid var(--ink);
+    font-size: var(--type-small-size);
+  }
+
+  .DeskList-line {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    overflow-wrap: anywhere;
+  }
+
+  .DeskList-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+  }
+}

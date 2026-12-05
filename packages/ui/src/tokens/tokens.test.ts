@@ -1409,6 +1409,7 @@ describe("the desk's frame (#139)", () => {
       `font-size: ${d.subSize}; font-style: italic`,
       ".tp .tabs button{min-height:52px;",
       `max-width: ${d.measure}`,
+      `box-sizing:border-box;width:${d.number}}`,
     ]) {
       expect({ line, found: board.includes(line) }).toEqual({ line, found: true });
     }

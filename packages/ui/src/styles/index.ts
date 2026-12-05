@@ -19,6 +19,10 @@ import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" 
 import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
+import deskField from "../patterns/DeskField/DeskField.css" with { type: "text" };
+import deskList from "../patterns/DeskList/DeskList.css" with { type: "text" };
+import deskPreview from "../patterns/DeskPreview/DeskPreview.css" with { type: "text" };
+import deskRow from "../patterns/DeskRow/DeskRow.css" with { type: "text" };
 import deskSetting from "../patterns/DeskSetting/DeskSetting.css" with { type: "text" };
 import deskSignIn from "../patterns/DeskSignIn/DeskSignIn.css" with { type: "text" };
 import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
@@ -195,6 +199,10 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },
   { path: "patterns/DeskSetting/DeskSetting.css", layer: "patterns", text: deskSetting },
   { path: "patterns/DeskSignIn/DeskSignIn.css", layer: "patterns", text: deskSignIn },
+  { path: "patterns/DeskRow/DeskRow.css", layer: "patterns", text: deskRow },
+  { path: "patterns/DeskField/DeskField.css", layer: "patterns", text: deskField },
+  { path: "patterns/DeskList/DeskList.css", layer: "patterns", text: deskList },
+  { path: "patterns/DeskPreview/DeskPreview.css", layer: "patterns", text: deskPreview },
 ];
 
 /**
