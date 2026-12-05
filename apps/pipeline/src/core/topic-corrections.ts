@@ -169,10 +169,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           SELECT 'merge', ${into.id}, ${from.id}, NULL, NULL, ${editor.id}, ${at}
           WHERE NOT EXISTS (SELECT 1 FROM echoes WHERE topic_id = ${from.id})`),
         db.update(echoes).set({ topicId: into.id }).where(eq(echoes.topicId, from.id)),
-        db
-          .update(topics)
-          .set({ mergedInto: into.id, mergedAt: at })
-          .where(eq(topics.id, from.id)),
+        db.update(topics).set({ mergedInto: into.id, mergedAt: at }).where(eq(topics.id, from.id)),
         db.update(topics).set(status).where(eq(topics.id, into.id)),
         db.run(sql`INSERT INTO topic_aliases (topic_id, alias, created_at)
           SELECT ${into.id}, alias, ${at} FROM (

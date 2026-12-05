@@ -135,6 +135,18 @@ Other names a topic is known by, for the assign shortlist (#32).
 The audit trail of topic corrections: `merge`, `split`, `rename`,
 `reassign` (#77). A merge or a split writes one row per echo it moves.
 `editor` is the desk editor's id or `pipeline`.
+The desk's corrections (`apps/pipeline/src/core/topic-corrections.ts`)
+write these rows in the batch that makes the change, with a `desk_audit`
+row. A merge: `topic_id` the survivor, `other_topic_id` the topic merged
+away, one row per echo (one with no echo when it held none); the survivor's
+`formed_at` becomes the earlier of the two (owner's rule, 2026-11-20). A
+split: `topic_id` the topic left in place, `other_topic_id` the new one. A
+reassign: `other_topic_id` the echo's topic before (null when it had none).
+A rename: no echo; `detail` holds the old and new name, and the old name
+becomes a `topic_aliases` row. After a merge, split or reassign the compute
+step runs again for the latest slot whose compute finished, so that run's
+`wave_points` and the topics' states match the echoes as they are now; a
+merge first drops the merged-away topic's point of that slot.
 
 ## desk_audit
 
@@ -145,8 +157,10 @@ the pipeline in the same call that does it (`apps/pipeline/src/core/desk.ts`).
 `local`, `password`, `access`, `proxy`. `action` is open: `sign_in`,
 `sign_in_failed`, `sign_in_paused`, `sign_in_refused`, `sign_out` and
 `settings_changed` (#75; its detail lists the keys changed, written in the
-batch that stores the change) and `source_group` (#76: detail `groupId` and
-the fields changed, `enabled` and/or `minIntervalMinutes`) so far; each desk
+batch that stores the change), `source_group` (#76: detail `groupId` and
+the fields changed, `enabled` and/or `minIntervalMinutes`) and
+`topic_merge`, `topic_split`, `topic_rename`, `topic_reassign` (#77: detail
+the topic and echo ids; `topic_edits` holds the rest) so far; each desk
 tab adds its own. `detail` is JSON with ids only, never a
 password. Password sign-in reads its failures back from here: the fifth
 failure within 15 minutes since the last success or pause writes a
@@ -245,7 +259,9 @@ the wave forming is recorded by that batch: the first summary, its
 board shows a wave whose summary is still queued (owner's decision,
 2026-11-24, #237). `summary_id` is the
 first summary, which proposed it. Never edited; it stays when its summary is
-withdrawn (ADR 0006).
+withdrawn (ADR 0006). A topic merged into another keeps its prediction row;
+the survivor's page shows the earliest registered among its own and those
+of the topics merged into it (#77, owner's rule of 2026-11-20).
 `lang` is the first of the languages the summary was asked to write. The
 summarize prompt (`summarize-v1`, #44) asks for the criterion in that
 language; nothing checks that the model did.
