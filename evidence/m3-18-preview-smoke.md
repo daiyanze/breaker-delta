@@ -1,7 +1,7 @@
 # Evidence: m3-18-preview-smoke
 
-**pass** · 1 of 1 checks pass · head ac7060a1 · plan 6b67510 · lock 4fe9a6f773d0
-2026-12-05T05:32:23.111Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 1 of 1 checks pass · head 9c4f584f · plan 6b67510 · lock 4fe9a6f773d0
+2026-12-05T05:46:55.707Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
