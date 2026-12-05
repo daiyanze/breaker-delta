@@ -640,7 +640,7 @@ export const en = {
   "about.own.machine.link": "See the setup notes in the README",
   "about.own.cloud": "On Cloudflare",
   "about.own.cloud.text":
-    "A public site with an admin area, a daily email and an open data export. This is how the official instance will run; the deploy guide is planned.",
+    "A public site with an admin area and a daily email. This is how the official instance will run; the deploy guide is planned.",
   "about.own.cloud.link": "See the setup notes in the README",
   "about.open.name": "Take the data",
   "about.open.note":

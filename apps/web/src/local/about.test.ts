@@ -64,4 +64,21 @@ describe("the about page, issue 132", () => {
     };
     expect(main(await page(off))).not.toContain("Daily email");
   });
+
+  test("Take the data: the feed in the page's language, the API and the export marked planned", async () => {
+    const q = createFixtureReadQueries("busy");
+    for (const [path, feed, planned] of [
+      ["/about", "/feed.xml", "Planned:"],
+      ["/zh/about", "/zh/feed.xml", "计划中"],
+      ["/ja/about", "/ja/feed.xml", "準備中"],
+    ] as const) {
+      const html = main(await page(q, path));
+      const open = html.slice(html.indexOf('id="open"'));
+      expect(open).toContain(`href="${feed}"`);
+      expect(open).toContain("/issues/68");
+      expect(open).toContain("/issues/85");
+      expect(open.split(planned).length - 1).toBeGreaterThanOrEqual(2);
+      expect(html).not.toContain("deploy-cloudflare");
+    }
+  });
 });

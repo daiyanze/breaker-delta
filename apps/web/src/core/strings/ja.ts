@@ -629,7 +629,7 @@ export const ja: Table = {
   "about.own.machine.link": "README のセットアップ手順を見る",
   "about.own.cloud": "Cloudflare で",
   "about.own.cloud.text":
-    "管理画面、毎日のメール、オープンデータの書き出しを備えた公開サイト。公式インスタンスはこの形で動く予定です。デプロイガイドは準備中です。",
+    "管理画面と毎日のメールを備えた公開サイト。公式インスタンスはこの形で動く予定です。デプロイガイドは準備中です。",
   "about.own.cloud.link": "README のセットアップ手順を見る",
   "about.open.name": "データを持ち出す",
   "about.open.note":

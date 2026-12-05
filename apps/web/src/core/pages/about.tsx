@@ -34,6 +34,7 @@ import {
 } from "@bd/ui/patterns";
 import { Document } from "@bd/ui/runtime";
 import type { VNode } from "preact";
+import { FEED_PATH } from "../files.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -176,7 +177,11 @@ function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
         name={t("about.open.name")}
         note={t("about.open.note")}
         items={[
-          { title: t("about.open.atom"), text: t("about.open.atom.text"), href: "/feed.xml" },
+          {
+            title: t("about.open.atom"),
+            text: t("about.open.atom.text"),
+            href: pathIn(FEED_PATH, ctx.lang, meta),
+          },
           {
             title: t("about.open.api"),
             text: t("about.open.api.text"),

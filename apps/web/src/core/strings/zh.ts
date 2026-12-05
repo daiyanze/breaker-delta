@@ -592,7 +592,7 @@ export const zh: Table = {
   "about.own.machine.link": "查看 README 里的运行说明",
   "about.own.cloud": "在 Cloudflare 上",
   "about.own.cloud.text":
-    "公开站点，带管理后台、每日邮件和开放数据导出。官方实例将这样运行；部署指南还在计划中。",
+    "公开站点，带管理后台和每日邮件。官方实例将这样运行；部署指南还在计划中。",
   "about.own.cloud.link": "查看 README 里的运行说明",
   "about.open.name": "把数据拿走",
   "about.open.note": "订阅源现在就能不经过站点使用。API 和数据导出还在计划中。",
