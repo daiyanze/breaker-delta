@@ -1,7 +1,7 @@
 # Evidence: m5-01-package
 
-**pass** · 2 of 2 checks pass · head cf6e1c10 · plan e467bff · lock c26fbbfcab14
-2026-12-05T03:35:26.205Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 2 of 2 checks pass · head 568a62ba+changes · plan e467bff · lock c26fbbfcab14
+2026-12-05T06:13:31.296Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -61,5 +61,5 @@ FAIL: the data went to the folder it was started from (.bd-data), not the user's
 ```
 Now (0):
 ```
-PASS: data lives under the user's home folder (~/Library/Application Support/breaker-delta/content.db), not the start folder, and the run of slot 20261205T0300 survived a restart from another folder
+PASS: data lives under the user's home folder (~/Library/Application Support/breaker-delta/content.db), not the start folder, and the run of slot 20261205T0600 survived a restart from another folder
 ```

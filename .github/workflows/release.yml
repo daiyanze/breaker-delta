@@ -75,4 +75,4 @@ jobs:
           gh release create "$TAG" files/*.tar.gz \
             --repo "$GITHUB_REPOSITORY" \
             --title "$TAG" \
-            --notes "Download the file for your OS, unpack it and run ./breaker-delta (breaker-delta.exe on Windows). Data is kept in your user data folder; set BD_DATA_DIR to move it."
+            --notes "Download the file for your OS, unpack it and run ./breaker-delta (breaker-delta.exe on Windows). Data is kept in your user data folder; set BD_DATA_DIR to move it. The macOS file is not signed: if macOS refuses to open it after a browser download, run xattr -d com.apple.quarantine ./breaker-delta once."
