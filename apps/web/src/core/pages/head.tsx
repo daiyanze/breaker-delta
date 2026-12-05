@@ -2,6 +2,7 @@
 /** What every page of the site adds to the `<head>` after the stylesheet, and its language menu. */
 import type { SiteMeta } from "@bd/contracts";
 import { LanguageMenu } from "@bd/ui/patterns";
+import type { JsonLd, JsonValue } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { CARD_SIZE, type SiteCardName, siteCardPath } from "../card-path.ts";
 import { FEED_PATH } from "../files.ts";
@@ -9,6 +10,7 @@ import { ICON_LINKS } from "../icon.ts";
 import { alternates, locate, pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
+import { SEARCH_PATH } from "./search.tsx";
 import { TRACK_RECORD_PATH } from "./verdicts.tsx";
 
 /** Until launch, no page is indexed; then the icons, then the page in each language. */
@@ -61,29 +63,99 @@ function cardHead(href: string): VNode {
   );
 }
 
+/** A schema.org node: its `@type`, then any of its properties. */
+export type SchemaNode = { readonly "@type": string; readonly [key: string]: JsonValue };
+
+/** What a page says about itself to search engines and link previews (#71). */
+export interface PageMeta {
+  /** The page's `<title>`, also its shared link's title (`og:title`, #69). */
+  title: string;
+  /** One or two sentences on what the page holds (`description`, `og:description`). */
+  description: string;
+  /** `og:type`: "article" for a topic page, else "website". */
+  type?: "website" | "article";
+  /** The page's own card under `/og/`; without one, `siteCardOf` picks a site card. */
+  card?: string | undefined;
+  /** The page's schema.org node; a `WebPage` when not given. */
+  node?: SchemaNode;
+}
+
+/**
+ * The page's structured data (#71): the site as a `WebSite`, with its search
+ * on the front page, and the page as `page.node` (a `WebPage` by default)
+ * with its URL, name, description and language. Pages in other languages
+ * are the same site: its `@id` is the site's home in the default language.
+ */
+function structuredData(
+  ctx: Pick<RouteContext, "url" | "lang">,
+  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName">,
+  page: PageMeta,
+  url: string,
+  image: string | null,
+  front: boolean,
+): JsonLd {
+  const origin = ctx.url.origin;
+  const home = origin + pathIn("/", ctx.lang, meta);
+  const site: SchemaNode = {
+    "@type": "WebSite",
+    "@id": `${origin}/#website`,
+    name: meta.siteName,
+    url: home,
+    inLanguage: meta.languages,
+    ...(front
+      ? {
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${origin + pathIn(SEARCH_PATH, ctx.lang, meta)}?q={query}`,
+            "query-input": "required name=query",
+          },
+        }
+      : {}),
+  };
+  const node: SchemaNode = {
+    "@type": "WebPage",
+    ...page.node,
+    "@id": url,
+    url,
+    name: page.title,
+    description: page.description,
+    inLanguage: ctx.lang,
+    isPartOf: { "@id": `${origin}/#website` },
+    ...(image === null ? {} : { image }),
+  };
+  return { "@context": "https://schema.org", "@graph": [site, node] };
+}
+
 /**
  * The page's head and language menu (#107): `hreflang` for every enabled
  * language plus `x-default`, the Atom feed in the page's language (#67),
  * and links to the same page, query included, in each language. No menu when one language is enabled.
  *
- * Where the site has cards (`ctx.cards`), the head names the page's preview
- * image (#154): `card`, the page's own path under `/og/`, or else the site
- * card `siteCardOf` picks, in the page's language. Without cards (a preview
- * with no pipeline) there is none.
+ * Its metadata (#71): the description, the share tags (`og:title`,
+ * `og:description`, `og:type`, `og:url`, `og:site_name`, `twitter:card`)
+ * and the structured data `Document` writes as JSON-LD (`data`). `og:url`
+ * is the page's own address in its language, without the query.
  *
- * `title`, when given, is the shared link's title (`og:title`, #69). The
- * topic page passes its own `<title>`, so a preview names the topic, with
- * cards or without.
+ * Where the site has cards (`ctx.cards`), the head names the page's preview
+ * image (#154): `page.card`, the page's own path under `/og/`, or else the
+ * site card `siteCardOf` picks, in the page's language. Without cards (a
+ * preview with no pipeline) there is none, and the Twitter card is the small
+ * one.
  */
 export function pageLanguages(
   ctx: Pick<RouteContext, "url" | "lang"> & Partial<Pick<RouteContext, "cards">>,
-  meta: Pick<SiteMeta, "languages" | "defaultLanguage">,
-  card?: string,
-  title?: string,
-): { head: VNode; menu: VNode | null } {
+  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName">,
+  page: PageMeta,
+): { head: VNode; menu: VNode | null; data: JsonLd } {
   const at = locate(ctx.url.pathname, meta);
   const path = (at.kind === "page" ? at.path : at.location) + ctx.url.search;
-  const image = card ?? siteCardPath(siteCardOf(at.kind === "page" ? at.path : "/"), ctx.lang);
+  const image =
+    ctx.cards === true
+      ? ctx.url.origin +
+        (page.card ?? siteCardPath(siteCardOf(at.kind === "page" ? at.path : "/"), ctx.lang))
+      : null;
+  const url = ctx.url.origin + ctx.url.pathname;
+  const front = at.kind === "page" && at.path === "/";
   const head = (
     <>
       {siteHead(alternates(path, ctx.url.origin, meta))}
@@ -93,11 +165,17 @@ export function pageLanguages(
         title={translator(ctx.lang)("changes.filter.wave_formed")}
         href={pathIn(FEED_PATH, ctx.lang, meta)}
       />
-      {ctx.cards === true ? cardHead(ctx.url.origin + image) : null}
-      {title === undefined ? null : <meta property="og:title" content={title} />}
+      <meta name="description" content={page.description} />
+      {image === null ? <meta name="twitter:card" content="summary" /> : cardHead(image)}
+      <meta property="og:title" content={page.title} />
+      <meta property="og:description" content={page.description} />
+      <meta property="og:type" content={page.type ?? "website"} />
+      <meta property="og:url" content={url} />
+      <meta property="og:site_name" content={meta.siteName} />
     </>
   );
-  if (meta.languages.length < 2) return { head, menu: null };
+  const data = structuredData(ctx, meta, page, url, image, front);
+  if (meta.languages.length < 2) return { head, menu: null, data };
   const t = translator(ctx.lang);
   const menu = (
     <LanguageMenu
@@ -110,5 +188,5 @@ export function pageLanguages(
       }))}
     />
   );
-  return { head, menu };
+  return { head, menu, data };
 }

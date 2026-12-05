@@ -335,7 +335,19 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   if (slot !== undefined && edition === null) return new Response("not found", { status: 404 });
   const meta = await ctx.queries.siteMeta();
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
+  const day = edition === null ? "" : editionDay(edition.startsAt, meta.timeZone, t);
+  const title =
+    slot === undefined || edition === null
+      ? meta.siteName
+      : `${t("newsstand.page", { label: edition.label, day })} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description:
+      slot === undefined || edition === null
+        ? t("meta.front")
+        : t("meta.edition", { site: meta.siteName, label: edition.label, day }),
+    ...(slot === undefined ? {} : { node: { "@type": "CollectionPage" } }),
+  });
   const verdicts =
     edition === null
       ? null
@@ -369,13 +381,6 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           path: slot === undefined ? "/" : editionPath(slot),
           day: ctx.url.searchParams.get("day"),
         });
-  const title =
-    slot === undefined || edition === null
-      ? meta.siteName
-      : `${t("newsstand.page", {
-          label: edition.label,
-          day: editionDay(edition.startsAt, meta.timeZone, t),
-        })} · ${meta.siteName}`;
   const tide =
     edition === null
       ? null
@@ -411,7 +416,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     );
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head}>
+      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
