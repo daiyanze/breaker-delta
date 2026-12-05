@@ -18,6 +18,8 @@ import type {
   ShareCardRequest,
   ShareCards,
   SiteCache,
+  SourceGroupChange,
+  SourceGroupResult,
 } from "@bd/ports";
 import { createShareCards } from "../cards/index.ts";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
@@ -91,6 +93,9 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   signOut(editor: DeskEditor): Promise<void> {
     return this.actions().signOut(editor);
+  }
+  setSourceGroup(editor: DeskEditor, change: SourceGroupChange): Promise<SourceGroupResult> {
+    return this.actions().setSourceGroup(editor, change);
   }
   settings(): Promise<DeskSettingsView> {
     return this.actions().settings();

@@ -224,6 +224,8 @@ export interface DeskActions {
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult>;
   /** Records that the editor signed out. */
   signOut(editor: DeskEditor): Promise<void>;
+  /** Switches a fetch group on or off and sets its minimum interval (#76). */
+  setSourceGroup(editor: DeskEditor, change: SourceGroupChange): Promise<SourceGroupResult>;
   /** The Settings tab's view (#75). Reads only. */
   settings(): Promise<DeskSettingsView>;
   /**
@@ -239,3 +241,25 @@ export interface DeskActions {
     version: string,
   ): Promise<DeskSettingsResult>;
 }
+
+/**
+ * A desk change to one fetch group (#76): either field, or both. The next
+ * run's scan reads them; a group switched off is not fetched.
+ */
+export interface SourceGroupChange {
+  groupId: string;
+  enabled?: boolean;
+  /** Whole minutes, 0 or more; 0 means every run. */
+  minIntervalMinutes?: number;
+}
+
+/**
+ * - ok: written, with the group's values after the change.
+ * - unknown: no such group in `source_groups`; nothing written.
+ * - invalid: the change sets nothing, or an interval that is not a whole
+ *   number of minutes, 0 or more; nothing written.
+ */
+export type SourceGroupResult =
+  | { kind: "ok"; enabled: boolean; minIntervalMinutes: number }
+  | { kind: "unknown" }
+  | { kind: "invalid" };

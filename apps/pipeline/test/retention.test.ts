@@ -320,7 +320,7 @@ describe("with the real ingest step", () => {
         };
         t.store.set(rawKey(slot, groupId), JSON.stringify(raw));
       }
-      const scan: ScanOutput = { fetched, missing: [], notDue: [], noAdapter: [] };
+      const scan: ScanOutput = { fetched, missing: [], notDue: [], noAdapter: [], off: [] };
       return ingestStep({ blobs: t.blobs, adapters }).run({
         slot,
         db: t.orm,

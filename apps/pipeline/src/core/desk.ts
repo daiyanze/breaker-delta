@@ -10,12 +10,18 @@
  * sign-in for `deskSignInPauseMinutes` (ADR 0011 gives the defaults, 5 and
  * 15; invariant 9 puts them in settings).
  *
+ * A source group's switch and minimum interval (#76) are the desk's columns
+ * of `source_groups` (ADR 0021, section 2): this changes them by UPDATE
+ * only, in the same batch as its audit row, and never adds a group; the
+ * sources step (`syncSources`, #325) adds rows. The next run's scan reads
+ * them (`scan.ts`).
+ *
  * Each attempt is written before it is judged, in one statement that reads
  * only the rows before it (smaller `id`): SQLite and D1 run one statement
  * at a time, so attempts sent at once are judged one after another, and at
  * most `deskSignInTries` of them are evaluated per pause window.
  */
-import { type Db, deskAudit, drizzleOver } from "@bd/db";
+import { type Db, deskAudit, drizzleOver, sourceGroups } from "@bd/db";
 import type {
   Clock,
   Database,
@@ -23,7 +29,10 @@ import type {
   DeskEditor,
   DeskSignInAttempt,
   DeskSignInResult,
+  SourceGroupChange,
+  SourceGroupResult,
 } from "@bd/ports";
+import { eq, sql } from "drizzle-orm";
 import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
 import { peekSettings } from "./settings.ts";
 
@@ -117,6 +126,44 @@ export function createDeskActions(database: Database, clock: Clock): DeskActions
     },
     async signOut(editor: DeskEditor): Promise<void> {
       await audit(db, editor, "sign_out", clock.now());
+    },
+    async setSourceGroup(
+      editor: DeskEditor,
+      change: SourceGroupChange,
+    ): Promise<SourceGroupResult> {
+      const set: { enabled?: boolean; minIntervalMinutes?: number } = {};
+      if (change.enabled !== undefined) {
+        if (typeof change.enabled !== "boolean") return { kind: "invalid" };
+        set.enabled = change.enabled;
+      }
+      if (change.minIntervalMinutes !== undefined) {
+        const minutes = change.minIntervalMinutes;
+        if (!Number.isSafeInteger(minutes) || minutes < 0) return { kind: "invalid" };
+        set.minIntervalMinutes = minutes;
+      }
+      if (Object.keys(set).length === 0 || typeof change.groupId !== "string") {
+        return { kind: "invalid" };
+      }
+      const where = eq(sourceGroups.id, change.groupId);
+      const detail = JSON.stringify({ groupId: change.groupId, ...set });
+      // One transaction: the change and its audit row are written together,
+      // and the audit row only when the group exists (it reads the same row).
+      await db.batch([
+        db.update(sourceGroups).set(set).where(where),
+        db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)
+          SELECT ${editor.id}, ${editor.method}, 'source_group', ${detail}, ${clock.now()}
+          FROM source_groups WHERE id = ${change.groupId}`),
+      ]);
+      const row = await db
+        .select({
+          enabled: sourceGroups.enabled,
+          minIntervalMinutes: sourceGroups.minIntervalMinutes,
+        })
+        .from(sourceGroups)
+        .where(where)
+        .get();
+      if (!row) return { kind: "unknown" };
+      return { kind: "ok", enabled: row.enabled, minIntervalMinutes: row.minIntervalMinutes };
     },
     settings: () => readDeskSettings(db),
     changeSettings: (editor, patch, version) =>

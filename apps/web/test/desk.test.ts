@@ -28,6 +28,9 @@ function fakeActions(
     async signOut(editor) {
       calls.signOut.push(editor);
     },
+    async setSourceGroup() {
+      return { kind: "unknown" };
+    },
     async settings() {
       throw new Error("not asked in these tests");
     },

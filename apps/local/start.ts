@@ -103,6 +103,7 @@ const site = startSite({
   desk: {
     signIn: (attempt) => pipeline.desk.signIn(attempt),
     signOut: (editor) => pipeline.desk.signOut(editor),
+    setSourceGroup: (editor, change) => pipeline.desk.setSourceGroup(editor, change),
     settings: () => pipeline.desk.settings(),
     changeSettings: (editor, patch, version) =>
       pipeline.desk.changeSettings(editor, patch, version),
