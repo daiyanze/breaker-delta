@@ -168,6 +168,33 @@ describe("withdraw and correct a summary (#78)", () => {
     expect(purges).toHaveLength(2);
   });
 
+  test("the same editor twice in one millisecond: both corrections are written, the second withdrawal is refused", async () => {
+    const s = setup();
+    const first = await s.desk.correctSummary(editor, {
+      summaryId: "s1",
+      texts: [{ lang: "en", text: "The date was wrong." }],
+    });
+    const second = await s.desk.correctSummary(editor, {
+      summaryId: "s1",
+      texts: [{ lang: "en", text: "The number was wrong too." }],
+    });
+    expect([first.kind, second.kind]).toEqual(["ok", "ok"]);
+    expect(s.texts().map((t) => t.text).sort()).toEqual([
+      "The date was wrong.",
+      "The number was wrong too.",
+    ]);
+    expect(s.corrections()).toHaveLength(2);
+    expect(s.events()).toHaveLength(2);
+    expect(s.audit()).toHaveLength(2);
+
+    expect((await s.desk.withdrawSummary(editor, { summaryId: "s2" })).kind).toBe("ok");
+    expect(await s.desk.withdrawSummary(editor, { summaryId: "s2" })).toEqual({
+      kind: "withdrawn",
+    });
+    expect(s.corrections().filter((c) => c.kind === "withdrawal")).toHaveLength(1);
+    expect(s.audit()).toHaveLength(3);
+  });
+
   test("a withdrawn version cannot be corrected", async () => {
     const s = setup();
     await s.desk.withdrawSummary(editor, { summaryId: "s2" });
