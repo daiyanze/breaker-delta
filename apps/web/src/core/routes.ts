@@ -7,6 +7,7 @@
 import type { Language, ReadQueries } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
 import type { VNode } from "preact";
+import { ABOUT_PATH, aboutPage } from "./pages/about.tsx";
 import { CHANGES_PATH, changesPage } from "./pages/changes.tsx";
 import { ECHOES_PATH } from "./pages/classifieds.tsx";
 import { echoesPage } from "./pages/echoes.tsx";
@@ -48,6 +49,7 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
   { pattern: new URLPattern({ pathname: ECHOES_PATH }), handle: echoesPage },
   { pattern: new URLPattern({ pathname: CHANGES_PATH }), handle: changesPage },
+  { pattern: new URLPattern({ pathname: ABOUT_PATH }), handle: aboutPage },
 ];
 
 /** The first route whose pattern matches the request, with its path parameters. */
