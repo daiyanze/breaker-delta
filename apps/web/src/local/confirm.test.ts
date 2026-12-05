@@ -20,7 +20,7 @@ function ctx(lang: Language = "en", path = "/confirm?token=t"): RouteContext {
     lang,
     queries,
     cards: false,
-    fixtures: false,
+    fixtures: true,
   };
 }
 
