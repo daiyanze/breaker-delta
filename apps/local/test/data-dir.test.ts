@@ -12,7 +12,9 @@ describe("local mode's data folder (#89)", () => {
     expect(at("linux")).toBe(join(home, ".local", "share", "breaker-delta"));
     expect(at("linux", { XDG_DATA_HOME: "/data/x" })).toBe(join("/data/x", "breaker-delta"));
     // A relative XDG_DATA_HOME is invalid by the spec and ignored.
-    expect(at("linux", { XDG_DATA_HOME: "rel" })).toBe(join(home, ".local", "share", "breaker-delta"));
+    expect(at("linux", { XDG_DATA_HOME: "rel" })).toBe(
+      join(home, ".local", "share", "breaker-delta"),
+    );
     expect(at("win32", { LOCALAPPDATA: "C:\\Users\\u\\AppData\\Local" })).toBe(
       join("C:\\Users\\u\\AppData\\Local", "breaker-delta"),
     );
@@ -32,9 +34,9 @@ describe("local mode's data folder (#89)", () => {
   });
 
   test("BD_DATA_DIR wins; from source the default stays .bd-data", () => {
-    expect(dataDir({ env: { BD_DATA_DIR: "/x/y" }, platform: "darwin", home, compiled: true })).toBe(
-      "/x/y",
-    );
+    expect(
+      dataDir({ env: { BD_DATA_DIR: "/x/y" }, platform: "darwin", home, compiled: true }),
+    ).toBe("/x/y");
     expect(dataDir({ env: {}, platform: "darwin", home, compiled: false })).toBe(
       resolve(".bd-data"),
     );
