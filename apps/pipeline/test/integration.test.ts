@@ -223,7 +223,9 @@ describe("two consecutive runs on fixtures (acceptance: the second processes onl
         "SELECT echo_id, slot, heat, seen_at FROM echo_metrics ORDER BY echo_id",
       );
       expect(metrics1).toHaveLength(echoes1.length);
+      const compute1 = t.output<{ formed: string[]; wentFlat: string[] }>(SLOT, "compute");
       expect(t.purges).toEqual([
+        { slot: SLOT, topicIds: [...new Set([...compute1.formed, ...compute1.wentFlat])] },
         { slot: SLOT, topicIds: [...new Set([...commit1.published, ...commit1.discarded])] },
       ]);
 
@@ -326,7 +328,9 @@ describe("two consecutive runs on fixtures (acceptance: the second processes onl
         t.output<AssignOutput>(SLOT_2, "assign").newTopics,
       );
 
+      const compute2 = t.output<{ formed: string[]; wentFlat: string[] }>(SLOT_2, "compute");
       expect(t.purges).toEqual([
+        { slot: SLOT_2, topicIds: [...new Set([...compute2.formed, ...compute2.wentFlat])] },
         { slot: SLOT_2, topicIds: [...new Set([...commit2.published, ...commit2.discarded])] },
       ]);
     } finally {

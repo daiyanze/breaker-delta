@@ -175,7 +175,11 @@ describe("the wired run", () => {
     expect(t.output<{ published: string[] }>(SLOT, "commit").published).toEqual([
       point?.topic_id ?? "",
     ]);
-    expect(t.purges).toEqual([{ slot: SLOT, topicIds: [point?.topic_id ?? ""] }]);
+    // After compute (the wave formed) and after commit (its summary, #70).
+    expect(t.purges).toEqual([
+      { slot: SLOT, topicIds: [point?.topic_id ?? ""] },
+      { slot: SLOT, topicIds: [point?.topic_id ?? ""] },
+    ]);
   });
 });
 
@@ -208,7 +212,11 @@ describe("a model failure (acceptance 1)", () => {
     expect(t.output(SLOT, "commit")).toEqual({ published: [], formed: [], discarded: [] });
     expect(t.q("SELECT COUNT(*) AS n FROM summaries")).toEqual([{ n: 0 }]);
     expect(t.q("SELECT COUNT(*) AS n FROM predictions")).toEqual([{ n: 0 }]);
-    expect(t.purges).toEqual([{ slot: SLOT, topicIds: [] }]);
+    // The board was purged after compute (#70); commit changed no topic.
+    expect(t.purges).toEqual([
+      { slot: SLOT, topicIds: [topicId] },
+      { slot: SLOT, topicIds: [] },
+    ]);
 
     // Next run, model back: the wave is still due and gets its first summary.
     t.model.summarizeDown = false;
@@ -272,7 +280,7 @@ describe("a slot never runs twice (acceptance 2)", () => {
     const before = snapshot();
     expect(await t.tick()).toEqual({ slot: SLOT, started: false, reason: "slot already ran" });
     expect(t.fetches()).toBe(fetched);
-    expect(t.purges).toHaveLength(1);
+    expect(t.purges).toHaveLength(2);
     expect(t.model.summarizeCalls).toBe(1);
     expect(snapshot()).toBe(before);
   });
@@ -283,9 +291,9 @@ describe("a slot never runs twice (acceptance 2)", () => {
     t.siteState.failing = true;
     expect(await t.tick()).toMatchObject({
       status: "failed",
-      reason: "step publish failed: Error: site unreachable",
+      reason: "step publish-board failed: Error: site unreachable",
     });
-    // Retention, after publish, did not run.
+    // Retention, after the publish steps, did not run.
     expect(t.q("SELECT step FROM run_steps WHERE slot = ? AND step = 'retention'", SLOT)).toEqual(
       [],
     );
