@@ -27,14 +27,29 @@ export interface ConfirmStrings {
   footer: string;
 }
 
-export interface ConfirmData extends ConfirmStrings, Pick<Frame, "lang" | "siteName" | "links"> {
+export interface ConfirmData extends ConfirmStrings, Pick<Frame, "lang" | "siteName"> {
   /** The confirmation link. */
   href: string;
+  /** The site's address, linked in the footer. */
+  siteHref: string;
+  /** How the footer writes the address: "breakerdelta.com". */
+  siteLabel: string;
+  /** The unsubscribe link's label. */
+  unsubscribe: string;
+  unsubscribeHref: string;
 }
 
 export function Confirm({ data }: { data: ConfirmData }): ReactElement {
   return (
-    <Shell frame={data}>
+    <Shell
+      frame={{
+        ...data,
+        links: [
+          { label: data.siteLabel, href: data.siteHref },
+          { label: data.unsubscribe, href: data.unsubscribeHref },
+        ],
+      }}
+    >
       <Block last>
         <h1 style={{ margin: `0 0 ${SPACE.md}`, ...font("section"), color: INK }}>{data.title}</h1>
         <p style={{ margin: `0 0 ${SPACE.lg}`, ...font("body") }}>{data.text}</p>

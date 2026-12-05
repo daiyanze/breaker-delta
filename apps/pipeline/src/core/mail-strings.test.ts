@@ -68,10 +68,10 @@ describe("the emails' string table (issues 273 and 143)", () => {
       const entry = MAIL_STRINGS[lang];
       expect(html).toContain(`<html lang="${lang}"`);
       for (const key of ["title", "text", "button", "note", "footer"] as const) {
-        expect(text).toContain(entry.confirm[key]);
+        expect(text).toContain(entry[key]);
       }
-      expect(text).toContain(entry.common.unsubscribe);
-      expect(html).toContain(entry.confirm.preview);
+      expect(text).toContain(entry.unsubscribe);
+      expect(html).toContain(entry.preview);
       expect(html).toContain("https://breakerdelta.example/confirm?t=abc");
       expect(text).toContain("https://breakerdelta.example/stop?t=abc");
     }

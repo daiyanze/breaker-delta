@@ -29,7 +29,15 @@ const frame = (lang = m()) => ({
 });
 
 const confirm = (): ConfirmData => ({
-  ...frame(),
+  lang: m(),
+  subject: m(),
+  preview: m(),
+  siteName: m(),
+  footer: m(),
+  siteHref: m(),
+  siteLabel: m(),
+  unsubscribe: m(),
+  unsubscribeHref: m(),
   title: m(),
   text: m(),
   button: m(),

@@ -60,13 +60,16 @@ function siteLink(origin: string): Link {
 
 /** The "confirm subscription" email in the reader's language. */
 export function confirmEmail(input: ConfirmInput): Promise<Rendered> {
-  const s = MAIL_STRINGS[input.lang];
+  const { morning: _morning, weekly: _weekly, ...s } = MAIL_STRINGS[input.lang];
   return renderConfirm({
-    ...s.confirm,
+    ...s,
     lang: input.lang,
     siteName: input.siteName,
     href: input.href,
-    links: [siteLink(input.origin), { label: s.common.unsubscribe, href: input.unsubscribeHref }],
+    siteHref: input.origin,
+    siteLabel: new URL(input.origin).host,
+    unsubscribe: s.unsubscribe,
+    unsubscribeHref: input.unsubscribeHref,
   });
 }
 
@@ -216,7 +219,7 @@ export async function morningEmail(input: MorningInput): Promise<Rendered> {
     links: [
       siteLink(input.origin),
       { label: s.switch, href: input.weeklyHref },
-      { label: MAIL_STRINGS[lang].common.unsubscribe, href: input.unsubscribeHref },
+      { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
 }
@@ -331,7 +334,7 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Rendered> {
     links: [
       siteLink(input.origin),
       { label: s.switch, href: input.dailyHref },
-      { label: MAIL_STRINGS[lang].common.unsubscribe, href: input.unsubscribeHref },
+      { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
 }

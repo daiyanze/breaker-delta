@@ -11,7 +11,6 @@ import { morningEmail, weeklyEmail } from "./mail.ts";
 
 // #143: what the morning and weekly editions read, and the fact gate.
 
-const DAY = 86_400_000;
 const TZ = "UTC";
 /** Monday 23 November 2026, 08:00 UTC: a weekly send. */
 const MONDAY = Date.parse("2026-11-23T08:00:00Z");
