@@ -13,7 +13,8 @@
  * instance: fixture sources, the fake model and the `busy` fixture set, so
  * it fetches nothing real and calls no provider (invariant 6), and port 0
  * for each server, so it runs beside a `bun run local` on the default ports.
- * Its data folder is inside the temporary folder, which is deleted after.
+ * Its data folder (`BD_DATA_DIR`) is inside the temporary folder, which is
+ * deleted after; without it the executable would use the user's data folder.
  */
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -76,7 +77,7 @@ async function main(args: string[]): Promise<number> {
   console.log(`[exe-smoke] starting ${exe} in ${dir}`);
   const proc = Bun.spawn([exe], {
     cwd: dir,
-    env: { ...process.env, ...ENV },
+    env: { ...process.env, ...ENV, BD_DATA_DIR: join(dir, ".bd-data") },
     stdout: "pipe",
     stderr: "pipe",
   });

@@ -1220,3 +1220,29 @@ export const SOURCES = {
   membersColumn: "260px",
   memberPad: "10px",
 } as const;
+
+/**
+ * The about page (#132), boards 09 (`About2.dc.html`) and 10
+ * (`About2Mobile.dc.html`): no token's usage names these roles, and the
+ * boards agree on them (agent's choice to take them as drawn).
+ * `tokens.test.ts` checks that the boards still say so.
+ *
+ * - `panelBorder`: the frame round each comic drawing, `.panel
+ *   svg{border:2px solid var(--ink)…}`.
+ * - `partName`, `partNamePhone`: the column of a wave height part's name,
+ *   `flex: 0 0 190px` on board 09 and `flex: 0 0 130px` on board 10.
+ * - `chart`: the decay chart's widest, `max-width: 520px`.
+ * - `swatch`, `swatchBorder`: the square beside "Origin." and "Pickup.",
+ *   `width: 22px; height: 22px; border: 1.5px solid var(--ink)`.
+ * - `dataColumn`: the narrowest column of "Take the data",
+ *   `minmax(220px, 1fr)`.
+ */
+export const ABOUT = {
+  panelBorder: "2px",
+  partName: "190px",
+  partNamePhone: "130px",
+  chart: "520px",
+  swatch: "22px",
+  swatchBorder: "1.5px",
+  dataColumn: "220px",
+} as const;

@@ -1,0 +1,61 @@
+/*
+ * "Run your own" (#132, boards 09 and 10): the ways under a `rule-heavy`
+ * `ink` line, each over a `hair` rule; one column on phones, two from the
+ * two-column breakpoint (`TWO_COLUMNS_FROM`) with `space-8` between, as
+ * the band's columns. A way's heading is the `headline-3` style; its link
+ * sits at the bottom, so the two links line up. The command is the
+ * browser's code face (no family is named: the tokens have no monospace)
+ * at the `small` size, on `tint`, and wraps at its spaces. The markup is
+ * `RunYourOwn.tsx`.
+ */
+@layer patterns {
+  .RunYourOwn {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-8);
+    border-top: var(--rule-heavy) solid var(--ink);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .RunYourOwn-way {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+    padding-block: var(--space-5);
+    border-bottom: var(--rule-thin) solid var(--hair);
+  }
+
+  .RunYourOwn-title {
+    margin: 0;
+    font-size: var(--type-headline-3-size);
+    line-height: var(--type-headline-3-line);
+    font-weight: var(--type-headline-3-weight);
+    letter-spacing: var(--type-headline-3-tracking);
+  }
+
+  .RunYourOwn-text {
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .RunYourOwn-command {
+    display: inline-block;
+    max-width: 100%;
+    padding: var(--space-2) var(--space-3);
+    background: var(--tint);
+    font-size: var(--type-small-size);
+    overflow-wrap: anywhere;
+  }
+
+  .RunYourOwn-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    margin-top: auto;
+  }
+}
