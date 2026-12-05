@@ -11,11 +11,11 @@ import type { Rendered } from "@bd/mail";
 import type {
   DeskActions,
   DeskEditor,
-  EchoReassign,
   DeskSettingsResult,
   DeskSettingsView,
   DeskSignInAttempt,
   DeskSignInResult,
+  EchoReassign,
   ShareCardRequest,
   ShareCards,
   SiteCache,

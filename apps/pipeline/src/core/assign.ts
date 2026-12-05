@@ -274,7 +274,12 @@ async function loadPool(db: Db, since: number): Promise<PoolTopic[]> {
 }
 
 /** A free slug for `name`, given the slugs taken so far (updated). */
-export async function freeSlug(db: Db, name: string, id: string, taken: Set<string>): Promise<string> {
+export async function freeSlug(
+  db: Db,
+  name: string,
+  id: string,
+  taken: Set<string>,
+): Promise<string> {
   const base = slugBase(name) || id;
   // The base holds only [a-z0-9-], so it has no LIKE wildcards.
   const rows = await db
