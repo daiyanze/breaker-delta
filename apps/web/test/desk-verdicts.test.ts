@@ -94,6 +94,8 @@ function fakeActions(answer: DeskVerdictResult) {
     splitTopic: async () => ({ kind: "unknown" }),
     renameTopic: async () => ({ kind: "unknown" }),
     reassignEcho: async () => ({ kind: "unknown" }),
+    withdrawSummary: async () => ({ kind: "unknown" }),
+    correctSummary: async () => ({ kind: "unknown" }),
   };
   return { actions, rulings };
 }

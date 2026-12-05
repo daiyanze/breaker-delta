@@ -121,7 +121,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   return {
     url: `http://${server.hostname}:${server.port}`,
     pipeline,
-    desk: createDeskActions(sqliteDatabase(sqlite), clock),
+    desk: createDeskActions(sqliteDatabase(sqlite), clock, options.site),
     async idle() {
       await current;
     },

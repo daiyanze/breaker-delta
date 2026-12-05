@@ -162,7 +162,9 @@ the fields changed, `enabled` and/or `minIntervalMinutes`),
 `verdict_confirm`, `verdict_overrule` and `verdict_revise` (#80: detail the
 new verdict's id, the verdict it rules on, the prediction and the outcome),
 and `topic_merge`, `topic_split`, `topic_rename`, `topic_reassign` (#77:
-detail the topic and echo ids; `topic_edits` holds the rest) so far; each desk
+detail the topic and echo ids; `topic_edits` holds the rest), and
+`summary_withdraw`, `summary_correct` (#78: detail the correction, summary
+and topic ids and the languages of its notes) so far; each desk
 tab adds its own. `detail` is JSON with ids only, never a
 password. Password sign-in reads its failures back from here: the fifth
 failure within 15 minutes since the last success or pause writes a
@@ -320,6 +322,16 @@ verdict is written later.
 ## corrections
 
 A correction or a withdrawal of one summary version (ADR 0006, #78).
+The desk adds them (`apps/pipeline/src/core/summary-corrections.ts`) to
+any published version, the latest or an earlier one, and edits no summary
+and no prediction: a withdrawn summary's prediction stays. Each row is
+written in one batch with its `correction_texts`, its `withdrawn` or
+`corrected` event (`summary_id` and `correction_id` set) and a `desk_audit`
+row, and only while the version is not withdrawn: a version has at most one
+withdrawal (id `w` and 24 hex digits of the SHA-256 of the summary id and
+`\nwithdrawn`), and a withdrawn version takes no correction. Corrections
+may repeat. The action then purges the site's cached pages for the topic
+through the `SiteCache` port.
 
 ## correction_texts
 

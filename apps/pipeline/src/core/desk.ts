@@ -22,6 +22,10 @@
  * The Verdicts tab (#80) is `desk-verdicts.ts`: every ruling adds a verdict
  * row, never edits one (ADR 0013).
  *
+ * Withdrawing and correcting a summary (#78) is `summary-corrections.ts`:
+ * each adds a `corrections` row, then purges the site's cached pages
+ * through `site` (the publish step's `SiteCache`; `NO_SITE` where none).
+ *
  * Each attempt is written before it is judged, in one statement that reads
  * only the rows before it (smaller `id`): SQLite and D1 run one statement
  * at a time, so attempts sent at once are judged one after another, and at
@@ -35,6 +39,7 @@ import type {
   DeskEditor,
   DeskSignInAttempt,
   DeskSignInResult,
+  SiteCache,
   SourceGroupChange,
   SourceGroupResult,
 } from "@bd/ports";
@@ -42,7 +47,11 @@ import { eq, sql } from "drizzle-orm";
 import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
 import { readDeskVerdicts, ruleDeskVerdict } from "./desk-verdicts.ts";
 import { peekSettings } from "./settings.ts";
+import { createSummaryCorrections } from "./summary-corrections.ts";
 import { createTopicCorrections } from "./topic-corrections.ts";
+
+/** No site bound (tests, previews): nothing is cached, so nothing is dropped. */
+const NO_SITE: SiteCache = { purge: async () => ({ purged: 0 }) };
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
@@ -99,7 +108,11 @@ const FAILURES = `SELECT COUNT(*) AS n FROM desk_audit
 WHERE method = 'password' AND action = 'sign_in_failed' AND at > ?1 - ?2
   AND id <= ?3 AND id > ${lastReset("id < ?3")}`;
 
-export function createDeskActions(database: Database, clock: Clock): DeskActions {
+export function createDeskActions(
+  database: Database,
+  clock: Clock,
+  site: SiteCache = NO_SITE,
+): DeskActions {
   const db = drizzleOver(database);
   return {
     async signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
@@ -179,5 +192,6 @@ export function createDeskActions(database: Database, clock: Clock): DeskActions
     ...createTopicCorrections(db, clock),
     verdicts: () => readDeskVerdicts(db),
     ruleVerdict: (editor, ruling) => ruleDeskVerdict(db, clock.now(), editor, ruling),
+    ...createSummaryCorrections(db, clock, site),
   };
 }
