@@ -1,32 +1,132 @@
 /**
  * Which query layer the site reads, from configuration. Shared by the
- * Cloudflare and the local adapter so both behave the same. With
- * `READ_SOURCE=fixtures` the site reads `@bd/fixtures` (issue #162) and
- * `?set=` picks a set; otherwise it serves the placeholder. The database
- * query layer (`src/queries`, #57) is not wired in yet. `cards` draws the
- * share cards (#129); null where there is no pipeline to ask.
+ * Cloudflare and the local adapter so both behave the same (ADR 0021,
+ * section 7). With `READ_SOURCE=fixtures` the site reads `@bd/fixtures`
+ * (issue #162), whether or not there is a database, and `?set=` picks a
+ * set. Otherwise it reads the content database the adapter opens through
+ * `data.db`: the placeholder while there is none (no binding, or no file
+ * yet), the fresh page on an empty one, the last finished run after that.
+ * `cards` draws the share cards (#129); null where there is no pipeline to
+ * ask.
+ *
+ * A database that cannot be read (it cannot be opened, has no tables, or
+ * holds settings the schema refuses) is a plain 500 answered here, the same
+ * on both runtimes: only what the opener and the functions of `ReadQueries`
+ * throw (`createSite` passes them on to here). A page's own error is the
+ * page that did not load (#138), answered by the site core.
  */
+import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries, DEFAULT_FIXTURE_SET, isFixtureSetName } from "@bd/fixtures";
-import type { ShareCards } from "@bd/ports";
+import type { Clock, Database, ShareCards } from "@bd/ports";
 import { createSite } from "./core/site.ts";
+import { createDatabaseReadQueries } from "./queries/index.ts";
 
 export interface SiteVars {
   /** "fixtures" reads from `@bd/fixtures`. */
   READ_SOURCE?: string | undefined;
   /** Fixture set used when `?set=` is not given. */
   FIXTURE_SET?: string | undefined;
+  /** As the pipeline reads it: set and not empty, summaries come from a model settings do not name. */
+  MODEL_DRIVER?: string | undefined;
 }
 
-export function handle(
+/** What the adapter has to read. */
+export interface SiteData {
+  /**
+   * The content database, or null while there is none. Called inside
+   * `handle`'s try, for every path but `/health` and one with no language
+   * and no route; never with `READ_SOURCE=fixtures`.
+   */
+  db: () => Database | null;
+  clock: Clock;
+  /** Where the one line about a database that cannot be read goes; the console by default. */
+  log?: (line: string) => void;
+}
+
+/** What reading threw, kept apart from a page's own errors. */
+class ReadFailure extends Error {
+  override readonly cause: unknown;
+  constructor(cause: unknown) {
+    super("cannot read the database");
+    this.cause = cause;
+  }
+}
+
+const isReadFailure = (err: unknown) => err instanceof ReadFailure;
+
+const failed = (err: unknown): never => {
+  throw new ReadFailure(err);
+};
+
+/** Every function of `queries`, with what it throws marked as a read failure. */
+function guarded(queries: ReadQueries): ReadQueries {
+  const out: Record<string, unknown> = {};
+  for (const [name, fn] of Object.entries(queries) as [string, (...a: unknown[]) => unknown][]) {
+    out[name] = (...args: unknown[]) => {
+      try {
+        return Promise.resolve(fn(...args)).catch(failed);
+      } catch (err) {
+        return Promise.reject(new ReadFailure(err));
+      }
+    };
+  }
+  return out as unknown as ReadQueries;
+}
+
+/**
+ * `<class> <code>` of what reading threw: from its `cause` when that is an
+ * `Error`, else from itself. No message, SQL or parameter: they can hold
+ * fetched text (invariant 6).
+ */
+export function describeReadError(err: unknown): string {
+  const inner = err instanceof Error && err.cause instanceof Error ? err.cause : err;
+  const name = inner instanceof Error ? inner.name : typeof inner;
+  const code = (inner as { code?: unknown } | null)?.code;
+  return `${name} ${typeof code === "string" && /^[A-Z0-9_]+$/.test(code) ? code : "no code"}`;
+}
+
+const cannotRead = () =>
+  new Response("The site cannot read its database right now.\n", {
+    status: 500,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+  });
+
+export async function handle(
   request: Request,
   vars: SiteVars,
+  data?: SiteData,
   cards: ShareCards | null = null,
 ): Promise<Response> {
-  if (vars.READ_SOURCE !== "fixtures") return createSite(() => null).fetch(request);
-  const set = new URL(request.url).searchParams.get("set") ?? vars.FIXTURE_SET;
-  const name = set ?? DEFAULT_FIXTURE_SET;
-  if (!isFixtureSetName(name)) {
-    return Promise.resolve(new Response("unknown fixture set", { status: 404 }));
+  if (vars.READ_SOURCE === "fixtures") {
+    const set = new URL(request.url).searchParams.get("set") ?? vars.FIXTURE_SET;
+    const name = set ?? DEFAULT_FIXTURE_SET;
+    if (!isFixtureSetName(name)) return new Response("unknown fixture set", { status: 404 });
+    return createSite(() => createFixtureReadQueries(name), { cards, fixtures: true }).fetch(
+      request,
+    );
   }
-  return createSite(() => createFixtureReadQueries(name), cards).fetch(request);
+  if (data === undefined) return createSite(() => null, { cards }).fetch(request);
+  const layer = () => {
+    let db: Database | null;
+    try {
+      db = data.db();
+    } catch (err) {
+      throw new ReadFailure(err);
+    }
+    if (db === null) return null;
+    return guarded(
+      createDatabaseReadQueries({
+        db,
+        clock: data.clock,
+        writerOutsideSettings: (vars.MODEL_DRIVER ?? "") !== "",
+      }),
+    );
+  };
+  try {
+    return await createSite(layer, { cards, passes: isReadFailure }).fetch(request);
+  } catch (err) {
+    if (!(err instanceof ReadFailure)) throw err;
+    (data.log ?? console.error)(`[site] cannot read the database: ${describeReadError(err.cause)}`);
+    return cannotRead();
+  }
 }

@@ -1,12 +1,13 @@
 /**
- * The source groups: their facts come from the site's source list
- * (`SiteFacts`), and everything measured from the echoes and the scans. A
- * group the list does not name is not shown.
+ * The source groups: their facts come from the source list the pipeline
+ * stored (`ctx.sources()`), and everything measured from the echoes and the
+ * scans. A source is a row of layer 1 or 2 with facts; the lists and search
+ * hold the listed ones. A group out of the list keeps its page, as `off`.
  */
 import type { SourceDetail, SourceGroup, SourceList } from "@bd/contracts";
 import { slotStart } from "@bd/core";
-import { scanResults, settingsHistory, sourceGroups } from "@bd/db";
-import { asc, eq, sql } from "drizzle-orm";
+import { scanResults, settingsHistory } from "@bd/db";
+import { asc, sql } from "drizzle-orm";
 import { DAY_MS, type QueryContext, type SourceFacts } from "./context.ts";
 import { echoItems, echoRows } from "./echoes.ts";
 import { addDays, dayOf, dayRange, instant } from "./time.ts";
@@ -87,14 +88,8 @@ async function groups(ctx: QueryContext, wanted: readonly SourceFacts[]): Promis
   const ids = wanted.map((s) => s.id);
   const counts = slot === null ? new Map<string, Counts>() : await echoCounts(ctx, slot);
   const scanned = slot === null ? new Map<string, Scans>() : await scans(ctx, slot, ids);
-  const off = new Set(
-    (
-      await ctx.db
-        .select({ id: sourceGroups.id })
-        .from(sourceGroups)
-        .where(eq(sourceGroups.enabled, false))
-    ).map((r) => r.id),
-  );
+  // Switched off at the desk, or out of the list: not read either way.
+  const off = new Set(wanted.filter((s) => !s.enabled || !s.listed).map((s) => s.id));
   const began = (await setUpAt(ctx)) ?? ctx.now;
 
   const status = (id: string): SourceGroup["status"] => {
@@ -126,8 +121,16 @@ async function groups(ctx: QueryContext, wanted: readonly SourceFacts[]): Promis
   }));
 }
 
+/** The facts of every source: a row of layer 1 or 2 that `syncSources` wrote. */
+async function allFacts(ctx: QueryContext): Promise<SourceFacts[]> {
+  return (await ctx.sources()).flatMap((r) => (r.facts === null ? [] : [r.facts]));
+}
+
+/** The sources the list holds, by layer, then id. */
+const listed = async (ctx: QueryContext) => (await allFacts(ctx)).filter((s) => s.listed);
+
 export async function sources(ctx: QueryContext): Promise<SourceList> {
-  const list = await groups(ctx, ctx.site.sources);
+  const list = await groups(ctx, await listed(ctx));
   return {
     lastSlot: await ctx.board(),
     reporting: list.filter((g) => g.status.state === "reporting").length,
@@ -136,8 +139,8 @@ export async function sources(ctx: QueryContext): Promise<SourceList> {
 }
 
 /** The source groups that match, for search. */
-export const sourcesWhere = (ctx: QueryContext, match: (s: SourceFacts) => boolean) =>
-  groups(ctx, ctx.site.sources.filter(match));
+export const sourcesWhere = async (ctx: QueryContext, match: (s: SourceFacts) => boolean) =>
+  groups(ctx, (await listed(ctx)).filter(match));
 
 interface Part {
   topicId: string;
@@ -166,7 +169,8 @@ async function partsOf(ctx: QueryContext, slot: string, groupId: string): Promis
 }
 
 export async function source(ctx: QueryContext, groupId: string): Promise<SourceDetail | null> {
-  const facts = ctx.site.sources.find((s) => s.id === groupId);
+  // Out of the list or not: a link from an old echo is not dead.
+  const facts = (await allFacts(ctx)).find((s) => s.id === groupId);
   if (facts === undefined) return null;
   const [group] = await groups(ctx, [facts]);
   if (group === undefined) return null;

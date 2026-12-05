@@ -2,7 +2,9 @@
  * One full local run end to end (#40): starts the real launcher (`bun run
  * local`, or the built executable) on a fresh data folder with fixture
  * sources and the fake model, waits until its start-up tick has finished,
- * stops it, and reads what the run left in `content.db`.
+ * fetches the site's front page, stops it, and reads what the run left in
+ * `content.db`. The front page must be the run's, not the placeholder: the
+ * site reads the same file (#327).
  *
  * Fixture sources fetch nothing and the fake model calls no provider, so this
  * runs offline and no fetched text reaches the caller (invariant 6). It
@@ -40,7 +42,12 @@ export interface FullRunResult {
   counts: Record<FullRunTable, number>;
   /** Event type to count. */
   events: Record<string, number>;
+  /** The site's `/` after the run: its status and whether it was the placeholder; null if not fetched. */
+  front: { status: number; placeholder: boolean } | null;
 }
+
+/** The placeholder page's band (`apps/web/src/core/pages/placeholder.tsx`). */
+const PLACEHOLDER_MARK = 'id="band-scaffold"';
 
 interface Health {
   ok: boolean;
@@ -56,19 +63,24 @@ async function stop(proc: ReturnType<typeof Bun.spawn>) {
   await Promise.race([proc.exited, Bun.sleep(15_000)]);
 }
 
-/** Reads the launcher's stdout until it prints the pipeline URL; keeps draining after. */
-async function pipelineUrl(stdout: ReadableStream<Uint8Array>, output: string[]) {
+interface Urls {
+  pipeline: string;
+  site: string;
+}
+
+/** Reads the launcher's stdout until it prints the pipeline and site URLs; keeps draining after. */
+async function launcherUrls(stdout: ReadableStream<Uint8Array>, output: string[]) {
   const decoder = new TextDecoder();
-  let resolveUrl: (url: string | null) => void = () => {};
-  const url = new Promise<string | null>((r) => {
+  let resolveUrl: (urls: Urls | null) => void = () => {};
+  const url = new Promise<Urls | null>((r) => {
     resolveUrl = r;
   });
   (async () => {
     let buffered = "";
     for await (const chunk of stdout) {
       buffered += decoder.decode(chunk, { stream: true });
-      const match = /\[local\] pipeline (http:\/\/\S+?),/.exec(buffered);
-      if (match?.[1]) resolveUrl(match[1]);
+      const match = /\[local\] pipeline (http:\/\/\S+?), site (http:\/\/\S+?),/.exec(buffered);
+      if (match?.[1] && match[2]) resolveUrl({ pipeline: match[1], site: match[2] });
     }
     output.push(buffered);
     resolveUrl(null);
@@ -98,20 +110,27 @@ export async function fullRun(options: FullRunOptions): Promise<FullRunResult> {
     stderr: "inherit",
   });
   let status: string | null = null;
+  let front: FullRunResult["front"] = null;
   try {
-    const url = await Promise.race([
-      pipelineUrl(proc.stdout, output),
+    const urls = await Promise.race([
+      launcherUrls(proc.stdout, output),
       Bun.sleep(timeout * 1000).then(() => null),
     ]);
-    if (url === null) throw new Error(`the launcher printed no pipeline URL: ${output.join("")}`);
+    if (urls === null) throw new Error(`the launcher printed no URLs: ${output.join("")}`);
     for (let i = 0; i < timeout && status === null; i++) {
-      const health = (await fetch(`${url}/health`)
+      const health = (await fetch(`${urls.pipeline}/health`)
         .then((r) => r.json())
         .catch(() => null)) as Health | null;
       const run = health?.lastRun;
       if (run && run.status !== "running") status = run.status;
       else await Bun.sleep(1000);
     }
+    // Status and a mark only: the page is not kept (invariant 6).
+    const res = await fetch(`${urls.site}/`, { headers: { "accept-language": "en" } }).catch(
+      () => null,
+    );
+    if (res)
+      front = { status: res.status, placeholder: (await res.text()).includes(PLACEHOLDER_MARK) };
   } finally {
     await stop(proc);
   }
@@ -135,7 +154,7 @@ export async function fullRun(options: FullRunOptions): Promise<FullRunResult> {
         }[]
       ).map((r) => [r.type, r.n]),
     );
-    return { status, steps, counts, events };
+    return { status, steps, counts, events, front };
   } finally {
     db.close();
     try {
@@ -157,5 +176,8 @@ export function fullRunProblem(result: FullRunResult): string | null {
   if (ran !== STEP_NAMES.join(",")) return `steps ran ${ran}, not ${STEP_NAMES.join(",")}`;
   const empty = FULL_RUN_TABLES.filter((t) => result.counts[t] === 0);
   if (empty.length > 0) return `no rows in ${empty.join(", ")}`;
+  if (result.front === null) return "the site's front page was not fetched";
+  if (result.front.status !== 200) return `the site's front page is ${result.front.status}`;
+  if (result.front.placeholder) return "the site's front page is the placeholder, not the run";
   return null;
 }

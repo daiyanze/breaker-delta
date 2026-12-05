@@ -4,7 +4,7 @@
 
 The footer every public page ends with (#111): the subscribe form and a
 column of links, the lighthouse illustration, and a solid bar of short
-notes. Used by the front page today; every public page takes it as it
+notes and links (Privacy, Terms; #150). Used by the front page today; every public page takes it as it
 lands. Not an island: the motion is CSS only.
 
 ## Design
@@ -12,6 +12,11 @@ lands. Not an island: the motion is CSS only.
 - `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
   (boards 01 and 02): the footer markup and its keyframes (`drift`,
   `sweep`, `bob`).
+- `design/boards/Consent2.dc.html` (board 48), "In the footer, after an
+  answer": Privacy and Terms as links in the solid bar, in its `small`
+  type. They are underlined, where the board draws them plain, so they read
+  as links among the notes, and at least `control-min-height` tall; the
+  board's "Cookie choice" link is #155's.
 - `design/system/README.md`: "图和动效清单" (页尾: three wave layers
   flowing against each other, a sailboat, the lighthouse, the beam 7
   seconds there and back), "颜色" (dark mode: `solid` deeper than the
@@ -48,6 +53,9 @@ lands. Not an island: the motion is CSS only.
 - `art`: the illustration's accessible name.
 - `notes`: the bar's lines; the first sits at the start, the rest at the
   end.
+- `barLinks`: links in the bar after the notes, each `href` and `label`
+  (the privacy policy and the terms, #150); left out, none. In the notes'
+  light `paper`.
 
 All text is finished text in the page's language.
 
@@ -55,6 +63,7 @@ All text is finished text in the page's language.
 
 - `default`: the form, four links, one note.
 - `no-form`: the site sends no email, so no form.
+- `links`: Privacy and Terms in the bar.
 - `long`: a long heading line, button, link and two long notes, so the
   wrapping is in the shot.
 - `zh`, `ja`: each language's own text.

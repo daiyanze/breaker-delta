@@ -1,0 +1,5 @@
+- not verified: Someone new to the project gets it running by following the docs. (check 1 follows the Quickstart's commands for real, but with no network: installing Bun, `git clone`, `bun install` and the release download are replaced by what is already here, the download by the same file built with `bun run build:local`; sources are fixtures and the model is the fake driver unless the Quickstart sets them; it follows only the Quickstart that README.md leads to, on this OS; whether the prose is clear to a newcomer is left to review)
+- not covered: Write the user documentation for local mode. (beyond the Quickstart, which pages local mode's user documentation has, and what they say, is a writer's choice no check can prove)
+- not covered: `bun run check` passes.
+- not covered: Rule changes are tested.
+- not covered: No invariant in `CLAUDE.md` is broken.

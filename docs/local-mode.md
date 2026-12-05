@@ -1,0 +1,212 @@
+# Local mode
+
+Breaker Delta on your own machine: no cloud account, no Cloudflare tooling
+(ADR 0018). One process runs the pipeline, which scans the sources and keeps
+a SQLite database, and the site, which shows what it found. The Quickstart
+in `README.md` gets it running; this page explains what you then have and
+how to change it.
+
+## What you need
+
+- From source: [Bun](https://bun.sh) and git. Checked with Bun 1.4.2 on
+  macOS. Nothing else is installed globally.
+- The downloaded file: nothing. See "Without cloning" below.
+
+## What starts
+
+`bun run local` prints where everything is:
+
+```text
+[pipeline] applied migrations: 0000_init.sql, ...
+[local] pipeline http://127.0.0.1:8787, site http://127.0.0.1:8788, data in /path/to/.bd-data
+[local] Ctrl+C to stop.
+[pipeline] tick {"slot":"20261205T0500","started":true,"status":"done","resumed":false}
+```
+
+- **The site**, http://127.0.0.1:8788. Both servers listen on 127.0.0.1
+  only, so other machines on your network cannot reach them.
+- **The pipeline**, http://127.0.0.1:8787. `/health` answers
+  `{"ok":true,"lastRun":{...}}`, with the status of the last run.
+- **The first run** starts at once. After that, the pipeline checks every
+  60 seconds whether a new run is due. A run covers one slot of
+  `runIntervalMinutes` (a setting, default 60), so by default there is one
+  run an hour. A run cut short (the process killed mid-run) carries on from
+  its last finished step once its lease has run out (`runLeaseMinutes`,
+  default 30).
+- **Stop** with Ctrl+C. It waits for a run in progress to finish; press
+  Ctrl+C again to stop at once.
+
+### What the site shows today
+
+Out of the box the site shows a placeholder page ("2.0 scaffold. The site
+arrives in milestone M3."). That is expected: the site does not read the
+pipeline's database yet (the database query layer, #57). The pipeline still
+runs and stores what it finds.
+
+To see the whole site (front page, topics, changes, echoes, track record,
+sources, in English, Chinese and Japanese), start it on the built-in sample
+data instead:
+
+```sh
+READ_SOURCE=fixtures bun run local
+```
+
+`?set=busy`, `?set=fresh` or `?set=quiet` on any page picks another sample
+set; `FIXTURE_SET` sets the default. The sample data is the same in every
+copy; it is not what your pipeline found.
+
+### What a run does by default
+
+- **Sources:** it fetches the real sources over the network
+  (`BD_SOURCES=live`).
+- **Model:** it calls none. The provider chains in the settings are empty
+  until you set one (below), so the steps that need a model (grouping echoes
+  into topics, writing summaries) are skipped and the run still ends `done`.
+  You get echoes, but no topics, waves or summaries.
+
+To run with no network at all, on each source's recorded sample and with a
+fake model whose texts are marked `[fake]`:
+
+```sh
+BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local
+```
+
+## Where the data lives
+
+| Started as | Data folder |
+| --- | --- |
+| `bun run local` | `.bd-data/` in the folder you started it from (git ignores it) |
+| The downloaded file, macOS | `~/Library/Application Support/breaker-delta` |
+| The downloaded file, Linux | `$XDG_DATA_HOME/breaker-delta`, else `~/.local/share/breaker-delta` |
+| The downloaded file, Windows | `%LOCALAPPDATA%\breaker-delta` |
+
+`BD_DATA_DIR=/some/folder` puts it anywhere, for either. The folder holds
+`content.db` (the database) and the drawn share cards. It survives restarts:
+started again in the same hour, the log says
+`"started":false,"reason":"slot already ran"`. To start over, stop the app
+and delete the folder.
+
+## Without cloning
+
+The release workflow (`.github/workflows/release.yml`) attaches one file per
+OS to each `v*` release, as `breaker-delta-<os>-<arch>.tar.gz` (for example
+`breaker-delta-macos-arm64.tar.gz`). It holds a single executable that
+starts the pipeline and the site together, with no Bun needed:
+
+```sh
+tar -xzf breaker-delta-macos-arm64.tar.gz
+./breaker-delta
+```
+
+On Windows the file inside is `breaker-delta.exe`. A macOS download from a
+browser may be blocked as unsigned; `xattr -d com.apple.quarantine
+breaker-delta` lifts that. No release carries these files yet: the releases
+listed on GitHub today come from the earlier version of the project. Until
+one does, build the same file from a clone:
+
+```sh
+bun run build:local      # writes dist/breaker-delta
+./dist/breaker-delta
+```
+
+It reads the same variables as `bun run local` and keeps its data in your
+user data folder (table above).
+
+## Using a model
+
+Each run reads the provider chains from the settings, `assignProviders`
+(grouping echoes into topics) and `summarizeProviders` (writing summaries).
+Each provider is an OpenAI-compatible endpoint; `docs/providers.md` explains
+the chains and the keys. A key is never stored in the settings: a provider
+names the environment variable that holds it (`apiKeyRef`), and you set that
+variable when you start the app.
+
+**Your own agent, through the local bridge.** The launcher can start a small
+bridge that answers each model call by running an agent CLI once, with its
+tools turned off. For Claude Code:
+
+```sh
+BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' bun run local
+```
+
+The log then says `[local] model bridge http://127.0.0.1:8789/v1`. The
+launcher refuses a `claude` command without those flags, and warns for any
+other CLI, which it cannot check. Why each flag is there:
+`docs/providers.md`, "Local bridge".
+
+**Changing the settings.** There is no settings screen yet (the desk's
+Settings tab, #75 and #140). Until there is, change the settings row in the
+database with `sqlite3`, after the first run has created it, and add the
+same value to the history as the app does. To put the bridge first in both
+chains, from the folder you start the app in:
+
+```sh
+sqlite3 .bd-data/content.db "
+BEGIN;
+UPDATE settings SET
+  json = json_set(json,
+    '$.assignProviders', json('[{\"name\":\"bridge\",\"baseUrl\":\"http://127.0.0.1:8789/v1\",\"model\":\"local-agent\"}]'),
+    '$.summarizeProviders', json('[{\"name\":\"bridge\",\"baseUrl\":\"http://127.0.0.1:8789/v1\",\"model\":\"local-agent\"}]')),
+  updated_at = CAST(unixepoch('subsec') * 1000 AS INTEGER)
+WHERE id = 1;
+INSERT INTO settings_history (json, changed_at) SELECT json, updated_at FROM settings WHERE id = 1;
+COMMIT;"
+```
+
+The next run reads the new value; a run already under way keeps the old one.
+Every setting, its default and its range is in `docs/settings.md`. A value
+outside a setting's range makes the settings unreadable and every run fail
+with `stored settings are invalid`; put the old value back to recover.
+
+## Environment variables
+
+Read once, at start. All are optional.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `BD_DATA_DIR` | see "Where the data lives" | The data folder |
+| `BD_PORT` | 8787 | The pipeline's port |
+| `BD_WEB_PORT` | 8788 | The site's port |
+| `BD_TICK_SECONDS` | 60 | Seconds between checks for a due run |
+| `BD_SOURCES` | `live` | `fixtures`: each source's recorded sample, no network |
+| `MODEL_DRIVER` | unset | Unset: the chains in the settings. `fake`: the fake model |
+| `READ_SOURCE` | unset | `fixtures`: the site shows the sample data |
+| `FIXTURE_SET` | `busy` | The sample set when the page names none |
+| `PROBE_TOKEN` | unset | Turns on `/__tick` (start a run now) and `/__probe` (can each source be reached) on the pipeline, for requests with `Authorization: Bearer <token>` |
+| `REPORT_TOKEN` | unset | Turns on `/__report`, run counts and model usage of the last days, the same way |
+| `BD_BRIDGE_COMMAND` | unset | The agent CLI the bridge runs, as a JSON array; unset, no bridge |
+| `BD_BRIDGE_PORT` | 8789 | The bridge's port, on 127.0.0.1 |
+| `BD_BRIDGE_TIMEOUT_SECONDS` | 120 | A bridge call running longer is stopped |
+| `BD_BRIDGE_ENV` | unset | More variable names the agent may see, comma-separated |
+| Each provider's `apiKeyRef` | unset | Its key, for example `GROQ_API_KEY` |
+
+A value the launcher cannot use (`BD_SOURCES=web`, a bridge command that is
+not a JSON array) stops it with exit code 2 and a line saying why.
+
+For example, to ask for a run now instead of waiting up to a minute:
+
+```sh
+PROBE_TOKEN=pick-a-secret bun run local
+curl -H 'Authorization: Bearer pick-a-secret' http://127.0.0.1:8787/__tick
+```
+
+A slot runs once: in a slot that already ran, the answer is
+`{"slot":"...","started":false,"reason":"slot already ran"}`.
+
+## When something is wrong
+
+- **The site shows "2.0 scaffold".** Expected; see "What the site shows
+  today".
+- **`Failed to start server. Is port 8788 in use?`** Another copy is
+  still running, or something else holds 8787 or 8788. Stop it, or start
+  with other ports:
+  `BD_PORT=9787 BD_WEB_PORT=9788 bun run local`.
+- **A run ends `failed`.** A step failed `stepMaxAttempts` times in a row
+  (a setting, default 3). That slot is not run again; the next slot is.
+  `/health` shows the last run's status. A log line `tick failed: stored
+  settings are invalid` means a setting is out of range (see "Changing the
+  settings").
+- **No topics or waves.** No model is set up; see "Using a model".
+
+For contributors, `docs/verify-local/README.md` starts an isolated copy with
+its own data folder and checks each feature.

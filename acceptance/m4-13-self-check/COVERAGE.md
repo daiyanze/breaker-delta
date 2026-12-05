@@ -1,0 +1,6 @@
+- not covered: Read the run report and open an issue covering source health, review statistics and dependency updates. (No check runs the workflow or reads the issue body it would open, so nothing proves the body has source health, review statistics or dependency updates. Check 1 only proves that an issue is opened, and check 2 only proves that the report is read.)
+- not verified: One issue per week. (Check 1 reads the workflow file: the triggers, the cron fired over 52 weeks, and the call that opens the issue. It cannot see GitHub Actions run the schedule, and it does not stop a manual workflow_dispatch run from opening a second issue in the same week.)
+- not verified: The workflow can only read the report and write issues. (Check 2 reads the workflow's token permissions, secrets and environment. It cannot see the token GitHub actually issues, or what the report token can reach.)
+- not covered: `bun run check` passes (it passes today, so a check for it cannot fail first; onus verify runs it separately)
+- not covered: Rule changes are tested
+- not covered: No invariant in `CLAUDE.md` is broken
