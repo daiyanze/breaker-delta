@@ -177,8 +177,16 @@ function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
         note={t("about.open.note")}
         items={[
           { title: t("about.open.atom"), text: t("about.open.atom.text"), href: "/feed.xml" },
-          { title: t("about.open.api"), text: t("about.open.api.text") },
-          { title: t("about.open.data"), text: t("about.open.data.text") },
+          {
+            title: t("about.open.api"),
+            text: t("about.open.api.text"),
+            href: `${REPOSITORY}/issues/68`,
+          },
+          {
+            title: t("about.open.data"),
+            text: t("about.open.data.text"),
+            href: `${REPOSITORY}/issues/85`,
+          },
           ...(meta.mail.enabled
             ? [{ title: t("about.open.mail"), text: t("about.open.mail.text") }]
             : []),
