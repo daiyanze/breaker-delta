@@ -127,6 +127,19 @@ The audit trail of topic corrections: `merge`, `split`, `rename`,
 `reassign` (#77). A merge or a split writes one row per echo it moves.
 `editor` is the desk editor's id or `pipeline`.
 
+## desk_audit
+
+The desk's audit log (#74, ADR 0011): one row per desk action, written by
+the pipeline in the same call that does it (`apps/pipeline/src/core/desk.ts`).
+`editor` is the id the sign-in method gives (an email, a proxy's user,
+`this-machine`, or `password` for the shared password), `method` one of
+`local`, `password`, `access`, `proxy`. `action` is open: `sign_in`,
+`sign_in_failed`, `sign_in_paused`, `sign_in_refused` and `sign_out` so
+far; each desk tab adds its own. `detail` is JSON with ids only, never a
+password. Password sign-in reads its failures back from here: the fifth
+failure within 15 minutes since the last success or pause writes a
+`sign_in_paused` row whose detail holds `until`.
+
 ## wave_points
 
 A topic's `state`, `height`, `rank` (null when not up), source count and
@@ -266,7 +279,8 @@ rows yet.
 
 - Model-written short titles (`shortTitles` in the read contracts): the
   summarize contract has no such field yet (#44).
-- Outside evidence for verdicts (#79), and editors (desk sign-in, #74).
+- Outside evidence for verdicts (#79). Editors are not stored: the desk's
+  sign-in method names them (#74).
 - Subscriber data: the private database, below.
 - Fetched page text for enrich (#45, `raw/<slot>/enrich/`) and raw
   responses (#26), both removed by retention (#38): blob storage.

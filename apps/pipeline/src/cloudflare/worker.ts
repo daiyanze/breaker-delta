@@ -6,9 +6,18 @@
 
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { d1Database } from "@bd/db/d1";
-import type { ShareCardRequest, ShareCards, SiteCache } from "@bd/ports";
+import type {
+  DeskActions,
+  DeskEditor,
+  DeskSignInAttempt,
+  DeskSignInResult,
+  ShareCardRequest,
+  ShareCards,
+  SiteCache,
+} from "@bd/ports";
 import { createShareCards } from "../cards/index.ts";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
+import { createDeskActions } from "../core/desk.ts";
 import { stringVars } from "../core/model.ts";
 import { engine } from "./cards.ts";
 import { r2Blobs } from "./r2.ts";
@@ -52,6 +61,23 @@ function pipeline(env: Env): Pipeline {
 export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements ShareCards {
   card(request: ShareCardRequest): Promise<Uint8Array> {
     return createShareCards(r2Blobs(this.env.BLOBS), engine).card(request);
+  }
+}
+
+/**
+ * The `DeskActions` port for bd-web (#74, ADR 0010): every desk write, each
+ * audited in `desk_audit`. A named entrypoint, not a route: only a Worker
+ * with a service binding to it (`entrypoint: "DeskEntrypoint"`) can call it.
+ */
+export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions {
+  private actions(): DeskActions {
+    return createDeskActions(d1Database(this.env.DB), { now: () => Date.now() });
+  }
+  signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
+    return this.actions().signIn(attempt);
+  }
+  signOut(editor: DeskEditor): Promise<void> {
+    return this.actions().signOut(editor);
   }
 }
 

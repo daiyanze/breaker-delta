@@ -7,8 +7,9 @@ import { Database as SQLite } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { CONTENT_FILE, sqliteDatabase } from "@bd/db/bun";
-import type { SiteCache } from "@bd/ports";
+import type { DeskActions, SiteCache } from "@bd/ports";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
+import { createDeskActions } from "../core/desk.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
 import { stringVars } from "../core/model.ts";
 import { directoryBlobs } from "./blobs.ts";
@@ -59,6 +60,8 @@ export function readFixture(file: string): string | null {
 export interface LocalPipeline {
   url: string;
   pipeline: Pipeline;
+  /** The desk's actions (#74), for the local site to call in process. */
+  desk: DeskActions;
   /** Resolves when no tick is running. */
   idle(): Promise<void>;
   /** Waits for a running tick, then closes the server and the database. */
@@ -118,6 +121,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   return {
     url: `http://${server.hostname}:${server.port}`,
     pipeline,
+    desk: createDeskActions(sqliteDatabase(sqlite), clock),
     async idle() {
       await current;
     },
