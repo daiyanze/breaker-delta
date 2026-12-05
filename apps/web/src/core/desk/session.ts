@@ -5,8 +5,6 @@
  */
 
 export const SESSION_COOKIE = "bd_desk";
-/** How long a password sign-in lasts. */
-export const SESSION_MS = 12 * 60 * 60 * 1000;
 
 const encoder = new TextEncoder();
 
@@ -41,9 +39,12 @@ async function key(password: string): Promise<CryptoKey> {
   ]);
 }
 
-/** A cookie value good until `now + SESSION_MS`. */
-export async function issueSession(password: string, now: number): Promise<string> {
-  const expires = String(now + SESSION_MS);
+/**
+ * A cookie value good until `until` (epoch ms). The pipeline sets it from
+ * the `deskSessionHours` setting when it lets the sign-in through.
+ */
+export async function issueSession(password: string, until: number): Promise<string> {
+  const expires = String(Math.floor(until));
   const mac = await crypto.subtle.sign("HMAC", await key(password), encoder.encode(expires));
   return `${expires}.${base64url(new Uint8Array(mac))}`;
 }
@@ -73,8 +74,19 @@ export function cookie(request: Request, name: string): string | null {
   return null;
 }
 
-/** A Set-Cookie header for the desk: HTTP only, same site only, the desk's paths only. */
-export function sessionCookie(value: string, url: URL, maxAgeSeconds: number): string {
-  const secure = url.protocol === "https:" ? "; Secure" : "";
+/**
+ * A Set-Cookie header for the desk: HTTP only, same site only, the desk's
+ * paths only. `Secure` when the request came over HTTPS, also when a proxy
+ * in front ended TLS and says so (`X-Forwarded-Proto`); a forged header can
+ * only add `Secure`, never take it away.
+ */
+export function sessionCookie(
+  value: string,
+  request: Request,
+  url: URL,
+  maxAgeSeconds: number,
+): string {
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+  const secure = url.protocol === "https:" || proto === "https" ? "; Secure" : "";
   return `${SESSION_COOKIE}=${value}; Path=/admin; HttpOnly; SameSite=Strict; Max-Age=${maxAgeSeconds}${secure}`;
 }

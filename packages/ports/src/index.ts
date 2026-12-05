@@ -160,10 +160,11 @@ export interface DeskSignInAttempt {
 
 /**
  * What the pipeline answers to a password attempt (ADR 0011: five failures
- * pause sign-in for 15 minutes). Only `ok` lets the editor in.
+ * pause sign-in for 15 minutes; both numbers are settings). Only `ok` lets
+ * the editor in, until `sessionUntil` (epoch ms, `deskSessionHours`).
  */
 export type DeskSignInResult =
-  | { kind: "ok" }
+  | { kind: "ok"; sessionUntil: number }
   | { kind: "wrong"; triesLeft: number }
   | { kind: "paused"; until: number };
 

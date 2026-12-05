@@ -7,10 +7,18 @@ import type { DeskVars } from "../src/core/site.ts";
 import { createSite } from "../src/core/site.ts";
 
 const ORIGIN = "http://desk.test";
+/** Where `bun run local` serves the site: a loopback host, as the `local` method needs. */
+const LOCAL = "http://127.0.0.1:8788";
 const NOW = Date.UTC(2026, 11, 5, 9, 0);
+const SESSION_UNTIL = NOW + 12 * 60 * 60 * 1000;
 
 /** Desk actions that answer what the test says and remember each call. */
-function fakeActions(answer: (a: DeskSignInAttempt) => DeskSignInResult = () => ({ kind: "ok" })) {
+function fakeActions(
+  answer: (a: DeskSignInAttempt) => DeskSignInResult = () => ({
+    kind: "ok",
+    sessionUntil: SESSION_UNTIL,
+  }),
+) {
   const calls: { signIn: DeskSignInAttempt[]; signOut: DeskEditor[] } = { signIn: [], signOut: [] };
   const actions: DeskActions = {
     async signIn(attempt) {
@@ -32,8 +40,9 @@ function site(
   }) as unknown as typeof fetch,
 ) {
   const s = createSite(() => null, null, { vars, actions, fetch: fetcher, now: () => NOW });
+  /** `path` is on `ORIGIN`, or a full URL. */
   return (path: string, init: RequestInit = {}, address: string | null = null) =>
-    s.fetch(new Request(`${ORIGIN}${path}`, init), { address });
+    s.fetch(new Request(path.startsWith("http") ? path : `${ORIGIN}${path}`, init), { address });
 }
 
 const post = (body: Record<string, string>, headers: Record<string, string> = {}): RequestInit => ({
@@ -78,24 +87,72 @@ describe("this machine only", () => {
   });
   test("opens from this machine, refuses another address, a proxy and no address", async () => {
     const get = site({});
-    expect((await get("/admin", {}, "127.0.0.1")).status).toBe(200);
-    expect((await get("/admin", {}, "192.168.1.4")).status).toBe(403);
-    expect((await get("/admin", {}, null)).status).toBe(403);
-    const proxied = await get("/admin", { headers: { "x-forwarded-for": "127.0.0.1" } }, "::1");
+    expect((await get(`${LOCAL}/admin`, {}, "127.0.0.1")).status).toBe(200);
+    expect((await get(`${LOCAL}/admin`, {}, "192.168.1.4")).status).toBe(403);
+    expect((await get(`${LOCAL}/admin`, {}, null)).status).toBe(403);
+    const proxied = await get(
+      `${LOCAL}/admin`,
+      { headers: { "x-forwarded-for": "127.0.0.1" } },
+      "::1",
+    );
     expect(proxied.status).toBe(403);
     expect(await proxied.text()).toContain("only opens on the computer it runs on");
   });
   test("a post from another site is refused, even from this machine", async () => {
     const { actions, calls } = fakeActions();
     const get = site({}, actions);
-    const res = await get("/admin/sign-out", post({}, { origin: "http://evil.test" }), "127.0.0.1");
+    const res = await get(
+      `${LOCAL}/admin/sign-out`,
+      post({}, { origin: "http://evil.test" }),
+      "127.0.0.1",
+    );
     expect(res.status).toBe(403);
-    const none = await get("/admin/sign-out", { method: "POST" }, "127.0.0.1");
+    const none = await get(`${LOCAL}/admin/sign-out`, { method: "POST" }, "127.0.0.1");
     expect(none.status).toBe(403);
     expect(calls.signOut).toEqual([]);
   });
+  test("opens for a loopback host name, any port", async () => {
+    const get = site({});
+    for (const origin of ["http://localhost:4321", "http://127.0.0.1", "http://[::1]:8788"]) {
+      expect((await get(`${origin}/admin`, {}, "127.0.0.1")).status).toBe(200);
+    }
+    const { actions, calls } = fakeActions();
+    const out = await site({}, actions)(
+      `${LOCAL}/admin/sign-out`,
+      post({}, { origin: LOCAL }),
+      "127.0.0.1",
+    );
+    expect(out.status).toBe(303);
+    expect(calls.signOut).toEqual([{ id: "this-machine", method: "local" }]);
+  });
+  test("DNS rebinding: another site's name on a loopback socket is refused", async () => {
+    // A page on attacker.example whose name now resolves to 127.0.0.1: the
+    // socket is loopback, and the Origin matches the Host, both the attacker's.
+    const { actions, calls } = fakeActions();
+    const get = site({}, actions);
+    const page = await get("http://attacker.example:8788/admin", {}, "127.0.0.1");
+    expect(page.status).toBe(403);
+    expect(await page.text()).not.toContain("this-machine");
+    const out = await get(
+      "http://attacker.example:8788/admin/sign-out",
+      post({}, { origin: "http://attacker.example:8788" }),
+      "127.0.0.1",
+    );
+    expect(out.status).toBe(403);
+    // A Host header that disagrees with a loopback URL is refused too.
+    const host = await get(
+      `${LOCAL}/admin`,
+      { headers: { host: "attacker.example:8788" } },
+      "127.0.0.1",
+    );
+    expect(host.status).toBe(403);
+    for (const name of ["127.0.0.1.attacker.example", "localhost.attacker.example", "0.0.0.0"]) {
+      expect((await get(`http://${name}:8788/admin`, {}, "127.0.0.1")).status).toBe(403);
+    }
+    expect(calls.signOut).toEqual([]);
+  });
   test("desk pages are not cached", async () => {
-    const res = await site({})("/admin", {}, "127.0.0.1");
+    const res = await site({})(`${LOCAL}/admin`, {}, "127.0.0.1");
     expect(res.headers.get("cache-control")).toBe("no-store");
   });
 });
@@ -123,6 +180,9 @@ describe("password", () => {
     const setCookie = res.headers.get("set-cookie") ?? "";
     expect(setCookie).toContain("HttpOnly");
     expect(setCookie).toContain("SameSite=Strict");
+    // The session lasts as long as the pipeline says (`deskSessionHours`).
+    expect(setCookie).toContain(`Max-Age=${12 * 60 * 60}`);
+    expect(setCookie).not.toContain("Secure");
     const value = setCookie.split(";")[0] ?? "";
     const desk = await get("/admin", { headers: { cookie: value } });
     expect(desk.status).toBe(200);
@@ -139,6 +199,20 @@ describe("password", () => {
     expect((await get("/admin", { headers: { cookie: "bd_desk=9999999999999.x" } })).status).toBe(
       303,
     );
+  });
+
+  test("the cookie is Secure over HTTPS, also when a proxy ended TLS", async () => {
+    const { actions } = fakeActions();
+    const https = await site(vars, actions)(
+      "https://desk.test/admin/sign-in",
+      post({ password: "correct horse" }, { origin: "https://desk.test" }),
+    );
+    expect(https.headers.get("set-cookie")).toContain("; Secure");
+    const proxied = await site(vars, actions)(
+      "/admin/sign-in",
+      post({ password: "correct horse" }, { "x-forwarded-proto": "https" }),
+    );
+    expect(proxied.headers.get("set-cookie")).toContain("; Secure");
   });
 
   test("a wrong password says how many tries are left and sets no cookie", async () => {
@@ -314,7 +388,7 @@ describe("sign-in proxy", () => {
 describe("the desk is not a site page", () => {
   test("refused paths under /admin do not reveal what is there", async () => {
     const get = site({});
-    expect((await get("/admin/anything", {}, "10.0.0.2")).status).toBe(403);
-    expect((await get("/admin/anything", {}, "127.0.0.1")).status).toBe(404);
+    expect((await get(`${LOCAL}/admin/anything`, {}, "10.0.0.2")).status).toBe(403);
+    expect((await get(`${LOCAL}/admin/anything`, {}, "127.0.0.1")).status).toBe(404);
   });
 });

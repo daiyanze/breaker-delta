@@ -4,8 +4,11 @@
  * from what the request cannot forge on its own:
  *
  * - `local`: the client address the adapter saw on the socket is a loopback
- *   address, and no proxy forwarded the request. On Cloudflare there is no
- *   such address, so nobody gets in.
+ *   address, no proxy forwarded the request, and the `Host` names this
+ *   machine (`localhost`, `127.0.0.1` or `[::1]`, any port). The last one
+ *   stops DNS rebinding: a page on another site whose name now resolves to
+ *   127.0.0.1 reaches the socket from loopback, but with its own name as the
+ *   Host. On Cloudflare there is no socket address, so nobody gets in.
  * - `password`: a session cookie the site signed (`session.ts`).
  * - `access`: a Cloudflare Access token, verified (`access.ts`), whose email
  *   is on `DESK_EDITORS`.
@@ -50,6 +53,23 @@ export function isLoopback(address: string | null): boolean {
   return /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v4);
 }
 
+/** Host names that can only mean this machine; a rebound name cannot pass as one. */
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** Whether the request names this machine: its URL's host and its Host header, if any. */
+export function isLoopbackHost(request: Request): boolean {
+  const names = [new URL(request.url).hostname];
+  const header = request.headers.get("host");
+  if (header !== null) {
+    try {
+      names.push(new URL(`http://${header}`).hostname);
+    } catch {
+      return false;
+    }
+  }
+  return names.every((name) => LOOPBACK_HOSTS.has(name.toLowerCase()));
+}
+
 /** Constant-time string comparison (the proxy's secret). */
 function same(a: string, b: string): boolean {
   const x = new TextEncoder().encode(a);
@@ -73,7 +93,9 @@ export async function admit(input: GateInput): Promise<Admission> {
   switch (config.method) {
     case "local": {
       const forwarded = FORWARDED.some((h) => request.headers.has(h));
-      if (forwarded || !isLoopback(input.clientAddress)) return { kind: "not-this-machine" };
+      if (forwarded || !isLoopback(input.clientAddress) || !isLoopbackHost(request)) {
+        return { kind: "not-this-machine" };
+      }
       return { kind: "in", editor: { id: THIS_MACHINE, method: "local" } };
     }
     case "password": {

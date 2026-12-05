@@ -70,7 +70,10 @@
     "enrichPagesPerRun": 9,
     "enrichPageMaxChars": 4000,
     "enrichPageMaxKB": 1024,
-    "factGateFirstHandSources": 2
+    "factGateFirstHandSources": 2,
+    "deskSignInTries": 5,
+    "deskSignInPauseMinutes": 15,
+    "deskSessionHours": 12
   },
   "updatedAt": "2026-11-18T21:15:00+09:00",
   "history": [

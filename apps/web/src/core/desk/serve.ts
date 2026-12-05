@@ -6,8 +6,11 @@
  * the pipeline through `DeskActions` (ADR 0010), which audits each one.
  *
  * A request that changes something must come from a desk page: its
- * `Origin` must be this site's, so another site cannot post to a desk that
- * trusts this machine's address or a cookie.
+ * `Origin` must equal the request's own origin. That origin comes from the
+ * `Host` header, so on its own it does not stop a DNS-rebinding page (its
+ * Origin and Host are both the attacker's name); the gate closes that for
+ * the `local` method by accepting only a loopback `Host`, and the password
+ * cookie is `SameSite=Strict` and bound to the real host.
  */
 import type { Language } from "@bd/contracts";
 import type { DeskActions } from "@bd/ports";
@@ -24,7 +27,7 @@ import {
 } from "../pages/desk.tsx";
 import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
-import { issueSession, SESSION_MS, sessionCookie } from "./session.ts";
+import { issueSession, sessionCookie } from "./session.ts";
 
 export interface DeskOptions {
   vars: DeskVars;
@@ -93,8 +96,9 @@ async function signIn(
     matched,
   });
   if (result.kind === "ok") {
-    const value = await issueSession(config.password, now);
-    return seeOther(DESK_PATH, { "set-cookie": sessionCookie(value, url, SESSION_MS / 1000) });
+    const value = await issueSession(config.password, result.sessionUntil);
+    const maxAge = Math.max(0, Math.floor((result.sessionUntil - now) / 1000));
+    return seeOther(DESK_PATH, { "set-cookie": sessionCookie(value, request, url, maxAge) });
   }
   if (result.kind === "wrong") {
     return page(deskSignInPage(lang, { kind: "wrong", triesLeft: result.triesLeft }), 401);
@@ -138,7 +142,7 @@ export async function serveDesk(
     await options.actions?.signOut(editor);
     return seeOther(
       "/",
-      editor.method === "password" ? { "set-cookie": sessionCookie("", url, 0) } : {},
+      editor.method === "password" ? { "set-cookie": sessionCookie("", request, url, 0) } : {},
     );
   }
   if (url.pathname === DESK_PATH || url.pathname === `${DESK_PATH}/`) {

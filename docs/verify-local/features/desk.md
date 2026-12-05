@@ -19,11 +19,21 @@ this machine, which the default method lets in.
   this-machine".
 - With `X-Forwarded-For` or `Forwarded` (a proxy in front of local mode):
   403, "The desk only opens on the computer it runs on."
+- With a `Host` other than `localhost`, `127.0.0.1` or `[::1]` (any port),
+  even from this machine: the same 403. This is what stops DNS rebinding,
+  a page on another site whose name has been pointed at 127.0.0.1.
 - A `POST` whose `Origin` is not the site: 403, and nothing in `desk_audit`.
 - With `DESK_SIGN_IN=password DESK_PASSWORD=...` set before `up`: `/admin`
   answers 303 to `/admin/sign-in`, a form. A wrong password answers 401 with
   the tries left and adds a `sign_in_failed` row; the fifth in 15 minutes
-  answers 429 with the time to try again and adds `sign_in_paused`.
+  answers 429 with the time to try again and adds `sign_in_paused`, and
+  tries during the pause add `sign_in_refused`. The numbers are the
+  settings `deskSignInTries`, `deskSignInPauseMinutes` and
+  `deskSessionHours` (defaults 5, 15 and 12; `docs/settings.md`). Tries sent
+  at once are judged one after another, so a burst gets no more than five.
+- Sign-out clears the cookie in that browser only. The session is
+  stateless: a copy of the cookie stays valid until it expires
+  (`deskSessionHours`). Changing `DESK_PASSWORD` ends every session.
 - On Cloudflare, with the default method, every `/admin` request is 403:
   the Worker sees no client address.
 
