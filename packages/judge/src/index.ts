@@ -8,8 +8,16 @@ import {
   AssignResultSchema,
   type SummarizeResult,
   SummarizeResultSchema,
+  type VerdictResult,
+  VerdictResultSchema,
 } from "@bd/contracts";
-import type { AssignInput, ModelDriver, SummarizeInput } from "./driver.ts";
+import type {
+  AssignInput,
+  ModelDriver,
+  SummarizeInput,
+  VerdictDriver,
+  VerdictInput,
+} from "./driver.ts";
 import type { Prompts } from "./prompts.ts";
 
 export interface ResolvedProvider {
@@ -291,11 +299,12 @@ async function complete(
 export interface DriverPrompts {
   assign?(input: AssignInput): ChatMessage[];
   summarize?(input: SummarizeInput): ChatMessage[];
+  verdict?(input: VerdictInput): ChatMessage[];
   /**
    * Each task's prompt version, recorded with every call and summary (ADR
    * 0005, #48). A task without one is recorded as unversioned (null).
    */
-  versions?: { assign?: string; summarize?: string };
+  versions?: { assign?: string; summarize?: string; verdict?: string };
 }
 
 /** A `Validate` from a zod schema's `safeParse`; the error lists each issue's path. */
@@ -362,6 +371,28 @@ export function chainDriver(
   };
 }
 
+const validVerdict: Validate<VerdictResult> = contract((raw) => VerdictResultSchema.safeParse(raw));
+
+/**
+ * The chain as a `VerdictDriver` (#79), over the review chain
+ * (`reviewProviders`). Like `chainDriver`, each answer is checked against
+ * its contract; with no verdict prompt every call fails.
+ */
+export function chainVerdictDriver(
+  providers: readonly ResolvedProvider[],
+  prompts: DriverPrompts,
+  options: ChainOptions = {},
+): VerdictDriver {
+  const version = prompts.versions?.verdict;
+  const opts = version === undefined ? options : { ...options, promptVersion: version };
+  return {
+    verdict: (input) =>
+      prompts.verdict
+        ? callChain(providers, prompts.verdict(input), validVerdict, opts)
+        : Promise.reject(new Error("no verdict prompt")),
+  };
+}
+
 /** `Prompts` (one per task, each with its version) as a chain driver's prompts. */
 export function driverPrompts(prompts: Prompts): DriverPrompts {
   const versions: NonNullable<DriverPrompts["versions"]> = {};
@@ -375,6 +406,11 @@ export function driverPrompts(prompts: Prompts): DriverPrompts {
     const p = prompts.summarize;
     out.summarize = (input) => p.messages(input);
     versions.summarize = p.version;
+  }
+  if (prompts.verdict) {
+    const p = prompts.verdict;
+    out.verdict = (input) => p.messages(input);
+    versions.verdict = p.version;
   }
   return out;
 }

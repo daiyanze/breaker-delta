@@ -12,6 +12,7 @@
  */
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
+import { type ApiOptions, createRateLimiter, isApiPath, serveApi } from "./api.ts";
 import { isCardPath, serveCard } from "./cards.ts";
 import { isRootFile, serveFile } from "./files.ts";
 import {
@@ -77,6 +78,11 @@ export interface SiteOptions {
    * that did not load (#138).
    */
   passes?: (error: unknown) => boolean;
+  /**
+   * The API's rate limiter (#68): an adapter that makes a site per request
+   * passes one that outlives the site.
+   */
+  api?: ApiOptions;
 }
 
 /**
@@ -95,10 +101,13 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
   const cards = options.cards ?? null;
   const fixtures = options.fixtures ?? false;
   const passes = options.passes ?? (() => false);
+  const api = options.api ?? { limiter: createRateLimiter(() => Date.now()) };
   return {
     async fetch(request) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
+      // The API (#68) has no language and no page route: served before the 404 for such paths.
+      if (isApiPath(url.pathname)) return serveApi(request, url, queries(request), api);
       const bare: FailedContext = { url, lang: "en", meta: null };
       if (isNowhere(url)) return respond(notFoundPage(bare));
       const q = queries(request);

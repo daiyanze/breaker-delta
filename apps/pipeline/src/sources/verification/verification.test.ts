@@ -10,6 +10,7 @@ import { ADAPTERS } from "../adapters/index.ts";
 import { LAUNCH_GROUPS } from "../launch-groups.ts";
 import type { Evidence, VerificationAdapter } from "../verification.ts";
 import { VERIFICATION_ADAPTERS } from "./index.ts";
+import { newsSearch, withoutOutlet } from "./news-search.ts";
 import { type PageviewsEvidence, wikipediaPageviews } from "./wikipedia-pageviews.ts";
 
 const fixture = () =>
@@ -68,7 +69,75 @@ describe("by type, verification adapters cannot produce echoes", () => {
     }
     const adapters: unknown[] = Object.values(ADAPTERS);
     for (const v of Object.values(VERIFICATION_ADAPTERS)) expect(adapters).not.toContain(v);
-    expect(Object.keys(VERIFICATION_ADAPTERS)).toEqual(["wikipedia_pageviews"]);
+    expect(Object.keys(VERIFICATION_ADAPTERS)).toEqual(["news_search", "wikipedia_pageviews"]);
+  });
+
+  test("news evidence is not a SourceItem either", () => {
+    // @ts-expect-error A list of news evidence is not a list of items.
+    const asItems: SourceItem[] = newsSearch.parse(NEWS, "");
+    // @ts-expect-error Nor is the adapter an Adapter.
+    const asAdapter: Adapter = newsSearch;
+    expect([asItems, asAdapter]).toBeDefined();
+  });
+});
+
+/** A synthetic search result (no fetched text): two items, one with no date. */
+const NEWS = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>"Example" - Google News</title>
+<item><title>Example ships - Paper One</title><link>https://news.google.com/rss/articles/abc?oc=5</link>
+<pubDate>Mon, 23 Nov 2026 08:00:00 GMT</pubDate><source url="https://one.test">Paper One</source></item>
+<item><title>Example reviewed</title><link>https://two.test/a/example</link></item>
+<item><title></title><link>https://three.test/empty</link></item>
+</channel></rss>`;
+
+describe("news_search", () => {
+  test("reads a result feed: link, title without the outlet, the outlet's name and site", () => {
+    expect(newsSearch.parse(NEWS, "")).toEqual([
+      {
+        kind: "news",
+        url: "https://news.google.com/rss/articles/abc?oc=5",
+        title: "Example ships",
+        listedTitle: "Example ships - Paper One",
+        publisher: "Paper One",
+        sourceUrl: "https://one.test",
+        publishedAt: Date.UTC(2026, 10, 23, 8),
+      },
+      {
+        kind: "news",
+        url: "https://two.test/a/example",
+        title: "Example reviewed",
+        listedTitle: "Example reviewed",
+        publisher: "two.test",
+        sourceUrl: "",
+        publishedAt: null,
+      },
+    ]);
+  });
+
+  test("withoutOutlet removes only a trailing ' - <outlet>' with a title before it", () => {
+    expect(withoutOutlet("A - B - TechCrunch", "TechCrunch")).toBe("A - B");
+    expect(withoutOutlet("A — TechCrunch", "TechCrunch")).toBe("A");
+    expect(withoutOutlet(" - TechCrunch", "TechCrunch")).toBe(" - TechCrunch");
+    expect(withoutOutlet("TechCrunch - A", "TechCrunch")).toBe("TechCrunch - A");
+    expect(withoutOutlet("A - TechCrunch", "")).toBe("A - TechCrunch");
+  });
+
+  test("searches the subject as a phrase over the window's UTC days, the last included", () => {
+    const [url] = newsSearch.urls({
+      subject: ' Acme "Rocket" ',
+      from: Date.UTC(2026, 10, 9, 12),
+      to: Date.UTC(2026, 10, 23, 12),
+    });
+    const q = new URL(url ?? "").searchParams.get("q");
+    expect(q).toBe('"Acme Rocket" after:2026-11-09 before:2026-11-24');
+    expect(url?.startsWith("https://news.google.com/rss/search?")).toBe(true);
+  });
+
+  test("no subject, or an invalid range, fetches nothing; a non-feed body is refused", () => {
+    const day = Date.UTC(2026, 10, 23);
+    expect(newsSearch.urls({ subject: " ", from: day, to: day })).toEqual([]);
+    expect(newsSearch.urls({ subject: "X", from: day + 1, to: day })).toEqual([]);
+    expect(() => newsSearch.parse("<html>blocked</html>", "")).toThrow(ParseError);
   });
 });
 
