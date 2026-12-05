@@ -12,6 +12,7 @@
  * | Clock     | Date.now                   | Date.now                   |
  * | SiteCache | the local site, in process | RPC over a service binding |
  * | ShareCards | the local pipeline, in process | RPC over a service binding |
+ * | DeskActions | the local pipeline, in process | RPC over a service binding |
  *
  * Running a slot is not a port either: the core's step runner does it the
  * same way on every runtime.
@@ -136,4 +137,46 @@ export interface ShareCardRequest {
 export interface ShareCards {
   /** The card as a PNG. Rejects when the request is not one it draws. */
   card(request: ShareCardRequest): Promise<Uint8Array>;
+}
+
+/**
+ * How the desk lets an editor in (ADR 0011): one of four, from
+ * configuration. `local` is this machine only, the local default.
+ */
+export type DeskSignInMethod = "local" | "password" | "access" | "proxy";
+
+/** Who did a desk action: an id the method gives (an email, a proxy's user, "this-machine"). */
+export interface DeskEditor {
+  id: string;
+  method: DeskSignInMethod;
+}
+
+/** A password attempt, as the site saw it. The password itself never leaves the site. */
+export interface DeskSignInAttempt {
+  editor: DeskEditor;
+  /** Whether the password matched. */
+  matched: boolean;
+}
+
+/**
+ * What the pipeline answers to a password attempt (ADR 0011: five failures
+ * pause sign-in for 15 minutes; both numbers are settings). Only `ok` lets
+ * the editor in, until `sessionUntil` (epoch ms, `deskSessionHours`).
+ */
+export type DeskSignInResult =
+  | { kind: "ok"; sessionUntil: number }
+  | { kind: "wrong"; triesLeft: number }
+  | { kind: "paused"; until: number };
+
+/**
+ * The desk's actions, as the site sees them (ADR 0010: every desk write goes
+ * to the pipeline over the service binding). Each method names its editor,
+ * and the pipeline records it in the audit log in the same call, so a desk
+ * action cannot happen unaudited. Desk tabs add their actions here.
+ */
+export interface DeskActions {
+  /** Records a password attempt and decides whether it may sign in. */
+  signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult>;
+  /** Records that the editor signed out. */
+  signOut(editor: DeskEditor): Promise<void>;
 }

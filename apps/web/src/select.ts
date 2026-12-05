@@ -18,13 +18,13 @@
  */
 import type { ReadQueries, Settings } from "@bd/contracts";
 import { createFixtureReadQueries, DEFAULT_FIXTURE_SET, isFixtureSetName } from "@bd/fixtures";
-import type { Clock, Database, ShareCards } from "@bd/ports";
+import type { Clock, Database, DeskActions, ShareCards } from "@bd/ports";
 import { createRateLimiter } from "./core/api.ts";
 import { type PageCache, stampOf } from "./core/cache.ts";
-import { createSite } from "./core/site.ts";
+import { type Connection, createSite, type DeskVars } from "./core/site.ts";
 import { createDatabaseLayer } from "./queries/index.ts";
 
-export interface SiteVars {
+export interface SiteVars extends DeskVars {
   /** "fixtures" reads from `@bd/fixtures`. */
   READ_SOURCE?: string | undefined;
   /** Fixture set used when `?set=` is not given. */
@@ -100,13 +100,27 @@ const cannotRead = () =>
     headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
   });
 
+/** What the site asks the pipeline for, over the service binding or in process. */
+export interface Pipeline {
+  cards: ShareCards | null;
+  /** The desk's actions (#74); null where there is no pipeline to ask. */
+  desk: DeskActions | null;
+}
+
+/**
+ * `connection` is what the adapter saw on the socket, for the desk's "this
+ * machine only" (#74); no address on Cloudflare.
+ */
 export async function handle(
   request: Request,
   vars: SiteVars,
   data?: SiteData,
-  cards: ShareCards | null = null,
+  pipeline: Pipeline = { cards: null, desk: null },
   cache: PageCache | null = null,
+  connection: Connection = { address: null },
 ): Promise<Response> {
+  const { cards } = pipeline;
+  const desk = { vars, actions: pipeline.desk };
   // The rate is the `apiRateLimit` setting, read per request from `SiteMeta`.
   const api = { limiter };
   if (vars.READ_SOURCE === "fixtures") {
@@ -116,12 +130,15 @@ export async function handle(
     return createSite(() => createFixtureReadQueries(name), {
       cards,
       fixtures: true,
+      desk,
       api,
       cache,
       cacheScope: () => Promise.resolve(`fixtures ${name}`),
-    }).fetch(request);
+    }).fetch(request, connection);
   }
-  if (data === undefined) return createSite(() => null, { cards, api }).fetch(request);
+  if (data === undefined) {
+    return createSite(() => null, { cards, desk, api }).fetch(request, connection);
+  }
   const layer = () => {
     let db: Database | null;
     try {
@@ -146,9 +163,14 @@ export async function handle(
     return `db ${await stampOf(read)}`;
   };
   try {
-    return await createSite(layer, { cards, passes: isReadFailure, api, cache, cacheScope }).fetch(
-      request,
-    );
+    return await createSite(layer, {
+      cards,
+      passes: isReadFailure,
+      desk,
+      api,
+      cache,
+      cacheScope,
+    }).fetch(request, connection);
   } catch (err) {
     if (!(err instanceof ReadFailure)) throw err;
     (data.log ?? console.error)(`[site] cannot read the database: ${describeReadError(err.cause)}`);

@@ -506,3 +506,29 @@ export const modelCalls = sqliteTable(
     check("model_calls_outcome", oneOf("outcome", MODEL_CALL_OUTCOMES)),
   ],
 );
+
+const DESK_METHODS = ["local", "password", "access", "proxy"] as const;
+
+/**
+ * The desk's audit log (#74, ADR 0011): one row per desk action, written by
+ * the pipeline in the same call that does the action. `action` is open
+ * (each desk tab adds its own); password sign-in reads its failures back
+ * from here to pause after five.
+ */
+export const deskAudit = sqliteTable(
+  "desk_audit",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    /** The editor's id from the sign-in method: an email, a proxy's user, "this-machine". */
+    editor: text("editor").notNull(),
+    method: text("method", { enum: DESK_METHODS }).notNull(),
+    action: text("action").notNull(),
+    /** JSON with ids only; never a password or a subscriber address. */
+    detail: text("detail"),
+    at: integer("at").notNull(),
+  },
+  (t) => [
+    index("desk_audit_action").on(t.method, t.action, t.at),
+    check("desk_audit_method", oneOf("method", DESK_METHODS)),
+  ],
+);

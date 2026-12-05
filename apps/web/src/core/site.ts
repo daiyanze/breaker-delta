@@ -15,6 +15,7 @@ import type { ShareCards } from "@bd/ports";
 import { type ApiOptions, createRateLimiter, isApiPath, serveApi } from "./api.ts";
 import { BOARD_TAG, type PageCache } from "./cache.ts";
 import { isCardPath, serveCard } from "./cards.ts";
+import { type Connection, type DeskOptions, isDeskPath, serveDesk } from "./desk/serve.ts";
 import { isRootFile, serveFile } from "./files.ts";
 import {
   hasLanguage,
@@ -29,6 +30,8 @@ import { type FailedContext, failedPage, notFoundPage } from "./pages/failed.tsx
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { match, ROUTES, type RouteResult, respond } from "./routes.ts";
 
+export type { DeskVars } from "./desk/config.ts";
+export type { Connection, DeskOptions } from "./desk/serve.ts";
 export { frontPage } from "./pages/front.tsx";
 export { placeholderPage } from "./pages/placeholder.tsx";
 export type { Route, RouteContext, RouteResult } from "./routes.ts";
@@ -40,7 +43,8 @@ export type { Route, RouteContext, RouteResult } from "./routes.ts";
 export type QueryLayer = (request: Request) => ReadQueries | null;
 
 export interface Site {
-  fetch(request: Request): Promise<Response>;
+  /** `connection`: what the adapter saw on the socket; none on Cloudflare. */
+  fetch(request: Request, connection?: Connection): Promise<Response>;
 }
 
 const notFound = () => new Response("not found", { status: 404 });
@@ -88,6 +92,12 @@ export interface SiteOptions {
    */
   passes?: (error: unknown) => boolean;
   /**
+   * The desk's sign-in configuration and the pipeline's desk actions (#74);
+   * without it every desk request is refused as if nothing were configured
+   * for a machine the site cannot see.
+   */
+  desk?: DeskOptions;
+  /**
    * The API's rate limiter (#68): an adapter that makes a site per request
    * passes one that outlives the site.
    */
@@ -122,13 +132,16 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
   const cards = options.cards ?? null;
   const fixtures = options.fixtures ?? false;
   const passes = options.passes ?? (() => false);
+  const desk = options.desk ?? { vars: {}, actions: null };
   const api = options.api ?? { limiter: createRateLimiter(() => Date.now()) };
   const cache = options.cache ?? null;
   const cacheScope = options.cacheScope ?? (() => Promise.resolve(""));
   return {
-    async fetch(request) {
+    async fetch(request, connection = { address: null }) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
+      // The desk reads no query layer and has no language prefix.
+      if (isDeskPath(url.pathname)) return serveDesk(request, desk, connection);
       // The API (#68) has no language and no page route: served before the 404 for such paths.
       if (isApiPath(url.pathname)) return serveApi(request, url, queries(request), api);
       const bare: FailedContext = { url, lang: "en", meta: null };

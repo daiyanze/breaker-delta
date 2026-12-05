@@ -775,6 +775,22 @@ export const en = {
   "catalog.states": "{layer}, {count} states",
   "catalog.theme.light": "light",
   "catalog.theme.dark": "dark",
+  "desk.name": "Breaker Delta, the desk",
+  "desk.intro":
+    "The desk is where verdicts, corrections and settings are made. Readers never see it.",
+  "desk.signed": "Signed in as {account}",
+  "desk.back": "Back to the site",
+  "desk.out": "Sign out",
+  "desk.password": "Desk password",
+  "desk.open": "Open the desk",
+  "desk.forgot":
+    "Forgot it? The password is set in the configuration file of your installation; there is no reset by email.",
+  "desk.wrong": "That password is not right. {left} attempts left before a 15 minute pause.",
+  "desk.paused": "Too many attempts. Try again at {time}.",
+  "desk.local": "The desk only opens on the computer it runs on.",
+  "desk.unlisted": "{account} is not on the list of people who can open the desk.",
+  "desk.ask": "Ask whoever runs this installation to add you.",
+  "desk.closed": "The desk cannot be opened here: its sign-in is not set up.",
   "meta.front":
     "Waves in the news: stories that many independent sources pick up at once, found and ranked by code on every run.",
   "meta.edition": "The waves {site} ranked on the {label} run, {day}.",
