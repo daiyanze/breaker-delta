@@ -11,6 +11,7 @@
  * pointer and the focus (section 12).
  */
 import { type ComponentType, h, type VNode } from "preact";
+import aboutComicStates from "../patterns/AboutComic/AboutComic.states.tsx";
 import backIssuesStates from "../patterns/BackIssues/BackIssues.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
 import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
@@ -19,6 +20,7 @@ import classifiedAdStates from "../patterns/ClassifiedAd/ClassifiedAd.states.tsx
 import classifiedsStates from "../patterns/Classifieds/Classifieds.states.tsx";
 import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
 import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
+import dataLinksStates from "../patterns/DataLinks/DataLinks.states.tsx";
 import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
@@ -26,6 +28,7 @@ import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
 import fadingNoticesStates from "../patterns/FadingNotices/FadingNotices.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
 import headlineStates from "../patterns/Headline/Headline.states.tsx";
+import independentSourcesStates from "../patterns/IndependentSources/IndependentSources.states.tsx";
 import indexStates from "../patterns/Index/Index.states.tsx";
 import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
@@ -40,6 +43,7 @@ import notFoundStates from "../patterns/NotFound/NotFound.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
 import recordHeroStates from "../patterns/RecordHero/RecordHero.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
+import runYourOwnStates from "../patterns/RunYourOwn/RunYourOwn.states.tsx";
 import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
 import searchBoxStates from "../patterns/SearchBox/SearchBox.states.tsx";
 import searchNoneStates from "../patterns/SearchNone/SearchNone.states.tsx";
@@ -61,8 +65,10 @@ import verdictMarksStates from "../patterns/VerdictMarks/VerdictMarks.states.tsx
 import verdictStepsStates from "../patterns/VerdictSteps/VerdictSteps.states.tsx";
 import waveEchoesStates from "../patterns/WaveEchoes/WaveEchoes.states.tsx";
 import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
+import waveHeightStates from "../patterns/WaveHeight/WaveHeight.states.tsx";
 import waveLifeStates from "../patterns/WaveLife/WaveLife.states.tsx";
 import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
+import whoDoesWhatStates from "../patterns/WhoDoesWhat/WhoDoesWhat.states.tsx";
 import writerScoresStates from "../patterns/WriterScores/WriterScores.states.tsx";
 import buttonStates from "../primitives/Button/Button.states.tsx";
 import copyLinkStates from "../primitives/CopyLink/CopyLink.states.tsx";
@@ -154,6 +160,12 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("ScanHistory", "patterns", scanHistoryStates),
   entry("SourceEchoes", "patterns", sourceEchoesStates),
   entry("SourceMembers", "patterns", sourceMembersStates),
+  entry("AboutComic", "patterns", aboutComicStates),
+  entry("WaveHeight", "patterns", waveHeightStates),
+  entry("IndependentSources", "patterns", independentSourcesStates),
+  entry("WhoDoesWhat", "patterns", whoDoesWhatStates),
+  entry("RunYourOwn", "patterns", runYourOwnStates),
+  entry("DataLinks", "patterns", dataLinksStates),
   entry("Footer", "patterns", footerStates),
   entry("SubscribeForm", "patterns", subscribeFormStates),
   entry("MailAnswer", "patterns", mailAnswerStates),
