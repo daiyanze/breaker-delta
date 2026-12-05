@@ -714,4 +714,13 @@ export const zh: Table = {
   "catalog.states": "{layer}，{count} 种状态",
   "catalog.theme.light": "浅色",
   "catalog.theme.dark": "深色",
+  "meta.front": "新闻里的浪：多个独立来源同时报道的事件，每次运行由代码发现并排名。",
+  "meta.edition": "{site} 在 {day} {label} 版排名的浪。",
+  "meta.topic": "{headline}。来源：{sources}。回波：{echoes}。",
+  "meta.record": "{site} 在每道浪形成时登记的预测，以及是否应验。",
+  "meta.search": "搜索 {site} 收集的浪和回波。",
+  "meta.sources": "{site} 关注的每个来源、它们的分组和最近的报道。",
+  "meta.source": "{site} 从 {name} 听到的内容：最近的回波和它参与的浪。",
+  "meta.echoes": "{site} 最近收集的每条回波，均为来源的原话。",
+  "meta.changes": "{site} 上每道浪的变化：形成、上涨、更新、更正、撤回、裁定、平息。",
 };

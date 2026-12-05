@@ -108,10 +108,11 @@ async function textPage(
 ): Promise<{ document: VNode }> {
   const t = translator(ctx.lang);
   const edition = await ctx.queries.edition();
-  const languages = pageLanguages(ctx, meta);
+  const title = `${page.name} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, { title, description: page.summary });
   return {
     document: (
-      <Document lang={ctx.lang} title={`${page.name} · ${meta.siteName}`} head={languages.head}>
+      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
