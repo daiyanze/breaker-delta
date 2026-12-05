@@ -184,7 +184,12 @@ const BROKEN: Broken[] = [
   {
     name: "a directory named content.db",
     make: (path) => mkdirSync(path),
-    logged: "SQLiteError SQLITE_CANTOPEN",
+    // macOS refuses to open a directory (ADR 0021, P28); Linux opens it and
+    // the first read fails. The line names what SQLite said.
+    logged:
+      process.platform === "linux"
+        ? "SQLiteError SQLITE_IOERR_READ"
+        : "SQLiteError SQLITE_CANTOPEN",
     heals: true,
   },
 ];
