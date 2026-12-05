@@ -173,7 +173,13 @@ describe("scan step", () => {
       sleep: noWait,
     });
     const output = (await step.run(ctx())) as ScanOutput;
-    expect(output).toEqual({ fetched: ["a", "b"], missing: [], notDue: [], noAdapter: [] });
+    expect(output).toEqual({
+      fetched: ["a", "b"],
+      missing: [],
+      notDue: [],
+      noAdapter: [],
+      off: [],
+    });
     expect(rows()).toEqual([
       { group_id: "a", ok: 1, http_status: 200, item_count: 2, error: null },
       { group_id: "b", ok: 1, http_status: 200, item_count: 1, error: null },
@@ -218,6 +224,53 @@ describe("scan step", () => {
     });
   });
 
+  test("a group switched off at the desk is not fetched and gets no row (#76)", async () => {
+    const { ctx, rows, sqlite, blobs, store } = setup();
+    sqlite.run(
+      "INSERT INTO source_groups (id, name, layer, enabled, min_interval_minutes) VALUES ('off', 'off', 1, 0, 0), ('on', 'on', 1, 1, 0)",
+    );
+    const { f, calls } = fakeFetch({
+      "https://on.test/feed": [json({ items: [1] })],
+      "https://unlisted.test/feed": [json({ items: [2] })],
+    });
+    const output = (await scanStep({
+      blobs,
+      fetch: f,
+      groups: [group("off"), group("on"), group("unlisted")],
+      adapters: { off: adapter("off"), on: adapter("on"), unlisted: adapter("unlisted") },
+      sleep: noWait,
+    }).run(ctx())) as ScanOutput;
+    expect(output).toEqual({
+      fetched: ["on", "unlisted"],
+      missing: [],
+      notDue: [],
+      noAdapter: [],
+      off: ["off"],
+    });
+    expect(calls).toEqual(["https://on.test/feed", "https://unlisted.test/feed"]);
+    expect(rows().map((r) => (r as { group_id: string }).group_id)).toEqual(["on", "unlisted"]);
+    expect(store.has(rawKey(SLOT, "off"))).toBe(false);
+  });
+
+  test("the desk's interval in source_groups replaces the list's (#76)", async () => {
+    const { ctx, sqlite, addRow, blobs } = setup();
+    addRow(slotId(NOW - 2 * HOUR, 60), "listed_hourly", true);
+    addRow(slotId(NOW - 2 * HOUR, 60), "listed_daily", true);
+    sqlite.run(
+      "INSERT INTO source_groups (id, name, layer, enabled, min_interval_minutes) VALUES ('listed_hourly', 'h', 1, 1, 1440), ('listed_daily', 'd', 1, 1, 60)",
+    );
+    const { f } = fakeFetch({ "https://listed_daily.test/feed": [json({ items: [1] })] });
+    const output = (await scanStep({
+      blobs,
+      fetch: f,
+      groups: [group("listed_hourly", 0), group("listed_daily", 1440)],
+      adapters: { listed_hourly: adapter("listed_hourly"), listed_daily: adapter("listed_daily") },
+      sleep: noWait,
+    }).run(ctx())) as ScanOutput;
+    expect(output.fetched).toEqual(["listed_daily"]);
+    expect(output.notDue).toEqual(["listed_hourly"]);
+  });
+
   test("a group that is not due is skipped, not fetched and not counted as missing", async () => {
     const { ctx, rows, addRow, blobs, store } = setup();
     addRow(slotId(NOW - 5 * HOUR, 60), "daily", true);
@@ -231,7 +284,13 @@ describe("scan step", () => {
       adapters: { daily: adapter("daily"), hourly: adapter("hourly") },
       sleep: noWait,
     }).run(ctx())) as ScanOutput;
-    expect(output).toEqual({ fetched: ["hourly"], missing: [], notDue: ["daily"], noAdapter: [] });
+    expect(output).toEqual({
+      fetched: ["hourly"],
+      missing: [],
+      notDue: ["daily"],
+      noAdapter: [],
+      off: [],
+    });
     expect(calls).toEqual(["https://hourly.test/feed"]);
     expect(rows()).toEqual([
       { group_id: "hourly", ok: 1, http_status: 200, item_count: 1, error: null },
@@ -290,6 +349,7 @@ describe("scan step", () => {
       missing: ["down", "gone", "offline", "junk"],
       notDue: [],
       noAdapter: [],
+      off: [],
     });
     expect(rows()).toEqual([
       { group_id: "down", ok: 0, http_status: 503, item_count: 0, error: "HTTP 503" },
@@ -349,7 +409,13 @@ describe("scan step", () => {
       adapters: { a: adapter("a") },
       sleep: noWait,
     }).run(ctx())) as ScanOutput;
-    expect(output).toEqual({ fetched: ["a"], missing: [], notDue: [], noAdapter: ["rss_only"] });
+    expect(output).toEqual({
+      fetched: ["a"],
+      missing: [],
+      notDue: [],
+      noAdapter: ["rss_only"],
+      off: [],
+    });
     expect(calls).toEqual(["https://a.test/feed"]);
     expect(rows()).toHaveLength(1);
   });

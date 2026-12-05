@@ -39,7 +39,9 @@ Those waves go first in its order.
 
 `scan_results` gets one row per fetch group the scan step tried in a slot
 (#26): `ok` is false when the group is missing. A group that was not due,
-or has no adapter yet, gets no row. The step reads a group's last good
+was switched off at the desk (`source_groups.enabled`, #76), or has no
+adapter yet, gets no row. A group with a `source_groups` row is due by that
+row's `min_interval_minutes`; a group with none yet, by the list's. The step reads a group's last good
 scan from here to decide whether it is due. Its raw responses are a blob,
 `raw/<slot>/<group id>.json` (`apps/pipeline/src/core/scan.ts`). The site's
 sources queries (#57, `apps/web/src/queries/sources.ts`) read each group's
@@ -47,7 +49,9 @@ good and missed scans through the index on `(group_id, ok, slot)`.
 
 `source_groups` has two writers, by column (ADR 0021, section 2). The
 pipeline's `sources` step, the first of a run, calls `syncSources` (#325,
-`apps/pipeline/src/core/sources.ts`); the desk's does not exist yet.
+`apps/pipeline/src/core/sources.ts`); the desk's is `setSourceGroup`
+(`apps/pipeline/src/core/desk.ts`, #76). The scan step reads both desk
+columns.
 
 | Columns | Written by |
 | --- | --- |
@@ -139,8 +143,9 @@ the pipeline in the same call that does it (`apps/pipeline/src/core/desk.ts`).
 `editor` is the id the sign-in method gives (an email, a proxy's user,
 `this-machine`, or `password` for the shared password), `method` one of
 `local`, `password`, `access`, `proxy`. `action` is open: `sign_in`,
-`sign_in_failed`, `sign_in_paused`, `sign_in_refused` and `sign_out` so
-far; each desk tab adds its own. `detail` is JSON with ids only, never a
+`sign_in_failed`, `sign_in_paused`, `sign_in_refused`, `sign_out` and
+`source_group` (#76: detail `groupId` and the fields changed, `enabled`
+and/or `minIntervalMinutes`) so far; each desk tab adds its own. `detail` is JSON with ids only, never a
 password. Password sign-in reads its failures back from here: the fifth
 failure within 15 minutes since the last success or pause writes a
 `sign_in_paused` row whose detail holds `until`.
