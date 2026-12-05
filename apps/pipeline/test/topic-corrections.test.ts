@@ -1,9 +1,11 @@
 /** The desk's topic corrections (#77) on an in-memory database. */
 import { describe, expect, test } from "bun:test";
 import { slotStart } from "@bd/core";
+import { drizzleOver } from "@bd/db";
 import type { DeskEditor } from "@bd/ports";
+import { computeStep } from "../src/core/compute.ts";
 import { createDeskActions } from "../src/core/desk.ts";
-import { mergedStatus } from "../src/core/topic-corrections.ts";
+import { changeSettings } from "../src/core/settings.ts";
 import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
@@ -44,6 +46,7 @@ function setup() {
     );
   return {
     sqlite,
+    db,
     desk,
     topic,
     echo,
@@ -56,29 +59,6 @@ function setup() {
     },
   };
 }
-
-describe("mergedStatus (#77)", () => {
-  test("keeps the earlier formation date, whichever topic it was", () => {
-    const early = { state: "flat" as const, formedAt: 100, wentFlatAt: 500 };
-    const late = { state: "up" as const, formedAt: 300, wentFlatAt: null };
-    expect(mergedStatus(late, early)).toEqual({ state: "up", formedAt: 100, wentFlatAt: null });
-    expect(mergedStatus(early, late)).toEqual({ state: "up", formedAt: 100, wentFlatAt: null });
-  });
-  test("two echo topics stay an echo topic for the recount to judge", () => {
-    const e = { state: "echo" as const, formedAt: null, wentFlatAt: null };
-    expect(mergedStatus(e, e)).toEqual({ state: "echo", formedAt: null, wentFlatAt: null });
-  });
-  test("two flat waves stay flat, from the later of the two", () => {
-    const a = { state: "flat" as const, formedAt: 100, wentFlatAt: 400 };
-    const b = { state: "flat" as const, formedAt: 200, wentFlatAt: 600 };
-    expect(mergedStatus(a, b)).toEqual({ state: "flat", formedAt: 100, wentFlatAt: 600 });
-  });
-  test("an echo topic merged with a flat wave is that flat wave", () => {
-    const e = { state: "echo" as const, formedAt: null, wentFlatAt: null };
-    const f = { state: "flat" as const, formedAt: 200, wentFlatAt: 600 };
-    expect(mergedStatus(e, f)).toEqual({ state: "flat", formedAt: 200, wentFlatAt: 600 });
-  });
-});
 
 describe("merge (#77)", () => {
   test("moves every echo, redirects the slug, keeps the earlier formation, audits", async () => {
@@ -177,6 +157,34 @@ describe("merge (#77)", () => {
       state: "up",
       f: T,
     });
+  });
+});
+
+describe("recount settings (#77, #75)", () => {
+  test("a settings change saved after the run does not reach that run's points", async () => {
+    const w = setup();
+    const orm = drizzleOver(w.db);
+    w.topic("w", { state: "up", formedAt: T - DAY });
+    w.echo("w1", "w", "g1");
+    w.echo("w2", "w", "g2");
+    w.echo("w3", "w", "g3");
+    w.topic("a");
+    w.topic("b");
+    w.echo("a1", "a", "g4");
+    w.echo("b1", "b", "g5");
+    // The run: compute for SLOT with the settings of the time, then its step row.
+    await computeStep().run({ slot: SLOT, db: orm, now: () => NOW, outputs: new Map() });
+    w.computed();
+    const point = () =>
+      w.get("SELECT height, rank FROM wave_points WHERE slot = ? AND topic_id = 'w'", SLOT);
+    const before = point();
+    // Saved after the run: it takes effect from the next run (#75).
+    w.advance(60_000);
+    await changeSettings(orm, NOW + 60_000, { heightScale: 500, waveThreshold: 4 });
+    w.advance(60_000);
+    expect((await w.desk.reassignEcho(who, { echoId: "a1", topicId: "b" })).kind).toBe("ok");
+    expect(point()).toEqual(before);
+    expect(w.get("SELECT state FROM topics WHERE id = 'w'")).toEqual({ state: "up" });
   });
 });
 
