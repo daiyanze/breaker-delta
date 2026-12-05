@@ -31,6 +31,11 @@ export { Clipping, type ClippingProps } from "./Clipping/Clipping.tsx";
 export { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings/Clippings.tsx";
 export { DateStrip, type DateStripProps } from "./DateStrip/DateStrip.tsx";
 export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";
+export {
+  type DeskSettingOption,
+  type DeskSettingProps,
+  default as DeskSetting,
+} from "./DeskSetting/DeskSetting.island.tsx";
 export { type DeskTab, DeskTabs, type DeskTabsProps } from "./DeskTabs/DeskTabs.tsx";
 export {
   EchoStack,

@@ -1,0 +1,54 @@
+/*
+ * A settings row of the desk (#139, `design/system/components/DeskTabs`,
+ * board 24): the name and its sentences on the left, the select on the
+ * right, pushed to the row's end; the two wrap when there is no room, the
+ * select then on its own line and never wider than the row. The row's
+ * content is at least `control-min-height` (the README's 44px), a `hair`
+ * line under it. The select is the preview's: thin `ink` outline, `paper`
+ * behind, `type-small` at `DESK.controlWeight`. The markup is
+ * `DeskSetting.island.tsx`.
+ */
+@layer patterns {
+  .DeskSetting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    min-height: var(--control-min-height);
+    padding-block: var(--space-3);
+    border-bottom: var(--rule-thin) solid var(--hair);
+  }
+
+  .DeskSetting-text {
+    flex: 1 1 var(--rail);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .DeskSetting-name {
+    font-weight: bold;
+  }
+
+  .DeskSetting-note,
+  .DeskSetting-help {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+
+  .DeskSetting-select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--control-min-height);
+    margin-inline-start: auto;
+    padding-inline: var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--type-small-size);
+    font-weight: var(--desk-control-weight);
+  }
+}
