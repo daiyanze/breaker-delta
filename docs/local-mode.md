@@ -112,6 +112,45 @@ bun run build:local      # writes dist/breaker-delta
 It reads the same variables as `bun run local` and keeps its data in your
 user data folder (table above).
 
+## Upgrading
+
+Your data is kept when you move to a newer version:
+
+1. **Stop the app** with Ctrl+C and wait for it to exit.
+2. **Back up the data folder** (see "Where the data lives"). An upgrade only
+   adds to the database, but nothing removes a migration again, and an
+   older version is not tested on a newer database. The copy is how you go
+   back.
+3. **Replace the program.** For the downloaded file, unpack the new archive
+   over the old executable. From a clone, `git pull` and `bun install`, then
+   `bun run local` (or `bun run build:local` again).
+4. **Start it as before**, with the same data folder (`BD_DATA_DIR` if you
+   set one). At start-up the pipeline applies every database migration the
+   database has not had yet, in order, each one in its own transaction, and
+   logs them:
+
+   ```text
+   [pipeline] applied migrations: 0006_evidence.sql, 0007_desk_audit.sql
+   ```
+
+   No such line means the database was already up to date. A migration that
+   fails is rolled back and the app stops, so the database is left as it
+   was before that migration.
+
+To see which migrations a database has, with the app stopped:
+
+```sh
+sqlite3 .bd-data/content.db "SELECT name FROM _migrations ORDER BY name"
+```
+
+The last name is the database's schema version. It matches the newest file
+in `packages/db/migrations` once the current version has started on it.
+
+A database made from a development branch of #74 may also list
+`0006_desk_audit.sql`, the earlier name of `0007_desk_audit.sql`. That is
+harmless: both create the same table and index with `IF NOT EXISTS`, so the
+new name applies as a no-op and nothing needs resetting.
+
 ## Using a model
 
 Each run reads the provider chains from the settings, `assignProviders`
