@@ -261,6 +261,54 @@ describe("a database that cannot be read", () => {
     expect(opened).toBe(1);
   });
 
+  test("cannot be read: a page's own read that fails is the plain 500 too, not #138's page that did not load", async () => {
+    const dir = dataDir();
+    migrated(join(dir, "content.db"));
+    const sqlite = new SQLite(join(dir, "content.db"), { readonly: true });
+    const real = sqliteDatabase(sqlite);
+    // The settings read fine; only the topic page's own read of `topics` fails.
+    const ioerr = (sql: string) => {
+      if (!/from "topics"/i.test(sql)) return;
+      throw Object.assign(new Error("disk I/O error"), {
+        name: "SQLiteError",
+        code: "SQLITE_IOERR",
+      });
+    };
+    const db: typeof real = {
+      all: (sql, ...p) => {
+        ioerr(sql);
+        return real.all(sql, ...p);
+      },
+      values: (sql, ...p) => {
+        ioerr(sql);
+        return real.values(sql, ...p);
+      },
+      first: (sql, ...p) => {
+        ioerr(sql);
+        return real.first(sql, ...p);
+      },
+      run: (sql, ...p) => real.run(sql, ...p),
+      batch: (statements) => real.batch(statements),
+    };
+    const lines: string[] = [];
+    const error = console.error;
+    const logged: unknown[][] = [];
+    console.error = (...args: unknown[]) => logged.push(args);
+    try {
+      const data = { db: () => db, clock: { now: Date.now }, log: (l: string) => lines.push(l) };
+      expect((await handle(new Request("http://bd.test/"), {}, data)).status).toBe(200);
+      const res = await handle(new Request("http://bd.test/topic/some-slug"), {}, data);
+      expect(res.status).toBe(500);
+      expect(res.headers.get("content-type")).toStartWith("text/plain");
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      expect(lines).toEqual(["[site] cannot read the database: SQLiteError SQLITE_IOERR"]);
+      expect(logged).toEqual([]);
+    } finally {
+      console.error = error;
+      sqlite.close(true);
+    }
+  });
+
   // #138 (merged after this criterion was locked, owner's option 1 on #380):
   // a page's own error is the page that did not load, not a rejection.
   test("cannot be read is only what reading throws: a route's own TypeError is the page that did not load", async () => {
