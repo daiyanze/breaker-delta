@@ -544,6 +544,67 @@ export const ja: Table = {
   "changes.none.kind": "これらの版にこの種類の変化はありません。",
   "changes.none.earlier": "これより前の変化はありません。",
   "footer.open": "Breaker Delta はオープンソースです。",
+  "footer.privacy": "プライバシー",
+  "footer.terms": "利用規約",
+  "text.updated": "最終更新",
+  "privacy.name": "プライバシー",
+  "privacy.title": "プライバシー。",
+  "privacy.summary":
+    "購読すればメールアドレスを預かります。それ以外はほとんど何も残しません。広告もアカウントも Cookie もありません。",
+  "privacy.keep.heading": "預かるもの",
+  "privacy.keep.text": "ごくわずかです。",
+  "privacy.keep.email.lead": "メールアドレス",
+  "privacy.keep.email": "（購読した場合）。選んだ版と言語、購読と確認の日付も一緒に保存します。",
+  "privacy.keep.theme.lead": "テーマの選択",
+  "privacy.keep.theme":
+    "（ライトかダーク、選んだ場合）。サーバーではなく、あなたのブラウザーに保存されます。",
+  "privacy.keep.logs.lead": "サーバーログ",
+  "privacy.keep.logs":
+    "：リクエスト元のアドレス、ページ、時刻。サイトを動かし続け、不正利用を防ぐために使います。",
+  "privacy.not.heading": "しないこと",
+  "privacy.not.ads": "広告もトラッカーもありません。",
+  "privacy.not.cookies": "Cookie は使いません。",
+  "privacy.not.sharing": "メールアドレスを売ったり、貸したり、共有したりしません。",
+  "privacy.not.accounts": "アカウントがないので、パスワードもプロフィールもありません。",
+  "privacy.cookies.heading": "Cookie",
+  "privacy.cookies.text":
+    "このサイトは Cookie を設定せず、アクセス解析も読み込みません。これが変わるときは、先にこのページでお知らせします。",
+  "privacy.time.heading": "保存する期間",
+  "privacy.time.text":
+    "メールアドレスは購読をやめるまで保存し、やめてから 30 日以内に削除します。確認されなかったアドレスは 48 時間後に削除します。サーバーログは 14 日後に削除します。",
+  "privacy.choices.heading": "あなたの選択",
+  "privacy.choices.text":
+    "どのメールにも購読をやめるリンクがあります。預かっている情報の削除や、その写しの送付も頼めます。{email} までご連絡ください。",
+  "privacy.others.heading": "ほかに扱う者",
+  "privacy.others.text":
+    "サイトは Cloudflare の上で動き、メールはメール配信サービスを通して送ります。どちらも上の情報を私たちのためだけに扱い、自分たちの目的には使いません。",
+  "privacy.copies.heading": "ほかの人が動かすコピー",
+  "privacy.copies.text":
+    "Breaker Delta はオープンソースで、だれでも自分のコピーを動かせます。このページが対象とするのは breakerdelta.com だけです。ほかのアドレスのコピーは、別の人がその人のルールで運営しています。",
+  "privacy.changes.heading": "変更",
+  "privacy.changes.text":
+    "このページに大事な変更があるときは、変更が有効になる前に購読者へメールでお知らせします。",
+  "terms.name": "利用規約",
+  "terms.title": "利用規約。",
+  "terms.summary": "Breaker Delta が何であり、何でないか。そして何に使ってよいか。",
+  "terms.what.heading": "これは何か",
+  "terms.what.text":
+    "Breaker Delta はおよそ一時間ごとに公開されたソースを読み、どの話題を複数の独立したソースが伝えているかを測ります。読むための道具であって、報道機関ではありません。",
+  "terms.links.heading": "見出しとリンク",
+  "terms.links.text":
+    "見出しはソースが公開したとおりに表示し、ソースへリンクします。見出しはそれぞれの発行元のものです。話題ページの要約はモデルが書いたもので、そう明記しています。",
+  "terms.accuracy.heading": "正確さは約束しません",
+  "terms.accuracy.text":
+    "波の高さが測るのは注目の量で、真偽ではありません。14 日後の予測は外れることがあり、その頻度は的中記録のページで見られます。お金、医療、法律、安全にかかわる判断に、ここの情報を頼らないでください。",
+  "terms.data.heading": "データの利用",
+  "terms.data.text":
+    "フィード、API、オープンデータは、Breaker Delta の名前を出せば自由に使えます。自動のリクエストは、一つのアドレスから一分に一回ほどにしてください。コードはリポジトリーにあるライセンスのもとでオープンソースです。",
+  "terms.corrections.heading": "訂正",
+  "terms.corrections.text":
+    "要約がまちがっているとき、またはソースの発行元として扱いを変えてほしいときは、{email} までご連絡ください。訂正は話題ページと変更の一覧に表示します。",
+  "terms.changes.heading": "規約の変更",
+  "terms.changes.text":
+    "規約が変わると、上の日付も変わります。そのあともサイトを使い続けることで、新しい版に同意したものとみなします。",
   "scaffold.name": "足場",
   "scaffold.text": "2.0 の足場です。サイトはマイルストーン M3 で公開されます。",
   "catalog.name": "カタログ",
