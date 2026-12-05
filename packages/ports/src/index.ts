@@ -179,4 +179,11 @@ export interface DeskActions {
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult>;
   /** Records that the editor signed out. */
   signOut(editor: DeskEditor): Promise<void>;
+  /**
+   * When password sign-in is paused, the time it opens again (epoch ms);
+   * null while it is open. A read, so the sign-in page can say the time to
+   * a fresh visit (#152): it writes nothing and is not an action, so it
+   * leaves no row in the audit log.
+   */
+  pausedUntil(): Promise<number | null>;
 }

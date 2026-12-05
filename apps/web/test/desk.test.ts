@@ -28,6 +28,9 @@ function fakeActions(
     async signOut(editor) {
       calls.signOut.push(editor);
     },
+    async pausedUntil() {
+      return null;
+    },
   };
   return { actions, calls };
 }

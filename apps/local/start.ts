@@ -90,6 +90,7 @@ const site = startSite({
   desk: {
     signIn: (attempt) => pipeline.desk.signIn(attempt),
     signOut: (editor) => pipeline.desk.signOut(editor),
+    pausedUntil: () => pipeline.desk.pausedUntil(),
   },
 });
 const pipeline = startPipeline({
