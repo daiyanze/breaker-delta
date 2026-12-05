@@ -1,0 +1,8 @@
+- not verified: Titles, descriptions, share tags, structured data. (Check 1 reads them from the head the real local site serves, in every page type and language, and parses the JSON-LD. No real search engine, link-preview service or structured-data validator is asked, and whether the wording of a title or description is good is not judged.)
+- not verified: Metadata for each page type is tested. (Check 1 proves the metadata is there on the served pages of all nine page types. It does not prove the project's own `bun test` suite has a test for each page type's metadata; a person reviews that the PR adds such tests.)
+- not covered: M3-05 to M3-11
+- not covered: Acceptance criteria met
+- not covered: `bun run check` passes
+- not covered: Rule changes are tested
+- not covered: No invariant in `CLAUDE.md` is broken
+- not covered: Size: S (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.

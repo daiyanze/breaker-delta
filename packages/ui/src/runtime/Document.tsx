@@ -27,7 +27,36 @@ export interface DocumentProps {
   theme?: Theme;
   /** More of the `<head>`, after the stylesheet: icons, robots. */
   head?: ComponentChildren;
+  /** Structured data about the page (schema.org), written as JSON-LD by `jsonLd` (#71). */
+  data?: JsonLd;
   children: ComponentChildren;
+}
+
+/** A JSON value: what JSON-LD holds. */
+export type JsonValue =
+  | string
+  | number
+  | boolean
+  | null
+  | readonly JsonValue[]
+  | { readonly [key: string]: JsonValue };
+
+/** A JSON-LD document: one object. */
+export type JsonLd = { readonly [key: string]: JsonValue };
+
+/**
+ * `data` as the text of a `<script type="application/ld+json">` (#71; ADR
+ * 0020, section 2, amended by the owner's decision of 2026-12-05). The
+ * text is JSON with `<`, `>`, `&`, U+2028 and U+2029 written as `\uXXXX`
+ * escapes, so no page data can close the script or start markup in it,
+ * and a JSON reader reads back the same values. The renderer cannot write
+ * this text: it would escape the quotes as HTML, which JSON does not read.
+ */
+export function jsonLd(data: JsonLd): string {
+  return JSON.stringify(data).replace(
+    /[<>&\u2028\u2029]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
 }
 
 /**
@@ -35,8 +64,9 @@ export interface DocumentProps {
  * preload for each font the first line uses, so it is ready before the
  * short block period ends (the faces are `font-display: optional`), the
  * stylesheet, and the island loader (a module, so it runs after parsing).
- * The theme script is the one use of `dangerouslySetInnerHTML` (ADR 0020,
- * section 2): it is a constant, never page data.
+ * The theme script and the page's JSON-LD are the two uses of
+ * `dangerouslySetInnerHTML` (ADR 0020, section 2): the theme script is a
+ * constant, and the JSON-LD is page data only through `jsonLd`.
  */
 export function Document(props: DocumentProps): VNode {
   return (
@@ -60,6 +90,12 @@ export function Document(props: DocumentProps): VNode {
         {isCjk(props.lang) ? <link rel="stylesheet" href={cjkFontsHref(props.lang)} /> : null}
         <script type="module" src={CLIENT.loader} />
         {props.head}
+        {props.data === undefined ? null : (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }}
+          />
+        )}
       </head>
       <body>{props.children}</body>
     </html>

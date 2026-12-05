@@ -10,7 +10,8 @@
  *   tokens list as a breakpoint (`BREAKPOINTS`) is the one literal allowed;
  * - `font`: a `font-family` or `font` shorthand that is not a variable;
  * - `global`: `document` or `window` outside a `*.island.tsx`;
- * - `inner-html`: `dangerouslySetInnerHTML` outside `Document`;
+ * - `inner-html`: `dangerouslySetInnerHTML` outside its two uses in
+ *   `Document` (the theme script and `jsonLd`);
  * - `island-import`: an island importing an island, or anything but types
  *   from `@bd/contracts` (a value import or re-export, or a bare import);
  * - `app-css`: a `.css` file in `apps/*`, or a `style` attribute, a
@@ -51,6 +52,13 @@ export interface Exception {
   file: string;
   rule: Rule;
   reason: string;
+  /**
+   * When given, the exception covers only a finding whose own text this
+   * matches, so it allows one use, not the whole file. For `inner-html`
+   * the text is that one use: from `dangerouslySetInnerHTML` to the next
+   * use on its line or the line's end, trailing spaces kept.
+   */
+  text?: RegExp;
 }
 
 /** Every allowed exception, in one place. */
@@ -58,8 +66,16 @@ export const EXCEPTIONS: readonly Exception[] = [
   {
     file: "packages/ui/src/runtime/Document.tsx",
     rule: "inner-html",
+    text: /^dangerouslySetInnerHTML=\{\{ __html: THEME_SCRIPT \}\} \/>$/,
     reason:
-      "the constant theme script, applied before first paint (ADR 0020, section 4); the one use the ADR allows",
+      "the constant theme script, applied before first paint (ADR 0020, sections 2 and 4); one of the two uses the ADR allows",
+  },
+  {
+    file: "packages/ui/src/runtime/Document.tsx",
+    rule: "inner-html",
+    text: /^dangerouslySetInnerHTML=\{\{ __html: jsonLd\(props\.data\) \}\}$/,
+    reason:
+      "the page's JSON-LD, written only by Document's escaping serializer `jsonLd` (#71; ADR 0020, section 2, amended by the owner on 2026-12-05); the other use the ADR allows",
   },
   {
     file: "packages/ui/src/runtime/theme.ts",
@@ -297,12 +313,19 @@ interface Found {
   line?: number | undefined;
   rule: Rule;
   message: string;
+  /** The source line, where an exception may need it (`Exception.text`). */
+  text?: string;
 }
 
 function scan(root: string, files: readonly string[]): Found[] {
   const found: Found[] = [];
-  const add = (file: string, line: number | undefined, rule: Rule, message: string) =>
-    found.push({ file, line, rule, message });
+  const add = (
+    file: string,
+    line: number | undefined,
+    rule: Rule,
+    message: string,
+    text?: string,
+  ) => found.push({ file, line, rule, message, ...(text === undefined ? {} : { text }) });
 
   for (const file of files) {
     if (TEST.test(file)) continue;
@@ -364,9 +387,14 @@ function scan(root: string, files: readonly string[]): Found[] {
             );
           }
         }
-        for (const _ of line.matchAll(INNER_HTML)) {
-          add(file, at, "inner-html", "dangerouslySetInnerHTML outside Document");
-        }
+        // Each use is matched with its own text only: from its name to the
+        // next use on the line, so an exception's pattern cannot be met by
+        // another use or a string beside it.
+        const uses = [...line.matchAll(INNER_HTML)].map((m) => m.index ?? 0);
+        uses.forEach((start, i) => {
+          const own = line.slice(start, uses[i + 1] ?? line.length);
+          add(file, at, "inner-html", "dangerouslySetInnerHTML outside Document", own);
+        });
         if (inApp) {
           for (const m of line.matchAll(STYLE_ATTR)) {
             add(file, at, "app-css", `"${m[0]}" in an app: use a @bd/ui component`);
@@ -491,7 +519,12 @@ export function uiProblems(
   const found = [...scan(root, files), ...components(root, files)];
   const used = new Set<Exception>();
   const kept = found.filter((f) => {
-    const e = exceptions.find((x) => x.file === f.file && x.rule === f.rule);
+    const e = exceptions.find(
+      (x) =>
+        x.file === f.file &&
+        x.rule === f.rule &&
+        (x.text === undefined || (f.text !== undefined && x.text.test(f.text))),
+    );
     if (e === undefined) return true;
     used.add(e);
     return false;

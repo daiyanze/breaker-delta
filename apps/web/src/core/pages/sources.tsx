@@ -138,11 +138,17 @@ function shell(
   meta: SiteMeta,
   edition: Edition | null,
   title: string,
+  description: string,
   main: VNode,
 ): VNode {
-  const languages = pageLanguages(ctx, meta);
+  const full = `${title} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, {
+    title: full,
+    description,
+    node: { "@type": "CollectionPage" },
+  });
   return (
-    <Document lang={ctx.lang} title={`${title} · ${meta.siteName}`} head={languages.head}>
+    <Document lang={ctx.lang} title={full} head={languages.head} data={languages.data}>
       {pageMasthead({
         lang: ctx.lang,
         site: meta,
@@ -171,6 +177,7 @@ export async function sourcesPage(ctx: RouteContext): Promise<{ document: VNode 
       meta,
       edition,
       t("nav.sources"),
+      t("meta.sources", { site: meta.siteName }),
       <>
         <PageHero title={t("sources.title")} text={sourcesText(list, meta, t)} />
         {started.length === 0 ? null : (
@@ -287,6 +294,7 @@ export async function sourcePage(ctx: RouteContext): Promise<RouteResult> {
       meta,
       edition,
       `${group.name} · ${t("nav.sources")}`,
+      t("meta.source", { site: meta.siteName, name: group.name }),
       <>
         <SourceHeader
           breadcrumb={t("topic.breadcrumb")}
