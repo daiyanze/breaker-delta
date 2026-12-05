@@ -18,7 +18,9 @@
     "lib.sh": "27d4bd1c270e4680601412182f99ec79cc4e28aa6fda4095b94954a75624e7d7",
     "placeholder-launcher.ts": "54d75e266ba5f4be9ea8bf8cee937550965c37d7ebcdae34618b7fbf120a6f7f",
     "wire-site.behaviour.ts": "44f92e52c30dc9c9fc7bc28764e0551058205a8589244124e2c231c75ef24c03",
-    "9-cannot-be-read-amended.sh": "5f7724731f45479f0c9c1b150c277924d06e06b92ef685b3c45fbf8e73cb0319"
+    "9-cannot-be-read-amended.sh": "5f7724731f45479f0c9c1b150c277924d06e06b92ef685b3c45fbf8e73cb0319",
+    "10-verify-local-not-found.sh": "7c53092a67a53c100510c164c90d3d8ff4fe0640a9768533f98a0fa51f81ec41",
+    "11-route-error-page.sh": "6d5eaa6652a8251105983a44a121954a6044a996b05884f361d38c9bd89ba5c6"
   },
   "checks": [
     {
@@ -67,6 +69,16 @@
       "file": "9-cannot-be-read-amended.sh",
       "failExit": 1,
       "failOutput": "Received promise that resolved: Promise { <resolved> }\n      at <anonymous> (/private/var/folders/h8/8vx5x81j5nsbvqvhqbkp104w0000gn/T/wire-site-9-4mUrqv/amended-cannot-be-read.test.ts:228:36)\n(fail) cannot be read, as amended > a route's own TypeError over a readable database is thrown on, with no such log line [4.79ms]\n246 |     };\n247 |     const DB = { prepare: () => statement, batch: fail, exec: fail, dump: fail };\n248 |     const logs = captureLogs();\n249 |     try {\n250 |       const res = await worker.fetch(new Request(\"https://bd.test/\"), { DB });\n251 |       expect(res.status).toBe(500);\n                               ^\nerror: expect(received).toBe(expected)\nExpected: 500\nReceived: 200\n      at <anonymous> (/private/var/folders/h8/8vx5x81j5nsbvqvhqbkp104w0000gn/T/wire-site-9-4mUrqv/amended-cannot-be-read.test.ts:251:26)\n(fail) cannot be read, as amended > the Worker: a DB whose every call rejects is a plain 500 and logs Error no code [0.92ms]\n 0 pass\n 6 fail\n 25 expect() calls\nRan 6 tests across 1 file. [211.00ms]\nFAIL: acceptance behaviour \"cannot be read, as amended\""
+    },
+    {
+      "file": "10-verify-local-not-found.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: get /topic/nope is not an HTML page: 404 application/octet-stream"
+    },
+    {
+      "file": "11-route-error-page.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: handle rejected with the planted TypeError; #138 wants the page that did not load"
     }
   ]
 }
