@@ -1,7 +1,7 @@
 # Evidence: screens-determinism
 
-**fail** · 1 of 2 checks pass · head 7f65b13c · plan b659223 · lock 27eff61689c3
-2026-12-05T03:54:40.269Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**blocked: see BLOCKED.md** · 2 of 3 checks pass · head 0ac7bfb3 · plan b659223 · lock 3af5ef066a44
+2026-12-05T04:43:51.726Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -12,6 +12,8 @@
 - not covered: `develop`'s own runs pass.
 - not verified: The same UI source always gives the same pictures, so a change that touches no input of a picture never fails the job. (check 1 proves it for one docs-only change on this machine, in two runs; the hosted job on Linux is not run)
 - not covered: Non-deterministic rendering since #349 (#147, CJK typography) added Noto CJK fonts with `font-display: optional` and `unicode-range` slices: a face may or may not be used depending on load timing. To be confirmed. (a suspected cause, not a requirement; the checks judge the pictures, not the cause)
+
+Findings: 1 kept as checks, 0 dropped (the check passed)
 
 Reported symptom, seen in a check before the work: `states differ`
 
@@ -87,4 +89,17 @@ ui screenshots: 94 states differ (pictures in .ui-screens)
 Now (0):
 ```
 proved: a one-pixel move of WriterScores fails the screenshots job and names WriterScores alone, with the base's hashes and without (ui screenshots: 72 states differ / ui screenshots: 72 states differ)
+```
+
+### 3-docs-only-change-passes.mjs: pass
+
+Before, at the lock (1):
+```
+ui:screens --base=HEAD^1 on a docs-only change: exit 1
+ui screenshots: 6 states differ (pictures in .ui-screens)
+  Filters: 6 changed  (its files are not in this change)
+```
+Now (0):
+```
+proved: a docs-only change passes the screenshots job with no state that differs, with the base's hashes and without (ui screenshots: 1440 pictures, all as in the base / ui screenshots: 568 sheets compared, no state differs)
 ```
