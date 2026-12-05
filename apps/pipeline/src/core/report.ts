@@ -6,13 +6,17 @@
  * The window is whole UTC days of the run's slot, as `usageByDay` counts
  * them: the day `nowMs` falls in and the `days - 1` days before it.
  *
- * Only counts, durations, token sums, step names, provider and model names
- * and days are read. No column that can hold fetched text, a URL, a model's
- * answer, an error message or a subscriber is selected (`run_steps.output`
- * and `run_steps.error` included), so none can reach the report
- * (invariant 6, ADR 0010).
+ * Only counts, durations, token sums, step names, provider and model names,
+ * fetch group ids, slots, verdict outcomes and days are read. No column that
+ * can hold fetched text, a URL, a model's answer, an error message or a
+ * subscriber is selected (`run_steps.output`, `run_steps.error`,
+ * `scan_results.error`, `predictions.criterion` and `verdicts.reason`
+ * included), so none can reach the report (invariant 6, ADR 0010).
+ *
+ * `sources` and `reviews` (M4-13, #86) are what the weekly self-check
+ * workflow reports as source health and review statistics.
  */
-import { type Db, runSteps, runs } from "@bd/db";
+import { type Db, predictions, runSteps, runs, scanResults, verdicts } from "@bd/db";
 import { asc, sql } from "drizzle-orm";
 import { type DailyUsage, usageByDay } from "./usage.ts";
 
@@ -40,6 +44,30 @@ export interface RunReport {
   steps: { step: string; done: number; failed: number; attempts: number }[];
   /** Model calls per day, task, provider and model (`usageByDay`). */
   models: DailyUsage[];
+  /**
+   * Source health: per fetch group the scan step tried in the window, its
+   * scans, how many were good and missed, items read, and its last good
+   * slot ever (null when it never had one).
+   */
+  sources: {
+    group: string;
+    scans: number;
+    ok: number;
+    missed: number;
+    items: number;
+    lastOkSlot: string | null;
+  }[];
+  /**
+   * Review statistics: predictions registered and falling due in the
+   * window, those due by now with no verdict at all, and verdicts decided in
+   * the window by outcome and status.
+   */
+  reviews: {
+    registered: number;
+    due: number;
+    overdue: number;
+    verdicts: { outcome: string; status: string; count: number }[];
+  };
 }
 
 /** `YYYYMMDD` of the UTC day `ms` falls in. */
@@ -92,6 +120,55 @@ export async function runReport(db: Db, nowMs: number, days: number): Promise<Ru
     .groupBy(runSteps.step)
     .orderBy(asc(runSteps.step));
 
+  // The two correlated subqueries name the outer table in raw SQL: drizzle
+  // writes a column of the selected table without its table name.
+  const scanDay = sql<string>`substr(${scanResults.slot}, 1, 8)`;
+  const lastOk = sql<string | null>`(SELECT max(s.slot) FROM scan_results s
+    WHERE s.group_id = scan_results.group_id AND s.ok = 1)`;
+  const sources = await db
+    .select({
+      group: scanResults.groupId,
+      scans: sql<number>`count(*)`,
+      ok: sql<number>`sum(${scanResults.ok} = 1)`,
+      missed: sql<number>`sum(${scanResults.ok} = 0)`,
+      items: sql<number>`sum(${scanResults.itemCount})`,
+      lastOkSlot: lastOk,
+    })
+    .from(scanResults)
+    .where(sql`${scanDay} >= ${fromDay} AND ${scanDay} <= ${toDay}`)
+    .groupBy(scanResults.groupId)
+    .orderBy(asc(scanResults.groupId));
+
+  // The same days in milliseconds: from the first day's start to the end
+  // of the last.
+  const fromMs = Date.UTC(
+    Number(fromDay.slice(0, 4)),
+    Number(fromDay.slice(4, 6)) - 1,
+    Number(fromDay.slice(6, 8)),
+  );
+  const toMs = fromMs + days * DAY_MS;
+  const between = (col: typeof predictions.registeredAt) =>
+    sql`${col} >= ${fromMs} AND ${col} < ${toMs}`;
+  const reviewTotals = await db
+    .select({
+      registered: sql<number>`coalesce(sum(${between(predictions.registeredAt)}), 0)`,
+      due: sql<number>`coalesce(sum(${between(predictions.dueAt)}), 0)`,
+      overdue: sql<number>`coalesce(sum(${predictions.dueAt} <= ${nowMs} AND NOT EXISTS
+        (SELECT 1 FROM verdicts v WHERE v.prediction_id = predictions.id)), 0)`,
+    })
+    .from(predictions)
+    .get();
+  const verdictRows = await db
+    .select({
+      outcome: verdicts.outcome,
+      status: verdicts.status,
+      count: sql<number>`count(*)`,
+    })
+    .from(verdicts)
+    .where(between(verdicts.decidedAt))
+    .groupBy(verdicts.outcome, verdicts.status)
+    .orderBy(asc(verdicts.outcome), asc(verdicts.status));
+
   const orNull = (v: number | null | undefined) =>
     v === null || v === undefined ? null : Math.round(Number(v));
   return {
@@ -117,5 +194,23 @@ export async function runReport(db: Db, nowMs: number, days: number): Promise<Ru
       attempts: Number(s.attempts),
     })),
     models: await usageByDay(db, { fromDay, toDay }),
+    sources: sources.map((g) => ({
+      group: g.group,
+      scans: Number(g.scans),
+      ok: Number(g.ok),
+      missed: Number(g.missed),
+      items: Number(g.items),
+      lastOkSlot: g.lastOkSlot ?? null,
+    })),
+    reviews: {
+      registered: Number(reviewTotals?.registered ?? 0),
+      due: Number(reviewTotals?.due ?? 0),
+      overdue: Number(reviewTotals?.overdue ?? 0),
+      verdicts: verdictRows.map((v) => ({
+        outcome: v.outcome,
+        status: v.status,
+        count: Number(v.count),
+      })),
+    },
   };
 }
