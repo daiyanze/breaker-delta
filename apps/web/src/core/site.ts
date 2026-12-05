@@ -12,6 +12,7 @@
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
 import { isCardPath, serveCard } from "./cards.ts";
+import { serveFile } from "./files.ts";
 import { isArrival, isSitePath, locate, pathIn, preferredLanguage, VARY } from "./languages.ts";
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { match, ROUTES, respond } from "./routes.ts";
@@ -56,6 +57,9 @@ export function createSite(queries: QueryLayer, cards: ShareCards | null = null)
       if (isCardPath(url.pathname)) return serveCard(url, q, meta, cards);
       const at = locate(url.pathname, meta);
       if (at.kind === "redirect") return redirect(at.location + url.search, false);
+      // The feed, the sitemap, robots.txt and llms.txt (#67): never sent to another language.
+      const file = serveFile(url, at.path, at.lang, at.prefixed, q, meta);
+      if (file !== null) return file;
       // The path is set, not parsed against the request: `//host` stays a path.
       const target = new URL(url);
       target.pathname = at.path;

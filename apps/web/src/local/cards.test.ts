@@ -138,12 +138,14 @@ describe("the topic page", () => {
       [`/ja/topic/${SLUG}`, "ja"],
     ]) {
       const html = await (await get(path as string)).text();
+      const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
       expect(metas(html)).toEqual([
         ["og:image", `https://news.example/og/topic/${SLUG}/${lang}-landscape.png`],
         ["og:image:type", "image/png"],
         ["og:image:width", "1200"],
         ["og:image:height", "630"],
         ["twitter:card", "summary_large_image"],
+        ["og:title", title ?? "no <title>"],
       ]);
       expect(html.indexOf("og:image")).toBeLessThan(html.indexOf("</head>"));
     }
@@ -185,8 +187,35 @@ describe("the topic page", () => {
     for (const path of [`/topic/${SLUG}`, "/", "/record", "/ja/"]) {
       const html = await (await bare.fetch(new Request(`https://news.example${path}`))).text();
       expect(html).toContain("</head>");
-      expect(metas(html)).toEqual([]);
+      expect(metas(html).filter(([name]) => name !== "og:title")).toEqual([]);
       expect(save(html)).toBeUndefined();
+    }
+  });
+
+  test("a topic page's preview is titled by its headline, with cards or without (#69)", async () => {
+    const bare = createSite(() => createFixtureReadQueries("busy"));
+    const { get } = site();
+    for (const [path, title] of [
+      [`/topic/${SLUG}`, "Chipmaker board rules out bringing back its founder CEO · Breaker Delta"],
+      [`/zh/topic/${SLUG}`, undefined],
+    ] as const) {
+      for (const html of [
+        await (await get(path)).text(),
+        await (await bare.fetch(new Request(`https://news.example${path}`))).text(),
+      ]) {
+        const own = /<title>([^<]*)<\/title>/.exec(html)?.[1];
+        expect(own).toEndWith(" · Breaker Delta");
+        if (title !== undefined) expect(own).toBe(title);
+        expect(metas(html).filter(([name]) => name === "og:title")).toEqual([["og:title", own]]);
+      }
+    }
+  });
+
+  test("other pages name no preview title", async () => {
+    const { get } = site();
+    for (const path of ["/", "/record", "/ja/", "/changes"]) {
+      const html = await (await get(path)).text();
+      expect([path, metas(html).some(([name]) => name === "og:title")]).toEqual([path, false]);
     }
   });
 });
