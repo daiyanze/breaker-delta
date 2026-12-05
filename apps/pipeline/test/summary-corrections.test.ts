@@ -179,10 +179,12 @@ describe("withdraw and correct a summary (#78)", () => {
       texts: [{ lang: "en", text: "The number was wrong too." }],
     });
     expect([first.kind, second.kind]).toEqual(["ok", "ok"]);
-    expect(s.texts().map((t) => t.text).sort()).toEqual([
-      "The date was wrong.",
-      "The number was wrong too.",
-    ]);
+    expect(
+      s
+        .texts()
+        .map((t) => t.text)
+        .sort(),
+    ).toEqual(["The date was wrong.", "The number was wrong too."]);
     expect(s.corrections()).toHaveLength(2);
     expect(s.events()).toHaveLength(2);
     expect(s.audit()).toHaveLength(2);
