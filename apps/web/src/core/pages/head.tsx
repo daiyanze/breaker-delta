@@ -4,6 +4,7 @@ import type { SiteMeta } from "@bd/contracts";
 import { LanguageMenu } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { CARD_SIZE, type SiteCardName, siteCardPath } from "../card-path.ts";
+import { FEED_PATH } from "../files.ts";
 import { ICON_LINKS } from "../icon.ts";
 import { alternates, locate, pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -62,8 +63,8 @@ function cardHead(href: string): VNode {
 
 /**
  * The page's head and language menu (#107): `hreflang` for every enabled
- * language plus `x-default`, and links to the same page, query included,
- * in each language. No menu when one language is enabled.
+ * language plus `x-default`, the Atom feed in the page's language (#67),
+ * and links to the same page, query included, in each language. No menu when one language is enabled.
  *
  * Where the site has cards (`ctx.cards`), the head names the page's preview
  * image (#154): `card`, the page's own path under `/og/`, or else the site
@@ -81,6 +82,12 @@ export function pageLanguages(
   const head = (
     <>
       {siteHead(alternates(path, ctx.url.origin, meta))}
+      <link
+        rel="alternate"
+        type="application/atom+xml"
+        title={translator(ctx.lang)("changes.filter.wave_formed")}
+        href={pathIn(FEED_PATH, ctx.lang, meta)}
+      />
       {ctx.cards === true ? cardHead(ctx.url.origin + image) : null}
     </>
   );
