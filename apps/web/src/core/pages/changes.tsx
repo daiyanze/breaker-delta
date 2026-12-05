@@ -158,14 +158,15 @@ export async function changesPage(ctx: RouteContext): Promise<{ document: VNode 
     ...(view.type === null ? {} : { types: [view.type] }),
   });
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
+  const title = `${t("nav.changes")} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description: t("meta.changes", { site: meta.siteName }),
+    node: { "@type": "CollectionPage" },
+  });
   return {
     document: (
-      <Document
-        lang={ctx.lang}
-        title={`${t("nav.changes")} · ${meta.siteName}`}
-        head={languages.head}
-      >
+      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,

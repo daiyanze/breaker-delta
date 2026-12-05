@@ -12,7 +12,8 @@ import m0004 from "../../../../packages/db/migrations/0004_scan_results_group_ok
   type: "text",
 };
 import m0005 from "../../../../packages/db/migrations/0005_source_facts.sql" with { type: "text" };
-import m0006 from "../../../../packages/db/migrations/0006_desk_audit.sql" with { type: "text" };
+import m0006 from "../../../../packages/db/migrations/0006_evidence.sql" with { type: "text" };
+import m0007 from "../../../../packages/db/migrations/0007_desk_audit.sql" with { type: "text" };
 
 export interface Migration {
   name: string;
@@ -26,5 +27,6 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0003_model_usage.sql", sql: m0003 },
   { name: "0004_scan_results_group_ok.sql", sql: m0004 },
   { name: "0005_source_facts.sql", sql: m0005 },
-  { name: "0006_desk_audit.sql", sql: m0006 },
+  { name: "0006_evidence.sql", sql: m0006 },
+  { name: "0007_desk_audit.sql", sql: m0007 },
 ];

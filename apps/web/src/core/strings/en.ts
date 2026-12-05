@@ -791,6 +791,17 @@ export const en = {
   "desk.unlisted": "{account} is not on the list of people who can open the desk.",
   "desk.ask": "Ask whoever runs this installation to add you.",
   "desk.closed": "The desk cannot be opened here: its sign-in is not set up.",
+  "meta.front":
+    "Waves in the news: stories that many independent sources pick up at once, found and ranked by code on every run.",
+  "meta.edition": "The waves {site} ranked on the {label} run, {day}.",
+  "meta.topic": "{headline}. Sources: {sources}. Echoes: {echoes}.",
+  "meta.record": "Every prediction {site} registered when a wave formed, and whether it came true.",
+  "meta.search": "Search the waves and echoes {site} has collected.",
+  "meta.sources": "Every source {site} listens to, how it is grouped, and what it reported lately.",
+  "meta.source": "What {site} hears from {name}: its recent echoes and the waves it is part of.",
+  "meta.echoes": "Every echo {site} collected lately, each in its source's own words.",
+  "meta.changes":
+    "Each change to a wave on {site}: formed, rising, updated, corrected, withdrawn, judged, gone flat.",
 } as const;
 
 export type StringKey = keyof typeof en;

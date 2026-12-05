@@ -24,9 +24,9 @@ provider and fetches nothing real. By hand:
 - The pipeline's `/health` returns `ok: true` and a `lastRun` whose status
   is `done` once the first tick ends.
 - The `runs` table has one row for the current slot, status `done`, and
-  `run_steps` has 13 rows for it (sources, scan, ingest, assign, compute,
-  changes, select, enrich, summarize, validate, commit, publish, retention),
-  all `done`.
+  `run_steps` has 14 rows for it (sources, scan, ingest, assign, compute,
+  changes, select, enrich, summarize, validate, commit, review, publish,
+  retention), all `done`.
 - The sources step (#325) wrote the source list: `source_groups` has the 20
   groups of `LAUNCH_GROUPS` (layer 1 or 2, `enabled` 1), `source_facts` 20
   rows with `delisted_at` null, `source_texts` 60 (three languages each) and

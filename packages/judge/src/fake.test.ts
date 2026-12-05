@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { AssignResultSchema, SummarizeResultSchema } from "@bd/contracts";
+import { AssignResultSchema, SummarizeResultSchema, VerdictResultSchema } from "@bd/contracts";
 import {
   type AssignInput,
   FAKE_MODEL,
@@ -7,8 +7,10 @@ import {
   fakeAssign,
   fakeDriver,
   fakeSummarize,
+  fakeVerdict,
   type ModelDriver,
   type SummarizeInput,
+  type VerdictInput,
   words,
 } from "./index.ts";
 
@@ -180,6 +182,36 @@ describe("fakeDriver", () => {
     const s = await driver.summarize(summarizeInput);
     expect(s.value).toEqual(fakeSummarize(summarizeInput));
     expect(s.provider).toBe(FAKE_PROVIDER);
+  });
+});
+
+describe("fakeVerdict", () => {
+  const verdictInput: VerdictInput = {
+    criterion: "Another source reports it.",
+    lang: "ja",
+    from: "2026-11-19",
+    to: "2026-12-03",
+    evidence: [
+      { id: "ev1", kind: "news", title: "A", publisher: "p", publishedAt: null, note: null },
+      { id: "ev2", kind: "pageviews", title: "B", publisher: "w", publishedAt: null, note: "n" },
+    ],
+  };
+
+  test("cites every item once, passes the contract, marked fake, in the criterion's language", async () => {
+    const r = fakeVerdict(verdictInput);
+    expect(VerdictResultSchema.safeParse(r).success).toBe(true);
+    expect(r).toMatchObject({ result: "partial", evidenceIds: ["ev1", "ev2"] });
+    expect(r.reason).toContain("[模擬]");
+    const d = await fakeDriver().verdict(verdictInput);
+    expect(d.value).toEqual(r);
+    expect(d.provider).toBe(FAKE_PROVIDER);
+  });
+
+  test("with no evidence it is undetermined and cites nothing", () => {
+    expect(fakeVerdict({ ...verdictInput, evidence: [] })).toMatchObject({
+      result: "undetermined",
+      evidenceIds: [],
+    });
   });
 });
 

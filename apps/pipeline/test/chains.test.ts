@@ -120,12 +120,32 @@ describe("runModel", () => {
 
   test("an empty chain gives no model for that task", () => {
     const m = runModel(null, { assignProviders: [], summarizeProviders: [] }, none, fetch, PROMPTS);
-    expect(m).toEqual({ assign: null, summarize: null });
+    expect(m).toEqual({ assign: null, summarize: null, review: null });
   });
 
   test("without prompts no chain is used, whatever the chains hold", () => {
     const chains = { assignProviders: [provider("a")], summarizeProviders: [provider("b")] };
-    expect(runModel(null, chains, none, fetch)).toEqual({ assign: null, summarize: null });
+    expect(runModel(null, chains, none, fetch)).toEqual({
+      assign: null,
+      summarize: null,
+      review: null,
+    });
+  });
+
+  test("review gets a model only with reviewProviders and a verdict prompt (#79)", () => {
+    const chains = {
+      assignProviders: [],
+      summarizeProviders: [],
+      reviewProviders: [provider("r")],
+    };
+    // No verdict prompt ships yet: the shipped prompts leave review skipped.
+    expect(runModel(null, chains, none, fetch, PROMPTS).review).toBeNull();
+    const asJson = (input: unknown) => [{ role: "user" as const, content: JSON.stringify(input) }];
+    expect(runModel(null, chains, none, fetch, { verdict: asJson }).review).not.toBeNull();
+    expect(
+      runModel(null, { ...chains, reviewProviders: [] }, none, fetch, { verdict: asJson }).review,
+    ).toBeNull();
+    expect(runModel("fake", chains, none, fetch).review).not.toBeNull();
   });
 
   test("each task gets a model only when it has its own prompt, whatever the other has", () => {
