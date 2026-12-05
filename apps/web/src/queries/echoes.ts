@@ -4,8 +4,8 @@
  * asked for.
  */
 import type { Echoes, EchoItem } from "@bd/contracts";
-import { type echoes as echoTable, sourceGroups, wavePoints } from "@bd/db";
-import { and, asc, eq, type SQL, sql } from "drizzle-orm";
+import { type echoes as echoTable, wavePoints } from "@bd/db";
+import { and, eq, type SQL, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { dayOf, dayRange, instant } from "./time.ts";
 import { type Wave, wavesAt } from "./waves.ts";
@@ -51,14 +51,9 @@ export async function echoRows(
   return { total: count?.[0] ?? found.length, rows: found };
 }
 
-/** A fetch group's name: the source list's, else the table's, else its id. */
+/** A fetch group's name: its row's in `source_groups`, listed or not, else its id. */
 export async function groupNames(ctx: QueryContext): Promise<(id: string) => string> {
-  const rows = await ctx.db
-    .select({ id: sourceGroups.id, name: sourceGroups.name })
-    .from(sourceGroups)
-    .orderBy(asc(sourceGroups.id));
-  const names = new Map(rows.map((r) => [r.id, r.name]));
-  for (const s of ctx.site.sources) names.set(s.id, s.name);
+  const names = new Map((await ctx.sources()).map((r) => [r.id, r.name]));
   return (id) => names.get(id) || id;
 }
 

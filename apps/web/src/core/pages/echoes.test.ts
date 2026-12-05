@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { translator } from "../strings/index.ts";
-import { categoriesOf, filterHref, heroText, sourceFilter, waveLine } from "./echoes.tsx";
+import { categoriesOf, filterHref, heroText, sourceFilter } from "./echoes.tsx";
 
 const t = translator("en");
 const site = { languages: ["en", "zh", "ja"] as const, defaultLanguage: "en" as const };
@@ -51,19 +51,6 @@ describe("the page's text", () => {
     expect(heroText(214, t)).toContain("All 214 from today are here");
     expect(heroText(1, t)).toContain("Today’s one echo is here");
     expect(heroText(0, t)).toContain("None has come in today yet");
-  });
-
-  test("a row's wave: its short title in the page's language, else no name", () => {
-    const wave = {
-      shortTitles: [
-        { lang: "en", text: "Founder CEO ousted" },
-        { lang: "zh", text: "创始人 CEO 出局" },
-      ],
-    };
-    expect(waveLine(wave, "en", t)).toBe("part of Founder CEO ousted");
-    expect(waveLine(wave, "zh", translator("zh"))).toBe("属于「创始人 CEO 出局」");
-    expect(waveLine(wave, "ja", translator("ja"))).toBe("ある波の一部");
-    expect(waveLine({ shortTitles: [] }, "en", t)).toBe("part of a wave");
   });
 
   test("no line says how many sources make a wave", () => {
