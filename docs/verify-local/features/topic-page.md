@@ -79,7 +79,9 @@ page links to has a page in the fixture set.
   "verdict in". On `/zh/` "11月18日由编辑台改判。", on `/ja/`
   "11月18日、デスクが判定を改訂。".
 - `get /topic/nope`: 404 "not found".
-- With no fixtures, `get /topic/nope` is the placeholder, as `/` is.
+- With no fixtures (`up`, the site reading `content.db`), `get /topic/nope`
+  is 404 "not found" too, and `get /topic/<slug>` is 200 for each topic
+  `up` in `content.db`, saved, not printed.
 - In a browser: the two buttons stay together, on the breadcrumb line where
   it has room and under it, filling the line, where it has not. Below 960
   wide they are equally wide. On `/topic/chipmaker-board-founder-ceo` they

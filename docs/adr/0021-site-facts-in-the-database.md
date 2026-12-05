@@ -115,7 +115,7 @@ SQLite 3.51.0. Fixture sources and the fake model only (invariant 6).
 | P28 | A `content.db` that cannot be opened | a directory of that name, or a file nobody may read: the constructor throws `SQLITE_CANTOPEN`; a file that is not a database: the first query throws `SQLITE_NOTADB`. Opened outside `handle`, with `READ_SOURCE=fixtures`: `/` and `/health` are both 500 with Bun's developer page of about 51,200 characters |
 | P29 | Where an error's class and code are | no tables: `DrizzleQueryError` without a code, `cause` `SQLiteError` `SQLITE_ERROR`; refused settings: `ZodError`, no code, no cause; settings not JSON: `SyntaxError`, the same; a D1 call that rejects: `DrizzleQueryError`, `cause` `Error`, no code |
 | P30 | Sketch A's `handle` with the opener (its `handle` is real code; the opener stands in for `readOnlyContent`) | no tables, refused settings, not a database, a directory: `/` 500, `text/plain`, `no-store`, `/health` 200, one log line each: `SQLiteError SQLITE_ERROR`, `ZodError no code`, `SQLiteError SQLITE_NOTADB`, `SQLiteError SQLITE_CANTOPEN`; a D1 that rejects: `Error no code`; the directory with fixtures: `/` and `/health` 200. It looked at `/` and `/health` only: `/nope`, `/favicon.ico` and `/robots.txt` were 500 too (PR review), see P31 |
-| P31 | Sketch A after the PR review: a path with no language and no route answered before the layer is asked for | over a directory named `content.db`: `/`, `/zh/`, `/topic/x`, `/record`, `/zh/nope` and `/en/nope` 500, `/health` 200, `/nope`, `/favicon.ico` and `/robots.txt` 404 with the opener not called; the same 404s with no file and on a migrated database, where `/zh/nope` is 404 and `/en/nope` 302, as today. `bun test apps/web/src`: no snapshot changes; the one failure is the test that makes its own fixture site (`pages.test.ts`) |
+| P31 | Sketch A after the PR review: a path with no language and no route answered before the layer is asked for | over a directory named `content.db`: `/`, `/zh/`, `/topic/x`, `/record`, `/zh/nope` and `/en/nope` 500, `/health` 200, `/nope`, `/favicon.ico` and `/robots.txt` 404 with the opener not called; the same 404s with no file and on a migrated database, where `/zh/nope` is 404 and `/en/nope` 302, as today. `bun test apps/web/src`: no snapshot changes; the one failure is the test that makes its own fixture site (`pages.test.ts`). Amended 2026-12-05 (owner, "#327选方案1"): #67 merged after this probe and made `/robots.txt`, `/sitemap.xml`, `/llms.txt` and `/feed.xml` files of the site built from `siteMeta()`, so they are not paths with no route: they read the database, and over one that cannot be read they are a 500 like the pages. `/robots.txt` leaves the list of 404s; `/nope` and `/favicon.ico` stay |
 | P32 | A page's own bug, with failures of the reads told apart from it | over a readable database `TypeError: page bug` is thrown on, with no log line; before, it was logged as a database that cannot be read |
 | P33 | An `open()` that runs `PRAGMA schema_version` before it keeps the handle | a file that is not a database: 500, 500, and 200 once it is replaced, with no restart; a file with no tables: 500, and 200 on the same handle once its tables are made; a readable file replaced under a kept handle: `SQLITE_IOERR_VNODE` (macOS) until a restart |
 
@@ -434,8 +434,10 @@ export interface RouteContext { /* as today */ fixtures: boolean }
   page path, so the answer is the one it gets today, with no statement sent.
   What an unreadable database takes down is then every page and every path
   that starts with a language (`/zh/nope` too, since which languages are
-  enabled is a setting); `/health`, `/nope`, `/favicon.ico`, `/robots.txt`
-  and all of fixtures mode answer as usual (P31).
+  enabled is a setting); `/health`, `/nope`, `/favicon.ico` and all of
+  fixtures mode answer as usual (P31). The site's files of #67
+  (`/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/feed.xml`) read the
+  database like a page (P31, amended 2026-12-05).
   Only what reading throws is answered this way: the opener, and the eleven
   functions of `ReadQueries`, wrapped. A page's own bug is thrown on, as it
   is over fixtures, with its stack (P32).

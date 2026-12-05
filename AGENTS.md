@@ -61,9 +61,12 @@ bun run local        # run locally, no cloud account
 - `apps/pipeline` - the only writer. Ticker -> step runner -> steps. The step
   runner (`src/core/runner.ts`) records each step in `run_steps`, so a run
   resumes where it stopped; no Cloudflare Workflows.
-- `apps/web` - read-only site and API. Never writes, never binds the private
-  database. Share cards and the desk's mail and subscriber actions are done by
-  `apps/pipeline` over the service binding (ADR 0009, 0010). Its routes are
+- `apps/web` - read-only site and API. Reads the content database (a
+  read-only handle on the pipeline's file locally, `DB` on Cloudflare)
+  through its query layer, `src/queries`, which `src/select.ts` picks
+  (ADR 0021). Never writes, never binds the private database. Share cards
+  and the desk's mail and subscriber actions are done by `apps/pipeline`
+  over the service binding (ADR 0009, 0010). Its routes are
   a table of `URLPattern`s (`src/core/routes.ts`); a route reads through the
   read contracts and returns a Preact document (`src/core/pages`) or a
   `Response`. It holds no component of its own.
