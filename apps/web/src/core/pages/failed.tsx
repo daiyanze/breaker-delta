@@ -92,11 +92,23 @@ export function notFoundPage(ctx: FailedContext, edition?: Edition | null): Rout
       title={t("notFound.title")}
       text={t("notFound.text")}
       home={{ href: path(ctx, "/"), text: t("notFound.home") }}
-      search={{ href: path(ctx, SEARCH_PATH), text: t("notFound.search") }}
+      search={{
+        href: path(ctx, SEARCH_PATH),
+        text: t("notFound.search", { name: ctx.meta?.siteName ?? NAME }),
+      }}
       lifebuoy={t("notFound.lifebuoy")}
     />
   );
   return { document: page(ctx, t("notFound.page"), content, edition), status: 404 };
+}
+
+/**
+ * The same address again, always on this site: leading slashes are folded
+ * into one, so a path like `//evil.example/x` cannot become a link to
+ * another host.
+ */
+export function retryHref(url: URL): string {
+  return `/${url.pathname.replace(/^\/+/, "")}${url.search}`;
 }
 
 /** The page that did not load: the masthead, one paragraph and a retry. */
@@ -106,7 +118,7 @@ export function failedPage(ctx: FailedContext): RouteResult {
     <EmptyState
       title={t("failed.title")}
       text={t("failed.text")}
-      action={{ href: ctx.url.pathname + ctx.url.search, label: t("failed.retry") }}
+      action={{ href: retryHref(ctx.url), label: t("failed.retry") }}
     />
   );
   return {
@@ -116,7 +128,7 @@ export function failedPage(ctx: FailedContext): RouteResult {
   };
 }
 
-type Failing = "newsstand" | "classifieds";
+type Failing = "newsstand" | "classifieds" | "verdicts";
 
 /**
  * A section whose read failed, in its place: what is missing, that the

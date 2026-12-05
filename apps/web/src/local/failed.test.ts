@@ -11,7 +11,14 @@ import { createSite } from "../core/site.ts";
 
 /** The busy set with the named reads rejecting, as a broken database would. */
 function failing(...names: (keyof ReadQueries)[]): ReadQueries {
-  const q = createFixtureReadQueries("busy");
+  return failingIn("busy", ...names);
+}
+
+function failingIn(
+  set: Parameters<typeof createFixtureReadQueries>[0],
+  ...names: (keyof ReadQueries)[]
+): ReadQueries {
+  const q = createFixtureReadQueries(set);
   const out = { ...q } as Record<string, unknown>;
   for (const name of names) out[name] = () => Promise.reject(new Error(`read failed: ${name}`));
   return out as unknown as ReadQueries;
@@ -113,6 +120,14 @@ describe("a page whose own read fails (issue 138)", () => {
     expect(m).toContain(">Try again</a>");
   });
 
+  test("the retry stays on this site when the path starts with two slashes", async () => {
+    const res = await quiet(() => get(failing("siteMeta"), "//evil.example/x?y=1"));
+    expect(res.status).toBe(503);
+    const m = main(await res.text());
+    expect(m).toContain('href="/evil.example/x?y=1"');
+    expect(m).not.toContain('href="//');
+  });
+
   test("when the site's settings cannot be read, the same page in English", async () => {
     const res = await quiet(() => get(failing("siteMeta"), "/zh/"));
     expect(res.status).toBe(503);
@@ -143,4 +158,24 @@ describe("a section whose own read fails (issue 138)", () => {
       }
     });
   }
+});
+
+describe("the verdicts band's own read fails (issue 138)", () => {
+  test("with no recent verdicts and the track record failing, only that band is replaced", async () => {
+    const res = await quiet(() => get(failingIn("quiet", "trackRecord"), "/"));
+    expect(res.status).toBe(200);
+    const bad = main(await res.text());
+    expect(bad).toContain("The track record did not load.");
+    expect(bad).toContain('class="Headline');
+  });
+});
+
+describe("the not-found page's search link (issue 138)", () => {
+  test("names the site from its settings", async () => {
+    const q = createFixtureReadQueries("busy");
+    const meta = await q.siteMeta();
+    const renamed = { ...q, siteMeta: async () => ({ ...meta, siteName: "Harbour Watch" }) };
+    const m = main(await (await get(renamed, "/no-such-page")).text());
+    expect(m).toContain("Search Harbour Watch");
+  });
 });

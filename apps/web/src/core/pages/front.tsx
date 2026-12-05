@@ -335,7 +335,7 @@ function quietBand(edition: Edition, meta: SiteMeta, t: Translate): VNode | null
  * rest of the page renders.
  */
 async function section(
-  name: "newsstand" | "classifieds",
+  name: "newsstand" | "classifieds" | "verdicts",
   t: Translate,
   build: () => Promise<VNode | null>,
 ): Promise<VNode | null> {
@@ -358,7 +358,9 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const verdicts =
     edition === null
       ? null
-      : await verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord());
+      : await section("verdicts", t, () =>
+          verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord()),
+        );
   const classifieds =
     edition === null
       ? null
