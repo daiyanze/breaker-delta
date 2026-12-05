@@ -4,9 +4,11 @@ import { drizzleOver, runSteps } from "@bd/db";
 import type { PurgeRequest, SiteCache } from "@bd/ports";
 import { createPipeline, pipelineConfig } from "../src/core/app.ts";
 import type { CommitOutput } from "../src/core/commit.ts";
-import { publishStep } from "../src/core/publish.ts";
+import type { ComputeOutput } from "../src/core/compute.ts";
+import { boardPublishStep, publishStep } from "../src/core/publish.ts";
 import type { Step } from "../src/core/runner.ts";
 import { changeSettings } from "../src/core/settings.ts";
+import { STEP_NAMES } from "../src/core/steps.ts";
 import { memoryBlobs, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 /** A site that records each purge and fails the first `failures` calls. */
@@ -104,5 +106,34 @@ describe("publish", () => {
     const { site, calls } = recordingSite();
     expect(await t.tick([publishStep({ site })])).toMatchObject({ status: "failed" });
     expect(calls).toEqual([]);
+  });
+});
+
+/** Stands in for the compute step: its output is what publish-board reads. */
+const compute = (output: ComputeOutput): Step => ({ name: "compute", run: async () => output });
+
+describe("publish-board (#70)", () => {
+  test("after compute, the site receives the slot and the topics that formed or went flat", async () => {
+    const t = setup();
+    const { site, calls } = recordingSite(0, 2);
+    const out: ComputeOutput = { topics: 5, up: 3, formed: ["t1", "t2"], wentFlat: ["t2", "t3"] };
+    const outcome = await t.tick([compute(out), boardPublishStep({ site })]);
+    expect(outcome).toMatchObject({ slot: SLOT, status: "done" });
+    expect(calls).toEqual([{ slot: SLOT, topicIds: ["t1", "t2", "t3"] }]);
+  });
+
+  test("the site is called when nothing formed or went flat: the heights moved", async () => {
+    const t = setup();
+    const { site, calls } = recordingSite();
+    const out: ComputeOutput = { topics: 0, up: 0, formed: [], wentFlat: [] };
+    expect(await t.tick([compute(out), boardPublishStep({ site })])).toMatchObject({
+      status: "done",
+    });
+    expect(calls).toEqual([{ slot: SLOT, topicIds: [] }]);
+  });
+
+  test("it runs right after compute (step 4), and publish right after commit (step 10)", () => {
+    expect(STEP_NAMES.indexOf("publish-board")).toBe(STEP_NAMES.indexOf("compute") + 1);
+    expect(STEP_NAMES.indexOf("publish")).toBe(STEP_NAMES.indexOf("commit") + 1);
   });
 });

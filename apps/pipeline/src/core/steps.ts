@@ -1,7 +1,9 @@
 /**
  * The steps of one run, in order (#36): scan -> ingest -> assign -> compute
- * -> changes -> select -> enrich -> summarize -> validate -> commit ->
- * publish -> retention. Enrich (#45) fetches evidence pages for the waves
+ * -> publish-board -> changes -> select -> enrich -> summarize -> validate ->
+ * commit -> publish -> retention. Both publish steps purge the site's cached
+ * pages (#70): publish-board as soon as compute wrote the board, publish
+ * once commit published the summaries. Enrich (#45) fetches evidence pages for the waves
  * select chose; a page it cannot fetch does not fail it.
  *
  * Each step reads ids and counts from the outputs of the steps before it
@@ -28,7 +30,7 @@ import { computeStep } from "./compute.ts";
 import { enrichStep } from "./enrich.ts";
 import { ingestStep } from "./ingest.ts";
 import type { RunModel } from "./model.ts";
-import { publishStep } from "./publish.ts";
+import { boardPublishStep, publishStep } from "./publish.ts";
 import { retentionStep } from "./retention.ts";
 import type { Step } from "./runner.ts";
 import { scanStep } from "./scan.ts";
@@ -42,6 +44,7 @@ export const STEP_NAMES = [
   "ingest",
   "assign",
   "compute",
+  "publish-board",
   "changes",
   "select",
   "enrich",
@@ -70,6 +73,7 @@ export function buildSteps(deps: StepDeps): Step[] {
     ingestStep({ blobs, adapters }),
     assignStep({ driver: deps.model.assign }),
     computeStep(),
+    boardPublishStep({ site: deps.site }),
     changesStep(),
     selectStep(),
     enrichStep({ blobs, fetch: deps.fetch, skip: deps.model.summarize === null }),
