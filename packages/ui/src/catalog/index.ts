@@ -27,6 +27,7 @@ import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
 import fadingNoticesStates from "../patterns/FadingNotices/FadingNotices.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
 import headlineStates from "../patterns/Headline/Headline.states.tsx";
+import independentSourcesStates from "../patterns/IndependentSources/IndependentSources.states.tsx";
 import indexStates from "../patterns/Index/Index.states.tsx";
 import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
@@ -156,6 +157,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("SourceMembers", "patterns", sourceMembersStates),
   entry("AboutComic", "patterns", aboutComicStates),
   entry("WaveHeight", "patterns", waveHeightStates),
+  entry("IndependentSources", "patterns", independentSourcesStates),
   entry("Footer", "patterns", footerStates),
   entry("SubscribeForm", "patterns", subscribeFormStates),
   entry("MailAnswer", "patterns", mailAnswerStates),

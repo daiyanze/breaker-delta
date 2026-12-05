@@ -56,6 +56,11 @@ export {
   type HeadlineTier,
   headlineSize,
 } from "./Headline/Headline.tsx";
+export {
+  IndependentSources,
+  type IndependentSourcesProps,
+  type SourceRole,
+} from "./IndependentSources/IndependentSources.tsx";
 export { default as Index, type IndexProps } from "./Index/Index.island.tsx";
 export { IndexRow, type IndexRowProps } from "./IndexRow/IndexRow.tsx";
 export {

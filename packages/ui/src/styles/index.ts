@@ -23,6 +23,9 @@ import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "tex
 import fadingNotices from "../patterns/FadingNotices/FadingNotices.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import headline from "../patterns/Headline/Headline.css" with { type: "text" };
+import independentSources from "../patterns/IndependentSources/IndependentSources.css" with {
+  type: "text",
+};
 import index from "../patterns/Index/Index.css" with { type: "text" };
 import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
@@ -144,6 +147,11 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/SourceMembers/SourceMembers.css", layer: "patterns", text: sourceMembers },
   { path: "patterns/AboutComic/AboutComic.css", layer: "patterns", text: aboutComic },
   { path: "patterns/WaveHeight/WaveHeight.css", layer: "patterns", text: waveHeight },
+  {
+    path: "patterns/IndependentSources/IndependentSources.css",
+    layer: "patterns",
+    text: independentSources,
+  },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/SubscribeForm/SubscribeForm.css", layer: "patterns", text: subscribeForm },
   { path: "patterns/MailAnswer/MailAnswer.css", layer: "patterns", text: mailAnswer },
