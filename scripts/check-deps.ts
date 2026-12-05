@@ -254,6 +254,8 @@ export const RULES: Rule[] = [
     // UI_CLIENT, UI_CATALOG and DB_BUN for `src/local`, DB_D1 for
     // `src/cloudflare`, PREACT for `src/core` and `@bd/core` and DRIZZLE for
     // `src/queries`, which this rule covers too; each has its own rule above.
+    // `bun:` and `node:` for `src/local`, whose rule allows them (its tests
+    // make content databases, #327); every other area's rule refuses them.
     allow: [
       /^@bd\/(contracts|core|db|fixtures)$/,
       DB_BUN,
@@ -265,7 +267,8 @@ export const RULES: Rule[] = [
       PREACT,
       PORTS,
       /^cloudflare:/,
-      /^bun:test$/,
+      /^bun:/,
+      /^node:/,
     ],
     reach: ["apps/web/src/core", "apps/web/src/select.ts"],
     why: "web is read-only: no judge, no pipeline code",
