@@ -21,8 +21,7 @@ import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { pageStrip } from "./strip.tsx";
 
-export const PRIVACY_PATH = "/privacy";
-export const TERMS_PATH = "/terms";
+export { PRIVACY_PATH, TERMS_PATH } from "./footer.tsx";
 
 /** The day both texts were last changed (agent's choice for #150: the day they were written). */
 export const UPDATED = "2026-12-05";
