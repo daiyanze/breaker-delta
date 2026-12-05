@@ -63,6 +63,16 @@ describe("footer markup", () => {
     expect(html).toContain('<nav class="Footer-nav"');
   });
 
+  test("links in the bar come after the notes, each a link with its label (issue 150)", () => {
+    const html = body(<Footer {...state("links")} />);
+    expect(html).toContain(
+      '<div class="Footer-notes"><span class="Footer-note">Breaker Delta is open source.</span>' +
+        '<a class="Footer-bar-link Footer-note" href="/privacy">Privacy</a>' +
+        '<a class="Footer-bar-link Footer-note" href="/terms">Terms</a></div>',
+    );
+    expect(body(<Footer {...props} />)).not.toContain("Footer-bar-link");
+  });
+
   test("text is text", () => {
     const html = body(<Footer {...props} notes={["<b>&"]} art={'"x"'} />);
     expect(html).toContain('<span class="Footer-note">&lt;b>&amp;</span>');
