@@ -3,8 +3,8 @@
 import type { SiteMeta } from "@bd/contracts";
 import { LanguageMenu } from "@bd/ui/patterns";
 import type { VNode } from "preact";
-import { FEED_PATH } from "../files.ts";
 import { CARD_SIZE, type SiteCardName, siteCardPath } from "../card-path.ts";
+import { FEED_PATH } from "../files.ts";
 import { ICON_LINKS } from "../icon.ts";
 import { alternates, locate, pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
