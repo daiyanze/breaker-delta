@@ -31,6 +31,8 @@ function fakeActions(answer: (patch: Record<string, unknown>) => DeskSettingsRes
       changes.push({ editor, patch, version });
       return answer(patch);
     },
+    verdicts: async () => ({ waiting: [], confirmed: [] }),
+    ruleVerdict: async () => ({ kind: "unknown" }),
   };
   return { actions, changes };
 }
