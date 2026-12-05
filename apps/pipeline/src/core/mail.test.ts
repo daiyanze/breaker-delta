@@ -155,6 +155,38 @@ describe("the weekly edition (issue 143)", () => {
     expect(text).toContain("Peaked Thursday. Still up.");
     expect(text).toContain("Peaked Monday. Went flat.");
   });
+
+  test("counts only verdicts confirmed on the week's own days, in the site's time zone", async () => {
+    const stub = (id: string, confirmedAt: string) => ({
+      ...row(id, 10),
+      predictionId: id,
+      criterion: { lang: "en" as const, text: `Test of ${id}` },
+      outcome: "hit" as const,
+      confirmedAt,
+      revised: false,
+    });
+    const verdicts = {
+      due: [],
+      recent: [
+        stub("before", "2026-11-15T21:00:00Z"),
+        stub("first", "2026-11-16T00:30:00Z"),
+        stub("last", "2026-11-22T23:30:00Z"),
+      ],
+    };
+    const withVerdicts = {
+      ...week,
+      "2026-11-22": edition("2026-11-22", 2, [row("a", 150)], { verdicts }),
+    };
+    const { text } = await weeklyEmail({
+      ...BASE,
+      queries: fake(withVerdicts),
+      now: MONDAY,
+      dailyHref: "https://bd.test/d",
+    });
+    expect(text).toContain("Source headline of first");
+    expect(text).toContain("Source headline of last");
+    expect(text).not.toContain("Source headline of before");
+  });
 });
 
 describe("the morning edition and the fact gate (issue 143)", () => {
@@ -206,5 +238,36 @@ describe("the morning edition and the fact gate (issue 143)", () => {
     });
     expect(text).toContain("Source headline of top");
     expect(text).not.toContain("Model headline of top");
+  });
+
+  test("Also up calls a wave rising or falling only past the risingPercent24h setting", async () => {
+    const day = {
+      "2026-11-20": edition("2026-11-20", 2, [
+        row("top", 196),
+        row("small", 120, { change24h: 6 }),
+        row("big", 90, { change24h: 60 }),
+        row("down", 80, { change24h: -55 }),
+      ]),
+    };
+    const run = (risingPercent24h?: number) =>
+      morningEmail({
+        ...BASE,
+        queries: fake(day),
+        now,
+        weeklyHref: "https://bd.test/w",
+        ...(risingPercent24h === undefined ? {} : { risingPercent24h }),
+      });
+    const line = (text: string, slug: string) =>
+      text
+        .slice(text.indexOf(`Source headline of ${slug}`))
+        .split("\n")
+        .slice(0, 3)
+        .join(" ");
+    const byDefault = (await run()).text;
+    expect(line(byDefault, "small")).toContain("Steady.");
+    expect(line(byDefault, "big")).toContain("Rising.");
+    expect(line(byDefault, "down")).toContain("Falling.");
+    const low = (await run(5)).text;
+    expect(line(low, "small")).toContain("Rising.");
   });
 });

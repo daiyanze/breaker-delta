@@ -1,7 +1,7 @@
 # Evidence: subscription-emails
 
-**pass** · 9 of 9 checks pass · head 9bf826e7 · plan d2eaad3 · lock 1975c48c6b4b
-2026-12-05T08:04:42.956Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 9 of 9 checks pass · head fab0d678 · plan d2eaad3 · lock 1975c48c6b4b
+2026-12-05T09:04:55.841Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
