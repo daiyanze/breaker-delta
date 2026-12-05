@@ -62,6 +62,8 @@ export const SettingsSchema = z.object({
   reviewWindowDays: z.number().int().positive().default(14),
   /** The front page's tide table band is left out with fewer waves formed today than this (#121, #303). */
   tideMinWaves: z.number().int().min(1).default(2),
+  /** Requests one client may make to the public API (`/api/v1`) per minute; past it, a 429 (#68). */
+  apiRateLimit: z.number().int().min(1).default(60),
   /**
    * Calendar days in `timeZone`, today included, whose editions the site
    * offers; none older is shown, the latest included (ADR 0015). A limit on
@@ -129,6 +131,17 @@ export const SettingsSchema = z.object({
    * evidence; with fewer it is published as "unverified" (ADR 0006, #47).
    */
   factGateFirstHandSources: z.number().int().min(1).max(10).default(2),
+  /** Review (#79): the chain that proposes verdicts, its own as assign's and summarize's are (ADR 0005). */
+  reviewProviders: z.array(ProviderSchema).default([]),
+  /** Review: due predictions reviewed per run at most, oldest due first (#79). 0: none. */
+  reviewsPerRun: z.number().int().min(0).max(50).default(3),
+  /**
+   * Review: outside evidence items a verdict needs. With fewer offered, or
+   * fewer cited, the verdict is undetermined, whatever the model said (#79).
+   */
+  reviewMinEvidence: z.number().int().min(1).max(20).default(1),
+  /** Review: evidence items kept per verification source and prediction at most (#79). */
+  reviewEvidencePerSource: z.number().int().min(1).max(50).default(10),
   /** Desk password: wrong tries within `deskSignInPauseMinutes` that pause sign-in (ADR 0011, #74). */
   deskSignInTries: z.number().int().min(1).max(100).default(5),
   /** Desk password: how long the pause lasts, and the window the wrong tries are counted in (ADR 0011, #74). */

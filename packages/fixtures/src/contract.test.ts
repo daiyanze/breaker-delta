@@ -324,6 +324,7 @@ describe("rules that hold in every set", () => {
     test(`${name}: the settings the site reads are the set's settings (#303)`, () => {
       const settings = DeskSettingsSchema.parse(set.deskSettings).current;
       expect(meta.tideMinWaves).toBe(settings.tideMinWaves);
+      expect(meta.apiRateLimit).toBe(settings.apiRateLimit);
       expect(meta.reviewWindowDays).toBe(settings.reviewWindowDays);
       expect(meta.runIntervalMinutes).toBe(settings.runIntervalMinutes);
     });

@@ -1,0 +1,11 @@
+- not verified: All four are readable. (Check 1 reads them from the local adapter over the `busy` fixture set. The Cloudflare Worker and the database query layer are not exercised.)
+- not verified: Exceeding the rate returns a rate-limit response. (Check 2 exceeds the rate on the local adapter from one client. A limit enforced only by Cloudflare, such as a rate-limiting binding or a WAF rule, is not seen, and neither is the limit's value.)
+- not verified: There is no write endpoint. (Check 3 tries POST, PUT, PATCH and DELETE on the four endpoints, `/api/v1` and `/api/v1/topics` on the local adapter. Other paths and the deployed Worker are not tried.)
+- not verified: JSON for board, changes, topics and track record. ("topics" is checked as one topic by slug, `/api/v1/topics/<slug>`, the path the topic page already links to. No topic list is checked because the read contracts have none.)
+- not verified: The public read models are defined in #162; `/api/v1` exposes them and must pass the same contract test. (Check 1 requires each body to equal the fixture query layer's read model exactly, so it passes that layer's contract checks. It does not show that the project's contract test suite runs against `/api/v1`.)
+- not covered: M3-02
+- not covered: Acceptance criteria met
+- not covered: `bun run check` passes
+- not covered: Rule changes are tested
+- not covered: No invariant in `CLAUDE.md` is broken
+- not covered: Size: M (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.

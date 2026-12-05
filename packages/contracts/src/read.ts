@@ -104,6 +104,8 @@ export const SiteMetaSchema = z.object({
   reviewWindowDays: z.number().int().positive(),
   /** The `tideMinWaves` setting: the tide table band needs at least this many waves formed today. */
   tideMinWaves: z.number().int().min(1),
+  /** The `apiRateLimit` setting: requests one client may make to `/api/v1` per minute (#68). */
+  apiRateLimit: z.number().int().min(1),
   /** False when no summary writer is set up: pages show sources' own headlines only. */
   summariesEnabled: z.boolean(),
   mail: z.object({ enabled: z.boolean() }),

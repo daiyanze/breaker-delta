@@ -162,3 +162,39 @@ export function parseFeed(body: string, fields: FeedFields = {}): SourceItem[] {
   }
   return items.filter((i): i is SourceItem => i !== null);
 }
+
+/** An RSS 2.0 item's `<source>`: the outlet an aggregator's item came from. */
+export interface FeedSource {
+  /** The outlet's name, the element's text; "" when it has none. */
+  name: string;
+  /** The `url` attribute when it is an absolute http(s) URL; else "". */
+  url: string;
+}
+
+/**
+ * The `<source>` of each RSS 2.0 item that has one, by the item's URL as
+ * `parseFeed` reads it. Search feeds (Google News) link to their own page
+ * for an article and name its outlet here. Empty for anything else, or a
+ * body that is not XML (`parseFeed` reports that).
+ */
+export function feedSources(body: string): Map<string, FeedSource> {
+  const out = new Map<string, FeedSource>();
+  let doc: unknown;
+  try {
+    doc = xml.parse(body);
+  } catch {
+    return out;
+  }
+  if (!isNode(doc) || !isNode(doc.rss)) return out;
+  const channel = doc.rss.channel;
+  for (const n of list(isNode(channel) ? channel.item : undefined)) {
+    const item = rssItem(n, {});
+    if (item === null) continue;
+    const source = n.source;
+    const raw = isNode(source) ? cleanText(source["@_url"]) : "";
+    const name = textOf(source);
+    const url = isWebUrl(raw) ? raw : "";
+    if (name !== "" || url !== "") out.set(item.url, { name, url });
+  }
+  return out;
+}
