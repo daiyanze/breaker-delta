@@ -3,8 +3,13 @@
  * in parallel, store the raw responses, and write one `scan_results` row
  * per group it tried.
  *
- * - **Due.** A group is due when its `minIntervalMinutes` (the group config)
- *   has passed since the slot of its last good scan, measured slot start to
+ * - **Switches (#76).** Whether a group is on and its `minIntervalMinutes`
+ *   are the desk's, in `source_groups` (ADR 0021: `enabled` and
+ *   `min_interval_minutes` are the desk's, by UPDATE). A group with a row
+ *   there takes both from it; a group with none yet takes the list's
+ *   interval and is on. A group switched off is not fetched and gets no
+ *   row: it is listed in the output as `off`, not as missing.
+ * - **Due.** A group is due when its `minIntervalMinutes` has passed since the slot of its last good scan, measured slot start to
  *   slot start, or when it has never been scanned well. 0 means every run.
  *   A group that is not due gets no row: it is not missing.
  * - **No adapter.** A group without an adapter in `ADAPTERS` is not fetched
@@ -25,7 +30,7 @@
  * step's output and `scan_results.error` hold ids, counts, statuses and
  * this file's own messages, never fetched text.
  */
-import { type Db, scanResults } from "@bd/db";
+import { type Db, scanResults, sourceGroups } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, eq, lt, max } from "drizzle-orm";
 import { type Adapter, ParseError } from "../sources/adapter.ts";
@@ -53,6 +58,8 @@ export interface ScanOutput {
   notDue: string[];
   /** No adapter yet, so not fetched. */
   noAdapter: string[];
+  /** Switched off at the desk (`source_groups.enabled`), so not fetched. */
+  off: string[];
 }
 
 /** One fetched group's readable responses, as stored in the blob. */
@@ -74,6 +81,20 @@ export function slotStart(slot: string): number {
   if (!m) throw new Error(`not a slot id: ${slot}`);
   const [, y, mo, d, h, mi] = m.map(Number) as [number, number, number, number, number, number];
   return Date.UTC(y, mo - 1, d, h, mi);
+}
+
+/** The desk's switches (#76): each group's row in `source_groups`, by id. */
+async function switches(
+  db: Db,
+): Promise<Map<string, { enabled: boolean; minIntervalMinutes: number }>> {
+  const rows = await db
+    .select({
+      id: sourceGroups.id,
+      enabled: sourceGroups.enabled,
+      minIntervalMinutes: sourceGroups.minIntervalMinutes,
+    })
+    .from(sourceGroups);
+  return new Map(rows.map(({ id, ...rest }) => [id, rest]));
 }
 
 /** Whether a group is due in `slot`, given the slot of its last good scan. */
@@ -180,11 +201,21 @@ export function scanStep(deps: ScanDeps): Step {
         });
 
       const last = await lastGoodScans(ctx.db, ctx.slot);
-      const output: ScanOutput = { fetched: [], missing: [], notDue: [], noAdapter: [] };
+      const desk = await switches(ctx.db);
+      const output: ScanOutput = {
+        fetched: [],
+        missing: [],
+        notDue: [],
+        noAdapter: [],
+        off: [],
+      };
       const due: { group: LaunchGroup; adapter: Adapter }[] = [];
-      for (const group of deps.groups) {
+      for (const listed of deps.groups) {
+        const set = desk.get(listed.id);
+        const group = set ? { ...listed, minIntervalMinutes: set.minIntervalMinutes } : listed;
         const adapter = deps.adapters[group.id];
-        if (!adapter) output.noAdapter.push(group.id);
+        if (set && !set.enabled) output.off.push(group.id);
+        else if (!adapter) output.noAdapter.push(group.id);
         else if (!isGroupDue(group, ctx.slot, last.get(group.id) ?? null)) {
           output.notDue.push(group.id);
         } else due.push({ group, adapter });

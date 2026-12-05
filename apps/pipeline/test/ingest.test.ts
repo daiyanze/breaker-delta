@@ -94,7 +94,7 @@ function setup() {
     }
   };
   const ctx = (slot: string, now: number, fetched: string[]): StepContext => {
-    const scan: ScanOutput = { fetched, missing: [], notDue: [], noAdapter: [] };
+    const scan: ScanOutput = { fetched, missing: [], notDue: [], noAdapter: [], off: [] };
     return { slot, db: orm, now: () => now, outputs: new Map([["scan", scan]]) };
   };
   const run = (slot: string, now: number, fetched: string[]) =>
@@ -360,6 +360,7 @@ describe("ingest step", () => {
         missing: [],
         notDue: [],
         noAdapter: [],
+        off: [],
       }),
     };
     const outcome = await runSlot(orm, () => NOW, SLOT, [scan, step], {
