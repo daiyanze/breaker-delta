@@ -1,7 +1,7 @@
 # Evidence: about-page
 
-**pass** · 5 of 5 checks pass · head d88f6899 · plan 9d27f0f · lock 434718604767
-2026-12-05T05:07:16.249Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 5 of 5 checks pass · head c05a1c11 · plan 9d27f0f · lock 434718604767
+2026-12-05T07:53:40.685Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
