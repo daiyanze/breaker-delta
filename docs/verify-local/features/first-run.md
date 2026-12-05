@@ -15,6 +15,11 @@ provider and fetches nothing real. By hand:
 **Correct looks like:**
 
 - `up` reports `"ready": true` with a pipeline URL and a site URL.
+- The site shows the run (#327): after the first tick, `get /` is 200 and
+  its saved file has no "2.0 scaffold" and no fixture note; `get` prints
+  no page of such an instance (invariant 6). Before the pipeline has made
+  `content.db` the site serves the placeholder and makes no file; on the
+  migrated file before the run ends, the fresh page ("No waves yet.").
 - `doctor` reports `ok`, including `database: true` (migrations ran).
 - The pipeline's `/health` returns `ok: true` and a `lastRun` whose status
   is `done` once the first tick ends.
@@ -49,6 +54,7 @@ URLs):
 bun scripts/verify-local.ts up
 bun scripts/verify-local.ts doctor
 bun scripts/verify-local.ts get /health --pipeline
+bun scripts/verify-local.ts get /
 bun scripts/verify-local.ts sql "SELECT slot, status, started_at, finished_at FROM runs"
 bun scripts/verify-local.ts sql "SELECT step, status, attempts FROM run_steps ORDER BY rowid"
 bun scripts/verify-local.ts sql "SELECT (SELECT COUNT(*) FROM source_groups) AS g, (SELECT COUNT(*) FROM source_facts WHERE delisted_at IS NULL) AS f, (SELECT COUNT(*) FROM source_texts) AS t, (SELECT COUNT(*) FROM run_steps) AS s"

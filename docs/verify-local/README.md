@@ -13,7 +13,7 @@ for you and passes there, suspect your machine first.
 ## Launch
 
 ```sh
-bun scripts/verify-local.ts up                    # site shows the placeholder
+bun scripts/verify-local.ts up                    # site shows the first run, from content.db
 bun scripts/verify-local.ts up --fixtures busy    # site reads a fixture set
 ```
 

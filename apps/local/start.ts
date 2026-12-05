@@ -74,10 +74,18 @@ if (config) {
 }
 
 // The site first: the pipeline's first tick runs at start and its publish
-// step purges the site's cache in process.
+// step purges the site's cache in process. The site reads the content
+// database the pipeline writes in `dataDir`, read-only, from the first
+// request that finds it (ADR 0021); the pipeline migrates it in this same
+// synchronous stretch, so no request meets a file without tables.
 const site = startSite({
   port: Number(env.BD_WEB_PORT ?? 8788),
-  vars: { READ_SOURCE: env.READ_SOURCE, FIXTURE_SET: env.FIXTURE_SET },
+  vars: {
+    READ_SOURCE: env.READ_SOURCE,
+    FIXTURE_SET: env.FIXTURE_SET,
+    MODEL_DRIVER: env.MODEL_DRIVER,
+  },
+  dataDir,
   cards: localShareCards(dataDir),
 });
 const pipeline = startPipeline({

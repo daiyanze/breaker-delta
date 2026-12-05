@@ -22,6 +22,12 @@ interface Rule {
    * reaches pass; any other data file, in its package or not, fails.
    */
   data?: string[];
+  /**
+   * Bare specifiers allowed only to the files under one of its sub-areas,
+   * as a path from the repository root: what that sub-area's own rule
+   * allows, so this rule does not open them to its other files (#327).
+   */
+  allowUnder?: { dir: string; allow: RegExp[] }[];
   /** Even data in its own area and the areas it reaches must match `data` (#275 review). */
   onlyListedData?: true;
   why: string;
@@ -204,7 +210,8 @@ export const RULES: Rule[] = [
   {
     dir: "apps/web/src/select.ts",
     allow: [/^@bd\/(contracts|fixtures)$/, PORTS],
-    reach: ["apps/web/src/core"],
+    // The database query layer it picks (ADR 0021, section 7).
+    reach: ["apps/web/src/core", "apps/web/src/queries"],
     why: "the query-layer choice is shared by both adapters: no runtime APIs (ADR 0018)",
   },
   {
@@ -273,6 +280,9 @@ export const RULES: Rule[] = [
       /^cloudflare:/,
       /^bun:test$/,
     ],
+    // `src/local`'s rule allows `bun:` and `node:` (its tests make content
+    // databases, #327); no other file of `apps/web/src` may use them.
+    allowUnder: [{ dir: "apps/web/src/local", allow: [/^bun:/, /^node:/] }],
     reach: ["apps/web/src/core", "apps/web/src/select.ts"],
     why: "web is read-only: no judge, no pipeline code",
   },
@@ -324,7 +334,11 @@ export function violations(root: string, rules: Rule[] = RULES): string[] {
       for (const match of source.matchAll(IMPORT)) {
         const spec = specOf(match);
         if (!spec || spec.startsWith(".")) continue;
-        if (!rule.allow.some((re) => re.test(spec))) {
+        const path = relative(root, file);
+        const under = (rule.allowUnder ?? []).some(
+          (u) => path.startsWith(`${u.dir}/`) && u.allow.some((re) => re.test(spec)),
+        );
+        if (!under && !rule.allow.some((re) => re.test(spec))) {
           found.push(`${relative(root, file)} imports "${spec}" (${rule.why})`);
         }
       }

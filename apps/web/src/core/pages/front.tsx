@@ -374,7 +374,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
               echoes: () => ctx.queries.echoes({ limit: 1 }),
               sources: () => ctx.queries.sources(),
             },
-            fixtureNote(t),
+            ctx.fixtures ? fixtureNote(t) : null,
           ),
         );
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);

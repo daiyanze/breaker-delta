@@ -11,6 +11,8 @@
  *   3. the site's database query layer passes its checks on D1, the same
  *      list `bun test` runs on bun:sqlite (#57);
  *   4. the built bd-web answers its front page with 200 and its heading,
+ *      and, bound to the D1 database bd-pipeline writes, makes it from
+ *      that database (#327);
  *      and `client/ui.css` is in its static assets (wrangler's build
  *      command writes it, #270);
  *   5. bd-web answers share cards drawn by bd-pipeline over RPC, the same
@@ -126,7 +128,7 @@ interface ServiceConfig {
   entrypoint?: string;
 }
 interface Bindings {
-  d1_databases?: { binding: string }[];
+  d1_databases?: { binding: string; database_id?: string }[];
   r2_buckets?: { binding: string }[];
   services?: ServiceConfig[];
   vars?: Record<string, string>;
@@ -145,6 +147,12 @@ const webConfig = readConfig("web");
 const webDir = resolve(process.argv[3] ?? join(outDir, "..", "web"));
 const webScript = readdirSync(webDir).find((f) => f.endsWith(".js"));
 if (!webScript) throw new Error(`no built bd-web worker in ${webDir}`);
+
+/** Each D1 binding to its database's id, so Workers naming one database share it. */
+const d1Of = (bindings: Bindings) =>
+  Object.fromEntries(
+    (bindings.d1_databases ?? []).map((d) => [d.binding, d.database_id ?? d.binding]),
+  );
 
 /**
  * The built pipeline's modules, the script first: wrangler writes the share
@@ -166,7 +174,7 @@ async function smoke(label: string, bindings: Bindings) {
     modules,
     modulesRoot: outDir,
     compatibilityDate: config.compatibility_date,
-    d1Databases: (bindings.d1_databases ?? []).map((d) => d.binding),
+    d1Databases: d1Of(bindings),
     r2Buckets: (bindings.r2_buckets ?? []).map((r) => r.binding),
     bindings: { ...bindings.vars, PROBE_TOKEN: "smoke" },
     serviceBindings: Object.fromEntries(
@@ -183,6 +191,8 @@ async function smoke(label: string, bindings: Bindings) {
     modulesRoot: webDir,
     scriptPath: join(webDir, webScript as string),
     compatibilityDate: webConfig.compatibility_date,
+    // As deployed, bd-web binds the database bd-pipeline writes (#327).
+    d1Databases: d1Of(webConfig),
   };
   const mf = new Miniflare(
     convertV4MiniflareOptions({
@@ -242,6 +252,28 @@ async function smoke(label: string, bindings: Bindings) {
     const unchanged = (await snapshot()) === before;
     const note = `tick ${JSON.stringify(second)}, runs and run_steps unchanged: ${unchanged}`;
     record(`${label}: a slot runs once`, second.started === false && unchanged, note);
+
+    if (services.length > 0) {
+      // bd-web reads the run from the same database: not the placeholder, not
+      // fixtures, and a setting stored now shows on its next page.
+      const web = await mf.getWorker(webConfig.name);
+      const page = await web.fetch("http://bd.test/", { headers: { "accept-language": "en" } });
+      const body = await page.text();
+      const name = "Smoke Test Gazette";
+      await db
+        .prepare("INSERT OR REPLACE INTO settings (id, json, updated_at) VALUES (1, ?, 0)")
+        .bind(JSON.stringify({ siteName: name }))
+        .run();
+      const titled = await (await web.fetch("http://bd.test/")).text();
+      record(
+        "bd-web: the front page is from the database",
+        page.status === 200 &&
+          !body.includes('id="band-scaffold"') &&
+          !body.includes("Fixture data.") &&
+          titled.includes(`<title>${name}`),
+        `${page.status}, placeholder ${body.includes('id="band-scaffold"')}, name ${titled.includes(name)}`,
+      );
+    }
   } catch (err) {
     record(
       `${label}: smoke test ran to the end`,
@@ -391,6 +423,7 @@ async function cardsSmoke() {
       const here = await handle(
         new Request(`http://bd.test${path}`),
         { READ_SOURCE: "fixtures" },
+        undefined,
         local,
       );
       const expected = Bun.hash(await here.arrayBuffer());

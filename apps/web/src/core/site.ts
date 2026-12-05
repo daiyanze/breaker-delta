@@ -3,17 +3,26 @@
  * only, so it runs on Bun and on Cloudflare alike. Rule that stays: the site
  * only reads. See CLAUDE.md.
  *
- * Until the site lands in M3 this is a placeholder, plus a bare front page
- * rendered from whatever `ReadQueries` the adapter passes in. Pages are
- * Preact components in `pages/`; the route table is `routes.ts`. Each
- * enabled language has its own pages (#107): `languages.ts` reads the
+ * The pages are rendered from whatever `ReadQueries` the adapter's query
+ * layer gives: the content database's (`src/queries`) or the fixtures'
+ * (`select.ts` chooses, ADR 0021), and the placeholder when it gives none.
+ * Pages are Preact components in `pages/`; the route table is `routes.ts`.
+ * Each enabled language has its own pages (#107): `languages.ts` reads the
  * language from the path and sends a visitor by their browser's language.
  */
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
 import { isCardPath, serveCard } from "./cards.ts";
-import { serveFile } from "./files.ts";
-import { isArrival, isSitePath, locate, pathIn, preferredLanguage, VARY } from "./languages.ts";
+import { isRootFile, serveFile } from "./files.ts";
+import {
+  hasLanguage,
+  isArrival,
+  isSitePath,
+  locate,
+  pathIn,
+  preferredLanguage,
+  VARY,
+} from "./languages.ts";
 import { type FailedContext, failedPage, notFoundPage } from "./pages/failed.tsx";
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { match, ROUTES, respond } from "./routes.ts";
@@ -57,14 +66,42 @@ async function missing(ctx: FailedContext, q: ReadQueries): Promise<Response> {
   return respond(notFoundPage(ctx, edition));
 }
 
-/** `cards` draws the share cards (#129); null where there is no pipeline to ask. */
-export function createSite(queries: QueryLayer, cards: ShareCards | null = null): Site {
+export interface SiteOptions {
+  /** Draws the share cards (#129); none where there is no pipeline to ask. */
+  cards?: ShareCards | null;
+  /** The query layer is the fixtures' (`select.ts`): the front page says so. */
+  fixtures?: boolean;
+  /**
+   * An error the adapter answers itself (`select.ts`: a database that
+   * cannot be read is its plain 500): thrown on, not made into the page
+   * that did not load (#138).
+   */
+  passes?: (error: unknown) => boolean;
+}
+
+/**
+ * A path that starts with no language, matches no route and names no file
+ * of the site (#67) is its own page path: 404 before the query layer is
+ * asked for, so no database is opened for it.
+ */
+function isNowhere(url: URL): boolean {
+  const path = url.pathname;
+  return (
+    !hasLanguage(path) && !isRootFile(path) && !isCardPath(path) && match(ROUTES, url) === null
+  );
+}
+
+export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site {
+  const cards = options.cards ?? null;
+  const fixtures = options.fixtures ?? false;
+  const passes = options.passes ?? (() => false);
   return {
     async fetch(request) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
-      const q = queries(request);
       const bare: FailedContext = { url, lang: "en", meta: null };
+      if (isNowhere(url)) return respond(notFoundPage(bare));
+      const q = queries(request);
       if (q === null) {
         return respond(match(ROUTES, url) === null ? notFoundPage(bare) : placeholderPage());
       }
@@ -72,6 +109,7 @@ export function createSite(queries: QueryLayer, cards: ShareCards | null = null)
       try {
         meta = await q.siteMeta();
       } catch (error) {
+        if (passes(error)) throw error;
         console.error("site settings did not load", error);
         return respond(failedPage(bare));
       }
@@ -100,11 +138,13 @@ export function createSite(queries: QueryLayer, cards: ShareCards | null = null)
         lang: at.lang,
         queries: q,
         cards: cards !== null,
+        fixtures,
       };
       let res: Response;
       try {
         res = respond(await found.route.handle(ctx));
       } catch (error) {
+        if (passes(error)) throw error;
         console.error(`${at.path} did not load`, error);
         res = respond(failedPage(failed));
       }

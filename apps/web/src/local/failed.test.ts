@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Language, ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
+import { retryHref } from "../core/pages/failed.tsx";
 import { createSite } from "../core/site.ts";
 
 // #138: what a reader sees when something fails. A page's own read that
@@ -121,11 +122,12 @@ describe("a page whose own read fails (issue 138)", () => {
   });
 
   test("the retry stays on this site when the path starts with two slashes", async () => {
+    expect(retryHref(new URL("http://x//evil.example/x?y=1"))).toBe("/evil.example/x?y=1");
+    // Such a path names no language, route or file, so since #327 it is the
+    // not-found page before any read (no database is opened for it).
     const res = await quiet(() => get(failing("siteMeta"), "//evil.example/x?y=1"));
-    expect(res.status).toBe(503);
-    const m = main(await res.text());
-    expect(m).toContain('href="/evil.example/x?y=1"');
-    expect(m).not.toContain('href="//');
+    expect(res.status).toBe(404);
+    expect(main(await res.text())).not.toContain('href="//');
   });
 
   test("when the site's settings cannot be read, the same page in English", async () => {
@@ -175,7 +177,8 @@ describe("the not-found page's search link (issue 138)", () => {
     const q = createFixtureReadQueries("busy");
     const meta = await q.siteMeta();
     const renamed = { ...q, siteMeta: async () => ({ ...meta, siteName: "Harbour Watch" }) };
-    const m = main(await (await get(renamed, "/no-such-page")).text());
+    // A route's bare 404: an unknown root path is answered before settings are read (#327).
+    const m = main(await (await get(renamed, "/topic/no-such-topic")).text());
     expect(m).toContain("Search Harbour Watch");
   });
 });
