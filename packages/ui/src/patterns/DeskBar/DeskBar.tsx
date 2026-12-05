@@ -51,7 +51,7 @@ export interface DeskBarProps {
   back?: { href: string; label: string };
   /**
    * Leaves out the globe before the language's name: board 45's sign-in
-   * bar draws none (and the sign-in page holds no SVG in its own tree).
+   * bar draws none.
    */
   plain?: boolean;
   /**
