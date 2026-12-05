@@ -1,7 +1,7 @@
 # Evidence: subscription-prefs
 
-**pass** · 6 of 6 checks pass · head 0f537f9e · plan 429f61c · lock 4d2bcf433075
-2026-12-05T05:58:07.007Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 6 of 6 checks pass · head 977d61b9 · plan 429f61c · lock 4d2bcf433075
+2026-12-05T08:08:07.645Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
