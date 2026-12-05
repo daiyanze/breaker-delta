@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "sprint": "screens-determinism",
+  "request": "GitHub issue #354\n\nTitle: [ci] screenshots job fails on PRs that change no UI\n\n## Defect\n\nThe `screenshots` job (`.github/workflows/screens.yml`) runs `bun run ui:screens --base=HEAD^1 --hashes=screens-hashes.json` (`apps/web/scripts/screens.ts`). On pull requests that change no UI at all, it fails.\n\nOn PR #351 (`onus/sources-step`), which changes only `apps/pipeline` and docs, it reported \"102 states differ\" in 14 components, each marked \"(its files are not in this change)\":\n\nBackIssues 6, Band 3, Button 6, ClassifiedAd 12, Clippings 6, CopyLink 15, Filters 12, Index 6, IndexRow 12, LanguageMenu 6, Masthead 12, NextEdition 2, SourceTile 2, WriterScores 2.\n\nRun: https://github.com/daiyanze/breaker-delta/actions/runs/47467653818\n\nThe PR for `onus/m3-13-public-api` failed the same way. `develop`'s own runs pass.\n\n## Expected\n\nThe same UI source always gives the same pictures, so a change that touches no input of a picture never fails the job. A real change, even one pixel, still fails it.\n\n## Suspect\n\nNon-deterministic rendering since #349 (#147, CJK typography) added Noto CJK fonts with `font-display: optional` and `unicode-range` slices: a face may or may not be used depending on load timing. To be confirmed.",
+  "tests": "bun test",
+  "symptom": "states differ",
+  "files": {
+    "1-no-ui-change-passes.mjs": "1035fa0222a60d9a57a5c03adb47783a5c82c1d0079b87f86873ab1dab14442d",
+    "2-one-pixel-change-fails.mjs": "6079b47b34a5614e324965af0543d621d6f64539794929e663b4541dc08fe377",
+    "COVERAGE.md": "8f343f323d522eada619090d7dc4d1b866b16d688972d38a21088e1c7a8c61c4",
+    "REQUEST.md": "5b85848ae0738342dbc9a179b7a8c69333a7de86a2c6a2bacbf7916bc83f4c5e",
+    "screens-copy.mjs": "1a064958a427fa24c194de932a08fea8bad007eb49db50583e1e36477981a714",
+    "3-docs-only-change-passes.mjs": "8fcebb5919fdd469dae6a655207481599091fcb21b5c69c49167167ba865a8a6"
+  },
+  "checks": [
+    {
+      "file": "1-no-ui-change-passes.mjs",
+      "failExit": 1,
+      "failOutput": "ui:screens --base=HEAD^1 --hashes=/var/folders/h8/8vx5x81j5nsbvqvhqbkp104w0000gn/T/screens-determinism-aipwTC/screens-hashes.json on a docs-only change: exit 0\nui screenshots: 6 sheets compared, no state differs\n\n\nui:screens --base=HEAD^1 on a docs-only change: exit 1\nui screenshots: 39 states differ (pictures in .ui-screens)\n  FadingNotices: 12 changed  (its files are not in this change)\n  Filters: 6 changed  (its files are not in this change)\n  Headline: 6 changed  (its files are not in this change)\n  LanguageMenu: 12 changed  (its files are not in this change)\n  SourceTile: 1 changed  (its files are not in this change)\n  WriterScores: 2 changed  (its files are not in this change)"
+    },
+    {
+      "file": "2-one-pixel-change-fails.mjs",
+      "failExit": 1,
+      "failOutput": "ui:screens --base=HEAD^1 after a one-pixel move of WriterScores: expected exit 1 naming WriterScores alone; got exit 1, components: Band, Button, DateStrip, Filters, WriterScores\nui screenshots: 94 states differ (pictures in .ui-screens)\n  Band: 4 changed  (its files are not in this change)\n  Button: 6 changed  (its files are not in this change)\n  DateStrip: 6 changed  (its files are not in this change)\n  Filters: 6 changed  (its files are not in this change)\n  WriterScores: 72 changed  (its files are not in this change)"
+    }
+  ],
+  "added": [
+    {
+      "file": "3-docs-only-change-passes.mjs",
+      "failExit": 1,
+      "failOutput": "ui:screens --base=HEAD^1 on a docs-only change: exit 1\nui screenshots: 6 states differ (pictures in .ui-screens)\n  Filters: 6 changed  (its files are not in this change)"
+    }
+  ]
+}
