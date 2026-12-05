@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
+`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `DeskBar`, `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -124,6 +124,12 @@ under no rule and fails `check-deps`.
   line. Classes `.DateStrip` and `-when`, `-calendar`, `-month`, `-day`,
   `-text`, `-date`, `-line`, `-tag`, `-count`, `-note`, `-short`,
   `-controls`. `SPEC.md` in its folder.
+- `DeskBar` (`patterns/DeskBar`, board 24, #139): the desk's dark top
+  bar: name, "the desk", account, the in-page language switch (a
+  drop-down whose buttons post the language), sign-out, back to the site.
+  Values: `DESK` (`--desk-*`). Classes `.DeskBar` and `-bar`, `-wrap`,
+  `-name`, `-sub`, `-signed`, `-language`, `-button`, `-icon`,
+  `-languages`, `-pick`, `-out`, `-link`. `SPEC.md` in its folder.
 - `EchoStack` (`patterns/EchoStack`, boards 01 to 03, #114): the stack of
   sheets beside a wave-height number, an SVG of `echoStackLayers(height)`
   sheets (height ÷ 200 × 12, 3 to 15) that drop in on a CSS loop when
