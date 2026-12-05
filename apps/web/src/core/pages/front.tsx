@@ -45,6 +45,7 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { classifiedsBand } from "./classifieds.tsx";
+import { sectionFailed } from "./failed.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
@@ -328,6 +329,24 @@ function quietBand(edition: Edition, meta: SiteMeta, t: Translate): VNode | null
   );
 }
 
+/**
+ * A section built from its own read; when that read fails, the section is
+ * replaced in its place by what is missing and what to do (#138), and the
+ * rest of the page renders.
+ */
+async function section(
+  name: "newsstand" | "classifieds" | "verdicts",
+  t: Translate,
+  build: () => Promise<VNode | null>,
+): Promise<VNode | null> {
+  try {
+    return await build();
+  } catch (error) {
+    console.error(`the front page's ${name} did not load`, error);
+    return sectionFailed(name, t);
+  }
+}
+
 /** The front page of the run in the path, or of the latest one. */
 export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const { slot } = ctx.params;
@@ -339,20 +358,24 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const verdicts =
     edition === null
       ? null
-      : await verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord());
+      : await section("verdicts", t, () =>
+          verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord()),
+        );
   const classifieds =
     edition === null
       ? null
-      : await classifiedsBand(
-          edition,
-          meta,
-          ctx.lang,
-          t,
-          {
-            echoes: () => ctx.queries.echoes({ limit: 1 }),
-            sources: () => ctx.queries.sources(),
-          },
-          fixtureNote(t),
+      : await section("classifieds", t, () =>
+          classifiedsBand(
+            edition,
+            meta,
+            ctx.lang,
+            t,
+            {
+              echoes: () => ctx.queries.echoes({ limit: 1 }),
+              sources: () => ctx.queries.sources(),
+            },
+            fixtureNote(t),
+          ),
         );
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
   const tiers = (e: Edition): Tiers => ({
@@ -365,10 +388,12 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const stand =
     edition === null
       ? null
-      : await newsstand(edition, meta, ctx.lang, t, ctx.queries, {
-          path: slot === undefined ? "/" : editionPath(slot),
-          day: ctx.url.searchParams.get("day"),
-        });
+      : await section("newsstand", t, () =>
+          newsstand(edition, meta, ctx.lang, t, ctx.queries, {
+            path: slot === undefined ? "/" : editionPath(slot),
+            day: ctx.url.searchParams.get("day"),
+          }),
+        );
   const title =
     slot === undefined || edition === null
       ? meta.siteName

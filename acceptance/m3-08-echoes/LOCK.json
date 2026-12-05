@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "sprint": "m3-08-echoes",
+  "request": "[M3-08] Echoes page\n## Summary\nTopics that are not waves yet, showing original titles and links only.\n\n## Acceptance criteria\n- [ ] The page contains no model-written text.\n\n## Depends on\n- M3-02 (#57)\n- #104 to #107 (UI-01 to UI-04: tokens, themes, layout, languages)\n\n## Definition of done\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `CLAUDE.md` is broken\n\nSize: M (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.\n\n## Updated 2026-11-23\nM3-03 (#58) and M3-04 (#59) are closed as covered by UI-01 to UI-04, so Depends on now names #104 to #107 in their place.",
+  "tests": "bun test",
+  "files": {
+    "1-no-model-text.mjs": "edbf7b35aba1c003aa0090e316ba578a27e9bd621fed3826b2e68e97350478f3",
+    "COVERAGE.md": "2ac8f5cc4055fd63b244b5faf2f4e57ba35198c7fcb478060fa30f36e63027a0",
+    "REQUEST.md": "d46f1a1603f9897fa9bcdf04039e6bb0109e39900387a70b69e188f441db63be",
+    "serve.ts": "2083b73934bc2fe7b04e4a2cbe64ac0bd2e471513c7d89fb037af4644e260702",
+    "site.mjs": "def613752023b37404be141057a480f64d896ca05ffcef25f74e3ffe1ab903e5"
+  },
+  "checks": [
+    {
+      "file": "1-no-model-text.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: /echoes?set=busy: shows model text \"Open-weights model\" | /echoes?set=busy: shows model text \"Founder CEO ousted\" | /echoes?set=busy: shows model text \"AI lab sued over agents\" | /echoes?set=busy: shows model text \"Six banks offline\" | /zh/echoes?set=busy: shows model text \"创始人 CEO 出局\" | /zh/echoes?set=busy: shows model text \"AI 实验室因智能体被诉\" | /zh/echoes?set=busy: shows model text \"六家银行宕机\" | /ja/echoes?set=busy: shows model text \"創業者 CEO 解任\" | /ja/echoes?set=busy: shows model text \"AI 研究所がエージェントで提訴\" | /ja/echoes?set=busy: shows model text \"6 銀行が停止\" | /echoes?set=quiet: shows model text \"Open-weights model\""
+    }
+  ],
+  "added": []
+}
