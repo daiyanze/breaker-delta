@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { LanguageSchema, OutcomeSchema, SettingsSchema } from "@bd/contracts";
 import {
+  comparableTitle,
   decideVerdict,
   enoughEvidence,
   type ReviewOutcome,
@@ -13,7 +14,7 @@ const OUTCOMES = OutcomeSchema.options as readonly ReviewOutcome[];
 
 describe("withoutOwnEchoes", () => {
   test("drops an item whose URL is one of the system's echoes, normalised either side", () => {
-    const echoes = ["https://alpha.example.com/acme-rocket"];
+    const echoes = [{ url: "https://alpha.example.com/acme-rocket", title: "Acme" }];
     const kept = withoutOwnEchoes(
       [
         { id: "a", url: "http://Alpha.example.com/acme-rocket/?utm_source=x#top" },
@@ -37,18 +38,62 @@ describe("withoutOwnEchoes", () => {
     expect(kept).toEqual([{ id: "c", url: "https://news.test/a" }]);
   });
 
-  test("property: no kept URL is an echo URL, and every outside URL is kept", () => {
-    const echoes = Array.from({ length: 8 }, (_, i) => `https://g${i % 3}.example.com/s/${i}`);
-    const outside = Array.from({ length: 8 }, (_, i) => `https://news${i}.test/a/${i}`);
+  test("property: no kept item is an echo by URL or title, and every outside item is kept", () => {
+    const echoes = Array.from({ length: 8 }, (_, i) => ({
+      url: `https://g${i % 3}.example.com/s/${i}`,
+      title: `Echo headline ${i}`,
+    }));
+    const outside = Array.from({ length: 8 }, (_, i) => ({
+      url: `https://news${i}.test/a/${i}`,
+      titles: [`Outside report ${i}`],
+    }));
     for (let mask = 0; mask < 1 << 8; mask++) {
+      // Half the echoes come back under their own URL, half under an
+      // aggregator's link with their title (and the outlet's suffix).
       const mixed = [
-        ...echoes.filter((_, i) => mask & (1 << i)).map((url) => ({ url })),
-        ...outside.map((url) => ({ url })),
+        ...echoes
+          .filter((_, i) => mask & (1 << i))
+          .map((e, i) =>
+            i % 2 === 0
+              ? { url: e.url, titles: ["unrelated"] }
+              : {
+                  url: `https://news.google.com/rss/articles/x${i}`,
+                  titles: [`${e.title} - Outlet`, ` ECHO  headline ${e.title.slice(-1)}`],
+                },
+          ),
+        ...outside,
       ];
-      const kept = withoutOwnEchoes(mixed, echoes).map((k) => k.url);
-      for (const url of kept) expect(echoes).not.toContain(url);
+      const kept = withoutOwnEchoes(mixed, echoes);
+      for (const k of kept) expect(echoes.map((e) => e.url)).not.toContain(k.url);
       expect(kept).toEqual(outside);
     }
+  });
+
+  test("an article held as an echo, found through Google News, is left out by its title", () => {
+    const echoes = [
+      {
+        url: "https://techcrunch.com/2026/11/20/acme-launches-rocket",
+        title: "Acme launches rocket",
+      },
+    ];
+    const kept = withoutOwnEchoes(
+      [
+        {
+          url: "https://news.google.com/rss/articles/CBMiTechCrunchAcme?oc=5",
+          titles: ["Acme launches rocket - TechCrunch", "Acme launches rocket"],
+        },
+        {
+          url: "https://news.google.com/rss/articles/Other?oc=5",
+          titles: ["Acme rocket reaches customers - The Verge", "Acme rocket reaches customers"],
+        },
+      ],
+      echoes,
+    );
+    expect(kept.map((k) => k.url)).toEqual(["https://news.google.com/rss/articles/Other?oc=5"]);
+  });
+
+  test("comparableTitle folds width, case and spaces", () => {
+    expect(comparableTitle("  ＡＣＭＥ   Ships\n")).toBe("acme ships");
   });
 });
 

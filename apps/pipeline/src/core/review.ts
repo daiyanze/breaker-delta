@@ -6,19 +6,25 @@
  * `packages/core/src/review.ts`).
  *
  * 1. **Due.** Predictions whose `due_at` has passed and that have no verdict
- *    yet, oldest due first, at most `reviewsPerRun`. One left out waits for
- *    a later run.
+ *    yet, at most `reviewsPerRun`: those never tried first, then the least
+ *    recently tried (`review_attempts`), then oldest due. One left out waits
+ *    for a later run.
  * 2. **Evidence.** Each verification adapter (`VERIFICATION_ADAPTERS`:
  *    news search, then Wikipedia pageviews) is asked about the topic's name
  *    over the review window (registration to due date). Each URL is one
  *    `fetchSource` call with the scan's timeout and retries; a URL that fails
  *    or a body that cannot be read gives no evidence and does not fail the
- *    step. News: one item per result, at most `reviewEvidencePerSource`.
- *    Pageviews: one item per article, its views summed over the window; an
- *    article with no views is no evidence.
+ *    step. When every URL fails, that is an outage, not too little evidence:
+ *    the prediction stays due. News: one item per result. Pageviews: one
+ *    item per article, its views summed over the window; an article with no
+ *    views is no evidence. At most `reviewEvidencePerSource` items per
+ *    source are kept, counted after step 3.
  * 3. **Never the system's own echoes.** An item whose normalised URL is the
- *    URL of an echo the system stored is left out (`withoutOwnEchoes`)
- *    before anything is stored or shown to the model.
+ *    URL of an echo the system stored, or whose title (as listed, or without
+ *    the outlet's " - Outlet" suffix) is the title of an echo at that URL or
+ *    of the topic's own echoes, is left out (`withoutOwnEchoes`) before
+ *    anything is stored or shown to the model. Google News links an article
+ *    under its own URL, so the title is what finds it.
  * 4. **Verdict.** With at least `reviewMinEvidence` items the model is asked
  *    (`VerdictDriver`, a tool-less call; titles go in as data, invariant 6)
  *    and may cite only the ids it was offered. With fewer, or when it cites
@@ -28,8 +34,11 @@
  * 5. **Store.** The evidence offered and the verdict (`proposed`, in the
  *    criterion's language) are one batch. Only added: a prediction with a
  *    verdict is not due again, and a revision is the desk's (ADR 0013).
- * 6. **Failures.** A prediction whose model call fails gets no verdict and
- *    no evidence row; it is due again next run. The error is not kept.
+ * 6. **Failures.** A prediction whose model call fails, or whose answer's
+ *    reason names an address or holds markup (`nameCitesNoAddress`,
+ *    `writesNoMarkup`, as summaries are checked; invariant 2), gets no
+ *    verdict and no evidence row; its attempt is counted and it is due
+ *    again in a later run. The error and the answer are not kept.
  *
  * With no review model (an empty `reviewProviders` chain, or no verdict
  * prompt) the step fetches nothing, writes nothing and marks its output
@@ -47,14 +56,15 @@ import {
   tooLittleEvidenceReason,
   withoutOwnEchoes,
 } from "@bd/core";
-import { echoes, evidence, predictions, topics, verdicts } from "@bd/db";
+import { echoes, evidence, predictions, reviewAttempts, topics, verdicts } from "@bd/db";
 import type { VerdictDriver, VerdictEvidence } from "@bd/judge";
-import { and, asc, eq, lte, notExists, sql } from "drizzle-orm";
+import { and, asc, eq, lte, notExists, or, sql } from "drizzle-orm";
 import { fetchSource } from "../sources/http.ts";
 import { VERIFICATION_ADAPTERS } from "../sources/verification/index.ts";
 import type { NewsEvidence } from "../sources/verification/news-search.ts";
 import type { PageviewsEvidence } from "../sources/verification/wikipedia-pageviews.ts";
 import type { Evidence, VerificationAdapter } from "../sources/verification.ts";
+import { nameCitesNoAddress, writesNoMarkup } from "./assign.ts";
 import { sha256 } from "./commit.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
@@ -86,6 +96,8 @@ interface Candidate {
   kind: VerdictEvidence["kind"];
   url: string;
   title: string;
+  /** Every form of the title, compared with the echoes' titles (`withoutOwnEchoes`). */
+  titles: string[];
   publisher: string;
   publishedAt: number | null;
   /** Numbers written by code. */
@@ -94,15 +106,16 @@ interface Candidate {
 
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
-/** One adapter's parsed evidence as candidates. */
-function candidatesOf(sourceId: string, found: readonly Evidence[], max: number): Candidate[] {
+/** One adapter's parsed evidence as candidates, before the echoes are left out. */
+function candidatesOf(sourceId: string, found: readonly Evidence[]): Candidate[] {
   const news = found.filter((e): e is NewsEvidence => e.kind === "news");
   const views = found.filter((e): e is PageviewsEvidence => e.kind === "pageviews");
-  const out: Candidate[] = news.slice(0, max).map((n) => ({
+  const out: Candidate[] = news.map((n) => ({
     sourceId,
     kind: "news",
     url: n.url,
     title: n.title,
+    titles: [n.title, n.listedTitle],
     publisher: n.publisher,
     publishedAt: n.publishedAt,
     detail: null,
@@ -116,13 +129,15 @@ function candidatesOf(sourceId: string, found: readonly Evidence[], max: number)
     }
     byArticle.set(v.article, a);
   }
-  for (const [article, a] of [...byArticle].slice(0, max)) {
+  for (const [article, a] of byArticle) {
     if (a.views <= 0) continue;
+    const title = article.replaceAll("_", " ");
     out.push({
       sourceId,
       kind: "pageviews",
       url: a.url,
-      title: article.replaceAll("_", " "),
+      title,
+      titles: [title],
       publisher: "Wikipedia",
       publishedAt: null,
       detail: { views: a.views, days: a.days.size },
@@ -157,6 +172,7 @@ export function reviewStep(deps: ReviewDeps): Step {
       const due = await ctx.db
         .select({
           id: predictions.id,
+          topicId: predictions.topicId,
           criterion: predictions.criterion,
           lang: predictions.lang,
           registeredAt: predictions.registeredAt,
@@ -165,6 +181,7 @@ export function reviewStep(deps: ReviewDeps): Step {
         })
         .from(predictions)
         .innerJoin(topics, eq(topics.id, predictions.topicId))
+        .leftJoin(reviewAttempts, eq(reviewAttempts.predictionId, predictions.id))
         .where(
           and(
             lte(predictions.dueAt, nowMs),
@@ -176,15 +193,35 @@ export function reviewStep(deps: ReviewDeps): Step {
             ),
           ),
         )
-        .orderBy(asc(predictions.dueAt), asc(predictions.id))
+        // Not tried yet first, then the least recently tried, so predictions
+        // that keep failing do not hold the others back.
+        .orderBy(
+          sql`${reviewAttempts.lastAttemptAt} IS NOT NULL`,
+          asc(reviewAttempts.lastAttemptAt),
+          asc(predictions.dueAt),
+          asc(predictions.id),
+        )
         .limit(settings.reviewsPerRun);
+
+      /** Leaves the prediction due, tried at this time. */
+      const attempted = (predictionId: string) =>
+        ctx.db
+          .insert(reviewAttempts)
+          .values({ predictionId, attempts: 1, lastAttemptAt: nowMs })
+          .onConflictDoUpdate({
+            target: reviewAttempts.predictionId,
+            set: { attempts: sql`${reviewAttempts.attempts} + 1`, lastAttemptAt: nowMs },
+          });
 
       for (const p of due) {
         const query = { subject: p.name, from: p.registeredAt, to: p.dueAt };
         const found: Candidate[] = [];
+        let asked = 0;
+        let read = 0;
         for (const adapter of adapters) {
           const items: Evidence[] = [];
           for (const url of adapter.urls(query)) {
+            asked++;
             output.fetched++;
             const res = await fetchSource(url, fetchOptions);
             if (!res.ok) {
@@ -193,30 +230,40 @@ export function reviewStep(deps: ReviewDeps): Step {
             }
             try {
               items.push(...adapter.parse(res.body, url));
+              read++;
             } catch {
               // An unreadable body is no evidence; its text is not kept.
               output.unread++;
             }
           }
-          found.push(...candidatesOf(adapter.sourceId, items, settings.reviewEvidencePerSource));
+          found.push(...candidatesOf(adapter.sourceId, items));
+        }
+        // Every source down is an outage, not too little evidence: try again later.
+        if (asked > 0 && read === 0) {
+          await attempted(p.id);
+          output.failed.push(p.id);
+          continue;
         }
 
-        // The system's own echoes among them, by normalised URL.
+        // The system's own echoes: those at these URLs, and every echo of the topic.
         const urls = [...new Set(found.map((c) => normaliseUrl(c.url)).filter((u) => u !== null))];
-        const own =
-          urls.length === 0
-            ? []
-            : await ctx.db
-                .select({ url: echoes.url })
-                .from(echoes)
-                .where(
-                  sql`${echoes.url} IN (SELECT value FROM json_each(${JSON.stringify(urls)}))`,
-                );
+        const own = await ctx.db
+          .select({ url: echoes.url, title: echoes.title })
+          .from(echoes)
+          .where(
+            or(
+              eq(echoes.topicId, p.topicId),
+              sql`${echoes.url} IN (SELECT value FROM json_each(${JSON.stringify(urls)}))`,
+            ),
+          );
+        const perSource = new Map<string, number>();
+        const kept = withoutOwnEchoes(found, own).filter((c) => {
+          const n = (perSource.get(c.sourceId) ?? 0) + 1;
+          perSource.set(c.sourceId, n);
+          return n <= settings.reviewEvidencePerSource;
+        });
         const admitted = await Promise.all(
-          withoutOwnEchoes(
-            found,
-            own.map((e) => e.url),
-          ).map(async (c) => ({
+          kept.map(async (c) => ({
             ...c,
             id: `ev${(await sha256(`${p.id}\n${c.url}`)).slice(0, 24)}`,
           })),
@@ -242,6 +289,18 @@ export function reviewStep(deps: ReviewDeps): Step {
             });
           } catch {
             // The error may quote the model's answer: keep nothing of it.
+            answer = null;
+          }
+          // Invariant 2, as for summaries (`validate.ts`): the reason may name
+          // no address the criterion and the evidence titles lack, and holds no
+          // markup. An answer that fails is not kept, like a failed call.
+          const reference = [p.criterion, ...admitted.map((c) => c.title)].join("\n");
+          if (
+            answer === null ||
+            !nameCitesNoAddress(answer.value.reason, reference) ||
+            !writesNoMarkup(answer.value.reason)
+          ) {
+            await attempted(p.id);
             output.failed.push(p.id);
             continue;
           }

@@ -10,7 +10,7 @@ import { ADAPTERS } from "../adapters/index.ts";
 import { LAUNCH_GROUPS } from "../launch-groups.ts";
 import type { Evidence, VerificationAdapter } from "../verification.ts";
 import { VERIFICATION_ADAPTERS } from "./index.ts";
-import { newsSearch } from "./news-search.ts";
+import { newsSearch, withoutOutlet } from "./news-search.ts";
 import { type PageviewsEvidence, wikipediaPageviews } from "./wikipedia-pageviews.ts";
 
 const fixture = () =>
@@ -91,23 +91,35 @@ const NEWS = `<?xml version="1.0" encoding="UTF-8"?>
 </channel></rss>`;
 
 describe("news_search", () => {
-  test("reads a result feed: link, title, date, and the link's host as publisher", () => {
+  test("reads a result feed: link, title without the outlet, the outlet's name and site", () => {
     expect(newsSearch.parse(NEWS, "")).toEqual([
       {
         kind: "news",
         url: "https://news.google.com/rss/articles/abc?oc=5",
-        title: "Example ships - Paper One",
-        publisher: "news.google.com",
+        title: "Example ships",
+        listedTitle: "Example ships - Paper One",
+        publisher: "Paper One",
+        sourceUrl: "https://one.test",
         publishedAt: Date.UTC(2026, 10, 23, 8),
       },
       {
         kind: "news",
         url: "https://two.test/a/example",
         title: "Example reviewed",
+        listedTitle: "Example reviewed",
         publisher: "two.test",
+        sourceUrl: "",
         publishedAt: null,
       },
     ]);
+  });
+
+  test("withoutOutlet removes only a trailing ' - <outlet>' with a title before it", () => {
+    expect(withoutOutlet("A - B - TechCrunch", "TechCrunch")).toBe("A - B");
+    expect(withoutOutlet("A — TechCrunch", "TechCrunch")).toBe("A");
+    expect(withoutOutlet(" - TechCrunch", "TechCrunch")).toBe(" - TechCrunch");
+    expect(withoutOutlet("TechCrunch - A", "TechCrunch")).toBe("TechCrunch - A");
+    expect(withoutOutlet("A - TechCrunch", "")).toBe("A - TechCrunch");
   });
 
   test("searches the subject as a phrase over the window's UTC days, the last included", () => {

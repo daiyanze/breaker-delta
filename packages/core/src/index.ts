@@ -335,9 +335,11 @@ export {
   unverifiedWording,
 } from "./fact-gate.ts";
 export {
+  comparableTitle,
   type DecidedVerdict,
   decideVerdict,
   enoughEvidence,
+  type OwnEcho,
   type ProposedVerdict,
   type ReviewOutcome,
   tooLittleEvidenceReason,

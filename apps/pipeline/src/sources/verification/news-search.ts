@@ -3,22 +3,29 @@
  * the review window, as RSS. The news evidence for the 14-day review (#79).
  *
  * Not the `google_news` discovery adapter, which reads one fixed AI search
- * and yields echoes; this one yields evidence only. Results the system
- * already holds as echoes (same normalised URL) are left out by the review
- * step, not here (`withoutOwnEchoes` in `@bd/core`).
+ * and yields echoes; this one yields evidence only.
  *
- * Item links are Google's own article pages and titles end with
- * " - Publisher", both kept as Google lists them; `publisher` is the link's
- * host name, written by code.
+ * Item links are Google's own article pages, never the outlet's URL, and
+ * titles end with " - Outlet". So an article the system already holds as
+ * an echo comes back under another URL. Each item therefore carries what
+ * the review step needs to recognise it (`withoutOwnEchoes` in `@bd/core`):
+ * its title with the outlet's suffix removed, the outlet's `<source url>`,
+ * and the title as listed. `publisher` is the `<source>` name, or the
+ * link's host name when the item has none.
  */
-import { parseFeed } from "../parse.ts";
+import { feedSources, parseFeed } from "../parse.ts";
 import type { Evidence, VerificationAdapter } from "../verification.ts";
 
 export interface NewsEvidence extends Evidence {
   kind: "news";
   url: string;
+  /** The title without a trailing " - <outlet name>". */
   title: string;
+  /** The title as the feed lists it. */
+  listedTitle: string;
   publisher: string;
+  /** The outlet's site, from `<source url>`; "" when the item names none. */
+  sourceUrl: string;
   /** Epoch ms; null when the item has no date. */
   publishedAt: number | null;
 }
@@ -27,6 +34,18 @@ export interface NewsEvidence extends Evidence {
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 const DAY = 86_400_000;
+
+/** `title` without a trailing " - <outlet>" (any dash), when it has more before it. */
+export function withoutOutlet(title: string, outlet: string): string {
+  if (outlet === "") return title;
+  for (const dash of [" - ", " – ", " — "]) {
+    const suffix = `${dash}${outlet}`;
+    if (title.endsWith(suffix) && title.length > suffix.length) {
+      return title.slice(0, -suffix.length).trim();
+    }
+  }
+  return title;
+}
 
 export const newsSearch: VerificationAdapter<NewsEvidence> = {
   sourceId: "news_search",
@@ -40,12 +59,19 @@ export const newsSearch: VerificationAdapter<NewsEvidence> = {
     return [`https://news.google.com/rss/search?${params}`];
   },
   parse(body) {
-    return parseFeed(body).map((item) => ({
-      kind: "news" as const,
-      url: item.url,
-      title: item.title,
-      publisher: new URL(item.url).hostname,
-      publishedAt: item.publishedAt,
-    }));
+    const items = parseFeed(body);
+    const sources = feedSources(body);
+    return items.map((item) => {
+      const source = sources.get(item.url) ?? { name: "", url: "" };
+      return {
+        kind: "news" as const,
+        url: item.url,
+        title: withoutOutlet(item.title, source.name),
+        listedTitle: item.title,
+        publisher: source.name || new URL(item.url).hostname,
+        sourceUrl: source.url,
+        publishedAt: item.publishedAt,
+      };
+    });
   },
 };

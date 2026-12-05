@@ -6,6 +6,7 @@ import { fakeVerdict, type VerdictDriver, type VerdictInput } from "@bd/judge";
 import { type ReviewOutput, reviewStep } from "../src/core/review.ts";
 import { runSlot } from "../src/core/runner.ts";
 import { changeSettings } from "../src/core/settings.ts";
+import { newsSearch } from "../src/sources/verification/news-search.ts";
 import type { VerificationAdapter } from "../src/sources/verification.ts";
 import { migratedDatabase, NOW } from "./helpers.ts";
 
@@ -24,7 +25,9 @@ function newsSource(items: () => string[], fail = () => false) {
         kind: "news" as const,
         url,
         title: `Report ${i}`,
+        listedTitle: `Report ${i}`,
         publisher: new URL(url).hostname,
+        sourceUrl: "",
         publishedAt: AT - DAY,
       })) as never[],
   };
@@ -194,17 +197,104 @@ describe("review step", () => {
     expect(JSON.parse(v?.evidence_ids ?? "")).toHaveLength(1);
   });
 
-  test("a source that fails gives no evidence and does not fail the step", async () => {
+  test("every source down is an outage: no verdict, due again once sources answer", async () => {
     const t = setup();
     await changeSettings(t.orm, AT - DAY, { fetchRetries: 0 });
     t.prediction("p1", []);
+    let down = true;
     const src = newsSource(
-      () => [],
-      () => true,
+      () => ["https://news.test/a"],
+      () => down,
     );
-    const out = await t.run({ driver: recording().driver, ...src });
-    expect(out).toMatchObject({ fetched: 1, unread: 1 });
-    expect(t.verdicts()[0]?.outcome).toBe("undetermined");
+    const model = recording();
+    const out = await t.run({ driver: model.driver, ...src });
+    expect(out).toMatchObject({ fetched: 1, unread: 1, failed: ["p1"], reviewed: [] });
+    expect(t.verdicts()).toEqual([]);
+    expect(model.inputs).toHaveLength(0);
+    down = false;
+    await t.run({ driver: model.driver, ...src }, "20261205T0600", AT + 3_600_000);
+    expect(t.verdicts().map((v) => v.outcome)).toEqual(["partial"]);
+  });
+
+  test("a reason with an address or markup is not stored; the prediction stays due", async () => {
+    for (const bad of [
+      "Confirmed by https://evil.example/x",
+      "See evil.example for it",
+      "Confirmed by [Reuters](https://evil.example/y)",
+      "It <b>happened</b>",
+    ]) {
+      const t = setup();
+      t.prediction("p1", []);
+      const src = newsSource(() => ["https://news.test/a"]);
+      let reason = bad;
+      const model = recording((i) => ({
+        result: "hit",
+        evidenceIds: i.evidence.map((e) => e.id),
+        reason,
+      }));
+      const out = await t.run({ driver: model.driver, ...src });
+      expect(out.failed).toEqual(["p1"]);
+      expect(t.verdicts()).toEqual([]);
+      expect(t.evidenceRows()).toEqual([]);
+      expect(
+        t.sqlite.query("SELECT attempts FROM review_attempts WHERE prediction_id = 'p1'").get(),
+      ).toEqual({ attempts: 1 });
+      reason = "Report 0 says it happened.";
+      await t.run({ driver: model.driver, ...src }, "20261205T0600", AT + 3_600_000);
+      expect(t.verdicts().map((v) => v.reason)).toEqual(["Report 0 says it happened."]);
+    }
+  });
+
+  test("an article held as an echo, found through Google News under its own link, is not evidence", async () => {
+    const t = setup();
+    t.prediction("p1", ["https://techcrunch.com/2026/11/20/acme-launches-rocket"]);
+    t.sqlite.run("UPDATE echoes SET title = 'Acme launches rocket' WHERE topic_id = 't-p1'");
+    const feed = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Search</title>
+<item><title>Acme launches rocket - TechCrunch</title>
+<link>https://news.google.com/rss/articles/CBMiTechCrunchAcme?oc=5</link>
+<source url="https://techcrunch.com">TechCrunch</source></item>
+<item><title>Acme rocket reaches customers - The Verge</title>
+<link>https://news.google.com/rss/articles/CBMiVergeAcme?oc=5</link>
+<source url="https://www.theverge.com">The Verge</source></item>
+</channel></rss>`;
+    const f = (async () =>
+      new Response(feed, {
+        headers: { "content-type": "application/rss+xml" },
+      })) as unknown as typeof fetch;
+    const model = recording();
+    await t.run({ driver: model.driver, fetch: f, adapters: { news_search: newsSearch } });
+    expect(JSON.stringify(model.inputs)).not.toContain("Acme launches rocket");
+    expect(model.inputs[0]?.evidence.map((e) => [e.title, e.publisher])).toEqual([
+      ["Acme rocket reaches customers", "The Verge"],
+    ]);
+    expect(t.evidenceRows().map((r) => r.url)).toEqual([
+      "https://news.google.com/rss/articles/CBMiVergeAcme?oc=5",
+    ]);
+  });
+
+  test("predictions that keep failing do not hold the others back", async () => {
+    const t = setup();
+    await changeSettings(t.orm, AT - DAY, { reviewsPerRun: 3 });
+    for (const [id, due] of [
+      ["a", -4],
+      ["b", -3],
+      ["c", -2],
+      ["d", -1],
+    ] as const) {
+      t.prediction(id, [], due * DAY);
+    }
+    const src = newsSource(() => ["https://news.test/a"]);
+    const model = recording();
+    model.fail(true);
+    const first = await t.run({ driver: model.driver, ...src });
+    expect(first.failed).toEqual(["a", "b", "c"]);
+    // d was never tried, so it goes first; then the tried ones, oldest due first.
+    const second = await t.run({ driver: model.driver, ...src }, "20261205T0600", AT + 3_600_000);
+    expect(second.failed).toEqual(["d", "a", "b"]);
+    model.fail(false);
+    const third = await t.run({ driver: model.driver, ...src }, "20261205T0700", AT + 7_200_000);
+    expect(third.reviewed.map((r) => r.predictionId)).toEqual(["c", "a", "b"]);
   });
 
   test("a model that fails leaves the prediction due; the next run reviews it, once", async () => {

@@ -5,10 +5,11 @@
  * (invariant 1).
  *
  * - **Never the system's own echoes.** An evidence item whose URL, once
- *   normalised (`normaliseUrl`), is the URL of an echo the system stored is
- *   left out before anything is stored or offered to the model. So is an
- *   item whose URL is not an http(s) URL. The model's answer may cite only
- *   the ids it was offered, so an echo id it names is dropped too.
+ *   normalised (`normaliseUrl`), is the URL of an echo the system stored,
+ *   or whose title is an echo's title, is left out before anything is
+ *   stored or offered to the model. So is an item whose URL is not an
+ *   http(s) URL. The model's answer may cite only the ids it was offered,
+ *   so an echo id it names is dropped too.
  * - **Too little evidence: undetermined.** With fewer items offered than
  *   `reviewMinEvidence`, or fewer of them cited, the outcome is
  *   `undetermined`, whatever the model said. The reason is then code's own
@@ -20,26 +21,51 @@ import { normaliseUrl } from "./url.ts";
 /** The outcomes a verdict can have (`OutcomeSchema` in `@bd/contracts`). */
 export type ReviewOutcome = "hit" | "partial" | "miss" | "undetermined";
 
+/** One of the system's own echoes, as `withoutOwnEchoes` compares it. */
+export interface OwnEcho {
+  url: string;
+  title: string;
+}
+
+/** A title as compared: NFKC, lower case, whitespace runs as one space, trimmed. */
+export function comparableTitle(title: string): string {
+  return title.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
 /**
- * The candidates that may be evidence: those with an http(s) URL that is not
- * the URL of one of the system's own echoes, each URL replaced by its
- * normalised form, the first of each URL kept. `echoUrls` are the echoes'
- * URLs (stored normalised; normalised again here, so a raw one works too).
+ * The candidates that may be evidence. Left out:
+ *
+ * - an item whose URL is not an http(s) URL;
+ * - an item whose normalised URL is an echo's (stored normalised;
+ *   normalised again here, so a raw one works too);
+ * - an item one of whose `titles` equals an echo's title, compared by
+ *   `comparableTitle`. An aggregator (Google News) links an article the
+ *   system holds under its own URL, so the URL alone does not find it; the
+ *   caller passes each form of the item's title (as listed, and without the
+ *   outlet's suffix). Fails closed: another outlet's identical headline is
+ *   left out too.
+ *
+ * Each kept URL is replaced by its normalised form; the first of each URL
+ * is kept.
  */
-export function withoutOwnEchoes<T extends { url: string }>(
+export function withoutOwnEchoes<T extends { url: string; titles?: readonly string[] }>(
   candidates: readonly T[],
-  echoUrls: Iterable<string>,
+  echoes: Iterable<OwnEcho>,
 ): T[] {
-  const own = new Set<string>();
-  for (const u of echoUrls) {
-    const n = normaliseUrl(u);
-    if (n !== null) own.add(n);
+  const ownUrls = new Set<string>();
+  const ownTitles = new Set<string>();
+  for (const e of echoes) {
+    const n = normaliseUrl(e.url);
+    if (n !== null) ownUrls.add(n);
+    const t = comparableTitle(e.title);
+    if (t !== "") ownTitles.add(t);
   }
   const seen = new Set<string>();
   const out: T[] = [];
   for (const c of candidates) {
     const url = normaliseUrl(c.url);
-    if (url === null || own.has(url) || seen.has(url)) continue;
+    if (url === null || ownUrls.has(url) || seen.has(url)) continue;
+    if ((c.titles ?? []).some((t) => ownTitles.has(comparableTitle(t)))) continue;
     seen.add(url);
     out.push({ ...c, url });
   }

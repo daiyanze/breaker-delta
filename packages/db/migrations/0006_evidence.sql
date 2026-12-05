@@ -18,3 +18,11 @@ CREATE TABLE IF NOT EXISTS evidence (
 );
 
 CREATE INDEX IF NOT EXISTS evidence_prediction ON evidence (prediction_id);
+
+-- A due prediction the review tried without writing a verdict (every source
+-- down, the model failed or its answer was refused): how often, and when last.
+CREATE TABLE IF NOT EXISTS review_attempts (
+  prediction_id TEXT NOT NULL PRIMARY KEY,
+  attempts INTEGER NOT NULL,
+  last_attempt_at INTEGER NOT NULL
+);

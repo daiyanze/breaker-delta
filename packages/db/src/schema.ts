@@ -431,6 +431,17 @@ export const evidence = sqliteTable(
   ],
 );
 
+/**
+ * A due prediction the review tried without writing a verdict (#79): every
+ * source down, the model failed, or its answer was refused. The review takes
+ * the least recently tried last, so these do not hold others back.
+ */
+export const reviewAttempts = sqliteTable("review_attempts", {
+  predictionId: text("prediction_id").primaryKey(),
+  attempts: integer("attempts").notNull(),
+  lastAttemptAt: integer("last_attempt_at").notNull(),
+});
+
 const CORRECTION_KINDS = ["correction", "withdrawal"] as const;
 
 /** A correction or withdrawal of one summary version (ADR 0006). */

@@ -251,6 +251,19 @@ title and `Wikipedia`); `published_at` is the item's date when the source
 gave one. `detail` is JSON written by code: for pageviews `{ views, days }`
 over the review window. The id is `ev` and 24 hex digits of the SHA-256 of
 the prediction id and the URL. Only added; nothing removes these rows yet.
+An aggregator's result is matched by title too: a news item whose title, as
+listed or without its " - Outlet" suffix, is the title of the topic's own
+echoes (or of an echo at its URL) is left out, since Google News links an
+article under its own URL.
+
+## review_attempts
+
+A due prediction the review step tried without writing a verdict (#79):
+every source down, the model call failed, or its answer's reason named an
+address or held markup. `attempts` counts them, `last_attempt_at` is the
+latest. The step takes predictions never tried first, then the least
+recently tried, so these do not hold the others back. The row stays when a
+verdict is written later.
 
 ## corrections
 
