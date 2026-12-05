@@ -70,14 +70,14 @@ describe("design tokens as CSS", () => {
     expect(tokensCss().split("\n")).toHaveLength(6);
   });
 
-  test("a Chinese or Japanese page puts its Noto families second in each stack (issue 147)", () => {
+  test("a Chinese or Japanese page puts Noto Serif and the system's sans second in its stacks (issues 147, 376)", () => {
     expect(zhPage).toBe(
       ':root:lang(zh){--font-display:"Fraunces", "Noto Serif SC", Georgia, serif;' +
-        '--font-body:"Instrument Sans", "Noto Sans SC", system-ui, sans-serif;}',
+        '--font-body:"Instrument Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;}',
     );
     expect(jaPage).toBe(
       ':root:lang(ja){--font-display:"Fraunces", "Noto Serif JP", Georgia, serif;' +
-        '--font-body:"Instrument Sans", "Noto Sans JP", system-ui, sans-serif;}',
+        '--font-body:"Instrument Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Source Han Sans JP", "Yu Gothic", Meiryo, system-ui, sans-serif;}',
     );
     // Numbers and Latin letters stay in Fraunces and Instrument Sans: they come first.
     expect(root).toContain('--font-display:"Fraunces", Georgia, serif;');

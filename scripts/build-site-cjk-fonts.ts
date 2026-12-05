@@ -5,9 +5,11 @@
  *   bun scripts/build-site-cjk-fonts.ts
  *
  * Design system README, "中文和日文页面", and board 35: the display family
- * pairs Fraunces with Noto Serif SC or JP, the body family Instrument Sans
- * with Noto Sans SC or JP, and "each language page loads only its own two
- * Noto families, split by character range". The files are the pinned
+ * pairs Fraunces with Noto Serif SC or JP, and each language page loads only
+ * its own Noto family, split by character range. Body text takes the
+ * system's own Chinese or Japanese sans (#376), so no Noto Sans file is
+ * served: running text touched most of its slices, about a third of a first
+ * visit's weight. The files are the pinned
  * Fontsource packages below, which are Google Fonts' variable Noto fonts in
  * Google's own character-range slices; a page downloads only the slices
  * holding characters it shows. Only the numbered slices are kept, the ones
@@ -26,17 +28,13 @@ import { join } from "node:path";
 
 const PINNED = [
   "@fontsource-variable/noto-serif-sc@5.3.1",
-  "@fontsource-variable/noto-sans-sc@5.3.1",
   "@fontsource-variable/noto-serif-jp@5.3.1",
-  "@fontsource-variable/noto-sans-jp@5.3.1",
 ];
 
 /** Each package, the family name the stacks use, and the page language it is for. */
 const FAMILIES = [
   { pkg: "noto-serif-sc", family: "Noto Serif SC", lang: "zh" },
-  { pkg: "noto-sans-sc", family: "Noto Sans SC", lang: "zh" },
   { pkg: "noto-serif-jp", family: "Noto Serif JP", lang: "ja" },
-  { pkg: "noto-sans-jp", family: "Noto Sans JP", lang: "ja" },
 ] as const;
 
 const root = join(import.meta.dir, "..");

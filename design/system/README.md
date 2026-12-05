@@ -59,11 +59,11 @@ Breaker Delta（中文名：浪尖）的界面设计系统，方向代号「潮�
 Fraunces 没有汉字和假名，所以中日文页面给每个家族配一个后备：
 
 - `display`：Fraunces（拉丁字母和所有数字）加 Noto Serif SC 或 Noto Serif JP，标题字重 900，英文用斜体的地方改用字重 500。
-- `body`：Instrument Sans 加 Noto Sans SC 或 Noto Sans JP，16px、行高 1.75。
+- `body`：Instrument Sans 加系统自带的中文或日文无衬线字体（苹方、冬青黑体、Android 的 Noto Sans CJK、微软雅黑等），16px、行高 1.75。正文不下载字体（#376）：首次访问 `/zh/` 从约 2025 KiB 降到约 1310 KiB，`/ja/` 从约 1771 KiB 降到约 1125 KiB，约少三分之一。具体列出哪些系统字体由实现决定（`packages/ui/src/tokens/fonts.ts`）。
 - 头条字号 = 34 + 浪高 ÷ 200 × 34；第二层 20 + 浪高 ÷ 200 × 16；第三层 16 + 浪高 ÷ 200 × 9。
 - 标题行高 1.16 到 1.3，字距 0，严格断行，标点不出现在行首。
 - 回波标题保持来源原文不翻译；字标保持 Breaker Delta，中文页在旁边加「浪尖」，日文页加「波頭」并在上方注读音なみがしら。
-- 每种语言的页面只加载自己的两个 Noto 家族。见画板 35。
+- 每种语言的页面只加载自己的 Noto Serif 家族。见画板 35。
 
 ## 版式
 
