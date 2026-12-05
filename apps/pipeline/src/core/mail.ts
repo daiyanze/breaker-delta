@@ -9,7 +9,15 @@
  * Sending is not here: the subscribe flow (#81) and the digest (#83) send
  * what this renders, and give it the links (unsubscribe, switch edition).
  */
-import type { Edition, Language, RankRow, ReadQueries, SiteMeta, TopicLookup } from "@bd/contracts";
+import {
+  type Edition,
+  type Language,
+  type RankRow,
+  type ReadQueries,
+  SettingsSchema,
+  type SiteMeta,
+  type TopicLookup,
+} from "@bd/contracts";
 import {
   type Link,
   type Rendered,
@@ -42,7 +50,15 @@ export interface MorningInput extends Base {
   now: number;
   /** The link that switches this subscriber to the weekly edition. */
   weeklyHref: string;
+  /**
+   * The `risingPercent24h` setting: "Also up" calls a wave rising or
+   * falling only past this 24-hour change. Left out, the setting's default.
+   */
+  risingPercent24h?: number;
 }
+
+/** The `risingPercent24h` default, from the settings schema. */
+const RISING_DEFAULT = SettingsSchema.parse({}).risingPercent24h;
 
 export interface WeeklyInput extends Base {
   queries: ReadQueries;
@@ -145,11 +161,12 @@ export async function morningEmail(input: MorningInput): Promise<Rendered> {
       : fill(row.change24h >= 0 ? s.changeUp : s.changeDown, {
           pct: whole(Math.abs(row.change24h), lang),
         });
+  const rising = input.risingPercent24h ?? RISING_DEFAULT;
   const alsoMeta = (row: RankRow) => {
     const sources = whole(row.sourceCount, lang);
     if (row.change24h === null) return fill(s.alsoNew, { sources });
-    if (row.change24h > 5) return fill(s.alsoRising, { sources });
-    if (row.change24h < -5) return fill(s.alsoFalling, { sources });
+    if (row.change24h >= rising) return fill(s.alsoRising, { sources });
+    if (row.change24h <= -rising) return fill(s.alsoFalling, { sources });
     return fill(s.alsoSteady, { sources });
   };
   const also: WaveLine[] = [];
@@ -273,13 +290,14 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Rendered> {
   }
   const roughest = counts.indexOf(Math.max(...counts));
 
-  // Verdicts confirmed during the week, and those due in the next seven days.
+  // Verdicts confirmed on one of the week's seven days, in the site's time
+  // zone, and those due in the next seven days.
   const from = days[0] as number;
+  const week = new Set(days.map((ms) => dayOf(ms, tz)));
   const recent = new Map<string, Edition["verdicts"]["recent"][number]>();
   for (const e of editions)
     for (const v of e?.verdicts.recent ?? []) {
-      const at = Date.parse(v.confirmedAt);
-      if (at >= from - DAY / 2 && at < input.now) recent.set(v.predictionId, v);
+      if (week.has(dayOf(Date.parse(v.confirmedAt), tz))) recent.set(v.predictionId, v);
     }
   const outcome = { hit: s.hit, partial: s.partial, miss: s.miss, undetermined: s.undetermined };
   const items = [];

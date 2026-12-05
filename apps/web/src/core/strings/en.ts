@@ -574,6 +574,85 @@ export const en = {
   "changes.none": "Nothing has changed yet. After each scan, what changed shows here.",
   "changes.none.kind": "No change of this kind in these editions.",
   "changes.none.earlier": "There are no earlier changes.",
+  "about.title": "News, measured as waves.",
+  "about.text":
+    "{name} reads the places where news starts, {every}. When {count} independent sources pick up the same story, it becomes a wave. {days} days later we check whether we were right, in public.",
+  "about.every.hour": "every hour",
+  "about.every.minutes": "every {minutes} minutes",
+  "about.echo.title": "1. An echo",
+  "about.echo.text":
+    "One source mentions something: a repository taking off, a forum post, a lab’s blog. We record it and wait.",
+  "about.echo.art": "One source: a single ripple on the sea",
+  "about.wave.title": "2. A wave",
+  "about.wave.text":
+    "Other independent sources pick it up. Echoes on the same story stack, and only then do we write a summary.",
+  "about.wave.art": "Independent sources: their ripples meet and the echoes stack into a wave",
+  "about.verdict.title": "3. A verdict",
+  "about.verdict.text":
+    "The hour a wave forms we lock a test that can fail. {days} days later it is checked against outside reporting.",
+  "about.verdict.art": "Day {days}: the test is checked and the ticket is stamped",
+  "about.height.name": "How tall is a wave?",
+  "about.height.note":
+    "The number beside every headline. It has no unit. It only means something next to the other waves.",
+  "about.height.echoes": "Echoes",
+  "about.height.echoes.text": "How many separate items mention the story.",
+  "about.height.sources": "Sources",
+  "about.height.sources.text": "How many independent sources they come from.",
+  "about.height.attention": "Attention",
+  "about.height.attention.text":
+    "Points, stars and replies on those items, where the source reports them.",
+  "about.height.freshness": "Freshness",
+  "about.height.freshness.text": "With nothing new, the height halves every {hours} hours.",
+  "about.height.chart":
+    "A curve that halves every {hours} hours: 200, then 100 after {hours} hours, then 50 after {twice} hours",
+  "about.height.hours": "{hours} hours",
+  "about.height.caption":
+    "A story stays on the front page only while people keep talking about it. After {days} quiet days it leaves; its page stays.",
+  "about.independent.name": "What counts as independent?",
+  "about.independent.text":
+    "Ten outlets repeating one wire story are one voice, not ten. Sources are fetched in groups, and a whole group counts once however many of its outlets carry the story.",
+  "about.independent.origin": "Origin.",
+  "about.independent.origin.text":
+    "Where stories tend to start: forums, code hosts, lab blogs, key accounts.",
+  "about.independent.pickup": "Pickup.",
+  "about.independent.pickup.text": "Where they spread: press groups, news search, newsletters.",
+  "about.independent.rule":
+    "A wave needs {count} independent sources. Every source named on a topic page links to an item we actually fetched.",
+  "about.independent.link": "See every source we read",
+  "about.who.name": "Who does what?",
+  "about.who.note": "The model only writes. Whether something is a wave is never its call.",
+  "about.who.model": "A model wrote",
+  "about.who.model.name": "The topic name",
+  "about.who.model.summary": "The summary and its translations",
+  "about.who.model.test": "The wording of the {days}-day test",
+  "about.who.code": "Code decided",
+  "about.who.code.wave": "That this is a wave",
+  "about.who.code.height": "Its height and its rank",
+  "about.who.code.test": "When the test was locked and when it is due",
+  "about.who.code.note": "Every echo on a topic page is a link we actually fetched.",
+  "about.own.name": "Run your own",
+  "about.own.note":
+    "Same code, two ways to run it. Pick your own sources, keywords, schedule and model.",
+  "about.own.link": "Open the repository",
+  "about.own.machine": "On your machine",
+  "about.own.machine.text":
+    "No cloud account. One command starts it and you open it in your browser. Use a hosted model or one running locally.",
+  "about.own.machine.link": "See the setup notes in the README",
+  "about.own.cloud": "On Cloudflare",
+  "about.own.cloud.text":
+    "A public site with an admin area and a daily email. This is how the official instance will run; the deploy guide is planned.",
+  "about.own.cloud.link": "See the setup notes in the README",
+  "about.open.name": "Take the data",
+  "about.open.note":
+    "The feed works without the site today. The API and the data export are planned.",
+  "about.open.atom": "Atom feed",
+  "about.open.atom.text": "New waves as they form.",
+  "about.open.api": "JSON API",
+  "about.open.api.text": "Planned: the front page and every topic.",
+  "about.open.data": "Open data",
+  "about.open.data.text": "Planned: the full history in a public repository.",
+  "about.open.mail": "Daily email",
+  "about.open.mail.text": "One message with the new waves.",
   "footer.open": "Breaker Delta is open source.",
   "confirm.home": "Go to the front page",
   "confirm.done.title": "You are in.",
@@ -604,6 +683,68 @@ export const en = {
   "confirm.sent.note":
     "Nothing yet? Look in the spam folder, or start again from the form at the bottom of any page.",
   "confirm.sent.art": "Breaker the gull, flying with a letter",
+  "footer.privacy": "Privacy",
+  "footer.terms": "Terms",
+  "text.updated": "Last updated",
+  "privacy.name": "Privacy",
+  "privacy.title": "Privacy.",
+  "privacy.summary":
+    "We keep your email address if you subscribe, and almost nothing else. No ads, no accounts, no cookies.",
+  "privacy.keep.heading": "What we keep",
+  "privacy.keep.text": "Very little.",
+  "privacy.keep.email.lead": "Your email address",
+  "privacy.keep.email":
+    ", if you subscribe, with the edition you chose, its language, and when you subscribed and confirmed.",
+  "privacy.keep.theme.lead": "Your theme choice",
+  "privacy.keep.theme":
+    " (light or dark), if you pick one. It is stored in your browser, not on our servers.",
+  "privacy.keep.logs.lead": "Server logs",
+  "privacy.keep.logs":
+    ": the address a request came from, the page and the time. They keep the site running and help stop abuse.",
+  "privacy.not.heading": "What we do not do",
+  "privacy.not.ads": "No advertising and no trackers.",
+  "privacy.not.cookies": "No cookies.",
+  "privacy.not.sharing": "No selling, renting or sharing of email addresses.",
+  "privacy.not.accounts": "No accounts, so no password and no profile.",
+  "privacy.cookies.heading": "Cookies",
+  "privacy.cookies.text":
+    "The site sets no cookies and loads no visitor statistics. If that changes, this page will say so first.",
+  "privacy.time.heading": "How long we keep it",
+  "privacy.time.text":
+    "Your email address stays until you unsubscribe. After that it is deleted within 30 days. An address that was never confirmed is deleted after 48 hours. Server logs are deleted after 14 days.",
+  "privacy.choices.heading": "Your choices",
+  "privacy.choices.text":
+    "Every email has a link to unsubscribe. You can also ask us to delete what we hold about you, or to send you a copy: write to {email}.",
+  "privacy.others.heading": "Who else handles it",
+  "privacy.others.text":
+    "The site runs on Cloudflare, and emails are sent through an email delivery service. They handle the data above for us, and for no purpose of their own.",
+  "privacy.copies.heading": "Copies run by other people",
+  "privacy.copies.text":
+    "Breaker Delta is open source, and anyone can run their own copy. This page covers breakerdelta.com only; a copy at another address is run by someone else, under their own rules.",
+  "privacy.changes.heading": "Changes",
+  "privacy.changes.text":
+    "If this page changes in a way that matters, subscribers hear about it by email before it takes effect.",
+  "terms.name": "Terms",
+  "terms.title": "Terms.",
+  "terms.summary": "What Breaker Delta is, what it is not, and what you may do with it.",
+  "terms.what.heading": "What this is",
+  "terms.what.text":
+    "Breaker Delta reads public sources about once an hour and measures which stories several independent sources are carrying. It is a reading aid, not a news organisation.",
+  "terms.links.heading": "Headlines and links",
+  "terms.links.text":
+    "Headlines are shown as their sources published them and link back to the source; they belong to their publishers. Summaries on topic pages are written by a model and say so.",
+  "terms.accuracy.heading": "No promises about accuracy",
+  "terms.accuracy.text":
+    "Wave heights measure attention, not truth. Our 14-day calls can be wrong, and the track record shows how often. Do not rely on anything here for financial, medical, legal or safety decisions.",
+  "terms.data.heading": "Using the data",
+  "terms.data.text":
+    "The feed, the API and the open data are free to use with credit to Breaker Delta. Please keep automated requests to about one a minute from each address. The code is open source under the licence in its repository.",
+  "terms.corrections.heading": "Corrections",
+  "terms.corrections.text":
+    "If a summary is wrong, or you publish a source and want it handled differently, write to {email}. Corrections are shown on the topic page and in the list of changes.",
+  "terms.changes.heading": "Changes to these terms",
+  "terms.changes.text":
+    "The date at the top changes when these terms do. Using the site after that means you accept the new version.",
   "scaffold.name": "Scaffold",
   "scaffold.text": "2.0 scaffold. The site arrives in milestone M3.",
   "catalog.name": "Catalog",

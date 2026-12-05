@@ -7,6 +7,7 @@
 import type { Language, ReadQueries } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
 import type { VNode } from "preact";
+import { ABOUT_PATH, aboutPage } from "./pages/about.tsx";
 import { CHANGES_PATH, changesPage } from "./pages/changes.tsx";
 import { ECHOES_PATH } from "./pages/classifieds.tsx";
 import { echoesPage } from "./pages/echoes.tsx";
@@ -15,6 +16,7 @@ import { editionPath } from "./pages/newsstand.tsx";
 import { recordPage } from "./pages/record.tsx";
 import { SEARCH_PATH, searchPage } from "./pages/search.tsx";
 import { SOURCES_PATH, sourcePage, sourcesPage } from "./pages/sources.tsx";
+import { PRIVACY_PATH, privacyPage, TERMS_PATH, termsPage } from "./pages/text.tsx";
 import { topicPage } from "./pages/topic.tsx";
 import { TRACK_RECORD_PATH } from "./pages/verdicts.tsx";
 
@@ -48,6 +50,9 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
   { pattern: new URLPattern({ pathname: ECHOES_PATH }), handle: echoesPage },
   { pattern: new URLPattern({ pathname: CHANGES_PATH }), handle: changesPage },
+  { pattern: new URLPattern({ pathname: ABOUT_PATH }), handle: aboutPage },
+  { pattern: new URLPattern({ pathname: PRIVACY_PATH }), handle: privacyPage },
+  { pattern: new URLPattern({ pathname: TERMS_PATH }), handle: termsPage },
 ];
 
 /** The first route whose pattern matches the request, with its path parameters. */

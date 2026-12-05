@@ -1,0 +1,67 @@
+# TextPage
+
+## Purpose
+
+One template for long text pages (#150): a large title with a one-sentence
+summary, the date the text was last updated, then sections, each a small
+heading in the left column and the text in the right, stacked on phones.
+Used by the site's `/privacy` and `/terms` pages. Server-rendered, not an
+island.
+
+## Design
+
+- `design/boards/Privacy2.dc.html`, `design/boards/Privacy2Mobile.dc.html`
+  and `design/boards/Terms2.dc.html` (boards 41 to 43).
+- The header is `PageHero` (`design/system/components/PageHero/README.md`):
+  the title in `display` at weight 900, the summary in `ink-2` at most 30em
+  wide, beside the title on desktop and under it on phones.
+- Each section is a `Band` (`design/system/README.md`, "版式"): the heading
+  in the `section` style in the rail (32px on phones), the text in the
+  right column; on phones the rail is a heading above the text. The first
+  band has a `rule-heavy` rule on top, as the boards draw it.
+- The date line: `small` in `ink-2`.
+- The text: `body`, paragraphs and lists at most 36em of their own size
+  wide (the boards and the issue), lists inset 1.2em; both are `TEXT_PAGE`
+  in `src/tokens/supplement.ts` (`--text-page-*`).
+- Where this differs from the boards: the text is `body` (17px at 1.55, the
+  design system's "默认正文"; on Chinese and Japanese pages 16px at 1.75),
+  not the boards' 18px at 1.6, which no token names. The boards' 14px
+  between blocks and 6px between list items take `space-3` and `space-2`.
+  The spacing around the header is `PageHero`'s, and the date line has
+  `space-6` under it on desktop and `space-5` on phones, where the boards
+  have 40px and 28px. The boards' "Draft wording, to be checked by a lawyer
+  before launch" after the date is not part of the template: the page
+  passes only the date line.
+
+## Props
+
+- `title`: the page's one `h1`.
+- `summary`: one sentence beside the title.
+- `updated`: `{ label, date, text }`: the words before the date ("Last
+  updated"), the day as `YYYY-MM-DD` for `<time datetime>`, and the date as
+  written in the page's language.
+- `sections`: each `{ id, heading, body }`. `id` is unique on the page (the
+  heading's id is `band-<id>`); `body` is blocks in order: a paragraph, or
+  `{ list }` of items. A paragraph or an item is a string, or parts in
+  order: a string, `{ text, href }` for a link, `{ text, strong: true }` for
+  bold (the lead of a list item).
+
+All text is finished text in the page's language.
+
+## States
+
+- `default`: board 41's privacy page, shortened: a paragraph, a list with
+  bold leads, and a paragraph with a link.
+- `terms`: board 43's terms page, shortened: paragraphs only.
+- `long`: a long title, summary, heading and paragraph, and a list with a
+  long email address, so the wrapping is in the shot.
+- `zh`, `ja`: each language's own text, where the text's size and line
+  height are the page's own.
+
+## Do not
+
+- Pass raw HTML in the text, or a heading inside it: a section has one
+  heading, the band's.
+- Widen the text past the measure, or add a second column of text.
+- Put a filter, an illustration or a form on it: a page that needs them is
+  another component.

@@ -563,6 +563,85 @@ export const ja: Table = {
   "changes.none": "まだ変化はありません。スキャンのたびに、変わったことがここに並びます。",
   "changes.none.kind": "これらの版にこの種類の変化はありません。",
   "changes.none.earlier": "これより前の変化はありません。",
+  "about.title": "ニュースを、波で測る。",
+  "about.text":
+    "{name} はニュースが始まる場所を、{every}読んでいます。同じ話を {count} つの独立したソースが取り上げると、それは波になります。{days} 日後、当たっていたかを公開の場で確かめます。",
+  "about.every.hour": "1 時間ごとに",
+  "about.every.minutes": "{minutes} 分ごとに",
+  "about.echo.title": "1. エコー",
+  "about.echo.text":
+    "ひとつのソースが何かに触れる。急に伸びたリポジトリ、掲示板の投稿、研究所のブログ。記録して、待ちます。",
+  "about.echo.art": "ひとつのソース：海面にひとつの波紋",
+  "about.wave.title": "2. 波",
+  "about.wave.text":
+    "ほかの独立したソースが取り上げる。同じ話のエコーが積み重なって、はじめて要約を書きます。",
+  "about.wave.art": "独立したソース：波紋が出会い、エコーが積み重なって波になる",
+  "about.verdict.title": "3. 判定",
+  "about.verdict.text":
+    "波ができたその時刻に、外れうる検証基準を固定します。{days} 日後、外部の報道と照らし合わせます。",
+  "about.verdict.art": "{days} 日目：検証が終わり、チケットに判が押される",
+  "about.height.name": "波の高さとは？",
+  "about.height.note":
+    "見出しの横にある数字です。単位はありません。ほかの波と並べたときにだけ意味を持ちます。",
+  "about.height.echoes": "エコー",
+  "about.height.echoes.text": "その話に触れている項目がいくつあるか。",
+  "about.height.sources": "ソース",
+  "about.height.sources.text": "それらがいくつの独立したソースから来ているか。",
+  "about.height.attention": "注目",
+  "about.height.attention.text":
+    "それらの項目のポイント、スター、返信。ソースが公開している場合に限ります。",
+  "about.height.freshness": "鮮度",
+  "about.height.freshness.text": "新しい動きがなければ、高さは {hours} 時間ごとに半分になります。",
+  "about.height.chart":
+    "{hours} 時間ごとに半分になる曲線：200、{hours} 時間後に 100、{twice} 時間後に 50",
+  "about.height.hours": "{hours} 時間",
+  "about.height.caption":
+    "話題になっているあいだだけ、一面に残ります。静かな日が {days} 日続くと一面から外れ、ページは残ります。",
+  "about.independent.name": "独立とは何か？",
+  "about.independent.text":
+    "同じ配信記事を十の媒体が載せても、声はひとつです。ソースはグループ単位で取得し、グループ内のいくつの媒体が報じても、そのグループは一度だけ数えます。",
+  "about.independent.origin": "発信源。",
+  "about.independent.origin.text":
+    "話が始まりやすい場所：掲示板、コードホスティング、研究所のブログ、主要なアカウント。",
+  "about.independent.pickup": "拡散。",
+  "about.independent.pickup.text": "話が広がる場所：報道グループ、ニュース検索、ニュースレター。",
+  "about.independent.rule":
+    "波になるには独立したソースが {count} つ必要です。話題ページに載るソースはどれも、実際に取得した項目にリンクしています。",
+  "about.independent.link": "読んでいるソースをすべて見る",
+  "about.who.name": "誰が何をする？",
+  "about.who.note": "モデルは書くだけです。波かどうかを決めるのは、決してモデルではありません。",
+  "about.who.model": "モデルが書いたもの",
+  "about.who.model.name": "話題の名前",
+  "about.who.model.summary": "要約とその翻訳",
+  "about.who.model.test": "{days} 日後の検証基準の文言",
+  "about.who.code": "コードが決めたこと",
+  "about.who.code.wave": "これが波であること",
+  "about.who.code.height": "その高さと順位",
+  "about.who.code.test": "検証基準を固定した時刻と期限",
+  "about.who.code.note": "話題ページのエコーはどれも、実際に取得したリンクです。",
+  "about.own.name": "自分で動かす",
+  "about.own.note":
+    "同じコードを、ふたつの方法で動かせます。ソース、キーワード、スケジュール、モデルは自由に選べます。",
+  "about.own.link": "リポジトリを開く",
+  "about.own.machine": "自分のマシンで",
+  "about.own.machine.text":
+    "クラウドのアカウントは不要です。コマンドひとつで起動し、ブラウザで開きます。ホスティングされたモデルも、手元で動くモデルも使えます。",
+  "about.own.machine.link": "README のセットアップ手順を見る",
+  "about.own.cloud": "Cloudflare で",
+  "about.own.cloud.text":
+    "管理画面と毎日のメールを備えた公開サイト。公式インスタンスはこの形で動く予定です。デプロイガイドは準備中です。",
+  "about.own.cloud.link": "README のセットアップ手順を見る",
+  "about.open.name": "データを持ち出す",
+  "about.open.note":
+    "フィードは今すぐサイトを通さずに使えます。API とデータの書き出しは準備中です。",
+  "about.open.atom": "Atom フィード",
+  "about.open.atom.text": "新しい波ができるたびに。",
+  "about.open.api": "JSON API",
+  "about.open.api.text": "準備中：一面とすべての話題。",
+  "about.open.data": "オープンデータ",
+  "about.open.data.text": "準備中：これまでの全履歴を公開リポジトリで。",
+  "about.open.mail": "毎日のメール",
+  "about.open.mail.text": "新しい波をまとめた一通。",
   "footer.open": "Breaker Delta はオープンソースです。",
   "confirm.home": "一面へ戻る",
   "confirm.done.title": "購読が始まりました。",
@@ -591,6 +670,67 @@ export const ja: Table = {
   "confirm.sent.note":
     "届かないときは、迷惑メールのフォルダを確かめるか、どのページの下にもあるフォームからやり直してください。",
   "confirm.sent.art": "カモメの Breaker、手紙をくわえて",
+  "footer.privacy": "プライバシー",
+  "footer.terms": "利用規約",
+  "text.updated": "最終更新",
+  "privacy.name": "プライバシー",
+  "privacy.title": "プライバシー。",
+  "privacy.summary":
+    "購読すればメールアドレスを預かります。それ以外はほとんど何も残しません。広告もアカウントも Cookie もありません。",
+  "privacy.keep.heading": "預かるもの",
+  "privacy.keep.text": "ごくわずかです。",
+  "privacy.keep.email.lead": "メールアドレス",
+  "privacy.keep.email": "（購読した場合）。選んだ版と言語、購読と確認の日付も一緒に保存します。",
+  "privacy.keep.theme.lead": "テーマの選択",
+  "privacy.keep.theme":
+    "（ライトかダーク、選んだ場合）。サーバーではなく、あなたのブラウザーに保存されます。",
+  "privacy.keep.logs.lead": "サーバーログ",
+  "privacy.keep.logs":
+    "：リクエスト元のアドレス、ページ、時刻。サイトを動かし続け、不正利用を防ぐために使います。",
+  "privacy.not.heading": "しないこと",
+  "privacy.not.ads": "広告もトラッカーもありません。",
+  "privacy.not.cookies": "Cookie は使いません。",
+  "privacy.not.sharing": "メールアドレスを売ったり、貸したり、共有したりしません。",
+  "privacy.not.accounts": "アカウントがないので、パスワードもプロフィールもありません。",
+  "privacy.cookies.heading": "Cookie",
+  "privacy.cookies.text":
+    "このサイトは Cookie を設定せず、アクセス解析も読み込みません。これが変わるときは、先にこのページでお知らせします。",
+  "privacy.time.heading": "保存する期間",
+  "privacy.time.text":
+    "メールアドレスは購読をやめるまで保存し、やめてから 30 日以内に削除します。確認されなかったアドレスは 48 時間後に削除します。サーバーログは 14 日後に削除します。",
+  "privacy.choices.heading": "あなたの選択",
+  "privacy.choices.text":
+    "どのメールにも購読をやめるリンクがあります。預かっている情報の削除や、その写しの送付も頼めます。{email} までご連絡ください。",
+  "privacy.others.heading": "ほかに扱う者",
+  "privacy.others.text":
+    "サイトは Cloudflare の上で動き、メールはメール配信サービスを通して送ります。どちらも上の情報を私たちのためだけに扱い、自分たちの目的には使いません。",
+  "privacy.copies.heading": "ほかの人が動かすコピー",
+  "privacy.copies.text":
+    "Breaker Delta はオープンソースで、だれでも自分のコピーを動かせます。このページが対象とするのは breakerdelta.com だけです。ほかのアドレスのコピーは、別の人がその人のルールで運営しています。",
+  "privacy.changes.heading": "変更",
+  "privacy.changes.text":
+    "このページに大事な変更があるときは、変更が有効になる前に購読者へメールでお知らせします。",
+  "terms.name": "利用規約",
+  "terms.title": "利用規約。",
+  "terms.summary": "Breaker Delta が何であり、何でないか。そして何に使ってよいか。",
+  "terms.what.heading": "これは何か",
+  "terms.what.text":
+    "Breaker Delta はおよそ一時間ごとに公開されたソースを読み、どの話題を複数の独立したソースが伝えているかを測ります。読むための道具であって、報道機関ではありません。",
+  "terms.links.heading": "見出しとリンク",
+  "terms.links.text":
+    "見出しはソースが公開したとおりに表示し、ソースへリンクします。見出しはそれぞれの発行元のものです。話題ページの要約はモデルが書いたもので、そう明記しています。",
+  "terms.accuracy.heading": "正確さは約束しません",
+  "terms.accuracy.text":
+    "波の高さが測るのは注目の量で、真偽ではありません。14 日後の予測は外れることがあり、その頻度は的中記録のページで見られます。お金、医療、法律、安全にかかわる判断に、ここの情報を頼らないでください。",
+  "terms.data.heading": "データの利用",
+  "terms.data.text":
+    "フィード、API、オープンデータは、Breaker Delta の名前を出せば自由に使えます。自動のリクエストは、一つのアドレスから一分に一回ほどにしてください。コードはリポジトリーにあるライセンスのもとでオープンソースです。",
+  "terms.corrections.heading": "訂正",
+  "terms.corrections.text":
+    "要約がまちがっているとき、またはソースの発行元として扱いを変えてほしいときは、{email} までご連絡ください。訂正は話題ページと変更の一覧に表示します。",
+  "terms.changes.heading": "規約の変更",
+  "terms.changes.text":
+    "規約が変わると、上の日付も変わります。そのあともサイトを使い続けることで、新しい版に同意したものとみなします。",
   "scaffold.name": "足場",
   "scaffold.text": "2.0 の足場です。サイトはマイルストーン M3 で公開されます。",
   "catalog.name": "カタログ",
