@@ -1,7 +1,8 @@
 /** @jsxImportSource preact */
 /**
  * The page a link in an email lands on (#145, boards 30 and 31: "You are
- * unsubscribed."): the page's title, then a band under a heavy rule with a
+ * unsubscribed."; #148, boards 36 to 38: "You are in.", "That link has
+ * expired." and, after its button, "Sent."): the page's title, then a band under a heavy rule with a
  * mascot in the rail and, beside it, a heading, a paragraph that says what
  * happened, one that says what else the reader can do, the buttons that do
  * it, and a link to the front page. The page passes finished text; each
