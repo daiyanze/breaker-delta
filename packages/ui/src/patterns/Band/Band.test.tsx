@@ -45,7 +45,7 @@ describe("band markup", () => {
     expect(html).toContain("<em>ok</em>");
   });
 
-  test("an anchor is the section's own id; without one the section has none (#132)", () => {
+  test("an anchor is the section's own id; without one the section has none (issue 132)", () => {
     expect(renderToString(<Band id="who" anchor="who" name="Who?" />)).toStartWith(
       '<section class="Band" id="who" aria-labelledby="band-who">',
     );
