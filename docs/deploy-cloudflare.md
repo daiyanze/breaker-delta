@@ -79,8 +79,8 @@ Commit the change to your own fork only. Your database ID means nothing to
 anyone else, so leave it out of any pull request to this repository.
 
 The names `bd-content` and `bd-blobs` are the ones the configurations use.
-To pick other names, change `database_name` and `bucket_name` in both files
-before you run this step, and use your names in place of `bd-content` and
+To pick other names, change `database_name` in both files and `bucket_name` in
+`apps/pipeline/wrangler.jsonc` (the only one that binds the bucket) before you run this step, and use your names in place of `bd-content` and
 `bd-blobs` in the commands of this guide. The script reads the new
 database name from the files.
 
