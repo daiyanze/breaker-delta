@@ -20,6 +20,13 @@ bun install
 bun run local
 ```
 
+On Windows, install Bun from PowerShell instead, then run the same git and
+`bun` lines:
+
+```powershell
+powershell -c "irm bun.sh/install.ps1 | iex"    # skip if Bun is installed
+```
+
 Open http://127.0.0.1:8788. Ctrl+C stops it.
 
 Today the site shows a placeholder page while the pipeline runs and stores
@@ -32,12 +39,14 @@ is wrong: [docs/local-mode.md](docs/local-mode.md).
 
 | Mode | Needs | Command |
 | --- | --- | --- |
-| Local, downloaded | nothing: one file from a GitHub release | `./breaker-delta` |
+| Local, downloaded | nothing once released; until then, build it with `bun run build:local` | `./breaker-delta` |
 | Local, from source | Bun, no cloud account | `bun install && bun run local` |
 | Cloudflare | Workers Paid account | see `docs/deploy-cloudflare.md` (M4) |
 
-The downloaded file (`release.yml` publishes one per OS for each `v*` tag)
-starts the pipeline and the site together. It keeps its data in your user
+The downloaded file (`release.yml` will publish one per OS for each `v*` tag)
+starts the pipeline and the site together. No release carries it yet; see
+"Without cloning" in [docs/local-mode.md](docs/local-mode.md) to build the
+same file from a clone. It keeps its data in your user
 data folder (`~/Library/Application Support/breaker-delta` on macOS,
 `~/.local/share/breaker-delta` on Linux, `%LOCALAPPDATA%\breaker-delta` on
 Windows), so it survives restarts whichever folder you start it from; set
