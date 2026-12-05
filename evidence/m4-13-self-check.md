@@ -1,7 +1,7 @@
 # Evidence: m4-13-self-check
 
-**pass** · 2 of 2 checks pass · head 6559eb91 · plan da025d3 · lock 0f7db3747806
-2026-12-05T03:35:54.618Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 2 of 2 checks pass · head f119975f · plan da025d3 · lock 0f7db3747806
+2026-12-05T04:00:17.381Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
