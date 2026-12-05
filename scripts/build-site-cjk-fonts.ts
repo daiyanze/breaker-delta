@@ -8,7 +8,7 @@
  * pairs Fraunces with Noto Serif SC or JP, and each language page loads only
  * its own Noto family, split by character range. Body text takes the
  * system's own Chinese or Japanese sans (#376), so no Noto Sans file is
- * served: running text touched most of its slices, about half of a first
+ * served: running text touched most of its slices, about a third of a first
  * visit's weight. The files are the pinned
  * Fontsource packages below, which are Google Fonts' variable Noto fonts in
  * Google's own character-range slices; a page downloads only the slices

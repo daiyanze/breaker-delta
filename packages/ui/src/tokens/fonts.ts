@@ -120,7 +120,7 @@ export interface CjkFontFile {
  * self-hosted Noto Serif, `body` the system's own sans (#376), named in the
  * order the platforms carry them: macOS and iOS, then Android and Linux
  * (Noto Sans CJK, Source Han Sans), then Windows. Running text touched most
- * of a downloaded sans's slices, about half of a first visit's weight, so
+ * of a downloaded sans's slices, about a third of a first visit's weight, so
  * body text takes the face the reader's device already has.
  */
 const CJK: { readonly [L in CjkLanguage]: { display: string; body: string } } = {
