@@ -23,6 +23,7 @@ import {
   preferredLanguage,
   VARY,
 } from "./languages.ts";
+import { type FailedContext, failedPage, notFoundPage } from "./pages/failed.tsx";
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { match, ROUTES, respond } from "./routes.ts";
 
@@ -54,11 +55,28 @@ function redirect(location: string, vary: boolean): Response {
   return new Response(null, { status: 302, headers });
 }
 
+const isHtml = (res: Response) => res.headers.get("content-type")?.startsWith("text/html") === true;
+
+/**
+ * The not-found page (#138), with the date strip when the latest edition
+ * can be read; without it when that read fails too.
+ */
+async function missing(ctx: FailedContext, q: ReadQueries): Promise<Response> {
+  const edition = await q.edition().catch(() => undefined);
+  return respond(notFoundPage(ctx, edition));
+}
+
 export interface SiteOptions {
   /** Draws the share cards (#129); none where there is no pipeline to ask. */
   cards?: ShareCards | null;
   /** The query layer is the fixtures' (`select.ts`): the front page says so. */
   fixtures?: boolean;
+  /**
+   * An error the adapter answers itself (`select.ts`: a database that
+   * cannot be read is its plain 500): thrown on, not made into the page
+   * that did not load (#138).
+   */
+  passes?: (error: unknown) => boolean;
 }
 
 /**
@@ -76,14 +94,25 @@ function isNowhere(url: URL): boolean {
 export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site {
   const cards = options.cards ?? null;
   const fixtures = options.fixtures ?? false;
+  const passes = options.passes ?? (() => false);
   return {
     async fetch(request) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
-      if (isNowhere(url)) return notFound();
+      const bare: FailedContext = { url, lang: "en", meta: null };
+      if (isNowhere(url)) return respond(notFoundPage(bare));
       const q = queries(request);
-      if (q === null) return match(ROUTES, url) === null ? notFound() : respond(placeholderPage());
-      const meta = await q.siteMeta();
+      if (q === null) {
+        return respond(match(ROUTES, url) === null ? notFoundPage(bare) : placeholderPage());
+      }
+      let meta: Awaited<ReturnType<typeof q.siteMeta>>;
+      try {
+        meta = await q.siteMeta();
+      } catch (error) {
+        if (passes(error)) throw error;
+        console.error("site settings did not load", error);
+        return respond(failedPage(bare));
+      }
       if (isCardPath(url.pathname)) return serveCard(url, q, meta, cards);
       const at = locate(url.pathname, meta);
       if (at.kind === "redirect") return redirect(at.location + url.search, false);
@@ -93,8 +122,9 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
       // The path is set, not parsed against the request: `//host` stays a path.
       const target = new URL(url);
       target.pathname = at.path;
+      const failed: FailedContext = { url, lang: at.lang, meta };
       const found = match(ROUTES, target);
-      if (found === null) return notFound();
+      if (found === null) return missing(failed, q);
       // Only a page without a prefix depends on the browser's language.
       const varies = !at.prefixed && meta.languages.length > 1;
       if (varies && isArrival(request)) {
@@ -110,7 +140,17 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
         cards: cards !== null,
         fixtures,
       };
-      const res = respond(await found.route.handle(ctx));
+      let res: Response;
+      try {
+        res = respond(await found.route.handle(ctx));
+      } catch (error) {
+        if (passes(error)) throw error;
+        console.error(`${at.path} did not load`, error);
+        res = respond(failedPage(failed));
+      }
+      // A page's read that finds nothing (an unknown topic, source or
+      // edition) answers a bare 404; the reader gets the not-found page.
+      if (res.status === 404 && !isHtml(res)) res = await missing(failed, q);
       if (!varies) return res;
       const headers = new Headers(res.headers);
       headers.set("vary", VARY);

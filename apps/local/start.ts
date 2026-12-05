@@ -6,7 +6,8 @@
  * Build the executable: `bun run build:local` (see package.json).
  *
  * Environment:
- *   BD_DATA_DIR       where the data lives (default .bd-data in the current folder)
+ *   BD_DATA_DIR       where the data lives (default: the user's data folder in the
+ *                     executable, .bd-data in the current folder from source; data-dir.ts)
  *   BD_PORT           pipeline port (default 8787)
  *   BD_WEB_PORT       site port (default 8788)
  *   BD_TICK_SECONDS   seconds between ticks (default 60)
@@ -21,15 +22,22 @@
  *   BD_BRIDGE_ENV     more variable names the agent gets, comma-separated (bridge.ts `AGENT_ENV`)
  *   READ_SOURCE, FIXTURE_SET            what the site reads (see apps/web)
  */
-import { resolve } from "node:path";
+import { homedir } from "node:os";
 import { localShareCards, startPipeline } from "@bd/pipeline/local";
 import { startSite } from "@bd/web/local";
 import { agentEnv, type Bridge, bridgeConfig, isClaudeCommand, startBridge } from "./bridge.ts";
+import { dataDir as chooseDataDir, isCompiled } from "./data-dir.ts";
 
 const env = process.env;
-// The current folder, not this file's: in the executable, files live in a
-// virtual filesystem.
-const dataDir = resolve(env.BD_DATA_DIR ?? ".bd-data");
+// Never this file's folder: in the executable, files live in a virtual
+// filesystem (`/$bunfs/` or `B:\~BUN\`), which also tells an executable from
+// a run from source.
+const dataDir = chooseDataDir({
+  env,
+  platform: process.platform,
+  home: homedir(),
+  compiled: isCompiled(import.meta.path),
+});
 
 const sources = env.BD_SOURCES ?? "live";
 if (sources !== "live" && sources !== "fixtures") {

@@ -12,7 +12,8 @@
  * A database that cannot be read (it cannot be opened, has no tables, or
  * holds settings the schema refuses) is a plain 500 answered here, the same
  * on both runtimes: only what the opener and the functions of `ReadQueries`
- * throw. A page's own bug is thrown on.
+ * throw (`createSite` passes them on to here). A page's own error is the
+ * page that did not load (#138), answered by the site core.
  */
 import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries, DEFAULT_FIXTURE_SET, isFixtureSetName } from "@bd/fixtures";
@@ -50,6 +51,8 @@ class ReadFailure extends Error {
     this.cause = cause;
   }
 }
+
+const isReadFailure = (err: unknown) => err instanceof ReadFailure;
 
 const failed = (err: unknown): never => {
   throw new ReadFailure(err);
@@ -120,7 +123,7 @@ export async function handle(
     );
   };
   try {
-    return await createSite(layer, { cards }).fetch(request);
+    return await createSite(layer, { cards, passes: isReadFailure }).fetch(request);
   } catch (err) {
     if (!(err instanceof ReadFailure)) throw err;
     (data.log ?? console.error)(`[site] cannot read the database: ${describeReadError(err.cause)}`);

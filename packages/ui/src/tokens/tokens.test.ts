@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
+  ABOUT,
   BACK_ISSUES,
   CHANGE_ROW,
   CJK,
@@ -34,6 +35,7 @@ import {
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
+  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -1185,6 +1187,15 @@ describe("supplement: values the design states only in prose", () => {
     expect(root).toContain(`--empty-state-measure:${EMPTY_STATE.measure};`);
   });
 
+  test("the lifebuoy's width is board 21's, and a variable for its CSS (#138)", async () => {
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/NotFound2.dc.html`,
+    ).text();
+    expect(board).toContain(`flex: 0 1 ${NOT_FOUND.art}`);
+    expect(board).toContain(`max-width: ${NOT_FOUND.art}`);
+    expect(root).toContain(`--not-found-art:${NOT_FOUND.art};`);
+  });
+
   test("the index values are the IndexRow README's and the boards'", async () => {
     const dir = `${import.meta.dir}/../../../../design`;
     const readme = await Bun.file(`${dir}/system/components/IndexRow/README.md`).text();
@@ -1296,6 +1307,31 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(PAGE_HERO)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--page-hero-${kebab}:${v};`);
+    }
+  });
+
+  test("the about page's values are the ones boards 09 and 10 draw (#132)", async () => {
+    const a = ABOUT;
+    const board = async (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    for (const [name, nameColumn] of [
+      ["About2", a.partName],
+      ["About2Mobile", a.partNamePhone],
+    ] as const) {
+      const html = await board(name);
+      for (const line of [
+        `.panel svg{border:${a.panelBorder} solid var(--ink)`,
+        `<span class="fr" style="flex: 0 0 ${nameColumn}; font-size: 24px; font-weight: 800">Echoes</span>`,
+        `style="width: 100%; max-width: ${a.chart}; height: auto; display: block"`,
+        `width: ${a.swatch}; height: ${a.swatch}; border: ${a.swatchBorder} solid var(--ink)`,
+        `grid-template-columns: repeat(auto-fit, minmax(${a.dataColumn}, 1fr))`,
+      ]) {
+        expect({ name, line, found: html.includes(line) }).toEqual({ name, line, found: true });
+      }
+    }
+    for (const [name, v] of Object.entries(ABOUT)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--about-${kebab}:${v};`);
     }
   });
 });

@@ -1,0 +1,56 @@
+/*
+ * "Who does what?" (#132, boards 09 and 10): one box with a `rule-thin`
+ * `ink` frame holding two columns, the code's on `tint` (its usage:
+ * "对照栏底色", the ground of a comparison column). One column on phones,
+ * two from the two-column breakpoint (`TWO_COLUMNS_FROM`). Each side:
+ * the heading in the `clip-headline` style, items over `hair` rules, a
+ * `small` line in `ink-2`. The markup is `WhoDoesWhat.tsx`.
+ */
+@layer patterns {
+  .WhoDoesWhat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: var(--rule-thin) solid var(--ink);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .WhoDoesWhat-side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-5);
+
+    &[data-who="code"] {
+      background: var(--tint);
+    }
+  }
+
+  .WhoDoesWhat-title {
+    margin: 0;
+    font-size: var(--type-clip-headline-size);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+  }
+
+  .WhoDoesWhat-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .WhoDoesWhat-item {
+    padding-block: var(--space-2);
+    border-top: var(--rule-thin) solid var(--hair);
+  }
+
+  .WhoDoesWhat-note {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+}

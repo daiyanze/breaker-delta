@@ -261,7 +261,9 @@ describe("a database that cannot be read", () => {
     expect(opened).toBe(1);
   });
 
-  test("cannot be read is only what reading throws: a route's own TypeError is thrown on", async () => {
+  // #138 (merged after this criterion was locked, owner's option 1 on #380):
+  // a page's own error is the page that did not load, not a rejection.
+  test("cannot be read is only what reading throws: a route's own TypeError is the page that did not load", async () => {
     const dir = dataDir();
     migrated(join(dir, "content.db"));
     const sqlite = new SQLite(join(dir, "content.db"), { readonly: true });
@@ -272,15 +274,23 @@ describe("a database that cannot be read", () => {
     const bug = new TypeError("a page's bug");
     route.handle = () => Promise.reject(bug);
     const lines: string[] = [];
+    const error = console.error;
+    const logged: unknown[][] = [];
+    console.error = (...args: unknown[]) => logged.push(args);
     try {
       const data = {
         db: () => sqliteDatabase(sqlite),
         clock: { now: Date.now },
         log: (l: string) => lines.push(l),
       };
-      await expect(handle(new Request("http://bd.test/"), {}, data)).rejects.toBe(bug);
+      const res = await handle(new Request("http://bd.test/"), {}, data);
+      expect(res.status).toBe(503);
+      expect(res.headers.get("content-type")).toStartWith("text/html");
+      expect(await res.text()).toContain("This page did not load.");
       expect(lines).toEqual([]);
+      expect(logged.some((args) => args.includes(bug))).toBe(true);
     } finally {
+      console.error = error;
       route.handle = original;
       sqlite.close(true);
     }
