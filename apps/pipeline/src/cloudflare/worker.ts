@@ -5,7 +5,9 @@
  */
 
 import { WorkerEntrypoint } from "cloudflare:workers";
+import { drizzleOver } from "@bd/db";
 import { d1Database } from "@bd/db/d1";
+import type { Rendered } from "@bd/mail";
 import type {
   DeskActions,
   DeskEditor,
@@ -20,7 +22,16 @@ import type {
 import { createShareCards } from "../cards/index.ts";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { createDeskActions } from "../core/desk.ts";
+import {
+  type ConfirmInput,
+  confirmEmail,
+  type MorningInput,
+  morningEmail,
+  type WeeklyInput,
+  weeklyEmail,
+} from "../core/mail.ts";
 import { stringVars } from "../core/model.ts";
+import { peekSettings } from "../core/settings.ts";
 import { engine } from "./cards.ts";
 import { r2Blobs } from "./r2.ts";
 
@@ -90,6 +101,33 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
     version: string,
   ): Promise<DeskSettingsResult> {
     return this.actions().changeSettings(editor, patch, version);
+  }
+}
+
+/**
+ * The emails, rendered (#273): a named entrypoint like the cards', so only a
+ * Worker bound to it can call it. The subscribe flow (#81) builds on it; the
+ * Cloudflare smoke run renders through it in the Workers runtime.
+ */
+export class MailEntrypoint extends WorkerEntrypoint<Env> {
+  confirmEmail(input: ConfirmInput): Promise<Rendered> {
+    return confirmEmail(input);
+  }
+
+  /**
+   * The morning edition (#143). `input.queries` is the caller's read
+   * queries, over RPC; the `risingPercent24h` setting is read here, where
+   * the settings live.
+   */
+  async morningEmail(input: MorningInput): Promise<Rendered> {
+    const db = drizzleOver(d1Database(this.env.DB));
+    const settings = await peekSettings(db);
+    return morningEmail({ ...input, risingPercent24h: settings.risingPercent24h });
+  }
+
+  /** The weekly edition (#143). `input.queries` is the caller's read queries, over RPC. */
+  weeklyEmail(input: WeeklyInput): Promise<Rendered> {
+    return weeklyEmail(input);
   }
 }
 

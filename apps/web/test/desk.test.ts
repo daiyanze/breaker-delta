@@ -45,7 +45,7 @@ function site(
     throw new Error("no network");
   }) as unknown as typeof fetch,
 ) {
-  const s = createSite(() => null, null, { vars, actions, fetch: fetcher, now: () => NOW });
+  const s = createSite(() => null, { desk: { vars, actions, fetch: fetcher, now: () => NOW } });
   /** `path` is on `ORIGIN`, or a full URL. */
   return (path: string, init: RequestInit = {}, address: string | null = null) =>
     s.fetch(new Request(path.startsWith("http") ? path : `${ORIGIN}${path}`, init), { address });

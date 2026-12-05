@@ -4,6 +4,7 @@ import type { SiteMeta } from "@bd/contracts";
 import { LanguageMenu } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { CARD_SIZE, type SiteCardName, siteCardPath } from "../card-path.ts";
+import { FEED_PATH } from "../files.ts";
 import { ICON_LINKS } from "../icon.ts";
 import { alternates, locate, pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -62,18 +63,23 @@ function cardHead(href: string): VNode {
 
 /**
  * The page's head and language menu (#107): `hreflang` for every enabled
- * language plus `x-default`, and links to the same page, query included,
- * in each language. No menu when one language is enabled.
+ * language plus `x-default`, the Atom feed in the page's language (#67),
+ * and links to the same page, query included, in each language. No menu when one language is enabled.
  *
  * Where the site has cards (`ctx.cards`), the head names the page's preview
  * image (#154): `card`, the page's own path under `/og/`, or else the site
  * card `siteCardOf` picks, in the page's language. Without cards (a preview
  * with no pipeline) there is none.
+ *
+ * `title`, when given, is the shared link's title (`og:title`, #69). The
+ * topic page passes its own `<title>`, so a preview names the topic, with
+ * cards or without.
  */
 export function pageLanguages(
   ctx: Pick<RouteContext, "url" | "lang"> & Partial<Pick<RouteContext, "cards">>,
   meta: Pick<SiteMeta, "languages" | "defaultLanguage">,
   card?: string,
+  title?: string,
 ): { head: VNode; menu: VNode | null } {
   const at = locate(ctx.url.pathname, meta);
   const path = (at.kind === "page" ? at.path : at.location) + ctx.url.search;
@@ -81,7 +87,14 @@ export function pageLanguages(
   const head = (
     <>
       {siteHead(alternates(path, ctx.url.origin, meta))}
+      <link
+        rel="alternate"
+        type="application/atom+xml"
+        title={translator(ctx.lang)("changes.filter.wave_formed")}
+        href={pathIn(FEED_PATH, ctx.lang, meta)}
+      />
       {ctx.cards === true ? cardHead(ctx.url.origin + image) : null}
+      {title === undefined ? null : <meta property="og:title" content={title} />}
     </>
   );
   if (meta.languages.length < 2) return { head, menu: null };

@@ -1,6 +1,7 @@
 /**
  * What every query of the layer shares (#57): a database it can only read,
- * the site's clock and settings, and the board, the latest finished run.
+ * the site's clock and settings, the board, the latest finished run, and the
+ * source list as the pipeline stored it (ADR 0021, section 4).
  */
 import {
   type Language,
@@ -8,31 +9,46 @@ import {
   type LocalizedText,
   type Settings,
   SettingsSchema,
-  type SiteMeta,
+  SourceCategorySchema,
   type SourceGroup,
 } from "@bd/contracts";
 import { type Db, drizzleOver, runs, settings } from "@bd/db";
 import type { Clock, Database } from "@bd/ports";
 import { eq, max, type SQL, sql } from "drizzle-orm";
 
-/** A source group's own facts: the part of a `SourceGroup` that no run measures. */
+/**
+ * A source group's own facts: the part of a `SourceGroup` that no run
+ * measures, as `syncSources` (`apps/pipeline/src/core/sources.ts`) wrote it.
+ * `description` holds every stored text in a language the contracts know;
+ * a query picks the site's.
+ */
 export type SourceFacts = Pick<
   SourceGroup,
   "id" | "name" | "description" | "role" | "category" | "members"
-> & { memberNames: readonly string[] };
+> & {
+  memberNames: readonly string[];
+  /** False once a run found the group gone from the source list (`delisted_at`). */
+  listed: boolean;
+  /** The desk's switch (`source_groups.enabled`). */
+  enabled: boolean;
+};
 
 /**
- * What the read contracts need and the content database does not hold. All
- * of it is required: nothing here has a default, so no value is made up in
- * a query (invariant 9). Where each should live is the owner's to decide.
+ * A row of `source_groups`. Its facts are null for layer 3 and until
+ * `syncSources` has written them: such a row is no source, only a name.
  */
-export interface SiteFacts {
-  mail: SiteMeta["mail"];
-  analytics: SiteMeta["analytics"];
+export interface SourceRow {
+  id: string;
+  name: string;
+  facts: SourceFacts | null;
+}
+
+/** What the layer is made of: no fact of the site but whether a writer outside settings exists. */
+export interface QueryDeps {
+  db: Database;
+  clock: Clock;
   /** Summaries are written by a model settings do not name (`MODEL_DRIVER`, local mode). */
   writerOutsideSettings: boolean;
-  /** The source list. The `source_groups` table has no column for most of it, and nothing writes it. */
-  sources: readonly SourceFacts[];
 }
 
 /**
@@ -45,7 +61,8 @@ export interface QueryContext {
   db: ReadDb;
   /** Epoch ms, read once. */
   now: number;
-  site: SiteFacts;
+  /** Summaries are written by a model settings do not name (`MODEL_DRIVER`, local mode). */
+  writerOutsideSettings: boolean;
   settings(): Promise<Settings>;
   /**
    * The board: the slot of the latest run that finished (`done`); null
@@ -53,8 +70,26 @@ export interface QueryContext {
    * so nothing a run is still writing, or wrote before it failed, shows
    * ahead of the next finished run. Corrections, withdrawals and verdicts
    * are the desk's, not a run's, and count as soon as they are stored.
+   *
+   * The exception is the source list (`sources()`, ADR 0021 section 4). It
+   * has no slot: what a run's first step wrote shows at once, though that
+   * run is still going or failed later. It is the list, not a measurement,
+   * as settings are. A group new in such a run is `not_scanned` until a
+   * finished run has scanned it; its counts, and every other group's counts
+   * and state, stay those of the board. A group's name is a name, not a
+   * run's: a renamed group's `groupName` changes at once wherever an echo
+   * shows it, in the last edition and in past ones (finished editions
+   * included), in `echoes()` and in clippings. Nothing else in an edition
+   * changes. A group out of the list keeps its name on its echoes.
    */
   board(): Promise<string | null>;
+  /**
+   * Every row of `source_groups` with its facts, by layer, then id: one
+   * SELECT over `source_groups`, `source_facts`, `source_texts` and
+   * `source_members`, read once per request and kept. One statement sees one
+   * state, so no request mixes two lists while a run commits a new one.
+   */
+  sources(): Promise<readonly SourceRow[]>;
 }
 
 /**
@@ -100,15 +135,63 @@ async function latestDone(db: ReadDb): Promise<string | null> {
   return row?.slot ?? null;
 }
 
-/** A context for one request: the settings and the board are read once and kept. */
-export function queryContext(deps: { db: Database; clock: Clock; site: SiteFacts }): QueryContext {
+/** `layer` is the role: 1 discovery, 2 spread (ADR 0021). Layer 3 is no source. */
+const ROLE_OF_LAYER: Readonly<Record<number, SourceGroup["role"]>> = {
+  1: "first_hand",
+  2: "relaying",
+};
+
+const KNOWN: readonly string[] = LanguageSchema.options;
+
+async function readSources(db: ReadDb): Promise<SourceRow[]> {
+  type Row = [string, string, number, number, string | null, number | null, string, string];
+  // Texts and member names each in a subquery of their own, so the join has
+  // one row a group; member names in the list's order.
+  const rows = await db.values<Row>(sql`
+    SELECT g.id, g.name, g.layer, g.enabled, f.category, f.delisted_at,
+      (SELECT json_group_array(json_array(t.lang, t.description)) FROM source_texts t
+        WHERE t.group_id = g.id),
+      (SELECT json_group_array(m.name) FROM (SELECT name FROM source_members
+        WHERE group_id = g.id ORDER BY position) m)
+    FROM source_groups g LEFT JOIN source_facts f ON f.group_id = g.id
+    ORDER BY g.layer, g.id`);
+  return rows.map(([id, name, layer, enabled, category, delistedAt, texts, members]) => {
+    const role = ROLE_OF_LAYER[Number(layer)];
+    const known = SourceCategorySchema.safeParse(category);
+    if (role === undefined || !known.success) return { id, name, facts: null };
+    const description = (JSON.parse(texts) as [string, string][])
+      .filter(([lang, text]) => KNOWN.includes(lang) && text !== "")
+      .sort(([a], [b]) => KNOWN.indexOf(a) - KNOWN.indexOf(b))
+      .map(([lang, text]) => ({ lang: lang as Language, text }));
+    const stored = JSON.parse(members) as string[];
+    // A group the list gives no members has no member rows (#325): its one
+    // member is itself, under its own name.
+    const memberNames = stored.length > 0 ? stored : [name];
+    const facts: SourceFacts = {
+      id,
+      name,
+      description,
+      role,
+      category: known.data,
+      members: memberNames.length,
+      memberNames,
+      listed: delistedAt === null,
+      enabled: Boolean(enabled),
+    };
+    return { id, name, facts };
+  });
+}
+
+/** A context for one request: the settings, the board and the sources are read once and kept. */
+export function queryContext(deps: QueryDeps): QueryContext {
   const db: ReadDb = drizzleOver(readOnly(deps.db));
   let stored: Promise<Settings> | undefined;
   let board: Promise<string | null> | undefined;
+  let sources: Promise<readonly SourceRow[]> | undefined;
   return {
     db,
     now: deps.clock.now(),
-    site: deps.site,
+    writerOutsideSettings: deps.writerOutsideSettings,
     settings() {
       stored ??= readSettings(db);
       return stored;
@@ -116,6 +199,10 @@ export function queryContext(deps: { db: Database; clock: Clock; site: SiteFacts
     board() {
       board ??= latestDone(db);
       return board;
+    },
+    sources() {
+      sources ??= readSources(db);
+      return sources;
     },
   };
 }

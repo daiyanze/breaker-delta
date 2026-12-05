@@ -45,8 +45,9 @@ scan from here to decide whether it is due. Its raw responses are a blob,
 sources queries (#57, `apps/web/src/queries/sources.ts`) read each group's
 good and missed scans through the index on `(group_id, ok, slot)`.
 
-`source_groups` has two writers, by column (ADR 0021, section 2). Neither
-exists yet: today nothing writes the table.
+`source_groups` has two writers, by column (ADR 0021, section 2). The
+pipeline's `sources` step, the first of a run, calls `syncSources` (#325,
+`apps/pipeline/src/core/sources.ts`); the desk's does not exist yet.
 
 | Columns | Written by |
 | --- | --- |
@@ -56,9 +57,10 @@ exists yet: today nothing writes the table.
 The next three tables hold the facts of a group that the site shows and
 `source_groups` has no column for. The three tables are the owner's
 choice over columns on it (2026-12-01, ADR 0021, "Answers"); their names and
-columns are the agent's proposal. Nothing reads or writes them yet:
-`syncSources` (#325) is to be their only writer, and the site's
-`ctx.sources()` (#326) their reader.
+columns are the agent's proposal. `syncSources` (#325), called by the
+`sources` step, is their only writer: it writes the difference between the
+list and the rows, and nothing when there is none. Nothing reads them yet:
+the site's `ctx.sources()` (#326) is to be their reader.
 
 ## source_facts
 
@@ -76,8 +78,11 @@ language needs no migration.
 
 ## source_members
 
-The name of each member of a source group, in the source list's order; key
-`(group_id, position)`. The group's member count is the number of its rows.
+The name of each member of a bundle group, in the source list's order; key
+`(group_id, position)`, from 0. A group the list gives no `members` has no
+rows here: its one member is itself, named by `source_groups.name`, so a
+rename writes one row. Its member count is the number of its rows, or 1
+when it has none.
 
 ## echoes
 

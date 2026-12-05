@@ -6,6 +6,8 @@
  * `/subscribe`, which #81 serves; the form checks the address and shows
  * "Sending…" itself (#145), and #81 passes its answer. Three links go to sections of the about
  * page (board 09: `#height`, `#own`, `#open`), the fourth to the source.
+ * The bar ends with links to the privacy policy and the terms (#150, board
+ * 48), in the page's language.
  */
 import type { SiteMeta } from "@bd/contracts";
 import { Footer } from "@bd/ui/patterns";
@@ -16,6 +18,10 @@ import { translator } from "../strings/index.ts";
 
 /** Where Breaker Delta's source is; a copy run by someone else is still this project. */
 export const REPOSITORY = "https://github.com/daiyanze/breaker-delta";
+
+/** The text pages the footer's bar links to (`text.tsx`, #150). */
+export const PRIVACY_PATH = "/privacy";
+export const TERMS_PATH = "/terms";
 
 export function siteFooter(
   ctx: Pick<RouteContext, "lang">,
@@ -46,6 +52,10 @@ export function siteFooter(
       ]}
       art={t("footer.art")}
       notes={[t("footer.open")]}
+      barLinks={[
+        { href: pathIn(PRIVACY_PATH, ctx.lang, meta), label: t("footer.privacy") },
+        { href: pathIn(TERMS_PATH, ctx.lang, meta), label: t("footer.terms") },
+      ]}
     />
   );
 }
