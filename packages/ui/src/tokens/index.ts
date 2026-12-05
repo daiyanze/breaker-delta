@@ -10,6 +10,7 @@
  */
 import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
 import {
+  ABOUT,
   BACK_ISSUES,
   CHANGE_ROW,
   CJK,
@@ -78,6 +79,7 @@ export {
   isCjk,
 } from "./fonts.ts";
 export {
+  ABOUT,
   BACK_ISSUES,
   CHANGE_ROW,
   CJK,
@@ -270,6 +272,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(BACK_ISSUES)) {
     out.push(decl(`back-issues-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(ABOUT)) out.push(decl(`about-${kebab(name)}`, v));
   return out.join("");
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
+  ABOUT,
   BACK_ISSUES,
   CHANGE_ROW,
   CJK,
@@ -1296,6 +1297,31 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(PAGE_HERO)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--page-hero-${kebab}:${v};`);
+    }
+  });
+
+  test("the about page's values are the ones boards 09 and 10 draw (#132)", async () => {
+    const a = ABOUT;
+    const board = async (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    for (const [name, nameColumn] of [
+      ["About2", a.partName],
+      ["About2Mobile", a.partNamePhone],
+    ] as const) {
+      const html = await board(name);
+      for (const line of [
+        `.panel svg{border:${a.panelBorder} solid var(--ink)`,
+        `<span class="fr" style="flex: 0 0 ${nameColumn}; font-size: 24px; font-weight: 800">Echoes</span>`,
+        `style="width: 100%; max-width: ${a.chart}; height: auto; display: block"`,
+        `width: ${a.swatch}; height: ${a.swatch}; border: ${a.swatchBorder} solid var(--ink)`,
+        `grid-template-columns: repeat(auto-fit, minmax(${a.dataColumn}, 1fr))`,
+      ]) {
+        expect({ name, line, found: html.includes(line) }).toEqual({ name, line, found: true });
+      }
+    }
+    for (const [name, v] of Object.entries(ABOUT)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--about-${kebab}:${v};`);
     }
   });
 });
