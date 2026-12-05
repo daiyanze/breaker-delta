@@ -5,7 +5,9 @@
 The desk's top bar (#139): a dark band across the top of every desk page
 with the name, "the desk", who is signed in, the in-page language switch,
 sign-out where the sign-in method has one, and the link back to the site.
-Used by the desk page (`apps/web/src/core/pages/desk.tsx`). Not an island:
+Used by the desk page and the sign-in page (`apps/web/src/core/pages/desk.tsx`;
+board 45 draws the sign-in page's bar with only the name, "Breaker Delta,
+the desk", and the language switch). Not an island:
 the language switch is a drop-down (`MENU_ATTRIBUTE`, a `<details>`) whose
 buttons post the language to the server, which remembers it.
 
@@ -30,18 +32,29 @@ buttons post the language to the server, which remembers it.
   `src/tokens/supplement.ts`: `DESK.barHeight`, `wordmarkSize`,
   `wordmarkWeight`, `wordmarkTracking`, `subSize`.
 - In Chinese and Japanese "the desk" is weight 500, not italic (#147).
+- `design/boards/DeskSignin2.dc.html` (board 45): the sign-in page's bar,
+  the name and the language switch. The board draws a lighthouse mark
+  before the name and a labelled `<select>`; this bar keeps board 24's
+  drop-down (the same switch on every desk page), without the globe
+  (`plain`) as board 45 draws no icon, and no mark, as on board 24.
 
 ## Props
 
-- `name`: the name, "Breaker Delta".
-- `sub`: "the desk", finished text in the page's language.
-- `signedIn`: the finished sentence naming the account.
+- `name`: the name, "Breaker Delta"; on the sign-in page the whole
+  "Breaker Delta, the desk" in the page's language.
+- `sub`: "the desk", finished text in the page's language; left out on the
+  sign-in page.
+- `signedIn`: the finished sentence naming the account; left out where
+  nobody is signed in yet.
 - `language`: the switch's accessible `label`, the form's `action` and
   `field`, and each language's `lang`, own `name` and whether it is
   `current`.
 - `signOut`: the sign-out form's `action` and `label`; left out when the
   sign-in method has no sign-out.
-- `back`: the link back to the site, `href` and `label`.
+- `back`: the link back to the site, `href` and `label`; left out on the
+  sign-in page.
+- `plain`: leaves out the globe before the language's name (the sign-in
+  page, board 45).
 - `open`: the language list starts open; only the catalog sets it.
 
 ## States
@@ -49,6 +62,8 @@ buttons post the language to the server, which remembers it.
 - `default`: board 24's bar in English, with sign-out.
 - `no-sign-out`: a method without sign-out (this machine only).
 - `open`: the language list open, a starting prop since a click opens it.
+- `sign-in`: board 45's bar on the sign-in page (#152): the whole name,
+  pushing the switch to the end, no globe, and nothing else.
 - `long`: an account longer than a phone's row, the list open.
 - `zh`, `ja`: the bar in each language.
 

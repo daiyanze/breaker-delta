@@ -31,11 +31,19 @@ const en: DeskBarProps = {
 };
 
 const { signOut: _none, ...withoutSignOut } = en;
+const { sub: _sub, signedIn: _signed, back: _back, ...signInBar } = withoutSignOut;
 
 export default states(DeskBar, {
   default: en,
   "no-sign-out": { ...withoutSignOut, signedIn: "Signed in as this-machine" },
   open: { ...en, open: true },
+  // Board 45: the sign-in page's bar, the whole name and the switch only.
+  "sign-in": {
+    ...signInBar,
+    name: "Breaker Delta, the desk",
+    language: { ...en.language, label: "Language" },
+    plain: true,
+  },
   long: {
     ...en,
     signedIn: "Signed in as a.very.long.editor.address.without.a.break@newsroom.example.org",
