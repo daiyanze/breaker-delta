@@ -7,6 +7,7 @@
  * `/client/ui.css` (`@bd/ui/build`).
  */
 
+import aboutComic from "../patterns/AboutComic/AboutComic.css" with { type: "text" };
 import backIssues from "../patterns/BackIssues/BackIssues.css" with { type: "text" };
 import band from "../patterns/Band/Band.css" with { type: "text" };
 import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
@@ -140,6 +141,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/ScanHistory/ScanHistory.css", layer: "patterns", text: scanHistory },
   { path: "patterns/SourceEchoes/SourceEchoes.css", layer: "patterns", text: sourceEchoes },
   { path: "patterns/SourceMembers/SourceMembers.css", layer: "patterns", text: sourceMembers },
+  { path: "patterns/AboutComic/AboutComic.css", layer: "patterns", text: aboutComic },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/SubscribeForm/SubscribeForm.css", layer: "patterns", text: subscribeForm },
   { path: "patterns/MailAnswer/MailAnswer.css", layer: "patterns", text: mailAnswer },

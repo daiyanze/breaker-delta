@@ -2,6 +2,7 @@
  * `@bd/ui/patterns` (ADR 0020, section 3): the Tide Paper parts, one folder
  * per `design/system/components/<Name>`.
  */
+export { AboutComic, type AboutComicProps, type AboutPanel } from "./AboutComic/AboutComic.tsx";
 export {
   BACK_ISSUES_ID,
   type BackIssue,
