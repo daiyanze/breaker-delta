@@ -5,6 +5,7 @@
  */
 
 import { WorkerEntrypoint } from "cloudflare:workers";
+import { drizzleOver } from "@bd/db";
 import { d1Database } from "@bd/db/d1";
 import type { Rendered } from "@bd/mail";
 import type { ShareCardRequest, ShareCards, SiteCache } from "@bd/ports";
@@ -19,6 +20,7 @@ import {
   weeklyEmail,
 } from "../core/mail.ts";
 import { stringVars } from "../core/model.ts";
+import { readSettings } from "../core/settings.ts";
 import { engine } from "./cards.ts";
 import { r2Blobs } from "./r2.ts";
 
@@ -74,9 +76,15 @@ export class MailEntrypoint extends WorkerEntrypoint<Env> {
     return confirmEmail(input);
   }
 
-  /** The morning edition (#143). `input.queries` is the caller's read queries, over RPC. */
-  morningEmail(input: MorningInput): Promise<Rendered> {
-    return morningEmail(input);
+  /**
+   * The morning edition (#143). `input.queries` is the caller's read
+   * queries, over RPC; the `risingPercent24h` setting is read here, where
+   * the settings live.
+   */
+  async morningEmail(input: MorningInput): Promise<Rendered> {
+    const db = drizzleOver(d1Database(this.env.DB));
+    const { settings } = await readSettings(db, Date.now());
+    return morningEmail({ ...input, risingPercent24h: settings.risingPercent24h });
   }
 
   /** The weekly edition (#143). `input.queries` is the caller's read queries, over RPC. */
