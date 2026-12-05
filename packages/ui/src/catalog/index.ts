@@ -51,6 +51,7 @@ import sourceRowStates from "../patterns/SourceRow/SourceRow.states.tsx";
 import sourceTileStates from "../patterns/SourceTile/SourceTile.states.tsx";
 import stampStates from "../patterns/Stamp/Stamp.states.tsx";
 import subscribeFormStates from "../patterns/SubscribeForm/SubscribeForm.states.tsx";
+import subscriptionPrefsStates from "../patterns/SubscriptionPrefs/SubscriptionPrefs.states.tsx";
 import ticketStubStates from "../patterns/TicketStub/TicketStub.states.tsx";
 import ticketStubsStates from "../patterns/TicketStubs/TicketStubs.states.tsx";
 import tideTableStates from "../patterns/TideTable/TideTable.states.tsx";
@@ -155,6 +156,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Footer", "patterns", footerStates),
   entry("SubscribeForm", "patterns", subscribeFormStates),
   entry("MailAnswer", "patterns", mailAnswerStates),
+  entry("SubscriptionPrefs", "patterns", subscriptionPrefsStates),
   entry("Stamp", "patterns", stampStates),
   entry("TicketStub", "patterns", ticketStubStates),
   entry("TicketStubs", "patterns", ticketStubsStates),

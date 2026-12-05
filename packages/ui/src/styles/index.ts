@@ -47,6 +47,9 @@ import sourceRow from "../patterns/SourceRow/SourceRow.css" with { type: "text" 
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import subscribeForm from "../patterns/SubscribeForm/SubscribeForm.css" with { type: "text" };
+import subscriptionPrefs from "../patterns/SubscriptionPrefs/SubscriptionPrefs.css" with {
+  type: "text",
+};
 import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
 import ticketStubs from "../patterns/TicketStubs/TicketStubs.css" with { type: "text" };
 import tideTable from "../patterns/TideTable/TideTable.css" with { type: "text" };
@@ -143,6 +146,11 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/SubscribeForm/SubscribeForm.css", layer: "patterns", text: subscribeForm },
   { path: "patterns/MailAnswer/MailAnswer.css", layer: "patterns", text: mailAnswer },
+  {
+    path: "patterns/SubscriptionPrefs/SubscriptionPrefs.css",
+    layer: "patterns",
+    text: subscriptionPrefs,
+  },
   { path: "patterns/Stamp/Stamp.css", layer: "patterns", text: stamp },
   { path: "patterns/TicketStub/TicketStub.css", layer: "patterns", text: ticketStub },
   { path: "patterns/TicketStubs/TicketStubs.css", layer: "patterns", text: ticketStubs },
