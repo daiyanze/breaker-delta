@@ -1,7 +1,7 @@
 # Evidence: m3-15-caching
 
-**pass** · 2 of 2 checks pass · head bd89effd · plan 1943d05 · lock 678a53b8c5e9
-2026-12-05T05:52:30.206Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 2 of 2 checks pass · head 7c7feef8 · plan 1943d05 · lock 678a53b8c5e9
+2026-12-05T12:08:33.568Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
