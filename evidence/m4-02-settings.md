@@ -1,7 +1,7 @@
 # Evidence: m4-02-settings
 
-**pass** · 2 of 2 checks pass · head c85eb778 · plan 7a599e0 · lock 97844dbf421f
-2026-12-05T05:36:40.625Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 2 of 2 checks pass · head d8729f69 · plan 7a599e0 · lock 97844dbf421f
+2026-12-05T05:54:49.960Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -59,7 +59,7 @@ FAIL: no Settings form in the desk: no POST form under /admin with fields for ru
 ```
 Now (0):
 ```
-PASS: saving "scan every" = 15 minutes on the desk's Settings page stored it, showed it, and the next run (no restart) ran in slot 20261205T0530 that interval gives, after the first run's 20261205T0500
+PASS: saving "scan every" = 15 minutes on the desk's Settings page stored it, showed it, and the next run (no restart) ran in slot 20261205T0545 that interval gives, after the first run's 20261205T0500
 ```
 
 ### 2-invalid-not-saved.mjs: pass
