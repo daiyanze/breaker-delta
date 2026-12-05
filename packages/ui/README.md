@@ -437,8 +437,8 @@ under no rule and fails `check-deps`.
   tabular figures, no type under 13px, fonts preloaded and never swapped
   late, the band's columns.
 - `buildClient()` returns the files served under `/client/`: `ui.css`,
-  `fonts-zh.css` and `fonts-ja.css` (the Noto faces only Chinese and
-  Japanese pages link, #147), `loader.js`, one `<Name>.island.js` per island and the shared
+  `fonts-zh.css` and `fonts-ja.css` (the Noto Serif faces only Chinese and
+  Japanese pages link, #147, #376), `loader.js`, one `<Name>.island.js` per island and the shared
   `chunk-<hash>.js` files (Preact), bundled with `Bun.build` from
   the package folder (`packages/ui`), so the names do not depend on the working directory.
   `scripts/write-client.ts <dir>/client` writes them: `build:local` embeds
@@ -494,9 +494,10 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   a control's outline. A new colour token fails it until it is placed.
 - `fonts.ts` lists the self-hosted font files (in `apps/web/public/fonts`),
   and the Chinese and Japanese pages' families and faces (#147): the Noto
-  slices in `cjk-fonts.gen.ts`, written with the files in
+  Serif slices in `cjk-fonts.gen.ts`, written with the files in
   `apps/web/public/fonts/noto` by `scripts/build-site-cjk-fonts.ts`. The
-  English stack with the language's Noto family second is set on
+  English stacks with Noto Serif second in `display` and the system's own
+  CJK sans second in `body` (#376) are set on
   `:root:lang(zh|ja)` by `tokensCss()`; the page's other CJK rules are in
   `styles/base.css`.
 - `index.ts` exports `colorOf`, `size`, `typeStyle`, `tokensCss`,
