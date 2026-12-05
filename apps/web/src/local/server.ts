@@ -4,6 +4,7 @@
  * `/_catalog` (#258), which the Cloudflare adapter does not have.
  */
 import type { PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
+import { createPageCache } from "../core/cache.ts";
 import { purgeCaches } from "../core/purge.ts";
 import { handle, type SiteVars } from "../select.ts";
 import { serveCatalog } from "./catalog.tsx";
@@ -34,6 +35,8 @@ export interface LocalSite extends SiteCache {
 export function startSite(options: LocalSiteOptions): LocalSite {
   const log = options.log ?? ((line: string) => console.log(line));
   const client = clientServer();
+  // One page cache for the site's life; `purge` empties it (#70).
+  const cache = createPageCache();
   const server = Bun.serve({
     port: options.port,
     hostname: options.hostname ?? "127.0.0.1",
@@ -42,12 +45,12 @@ export function startSite(options: LocalSiteOptions): LocalSite {
       serveFont(request) ??
       serveIcon(request) ??
       serveCatalog(request) ??
-      handle(request, options.vars, options.cards ?? null),
+      handle(request, options.vars, options.cards ?? null, cache),
   });
   return {
     url: `http://${server.hostname}:${server.port}`,
     async purge(request: PurgeRequest): Promise<PurgeResult> {
-      const result = await purgeCaches(request);
+      const result = await purgeCaches(cache, request);
       // Ids and counts only (invariant 6).
       log(
         `[site] purge ${request.slot}: ${request.topicIds.length} topics, ${result.purged} dropped`,

@@ -11,10 +11,11 @@
  */
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
+import { BOARD_TAG, type PageCache } from "./cache.ts";
 import { isCardPath, serveCard } from "./cards.ts";
 import { isArrival, isSitePath, locate, pathIn, preferredLanguage, VARY } from "./languages.ts";
 import { placeholderPage } from "./pages/placeholder.tsx";
-import { match, ROUTES, respond } from "./routes.ts";
+import { match, ROUTES, type RouteResult, respond } from "./routes.ts";
 
 export { frontPage } from "./pages/front.tsx";
 export { placeholderPage } from "./pages/placeholder.tsx";
@@ -44,8 +45,24 @@ function redirect(location: string, vary: boolean): Response {
   return new Response(null, { status: 302, headers });
 }
 
-/** `cards` draws the share cards (#129); null where there is no pipeline to ask. */
-export function createSite(queries: QueryLayer, cards: ShareCards | null = null): Site {
+/** Tag a page `board`, with the tags its route gave (#70): every page shows the latest run. */
+function tagged(result: RouteResult): RouteResult {
+  if (result instanceof Response) return result;
+  const own = result.headers?.["cache-tag"];
+  const tags = own === undefined ? BOARD_TAG : `${BOARD_TAG}, ${own}`;
+  return { ...result, headers: { ...result.headers, "cache-tag": tags } };
+}
+
+/**
+ * `cards` draws the share cards (#129); null where there is no pipeline to ask.
+ * `cache` keeps rendered pages until the pipeline purges them (#70); null
+ * caches nothing.
+ */
+export function createSite(
+  queries: QueryLayer,
+  cards: ShareCards | null = null,
+  cache: PageCache | null = null,
+): Site {
   return {
     async fetch(request) {
       const url = new URL(request.url);
@@ -75,7 +92,17 @@ export function createSite(queries: QueryLayer, cards: ShareCards | null = null)
         queries: q,
         cards: cards !== null,
       };
-      const res = respond(await found.route.handle(ctx));
+      // A GET with no query string, by language and path (`cache.ts`).
+      const key =
+        cache !== null && request.method === "GET" && url.search === ""
+          ? `${at.lang} ${at.path}`
+          : null;
+      const maxAgeMs = meta.siteCacheSeconds * 1000;
+      let res = key === null ? null : (cache?.get(key, maxAgeMs) ?? null);
+      if (res === null) {
+        res = respond(tagged(await found.route.handle(ctx)));
+        if (key !== null && cache !== null) res = await cache.put(key, res, maxAgeMs);
+      }
       if (!varies) return res;
       const headers = new Headers(res.headers);
       headers.set("vary", VARY);

@@ -28,6 +28,7 @@ import {
   WhatHappened,
 } from "@bd/ui/patterns";
 import { Document } from "@bd/ui/runtime";
+import { topicTag } from "../cache.ts";
 import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
@@ -316,5 +317,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         {siteFooter(ctx, meta)}
       </Document>
     ),
+    // The page cache drops it when a run changes this topic (#70).
+    headers: { "cache-tag": topicTag(topic.id) },
   };
 }
