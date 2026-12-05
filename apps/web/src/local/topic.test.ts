@@ -282,7 +282,10 @@ describe("a slug that is not a topic's page", () => {
       for (const prefix of ["", "/zh"]) {
         const res = await get(q, `${prefix}/topic/${slug}`);
         expect({ slug, status: res.status }).toEqual({ slug, status: 404 });
-        expect(await res.text()).toBe("not found");
+        // The not-found page (#138), never a page about another topic.
+        const html = await res.text();
+        expect(html).toContain('class="NotFound"');
+        expect(html).not.toContain("TopicHeader");
       }
     }
     expect((await get(q, "/topic/")).status).toBe(404);

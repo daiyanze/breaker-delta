@@ -535,6 +535,16 @@ export const EMPTY_STATE = {
 } as const;
 
 /**
+ * The not-found page's lifebuoy (#138), as board 21 (`NotFound2`) draws it:
+ * `flex: 0 1 360px` with `max-width: 360px`, beside the text on desktop and
+ * under it on phones. No token's usage names this role. `tokens.test.ts`
+ * checks that the board still says so.
+ */
+export const NOT_FOUND = {
+  art: "360px",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,

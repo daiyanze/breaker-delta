@@ -1,0 +1,8 @@
+- not verified: Keyboard use, contrast, mobile, load speed. (Check 1 audits the local site in headless Chromium with fixtures: Tab reach and a visible change on focus at 1280 px in the default language; WCAG AA text contrast in light and dark at 1280 and 320 px; a device-width viewport that allows zoom and no page wider than 320 or 375 px; page weight up to 1600 KiB on an empty cache, text resources counted at gzip size. It does not test screen readers, focus order, real phones, touch target size, the hosted Worker's timing or Core Web Vitals, or text over background images.)
+- not verified: A check note exists; findings are fixed or ticketed. (Check 1 finds a Markdown note under docs/ that covers the four areas and requires every finding of its own audit to be gone or named with an issue number on a line of the note for that area. It does not see whether the issue exists on GitHub (no network), whether the note's own findings beyond the audit's were fixed, or whether one ticket covers every finding in its area.)
+- not covered: M3-05 to M3-11
+- not covered: Acceptance criteria met
+- not covered: `bun run check` passes
+- not covered: Rule changes are tested
+- not covered: No invariant in `CLAUDE.md` is broken
+- not covered: Size: S (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.

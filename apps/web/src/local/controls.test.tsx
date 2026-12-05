@@ -68,6 +68,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Masthead-item",
       "Masthead-link",
       "Newsstand-back",
+      "NotFound-link",
       "RunYourOwn-link",
       "SearchBox-field",
       "SearchNone-link",

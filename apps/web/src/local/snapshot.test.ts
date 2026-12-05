@@ -40,7 +40,9 @@ import { handle, type SiteVars } from "../select.ts";
 // language, and the placeholder without one.
 // #137 changed it on purpose: the fresh front page is the empty state and
 // its strip has words for the count, `/record` in the fresh set gets those
-// strip words too, and the quiet front page has "Quiet seas". Update with `bun test --update-snapshots`
+// strip words too, and the quiet front page has "Quiet seas". #63 changed
+// it on purpose: an `/echoes` row says it is part of a wave without the
+// wave's short title, which the summary model writes. Update with `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.
 
 async function render(path: string, vars: SiteVars): Promise<string> {

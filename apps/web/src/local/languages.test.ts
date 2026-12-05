@@ -35,7 +35,8 @@ async function read(html: string): Promise<Read> {
         found.lang = el.getAttribute("lang");
       },
     })
-    .on('head link[rel="alternate"]', {
+    // The page in each language; the feed's alternate (#67) has no hreflang.
+    .on('head link[rel="alternate"][hreflang]', {
       element(el) {
         found.alternates.push({
           hreflang: el.getAttribute("hreflang") ?? "",
