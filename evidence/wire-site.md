@@ -1,7 +1,7 @@
 # Evidence: wire-site
 
-**blocked: see BLOCKED.md** · 8 of 9 checks pass · head f77b09b6 · plan 51f2ed3 · lock 095dbefbbb8e
-2026-12-05T07:20:43.465Z · onus 0.10.0 · node v26.7.0 · runtime claude-code · model claude-opus-5-5
+**blocked: see BLOCKED.md** · 8 of 9 checks pass · head c2745969 · plan 51f2ed3 · lock 095dbefbbb8e
+2026-12-05T07:28:28.693Z · onus 0.10.0 · node v26.7.0 · runtime claude-code · model claude-opus-5-5
 
 ## No check proves these
 
@@ -123,7 +123,7 @@ FAIL: acceptance behaviour "cannot be read"
 Now (1):
 ```
 at <anonymous> (/Users/daiyanze/Documents/work/bd-wt-327/acceptance/wire-site/wire-site.behaviour.ts:409:54)
-(fail) cannot be read > a file that is not a database: a plain 500 for pages, one log line, the rest as usual [3.89ms]
+(fail) cannot be read > a file that is not a database: a plain 500 for pages, one log line, the rest as usual [4.28ms]
 404 |       const site = startLocal({}, dataDir, logs.log);
 405 |       try {
 406 |         // Paths with no language and no route, and /health: the file is not opened.
@@ -135,12 +135,12 @@ error: expect(received).toBe(expected)
 Expected: 404
 Received: 500
       at <anonymous> (/Users/daiyanze/Documents/work/bd-wt-327/acceptance/wire-site/wire-site.behaviour.ts:409:54)
-(fail) cannot be read > a directory named content.db: a plain 500 for pages, one log line, the rest as usual [3.53ms]
+(fail) cannot be read > a directory named content.db: a plain 500 for pages, one log line, the rest as usual [4.56ms]
  2 pass
  6 filtered out
  4 fail
  24 expect() calls
-Ran 6 tests across 1 file. [194.00ms]
+Ran 6 tests across 1 file. [177.00ms]
 FAIL: acceptance behaviour "cannot be read"
 ```
 
