@@ -22,6 +22,10 @@ sections with `Band` and nothing of its own.
 
 - `id`: unique on the page; the name's element id is `band-<id>`, which
   labels the section.
+- `anchor`: the section's own element id, optional, for a link from
+  another page that names the section (the about page's `#height`, `#who`,
+  `#own` and `#open`, #132). It is not `id`, whose heading id `band-<id>`
+  the other pages already use.
 - `name`: the section name, finished text in the page's language.
 - `note`: one sentence under the name, optional.
 - `rail`: more of the rail under the note, optional: a link or the

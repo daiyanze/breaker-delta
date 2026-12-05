@@ -7,6 +7,7 @@
  * `/client/ui.css` (`@bd/ui/build`).
  */
 
+import aboutComic from "../patterns/AboutComic/AboutComic.css" with { type: "text" };
 import backIssues from "../patterns/BackIssues/BackIssues.css" with { type: "text" };
 import band from "../patterns/Band/Band.css" with { type: "text" };
 import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
@@ -15,6 +16,7 @@ import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type
 import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
+import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
 import deskSetting from "../patterns/DeskSetting/DeskSetting.css" with { type: "text" };
@@ -25,6 +27,9 @@ import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "tex
 import fadingNotices from "../patterns/FadingNotices/FadingNotices.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import headline from "../patterns/Headline/Headline.css" with { type: "text" };
+import independentSources from "../patterns/IndependentSources/IndependentSources.css" with {
+  type: "text",
+};
 import index from "../patterns/Index/Index.css" with { type: "text" };
 import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
@@ -35,9 +40,11 @@ import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import newsstand from "../patterns/Newsstand/Newsstand.css" with { type: "text" };
 import newsstandCat from "../patterns/NewsstandCat/NewsstandCat.css" with { type: "text" };
 import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "text" };
+import notFound from "../patterns/NotFound/NotFound.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
 import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
 import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
+import runYourOwn from "../patterns/RunYourOwn/RunYourOwn.css" with { type: "text" };
 import scanHistory from "../patterns/ScanHistory/ScanHistory.css" with { type: "text" };
 import searchBox from "../patterns/SearchBox/SearchBox.css" with { type: "text" };
 import searchNone from "../patterns/SearchNone/SearchNone.css" with { type: "text" };
@@ -50,6 +57,10 @@ import sourceRow from "../patterns/SourceRow/SourceRow.css" with { type: "text" 
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
 import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import subscribeForm from "../patterns/SubscribeForm/SubscribeForm.css" with { type: "text" };
+import subscriptionPrefs from "../patterns/SubscriptionPrefs/SubscriptionPrefs.css" with {
+  type: "text",
+};
+import textPage from "../patterns/TextPage/TextPage.css" with { type: "text" };
 import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
 import ticketStubs from "../patterns/TicketStubs/TicketStubs.css" with { type: "text" };
 import tideTable from "../patterns/TideTable/TideTable.css" with { type: "text" };
@@ -59,8 +70,10 @@ import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type
 import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
 import waveEchoes from "../patterns/WaveEchoes/WaveEchoes.css" with { type: "text" };
 import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
+import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
 import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
+import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
 import writerScores from "../patterns/WriterScores/WriterScores.css" with { type: "text" };
 import button from "../primitives/Button/Button.css" with { type: "text" };
 import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
@@ -129,7 +142,10 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   // After the newsstand: the pile and the drawer stand in it.
   { path: "patterns/BackIssues/BackIssues.css", layer: "patterns", text: backIssues },
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
+  { path: "patterns/NotFound/NotFound.css", layer: "patterns", text: notFound },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
+  // After the page header and the band: the text page sets its first band's rule.
+  { path: "patterns/TextPage/TextPage.css", layer: "patterns", text: textPage },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
   { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
   { path: "patterns/SearchBox/SearchBox.css", layer: "patterns", text: searchBox },
@@ -143,9 +159,24 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/ScanHistory/ScanHistory.css", layer: "patterns", text: scanHistory },
   { path: "patterns/SourceEchoes/SourceEchoes.css", layer: "patterns", text: sourceEchoes },
   { path: "patterns/SourceMembers/SourceMembers.css", layer: "patterns", text: sourceMembers },
+  { path: "patterns/AboutComic/AboutComic.css", layer: "patterns", text: aboutComic },
+  { path: "patterns/WaveHeight/WaveHeight.css", layer: "patterns", text: waveHeight },
+  {
+    path: "patterns/IndependentSources/IndependentSources.css",
+    layer: "patterns",
+    text: independentSources,
+  },
+  { path: "patterns/WhoDoesWhat/WhoDoesWhat.css", layer: "patterns", text: whoDoesWhat },
+  { path: "patterns/RunYourOwn/RunYourOwn.css", layer: "patterns", text: runYourOwn },
+  { path: "patterns/DataLinks/DataLinks.css", layer: "patterns", text: dataLinks },
   { path: "patterns/Footer/Footer.css", layer: "patterns", text: footer },
   { path: "patterns/SubscribeForm/SubscribeForm.css", layer: "patterns", text: subscribeForm },
   { path: "patterns/MailAnswer/MailAnswer.css", layer: "patterns", text: mailAnswer },
+  {
+    path: "patterns/SubscriptionPrefs/SubscriptionPrefs.css",
+    layer: "patterns",
+    text: subscriptionPrefs,
+  },
   { path: "patterns/Stamp/Stamp.css", layer: "patterns", text: stamp },
   { path: "patterns/TicketStub/TicketStub.css", layer: "patterns", text: ticketStub },
   { path: "patterns/TicketStubs/TicketStubs.css", layer: "patterns", text: ticketStubs },

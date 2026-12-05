@@ -19,6 +19,28 @@ export const en = {
   "stopped.title": "No recent edition.",
   "stopped.text":
     "The last scan ran on {date} at {time}, and nothing newer has come in since, so there is no edition to show.",
+  "failed.page": "Did not load",
+  "failed.title": "This page did not load.",
+  "failed.text":
+    "Check your connection. If you run your own instance, check that it is still running.",
+  "failed.retry": "Try again",
+  "failed.newsstand.title": "The earlier editions did not load.",
+  "failed.newsstand.text":
+    "The list of past editions could not be read. The waves below are this edition's and complete. Load the page again to see the list.",
+  "failed.verdicts.title": "The track record did not load.",
+  "failed.verdicts.text":
+    "Whether our past calls were right could not be read. The waves above are complete. Load the page again to see the record.",
+  "failed.classifieds.title": "The echoes did not load.",
+  "failed.classifieds.text":
+    "The latest echoes could not be read. The waves above are complete. Load the page again to see the echoes.",
+  "skip.main": "Skip to content",
+  "notFound.page": "Not found",
+  "notFound.title": "This wave never formed.",
+  "notFound.text":
+    "There is no page at this address. It may have been an echo that never found a second source, or the link may be mistyped.",
+  "notFound.home": "Go to the front page",
+  "notFound.search": "Search {name}",
+  "notFound.lifebuoy": "A red and white lifebuoy floating on the sea",
   "quiet.name": "Quiet seas",
   "quiet.one": "One wave is up. The tide table is left out until {min} or more form in a day.",
   "quiet.other":
@@ -67,6 +89,7 @@ export const en = {
   "stamp.partial": "Partial",
   "stamp.miss": "Miss",
   "stamp.undetermined": "Undecided",
+  "stamp.revised": "{outcome}, revised",
   "stub.day": "Day {day} of {days}",
   "stub.confirmed": "Confirmed {date}",
   "stub.revised": "Revised {date}",
@@ -185,8 +208,7 @@ export const en = {
   "echoes.wave.note": "{count} of today’s echoes belong to a wave.",
   "echoes.wave.note.one": "One of today’s echoes belongs to a wave.",
   "echoes.wave.none": "No echo of today is in a wave yet.",
-  "echoes.wave.part": "part of {wave}",
-  "echoes.wave.unnamed": "part of a wave",
+  "echoes.wave.part": "part of a wave",
   "echoes.more": "Show {count} more",
   "echoes.fewer": "Show fewer",
   "category.lab_blog": "Lab blogs",
@@ -554,7 +576,199 @@ export const en = {
   "changes.none": "Nothing has changed yet. After each scan, what changed shows here.",
   "changes.none.kind": "No change of this kind in these editions.",
   "changes.none.earlier": "There are no earlier changes.",
+  "about.title": "News, measured as waves.",
+  "about.text":
+    "{name} reads the places where news starts, {every}. When {count} independent sources pick up the same story, it becomes a wave. {days} days later we check whether we were right, in public.",
+  "about.every.hour": "every hour",
+  "about.every.minutes": "every {minutes} minutes",
+  "about.echo.title": "1. An echo",
+  "about.echo.text":
+    "One source mentions something: a repository taking off, a forum post, a lab’s blog. We record it and wait.",
+  "about.echo.art": "One source: a single ripple on the sea",
+  "about.wave.title": "2. A wave",
+  "about.wave.text":
+    "Other independent sources pick it up. Echoes on the same story stack, and only then do we write a summary.",
+  "about.wave.art": "Independent sources: their ripples meet and the echoes stack into a wave",
+  "about.verdict.title": "3. A verdict",
+  "about.verdict.text":
+    "The hour a wave forms we lock a test that can fail. {days} days later it is checked against outside reporting.",
+  "about.verdict.art": "Day {days}: the test is checked and the ticket is stamped",
+  "about.height.name": "How tall is a wave?",
+  "about.height.note":
+    "The number beside every headline. It has no unit. It only means something next to the other waves.",
+  "about.height.echoes": "Echoes",
+  "about.height.echoes.text": "How many separate items mention the story.",
+  "about.height.sources": "Sources",
+  "about.height.sources.text": "How many independent sources they come from.",
+  "about.height.attention": "Attention",
+  "about.height.attention.text":
+    "Points, stars and replies on those items, where the source reports them.",
+  "about.height.freshness": "Freshness",
+  "about.height.freshness.text": "With nothing new, the height halves every {hours} hours.",
+  "about.height.chart":
+    "A curve that halves every {hours} hours: 200, then 100 after {hours} hours, then 50 after {twice} hours",
+  "about.height.hours": "{hours} hours",
+  "about.height.caption":
+    "A story stays on the front page only while people keep talking about it. After {days} quiet days it leaves; its page stays.",
+  "about.independent.name": "What counts as independent?",
+  "about.independent.text":
+    "Ten outlets repeating one wire story are one voice, not ten. Sources are fetched in groups, and a whole group counts once however many of its outlets carry the story.",
+  "about.independent.origin": "Origin.",
+  "about.independent.origin.text":
+    "Where stories tend to start: forums, code hosts, lab blogs, key accounts.",
+  "about.independent.pickup": "Pickup.",
+  "about.independent.pickup.text": "Where they spread: press groups, news search, newsletters.",
+  "about.independent.rule":
+    "A wave needs {count} independent sources. Every source named on a topic page links to an item we actually fetched.",
+  "about.independent.link": "See every source we read",
+  "about.who.name": "Who does what?",
+  "about.who.note": "The model only writes. Whether something is a wave is never its call.",
+  "about.who.model": "A model wrote",
+  "about.who.model.name": "The topic name",
+  "about.who.model.summary": "The summary and its translations",
+  "about.who.model.test": "The wording of the {days}-day test",
+  "about.who.code": "Code decided",
+  "about.who.code.wave": "That this is a wave",
+  "about.who.code.height": "Its height and its rank",
+  "about.who.code.test": "When the test was locked and when it is due",
+  "about.who.code.note": "Every echo on a topic page is a link we actually fetched.",
+  "about.own.name": "Run your own",
+  "about.own.note":
+    "Same code, two ways to run it. Pick your own sources, keywords, schedule and model.",
+  "about.own.link": "Open the repository",
+  "about.own.machine": "On your machine",
+  "about.own.machine.text":
+    "No cloud account. One command starts it and you open it in your browser. Use a hosted model or one running locally.",
+  "about.own.machine.link": "See the setup notes in the README",
+  "about.own.cloud": "On Cloudflare",
+  "about.own.cloud.text":
+    "A public site with an admin area and a daily email. This is how the official instance will run; the deploy guide is planned.",
+  "about.own.cloud.link": "See the setup notes in the README",
+  "about.open.name": "Take the data",
+  "about.open.note":
+    "The feed works without the site today. The API and the data export are planned.",
+  "about.open.atom": "Atom feed",
+  "about.open.atom.text": "New waves as they form.",
+  "about.open.api": "JSON API",
+  "about.open.api.text": "Planned: the front page and every topic.",
+  "about.open.data": "Open data",
+  "about.open.data.text": "Planned: the full history in a public repository.",
+  "about.open.mail": "Daily email",
+  "about.open.mail.text": "One message with the new waves.",
   "footer.open": "Breaker Delta is open source.",
+  "confirm.home": "Go to the front page",
+  "confirm.done.title": "You are in.",
+  "confirm.done.today": "The first edition arrives today at {time}.",
+  "confirm.done.tomorrow": "The first edition arrives tomorrow at {time}.",
+  "confirm.done.lead":
+    "Breaker the gull will bring it to {address} every morning, with the waves that formed since the last one.",
+  "confirm.done.note":
+    "Every email has an unsubscribe link. Opening this confirmation link again changes nothing; you stay subscribed.",
+  "confirm.done.weekly": "Switch to weekly",
+  "confirm.done.art": "Breaker the gull, seen from the front",
+  "confirm.expired.title": "That link has expired.",
+  "confirm.expired.heading": "Confirmation links last 48 hours.",
+  "confirm.expired.lead":
+    "Nothing was subscribed, and we have not kept the address on any list. Ask for a new link and open it within 48 hours.",
+  "confirm.expired.note":
+    "The new link goes to {address}. To use another address, start again from the form at the bottom of any page.",
+  "confirm.expired.note.unknown":
+    "The new link goes to the address you gave. To use another address, start again from the form at the bottom of any page.",
+  "confirm.expired.again": "Send a new link",
+  "confirm.expired.art": "Breaker the gull, perched on a post",
+  "confirm.sent.title": "Sent.",
+  "confirm.sent.heading": "A new link is on its way.",
+  "confirm.sent.lead":
+    "It goes to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+  "confirm.sent.lead.unknown":
+    "It goes to the address you gave. Open it within 48 hours and the first edition arrives the next morning.",
+  "confirm.sent.note":
+    "Nothing yet? Look in the spam folder, or start again from the form at the bottom of any page.",
+  "confirm.sent.art": "Breaker the gull, flying with a letter",
+  "prefs.title": "Your editions.",
+  "prefs.changed.daily": "You now get the morning edition, every day.",
+  "prefs.changed.weekly": "You now get the weekly edition.",
+  "prefs.next.today": "The next one arrives today at {time}.",
+  "prefs.next.tomorrow": "The next one arrives tomorrow at {time}.",
+  "prefs.next.monday": "The next one arrives on Monday at {time}.",
+  "prefs.notice": "{changed} {next}",
+  "prefs.undo": "Undo",
+  "prefs.heading": "How often Breaker the gull visits",
+  "prefs.for": "For {address}. Changes apply from the next edition.",
+  "prefs.edition": "Edition",
+  "prefs.daily": "Every morning",
+  "prefs.daily.text": "Daily at {time}, with the waves that formed since the last one.",
+  "prefs.weekly": "Every Monday",
+  "prefs.weekly.text": "Weekly at {time}: the seven tallest waves and the verdicts that came due.",
+  "prefs.none": "Not at all",
+  "prefs.none.text":
+    "Unsubscribe. You can come back any time from the form at the bottom of any page.",
+  "prefs.language": "Language of the emails",
+  "prefs.save": "Save my choice",
+  "prefs.footnote":
+    "This page opens from a link in your email, so there is no password. Anyone with the link can change these settings, so do not forward it.",
+  "footer.privacy": "Privacy",
+  "footer.terms": "Terms",
+  "text.updated": "Last updated",
+  "privacy.name": "Privacy",
+  "privacy.title": "Privacy.",
+  "privacy.summary":
+    "We keep your email address if you subscribe, and almost nothing else. No ads, no accounts, no cookies.",
+  "privacy.keep.heading": "What we keep",
+  "privacy.keep.text": "Very little.",
+  "privacy.keep.email.lead": "Your email address",
+  "privacy.keep.email":
+    ", if you subscribe, with the edition you chose, its language, and when you subscribed and confirmed.",
+  "privacy.keep.theme.lead": "Your theme choice",
+  "privacy.keep.theme":
+    " (light or dark), if you pick one. It is stored in your browser, not on our servers.",
+  "privacy.keep.logs.lead": "Server logs",
+  "privacy.keep.logs":
+    ": the address a request came from, the page and the time. They keep the site running and help stop abuse.",
+  "privacy.not.heading": "What we do not do",
+  "privacy.not.ads": "No advertising and no trackers.",
+  "privacy.not.cookies": "No cookies.",
+  "privacy.not.sharing": "No selling, renting or sharing of email addresses.",
+  "privacy.not.accounts": "No accounts, so no password and no profile.",
+  "privacy.cookies.heading": "Cookies",
+  "privacy.cookies.text":
+    "The site sets no cookies and loads no visitor statistics. If that changes, this page will say so first.",
+  "privacy.time.heading": "How long we keep it",
+  "privacy.time.text":
+    "Your email address stays until you unsubscribe. After that it is deleted within 30 days. An address that was never confirmed is deleted after 48 hours. Server logs are deleted after 14 days.",
+  "privacy.choices.heading": "Your choices",
+  "privacy.choices.text":
+    "Every email has a link to unsubscribe. You can also ask us to delete what we hold about you, or to send you a copy: write to {email}.",
+  "privacy.others.heading": "Who else handles it",
+  "privacy.others.text":
+    "The site runs on Cloudflare, and emails are sent through an email delivery service. They handle the data above for us, and for no purpose of their own.",
+  "privacy.copies.heading": "Copies run by other people",
+  "privacy.copies.text":
+    "Breaker Delta is open source, and anyone can run their own copy. This page covers breakerdelta.com only; a copy at another address is run by someone else, under their own rules.",
+  "privacy.changes.heading": "Changes",
+  "privacy.changes.text":
+    "If this page changes in a way that matters, subscribers hear about it by email before it takes effect.",
+  "terms.name": "Terms",
+  "terms.title": "Terms.",
+  "terms.summary": "What Breaker Delta is, what it is not, and what you may do with it.",
+  "terms.what.heading": "What this is",
+  "terms.what.text":
+    "Breaker Delta reads public sources about once an hour and measures which stories several independent sources are carrying. It is a reading aid, not a news organisation.",
+  "terms.links.heading": "Headlines and links",
+  "terms.links.text":
+    "Headlines are shown as their sources published them and link back to the source; they belong to their publishers. Summaries on topic pages are written by a model and say so.",
+  "terms.accuracy.heading": "No promises about accuracy",
+  "terms.accuracy.text":
+    "Wave heights measure attention, not truth. Our 14-day calls can be wrong, and the track record shows how often. Do not rely on anything here for financial, medical, legal or safety decisions.",
+  "terms.data.heading": "Using the data",
+  "terms.data.text":
+    "The feed, the API and the open data are free to use with credit to Breaker Delta. Please keep automated requests to about one a minute from each address. The code is open source under the licence in its repository.",
+  "terms.corrections.heading": "Corrections",
+  "terms.corrections.text":
+    "If a summary is wrong, or you publish a source and want it handled differently, write to {email}. Corrections are shown on the topic page and in the list of changes.",
+  "terms.changes.heading": "Changes to these terms",
+  "terms.changes.text":
+    "The date at the top changes when these terms do. Using the site after that means you accept the new version.",
   "scaffold.name": "Scaffold",
   "scaffold.text": "2.0 scaffold. The site arrives in milestone M3.",
   "catalog.name": "Catalog",
@@ -691,6 +905,68 @@ export const en = {
     "Cloudflare Access signs editors in, and the desk lets in the addresses listed in DESK_EDITORS. Set DESK_SIGN_IN=access, DESK_ACCESS_TEAM and DESK_ACCESS_AUD.",
   "desk.ac4H":
     "Your sign-in proxy signs editors in and passes who they are in a header, and the desk lets in the names listed in DESK_EDITORS. Set DESK_SIGN_IN=proxy and DESK_PROXY_SECRET.",
+  "desk.settings": "Settings",
+  "desk.settings.intro":
+    "Every setting the pipeline reads. A saved change takes effect from the next run; a run already going keeps the values it started with.",
+  "desk.settings.list": 'Lists are written as JSON, for example ["en", "ja"].',
+  "desk.settings.save": "Save settings",
+  "desk.settings.saved": "Saved. The next run uses the new values.",
+  "desk.settings.unchanged": "Nothing changed, so nothing was saved.",
+  "desk.settings.invalid": "Nothing was saved. Fix the values marked below.",
+  "desk.settings.conflict":
+    "Nothing was saved: the settings changed while you were editing. These are the values now.",
+  "desk.settings.updated": "Last changed {time}.",
+  "desk.settings.defaults":
+    "Nothing stored yet: these are the defaults. The first run stores them.",
+  "desk.settings.history": "Change history",
+  "desk.settings.none": "No change since the defaults were stored.",
+  "desk.settings.small": "Must be at least {limit}.",
+  "desk.settings.big": "Must be at most {limit}.",
+  "desk.settings.type": "This is not the right kind of value.",
+  "desk.settings.json": "This is not valid JSON.",
+  "desk.settings.bad": "This value is not allowed.",
+  "desk.settings.unknown": "There is no such setting.",
+  "desk.verdicts.intro":
+    "Confirm or overrule each verdict the review proposed, and revise a confirmed one. Every ruling is kept as a new record; none is edited. A test stays under review on the site until it is confirmed.",
+  "desk.verdicts.waiting": "Waiting for the desk",
+  "desk.verdicts.noneWaiting": "No verdict is waiting for the desk.",
+  "desk.verdicts.done": "Confirmed",
+  "desk.verdicts.noneDone": "No verdict has been confirmed yet.",
+  "desk.verdicts.test": "The test:",
+  "desk.verdicts.due": "Due {time}",
+  "desk.verdicts.proposedBy": "Proposed by {writer}",
+  "desk.verdicts.code": "code (too little evidence)",
+  "desk.verdicts.ruledBy": "Ruled by {editor}, {time}",
+  "desk.verdicts.revisedBy": "Revised by {editor}, {time}",
+  "desk.verdicts.evidence": "Evidence the review found ({count})",
+  "desk.verdicts.noEvidence": "The review found no evidence.",
+  "desk.verdicts.outcome": "Outcome",
+  "desk.verdicts.lang": "Reason written in",
+  "desk.verdicts.reason": "Your reason",
+  "desk.verdicts.overruleNote": "To overrule, choose the outcome and write your reason.",
+  "desk.verdicts.reviseNote":
+    "A revision is a new record with your reason; the verdict above stays on the site, struck through.",
+  "desk.verdicts.confirm": "Confirm as proposed",
+  "desk.verdicts.overrule": "Overrule",
+  "desk.verdicts.revise": "Revise this verdict",
+  "desk.verdicts.confirmed": "Confirmed. The site shows it from now on.",
+  "desk.verdicts.ruled": "Saved as a new verdict. The site shows it from now on.",
+  "desk.verdicts.noReason": "Nothing was saved: overruling or revising needs a reason.",
+  "desk.verdicts.invalid": "Nothing was saved: choose an outcome and a language from the lists.",
+  "desk.verdicts.unknown": "Nothing was saved: that verdict is not there.",
+  "desk.verdicts.stale":
+    "Nothing was saved: this verdict was ruled on while the page was open. The list below is as it is now.",
+  "meta.front":
+    "Waves in the news: stories that many independent sources pick up at once, found and ranked by code on every run.",
+  "meta.edition": "The waves {site} ranked on the {label} run, {day}.",
+  "meta.topic": "{headline}. Sources: {sources}. Echoes: {echoes}.",
+  "meta.record": "Every prediction {site} registered when a wave formed, and whether it came true.",
+  "meta.search": "Search the waves and echoes {site} has collected.",
+  "meta.sources": "Every source {site} listens to, how it is grouped, and what it reported lately.",
+  "meta.source": "What {site} hears from {name}: its recent echoes and the waves it is part of.",
+  "meta.echoes": "Every echo {site} collected lately, each in its source's own words.",
+  "meta.changes":
+    "Each change to a wave on {site}: formed, rising, updated, corrected, withdrawn, judged, gone flat.",
 } as const;
 
 export type StringKey = keyof typeof en;

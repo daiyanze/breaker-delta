@@ -1,0 +1,89 @@
+/** @jsxImportSource preact */
+import { describe, expect, test } from "bun:test";
+import type { VNode } from "preact";
+import { Document, renderDocument } from "../../runtime/index.ts";
+import textPageStates from "./TextPage.states.tsx";
+import { TextPage } from "./TextPage.tsx";
+
+function body(node: VNode): string {
+  const html = renderDocument(
+    <Document lang="en" title="T">
+      {node}
+    </Document>,
+  );
+  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
+}
+
+const UPDATED = { label: "Last updated", date: "2026-12-05", text: "December 5, 2026" };
+
+describe("the text page (issue 150)", () => {
+  test("the header, the date line, then a band per section with its text", () => {
+    expect(
+      body(
+        <TextPage
+          title="Privacy <now>."
+          summary="Almost nothing."
+          updated={UPDATED}
+          sections={[
+            {
+              id: "keep",
+              heading: "What we keep",
+              body: [
+                "Very little.",
+                { list: ["One.", [{ text: "Two", strong: true }, ", in bold."]] },
+              ],
+            },
+            {
+              id: "ask",
+              heading: "Ask",
+              body: [["Write to ", { text: "a@b.example", href: "mailto:a@b.example" }, "."]],
+            },
+          ]}
+        />,
+      ),
+    ).toBe(
+      '<div class="TextPage"><div class="PageHero"><div class="PageHero-head">' +
+        '<h1 class="PageHero-title">Privacy &lt;now>.</h1>' +
+        '<p class="PageHero-text">Almost nothing.</p></div></div>' +
+        '<p class="TextPage-updated">Last updated <time datetime="2026-12-05">December 5, 2026</time></p>' +
+        '<div class="TextPage-sections">' +
+        '<section class="Band" aria-labelledby="band-keep"><div class="Band-rail">' +
+        '<h2 id="band-keep" class="Band-name">What we keep</h2></div>' +
+        '<div class="Band-body"><div class="TextPage-body">' +
+        '<p class="TextPage-text">Very little.</p>' +
+        '<ul class="TextPage-list"><li>One.</li><li><strong>Two</strong>, in bold.</li></ul>' +
+        "</div></div></section>" +
+        '<section class="Band" aria-labelledby="band-ask"><div class="Band-rail">' +
+        '<h2 id="band-ask" class="Band-name">Ask</h2></div>' +
+        '<div class="Band-body"><div class="TextPage-body">' +
+        '<p class="TextPage-text">Write to <a href="mailto:a@b.example">a@b.example</a>.</p>' +
+        "</div></div></section></div></div>",
+    );
+  });
+
+  test("in every state: one h1, a heading per section, a date, no island, form or script", () => {
+    expect(Object.keys(textPageStates.states)).toEqual(["default", "terms", "long", "zh", "ja"]);
+    for (const [state, props] of Object.entries(textPageStates.states)) {
+      const html = body(<TextPage {...props} />);
+      expect({ state, h1: html.match(/<h1\b/g)?.length }).toEqual({ state, h1: 1 });
+      expect({ state, h2: html.match(/<h2\b/g)?.length }).toEqual({
+        state,
+        h2: props.sections.length,
+      });
+      expect(html).toContain(`<time datetime="${props.updated.date}">`);
+      for (const tag of ["<bd-island", "<script", "<button", "<form", "<input"]) {
+        expect({ state, tag, found: html.includes(tag) }).toEqual({ state, tag, found: false });
+      }
+    }
+  });
+
+  test("text is at most the measure wide, and the first section sits under the heavy rule", async () => {
+    const css = await Bun.file(`${import.meta.dir}/TextPage.css`).text();
+    expect(css).toMatch(
+      /\.TextPage-text,\s*\.TextPage-list \{[^}]*max-width: var\(--text-page-measure\);/,
+    );
+    expect(css).toMatch(
+      /\.TextPage-sections > \.Band:first-child \{\s*border-top-width: var\(--rule-heavy\);/,
+    );
+  });
+});

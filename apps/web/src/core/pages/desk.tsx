@@ -10,7 +10,7 @@
 import type { Language } from "@bd/contracts";
 import type { DeskSignInMethod } from "@bd/ports";
 import { Band, DeskBar, DeskSetting, type DeskTab, DeskTabs } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { LANGUAGE_NAMES, type StringKey, translator } from "../strings/index.ts";
 import { siteHead } from "./head.tsx";
@@ -37,8 +37,8 @@ const METHODS = [
 function deskDocument(lang: Language, children: VNode): VNode {
   const t = translator(lang);
   return (
-    <Document lang={lang} title={t("desk.name")} head={siteHead()}>
-      <main class="page">
+    <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
+      <main class="page" id={MAIN_ID} tabIndex={-1}>
         <Band id="desk" name={t("desk.name")} note={t("desk.intro")}>
           {children}
         </Band>
@@ -78,16 +78,26 @@ export function deskPage(lang: Language, view: DeskView): VNode {
       ...(content === undefined ? {} : { content }),
     }) satisfies DeskTab;
   const signIn = (
-    <DeskSetting
-      id="desk-sign-in"
-      label={t("desk.acL")}
-      note={t("desk.acH")}
-      value={view.method}
-      options={METHODS.map((m) => ({ value: m.method, label: t(m.name), help: t(m.help) }))}
-    />
+    <>
+      <p>
+        <a href="/admin/settings">{t("desk.settings")}</a>
+      </p>
+      <DeskSetting
+        id="desk-sign-in"
+        label={t("desk.acL")}
+        note={t("desk.acH")}
+        value={view.method}
+        options={METHODS.map((m) => ({ value: m.method, label: t(m.name), help: t(m.help) }))}
+      />
+    </>
+  );
+  const verdicts = (
+    <p>
+      <a href="/admin/verdicts">{t("desk.verdicts")}</a>
+    </p>
   );
   return (
-    <Document lang={lang} title={t("desk.name")} head={siteHead()}>
+    <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
       <DeskBar
         name={WORDMARK}
         sub={t("desk.sub")}
@@ -107,13 +117,13 @@ export function deskPage(lang: Language, view: DeskView): VNode {
           : {})}
         back={{ href: "/", label: t("desk.back") }}
       />
-      <main class="page">
+      <main class="page" id={MAIN_ID} tabIndex={-1}>
         <DeskTabs
           label={t("desk.sub")}
           selected={view.tab ?? "settings"}
           tabs={[
             tab("settings", t("desk.t1"), t("desk.setT"), t("desk.setN"), signIn),
-            tab("verdicts", t("desk.verdicts"), t("desk.verdicts"), t("desk.rvN")),
+            tab("verdicts", t("desk.verdicts"), t("desk.verdicts"), t("desk.rvN"), verdicts),
             tab("topics", t("desk.t3"), t("desk.tpT"), t("desk.tpN")),
             tab("corrections", t("desk.t4"), t("desk.fxT"), t("desk.fxN")),
             tab("scans", t("desk.t5"), t("desk.rnT")),

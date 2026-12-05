@@ -28,6 +28,27 @@ function fakeActions(
     async signOut(editor) {
       calls.signOut.push(editor);
     },
+    async setSourceGroup() {
+      return { kind: "unknown" };
+    },
+    async settings() {
+      throw new Error("not asked in these tests");
+    },
+    async changeSettings() {
+      throw new Error("not asked in these tests");
+    },
+    mergeTopics: async () => ({ kind: "unknown" }),
+    splitTopic: async () => ({ kind: "unknown" }),
+    renameTopic: async () => ({ kind: "unknown" }),
+    reassignEcho: async () => ({ kind: "unknown" }),
+    withdrawSummary: async () => ({ kind: "unknown" }),
+    correctSummary: async () => ({ kind: "unknown" }),
+    async verdicts() {
+      throw new Error("not asked in these tests");
+    },
+    async ruleVerdict() {
+      throw new Error("not asked in these tests");
+    },
   };
   return { actions, calls };
 }
@@ -39,7 +60,7 @@ function site(
     throw new Error("no network");
   }) as unknown as typeof fetch,
 ) {
-  const s = createSite(() => null, null, { vars, actions, fetch: fetcher, now: () => NOW });
+  const s = createSite(() => null, { desk: { vars, actions, fetch: fetcher, now: () => NOW } });
   /** `path` is on `ORIGIN`, or a full URL. */
   return (path: string, init: RequestInit = {}, address: string | null = null) =>
     s.fetch(new Request(path.startsWith("http") ? path : `${ORIGIN}${path}`, init), { address });

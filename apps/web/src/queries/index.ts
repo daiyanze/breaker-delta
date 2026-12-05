@@ -6,11 +6,10 @@
  * Make one per request: the clock, the settings and the board are read once,
  * so every part of a page is as of the same run.
  */
-import type { ReadQueries } from "@bd/contracts";
-import type { Clock, Database } from "@bd/ports";
+import type { ReadQueries, Settings } from "@bd/contracts";
 import { shareCard } from "./cards.ts";
 import { changes } from "./changes.ts";
-import { queryContext, type SiteFacts } from "./context.ts";
+import { type QueryContext, type QueryDeps, queryContext } from "./context.ts";
 import { echoes } from "./echoes.ts";
 import { edition, editionList, siteMeta } from "./editions.ts";
 import { trackRecord } from "./record.ts";
@@ -18,14 +17,26 @@ import { search } from "./search.ts";
 import { source, sources } from "./sources.ts";
 import { topic } from "./topic.ts";
 
-export type { SiteFacts, SourceFacts } from "./context.ts";
+export type { QueryDeps, SourceFacts, SourceRow } from "./context.ts";
 
-export function createDatabaseReadQueries(deps: {
-  db: Database;
-  clock: Clock;
-  site: SiteFacts;
-}): ReadQueries {
+export function createDatabaseReadQueries(deps: QueryDeps): ReadQueries {
+  return createDatabaseLayer(deps).queries;
+}
+
+/**
+ * The query layer and the settings it reads, read once for both: the site's
+ * page cache (#70) keys a page by them, so a settings change is seen on the
+ * next request.
+ */
+export function createDatabaseLayer(deps: QueryDeps): {
+  queries: ReadQueries;
+  settings: () => Promise<Settings>;
+} {
   const ctx = queryContext(deps);
+  return { queries: readQueriesOver(ctx), settings: () => ctx.settings() };
+}
+
+function readQueriesOver(ctx: QueryContext): ReadQueries {
   return {
     siteMeta: () => siteMeta(ctx),
     edition: (opts) => edition(ctx, opts),

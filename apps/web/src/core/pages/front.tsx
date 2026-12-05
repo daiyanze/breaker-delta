@@ -38,13 +38,14 @@ import {
   Index,
   type IndexRowProps,
 } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { INDEX_PHONE_ROWS } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { classifiedsBand } from "./classifieds.tsx";
+import { sectionFailed } from "./failed.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
@@ -328,6 +329,24 @@ function quietBand(edition: Edition, meta: SiteMeta, t: Translate): VNode | null
   );
 }
 
+/**
+ * A section built from its own read; when that read fails, the section is
+ * replaced in its place by what is missing and what to do (#138), and the
+ * rest of the page renders.
+ */
+async function section(
+  name: "newsstand" | "classifieds" | "verdicts",
+  t: Translate,
+  build: () => Promise<VNode | null>,
+): Promise<VNode | null> {
+  try {
+    return await build();
+  } catch (error) {
+    console.error(`the front page's ${name} did not load`, error);
+    return sectionFailed(name, t);
+  }
+}
+
 /** The front page of the run in the path, or of the latest one. */
 export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const { slot } = ctx.params;
@@ -335,24 +354,40 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   if (slot !== undefined && edition === null) return new Response("not found", { status: 404 });
   const meta = await ctx.queries.siteMeta();
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
+  const day = edition === null ? "" : editionDay(edition.startsAt, meta.timeZone, t);
+  const title =
+    slot === undefined || edition === null
+      ? meta.siteName
+      : `${t("newsstand.page", { label: edition.label, day })} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description:
+      slot === undefined || edition === null
+        ? t("meta.front")
+        : t("meta.edition", { site: meta.siteName, label: edition.label, day }),
+    ...(slot === undefined ? {} : { node: { "@type": "CollectionPage" } }),
+  });
   const verdicts =
     edition === null
       ? null
-      : await verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord());
+      : await section("verdicts", t, () =>
+          verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord()),
+        );
   const classifieds =
     edition === null
       ? null
-      : await classifiedsBand(
-          edition,
-          meta,
-          ctx.lang,
-          t,
-          {
-            echoes: () => ctx.queries.echoes({ limit: 1 }),
-            sources: () => ctx.queries.sources(),
-          },
-          fixtureNote(t),
+      : await section("classifieds", t, () =>
+          classifiedsBand(
+            edition,
+            meta,
+            ctx.lang,
+            t,
+            {
+              echoes: () => ctx.queries.echoes({ limit: 1 }),
+              sources: () => ctx.queries.sources(),
+            },
+            ctx.fixtures ? fixtureNote(t) : null,
+          ),
         );
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
   const tiers = (e: Edition): Tiers => ({
@@ -365,17 +400,12 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const stand =
     edition === null
       ? null
-      : await newsstand(edition, meta, ctx.lang, t, ctx.queries, {
-          path: slot === undefined ? "/" : editionPath(slot),
-          day: ctx.url.searchParams.get("day"),
-        });
-  const title =
-    slot === undefined || edition === null
-      ? meta.siteName
-      : `${t("newsstand.page", {
-          label: edition.label,
-          day: editionDay(edition.startsAt, meta.timeZone, t),
-        })} · ${meta.siteName}`;
+      : await section("newsstand", t, () =>
+          newsstand(edition, meta, ctx.lang, t, ctx.queries, {
+            path: slot === undefined ? "/" : editionPath(slot),
+            day: ctx.url.searchParams.get("day"),
+          }),
+        );
   const tide =
     edition === null
       ? null
@@ -411,7 +441,13 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     );
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head}>
+      <Document
+        lang={ctx.lang}
+        skip={t("skip.main")}
+        title={title}
+        head={languages.head}
+        data={languages.data}
+      >
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
@@ -420,7 +456,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           heading: true,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
           {stand}
           {bands}
         </main>

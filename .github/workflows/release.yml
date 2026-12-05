@@ -1,0 +1,78 @@
+name: release
+
+# Publishes local mode's single-file executable (ADR 0018, #89) so a user
+# starts Breaker Delta with one command and no clone: download the file for
+# their OS from the GitHub release, unpack it and run `./breaker-delta`.
+# Runs only when the owner pushes a version tag (`v*`); nothing else
+# publishes. Each OS builds and smoke-tests its own file first, the same
+# build `spike-local.yml` proves on every pull request.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Build the executable
+        run: bun run build:local
+      # Builds the same way again, starts the file from an empty folder on
+      # fixtures with the fake model, and fetches the site.
+      - name: Smoke-test the executable
+        run: bun scripts/exe-smoke.ts /health /
+      # A tarball keeps the executable bit, so a download runs without chmod.
+      - name: Pack the executable
+        id: pack
+        shell: bash
+        run: |
+          ext=""
+          if [ "$RUNNER_OS" = Windows ]; then ext=.exe; fi
+          name="breaker-delta-$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')-$(echo "$RUNNER_ARCH" | tr '[:upper:]' '[:lower:]').tar.gz"
+          tar -czf "$name" -C dist "breaker-delta$ext"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ runner.os }}-${{ runner.arch }}
+          path: ${{ steps.pack.outputs.name }}
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: files
+      - name: Publish to the GitHub release for this tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l files
+          gh release create "$TAG" files/*.tar.gz \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" \
+            --notes "Download the file for your OS, unpack it and run ./breaker-delta (breaker-delta.exe on Windows). Data is kept in your user data folder; set BD_DATA_DIR to move it. The macOS file is not signed: if macOS refuses to open it after a browser download, run xattr -d com.apple.quarantine ./breaker-delta once."

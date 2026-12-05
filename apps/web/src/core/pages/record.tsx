@@ -12,7 +12,7 @@
  */
 import type { Edition, Language, SiteMeta, TrackRecord } from "@bd/contracts";
 import { RecordHero, type RecordHeroProps, VerdictSteps, WaveField } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -153,13 +153,19 @@ export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }
   const edition = await ctx.queries.edition();
   const record = await ctx.queries.trackRecord();
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
+  const title = `${t("nav.record")} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description: t("meta.record", { site: meta.siteName }),
+  });
   return {
     document: (
       <Document
         lang={ctx.lang}
-        title={`${t("nav.record")} · ${meta.siteName}`}
+        skip={t("skip.main")}
+        title={title}
         head={languages.head}
+        data={languages.data}
       >
         {pageMasthead({
           lang: ctx.lang,
@@ -168,7 +174,9 @@ export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">{overview(record, edition, meta, ctx.lang, t)}</main>
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
+          {overview(record, edition, meta, ctx.lang, t)}
+        </main>
         {siteFooter(ctx, meta)}
       </Document>
     ),

@@ -39,9 +39,13 @@ under no rule and fails `check-deps`.
   reads a file of that name.
 - `Document` is the whole page: `<html lang>`, the constant theme script
   (`THEME_SCRIPT`: applies the theme stored under `THEME_KEY` before first
-  paint, the one `dangerouslySetInnerHTML`), the font preloads, the
+  paint), the font preloads, the
   stylesheet at `CLIENT.css`, the loader at `CLIENT.loader` as a module,
-  the page's own `head`, then its children. `renderDocument` turns it into
+  the page's own `head`, its structured data `data` as JSON-LD, then its
+  children. The theme script and the JSON-LD are the two uses of
+  `dangerouslySetInnerHTML` (ADR 0020, section 2, amended for #71): the
+  JSON-LD's text is written only by `jsonLd`, which escapes `<`, `>`, `&`,
+  U+2028 and U+2029, so page data cannot close the script. `renderDocument` turns it into
   HTML with its doctype. It is the only place HTML text is made, so
   escaping is the renderer's: a page passes plain strings.
 - Islands (ADR 0020, section 2): a component that runs in the browser

@@ -5,6 +5,7 @@ import {
   CLIENT,
   cjkFontsHref,
   Document,
+  jsonLd,
   renderDocument,
   THEME_KEY,
   THEME_SCRIPT,
@@ -108,5 +109,45 @@ describe("Document and renderDocument", () => {
     expect(run(null)).toBeUndefined();
     expect(run('"><script>')).toBeUndefined();
     expect(run("dark", true)).toBeUndefined();
+  });
+
+  test("structured data is JSON-LD in the head, after the page's own head (#71)", () => {
+    const data = { "@context": "https://schema.org", "@type": "WebSite", name: "Site & “name”" };
+    const html = renderDocument(
+      <Document lang="en" title="T" head={<meta name="robots" content="noindex" />} data={data}>
+        {null}
+      </Document>,
+    );
+    const head = html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
+    const found = /<script type="application\/ld\+json">([^<]*)<\/script>/.exec(head);
+    expect(JSON.parse(found?.[1] ?? "")).toEqual(data);
+    expect(head.indexOf('name="robots"')).toBeLessThan(head.indexOf("ld+json"));
+  });
+
+  test("without structured data there is no JSON-LD", () => {
+    const html = renderDocument(
+      <Document lang="en" title="T">
+        {null}
+      </Document>,
+    );
+    expect(html).not.toContain("ld+json");
+  });
+
+  test("page data cannot close the JSON-LD script or start markup in it (#71)", () => {
+    const evil = "</script><script>alert(1)</script><!-- & \u2028\u2029 </SCRIPT >";
+    const data = { "@type": "Article", headline: evil, list: [evil, { deep: evil }] };
+    const text = jsonLd(data);
+    expect(text).not.toMatch(/[<>&\u2028\u2029]/);
+    expect(JSON.parse(text)).toEqual(data);
+    const html = renderDocument(
+      <Document lang="en" title="T" data={data}>
+        <p>body</p>
+      </Document>,
+    );
+    // The theme script, the loader and the JSON-LD: nothing the data added.
+    expect(html.match(/<script/gi)).toHaveLength(3);
+    expect(html.match(/<\/script/gi)).toHaveLength(3);
+    expect(html).not.toContain("alert(1)</script>");
+    expect(html).toContain("<body><p>body</p></body>");
   });
 });

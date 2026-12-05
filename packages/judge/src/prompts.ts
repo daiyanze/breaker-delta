@@ -13,7 +13,7 @@
  * version.
  */
 import { ASSIGN_PROMPT } from "./assign-prompt.ts";
-import type { AssignInput, SummarizeInput } from "./driver.ts";
+import type { AssignInput, SummarizeInput, VerdictInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import { SUMMARIZE_PROMPT } from "./summarize-prompt.ts";
 
@@ -26,6 +26,11 @@ export interface Prompt<I> {
 export interface Prompts {
   assign?: Prompt<AssignInput>;
   summarize?: Prompt<SummarizeInput>;
+  /**
+   * The review's verdict (#79). None ships yet: with real chains the review
+   * step is skipped until one does (with its eval cases); the fake answers.
+   */
+  verdict?: Prompt<VerdictInput>;
 }
 
 /** The prompts that ship. */

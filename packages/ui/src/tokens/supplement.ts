@@ -535,6 +535,16 @@ export const EMPTY_STATE = {
 } as const;
 
 /**
+ * The not-found page's lifebuoy (#138), as board 21 (`NotFound2`) draws it:
+ * `flex: 0 1 360px` with `max-width: 360px`, beside the text on desktop and
+ * under it on phones. No token's usage names this role. `tokens.test.ts`
+ * checks that the board still says so.
+ */
+export const NOT_FOUND = {
+  art: "360px",
+} as const;
+
+/**
  * Below this width a band is one column: the rail becomes a heading above
  * the content. The design system names no breakpoint; this is the agent's
  * choice (#106): the narrowest width where the rail at its full `rail` width,
@@ -960,6 +970,19 @@ export const SUBSCRIBE = {
 } as const;
 
 /**
+ * The text page (#150), from boards 41 (`Privacy2.dc.html`), 42
+ * (`Privacy2Mobile.dc.html`) and 43 (`Terms2.dc.html`); no token's usage
+ * names these. `measure` is the longest a line of body text may be
+ * (`max-width: 36em`, which the issue also states); `indent` the list's
+ * inset (`padding-left: 1.2em`). Taken as drawn (agent's choice, #150).
+ * `tokens.test.ts` checks that the boards still say so.
+ */
+export const TEXT_PAGE = {
+  measure: "36em",
+  indent: "1.2em",
+} as const;
+
+/**
  * The page a link in an email lands on (#145), from boards 30
  * (`Unsub2.dc.html`) and 31 (`Unsub2Mobile.dc.html`); no token's usage
  * names these. `art` and `artPhone` are the width of the mascot in the
@@ -967,13 +990,47 @@ export const SUBSCRIBE = {
  * paragraph (`font-size: 19px`) and `measure` the paragraphs' longest line
  * (`max-width: 34em`). Taken as drawn (agent's choice, #145). The title is
  * the page header's (`PAGE_HERO`), which the boards draw at the same sizes.
+ * `artUpright` and `artUprightPhone` are the width of an upright gull,
+ * Breaker seen from the front or on his post, which boards 36 to 38
+ * (`Confirmed2.dc.html`, `Confirmed2Mobile.dc.html`, `Expired2.dc.html`,
+ * #148) draw narrower than the flying one (`width: 150px`, `width: 90px`).
  * `tokens.test.ts` checks the boards.
  */
 export const MAIL_ANSWER = {
   art: "200px",
   artPhone: "110px",
+  artUpright: "150px",
+  artUprightPhone: "90px",
   lead: "19px",
   measure: "34em",
+} as const;
+
+/**
+ * The subscription preferences page (#149), from boards 39
+ * (`Prefs2.dc.html`) and 40 (`Prefs2Mobile.dc.html`); no token's usage
+ * names these roles. Taken as drawn (agent's choice, #149):
+ * - `art`, `artPhone`: Breaker standing in the rail (`width: 150px`,
+ *   `width: 90px`).
+ * - `measure`: the column's widest (`max-width: 640px`).
+ * - `noticeWeight`: the yellow notice's text (`font-weight: 600`).
+ * - `optionTitle`: each option's name (`<strong style="font-size: 19px">`).
+ * - `chosenRule`: the chosen option's frame (`border: 3px solid`).
+ * - `radio`, `radioNudge`: the radio's size and how far it sits below the
+ *   option's top, level with the name's first line (`width: 22px; height:
+ *   22px; margin: 3px 0 0`).
+ * - `languageWidth`: the language list's widest (`max-width: 280px`).
+ * `tokens.test.ts` checks the boards.
+ */
+export const SUBSCRIPTION_PREFS = {
+  art: "150px",
+  artPhone: "90px",
+  measure: "640px",
+  noticeWeight: "600",
+  optionTitle: "19px",
+  chosenRule: "3px",
+  radio: "22px",
+  radioNudge: "3px",
+  languageWidth: "280px",
 } as const;
 
 /**
@@ -1225,4 +1282,30 @@ export const DESK = {
   subSize: "22px",
   measure: "980px",
   controlWeight: "500",
+} as const;
+
+/**
+ * The about page (#132), boards 09 (`About2.dc.html`) and 10
+ * (`About2Mobile.dc.html`): no token's usage names these roles, and the
+ * boards agree on them (agent's choice to take them as drawn).
+ * `tokens.test.ts` checks that the boards still say so.
+ *
+ * - `panelBorder`: the frame round each comic drawing, `.panel
+ *   svg{border:2px solid var(--ink)…}`.
+ * - `partName`, `partNamePhone`: the column of a wave height part's name,
+ *   `flex: 0 0 190px` on board 09 and `flex: 0 0 130px` on board 10.
+ * - `chart`: the decay chart's widest, `max-width: 520px`.
+ * - `swatch`, `swatchBorder`: the square beside "Origin." and "Pickup.",
+ *   `width: 22px; height: 22px; border: 1.5px solid var(--ink)`.
+ * - `dataColumn`: the narrowest column of "Take the data",
+ *   `minmax(220px, 1fr)`.
+ */
+export const ABOUT = {
+  panelBorder: "2px",
+  partName: "190px",
+  partNamePhone: "130px",
+  chart: "520px",
+  swatch: "22px",
+  swatchBorder: "1.5px",
+  dataColumn: "220px",
 } as const;

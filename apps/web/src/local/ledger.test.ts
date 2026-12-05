@@ -61,7 +61,7 @@ describe("the ledger, issue 131", () => {
       ["due", "Due Nov 11"],
       ["under_review", "Under review"],
       ["hit", "Hit"],
-      ["partial", "Partial"],
+      ["partial", "Partial, revised"],
       ["miss", "Miss"],
       ["undetermined", "Undecided"],
     ]);
@@ -96,7 +96,7 @@ describe("the ledger, issue 131", () => {
 
   test("a revised verdict keeps the earlier one struck through (ADR 0013)", async () => {
     const revised = rows(band(await page(createFixtureReadQueries("busy")), "ledger"))[2] ?? "";
-    expect(revised).toContain('data-kind="partial">Partial<');
+    expect(revised).toContain('data-kind="partial">Partial, revised<');
     expect(revised).toContain(
       'Earlier verdict: <s>Undecided. <span lang="en">The reports we found did not mention other vendors either way.</span></s>',
     );
@@ -223,7 +223,7 @@ test("a row the contract has no mark for shows its confirmed verdict, else its d
   expect(stamps(html).slice(0, 3)).toEqual([
     ["partial", "Partial"],
     ["miss", "Miss"],
-    ["partial", "Partial"],
+    ["partial", "Partial, revised"],
   ]);
   expect(stamps(html)).toContainEqual(["due", "Due Nov 19"]);
 });

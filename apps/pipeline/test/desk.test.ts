@@ -120,3 +120,71 @@ describe("desk actions (#74)", () => {
     });
   });
 });
+
+describe("source group switches (#76)", () => {
+  function withGroup() {
+    const { sqlite, db } = migratedDatabase();
+    sqlite.run(
+      "INSERT INTO source_groups (id, name, layer, enabled, min_interval_minutes) VALUES ('devto', 'DEV', 2, 1, 0)",
+    );
+    const desk = createDeskActions(db, { now: () => NOW });
+    const group = () =>
+      sqlite.query("SELECT enabled, min_interval_minutes AS m FROM source_groups").get();
+    const audit = () =>
+      sqlite.query("SELECT editor, method, action, detail, at FROM desk_audit").all();
+    return { desk, group, audit };
+  }
+  const who: DeskEditor = { id: "a@example.org", method: "access" };
+
+  test("switches a group off and sets its interval, audited in the same call", async () => {
+    const { desk, group, audit } = withGroup();
+    expect(await desk.setSourceGroup(who, { groupId: "devto", enabled: false })).toEqual({
+      kind: "ok",
+      enabled: false,
+      minIntervalMinutes: 0,
+    });
+    expect(await desk.setSourceGroup(who, { groupId: "devto", minIntervalMinutes: 180 })).toEqual({
+      kind: "ok",
+      enabled: false,
+      minIntervalMinutes: 180,
+    });
+    expect(group()).toEqual({ enabled: 0, m: 180 });
+    expect(audit()).toEqual([
+      {
+        editor: "a@example.org",
+        method: "access",
+        action: "source_group",
+        detail: '{"groupId":"devto","enabled":false}',
+        at: NOW,
+      },
+      {
+        editor: "a@example.org",
+        method: "access",
+        action: "source_group",
+        detail: '{"groupId":"devto","minIntervalMinutes":180}',
+        at: NOW,
+      },
+    ]);
+  });
+
+  test("an unknown group writes nothing, neither a row nor an audit record", async () => {
+    const { desk, group, audit } = withGroup();
+    expect(await desk.setSourceGroup(who, { groupId: "nope", enabled: false })).toEqual({
+      kind: "unknown",
+    });
+    expect(group()).toEqual({ enabled: 1, m: 0 });
+    expect(audit()).toEqual([]);
+  });
+
+  test("an empty change or a bad interval is refused and writes nothing", async () => {
+    const { desk, group, audit } = withGroup();
+    for (const minIntervalMinutes of [-1, 1.5, Number.NaN]) {
+      expect(await desk.setSourceGroup(who, { groupId: "devto", minIntervalMinutes })).toEqual({
+        kind: "invalid",
+      });
+    }
+    expect(await desk.setSourceGroup(who, { groupId: "devto" })).toEqual({ kind: "invalid" });
+    expect(group()).toEqual({ enabled: 1, m: 0 });
+    expect(audit()).toEqual([]);
+  });
+});

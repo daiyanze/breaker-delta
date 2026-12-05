@@ -109,7 +109,9 @@ async function every(interval: number, count: number, last: string): Promise<Rea
 describe("the newsstand is the first thing on the front page", () => {
   test("it opens the page's content, with the latest edition on its sign", async () => {
     const page = await html(busy);
-    expect(page).toContain('<main class="page"><section class="Newsstand" aria-label="Newsstand">');
+    expect(page).toContain(
+      '<main class="page" id="main" tabindex="-1"><section class="Newsstand" aria-label="Newsstand">',
+    );
     expect(stand(page).sign).toBe("The 14:00 edition");
   });
 

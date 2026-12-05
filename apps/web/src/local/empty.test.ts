@@ -16,7 +16,10 @@ const home = (lang: Language) => (lang === "en" ? "/" : `/${lang}/`);
 
 /** The page's `<main>`. */
 const main = (html: string) =>
-  html.slice(html.indexOf('<main class="page">'), html.indexOf("</main>") + 7);
+  html.slice(
+    html.indexOf('<main class="page" id="main" tabindex="-1">'),
+    html.indexOf("</main>") + 7,
+  );
 
 /** The date strip's tag and line. */
 const strip = (html: string) =>
@@ -64,7 +67,7 @@ describe("before the first scan (boards 17 and 18)", () => {
   test("the page says what is missing, when the first scan runs and what to do now", async () => {
     const html = main(await page(fresh()));
     expect(html.slice(0, html.indexOf("<path"))).toBe(
-      '<main class="page"><section class="EmptyState"><div class="EmptyState-body">' +
+      '<main class="page" id="main" tabindex="-1"><section class="EmptyState"><div class="EmptyState-body">' +
         '<h2 class="EmptyState-title">No waves yet.</h2>' +
         '<p class="EmptyState-text">A story becomes a wave when a second independent source picks it up. The first scan runs at 15:00.</p>' +
         '<a class="Button" href="/sources">Check the sources</a></div>' +
@@ -230,7 +233,7 @@ describe("a site stopped longer than it keeps editions (issue 330)", () => {
     }
     const html = await page(stopped());
     expect(main(html)).toBe(
-      '<main class="page"><section class="EmptyState"><div class="EmptyState-body"><h2 class="EmptyState-title">No recent edition.</h2>' +
+      '<main class="page" id="main" tabindex="-1"><section class="EmptyState"><div class="EmptyState-body"><h2 class="EmptyState-title">No recent edition.</h2>' +
         '<p class="EmptyState-text">The last scan ran on Nov 12 at 14:02, and nothing newer has come in since, so there is no edition to show.</p>' +
         '<a class="Button" href="/record">Open the track record</a></div></section></main>',
     );

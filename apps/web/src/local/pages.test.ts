@@ -5,14 +5,23 @@ import { echoStackLayers } from "@bd/ui/patterns";
 import { localClock } from "../core/pages/tide.tsx";
 import { createSite } from "../core/site.ts";
 
+/** Every page opens its body with the skip link to `<main id="main">` (#377). */
+const SKIP_LINK = /^<a class="skip-link" href="#main">[^<]+<\/a>/;
+
 // The site core cannot import fixtures (check-deps), so the pages it renders
 // from fixture data are checked here. The pages are Preact (#271): the
 // renderer writes no line breaks and escapes `<`, `&` and, in attributes, `"`.
 
-/** The front page the site serves from `q`, as HTML; `/` is English, the default. */
+/**
+ * The front page the site serves from `q`, as HTML; `/` is English, the
+ * default. The layer is the fixtures', so the site is told so, as
+ * `select.ts` tells it (ADR 0021).
+ */
 async function front(q: ReadQueries | null, lang?: string): Promise<string> {
   const path = lang === undefined || lang === "en" ? "/" : `/${lang}/`;
-  return (await createSite(() => q).fetch(new Request(`http://x${path}`))).text();
+  return (
+    await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${path}`))
+  ).text();
 }
 
 /** The page after its `<head>`, which holds the document's own two scripts (#272). */
@@ -29,12 +38,13 @@ describe("every page uses the band", () => {
     for (const [name, html] of Object.entries(await pages())) {
       const body = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
       const outside = body
+        .replace(SKIP_LINK, "")
         .replace(
           /^<header class="page">(?:<div class="DateStrip">[\s\S]*?<\/a><\/span><\/div><\/div>)?<div class="Masthead">[\s\S]*?<\/header>/,
           "",
         )
         .replace(
-          /^<main class="page">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -157,9 +167,10 @@ describe("the date strip", () => {
 // #110: every public page opens with the same masthead, in its own language.
 describe("every page has the masthead", () => {
   const masthead = (html: string) => {
-    // In the page's header, after the date strip where the page has one (#109).
+    // In the page's header, after the skip link (#377) and the date strip where the page has one (#109).
     const at = html.indexOf('<div class="Masthead">');
-    return html.startsWith('<header class="page">', html.indexOf("<body>") + 6) && at !== -1
+    const body = html.slice(html.indexOf("<body>") + 6).replace(SKIP_LINK, "");
+    return body.startsWith('<header class="page">') && at !== -1
       ? html.slice(at, html.indexOf("</header>", at))
       : "";
   };
@@ -299,7 +310,7 @@ describe("were we right?, issue 123", () => {
     );
     expect(html.match(/data-kind="due" data-loud>Due Nov 26</g)).toHaveLength(due.length);
     expect(html).toContain('<span class="Stamp" data-kind="hit">Hit</span>');
-    expect(html).toContain('<span class="Stamp" data-kind="partial">Partial</span>');
+    expect(html).toContain('<span class="Stamp" data-kind="partial">Partial, revised</span>');
     expect(html).toContain("Day 7 of 14");
     expect(html).toContain("Confirmed Nov 19");
     // The busy set's partial verdict was revised.

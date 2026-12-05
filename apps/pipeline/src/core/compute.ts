@@ -33,6 +33,8 @@
  * Re-running the step for a slot, with the same settings, writes the same
  * rows and returns the same output. The output holds counts and topic ids only.
  */
+
+import type { Settings } from "@bd/contracts";
 import {
   countIndependentSources,
   type EchoLike,
@@ -138,11 +140,16 @@ async function windowEchoes(db: Db, slot: string, since: number) {
     .where(sql`${echoes.firstSlot} <= ${slot} AND ${echoes.firstSeenAt} >= ${since}`);
 }
 
-export function computeStep(): Step {
+/**
+ * `settings`: the settings to compute with instead of the current ones. A
+ * desk correction's recount passes those the slot was computed with (#77),
+ * so a change saved since still takes effect from the next run only.
+ */
+export function computeStep(opts: { settings?: Settings } = {}): Step {
   return {
     name: "compute",
     async run(ctx): Promise<ComputeOutput> {
-      const { settings } = await readSettings(ctx.db, ctx.now());
+      const settings = opts.settings ?? (await readSettings(ctx.db, ctx.now())).settings;
       const nowMs = slotStart(ctx.slot);
       const since = nowMs - settings.calmAfterDays * DAY_MS;
       const live = await liveTopics(ctx.db, ctx.slot, since);
