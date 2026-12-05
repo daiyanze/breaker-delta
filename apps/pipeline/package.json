@@ -13,6 +13,7 @@
     "@bd/core": "workspace:*",
     "@bd/db": "workspace:*",
     "@bd/judge": "workspace:*",
+    "@bd/mail": "workspace:*",
     "@bd/ports": "workspace:*",
     "@bd/ui": "workspace:*",
     "@resvg/resvg-wasm": "2.6.2",

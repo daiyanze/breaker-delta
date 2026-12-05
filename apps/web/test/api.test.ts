@@ -25,7 +25,7 @@ const limitedTo = (q: ReadQueries, limit: number): ReadQueries => ({
 function siteOver(q: ReadQueries | null, limit?: number) {
   let now = 0;
   const layer = q === null || limit === undefined ? q : limitedTo(q, limit);
-  const site = createSite(() => layer, null, { limiter: createRateLimiter(() => now) });
+  const site = createSite(() => layer, { api: { limiter: createRateLimiter(() => now) } });
   return {
     get: (path: string, init?: RequestInit) => site.fetch(new Request(BASE + path, init)),
     advance: (ms: number) => {
