@@ -1,7 +1,7 @@
 # Evidence: wire-site
 
-**blocked: see BLOCKED.md** · 8 of 11 checks pass · head c1e0aab8+changes · plan 51f2ed3 · lock 24f3941b455e
-2026-12-05T09:25:37.838Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**blocked: see BLOCKED.md** · 8 of 11 checks pass · head 58d7d1d6 · plan 51f2ed3 · lock 24f3941b455e
+2026-12-05T09:32:06.110Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -123,7 +123,7 @@ FAIL: acceptance behaviour "cannot be read"
 Now (1):
 ```
 at <anonymous> (/Users/daiyanze/Documents/work/bd-wt-327/acceptance/wire-site/wire-site.behaviour.ts:409:54)
-(fail) cannot be read > a directory named content.db: a plain 500 for pages, one log line, the rest as usual [3.28ms]
+(fail) cannot be read > a directory named content.db: a plain 500 for pages, one log line, the rest as usual [4.26ms]
 464 |     };
 465 |     const logs = captureLogs();
 466 |     try {
@@ -135,12 +135,12 @@ error: expect(received).rejects.toBe(expected)
 Expected promise that rejects
 Received promise that resolved: Promise { <resolved> }
       at <anonymous> (/Users/daiyanze/Documents/work/bd-wt-327/acceptance/wire-site/wire-site.behaviour.ts:469:36)
-(fail) cannot be read > a route's own TypeError over a readable database is thrown on, with no such log line [6.73ms]
+(fail) cannot be read > a route's own TypeError over a readable database is thrown on, with no such log line [8.35ms]
  1 pass
  6 filtered out
  5 fail
  22 expect() calls
-Ran 6 tests across 1 file. [206.00ms]
+Ran 6 tests across 1 file. [218.00ms]
 FAIL: acceptance behaviour "cannot be read"
 ```
 
@@ -183,7 +183,7 @@ FAIL: acceptance behaviour "cannot be read, as amended"
 Now (1):
 ```
 bun test v1.4.2 (50a8a8387)
-../../../../../private/var/folders/h8/8vx5x81j5nsbvqvhqbkp104w0000gn/T/wire-site-9-lYlNAB/amended-cannot-be-read.test.ts:
+../../../../../private/var/folders/h8/8vx5x81j5nsbvqvhqbkp104w0000gn/T/wire-site-9-rue2pO/amended-cannot-be-read.test.ts:
 223 |     };
 224 |     const logs = captureLogs();
 225 |     try {
@@ -194,12 +194,12 @@ bun test v1.4.2 (50a8a8387)
 error: expect(received).rejects.toBe(expected)
 Expected promise that rejects
 Received promise that resolved: Promise { <resolved> }
-      at <anonymous> (/private/var/folders/h8/8vx5x81j5nsbvqvhqbkp104w0000gn/T/wire-site-9-lYlNAB/amended-cannot-be-read.test.ts:228:36)
-(fail) cannot be read, as amended > a route's own TypeError over a readable database is thrown on, with no such log line [6.39ms]
+      at <anonymous> (/private/var/folders/h8/8vx5x81j5nsbvqvhqbkp104w0000gn/T/wire-site-9-rue2pO/amended-cannot-be-read.test.ts:228:36)
+(fail) cannot be read, as amended > a route's own TypeError over a readable database is thrown on, with no such log line [5.15ms]
  5 pass
  1 fail
  60 expect() calls
-Ran 6 tests across 1 file. [396.00ms]
+Ran 6 tests across 1 file. [263.00ms]
 FAIL: acceptance behaviour "cannot be read, as amended"
 ```
 
