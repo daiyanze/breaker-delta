@@ -2,6 +2,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { d1Database } from "@bd/db/d1";
 import type { PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
+import { createPageCache } from "../core/cache.ts";
 import { purgeCaches } from "../core/purge.ts";
 import { handle, type SiteVars } from "../select.ts";
 
@@ -21,13 +22,19 @@ export interface Env extends SiteVars {
 }
 
 /**
+ * The page cache (#70), one per isolate. A purge empties the isolate it
+ * lands in; in any other, a page is served for `siteCacheSeconds` at most.
+ */
+const cache = createPageCache();
+
+/**
  * The `SiteCache` port for bd-pipeline's publish step (#35). A named
  * entrypoint, not a route: only a Worker with a service binding to it
  * (`entrypoint: "SiteCacheEntrypoint"`) can call it; the public URL cannot.
  */
 export class SiteCacheEntrypoint extends WorkerEntrypoint<Env> implements SiteCache {
   purge(request: PurgeRequest): Promise<PurgeResult> {
-    return purgeCaches(request);
+    return purgeCaches(cache, request);
   }
 }
 
@@ -36,6 +43,6 @@ export default {
     const db = env.DB;
     const data =
       db === undefined ? undefined : { db: () => d1Database(db), clock: { now: Date.now } };
-    return handle(request, env, data, env.CARDS ?? null);
+    return handle(request, env, data, env.CARDS ?? null, cache);
   },
 } satisfies ExportedHandler<Env>;

@@ -167,6 +167,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       runIntervalMinutes: 60,
       reviewWindowDays: 14,
       tideMinWaves: 2,
+      siteCacheSeconds: 60,
       apiRateLimit: 60,
       summariesEnabled: true,
       mail: { enabled: false },
