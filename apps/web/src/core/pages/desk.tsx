@@ -36,6 +36,9 @@ export function deskPage(lang: Language, account: string, canSignOut: boolean): 
     lang,
     <>
       <p>{t("desk.signed", { account })}</p>
+      <p>
+        <a href="/admin/settings">{t("desk.settings")}</a>
+      </p>
       {canSignOut ? (
         <form method="post" action={DESK_SIGN_OUT_PATH}>
           <button type="submit">{t("desk.out")}</button>

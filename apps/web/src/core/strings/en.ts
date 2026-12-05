@@ -579,6 +579,28 @@ export const en = {
   "desk.unlisted": "{account} is not on the list of people who can open the desk.",
   "desk.ask": "Ask whoever runs this installation to add you.",
   "desk.closed": "The desk cannot be opened here: its sign-in is not set up.",
+  "desk.settings": "Settings",
+  "desk.settings.intro":
+    "Every setting the pipeline reads. A saved change takes effect from the next run; a run already going keeps the values it started with.",
+  "desk.settings.list": 'Lists are written as JSON, for example ["en", "ja"].',
+  "desk.settings.save": "Save settings",
+  "desk.settings.saved": "Saved. The next run uses the new values.",
+  "desk.settings.unchanged": "Nothing changed, so nothing was saved.",
+  "desk.settings.invalid": "Nothing was saved. Fix the values marked below.",
+  "desk.settings.conflict":
+    "Nothing was saved: the settings changed while you were editing. These are the values now.",
+  "desk.settings.away": "The settings cannot be read here: the desk has no pipeline to ask.",
+  "desk.settings.updated": "Last changed {time}.",
+  "desk.settings.defaults":
+    "Nothing stored yet: these are the defaults. The first run stores them.",
+  "desk.settings.history": "Change history",
+  "desk.settings.none": "No change since the defaults were stored.",
+  "desk.settings.small": "Must be at least {limit}.",
+  "desk.settings.big": "Must be at most {limit}.",
+  "desk.settings.type": "This is not the right kind of value.",
+  "desk.settings.json": "This is not valid JSON.",
+  "desk.settings.bad": "This value is not allowed.",
+  "desk.settings.unknown": "There is no such setting.",
 } as const;
 
 export type StringKey = keyof typeof en;

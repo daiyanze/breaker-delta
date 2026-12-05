@@ -567,4 +567,26 @@ export const ja: Table = {
   "desk.unlisted": "{account} はデスクを開けるメンバーに含まれていません。",
   "desk.ask": "この環境の管理者に、追加するよう依頼してください。",
   "desk.closed": "ここではデスクを開けません。ログイン方法が設定されていません。",
+  "desk.settings": "設定",
+  "desk.settings.intro":
+    "パイプラインが読むすべての設定です。保存した変更は次の実行から有効になります。実行中の回は開始時の値のまま進みます。",
+  "desk.settings.list": 'リストは JSON で書きます。例：["en", "ja"]',
+  "desk.settings.save": "設定を保存",
+  "desk.settings.saved": "保存しました。次の実行から新しい値を使います。",
+  "desk.settings.unchanged": "変更がないため、保存していません。",
+  "desk.settings.invalid": "保存していません。下に示した値を直してください。",
+  "desk.settings.conflict":
+    "保存していません。編集中に設定が変更されました。現在の値を表示しています。",
+  "desk.settings.away": "ここでは設定を読めません。デスクが問い合わせるパイプラインがありません。",
+  "desk.settings.updated": "最終変更：{time}",
+  "desk.settings.defaults":
+    "まだ保存されていません。表示しているのは既定値で、最初の実行で保存されます。",
+  "desk.settings.history": "変更履歴",
+  "desk.settings.none": "既定値の保存以降、変更はありません。",
+  "desk.settings.small": "{limit} 以上にしてください。",
+  "desk.settings.big": "{limit} 以下にしてください。",
+  "desk.settings.type": "値の種類が正しくありません。",
+  "desk.settings.json": "有効な JSON ではありません。",
+  "desk.settings.bad": "この値は使えません。",
+  "desk.settings.unknown": "その設定はありません。",
 };
