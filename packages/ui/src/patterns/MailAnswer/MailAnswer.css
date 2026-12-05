@@ -1,14 +1,16 @@
 /*
- * The page a link in an email lands on (#145, boards 30 and 31). The title
- * is the page header's (`--page-hero-title-*`, as the boards draw it), with
- * its spacing. Under it a band with a heavy rule: on phones one column, the
- * mascot above the text at its phone width; from the two-column breakpoint
- * (`TWO_COLUMNS_FROM`) the mascot in the rail and the text beside it, as a
- * `Band`'s rail and body. The heading is the section style (italic; in
- * Chinese and Japanese weight 500 instead, `--cjk-emphasis-weight`). The
- * mascot's widths, the first paragraph's size and the paragraphs' measure
- * are `MAIL_ANSWER` (`--mail-answer-*`) in `src/tokens/supplement.ts`. The
- * markup is `MailAnswer.tsx`.
+ * The page a link in an email lands on (#145, boards 30 and 31; #148,
+ * boards 36 to 38). The title is the page header's (`--page-hero-title-*`,
+ * as the boards draw it), with its spacing. Under it a band with a heavy
+ * rule: on phones one column, the mascot above the text at its phone
+ * width; from the two-column breakpoint (`TWO_COLUMNS_FROM`) the mascot in
+ * the rail and the text beside it, as a `Band`'s rail and body. The heading
+ * is the section style (italic; in Chinese and Japanese weight 500 instead,
+ * `--cjk-emphasis-weight`). The mascot's widths (narrower for the upright
+ * poses `front` and `post`, as boards 36 to 38 draw them), the first
+ * paragraph's size and the paragraphs' measure are `MAIL_ANSWER`
+ * (`--mail-answer-*`) in `src/tokens/supplement.ts`. The markup is
+ * `MailAnswer.tsx`.
  */
 @layer patterns {
   .MailAnswer-title {
@@ -58,6 +60,15 @@
 
       @media (min-width: 960px) {
         inline-size: var(--mail-answer-art);
+      }
+    }
+
+    /* Upright, Breaker is taller than wide: boards 36 to 38 (#148) draw him narrower. */
+    & .Mascot:is([data-pose="front"], [data-pose="post"]) {
+      inline-size: var(--mail-answer-art-upright-phone);
+
+      @media (min-width: 960px) {
+        inline-size: var(--mail-answer-art-upright);
       }
     }
   }

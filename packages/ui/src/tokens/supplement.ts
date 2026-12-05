@@ -967,11 +967,17 @@ export const SUBSCRIBE = {
  * paragraph (`font-size: 19px`) and `measure` the paragraphs' longest line
  * (`max-width: 34em`). Taken as drawn (agent's choice, #145). The title is
  * the page header's (`PAGE_HERO`), which the boards draw at the same sizes.
+ * `artUpright` and `artUprightPhone` are the width of an upright gull,
+ * Breaker seen from the front or on his post, which boards 36 to 38
+ * (`Confirmed2.dc.html`, `Confirmed2Mobile.dc.html`, `Expired2.dc.html`,
+ * #148) draw narrower than the flying one (`width: 150px`, `width: 90px`).
  * `tokens.test.ts` checks the boards.
  */
 export const MAIL_ANSWER = {
   art: "200px",
   artPhone: "110px",
+  artUpright: "150px",
+  artUprightPhone: "90px",
   lead: "19px",
   measure: "34em",
 } as const;
