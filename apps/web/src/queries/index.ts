@@ -7,10 +7,9 @@
  * so every part of a page is as of the same run.
  */
 import type { ReadQueries } from "@bd/contracts";
-import type { Clock, Database } from "@bd/ports";
 import { shareCard } from "./cards.ts";
 import { changes } from "./changes.ts";
-import { queryContext, type SiteFacts } from "./context.ts";
+import { type QueryDeps, queryContext } from "./context.ts";
 import { echoes } from "./echoes.ts";
 import { edition, editionList, siteMeta } from "./editions.ts";
 import { trackRecord } from "./record.ts";
@@ -18,13 +17,9 @@ import { search } from "./search.ts";
 import { source, sources } from "./sources.ts";
 import { topic } from "./topic.ts";
 
-export type { SiteFacts, SourceFacts } from "./context.ts";
+export type { QueryDeps, SourceFacts, SourceRow } from "./context.ts";
 
-export function createDatabaseReadQueries(deps: {
-  db: Database;
-  clock: Clock;
-  site: SiteFacts;
-}): ReadQueries {
+export function createDatabaseReadQueries(deps: QueryDeps): ReadQueries {
   const ctx = queryContext(deps);
   return {
     siteMeta: () => siteMeta(ctx),
