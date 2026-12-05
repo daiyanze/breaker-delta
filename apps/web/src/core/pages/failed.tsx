@@ -54,7 +54,10 @@ function page(
   const { meta } = ctx;
   const t = translator(ctx.lang);
   const name = meta?.siteName ?? NAME;
-  const languages = meta === null ? { head: siteHead(), menu: null } : pageLanguages(ctx, meta);
+  const languages =
+    meta === null
+      ? { head: siteHead(), menu: null }
+      : pageLanguages(ctx, meta, { title: `${title} · ${name}`, description: t("meta.front") });
   const tools = (
     <>
       {languages.menu}
@@ -62,7 +65,12 @@ function page(
     </>
   );
   return (
-    <Document lang={ctx.lang} title={`${title} · ${name}`} head={languages.head}>
+    <Document
+      lang={ctx.lang}
+      title={`${title} · ${name}`}
+      head={languages.head}
+      {...("data" in languages ? { data: languages.data } : {})}
+    >
       {pageMasthead({
         lang: ctx.lang,
         ...(meta === null ? {} : { site: meta }),

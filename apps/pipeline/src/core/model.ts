@@ -10,8 +10,10 @@
  *   skipped (no call is made) and the rest of the run goes on, so compute
  *   still writes the board. The chains default to empty, so no provider is
  *   called until the owner sets one. The prompts are the shipped `PROMPTS`
- *   (`pipelineConfig`): assign (#43) and summarize (#44).
- * - `fake`: the deterministic fake from `@bd/judge` (#31) for both tasks,
+ *   (`pipelineConfig`): assign (#43) and summarize (#44). The review step's
+ *   verdict (#79) has its own chain, `reviewProviders`; no verdict prompt
+ *   ships yet, so with chains the review step is skipped.
+ * - `fake`: the deterministic fake from `@bd/judge` (#31) for every task,
  *   whatever the chains say, for local mode, verify-local and previews. Its
  *   texts are marked as fake.
  *
@@ -29,10 +31,12 @@
 import type { Provider, Settings } from "@bd/contracts";
 import {
   chainDriver,
+  chainVerdictDriver,
   type DriverPrompts,
   fakeDriver,
   type ModelDriver,
   type ResolvedProvider,
+  type VerdictDriver,
 } from "@bd/judge";
 
 export const MODEL_DRIVERS = ["fake"] as const;
@@ -64,6 +68,12 @@ export function stringVars(vars: Readonly<Record<string, unknown>>): SecretReade
 export interface RunModel {
   assign: ModelDriver | null;
   summarize: ModelDriver | null;
+  /**
+   * The review's verdict model (#79): `reviewProviders` with the verdict
+   * prompt, or the fake. Null or left out: the review step is skipped. No
+   * verdict prompt ships yet, so with chains it is null.
+   */
+  review?: VerdictDriver | null;
 }
 
 /** A driver whose every call fails, for tests of a model that is down. */
@@ -110,21 +120,29 @@ export function resolveProviders(
  */
 export function runModel(
   name: ModelDriverName | null,
-  settings: Pick<Settings, "assignProviders" | "summarizeProviders">,
+  settings: Pick<Settings, "assignProviders" | "summarizeProviders"> &
+    Partial<Pick<Settings, "reviewProviders">>,
   secret: SecretReader,
   fetch: typeof globalThis.fetch,
   prompts: DriverPrompts | null = null,
 ): RunModel {
   if (name === "fake") {
     const fake = fakeDriver();
-    return { assign: fake, summarize: fake };
+    return { assign: fake, summarize: fake, review: fake };
   }
+  const usable = (providers: readonly Provider[], prompted: boolean) =>
+    prompts !== null && prompted && providers.length > 0;
   const chain = (providers: readonly Provider[], prompted: boolean) =>
-    prompts === null || !prompted || providers.length === 0
-      ? null
-      : chainDriver(resolveProviders(providers, secret), prompts, { fetch });
+    prompts !== null && usable(providers, prompted)
+      ? chainDriver(resolveProviders(providers, secret), prompts, { fetch })
+      : null;
+  const reviewProviders = settings.reviewProviders ?? [];
   return {
     assign: chain(settings.assignProviders, prompts?.assign !== undefined),
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
+    review:
+      prompts !== null && usable(reviewProviders, prompts.verdict !== undefined)
+        ? chainVerdictDriver(resolveProviders(reviewProviders, secret), prompts, { fetch })
+        : null,
   };
 }

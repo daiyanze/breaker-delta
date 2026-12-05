@@ -13,8 +13,16 @@ import {
   type Language,
   type SummarizeResult,
   SummarizeResultSchema,
+  type VerdictResult,
+  VerdictResultSchema,
 } from "@bd/contracts";
-import type { AssignInput, ModelDriver, SummarizeInput } from "./driver.ts";
+import type {
+  AssignInput,
+  ModelDriver,
+  SummarizeInput,
+  VerdictDriver,
+  VerdictInput,
+} from "./driver.ts";
 import type { ChainResult } from "./index.ts";
 
 /** What a fake result names as its provider and model. */
@@ -177,10 +185,30 @@ function result<T>(value: T): ChainResult<T> {
   };
 }
 
-/** The fake as a `ModelDriver`, for a step that takes either driver. */
-export function fakeDriver(): ModelDriver {
+const VERDICT_REASON: Record<Language, (count: number) => string> = {
+  en: (count) => `[fake] A verdict from ${count} evidence item(s).`,
+  zh: (count) => `[模拟] 基于 ${count} 条证据的判定。`,
+  ja: (count) => `[模擬] ${count} 件の証拠による判定。`,
+};
+
+/**
+ * Cites every evidence item once, in input order: `partial` with at least
+ * one, `undetermined` with none. The reason is in the criterion's language.
+ */
+export function fakeVerdict(input: VerdictInput): VerdictResult {
+  const ids = [...new Set(input.evidence.map((e) => e.id))];
+  return VerdictResultSchema.parse({
+    result: ids.length > 0 ? "partial" : "undetermined",
+    evidenceIds: ids,
+    reason: VERDICT_REASON[input.lang](ids.length),
+  });
+}
+
+/** The fake as a `ModelDriver` and a `VerdictDriver`, for a step that takes either driver. */
+export function fakeDriver(): ModelDriver & VerdictDriver {
   return {
     assign: async (input) => result(fakeAssign(input)),
     summarize: async (input) => result(fakeSummarize(input)),
+    verdict: async (input) => result(fakeVerdict(input)),
   };
 }

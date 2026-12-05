@@ -153,14 +153,14 @@ export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }
   const edition = await ctx.queries.edition();
   const record = await ctx.queries.trackRecord();
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
+  const title = `${t("nav.record")} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description: t("meta.record", { site: meta.siteName }),
+  });
   return {
     document: (
-      <Document
-        lang={ctx.lang}
-        title={`${t("nav.record")} · ${meta.siteName}`}
-        head={languages.head}
-      >
+      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,

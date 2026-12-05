@@ -796,4 +796,14 @@ export const ja: Table = {
   "desk.settings.json": "有効な JSON ではありません。",
   "desk.settings.bad": "この値は使えません。",
   "desk.settings.unknown": "その設定はありません。",
+  "meta.front":
+    "ニュースの波：多くの独立したソースが同時に取り上げた話題を、実行のたびにコードが見つけて順位をつけます。",
+  "meta.edition": "{site} が {day} の {label} 版で順位をつけた波。",
+  "meta.topic": "{headline}。ソース：{sources}。エコー：{echoes}。",
+  "meta.record": "{site} が波の形成時に登録した予測と、それが当たったかどうか。",
+  "meta.search": "{site} が集めた波とエコーを検索します。",
+  "meta.sources": "{site} が聞いているすべてのソース、その分け方、最近の報告。",
+  "meta.source": "{site} が {name} から聞いていること：最近のエコーと、加わっている波。",
+  "meta.echoes": "{site} が最近集めたすべてのエコー。どれもソース自身の言葉です。",
+  "meta.changes": "{site} の波の変化：形成、上昇、更新、訂正、撤回、判定、平坦化。",
 };

@@ -81,10 +81,19 @@ async function landing(
   const edition = await ctx.queries.edition();
   const t = translator(ctx.lang);
   const { title, answer } = build(meta, t);
-  const languages = pageLanguages(ctx, meta);
+  // The site's own description: a landing page is one reader's, so its tags name no address.
+  const languages = pageLanguages(ctx, meta, {
+    title: `${title} · ${meta.siteName}`,
+    description: t("meta.front"),
+  });
   return {
     document: (
-      <Document lang={ctx.lang} title={`${title} · ${meta.siteName}`} head={languages.head}>
+      <Document
+        lang={ctx.lang}
+        title={`${title} · ${meta.siteName}`}
+        head={languages.head}
+        data={languages.data}
+      >
         {pageMasthead({
           lang: ctx.lang,
           site: meta,

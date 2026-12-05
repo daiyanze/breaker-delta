@@ -12,6 +12,7 @@
  */
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
+import { type ApiOptions, createRateLimiter, isApiPath, serveApi } from "./api.ts";
 import { isCardPath, serveCard } from "./cards.ts";
 import { type Connection, type DeskOptions, isDeskPath, serveDesk } from "./desk/serve.ts";
 import { isRootFile, serveFile } from "./files.ts";
@@ -87,6 +88,11 @@ export interface SiteOptions {
    * for a machine the site cannot see.
    */
   desk?: DeskOptions;
+  /**
+   * The API's rate limiter (#68): an adapter that makes a site per request
+   * passes one that outlives the site.
+   */
+  api?: ApiOptions;
 }
 
 /**
@@ -106,12 +112,15 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
   const fixtures = options.fixtures ?? false;
   const passes = options.passes ?? (() => false);
   const desk = options.desk ?? { vars: {}, actions: null };
+  const api = options.api ?? { limiter: createRateLimiter(() => Date.now()) };
   return {
     async fetch(request, connection = { address: null }) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
       // The desk reads no query layer and has no language prefix.
       if (isDeskPath(url.pathname)) return serveDesk(request, desk, connection);
+      // The API (#68) has no language and no page route: served before the 404 for such paths.
+      if (isApiPath(url.pathname)) return serveApi(request, url, queries(request), api);
       const bare: FailedContext = { url, lang: "en", meta: null };
       if (isNowhere(url)) return respond(notFoundPage(bare));
       const q = queries(request);

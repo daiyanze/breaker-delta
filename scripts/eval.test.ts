@@ -32,7 +32,7 @@ import { type AssignCase, CaseError, parseCase, type SummarizeCase } from "./eva
  * A stand-in prompt, not a real one (the shipped ones are #43's and #44's):
  * the task's name and the input as JSON. The stand-in model below reads it back.
  */
-const standIn: Required<Prompts> = {
+const standIn: Required<Pick<Prompts, "assign" | "summarize">> = {
   assign: {
     version: "stand-in-assign-1",
     messages: (input) => [
