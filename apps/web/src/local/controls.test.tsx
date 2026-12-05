@@ -79,6 +79,8 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "SourceRow-link",
       "SubscribeForm-field",
       "SubscribeForm-submit",
+      "SubscriptionPrefs-language",
+      "SubscriptionPrefs-undo-button",
       "ThemeSwitch",
       "TideTable-link",
       "TopicHeader-home",

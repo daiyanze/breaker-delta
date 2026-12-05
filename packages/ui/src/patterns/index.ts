@@ -151,6 +151,12 @@ export {
   type SubscribeState,
 } from "./SubscribeForm/SubscribeForm.tsx";
 export {
+  SubscriptionPrefs,
+  type SubscriptionPrefsForm,
+  type SubscriptionPrefsOption,
+  type SubscriptionPrefsProps,
+} from "./SubscriptionPrefs/SubscriptionPrefs.tsx";
+export {
   type TextBlock,
   type TextLine,
   TextPage,

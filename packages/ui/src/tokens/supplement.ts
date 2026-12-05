@@ -1006,6 +1006,34 @@ export const MAIL_ANSWER = {
 } as const;
 
 /**
+ * The subscription preferences page (#149), from boards 39
+ * (`Prefs2.dc.html`) and 40 (`Prefs2Mobile.dc.html`); no token's usage
+ * names these roles. Taken as drawn (agent's choice, #149):
+ * - `art`, `artPhone`: Breaker standing in the rail (`width: 150px`,
+ *   `width: 90px`).
+ * - `measure`: the column's widest (`max-width: 640px`).
+ * - `noticeWeight`: the yellow notice's text (`font-weight: 600`).
+ * - `optionTitle`: each option's name (`<strong style="font-size: 19px">`).
+ * - `chosenRule`: the chosen option's frame (`border: 3px solid`).
+ * - `radio`, `radioNudge`: the radio's size and how far it sits below the
+ *   option's top, level with the name's first line (`width: 22px; height:
+ *   22px; margin: 3px 0 0`).
+ * - `languageWidth`: the language list's widest (`max-width: 280px`).
+ * `tokens.test.ts` checks the boards.
+ */
+export const SUBSCRIPTION_PREFS = {
+  art: "150px",
+  artPhone: "90px",
+  measure: "640px",
+  noticeWeight: "600",
+  optionTitle: "19px",
+  chosenRule: "3px",
+  radio: "22px",
+  radioNudge: "3px",
+  languageWidth: "280px",
+} as const;
+
+/**
  * The share cards (#129, boards 05 `ShareCard.dc.html` and 34
  * `ShareCardTall.dc.html`), in pixels of the image. No type style's usage
  * names a card's text, so sizes, lines and tracking are the boards'; the
