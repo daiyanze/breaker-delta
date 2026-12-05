@@ -14,6 +14,27 @@ export const ja: Table = {
   "stopped.title": "最近の版はありません。",
   "stopped.text":
     "最後のスキャンは {date} {time} でした。それ以降は何も入っていないため、表示できる版がありません。",
+  "failed.page": "読み込めませんでした",
+  "failed.title": "このページを読み込めませんでした。",
+  "failed.text":
+    "接続を確認してください。自分のインスタンスを動かしている場合は、まだ動いているか確認してください。",
+  "failed.retry": "もう一度",
+  "failed.newsstand.title": "過去の版を読み込めませんでした。",
+  "failed.newsstand.text":
+    "過去の版の一覧を読めませんでした。下の波はこの版のもので、欠けていません。ページを読み込み直すと一覧が出ます。",
+  "failed.verdicts.title": "実績を読み込めませんでした。",
+  "failed.verdicts.text":
+    "過去の判定が当たったかどうかを読み込めませんでした。上の波はすべて表示されています。ページを読み込み直すと実績が表示されます。",
+  "failed.classifieds.title": "エコーを読み込めませんでした。",
+  "failed.classifieds.text":
+    "最新のエコーを読めませんでした。上の波は欠けていません。ページを読み込み直すとエコーが出ます。",
+  "notFound.page": "見つかりません",
+  "notFound.title": "この波は生まれませんでした。",
+  "notFound.text":
+    "このアドレスにページはありません。二つ目のソースが見つからなかったエコーか、リンクの打ち間違いかもしれません。",
+  "notFound.home": "一面へ",
+  "notFound.search": "{name} を検索",
+  "notFound.lifebuoy": "海に浮かぶ赤と白の浮き輪",
   "quiet.name": "静かな海",
   "quiet.one": "いま波は 1 つだけです。潮汐表は、一日に {min} 以上の波ができると載ります。",
   "quiet.other": "いま波は {count} です。潮汐表は、一日に {min} 以上の波ができると載ります。",
@@ -179,8 +200,7 @@ export const ja: Table = {
   "echoes.wave.note": "今日のエコーのうち {count} 件が波に入っています。",
   "echoes.wave.note.one": "今日のエコーのうち 1 件が波に入っています。",
   "echoes.wave.none": "今日のエコーで波に入ったものはまだありません。",
-  "echoes.wave.part": "「{wave}」の一部",
-  "echoes.wave.unnamed": "ある波の一部",
+  "echoes.wave.part": "ある波の一部",
   "echoes.more": "さらに {count} 件を表示",
   "echoes.fewer": "折りたたむ",
   "category.lab_blog": "ラボのブログ",
