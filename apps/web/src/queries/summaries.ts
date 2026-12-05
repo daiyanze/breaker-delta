@@ -139,7 +139,7 @@ export async function summaryHistory(
   }
 
   async function none(): Promise<Summary> {
-    if (!ctx.site.writerOutsideSettings && settings.summarizeProviders.length === 0) {
+    if (!ctx.writerOutsideSettings && settings.summarizeProviders.length === 0) {
       return { status: "none", reason: "no_writer", expectedAt: null };
     }
     const discarded = await ctx.db
