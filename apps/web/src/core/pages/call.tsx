@@ -12,7 +12,8 @@
  * "Were we right?" (board 44). The stub then gives the verdict's reason and
  * says who ruled on which day: a person at the desk confirms every verdict,
  * so "the desk" (#151). A revision is a new record (ADR 0013): the stamp is
- * the latest ruling, and each earlier one stays, struck through, with the
+ * the latest ruling and says "revised" (board 44's revised stamp, #80), and
+ * each earlier one stays, struck through, with the
  * day it was made and the day it changed. One the model only proposed is
  * never shown: the test is under review, as it is past its due date with no
  * verdict.
@@ -66,13 +67,16 @@ function state(
         ...(said === undefined ? {} : { reason: said }),
       };
     });
+    const revised = earlier.length > 0 || verdict.revises !== null;
+    const outcome = t(`stamp.${verdict.outcome}`);
     return {
-      stamp: { kind: verdict.outcome, label: t(`stamp.${verdict.outcome}`) },
+      stamp: {
+        kind: verdict.outcome,
+        label: revised ? t("stamp.revised", { outcome }) : outcome,
+      },
       ...(reason === undefined ? {} : { reason }),
       ...(earlier.length === 0 ? {} : { earlier }),
-      note: t(earlier.length === 0 && verdict.revises === null ? "call.ruled" : "call.revised", {
-        date: date(verdict.decidedAt),
-      }),
+      note: t(revised ? "call.revised" : "call.ruled", { date: date(verdict.decidedAt) }),
     };
   }
   const past = now !== null && Date.parse(prediction.dueAt) <= Date.parse(now);
