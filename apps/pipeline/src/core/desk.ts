@@ -26,6 +26,9 @@
  * each adds a `corrections` row, then purges the site's cached pages
  * through `site` (the publish step's `SiteCache`; `NO_SITE` where none).
  *
+ * The tabs' reads (#140: source groups, topics, summaries, runs) are
+ * `desk-reads.ts`; they write nothing.
+ *
  * Each attempt is written before it is judged, in one statement that reads
  * only the rows before it (smaller `id`): SQLite and D1 run one statement
  * at a time, so attempts sent at once are judged one after another, and at
@@ -44,6 +47,12 @@ import type {
   SourceGroupResult,
 } from "@bd/ports";
 import { eq, sql } from "drizzle-orm";
+import {
+  findDeskTopics,
+  readDeskScans,
+  readDeskSummaries,
+  readSourceGroups,
+} from "./desk-reads.ts";
 import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
 import { readDeskVerdicts, ruleDeskVerdict } from "./desk-verdicts.ts";
 import { peekSettings } from "./settings.ts";
@@ -201,5 +210,9 @@ export function createDeskActions(
     verdicts: () => readDeskVerdicts(db),
     ruleVerdict: (editor, ruling) => ruleDeskVerdict(db, clock.now(), editor, ruling),
     ...createSummaryCorrections(db, clock, site),
+    sourceGroups: () => readSourceGroups(database),
+    findTopics: (query) => findDeskTopics(database, query),
+    summaries: () => readDeskSummaries(database),
+    scans: () => readDeskScans(database),
   };
 }

@@ -116,6 +116,10 @@ const site = startSite({
     ruleVerdict: (editor, ruling) => pipeline.desk.ruleVerdict(editor, ruling),
     withdrawSummary: (editor, fix) => pipeline.desk.withdrawSummary(editor, fix),
     correctSummary: (editor, fix) => pipeline.desk.correctSummary(editor, fix),
+    sourceGroups: () => pipeline.desk.sourceGroups(),
+    findTopics: (query) => pipeline.desk.findTopics(query),
+    summaries: () => pipeline.desk.summaries(),
+    scans: () => pipeline.desk.scans(),
   },
 });
 const pipeline = startPipeline({
