@@ -1,11 +1,13 @@
 /**
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
- * -> compute -> changes -> select -> enrich -> summarize -> validate ->
- * commit -> review -> publish -> retention. Sources (ADR 0021, #325) writes
- * the source list into the database first; a write it cannot make fails the
- * run before scan. Enrich (#45) fetches evidence pages for the waves select
- * chose; a page it cannot fetch does not fail it. Review (#79) proposes
- * verdicts on due predictions from outside evidence (`review.ts`).
+ * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
+ * validate -> commit -> review -> publish -> retention. Sources (ADR 0021,
+ * #325) writes the source list into the database first; a write it cannot
+ * make fails the run before scan. Both publish steps purge the site's cached
+ * pages (#70): publish-board as soon as compute wrote the board, publish once
+ * commit published the summaries. Enrich (#45) fetches evidence pages for the
+ * waves select chose; a page it cannot fetch does not fail it. Review (#79)
+ * proposes verdicts on due predictions from outside evidence (`review.ts`).
  *
  * Each step reads ids and counts from the outputs of the steps before it
  * (`run_steps`, kept by the runner) and the rows they wrote, never fetched
@@ -31,7 +33,7 @@ import { computeStep } from "./compute.ts";
 import { enrichStep } from "./enrich.ts";
 import { ingestStep } from "./ingest.ts";
 import type { RunModel } from "./model.ts";
-import { publishStep } from "./publish.ts";
+import { boardPublishStep, publishStep } from "./publish.ts";
 import { retentionStep } from "./retention.ts";
 import { reviewStep } from "./review.ts";
 import type { Step } from "./runner.ts";
@@ -48,6 +50,7 @@ export const STEP_NAMES = [
   "ingest",
   "assign",
   "compute",
+  "publish-board",
   "changes",
   "select",
   "enrich",
@@ -78,6 +81,7 @@ export function buildSteps(deps: StepDeps): Step[] {
     ingestStep({ blobs, adapters }),
     assignStep({ driver: deps.model.assign }),
     computeStep(),
+    boardPublishStep({ site: deps.site }),
     changesStep(),
     selectStep(),
     enrichStep({ blobs, fetch: deps.fetch, skip: deps.model.summarize === null }),
