@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "sprint": "mail-package",
+  "request": "## Why\n\nBuild the UI foundation that ADR 0020 decides, so every page, desk tab, email and share card is made from one package. The decision and its contracts are in [ADR 0020](https://github.com/daiyanze/breaker-delta/blob/develop/docs/adr/0020-ui-architecture.md); the plan is `docs/plans/ui-architecture.yaml` (`mail-package`).\n\n## What\n\nADR 0020, section 7. Create `packages/mail` (`@bd/mail`) with React\nand React Email, and the \"confirm subscription\" template as the\nfirst one. Values come from `@bd/ui/tokens` as literals (light\ntheme, inline styles).\n\n- Export `renderConfirm(data): Promise<{ html: string; text: string }>`.\n  Every piece of text the email shows comes in `data`; the template\n  holds none of its own.\n- `apps/pipeline/src/core/mail-strings.ts`: the string table for\n  emails, created here with the confirm email's keys, one entry per\n  language. Its languages are the default of the `languages` setting\n  in `@bd/contracts` (today `en`, `zh`, `ja`); the pipeline picks\n  the entry and passes it as `data`.\n- Every `.tsx` file starts with `/** @jsxImportSource react */`; the\n  pragma test of `ui-server-render` covers this package too.\n  `packages/mail` has a file named `tsconfig.json` extending the\n  base.\n- `check-deps`: a rule for `packages/mail/src`; only\n  `apps/pipeline` may import `@bd/mail`.\n- Choose the React Email import that keeps the Worker bundle small\n  (`react-email` 6 or `@react-email/render` with components) and\n  record the size in the PR.\n- `scripts/cloudflare-smoke.ts` renders the template in the Workers\n  runtime.\n\nProtected path: `AGENTS.md` (architecture map gains `packages/mail`).\nPart of the check: `scripts/check-deps.ts`, `bun.lock`,\n`packages/mail/package.json` (`typecheck`) and\n`packages/mail/tsconfig.json`. #143 builds the three subscriber\nemails on this.\n\n## Acceptance criteria\n\n- [ ] A test renders the template and finds no `var(` and no web font the text depends on.\n- [ ] A `check-deps` test shows `apps/web` importing `@bd/mail` is reported.\n- [ ] `bun run typecheck` passes with the template imported from the pipeline core, in the pipeline's three tsconfigs and in `apps/local`.\n- [ ] The Cloudflare smoke run renders the template in the Workers runtime and fails when the render throws; the pipeline Worker's dry-run size, with the template imported, is in the PR.\n- [ ] A test fails when a `package.json` under `apps/web` or `packages/ui` lists `react` or `react-dom`.\n- [ ] A test renders the template with a distinct marker string in every field of its data, and the visible text of the HTML and the whole of the text version consist of those markers only; a word written in the template itself fails it.\n- [ ] A test renders the template with each language's entry of `mail-strings.ts` and finds that entry's text in the output.\n- [ ] A test fails when a key of `apps/pipeline/src/core/mail-strings.ts` is missing for a language in the default of the `languages` setting; it is shown failing with one key removed.\n\n## Depends on\n\n- #271",
+  "tests": "bun run check",
+  "files": {
+    "1-no-var-no-web-font.mjs": "ed382132a8bbfdc1344169a206e35e6866053496940f05f183ef5b1ded7b7cca",
+    "2-check-deps-mail.mjs": "4d5ecd0140d9d956cc32f319698fee800debc69a2179737388a4849abff6beff",
+    "3-typecheck-with-template.mjs": "1de8be286f3cc63b9dc6fcb03e006ddbaf4a69df7eb6af0ea1b774ee108f2c09",
+    "4-cloudflare-smoke-renders.mjs": "5e1d6881aba1df11d2d20c6bc74edadef7e99831fdb06ca5e6459ca0bfc6f985",
+    "5-no-react-in-web-or-ui.mjs": "23b1e6d14f1903b65532032a9f85e34db2bdea02873bea40c19a15e55d3209f0",
+    "6-markers-only.mjs": "2ca731f732a865a51cf05af2c745fd502295a0d3b1ab910cb2629128b2e013e7",
+    "7-each-language.mjs": "0b44b589ccfe19f589549cb962cdcb892a6658381478d912d22542c150835b24",
+    "8-missing-key-fails.mjs": "e17d83cb6914bb7d5711e02c9e8a38d71406654ad17dd85942ddf58033703e8b",
+    "COVERAGE.md": "c4e8275f35cffb2125c1f3aabef39e053c3c03a9d6b4fff5b7c4f609a2dd8d48",
+    "REQUEST.md": "762d2e344fdba1399816513b153d907546030767910803ba6cf0adcad7fae86e",
+    "mail-helpers.mjs": "ae5ffe4bbcff73740376d90ea2da6dbf9dffc41844b4cb5f7771684b6c8288d9"
+  },
+  "checks": [
+    {
+      "file": "1-no-var-no-web-font.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: packages/mail/package.json does not exist: there is no @bd/mail package"
+    },
+    {
+      "file": "2-check-deps-mail.mjs",
+      "failExit": 1,
+      "failOutput": "file:///Users/daiyanze/Documents/work/breaker-delta/scripts/check-deps.ts:333\nconst TS = new Bun.Transpiler({ loader: \"ts\" });\n           ^\n\nReferenceError: Bun is not defined\n    at file:///Users/daiyanze/Documents/work/breaker-delta/scripts/check-deps.ts:333:12\n    at ModuleJob.run (node:internal/modules/esm/module_job:569:25)\n    at async node:internal/modules/esm/loader:650:26\n    at async file:///Users/daiyanze/Documents/work/breaker-delta/acceptance/mail-package/2-check-deps-mail.mjs:11:31\n\nNode.js v26.7.0"
+    },
+    {
+      "file": "3-typecheck-with-template.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: packages/mail/tsconfig.json does not exist"
+    },
+    {
+      "file": "4-cloudflare-smoke-renders.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: packages/mail/src does not exist"
+    },
+    {
+      "file": "5-no-react-in-web-or-ui.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no test file mentions react together with package.json"
+    },
+    {
+      "file": "6-markers-only.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: packages/mail/package.json does not exist: there is no @bd/mail package"
+    },
+    {
+      "file": "7-each-language.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: packages/mail/package.json does not exist: there is no @bd/mail package"
+    },
+    {
+      "file": "8-missing-key-fails.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: apps/pipeline/src/core/mail-strings.ts does not exist"
+    }
+  ],
+  "added": []
+}

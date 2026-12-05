@@ -1,18 +1,25 @@
 # Read the front page
 
-**What it is.** `/` is the front page (ADR 0015). Until the site lands in M3
-it is a bare page built from the read contracts only: the latest edition,
-its ranking and the classifieds. Without a query layer configured it is a
-placeholder.
+**What it is.** `/` is the front page (ADR 0015), built from the read
+contracts only: the latest edition, its ranking and the classifieds. The
+site reads the content database the pipeline writes (ADR 0021, #327): the
+placeholder only while there is no database (no file yet, or a Worker with
+no `DB`), the fresh page on an empty one, the last finished run after that.
 
-**How to reach it.** `up --fixtures <set>` makes the site read a fixture
-set; `?set=` picks another set per request. Each language is its own
+**How to reach it.** `up` makes the site read the instance's own
+`content.db`, which its first run fills. `up --fixtures <set>` makes the
+site read a fixture set instead; `?set=` picks another set per request. Each language is its own
 page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
 
 **Correct looks like:**
 
-- `up` (no fixtures), `get /`: the placeholder, "The site arrives in
-  milestone M3".
+- `up` (no fixtures), after the first run (`get /health --pipeline` shows
+  `lastRun` `done`), `get /`: 200, printed as a status only (the instance
+  reads real-shaped data). Its saved file has no "2.0 scaffold" (`grep -c
+  '2.0 scaffold'` prints 0), no "Fixture data." note, and links to
+  `/topic/<slug>` for the topics `up` in `content.db` (`sql "SELECT slug
+  FROM topics WHERE state = 'up'"`). The fixture note shows only over a
+  fixture set.
 - `up --fixtures busy`, `get /`: the date strip first (#109): "Thursday,
   November 19, 2026", "No. 323. Sea state: choppy.", "16 waves up", "5 new
   today, scanned 14:00", then the language menu, the theme switch and the
@@ -150,9 +157,9 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   strip: on `busy` the strip alone fills the 2000 characters (they end
   inside the theme switch), and the saved file, read through `preview` with
   no limit, has `…</div></div><!-- masthead --></header><main
-  class="page">`. On the placeholder `get` prints no body; its saved file,
-  read through `preview`, has `<header class="page"><!-- masthead
-  --></header>`. In a browser at 1440: the navigation at the wordmark's
+  class="page">`. A site with no database (a Worker with no `DB`) serves the
+  placeholder, whose header is `<header class="page"><!-- masthead
+  --></header>` through `preview`. In a browser at 1440: the navigation at the wordmark's
   right, a red line under "Front page", a boat sailing the wave. At 390: a
   "Sections" button that opens the same links. With reduced motion on, the
   wave and the boat stand still.
@@ -195,8 +202,8 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   right half shows (the lighthouse and the boat's side) and the links sit
   two to a row with their short labels. In the dark theme the rock and the
   front wave are darker than the page.
-- The placeholder (`up` with no fixtures) has no island: its network list
-  holds `loader.js` and no other JavaScript.
+- The placeholder (a site with no database) has no island: its network
+  list holds `loader.js` and no other JavaScript.
 
 **Check it:**
 

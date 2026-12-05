@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
+  ABOUT,
   BACK_ISSUES,
   CHANGE_ROW,
   CJK,
@@ -34,6 +35,7 @@ import {
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
+  NOT_FOUND,
   PAGE_HERO,
   PHONE,
   RECORD,
@@ -46,8 +48,10 @@ import {
   STAMP,
   STUB,
   SUBSCRIBE,
+  SUBSCRIPTION_PREFS,
   SUMMARY,
   size,
+  TEXT_PAGE,
   TIDE,
   TOPIC,
   tokensCss,
@@ -515,7 +519,7 @@ describe("supplement: values the design states only in prose", () => {
     }
   });
 
-  test("the subscribe form's and the mail answer's values are the ones boards 30 to 32 draw", async () => {
+  test("the subscribe form's and the mail answer's values are the ones boards 30 to 32 and 36 to 38 draw", async () => {
     const boards = `${import.meta.dir}/../../../../design/boards`;
     const forms = await Bun.file(`${boards}/Forms2.dc.html`).text();
     expect(forms).toContain(
@@ -536,6 +540,19 @@ describe("supplement: values the design states only in prose", () => {
         `font-size: ${MAIL_ANSWER.lead}; max-width: ${MAIL_ANSWER.measure}">reader@example.com`,
       );
     }
+    // Boards 36 to 38 (#148) draw the upright gull narrower.
+    const confirmed = await Bun.file(`${boards}/Confirmed2.dc.html`).text();
+    const confirmedPhone = await Bun.file(`${boards}/Confirmed2Mobile.dc.html`).text();
+    const expired = await Bun.file(`${boards}/Expired2.dc.html`).text();
+    expect(confirmed).toContain(
+      `aria-label="Breaker standing, seen from the front" style="width: ${MAIL_ANSWER.artUpright};`,
+    );
+    expect(expired).toContain(
+      `aria-label="Breaker perched on a post" style="width: ${MAIL_ANSWER.artUpright};`,
+    );
+    expect(confirmedPhone).toContain(
+      `aria-label="Breaker standing, seen from the front" style="width: ${MAIL_ANSWER.artUprightPhone};`,
+    );
     // The title is the page header's, drawn at the same sizes.
     expect(desktop).toContain(
       `font-size: clamp(${PAGE_HERO.titleMin}, ${PAGE_HERO.titleFluid}, ${PAGE_HERO.titleMax}); line-height: ${PAGE_HERO.titleLine}; font-weight: ${PAGE_HERO.titleWeight}; letter-spacing: ${PAGE_HERO.titleTracking}">You are unsubscribed.`,
@@ -550,6 +567,50 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(MAIL_ANSWER)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--mail-answer-${kebab}:${v};`);
+    }
+  });
+
+  test("the subscription preferences page's values are the ones boards 39 and 40 draw", async () => {
+    const boards = `${import.meta.dir}/../../../../design/boards`;
+    const desktop = await Bun.file(`${boards}/Prefs2.dc.html`).text();
+    const phone = await Bun.file(`${boards}/Prefs2Mobile.dc.html`).text();
+    const p = SUBSCRIPTION_PREFS;
+    expect(desktop).toContain(
+      `aria-label="The white seabird standing" style="width: ${p.art}; height: auto`,
+    );
+    expect(phone).toContain(
+      `aria-label="The white seabird standing" style="width: ${p.artPhone}; height: auto`,
+    );
+    for (const board of [desktop, phone]) {
+      expect(board).toContain(`align-items: stretch; max-width: ${p.measure}">`);
+      expect(board).toContain(
+        `color: var(--onsun); font-weight: ${p.noticeWeight}">You now get the weekly edition.`,
+      );
+      expect(board).toContain(`<strong style="font-size: ${p.optionTitle}">Every Monday</strong>`);
+      expect(board).toContain(`border: ${p.chosenRule} solid var(--ink); cursor: pointer;`);
+      expect(board).toContain(
+        `width: ${p.radio}; height: ${p.radio}; margin: ${p.radioNudge} 0 0; accent-color: var(--ink)`,
+      );
+      expect(board).toContain(`font: inherit; max-width: ${p.languageWidth}">`);
+    }
+    for (const [name, v] of Object.entries(SUBSCRIPTION_PREFS)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--subscription-prefs-${kebab}:${v};`);
+    }
+  });
+
+  test("the text page's measure and list inset are the ones boards 41 to 43 draw", async () => {
+    const boards = `${import.meta.dir}/../../../../design/boards`;
+    for (const file of ["Privacy2", "Privacy2Mobile", "Terms2"]) {
+      const board = await Bun.file(`${boards}/${file}.dc.html`).text();
+      expect(board).toContain(`<p style="margin: 0; max-width: ${TEXT_PAGE.measure}">`);
+    }
+    const privacy = await Bun.file(`${boards}/Privacy2.dc.html`).text();
+    expect(privacy).toContain(
+      `<ul style="margin: 0; padding-left: ${TEXT_PAGE.indent}; max-width: ${TEXT_PAGE.measure};`,
+    );
+    for (const [name, v] of Object.entries(TEXT_PAGE)) {
+      expect(root).toContain(`--text-page-${name}:${v};`);
     }
   });
 
@@ -1185,6 +1246,15 @@ describe("supplement: values the design states only in prose", () => {
     expect(root).toContain(`--empty-state-measure:${EMPTY_STATE.measure};`);
   });
 
+  test("the lifebuoy's width is board 21's, and a variable for its CSS (#138)", async () => {
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/NotFound2.dc.html`,
+    ).text();
+    expect(board).toContain(`flex: 0 1 ${NOT_FOUND.art}`);
+    expect(board).toContain(`max-width: ${NOT_FOUND.art}`);
+    expect(root).toContain(`--not-found-art:${NOT_FOUND.art};`);
+  });
+
   test("the index values are the IndexRow README's and the boards'", async () => {
     const dir = `${import.meta.dir}/../../../../design`;
     const readme = await Bun.file(`${dir}/system/components/IndexRow/README.md`).text();
@@ -1296,6 +1366,31 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(PAGE_HERO)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--page-hero-${kebab}:${v};`);
+    }
+  });
+
+  test("the about page's values are the ones boards 09 and 10 draw (#132)", async () => {
+    const a = ABOUT;
+    const board = async (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    for (const [name, nameColumn] of [
+      ["About2", a.partName],
+      ["About2Mobile", a.partNamePhone],
+    ] as const) {
+      const html = await board(name);
+      for (const line of [
+        `.panel svg{border:${a.panelBorder} solid var(--ink)`,
+        `<span class="fr" style="flex: 0 0 ${nameColumn}; font-size: 24px; font-weight: 800">Echoes</span>`,
+        `style="width: 100%; max-width: ${a.chart}; height: auto; display: block"`,
+        `width: ${a.swatch}; height: ${a.swatch}; border: ${a.swatchBorder} solid var(--ink)`,
+        `grid-template-columns: repeat(auto-fit, minmax(${a.dataColumn}, 1fr))`,
+      ]) {
+        expect({ name, line, found: html.includes(line) }).toEqual({ name, line, found: true });
+      }
+    }
+    for (const [name, v] of Object.entries(ABOUT)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--about-${kebab}:${v};`);
     }
   });
 });

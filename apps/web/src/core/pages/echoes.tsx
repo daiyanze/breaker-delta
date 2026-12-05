@@ -14,6 +14,11 @@
  * its own language; a time is when the echo was first seen, in the site's
  * time zone (every echo here is of the same day).
  *
+ * The page shows no model-written text (#63): only the sources' own titles
+ * and names, and the site's own words. So a row says it is part of a wave
+ * without naming the wave (a wave's short title is the summary model's);
+ * the row's link and its height lead to the wave.
+ *
  * The filters are the categories of today's sources, in the contract's
  * order, each its own URL (`?source=<category>`, the rest of the query
  * kept). The read contract filters nothing, so the page reads the whole day
@@ -81,16 +86,6 @@ export function filterHref(
 export function heroText(total: number, t: Translate): string {
   if (total === 0) return t("echoes.text.none");
   return total === 1 ? t("echoes.text.one") : t("echoes.text", { count: total });
-}
-
-/** Which wave a row is part of: its short title in the page's language, else no name. */
-export function waveLine(
-  wave: Pick<NonNullable<EchoItem["wave"]>, "shortTitles">,
-  lang: Language,
-  t: Translate,
-): string {
-  const name = wave.shortTitles.find((s) => s.lang === lang)?.text;
-  return name === undefined ? t("echoes.wave.unnamed") : t("echoes.wave.part", { wave: name });
 }
 
 /** The fold's button: how many more there are, and what it reads once open. */
@@ -180,7 +175,7 @@ function lists(
           source: { name: e.groupName, kind: kind(e.groupId) },
           time: time(e),
           title: e.title,
-          wave: waveLine(e.wave, lang, t),
+          wave: t("echoes.wave.part"),
           height: e.wave.height,
         }))}
         empty={t("echoes.wave.none")}
