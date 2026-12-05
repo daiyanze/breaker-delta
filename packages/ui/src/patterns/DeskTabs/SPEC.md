@@ -21,7 +21,8 @@ row works without scripts. The panels are drawn on the server.
   title the `.sec` heading (the `section` style, `phone-section-size` on
   phones) with its sentence (`type-small`, `ink-2`) beside it, baselines
   level, wrapping.
-- From `src/tokens/supplement.ts`: `DESK.tabHeight`, `DESK.measure`.
+- A tab's 52px is `control-min-height` with `space-1` above and below.
+  From `src/tokens/supplement.ts`: `DESK.measure`.
 - Spacing: `space-6` above the row, between the row and a panel and
   inside a panel where the board has 28px; `space-8` (72px) below;
   `space-2` and `space-5` between a title and its sentence (the board's

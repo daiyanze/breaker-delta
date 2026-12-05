@@ -1311,12 +1311,13 @@ describe("the desk's frame (#139)", () => {
       `min-height: ${d.barHeight}; display: flex`,
       `font-size: ${d.wordmarkSize}; font-weight: ${d.wordmarkWeight}; letter-spacing: ${d.wordmarkTracking}">Breaker Delta`,
       `font-size: ${d.subSize}; font-style: italic`,
-      `.tp .tabs button{min-height:${d.tabHeight};`,
+      ".tp .tabs button{min-height:52px;",
       `max-width: ${d.measure}`,
     ]) {
       expect({ line, found: board.includes(line) }).toEqual({ line, found: true });
     }
-    expect(preview).toContain(`.tabs button{min-height:${d.tabHeight};`);
+    // A tab: `control-min-height` and `space-1` above and below (DeskTabs.css).
+    expect(preview).toContain(".tabs button{min-height:52px;");
     expect(preview).toContain(`font:${d.controlWeight} 15px var(--font-body)`);
   });
 

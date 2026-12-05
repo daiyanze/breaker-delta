@@ -1203,14 +1203,15 @@ export const SOURCES = {
  * `design/system/components/DeskTabs/` (README and preview). No token's
  * usage names these roles. From the README: the tabs' 4px rule is
  * `rule-heavy` and a settings row's 44px is `control-min-height`, so
- * neither is here. The rest from the board and the preview, which agree
+ * neither is here. A tab's 52px (board and preview: `min-height:52px`)
+ * is `control-min-height` and `space-1` above and below, so a tab is held
+ * to the controls' height check (#112). The rest from the board and the preview, which agree
  * where both draw a part (agent's choice to take them as drawn):
  *
  * - `barHeight`: the top bar, `min-height: 68px`.
  * - `wordmarkSize`, `wordmarkWeight`, `wordmarkTracking`: the name in it,
  *   `font-size: 30px; font-weight: 900; letter-spacing: -0.04em`.
  * - `subSize`: "the desk" beside it, `font-size: 22px; font-style: italic`.
- * - `tabHeight`: a tab, `min-height:52px` (board and preview).
  * - `measure`: a tab's content, `max-width: 980px`.
  * - `controlWeight`: a settings row's select, the preview's
  *   `font:500 15px var(--font-body)`.
@@ -1222,7 +1223,6 @@ export const DESK = {
   wordmarkWeight: "900",
   wordmarkTracking: "-0.04em",
   subSize: "22px",
-  tabHeight: "52px",
   measure: "980px",
   controlWeight: "500",
 } as const;

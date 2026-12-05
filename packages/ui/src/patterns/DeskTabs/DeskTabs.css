@@ -1,7 +1,7 @@
 /*
  * The desk's tabs (#139, `design/system/components/DeskTabs`, board 24): a
  * row of tabs that wraps, under a `rule-heavy` `ink` line; the open tab
- * `ink` with `paper` text, the others `ink-2`. Each panel at most
+ * `ink` with `paper` text, the others `ink-2`, each 52px high. Each panel at most
  * `DESK.measure` wide, its title in the `section` style (the board's
  * `.sec`; phones `phone-section-size`) with its sentence beside it,
  * baselines level, the two stacking when there is no room. The values
@@ -26,7 +26,9 @@
   .DeskTabs-tab {
     display: flex;
     align-items: center;
-    min-height: var(--desk-tab-height);
+    /* The board's 52px: the control height and a little above and below. */
+    min-height: var(--control-min-height);
+    padding-block: var(--space-1);
     padding-inline: var(--control-padding);
     color: var(--ink-2);
     font-weight: var(--type-button-weight);
