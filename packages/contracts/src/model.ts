@@ -62,12 +62,20 @@ export const SettingsSchema = z.object({
   reviewWindowDays: z.number().int().positive().default(14),
   /** The front page's tide table band is left out with fewer waves formed today than this (#121, #303). */
   tideMinWaves: z.number().int().min(1).default(2),
+  /** Requests one client may make to the public API (`/api/v1`) per minute; past it, a 429 (#68). */
+  apiRateLimit: z.number().int().min(1).default(60),
   /**
    * Calendar days in `timeZone`, today included, whose editions the site
    * offers; none older is shown, the latest included (ADR 0015). A limit on
    * what is shown: older runs stay stored.
    */
   editionDays: z.number().int().min(1).max(EDITION_DAYS_MAX).default(7),
+  /**
+   * Seconds a page the site cached stays served without a purge (#70). The
+   * pipeline purges after compute and after commit; this bounds what a purge
+   * cannot reach (another Worker isolate). 0: the site caches nothing.
+   */
+  siteCacheSeconds: z.number().int().min(0).max(60).default(60),
   /** The site's name: page titles and the masthead. */
   siteName: z.string().trim().min(1).max(60).default("Breaker Delta"),
   /** Heights in a ranking row's `trend`: the last this many finished runs. */
@@ -129,6 +137,23 @@ export const SettingsSchema = z.object({
    * evidence; with fewer it is published as "unverified" (ADR 0006, #47).
    */
   factGateFirstHandSources: z.number().int().min(1).max(10).default(2),
+  /** Review (#79): the chain that proposes verdicts, its own as assign's and summarize's are (ADR 0005). */
+  reviewProviders: z.array(ProviderSchema).default([]),
+  /** Review: due predictions reviewed per run at most, oldest due first (#79). 0: none. */
+  reviewsPerRun: z.number().int().min(0).max(50).default(3),
+  /**
+   * Review: outside evidence items a verdict needs. With fewer offered, or
+   * fewer cited, the verdict is undetermined, whatever the model said (#79).
+   */
+  reviewMinEvidence: z.number().int().min(1).max(20).default(1),
+  /** Review: evidence items kept per verification source and prediction at most (#79). */
+  reviewEvidencePerSource: z.number().int().min(1).max(50).default(10),
+  /** Desk password: wrong tries within `deskSignInPauseMinutes` that pause sign-in (ADR 0011, #74). */
+  deskSignInTries: z.number().int().min(1).max(100).default(5),
+  /** Desk password: how long the pause lasts, and the window the wrong tries are counted in (ADR 0011, #74). */
+  deskSignInPauseMinutes: z.number().int().min(1).max(1440).default(15),
+  /** Desk password: how long a sign-in lasts before the editor signs in again (#74). */
+  deskSessionHours: z.number().int().min(1).max(720).default(12),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

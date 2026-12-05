@@ -9,6 +9,9 @@ export {
   cjkFontsHref,
   Document,
   type DocumentProps,
+  type JsonLd,
+  type JsonValue,
+  jsonLd,
   renderDocument,
 } from "./Document.tsx";
 export { ISLAND_TAG, type Island, island, type Jsonable } from "./island.ts";

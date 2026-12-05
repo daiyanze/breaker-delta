@@ -206,14 +206,20 @@ export async function aboutPage(ctx: RouteContext): Promise<{ document: VNode }>
   const meta = await ctx.queries.siteMeta();
   const edition = await ctx.queries.edition();
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
+  const title = `${t("nav.about")} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description: t("about.text", {
+      name: meta.siteName,
+      every: every(meta.runIntervalMinutes, t),
+      count: DEFAULTS.waveThreshold,
+      days: meta.reviewWindowDays,
+    }),
+    node: { "@type": "AboutPage" },
+  });
   return {
     document: (
-      <Document
-        lang={ctx.lang}
-        title={`${t("nav.about")} · ${meta.siteName}`}
-        head={languages.head}
-      >
+      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,

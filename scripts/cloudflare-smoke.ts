@@ -424,7 +424,7 @@ async function cardsSmoke() {
         new Request(`http://bd.test${path}`),
         { READ_SOURCE: "fixtures" },
         undefined,
-        local,
+        { cards: local, desk: null },
       );
       const expected = Bun.hash(await here.arrayBuffer());
       record(

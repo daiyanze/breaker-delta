@@ -12,7 +12,10 @@
  */
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
+import { type ApiOptions, createRateLimiter, isApiPath, serveApi } from "./api.ts";
+import { BOARD_TAG, type PageCache } from "./cache.ts";
 import { isCardPath, serveCard } from "./cards.ts";
+import { type Connection, type DeskOptions, isDeskPath, serveDesk } from "./desk/serve.ts";
 import { isRootFile, serveFile } from "./files.ts";
 import {
   hasLanguage,
@@ -25,8 +28,10 @@ import {
 } from "./languages.ts";
 import { type FailedContext, failedPage, notFoundPage } from "./pages/failed.tsx";
 import { placeholderPage } from "./pages/placeholder.tsx";
-import { match, ROUTES, respond } from "./routes.ts";
+import { match, ROUTES, type RouteResult, respond } from "./routes.ts";
 
+export type { DeskVars } from "./desk/config.ts";
+export type { Connection, DeskOptions } from "./desk/serve.ts";
 export { frontPage } from "./pages/front.tsx";
 export { placeholderPage } from "./pages/placeholder.tsx";
 export type { Route, RouteContext, RouteResult } from "./routes.ts";
@@ -38,7 +43,8 @@ export type { Route, RouteContext, RouteResult } from "./routes.ts";
 export type QueryLayer = (request: Request) => ReadQueries | null;
 
 export interface Site {
-  fetch(request: Request): Promise<Response>;
+  /** `connection`: what the adapter saw on the socket; none on Cloudflare. */
+  fetch(request: Request, connection?: Connection): Promise<Response>;
 }
 
 const notFound = () => new Response("not found", { status: 404 });
@@ -53,6 +59,14 @@ function redirect(location: string, vary: boolean): Response {
   const headers: Record<string, string> = { location };
   if (vary) headers.vary = VARY;
   return new Response(null, { status: 302, headers });
+}
+
+/** Tag a page `board`, with the tags its route gave (#70): every page shows the latest run. */
+function tagged(result: RouteResult): RouteResult {
+  if (result instanceof Response) return result;
+  const own = result.headers?.["cache-tag"];
+  const tags = own === undefined ? BOARD_TAG : `${BOARD_TAG}, ${own}`;
+  return { ...result, headers: { ...result.headers, "cache-tag": tags } };
 }
 
 const isHtml = (res: Response) => res.headers.get("content-type")?.startsWith("text/html") === true;
@@ -77,6 +91,29 @@ export interface SiteOptions {
    * that did not load (#138).
    */
   passes?: (error: unknown) => boolean;
+  /**
+   * The desk's sign-in configuration and the pipeline's desk actions (#74);
+   * without it every desk request is refused as if nothing were configured
+   * for a machine the site cannot see.
+   */
+  desk?: DeskOptions;
+  /**
+   * The API's rate limiter (#68): an adapter that makes a site per request
+   * passes one that outlives the site.
+   */
+  api?: ApiOptions;
+  /**
+   * Keeps rendered pages until the pipeline purges them (#70); none caches
+   * nothing. An adapter that makes a site per request passes one that
+   * outlives the site.
+   */
+  cache?: PageCache | null;
+  /**
+   * What the page is made from besides its path, put first in its cache key
+   * (`cache.ts`): which query layer, and a stamp of the settings it read, so
+   * a settings change is seen on the next request. Asked after `siteMeta`.
+   */
+  cacheScope?: () => Promise<string>;
 }
 
 /**
@@ -95,10 +132,18 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
   const cards = options.cards ?? null;
   const fixtures = options.fixtures ?? false;
   const passes = options.passes ?? (() => false);
+  const desk = options.desk ?? { vars: {}, actions: null };
+  const api = options.api ?? { limiter: createRateLimiter(() => Date.now()) };
+  const cache = options.cache ?? null;
+  const cacheScope = options.cacheScope ?? (() => Promise.resolve(""));
   return {
-    async fetch(request) {
+    async fetch(request, connection = { address: null }) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
+      // The desk reads no query layer and has no language prefix.
+      if (isDeskPath(url.pathname)) return serveDesk(request, desk, connection);
+      // The API (#68) has no language and no page route: served before the 404 for such paths.
+      if (isApiPath(url.pathname)) return serveApi(request, url, queries(request), api);
       const bare: FailedContext = { url, lang: "en", meta: null };
       if (isNowhere(url)) return respond(notFoundPage(bare));
       const q = queries(request);
@@ -140,17 +185,29 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
         cards: cards !== null,
         fixtures,
       };
-      let res: Response;
-      try {
-        res = respond(await found.route.handle(ctx));
-      } catch (error) {
-        if (passes(error)) throw error;
-        console.error(`${at.path} did not load`, error);
-        res = respond(failedPage(failed));
+      // A GET with no query string, by scope, origin, language and path
+      // (`cache.ts`): a page links to its own origin, so one host's page is
+      // never another's, and the scope changes with the settings.
+      const key =
+        cache !== null && request.method === "GET" && url.search === ""
+          ? `${await cacheScope()} ${url.origin} ${at.lang} ${at.path}`
+          : null;
+      const maxAgeMs = meta.siteCacheSeconds * 1000;
+      let res = key === null ? null : (cache?.get(key, maxAgeMs) ?? null);
+      if (res === null) {
+        try {
+          res = respond(tagged(await found.route.handle(ctx)));
+        } catch (error) {
+          if (passes(error)) throw error;
+          console.error(`${at.path} did not load`, error);
+          res = respond(failedPage(failed));
+        }
+        // A page's read that finds nothing (an unknown topic, source or
+        // edition) answers a bare 404; the reader gets the not-found page.
+        if (res.status === 404 && !isHtml(res)) res = await missing(failed, q);
+        // Only a 200 is kept (`cache.ts`).
+        if (key !== null && cache !== null) res = await cache.put(key, res, maxAgeMs);
       }
-      // A page's read that finds nothing (an unknown topic, source or
-      // edition) answers a bare 404; the reader gets the not-found page.
-      if (res.status === 404 && !isHtml(res)) res = await missing(failed, q);
       if (!varies) return res;
       const headers = new Headers(res.headers);
       headers.set("vary", VARY);

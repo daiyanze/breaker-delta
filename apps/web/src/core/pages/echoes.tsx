@@ -193,14 +193,15 @@ export async function echoesPage(ctx: RouteContext): Promise<{ document: VNode }
     ctx.queries.sources(),
   ]);
   const t = translator(ctx.lang);
-  const languages = pageLanguages(ctx, meta);
+  const title = `${t("nav.echoes")} · ${meta.siteName}`;
+  const languages = pageLanguages(ctx, meta, {
+    title,
+    description: t("meta.echoes", { site: meta.siteName }),
+    node: { "@type": "CollectionPage" },
+  });
   return {
     document: (
-      <Document
-        lang={ctx.lang}
-        title={`${t("nav.echoes")} · ${meta.siteName}`}
-        head={languages.head}
-      >
+      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,

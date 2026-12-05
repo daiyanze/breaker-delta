@@ -1,0 +1,6 @@
+- not verified: Data survives an upgrade from the previous version. (no `v*` release of local mode exists, so check 1 pins "the previous version" to commit ce6b3431, the M5-01 merge, and builds it from git; it upgrades to the current executable on one machine, macOS here, not to or from a downloaded release)
+- not verified: Apply local database migrations at start-up. (check 1 sees the migrations the previous version lacked applied by the current executable at start-up; this already happens today, `apps/pipeline/src/local/server.ts` calls `migrate` before serving)
+- not covered: write upgrade notes.
+- not covered: `bun run check` passes.
+- not covered: Rule changes are tested.
+- not covered: No invariant in `CLAUDE.md` is broken.

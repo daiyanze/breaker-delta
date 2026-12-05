@@ -28,6 +28,7 @@ import {
   WhatHappened,
 } from "@bd/ui/patterns";
 import { Document } from "@bd/ui/runtime";
+import { topicTag } from "../cache.ts";
 import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
@@ -47,9 +48,9 @@ import { stampDate } from "./verdicts.tsx";
 export const topicPath = (slug: string) => `/topic/${slug}`;
 
 /**
- * The topic as JSON. `/api/v1` (#68) is not built, and no ADR names its
- * paths; this is the topic read model's, by the same slug. It holds every
- * language, so it has no language prefix.
+ * The topic as JSON: the topic read model's path in `/api/v1` (#68,
+ * `../api.ts`), by the same slug. It holds every language, so it has no
+ * language prefix.
  */
 export const topicJsonPath = (slug: string) => `/api/v1/topics/${slug}`;
 
@@ -266,12 +267,22 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     ctx.cards && (await ctx.queries.shareCard({ kind: "topic", slug, lang: ctx.lang })) !== null;
   const base = topicHeader(named(topic), edition, meta, ctx.lang, t);
   const title = `${base.title.text} · ${meta.siteName}`;
-  const languages = pageLanguages(
-    ctx,
-    meta,
-    card ? cardPath(slug, ctx.lang, "landscape") : undefined,
+  const languages = pageLanguages(ctx, meta, {
     title,
-  );
+    description: t("meta.topic", {
+      headline: base.title.text,
+      sources: topic.sourceCount,
+      echoes: topic.echoCount,
+    }),
+    type: "article",
+    card: card ? cardPath(slug, ctx.lang, "landscape") : undefined,
+    node: {
+      "@type": "NewsArticle",
+      headline: base.title.text,
+      datePublished: topic.formedAt,
+      publisher: { "@type": "Organization", name: meta.siteName },
+    },
+  });
   const header: TopicHeaderProps = {
     ...base,
     ...(card
@@ -290,7 +301,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const now = edition?.startsAt ?? null;
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head}>
+      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
@@ -315,5 +326,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         {siteFooter(ctx, meta)}
       </Document>
     ),
+    // The page cache drops it when a run changes this topic (#70).
+    headers: { "cache-tag": topicTag(topic.id) },
   };
 }

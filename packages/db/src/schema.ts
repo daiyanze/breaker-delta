@@ -401,6 +401,47 @@ export const verdicts = sqliteTable(
   ],
 );
 
+export const EVIDENCE_KINDS = ["news", "pageviews"] as const;
+
+/**
+ * Outside evidence the review run fetched for a prediction (#79), never one
+ * of the system's own echoes. A verdict cites these by id.
+ */
+export const evidence = sqliteTable(
+  "evidence",
+  {
+    id: text("id").primaryKey(),
+    predictionId: text("prediction_id").notNull(),
+    /** The verification adapter's `sourceId`. */
+    sourceId: text("source_id").notNull(),
+    kind: text("kind", { enum: EVIDENCE_KINDS }).notNull(),
+    /** Normalised, as fetched; never an echo's URL. */
+    url: text("url").notNull(),
+    /** As the source gave it (fetched text). */
+    title: text("title").notNull(),
+    publisher: text("publisher").notNull(),
+    publishedAt: integer("published_at"),
+    /** JSON with numbers written by code (pageviews: views, days). */
+    detail: text("detail"),
+    fetchedAt: integer("fetched_at").notNull(),
+  },
+  (t) => [
+    index("evidence_prediction").on(t.predictionId),
+    check("evidence_kind", oneOf("kind", EVIDENCE_KINDS)),
+  ],
+);
+
+/**
+ * A due prediction the review tried without writing a verdict (#79): every
+ * source down, the model failed, or its answer was refused. The review takes
+ * the least recently tried last, so these do not hold others back.
+ */
+export const reviewAttempts = sqliteTable("review_attempts", {
+  predictionId: text("prediction_id").primaryKey(),
+  attempts: integer("attempts").notNull(),
+  lastAttemptAt: integer("last_attempt_at").notNull(),
+});
+
 const CORRECTION_KINDS = ["correction", "withdrawal"] as const;
 
 /** A correction or withdrawal of one summary version (ADR 0006). */
@@ -463,5 +504,31 @@ export const modelCalls = sqliteTable(
     index("model_calls_slot").on(t.slot),
     check("model_calls_task", oneOf("task", MODEL_TASKS)),
     check("model_calls_outcome", oneOf("outcome", MODEL_CALL_OUTCOMES)),
+  ],
+);
+
+const DESK_METHODS = ["local", "password", "access", "proxy"] as const;
+
+/**
+ * The desk's audit log (#74, ADR 0011): one row per desk action, written by
+ * the pipeline in the same call that does the action. `action` is open
+ * (each desk tab adds its own); password sign-in reads its failures back
+ * from here to pause after five.
+ */
+export const deskAudit = sqliteTable(
+  "desk_audit",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    /** The editor's id from the sign-in method: an email, a proxy's user, "this-machine". */
+    editor: text("editor").notNull(),
+    method: text("method", { enum: DESK_METHODS }).notNull(),
+    action: text("action").notNull(),
+    /** JSON with ids only; never a password or a subscriber address. */
+    detail: text("detail"),
+    at: integer("at").notNull(),
+  },
+  (t) => [
+    index("desk_audit_action").on(t.method, t.action, t.at),
+    check("desk_audit_method", oneOf("method", DESK_METHODS)),
   ],
 );

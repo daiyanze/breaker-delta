@@ -17,6 +17,7 @@ in `../README.md`.
 | Get the site's own share cards | `site-cards.md` | not driven in CI; the drawing and the routes: `apps/pipeline/test/site-cards.test.ts`, `apps/web/src/local/cards.test.ts` (`bun run check`) |
 | Follow the site from a feed reader, a crawler or a model | `feeds.md` | not driven in CI; the routes: `apps/web/src/local/files.test.ts` (`bun run check`) |
 | Read what changed | `changes.md` | not driven in CI; the route: `apps/web/src/local/changes.test.ts` (`bun run check`) |
+| Read the board, changes, a topic and the track record as JSON (`/api/v1`) | `api.md` | not driven in CI; the routes, the contract checks and the rate limit: `apps/web/test/api.test.ts` (`bun run check`) |
 | Read the track record | `record.md` | not driven in CI; the route: `apps/web/src/local/record.test.ts` (`bun run check`) |
 | Search the waves, echoes and sources | `search.md` | not driven in CI; the route: `apps/web/src/local/search.test.ts` (`bun run check`) |
 | Read the sources page and a source group's page | `sources.md` | not driven in CI; the routes: `apps/web/src/local/sources.test.ts` (`bun run check`) |
@@ -25,6 +26,9 @@ in `../README.md`.
 | Read the site in another language | `languages.md` | not driven in CI; the routes: `apps/web/src/local/languages.test.ts` (`bun run check`) |
 | Read a Chinese or Japanese page (its type and fonts) | `cjk-type.md` | not driven in CI; the markup and the rules: `packages/ui/src/runtime/Document.test.tsx`, `packages/ui/src/styles/styles.test.ts`, `packages/ui/src/build/build.test.ts` (`bun run check`); the pictures: the `screenshots` job in `screens.yml` |
 | See every component in every state (`/_catalog`) | `catalog.md` | the route: `apps/web/src/local/catalog.test.ts` (`bun run check`); the screenshots: the `screenshots` job in `screens.yml` |
+| Open the desk (`/admin`) and sign in | `desk.md` | not driven in CI; the gate and the routes: `apps/web/test/desk.test.ts`, the audit log: `apps/pipeline/test/desk.test.ts` (`bun run check`) |
+| Change the settings in the desk (`/admin/settings`) | `settings.md` | not driven in CI; the routes: `apps/web/test/desk-settings.test.ts`, the pipeline side: `apps/pipeline/test/desk-settings.test.ts` (`bun run check`) |
+| Confirm, overrule or revise a verdict in the desk (`/admin/verdicts`) | `verdicts.md` | not driven in CI; the routes: `apps/web/test/desk-verdicts.test.ts`, the pipeline side: `apps/pipeline/test/desk-verdicts.test.ts` (`bun run check`) |
 | Answer model calls through the local bridge | `model-bridge.md` | not driven in CI; the bridge's behaviour: `apps/local/test/bridge.test.ts`, a run through it: `scripts/local-bridge.test.ts` (`bun run check`) |
 
 Not driven by this procedure, and where each is checked instead:

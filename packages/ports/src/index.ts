@@ -12,6 +12,7 @@
  * | Clock     | Date.now                   | Date.now                   |
  * | SiteCache | the local site, in process | RPC over a service binding |
  * | ShareCards | the local pipeline, in process | RPC over a service binding |
+ * | DeskActions | the local pipeline, in process | RPC over a service binding |
  *
  * Running a slot is not a port either: the core's step runner does it the
  * same way on every runtime.
@@ -137,3 +138,261 @@ export interface ShareCards {
   /** The card as a PNG. Rejects when the request is not one it draws. */
   card(request: ShareCardRequest): Promise<Uint8Array>;
 }
+
+/**
+ * How the desk lets an editor in (ADR 0011): one of four, from
+ * configuration. `local` is this machine only, the local default.
+ */
+export type DeskSignInMethod = "local" | "password" | "access" | "proxy";
+
+/** Who did a desk action: an id the method gives (an email, a proxy's user, "this-machine"). */
+export interface DeskEditor {
+  id: string;
+  method: DeskSignInMethod;
+}
+
+/** A password attempt, as the site saw it. The password itself never leaves the site. */
+export interface DeskSignInAttempt {
+  editor: DeskEditor;
+  /** Whether the password matched. */
+  matched: boolean;
+}
+
+/**
+ * What the pipeline answers to a password attempt (ADR 0011: five failures
+ * pause sign-in for 15 minutes; both numbers are settings). Only `ok` lets
+ * the editor in, until `sessionUntil` (epoch ms, `deskSessionHours`).
+ */
+export type DeskSignInResult =
+  | { kind: "ok"; sessionUntil: number }
+  | { kind: "wrong"; triesLeft: number }
+  | { kind: "paused"; until: number };
+
+/** One setting that a change set from one value to another. */
+export interface DeskSettingChange {
+  key: string;
+  from: unknown;
+  to: unknown;
+}
+
+/**
+ * The Settings tab's view (#75), the shape of `DeskSettings` in
+ * `@bd/contracts`: the settings now, when they last changed (ISO 8601, null
+ * before the first run stores them), and every change, newest first. Plus
+ * `version`, which names these settings: a change made from this view
+ * passes it back.
+ */
+export interface DeskSettingsView {
+  current: Record<string, unknown>;
+  updatedAt: string | null;
+  history: { changedAt: string; changes: DeskSettingChange[] }[];
+  version: string;
+}
+
+/** Why one key of a change was refused, from the settings schema. */
+export interface DeskSettingIssue {
+  /** The setting's key; "" when the change as a whole was refused. */
+  key: string;
+  /** `too_small`, `too_big`, `invalid_type`, `unknown_key`, ... (zod's issue codes). */
+  code: string;
+  /** The bound that was crossed, for `too_small` and `too_big`. */
+  limit?: number;
+  /** The schema's own message, in English. */
+  message: string;
+}
+
+/**
+ * What the pipeline answers to a settings change. `saved` and `unchanged`
+ * take effect from the next run; `invalid` and `conflict` stored nothing.
+ * `conflict`: the settings are no longer the version the change was made
+ * against (another editor saved meanwhile).
+ */
+export type DeskSettingsResult =
+  | { kind: "saved"; changes: DeskSettingChange[] }
+  | { kind: "unchanged" }
+  | { kind: "invalid"; issues: DeskSettingIssue[] }
+  | { kind: "conflict" };
+
+/**
+ * The desk's actions, as the site sees them (ADR 0010: every desk write goes
+ * to the pipeline over the service binding). Each method names its editor,
+ * and the pipeline records it in the audit log in the same call, so a desk
+ * action cannot happen unaudited. Desk tabs add their actions here.
+ */
+export interface DeskActions {
+  /** Records a password attempt and decides whether it may sign in. */
+  signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult>;
+  /** Records that the editor signed out. */
+  signOut(editor: DeskEditor): Promise<void>;
+  /** Switches a fetch group on or off and sets its minimum interval (#76). */
+  setSourceGroup(editor: DeskEditor, change: SourceGroupChange): Promise<SourceGroupResult>;
+  /** The Settings tab's view (#75). Reads only. */
+  settings(): Promise<DeskSettingsView>;
+  /**
+   * Sets the keys in `patch` (#75), validated as a whole by the settings
+   * schema; an invalid result stores nothing. `version` is the view's
+   * `version` the change was made from; when the settings moved on since,
+   * the answer is `conflict` and nothing is stored. A change is audited with
+   * the keys it changed, in the same batch as the settings row.
+   */
+  changeSettings(
+    editor: DeskEditor,
+    patch: Record<string, unknown>,
+    version: string,
+  ): Promise<DeskSettingsResult>;
+  // Topic corrections (#77). Each writes its `topic_edits` rows and a
+  // `desk_audit` row in the same batch as the change, then recounts the
+  // latest computed run's points so heights and states match the echoes now.
+  /** Moves every echo of `from` into `into`; `from`'s slug then redirects there. */
+  mergeTopics(editor: DeskEditor, change: TopicMerge): Promise<TopicEditResult>;
+  /** Moves `echoIds` out of `topicId` into a new topic. */
+  splitTopic(editor: DeskEditor, change: TopicSplit): Promise<TopicEditResult>;
+  /** Sets the topic's name (the shortlist's, never shown); the old one becomes an alias. */
+  renameTopic(editor: DeskEditor, change: TopicRename): Promise<TopicEditResult>;
+  /** Moves one echo into `topicId`. */
+  reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult>;
+  /** The Verdicts tab's view (#80). Reads only. */
+  verdicts(): Promise<DeskVerdictsView>;
+  /**
+   * Confirms or overrules a proposed verdict, or revises a confirmed one
+   * (#80, ADR 0013). Every ruling is a new verdict row, never an edit, and
+   * is audited in the same batch.
+   */
+  ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult>;
+}
+
+/** Merge topic `from` into topic `into` (ids). */
+export interface TopicMerge {
+  from: string;
+  into: string;
+}
+
+/** Split `echoIds` out of `topicId` into a new topic, named `name` when given. */
+export interface TopicSplit {
+  topicId: string;
+  echoIds: string[];
+  name?: string;
+}
+
+export interface TopicRename {
+  topicId: string;
+  name: string;
+}
+
+/** Move echo `echoId` into topic `topicId`. */
+export interface EchoReassign {
+  echoId: string;
+  topicId: string;
+}
+
+/**
+ * - ok: written; `topicId` and `slug` name the topic the edit leaves in
+ *   place (the survivor, the renamed one, the target) or, for a split, the
+ *   new topic.
+ * - unknown: a topic or echo named does not exist, or was merged away.
+ * - invalid: the change is malformed or changes nothing (a topic merged
+ *   into itself, an echo moved to its own topic, a split of no echo, of an
+ *   echo the topic does not hold, or of every echo it holds).
+ * Nothing is written unless the answer is ok.
+ */
+export type TopicEditResult =
+  | { kind: "ok"; topicId: string; slug: string }
+  | { kind: "unknown" }
+  | { kind: "invalid" };
+
+/** One verdict row of a test, as stored. Times are epoch ms. */
+export interface DeskVerdict {
+  id: string;
+  /** `hit`, `partial`, `miss` or `undetermined`. */
+  outcome: string;
+  /** `proposed` (by the model) or `confirmed` (by a desk editor). */
+  status: string;
+  lang: string;
+  reason: string;
+  /** The confirmed verdict this one revises; null for the first. */
+  revises: string | null;
+  /** The provider that proposed it, when a model did. */
+  writer: string | null;
+  /** The desk editor who confirmed or wrote it. */
+  editor: string | null;
+  decidedAt: number;
+}
+
+/** Outside evidence the review fetched for a test (#79), as stored. */
+export interface DeskVerdictEvidence {
+  id: string;
+  kind: string;
+  url: string;
+  title: string;
+  publisher: string;
+}
+
+/** A test with a verdict: its words, its verdicts oldest first, and the evidence. */
+export interface DeskVerdictTest {
+  predictionId: string;
+  slug: string;
+  /** The first summary's title in the test's language; null with none. */
+  title: string | null;
+  criterion: { lang: string; text: string };
+  dueAt: number;
+  verdicts: DeskVerdict[];
+  evidence: DeskVerdictEvidence[];
+}
+
+/**
+ * The Verdicts tab (#80). `waiting`: tests whose verdict the model proposed
+ * and no editor has ruled on, oldest due first. `confirmed`: tests with a
+ * confirmed verdict, most recently ruled first; the last confirmed one is
+ * where the test stands and the one a revision names.
+ */
+export interface DeskVerdictsView {
+  waiting: DeskVerdictTest[];
+  confirmed: DeskVerdictTest[];
+}
+
+/**
+ * A ruling on one verdict. On a proposed verdict: `confirm` stores it as
+ * proposed, confirmed; `rule` stores the editor's outcome and reason instead
+ * (overruling it). On the last confirmed verdict: `rule` revises it. `rule`
+ * needs a reason; `lang` is the reason's language.
+ */
+export type DeskVerdictRuling =
+  | { kind: "confirm"; verdictId: string }
+  | { kind: "rule"; verdictId: string; outcome: string; reason: string; lang: string };
+
+/**
+ * - ok: the new verdict row's id.
+ * - no-reason: a `rule` with an empty reason; nothing written.
+ * - invalid: an unknown outcome or language; nothing written.
+ * - unknown: no such verdict; nothing written.
+ * - stale: the verdict was ruled on already (another editor, another tab),
+ *   or `confirm` named a confirmed one; nothing written.
+ */
+export type DeskVerdictResult =
+  | { kind: "ok"; verdictId: string }
+  | { kind: "no-reason" }
+  | { kind: "invalid" }
+  | { kind: "unknown" }
+  | { kind: "stale" };
+
+/**
+ * A desk change to one fetch group (#76): either field, or both. The next
+ * run's scan reads them; a group switched off is not fetched.
+ */
+export interface SourceGroupChange {
+  groupId: string;
+  enabled?: boolean;
+  /** Whole minutes, 0 or more; 0 means every run. */
+  minIntervalMinutes?: number;
+}
+
+/**
+ * - ok: written, with the group's values after the change.
+ * - unknown: no such group in `source_groups`; nothing written.
+ * - invalid: the change sets nothing, or an interval that is not a whole
+ *   number of minutes, 0 or more; nothing written.
+ */
+export type SourceGroupResult =
+  | { kind: "ok"; enabled: boolean; minIntervalMinutes: number }
+  | { kind: "unknown" }
+  | { kind: "invalid" };

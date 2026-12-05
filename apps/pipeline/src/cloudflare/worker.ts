@@ -8,9 +8,30 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { drizzleOver } from "@bd/db";
 import { d1Database } from "@bd/db/d1";
 import type { Rendered } from "@bd/mail";
-import type { ShareCardRequest, ShareCards, SiteCache } from "@bd/ports";
+import type {
+  DeskActions,
+  DeskEditor,
+  DeskSettingsResult,
+  DeskSettingsView,
+  DeskSignInAttempt,
+  DeskSignInResult,
+  DeskVerdictResult,
+  DeskVerdictRuling,
+  DeskVerdictsView,
+  EchoReassign,
+  ShareCardRequest,
+  ShareCards,
+  SiteCache,
+  SourceGroupChange,
+  SourceGroupResult,
+  TopicEditResult,
+  TopicMerge,
+  TopicRename,
+  TopicSplit,
+} from "@bd/ports";
 import { createShareCards } from "../cards/index.ts";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
+import { createDeskActions } from "../core/desk.ts";
 import {
   type ConfirmInput,
   confirmEmail,
@@ -63,6 +84,54 @@ function pipeline(env: Env): Pipeline {
 export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements ShareCards {
   card(request: ShareCardRequest): Promise<Uint8Array> {
     return createShareCards(r2Blobs(this.env.BLOBS), engine).card(request);
+  }
+}
+
+/**
+ * The `DeskActions` port for bd-web (#74, ADR 0010): every desk write, each
+ * audited in `desk_audit`. A named entrypoint, not a route: only a Worker
+ * with a service binding to it (`entrypoint: "DeskEntrypoint"`) can call it.
+ */
+export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions {
+  private actions(): DeskActions {
+    return createDeskActions(d1Database(this.env.DB), { now: () => Date.now() });
+  }
+  signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
+    return this.actions().signIn(attempt);
+  }
+  signOut(editor: DeskEditor): Promise<void> {
+    return this.actions().signOut(editor);
+  }
+  setSourceGroup(editor: DeskEditor, change: SourceGroupChange): Promise<SourceGroupResult> {
+    return this.actions().setSourceGroup(editor, change);
+  }
+  settings(): Promise<DeskSettingsView> {
+    return this.actions().settings();
+  }
+  changeSettings(
+    editor: DeskEditor,
+    patch: Record<string, unknown>,
+    version: string,
+  ): Promise<DeskSettingsResult> {
+    return this.actions().changeSettings(editor, patch, version);
+  }
+  mergeTopics(editor: DeskEditor, change: TopicMerge): Promise<TopicEditResult> {
+    return this.actions().mergeTopics(editor, change);
+  }
+  splitTopic(editor: DeskEditor, change: TopicSplit): Promise<TopicEditResult> {
+    return this.actions().splitTopic(editor, change);
+  }
+  renameTopic(editor: DeskEditor, change: TopicRename): Promise<TopicEditResult> {
+    return this.actions().renameTopic(editor, change);
+  }
+  reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult> {
+    return this.actions().reassignEcho(editor, change);
+  }
+  verdicts(): Promise<DeskVerdictsView> {
+    return this.actions().verdicts();
+  }
+  ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult> {
+    return this.actions().ruleVerdict(editor, ruling);
   }
 }
 

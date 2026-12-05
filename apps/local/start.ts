@@ -21,6 +21,10 @@
  *   BD_BRIDGE_TIMEOUT_SECONDS  a bridge call running longer is killed (default 120)
  *   BD_BRIDGE_ENV     more variable names the agent gets, comma-separated (bridge.ts `AGENT_ENV`)
  *   READ_SOURCE, FIXTURE_SET            what the site reads (see apps/web)
+ *   DESK_SIGN_IN      how the desk lets an editor in (#74): local (default, this
+ *                     machine only), password, access or proxy; with DESK_PASSWORD,
+ *                     DESK_EDITORS, DESK_ACCESS_TEAM, DESK_ACCESS_AUD,
+ *                     DESK_PROXY_HEADER, DESK_PROXY_SECRET (apps/web/src/core/desk/config.ts)
  */
 import { homedir } from "node:os";
 import { localShareCards, startPipeline } from "@bd/pipeline/local";
@@ -78,15 +82,38 @@ if (config) {
 // database the pipeline writes in `dataDir`, read-only, from the first
 // request that finds it (ADR 0021); the pipeline migrates it in this same
 // synchronous stretch, so no request meets a file without tables.
+// The desk's writes go to the pipeline in process (#74); it starts below,
+// before any request can reach the desk.
 const site = startSite({
   port: Number(env.BD_WEB_PORT ?? 8788),
   vars: {
     READ_SOURCE: env.READ_SOURCE,
     FIXTURE_SET: env.FIXTURE_SET,
     MODEL_DRIVER: env.MODEL_DRIVER,
+    DESK_SIGN_IN: env.DESK_SIGN_IN,
+    DESK_PASSWORD: env.DESK_PASSWORD,
+    DESK_EDITORS: env.DESK_EDITORS,
+    DESK_ACCESS_TEAM: env.DESK_ACCESS_TEAM,
+    DESK_ACCESS_AUD: env.DESK_ACCESS_AUD,
+    DESK_PROXY_HEADER: env.DESK_PROXY_HEADER,
+    DESK_PROXY_SECRET: env.DESK_PROXY_SECRET,
   },
   dataDir,
   cards: localShareCards(dataDir),
+  desk: {
+    signIn: (attempt) => pipeline.desk.signIn(attempt),
+    signOut: (editor) => pipeline.desk.signOut(editor),
+    setSourceGroup: (editor, change) => pipeline.desk.setSourceGroup(editor, change),
+    settings: () => pipeline.desk.settings(),
+    changeSettings: (editor, patch, version) =>
+      pipeline.desk.changeSettings(editor, patch, version),
+    mergeTopics: (editor, change) => pipeline.desk.mergeTopics(editor, change),
+    splitTopic: (editor, change) => pipeline.desk.splitTopic(editor, change),
+    renameTopic: (editor, change) => pipeline.desk.renameTopic(editor, change),
+    reassignEcho: (editor, change) => pipeline.desk.reassignEcho(editor, change),
+    verdicts: () => pipeline.desk.verdicts(),
+    ruleVerdict: (editor, ruling) => pipeline.desk.ruleVerdict(editor, ruling),
+  },
 });
 const pipeline = startPipeline({
   dataDir,

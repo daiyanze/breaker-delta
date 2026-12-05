@@ -236,7 +236,19 @@ export function island<P extends object>(
 - On the server it renders `<bd-island name="…" props="…">` around the
   component's HTML. The props are JSON in an attribute, so the renderer
   escapes them like any other text (C6). `dangerouslySetInnerHTML` is used
-  in one place only: the constant theme script in `Document`.
+  in `Document` only, in two places: the constant theme script, and the
+  page's structured data (JSON-LD), whose text only `Document`'s own
+  serializer `jsonLd` writes.
+- Amended 2026-12-05 (#71; the owner's decision, "#71选A", recorded in
+  issue #71): JSON-LD must be raw JSON inside a `<script>`, and the
+  renderer escapes a script's text as HTML (`"` becomes `&quot;`), which
+  JSON does not read. So a page passes its schema.org data to `Document`
+  as a plain object, and `jsonLd` writes it as JSON with `<`, `>`, `&`,
+  U+2028 and U+2029 as `\uXXXX` escapes, so no page data can close the
+  script. A page still builds no markup. The `check-ui` exceptions cover
+  those two uses only, not the whole file: each use is matched on its own
+  text, from `dangerouslySetInnerHTML` to the next use or the line's end,
+  against a pattern anchored at both ends.
 - In the browser one loader defines the `bd-island` element, imports the
   island's module and hydrates it. Shared code (Preact) is a shared chunk.
 - A component that is not an island runs on the server only. An island also
@@ -466,7 +478,8 @@ export function buildClient(): Promise<readonly ClientFile[]>;
 - `check-deps` holds the layer rules. A `check-ui` script (#259) fails on:
   a literal colour or size in a `.css` file outside `tokens` (a listed
   breakpoint in a query excepted); `document` or `window` outside a
-  `*.island.tsx`; `dangerouslySetInnerHTML` outside `Document`; an island
+  `*.island.tsx`; `dangerouslySetInnerHTML` outside its two uses in
+  `Document` (section 2); an island
   importing an island, or a value from `@bd/contracts`; a tracked `.css`
   file in `apps/*` or a `style=` in a page (`icon.ts` excepted, section
   4); a `.tsx` whose first line is not its JSX pragma; a

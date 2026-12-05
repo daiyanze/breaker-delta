@@ -167,6 +167,8 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       runIntervalMinutes: 60,
       reviewWindowDays: 14,
       tideMinWaves: 2,
+      siteCacheSeconds: 60,
+      apiRateLimit: 60,
       summariesEnabled: true,
       mail: { enabled: false },
       analytics: { googleAnalytics: false, umami: false, plausible: false },
@@ -1125,7 +1127,9 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       t.related.map((r) => r.slug),
       ["today-slug", "fall-slug", "gone-slug"],
     );
-    equal([t.prediction?.id, t.prediction?.verdicts], ["p-rise", []]);
+    // `old` and `older` were merged into it, and `old`'s prediction is the
+    // earliest: a merge keeps the earlier prediction (#77).
+    equal([t.prediction?.id, t.prediction?.verdicts.map((v) => v.id)], ["p-old", ["v-old"]]);
   });
 
   check(
