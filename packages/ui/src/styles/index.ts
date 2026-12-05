@@ -17,6 +17,7 @@ import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
+import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
@@ -158,6 +159,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
   { path: "patterns/WriterScores/WriterScores.css", layer: "patterns", text: writerScores },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
+  { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },
 ];
 
 /**
