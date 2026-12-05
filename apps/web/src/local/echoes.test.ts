@@ -3,6 +3,7 @@ import type { EchoItem, ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
 import { ECHOES_SHOWN } from "@bd/ui/tokens";
 import { createSite } from "../core/site.ts";
+import { translator } from "../core/strings/index.ts";
 
 // The Echoes page (#135), as the site serves it. The site core cannot
 // import fixtures (check-deps), so it is checked here.
@@ -87,17 +88,33 @@ describe("the Echoes page, issue 135", () => {
       '<h2 id="band-in-wave" class="Band-name">Already in a wave</h2><p class="Band-note">43 of today’s echoes belong to a wave.</p>',
     );
     expect(rows).toContain(
-      '<span class="SourceTile-name">Hacker News front page and Show HN</span></span><span class="WaveEchoes-time">13:40</span></span><span class="WaveEchoes-title" lang="en">Board will not bring the founder back</span><span class="WaveEchoes-wave"><span class="WaveEchoes-part">part of Founder CEO ousted</span><data class="WaveEchoes-height" value="196">196</data>',
+      '<span class="SourceTile-name">Hacker News front page and Show HN</span></span><span class="WaveEchoes-time">13:40</span></span><span class="WaveEchoes-title" lang="en">Board will not bring the founder back</span><span class="WaveEchoes-wave"><span class="WaveEchoes-part">part of a wave</span><data class="WaveEchoes-height" value="196">196</data>',
     );
   });
 
-  test("a wave's name is its short title in the page's language, or none", async () => {
-    const q = createFixtureReadQueries("busy");
-    const { rows } = halves(await page(q, "/zh/echoes"));
-    expect(rows).toContain('<span class="WaveEchoes-part">属于「创始人 CEO 出局」</span>');
-    // e41097's wave has an English short title only: the Chinese page names no wave.
+  test("no model-written text: a row is part of a wave, the wave not named (#63)", async () => {
+    for (const set of FIXTURE_SET_NAMES) {
+      const q = createFixtureReadQueries(set);
+      const { inWave } = await q.echoes();
+      for (const lang of (await q.siteMeta()).languages) {
+        const prefix = lang === "en" ? "" : `/${lang}`;
+        const { rows } = halves(await page(q, `${prefix}/echoes`));
+        const lines = [...rows.matchAll(/<span class="WaveEchoes-part">([^<]*)</g)].map(
+          (m) => m[1],
+        );
+        expect(lines).toHaveLength(inWave.items.length);
+        for (const line of lines) expect(line).toBe(translator(lang)("echoes.wave.part"));
+        // No short title (the summary model's) is shown, in any language.
+        for (const e of inWave.items)
+          for (const s of e.wave?.shortTitles ?? []) expect(lines).not.toContain(s.text);
+      }
+    }
+  });
+
+  test("the Chinese page's rows: the site's own words only", async () => {
+    const { rows } = halves(await page(createFixtureReadQueries("busy"), "/zh/echoes"));
     expect(rows).toContain('<span class="WaveEchoes-part">属于一个浪</span>');
-    expect(rows).not.toContain("Open-weights");
+    expect(rows).not.toContain("创始人 CEO 出局");
   });
 
   test("source icons are drawn the same way in both halves", async () => {
