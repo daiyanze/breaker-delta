@@ -132,6 +132,17 @@ describe("publish-board (#70)", () => {
     expect(calls).toEqual([{ slot: SLOT, topicIds: [] }]);
   });
 
+  test("a site that cannot be reached does not fail it: the run goes on to commit", async () => {
+    const t = setup(3);
+    const { site, calls } = recordingSite(5);
+    const out: ComputeOutput = { topics: 1, up: 1, formed: ["t1"], wentFlat: [] };
+    const after: Step = { name: "after", run: async () => ({ ran: true }) };
+    expect(await t.tick([compute(out), boardPublishStep({ site }), after])).toMatchObject({
+      status: "done",
+    });
+    expect(calls).toHaveLength(1);
+  });
+
   test("it runs right after compute (step 4), and publish right after commit (step 10)", () => {
     expect(STEP_NAMES.indexOf("publish-board")).toBe(STEP_NAMES.indexOf("compute") + 1);
     expect(STEP_NAMES.indexOf("publish")).toBe(STEP_NAMES.indexOf("commit") + 1);

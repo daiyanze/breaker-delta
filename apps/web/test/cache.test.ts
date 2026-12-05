@@ -26,8 +26,8 @@ function setup(overrides: Partial<ReadQueries> = {}) {
   const cache = createPageCache(() => now);
   const { q, reads } = counted(overrides);
   const site = createSite(() => q, null, cache);
-  const get = (path: string, init?: RequestInit) =>
-    site.fetch(new Request(`http://localhost${path}`, init));
+  const get = (path: string, init?: RequestInit, origin = "http://localhost") =>
+    site.fetch(new Request(`${origin}${path}`, init));
   return { cache, get, reads, tick: (ms: number) => (now += ms) };
 }
 
@@ -83,6 +83,17 @@ describe("page cache", () => {
     t.tick(1);
     await t.get("/");
     expect(t.reads()).toBe(reads + 1);
+  });
+
+  test("one host's page is never served to another: it links to its own origin", async () => {
+    const t = setup();
+    for (const path of ["/", "/zh/"]) {
+      const evil = await (await t.get(path, undefined, "http://evil.example")).text();
+      expect(evil).toContain("http://evil.example/");
+      const good = await (await t.get(path, undefined, "http://good.example")).text();
+      expect(good).toContain("http://good.example/");
+      expect(good).not.toContain("evil.example");
+    }
   });
 
   test("siteCacheSeconds 0 caches nothing", async () => {

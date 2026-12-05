@@ -291,7 +291,7 @@ describe("a slot never runs twice (acceptance 2)", () => {
     t.siteState.failing = true;
     expect(await t.tick()).toMatchObject({
       status: "failed",
-      reason: "step publish-board failed: Error: site unreachable",
+      reason: "step publish failed: Error: site unreachable",
     });
     // Retention, after the publish steps, did not run.
     expect(t.q("SELECT step FROM run_steps WHERE slot = ? AND step = 'retention'", SLOT)).toEqual(
@@ -301,7 +301,8 @@ describe("a slot never runs twice (acceptance 2)", () => {
     const fetched = t.fetches();
     expect(await t.tick()).toEqual({ slot: SLOT, started: false, reason: "slot already ran" });
     expect(t.fetches()).toBe(fetched);
-    expect(t.purges).toHaveLength(1);
+    // publish-board's purge failed and the run went on; publish's failed the run.
+    expect(t.purges).toHaveLength(2);
   });
 
   test("a run that stopped halfway resumes after its last finished step", async () => {

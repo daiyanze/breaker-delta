@@ -6,9 +6,9 @@
  *
  * - **What is kept.** A GET with no query string whose page answered 200:
  *   paths only name things that exist, so the cache cannot be filled with
- *   made-up keys. The key is the page's language and path, after the
- *   language redirect, so a page without a prefix is shared by everyone it
- *   is served to.
+ *   made-up keys. The key is the request's origin and the page's language
+ *   and path, after the language redirect: a page links to its own origin
+ *   (hreflang, share card), so one host's page is never served to another.
  * - **Tags.** Every page shows the board as of the latest run, so every
  *   page is tagged `board`; a topic's page is also tagged `topic-<id>`. The
  *   tags are sent as the `Cache-Tag` header. A purge drops what is tagged

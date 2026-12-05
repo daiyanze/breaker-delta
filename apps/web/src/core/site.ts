@@ -92,10 +92,11 @@ export function createSite(
         queries: q,
         cards: cards !== null,
       };
-      // A GET with no query string, by language and path (`cache.ts`).
+      // A GET with no query string, by origin, language and path (`cache.ts`):
+      // a page links to its own origin, so one host's page is never another's.
       const key =
         cache !== null && request.method === "GET" && url.search === ""
-          ? `${at.lang} ${at.path}`
+          ? `${url.origin} ${at.lang} ${at.path}`
           : null;
       const maxAgeMs = meta.siteCacheSeconds * 1000;
       let res = key === null ? null : (cache?.get(key, maxAgeMs) ?? null);

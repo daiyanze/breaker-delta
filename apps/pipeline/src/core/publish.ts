@@ -31,6 +31,8 @@ export interface PublishDeps {
 
 /** What the step returns; the runner stores it in `run_steps.output`. */
 export interface PublishOutput {
+  /** publish-board only: the site could not be reached, so nothing was purged. */
+  failed?: true;
   /** Topics named in the purge request. */
   topics: number;
   /** Cached entries the site reports it dropped. */
@@ -41,6 +43,11 @@ export interface PublishOutput {
  * After compute: the board moved. The request names the topics that formed
  * or went flat in this slot; the site drops every page that shows the board
  * whatever the request names.
+ *
+ * A site that cannot be reached does not fail it: the run goes on to write
+ * the summaries, the site's own `siteCacheSeconds` bounds how long it serves
+ * the old board, and `publish` purges again after commit (and fails the run
+ * if the site is still down).
  */
 export function boardPublishStep(deps: PublishDeps): Step {
   return {
@@ -48,8 +55,13 @@ export function boardPublishStep(deps: PublishDeps): Step {
     async run(ctx): Promise<PublishOutput> {
       const { formed, wentFlat } = outputOf<ComputeOutput>(ctx, "compute");
       const topicIds = [...new Set([...formed, ...wentFlat])];
-      const { purged } = await deps.site.purge({ slot: ctx.slot, topicIds });
-      return { topics: topicIds.length, purged };
+      try {
+        const { purged } = await deps.site.purge({ slot: ctx.slot, topicIds });
+        return { topics: topicIds.length, purged };
+      } catch {
+        // The error is the site's or the binding's, not fetched text; counts only.
+        return { topics: topicIds.length, purged: 0, failed: true };
+      }
     },
   };
 }
