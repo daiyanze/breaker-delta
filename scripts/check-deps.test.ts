@@ -90,6 +90,16 @@ describe("check-deps", () => {
     expect(found.join("\n")).toContain('core/c.ts imports "cloudflare:workers"');
   });
 
+  test("in apps/web/src only the local adapter may import bun: and node: (#327)", () => {
+    file("apps/web/src/local/fs.test.ts", 'import { mkdtempSync } from "node:fs";');
+    file("apps/web/src/stray.ts", 'import { readFileSync } from "node:fs";');
+    file("apps/web/src/other/db.ts", 'import { Database } from "bun:sqlite";');
+    const found = violations(root, RULES).join("\n");
+    expect(found).not.toContain("local/fs.test.ts");
+    expect(found).toContain('apps/web/src/stray.ts imports "node:fs"');
+    expect(found).toContain('apps/web/src/other/db.ts imports "bun:sqlite"');
+  });
+
   test("the local adapter may not import Cloudflare, and the Cloudflare adapter not Bun", () => {
     file("apps/pipeline/src/local/d.ts", 'import { env } from "cloudflare:workers";');
     file("apps/pipeline/src/cloudflare/e.ts", 'import { Database } from "bun:sqlite";');

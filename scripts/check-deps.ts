@@ -22,6 +22,12 @@ interface Rule {
    * reaches pass; any other data file, in its package or not, fails.
    */
   data?: string[];
+  /**
+   * Bare specifiers allowed only to the files under one of its sub-areas,
+   * as a path from the repository root: what that sub-area's own rule
+   * allows, so this rule does not open them to its other files (#327).
+   */
+  allowUnder?: { dir: string; allow: RegExp[] }[];
   /** Even data in its own area and the areas it reaches must match `data` (#275 review). */
   onlyListedData?: true;
   why: string;
@@ -254,8 +260,6 @@ export const RULES: Rule[] = [
     // UI_CLIENT, UI_CATALOG and DB_BUN for `src/local`, DB_D1 for
     // `src/cloudflare`, PREACT for `src/core` and `@bd/core` and DRIZZLE for
     // `src/queries`, which this rule covers too; each has its own rule above.
-    // `bun:` and `node:` for `src/local`, whose rule allows them (its tests
-    // make content databases, #327); every other area's rule refuses them.
     allow: [
       /^@bd\/(contracts|core|db|fixtures)$/,
       DB_BUN,
@@ -267,9 +271,11 @@ export const RULES: Rule[] = [
       PREACT,
       PORTS,
       /^cloudflare:/,
-      /^bun:/,
-      /^node:/,
+      /^bun:test$/,
     ],
+    // `src/local`'s rule allows `bun:` and `node:` (its tests make content
+    // databases, #327); no other file of `apps/web/src` may use them.
+    allowUnder: [{ dir: "apps/web/src/local", allow: [/^bun:/, /^node:/] }],
     reach: ["apps/web/src/core", "apps/web/src/select.ts"],
     why: "web is read-only: no judge, no pipeline code",
   },
@@ -321,7 +327,11 @@ export function violations(root: string, rules: Rule[] = RULES): string[] {
       for (const match of source.matchAll(IMPORT)) {
         const spec = specOf(match);
         if (!spec || spec.startsWith(".")) continue;
-        if (!rule.allow.some((re) => re.test(spec))) {
+        const path = relative(root, file);
+        const under = (rule.allowUnder ?? []).some(
+          (u) => path.startsWith(`${u.dir}/`) && u.allow.some((re) => re.test(spec)),
+        );
+        if (!under && !rule.allow.some((re) => re.test(spec))) {
           found.push(`${relative(root, file)} imports "${spec}" (${rule.why})`);
         }
       }
