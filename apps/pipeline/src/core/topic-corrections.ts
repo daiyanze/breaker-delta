@@ -8,10 +8,10 @@
  * - **Merge** `from` into `into`: every echo of `from` moves to `into`, one
  *   `topic_edits` row per echo (`topic_id` the survivor, `other_topic_id`
  *   `from`); `from` keeps its row with `merged_into` and `merged_at`, so its
- *   slug redirects (the site's `topic()` query follows it). The survivor
- *   keeps the earlier formation date of the two (owner's rule, 2026-11-20):
- *   its `formed_at` becomes the earlier one, and it is a wave when either
- *   was. Predictions are never edited (invariant 5): the site shows a
+ *   slug redirects (the site's `topic()` query follows it). The survivor's
+ *   state and dates are `mergedTopicStatus` of `@bd/core` (invariant 1):
+ *   the earlier formation date of the two (owner's rule, 2026-11-20).
+ *   Predictions are never edited (invariant 5): the site shows a
  *   topic's earliest prediction among its own and those of the topics merged
  *   into it. `from`'s name and aliases become the survivor's aliases.
  * - **Split** `echoIds` out of `topicId`: a new topic (an echo topic, named
@@ -23,15 +23,32 @@
  *   echo's topic before, null when it had none).
  *
  * **Recount.** After a merge, split or reassign, the compute step runs again
- * for the latest slot whose compute finished, so that run's points (height,
- * rank, counts, state) and the topics' states and dates are what a run gives
- * for the echoes as they are now, every number from `@bd/core` (invariant 1).
- * The compute step keeps the earlier `formed_at` a merge wrote. Before that,
+ * for the latest slot whose compute finished, with the settings that slot
+ * was computed with (a change saved since takes effect from the next run,
+ * #75), so that run's points (height, rank, counts, state) and the topics'
+ * states and dates are what a run gives for the echoes as they are now,
+ * every number and state from `@bd/core` (invariant 1): `nextTopicStatus`
+ * from the status the correction left, which keeps the earlier `formed_at`
+ * a merge wrote. The recount is a second write after the correction's
+ * batch: if it fails, the correction stays saved, the action throws, and
+ * the next run computes the slot after it anyway. Before that,
  * a merge drops `from`'s point of that slot: it has no echoes left and no
  * page, and its stale rank would stand beside the survivor's. Without a
  * finished run there is nothing to recount; the next run computes as usual.
  */
-import { type Db, deskAudit, echoes, runSteps, topicEdits, topics, wavePoints } from "@bd/db";
+
+import type { Settings } from "@bd/contracts";
+import { mergedTopicStatus } from "@bd/core";
+import {
+  type Db,
+  deskAudit,
+  echoes,
+  runSteps,
+  settingsHistory,
+  topicEdits,
+  topics,
+  wavePoints,
+} from "@bd/db";
 import type {
   Clock,
   DeskEditor,
@@ -41,9 +58,10 @@ import type {
   TopicRename,
   TopicSplit,
 } from "@bd/ports";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, lte, sql } from "drizzle-orm";
 import { freeSlug, newTopicId } from "./assign.ts";
 import { computeStep } from "./compute.ts";
+import { parseStored, peekSettings } from "./settings.ts";
 
 type Batch = Parameters<Db["batch"]>[0];
 type Write = Batch[number];
@@ -103,43 +121,47 @@ async function send(db: Db, writes: Write[]): Promise<void> {
   if (first) await db.batch([first, ...rest]);
 }
 
-/** The latest slot whose compute step finished, or null before any. */
-async function latestComputed(db: Db): Promise<string | null> {
+/**
+ * The latest slot whose compute step finished, with the settings it was
+ * computed with: the `settings_history` row in effect when the step
+ * finished (the step reads the settings once, at its start; a change saved
+ * while it ran would be taken for its own, a window of one step). Null
+ * before any run.
+ */
+async function latestComputed(db: Db): Promise<{ slot: string; settings: Settings } | null> {
   const row = await db
-    .select({ slot: runSteps.slot })
+    .select({ slot: runSteps.slot, finishedAt: runSteps.finishedAt })
     .from(runSteps)
     .where(and(eq(runSteps.step, "compute"), eq(runSteps.status, "done")))
     .orderBy(desc(runSteps.slot))
     .limit(1)
     .get();
-  return row?.slot ?? null;
+  if (!row) return null;
+  const history = await db
+    .select({ json: settingsHistory.json })
+    .from(settingsHistory)
+    .where(lte(settingsHistory.changedAt, row.finishedAt))
+    .orderBy(desc(settingsHistory.changedAt), desc(settingsHistory.id))
+    .limit(1)
+    .get();
+  // A compute step seeds the settings before it finishes, so a row is there;
+  // without one (no settings were ever stored), the defaults are in effect.
+  const settings = history ? parseStored(history.json) : await peekSettings(db);
+  return { slot: row.slot, settings };
 }
 
-/** Runs the compute step again for `slot`. */
-async function recount(db: Db, slot: string, clock: Clock): Promise<void> {
-  await computeStep().run({ slot, db, now: () => clock.now(), outputs: new Map() });
-}
-
-/**
- * The survivor's state and dates after a merge: the earlier formation date
- * of the two, a wave when either was, up when either is up. The recount
- * then decides from its echoes, as a run would.
- */
-export function mergedStatus(
-  into: Pick<LiveTopic, "state" | "formedAt" | "wentFlatAt">,
-  from: Pick<LiveTopic, "state" | "formedAt" | "wentFlatAt">,
-): Pick<LiveTopic, "state" | "formedAt" | "wentFlatAt"> {
-  const formed = [into.formedAt, from.formedAt].filter((t): t is number => t !== null);
-  if (formed.length === 0) return { state: "echo", formedAt: null, wentFlatAt: null };
-  const formedAt = Math.min(...formed);
-  if (into.state === "up" || from.state === "up") {
-    return { state: "up", formedAt, wentFlatAt: null };
-  }
-  const flat = [into, from].flatMap((t) =>
-    t.state === "flat" && t.wentFlatAt !== null ? [t.wentFlatAt] : [],
-  );
-  // Neither is up, and one at least formed: it went flat.
-  return { state: "flat", formedAt, wentFlatAt: flat.length > 0 ? Math.max(...flat) : formedAt };
+/** Runs the compute step again for the slot, with the settings it ran with. */
+async function recount(
+  db: Db,
+  run: { slot: string; settings: Settings },
+  clock: Clock,
+): Promise<void> {
+  await computeStep({ settings: run.settings }).run({
+    slot: run.slot,
+    db,
+    now: () => clock.now(),
+    outputs: new Map(),
+  });
 }
 
 export function createTopicCorrections(db: Db, clock: Clock) {
@@ -153,8 +175,8 @@ export function createTopicCorrections(db: Db, clock: Clock) {
       ]);
       if (!from || !into) return UNKNOWN;
       const at = clock.now();
-      const slot = await latestComputed(db);
-      const status = mergedStatus(into, from);
+      const run = await latestComputed(db);
+      const status = mergedTopicStatus(into, from);
       const moved = await db
         .select({ id: echoes.id })
         .from(echoes)
@@ -183,15 +205,15 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           echoes: moved.length,
         }),
       ];
-      if (slot !== null) {
+      if (run !== null) {
         writes.push(
           db
             .delete(wavePoints)
-            .where(and(eq(wavePoints.slot, slot), eq(wavePoints.topicId, from.id))),
+            .where(and(eq(wavePoints.slot, run.slot), eq(wavePoints.topicId, from.id))),
         );
       }
       await send(db, writes);
-      if (slot !== null) await recount(db, slot, clock);
+      if (run !== null) await recount(db, run, clock);
       return { kind: "ok", topicId: into.id, slug: into.slug };
     },
 
@@ -214,7 +236,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
       const at = clock.now();
       const id = newTopicId();
       const slug = await freeSlug(db, name, id, new Set());
-      const slot = await latestComputed(db);
+      const run = await latestComputed(db);
       const list = JSON.stringify(ids);
       await send(db, [
         db.insert(topics).values({ id, slug, name, state: "echo", createdAt: at }),
@@ -225,7 +247,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           WHERE topic_id = ${topic.id} AND id IN (SELECT value FROM json_each(${list}))`),
         auditRow(db, editor, "topic_split", at, { topicId: topic.id, into: id, echoes: ids }),
       ]);
-      if (slot !== null) await recount(db, slot, clock);
+      if (run !== null) await recount(db, run, clock);
       return { kind: "ok", topicId: id, slug };
     },
 
@@ -266,7 +288,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
       if (!echo || !topic) return UNKNOWN;
       if (echo.topicId === topic.id) return INVALID;
       const at = clock.now();
-      const slot = await latestComputed(db);
+      const run = await latestComputed(db);
       await send(db, [
         db.insert(topicEdits).values({
           kind: "reassign",
@@ -283,7 +305,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           to: topic.id,
         }),
       ]);
-      if (slot !== null) await recount(db, slot, clock);
+      if (run !== null) await recount(db, run, clock);
       return { kind: "ok", topicId: topic.id, slug: topic.slug };
     },
   };
