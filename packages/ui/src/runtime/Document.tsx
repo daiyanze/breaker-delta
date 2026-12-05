@@ -17,6 +17,12 @@ export const CLIENT = {
   fonts: "/fonts",
 } as const;
 
+/**
+ * The id every page gives its `<main>`, with `tabindex="-1"` so the skip
+ * link's target takes focus (#377).
+ */
+export const MAIN_ID = "main";
+
 /** A Chinese or Japanese page's font faces (#147), from `@bd/ui/build`. */
 export const cjkFontsHref = (lang: CjkLanguage): string => `/client/fonts-${lang}.css`;
 
@@ -29,6 +35,13 @@ export interface DocumentProps {
   head?: ComponentChildren;
   /** Structured data about the page (schema.org), written as JSON-LD by `jsonLd` (#71). */
   data?: JsonLd;
+  /**
+   * The skip link's label in the page's language (#377): the first thing
+   * Tab reaches, it moves focus to the page's `<main id="main">`. Every
+   * site page passes it; a component test or catalog state has no `<main>`
+   * and leaves it out.
+   */
+  skip?: string;
   children: ComponentChildren;
 }
 
@@ -67,6 +80,7 @@ export function jsonLd(data: JsonLd): string {
  * The theme script and the page's JSON-LD are the two uses of
  * `dangerouslySetInnerHTML` (ADR 0020, section 2): the theme script is a
  * constant, and the JSON-LD is page data only through `jsonLd`.
+ * The body opens with the skip link (#377), hidden until it has focus.
  */
 export function Document(props: DocumentProps): VNode {
   return (
@@ -97,7 +111,14 @@ export function Document(props: DocumentProps): VNode {
           />
         )}
       </head>
-      <body>{props.children}</body>
+      <body>
+        {props.skip === undefined ? null : (
+          <a class="skip-link" href={`#${MAIN_ID}`}>
+            {props.skip}
+          </a>
+        )}
+        {props.children}
+      </body>
     </html>
   );
 }

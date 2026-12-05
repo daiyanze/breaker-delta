@@ -60,7 +60,7 @@ describe("the Echoes page, issue 135", () => {
     const echoes = await q.echoes();
     const html = await page(q);
     expect(main(html)).toStartWith(
-      '<main class="page"><div class="PageHero"><div class="PageHero-head"><h1 class="PageHero-title">Every echo.</h1><p class="PageHero-text">An echo is one item from one source, exactly as it was published. Most never become waves. All 214 from today are here, with their original headlines and links.</p></div>',
+      '<main class="page" id="main" tabindex="-1"><div class="PageHero"><div class="PageHero-head"><h1 class="PageHero-title">Every echo.</h1><p class="PageHero-text">An echo is one item from one source, exactly as it was published. Most never become waves. All 214 from today are here, with their original headlines and links.</p></div>',
     );
     const { boxes } = halves(html);
     expect(boxes).toContain(

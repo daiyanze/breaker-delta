@@ -23,7 +23,7 @@
 import type { Edition, Language, SiteMeta } from "@bd/contracts";
 import { EmptyState, NotFound } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteResult } from "../routes.ts";
@@ -67,6 +67,7 @@ function page(
   return (
     <Document
       lang={ctx.lang}
+      skip={t("skip.main")}
       title={`${title} · ${name}`}
       head={languages.head}
       {...("data" in languages ? { data: languages.data } : {})}
@@ -80,7 +81,9 @@ function page(
           ? { tools }
           : { strip: pageStrip(ctx, meta, edition, languages.menu) }),
       })}
-      <main class="page">{content}</main>
+      <main class="page" id={MAIN_ID} tabIndex={-1}>
+        {content}
+      </main>
       {meta === null ? null : siteFooter(ctx, meta)}
     </Document>
   );

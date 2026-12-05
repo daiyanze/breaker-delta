@@ -12,7 +12,7 @@
 import type { Language } from "@bd/contracts";
 import type { DeskVerdict, DeskVerdictsView, DeskVerdictTest } from "@bd/ports";
 import { Band } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { LANGUAGE_NAMES, type StringKey, type Translate, translator } from "../strings/index.ts";
 import { siteHead } from "./head.tsx";
@@ -187,8 +187,13 @@ export function deskVerdictsPage(
       ? { outcome: notice.outcome, lang: notice.lang, reason: notice.reason }
       : { ...fallback, reason: "" };
   return (
-    <Document lang={lang} title={`${t("desk.verdicts")} · ${t("desk.name")}`} head={siteHead()}>
-      <main class="page">
+    <Document
+      lang={lang}
+      skip={t("skip.main")}
+      title={`${t("desk.verdicts")} · ${t("desk.name")}`}
+      head={siteHead()}
+    >
+      <main class="page" id={MAIN_ID} tabIndex={-1}>
         <Band id="verdicts" name={t("desk.verdicts")} note={t("desk.verdicts.intro")}>
           {notice === null ? null : (
             <p role={"verdictId" in notice ? "alert" : "status"}>{t(NOTICES[notice.kind])}</p>

@@ -12,7 +12,7 @@
  */
 import type { Language, SiteMeta } from "@bd/contracts";
 import { type TextBlock, type TextLine, TextPage, type TextSection } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
@@ -112,7 +112,13 @@ async function textPage(
   const languages = pageLanguages(ctx, meta, { title, description: page.summary });
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
+      <Document
+        lang={ctx.lang}
+        skip={t("skip.main")}
+        title={title}
+        head={languages.head}
+        data={languages.data}
+      >
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
@@ -120,7 +126,7 @@ async function textPage(
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
           <TextPage
             title={page.title}
             summary={page.summary}

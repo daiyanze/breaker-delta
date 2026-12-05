@@ -12,7 +12,7 @@
 import type { Language } from "@bd/contracts";
 import type { DeskSettingIssue, DeskSettingsView } from "@bd/ports";
 import { Band } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { type Translate, translator } from "../strings/index.ts";
 import { siteHead } from "./head.tsx";
@@ -192,8 +192,13 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): VNod
   }
   const whole = issues.get("") ?? [];
   return (
-    <Document lang={lang} title={`${t("desk.settings")} · ${t("desk.name")}`} head={siteHead()}>
-      <main class="page">
+    <Document
+      lang={lang}
+      skip={t("skip.main")}
+      title={`${t("desk.settings")} · ${t("desk.name")}`}
+      head={siteHead()}
+    >
+      <main class="page" id={MAIN_ID} tabIndex={-1}>
         <Band id="settings" name={t("desk.settings")} note={t("desk.settings.intro")}>
           {notice === null ? null : (
             <p role={notice === "saved" || notice === "unchanged" ? "status" : "alert"}>

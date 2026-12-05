@@ -27,7 +27,7 @@ import {
   WaveLife,
   WhatHappened,
 } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { topicTag } from "../cache.ts";
 import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
@@ -301,7 +301,13 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   const now = edition?.startsAt ?? null;
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
+      <Document
+        lang={ctx.lang}
+        skip={t("skip.main")}
+        title={title}
+        head={languages.head}
+        data={languages.data}
+      >
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
@@ -309,7 +315,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
           <TopicHeader {...header} />
           <WaveLife
             {...waveLife(topic, {

@@ -33,7 +33,7 @@ import {
   WaveHeight,
   WhoDoesWhat,
 } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { FEED_PATH } from "../files.ts";
 import { pathIn } from "../languages.ts";
@@ -219,7 +219,13 @@ export async function aboutPage(ctx: RouteContext): Promise<{ document: VNode }>
   });
   return {
     document: (
-      <Document lang={ctx.lang} title={title} head={languages.head} data={languages.data}>
+      <Document
+        lang={ctx.lang}
+        skip={t("skip.main")}
+        title={title}
+        head={languages.head}
+        data={languages.data}
+      >
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
@@ -227,7 +233,9 @@ export async function aboutPage(ctx: RouteContext): Promise<{ document: VNode }>
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">{aboutMain(meta, ctx, t)}</main>
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
+          {aboutMain(meta, ctx, t)}
+        </main>
         {siteFooter(ctx, meta)}
       </Document>
     ),

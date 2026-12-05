@@ -23,7 +23,7 @@
  */
 import type { SiteMeta } from "@bd/contracts";
 import { MailAnswer, type MailAnswerProps } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -90,6 +90,7 @@ async function landing(
     document: (
       <Document
         lang={ctx.lang}
+        skip={t("skip.main")}
         title={`${title} · ${meta.siteName}`}
         head={languages.head}
         data={languages.data}
@@ -101,7 +102,7 @@ async function landing(
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
-        <main class="page">
+        <main class="page" id={MAIN_ID} tabIndex={-1}>
           <MailAnswer
             {...answer}
             home={{ href: pathIn("/", ctx.lang, meta), text: t("confirm.home") }}

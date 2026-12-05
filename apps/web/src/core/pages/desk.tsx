@@ -7,7 +7,7 @@
  */
 import type { Language } from "@bd/contracts";
 import { Band } from "@bd/ui/patterns";
-import { Document } from "@bd/ui/runtime";
+import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { translator } from "../strings/index.ts";
 import { siteHead } from "./head.tsx";
@@ -19,8 +19,8 @@ export const DESK_SIGN_OUT_PATH = "/admin/sign-out";
 function deskDocument(lang: Language, children: VNode): VNode {
   const t = translator(lang);
   return (
-    <Document lang={lang} title={t("desk.name")} head={siteHead()}>
-      <main class="page">
+    <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
+      <main class="page" id={MAIN_ID} tabIndex={-1}>
         <Band id="desk" name={t("desk.name")} note={t("desk.intro")}>
           {children}
         </Band>

@@ -30,7 +30,10 @@ async function get(q: ReadQueries | null, path: string): Promise<Response> {
 }
 
 const main = (html: string) =>
-  html.slice(html.indexOf('<main class="page">'), html.indexOf("</main>") + 7);
+  html.slice(
+    html.indexOf('<main class="page" id="main" tabindex="-1">'),
+    html.indexOf("</main>") + 7,
+  );
 
 const quiet = async <T>(run: () => Promise<T>): Promise<T> => {
   const error = console.error;
