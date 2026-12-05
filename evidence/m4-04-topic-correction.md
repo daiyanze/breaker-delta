@@ -1,7 +1,7 @@
 # Evidence: m4-04-topic-correction
 
-**pass** · 4 of 4 checks pass · head 52c475dd · plan ed4aaf2 · lock 393c6e3d1f3c
-2026-12-05T13:05:16.822Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 4 of 4 checks pass · head bfadd367 · plan ed4aaf2 · lock 393c6e3d1f3c
+2026-12-05T13:21:56.351Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -68,7 +68,7 @@ FAIL: the desk has no merge action (no function on the desk actions matches /mer
 ```
 Now (0):
 ```
-PASS: after the merge, /topic/text-12 answers 301 to /topic/text-23 (200) and the API forwards text-12 to text-23
+PASS: after the merge, /topic/text-23 answers 301 to /topic/text-12 (200) and the API forwards text-23 to text-12
 ```
 
 ### 3-keeps-earlier.mjs: pass
