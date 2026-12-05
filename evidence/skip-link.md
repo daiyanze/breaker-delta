@@ -1,7 +1,7 @@
 # Evidence: skip-link
 
-**pass** · 5 of 5 checks pass · head 44268ff3 · plan 121c344 · lock 3f9a4139fe84
-2026-12-05T13:18:39.293Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 5 of 5 checks pass · head 3feb7482 · plan 121c344 · lock 3f9a4139fe84
+2026-12-05T13:53:23.744Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -133,7 +133,7 @@ Before, at the lock (timeout):
 ```
 Now (0):
 ```
-PASS: 135 full-page screenshots of 45 pages (en, ja, zh; 1280 px light and dark, 390 px) with nothing focused equal develop's (cb16a60f) byte for byte, also after focus leaves the skip link
+PASS: 135 full-page screenshots of 45 pages (en, ja, zh; 1280 px light and dark, 390 px) with nothing focused equal develop's (4bfd6f1f) byte for byte, also after focus leaves the skip link
 ```
 
 ### 5-focused-look.mjs: pass
