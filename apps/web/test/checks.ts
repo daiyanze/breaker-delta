@@ -1127,7 +1127,9 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       t.related.map((r) => r.slug),
       ["today-slug", "fall-slug", "gone-slug"],
     );
-    equal([t.prediction?.id, t.prediction?.verdicts], ["p-rise", []]);
+    // `old` and `older` were merged into it, and `old`'s prediction is the
+    // earliest: a merge keeps the earlier prediction (#77).
+    equal([t.prediction?.id, t.prediction?.verdicts.map((v) => v.id)], ["p-old", ["v-old"]]);
   });
 
   check(

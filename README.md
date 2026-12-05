@@ -41,7 +41,7 @@ is wrong: [docs/local-mode.md](docs/local-mode.md).
 | --- | --- | --- |
 | Local, downloaded | one file from a GitHub release, no Bun or clone, once a release carries it; until then, build it with `bun run build:local` | `./breaker-delta` |
 | Local, from source | Bun, no cloud account | `bun install && bun run local` |
-| Cloudflare | Workers Paid account | see `docs/deploy-cloudflare.md` (M4) |
+| Cloudflare | Workers Paid account | see [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md) |
 
 The downloaded file (`release.yml` will publish one per OS for each `v*` tag)
 starts the pipeline and the site together. No release carries it yet; see

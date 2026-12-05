@@ -855,7 +855,7 @@ describe("the call", () => {
         ],
       }),
     );
-    expect(stamp(html)).toEqual(["partial", "Partial"]);
+    expect(stamp(html)).toEqual(["partial", "Partial, revised"]);
     expect(call(html)).toContain("Revised by the desk on Nov 28.");
   });
 
@@ -878,7 +878,7 @@ describe("the call", () => {
       revises: "v2",
     };
     const html = call(await changed(await prediction({ verdicts: [verdict, v2, v3] })));
-    expect(stamp(html)).toEqual(["partial", "Partial"]);
+    expect(stamp(html)).toEqual(["partial", "Partial, revised"]);
     expect(html).toContain("Were we right?");
     expect(html).toContain(
       '<p class="TicketStub-reason" lang="en">Partly.</p><p class="TicketStub-small">Ruled Nov 26, changed Nov 28: <s>Hit. <span lang="en">Because.</span></s></p><p class="TicketStub-small">Ruled Nov 28, changed Nov 30: <s>Miss. <span lang="en">Not after all.</span></s></p><p class="TicketStub-small">Revised by the desk on Nov 30.</p>',
@@ -898,6 +898,8 @@ describe("the call", () => {
     );
     expect(call(html)).toContain("<s>Miss.");
     expect(call(html)).toContain("Revised by the desk on Nov 26.");
+    // Board 44's fifth stamp: a revision says so on the stamp (#80).
+    expect(stamp(html)).toEqual(["hit", "Hit, revised"]);
     expect(shown).toEqual(["Hit", "Partial", "Miss", "Undecided"]);
   });
 
@@ -905,13 +907,17 @@ describe("the call", () => {
     const q = createFixtureReadQueries("busy");
     const want = {
       en: [
-        "Partial",
+        "Partial, revised",
         "Ruled Nov 16, changed Nov 18: <s>Undecided.",
         "Revised by the desk on Nov 18.",
       ],
-      zh: ["部分命中", "11月16日的判定，11月18日改判：<s>无法判定。", "11月18日由编辑台改判。"],
+      zh: [
+        "部分命中 · 已改判",
+        "11月16日的判定，11月18日改判：<s>无法判定。",
+        "11月18日由编辑台改判。",
+      ],
       ja: [
-        "部分的中",
+        "部分的中・改訂",
         "11月16日の判定（11月18日に改訂）：<s>判定不能。",
         "11月18日、デスクが判定を改訂。",
       ],

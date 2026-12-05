@@ -73,7 +73,7 @@ page links to has a page in the fixture set.
   below stays: the life of the wave, "What happened", "Read all 9 echoes",
   a stub "Due Nov 20" on "Day 14 of 14.", one wave also up.
 - `get /topic/browser-ships-local-model` (flat, its verdict revised, #151):
-  "Were we right?", the stamp "Partial", the verdict's reason, then "Ruled
+  "Were we right?", the stamp "Partial, revised" (#80), the verdict's reason, then "Ruled
   Nov 16, changed Nov 18:" with "Undecided." and its reason struck through
   (`<s>`), then "Revised by the desk on Nov 18." The last cell is "Nov 18"
   "verdict in". On `/zh/` "11月18日由编辑台改判。", on `/ja/`

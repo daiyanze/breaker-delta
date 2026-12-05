@@ -193,6 +193,29 @@ export function nextTopicStatus(
 }
 
 /**
+ * The survivor's status when topic `from` is merged into `into` (#77), before
+ * a run looks at its echoes: the earlier formation date of the two (owner's
+ * rule, 2026-11-20). It is a wave when either was, since a wave never becomes
+ * an echo topic again (`nextTopicStatus`); up when either is up, else flat
+ * since the later of their flat dates. Two echo topics give an echo topic.
+ * The compute step then applies `nextTopicStatus` from this status, as for
+ * any topic: it decides whether the merged echoes keep it up, make it flat,
+ * or make an echo topic a wave.
+ */
+export function mergedTopicStatus(into: TopicStatus, from: TopicStatus): TopicStatus {
+  const formed = [into.formedAt, from.formedAt].filter((t): t is number => t !== null);
+  if (formed.length === 0) return { state: "echo", formedAt: null, wentFlatAt: null };
+  const formedAt = Math.min(...formed);
+  if (into.state === "up" || from.state === "up") {
+    return { state: "up", formedAt, wentFlatAt: null };
+  }
+  const flat = [into, from].flatMap((t) =>
+    t.state === "flat" && t.wentFlatAt !== null ? [t.wentFlatAt] : [],
+  );
+  return { state: "flat", formedAt, wentFlatAt: flat.length > 0 ? Math.max(...flat) : formedAt };
+}
+
+/**
  * Ranks 1, 2, ... by height, highest first; equal heights are ordered by id
  * so the ranking never depends on input order.
  */

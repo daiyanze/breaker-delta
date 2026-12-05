@@ -310,7 +310,7 @@ describe("were we right?, issue 123", () => {
     );
     expect(html.match(/data-kind="due" data-loud>Due Nov 26</g)).toHaveLength(due.length);
     expect(html).toContain('<span class="Stamp" data-kind="hit">Hit</span>');
-    expect(html).toContain('<span class="Stamp" data-kind="partial">Partial</span>');
+    expect(html).toContain('<span class="Stamp" data-kind="partial">Partial, revised</span>');
     expect(html).toContain("Day 7 of 14");
     expect(html).toContain("Confirmed Nov 19");
     // The busy set's partial verdict was revised.
