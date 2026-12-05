@@ -37,6 +37,10 @@ function fakeActions(
     async changeSettings() {
       throw new Error("not asked in these tests");
     },
+    mergeTopics: async () => ({ kind: "unknown" }),
+    splitTopic: async () => ({ kind: "unknown" }),
+    renameTopic: async () => ({ kind: "unknown" }),
+    reassignEcho: async () => ({ kind: "unknown" }),
   };
   return { actions, calls };
 }

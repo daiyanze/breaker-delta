@@ -240,7 +240,57 @@ export interface DeskActions {
     patch: Record<string, unknown>,
     version: string,
   ): Promise<DeskSettingsResult>;
+  // Topic corrections (#77). Each writes its `topic_edits` rows and a
+  // `desk_audit` row in the same batch as the change, then recounts the
+  // latest computed run's points so heights and states match the echoes now.
+  /** Moves every echo of `from` into `into`; `from`'s slug then redirects there. */
+  mergeTopics(editor: DeskEditor, change: TopicMerge): Promise<TopicEditResult>;
+  /** Moves `echoIds` out of `topicId` into a new topic. */
+  splitTopic(editor: DeskEditor, change: TopicSplit): Promise<TopicEditResult>;
+  /** Sets the topic's name (the shortlist's, never shown); the old one becomes an alias. */
+  renameTopic(editor: DeskEditor, change: TopicRename): Promise<TopicEditResult>;
+  /** Moves one echo into `topicId`. */
+  reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult>;
 }
+
+/** Merge topic `from` into topic `into` (ids). */
+export interface TopicMerge {
+  from: string;
+  into: string;
+}
+
+/** Split `echoIds` out of `topicId` into a new topic, named `name` when given. */
+export interface TopicSplit {
+  topicId: string;
+  echoIds: string[];
+  name?: string;
+}
+
+export interface TopicRename {
+  topicId: string;
+  name: string;
+}
+
+/** Move echo `echoId` into topic `topicId`. */
+export interface EchoReassign {
+  echoId: string;
+  topicId: string;
+}
+
+/**
+ * - ok: written; `topicId` and `slug` name the topic the edit leaves in
+ *   place (the survivor, the renamed one, the target) or, for a split, the
+ *   new topic.
+ * - unknown: a topic or echo named does not exist, or was merged away.
+ * - invalid: the change is malformed or changes nothing (a topic merged
+ *   into itself, an echo moved to its own topic, a split of no echo, of an
+ *   echo the topic does not hold, or of every echo it holds).
+ * Nothing is written unless the answer is ok.
+ */
+export type TopicEditResult =
+  | { kind: "ok"; topicId: string; slug: string }
+  | { kind: "unknown" }
+  | { kind: "invalid" };
 
 /**
  * A desk change to one fetch group (#76): either field, or both. The next
