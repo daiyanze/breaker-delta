@@ -18,11 +18,16 @@ import type {
   DeskVerdictResult,
   DeskVerdictRuling,
   DeskVerdictsView,
+  EchoReassign,
   ShareCardRequest,
   ShareCards,
   SiteCache,
   SourceGroupChange,
   SourceGroupResult,
+  TopicEditResult,
+  TopicMerge,
+  TopicRename,
+  TopicSplit,
 } from "@bd/ports";
 import { createShareCards } from "../cards/index.ts";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
@@ -109,6 +114,18 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
     version: string,
   ): Promise<DeskSettingsResult> {
     return this.actions().changeSettings(editor, patch, version);
+  }
+  mergeTopics(editor: DeskEditor, change: TopicMerge): Promise<TopicEditResult> {
+    return this.actions().mergeTopics(editor, change);
+  }
+  splitTopic(editor: DeskEditor, change: TopicSplit): Promise<TopicEditResult> {
+    return this.actions().splitTopic(editor, change);
+  }
+  renameTopic(editor: DeskEditor, change: TopicRename): Promise<TopicEditResult> {
+    return this.actions().renameTopic(editor, change);
+  }
+  reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult> {
+    return this.actions().reassignEcho(editor, change);
   }
   verdicts(): Promise<DeskVerdictsView> {
     return this.actions().verdicts();

@@ -90,6 +90,10 @@ function fakeActions(answer: DeskVerdictResult) {
       rulings.push({ editor, ruling });
       return answer;
     },
+    mergeTopics: async () => ({ kind: "unknown" }),
+    splitTopic: async () => ({ kind: "unknown" }),
+    renameTopic: async () => ({ kind: "unknown" }),
+    reassignEcho: async () => ({ kind: "unknown" }),
   };
   return { actions, rulings };
 }

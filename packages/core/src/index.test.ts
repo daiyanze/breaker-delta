@@ -8,6 +8,7 @@ import {
   type HeatReference,
   isRunDue,
   isWave,
+  mergedTopicStatus,
   nextTopicStatus,
   rankByHeight,
   type StateParams,
@@ -373,6 +374,55 @@ describe("topic status", () => {
           const once = nextTopicStatus(start, echoes, now, STATE);
           expect(nextTopicStatus(once, echoes, now, STATE)).toEqual(once);
         }
+      }
+    }
+  });
+});
+
+describe("merged topic status (#77)", () => {
+  const echo: TopicStatus = { state: "echo", formedAt: null, wentFlatAt: null };
+  const statuses: TopicStatus[] = [
+    echo,
+    { state: "up", formedAt: 100, wentFlatAt: null },
+    { state: "up", formedAt: 300, wentFlatAt: null },
+    { state: "flat", formedAt: 50, wentFlatAt: 400 },
+    { state: "flat", formedAt: 200, wentFlatAt: 600 },
+  ];
+
+  test("keeps the earlier formation date, whichever side it was on", () => {
+    const early: TopicStatus = { state: "flat", formedAt: 100, wentFlatAt: 500 };
+    const late: TopicStatus = { state: "up", formedAt: 300, wentFlatAt: null };
+    const want: TopicStatus = { state: "up", formedAt: 100, wentFlatAt: null };
+    expect(mergedTopicStatus(late, early)).toEqual(want);
+    expect(mergedTopicStatus(early, late)).toEqual(want);
+  });
+
+  test("two echo topics give an echo topic", () => {
+    expect(mergedTopicStatus(echo, echo)).toEqual(echo);
+  });
+
+  test("two flat waves stay flat, from the later flat date", () => {
+    expect(mergedTopicStatus(statuses[3] as TopicStatus, statuses[4] as TopicStatus)).toEqual({
+      state: "flat",
+      formedAt: 50,
+      wentFlatAt: 600,
+    });
+  });
+
+  test("properties over every pair: symmetric, earliest formation, a wave when either was", () => {
+    for (const a of statuses) {
+      for (const b of statuses) {
+        const m = mergedTopicStatus(a, b);
+        expect(mergedTopicStatus(b, a)).toEqual(m);
+        const formed = [a.formedAt, b.formedAt].filter((t): t is number => t !== null);
+        expect(m.formedAt).toBe(formed.length === 0 ? null : Math.min(...formed));
+        expect(m.state === "echo").toBe(formed.length === 0);
+        expect(m.state === "up").toBe(a.state === "up" || b.state === "up");
+        expect(m.wentFlatAt === null).toBe(m.state !== "flat");
+        // A run keeps the earlier formation date and never makes it an echo topic.
+        const next = nextTopicStatus(m, [], 1_000, { waveThreshold: 2, calmAfterDays: 7 });
+        expect(next.formedAt).toBe(m.formedAt);
+        if (m.formedAt !== null) expect(next.state).not.toBe("echo");
       }
     }
   });

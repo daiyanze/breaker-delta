@@ -107,6 +107,10 @@ const site = startSite({
     settings: () => pipeline.desk.settings(),
     changeSettings: (editor, patch, version) =>
       pipeline.desk.changeSettings(editor, patch, version),
+    mergeTopics: (editor, change) => pipeline.desk.mergeTopics(editor, change),
+    splitTopic: (editor, change) => pipeline.desk.splitTopic(editor, change),
+    renameTopic: (editor, change) => pipeline.desk.renameTopic(editor, change),
+    reassignEcho: (editor, change) => pipeline.desk.reassignEcho(editor, change),
     verdicts: () => pipeline.desk.verdicts(),
     ruleVerdict: (editor, ruling) => pipeline.desk.ruleVerdict(editor, ruling),
   },
