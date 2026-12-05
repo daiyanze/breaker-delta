@@ -18,6 +18,7 @@
 import type { ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries, DEFAULT_FIXTURE_SET, isFixtureSetName } from "@bd/fixtures";
 import type { Clock, Database, ShareCards } from "@bd/ports";
+import { createRateLimiter } from "./core/api.ts";
 import { createSite } from "./core/site.ts";
 import { createDatabaseReadQueries } from "./queries/index.ts";
 
@@ -29,6 +30,12 @@ export interface SiteVars {
   /** As the pipeline reads it: set and not empty, summaries come from a model settings do not name. */
   MODEL_DRIVER?: string | undefined;
 }
+
+/**
+ * One limiter for the process (on Cloudflare, the isolate): a site is made
+ * per request, and the counts have to outlive it.
+ */
+const limiter = createRateLimiter(() => Date.now());
 
 /** What the adapter has to read. */
 export interface SiteData {
@@ -97,15 +104,17 @@ export async function handle(
   data?: SiteData,
   cards: ShareCards | null = null,
 ): Promise<Response> {
+  // The rate is the `apiRateLimit` setting, read per request from `SiteMeta`.
+  const api = { limiter };
   if (vars.READ_SOURCE === "fixtures") {
     const set = new URL(request.url).searchParams.get("set") ?? vars.FIXTURE_SET;
     const name = set ?? DEFAULT_FIXTURE_SET;
     if (!isFixtureSetName(name)) return new Response("unknown fixture set", { status: 404 });
-    return createSite(() => createFixtureReadQueries(name), { cards, fixtures: true }).fetch(
+    return createSite(() => createFixtureReadQueries(name), { cards, fixtures: true, api }).fetch(
       request,
     );
   }
-  if (data === undefined) return createSite(() => null, { cards }).fetch(request);
+  if (data === undefined) return createSite(() => null, { cards, api }).fetch(request);
   const layer = () => {
     let db: Database | null;
     try {
@@ -123,7 +132,7 @@ export async function handle(
     );
   };
   try {
-    return await createSite(layer, { cards, passes: isReadFailure }).fetch(request);
+    return await createSite(layer, { cards, passes: isReadFailure, api }).fetch(request);
   } catch (err) {
     if (!(err instanceof ReadFailure)) throw err;
     (data.log ?? console.error)(`[site] cannot read the database: ${describeReadError(err.cause)}`);

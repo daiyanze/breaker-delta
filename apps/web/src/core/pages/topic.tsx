@@ -47,9 +47,9 @@ import { stampDate } from "./verdicts.tsx";
 export const topicPath = (slug: string) => `/topic/${slug}`;
 
 /**
- * The topic as JSON. `/api/v1` (#68) is not built, and no ADR names its
- * paths; this is the topic read model's, by the same slug. It holds every
- * language, so it has no language prefix.
+ * The topic as JSON: the topic read model's path in `/api/v1` (#68,
+ * `../api.ts`), by the same slug. It holds every language, so it has no
+ * language prefix.
  */
 export const topicJsonPath = (slug: string) => `/api/v1/topics/${slug}`;
 
