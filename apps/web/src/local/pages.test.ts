@@ -9,10 +9,16 @@ import { createSite } from "../core/site.ts";
 // from fixture data are checked here. The pages are Preact (#271): the
 // renderer writes no line breaks and escapes `<`, `&` and, in attributes, `"`.
 
-/** The front page the site serves from `q`, as HTML; `/` is English, the default. */
+/**
+ * The front page the site serves from `q`, as HTML; `/` is English, the
+ * default. The layer is the fixtures', so the site is told so, as
+ * `select.ts` tells it (ADR 0021).
+ */
 async function front(q: ReadQueries | null, lang?: string): Promise<string> {
   const path = lang === undefined || lang === "en" ? "/" : `/${lang}/`;
-  return (await createSite(() => q).fetch(new Request(`http://x${path}`))).text();
+  return (
+    await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${path}`))
+  ).text();
 }
 
 /** The page after its `<head>`, which holds the document's own two scripts (#272). */

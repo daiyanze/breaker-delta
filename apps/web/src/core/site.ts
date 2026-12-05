@@ -3,17 +3,26 @@
  * only, so it runs on Bun and on Cloudflare alike. Rule that stays: the site
  * only reads. See CLAUDE.md.
  *
- * Until the site lands in M3 this is a placeholder, plus a bare front page
- * rendered from whatever `ReadQueries` the adapter passes in. Pages are
- * Preact components in `pages/`; the route table is `routes.ts`. Each
- * enabled language has its own pages (#107): `languages.ts` reads the
+ * The pages are rendered from whatever `ReadQueries` the adapter's query
+ * layer gives: the content database's (`src/queries`) or the fixtures'
+ * (`select.ts` chooses, ADR 0021), and the placeholder when it gives none.
+ * Pages are Preact components in `pages/`; the route table is `routes.ts`.
+ * Each enabled language has its own pages (#107): `languages.ts` reads the
  * language from the path and sends a visitor by their browser's language.
  */
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
 import { isCardPath, serveCard } from "./cards.ts";
-import { serveFile } from "./files.ts";
-import { isArrival, isSitePath, locate, pathIn, preferredLanguage, VARY } from "./languages.ts";
+import { isRootFile, serveFile } from "./files.ts";
+import {
+  hasLanguage,
+  isArrival,
+  isSitePath,
+  locate,
+  pathIn,
+  preferredLanguage,
+  VARY,
+} from "./languages.ts";
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { match, ROUTES, respond } from "./routes.ts";
 
@@ -45,12 +54,33 @@ function redirect(location: string, vary: boolean): Response {
   return new Response(null, { status: 302, headers });
 }
 
-/** `cards` draws the share cards (#129); null where there is no pipeline to ask. */
-export function createSite(queries: QueryLayer, cards: ShareCards | null = null): Site {
+export interface SiteOptions {
+  /** Draws the share cards (#129); none where there is no pipeline to ask. */
+  cards?: ShareCards | null;
+  /** The query layer is the fixtures' (`select.ts`): the front page says so. */
+  fixtures?: boolean;
+}
+
+/**
+ * A path that starts with no language, matches no route and names no file
+ * of the site (#67) is its own page path: 404 before the query layer is
+ * asked for, so no database is opened for it.
+ */
+function isNowhere(url: URL): boolean {
+  const path = url.pathname;
+  return (
+    !hasLanguage(path) && !isRootFile(path) && !isCardPath(path) && match(ROUTES, url) === null
+  );
+}
+
+export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site {
+  const cards = options.cards ?? null;
+  const fixtures = options.fixtures ?? false;
   return {
     async fetch(request) {
       const url = new URL(request.url);
       if (url.pathname === "/health") return Response.json({ ok: true });
+      if (isNowhere(url)) return notFound();
       const q = queries(request);
       if (q === null) return match(ROUTES, url) === null ? notFound() : respond(placeholderPage());
       const meta = await q.siteMeta();
@@ -78,6 +108,7 @@ export function createSite(queries: QueryLayer, cards: ShareCards | null = null)
         lang: at.lang,
         queries: q,
         cards: cards !== null,
+        fixtures,
       };
       const res = respond(await found.route.handle(ctx));
       if (!varies) return res;

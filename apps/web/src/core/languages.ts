@@ -26,6 +26,9 @@ export type Located =
 
 const PREFIX = new RegExp(`^/(${LanguageSchema.options.join("|")})(/.*)?$`);
 
+/** Whether `pathname` starts with a language the site has, enabled or not. */
+export const hasLanguage = (pathname: string) => PREFIX.test(pathname);
+
 /** The language of `pathname` and its path without the language. */
 export function locate(pathname: string, site: Languages): Located {
   const m = PREFIX.exec(pathname);

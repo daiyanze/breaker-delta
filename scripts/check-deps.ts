@@ -197,7 +197,8 @@ export const RULES: Rule[] = [
   {
     dir: "apps/web/src/select.ts",
     allow: [/^@bd\/(contracts|fixtures)$/, PORTS],
-    reach: ["apps/web/src/core"],
+    // The database query layer it picks (ADR 0021, section 7).
+    reach: ["apps/web/src/core", "apps/web/src/queries"],
     why: "the query-layer choice is shared by both adapters: no runtime APIs (ADR 0018)",
   },
   {

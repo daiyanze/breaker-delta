@@ -26,6 +26,8 @@ export interface RouteContext {
   queries: ReadQueries;
   /** Whether the site has share cards (#129): false where there is no pipeline to ask. */
   cards: boolean;
+  /** The query layer is the fixtures' (`select.ts`, ADR 0021): only then does the front page say so. */
+  fixtures: boolean;
 }
 
 /** A document with its status and headers (a 404 page, cache tags), or any other Response. */
