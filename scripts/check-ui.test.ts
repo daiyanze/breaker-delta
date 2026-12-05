@@ -182,6 +182,31 @@ describe("check-ui (issue 259)", () => {
     ]);
   });
 
+  test("an exception with a text pattern allows only the lines it matches (#71)", () => {
+    const r = tree({
+      "packages/ui/src/runtime/Document.tsx": `${PRAGMA}export const a = <script dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }} />;\nexport const b = <div dangerouslySetInnerHTML={{ __html: other }} />;\n`,
+    });
+    const one: Exception = {
+      file: "packages/ui/src/runtime/Document.tsx",
+      rule: "inner-html",
+      text: /__html: jsonLd\(props\.data\)/,
+      reason: "test",
+    };
+    expect(uiProblems(r, undefined, [one])).toEqual([
+      "packages/ui/src/runtime/Document.tsx:3: inner-html: dangerouslySetInnerHTML outside Document",
+    ]);
+  });
+
+  test("the repository's exceptions allow the theme script and jsonLd in Document, nothing else (#71)", () => {
+    const r = tree({
+      "packages/ui/src/runtime/Document.tsx": `${PRAGMA}export const a = <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />;\nexport const b = <script dangerouslySetInnerHTML={{ __html: jsonLd(props.data) }} />;\nexport const c = <script dangerouslySetInnerHTML={{ __html: props.raw }} />;\n`,
+    });
+    const found = uiProblems(r).filter((l) => l.includes(": inner-html: "));
+    expect(found).toEqual([
+      "packages/ui/src/runtime/Document.tsx:4: inner-html: dangerouslySetInnerHTML outside Document",
+    ]);
+  });
+
   test("a style string that spans lines is read on every line (#284 review)", () => {
     const sheet = "export const sheet = `\n  .hero { display: grid; }\n  a { margin: 12px; }\n`;\n";
     const r = tree({
