@@ -35,7 +35,7 @@ function fakeActions(answer: (patch: Record<string, unknown>) => DeskSettingsRes
 }
 
 function site(actions: DeskActions | null) {
-  const s = createSite(() => null, null, { vars: {}, actions });
+  const s = createSite(() => null, { desk: { vars: {}, actions } });
   return (path: string, init: RequestInit = {}, address: string | null = "127.0.0.1") =>
     s.fetch(new Request(`${LOCAL}${path}`, init), { address });
 }
