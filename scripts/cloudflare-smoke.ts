@@ -459,6 +459,7 @@ async function mailSmoke() {
         siteName: "Breaker Delta",
         origin: "https://bd.test",
         href: "https://bd.test/subscribe/confirm?t=smoke",
+        unsubscribeHref: "https://bd.test/subscribe/stop?t=smoke",
       };
       const res = await worker.fetch("http://mail.test/", {
         method: "POST",
