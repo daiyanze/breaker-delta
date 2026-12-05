@@ -31,19 +31,10 @@
 
     @media (min-width: 960px) {
       padding-top: var(--space-3);
-    }
-  }
 
-  /* The shadow root's host, as wide as the drawing. */
-  .DeskSignIn-cat {
-    inline-size: fit-content;
-    max-inline-size: 100%;
-  }
-
-  /* Inside the shadow root, which links this same stylesheet. */
-  .DeskSignIn-drawing .Mascot {
-    @media (min-width: 960px) {
-      inline-size: var(--desk-sign-in-art);
+      & .Mascot {
+        inline-size: var(--desk-sign-in-art);
+      }
     }
   }
 
@@ -135,22 +126,18 @@
     & > span {
       min-width: 0;
     }
+  }
 
-    /*
-     * The interface warning icon (the subscribe form's triangle and mark),
-     * on the first line, in the text's colour: a mask over `currentcolor`.
-     * The shape is one even-odd path, so it names no colour of its own.
-     */
-    &::before {
-      content: "";
-      flex: none;
-      width: var(--icon-size);
-      height: var(--icon-size);
-      margin-top: calc((1lh - var(--icon-size)) / 2);
-      background: currentcolor;
-      mask:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath fill-rule='evenodd' d='M9 .8 17.9 16.4H.1ZM9 4.4 3.2 14.6H14.8ZM8.1 7H9.9V10.9H8.1ZM8.1 12.2H9.9V13.9H8.1Z'/%3E%3C/svg%3E")
-        center / contain no-repeat;
-    }
+  /* The interface icon, on the first line of the failure. */
+  .DeskSignIn-icon {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-top: calc((1lh - var(--icon-size)) / 2);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 }

@@ -35,12 +35,6 @@ that posts to the address the page gives.
   the cat's column (200px) and width (170px), the text column (460px) and
   the heading's 64px, as board 45 draws them; `PAGE_HERO.titlePhone` for
   the heading on phones; `MASCOT_WIDTH.deltaSitting` for the cat on phones.
-- The page's own tree holds no SVG: the cat is drawn in a declarative
-  shadow root that links the same stylesheet (`CLIENT.css`), so it still
-  takes the theme through the inherited colour variables, and the warning
-  icon is the alert's `::before`, a mask over `currentcolor` (one even-odd
-  path, no colour of its own). The desk sign-in checks read every element's
-  text and cannot read an SVG element's (agent's choice, #152).
 - Where this differs from the board: the board has no phone width, so on
   phones the cat sits above the text at board 33's width, as the
   unsubscribe page's gull does (boards 30 and 31). Gaps with no token take

@@ -16,13 +16,11 @@
  * - a refusal: its one sentence, or a failure and what to do about it.
  *
  * A failure is `red` words with the warning icon before them, read out at
- * once (`role="alert"`). The page's own tree holds no SVG: the cat is in a
- * shadow root and the icon is a CSS mask (see `Cat` and `DeskSignIn.css`). The password is a plain form that posts to the
+ * once (`role="alert"`). The password is a plain form that posts to the
  * address the page gives: not an island. Styles: `DeskSignIn.css`.
  */
 import type { VNode } from "preact";
 import { Button } from "../../primitives/Button/Button.tsx";
-import { CLIENT } from "../../runtime/Document.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 
 /**
@@ -75,30 +73,16 @@ function text(t: DeskSignInText): VNode | string {
   );
 }
 
-/** The warning icon is the alert's `::before` (`DeskSignIn.css`), so the page holds no SVG of its own. */
+/** A failure: the interface warning icon (the subscribe form's), then the words. */
 function Alert(props: { text: DeskSignInText }): VNode {
   return (
     <p class="DeskSignIn-alert" id={ALERT_ID} role="alert">
+      <svg class="DeskSignIn-icon" viewBox="0 0 18 18" aria-hidden="true">
+        <path d="M9 2 L16.5 15.5 H1.5 Z" />
+        <path d="M9 7 V10.5 M9 12.8 V13" />
+      </svg>
       <span>{text(props.text)}</span>
     </p>
-  );
-}
-
-/**
- * Delta, drawn in a shadow root (declarative, so no script) that links the
- * same stylesheet: the drawing takes the page's theme through the
- * inherited colour variables, and the page's own tree holds no SVG.
- */
-function Cat(): VNode {
-  return (
-    <div class="DeskSignIn-cat" data-mascot="delta">
-      <template {...{ shadowrootmode: "open" }}>
-        <link rel="stylesheet" href={CLIENT.css} />
-        <div class="DeskSignIn-drawing">
-          <Mascot mascot="delta" pose="sitting" />
-        </div>
-      </template>
-    </div>
   );
 }
 
@@ -108,7 +92,7 @@ export function DeskSignIn(props: DeskSignInProps): VNode {
   return (
     <div class="DeskSignIn">
       <div class="DeskSignIn-art">
-        <Cat />
+        <Mascot mascot="delta" pose="sitting" />
       </div>
       <div class="DeskSignIn-body">
         <h1 class="DeskSignIn-title">{props.title}</h1>

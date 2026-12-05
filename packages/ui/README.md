@@ -151,9 +151,8 @@ under no rule and fails `check-deps`.
   and the button to the desk, or a refusal; failures in `red` with the
   warning icon, `role="alert"`. Values: `DESK_SIGN_IN`
   (`--desk-sign-in-*`). Classes `.DeskSignIn` and `-art`, `-body`,
-  `-cat` (a shadow root's host), `-drawing`, `-title`, `-intro`,
-  `-message`, `-form`, `-label`, `-field`, `-alert`, `-note`. `SPEC.md`
-  in its folder.
+  `-title`, `-intro`, `-message`, `-form`, `-label`,
+  `-field`, `-alert`, `-icon`, `-note`. `SPEC.md` in its folder.
 - `EchoStack` (`patterns/EchoStack`, boards 01 to 03, #114): the stack of
   sheets beside a wave-height number, an SVG of `echoStackLayers(height)`
   sheets (height ÷ 200 × 12, 3 to 15) that drop in on a CSS loop when

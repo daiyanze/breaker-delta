@@ -22,14 +22,10 @@ const state = (name: string) => {
 describe("the desk's sign-in page (issue 152)", () => {
   test("the cat on the left, then the heading, the intro, the form and the note", () => {
     const html = body(state("default"));
-    // Delta in a declarative shadow root that links the same stylesheet.
     expect(html).toStartWith(
-      '<div class="DeskSignIn"><div class="DeskSignIn-art"><div class="DeskSignIn-cat" data-mascot="delta"><template shadowrootmode="open"><link rel="stylesheet" href="/client/ui.css"/><div class="DeskSignIn-drawing"><svg class="Mascot"',
+      '<div class="DeskSignIn"><div class="DeskSignIn-art"><svg class="Mascot"',
     );
     expect(html).toContain('data-mascot="delta" data-pose="sitting" aria-hidden="true">');
-    // Outside the shadow root the page holds no SVG.
-    const light = html.replace(/<template[\s\S]*?<\/template>/g, "");
-    expect(light).not.toContain("<svg");
     const order = [
       '<h1 class="DeskSignIn-title">Open the desk</h1>',
       '<p class="DeskSignIn-intro">The desk is where',
@@ -46,7 +42,7 @@ describe("the desk's sign-in page (issue 152)", () => {
   test("a wrong try: the field marked invalid, the failure under it, read out at once", () => {
     const html = body(state("wrong"));
     expect(html).toContain(
-      'required aria-invalid="true" aria-describedby="desk-sign-in-alert"/></label><p class="DeskSignIn-alert" id="desk-sign-in-alert" role="alert"><span>',
+      'required aria-invalid="true" aria-describedby="desk-sign-in-alert"/></label><p class="DeskSignIn-alert" id="desk-sign-in-alert" role="alert"><svg class="DeskSignIn-icon"',
     );
     expect(html).toContain(
       "<span>That password is not right. 4 attempts left before a 15 minute pause.</span></p><button",
