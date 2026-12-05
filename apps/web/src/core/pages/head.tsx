@@ -69,11 +69,16 @@ function cardHead(href: string): VNode {
  * image (#154): `card`, the page's own path under `/og/`, or else the site
  * card `siteCardOf` picks, in the page's language. Without cards (a preview
  * with no pipeline) there is none.
+ *
+ * `title`, when given, is the shared link's title (`og:title`, #69). The
+ * topic page passes its own `<title>`, so a preview names the topic, with
+ * cards or without.
  */
 export function pageLanguages(
   ctx: Pick<RouteContext, "url" | "lang"> & Partial<Pick<RouteContext, "cards">>,
   meta: Pick<SiteMeta, "languages" | "defaultLanguage">,
   card?: string,
+  title?: string,
 ): { head: VNode; menu: VNode | null } {
   const at = locate(ctx.url.pathname, meta);
   const path = (at.kind === "page" ? at.path : at.location) + ctx.url.search;
@@ -82,6 +87,7 @@ export function pageLanguages(
     <>
       {siteHead(alternates(path, ctx.url.origin, meta))}
       {ctx.cards === true ? cardHead(ctx.url.origin + image) : null}
+      {title === undefined ? null : <meta property="og:title" content={title} />}
     </>
   );
   if (meta.languages.length < 2) return { head, menu: null };
