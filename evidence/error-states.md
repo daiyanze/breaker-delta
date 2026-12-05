@@ -1,7 +1,7 @@
 # Evidence: error-states
 
-**pass** · 9 of 9 checks pass · head fecc230b · plan b5d4f3f · lock f6b8e488f158
-2026-12-05T07:18:09.150Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 9 of 9 checks pass · head df57b25e · plan b5d4f3f · lock f6b8e488f158
+2026-12-05T07:26:47.018Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -72,7 +72,7 @@ Now (0):
 error: read failed: topic
       at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
       at topicPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/topic.tsx:252:36)
-      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 /sources did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
@@ -85,7 +85,7 @@ error: read failed: topic
 error: read failed: sources
       at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
       at sourcesPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/sources.tsx:162:34)
-      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
@@ -119,7 +119,7 @@ PASS: no reference-sheet route (7 addresses 404), none of 117 linked pages shows
 error: read failed: edition
       at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
       at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:353:37)
-      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
@@ -132,7 +132,7 @@ FAIL: desktop: the not-found page has no content
 Now (0):
 ```
 at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:367:15)
-      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 the front page's newsstand did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
@@ -149,7 +149,7 @@ error: read failed: editionList
       at newsstand (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:126:22)
       at section (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:343:18)
       at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:391:15)
-      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 ![did-not-load-front.desktop.png](error-states/4-desktop-phone.sh/did-not-load-front.desktop.png)
@@ -174,7 +174,7 @@ FAIL: light /no-such-page: no page content
 Now (0):
 ```
 at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:367:15)
-      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 the front page's newsstand did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
@@ -191,7 +191,7 @@ error: read failed: editionList
       at newsstand (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:126:22)
       at section (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:343:18)
       at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:391:15)
-      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 ![did-not-load.dark.png](error-states/5-themes.sh/did-not-load.dark.png)
@@ -212,7 +212,7 @@ FAIL: /no-such-page: not an error page, no content (status 404)
 Now (0):
 ```
 at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:367:15)
-      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 the front page's newsstand did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
@@ -229,7 +229,7 @@ error: read failed: editionList
       at newsstand (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:126:22)
       at section (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:343:18)
       at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:391:15)
-      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
@@ -242,7 +242,7 @@ FAIL: /?fail=echoes: status 500, the page did not render
 Now (0):
 ```
 at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:367:15)
-      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 the front page's newsstand did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
@@ -259,7 +259,7 @@ error: read failed: editionList
       at newsstand (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/newsstand.tsx:126:22)
       at section (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:343:18)
       at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:391:15)
-      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
@@ -276,7 +276,7 @@ Now (0):
 error: read failed: edition
       at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
       at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:353:37)
-      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 
 / did not load 24 | /** The fixture set's queries, with the named ones rejecting as a broken read would. */
@@ -289,7 +289,7 @@ error: read failed: edition
 error: read failed: edition
       at <anonymous> (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:29:42)
       at frontPage (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/pages/front.tsx:353:37)
-      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:102:41)
+      at fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/apps/web/src/core/site.ts:106:41)
       at async fetch (/private/tmp/claude-501/s/292216290613/scratchpad/wt-350/acceptance/error-states/harness.ts:50:50)
 ```
 
