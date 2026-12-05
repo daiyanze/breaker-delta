@@ -227,6 +227,75 @@ describe("runReport", () => {
   });
 });
 
+describe("source health and review statistics (#86)", () => {
+  test("per group in the window: scans, good, missed, items, last good slot", async () => {
+    const { sqlite, db } = setup();
+    const scan = (slot: string, group: string, ok: 0 | 1, items: number) =>
+      sqlite
+        .query(
+          "INSERT INTO scan_results (slot, group_id, ok, http_status, item_count, error) VALUES (?, ?, ?, NULL, ?, NULL)",
+        )
+        .run(slot, group, ok, items);
+    scan("20261110T0000", "lobsters", 1, 4); // before the window: last good slot only
+    scan("20261118T0100", "lobsters", 0, 0);
+    scan("20261119T0100", "lobsters", 0, 0);
+    scan("20261118T0100", "hackernews", 1, 30);
+    scan("20261119T0100", "hackernews", 1, 25);
+    scan("20261119T0100", "arxiv", 0, 0); // never good
+    const r = await runReport(drizzleOver(db), NOW, 7);
+    expect(r.sources).toEqual([
+      { group: "arxiv", scans: 1, ok: 0, missed: 1, items: 0, lastOkSlot: null },
+      { group: "hackernews", scans: 2, ok: 2, missed: 0, items: 55, lastOkSlot: "20261119T0100" },
+      { group: "lobsters", scans: 2, ok: 0, missed: 2, items: 0, lastOkSlot: "20261110T0000" },
+    ]);
+  });
+
+  test("predictions registered, due and overdue; verdicts by outcome and status", async () => {
+    const { sqlite, db } = setup();
+    const DAY = 24 * HOUR;
+    const inWindow = Date.UTC(2026, 10, 15);
+    const before = Date.UTC(2026, 10, 1);
+    const prediction = (id: string, registeredAt: number, dueAt: number) =>
+      sqlite
+        .query(
+          `INSERT INTO predictions (id, topic_id, summary_id, lang, criterion, hash, registered_at, due_at)
+           VALUES (?, ?, 's', 'en', 'made-up criterion', 'h', ?, ?)`,
+        )
+        .run(id, `t-${id}`, registeredAt, dueAt);
+    const verdict = (
+      id: string,
+      predictionId: string,
+      outcome: string,
+      status: string,
+      at: number,
+    ) =>
+      sqlite
+        .query(
+          `INSERT INTO verdicts (id, prediction_id, outcome, status, lang, reason, decided_at)
+           VALUES (?, ?, ?, ?, 'en', 'made-up reason', ?)`,
+        )
+        .run(id, predictionId, outcome, status, at);
+    prediction("p1", inWindow, inWindow + 30 * DAY); // registered in the window
+    prediction("p2", before, inWindow); // due in the window, judged
+    prediction("p3", before, inWindow + DAY); // due in the window, no verdict: overdue
+    prediction("p4", before - 30 * DAY, before); // due before, no verdict: overdue
+    verdict("v1", "p2", "hit", "proposed", inWindow);
+    verdict("v2", "p2", "hit", "confirmed", inWindow + DAY);
+    verdict("v3", "p4", "miss", "proposed", before); // before the window
+    // v3 judged p4, so only p3 has no verdict at all.
+    const r = await runReport(drizzleOver(db), NOW, 7);
+    expect(r.reviews).toEqual({
+      registered: 1,
+      due: 2,
+      overdue: 1,
+      verdicts: [
+        { outcome: "hit", status: "confirmed", count: 1 },
+        { outcome: "hit", status: "proposed", count: 1 },
+      ],
+    });
+  });
+});
+
 describe("the report holds no text", () => {
   test("no echo or topic text, no URL, no step output or error, no email address", async () => {
     const { sqlite, pipeline } = setup();
@@ -277,5 +346,7 @@ describe("the report holds no text", () => {
     expect(text).not.toContain("http");
     expect(text).not.toContain("@");
     expect(text).not.toMatch(/[^\s"@]+@[^\s"@]+\.[a-z]{2,}/i);
+    // The scan row is read (source health), its error is not.
+    expect(text).toContain('"group":"hackernews"');
   });
 });
