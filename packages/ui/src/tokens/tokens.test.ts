@@ -46,6 +46,7 @@ import {
   STAMP,
   STUB,
   SUBSCRIBE,
+  SUBSCRIPTION_PREFS,
   SUMMARY,
   size,
   TIDE,
@@ -563,6 +564,35 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(MAIL_ANSWER)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--mail-answer-${kebab}:${v};`);
+    }
+  });
+
+  test("the subscription preferences page's values are the ones boards 39 and 40 draw", async () => {
+    const boards = `${import.meta.dir}/../../../../design/boards`;
+    const desktop = await Bun.file(`${boards}/Prefs2.dc.html`).text();
+    const phone = await Bun.file(`${boards}/Prefs2Mobile.dc.html`).text();
+    const p = SUBSCRIPTION_PREFS;
+    expect(desktop).toContain(
+      `aria-label="The white seabird standing" style="width: ${p.art}; height: auto`,
+    );
+    expect(phone).toContain(
+      `aria-label="The white seabird standing" style="width: ${p.artPhone}; height: auto`,
+    );
+    for (const board of [desktop, phone]) {
+      expect(board).toContain(`align-items: stretch; max-width: ${p.measure}">`);
+      expect(board).toContain(
+        `color: var(--onsun); font-weight: ${p.noticeWeight}">You now get the weekly edition.`,
+      );
+      expect(board).toContain(`<strong style="font-size: ${p.optionTitle}">Every Monday</strong>`);
+      expect(board).toContain(`border: ${p.chosenRule} solid var(--ink); cursor: pointer;`);
+      expect(board).toContain(
+        `width: ${p.radio}; height: ${p.radio}; margin: ${p.radioNudge} 0 0; accent-color: var(--ink)`,
+      );
+      expect(board).toContain(`font: inherit; max-width: ${p.languageWidth}">`);
+    }
+    for (const [name, v] of Object.entries(SUBSCRIPTION_PREFS)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--subscription-prefs-${kebab}:${v};`);
     }
   });
 

@@ -46,6 +46,7 @@ import {
   STAMP,
   STUB,
   SUBSCRIBE,
+  SUBSCRIPTION_PREFS,
   SUMMARY,
   TIDE,
   TOPIC,
@@ -122,6 +123,7 @@ export {
   STAMP,
   STUB,
   SUBSCRIBE,
+  SUBSCRIPTION_PREFS,
   SUMMARY,
   TIDE,
   TOPIC,
@@ -226,6 +228,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(SUBSCRIBE)) out.push(decl(`subscribe-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MAIL_ANSWER)) {
     out.push(decl(`mail-answer-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(SUBSCRIPTION_PREFS)) {
+    out.push(decl(`subscription-prefs-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(SOURCE_TILE)) {
     out.push(decl(`source-tile-${kebab(name)}`, v));
