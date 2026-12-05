@@ -26,6 +26,10 @@ export const SITEMAP_PATH = "/sitemap.xml";
 export const ROBOTS_PATH = "/robots.txt";
 export const LLMS_PATH = "/llms.txt";
 
+/** The files at the root, with no language prefix. */
+export const isRootFile = (path: string) =>
+  path === FEED_PATH || path === SITEMAP_PATH || path === ROBOTS_PATH || path === LLMS_PATH;
+
 /**
  * Entries the feed holds at most: the newest waves formed. A display size
  * like a page's length, not a rule of the pipeline, so not a setting.

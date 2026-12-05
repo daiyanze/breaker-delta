@@ -11,6 +11,8 @@ import {
   EDITION_DAYS_MAX,
   type ReadQueries,
   type ShareCardKey,
+  SourceDetailSchema,
+  SourceListSchema,
   type TopicPage,
 } from "@bd/contracts";
 import { slotId, slotStart } from "@bd/core";
@@ -24,6 +26,10 @@ import {
   runs,
   settingsHistory,
   settings as settingsTable,
+  sourceFacts,
+  sourceGroups,
+  sourceMembers,
+  sourceTexts,
   topicEdits,
   topics,
   wavePoints,
@@ -31,7 +37,7 @@ import {
 import { readContractChecks } from "@bd/fixtures/contract";
 import type { Database } from "@bd/ports";
 import { and, eq } from "drizzle-orm";
-import { createDatabaseReadQueries, type SiteFacts } from "../src/queries/index.ts";
+import { createDatabaseReadQueries } from "../src/queries/index.ts";
 import {
   at,
   BOARD,
@@ -41,8 +47,8 @@ import {
   FIRST,
   NOW,
   RUNNING,
-  SITE,
   SKIPPED,
+  SOURCE_IDS,
   tokyo,
   WORLD_SETTINGS,
   writeRuns,
@@ -56,8 +62,8 @@ export interface QueryCheck {
 
 /** `open` must return a fresh database with every migration applied. */
 export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
-  const layer = (db: Database, now = NOW, site: SiteFacts = SITE): ReadQueries =>
-    createDatabaseReadQueries({ db, clock: { now: () => now }, site });
+  const layer = (db: Database, now = NOW, writerOutsideSettings = false): ReadQueries =>
+    createDatabaseReadQueries({ db, clock: { now: () => now }, writerOutsideSettings });
   // The checks only read, so the ones that change nothing share one world.
   let shared: Promise<Database> | undefined;
   const world = () => {
@@ -67,7 +73,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     });
     return shared;
   };
-  const read = async (now?: number, site?: SiteFacts) => layer(await world(), now, site);
+  const read = async (now?: number) => layer(await world(), now);
   const topicOf = async (q: ReadQueries, slug: string): Promise<TopicPage> => {
     const found = await q.topic(slug);
     if (found?.kind !== "topic") throw new Error(`no topic ${slug}`);
@@ -111,7 +117,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     slugs: ["rise", "today", "fall", "gone", "again", "draft", "flat", "back", "old", "older"].map(
       (id) => `${id}-slug`,
     ),
-    groupIds: SITE.sources.map((s) => s.id),
+    groupIds: SOURCE_IDS,
     queries: ["chip", "école", "outlets", "title", "a"],
     shareCards,
   };
@@ -134,7 +140,8 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     queries: ["chip"],
     shareCards: [],
   };
-  const fresh = { ...nothing, days: ["2026-11-19"], groupIds: ["forum_a"] };
+  // An empty database has no source: `source(id)` is null for every id.
+  const fresh = { ...nothing, days: ["2026-11-19"], groupIds: [] };
   const site = shareCards.filter((k) => k.kind === "site");
   const empty = { ...fresh, shareCards: site };
   for (const [i, { name }] of readContractChecks(unread, empty).entries()) {
@@ -177,7 +184,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(meta.nextRunAt, "2026-11-19T06:30:00+00:00");
     equal([meta.languages, meta.defaultLanguage, meta.tideMinWaves], [["ja"], "ja", 5]);
     equal(meta.summariesEnabled, false);
-    const faked = layer(db, NOW, { ...SITE, writerOutsideSettings: true });
+    const faked = layer(db, NOW, true);
     equal((await faked.siteMeta()).summariesEnabled, true);
   });
 
@@ -1516,24 +1523,99 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       list.groups.map((g) => [g.id, g.status.state, g.status.since, g.status.lastScanAt]),
       [
         // The failed scan of the running run does not count yet.
+        // By layer, then id.
         ["forum_a", "reporting", tokyo(at(19, 3)), tokyo(at(19, 5))],
-        ["press_b", "late", tokyo(at(19, 5)), tokyo(at(19, 4))],
         ["labs_c", "failing", tokyo(at(19, 4)), tokyo(at(19, 3))],
         ["papers_d", "off", tokyo(at(19, 5)), tokyo(at(19, 5))],
         ["never_e", "not_scanned", tokyo(at(18, 2)), null],
+        ["press_b", "late", tokyo(at(19, 5)), tokyo(at(19, 4))],
       ],
     );
     const forum = list.groups[0];
     equal([forum?.echoesToday, forum?.echoes14d], [4, 7]);
     equal([forum?.role, forum?.category, forum?.members], ["first_hand", "forum", 2]);
+    equal(forum?.description, [
+      { lang: "en", text: "A forum about chips" },
+      { lang: "zh", text: "一个论坛" },
+    ]);
   });
 
-  check("sources: with no source list there is none, and no group is made up", async () => {
-    const q = await read(NOW, { ...SITE, sources: [] });
+  check("sources: with no facts stored there is none, and no group is made up", async () => {
+    const q = await changed((db) => db.delete(sourceFacts));
     equal(await q.sources(), { lastSlot: BOARD, reporting: 0, groups: [] });
     equal(await q.source("forum_a"), null);
+    // The rows still name the groups.
     const [first] = (await q.echoes({ limit: 2 })).single.items.slice(1);
-    equal([first?.groupId, first?.groupName], ["forum_a", "forum_a"]);
+    equal([first?.groupId, first?.groupName], ["forum_a", "Forum A"]);
+  });
+
+  check("sources: what is a source, read from the stored rows", async () => {
+    const db = await open();
+    const write = drizzleOver(db);
+    await write.insert(settingsTable).values({
+      id: 1,
+      json: JSON.stringify({ languages: ["en"] }),
+      updatedAt: 1,
+    });
+    // With the tables empty there is no source, and the answer is the contract's.
+    const none = await layer(db).sources();
+    equal(SourceListSchema.parse(none), none);
+    equal(none, { lastSlot: null, reporting: 0, groups: [] });
+
+    await write.insert(sourceGroups).values([
+      { id: "bare", name: "No facts", layer: 1 },
+      { id: "check3", name: "Layer three", layer: 3 },
+      { id: "three", name: "Three of us", layer: 2 },
+      { id: "itself", name: "Only itself", layer: 1 },
+    ]);
+    await write.insert(sourceFacts).values([
+      { groupId: "check3", category: "reference" },
+      { groupId: "three", category: "press" },
+      { groupId: "itself", category: "papers" },
+    ]);
+    await write.insert(sourceTexts).values([
+      { groupId: "check3", lang: "en", description: "Checks only" },
+      { groupId: "three", lang: "en", description: "Three outlets" },
+      // In none of the settings' languages.
+      { groupId: "itself", lang: "ja", description: "日本語だけ" },
+      { groupId: "itself", lang: "zh", description: "只有中文" },
+    ]);
+    // Out of order, as positions may be written.
+    await write.insert(sourceMembers).values([
+      { groupId: "three", position: 2, name: "Third" },
+      { groupId: "three", position: 0, name: "First" },
+      { groupId: "three", position: 1, name: "Second" },
+    ]);
+    const q = layer(db);
+    const list = await q.sources();
+    equal(SourceListSchema.parse(list), list);
+    equal(
+      list.groups.map((g) => g.id),
+      ["itself", "three"],
+    );
+    equal([await q.source("bare"), await q.source("check3")], [null, null]);
+    equal(
+      (await q.search("Checks")).sources.map((s) => s.id),
+      [],
+    );
+    const itself = await q.source("itself");
+    const three = await q.source("three");
+    for (const detail of [itself, three]) {
+      if (detail === null) throw new Error("no source");
+      equal(SourceDetailSchema.parse(detail), detail);
+      equal(detail.group.members, detail.memberNames.length);
+    }
+    equal(itself?.group.description, [
+      { lang: "zh", text: "只有中文" },
+      { lang: "ja", text: "日本語だけ" },
+    ]);
+    // No member rows: its one member is itself.
+    equal([itself?.memberNames, itself?.group.members], [["Only itself"], 1]);
+    equal([three?.memberNames, three?.group.members], [["First", "Second", "Third"], 3]);
+    equal(
+      [three?.group.role, three?.group.category, itself?.group.role],
+      ["relaying", "press", "first_hand"],
+    );
   });
 
   check("source: its last scans, today's echoes and its place in this week's waves", async () => {
@@ -1625,7 +1707,11 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
   );
   display(
     "failingAfterMissed",
-    async (q) => (await q.sources()).groups.map((g) => g.status.state).slice(0, 3),
+    async (q) => {
+      const { groups } = await q.sources();
+      const state = (id: string) => groups.find((g) => g.id === id)?.status.state;
+      return ["forum_a", "press_b", "labs_c"].map(state);
+    },
     ["reporting", "late", "failing"],
     [3, ["reporting", "late", "late"]],
     [1, ["reporting", "failing", "failing"]],

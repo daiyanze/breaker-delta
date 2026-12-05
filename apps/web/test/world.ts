@@ -18,7 +18,10 @@ import {
   scanResults,
   settings,
   settingsHistory,
+  sourceFacts,
   sourceGroups,
+  sourceMembers,
+  sourceTexts,
   summaries,
   summaryEvidence,
   summaryTexts,
@@ -28,7 +31,6 @@ import {
   wavePoints,
 } from "@bd/db";
 import type { Database } from "@bd/ports";
-import type { SiteFacts } from "../src/queries/index.ts";
 
 export const HOUR = 3_600_000;
 export const DAY = 24 * HOUR;
@@ -48,61 +50,59 @@ export const at = (day: number, hour: number, minute = 0) => Date.UTC(2026, 10, 
 const iso = (ms: number) => `${new Date(ms + 9 * HOUR).toISOString().slice(0, 19)}+09:00`;
 export const tokyo = iso;
 
-export const SITE: SiteFacts = {
-  mail: { enabled: false },
-  analytics: { googleAnalytics: false, umami: false, plausible: false },
-  writerOutsideSettings: false,
-  sources: [
-    {
-      id: "forum_a",
-      name: "Forum A",
-      description: [
-        { lang: "en", text: "A forum about chips" },
-        { lang: "zh", text: "一个论坛" },
-      ],
-      role: "first_hand",
-      category: "forum",
-      members: 2,
-      memberNames: ["Front page", "New"],
-    },
-    {
-      id: "press_b",
-      name: "Press B",
-      description: [{ lang: "en", text: "Outlets, counted as one" }],
-      role: "relaying",
-      category: "press",
-      members: 3,
-      memberNames: ["One", "Two", "Three"],
-    },
-    {
-      id: "labs_c",
-      name: "Labs C",
-      description: [{ lang: "en", text: "Lab blogs" }],
-      role: "first_hand",
-      category: "lab_blog",
-      members: 1,
-      memberNames: ["Lab"],
-    },
-    {
-      id: "papers_d",
-      name: "Papers D",
-      description: [{ lang: "en", text: "Papers" }],
-      role: "first_hand",
-      category: "papers",
-      members: 1,
-      memberNames: ["Papers"],
-    },
-    {
-      id: "never_e",
-      name: "Never scanned E",
-      description: [{ lang: "en", text: "Not scanned yet" }],
-      role: "relaying",
-      category: "search",
-      members: 1,
-      memberNames: ["Search"],
-    },
-  ],
-};
+/**
+ * The source list the written world stores, as `syncSources` would write it:
+ * a `source_groups` row (layer 1 is first-hand, 2 relaying), a `source_facts`
+ * row, a text a language and a member row a member (none: the group is its
+ * one member). `papers_d` is switched off at the desk; `unlisted_z` has a row
+ * and no facts, so it is no source.
+ */
+export const SOURCES = [
+  {
+    id: "forum_a",
+    name: "Forum A",
+    layer: 1,
+    category: "forum",
+    texts: { en: "A forum about chips", zh: "一个论坛" },
+    members: ["Front page", "New"],
+  },
+  {
+    id: "press_b",
+    name: "Press B",
+    layer: 2,
+    category: "press",
+    texts: { en: "Outlets, counted as one" },
+    members: ["One", "Two", "Three"],
+  },
+  {
+    id: "labs_c",
+    name: "Labs C",
+    layer: 1,
+    category: "lab_blog",
+    texts: { en: "Lab blogs" },
+    members: ["Lab"],
+  },
+  {
+    id: "papers_d",
+    name: "Papers D",
+    layer: 1,
+    category: "papers",
+    texts: { en: "Papers" },
+    members: [],
+    enabled: false,
+  },
+  {
+    id: "never_e",
+    name: "Never scanned E",
+    layer: 2,
+    category: "search",
+    texts: { en: "Not scanned yet" },
+    members: ["Search"],
+  },
+] as const;
+
+/** The sources of the written world, as `sources()` orders them: by layer, then id. */
+export const SOURCE_IDS = ["forum_a", "labs_c", "papers_d", "never_e", "press_b"];
 
 /** The display settings the written world stores: low enough for its few rows to reach them. */
 export const DISPLAY = {
@@ -519,10 +519,23 @@ export async function writeWorld(database: Database, world: World = {}): Promise
     scan(RUNNING, "forum_a", false),
     scan(RUNNING, "never_e", true),
   ]);
-  await put(sourceGroups, [
-    { id: "papers_d", name: "Papers D", layer: 1, enabled: false },
-    { id: "unlisted_z", name: "Unlisted Z", layer: 2 },
-  ]);
+  await writeSources(db);
+}
+
+/** The rows of `SOURCES`, and a row with no facts. */
+async function writeSources(db: ReturnType<typeof drizzleOver>): Promise<void> {
+  for (const s of SOURCES) {
+    const enabled = "enabled" in s ? s.enabled : true;
+    await db.insert(sourceGroups).values({ id: s.id, name: s.name, layer: s.layer, enabled });
+    await db.insert(sourceFacts).values({ groupId: s.id, category: s.category });
+    for (const [lang, description] of Object.entries(s.texts)) {
+      await db.insert(sourceTexts).values({ groupId: s.id, lang, description });
+    }
+    for (const [position, name] of s.members.entries()) {
+      await db.insert(sourceMembers).values({ groupId: s.id, position, name });
+    }
+  }
+  await db.insert(sourceGroups).values({ id: "unlisted_z", name: "Unlisted Z", layer: 2 });
 }
 
 /**

@@ -90,6 +90,16 @@ describe("check-deps", () => {
     expect(found.join("\n")).toContain('core/c.ts imports "cloudflare:workers"');
   });
 
+  test("in apps/web/src only the local adapter may import bun: and node: (#327)", () => {
+    file("apps/web/src/local/fs.test.ts", 'import { mkdtempSync } from "node:fs";');
+    file("apps/web/src/stray.ts", 'import { readFileSync } from "node:fs";');
+    file("apps/web/src/other/db.ts", 'import { Database } from "bun:sqlite";');
+    const found = violations(root, RULES).join("\n");
+    expect(found).not.toContain("local/fs.test.ts");
+    expect(found).toContain('apps/web/src/stray.ts imports "node:fs"');
+    expect(found).toContain('apps/web/src/other/db.ts imports "bun:sqlite"');
+  });
+
   test("the local adapter may not import Cloudflare, and the Cloudflare adapter not Bun", () => {
     file("apps/pipeline/src/local/d.ts", 'import { env } from "cloudflare:workers";');
     file("apps/pipeline/src/cloudflare/e.ts", 'import { Database } from "bun:sqlite";');
@@ -593,6 +603,33 @@ describe("check-deps", () => {
       expect(found).toContain(
         'apps/web/src/cloudflare/local.ts imports "../local/catalog.tsx", which is in apps/web/src/local',
       );
+    });
+
+    test("only the pipeline imports @bd/mail; the mail package imports React, React Email and tokens only (#273, L7)", () => {
+      const mail = 'import { renderConfirm } from "@bd/mail";';
+      file("apps/pipeline/src/core/mail-ok.ts", mail);
+      file("apps/pipeline/src/cloudflare/mail-ok.ts", mail);
+      for (const area of ["core", "local", "cloudflare", "queries"]) {
+        file(`apps/web/src/${area}/mail.ts`, mail);
+      }
+      file("apps/local/mail.ts", mail);
+      file("packages/ui/src/patterns/Mail/Mail.tsx", mail);
+      file("packages/mail/src/ok.tsx", 'import { render } from "@react-email/render";');
+      file("packages/mail/src/tokens.ts", 'import { colorOf } from "@bd/ui/tokens";');
+      file("packages/mail/src/preact.tsx", 'import { h } from "preact";');
+      file("packages/mail/src/patterns.tsx", 'import { Band } from "@bd/ui/patterns";');
+      const found = all();
+      expect(found).not.toContain("apps/pipeline/src/core/mail-ok.ts");
+      expect(found).not.toContain("apps/pipeline/src/cloudflare/mail-ok.ts");
+      expect(found).not.toContain("packages/mail/src/ok.tsx");
+      expect(found).not.toContain("packages/mail/src/tokens.ts");
+      for (const area of ["core", "local", "cloudflare", "queries"]) {
+        expect(found).toContain(`apps/web/src/${area}/mail.ts imports "@bd/mail"`);
+      }
+      expect(found).toContain('apps/local/mail.ts imports "@bd/mail"');
+      expect(found).toContain('packages/ui/src/patterns/Mail/Mail.tsx imports "@bd/mail"');
+      expect(found).toContain('packages/mail/src/preact.tsx imports "preact"');
+      expect(found).toContain('packages/mail/src/patterns.tsx imports "@bd/ui/patterns"');
     });
   });
 
