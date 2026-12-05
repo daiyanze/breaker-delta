@@ -170,31 +170,39 @@ async function startWorker(browser: Browser): Promise<Worker> {
   await cdp.send("DOM.enable");
   await cdp.send("CSS.enable");
   const worker: Worker = { page, cdp, reader, html: "" };
-  // A route turns the browser's cache off and sends every request through
-  // this process, so a font is never sure to be in time for
-  // `font-display: optional`: a slice that comes late is not used, and the
-  // picture shows the fallback (#354). The pictures show the page with its
-  // fonts, so each face swaps in when its file comes, and `open` and
-  // `capture` wait for it. (`block` is no better: a slice that came during
-  // its block period could leave its text undrawn in a picture.)
-  await page.route(
-    (url) => url.pathname.endsWith(".css"),
-    async (route) => {
-      const url = route.request().url();
-      let css = stylesheets.get(url);
-      if (css === undefined) {
-        const answer = await fetch(url);
-        if (!answer.ok) throw new Error(`no stylesheet: ${url} (${answer.status})`);
-        css = fontsSwap(await answer.text());
-        stylesheets.set(url, css);
-      }
-      await route.fulfill({ contentType: "text/css; charset=utf-8", body: css });
-    },
-  );
   await page.route(`**${SHEET_PATH}`, (route) =>
     route.fulfill({ contentType: "text/html; charset=utf-8", body: worker.html }),
   );
   return worker;
+}
+
+/**
+ * A page's head with each linked stylesheet put in its place as a `<style>`,
+ * its faces made to swap in (`fontsSwap`). The sheet is served by a route,
+ * and a route turns the browser's cache off and sends every request through
+ * this process, so a font is never sure to be in time for the site's
+ * `font-display: optional`: a slice that came late was not used, and the
+ * same page gave pictures with and without it (#354). The pictures show the
+ * page with its fonts, so each face swaps in when its file comes, and `open`
+ * and `capture` wait for it. (`block` is no better: a slice that came in its
+ * block period could leave its text undrawn in a picture.)
+ */
+async function withStyles(side: Side, head: string): Promise<string> {
+  const links = [...head.matchAll(/<link rel="stylesheet" href="([^"]+)"\s*\/?>/g)];
+  if (links.length === 0) throw new Error("no stylesheet in the page's head");
+  let out = head;
+  for (const [tag, href] of links) {
+    const url = new URL(href as string, side.url).href;
+    let css = stylesheets.get(url);
+    if (css === undefined) {
+      const answer = await fetch(url);
+      if (!answer.ok) throw new Error(`no stylesheet: ${url} (${answer.status})`);
+      css = fontsSwap(await answer.text());
+      stylesheets.set(url, css);
+    }
+    out = out.replace(tag, () => `<style>${css}</style>`);
+  }
+  return out;
 }
 
 /** A state's own page: its document up to `<body>`, and what is in it. */
@@ -218,7 +226,8 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
   const { page } = worker;
   const pages = await Promise.all(states.map((state) => statePage(side, sheet, state)));
   const cells = pages.map(({ body }) => `<div data-sheet-cell>${body}</div>`);
-  worker.html = `${pages[0]?.head}<body>${cells.join("")}</body></html>`;
+  const head = await withStyles(side, pages[0]?.head ?? "");
+  worker.html = `${head}<body>${cells.join("")}</body></html>`;
   await page.setViewportSize({ width: WIDTHS[sheet.width], height: 1200 });
   const go = () => page.goto(`${side.url}${SHEET_PATH}`, { waitUntil: "load" });
   await go();

@@ -148,6 +148,14 @@ describe("every face swaps in when its file comes, in a picture (#354)", () => {
     }
   });
 
+  test("the site itself keeps font-display: optional; only the screenshot run swaps", () => {
+    for (const css of sheets) {
+      for (const face of faces(css)) {
+        expect(face.match(/font-display\s*:\s*([a-z-]+)/i)?.[1]).toBe("optional");
+      }
+    }
+  });
+
   test("rewritten, every face of the site's stylesheets is swap, and nothing else changes", () => {
     for (const css of sheets) {
       const out = fontsSwap(css);
