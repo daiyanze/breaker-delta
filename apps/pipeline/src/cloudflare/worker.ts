@@ -20,7 +20,7 @@ import {
   weeklyEmail,
 } from "../core/mail.ts";
 import { stringVars } from "../core/model.ts";
-import { readSettings } from "../core/settings.ts";
+import { peekSettings } from "../core/settings.ts";
 import { engine } from "./cards.ts";
 import { r2Blobs } from "./r2.ts";
 
@@ -83,7 +83,7 @@ export class MailEntrypoint extends WorkerEntrypoint<Env> {
    */
   async morningEmail(input: MorningInput): Promise<Rendered> {
     const db = drizzleOver(d1Database(this.env.DB));
-    const { settings } = await readSettings(db, Date.now());
+    const settings = await peekSettings(db);
     return morningEmail({ ...input, risingPercent24h: settings.risingPercent24h });
   }
 
