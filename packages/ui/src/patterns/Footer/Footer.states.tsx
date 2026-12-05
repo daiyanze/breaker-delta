@@ -27,10 +27,18 @@ const { subscribe: _form, ...NO_FORM } = EN;
 // The form's heading line and the links wrap with their text, so long text
 // and each language's own text are states (ADR 0020, section 12). The form
 // is hidden when the site sends no email (#81): `no-form`. The form's
-// answers are `SubscribeForm`'s states (#145).
+// answers are `SubscribeForm`'s states (#145). Links in the bar (board 48,
+// #150) are `links`.
 export default states(Footer, {
   default: EN,
   "no-form": NO_FORM,
+  links: {
+    ...EN,
+    barLinks: [
+      { href: "/privacy", label: "Privacy" },
+      { href: "/terms", label: "Terms" },
+    ],
+  },
   long: {
     ...EN,
     subscribe: {

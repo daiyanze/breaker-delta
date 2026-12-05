@@ -970,6 +970,19 @@ export const SUBSCRIBE = {
 } as const;
 
 /**
+ * The text page (#150), from boards 41 (`Privacy2.dc.html`), 42
+ * (`Privacy2Mobile.dc.html`) and 43 (`Terms2.dc.html`); no token's usage
+ * names these. `measure` is the longest a line of body text may be
+ * (`max-width: 36em`, which the issue also states); `indent` the list's
+ * inset (`padding-left: 1.2em`). Taken as drawn (agent's choice, #150).
+ * `tokens.test.ts` checks that the boards still say so.
+ */
+export const TEXT_PAGE = {
+  measure: "36em",
+  indent: "1.2em",
+} as const;
+
+/**
  * The page a link in an email lands on (#145), from boards 30
  * (`Unsub2.dc.html`) and 31 (`Unsub2Mobile.dc.html`); no token's usage
  * names these. `art` and `artPhone` are the width of the mascot in the

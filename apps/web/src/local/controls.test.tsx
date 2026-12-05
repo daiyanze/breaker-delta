@@ -57,6 +57,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "EditionPaper",
       "FadingNotices-flat",
       "Filters-item",
+      "Footer-bar-link",
       "Footer-link",
       "Index-more",
       "IndexRow",
