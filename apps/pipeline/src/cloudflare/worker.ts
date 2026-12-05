@@ -24,6 +24,8 @@ import type {
   SiteCache,
   SourceGroupChange,
   SourceGroupResult,
+  SummaryFix,
+  SummaryFixResult,
   TopicEditResult,
   TopicMerge,
   TopicRename,
@@ -94,7 +96,7 @@ export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements Share
  */
 export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions {
   private actions(): DeskActions {
-    return createDeskActions(d1Database(this.env.DB), { now: () => Date.now() });
+    return createDeskActions(d1Database(this.env.DB), { now: () => Date.now() }, this.env.SITE);
   }
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
     return this.actions().signIn(attempt);
@@ -132,6 +134,12 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult> {
     return this.actions().ruleVerdict(editor, ruling);
+  }
+  withdrawSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult> {
+    return this.actions().withdrawSummary(editor, fix);
+  }
+  correctSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult> {
+    return this.actions().correctSummary(editor, fix);
   }
 }
 

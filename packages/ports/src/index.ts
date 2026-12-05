@@ -259,7 +259,44 @@ export interface DeskActions {
    * is audited in the same batch.
    */
   ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult>;
+  // Withdrawals and corrections of a summary version (#78, ADR 0006). Each
+  // adds a `corrections` row, its notes, its change event and a
+  // `desk_audit` row in one batch, edits no summary and no prediction, then
+  // purges the site's cached pages.
+  /** Withdraws any published version; its text stops showing, its prediction stays. */
+  withdrawSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult>;
+  /** Adds a correction note to any published version that is not withdrawn. */
+  correctSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult>;
 }
+
+/**
+ * A withdrawal or correction of summary version `summaryId` (#78).
+ * `topicId`, when given, must be the summary's topic. `texts` is the note to
+ * readers, at most one per language: a correction needs at least one, a
+ * withdrawal may have none (the site then words it itself).
+ */
+export interface SummaryFix {
+  summaryId: string;
+  topicId?: string;
+  texts?: { lang: string; text: string }[];
+}
+
+/**
+ * - ok: written; `correctionId` names the `corrections` row. `purged` is
+ *   false when the site's cache could not be reached: the change is saved,
+ *   and the site serves a page cached before it for `siteCacheSeconds` at
+ *   most.
+ * - unknown: no published summary with that id (or not of `topicId`).
+ * - invalid: a language the site does not know, a language twice, an empty
+ *   note, or a correction with no note.
+ * - withdrawn: the version is withdrawn already.
+ * Nothing is written unless the answer is ok.
+ */
+export type SummaryFixResult =
+  | { kind: "ok"; correctionId: string; purged: boolean }
+  | { kind: "unknown" }
+  | { kind: "invalid" }
+  | { kind: "withdrawn" };
 
 /** Merge topic `from` into topic `into` (ids). */
 export interface TopicMerge {
