@@ -1,7 +1,7 @@
 # Evidence: m4-06-review-run
 
-**fail** · 2 of 2 checks pass · head efa4db6d · plan 21ee995 · lock 85197eb89884
-2026-12-05T03:01:28.248Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**blocked: no progress** · 2 of 2 checks pass · head a48fb93b · plan 21ee995 · lock 85197eb89884
+2026-12-05T03:25:34.384Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -49,18 +49,14 @@
 ```
 bun test v1.4.2 (50a8a8387)
 
-apps/web/test/queries.test.ts:
-(fail) the database query layer on bun:sqlite > editionDays: a changed setting changes the list, the days and the editions [6267.89ms]
-  ^ this test timed out after 5000ms.
-
 apps/web/src/core/pages/life.test.ts:
-(fail) the ticks > no label leaves the screen or meets another, from 280 and on a desk, in any language [5930.04ms]
+(fail) the ticks > no label leaves the screen or meets another, from 280 and on a desk, in any language [17204.05ms]
   ^ this test timed out after 5000ms.
 
- 2750 pass
- 2 fail
- 49 snapshots, 457523 expect() calls
-Ran 2752 tests across 180 files. [471.13s]
+ 2758 pass
+ 1 fail
+ 49 snapshots, 457553 expect() calls
+Ran 2759 tests across 180 files. [242.84s]
 ```
 
 ## Passed
@@ -73,7 +69,7 @@ FAIL: no verdict was proposed for the due prediction in the run after it came du
 ```
 Now (0):
 ```
-PASS: the review proposed a verdict citing 4 evidence id(s), none of them the system's own echoes, which were also kept out of the model input and the evidence tables
+PASS: the review proposed a verdict citing 3 evidence id(s), none of them the system's own echoes, which were also kept out of the model input and the evidence tables
 ```
 
 ### 2-too-little-evidence-undetermined.sh: pass
