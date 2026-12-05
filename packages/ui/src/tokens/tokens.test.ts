@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import tokens from "../../../../design/system/tokens.json" with { type: "json" };
 import {
+  ABOUT,
   BACK_ISSUES,
   CHANGE_ROW,
   CJK,
@@ -49,6 +50,7 @@ import {
   SUBSCRIBE,
   SUMMARY,
   size,
+  TEXT_PAGE,
   TIDE,
   TOPIC,
   tokensCss,
@@ -551,6 +553,21 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(MAIL_ANSWER)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--mail-answer-${kebab}:${v};`);
+    }
+  });
+
+  test("the text page's measure and list inset are the ones boards 41 to 43 draw", async () => {
+    const boards = `${import.meta.dir}/../../../../design/boards`;
+    for (const file of ["Privacy2", "Privacy2Mobile", "Terms2"]) {
+      const board = await Bun.file(`${boards}/${file}.dc.html`).text();
+      expect(board).toContain(`<p style="margin: 0; max-width: ${TEXT_PAGE.measure}">`);
+    }
+    const privacy = await Bun.file(`${boards}/Privacy2.dc.html`).text();
+    expect(privacy).toContain(
+      `<ul style="margin: 0; padding-left: ${TEXT_PAGE.indent}; max-width: ${TEXT_PAGE.measure};`,
+    );
+    for (const [name, v] of Object.entries(TEXT_PAGE)) {
+      expect(root).toContain(`--text-page-${name}:${v};`);
     }
   });
 
@@ -1306,6 +1323,31 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(PAGE_HERO)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--page-hero-${kebab}:${v};`);
+    }
+  });
+
+  test("the about page's values are the ones boards 09 and 10 draw (#132)", async () => {
+    const a = ABOUT;
+    const board = async (name: string) =>
+      Bun.file(`${import.meta.dir}/../../../../design/boards/${name}.dc.html`).text();
+    for (const [name, nameColumn] of [
+      ["About2", a.partName],
+      ["About2Mobile", a.partNamePhone],
+    ] as const) {
+      const html = await board(name);
+      for (const line of [
+        `.panel svg{border:${a.panelBorder} solid var(--ink)`,
+        `<span class="fr" style="flex: 0 0 ${nameColumn}; font-size: 24px; font-weight: 800">Echoes</span>`,
+        `style="width: 100%; max-width: ${a.chart}; height: auto; display: block"`,
+        `width: ${a.swatch}; height: ${a.swatch}; border: ${a.swatchBorder} solid var(--ink)`,
+        `grid-template-columns: repeat(auto-fit, minmax(${a.dataColumn}, 1fr))`,
+      ]) {
+        expect({ name, line, found: html.includes(line) }).toEqual({ name, line, found: true });
+      }
+    }
+    for (const [name, v] of Object.entries(ABOUT)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--about-${kebab}:${v};`);
     }
   });
 });
