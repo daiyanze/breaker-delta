@@ -1,20 +1,38 @@
 /** @jsxImportSource preact */
 /**
- * The desk's pages under `/admin` (#74): the frame the desk shell (#139) and
- * the sign-in page (#152) will replace with their components. For now, one
- * band with the desk's name: the signed-in page, the password form, and the
- * page that says why the desk did not open. Strings: `desk.*`.
+ * The desk's pages under `/admin` (#74). The desk itself is the shell of
+ * board 24 (#139): the dark top bar, five tabs and the Settings tab's
+ * sign-in option; the other tabs' content comes with their own issues. The
+ * password form and the page that says why the desk did not open are still
+ * one band with the desk's name, until the sign-in page (#152). Strings:
+ * `desk.*`, the shell's under the keys of `design/strings/desk-shell.json`.
  */
 import type { Language } from "@bd/contracts";
-import { Band } from "@bd/ui/patterns";
+import type { DeskSignInMethod } from "@bd/ports";
+import { Band, DeskBar, DeskSetting, type DeskTab, DeskTabs } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
-import { translator } from "../strings/index.ts";
+import { LANGUAGE_NAMES, type StringKey, translator } from "../strings/index.ts";
 import { siteHead } from "./head.tsx";
 
 export const DESK_PATH = "/admin";
 export const DESK_SIGN_IN_PATH = "/admin/sign-in";
 export const DESK_SIGN_OUT_PATH = "/admin/sign-out";
+/** Where the top bar's language switch posts (#139). */
+export const DESK_LANGUAGE_PATH = "/admin/language";
+
+/** The name in the top bar: board 24 draws the wordmark in every language. */
+const WORDMARK = "Breaker Delta";
+
+const LANGUAGES: readonly Language[] = ["en", "zh", "ja"];
+
+/** The four sign-in methods, in board 24's order, each with its name and help line. */
+const METHODS = [
+  { method: "local", name: "desk.ac1", help: "desk.ac1H" },
+  { method: "password", name: "desk.ac2", help: "desk.ac2H" },
+  { method: "access", name: "desk.ac3", help: "desk.ac3H" },
+  { method: "proxy", name: "desk.ac4", help: "desk.ac4H" },
+] as const satisfies readonly { method: DeskSignInMethod; name: StringKey; help: StringKey }[];
 
 function deskDocument(lang: Language, children: VNode): VNode {
   const t = translator(lang);
@@ -29,28 +47,90 @@ function deskDocument(lang: Language, children: VNode): VNode {
   );
 }
 
-/** The desk itself, for a signed-in editor. Its tabs come with #139 and #140. */
-export function deskPage(lang: Language, account: string, canSignOut: boolean): VNode {
+export interface DeskView {
+  /** Who is signed in. */
+  account: string;
+  /** How they got in: the configured sign-in method, which the Settings tab shows picked. */
+  method: DeskSignInMethod;
+  /** The method has a sign-out (the password's session). */
+  canSignOut: boolean;
+  /** The tab asked for (`?tab=`); Settings when it names none. */
+  tab: string | null;
+}
+
+/**
+ * The desk itself, for a signed-in editor (#139, board 24): the top bar and
+ * the five tabs, Settings first. Settings holds who can open the desk, the
+ * configured method picked and its help line; picking another shows that
+ * method's help, and nothing is saved: the method is set in the
+ * configuration (`DESK_SIGN_IN`). The other tabs show their title and the
+ * board's sentence; their content is #140's and later issues'.
+ */
+export function deskPage(lang: Language, view: DeskView): VNode {
   const t = translator(lang);
-  return deskDocument(
-    lang,
+  const tab = (id: string, label: string, title: string, note?: string, content?: VNode) =>
+    ({
+      id,
+      label,
+      href: `${DESK_PATH}?tab=${id}`,
+      title,
+      ...(note === undefined ? {} : { note }),
+      ...(content === undefined ? {} : { content }),
+    }) satisfies DeskTab;
+  const signIn = (
     <>
-      <p>{t("desk.signed", { account })}</p>
-      <p>
-        <a href="/admin/verdicts">{t("desk.verdicts")}</a>
-      </p>
       <p>
         <a href="/admin/settings">{t("desk.settings")}</a>
       </p>
-      {canSignOut ? (
-        <form method="post" action={DESK_SIGN_OUT_PATH}>
-          <button type="submit">{t("desk.out")}</button>
-        </form>
-      ) : null}
-      <p>
-        <a href="/">{t("desk.back")}</a>
-      </p>
-    </>,
+      <DeskSetting
+        id="desk-sign-in"
+        label={t("desk.acL")}
+        note={t("desk.acH")}
+        value={view.method}
+        options={METHODS.map((m) => ({ value: m.method, label: t(m.name), help: t(m.help) }))}
+      />
+    </>
+  );
+  const verdicts = (
+    <p>
+      <a href="/admin/verdicts">{t("desk.verdicts")}</a>
+    </p>
+  );
+  return (
+    <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
+      <DeskBar
+        name={WORDMARK}
+        sub={t("desk.sub")}
+        signedIn={t("desk.signed", { account: view.account })}
+        language={{
+          label: t("desk.langLabel"),
+          action: DESK_LANGUAGE_PATH,
+          field: "lang",
+          options: LANGUAGES.map((l) => ({
+            lang: l,
+            name: LANGUAGE_NAMES[l],
+            current: l === lang,
+          })),
+        }}
+        {...(view.canSignOut
+          ? { signOut: { action: DESK_SIGN_OUT_PATH, label: t("desk.out") } }
+          : {})}
+        back={{ href: "/", label: t("desk.back") }}
+      />
+      <main class="page" id={MAIN_ID} tabIndex={-1}>
+        <DeskTabs
+          label={t("desk.sub")}
+          selected={view.tab ?? "settings"}
+          tabs={[
+            tab("settings", t("desk.t1"), t("desk.setT"), t("desk.setN"), signIn),
+            tab("verdicts", t("desk.verdicts"), t("desk.verdicts"), t("desk.rvN"), verdicts),
+            tab("topics", t("desk.t3"), t("desk.tpT"), t("desk.tpN")),
+            tab("corrections", t("desk.t4"), t("desk.fxT"), t("desk.fxN")),
+            tab("scans", t("desk.t5"), t("desk.rnT")),
+          ]}
+        />
+      </main>
+    </Document>
   );
 }
 

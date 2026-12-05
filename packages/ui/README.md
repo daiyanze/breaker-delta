@@ -24,7 +24,7 @@ other data file, not even one in `src/tokens`.
 
 `tokens` (#269), `styles` and `build` (#270), `runtime` and `patterns`
 (#271) and `primitives` (#272) exist today; `patterns` holds `BackIssues` (with its island), `Band`,
-`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
+`ChangeRow`, `ChangeRows`, `ClassifiedAd`, `Classifieds`, `DateStrip`, `DeskBar`, `DeskSetting` (an island), `DeskTabs` (with its island), `EditionPaper`, `EmptyState`, `LanguageMenu`, `Masthead`, `Newsstand`, `NewsstandCat` (an island), `NextEdition` (an island), `PageHero`, `SearchBox`, `SearchNone`, `SearchResults`, `TideTable`, `WaveEchoes` and `SourceTile` (with its island), `primitives` `Button`,
 `Filters`, `SearchEntry` and the `ThemeSwitch` island; `catalog` (#258)
 lists them. A file directly under `src/` is
 under no rule and fails `check-deps`.
@@ -128,6 +128,25 @@ under no rule and fails `check-deps`.
   line. Classes `.DateStrip` and `-when`, `-calendar`, `-month`, `-day`,
   `-text`, `-date`, `-line`, `-tag`, `-count`, `-note`, `-short`,
   `-controls`. `SPEC.md` in its folder.
+- `DeskBar` (`patterns/DeskBar`, board 24, #139): the desk's dark top
+  bar: name, "the desk", account, the in-page language switch (a
+  drop-down whose buttons post the language), sign-out, back to the site.
+  Values: `DESK` (`--desk-*`). Classes `.DeskBar` and `-bar`, `-wrap`,
+  `-name`, `-sub`, `-signed`, `-language`, `-button`, `-icon`,
+  `-languages`, `-pick`, `-out`, `-link`. `SPEC.md` in its folder.
+- `DeskTabs` (`patterns/DeskTabs`, board 24, #139): the desk's row of
+  tabs under a heavy rule, the open one `ink` with `paper` text, over one
+  panel per tab (title, sentence, what the page passes), the others
+  `hidden`. Each tab is a link to the desk with it open; the row is an
+  island that switches in place (arrow keys, Home, End). Classes
+  `.DeskTabs` and `-list`, `-tab`, `-panel`, `-head`, `-title`, `-note`.
+  `SPEC.md` in its folder.
+- `DeskSetting` (`patterns/DeskSetting`, an island, board 24, #139): a
+  settings row of the desk, the name and its sentences on the left, a
+  select on the right; each option has its own help line, which follows
+  the option picked before anything is saved. Holds no form. Classes
+  `.DeskSetting` and `-text`, `-name`, `-note`, `-help`, `-select`.
+  `SPEC.md` in its folder.
 - `EchoStack` (`patterns/EchoStack`, boards 01 to 03, #114): the stack of
   sheets beside a wave-height number, an SVG of `echoStackLayers(height)`
   sheets (height ÷ 200 × 12, 3 to 15) that drop in on a CSS loop when

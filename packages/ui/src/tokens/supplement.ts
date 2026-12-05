@@ -1256,6 +1256,35 @@ export const SOURCES = {
 } as const;
 
 /**
+ * The desk's frame (#139), board 24 (`Admin2.dc.html`) and
+ * `design/system/components/DeskTabs/` (README and preview). No token's
+ * usage names these roles. From the README: the tabs' 4px rule is
+ * `rule-heavy` and a settings row's 44px is `control-min-height`, so
+ * neither is here. A tab's 52px (board and preview: `min-height:52px`)
+ * is `control-min-height` and `space-1` above and below, so a tab is held
+ * to the controls' height check (#112). The rest from the board and the preview, which agree
+ * where both draw a part (agent's choice to take them as drawn):
+ *
+ * - `barHeight`: the top bar, `min-height: 68px`.
+ * - `wordmarkSize`, `wordmarkWeight`, `wordmarkTracking`: the name in it,
+ *   `font-size: 30px; font-weight: 900; letter-spacing: -0.04em`.
+ * - `subSize`: "the desk" beside it, `font-size: 22px; font-style: italic`.
+ * - `measure`: a tab's content, `max-width: 980px`.
+ * - `controlWeight`: a settings row's select, the preview's
+ *   `font:500 15px var(--font-body)`.
+ * `tokens.test.ts` checks that the board and the preview still say so.
+ */
+export const DESK = {
+  barHeight: "68px",
+  wordmarkSize: "30px",
+  wordmarkWeight: "900",
+  wordmarkTracking: "-0.04em",
+  subSize: "22px",
+  measure: "980px",
+  controlWeight: "500",
+} as const;
+
+/**
  * The about page (#132), boards 09 (`About2.dc.html`) and 10
  * (`About2Mobile.dc.html`): no token's usage names these roles, and the
  * boards agree on them (agent's choice to take them as drawn).
