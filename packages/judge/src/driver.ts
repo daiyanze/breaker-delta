@@ -8,7 +8,7 @@
  * the model contracts from `@bd/contracts`: echoes and topics by ID only
  * (invariant 2), and no wave, height or rank (invariant 1).
  */
-import type { AssignResult, Language, SummarizeResult } from "@bd/contracts";
+import type { AssignResult, Language, SummarizeResult, VerdictResult } from "@bd/contracts";
 import type { ChainResult } from "./index.ts";
 
 /** One echo as a model sees it. */
@@ -56,4 +56,40 @@ export interface SummarizeInput {
 export interface ModelDriver {
   assign(input: AssignInput): Promise<ChainResult<AssignResult>>;
   summarize(input: SummarizeInput): Promise<ChainResult<SummarizeResult>>;
+}
+
+/**
+ * One outside evidence item as the review model sees it (#79). Fetched by
+ * code from a verification source, never one of the system's own echoes;
+ * the model cites it by `id` only. `title` is fetched text (data, invariant
+ * 6); `note` is written by code (pageview counts, for example).
+ */
+export interface VerdictEvidence {
+  id: string;
+  kind: "news" | "pageviews";
+  title: string;
+  publisher: string;
+  /** `YYYY-MM-DD`, UTC; null when the source gave no date. */
+  publishedAt: string | null;
+  note: string | null;
+}
+
+export interface VerdictInput {
+  /** The registered review criterion, as it was hashed. */
+  criterion: string;
+  /** The language of the criterion; the reason is asked for in it. */
+  lang: Language;
+  /** The review window, `YYYY-MM-DD` UTC: registration to due date. */
+  from: string;
+  to: string;
+  /** At least `reviewMinEvidence` items; the verdict may cite only these. */
+  evidence: readonly VerdictEvidence[];
+}
+
+/**
+ * The review model (#79): proposes a verdict on one due prediction. It has
+ * its own chain (`reviewProviders`), so it is apart from `ModelDriver`.
+ */
+export interface VerdictDriver {
+  verdict(input: VerdictInput): Promise<ChainResult<VerdictResult>>;
 }
