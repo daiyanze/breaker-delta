@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { CATALOG } from "@bd/ui/catalog";
+import { cjkFontsCss, uiCss } from "@bd/ui/styles";
+import { CJK_LANGUAGES } from "@bd/ui/tokens";
 import {
+  fontsSwap,
   inputsOf,
   isInput,
   judge,
@@ -131,5 +134,37 @@ describe("what can change a picture", () => {
     const doc = "100644 blob bbb\tdocs/x.md";
     expect(inputsOf(`${doc}\n${css}\n`)).toBe(css);
     expect(inputsOf(`${css.replace("aaa", "ccc")}\n`)).not.toBe(inputsOf(`${css}\n`));
+  });
+});
+
+describe("every face swaps in when its file comes, in a picture (#354)", () => {
+  const sheets = [uiCss(), ...CJK_LANGUAGES.map((lang) => cjkFontsCss(lang))];
+  const faces = (css: string) => css.match(/@font-face\s*\{[^}]*\}/g) ?? [];
+
+  test("the site's stylesheets declare faces, and each says how long it waits", () => {
+    for (const css of sheets) {
+      expect(faces(css).length).toBeGreaterThan(0);
+      for (const face of faces(css)) expect(face).toMatch(/font-display\s*:/);
+    }
+  });
+
+  test("rewritten, every face of the site's stylesheets is swap, and nothing else changes", () => {
+    for (const css of sheets) {
+      const out = fontsSwap(css);
+      for (const face of faces(out)) {
+        expect(face.match(/font-display\s*:\s*([a-z-]+)/i)?.[1]).toBe("swap");
+      }
+      expect(out.replaceAll("font-display:swap", "")).toBe(
+        css.replace(/font-display\s*:\s*[a-z-]+/gi, ""),
+      );
+    }
+  });
+
+  test("any value, with any spacing, becomes swap", () => {
+    for (const value of ["optional", "swap", "fallback", "auto", "block"]) {
+      expect(fontsSwap(`@font-face{font-display : ${value};src:url(a)}`)).toBe(
+        "@font-face{font-display:swap;src:url(a)}",
+      );
+    }
   });
 });
