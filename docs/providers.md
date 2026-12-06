@@ -44,6 +44,13 @@ the agent's proposal (#36, #42), not reviewed.
 | Local mode | local bridge, then the hosted chain if set | local bridge, then the hosted chain if set |
 | Hosted instance | Workers AI `@cf/openai/gpt-oss-120b`, Groq `openai/gpt-oss-120b`, Gemini `gemini-flash-lite-latest` | Gemini `gemini-flash-lite-latest`, Groq `openai/gpt-oss-120b`, Workers AI `@cf/openai/gpt-oss-120b` |
 
+**The defaults (ADR 0023, #52).** A new installation's settings hold the
+assign chain Groq `openai/gpt-oss-120b`, Gemini `gemini-flash-lite-latest`
+and the summarize chain Gemini `gemini-flash-lite-latest`, Groq
+`openai/gpt-oss-120b`, chosen from the eval. A provider whose key is not set
+is left out, and a chain with no provider left is skipped. Workers AI is not
+in the defaults (its URL holds the account id); add it in Settings.
+
 **Local mode uses the user's own agent first.** The local bridge (ADR 0005,
 #49) turns a request into one tool-less call to an agent CLI on the user's
 machine. It costs the user no API quota and needs no key. Hosted providers

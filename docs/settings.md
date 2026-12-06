@@ -38,7 +38,7 @@ agent's proposal for `summariesPerRun`.
 | `overdueGraceDays` | 3 | owner, 2026-12-01, that it is a setting; the default is board 07's ("3 days after its due date"), as a default the agent's proposal, accepted by the owner, 2026-12-01 ("都按建议" to question 3 of ADR 0021); the name, the minimum and the maximum are the agent's proposal (ADR 0021), not reviewed | Days of 24 hours past its due date from which a test with no confirmed verdict is overdue, 0 to 90. |
 | `languages` | en, zh, ja | owner, 2026-11-23 | |
 | `keywordsInclude`, `keywordsExclude` | empty | owner, 2026-11-23 | |
-| `assignProviders`, `summarizeProviders` | empty | ADR 0005 | No provider is built in (ADR 0005). An installation is set up with the chains in `docs/providers.md`. |
+| `assignProviders`, `summarizeProviders` | assign: groq `openai/gpt-oss-120b`, gemini `gemini-flash-lite-latest`; summarize: the same two, gemini first | owner, 2026-12-06, that the chosen chains are the defaults; the chains are the agent's proposal from the eval (ADR 0023) | Keys are named by `apiKeyRef` (`GROQ_API_KEY`, `GEMINI_API_KEY`), never stored. A chain whose providers all lack their key is skipped. Local mode puts the bridge first (`docs/local-mode.md`); other chains are in `docs/providers.md`. |
 | `feedLimit` | 100 | owner, 2026-11-23 | |
 | `timeZone` | Asia/Tokyo | owner, 2026-11-21 | The site's time zone: day boundaries, labels and the mail send time. |
 | `mailSendTime` | 08:00 | owner, 2026-11-21 | The edition mail goes out at one time of day in `timeZone`, to everyone at the same moment (#156, #157). |
