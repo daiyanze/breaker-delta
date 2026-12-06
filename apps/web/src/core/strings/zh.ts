@@ -697,6 +697,9 @@ export const zh: Table = {
   "privacy.keep.text": "很少。",
   "privacy.keep.email.lead": "你的邮箱地址",
   "privacy.keep.email": "，如果你订阅：连同你选的版次、语言，以及订阅和确认的日期。",
+  "privacy.keep.mail.lead": "每封发给你的邮件的记录",
+  "privacy.keep.mail":
+    "：是否送达或被退回，以及时间。我们还会统计发往你地址的邮件连续被退回的次数；连续退回 3 次后就不再发送。",
   "privacy.keep.theme.lead": "你选的主题",
   "privacy.keep.theme": "（浅色或深色），如果你选过。它存在你的浏览器里，不在我们的服务器上。",
   "privacy.keep.logs.lead": "服务器日志",

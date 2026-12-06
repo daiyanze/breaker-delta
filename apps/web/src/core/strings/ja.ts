@@ -743,6 +743,9 @@ export const ja: Table = {
   "privacy.keep.text": "ごくわずかです。",
   "privacy.keep.email.lead": "メールアドレス",
   "privacy.keep.email": "（購読した場合）。選んだ版と言語、購読と確認の日付も一緒に保存します。",
+  "privacy.keep.mail.lead": "お送りした各メールの記録",
+  "privacy.keep.mail":
+    "：届いたか、差し戻されたか（バウンス）と、その日時。あなたのアドレス宛てのメールが続けて差し戻された回数も数えます。3 回続いたら送信を止めます。",
   "privacy.keep.theme.lead": "テーマの選択",
   "privacy.keep.theme":
     "（ライトかダーク、選んだ場合）。サーバーではなく、あなたのブラウザーに保存されます。",
