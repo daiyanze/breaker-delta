@@ -178,9 +178,16 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
   check("siteMeta: stored settings decide, and an empty database has the defaults", async () => {
     const db = await open();
     const before = await layer(db).siteMeta();
-    equal([before.lastSlot, before.lastRunAt, before.summariesEnabled], [null, null, false]);
+    // The defaults ship with summarize chains (ADR 0023).
+    equal([before.lastSlot, before.lastRunAt, before.summariesEnabled], [null, null, true]);
     await writeWorld(db, {
-      settings: { runIntervalMinutes: 30, languages: ["ja"], timeZone: "UTC", tideMinWaves: 5 },
+      settings: {
+        runIntervalMinutes: 30,
+        languages: ["ja"],
+        timeZone: "UTC",
+        tideMinWaves: 5,
+        summarizeProviders: [],
+      },
     });
     const meta = await layer(db).siteMeta();
     equal(meta.nextRunAt, "2026-11-19T06:30:00+00:00");
@@ -1238,7 +1245,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(draft.summary, { status: "none", reason: "failed_checks", expectedAt: next });
 
     const db = await open();
-    await writeWorld(db, { settings: { timeZone: "Asia/Tokyo" } });
+    await writeWorld(db, { settings: { timeZone: "Asia/Tokyo", summarizeProviders: [] } });
     const none = await topicOf(layer(db), "today-slug");
     equal(none.summary, { status: "none", reason: "no_writer", expectedAt: null });
   });

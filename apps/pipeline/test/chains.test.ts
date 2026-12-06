@@ -90,10 +90,14 @@ describe("resolveProviders", () => {
 
   test("a key with CR/LF or NUL never reaches the chain's error", async () => {
     const key = "test-key-0003";
-    const read = stringVars({ CRLF: `${key}\r\nX: y`, NUL: `${key}\u0000z` });
+    // c has a clean key, so the chain runs and fails, and its error is read.
+    const read = stringVars({ CRLF: `${key}\r\nX: y`, NUL: `${key}\u0000z`, OK: "test-key-ok" });
     const m = runModel(
       null,
-      { assignProviders: [provider("a", "CRLF"), provider("b", "NUL")], summarizeProviders: [] },
+      {
+        assignProviders: [provider("a", "CRLF"), provider("b", "NUL"), provider("c", "OK")],
+        summarizeProviders: [],
+      },
       read,
       (async () => Response.json({})) as unknown as typeof fetch,
       PROMPTS,
@@ -179,17 +183,17 @@ describe("runModel", () => {
     expect(m.summarize).toBeNull();
   });
 
-  test("a chain whose every key is missing is configured, so its calls fail instead of skipping", async () => {
+  test("a chain whose every key is missing is skipped, as an empty one is (ADR 0023)", () => {
+    // The shipped default chains name keys an installation may not have set.
     const m = runModel(
       null,
-      { assignProviders: [provider("a", "UNSET")], summarizeProviders: [] },
+      { assignProviders: [provider("a", "UNSET")], summarizeProviders: [provider("b", "UNSET")] },
       none,
       fetch,
       PROMPTS,
     );
-    await expect(m.assign?.assign({ echoes: [], topics: [] }) ?? null).rejects.toThrow(
-      "all providers failed",
-    );
+    expect(m.assign).toBeNull();
+    expect(m.summarize).toBeNull();
   });
 
   test("fake ignores the chains", () => {
@@ -311,14 +315,14 @@ describe("a run with chains from settings", () => {
     expect(stored.includes("ASSIGN_KEY")).toBe(true);
   });
 
-  test("with empty chains the model steps are skipped and the board still updates", async () => {
+  test("with no usable chain the model steps are skipped and the board still updates", async () => {
     const t = setup();
     // Run 1 with the fake model forms topics and writes the board.
     expect(await t.pipeline("fake").tick()).toMatchObject({ slot: SLOT, status: "done" });
     const points1 = t.count("SELECT count(*) AS n FROM wave_points WHERE slot = ?", SLOT);
     expect(points1).toBeGreaterThan(0);
 
-    // Run 2 with the default settings: both chains are empty.
+    // Run 2 with the default settings: their chains name keys this test does not set.
     t.setNow(NOW + HOUR);
     expect(await t.pipeline().tick()).toMatchObject({ slot: SLOT_2, status: "done" });
     expect(t.model.calls).toEqual([]);

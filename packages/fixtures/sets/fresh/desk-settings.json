@@ -32,8 +32,34 @@
     ],
     "keywordsInclude": [],
     "keywordsExclude": [],
-    "assignProviders": [],
-    "summarizeProviders": [],
+    "assignProviders": [
+      {
+        "name": "groq",
+        "baseUrl": "https://api.groq.com/openai/v1",
+        "apiKeyRef": "GROQ_API_KEY",
+        "model": "openai/gpt-oss-120b"
+      },
+      {
+        "name": "gemini",
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "apiKeyRef": "GEMINI_API_KEY",
+        "model": "gemini-flash-lite-latest"
+      }
+    ],
+    "summarizeProviders": [
+      {
+        "name": "gemini",
+        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
+        "apiKeyRef": "GEMINI_API_KEY",
+        "model": "gemini-flash-lite-latest"
+      },
+      {
+        "name": "groq",
+        "baseUrl": "https://api.groq.com/openai/v1",
+        "apiKeyRef": "GROQ_API_KEY",
+        "model": "openai/gpt-oss-120b"
+      }
+    ],
     "feedLimit": 100,
     "timeZone": "Asia/Tokyo",
     "mailSendTime": "08:00",
