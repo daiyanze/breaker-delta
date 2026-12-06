@@ -9,16 +9,15 @@ import type { ReactElement } from "react";
 import { createElement } from "react";
 import { Confirm, type ConfirmData } from "./Confirm.tsx";
 import { Morning, type MorningData } from "./Morning.tsx";
-import { Weekly, type WeeklyData } from "./Weekly.tsx";
 import { Announcement } from "./templates/Announcement.tsx";
 import { Correction, type CorrectionData } from "./templates/Correction.tsx";
 import { Letter, type LetterData } from "./templates/Letter.tsx";
 import { Notice, type NoticeData } from "./templates/Notice.tsx";
+import { Weekly, type WeeklyData } from "./Weekly.tsx";
 
 export type { ConfirmData, ConfirmStrings } from "./Confirm.tsx";
 export type { MorningData, WaveLine } from "./Morning.tsx";
 export type { Frame, Link } from "./Shell.tsx";
-export type { WeeklyData } from "./Weekly.tsx";
 export type { BodyBlock, Inline } from "./templates/Body.tsx";
 export { parseBody } from "./templates/Body.tsx";
 export type { CorrectionData } from "./templates/Correction.tsx";
@@ -32,6 +31,7 @@ export {
 } from "./templates/fields.ts";
 export type { LetterData } from "./templates/Letter.tsx";
 export type { NoticeData } from "./templates/Notice.tsx";
+export type { WeeklyData } from "./Weekly.tsx";
 
 /** The text version keeps a heading as the string table wrote it, not in capitals. */
 const KEEP_CASE = (["h1", "h2", "h3"] as const).map((selector) => ({

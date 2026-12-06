@@ -158,6 +158,12 @@ export const SettingsSchema = z.object({
   mailMaxAttempts: z.number().int().min(1).max(10).default(3),
   /** Bounces in a row after which an address gets no more mail (ADR 0012: three). */
   mailBouncesToStop: z.number().int().min(1).max(10).default(3),
+  /** The weekday the weekly edition goes out, in `timeZone`: 0 Sunday, 1 Monday (#156). */
+  mailWeeklyDay: z.number().int().min(0).max(6).default(1),
+  /** Where replies go (a Reply-To header). Empty: replies go to the sender (#156). */
+  mailReplyTo: z.union([z.literal(""), z.string().trim().email().max(254)]).default(""),
+  /** The most addresses one "Add people by hand" takes (#156). */
+  mailAddLimit: z.number().int().min(1).max(1000).default(200),
   /** Attempts per pipeline step before the run is marked failed. */
   stepMaxAttempts: z.number().int().min(1).max(10).default(3),
   /** How long a runner holds a run; it renews after each step. Longer than the slowest step. */

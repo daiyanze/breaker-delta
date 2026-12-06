@@ -8,10 +8,12 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { drizzleOver } from "@bd/db";
 import { CONTENT_FILE, sqliteDatabase } from "@bd/db/bun";
-import type { DeskActions, SiteCache, Subscriptions } from "@bd/ports";
+import type { DeskActions, DeskMail, SiteCache, Subscriptions } from "@bd/ports";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { createDeskActions } from "../core/desk.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
+import { createDeskMail } from "../core/mail/desk.ts";
+import type { MailDeps } from "../core/mail/step.ts";
 import { transportFor } from "../core/mail/transport.ts";
 import { peekSettings } from "../core/settings.ts";
 import { createSubscriptions, newSubscribeSecret } from "../core/subscribe/subscriptions.ts";
@@ -86,6 +88,8 @@ export interface LocalPipeline {
   pipeline: Pipeline;
   /** The desk's actions (#74), for the local site to call in process. */
   desk: DeskActions;
+  /** The desk's Mail tab (#156), for the local site to call in process. */
+  deskMail: DeskMail;
   /** The subscription flow (#81), for the local site to call in process. */
   subscriptions: Subscriptions;
   /**
@@ -138,6 +142,16 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
     mailOn: (s) =>
       s.mailFromAddress !== "" && transportFor(s, { secret, connect: nodeTcpConnect }) !== null,
   });
+  const mail: MailDeps = {
+    privateDb: sqliteDatabase(privateSqlite),
+    contentDb: sqliteDatabase(sqlite),
+    transport: (settings) => transportFor(settings, { secret, connect: nodeTcpConnect }),
+    secret: subscribeSecret,
+    origin: (options.siteOrigin ?? "http://localhost:8788").replace(/\/+$/, ""),
+    writerOutsideSettings: (options.vars.MODEL_DRIVER ?? "") !== "",
+  };
+  // Work the Mail tab leaves running after its answer (a send's queue); `stop` waits for it.
+  const background = new Set<Promise<unknown>>();
   const pipeline = createPipeline(
     {
       db: sqliteDatabase(sqlite),
@@ -148,14 +162,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       secret,
       // Mail (#157): SMTP only here, read from the environment or keys.env;
       // off until the editor chooses it and SMTP_HOST is set (ADR 0012).
-      mail: {
-        privateDb: sqliteDatabase(privateSqlite),
-        contentDb: sqliteDatabase(sqlite),
-        transport: (settings) => transportFor(settings, { secret, connect: nodeTcpConnect }),
-        secret: subscribeSecret,
-        origin: (options.siteOrigin ?? "http://localhost:8788").replace(/\/+$/, ""),
-        writerOutsideSettings: (options.vars.MODEL_DRIVER ?? "") !== "",
-      },
+      mail,
     },
     pipelineConfig({
       PROBE_TOKEN: options.vars.PROBE_TOKEN,
@@ -200,6 +207,18 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       startRun: tick,
       localModel: options.localModel ?? null,
     }),
+    deskMail: createDeskMail({
+      mail,
+      contentDb: sqliteDatabase(sqlite),
+      clock,
+      ...(options.site ? { site: options.site } : {}),
+      secret,
+      fetch,
+      background: (work) => {
+        const kept = work.finally(() => background.delete(kept));
+        background.add(kept);
+      },
+    }),
     // Only the port's methods: `recipients` stays with the pipeline.
     subscriptions: {
       subscribe: (request) => subscriptions.subscribe(request),
@@ -218,6 +237,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
     async stop() {
       clearInterval(timer);
       await current;
+      await Promise.allSettled([...background]);
       await server.stop();
       sqlite.close();
       privateSqlite.close();

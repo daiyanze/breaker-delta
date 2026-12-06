@@ -18,7 +18,7 @@
  */
 import type { ReadQueries, Settings } from "@bd/contracts";
 import { createFixtureReadQueries, DEFAULT_FIXTURE_SET, isFixtureSetName } from "@bd/fixtures";
-import type { Clock, Database, DeskActions, ShareCards, Subscriptions } from "@bd/ports";
+import type { Clock, Database, DeskActions, DeskMail, ShareCards, Subscriptions } from "@bd/ports";
 import { createDatabaseLayer } from "@bd/queries";
 import { createRateLimiter, type EdgeRateLimit } from "./core/api.ts";
 import { type PageCache, stampOf } from "./core/cache.ts";
@@ -110,6 +110,8 @@ export interface Pipeline {
   cards: ShareCards | null;
   /** The desk's actions (#74); null where there is no pipeline to ask. */
   desk: DeskActions | null;
+  /** The desk's Mail tab (#156); null or absent where there is no pipeline to ask. */
+  deskMail?: DeskMail | null;
   /** The subscription flow (#81); null or absent where there is none to ask. */
   subscriptions?: Subscriptions | null;
 }
@@ -128,7 +130,7 @@ export async function handle(
 ): Promise<Response> {
   const { cards } = pipeline;
   const subscriptions = pipeline.subscriptions ?? null;
-  const desk = { vars, actions: pipeline.desk };
+  const desk = { vars, actions: pipeline.desk, mail: pipeline.deskMail ?? null };
   // The rate is the `apiRateLimit` setting, read per request from `SiteMeta`.
   const api = { limiter, edge: vars.RATE_LIMITER ?? null };
   if (vars.READ_SOURCE === "fixtures") {

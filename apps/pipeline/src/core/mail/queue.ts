@@ -42,12 +42,24 @@ export interface QueuedReader {
   lang: string;
   edition: string;
   tokenKey: string;
+  addedVia: string;
+  /** The editor who added them by hand (#156); null when they used the form. */
+  addedBy: string | null;
+  /** True when nothing has reached them yet: their first email (#156). */
+  first: boolean;
+}
+
+/** The send a message belongs to. `content` is a hand-written email's words (#156). */
+export interface QueuedSend {
+  kind: string;
+  editionKey: string | null;
+  content: string | null;
 }
 
 /** One message for one reader of one send, written by the edition's renderer. */
 export type RenderMail = (
   reader: QueuedReader,
-  send: { kind: string; editionKey: string | null },
+  send: QueuedSend,
 ) => Promise<Omit<OutgoingMail, "to" | "from">>;
 
 export interface DrainResult {
@@ -121,6 +133,7 @@ export async function drain(
       attempts: deliveries.attempts,
       kind: sends.kind,
       editionKey: sends.editionKey,
+      content: sends.content,
     })
     .from(deliveries)
     .innerJoin(sends, eq(sends.id, deliveries.sendId))
@@ -164,6 +177,24 @@ export async function drain(
           .all()
       ).map((r) => [r.id, r]),
     );
+    // Readers something already reached: the rest get their first email.
+    const reached = new Set(
+      (
+        await db
+          .selectDistinct({ id: deliveries.subscriberId })
+          .from(deliveries)
+          .where(
+            and(
+              inArray(
+                deliveries.subscriberId,
+                batch.map((d) => d.subscriberId),
+              ),
+              inArray(deliveries.status, ["sent", "delivered"]),
+            ),
+          )
+          .all()
+      ).map((r) => r.id),
+    );
     const transport = deps.transport();
     try {
       for (const d of batch) {
@@ -174,9 +205,32 @@ export async function drain(
           result.failed += 1;
           continue;
         }
+        // Claimed before it is sent, so two drains at once (a run's and the
+        // desk's, #156) never send the same message twice: the one whose
+        // update finds the row as it read it sends it.
+        const claim = await database.run(
+          "UPDATE deliveries SET attempts = attempts + 1, updated_at = ? WHERE send_id = ? AND subscriber_id = ? AND attempts = ? AND status IN ('queued', 'failed')",
+          deps.now(),
+          d.sendId,
+          d.subscriberId,
+          d.attempts,
+        );
+        if (claim.changes === 0) continue;
         let outcome: MailOutcome;
         try {
-          const message = await deps.render(reader, { kind: d.kind, editionKey: d.editionKey });
+          const message = await deps.render(
+            {
+              id: reader.id,
+              email: reader.email,
+              lang: reader.lang,
+              edition: reader.edition,
+              tokenKey: reader.tokenKey,
+              addedVia: reader.addedVia,
+              addedBy: reader.addedBy,
+              first: !reached.has(reader.id),
+            },
+            { kind: d.kind, editionKey: d.editionKey, content: d.content },
+          );
           outcome = await transport.send({ ...message, from: deps.from, to: reader.email });
         } catch {
           outcome = { kind: "retry", error: "render failed" };
@@ -184,6 +238,7 @@ export async function drain(
         const attempts = d.attempts + 1;
         if (outcome.kind === "sent") {
           await settle(d, "sent", attempts, null);
+          reached.add(reader.id);
           if (reader.bouncesInARow !== 0) {
             await db
               .update(subscribers)

@@ -304,6 +304,177 @@ export interface DeskActions {
   startScan(editor: DeskEditor): Promise<DeskScanStart>;
 }
 
+// ---------------------------------------------------------------- desk mail
+
+/**
+ * A hand-written email as the desk wrote it (#156): a template's name, who it
+ * goes to, a subject, and each language's fields by name (`en` first; a
+ * language left empty gets the English text).
+ */
+export interface DeskMailDraft {
+  template: string;
+  to: "all" | "morning" | "weekly";
+  subject: string;
+  versions: Record<string, Record<string, string>>;
+}
+
+/** A template the desk offers, with its fields in order and those English needs. */
+export interface DeskMailTemplate {
+  name: string;
+  fields: string[];
+  required: string[];
+}
+
+/** One line of Recent sends: counts, never an address. */
+export interface DeskMailSendLine {
+  id: string;
+  kind: string;
+  /** A hand-written email's subject; null for an edition. */
+  subject: string | null;
+  editionKey: string | null;
+  status: "sending" | "sent" | "held";
+  at: number;
+  to: number;
+  delivered: number;
+  failed: number;
+  bounced: number;
+  /** Failed with tries left: the next run tries them again. */
+  retrying: number;
+}
+
+/** Confirmed readers who get mail, per edition, by language. */
+export interface DeskMailAudience {
+  morning: Record<string, number>;
+  weekly: Record<string, number>;
+}
+
+/** What the Mail tab shows (#156). Reads only. */
+export interface DeskMailView {
+  /** False where the pipeline has no private database: the tab says so and does nothing. */
+  available: boolean;
+  next: {
+    kind: "morning";
+    /** The edition's day in the site's time zone, `YYYY-MM-DD`. */
+    day: string;
+    when: "today" | "tomorrow";
+    time: string;
+    timeZone: string;
+    /** Readers it goes to now. */
+    recipients: number;
+    held: boolean;
+  };
+  templates: DeskMailTemplate[];
+  audience: DeskMailAudience;
+  delivery: {
+    method: "off" | "smtp" | "cloudflare";
+    fromName: string;
+    fromAddress: string;
+    sendTime: string;
+    weeklyDay: number;
+    timeZone: string;
+    replyTo: string;
+    /** The settings' version a save from this view names. */
+    version: string;
+    /** SMTP as the environment sets it; never the password, only whether it is set. */
+    smtp: { host: string; port: string; user: string; passwordSet: boolean };
+  };
+  sends: DeskMailSendLine[];
+  counts: { morning: number; weekly: number; pending: number; paused: number };
+  bouncesToStop: number;
+  addLimit: number;
+}
+
+/** One reader, as "Find" shows them to a signed-in editor. Never logged. */
+export interface DeskMailPerson {
+  id: string;
+  email: string;
+  lang: string;
+  edition: "morning" | "weekly";
+  status: "pending" | "confirmed" | "unsubscribed";
+  addedVia: "form" | "desk";
+  addedBy: string | null;
+  addedAt: number;
+  confirmedAt: number | null;
+  lastDelivered: number | null;
+  bouncesInARow: number;
+  stopped: boolean;
+}
+
+/** An export: a file the desk hands to the editor's browser. */
+export interface DeskMailFile {
+  filename: string;
+  type: string;
+  body: string;
+}
+
+export type DeskMailResult =
+  | { kind: "ok" }
+  | { kind: "invalid"; missing: string[] }
+  | { kind: "unavailable" };
+
+export interface DeskMailAdd {
+  emails: string[];
+  edition: "morning" | "weekly";
+  lang: string;
+  how: "confirm" | "confirmed";
+  /** "Each of these people asked to be added": needed for `confirmed`. */
+  asked: boolean;
+}
+
+export type DeskMailAddResult =
+  | { kind: "added"; added: number; skipped: string[]; invalid: string[]; overLimit: number }
+  | { kind: "not_asked" }
+  | { kind: "unavailable" };
+
+/** One record of the domain check: whether it passes, and the TXT record to add when not. */
+export interface DeskDomainLine {
+  record: "spf" | "dkim" | "dmarc";
+  /** True passes; false is missing or wrong; null was not checked (DKIM without a selector). */
+  ok: boolean | null;
+  /** Where the record goes: `example.org`, `_dmarc.example.org`. */
+  name: string;
+  /** The TXT value to add. */
+  add: string;
+}
+
+export type DeskDomainCheck =
+  | { kind: "checked"; domain: string; at: number; lines: DeskDomainLine[] }
+  | { kind: "no_domain" }
+  | { kind: "failed"; at: number };
+
+/**
+ * The Mail tab's actions (#156, ADR 0010: "the Mail tab's subscriber
+ * actions (look up, export, delete, add by hand)" and every send go to the
+ * pipeline over the binding). Every method that acts names its editor and
+ * writes a `desk_audit` row without any address. Reads and previews change
+ * nothing and are not audited.
+ */
+export interface DeskMail {
+  mailView(): Promise<DeskMailView>;
+  /** The next morning edition as it would go out now, in `lang`. Null: no edition yet. */
+  mailPreviewEdition(lang: string): Promise<string | null>;
+  /** A draft as the reader of `lang` would get it. */
+  mailPreviewDraft(draft: DeskMailDraft, lang: string): Promise<string>;
+  mailTestEdition(editor: DeskEditor, to: string, lang: string): Promise<DeskMailResult>;
+  mailTestDraft(editor: DeskEditor, draft: DeskMailDraft, to: string): Promise<DeskMailResult>;
+  /** Skips the next morning edition (and the weekly one on its day): a `held` send. */
+  mailHold(editor: DeskEditor): Promise<DeskMailResult>;
+  mailRelease(editor: DeskEditor): Promise<DeskMailResult>;
+  mailSend(editor: DeskEditor, draft: DeskMailDraft): Promise<DeskMailResult>;
+  mailAdd(editor: DeskEditor, add: DeskMailAdd): Promise<DeskMailAddResult>;
+  /** Delivery settings; audited even when nothing changed. Purges the site's pages. */
+  mailSaveDelivery(
+    editor: DeskEditor,
+    patch: Record<string, unknown>,
+    version: string,
+  ): Promise<DeskSettingsResult>;
+  mailCheckDomain(editor: DeskEditor): Promise<DeskDomainCheck>;
+  mailFind(editor: DeskEditor, email: string): Promise<DeskMailPerson | null>;
+  mailExportPerson(editor: DeskEditor, id: string): Promise<DeskMailFile | null>;
+  mailDelete(editor: DeskEditor, id: string): Promise<{ kind: "deleted" | "missing" }>;
+  mailExportList(editor: DeskEditor): Promise<DeskMailFile>;
+}
+
 /**
  * Where a key typed in first-run setup goes (#153). `file`: `put` keeps it
  * where the adapter's secret reader finds it (local mode's key file).

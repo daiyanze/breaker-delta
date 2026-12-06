@@ -27,7 +27,7 @@ export interface ConfirmStrings {
   footer: string;
 }
 
-export interface ConfirmData extends ConfirmStrings, Pick<Frame, "lang" | "siteName"> {
+export interface ConfirmData extends ConfirmStrings, Pick<Frame, "lang" | "siteName" | "top"> {
   /** The confirmation link. */
   href: string;
   /** The site's address, linked in the footer. */

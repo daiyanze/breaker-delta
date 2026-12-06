@@ -50,6 +50,9 @@ agent's proposal for `summariesPerRun`.
 | `mailBatchSize` | 50 | agent's proposal (#157), not reviewed | Messages sent over one connection before the queue opens the next. 1 to 500. |
 | `mailMaxAttempts` | 3 | agent's proposal (#157), not reviewed | Tries per message; a temporary refusal (4xx, no connection) is tried again by the next run until then, and is left `failed` after. 1 to 10. |
 | `mailBouncesToStop` | 3 | owner, 2026-11-21 (ADR 0012) | Bounces in a row after which an address gets no more mail (`stopped_at`); a delivery resets the count. 1 to 10. |
+| `mailWeeklyDay` | 1 | agent's proposal (#156), not reviewed | The weekday the weekly edition goes out in `timeZone`, 0 Sunday to 6 Saturday; Monday as #157 had it. The desk's "Weekly edition on". |
+| `mailReplyTo` | (empty) | agent's proposal (#156), not reviewed | The Reply-To of every email. Empty: replies go to the sender. The desk's "Replies go to". |
+| `mailAddLimit` | 200 | owner (#156) | The most addresses one "Add people by hand" takes; the lines past it are not added and the page says so. 1 to 1000. |
 | `stepMaxAttempts` | 3 | owner, 2026-11-23 | |
 | `runLeaseMinutes` | 30 | owner, 2026-11-23 | |
 | `fetchTimeoutSeconds` | 20 | agent's proposal (#26), not reviewed | Per attempt for one source URL in the scan step, body included; also the one attempt per page in the enrich step (#45). Long enough for a slow feed, short enough that a dead one does not hold the run. |

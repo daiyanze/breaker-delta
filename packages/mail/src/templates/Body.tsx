@@ -20,7 +20,9 @@ export type Inline =
   | { kind: "bold"; text: string }
   | { kind: "link"; text: string; href: string };
 
-export type BodyBlock = { kind: "paragraph"; lines: Inline[][] } | { kind: "list"; items: Inline[][] };
+export type BodyBlock =
+  | { kind: "paragraph"; lines: Inline[][] }
+  | { kind: "list"; items: Inline[][] };
 
 const INLINE = /\*\*([^*\n]+?)\*\*|\[([^\]\n]+)\]\(([^)\s]+)\)/g;
 const SAFE_HREF = /^(https?:\/\/[^\s"'<>]+|mailto:[^\s"'<>]+)$/i;

@@ -10,6 +10,7 @@
 import { readOnlyContent } from "@bd/db/bun";
 import type {
   DeskActions,
+  DeskMail,
   PurgeRequest,
   PurgeResult,
   ShareCards,
@@ -40,6 +41,8 @@ export interface LocalSiteOptions {
    * opens for this machine but password sign-in is refused.
    */
   desk?: DeskActions;
+  /** The pipeline's Mail tab actions (#156), called in process. None: the tab says mail is not set up. */
+  deskMail?: DeskMail;
   /**
    * The pipeline's subscription flow (#81), called in process. None: the
    * subscribe form answers that it could not save.
@@ -79,6 +82,7 @@ export function startSite(options: LocalSiteOptions): LocalSite {
         {
           cards: options.cards ?? null,
           desk: options.desk ?? null,
+          deskMail: options.deskMail ?? null,
           subscriptions: options.subscriptions ?? null,
         },
         cache,

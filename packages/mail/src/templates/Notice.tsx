@@ -28,9 +28,7 @@ export function Written({
 }): ReactElement {
   return (
     <Block last>
-      <h1 style={{ margin: `0 0 ${SPACE.md}`, ...font("section"), color: INK }}>
-        {data.headline}
-      </h1>
+      <h1 style={{ margin: `0 0 ${SPACE.md}`, ...font("section"), color: INK }}>{data.headline}</h1>
       {children ?? null}
       <Body message={data.message} />
       {data.button ? <Button link={data.button} /> : null}
