@@ -1,7 +1,7 @@
 # Evidence: m6-02b-csp
 
-**tamper** · 0 of 0 checks pass · head 7af79b55 · plan bbd6543 · lock 390f6bd95aac
-2026-12-06T09:02:38.802Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 2 of 2 checks pass · head 4e5f6c64 · plan bbd6543 · lock 390f6bd95aac
+2026-12-06T09:00:37.447Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -29,6 +29,48 @@
 > ## Depends on
 > #97
 
-## Tamper
+## Project tests: pass
 
-- test file deleted: apps/web/scripts/access-token.test.ts
+`bun test`
+
+## Passed
+
+### 1-csp-every-page.mjs: pass
+
+Before, at the lock (1):
+```
+FAIL: 18 problem(s) on 18 pages:
+  /: no Content-Security-Policy
+  /record: no Content-Security-Policy
+  /search: no Content-Security-Policy
+  /sources: no Content-Security-Policy
+  /echoes: no Content-Security-Policy
+  /changes: no Content-Security-Policy
+  /search?q=model: no Content-Security-Policy
+  /about: no Content-Security-Policy
+```
+Now (0):
+```
+PASS: all 18 pages send an enforced CSP without 'unsafe-inline' for scripts; their inline scripts carry fresh nonces or listed hashes, and injected inline script and handler are blocked in Chromium
+```
+
+### 2-no-violations.mjs: pass
+
+Before, at the lock (1):
+```
+FAIL: 36 problem(s):
+  desktop light /: no Content-Security-Policy, so nothing to violate
+  desktop light /record: no Content-Security-Policy, so nothing to violate
+  desktop light /search: no Content-Security-Policy, so nothing to violate
+  desktop light /sources: no Content-Security-Policy, so nothing to violate
+  desktop light /echoes: no Content-Security-Policy, so nothing to violate
+  desktop light /changes: no Content-Security-Policy, so nothing to violate
+  desktop light /search?q=model: no Content-Security-Policy, so nothing to violate
+  desktop light /about: no Content-Security-Policy, so nothing to violate
+  desktop light /privacy: no Content-Security-Policy, so nothing to violate
+  desktop light /terms: no Content-Security-Policy, so nothing to violate
+```
+Now (0):
+```
+PASS: under the CSP the smoke walk passes, 18 pages (2 views each) and 7 catalog pages show no CSP violation, and the screenshot check passes
+```
