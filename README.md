@@ -13,7 +13,8 @@ checked again 14 days later, and the track record is public.
 ![A topic page: the wave's height, its independent sources, its echoes and what changed](docs/images/topic-page.png)
 
 The pictures are local mode on sample data (`READ_SOURCE=fixtures`);
-`bun apps/web/scripts/readme-screens.ts` takes them again.
+`bun apps/web/scripts/readme-screens.ts` takes them again (after
+`bun run ui:browser` once, for headless Chromium).
 
 ## Quickstart
 
