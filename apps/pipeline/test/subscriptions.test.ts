@@ -10,6 +10,7 @@ import type { MailTransport, OutgoingMail, SubscribeRequest } from "@bd/ports";
 import { checkConfirmToken, makeConfirmToken } from "../src/core/confirm-link.ts";
 import { sendConfirmMail } from "../src/core/mail/confirm.ts";
 import {
+  createSubscribeLimit,
   createSubscriptions,
   nextEdition,
   type SubscribeSettings,
@@ -159,6 +160,25 @@ describe("rate limit (issue 81)", () => {
     now = START - (START % HOUR) + HOUR;
     expect(await post("r5@example.org")).toEqual({ kind: "sent" });
     expect(count()).toBe(5);
+  });
+
+  test("a limit passed in holds across flows, as a Worker builds one per call (#82)", async () => {
+    settings = { ...settings, subscribeLimitPerHour: 2 };
+    const limit = createSubscribeLimit(() => now);
+    const fresh = () =>
+      createSubscriptions({
+        db: sqliteDatabase(sqlite),
+        settings: async () => settings,
+        clock: { now: () => now },
+        secret: SECRET,
+        limit,
+      });
+    const form = (email: string) =>
+      fresh().subscribe({ email, lang: "en", client: "client-1", trap: "", since: now - 5000 });
+    expect(await form("l1@example.org")).toEqual({ kind: "sent" });
+    expect(await form("l2@example.org")).toEqual({ kind: "sent" });
+    expect(await form("l3@example.org")).toEqual({ kind: "refused" });
+    expect(row("l3@example.org")).toBeNull();
   });
 
   test("bot posts and invalid addresses count too", async () => {

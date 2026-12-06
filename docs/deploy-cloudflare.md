@@ -197,8 +197,9 @@ reaches the list through `bd-pipeline`'s `SubscriptionsEntrypoint`. Until
 the steps below are done, nothing is mailed, the subscribe form is
 refused, and the pipeline runs as before.
 
-1. Create the private database once, if your account does not have it,
-   and put its id in `apps/pipeline/wrangler.jsonc` (`PRIVATE_DB`):
+1. The private database's id is in `apps/pipeline/wrangler.jsonc`
+   (`PRIVATE_DB`). On your own account, create it once and put your id
+   there instead:
 
    ```sh
    cd apps/pipeline
@@ -231,8 +232,9 @@ refused, and the pipeline runs as before.
    ```
 
 5. Change `SITE_ORIGIN` in `apps/pipeline/wrangler.jsonc` `vars` to the
-   site's address if it is not the `workers.dev` one: the emails' links go
-   there.
+   site's public address: the emails' confirm, preferences and unsubscribe
+   links go there. While the site is behind Cloudflare Access, readers
+   cannot open those links, so turn mail on when the site is public.
 
 6. On the desk, Settings: set `mailDelivery` to `cloudflare` and
    `mailFromAddress` to an address at the verified domain (and

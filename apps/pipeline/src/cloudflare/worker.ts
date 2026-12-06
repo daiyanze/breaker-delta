@@ -62,7 +62,11 @@ import {
 } from "../core/mail.ts";
 import { stringVars } from "../core/model.ts";
 import { peekSettings } from "../core/settings.ts";
-import { createSubscriptions } from "../core/subscribe/subscriptions.ts";
+import {
+  createSubscribeLimit,
+  createSubscriptions,
+  type SubscribeLimit,
+} from "../core/subscribe/subscriptions.ts";
 import { engine } from "./cards.ts";
 import { r2Blobs } from "./r2.ts";
 
@@ -98,6 +102,8 @@ export interface Env {
   SUBSCRIBE_SECRET?: string;
   /** The site's origin, where the emails' links go (wrangler.jsonc `vars`). */
   SITE_ORIGIN?: string;
+  /** The subscribe form's limit across isolates (wrangler.jsonc `ratelimits`). */
+  SUBSCRIBE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 const secretsOf = (env: Env) => stringVars(env as unknown as Record<string, unknown>);
@@ -248,53 +254,93 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
  * sent in the background, kept alive with `ctx.waitUntil`.
  */
 export class SubscriptionsEntrypoint extends WorkerEntrypoint<Env> implements Subscriptions {
-  private flow(): Subscriptions {
-    const env = this.env;
-    const content = drizzleOver(d1Database(env.DB));
-    const now = () => Date.now();
-    const secret = env.SUBSCRIBE_SECRET;
-    if (!env.PRIVATE_DB || !secret) return CLOSED;
-    const transport = transportOf(env);
-    return createSubscriptions({
-      db: d1Database(env.PRIVATE_DB),
-      settings: () => peekSettings(content),
-      clock: { now },
-      secret,
-      mailOn: (s) => s.mailFromAddress !== "" && transport(s) !== null,
-      sendConfirm: async (reader) => {
-        await sendConfirmMail(reader, await peekSettings(content), now(), {
-          transport,
-          secret,
-          origin: originOf(env),
-        });
-      },
-      background: (work) => this.ctx.waitUntil(work),
-    });
-  }
+  // Only the `Subscriptions` methods are on this class: every public member
+  // of an entrypoint is callable over RPC, so the flow (which can also list
+  // recipients) is built by a module function, never returned.
   subscribe(request: SubscribeRequest): Promise<SubscribeResult> {
-    return this.flow().subscribe(request);
+    return subscriptionFlow(this.env, this.ctx).subscribe(request);
   }
   confirm(token: string): Promise<ConfirmResult> {
-    return this.flow().confirm(token);
+    return subscriptionFlow(this.env, this.ctx).confirm(token);
   }
   confirmAgain(token: string): Promise<{ kind: "sent"; address: string } | { kind: "invalid" }> {
-    return this.flow().confirmAgain(token);
+    return subscriptionFlow(this.env, this.ctx).confirmAgain(token);
   }
   weekly(token: string, from: "link" | "button"): Promise<SubscriptionResult> {
-    return this.flow().weekly(token, from);
+    return subscriptionFlow(this.env, this.ctx).weekly(token, from);
   }
   daily(token: string, from: "link" | "button"): Promise<SubscriptionResult> {
-    return this.flow().daily(token, from);
+    return subscriptionFlow(this.env, this.ctx).daily(token, from);
   }
   save(token: string, choice: SubscriptionChoice): Promise<SubscriptionResult> {
-    return this.flow().save(token, choice);
+    return subscriptionFlow(this.env, this.ctx).save(token, choice);
   }
   undo(token: string): Promise<SubscriptionResult> {
-    return this.flow().undo(token);
+    return subscriptionFlow(this.env, this.ctx).undo(token);
   }
   unsubscribe(token: string): Promise<SubscriptionResult> {
-    return this.flow().unsubscribe(token);
+    return subscriptionFlow(this.env, this.ctx).unsubscribe(token);
   }
+}
+
+/**
+ * `subscribeLimitPerHour` per client, counted in this isolate for as long
+ * as it lives (a flow is built per call, so it cannot hold the counts).
+ */
+const isolateLimit = createSubscribeLimit(() => Date.now());
+
+/**
+ * The subscribe form's limit: the edge's binding first (`SUBSCRIBE_LIMITER`,
+ * counted across isolates, a burst ceiling), then the hourly setting in
+ * this isolate. A binding that throws counts as not refusing.
+ */
+function subscribeLimit(env: Env): SubscribeLimit {
+  return {
+    async take(client, limit) {
+      if (env.SUBSCRIBE_LIMITER) {
+        const edge = await env.SUBSCRIBE_LIMITER.limit({ key: `subscribe ${client}` }).catch(
+          () => ({ success: true }),
+        );
+        if (!edge.success) return false;
+      }
+      return isolateLimit.take(client, limit);
+    },
+  };
+}
+
+function subscriptionFlow(env: Env, ctx: ExecutionContext): Subscriptions {
+  const secret = env.SUBSCRIBE_SECRET;
+  if (!env.PRIVATE_DB || !secret) return CLOSED;
+  const content = drizzleOver(d1Database(env.DB));
+  const now = () => Date.now();
+  const transport = transportOf(env);
+  const flow = createSubscriptions({
+    db: d1Database(env.PRIVATE_DB),
+    settings: () => peekSettings(content),
+    clock: { now },
+    secret,
+    mailOn: (s) => s.mailFromAddress !== "" && transport(s) !== null,
+    sendConfirm: async (reader) => {
+      await sendConfirmMail(reader, await peekSettings(content), now(), {
+        transport,
+        secret,
+        origin: originOf(env),
+      });
+    },
+    background: (work) => ctx.waitUntil(work),
+    limit: subscribeLimit(env),
+  });
+  // The port's methods only: `recipients` stays in this Worker.
+  return {
+    subscribe: (r) => flow.subscribe(r),
+    confirm: (t) => flow.confirm(t),
+    confirmAgain: (t) => flow.confirmAgain(t),
+    weekly: (t, f) => flow.weekly(t, f),
+    daily: (t, f) => flow.daily(t, f),
+    save: (t, c) => flow.save(t, c),
+    undo: (t) => flow.undo(t),
+    unsubscribe: (t) => flow.unsubscribe(t),
+  };
 }
 
 /**
