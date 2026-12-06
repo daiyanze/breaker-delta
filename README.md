@@ -36,7 +36,9 @@ On Windows, install Bun from PowerShell instead, then run the same git and
 powershell -c "irm bun.sh/install.ps1 | iex"    # skip if Bun is installed
 ```
 
-Open http://127.0.0.1:8788. Ctrl+C stops it.
+Open http://127.0.0.1:8788. Ctrl+C stops it. The first run waits until you
+finish the setup on the desk (http://127.0.0.1:8788/admin): a summary
+provider or titles only, the sources, then the first scan.
 
 The site reads what the pipeline stores: the front page fills in as runs
 find waves (an empty front page before the first run ends is expected).
