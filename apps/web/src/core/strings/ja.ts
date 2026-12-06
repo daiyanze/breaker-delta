@@ -565,6 +565,7 @@ export const ja: Table = {
   "changes.none": "まだ変化はありません。スキャンのたびに、変わったことがここに並びます。",
   "changes.none.kind": "これらの版にこの種類の変化はありません。",
   "changes.none.earlier": "これより前の変化はありません。",
+  "masthead.tagline": "複数の独立したソースが取り上げたニュースを、後日公開の場で検証します。",
   "about.title": "ニュースを、波で測る。",
   "about.text":
     "{name} はニュースが始まる場所を、{every}読んでいます。同じ話を {count} つの独立したソースが取り上げると、それは波になります。{days} 日後、当たっていたかを公開の場で確かめます。",

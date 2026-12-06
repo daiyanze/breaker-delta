@@ -271,6 +271,13 @@
     }
   }
 
+  .Masthead-tagline {
+    margin: var(--space-1) 0 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
   .Masthead-wave {
     position: relative;
     block-size: var(--masthead-wave-height);
