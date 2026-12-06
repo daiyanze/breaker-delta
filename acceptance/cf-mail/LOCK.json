@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "sprint": "cf-mail",
+  "request": "token 改好了，重跑仍然有错误。把问题修正，然后解决掉剩余 issue",
+  "tests": "bun test",
+  "files": {
+    "1-private-db-mail-step.mjs": "00b609c9e578037316bb8f13c50860bb31f5e7523f01cd92524eb7c085113c6c",
+    "2-edition-reaches-reader.mjs": "66198c6f094d1136a2755117746a136eded965cc5e120a2ebde8a6764a2ba2ef",
+    "3-alert-reaches-owner.mjs": "574ad581871cadf4aa0807be12db2352beb72b772d26e09bdbefd996e7bebcc1",
+    "4-subscribe-and-confirm.mjs": "8c552738916cccd7ac7a07a76b99894154c88c655d53044889c8fa39bfca6c08",
+    "5-off-sends-nothing.mjs": "e9f8153baa08cad83ce2433453f446f0d3bf2a36d2f2b594fd7cbad7319475f2",
+    "6-owner-steps-documented.mjs": "ba0d9a6d7fc80b85c3203a139dfb82707ea5b838dcd7811cd70a24da7ff88e46",
+    "COVERAGE.md": "41502477e40d8753d814e6923c7fff2f22b217f25f875a540b7bf0ab57717c54",
+    "REQUEST.md": "87100ca9caadf458938ab62b8beb3705c259a7365916a8319f8794814a206c7e",
+    "alert.ts": "8956e72dddeab97ffc6b9d897f0a8717089e5f5f5c3a58ad14cf416c847af5b2",
+    "cf.ts": "e19aeb60085def23b349c7e82fe37186550dfbd5e4c2f32aec14dde5e4002fc8",
+    "docs.ts": "2688cc3980628e2ab648c6f19ef0e6d67c5ff19cd685261122fecbb060f2645f",
+    "edition.ts": "b997efc09763a8a98fd95a4c3cb294b3627dfcd953c67e31a5d4d76034a0b084",
+    "off.ts": "7b1f0b1662e38eeb7a1bb3ee620aff2d4c8e85f56288d2c3b9d0a38007439d91",
+    "private-db.ts": "bb0acff4549b2d526a792b83e06740a0b52991ac7700ae47199c2538bb22caea",
+    "run.mjs": "5c33528801670ed9ad52a74ace68062306a473ef5c952652457e5a3f78f02b3d",
+    "subscribe.ts": "d2b1424c481d623b6910c980050e126fafe28c063e01d19ed4474830fd4a730f"
+  },
+  "checks": [
+    {
+      "file": "1-private-db-mail-step.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: apps/pipeline/wrangler.jsonc binds no D1 database named bd-private; it binds [\"bd-content\"]"
+    },
+    {
+      "file": "2-edition-reaches-reader.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: apps/pipeline/wrangler.jsonc binds no D1 database named bd-private; it binds [\"bd-content\"]"
+    },
+    {
+      "file": "3-alert-reaches-owner.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: apps/pipeline/wrangler.jsonc binds no D1 database named bd-private; it binds [\"bd-content\"]"
+    },
+    {
+      "file": "4-subscribe-and-confirm.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: apps/pipeline/wrangler.jsonc binds no D1 database named bd-private; it binds [\"bd-content\"]"
+    },
+    {
+      "file": "5-off-sends-nothing.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: apps/pipeline/wrangler.jsonc binds no D1 database named bd-private; it binds [\"bd-content\"]"
+    },
+    {
+      "file": "6-owner-steps-documented.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: apps/pipeline/wrangler.jsonc binds no D1 database named bd-private; it binds [\"bd-content\"]"
+    }
+  ],
+  "added": []
+}
