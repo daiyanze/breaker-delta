@@ -156,6 +156,12 @@ export const SettingsSchema = z.object({
   mailBatchSize: z.number().int().min(1).max(500).default(50),
   /** Tries per message before it is left failed; a temporary refusal is tried again next run. */
   mailMaxAttempts: z.number().int().min(1).max(10).default(3),
+  /**
+   * How long a message claimed by a drain stays its own while it is sent
+   * (#156): another drain leaves it alone until then, and takes it as a
+   * failed try after, when the first drain stopped mid-send.
+   */
+  mailSendingLeaseMinutes: z.number().int().min(1).max(120).default(15),
   /** Bounces in a row after which an address gets no more mail (ADR 0012: three). */
   mailBouncesToStop: z.number().int().min(1).max(10).default(3),
   /** The weekday the weekly edition goes out, in `timeZone`: 0 Sunday, 1 Monday (#156). */

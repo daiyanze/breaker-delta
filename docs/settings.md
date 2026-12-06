@@ -49,6 +49,7 @@ agent's proposal for `summariesPerRun`.
 | `mailFromName` | (empty) | agent's choice (#157), not reviewed | The sender's name; empty uses `siteName`. |
 | `mailBatchSize` | 50 | agent's proposal (#157), not reviewed | Messages sent over one connection before the queue opens the next. 1 to 500. |
 | `mailMaxAttempts` | 3 | agent's proposal (#157), not reviewed | Tries per message; a temporary refusal (4xx, no connection) is tried again by the next run until then, and is left `failed` after. 1 to 10. |
+| `mailSendingLeaseMinutes` | 15 | agent's proposal (#156 review), not reviewed | How long a message a drain has claimed stays its own while it is being sent. Another drain (the run's or the desk's) leaves it alone until then and retries it after, as a failed try, when the first one stopped mid-send. 1 to 120. |
 | `mailBouncesToStop` | 3 | owner, 2026-11-21 (ADR 0012) | Bounces in a row after which an address gets no more mail (`stopped_at`); a delivery resets the count. 1 to 10. |
 | `mailWeeklyDay` | 1 | agent's proposal (#156), not reviewed | The weekday the weekly edition goes out in `timeZone`, 0 Sunday to 6 Saturday; Monday as #157 had it. The desk's "Weekly edition on". |
 | `mailReplyTo` | (empty) | agent's proposal (#156), not reviewed | The Reply-To of every email. Empty: replies go to the sender. The desk's "Replies go to". |

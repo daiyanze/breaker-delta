@@ -70,6 +70,7 @@
     "mailFromName": "",
     "mailBatchSize": 50,
     "mailMaxAttempts": 3,
+    "mailSendingLeaseMinutes": 15,
     "mailAddLimit": 200,
     "mailReplyTo": "",
     "mailWeeklyDay": 1,

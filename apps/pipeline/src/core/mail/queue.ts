@@ -32,7 +32,17 @@ export type EditionKind = "morning" | "weekly";
 export type QueueSettings = Pick<
   Settings,
   "mailBatchSize" | "mailMaxAttempts" | "mailBouncesToStop"
->;
+> &
+  Partial<Pick<Settings, "mailSendingLeaseMinutes">>;
+
+/**
+ * The mark of a message a drain has claimed and is sending (#156). The
+ * table's statuses are fixed (`deliveries_status`), so a claim is a failed
+ * try in progress: `failed`, its attempt counted, `error` = this mark, and
+ * `updated_at` the moment of the claim. Another drain leaves it alone for
+ * `mailSendingLeaseMinutes`, then retries it as a failed try.
+ */
+export const SENDING = "sending";
 
 /** One reader as the renderer needs them: never logged. */
 export interface QueuedReader {
@@ -164,6 +174,7 @@ export async function drain(
   const db = drizzleOver(database);
   const { settings } = deps;
   const result: DrainResult = { sent: 0, bounced: 0, failed: 0, stopped: 0 };
+  const leaseEnds = deps.now() - (settings.mailSendingLeaseMinutes ?? 15) * 60_000;
   const due = await db
     .select({
       sendId: deliveries.sendId,
@@ -180,7 +191,12 @@ export async function drain(
         eq(sends.status, "sending"),
         or(
           eq(deliveries.status, "queued"),
-          and(eq(deliveries.status, "failed"), lt(deliveries.attempts, settings.mailMaxAttempts)),
+          and(
+            eq(deliveries.status, "failed"),
+            lt(deliveries.attempts, settings.mailMaxAttempts),
+            // Not one another drain is sending now.
+            sql`NOT (coalesce(${deliveries.error}, '') = ${SENDING} AND ${deliveries.updatedAt} > ${leaseEnds})`,
+          ),
         ),
       ),
     )
@@ -244,14 +260,23 @@ export async function drain(
           continue;
         }
         // Claimed before it is sent, so two drains at once (a run's and the
-        // desk's, #156) never send the same message twice: the one whose
-        // update finds the row as it read it sends it.
+        // desk's, #156) never send the same message twice: the claim is one
+        // compare-and-set on the row as this drain read it (its attempt
+        // count), and it marks the row as being sent, so a drain that reads
+        // it after the claim does not pick it up while the lease runs.
         const claim = await database.run(
-          "UPDATE deliveries SET attempts = attempts + 1, updated_at = ? WHERE send_id = ? AND subscriber_id = ? AND attempts = ? AND status IN ('queued', 'failed')",
+          `UPDATE deliveries SET attempts = attempts + 1, status = 'failed', error = ?, updated_at = ?
+           WHERE send_id = ? AND subscriber_id = ? AND attempts = ?
+           AND (status = 'queued' OR (status = 'failed' AND attempts < ?
+             AND NOT (coalesce(error, '') = ? AND updated_at > ?)))`,
+          SENDING,
           deps.now(),
           d.sendId,
           d.subscriberId,
           d.attempts,
+          settings.mailMaxAttempts,
+          SENDING,
+          leaseEnds,
         );
         if (claim.changes === 0) continue;
         let outcome: MailOutcome;
