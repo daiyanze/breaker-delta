@@ -11,8 +11,9 @@
  * the tab again with what was typed and why (422, 404 or 409).
  */
 import type { Language } from "@bd/contracts";
-import type { DeskActions, DeskEditor, DeskSetupFailure, DeskTopic } from "@bd/ports";
+import type { DeskActions, DeskEditor, DeskMail, DeskSetupFailure, DeskTopic } from "@bd/ports";
 import type { DeskView } from "../pages/desk.tsx";
+import type { MailState } from "../pages/desk-mail.tsx";
 import {
   COUNTERS,
   type CorrectionForm,
@@ -26,6 +27,7 @@ import {
   type VerdictForm,
 } from "../pages/desk-tabs.tsx";
 import { type StringKey, translator } from "../strings/index.ts";
+import { MAIL_DONE } from "./mail.ts";
 
 /** A string that takes no `{name}`, by a key held in a variable. */
 const say = (lang: Language, key: StringKey): string =>
@@ -36,6 +38,8 @@ export interface TabRequest {
   lang: Language;
   editor: DeskEditor;
   actions: DeskActions;
+  /** The Mail tab's actions (#156); null where there is no pipeline to ask. */
+  mail: DeskMail | null;
   now: number;
   /** The desk page for these, drawn by `serve.ts`. */
   draw: (view: Omit<DeskView, "account" | "method" | "canSignOut">, status: number) => Response;
@@ -87,7 +91,25 @@ export async function showDesk(request: TabRequest, url: URL): Promise<Response>
   if (tab === "topics" && topic !== null && isStep(step)) {
     state.topic = { step: { topic, do: step }, preview: false };
   }
-  return request.draw({ tab, data, state, now: request.now }, 200);
+  // The Mail tab (#156): its view, and what `?done=` or `?ask=` says.
+  let mail: DeskView["mail"] = null;
+  if (request.mail !== null) {
+    const view = await request.mail.mailView().catch(() => null);
+    const mailState: MailState = {};
+    if (tab === "mail") {
+      const said = MAIL_DONE[url.searchParams.get("done") ?? ""];
+      if (said !== undefined) {
+        mailState.notice = {
+          block: said.block,
+          text: say(request.lang, said.key),
+          alert: said.alert,
+        };
+      }
+      if (url.searchParams.get("ask") === "test") mailState.askTest = true;
+    }
+    mail = view === null ? null : { view, state: mailState };
+  }
+  return request.draw({ tab, data, state, now: request.now, mail }, 200);
 }
 
 const isFailure = (s: string | null): s is DeskSetupFailure | "unknown" =>

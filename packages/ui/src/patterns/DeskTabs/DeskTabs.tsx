@@ -26,6 +26,8 @@ export interface DeskTab {
   note?: string;
   /** What the panel holds under its heading. */
   content?: VNode;
+  /** The panel is the wider measure (`DESK_MAIL.measure`): the Mail tab's form and preview side by side (#156). */
+  wide?: boolean;
 }
 
 export interface DeskTabsProps {
@@ -59,7 +61,7 @@ export function DeskTabs(props: DeskTabsProps): VNode {
       {props.tabs.map((t) => (
         <section
           key={t.id}
-          class="DeskTabs-panel"
+          class={t.wide === true ? "DeskTabs-panel DeskTabs-wide" : "DeskTabs-panel"}
           role="tabpanel"
           id={panelId(t.id)}
           aria-labelledby={tabId(t.id)}

@@ -37,6 +37,7 @@ beforeEach(() => {
     subscribeMinFillSeconds: d.subscribeMinFillSeconds,
     timeZone: d.timeZone,
     mailSendTime: d.mailSendTime,
+    mailWeeklyDay: d.mailWeeklyDay,
     mailDelivery: "smtp",
     mailFromAddress: "desk@example.org",
   };
@@ -258,13 +259,22 @@ describe("preferences (issue 81)", () => {
 
   test("the weekly edition's next one: Monday, tomorrow on a Sunday, today on a Monday morning", () => {
     const tz = { timeZone: "Asia/Tokyo", mailSendTime: "08:00" };
-    expect(nextEdition("weekly", START, tz)).toBe("monday");
+    expect(nextEdition("weekly", START, tz)).toBe("weekday");
     // Sunday 22 November, 12:00 in Tokyo.
     expect(nextEdition("weekly", Date.UTC(2026, 10, 22, 3), tz)).toBe("tomorrow");
     // Monday 23 November, 07:00 and 09:00 in Tokyo.
     expect(nextEdition("weekly", Date.UTC(2026, 10, 22, 22), tz)).toBe("today");
-    expect(nextEdition("weekly", Date.UTC(2026, 10, 23, 0), tz)).toBe("monday");
+    expect(nextEdition("weekly", Date.UTC(2026, 10, 23, 0), tz)).toBe("weekday");
     expect(nextEdition("daily", Date.UTC(2026, 10, 22, 22), tz)).toBe("today");
+  });
+
+  test("the weekly edition's next one follows mailWeeklyDay (#156 review)", () => {
+    const wed = { timeZone: "Asia/Tokyo", mailSendTime: "08:00", mailWeeklyDay: 3 };
+    // Monday 23 November, 07:00 in Tokyo: not today, not tomorrow.
+    expect(nextEdition("weekly", Date.UTC(2026, 10, 22, 22), wed)).toBe("weekday");
+    // Tuesday 24 November, 12:00; Wednesday 25 November, 07:00.
+    expect(nextEdition("weekly", Date.UTC(2026, 10, 24, 3), wed)).toBe("tomorrow");
+    expect(nextEdition("weekly", Date.UTC(2026, 10, 24, 22), wed)).toBe("today");
   });
 });
 

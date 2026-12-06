@@ -19,12 +19,17 @@ import {
   type TopicLookup,
 } from "@bd/contracts";
 import {
+  type Frame,
   type Link,
   type Rendered,
   renderConfirm,
   renderMorning,
   renderWeekly,
+  renderWritten,
+  TEMPLATE_FIELDS,
+  type TemplateName,
   type WaveLine,
+  type WrittenEmail,
 } from "@bd/mail";
 import { fill, MAIL_STRINGS } from "./mail-strings.ts";
 
@@ -42,10 +47,34 @@ interface Base {
 export interface ConfirmInput extends Base {
   /** The confirmation link. */
   href: string;
+  /** For an address an editor added by hand (#156): who added it, at the top. */
+  addedBy?: AddedBy;
+}
+
+/** Who added a reader by hand, and when (#156): the top line of their first email. */
+export interface AddedBy {
+  operator: string;
+  at: number;
+  timeZone: string;
+}
+
+function topLine(lang: Language, input: Base & { addedBy?: AddedBy }): Frame["top"] {
+  const a = input.addedBy;
+  if (!a) return undefined;
+  return {
+    text: fill(MAIL_STRINGS[lang].desk.addedBy, {
+      operator: a.operator,
+      site: new URL(input.origin).host,
+      date: dateShort(a.at, lang, a.timeZone),
+    }),
+    link: { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
+  };
 }
 
 export interface MorningInput extends Base {
   queries: ReadQueries;
+  /** A hand-added reader's first email says who added them (#156). */
+  addedBy?: AddedBy;
   /** The send time, epoch milliseconds. */
   now: number;
   /** The link that switches this subscriber to the weekly edition. */
@@ -62,6 +91,8 @@ const RISING_DEFAULT = SettingsSchema.parse({}).risingPercent24h;
 
 export interface WeeklyInput extends Base {
   queries: ReadQueries;
+  /** A hand-added reader's first email says who added them (#156). */
+  addedBy?: AddedBy;
   /** The send time, epoch milliseconds: a Monday morning. */
   now: number;
   /** The link that switches this subscriber to the daily edition. */
@@ -88,9 +119,11 @@ function siteLink(origin: string): Link {
 
 /** The "confirm subscription" email in the reader's language. */
 export function confirmEmail(input: ConfirmInput): Promise<Rendered> {
-  const { morning: _morning, weekly: _weekly, ...s } = MAIL_STRINGS[input.lang];
+  const { morning: _morning, weekly: _weekly, desk: _desk, ...s } = MAIL_STRINGS[input.lang];
+  const top = topLine(input.lang, input);
   return renderConfirm({
     ...s,
+    ...(top ? { top } : {}),
     lang: input.lang,
     siteName: input.siteName,
     href: input.href,
@@ -199,7 +232,9 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
     dueLines.push(fill(s.verdictDue, { title: (await waveName(queries, d, lang)).title }));
   const flat = edition?.ebb.wentFlat24h ?? 0;
 
+  const topOfMail = topLine(lang, input);
   const rendered = await renderMorning({
+    ...(topOfMail ? { top: topOfMail } : {}),
     lang,
     subject,
     preview: lead ? fill(s.preview, { title: lead.title }) : s.subjectNone,
@@ -329,7 +364,9 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
 
   const range = { from: dateShort(from, lang, tz), to: dateShort(days[6] as number, lang, tz) };
   const subject = fill(s.subject, { formed: whole(formed, lang) });
+  const topOfMail = topLine(lang, input);
   const rendered = await renderWeekly({
+    ...(topOfMail ? { top: topOfMail } : {}),
     lang,
     subject,
     preview: fill(s.preview, range),
@@ -370,4 +407,123 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
     ],
   });
   return { ...rendered, subject, empty: waves.size === 0 && recent.size === 0 && nextDue === 0 };
+}
+
+// ------------------------------------------------------------- desk emails
+
+/**
+ * A hand-written email's words (#156), as `sends.content` keeps them: the
+ * template, the subject, and each language's fields by name.
+ */
+export interface WrittenContent {
+  template: string;
+  subject: string;
+  versions: Record<string, Record<string, string>>;
+}
+
+export interface WrittenInput extends Base {
+  content: WrittenContent;
+  addedBy?: AddedBy;
+}
+
+const isTemplate = (name: string): name is TemplateName => Object.hasOwn(TEMPLATE_FIELDS, name);
+
+/** A language's version counts when any of the template's fields has words. */
+function hasWords(fields: Record<string, string> | undefined, template: TemplateName): boolean {
+  return TEMPLATE_FIELDS[template].fields.some((f) => (fields?.[f] ?? "").trim() !== "");
+}
+
+/**
+ * What a draft lacks before it can be sent: the subject, a known template,
+ * and the template's required fields in English.
+ */
+export function writtenMissing(content: WrittenContent): string[] {
+  const missing: string[] = [];
+  if (content.subject.trim() === "") missing.push("subject");
+  if (!isTemplate(content.template)) return [...missing, "template"];
+  const en = content.versions.en ?? {};
+  for (const f of TEMPLATE_FIELDS[content.template].required) {
+    if ((en[f] ?? "").trim() === "") missing.push(f);
+  }
+  return missing;
+}
+
+/** A link the button may take: http or https only. */
+function buttonOf(fields: Record<string, string>): Link | null {
+  const label = (fields.buttonLabel ?? "").trim();
+  const href = (fields.buttonHref ?? "").trim();
+  if (label === "" || !/^https?:\/\/\S+$/i.test(href)) return null;
+  return { label, href };
+}
+
+/**
+ * A hand-written email in the reader's language: their language's version
+ * when it has words, else the English one, with that version's labels.
+ * A field the reader's version leaves empty takes the English words, so a
+ * version that lacks a required field never sends it blank (#156 review).
+ */
+export async function writtenEmail(input: WrittenInput): Promise<Mail> {
+  const { content } = input;
+  const template: TemplateName = isTemplate(content.template) ? content.template : "notice";
+  const own = content.versions[input.lang];
+  const lang: Language = hasWords(own, template) ? input.lang : "en";
+  const en = content.versions.en ?? {};
+  const fields: Record<string, string> = { ...en };
+  if (lang !== "en") {
+    for (const [name, value] of Object.entries(own ?? {})) {
+      if (value.trim() !== "") fields[name] = value;
+    }
+  }
+  const s = MAIL_STRINGS[lang].desk;
+  const get = (name: string) => (fields[name] ?? "").trim();
+  const subject = (fields.subject ?? "").trim() || content.subject.trim();
+  const top = topLine(lang, input);
+  const frame = {
+    ...(top ? { top } : {}),
+    lang,
+    subject,
+    preview: get("headline") || get("greeting") || subject,
+    siteName: input.siteName,
+    footer: fill(s.footer, { site: new URL(input.origin).host }),
+    links: [
+      siteLink(input.origin),
+      { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
+    ],
+  };
+  const written = {
+    ...frame,
+    headline: get("headline"),
+    message: fields.message ?? "",
+    button: buttonOf(fields),
+  };
+  let email: WrittenEmail;
+  if (template === "letter") {
+    email = {
+      template,
+      data: {
+        ...frame,
+        greeting: get("greeting"),
+        message: fields.message ?? "",
+        signoff: get("signoff") || s.signoff,
+      },
+    };
+  } else if (template === "correction") {
+    email = {
+      template,
+      data: {
+        ...written,
+        tag: s.correctionTag,
+        wroteLabel: s.wrote,
+        wrote: get("wrote"),
+        shouldLabel: s.should,
+        should: get("should"),
+      },
+    };
+  } else {
+    email = {
+      template,
+      data: { ...written, tag: template === "notice" ? s.noticeTag : s.announceTag },
+    };
+  }
+  return { ...(await renderWritten(email)), subject, empty: false };
 }

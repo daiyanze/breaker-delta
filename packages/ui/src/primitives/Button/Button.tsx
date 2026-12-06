@@ -42,6 +42,8 @@ export type ButtonProps = ButtonCommon &
         /** A submit button's field, sent with its form: which of a form's buttons was pressed (#140). */
         name?: string;
         value?: string;
+        /** A submit button that sends its form somewhere else than the form's action (#156). */
+        formAction?: string;
       }
   );
 
@@ -70,6 +72,7 @@ export function Button(props: ButtonProps): VNode {
       {...(props.disabled === true ? { disabled: true } : {})}
       {...(props.name === undefined ? {} : { name: props.name })}
       {...(props.value === undefined ? {} : { value: props.value })}
+      {...(props.formAction === undefined ? {} : { formAction: props.formAction })}
       onClick={props.onClick}
     >
       {props.children}

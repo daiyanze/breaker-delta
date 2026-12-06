@@ -70,6 +70,19 @@ export interface MailStrings extends ConfirmStrings {
     footer: string;
     switch: string;
   };
+  /** The desk's hand-written emails (#156, board 50; reviewed-tables.zh.md). */
+  desk: {
+    noticeTag: string;
+    correctionTag: string;
+    announceTag: string;
+    wrote: string;
+    should: string;
+    /** A letter's sign-off when the desk leaves it empty. */
+    signoff: string;
+    footer: string;
+    /** The top line of a hand-added reader's first email: who added them. */
+    addedBy: string;
+  };
 }
 
 /** Board 29's three emails, in each language. */
@@ -137,6 +150,17 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       footer: "You get the weekly edition because you subscribed at {site}.",
       switch: "Switch to daily",
     },
+    desk: {
+      noticeTag: "A notice from the desk",
+      correctionTag: "Correction",
+      announceTag: "New at Breaker Delta",
+      wrote: "We wrote",
+      should: "It should say",
+      signoff: "The desk",
+      footer: "You get this because you subscribed at {site}.",
+      addedBy:
+        "{operator} at the desk of {site} added this address to the list on {date}. If you did not ask for this:",
+    },
   },
   zh: {
     unsubscribe: "退订",
@@ -201,6 +225,16 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       footer: "你在 {site} 订阅了每周版，所以收到这封信。",
       switch: "改为每天一封",
     },
+    desk: {
+      noticeTag: "编辑台通知",
+      correctionTag: "更正",
+      announceTag: "浪尖有新变化",
+      wrote: "我们原来写的是",
+      should: "应该是",
+      signoff: "编辑台",
+      footer: "你在 {site} 订阅了邮件，所以收到这封信。",
+      addedBy: "{site} 编辑台的 {operator} 在 {date} 把这个地址加进了名单。如果不是你要求的：",
+    },
   },
   ja: {
     unsubscribe: "配信を停止",
@@ -264,6 +298,17 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       now: "いま立っている波を見る",
       footer: "{site} で週刊を購読されたため、このメールをお送りしています。",
       switch: "毎日の朝刊に切り替える",
+    },
+    desk: {
+      noticeTag: "デスクからのお知らせ",
+      correctionTag: "訂正",
+      announceTag: "波頭からのご案内",
+      wrote: "誤",
+      should: "正",
+      signoff: "デスクより",
+      footer: "{site} でメールを購読されたため、このメールをお送りしています。",
+      addedBy:
+        "{site} のデスクの {operator} が {date} にこのアドレスをリストに追加しました。心当たりがない場合は：",
     },
   },
 };

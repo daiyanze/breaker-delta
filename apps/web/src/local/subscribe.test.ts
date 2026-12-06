@@ -20,7 +20,8 @@ const READER: SubscriberView = {
   address: "reader@example.org",
   edition: "weekly",
   language: "ja",
-  next: "monday",
+  next: "weekday",
+  weeklyDay: 1,
   time: "08:00",
   token: "manage-1",
 };
