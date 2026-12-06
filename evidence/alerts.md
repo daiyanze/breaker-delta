@@ -1,7 +1,7 @@
 # Evidence: alerts
 
-**pass** · 3 of 3 checks pass · head 199d5811 · plan f791459 · lock 2131baad1d4b
-2026-12-06T11:42:33.689Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**fail** · 3 of 3 checks pass · head d3ed6fa6 · plan f791459 · lock 2131baad1d4b
+2026-12-06T11:53:48.244Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -33,9 +33,12 @@
 > 
 > Size: M (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.
 
-## Project tests: pass
+## Project tests: FAIL
 
-`bun test`
+`bun test` (SIGTERM)
+```
+bun test v1.4.2 (50a8a8387)
+```
 
 ## Passed
 
