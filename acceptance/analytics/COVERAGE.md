@@ -1,0 +1,21 @@
+# Coverage of analytics
+
+- not verified: Only Google Analytics sets cookies. Checks 1 and 5 find no cookie in the browser with Umami and Plausible on, but their real scripts are never fetched (no network), so cookies those scripts might set are not seen.
+- not verified: When the browser sends Do Not Track or GPC, Google Analytics is not loaded and the bar is not shown; Umami and Plausible still count. Check 4 sees the browser asked to load Umami and Plausible (a script element or request naming their ID); with no network, whether a visit is counted is not seen. The signals are sent as headers and set on `navigator` by a script, not by a browser setting.
+- not verified: The built-in Do Not Track options of Umami and Plausible stay off. Check 7 reads the tools' script elements for a Do Not Track option; the tools' own scripts are not run, so an option passed another way (for example through a self-hosted script's own setup) is not seen.
+- not verified: The answer is remembered in the browser for 6 months, then asked again. Check 3 moves the page's clock with Playwright and drops cookies that would have expired; the server's clock is not moved, and 6 months is taken as anything from 171 to 189 days.
+- not verified: Matches the boards at desktop and phone widths. Check 10 measures what can be measured (a full-width "Cookie choice" region at the window's bottom with a top rule, two equal buttons of one style, a privacy link, the place after the skip link, a footer link naming the answer, the Settings fields and switches inside the window); the rest of the likeness is for a person, from its pictures.
+- not verified: Correct in light and dark themes. Check 11 measures the theme, text contrast and control contrast of the bar, the footer link and the three Settings rows; the rest is for a person, from its pictures.
+- not covered: Take colour, type size and spacing from the design system's tokens; do not hard-code values.
+- not covered: The boards were never rendered and checked.
+- not covered: Where a board and the design system's written description disagree, follow the design system and note it here.
+- not covered: Data on the boards is sample data.
+- not covered: Read `design/README.md` first.
+- not covered: Live copies, owner only: canvas, design system.
+- not covered: #162 for its data: build against the read contracts and fixtures.
+- not covered: It does not need the pipeline or the database.
+- not covered: No existing issue covers analytics.
+- not covered: The repository's PRIVACY.md will need to match.
+- not covered: `bun run check` passes.
+- not covered: Rule changes are tested.
+- not covered: No invariant in `CLAUDE.md` is broken.
