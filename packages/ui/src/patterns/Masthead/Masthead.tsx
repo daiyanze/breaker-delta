@@ -47,6 +47,12 @@ export interface MastheadProps {
    * site's name. Other pages have a heading of their own and leave it out.
    */
   heading?: boolean;
+  /**
+   * One line under the wordmark that says what the site is, in the page's
+   * language (#66): the front page's, so a first-time visitor can tell from
+   * the first screen. Other pages leave it out.
+   */
+  tagline?: string;
   /** The row above the wordmark, at its end: the language menu, the theme switch. */
   tools?: ComponentChildren;
   /**
@@ -219,6 +225,7 @@ export function Masthead(props: MastheadProps): VNode {
           </nav>
         </details>
       </div>
+      {props.tagline === undefined ? null : <p class="Masthead-tagline">{props.tagline}</p>}
       <div class="Masthead-wave" aria-hidden="true">
         <svg
           class="Masthead-sea"

@@ -2,9 +2,9 @@
 
 **What it is.** A page in Chinese or Japanese (`<html lang="zh">` or
 `"ja"`) is set by its own type rules (#147, design system README
-"中文和日文页面", board 35). It has its own fonts: Noto Serif and Noto Sans SC
-or JP, self-hosted, after Fraunces and Instrument Sans so numbers and Latin
-text stay in those. Body text is 16px with lines of 1.75. Headlines are
+"中文和日文页面", board 35). Headlines use Noto Serif SC or JP, self-hosted, and
+body text the system's own Chinese or Japanese sans (#376), both after
+Fraunces and Instrument Sans so numbers and Latin text stay in those. Body text is 16px with lines of 1.75. Headlines are
 weight 900 with no tracking, lines of 1.16 to 1.3, and from the 960px
 breakpoint their own sizes. Where English is italic (kickers, section
 notes) these pages use upright weight 500. Lines break strictly, and the

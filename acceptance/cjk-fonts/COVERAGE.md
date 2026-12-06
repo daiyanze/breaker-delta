@@ -1,0 +1,16 @@
+- not covered: Work issue #376 [M3-17a] First visit to a Chinese or Japanese page downloads about 2 MB of fonts. (The problem statement; check 1 measures the first visit after the work.)
+- not covered: The first visit to a Chinese or Japanese page downloads 1.5 to 1.8 MB of Noto font slices. (State before the work; check 1 took #376's figures as its baseline and measured the same today: /zh/ 2025 KiB with 1717 KiB Noto, /ja/ 1771 KiB with 1464 KiB.)
+- not covered: Found by the M3-17 accessibility and performance pass (#72).
+- not covered: Local site, `busy` fixtures, empty cache, 375 px, until the network is idle (HTML, CSS and JS counted at gzip size): (The method, which check 1 follows; not a claim to check.)
+- not covered: The table of measured weights for `/zh/`, `/zh/topic/<slug>`, `/zh/changes`, `/ja/`, `/ja/topic/<slug>`. (Before the work; check 1 uses the /zh/ and /ja/ rows as its baseline and checks all five pages fetch no Noto body slices.)
+- not covered: The English front page is about 250 KiB: 13 KiB HTML, 41 KiB CSS, 179 KiB fonts, 15 KiB JS (plus icons). (Context; the English page is not part of the chosen option.)
+- not covered: The slices are already split by `unicode-range` (#147), and they are cached across pages, so the cost falls on the first page a reader opens.
+- not covered: Running text in Chinese touches many slices, since the common characters are spread over them.
+- not covered: The Latin italic Fraunces file (80 KiB) also loads on Chinese and Japanese pages, where #147 replaces italic with weight 500. (Observation; no criterion asks to drop it. Check 1 counts it in the page weight.)
+- not covered: Whether any Latin run there still uses it was not checked.
+- not covered: Options 1 and 3 (subset the Noto files; keep it and set a page-weight budget). (Not chosen.)
+- not covered: Options 1 and 2 change type on every Chinese and Japanese state, so the `screenshots` job moves many pictures.
+- not covered: That is why this is ticketed and not done in #72.
+- not covered: The owner picks an option. (The pick, option 2, is written in the request itself; nothing in the repository or the running site shows it.)
+- not verified: Body text on Chinese and Japanese pages uses the system's sans (PingFang, Hiragino, Noto Sans CJK on Android); Noto stays only for headlines. (Check 2 asks headless Chromium on the machine that runs it which font drew each Han and kana glyph: no downloaded Noto Sans, at least half in a system font, every h1 to h3 in Noto Serif. On macOS that system font is PingFang SC or Hiragino Kaku Gothic; iPhone and Android, where Noto Sans CJK would draw it, are not seen. Headlines are taken as h1 to h3 elements; other text the site sets in the display family is not judged one way or the other beyond the half share.)
+- not covered: Screenshot changes for the zh and ja states are accepted. (A permission, not a behaviour; check 2 saves a picture of /zh/ and /ja/ at 375 px into $ONUS_PICTURES.)

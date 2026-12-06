@@ -74,3 +74,54 @@ describe("preview-smoke sends the Access token to the preview only", () => {
     60_000,
   );
 });
+
+describe("a request the token route cannot fetch", () => {
+  test.skipIf(!hasBrowser)(
+    "fails by its path, at once, and never prints the token",
+    async () => {
+      const main = Bun.serve({
+        port: 0,
+        hostname: "127.0.0.1",
+        fetch(req) {
+          const path = new URL(req.url).pathname;
+          if (path === "/broken.css") {
+            // The body breaks after the headers: the fetch fails mid-way.
+            return new Response(
+              new ReadableStream({
+                start(c) {
+                  c.enqueue(new TextEncoder().encode("body{"));
+                  c.error(new Error("reset"));
+                },
+              }),
+              { headers: { "content-type": "text/css", "content-length": "100" } },
+            );
+          }
+          const body = `<!doctype html><link rel="stylesheet" href="/broken.css"><h1>page</h1><a href="/topic/a">a</a>`;
+          return new Response(body, { headers: { "content-type": "text/html" } });
+        },
+      });
+      try {
+        const started = Date.now();
+        const proc = Bun.spawn(["bun", SCRIPT, main.url.origin], {
+          env: { ...process.env, CF_ACCESS_CLIENT_ID: ID, CF_ACCESS_CLIENT_SECRET: SECRET },
+          stdout: "pipe",
+          stderr: "pipe",
+        });
+        const code = await proc.exited;
+        const out =
+          (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
+
+        expect(code).toBe(1);
+        expect(out).toContain("/broken.css: fetch failed");
+        expect(out).not.toContain(SECRET);
+        expect(out).not.toContain(ID);
+        // No page waited for its 30 s timeout.
+        expect(out).not.toContain("Timeout 30000ms");
+        expect(Date.now() - started).toBeLessThan(30_000);
+      } finally {
+        main.stop(true);
+      }
+    },
+    60_000,
+  );
+});

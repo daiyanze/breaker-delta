@@ -12,6 +12,28 @@ export const ProviderSchema = z.object({
 });
 export type Provider = z.infer<typeof ProviderSchema>;
 
+const GROQ_GPT_OSS: Provider = {
+  name: "groq",
+  baseUrl: "https://api.groq.com/openai/v1",
+  apiKeyRef: "GROQ_API_KEY",
+  model: "openai/gpt-oss-120b",
+};
+const GEMINI_FLASH_LITE: Provider = {
+  name: "gemini",
+  baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+  apiKeyRef: "GEMINI_API_KEY",
+  model: "gemini-flash-lite-latest",
+};
+
+/**
+ * The default chains, chosen from the eval (ADR 0023, #52). Each provider
+ * names its key by `apiKeyRef` only; a provider whose key is not set is left
+ * out when a run builds its model, so an installation without keys calls
+ * nothing.
+ */
+export const DEFAULT_ASSIGN_PROVIDERS: readonly Provider[] = [GROQ_GPT_OSS, GEMINI_FLASH_LITE];
+export const DEFAULT_SUMMARIZE_PROVIDERS: readonly Provider[] = [GEMINI_FLASH_LITE, GROQ_GPT_OSS];
+
 /** "HH:MM", 24-hour clock. */
 const ClockTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
@@ -95,8 +117,12 @@ export const SettingsSchema = z.object({
   languages: z.array(LanguageSchema).min(1).default(["en", "zh", "ja"]),
   keywordsInclude: z.array(z.string()).default([]),
   keywordsExclude: z.array(z.string()).default([]),
-  assignProviders: z.array(ProviderSchema).default([]),
-  summarizeProviders: z.array(ProviderSchema).default([]),
+  assignProviders: z
+    .array(ProviderSchema)
+    .default(() => DEFAULT_ASSIGN_PROVIDERS.map((p) => ProviderSchema.parse(p))),
+  summarizeProviders: z
+    .array(ProviderSchema)
+    .default(() => DEFAULT_SUMMARIZE_PROVIDERS.map((p) => ProviderSchema.parse(p))),
   feedLimit: z.number().int().positive().default(100),
   /** The site's time zone: day boundaries, labels and the mail send time. */
   timeZone: TimeZoneSchema.default("Asia/Tokyo"),

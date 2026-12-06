@@ -60,6 +60,11 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   page's language.
 - `heading`: the wordmark is the page's `<h1>`; the front page sets it,
   a page with a heading of its own leaves it out.
+- `tagline`: one line under the wordmark saying what the site is, in the
+  page's language (#66), so a first-time visitor can tell from the first
+  screen. At `small` size in `--ink-2`, above the wave line. The front page
+  sets it; other pages leave it out. Not on the design boards: added by the
+  agent for #66, the owner approves it in that PR's review.
 - `tools`: what goes in the row above the wordmark, at its end.
 - `open`: starts the phone disclosure open. Only the catalog sets it.
 
@@ -67,6 +72,8 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
 
 - `default`: English, the front page current.
 - `current`: another item current, so the red line moves.
+- `tagline`: the front page's masthead, with its wordmark as the heading
+  and the line under it.
 - `open`: the phone disclosure open, given as the starting prop since a
   click opens it.
 - `tools`: the row above with the language menu and the theme switch.

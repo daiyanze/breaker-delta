@@ -174,7 +174,7 @@ describe("first-run setup (#153)", () => {
       .run();
     sqlite.exec(
       readFileSync(
-        join(import.meta.dir, "../../../packages/db/migrations/0008_setup_steps.sql"),
+        join(import.meta.dir, "../../../packages/db/migrations/0009_setup_steps.sql"),
         "utf8",
       ),
     );

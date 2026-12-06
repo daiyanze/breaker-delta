@@ -1,6 +1,7 @@
 # 0005 Model access is an ordered provider chain
 
-Date: 2026-11-18. Status: accepted.
+Date: 2026-11-18. Status: accepted. The sentence "No provider is built in"
+is superseded by 0023 (default chains, #52).
 
 ## Decision
 
