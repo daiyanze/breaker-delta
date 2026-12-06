@@ -8,7 +8,7 @@
 import { Database as SQLite } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { sqliteDatabase } from "@bd/db/bun";
-import type { DeskEditor, DeskMail, MailOutcome, OutgoingMail } from "@bd/ports";
+import type { Database, DeskEditor, DeskMail, MailOutcome, OutgoingMail } from "@bd/ports";
 import { createDeskMail, nextEditionDay } from "../src/core/mail/desk.ts";
 import { queueEdition } from "../src/core/mail/queue.ts";
 import type { MailDeps } from "../src/core/mail/step.ts";
@@ -25,10 +25,26 @@ let sent: OutgoingMail[];
 let work: Promise<unknown>[];
 let dns: Record<string, string[]>;
 let clock: number;
+/** The most values one statement bound on the private database: D1 takes at most 100. */
+let mostParams: number;
+
+/** The private database, counting the values each statement binds. */
+function counted(database: Database): Database {
+  return new Proxy(database, {
+    get(target, key) {
+      const value = Reflect.get(target, key);
+      if (typeof value !== "function") return value;
+      return (sqlText: unknown, ...params: unknown[]) => {
+        if (key !== "batch") mostParams = Math.max(mostParams, params.length);
+        return value.call(target, sqlText, ...params);
+      };
+    },
+  });
+}
 
 function make(withPrivate = true): DeskMail {
   const mail: MailDeps = {
-    privateDb: sqliteDatabase(priv),
+    privateDb: counted(sqliteDatabase(priv)),
     contentDb: sqliteDatabase(content),
     transport: () => ({
       name: "smtp",
@@ -91,6 +107,7 @@ beforeEach(() => {
   work = [];
   dns = {};
   clock = NOW;
+  mostParams = 0;
   desk = make();
 });
 afterEach(async () => {
@@ -105,6 +122,8 @@ describe("adding by hand (#156)", () => {
     add("old@example.org");
     const emails = [
       "old@example.org",
+      "not an address",
+      "New0@example.org",
       ...Array.from({ length: 205 }, (_, i) => `new${i}@example.org`),
     ];
     const result = await desk.mailAdd(editor, {
@@ -116,9 +135,14 @@ describe("adding by hand (#156)", () => {
     });
     expect(result.kind).toBe("added");
     if (result.kind !== "added") return;
-    expect(result.skipped).toEqual(["old@example.org"]);
-    expect(result.added).toBe(199);
-    expect(result.overLimit).toBe(6);
+    // The limit counts the addresses added: a repeat and a line that is not an address do not use it up.
+    expect(result.skipped).toEqual(["old@example.org", "new0@example.org"]);
+    expect(result.invalid).toEqual(["not an address"]);
+    expect(result.added).toBe(200);
+    expect(result.overLimit).toBe(5);
+    expect(rows().filter((r) => r.email.startsWith("new"))).toHaveLength(200);
+    expect(mostParams).toBeGreaterThan(0);
+    expect(mostParams).toBeLessThanOrEqual(100);
     const fresh = rows().filter((r) => r.email.startsWith("new"));
     expect(fresh.every((r) => r.status === "pending" && r.added_via === "desk")).toBe(true);
     expect(fresh.every((r) => r.added_by === "this-machine")).toBe(true);

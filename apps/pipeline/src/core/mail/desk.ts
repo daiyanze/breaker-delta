@@ -577,16 +577,18 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       if (add.how === "confirmed" && !add.asked) return { kind: "not_asked" };
       const settings = await settingsNow();
       const lines = add.emails.map((e) => e.trim()).filter((e) => e !== "");
-      const taken = lines.slice(0, settings.mailAddLimit);
-      const overLimit = lines.length - taken.length;
+      // Every line is answered: not an address, given twice, already on the list,
+      // added, or over the limit. The limit counts the addresses that would be added.
       const invalid: string[] = [];
       const wanted: string[] = [];
-      for (const line of taken) {
+      const repeated: string[] = [];
+      for (const line of lines) {
         const email = normalise(line);
         if (!isAddress(email)) invalid.push(line);
-        else if (!wanted.includes(email)) wanted.push(email);
+        else if (wanted.includes(email)) repeated.push(line);
+        else wanted.push(email);
       }
-      const skipped: string[] = [];
+      const onList = new Set<string>();
       for (let i = 0; i < wanted.length; i += 50) {
         const chunk = wanted.slice(i, i + 50);
         const found = await p
@@ -594,9 +596,13 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           .from(subscribers)
           .where(inArray(subscribers.email, chunk))
           .all();
-        skipped.push(...found.map((f) => f.email));
+        for (const f of found) onList.add(f.email);
       }
-      const fresh = wanted.filter((e) => !skipped.includes(e));
+      // A line given twice is skipped like one already on the list: its first copy answers for it.
+      const skipped = [...wanted.filter((e) => onList.has(e)), ...repeated];
+      const candidates = wanted.filter((e) => !onList.has(e));
+      const fresh = candidates.slice(0, settings.mailAddLimit);
+      const overLimit = candidates.length - fresh.length;
       const at = now();
       const edition = add.edition === "weekly" ? "weekly" : "morning";
       const lang = language(add.lang);
@@ -613,10 +619,11 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         confirmedAt: status === "confirmed" ? at : null,
         tokenKey: newTokenKey(),
       }));
-      for (let i = 0; i < rows.length; i += 50) {
+      // D1 binds at most 100 values a statement: nine rows of eleven columns.
+      for (let i = 0; i < rows.length; i += 9) {
         await p
           .insert(subscribers)
-          .values(rows.slice(i, i + 50))
+          .values(rows.slice(i, i + 9))
           .onConflictDoNothing();
       }
       await audit(db, editor, "mail_add", at, {
