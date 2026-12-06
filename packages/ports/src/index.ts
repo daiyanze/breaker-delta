@@ -431,7 +431,11 @@ export interface DeskDomainLine {
   record: "spf" | "dkim" | "dmarc";
   /** True passes; false is missing or wrong; null was not checked (DKIM without a selector). */
   ok: boolean | null;
-  /** Where the record goes: `example.org`, `_dmarc.example.org`. */
+  /**
+   * Where the record goes: `example.org`, `_dmarc.example.org`. Here and in
+   * `add`, `{service}`, `{selector}` and `{key}` stand for what the editor
+   * fills in; the page words them in its own language.
+   */
   name: string;
   /** The TXT value to add. */
   add: string;

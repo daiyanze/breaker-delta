@@ -723,13 +723,13 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
           record: "spf",
           ok: root.some((t) => /^v=spf1(\s|$)/i.test(t)),
           name: domain,
-          add: "v=spf1 include:<your sending service> ~all",
+          add: "v=spf1 include:{service} ~all",
         },
         {
           record: "dkim",
           ok: dkim === null ? null : dkim.some((t) => /(^|;\s*)v=DKIM1/i.test(t)),
-          name: `${selector || "<selector>"}._domainkey.${domain}`,
-          add: "v=DKIM1; k=rsa; p=<the public key your sending service gives you>",
+          name: `${selector || "{selector}"}._domainkey.${domain}`,
+          add: "v=DKIM1; k=rsa; p={key}",
         },
         {
           record: "dmarc",

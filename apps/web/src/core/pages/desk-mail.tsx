@@ -186,7 +186,7 @@ function personLine(t: Translate, lang: Language, timeZone: string, p: DeskMailP
   return parts.join(" ");
 }
 
-function domainLines(
+export function domainLines(
   t: Translate,
   check: DeskDomainCheck | undefined,
   timeZone: string,
@@ -209,7 +209,13 @@ function domainLines(
         : l.record === "dkim"
           ? "mail.dkimFail"
           : "mail.dmarcFail";
-    return { text: t(key, { name: l.name, value: l.add }), ok: false };
+    // The pipeline marks what the editor fills in; the page words it in its language.
+    const fill = (text: string) =>
+      text
+        .replace("{service}", `<${t("mail.phService")}>`)
+        .replace("{selector}", `<${t("mail.phSelector")}>`)
+        .replace("{key}", `<${t("mail.phKey")}>`);
+    return { text: t(key, { name: fill(l.name), value: fill(l.add) }), ok: false };
   });
 }
 
