@@ -421,11 +421,12 @@ One email sent to the list. `kind` is a `MailKind`. The two editions carry
 `edition_key`, the edition's day in the site's time zone, and a partial
 unique index sends each edition once; hand-written emails have none (a
 CHECK). `subject` is a hand-written email's; `status` is `sending`, `sent`
-or `held` (a held edition is skipped and kept as a row, #156). `created_by`
-is the editor, when there is one. `content` (migration 0002) is a
-hand-written email's words as JSON: its template, subject and each
-language's fields, so a retry in a later run sends the same words; null for
-the editions.
+or `held` (a held edition is skipped and kept as a row, #156; the
+pipeline holds an edition with nothing in it, `created_by` = `pipeline`,
+#83). `created_by` is the editor, when there is one. `content` (migration
+0003) is a hand-written email's words as JSON: its template, subject and
+each language's fields, so a retry in a later run sends the same words;
+null for the editions.
 
 ## deliveries
 
@@ -435,6 +436,14 @@ send can never reach a person twice (#157). `status` goes from `queued` to
 refused it; `attempts` counts tries. `error` is the transport's short
 message, never the address. A deleted subscriber's rows keep their counts
 for Recent sends; the id they hold no longer leads to an address.
+
+## alert_mails
+
+The alerts mailed to the owner (#84, `apps/pipeline/src/core/mail/alert-mail.ts`),
+one row per alert so each is mailed once. `key` names the alert:
+`run-failed:<slot>`, `no-run:<last run's slot>` or
+`verdict-waiting:<verdict id>`; `kind` is the part before the colon. No
+address is stored: the owner's comes from the `ALERT_EMAIL` secret.
 
 ## setup_steps
 

@@ -272,6 +272,7 @@ Read once, at start. All are optional.
 | Each provider's `apiKeyRef` | unset | Its key, for example `GROQ_API_KEY` |
 | `SUBSCRIBE_SECRET` | from `keys.env` | Signs the subscription links (#81); set, it is used in place of the one in `keys.env` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | unset (port 587) | The SMTP server mail goes through (#157), also read from `keys.env`. Port 465 is TLS at once; on others STARTTLS is used when the server offers it. A user and password are sent only over TLS, or to this machine (127.0.0.1, ::1, localhost); a relay elsewhere without TLS gets no password and every send is retried with `smtp 530 5.7.0`. Mail is sent only once the desk's settings also set `mailDelivery` to `smtp` and a sender address (`mailFromAddress`); until then local mode sends nothing and hides the subscribe form |
+| `ALERT_EMAIL` | unset | The owner's address for alerts (#84): each alert in `/__report` (no run for too long, a failed run, a verdict waiting) is mailed there once, over the same mail settings. Unset, or with mail off, alerts stay in `/__report` only |
 
 A value the launcher cannot use (`BD_SOURCES=web`, a bridge command that is
 not a JSON array) stops it with exit code 2 and a line saying why.

@@ -10,6 +10,8 @@
  * everyone at the same moment; then it drains the queue (`queue.ts`), which
  * also retries what an earlier run could not send. An edition is queued
  * once per day whatever the runs do (`sends_edition`).
+ * An edition with nothing in it (no wave, no verdict: `Mail.empty`) is
+ * held instead and goes to nobody (#83).
  *
  * An edition's content is the read query layer's (`@bd/queries`, ADR 0024):
  * the edition the site shows when the run started. Each message is written
@@ -33,6 +35,8 @@ import {
   type DrainResult,
   drain,
   type EditionKind,
+  editionDecided,
+  holdEmptyEdition,
   type QueuedReader,
   type QueuedSend,
   queueEdition,
@@ -56,7 +60,40 @@ export interface MailDeps {
 
 export type MailStepResult =
   | { skipped: "off" | "not configured" }
-  | ({ queued: Record<string, number> } & DrainResult);
+  | ({ queued: Record<string, number>; held?: EditionKind[] } & DrainResult);
+
+/** One edition in one language; `links` makes a reader's link from a path. */
+async function renderEdition(
+  kind: EditionKind,
+  input: {
+    lang: Language;
+    settings: Settings;
+    origin: string;
+    queries: ReturnType<typeof createDatabaseReadQueries>;
+    now: number;
+    links: (path: string) => Promise<string>;
+    /** A hand-added reader's first email says who added them (#156). */
+    addedBy?: AddedBy;
+  },
+) {
+  const { lang, settings, origin, queries, now, links } = input;
+  const base = {
+    lang,
+    siteName: settings.siteName,
+    origin,
+    unsubscribeHref: await links("/unsubscribe"),
+    ...(input.addedBy ? { addedBy: input.addedBy } : {}),
+  };
+  return kind === "weekly"
+    ? weeklyEmail({ ...base, queries, now, dailyHref: await links("/subscription/daily") })
+    : morningEmail({
+        ...base,
+        queries,
+        now,
+        weeklyHref: await links("/subscription/weekly"),
+        risingPercent24h: settings.risingPercent24h,
+      });
+}
 
 /** The local time (`HH:MM`), weekday (0 Sunday) and day (`YYYY-MM-DD`) of `ms` in `timeZone`. */
 export function localClock(
@@ -150,33 +187,27 @@ export async function drainQueue(
         reader.first && reader.addedBy !== null
           ? { operator: reader.addedBy, at: now(), timeZone: settings.timeZone }
           : undefined;
-      const base = {
-        lang,
-        siteName: settings.siteName,
-        origin: deps.origin,
-        unsubscribeHref,
-        ...(addedBy ? { addedBy } : {}),
-      };
-      const at = now();
       let mail: { subject: string; html: string; text: string };
-      if (send.kind === "weekly") {
-        mail = await weeklyEmail({
-          ...base,
+      if (send.kind === "weekly" || send.kind === "morning") {
+        mail = await renderEdition(send.kind, {
+          lang,
+          settings,
+          origin: deps.origin,
           queries,
-          now: at,
-          dailyHref: await readerLink(deps, "/subscription/daily", reader),
-        });
-      } else if (send.kind === "morning") {
-        mail = await morningEmail({
-          ...base,
-          queries,
-          now: at,
-          weeklyHref: await readerLink(deps, "/subscription/weekly", reader),
-          risingPercent24h: settings.risingPercent24h,
+          now: now(),
+          links: (path) => readerLink(deps, path, reader),
+          ...(addedBy ? { addedBy } : {}),
         });
       } else {
         if (send.content === null) throw new Error("a hand-written send without its words");
-        mail = await writtenEmail({ ...base, content: JSON.parse(send.content) as WrittenContent });
+        mail = await writtenEmail({
+          lang,
+          siteName: settings.siteName,
+          origin: deps.origin,
+          unsubscribeHref,
+          ...(addedBy ? { addedBy } : {}),
+          content: JSON.parse(send.content) as WrittenContent,
+        });
       }
       return {
         subject: mail.subject,
@@ -199,13 +230,36 @@ export function mailStep(deps: MailDeps | null): Step {
       if (probe === null) return { skipped: "not configured" };
       await probe.close();
 
+      const queries = createDatabaseReadQueries({
+        db: deps.contentDb,
+        clock: { now: ctx.now },
+        writerOutsideSettings: deps.writerOutsideSettings,
+      });
+      const edition = (
+        kind: EditionKind,
+        lang: Language,
+        links: (path: string) => Promise<string>,
+      ) => renderEdition(kind, { lang, settings, origin: deps.origin, queries, now, links });
+
+      // Each edition is decided once, at the first run at or after the send
+      // time: one with nothing in it is held and never sent (#83), even if a
+      // wave forms later that day, so every reader gets the day's edition at
+      // the same moment or not at all.
       const queued: Record<string, number> = {};
+      const held: EditionKind[] = [];
       for (const { kind, key } of dueEditions(now, settings)) {
+        if (!(await editionDecided(deps.privateDb, kind, key))) {
+          const probe = await edition(kind, "en", async (path) => `${deps.origin}${path}`);
+          if (probe.empty) {
+            await holdEmptyEdition(deps.privateDb, kind, key, now);
+            held.push(kind);
+            continue;
+          }
+        }
         queued[kind] = (await queueEdition(deps.privateDb, kind, key, now)).queued;
       }
-
       const drained = await drainQueue(deps, settings, ctx.now);
-      return { queued, ...drained };
+      return { queued, ...(held.length > 0 ? { held } : {}), ...drained };
     },
   };
 }
