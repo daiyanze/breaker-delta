@@ -421,7 +421,9 @@ One email sent to the list. `kind` is a `MailKind`. The two editions carry
 `edition_key`, the edition's day in the site's time zone, and a partial
 unique index sends each edition once; hand-written emails have none (a
 CHECK). `subject` is a hand-written email's; `status` is `sending`, `sent`
-or `held` (a held edition is skipped and kept as a row, #156). `created_by`
+or `held` (a held edition is skipped and kept as a row, #156; the
+pipeline holds an edition with nothing in it, `created_by` = `pipeline`,
+#83). `created_by`
 is the editor, when there is one.
 
 ## deliveries

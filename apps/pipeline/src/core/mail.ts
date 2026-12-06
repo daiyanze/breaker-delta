@@ -73,6 +73,12 @@ const DAY = 86_400_000;
 /** An edition email: what it renders, and the subject line its template shows. */
 export interface Mail extends Rendered {
   subject: string;
+  /**
+   * The edition has nothing to tell (#83): no wave and no verdict. The mail
+   * step sends no such edition. The same for every language: it reads the
+   * edition, not the words.
+   */
+  empty: boolean;
 }
 
 function siteLink(origin: string): Link {
@@ -244,7 +250,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  return { ...rendered, subject };
+  return { ...rendered, subject, empty: n === 0 && dueLines.length === 0 };
 }
 
 /** The last printed edition of a day, or null when there is none to read. */
@@ -362,5 +368,5 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  return { ...rendered, subject };
+  return { ...rendered, subject, empty: waves.size === 0 && recent.size === 0 && nextDue === 0 };
 }

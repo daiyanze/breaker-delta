@@ -271,3 +271,31 @@ describe("the morning edition and the fact gate (issue 143)", () => {
     expect(line(low, "small")).toContain("Rising.");
   });
 });
+
+describe("an edition with nothing in it (#83)", () => {
+  const morning = (byDay: Record<string, Edition>) =>
+    morningEmail({ ...BASE, queries: fake(byDay), now: MONDAY, weeklyHref: "https://bd.test/w" });
+  const weekly = (byDay: Record<string, Edition>) =>
+    weeklyEmail({ ...BASE, queries: fake(byDay), now: MONDAY, dailyHref: "https://bd.test/d" });
+
+  test("morning: empty with no wave and no verdict due today; not empty with either", async () => {
+    expect((await morning({ "2026-11-23": edition("2026-11-23", 0, []) })).empty).toBe(true);
+    expect((await morning({ "2026-11-23": edition("2026-11-23", 1, [row("a", 50)]) })).empty).toBe(
+      false,
+    );
+    const due = edition("2026-11-23", 0, [], {
+      verdicts: {
+        due: [{ ...row("a", 1), predictionId: "p", dueAt: "2026-11-23T12:00:00Z" }],
+        recent: [],
+      } as unknown as Edition["verdicts"],
+    });
+    expect((await morning({ "2026-11-23": due })).empty).toBe(false);
+  });
+
+  test("weekly: empty with no wave all week and no verdict; not empty with a wave on one day", async () => {
+    expect((await weekly({ "2026-11-17": edition("2026-11-17", 0, []) })).empty).toBe(true);
+    expect((await weekly({ "2026-11-17": edition("2026-11-17", 1, [row("a", 50)]) })).empty).toBe(
+      false,
+    );
+  });
+});

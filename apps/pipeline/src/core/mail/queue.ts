@@ -99,6 +99,46 @@ export async function queueEdition(
   return { sendId: send.id, queued: after?.n ?? 0 };
 }
 
+/** Whether the edition of that day already has its send row (queued, sent or held). */
+export async function editionDecided(
+  database: Database,
+  kind: EditionKind,
+  editionKey: string,
+): Promise<boolean> {
+  const db = drizzleOver(database);
+  const row = await db
+    .select({ id: sends.id })
+    .from(sends)
+    .where(and(eq(sends.kind, kind), eq(sends.editionKey, editionKey)))
+    .get();
+  return row !== undefined;
+}
+
+/**
+ * Records an edition with nothing in it (#83) as held by the pipeline, with
+ * no delivery: later runs that day find it decided and send nothing, and
+ * the desk's Mail tab can show why the day had no email.
+ */
+export async function holdEmptyEdition(
+  database: Database,
+  kind: EditionKind,
+  editionKey: string,
+  now: number,
+): Promise<void> {
+  const db = drizzleOver(database);
+  await db
+    .insert(sends)
+    .values({
+      id: crypto.randomUUID(),
+      kind,
+      editionKey,
+      status: "held",
+      createdBy: "pipeline",
+      createdAt: now,
+    })
+    .onConflictDoNothing();
+}
+
 /** Sends what is due: queued, or failed with tries left, of a send still sending. */
 export async function drain(
   database: Database,
