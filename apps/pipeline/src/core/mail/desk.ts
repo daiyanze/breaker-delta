@@ -305,7 +305,8 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         sendId: deliveries.sendId,
         to: sql<number>`count(*)`,
         delivered: sql<number>`sum(CASE WHEN ${deliveries.status} IN ('sent', 'delivered') THEN 1 ELSE 0 END)`,
-        failed: sql<number>`sum(CASE WHEN ${deliveries.status} = 'failed' THEN 1 ELSE 0 END)`,
+        // A claim in flight is stored as failed with error 'sending' (queue.ts): not a failure.
+        failed: sql<number>`sum(CASE WHEN ${deliveries.status} = 'failed' AND coalesce(${deliveries.error}, '') <> 'sending' THEN 1 ELSE 0 END)`,
         bounced: sql<number>`sum(CASE WHEN ${deliveries.status} = 'bounced' THEN 1 ELSE 0 END)`,
         retrying: sql<number>`sum(CASE WHEN ${deliveries.status} IN ('failed', 'queued') AND ${deliveries.attempts} < ${max} THEN 1 ELSE 0 END)`,
       })

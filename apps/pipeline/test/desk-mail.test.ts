@@ -464,3 +464,20 @@ describe("without a private database (#156)", () => {
     expect((await none.mailHold(editor)).kind).toBe("unavailable");
   });
 });
+
+describe("recent sends (#156 review)", () => {
+  test("a message a drain is sending now is not counted as failed", async () => {
+    priv.run(
+      "INSERT INTO subscribers (id, email, lang, edition, status, added_via, added_at, confirmed_at, token_key) VALUES ('a', 'a@example.org', 'en', 'morning', 'confirmed', 'form', 0, 0, 'k')",
+    );
+    priv.run(
+      "INSERT INTO sends (id, kind, subject, status, created_at, content) VALUES ('s1', 'notice', 'x', 'sending', 0, '{}')",
+    );
+    priv.run(
+      "INSERT INTO deliveries (send_id, subscriber_id, status, attempts, error, updated_at) VALUES ('s1', 'a', 'failed', 1, 'sending', ?)",
+      [clock],
+    );
+    const row = (await desk.mailView()).sends.find((s) => s.to === 1);
+    expect(row?.failed).toBe(0);
+  });
+});
