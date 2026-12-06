@@ -223,8 +223,11 @@ does nothing until you set it up:
 3. Create a GitHub environment named `data-export` in this repository
    (Deployment branches: `develop` only). Give it the secrets
    `BD_EXPORT_DEPLOY_KEY` (the private key's text), `CLOUDFLARE_API_TOKEN`
-   (a token with **D1 Read** only) and `CLOUDFLARE_ACCOUNT_ID`. It needs
-   no required reviewer: it writes nothing to Cloudflare.
+   (a token with **D1 Edit**, and nothing else) and
+   `CLOUDFLARE_ACCOUNT_ID`. D1 Read is not enough: `wrangler d1 export`
+   starts an export job on the API, which a D1 Read token is refused
+   ("Authentication error [code: 10000]"). The environment needs no
+   required reviewer: the workflow writes nothing to Cloudflare.
 4. Add the repository variable `BD_EXPORT_REPO`, the data repository's
    SSH remote (`git@github.com:<owner>/<data-repo>.git`; GitHub only,
    its host key is pinned in the workflow). The job is skipped while it
@@ -235,8 +238,9 @@ does nothing until you set it up:
 
 Each run writes `manifest.json` and `tables/*.jsonl` on `main` and pushes
 only when something changed. `bd-private` is never read by the workflow,
-but a D1 Read token can read every D1 database on the account, so it is
-given to the export step only. While D1 exports, other requests to
+but a D1 Edit token can read and change every D1 database on the account
+(Cloudflare has no per-database D1 permission), so it is given to the
+export step only, in an environment only `develop` can use. While D1 exports, other requests to
 `bd-content` wait, so the site's reads are slower for that minute; the
 run is at a quiet hour for that reason. To rebuild a
 content database from it, see `docs/local-mode.md`, "Public data export".

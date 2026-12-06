@@ -4,6 +4,25 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L38 A token permission named "Read" may not cover an export
+
+- **Date:** 2026-12-06. **Status:** active.
+- **What happened:** #438 documented the export workflow's Cloudflare token
+  as D1 Read, reasoning that an export only reads. Cloudflare's API page
+  for the D1 export call names no permission, and no run tried it. The
+  first real run after the owner set it up failed at `wrangler d1 export`
+  with "Authentication error [code: 10000]": the call starts an export job
+  (a POST), which D1 Read is refused. The review of #438 had flagged this
+  as unproven (note 3); the setup's "run it once by hand" step caught it.
+- **Rule:** Do not infer a permission from what a call means ("export
+  reads"). When the provider's docs name none, say so in the setup and
+  make the first manual run part of it, as L18 asks; until a run passes,
+  write the permission as unverified.
+- **Scope:** tokens in `.github/workflows/*.yml` environments and in
+  `scripts/cf.sh`.
+- **Evidence:** the `export` workflow's first run on 2026-12-06; fixed by
+  documenting D1 Edit.
+
 ## L37 Brief the check author on how onus runs a check, and run `check` before the first push
 
 - **Date:** 2026-12-06. **Status:** active.
