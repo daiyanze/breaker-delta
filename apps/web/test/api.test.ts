@@ -161,6 +161,15 @@ describe("/api/v1 rate limit", () => {
     expect(keys).toEqual(["api 192.0.2.9", "api 192.0.2.9", "search 192.0.2.9"]);
   });
 
+  test("a binding that throws leaves the in-memory limit in charge", async () => {
+    const edge: EdgeRateLimit = {
+      limit: () => Promise.reject(new Error("binding down")),
+    };
+    const site = siteOver(createFixtureReadQueries("busy"), 1, edge);
+    expect((await site.get("/api/v1/changes")).status).toBe(200);
+    expect((await site.get("/api/v1/changes")).status).toBe(429);
+  });
+
   test("leaves the pages alone", async () => {
     const site = siteOver(createFixtureReadQueries("busy"), 1);
     await site.get("/api/v1/changes");

@@ -84,7 +84,7 @@ export interface ApiOptions {
  * Counts one request to a limited path: the edge's limit first, then the
  * in-process `limit` a minute. A 429 with `Retry-After` when either is
  * spent, else null. The edge's binding gives no wait, so its 429 says one
- * period (60 s at most).
+ * period (60 s at most). A binding that throws is skipped.
  */
 export async function overLimit(
   request: Request,
@@ -93,7 +93,12 @@ export async function overLimit(
   options: ApiOptions,
 ): Promise<Response | null> {
   const key = `${scope} ${clientOf(request)}`;
-  if (options.edge && !(await options.edge.limit({ key })).success) {
+  // A binding that fails counts as not refusing: the in-process count
+  // still holds, and the API and search stay up.
+  const edge = options.edge
+    ? await options.edge.limit({ key }).catch(() => ({ success: true }))
+    : null;
+  if (edge !== null && !edge.success) {
     return error(429, "rate limit exceeded", { "retry-after": String(API_WINDOW_MS / 1000) });
   }
   const wait = options.limiter.take(key, { limit, windowMs: API_WINDOW_MS });
