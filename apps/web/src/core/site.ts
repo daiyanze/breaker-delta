@@ -155,7 +155,13 @@ export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
  * listed; a counter that is off loads nothing from its host.
  */
 function contentSecurityPolicy(): string {
-  const umami = ["https://cloud.umami.is", "https://api-gateway.umami.dev"];
+  // Umami Cloud's script sends to gateway.umami.is (older builds to
+  // api-gateway.umami.dev).
+  const umami = [
+    "https://cloud.umami.is",
+    "https://gateway.umami.is",
+    "https://api-gateway.umami.dev",
+  ];
   const plausible = ["https://plausible.io"];
   const google = [
     "https://www.googletagmanager.com",
