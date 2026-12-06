@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import { sqliteDatabase } from "@bd/db/bun";
 import type { MailTransport, OutgoingMail, SubscribeRequest } from "@bd/ports";
-import { makeConfirmToken, checkConfirmToken } from "../src/core/confirm-link.ts";
+import { checkConfirmToken, makeConfirmToken } from "../src/core/confirm-link.ts";
 import { sendConfirmMail } from "../src/core/mail/confirm.ts";
 import {
   createSubscriptions,
