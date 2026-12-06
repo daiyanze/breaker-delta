@@ -108,7 +108,8 @@ describe("a request the token route cannot fetch", () => {
           stderr: "pipe",
         });
         const code = await proc.exited;
-        const out = (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
+        const out =
+          (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
 
         expect(code).toBe(1);
         expect(out).toContain("/broken.css: fetch failed");
