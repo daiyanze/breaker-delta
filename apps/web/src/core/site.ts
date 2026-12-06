@@ -131,17 +131,19 @@ function isNowhere(url: URL): boolean {
 /**
  * Headers every answer carries unless it set its own (security review,
  * #97): no MIME sniffing, no full URL in the Referer sent to other sites,
- * and no framing by another site (the desk sets `DENY` itself).
+ * and no framing by another site (the desk sets `DENY` itself). Static
+ * files carry the same: `public/_headers` on Cloudflare, `withBaseline` in
+ * the local server.
  */
-const BASELINE: Readonly<Record<string, string>> = {
+export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "SAMEORIGIN",
 };
 
-function withBaseline(res: Response): Response {
+export function withBaseline(res: Response): Response {
   const headers = new Headers(res.headers);
-  for (const [name, value] of Object.entries(BASELINE)) {
+  for (const [name, value] of Object.entries(BASELINE_HEADERS)) {
     if (!headers.has(name)) headers.set(name, value);
   }
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });

@@ -1,0 +1,6 @@
+# Baseline security headers for the static files (security review, #97).
+# The same as BASELINE_HEADERS in src/core/site.ts; headers.test.ts checks it.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
