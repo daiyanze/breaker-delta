@@ -29,6 +29,10 @@ describe("quickstart (#92)", () => {
     });
   });
 
+  test("reads a README with CRLF line ends (a Windows checkout)", () => {
+    expect(quickstartCommands(readme.replaceAll("\n", "\r\n"))).toEqual(quickstartCommands(readme));
+  });
+
   test("refuses a README with no Quickstart block", () => {
     expect(() => quickstartCommands("# x\n")).toThrow();
     expect(() => quickstartCommands("## Quickstart\nno block\n")).toThrow();

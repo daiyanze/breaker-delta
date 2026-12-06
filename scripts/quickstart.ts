@@ -34,7 +34,9 @@ const REPO_URL = "https://github.com/daiyanze/breaker-delta.git";
 const TIMEOUT_MS = 180_000;
 
 /** The Quickstart's commands: the first `sh` block under "## Quickstart", comments kept. */
-export function quickstartCommands(readme: string): string[] {
+export function quickstartCommands(text: string): string[] {
+  // A Windows checkout may have CRLF line ends.
+  const readme = text.replaceAll("\r\n", "\n");
   const at = readme.indexOf("## Quickstart");
   if (at === -1) throw new Error("README.md has no Quickstart section");
   const block = /```sh\n([\s\S]*?)```/.exec(readme.slice(at));
