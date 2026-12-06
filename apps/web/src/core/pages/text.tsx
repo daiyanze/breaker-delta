@@ -24,7 +24,7 @@ import { pageStrip } from "./strip.tsx";
 export { PRIVACY_PATH, TERMS_PATH } from "./footer.tsx";
 
 /** The day both texts were last changed (agent's choice for #150: the day they were written). */
-export const UPDATED = "2026-12-05";
+export const UPDATED = "2026-12-06";
 
 /** Where to ask about the data we hold, and where to send a correction (issue #150). */
 export const PRIVACY_EMAIL = "privacy@breakerdelta.com";
@@ -73,6 +73,7 @@ export function privacySections(
       {
         list: [
           lead(t("privacy.keep.email.lead"), t("privacy.keep.email")),
+          lead(t("privacy.keep.mail.lead"), t("privacy.keep.mail")),
           lead(t("privacy.keep.theme.lead"), t("privacy.keep.theme")),
           ...(counters ? [lead(t("privacy.keep.counts.lead"), t("privacy.keep.counts"))] : []),
           lead(t("privacy.keep.logs.lead"), t("privacy.keep.logs")),

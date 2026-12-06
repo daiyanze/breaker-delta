@@ -758,6 +758,9 @@ export const en = {
   "privacy.keep.email.lead": "Your email address",
   "privacy.keep.email":
     ", if you subscribe, with the edition you chose, its language, and when you subscribed and confirmed.",
+  "privacy.keep.mail.lead": "A record of each email we send you",
+  "privacy.keep.mail":
+    ": whether it was delivered or bounced, and when. We also count how many emails to your address bounced in a row; after 3 in a row we stop sending to it.",
   "privacy.keep.theme.lead": "Your theme choice",
   "privacy.keep.theme":
     " (light or dark), if you pick one. It is stored in your browser, not on our servers.",

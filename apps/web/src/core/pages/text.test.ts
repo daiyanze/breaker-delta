@@ -11,10 +11,10 @@ import {
 
 describe("the text pages (issue 150)", () => {
   test("the date updated is written in full in each language", () => {
-    expect(UPDATED).toBe("2026-12-05");
-    expect(longDate(UPDATED, "en")).toBe("December 5, 2026");
-    expect(longDate(UPDATED, "zh")).toBe("2026年12月5日");
-    expect(longDate(UPDATED, "ja")).toBe("2026年12月5日");
+    expect(UPDATED).toBe("2026-12-06");
+    expect(longDate(UPDATED, "en")).toBe("December 6, 2026");
+    expect(longDate(UPDATED, "zh")).toBe("2026年12月6日");
+    expect(longDate(UPDATED, "ja")).toBe("2026年12月6日");
   });
 
   test("each page's address is a mail link inside its sentence, in every language", () => {
@@ -41,6 +41,18 @@ describe("the text pages (issue 150)", () => {
     for (const period of ["within 30 days", "after 48 hours", "after 14 days"]) {
       expect(text).toContain(period);
     }
+  });
+
+  test("What we keep names the delivery record and the bounce count, in every language", () => {
+    for (const lang of ["en", "zh", "ja"] as const) {
+      const t = translator(lang);
+      const keep = JSON.stringify(privacySections(t).find((s) => s.id === "keep"));
+      expect(keep).toContain(t("privacy.keep.mail.lead"));
+      expect(keep).toContain(t("privacy.keep.mail"));
+    }
+    const en = JSON.stringify(privacySections(translator("en")));
+    expect(en).toContain("delivered or bounced");
+    expect(en).toContain("after 3 in a row");
   });
 
   test("the privacy page says which visit counters run, and that only Google Analytics asks (issue 155)", () => {
