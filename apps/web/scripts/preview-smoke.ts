@@ -15,9 +15,14 @@
  *
  * Previews are behind Cloudflare Access. With `CF_ACCESS_CLIENT_ID` and
  * `CF_ACCESS_CLIENT_SECRET` set (an Access service token, held by the
- * `preview` environment), every request to the preview's origin carries
- * them, and no request to another host does; without them the
- * pages answer Access's sign-in and the test fails.
+ * `preview` environment), the test first asks the preview's origin once
+ * with the token: Access answers with its sign-in cookie
+ * (`CF_Authorization`), kept in the browser, and the pages are walked with
+ * it as a person's browser would be. When no cookie comes back, every
+ * request to the preview's origin carries the token instead. Either way no
+ * request to another host gets it; without a token the pages answer
+ * Access's sign-in and the test fails. What Access answered is printed
+ * (status and where a redirect goes, never the token or the cookie).
  *
  * Needs headless Chromium: `bun run ui:browser` once.
  */
@@ -74,18 +79,67 @@ async function launch(): Promise<Browser> {
 
 const browser = await launch();
 const context = await browser.newContext();
-// The token goes only to the preview's own origin. Its requests are fetched
-// here without following redirects, so a redirect to another host is a new
-// request that comes back through this route and gets no token.
-if (Object.keys(headers).length > 0) {
+/** Where a response sends the browser, as origin and path only. */
+function target(location: string | undefined, from: string): string {
+  if (location === undefined) return "";
+  const to = new URL(location, from);
+  return ` to ${to.origin}${to.pathname}`;
+}
+
+/**
+ * Asks the origin once with the token. Access answers with its sign-in
+ * cookie, which the browser context keeps (its request API shares the
+ * context's cookies), so the pages need no token after it.
+ */
+async function signIn(): Promise<boolean> {
+  try {
+    const res = await context.request.get(`${origin}/`, {
+      headers,
+      maxRedirects: 0,
+      failOnStatusCode: false,
+    });
+    const signed = (await context.cookies(origin)).some((c) => c.name === "CF_Authorization");
+    console.log(
+      `access: the token got ${res.status()}${target(res.headers().location, origin)}, ${
+        signed ? "with Access's sign-in cookie" : "no sign-in cookie"
+      }`,
+    );
+    return signed;
+  } catch (error) {
+    console.log(
+      `access: asking with the token failed: ${error instanceof Error ? error.message.split("\n")[0] : error}`,
+    );
+    return false;
+  }
+}
+
+// Without the cookie, the token goes with every request to the preview's own
+// origin, and only there. Its requests are fetched here without following
+// redirects, so a redirect to another host is a new request that comes back
+// through this route and gets no token.
+if (Object.keys(headers).length > 0 && !(await signIn())) {
   await context.route("**/*", async (route) => {
     const request = route.request();
     if (new URL(request.url()).origin !== origin) return route.continue();
-    const response = await route.fetch({
-      headers: { ...request.headers(), ...headers },
-      maxRedirects: 0,
-    });
-    return route.fulfill({ response });
+    try {
+      const response = await route.fetch({
+        headers: { ...request.headers(), ...headers },
+        maxRedirects: 0,
+      });
+      if (request.resourceType() === "document" && response.status() !== 200) {
+        const path = new URL(request.url()).pathname;
+        console.log(
+          `access: ${path} answered ${response.status()}${target(response.headers().location, request.url())}`,
+        );
+      }
+      return route.fulfill({ response });
+    } catch (error) {
+      const path = new URL(request.url()).pathname;
+      console.log(
+        `access: ${path} could not be fetched: ${error instanceof Error ? error.message.split("\n")[0] : error}`,
+      );
+      return route.abort();
+    }
   });
 }
 const failures: string[] = [];
@@ -100,6 +154,12 @@ async function walk(path: string): Promise<void> {
     const kind = res.request().resourceType();
     if (url.origin === origin && kind !== "document" && res.status() >= 400) {
       problems.push(`${kind} ${url.pathname} answered ${res.status()}`);
+    }
+    // A document that did not answer 200: say where it went (no token, no cookie).
+    if (kind === "document" && res.status() !== 200) {
+      console.log(
+        `     ${url.origin}${url.pathname} answered ${res.status()}${target(res.headers().location, res.url())}`,
+      );
     }
   });
   try {

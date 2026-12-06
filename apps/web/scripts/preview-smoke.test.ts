@@ -73,4 +73,62 @@ describe("preview-smoke sends the Access token to the preview only", () => {
     },
     60_000,
   );
+
+  test.skipIf(!hasBrowser)(
+    "with Access's sign-in cookie, the token is sent once and the pages walk on the cookie",
+    async () => {
+      const seen: Seen[] = [];
+      let cookieRequests = 0;
+      // Access, roughly: the token gets the sign-in cookie; the cookie gets the
+      // page; neither gets the sign-in page on another host.
+      const login = Bun.serve({
+        port: 0,
+        hostname: "127.0.0.1",
+        fetch: () =>
+          new Response("<!doctype html><p>sign in</p>", {
+            headers: { "content-type": "text/html" },
+          }),
+      });
+      const main = Bun.serve({
+        port: 0,
+        hostname: "127.0.0.1",
+        fetch(req) {
+          seen.push({
+            path: new URL(req.url).pathname,
+            id: req.headers.get("cf-access-client-id"),
+            secret: req.headers.get("cf-access-client-secret"),
+          });
+          const cookie = req.headers.get("cookie") ?? "";
+          if (req.headers.get("cf-access-client-id") === ID) {
+            return new Response("ok", {
+              headers: { "set-cookie": "CF_Authorization=signed; Path=/; HttpOnly" },
+            });
+          }
+          if (!cookie.includes("CF_Authorization=signed")) {
+            return Response.redirect(`${login.url.origin}/cdn-cgi/access/login`, 302);
+          }
+          cookieRequests++;
+          return new Response('<!doctype html><h1>page</h1><a href="/topic/a">a</a>', {
+            headers: { "content-type": "text/html" },
+          });
+        },
+      });
+      try {
+        const proc = Bun.spawn(["bun", SCRIPT, main.url.origin], {
+          env: { ...process.env, CF_ACCESS_CLIENT_ID: ID, CF_ACCESS_CLIENT_SECRET: SECRET },
+          stdout: "pipe",
+          stderr: "pipe",
+        });
+        const out = await new Response(proc.stdout).text();
+        expect(await proc.exited).toBe(0);
+        expect(out).toContain("access: the token got 200, with Access's sign-in cookie");
+        expect(seen.filter((s) => s.id !== null)).toHaveLength(1);
+        expect(cookieRequests).toBe(7);
+      } finally {
+        main.stop(true);
+        login.stop(true);
+      }
+    },
+    60_000,
+  );
 });
