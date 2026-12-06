@@ -15,6 +15,7 @@
  *   there is no pipeline to ask (503).
  * - `GET /confirm?token=`: confirmed, expired or not found.
  *   `POST /confirm/again`: the expired page's button.
+ * - `GET /subscription/daily?token=`: the weekly email's link, as weekly's.
  * - `GET /subscription/weekly?token=` (an email's link, which only
  *   switches a subscription that is on now: a link scanner's GET must not
  *   subscribe an unsubscribed reader again) and `POST` (the confirmed or the
@@ -38,6 +39,7 @@ import {
   CONFIRM_AGAIN_PATH,
   CONFIRM_PATH,
   confirmedPage,
+  DAILY_PATH,
   expiredPage,
   sentPage,
   unsubscribedPage,
@@ -63,6 +65,7 @@ const PATHS: ReadonlySet<string> = new Set([
   CONFIRM_PATH,
   CONFIRM_AGAIN_PATH,
   WEEKLY_PATH,
+  DAILY_PATH,
   SUBSCRIPTION_PATH,
   SUBSCRIPTION_UNDO_PATH,
   UNSUBSCRIBE_PATH,
@@ -191,6 +194,8 @@ async function route({
     }
     case WEEKLY_PATH:
       return page(await subscriptions.weekly(token, posting ? "button" : "link"));
+    case DAILY_PATH:
+      return page(await subscriptions.daily(token, posting ? "button" : "link"));
     case SUBSCRIPTION_PATH:
       if (!posting) return missing();
       return page(

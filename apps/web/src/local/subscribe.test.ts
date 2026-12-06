@@ -49,6 +49,7 @@ function fake(overrides: Partial<Subscriptions> = {}) {
       () => ({ kind: "sent", address: READER.address }) as const,
     ),
     weekly: record("weekly", prefs),
+    daily: record("daily", prefs),
     save: record("save", prefs),
     undo: record("undo", prefs),
     unsubscribe: record(
