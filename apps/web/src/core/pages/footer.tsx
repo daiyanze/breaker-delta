@@ -1,17 +1,20 @@
 /** @jsxImportSource preact */
 /**
  * The footer every public page ends with (#111), in the page's language.
- * The subscribe form shows only when the site sends email (`mail.enabled`;
- * #81 hides it when no delivery method is set up) and posts to
- * `/subscribe`, which #81 serves; the form checks the address and shows
- * "Sending…" itself (#145), and #81 passes its answer. Three links go to sections of the about
+ * The subscribe form shows only when the site sends email (`mail.enabled`)
+ * and posts to `/subscribe` (`subscribe.ts`, #81); the form checks the
+ * address and shows "Sending…" itself (#145), and the page that answers
+ * the post passes the answer in `ctx.answer`. The form carries the bot
+ * check's two fields (#81): a trap field a person never sees and the time
+ * the page was rendered (`since`), and links to the privacy policy in the
+ * page's language (#87, folded into #81). Three links go to sections of the about
  * page (board 09: `#height`, `#own`, `#open`), the fourth to the source.
  * The bar ends with links to the privacy policy and the terms (#150, board
  * 48), in the page's language, and with Google Analytics on, the "Cookie
  * choice" link (#155).
  */
 import type { SiteMeta } from "@bd/contracts";
-import { CHOICE_HREF, Footer } from "@bd/ui/patterns";
+import { CHOICE_HREF, Footer, type SubscribeAnswer } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -24,8 +27,14 @@ export const REPOSITORY = "https://github.com/daiyanze/breaker-delta";
 export const PRIVACY_PATH = "/privacy";
 export const TERMS_PATH = "/terms";
 
+/** The subscribe form's answer to the post this page answers (#81), and the address it kept. */
+export interface FooterAnswer {
+  answer: SubscribeAnswer;
+  value: string;
+}
+
 export function siteFooter(
-  ctx: Pick<RouteContext, "lang">,
+  ctx: Pick<RouteContext, "lang"> & { answer?: FooterAnswer },
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics">,
 ): VNode {
   const t = translator(ctx.lang);
@@ -41,6 +50,15 @@ export function siteFooter(
               button: t("footer.submit"),
               sending: t("footer.sending"),
               invalid: t("footer.invalid"),
+              // The bot check (#81): when the page was made (unsigned, so it stops
+              // only naive bots), and a field a person leaves empty.
+              since: String(Date.now()),
+              trap: t("footer.trap"),
+              privacy: {
+                href: pathIn(PRIVACY_PATH, ctx.lang, meta),
+                text: t("footer.privacy.link"),
+              },
+              ...(ctx.answer === undefined ? {} : ctx.answer),
             },
           }
         : {})}

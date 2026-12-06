@@ -8,16 +8,15 @@
  * next email arrives, with undo, then the three editions, the emails'
  * language and a save button.
  *
- * A renderer only. Reading the link's token, changing the subscription,
- * undoing it, saving the form and, for "not at all", unsubscribing and
- * showing the unsubscribed page are the subscription backend's (#81, the
- * pipeline over the service binding): #81 wires the route (the links'
- * addresses, `WEEKLY_PATH` among them, and the two the forms post to,
- * `SUBSCRIPTION_PATH` and `SUBSCRIPTION_UNDO_PATH`), makes the change
- * first, and passes what the page shows. Nothing here reads a token or
- * writes anything; both forms post the `token` they are given back to #81
- * as a hidden field, and the save form posts `edition` (`daily`, `weekly`
- * or `none`) and `language`.
+ * A renderer only. The routes are `subscribe.ts` (#81): `WEEKLY_PATH`
+ * (the emails' link and the confirmed page's button) and the two the
+ * forms post to, `SUBSCRIPTION_PATH` and `SUBSCRIPTION_UNDO_PATH`. They
+ * pass the token to the pipeline (the `Subscriptions` port), which makes
+ * the change first and says what the page shows; "not at all" leads to the
+ * unsubscribed page (`unsubscribedPage` in `confirm.tsx`) instead. Nothing
+ * here reads a token or writes anything; both forms post the `token` they
+ * are given back as a hidden field, and the save form posts `edition`
+ * (`daily`, `weekly` or `none`) and `language`.
  *
  * No search engine indexes it: it sends an `x-robots-tag: noindex` header
  * of its own, and its head has the site's robots `noindex` (`siteHead`).
@@ -35,12 +34,12 @@ import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { pageStrip } from "./strip.tsx";
 
-/** Where the page's save form posts the edition and the language (#81, board 39). */
+/** Where the page's save form posts the edition and the language (board 39). */
 export const SUBSCRIPTION_PATH = "/subscription";
-/** Where the notice's undo button posts (#81). */
+/** Where the notice's undo button posts. */
 export const SUBSCRIPTION_UNDO_PATH = "/subscription/undo";
 
-/** What #81 passes once it has made the change the link asked for. */
+/** What the route passes once the pipeline has made the change the link asked for. */
 export interface Preferences {
   /** The address the editions go to. */
   address: string;

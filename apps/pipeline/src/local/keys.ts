@@ -26,6 +26,38 @@ function readKeys(path: string): Map<string, string> {
   return keys;
 }
 
+/** Sets one key in the file, keeping the others; the file is the owner's only. */
+function writeKey(path: string, name: string, key: string): void {
+  if (!NAME.test(name)) throw new Error(`not a key name: ${name}`);
+  if (/[\r\n]/.test(key)) throw new Error("a key is one line");
+  const keys = readKeys(path);
+  keys.set(name, key.trim());
+  const text = [...keys].map(([n, k]) => `${n}=${k}`).join("\n");
+  // Written whole, then moved in place, so a reader never sees half a file.
+  const temp = `${path}.tmp`;
+  writeFileSync(temp, `${text}\n`, { mode: 0o600 });
+  chmodSync(temp, 0o600);
+  renameSync(temp, path);
+}
+
+/**
+ * The key `name` from the environment or the file; when neither has it,
+ * `make()`'s value, written to the file first (#81: the subscribe flow's
+ * signing secret, `SUBSCRIBE_SECRET`, made on first start).
+ */
+export function ensureKey(
+  dataDir: string,
+  name: string,
+  make: () => string,
+  env: Record<string, string | undefined> = process.env,
+): string {
+  const found = localKeys(dataDir, env).read(name);
+  if (found !== undefined && found !== "") return found;
+  const key = make();
+  writeKey(join(dataDir, KEYS_FILE), name, key);
+  return key;
+}
+
 export interface LocalKeys {
   store: KeyStore;
   /** The key a reference names: the environment's, else the file's. */
@@ -41,16 +73,7 @@ export function localKeys(
     store: {
       kind: "file",
       async put(name, key) {
-        if (!NAME.test(name)) throw new Error(`not a key name: ${name}`);
-        if (/[\r\n]/.test(key)) throw new Error("a key is one line");
-        const keys = readKeys(path);
-        keys.set(name, key.trim());
-        const text = [...keys].map(([n, k]) => `${n}=${k}`).join("\n");
-        // Written whole, then moved in place, so a reader never sees half a file.
-        const temp = `${path}.tmp`;
-        writeFileSync(temp, `${text}\n`, { mode: 0o600 });
-        chmodSync(temp, 0o600);
-        renameSync(temp, path);
+        writeKey(path, name, key);
       },
     },
     read(name) {

@@ -11,7 +11,7 @@
  * language from the path and sends a visitor by their browser's language.
  */
 import type { ReadQueries } from "@bd/contracts";
-import type { ShareCards } from "@bd/ports";
+import type { ShareCards, Subscriptions } from "@bd/ports";
 import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
 import { type ApiOptions, createRateLimiter, isApiPath, overLimit, serveApi } from "./api.ts";
 import { BOARD_TAG, type PageCache } from "./cache.ts";
@@ -36,6 +36,7 @@ import {
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { SEARCH_PATH } from "./pages/search.tsx";
 import { match, ROUTES, type RouteResult, respond } from "./routes.ts";
+import { isSubscriptionPath, serveSubscription } from "./subscribe.ts";
 
 export type { DeskVars } from "./desk/config.ts";
 export type { Connection, DeskOptions } from "./desk/serve.ts";
@@ -105,6 +106,12 @@ export interface SiteOptions {
    */
   desk?: DeskOptions;
   /**
+   * The pipeline's subscription flow (#81); none where there is no pipeline
+   * to ask: the form then answers that it could not save, and every link
+   * is not found.
+   */
+  subscriptions?: Subscriptions | null;
+  /**
    * The API's rate limiter (#68): an adapter that makes a site per request
    * passes one that outlives the site.
    */
@@ -131,7 +138,11 @@ export interface SiteOptions {
 function isNowhere(url: URL): boolean {
   const path = url.pathname;
   return (
-    !hasLanguage(path) && !isRootFile(path) && !isCardPath(path) && match(ROUTES, url) === null
+    !hasLanguage(path) &&
+    !isRootFile(path) &&
+    !isCardPath(path) &&
+    !isSubscriptionPath(path) &&
+    match(ROUTES, url) === null
   );
 }
 
@@ -207,6 +218,7 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
 
 function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
   const cards = options.cards ?? null;
+  const subscriptions = options.subscriptions ?? null;
   const fixtures = options.fixtures ?? false;
   const passes = options.passes ?? (() => false);
   const desk = options.desk ?? { vars: {}, actions: null };
@@ -255,6 +267,31 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       const target = new URL(url);
       target.pathname = at.path;
       const failed: FailedContext = { url, lang: at.lang, meta };
+      // The subscription routes (#81): never cached, never sent to another language.
+      if (isSubscriptionPath(at.path)) {
+        try {
+          return await serveSubscription({
+            ctx: {
+              request,
+              url,
+              params: {},
+              lang: at.lang,
+              queries: q,
+              cards: cards !== null,
+              fixtures,
+            },
+            path: at.path,
+            subscriptions,
+            connection,
+            missing: () => missing(failed, q),
+          });
+        } catch (error) {
+          if (passes(error)) throw error;
+          // The error's kind only: a message could hold an address.
+          console.error(`${at.path} did not load`, error instanceof Error ? error.name : "error");
+          return respond(failedPage(failed));
+        }
+      }
       const found = match(ROUTES, target);
       if (found === null) return missing(failed, q);
       // Only a page without a prefix depends on the browser's language.

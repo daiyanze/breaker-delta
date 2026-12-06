@@ -5,15 +5,19 @@
 and `quiet` do not). It is an island: it checks the address when the form
 is sent, not while the reader types, and while sending the field is
 read-only and the button disabled. The answers only the server can give
-(sent, already subscribed, could not save) and the unsubscribed page
-(`MailAnswer`) belong to the subscription backend (#81), which is not built:
-`/subscribe` answers 404 today, and there is no `/unsubscribe` route. Those
-are seen in `/_catalog`, `SubscribeForm` and `MailAnswer`.
+come from the subscription flow (#81, `apps/web/src/core/subscribe.ts`):
+`/subscribe` answers with the front page, its footer showing `sent` for
+every valid address (never `already`: the form does not tell who is on the
+list), `invalid`, or `failed` past the rate limit. The form links to the
+privacy policy and carries the bot check's hidden fields. The flow itself
+(confirm link, preferences, unsubscribe) is checked by
+`acceptance/subscribe` on local mode. Every state is also in `/_catalog`,
+`SubscribeForm` and `MailAnswer`.
 
 **How to reach it.** `/` on a `busy` instance, the footer; in a browser.
 The states: `/_catalog?theme=light|dark&lang=en&shot=SubscribeForm/<state>`
 (`resting`, `sending`, `sent`, `invalid`, `already`, `failed`, `long`,
-`zh`, `ja`) and `...&shot=MailAnswer/<state>` (`default`, `long`, `zh`,
+`zh`, `ja`, `page`, `page-ja`) and `...&shot=MailAnswer/<state>` (`default`, `long`, `zh`,
 `ja`; `zh` and `ja` with `lang=zh` or `lang=ja`).
 
 **Correct looks like:**
@@ -34,9 +38,14 @@ The states: `/_catalog?theme=light|dark&lang=en&shot=SubscribeForm/<state>`
 - Pressing Subscribe with "reader@example.com": the button turns grey,
   disabled, "Sending…"; the field is read-only and keeps the address. A
   second click and Enter in the field post nothing more: one request,
-  `email=reader%40example.com`. Then the browser goes to `/subscribe`
-  (404 until #81). Back from there shows the form at rest again: the
-  button enabled and reading "Subscribe", the field editable.
+  `email=reader%40example.com` with the hidden `since` and an empty
+  `website`. Then the browser goes to `/subscribe`, the front page with
+  the `sent` answer in the footer. Back from there shows the form at rest
+  again: the button enabled and reading "Subscribe", the field editable.
+- The form holds a link "How we use your address" to `/privacy` (`/ja/privacy`
+  on `/ja/`), and no visible trap field: the `website` field is clipped
+  away, out of the tab order (Tab from the field goes to the button, then
+  the link) and absent from the accessibility tree.
 - A server's answer comes on a page of its own, its message already in the
   page, which a live region does not read out. So on load of
   `SubscribeForm/failed`, `already` and `invalid` (each catalog state on

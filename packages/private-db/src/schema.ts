@@ -61,6 +61,11 @@ export const subscribers = sqliteTable(
     bouncesInARow: integer("bounces_in_a_row").notNull().default(0),
     /** When sending stopped after too many bounces in a row. Null: still sending. */
     stoppedAt: integer("stopped_at"),
+    /**
+     * The random key the subscriber's token is signed over (#81); '' until
+     * the pipeline sets it. A new key revokes this subscriber's links.
+     */
+    tokenKey: text("token_key").notNull().default(""),
   },
   (t) => [
     index("subscribers_list").on(t.status, t.edition),
