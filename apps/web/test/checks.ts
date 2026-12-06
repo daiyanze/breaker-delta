@@ -23,6 +23,7 @@ import {
   drizzleOver,
   echoes,
   events,
+  runSteps,
   runs,
   settingsHistory,
   settings as settingsTable,
@@ -189,6 +190,40 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const faked = layer(db, NOW, true);
     equal((await faked.siteMeta()).summariesEnabled, true);
   });
+
+  check(
+    "siteMeta and topic: whether summaries are written follows the last summarize step (#90)",
+    async () => {
+      const db = await open();
+      const chain = [{ name: "a", baseUrl: "https://a.test/v1", model: "m", apiKeyRef: "A_KEY" }];
+      await writeWorld(db, { settings: { timeZone: "Asia/Tokyo", summarizeProviders: chain } });
+      // Before any summarize step: the settings name a chain.
+      equal((await layer(db).siteMeta()).summariesEnabled, true);
+      const step = (slot: string, output: object) =>
+        drizzleOver(db)
+          .insert(runSteps)
+          .values({
+            slot,
+            step: "summarize",
+            status: "done",
+            attempts: 1,
+            output: JSON.stringify(output),
+            finishedAt: NOW,
+          });
+      // The last summarize step had no model (its chain had no key): no writer.
+      await step("20261119T1300", { drafted: [], failed: [], skipped: true });
+      equal((await layer(db).siteMeta()).summariesEnabled, false);
+      const none = await topicOf(layer(db), "today-slug");
+      equal(none.summary, { status: "none", reason: "no_writer", expectedAt: null });
+      // A model outside settings still writes.
+      equal((await layer(db, NOW, true).siteMeta()).summariesEnabled, true);
+      // A later step that had a model, though every call failed: a writer, summary pending.
+      await step("20261119T1400", { drafted: [], failed: ["t1"], skipped: false });
+      equal((await layer(db).siteMeta()).summariesEnabled, true);
+      equal((await topicOf(layer(db), "today-slug")).summary.status, "none");
+      ok((await topicOf(layer(db), "today-slug")).summary.reason !== "no_writer");
+    },
+  );
 
   // --------------------------------------------------------------- editions
 
