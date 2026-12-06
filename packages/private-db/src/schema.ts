@@ -124,3 +124,10 @@ export const deliveries = sqliteTable(
     check("deliveries_status", oneOf("status", DELIVERY_STATUSES)),
   ],
 );
+
+/** An alert mailed to the owner (#84): each alert is mailed once. No address. */
+export const alertMails = sqliteTable("alert_mails", {
+  key: text("key").primaryKey(),
+  kind: text("kind").notNull(),
+  sentAt: integer("sent_at").notNull(),
+});

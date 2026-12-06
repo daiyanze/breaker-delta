@@ -433,6 +433,14 @@ refused it; `attempts` counts tries. `error` is the transport's short
 message, never the address. A deleted subscriber's rows keep their counts
 for Recent sends; the id they hold no longer leads to an address.
 
+## alert_mails
+
+The alerts mailed to the owner (#84, `apps/pipeline/src/core/mail/alert-mail.ts`),
+one row per alert so each is mailed once. `key` names the alert:
+`run-failed:<slot>`, `no-run:<last run's slot>` or
+`verdict-waiting:<verdict id>`; `kind` is the part before the colon. No
+address is stored: the owner's comes from the `ALERT_EMAIL` secret.
+
 ## setup_steps
 
 First-run setup (#153, `apps/pipeline/src/core/setup.ts`): one row per step
