@@ -26,13 +26,15 @@ summary, action and note. It saves nothing: the page puts it in its form.
 - `label`: the field's name, finished text.
 - `help`: a line under the control.
 - `invalid`: the field was refused; `help` says why.
-- `control`: `text`, `search`, `textarea`, `select`, `choice` (radios) or
-  `checks`, with its field name, value and options.
+- `control`: `text`, `search`, `textarea`, `select`, `choice` (radios),
+  `checks`, or `secret` (a key or password: a password field, never drawn
+  back, not autocompleted; first-run setup's API key, #153), with its field
+  name, value and options.
 
 ## States
 
 - `default`: the correction note.
-- `search`, `select`, `choice`, `checks`: each other control.
+- `search`, `select`, `choice`, `checks`, `secret`: each other control.
 - `invalid`: an empty note refused.
 - `zh`, `ja`: the note in each language.
 
