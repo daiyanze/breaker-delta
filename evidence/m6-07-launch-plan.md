@@ -1,7 +1,7 @@
 # Evidence: m6-07-launch-plan
 
-**pass** · 1 of 1 checks pass · head 79c57003 · plan fdf4e1f · lock 1bbeba4e6cc3
-2026-12-06T10:23:29.916Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 1 of 1 checks pass · head 001ad91f · plan fdf4e1f · lock 1bbeba4e6cc3
+2026-12-06T10:28:20.078Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
