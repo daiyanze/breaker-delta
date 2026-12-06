@@ -91,6 +91,10 @@ function pageClosed(request: Request): boolean {
   }
 }
 
+const failures: string[] = [];
+// Requests the token route could not fetch, for the page being walked
+// (pages are walked one at a time).
+const fetchFailures: string[] = [];
 const browser = await launch();
 const context = await browser.newContext();
 // The token goes only to the preview's own origin. Its requests are fetched
@@ -109,16 +113,22 @@ if (Object.keys(headers).length > 0) {
     } catch (error) {
       // A request still in flight when its page closes (a script the page
       // loads late) fails here; the page is done with it, so it is no
-      // failure of the site. Anything else counts on that page.
+      // failure of the site.
       if (pageClosed(route.request())) return;
-      throw error;
+      // Anything else is a failure, named by its path. Only the error's first
+      // line is kept: Playwright's call log after it repeats the request's
+      // headers, the Access token among them. The request is aborted so its
+      // page does not wait for an answer until it times out.
+      const first = (error instanceof Error ? error.message : String(error)).split("\n")[0];
+      fetchFailures.push(`${new URL(request.url()).pathname}: fetch failed: ${first}`);
+      await route.abort().catch(() => {});
     }
   });
 }
-const failures: string[] = [];
 const links = new Set<string>();
 
 async function walk(path: string): Promise<void> {
+  fetchFailures.length = 0;
   const page = await context.newPage();
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(`uncaught error: ${error.message}`));
@@ -149,6 +159,7 @@ async function walk(path: string): Promise<void> {
   } finally {
     await page.close();
   }
+  problems.push(...fetchFailures.splice(0));
   if (problems.length === 0) console.log(`ok   ${path}`);
   else {
     console.log(`FAIL ${path}: ${problems.join("; ")}`);
