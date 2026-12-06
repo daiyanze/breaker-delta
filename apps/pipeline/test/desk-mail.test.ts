@@ -208,6 +208,38 @@ describe("audit (#156)", () => {
   });
 });
 
+describe("export (#156 review)", () => {
+  test("a cell that starts like a formula is kept as text in the CSV", async () => {
+    for (const [i, email] of [
+      "=1+2@example.org",
+      "+a@example.org",
+      "-b@example.org",
+      "@c@example.org",
+      "\td@example.org",
+      "\re@example.org",
+    ].entries()) {
+      priv
+        .query(
+          `INSERT INTO subscribers (id, email, lang, edition, status, added_via, added_by, added_at, token_key)
+           VALUES (?, ?, 'en', 'morning', 'confirmed', 'desk', ?, ?, 'k')`,
+        )
+        .run(`f${i}`, email, i === 0 ? "=HYPERLINK(1)" : "plain", i);
+    }
+    const csv = (await desk.mailExportList(editor)).body;
+    const lines = csv.trim().split("\n").slice(1);
+    expect(lines.map((l) => l.split(",")[0])).toEqual([
+      "'=1+2@example.org",
+      "'+a@example.org",
+      "'-b@example.org",
+      "'@c@example.org",
+      "'\td@example.org",
+      '"\'\re@example.org"',
+    ]);
+    expect(lines[0]?.split(",")[5]).toBe("'=HYPERLINK(1)");
+    expect(lines[1]?.split(",")[5]).toBe("plain");
+  });
+});
+
 describe("hold, send and delete (#156)", () => {
   test("a hold is a held send for the next edition, and release takes it away", async () => {
     await desk.mailHold(editor);

@@ -797,7 +797,9 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         p === null ? [] : await p.select().from(subscribers).orderBy(subscribers.addedAt).all();
       await audit(db, editor, "mail_export_list", now(), { rows: rows.length });
       const cell = (v: string | number | null) => {
-        const t = v === null ? "" : String(v);
+        const raw = v === null ? "" : String(v);
+        // A spreadsheet runs a cell that starts like a formula: a leading quote keeps it text.
+        const t = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
         return /[",\n\r]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
       };
       const iso = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
