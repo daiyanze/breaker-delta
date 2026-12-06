@@ -154,6 +154,30 @@ export const SettingsSchema = z.object({
   deskSignInPauseMinutes: z.number().int().min(1).max(1440).default(15),
   /** Desk password: how long a sign-in lasts before the editor signs in again (#74). */
   deskSessionHours: z.number().int().min(1).max(720).default(12),
+  /**
+   * Visit counters (#155, board 48). Each has a switch and an ID, and is off
+   * by default; it counts only when on with an ID. Umami and Plausible set no
+   * cookies; Google Analytics does, so the public site asks first. An empty
+   * ID is allowed (not filled in yet); anything else must look like the
+   * tool's own, so no markup reaches a page.
+   */
+  umamiEnabled: z.boolean().default(false),
+  /** Umami's website ID, a UUID (#155). */
+  umamiWebsiteId: z.union([z.literal(""), z.string().uuid()]).default(""),
+  plausibleEnabled: z.boolean().default(false),
+  /** The domain the site is registered under at Plausible (#155). */
+  plausibleDomain: z
+    .union([
+      z.literal(""),
+      z
+        .string()
+        .max(253)
+        .regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/),
+    ])
+    .default(""),
+  googleAnalyticsEnabled: z.boolean().default(false),
+  /** Google Analytics' measurement ID, `G-` and letters or digits (#155). */
+  googleAnalyticsId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]{4,20}$/)]).default(""),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 
