@@ -30,7 +30,7 @@ for summarize, read at the start of each run. A task has no model when its
 chain is empty or when it has no prompt to send: its step is skipped, no
 call is made, its echoes or waves wait for a later run, and the rest of the
 run (compute, the board, publish) goes on. The prompts are `PROMPTS` in
-`@bd/judge`: assign ships `assign-v1` (#43) and summarize `summarize-v1`
+`@bd/judge`: assign ships `assign-v1` (#43) and summarize `summarize-v2`
 (#44). Both chains are also empty by default, so no provider is called until
 the owner sets one. `fake` is the
 deterministic fake driver (#31) for both tasks, whatever the chains say; its

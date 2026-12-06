@@ -44,9 +44,9 @@ describe("pipeline config", () => {
     });
   });
 
-  test("hands the shipped prompts to the chains: assign-v1 and summarize-v1", () => {
+  test("hands the shipped prompts to the chains: assign-v1 and summarize-v2", () => {
     const { prompts } = pipelineConfig({});
-    expect(prompts?.versions).toEqual({ assign: "assign-v1", summarize: "summarize-v1" });
+    expect(prompts?.versions).toEqual({ assign: "assign-v1", summarize: "summarize-v2" });
     expect(prompts?.assign?.({ echoes: [], topics: [] })).toEqual(
       PROMPTS.assign?.messages({ echoes: [], topics: [] }),
     );
