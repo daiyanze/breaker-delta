@@ -8,6 +8,7 @@ import type { Languages } from "../src/core/languages.ts";
 import { siteAnalytics } from "../src/core/pages/analytics.tsx";
 import { siteFooter } from "../src/core/pages/footer.tsx";
 import { createSite } from "../src/core/site.ts";
+import { SETUP_DONE } from "./setup-done.ts";
 
 const LOCAL = "http://127.0.0.1:8788";
 const DEFAULTS = SettingsSchema.parse({});
@@ -29,6 +30,7 @@ function desk() {
     findTopics: async () => [],
     summaries: async () => [],
     scans: async () => [],
+    ...SETUP_DONE,
   } as unknown as DeskActions;
   const site = createSite(() => null, { desk: { vars: {}, actions } });
   const post = (fields: Record<string, string>) => {
