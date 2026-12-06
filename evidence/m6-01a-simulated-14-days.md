@@ -1,7 +1,7 @@
 # Evidence: m6-01a-simulated-14-days
 
-**pass** · 5 of 5 checks pass · head 566f80ef · plan faeaf45 · lock 4226239eb80f
-2026-12-06T02:37:19.466Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 5 of 5 checks pass · head 548af78e · plan faeaf45 · lock 4226239eb80f
+2026-12-06T02:49:34.102Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -84,7 +84,7 @@ FAIL: the simulation's entry point scripts/simulate.ts does not exist
 ```
 Now (0):
 ```
-PASS: topic t031a55ca8f80468ba1543649 decayed 181.0 -> 166.0 over three runs without new echoes; topic t532077f7a0ba44a7b6fb8e35 went flat in 20261124T0300; /changes shows all seven types (New wave: 2, Rising fast: 1, Summary updated: 1, Correction: 1, Withdrawn: 1, Verdict in: 2, Went flat: 2)
+PASS: topic t476a81d94ba044daaade17b8 decayed 101.7 -> 93.3 over three runs without new echoes; topic t476a81d94ba044daaade17b8 went flat in 20261124T0300; /changes shows all seven types (New wave: 2, Rising fast: 1, Summary updated: 1, Correction: 1, Withdrawn: 1, Verdict in: 2, Went flat: 2)
 ```
 
 ### 5-one-script-fast-no-files.mjs: pass
@@ -95,5 +95,5 @@ FAIL: the simulation's entry point scripts/simulate.ts does not exist
 ```
 Now (0):
 ```
-PASS: one script (bun scripts/simulate.ts) finished in 8.0 s with exit 0, left no file in the repository or its temporary folder, and made no outbound request
+PASS: one script (bun scripts/simulate.ts) finished in 6.7 s with exit 0, left no file in the repository or its temporary folder, and made no outbound request
 ```
