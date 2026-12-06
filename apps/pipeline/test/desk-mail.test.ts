@@ -417,6 +417,60 @@ describe("hold, send and delete (#156)", () => {
     expect(sent[0]?.text).toContain("Back by nine.");
   });
 
+  test("resume sending clears a pause and its bounces, for that address only, audited without it", async () => {
+    add("paused@example.org");
+    add("other@example.org");
+    priv.query("UPDATE subscribers SET bounces_in_a_row = 3, stopped_at = 1").run();
+    const state = () =>
+      priv
+        .query<{ email: string; stopped_at: number | null; bounces_in_a_row: number }, []>(
+          "SELECT email, stopped_at, bounces_in_a_row FROM subscribers ORDER BY email",
+        )
+        .all();
+    expect((await desk.mailView()).counts.paused).toBe(2);
+    expect((await desk.mailFind(editor, "paused@example.org"))?.stopped).toBe(true);
+
+    expect(await desk.mailResume(editor, "sub-paused@example.org")).toEqual({ kind: "resumed" });
+    expect(state()).toEqual([
+      { email: "other@example.org", stopped_at: 1, bounces_in_a_row: 3 },
+      { email: "paused@example.org", stopped_at: null, bounces_in_a_row: 0 },
+    ]);
+    expect((await desk.mailFind(editor, "paused@example.org"))?.stopped).toBe(false);
+    expect((await desk.mailView()).counts.paused).toBe(1);
+
+    // Not paused, or no such id: nothing changes, and the refusal is recorded too.
+    expect(await desk.mailResume(editor, "sub-paused@example.org")).toEqual({ kind: "not_paused" });
+    expect(await desk.mailResume(editor, "nobody")).toEqual({ kind: "missing" });
+    const rows = audit().filter((r) => r.action === "mail_resume");
+    expect(rows.map((r) => JSON.parse(r.detail))).toEqual([
+      { resumed: true },
+      { refused: "not_paused" },
+      { refused: "missing" },
+    ]);
+    for (const r of rows) {
+      expect(r.detail).not.toContain("@");
+      expect(r.detail).not.toContain("paused@");
+      expect(r.editor).toBe("this-machine");
+    }
+
+    // Resumed, the address gets the next email; the one still paused does not.
+    const ok = await desk.mailSend(editor, {
+      template: "notice",
+      to: "all",
+      subject: "Back",
+      versions: { en: { headline: "Back", message: "Words." } },
+    });
+    expect(ok.kind).toBe("ok");
+    await Promise.all(work);
+    expect(sent.map((m) => m.to)).toEqual(["paused@example.org"]);
+  });
+
+  test("resume sending without the private database is refused and recorded", async () => {
+    const off = make(false);
+    expect(await off.mailResume(editor, "sub-x")).toEqual({ kind: "missing" });
+    expect(audit().map((r) => r.action)).toEqual(["mail_resume"]);
+  });
+
   test("delete forgets the address and keeps the deliveries' counts", async () => {
     add("gone@example.org");
     priv

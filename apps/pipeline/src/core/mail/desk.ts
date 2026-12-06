@@ -818,6 +818,25 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       return { kind: row ? "deleted" : "missing" };
     },
 
+    async mailResume(editor, id) {
+      const p = priv();
+      if (p === null) return refuse(editor, "mail_resume", { kind: "missing" });
+      const at = now();
+      const row = await p
+        .select({ stoppedAt: subscribers.stoppedAt })
+        .from(subscribers)
+        .where(eq(subscribers.id, id))
+        .get();
+      if (row === undefined) return refuse(editor, "mail_resume", { kind: "missing" });
+      if (row.stoppedAt === null) return refuse(editor, "mail_resume", { kind: "not_paused" });
+      await p
+        .update(subscribers)
+        .set({ stoppedAt: null, bouncesInARow: 0 })
+        .where(and(eq(subscribers.id, id), isNotNull(subscribers.stoppedAt)));
+      await audit(db, editor, "mail_resume", at, { resumed: true });
+      return { kind: "resumed" };
+    },
+
     async mailExportList(editor) {
       const p = priv();
       const rows =
