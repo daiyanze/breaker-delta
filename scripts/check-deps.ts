@@ -177,6 +177,8 @@ export const RULES: Rule[] = [
   {
     dir: "apps/pipeline/src/core",
     allow: [/^@bd\/(contracts|core|db|judge|mail)$/, PORTS, DRIZZLE, /^bun:test$/],
+    // #81: the subscription flow alone names the private tables (#18).
+    allowUnder: [{ dir: "apps/pipeline/src/core/subscribe", allow: [/^@bd\/private-db$/] }],
     reach: ["apps/pipeline/src/sources"],
     why: "the pipeline core depends on ports only (ADR 0018)",
   },
@@ -204,7 +206,13 @@ export const RULES: Rule[] = [
     dir: "apps/pipeline/src/local",
     allow: [/^@bd\/(contracts|core|db)$/, DB_BUN, PORTS, CARD_WASM, /^bun:/, /^node:/],
     reach: ["apps/pipeline/src/core", "apps/pipeline/src/cards"],
-    data: ["packages/db/migrations/*.sql", "apps/pipeline/src/sources/fixtures/*", ...CARD_FILES],
+    data: [
+      "packages/db/migrations/*.sql",
+      // #81: the private database's own file, migrated by the local adapter.
+      "packages/private-db/migrations/*.sql",
+      "apps/pipeline/src/sources/fixtures/*",
+      ...CARD_FILES,
+    ],
     why: "the local adapter runs on Bun, never on Cloudflare APIs (ADR 0018)",
   },
   {

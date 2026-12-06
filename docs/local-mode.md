@@ -81,7 +81,12 @@ BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local
 | The downloaded file, Windows | `%LOCALAPPDATA%\breaker-delta` |
 
 `BD_DATA_DIR=/some/folder` puts it anywhere, for either. The folder holds
-`content.db` (the database) and the drawn share cards. It survives restarts:
+`content.db` (the database), `private.sqlite` (the private database: the
+mailing list, which only the pipeline opens; #81), `keys.env` (the keys,
+readable by you only: a provider key typed in first-run setup, and
+`SUBSCRIBE_SECRET`, which signs the confirm, preferences and unsubscribe
+links and is made on first start) and the drawn share cards. Deleting
+`SUBSCRIBE_SECRET` makes every link already sent stop working. It survives restarts:
 started again in the same hour, the log says
 `"started":false,"reason":"slot already ran"`. To start over, stop the app
 and delete the folder.
@@ -252,6 +257,7 @@ Read once, at start. All are optional.
 | `BD_BRIDGE_TIMEOUT_SECONDS` | 120 | A bridge call running longer is stopped |
 | `BD_BRIDGE_ENV` | unset | More variable names the agent may see, comma-separated |
 | Each provider's `apiKeyRef` | unset | Its key, for example `GROQ_API_KEY` |
+| `SUBSCRIBE_SECRET` | from `keys.env` | Signs the subscription links (#81); set, it is used in place of the one in `keys.env` |
 
 A value the launcher cannot use (`BD_SOURCES=web`, a bridge command that is
 not a JSON array) stops it with exit code 2 and a line saying why.

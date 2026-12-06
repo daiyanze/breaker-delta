@@ -45,12 +45,12 @@ jobs:
     timeout-minutes: 20
     steps:
       # Full history: the Quickstart's `git clone` clones this checkout.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       # The Quickstart's first step, done once here; its line is then skipped
       # as it says ("skip if Bun is installed").
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - name: Follow the Quickstart in README.md
         shell: bash
         run: bun scripts/quickstart.ts

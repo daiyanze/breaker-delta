@@ -11,7 +11,8 @@
  * language from the path and sends a visitor by their browser's language.
  */
 import type { ReadQueries } from "@bd/contracts";
-import type { ShareCards } from "@bd/ports";
+import type { ShareCards, Subscriptions } from "@bd/ports";
+import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
 import { type ApiOptions, createRateLimiter, isApiPath, overLimit, serveApi } from "./api.ts";
 import { BOARD_TAG, type PageCache } from "./cache.ts";
 import { isCardPath, serveCard } from "./cards.ts";
@@ -26,10 +27,16 @@ import {
   preferredLanguage,
   VARY,
 } from "./languages.ts";
-import { type FailedContext, failedPage, notFoundPage } from "./pages/failed.tsx";
+import {
+  type FailedContext,
+  failedPage,
+  notFoundPage,
+  tooManySearchesPage,
+} from "./pages/failed.tsx";
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { SEARCH_PATH } from "./pages/search.tsx";
 import { match, ROUTES, type RouteResult, respond } from "./routes.ts";
+import { isSubscriptionPath, serveSubscription } from "./subscribe.ts";
 
 export type { DeskVars } from "./desk/config.ts";
 export type { Connection, DeskOptions } from "./desk/serve.ts";
@@ -99,6 +106,12 @@ export interface SiteOptions {
    */
   desk?: DeskOptions;
   /**
+   * The pipeline's subscription flow (#81); none where there is no pipeline
+   * to ask: the form then answers that it could not save, and every link
+   * is not found.
+   */
+  subscriptions?: Subscriptions | null;
+  /**
    * The API's rate limiter (#68): an adapter that makes a site per request
    * passes one that outlives the site.
    */
@@ -125,7 +138,11 @@ export interface SiteOptions {
 function isNowhere(url: URL): boolean {
   const path = url.pathname;
   return (
-    !hasLanguage(path) && !isRootFile(path) && !isCardPath(path) && match(ROUTES, url) === null
+    !hasLanguage(path) &&
+    !isRootFile(path) &&
+    !isCardPath(path) &&
+    !isSubscriptionPath(path) &&
+    match(ROUTES, url) === null
   );
 }
 
@@ -141,7 +158,46 @@ export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "SAMEORIGIN",
+  "content-security-policy": contentSecurityPolicy(),
 };
+
+/**
+ * The Content-Security-Policy every answer carries (#411), defence in depth
+ * against an escaping mistake. Scripts and styles come from this origin;
+ * the one inline script, the theme script, runs by its hash
+ * (`THEME_SCRIPT_HASH`), and no inline event handler runs. The page's
+ * JSON-LD is a data block, which a CSP does not govern. The visit counters
+ * (#155, `pages/analytics.tsx`) are hosted elsewhere, so their hosts are
+ * listed; a counter that is off loads nothing from its host.
+ */
+function contentSecurityPolicy(): string {
+  // Umami Cloud's script sends to gateway.umami.is (older builds to
+  // api-gateway.umami.dev).
+  const umami = [
+    "https://cloud.umami.is",
+    "https://gateway.umami.is",
+    "https://api-gateway.umami.dev",
+  ];
+  const plausible = ["https://plausible.io"];
+  const google = [
+    "https://www.googletagmanager.com",
+    "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+  ];
+  return [
+    "default-src 'self'",
+    `script-src 'self' ${THEME_SCRIPT_HASH} ${[umami[0], ...plausible, google[0]].join(" ")}`,
+    "script-src-attr 'none'",
+    "style-src 'self'",
+    `img-src 'self' data: ${google.join(" ")}`,
+    "font-src 'self'",
+    `connect-src 'self' ${[...umami, ...plausible, ...google].join(" ")}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join("; ");
+}
 
 export function withBaseline(res: Response): Response {
   const headers = new Headers(res.headers);
@@ -162,6 +218,7 @@ export function createSite(queries: QueryLayer, options: SiteOptions = {}): Site
 
 function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
   const cards = options.cards ?? null;
+  const subscriptions = options.subscriptions ?? null;
   const fixtures = options.fixtures ?? false;
   const passes = options.passes ?? (() => false);
   const desk = options.desk ?? { vars: {}, actions: null };
@@ -210,15 +267,49 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       const target = new URL(url);
       target.pathname = at.path;
       const failed: FailedContext = { url, lang: at.lang, meta };
+      // The subscription routes (#81): never cached, never sent to another language.
+      if (isSubscriptionPath(at.path)) {
+        try {
+          return await serveSubscription({
+            ctx: {
+              request,
+              url,
+              params: {},
+              lang: at.lang,
+              queries: q,
+              cards: cards !== null,
+              fixtures,
+            },
+            path: at.path,
+            subscriptions,
+            connection,
+            missing: () => missing(failed, q),
+          });
+        } catch (error) {
+          if (passes(error)) throw error;
+          // The error's kind only: a message could hold an address.
+          console.error(`${at.path} did not load`, error instanceof Error ? error.name : "error");
+          return respond(failedPage(failed));
+        }
+      }
       const found = match(ROUTES, target);
       if (found === null) return missing(failed, q);
-      // Search reads the database on every request (#410).
-      if (target.pathname === SEARCH_PATH) {
-        const over = await overLimit(request, "search", meta.apiRateLimit, api);
-        if (over !== null) return over;
-      }
       // Only a page without a prefix depends on the browser's language.
       const varies = !at.prefixed && meta.languages.length > 1;
+      // Search reads the database on every request (#410). Past its limit a
+      // reader gets a page in their language, not the API's JSON (#419).
+      if (target.pathname === SEARCH_PATH) {
+        const over = await overLimit(request, "search", meta.apiRateLimit, api);
+        if (over !== null) {
+          const lang =
+            varies && isArrival(request)
+              ? preferredLanguage(request.headers.get("accept-language"), meta)
+              : at.lang;
+          // `overLimit` always sets Retry-After.
+          const wait = over.headers.get("retry-after") ?? "";
+          return respond(tooManySearchesPage({ ...failed, lang }, wait));
+        }
+      }
       if (varies && isArrival(request)) {
         const wanted = preferredLanguage(request.headers.get("accept-language"), meta);
         if (wanted !== at.lang) return redirect(pathIn(at.path, wanted, meta) + url.search, true);

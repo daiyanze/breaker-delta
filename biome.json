@@ -7,6 +7,7 @@
       "!design",
       "!packages/fixtures/sets",
       "!acceptance/m2-11-model-selection",
+      "!acceptance/m6-02-security",
       "!acceptance/m6-07-launch-plan"
     ]
   },

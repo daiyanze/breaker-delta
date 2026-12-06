@@ -11,6 +11,11 @@
  *   address again (`EmptyState`), board 20's "The page did not load" row.
  *   Status 503, never cached.
  *
+ * - Too many searches (#419): a reader past `/search`'s rate limit (#410).
+ *   Status 429 with `Retry-After`, in the reader's language: the masthead,
+ *   one paragraph saying how long to wait, and a retry of the same search
+ *   (`EmptyState`). Never cached.
+ *
  * A section whose own read fails while the page's does not is replaced in
  * its place on that page (`sectionFailed`); the rest renders.
  *
@@ -136,6 +141,23 @@ export function failedPage(ctx: FailedContext): RouteResult {
     document: page(ctx, t("failed.page"), content, undefined),
     status: 503,
     headers: { "cache-control": "no-store" },
+  };
+}
+
+/** Past `/search`'s rate limit: how long to wait, and search again after. */
+export function tooManySearchesPage(ctx: FailedContext, retryAfter: string): RouteResult {
+  const t = translator(ctx.lang);
+  const content = (
+    <EmptyState
+      title={t("busy.title")}
+      text={retryAfter === "1" ? t("busy.text.one") : t("busy.text.other", { seconds: retryAfter })}
+      action={{ href: retryHref(ctx.url), label: t("failed.retry") }}
+    />
+  );
+  return {
+    document: page(ctx, t("busy.page"), content, undefined),
+    status: 429,
+    headers: { "cache-control": "no-store", "retry-after": retryAfter },
   };
 }
 

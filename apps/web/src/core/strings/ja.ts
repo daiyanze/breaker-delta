@@ -19,6 +19,12 @@ export const ja: Table = {
   "failed.text":
     "接続を確認してください。自分のインスタンスを動かしている場合は、まだ動いているか確認してください。",
   "failed.retry": "もう一度",
+  "busy.page": "検索が多すぎます",
+  "busy.title": "短い間に検索が多すぎました。",
+  "busy.text.one":
+    "サイトを誰にとっても速く保つため、検索の回数には上限があります。1秒待ってから、もう一度検索してください。",
+  "busy.text.other":
+    "サイトを誰にとっても速く保つため、検索の回数には上限があります。{seconds}秒待ってから、もう一度検索してください。",
   "failed.newsstand.title": "過去の版を読み込めませんでした。",
   "failed.newsstand.text":
     "過去の版の一覧を読めませんでした。下の波はこの版のもので、欠けていません。ページを読み込み直すと一覧が出ます。",
@@ -534,6 +540,15 @@ export const ja: Table = {
   "footer.submit": "購読する",
   "footer.sending": "送信中…",
   "footer.invalid": "メールアドレスが最後までありません。@ のあとを確かめてください。",
+  "footer.sent.title": "受信箱を確かめてください。",
+  "footer.sent.text":
+    "{address} にリンクを送りました。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+  "footer.again": "別のアドレスを使う",
+  "footer.failed":
+    "アドレスを保存できませんでした。入力欄にはそのまま残っています。しばらくしてからもう一度お試しください。",
+  "footer.retry": "もう一度試す",
+  "footer.privacy.link": "アドレスの扱いについて",
+  "footer.trap": "この欄は空のままにしてください",
   "footer.nav": "フッター",
   "footer.scoring": "波の高さの決め方",
   "footer.scoring.short": "高さの決め方",
@@ -676,6 +691,15 @@ export const ja: Table = {
   "confirm.sent.note":
     "届かないときは、迷惑メールのフォルダを確かめるか、どのページの下にもあるフォームからやり直してください。",
   "confirm.sent.art": "カモメの Breaker、手紙をくわえて",
+  "unsub.title": "購読を解除しました。",
+  "unsub.heading": "カモメの Breaker は配達をやめました。",
+  "unsub.lead": "{address} には、今からどの版も届きません。確認の操作は要りません。",
+  "unsub.note.daily":
+    "一日一通が多すぎたのなら、週刊版が月曜日に、いちばん高い七つの波を届けます。",
+  "unsub.note.weekly": "気が変わったら、取り消せば週刊版は月曜日に届き続けます。",
+  "unsub.weekly": "代わりに週刊版を受け取る",
+  "unsub.undo.daily": "取り消して日刊版を続ける",
+  "unsub.undo.weekly": "取り消して週刊版を続ける",
   "prefs.title": "購読の設定。",
   "prefs.changed.daily": "毎日の朝刊に切り替えました。",
   "prefs.changed.weekly": "週刊に切り替えました。",

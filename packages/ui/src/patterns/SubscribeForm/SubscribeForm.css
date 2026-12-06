@@ -11,7 +11,9 @@
  * line under it (`--subscribe-*`, `SUBSCRIBE` in `src/tokens/supplement.ts`).
  * While sending, the field is read-only and the button greyed out. The
  * `sent` answer is the label, the gull and the message, then a secondary
- * button. The markup is `SubscribeForm.tsx` and `SubscribeForm.island.tsx`.
+ * button. Under the field, a text link to the privacy policy; the bot
+ * check's trap field is clipped away like a label read out but not shown
+ * (#81). The markup is `SubscribeForm.tsx` and `SubscribeForm.island.tsx`.
  */
 @layer patterns {
   .SubscribeForm {
@@ -19,6 +21,7 @@
   }
 
   .SubscribeForm-form {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-3);
@@ -74,6 +77,25 @@
       background: transparent;
       color: var(--ink-2);
       cursor: default;
+    }
+  }
+
+  /* The bot check's trap (#81): in the form, never seen or reached. */
+  .SubscribeForm-trap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The privacy policy link (#81): a text link on its own row under the field. */
+  .SubscribeForm-privacy {
+    flex-basis: 100%;
+    color: var(--ink-2);
+
+    &:hover {
+      color: var(--blue);
     }
   }
 

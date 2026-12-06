@@ -14,3 +14,11 @@ export const THEME_KEY = "bd-theme";
  */
 export const THEME_SCRIPT =
   'try{var t=localStorage.getItem("bd-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}';
+
+/**
+ * `THEME_SCRIPT`'s SHA-256 as a CSP source (#411): the page's policy lets
+ * this one inline script run by its hash, so no `'unsafe-inline'`.
+ * Written out, since the Workers runtime has no synchronous digest;
+ * `Document.test.tsx` checks it matches the script.
+ */
+export const THEME_SCRIPT_HASH = "'sha256-yJveaXexJTFJCSZu074FL7bz3k8CIXcaO/OHbyVj7v0='";

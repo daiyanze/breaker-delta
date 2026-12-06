@@ -139,6 +139,10 @@ describe("/api/v1 rate limit", () => {
     const limited = await site.get("/search?q=chip");
     expect(limited.status).toBe(429);
     expect(limited.headers.get("retry-after")).toBe("60");
+    // A page in the reader's language, not the API's JSON (#419).
+    expect(limited.headers.get("content-type")).toContain("text/html");
+    expect(limited.headers.get("cache-control")).toBe("no-store");
+    expect(await limited.text()).toContain('lang="en"');
     expect((await site.get("/api/v1/changes")).status).toBe(200);
   });
 

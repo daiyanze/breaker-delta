@@ -13,6 +13,7 @@
  * | SiteCache | the local site, in process | RPC over a service binding |
  * | ShareCards | the local pipeline, in process | RPC over a service binding |
  * | DeskActions | the local pipeline, in process | RPC over a service binding |
+ * | Subscriptions | the local pipeline, in process | not wired yet (no private database) |
  *
  * Running a slot is not a port either: the core's step runner does it the
  * same way on every runtime.
@@ -570,3 +571,128 @@ export type SourceGroupResult =
   | { kind: "ok"; enabled: boolean; minIntervalMinutes: number }
   | { kind: "unknown" }
   | { kind: "invalid" };
+
+/**
+ * A post of the footer's subscribe form, as the site read it (#81). The
+ * site passes what it was sent and never sees what the pipeline stores.
+ */
+export interface SubscribeRequest {
+  /** The `email` field as typed; the pipeline trims it and lowers its case. */
+  email: string;
+  /** The page's language: the emails' language until the reader changes it. */
+  lang: string;
+  /**
+   * Who the post counts against for the rate limit: the socket's address
+   * locally, `CF-Connecting-IP` on Cloudflare. Counted in memory, never stored.
+   */
+  client: string;
+  /** The form's hidden trap field: a person leaves it empty (bot check). */
+  trap: string;
+  /**
+   * When the page with the form was rendered (epoch ms), as the form sent
+   * it back: unsigned, so the time check stops only naive bots. Null when
+   * the field was missing or not a number.
+   */
+  since: number | null;
+}
+
+/**
+ * - sent: the answer to every valid address, new, pending or confirmed
+ *   alike, so the form never tells whether an address is on the list. Also
+ *   the answer to a post the bot check caught, which stores nothing.
+ * - invalid: not an email address; nothing stored.
+ * - refused: over the rate limit (`subscribeLimitPerHour`); nothing stored.
+ */
+export type SubscribeResult = { kind: "sent" } | { kind: "invalid" } | { kind: "refused" };
+
+/**
+ * A subscriber as the page that answers their own link shows them: the
+ * address the editions go to, what they get, and `token`, the subscriber's
+ * token the page's forms post back. Only a token the pipeline issued leads
+ * to one; no method lists or finds subscribers.
+ */
+export interface SubscriberView {
+  address: string;
+  edition: "daily" | "weekly";
+  /** The emails' language. */
+  language: string;
+  /** When the next edition they get arrives, in the site's time zone. */
+  next: "today" | "tomorrow" | "monday";
+  /** The mail send time, "08:00". */
+  time: string;
+  token: string;
+}
+
+/**
+ * What the confirm link (`/confirm?token=`) leads to.
+ * - confirmed: the address is confirmed (now, or already, by a link under
+ *   48 hours); `first` is when the first morning edition arrives.
+ * - already: a genuine link older than 48 hours for an address confirmed
+ *   already. The page says so, but carries no subscriber token: an old
+ *   confirm link is not a way into the preferences.
+ * - expired: a genuine link older than 48 hours for an address still
+ *   pending; `token` is what the "send a new link" button posts back.
+ * - invalid: not a link the pipeline made, or for no pending or confirmed
+ *   address. Nothing changed.
+ */
+export type ConfirmResult =
+  | {
+      kind: "confirmed";
+      subscriber: SubscriberView;
+      first: { day: "today" | "tomorrow"; time: string };
+    }
+  | { kind: "already"; address: string; first: { day: "today" | "tomorrow"; time: string } }
+  | { kind: "expired"; token: string; address: string }
+  | { kind: "invalid" };
+
+/**
+ * What a change made with the subscriber's token leads to: the preferences
+ * page (`prefs`), the unsubscribed page (`unsubscribed`), or nothing changed
+ * (`invalid`: a token the pipeline did not issue, or a change it refuses).
+ */
+export type SubscriptionResult =
+  | { kind: "prefs"; subscriber: SubscriberView }
+  | { kind: "unsubscribed"; subscriber: SubscriberView }
+  | { kind: "invalid" };
+
+/** The preferences form: an edition, or `none` to unsubscribe, and the emails' language. */
+export interface SubscriptionChoice {
+  edition: string;
+  language: string;
+}
+
+/**
+ * The subscription flow, as the site sees it (#81; ADR 0010, the
+ * subscription group): the site serves the form and the pages, and every
+ * write happens in the pipeline, which alone opens the private database.
+ * Every method but `subscribe` takes a token the pipeline issued: a confirm
+ * link's (48 hours), or the subscriber's own, which never expires and is
+ * never accepted in place of the other. A method may return the reader's
+ * own address for the page that answers their link; none lists or looks up
+ * addresses.
+ */
+export interface Subscriptions {
+  /** A post of the subscribe form: rate limit, bot check, then a pending row for a new address. */
+  subscribe(request: SubscribeRequest): Promise<SubscribeResult>;
+  /** Opens a confirm link: a pending address becomes confirmed; opening it again changes nothing. */
+  confirm(token: string): Promise<ConfirmResult>;
+  /**
+   * The expired page's "send a new link" button, with that page's token.
+   * `sent` names where the new link goes. (#82 sends the email.)
+   */
+  confirmAgain(token: string): Promise<{ kind: "sent"; address: string } | { kind: "invalid" }>;
+  /**
+   * "Switch to weekly". `link`: an email's link, a GET a link scanner may
+   * make too, so it only switches a subscription that is on now; an
+   * unsubscribed one is left as it is (`unsubscribed`). `button`: a POST of
+   * the confirmed or the unsubscribed page's button, which may also
+   * subscribe again.
+   */
+  weekly(token: string, from: "link" | "button"): Promise<SubscriptionResult>;
+  /** The preferences form; edition `none` unsubscribes. */
+  save(token: string, choice: SubscriptionChoice): Promise<SubscriptionResult>;
+  /** The notice's undo: back to the other edition, or subscribed again after unsubscribing. */
+  undo(token: string): Promise<SubscriptionResult>;
+  /** The unsubscribe link: unsubscribed at once, no second step; again, harmless. */
+  unsubscribe(token: string): Promise<SubscriptionResult>;
+}

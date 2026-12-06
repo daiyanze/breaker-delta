@@ -45,14 +45,21 @@ import { handle, type SiteVars } from "../select.ts";
 // wave's short title, which the summary model writes. #71 changed it on
 // purpose: every page's head has a description, the share tags (og:title,
 // og:description, og:type, og:url, og:site_name, twitter:card) and its
-// schema.org JSON-LD. Update with `bun test --update-snapshots`
+// schema.org JSON-LD. #81 changed it on purpose: the subscribe form has the
+// privacy link and the bot check's fields; the `since` field is the time
+// the page was rendered, so `render` writes it as `<since>`. Update with
+// `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.
 
 async function render(path: string, vars: SiteVars): Promise<string> {
   const res = await handle(new Request(`http://site${path}`), vars);
   const location = res.headers.get("location");
   const to = location === null ? "" : ` -> ${location}`;
-  return `${res.status} ${res.headers.get("content-type")}${to}\n${await res.text()}`;
+  // The bot check's `since` (#81) is the clock's: the field and the island's props.
+  const text = (await res.text())
+    .replace(/(name="since" value=")\d+"/g, '$1<since>"')
+    .replace(/(&quot;since&quot;:&quot;)\d+&quot;/g, "$1<since>&quot;");
+  return `${res.status} ${res.headers.get("content-type")}${to}\n${text}`;
 }
 
 describe("rendered output", () => {

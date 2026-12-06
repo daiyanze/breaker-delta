@@ -170,3 +170,22 @@ use the token is in `docs/development.md`, "Cloudflare credential".
   deleted.
 - Access on the production Workers' `workers.dev` URLs is unchanged; the
   previous amendment's other points stand.
+
+## Amendment (2026-12-06): `model_calls` is readable (#55)
+
+The owner chose option (a) on #55. These `model_calls` columns join the
+readable list under "Allowed": `slot`, `task`, `provider`, `model`,
+`prompt_version`, `outcome`, `fallback`, `prompt_tokens`,
+`completion_tokens`, `total_tokens`, `at`. That is every column of the
+table but `id`, which carries nothing to read.
+
+- They hold no fetched text: names from settings, a prompt version, an
+  outcome from a fixed list, token counts from the provider's `usage`, and
+  times. The rows say how much each provider was asked and how it
+  answered, never what it was asked or what it said.
+- They are read for the usage measurement of #55: calls, tokens and
+  outcomes per provider, model and task, per day and per slot, and how
+  often a chain fell back. The agent runs aggregate `SELECT`s over them;
+  the result goes in `docs/spikes/m2-usage.md`.
+- `run_steps.output` and `run_steps.error` stay unreadable, and so does
+  every other table's content.
