@@ -6,9 +6,8 @@
  * - `queueEdition` writes one `sends` row per edition and day, and one
  *   `deliveries` row per reader on that edition's list then, all in one
  *   statement. Later calls that day add nobody: a reader who joins the
- *   list later gets the next edition, not a late copy. (A send whose list
- *   was empty when it was queued takes the readers of the next call.) `sends_edition` (kind, edition key) is
- *   unique and `deliveries` is keyed by (send, subscriber), so the same
+ *   list later gets the next edition, not a late copy. `sends_edition`
+ *   (kind, edition key) is unique and `deliveries` is keyed by (send, subscriber), so the same
  *   edition never reaches a person twice, however often a run repeats.
  * - `drain` sends what is due in batches of `mailBatchSize`, one transport
  *   (one SMTP connection) per batch. A message refused for now is left
