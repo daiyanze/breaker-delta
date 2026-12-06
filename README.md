@@ -29,9 +29,10 @@ powershell -c "irm bun.sh/install.ps1 | iex"    # skip if Bun is installed
 
 Open http://127.0.0.1:8788. Ctrl+C stops it.
 
-Today the site shows a placeholder page while the pipeline runs and stores
-what it finds; start with `READ_SOURCE=fixtures bun run local` to see the
-whole site on sample data. Where the data lives, how to add a model, the
+The site reads what the pipeline stores: the front page fills in as runs
+find waves (an empty front page before the first run ends is expected).
+Start with `READ_SOURCE=fixtures bun run local` to see the whole site on
+sample data instead. Where the data lives, how to add a model, the
 settings, the download that needs no clone, and what to do when something
 is wrong: [docs/local-mode.md](docs/local-mode.md).
 

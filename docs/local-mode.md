@@ -38,10 +38,10 @@ how to change it.
 
 ### What the site shows today
 
-Out of the box the site shows a placeholder page ("2.0 scaffold. The site
-arrives in milestone M3."). That is expected: the site does not read the
-pipeline's database yet (the database query layer, #57). The pipeline still
-runs and stores what it finds.
+The site reads the same database the pipeline writes (`content.db` in the
+data folder). Before the first run ends the front page says no run has
+finished yet; after it, it shows what the run found: waves, topics, changes
+and echoes.
 
 To see the whole site (front page, topics, changes, echoes, track record,
 sources, in English, Chinese and Japanese), start it on the built-in sample
@@ -268,8 +268,9 @@ A slot runs once: in a slot that already ran, the answer is
 
 ## When something is wrong
 
-- **The site shows "2.0 scaffold".** Expected; see "What the site shows
-  today".
+- **The front page is empty.** No run has finished yet, or the last one
+  found no wave; see "What the site shows today". The pipeline's
+  `/health` gives the last run.
 - **`Failed to start server. Is port 8788 in use?`** Another copy is
   still running, or something else holds 8787 or 8788. Stop it, or start
   with other ports:
