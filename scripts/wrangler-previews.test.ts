@@ -41,7 +41,7 @@ describe("previews bind preview resources only (#11)", () => {
     expect(previewDb.main).toBeUndefined();
   });
 
-  test("bd-web binds DB to the database bd-pipeline binds, and its previews bind nothing (#327)", () => {
+  test("bd-web binds DB to the database bd-pipeline binds, and its previews to the preview database (#327, #248)", () => {
     const [db] = (web as { d1_databases?: D1[] }).d1_databases ?? [];
     expect(web.d1_databases).toHaveLength(1);
     expect(db).toMatchObject({
@@ -49,7 +49,17 @@ describe("previews bind preview resources only (#11)", () => {
       database_name: pipeline.d1_databases[0].database_name,
       database_id: pipeline.d1_databases[0].database_id,
     });
-    expect(web.previews).toEqual({} as Wrangler["previews"]);
+    // Previews read the preview content database the preview workflow seeds,
+    // the one bd-pipeline's previews bind, and nothing else (#248).
+    expect(web.previews).toEqual({
+      d1_databases: [
+        {
+          binding: "DB",
+          database_name: previewDb.d1_databases[0].database_name,
+          database_id: previewDb.d1_databases[0].database_id,
+        },
+      ],
+    } as Wrangler["previews"]);
   });
 
   // L7: a violation in each place the rule covers is reported.

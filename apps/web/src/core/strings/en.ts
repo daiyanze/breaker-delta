@@ -394,6 +394,7 @@ export const en = {
   "group.echoes.note": "Original headlines, newest first.",
   "group.echoes.seeks": "Seeks a second source",
   "group.echoes.part": "Part of {wave}, {height}",
+  "group.echoes.wave": "Part of a wave, {height}",
   "group.echoes.empty": "Nothing from it today yet.",
   "group.waves.name": "Waves it took part in",
   "group.waves.note": "This week, with where it came in among each wave's sources.",

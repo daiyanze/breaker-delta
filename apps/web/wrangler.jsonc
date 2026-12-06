@@ -42,9 +42,18 @@
 
   // Per-PR previews (#11). Bindings are not inherited from the top level; any
   // binding added here must name a preview resource
-  // (scripts/wrangler-previews.test.ts). Empty until #248 binds the preview
-  // database: a preview serves the placeholder.
-  "previews": {}
+  // (scripts/wrangler-previews.test.ts). A preview reads the preview content
+  // database, which the preview workflow seeds (#248); `readOnly` refuses
+  // writes, as on the top level.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "bd-content-preview",
+        "database_id": "93f7fee4-8087-4b5b-b4d8-4d4c9387af4a"
+      }
+    ]
+  }
 
   // The web Worker never binds the private database. bd-pipeline binds this
   // Worker's SiteCacheEntrypoint (src/cloudflare/worker.ts) for cache purges.

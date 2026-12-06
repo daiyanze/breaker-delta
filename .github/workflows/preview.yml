@@ -8,10 +8,11 @@ name: preview
 # - Timer: Previews never get cron triggers; the pipeline's cron runs only on
 #   the production deployment. No secrets are uploaded, so /__probe and
 #   /__tick do not exist in a preview.
-# - Access: preview URLs are behind Cloudflare Access, turned on by the owner
-#   in the dashboard for workers.dev and Preview URLs of both Workers
-#   (docs/development.md, "Previews"). The `access` step fails the job if an
-#   unauthenticated request gets through.
+# - Open: preview URLs are public, with no Cloudflare Access (owner's
+#   decision, 2026-12-06; ADR 0019 amendment). A preview has nothing to
+#   protect: no secrets (so no /__probe or /__tick), the desk's writes go
+#   over a service binding, never a route, and the preview database holds
+#   only the seeded fixture data.
 # - Credentials: the `preview` environment holds a token separate from the
 #   deploy job's and the local agent's (ADR 0019). Only same-repository PRs
 #   opened by the owner run this job; forks never get the secrets (ADR 0007).
@@ -54,11 +55,14 @@ jobs:
         working-directory: apps/pipeline
         run: bun x --bun wrangler d1 migrations apply bd-content-preview --remote -c wrangler.preview-db.jsonc
       # Seed data (#41): fixture sources and the fake model, no fetched content.
-      # It inserts only while the database has no run, so it loads once.
+      # It inserts only while the database has no run. Its runs end in the last
+      # hour, and when the newest run is more than 3 days old the seed first
+      # empties the content (settings kept), so the preview's edition stays
+      # inside `editionDays` (#248).
       - name: Seed the preview database
         working-directory: apps/pipeline
         run: |
-          bun ../../scripts/seed-preview.ts ../../seed.sql
+          bun ../../scripts/seed-preview.ts --replace-older-than-days 3 ../../seed.sql
           bun x --bun wrangler d1 execute bd-content-preview --remote -c wrangler.preview-db.jsonc --file ../../seed.sql --yes
       # --ignore-base-config: no bindings from the dashboard's Preview base config.
       - name: Preview pipeline
@@ -76,22 +80,6 @@ jobs:
             if [ -z "$url" ]; then echo "no preview URL for $app"; exit 1; fi
             echo "$app=$url" >> "$GITHUB_OUTPUT"
           done
-      # Unauthenticated access must be blocked: Access answers with a redirect
-      # to its login page (302), 401 or 403. Anything else, a 200 or an error
-      # page, fails: it does not show Access is on.
-      - name: Access blocks unauthenticated requests
-        env:
-          PIPELINE: ${{ steps.urls.outputs.pipeline }}
-          WEB: ${{ steps.urls.outputs.web }}
-        run: |
-          for url in "$PIPELINE/health" "$WEB/health"; do
-            code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
-            echo "$url -> $code"
-            case "$code" in
-              302 | 401 | 403) ;;
-              *) echo "expected Cloudflare Access (302, 401 or 403)"; exit 1 ;;
-            esac
-          done
       - name: Comment the URLs on the PR
         env:
           GH_TOKEN: ${{ github.token }}
@@ -100,7 +88,7 @@ jobs:
           PIPELINE: ${{ steps.urls.outputs.pipeline }}
           WEB: ${{ steps.urls.outputs.web }}
         run: |
-          printf '%s\n' "<!-- bd-preview -->" "Preview for ${SHA::7} (Cloudflare Access sign-in required):" "" \
+          printf '%s\n' "<!-- bd-preview -->" "Preview for ${SHA::7}:" "" \
             "- web: $WEB" "- pipeline: $PIPELINE" "" \
             "Bound to bd-content-preview and bd-blobs-preview. No cron." > comment.md
           # Update this job's own comment (found by its marker), not just the
@@ -127,14 +115,9 @@ jobs:
         if: steps.browser.outputs.cache-hit != 'true'
         working-directory: apps/web
         run: bun x --bun playwright-core install chromium-headless-shell
-      # Access lets the smoke test through with a service token: an Access
-      # policy of action Service Auth on both Workers' Preview URLs, its token
-      # in the `preview` environment (docs/development.md, "Previews").
       - name: Smoke tests on the web preview
         env:
           WEB: ${{ steps.urls.outputs.web }}
-          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
-          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: bun apps/web/scripts/preview-smoke.ts "$WEB"
 
   # A closed PR's previews are deleted. The preview database is shared and kept.
