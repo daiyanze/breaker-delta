@@ -192,7 +192,8 @@ Set them with `bun x --bun wrangler secret put <name>` like the others.
 - **Email.** The subscription flow and sending (#81, #82, #83) are not
   built. The private database `bd-private` they will use is not bound by
   either Worker, so this guide does not create it.
-- **The export** (#85) and **alerts** (#84).
+- **Alerts by mail** (#84): they show in `/__report`; mail waits for
+  `bd-private` and a sending domain (#82).
 
 When those land, this guide gains their steps.
 
@@ -206,6 +207,31 @@ Account Settings Read on your account) and `CLOUDFLARE_ACCOUNT_ID`, and add
 yourself as a required reviewer so nothing deploys before you approve it.
 The job applies pending migrations, which cannot be undone: read them in
 the merged diff before you approve.
+
+## Public data export
+
+`.github/workflows/export.yml` (#85) exports `bd-content` once a day
+(03:41 UTC, or by hand from the Actions tab) by the allow-list in
+`scripts/data-export.ts` and pushes it to a git repository you name. It
+does nothing until you set it up:
+
+1. Create the data repository on GitHub (public, empty).
+2. Make an SSH key with no passphrase
+   (`ssh-keygen -t ed25519 -N "" -f export-key`) and add `export-key.pub`
+   to that repository as a deploy key **with write access**. Use it for
+   nothing else.
+3. Create a GitHub environment named `data-export` in this repository
+   (Deployment branches: `develop` only). Give it the secrets
+   `BD_EXPORT_DEPLOY_KEY` (the private key's text), `CLOUDFLARE_API_TOKEN`
+   (a token with **D1 Read** only) and `CLOUDFLARE_ACCOUNT_ID`. It needs
+   no required reviewer: it writes nothing to Cloudflare.
+4. Add the repository variable `BD_EXPORT_REPO`, the data repository's
+   SSH remote (`git@github.com:<owner>/<data-repo>.git`). The job is
+   skipped while it is empty.
+
+Each run writes `manifest.json` and `tables/*.jsonl` on `main` and pushes
+only when something changed. `bd-private` is never read. To rebuild a
+content database from it, see `docs/local-mode.md`, "Public data export".
 
 ## Updating
 
