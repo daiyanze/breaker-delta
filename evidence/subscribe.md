@@ -1,7 +1,7 @@
 # Evidence: subscribe
 
-**pass** · 9 of 9 checks pass · head 6f3d10d3 · plan 778c9e1 · lock 767ef51ab031
-2026-12-06T09:36:23.591Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 9 of 9 checks pass · head 52f62420 · plan 778c9e1 · lock 767ef51ab031
+2026-12-06T09:53:03.264Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
