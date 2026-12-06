@@ -231,6 +231,7 @@
    * finger can hit it.
    */
   .Footer-bar-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     align-self: flex-start;
@@ -241,6 +242,13 @@
     @media (min-width: 960px) {
       align-self: auto;
     }
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `--hit-inset` in `base.css`). */
+  .Footer-bar-link::after {
+    content: "";
+    position: absolute;
+    inset: var(--hit-inset);
   }
 
   @keyframes Footer-drift {

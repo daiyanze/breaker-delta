@@ -103,6 +103,30 @@
   }
 
   /*
+   * A pointer's target is at least `control-min-height` each way (#141,
+   * WCAG 2.5.5; links inside running text are exempt). A link drawn smaller
+   * than that keeps its look and takes a larger hit area: the link is
+   * `position: relative` and its `::after` (`content: ""`, absolute) is
+   * inset by `--hit-inset`. The inset is negative by half of what the link
+   * lacks on each axis (a percentage of `top` and `bottom` is the link's
+   * height, of `left` and `right` its width), and zero where it lacks
+   * nothing.
+   */
+  :root {
+    --hit-inset: min(0%, (100% - var(--control-min-height)) / 2);
+  }
+
+  /*
+   * A form control without a component of its own (the desk's settings
+   * history and verdicts pages, #75) is as tall as a control. A checkbox
+   * or a radio takes its click from its label.
+   */
+  input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+  select {
+    min-height: var(--control-min-height);
+  }
+
+  /*
    * The skip link (#377): the first stop for Tab on every page, off the
    * screen and transparent until it has focus, so nothing reads it as text
    * on the page (#152's sign-in page is one sentence). Focused, it floats at the top left as a small

@@ -54,6 +54,10 @@ height, and a strip of four cells, two lines each. Server-rendered; the
   that the Japanese label fits half of a 320px phone on one line.
 - Gaps on the boards that no token has (10, 14, 18, 20, 28, 56) are the
   nearest spacing token.
+- The pointer's target (#141): the breadcrumb's home link (a short Chinese
+  or Japanese word is narrower than a control) keeps its look and takes a
+  hit area at least `control-min-height` each way, an `::after` inset by
+  `--hit-inset` (`src/styles/base.css`).
 
 ## Props
 

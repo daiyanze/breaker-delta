@@ -40,6 +40,10 @@ Not an island.
   18); the padding is 24px and 16px (`space-5`, `space-4`; the boards have
   20 and 14); the gap is 12px and 8px (`space-3`, `space-2`; the boards
   have 10).
+- The pointer's target (#141): the title link, a block so the area follows
+  the title however it wraps keeps its look and takes a hit area at least
+  `control-min-height` each way, an `::after` inset by `--hit-inset`
+  (`src/styles/base.css`).
 
 ## Props
 

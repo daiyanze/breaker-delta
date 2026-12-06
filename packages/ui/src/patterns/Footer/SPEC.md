@@ -39,6 +39,10 @@ lands. Not an island: the motion is CSS only.
   colour but the beam); the right beam is drawn on to x 1520, so its end
   never shows inside the view while it sweeps; board spacings with no token
   (40px, 10px, 6px, 22px) take the nearest `space-*`.
+- The pointer's target (#141): a link in the bar (a short Chinese or
+  Japanese word is narrower than a control) keeps its look and takes a hit
+  area at least `control-min-height` each way, an `::after` inset by
+  `--hit-inset` (`src/styles/base.css`).
 
 ## Props
 

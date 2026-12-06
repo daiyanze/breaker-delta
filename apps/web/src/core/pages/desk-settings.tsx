@@ -265,7 +265,9 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): VNod
           )}
         </Band>
         <p>
-          <a href="/admin">{t("desk.name")}</a>
+          <Button href="/admin" variant="secondary">
+            {t("desk.name")}
+          </Button>
         </p>
       </main>
     </Document>

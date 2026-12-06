@@ -70,6 +70,11 @@ under no rule and fails `check-deps`.
 - The focus ring (`styles/base.css`, #112): one `:focus-visible` outline
   for every control, `--focus-width` of `blue`, `--focus-offset` clear of
   its edge. A component does not style its own.
+- The pointer's target (`styles/base.css`, #141): at least
+  `control-min-height` each way. A link drawn smaller keeps its look and
+  takes a hit area: `position: relative` and an `::after` inset by
+  `--hit-inset`. A form control with no component of its own (the desk's
+  plain pages) is at least `control-min-height` tall.
 - `states(Component, { name: props })` lists a component's states for the
   catalog; the props are checked against the component's.
 - `BackIssues` (`patterns/BackIssues`, boards 01 and 02, #117): the Earlier

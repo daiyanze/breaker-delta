@@ -44,6 +44,9 @@ posted by the browser as the form would be without scripts.
   sending field is read-only, not `disabled`: a disabled field is left out
   of the post. The heading line is `headline-3` as in the footer (#111);
   the board's sheet draws it at the same 30px.
+- The pointer's target (#141): the privacy link keeps its look and takes a
+  hit area at least `control-min-height` each way, an `::after` inset by
+  `--hit-inset` (`src/styles/base.css`).
 
 ## Props
 

@@ -38,6 +38,9 @@ an island; the trend line's motion is CSS alone. Used on the front page.
   `blue` to "走势线"; the boards draw it `ink`), and a lead that is going out
   is `ink-2` at 500 like any other headline (the boards keep the lead at
   900).
+- The pointer's target (#141): a headline's link keeps its look and takes a
+  hit area at least `control-min-height` each way, an `::after` inset by
+  `--hit-inset` (`src/styles/base.css`).
 
 ## Props
 

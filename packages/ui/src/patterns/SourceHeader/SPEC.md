@@ -31,6 +31,10 @@ status among them in words. Not an island.
     on the boards), so a long one never widens a phone.
   - Gaps and padding off the spacing scale take the nearest token (boards:
     18px, 20px, 28px).
+- The pointer's target (#141): the breadcrumb's home link (a short Chinese
+  or Japanese word is narrower than a control) keeps its look and takes a
+  hit area at least `control-min-height` each way, an `::after` inset by
+  `--hit-inset` (`src/styles/base.css`).
 
 ## Props
 

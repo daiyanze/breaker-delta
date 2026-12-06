@@ -102,6 +102,7 @@
 
   /* The link is as wide as its words, so its focus ring hugs them. */
   .ChangeRow-title {
+    position: relative;
     align-self: flex-start;
     font-family: var(--font-display);
     font-size: var(--type-clip-headline-size);
@@ -114,6 +115,13 @@
     &:hover {
       color: var(--blue);
     }
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `--hit-inset` in `base.css`). */
+  .ChangeRow-title::after {
+    content: "";
+    position: absolute;
+    inset: var(--hit-inset);
   }
 
   .ChangeRow-detail,

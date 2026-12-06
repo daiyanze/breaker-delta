@@ -35,6 +35,9 @@ six are in a `<details>`.
     boards' three columns do not fit beside the rail.
   - "Get the ledger as JSON" is left out: the site has no such route (#68).
   - Gaps and padding off the spacing scale use the nearest token.
+- The pointer's target (#141): the topic link keeps its look and takes a hit
+  area at least `control-min-height` each way, an `::after` inset by
+  `--hit-inset` (`src/styles/base.css`).
 
 ## Props
 

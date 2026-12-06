@@ -36,6 +36,9 @@ the link to its page, one line of what happened, and the time. Used by
   - `CHANGE_ROW.main` (300px) is the basis of the title and the time
     together (`ChangeRow-body`). On the boards 300px is the title's column
     alone, with the 60px height beside it.
+- The pointer's target (#141): the title link keeps its look and takes a hit
+  area at least `control-min-height` each way, an `::after` inset by
+  `--hit-inset` (`src/styles/base.css`).
 
 ## Props
 
