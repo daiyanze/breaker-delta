@@ -19,6 +19,10 @@ export const HAIR = colorOf("hair", "light");
 /** The tag's ground and its text (board 29's yellow tag). */
 export const SUN = colorOf("sun", "light");
 export const ON_SUN = colorOf("on-sun", "light");
+/** A correction's tag (board 50), paper text on it. */
+export const RED = colorOf("red", "light");
+/** An announcement's tag and the links in a hand-written message (board 50). */
+export const BLUE = colorOf("blue", "light");
 /** Text on the dark footer: the paper colour on ink, as board 29 draws it. */
 export const DARK_TEXT = PAPER;
 export const RULE = size("rule-heavy");

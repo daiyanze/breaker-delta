@@ -94,6 +94,11 @@ export const sends = sqliteTable(
     /** The editor, for a hand-written email or a held edition. */
     createdBy: text("created_by"),
     createdAt: integer("created_at").notNull(),
+    /**
+     * A hand-written email's words (#156): its template, subject and each
+     * language's fields, as JSON. Null for the editions. Never an address.
+     */
+    content: text("content"),
   },
   (t) => [
     uniqueIndex("sends_edition").on(t.kind, t.editionKey).where(sql`edition_key IS NOT NULL`),
