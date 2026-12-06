@@ -1,0 +1,6 @@
+- not verified: No run for more than two intervals; workflow failure; verdict waiting more than three days. (Checks 1 to 3 read each alert back from the run report, `GET /__report`. None sees an alert reach the owner by mail or an issue: the mail sender this depends on, M4-09 (#82), is not built, and a check cannot send mail or open an issue without the network.)
+- not verified: Each of the three conditions, produced deliberately, triggers one alert. (Each check produces its condition in process, on a clock it moves, against an in-memory database and the check's own run steps, not on a running install's hourly schedule. "One alert" is checked as exactly one entry in the report's `alerts` list, read twice; nothing counts mails or issues sent.)
+- not covered: Depends on M4-09 (the mail sender is not built; no check looks for it)
+- not covered: `bun run check` passes (it passes today, so a check for it cannot fail first; onus verify runs it separately)
+- not covered: Rule changes are tested
+- not covered: No invariant in `CLAUDE.md` is broken
