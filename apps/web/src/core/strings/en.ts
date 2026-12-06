@@ -719,6 +719,16 @@ export const en = {
   "privacy.title": "Privacy.",
   "privacy.summary":
     "We keep your email address if you subscribe, and almost nothing else. No ads, no accounts, no cookies.",
+  "privacy.summaryGa":
+    "We keep your email address if you subscribe, and almost nothing else. No ads, no accounts, and no cookies unless you allow them.",
+  "privacy.keep.counts.lead": "Visit counts",
+  "privacy.keep.counts":
+    ". Umami and Plausible, where switched on, count page views, the page a visitor came from, the country and the kind of device. They set no cookies and do not follow anyone from one visit to the next. If you allow it, Google Analytics counts visits too; it does set cookies.",
+  "privacy.not.cookiesUnlessAllowed": "No cookies at all, unless you say yes to Google Analytics.",
+  "privacy.cookies.ga":
+    "The site sets no cookies by default. Google Analytics is the only thing here that uses them, and it loads only after you choose Allow in the bar at the bottom of the page. Choose No thanks and it never loads; the site works exactly the same. Your answer is remembered in your browser for 6 months. You can change it at any time with the Cookie choice link at the bottom of every page. If your browser sends Do Not Track or Global Privacy Control, Google Analytics never loads.",
+  "privacy.cookies.countersOnly":
+    "The site sets no cookies. The visit counters it uses set none either.",
   "privacy.keep.heading": "What we keep",
   "privacy.keep.text": "Very little.",
   "privacy.keep.email.lead": "Your email address",
@@ -979,6 +989,30 @@ export const en = {
   "meta.changes":
     "Each change to a wave on {site}: formed, rising, updated, corrected, withdrawn, judged, gone flat.",
   "desktab.everyMinutes": "{count} minutes",
+  "counters.title": "Visit counters",
+  "counters.note": "Any mix of the three can be on. Each is off until its ID is filled in.",
+  "counters.on": "On",
+  "counters.noCookies": "No cookies",
+  "counters.cookies": "Sets cookies",
+  "counters.umami.line": "Open source; counted through Umami Cloud.",
+  "counters.umami.id": "Website ID",
+  "counters.plausible.line": "Counted through plausible.io.",
+  "counters.plausible.id": "Domain",
+  "counters.ga.line": "Turning this on adds the cookie choice bar to the public site.",
+  "counters.ga.id": "Measurement ID",
+  "counters.needsId": "Fill in the ID before switching this on.",
+  "consent.label": "Cookie choice",
+  "consent.question": "May Google Analytics count your visit?",
+  "consent.why":
+    "It sets cookies. Our other two counters, Umami and Plausible, do not, and run either way.",
+  "consent.why.one": "It sets cookies. Our other counter, {name}, does not, and runs either way.",
+  "consent.why.none": "It sets cookies.",
+  "consent.privacy": "Privacy",
+  "consent.allow": "Allow",
+  "consent.no": "No thanks",
+  "consent.link.ask": "Cookie choice: not asked",
+  "consent.link.allowed": "Cookie choice: allowed",
+  "consent.link.declined": "Cookie choice: declined",
   "desktab.groupsT": "Source groups",
   "desktab.groupsN":
     "A group switched off is not fetched. A group is fetched no more often than its minimum interval.",

@@ -311,7 +311,7 @@ describe("the source list", () => {
     expect(seen.map((m) => m.summariesEnabled)).toEqual([false, true, true, true]);
     for (const m of seen) {
       expect(m.mail).toEqual({ enabled: false });
-      expect(m.analytics).toEqual({ googleAnalytics: false, umami: false, plausible: false });
+      expect(m.analytics).toEqual({ googleAnalytics: null, umami: null, plausible: null });
     }
   });
 });

@@ -20,8 +20,8 @@
     "enabled": true
   },
   "analytics": {
-    "googleAnalytics": true,
-    "umami": true,
-    "plausible": true
+    "googleAnalytics": null,
+    "umami": null,
+    "plausible": null
   }
 }

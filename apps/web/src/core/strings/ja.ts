@@ -704,6 +704,17 @@ export const ja: Table = {
   "privacy.title": "プライバシー。",
   "privacy.summary":
     "購読すればメールアドレスを預かります。それ以外はほとんど何も残しません。広告もアカウントも Cookie もありません。",
+  "privacy.summaryGa":
+    "購読すればメールアドレスを保存しますが、それ以外はほとんど何も保存しません。広告もアカウントもなく、あなたが許可しない限り Cookie も使いません。",
+  "privacy.keep.counts.lead": "アクセス計測",
+  "privacy.keep.counts":
+    "。オンのときは、Umami と Plausible がページビュー、来訪元のページ、国、端末の種類を数えます。Cookie は使わず、訪問をまたいで誰かを追うこともありません。許可すれば Google Analytics も訪問を数えます。こちらは Cookie を使います。",
+  "privacy.not.cookiesUnlessAllowed":
+    "Google Analytics を許可しない限り、Cookie は一切使いません。",
+  "privacy.cookies.ga":
+    "このサイトは初期状態では Cookie を使いません。Cookie を使うのは Google Analytics だけで、ページ下部のバーで「許可する」を選んだあとにだけ読み込まれます。「許可しない」を選べば読み込まれず、サイトはまったく同じように使えます。選択はブラウザに 6 か月保存されます。各ページ下部の「Cookie の選択」リンクからいつでも変えられます。ブラウザが Do Not Track か Global Privacy Control を送っていれば、Google Analytics は読み込まれません。",
+  "privacy.cookies.countersOnly":
+    "このサイトは Cookie を使いません。使っているアクセス計測ツールも使いません。",
   "privacy.keep.heading": "預かるもの",
   "privacy.keep.text": "ごくわずかです。",
   "privacy.keep.email.lead": "メールアドレス",
@@ -962,6 +973,30 @@ export const ja: Table = {
   "meta.echoes": "{site} が最近集めたすべてのエコー。どれもソース自身の言葉です。",
   "meta.changes": "{site} の波の変化：形成、上昇、更新、訂正、撤回、判定、平坦化。",
   "desktab.everyMinutes": "{count} 分",
+  "counters.title": "アクセス計測",
+  "counters.note": "3 つは自由に組み合わせてオンにできます。ID を入れるまでは、どれもオフです。",
+  "counters.on": "オン",
+  "counters.noCookies": "Cookie なし",
+  "counters.cookies": "Cookie を使う",
+  "counters.umami.line": "オープンソース。Umami Cloud で計測します。",
+  "counters.umami.id": "ウェブサイト ID",
+  "counters.plausible.line": "plausible.io で計測します。",
+  "counters.plausible.id": "ドメイン",
+  "counters.ga.line": "オンにすると、公開サイトに Cookie の選択バーが出ます。",
+  "counters.ga.id": "測定 ID",
+  "counters.needsId": "オンにする前に ID を入れてください。",
+  "consent.label": "Cookie の選択",
+  "consent.question": "Google Analytics でこの訪問を計測してもよいですか？",
+  "consent.why":
+    "Cookie を使います。ほかの 2 つ、Umami と Plausible は使わず、どちらでも動きます。",
+  "consent.why.one": "Cookie を使います。ほかの計測ツール {name} は使わず、どちらでも動きます。",
+  "consent.why.none": "Cookie を使います。",
+  "consent.privacy": "プライバシー",
+  "consent.allow": "許可する",
+  "consent.no": "許可しない",
+  "consent.link.ask": "Cookie の選択：未回答",
+  "consent.link.allowed": "Cookie の選択：許可",
+  "consent.link.declined": "Cookie の選択：不許可",
   "desktab.groupsT": "ソースグループ",
   "desktab.groupsN":
     "オフにしたグループは取得しません。各グループは最短間隔より短い間隔では取得しません。",

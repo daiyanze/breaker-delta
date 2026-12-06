@@ -111,10 +111,15 @@ export const SiteMetaSchema = z.object({
   /** False when no summary writer is set up: pages show sources' own headlines only. */
   summariesEnabled: z.boolean(),
   mail: z.object({ enabled: z.boolean() }),
+  /**
+   * The visit counters that count (#155): each one's ID when it is switched
+   * on with an ID in the settings, else null. Google Analytics loads only
+   * after the visitor allows it.
+   */
   analytics: z.object({
-    googleAnalytics: z.boolean(),
-    umami: z.boolean(),
-    plausible: z.boolean(),
+    googleAnalytics: z.string().min(1).nullable(),
+    umami: z.string().min(1).nullable(),
+    plausible: z.string().min(1).nullable(),
   }),
 });
 export type SiteMeta = z.infer<typeof SiteMetaSchema>;

@@ -172,7 +172,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       apiRateLimit: 60,
       summariesEnabled: true,
       mail: { enabled: false },
-      analytics: { googleAnalytics: false, umami: false, plausible: false },
+      analytics: { googleAnalytics: null, umami: null, plausible: null },
     });
   });
 

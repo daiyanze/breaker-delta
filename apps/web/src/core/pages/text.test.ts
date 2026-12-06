@@ -42,4 +42,25 @@ describe("the text pages (issue 150)", () => {
       expect(text).toContain(period);
     }
   });
+
+  test("the privacy page says which visit counters run, and that only Google Analytics asks (issue 155)", () => {
+    const off = JSON.stringify(privacySections(translator("en")));
+    expect(off).toContain("loads no visitor statistics");
+    expect(off).not.toContain("Umami");
+    const counters = JSON.stringify(
+      privacySections(translator("en"), { googleAnalytics: null, umami: "u", plausible: null }),
+    );
+    expect(counters).toContain("Umami and Plausible");
+    expect(counters).toContain("The visit counters it uses set none either.");
+    const ga = JSON.stringify(
+      privacySections(translator("en"), {
+        googleAnalytics: "G-X1234",
+        umami: null,
+        plausible: null,
+      }),
+    );
+    expect(ga).toContain("loads only after you choose Allow");
+    expect(ga).toContain("remembered in your browser for 6 months");
+    expect(ga).toContain("unless you say yes to Google Analytics");
+  });
 });

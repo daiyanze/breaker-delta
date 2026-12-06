@@ -14,6 +14,7 @@ import type { Language } from "@bd/contracts";
 import type { DeskActions, DeskEditor, DeskSetupFailure, DeskTopic } from "@bd/ports";
 import type { DeskView } from "../pages/desk.tsx";
 import {
+  COUNTERS,
   type CorrectionForm,
   type DeskData,
   findVerdict,
@@ -130,6 +131,19 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
     const value = Number(raw);
     if (String(current[key]) !== raw) patch[key] = Number.isFinite(value) ? value : raw;
   }
+  // The visit counters (#155): a switch is on when its box is ticked; an ID
+  // is kept as typed, trimmed. A switch turned on with no ID is refused here,
+  // the rest of each value by the settings contract.
+  const counterIssues: { key: string; code: string; message: string }[] = [];
+  for (const c of COUNTERS) {
+    const id = text(form, c.id).trim();
+    const enabled = form.has(c.on);
+    submitted[c.id] = id;
+    submitted[c.on] = String(enabled);
+    if (id !== (typeof current[c.id] === "string" ? current[c.id] : "")) patch[c.id] = id;
+    if (enabled !== (current[c.on] === true)) patch[c.on] = enabled;
+    if (enabled && id === "") counterIssues.push({ key: c.on, code: "needs_id", message: "" });
+  }
   const on = new Set(form.getAll("group").filter((v): v is string => typeof v === "string"));
   const listed = text(form, "groups").split(",").filter(Boolean);
   const changes = [];
@@ -155,6 +169,7 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
       },
       422,
     );
+  if (counterIssues.length > 0) return refuse(counterIssues);
   const badGroup = changes.find(
     (c) => !Number.isSafeInteger(c.minIntervalMinutes) || c.minIntervalMinutes < 0,
   );

@@ -8,6 +8,7 @@ import {
   CLASSIFIED,
   CLIPPINGS,
   CLIPPINGS_SCREEN,
+  CONSENT_BAR,
   CONTROL,
   colorOf,
   DESK,
@@ -599,6 +600,24 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(SUBSCRIPTION_PREFS)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--subscription-prefs-${kebab}:${v};`);
+    }
+  });
+
+  test("the cookie choice bar's values are the ones board 48 draws", async () => {
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/Consent2.dc.html`,
+    ).text();
+    const c = CONSENT_BAR;
+    expect(board).toContain(
+      `padding: ${c.padY} ${c.padX}; display: flex; gap: ${c.gapY} ${c.gapX}; flex-wrap: wrap`,
+    );
+    expect(board).toContain(`<p style="flex: 1 1 ${c.text}; margin: 0; max-width: ${c.measure}">`);
+    expect(board).toContain(
+      `<button type="button" class="btn" style="min-width: ${c.button}">Allow`,
+    );
+    for (const [name, v] of Object.entries(CONSENT_BAR)) {
+      const kebab = name.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`);
+      expect(root).toContain(`--consent-bar-${kebab}:${v};`);
     }
   });
 

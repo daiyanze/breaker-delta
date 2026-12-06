@@ -1360,3 +1360,26 @@ export const ABOUT = {
   swatchBorder: "1.5px",
   dataColumn: "220px",
 } as const;
+
+/**
+ * ConsentBar (#155): the cookie choice bar of board 48
+ * (`Consent2.dc.html`); no token's usage names these roles. Taken as drawn
+ * (agent's choice, #155):
+ * - `button`: each button's least width (`min-width: 132px`).
+ * - `text`: the sentence's basis beside the buttons (`flex: 1 1 520px`).
+ * - `measure`: the sentence's widest (`max-width: 46em`).
+ * - `padX`, `padY`: the bar's padding on a desktop (`padding: 18px 32px`);
+ *   on a phone it is `space-4` all round (`padding: 16px`).
+ * - `gapX`: between the sentence and the buttons (`gap: 14px 32px`).
+ * - `gapY`: the same gap when they stack.
+ * `tokens.test.ts` checks the board.
+ */
+export const CONSENT_BAR = {
+  button: "132px",
+  text: "520px",
+  measure: "46em",
+  padX: "32px",
+  padY: "18px",
+  gapX: "32px",
+  gapY: "14px",
+} as const;

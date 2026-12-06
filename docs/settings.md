@@ -65,6 +65,12 @@ agent's proposal for `summariesPerRun`.
 | `deskSignInTries` | 5 | ADR 0011 | Wrong desk passwords within `deskSignInPauseMinutes`, counted since the last sign-in or pause, that pause password sign-in (#74). Each try is recorded before it is judged, so tries sent at once count too. |
 | `deskSignInPauseMinutes` | 15 | ADR 0011 | How long password sign-in stays paused, even for the right password, and the window the wrong tries are counted in (#74). |
 | `deskSessionHours` | 12 | agent's proposal (#74), not reviewed | How long a desk password sign-in lasts. A working day; signing out clears the cookie, but a copied cookie stays valid until it expires (the session is stateless). |
+| `umamiEnabled` | false | issue #155 (off by default) | Umami counts visits on every public page when on with an ID. It sets no cookies, so it runs whatever the visitor's browser sends; its own Do Not Track option stays off. The script is Umami Cloud's (`cloud.umami.is`). |
+| `umamiWebsiteId` | empty | issue #155 | Umami's website ID, a UUID. Empty: not filled in, and the switch cannot be turned on in the desk. |
+| `plausibleEnabled` | false | issue #155 (off by default) | Plausible counts visits on every public page when on with a domain. No cookies; the script is plausible.io's. |
+| `plausibleDomain` | empty | issue #155 | The domain the site is registered under at Plausible, lower case. |
+| `googleAnalyticsEnabled` | false | issue #155 (off by default) | Google Analytics sets cookies, so when it is on with an ID the public site shows the cookie choice bar and loads it only after Allow; never under Do Not Track or Global Privacy Control. The answer is kept in the browser for 183 days (6 months). |
+| `googleAnalyticsId` | empty | issue #155 | Google Analytics' measurement ID: `G-` and 4 to 20 capital letters or digits. |
 
 The eight settings from `siteName` to `overdueGraceDays` are ADR 0021,
 section 5. The site reads them at each request. A range can be widened

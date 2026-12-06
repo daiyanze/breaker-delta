@@ -185,6 +185,44 @@ const ROWS = [
 /** The keys the tab's form can change. */
 export const SETTINGS_KEYS = ["runIntervalMinutes", ...ROWS.map((r) => r.key), "languages"];
 
+/**
+ * The visit counters (#155, board 48), each a switch and an ID in the
+ * settings. The product names are the same in every language.
+ */
+export const COUNTERS = [
+  {
+    name: "Umami",
+    on: "umamiEnabled",
+    id: "umamiWebsiteId",
+    line: "counters.umami.line",
+    idLabel: "counters.umami.id",
+    cookies: false,
+  },
+  {
+    name: "Plausible",
+    on: "plausibleEnabled",
+    id: "plausibleDomain",
+    line: "counters.plausible.line",
+    idLabel: "counters.plausible.id",
+    cookies: false,
+  },
+  {
+    name: "Google Analytics",
+    on: "googleAnalyticsEnabled",
+    id: "googleAnalyticsId",
+    line: "counters.ga.line",
+    idLabel: "counters.ga.id",
+    cookies: true,
+  },
+] as const satisfies readonly {
+  name: string;
+  on: string;
+  id: string;
+  line: StringKey;
+  idLabel: StringKey;
+  cookies: boolean;
+}[];
+
 /** The scan intervals board 24 offers, in minutes, with their names. */
 const INTERVALS = [
   { minutes: 30, label: "desk.iv1" },
@@ -310,6 +348,32 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
             }))}
           />
         )}
+        <h2>{t("counters.title")}</h2>
+        <p>{t("counters.note")}</p>
+        {COUNTERS.map((c) => {
+          const refusedOn = refused?.submitted[c.on];
+          const on = refusedOn === undefined ? current[c.on] === true : refusedOn === "true";
+          const bad = issue(c.id) || issue(c.on);
+          return (
+            <DeskRow
+              key={c.id}
+              id={`set-${c.id}`}
+              label={c.name}
+              unit={t(c.cookies ? "counters.cookies" : "counters.noCookies")}
+              help={bad ? t(issue(c.on) ? "counters.needsId" : "desktab.refused") : t(c.line)}
+              controls={[
+                {
+                  kind: "text",
+                  name: c.id,
+                  value: value(c.id),
+                  label: t(c.idLabel),
+                  ...(bad ? { invalid: true } : {}),
+                },
+                { kind: "switch", name: c.on, checked: on, text: t("counters.on") },
+              ]}
+            />
+          );
+        })}
         <h2>{t("desktab.groupsT")}</h2>
         <p>{t("desktab.groupsN")}</p>
         {data.groups.map((g) => (

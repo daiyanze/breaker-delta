@@ -320,14 +320,16 @@ export async function editionList(
 }
 
 /**
- * Mail and analytics are off because neither feature exists yet: nothing
- * stores whether they are on. #157 (mail delivery) and #155 (analytics)
- * replace this with what they store (ADR 0021, section 4).
+ * Mail is off because the feature does not exist yet: nothing stores whether
+ * it is on. #157 (mail delivery) replaces this with what it stores (ADR 0021,
+ * section 4).
  */
-const NOT_BUILT: Pick<SiteMeta, "mail" | "analytics"> = {
+const NOT_BUILT: Pick<SiteMeta, "mail"> = {
   mail: { enabled: false },
-  analytics: { googleAnalytics: false, umami: false, plausible: false },
 };
+
+/** A visit counter's ID when it is switched on with one (#155), else null. */
+const counting = (on: boolean, id: string): string | null => (on && id !== "" ? id : null);
 
 export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
   const s = await ctx.settings();
@@ -357,6 +359,10 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     apiRateLimit: s.apiRateLimit,
     summariesEnabled: await ctx.summaryWriter(),
     mail: NOT_BUILT.mail,
-    analytics: NOT_BUILT.analytics,
+    analytics: {
+      googleAnalytics: counting(s.googleAnalyticsEnabled, s.googleAnalyticsId),
+      umami: counting(s.umamiEnabled, s.umamiWebsiteId),
+      plausible: counting(s.plausibleEnabled, s.plausibleDomain),
+    },
   };
 }

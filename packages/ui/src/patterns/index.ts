@@ -30,6 +30,11 @@ export {
 } from "./Classifieds/Classifieds.tsx";
 export { Clipping, type ClippingProps } from "./Clipping/Clipping.tsx";
 export { Clippings, type ClippingsItem, type ClippingsProps } from "./Clippings/Clippings.tsx";
+export {
+  type ConsentBarProps,
+  default as ConsentBar,
+} from "./ConsentBar/ConsentBar.island.tsx";
+export { CHOICE_HREF } from "./ConsentBar/consent.ts";
 export { type DataLink, DataLinks, type DataLinksProps } from "./DataLinks/DataLinks.tsx";
 export { DateStrip, type DateStripProps } from "./DateStrip/DateStrip.tsx";
 export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";

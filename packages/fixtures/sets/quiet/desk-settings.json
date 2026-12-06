@@ -69,7 +69,13 @@
     "reviewEvidencePerSource": 10,
     "deskSignInTries": 5,
     "deskSignInPauseMinutes": 15,
-    "deskSessionHours": 12
+    "deskSessionHours": 12,
+    "umamiEnabled": false,
+    "umamiWebsiteId": "",
+    "plausibleEnabled": false,
+    "plausibleDomain": "",
+    "googleAnalyticsEnabled": false,
+    "googleAnalyticsId": ""
   },
   "updatedAt": "2026-11-15T10:00:00+09:00",
   "history": [
