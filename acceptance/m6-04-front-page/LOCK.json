@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "sprint": "m6-04-front-page",
+  "request": "[M6-04] Repository front page\n\n## Summary\nREADME screenshots, Quickstart, licence, contributing notes.\n\n## Acceptance criteria\n- [ ] A visitor knows how to run it without reading code.\n\n## Depends on\nM5-05\n\n## Definition of done\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `CLAUDE.md` is broken",
+  "tests": "bun test",
+  "files": {
+    "1-readme-screenshots.mjs": "20976c259aa0cc331f4951b073291f819d7345071dfa06e51236f4ad77e92359",
+    "2-licence-file.mjs": "c639d43c8fe2ea58d1dbe8b5bb65f0f09a446126bcb336c8b46492139cc02cd2",
+    "3-contributing-notes.mjs": "61d0e1ff1aeed526c99e8e5bac135c692a4baa3168fb40979508d7106b6fbe84",
+    "COVERAGE.md": "56bd8e2048ab7d39808ef48ad2885ffde0fbf759d955c9f1eb52b5b0c8c829d7",
+    "REQUEST.md": "f4ae24103b5c2774b5acaba5b398ae75ec0064a604f95bf62353c482294c5cfd",
+    "readme.mjs": "f74bf3afcbff9577a5f7d680372326045aff611f94b5cb7b01399b5b9dcc5dac"
+  },
+  "checks": [
+    {
+      "file": "1-readme-screenshots.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the README shows no picture at all"
+    },
+    {
+      "file": "2-licence-file.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no licence file at the repository root (looked for LICENSE, LICENSE.md, LICENSE.txt, LICENCE, LICENCE.md, COPYING)"
+    },
+    {
+      "file": "3-contributing-notes.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no contributing notes where GitHub looks (CONTRIBUTING.md, docs/CONTRIBUTING.md, .github/CONTRIBUTING.md, CONTRIBUTING)"
+    }
+  ],
+  "added": []
+}

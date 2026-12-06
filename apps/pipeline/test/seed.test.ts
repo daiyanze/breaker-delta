@@ -130,3 +130,40 @@ describe("sqlLiteral", () => {
     expect(row).toEqual(values);
   });
 });
+
+describe("replacing a stale preview seed (#248)", () => {
+  const HOUR = 60 * 60_000;
+  const DAY = 24 * HOUR;
+
+  test("a seed newer than the cutoff replaces an older one; settings stay", async () => {
+    const { sqlite } = migratedDatabase();
+    sqlite.exec(sql); // the old seed, from SEED_START
+    sqlite.exec(
+      "INSERT INTO settings (id, json, updated_at) VALUES (1, '{}', 0) ON CONFLICT DO NOTHING",
+    );
+    const settingsBefore = sqlite.query("SELECT count(*) AS n FROM settings").get();
+    const start = Date.UTC(2026, 11, 6, 2, 7);
+    const fresh = await buildSeed({ start, replaceStartedBefore: start - 3 * DAY });
+    sqlite.exec(fresh);
+    const runs = sqlite.query("SELECT min(started_at) AS lo FROM runs").get() as { lo: number };
+    expect(runs.lo).toBe(start);
+    expect(sqlite.query("SELECT count(*) AS n FROM runs").get()).toEqual({ n: SEED_RUNS });
+    expect(sqlite.query("SELECT count(*) AS n FROM settings").get()).toEqual(settingsBefore);
+  });
+
+  test("a database whose newest run is recent is left as it is", async () => {
+    const { sqlite } = migratedDatabase();
+    sqlite.exec(sql);
+    const before = sqlite.query("SELECT count(*) AS n FROM echoes").get();
+    // The cutoff is before the old seed's runs: they are recent enough.
+    const again = await buildSeed({ start: Date.UTC(2026, 11, 6), replaceStartedBefore: 0 });
+    sqlite.exec(again);
+    const lo = sqlite.query("SELECT min(started_at) AS lo FROM runs").get() as { lo: number };
+    expect(lo.lo).toBe(Date.UTC(2026, 10, 20, 5, 7));
+    expect(sqlite.query("SELECT count(*) AS n FROM echoes").get()).toEqual(before);
+  });
+
+  test("without the option the SQL deletes nothing", () => {
+    expect(sql).not.toContain("DELETE FROM");
+  });
+});

@@ -4,6 +4,23 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L36 Never edit a migration once it is on develop
+
+- **Date:** 2026-12-06. **Status:** active.
+- **What happened:** `a48fb93b` (#79) added `review_attempts` to
+  `0006_evidence.sql`, which the preview database had already applied.
+  wrangler skips a migration by name, so that database never created the
+  table, and the preview seed failed with `no such table: review_attempts`
+  (#402). Any database that applied 0006 first, production included, lacks
+  it too. `0008_review_attempts.sql` creates it.
+- **Rule:** A migration on `develop` is never edited. A change is a new
+  migration file, even when the earlier one has not been deployed anywhere
+  you know of: previews and local data folders apply migrations too.
+- **Scope:** `packages/db/migrations`.
+- **Check:** `packages/db/migrations/SHA256SUMS` holds each file's hash;
+  `apps/pipeline/src/local/migrate.test.ts` fails when a file's text and its
+  line differ, so an edit shows in review as a changed line.
+
 ## L35 Measure an index on the data that makes it work hardest
 
 - **Date:** 2026-12-01. **Status:** active.

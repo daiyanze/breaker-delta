@@ -386,6 +386,7 @@ export const ja: Table = {
   "group.echoes.note": "元の見出し、新しい順。",
   "group.echoes.seeks": "二つ目の情報源を待っています",
   "group.echoes.part": "「{wave}」の一部、{height}",
+  "group.echoes.wave": "ある波の一部、{height}",
   "group.echoes.empty": "今日はまだ何も届いていません。",
   "group.waves.name": "加わった波",
   "group.waves.note": "今週の波と、それぞれの情報源の中で何番目だったか。",

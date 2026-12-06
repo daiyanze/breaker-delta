@@ -21,7 +21,7 @@
  *
  * Needs headless Chromium: `bun run ui:browser` once.
  */
-import { type Browser, chromium } from "playwright-core";
+import { type Browser, chromium, type Request } from "playwright-core";
 // The site first: the pages import each other in a cycle that only settles
 // when entered from the site, as the Worker does.
 import "../src/core/site.ts";
@@ -30,6 +30,7 @@ import { ECHOES_PATH } from "../src/core/pages/classifieds.tsx";
 import { SEARCH_PATH } from "../src/core/pages/search.tsx";
 import { SOURCES_PATH } from "../src/core/pages/sources.tsx";
 import { TRACK_RECORD_PATH } from "../src/core/pages/verdicts.tsx";
+import { headerValue } from "./access-token.ts";
 
 const FIXED = ["/", TRACK_RECORD_PATH, SEARCH_PATH, SOURCES_PATH, ECHOES_PATH, CHANGES_PATH];
 /** Pages found by following a link: the first link matching each, in walking order. */
@@ -43,8 +44,17 @@ if (base === undefined || !/^https?:\/\//.test(base)) {
 const origin = new URL(base).origin;
 
 const headers: Record<string, string> = {};
-const id = process.env.CF_ACCESS_CLIENT_ID;
-const secret = process.env.CF_ACCESS_CLIENT_SECRET;
+const id = headerValue(process.env.CF_ACCESS_CLIENT_ID);
+const secret = headerValue(process.env.CF_ACCESS_CLIENT_SECRET);
+for (const [name, raw, value] of [
+  ["CF_ACCESS_CLIENT_ID", process.env.CF_ACCESS_CLIENT_ID, id],
+  ["CF_ACCESS_CLIENT_SECRET", process.env.CF_ACCESS_CLIENT_SECRET, secret],
+] as const) {
+  if (raw?.trim() && value === null) {
+    console.error(`${name} holds a character a header cannot carry; set the secret again`);
+    process.exit(1);
+  }
+}
 if (id && secret) {
   headers["CF-Access-Client-Id"] = id;
   headers["CF-Access-Client-Secret"] = secret;
@@ -72,6 +82,19 @@ async function launch(): Promise<Browser> {
   }
 }
 
+/** Whether the page a request came from has closed (true when it has no page). */
+function pageClosed(request: Request): boolean {
+  try {
+    return request.frame().page().isClosed();
+  } catch {
+    return true;
+  }
+}
+
+const failures: string[] = [];
+// Requests the token route could not fetch, for the page being walked
+// (pages are walked one at a time).
+const fetchFailures: string[] = [];
 const browser = await launch();
 const context = await browser.newContext();
 // The token goes only to the preview's own origin. Its requests are fetched
@@ -81,17 +104,31 @@ if (Object.keys(headers).length > 0) {
   await context.route("**/*", async (route) => {
     const request = route.request();
     if (new URL(request.url()).origin !== origin) return route.continue();
-    const response = await route.fetch({
-      headers: { ...request.headers(), ...headers },
-      maxRedirects: 0,
-    });
-    return route.fulfill({ response });
+    try {
+      const response = await route.fetch({
+        headers: { ...request.headers(), ...headers },
+        maxRedirects: 0,
+      });
+      return await route.fulfill({ response });
+    } catch (error) {
+      // A request still in flight when its page closes (a script the page
+      // loads late) fails here; the page is done with it, so it is no
+      // failure of the site.
+      if (pageClosed(route.request())) return;
+      // Anything else is a failure, named by its path. Only the error's first
+      // line is kept: Playwright's call log after it repeats the request's
+      // headers, the Access token among them. The request is aborted so its
+      // page does not wait for an answer until it times out.
+      const first = (error instanceof Error ? error.message : String(error)).split("\n")[0];
+      fetchFailures.push(`${new URL(request.url()).pathname}: fetch failed: ${first}`);
+      await route.abort().catch(() => {});
+    }
   });
 }
-const failures: string[] = [];
 const links = new Set<string>();
 
 async function walk(path: string): Promise<void> {
+  fetchFailures.length = 0;
   const page = await context.newPage();
   const problems: string[] = [];
   page.on("pageerror", (error) => problems.push(`uncaught error: ${error.message}`));
@@ -122,6 +159,7 @@ async function walk(path: string): Promise<void> {
   } finally {
     await page.close();
   }
+  problems.push(...fetchFailures.splice(0));
   if (problems.length === 0) console.log(`ok   ${path}`);
   else {
     console.log(`FAIL ${path}: ${problems.join("; ")}`);

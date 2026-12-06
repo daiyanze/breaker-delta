@@ -210,7 +210,7 @@ export async function sourcesPage(ctx: RouteContext): Promise<{ document: VNode 
 }
 
 /** One of the day's echoes as a row: its time, its own headline, and whether it is in a wave. */
-function echoRow(echo: EchoItem, meta: SiteMeta, lang: Language, t: Translate): SourceEcho {
+export function echoRow(echo: EchoItem, meta: SiteMeta, lang: Language, t: Translate): SourceEcho {
   const href = webUrl(echo.url);
   const wave = echo.wave;
   return {
@@ -224,10 +224,13 @@ function echoRow(echo: EchoItem, meta: SiteMeta, lang: Language, t: Translate): 
     note:
       wave === null
         ? t("group.echoes.seeks")
-        : t("group.echoes.part", {
-            wave: inLanguage(wave.shortTitles, lang).text,
-            height: Math.round(wave.height),
-          }),
+        : // A wave with no summary yet has no short title (#248).
+          wave.shortTitles.length === 0
+          ? t("group.echoes.wave", { height: Math.round(wave.height) })
+          : t("group.echoes.part", {
+              wave: inLanguage(wave.shortTitles, lang).text,
+              height: Math.round(wave.height),
+            }),
   };
 }
 
