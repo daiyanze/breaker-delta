@@ -12,6 +12,7 @@
 import type { Language } from "@bd/contracts";
 import type { DeskSettingIssue, DeskSettingsView } from "@bd/ports";
 import { Band } from "@bd/ui/patterns";
+import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { type Translate, translator } from "../strings/index.ts";
@@ -238,7 +239,9 @@ export function deskSettingsPage(lang: Language, props: SettingsPageProps): VNod
                 </p>
               );
             })}
-            <button type="submit">{t("desk.settings.save")}</button>
+            <Button type="submit" variant="solid">
+              {t("desk.settings.save")}
+            </Button>
           </form>
         </Band>
         <Band id="settings-history" name={t("desk.settings.history")}>
