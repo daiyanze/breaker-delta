@@ -1,0 +1,5 @@
+- not verified: A review note exists and every finding is closed. (check 1 reads the note and requires every finding to cite the PR or issue that closes it, as the owner's note on #97 allows; with no network it cannot see whether a cited PR is merged or a cited issue exists, nor whether the findings are right or complete)
+- not verified: Secrets, permissions, rate limits, admin protection, workflows in the public repository. (check 1 requires the note to cover the five areas and to name every workflow file and every secret name the workflows read or the Cloudflare guide sets; how deep the review went in each area, and the hosted settings it covers (GitHub secrets, environments and rulesets, Cloudflare token scopes), are left to review)
+- not covered: `bun run check` passes.
+- not covered: Rule changes are tested.
+- not covered: No invariant in `CLAUDE.md` is broken.
