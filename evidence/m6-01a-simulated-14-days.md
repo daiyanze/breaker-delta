@@ -1,7 +1,7 @@
 # Evidence: m6-01a-simulated-14-days
 
-**fail** · 5 of 5 checks pass · head 56e02aeb · plan faeaf45 · lock 4226239eb80f
-2026-12-06T03:06:18.404Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 5 of 5 checks pass · head 9b241513 · plan faeaf45 · lock 4226239eb80f
+2026-12-06T03:16:02.480Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -37,12 +37,9 @@
 > 
 > 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
-## Project tests: FAIL
+## Project tests: pass
 
-`bun test` (SIGTERM)
-```
-bun test v1.4.2 (50a8a8387)
-```
+`bun test`
 
 ## Passed
 
@@ -54,7 +51,7 @@ FAIL: the simulation's entry point scripts/simulate.ts does not exist
 ```
 Now (0):
 ```
-PASS: 337 contiguous slots (20261117T0300..20261201T0300, 14 days at 60 min) each have a done run with all 15 steps; slot 20261118T0900, stopped after compute, resumed without repeating 5 finished steps (10 s)
+PASS: 337 contiguous slots (20261117T0300..20261201T0300, 14 days at 60 min) each have a done run with all 15 steps; slot 20261118T0900, stopped after compute, resumed without repeating 5 finished steps (13 s)
 ```
 
 ### 2-wave-registers-prediction.mjs: pass
@@ -87,7 +84,7 @@ FAIL: the simulation's entry point scripts/simulate.ts does not exist
 ```
 Now (0):
 ```
-PASS: topic t36315ec9ccd14ac790c3468d decayed 101.7 -> 93.3 over three runs without new echoes; topic t36315ec9ccd14ac790c3468d went flat in 20261124T0400; /changes shows all seven types (New wave: 2, Rising fast: 1, Summary updated: 1, Correction: 1, Withdrawn: 1, Verdict in: 2, Went flat: 2)
+PASS: topic t12296e98016f4c0596049170 decayed 101.7 -> 93.3 over three runs without new echoes; topic t12296e98016f4c0596049170 went flat in 20261124T0400; /changes shows all seven types (New wave: 2, Rising fast: 1, Summary updated: 1, Correction: 1, Withdrawn: 1, Verdict in: 2, Went flat: 2)
 ```
 
 ### 5-one-script-fast-no-files.mjs: pass
@@ -98,5 +95,5 @@ FAIL: the simulation's entry point scripts/simulate.ts does not exist
 ```
 Now (0):
 ```
-PASS: one script (bun scripts/simulate.ts) finished in 8.3 s with exit 0, left no file in the repository or its temporary folder, and made no outbound request
+PASS: one script (bun scripts/simulate.ts) finished in 12.5 s with exit 0, left no file in the repository or its temporary folder, and made no outbound request
 ```
