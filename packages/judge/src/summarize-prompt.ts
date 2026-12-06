@@ -1,5 +1,6 @@
 /**
- * The summarize prompt, version `summarize-v1` (#44, M2-03): one tool-less
+ * The summarize prompt, version `summarize-v2` (#44, M2-03; Japanese
+ * guidance #394): one tool-less
  * call that writes a wave's summary in every language asked for, cites
  * echoes by id, flags risks and, on a wave's first summary, drafts the
  * review criterion.
@@ -26,7 +27,7 @@ import type { DriverEcho, SummarizeInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
 
-export const SUMMARIZE_VERSION = "summarize-v1";
+export const SUMMARIZE_VERSION = "summarize-v2";
 
 /** How each language code is to be written. */
 const LANGUAGE_NAMES: Record<SummarizeInput["languages"][number], string> = {
@@ -55,6 +56,12 @@ texts:
 - title: at most 160 characters, a plain headline, no clickbait.
 - body: at most 1200 characters, two to five sentences: what happened, who is involved, what is confirmed and what is only claimed or expected. When echoes disagree, say so. Add nothing the echoes do not support.
 - Never write a URL, a domain name (anything like name.com or name.ai), an email address, or the name of a website, outlet, publication, feed or account the echoes came from. Do not write "according to <source>" or "reported by <source>". Name companies, products and people only as subjects of the story.
+- Japanese ("ja"): write it as a Japanese news report would, not as a translation.
+  - Use the plain style (だ・である) throughout the body; never mix in です・ます.
+  - Use natural Japanese word order and short sentences. Do not copy English sentence structure: avoid long chains of nouns joined by の, stacked という, and passives that only mirror the English.
+  - Use Japanese punctuation (、 and 。) and 「」 for quotes. Write numbers in half-width Arabic digits (2026年, 500件).
+  - Write a foreign company, product or person in the form Japanese news usually uses: katakana when that form is established, otherwise the original Latin spelling. Keep one form throughout.
+  - title: a short headline that may end in a noun (体言止め); no 。 at its end.
 - Never say how big, high, ranked, popular or trending the story is, how many sources or echoes report it, or that it is a "wave". That is measured by code, not by you.
 
 evidenceEchoIds:

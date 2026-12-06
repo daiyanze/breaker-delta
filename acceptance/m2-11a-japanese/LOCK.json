@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "sprint": "m2-11a-japanese",
+  "request": "[M2-11a] Japanese summaries read unnatural in a third of cases\n\nThe model-selection spot-check (ADR 0023, #52) found the shipped summarize prompt's Japanese weaker than its Chinese: with gemini `gemini-flash-lite-latest`, Japanese 4/6 readable (one ungrammatical, one unnatural) against Chinese 5/5. Improve the summarize prompt's Japanese guidance and measure it with the same tool-less spot-check.\n\n## Acceptance criteria\n- [ ] The eval's spot-check reports Japanese at least as readable as Chinese for the default summarize chain, on the committed cases.\n- [ ] Contract, citations, languages and publishable do not drop.\n\n## Depends on\n#52",
+  "tests": "bun test",
+  "files": {
+    "1-japanese-guidance.mjs": "5eb139744eac387029a25a3a84f57563b58e22a3d708cef9748abd438f985785",
+    "2-eval-no-drop.mjs": "8faefe65c1d7d45f13ab7be0b71b3dd5ad24e9d0ac794807b7f228c63262f24f",
+    "COVERAGE.md": "1e3d97c295af856b36c8c896d700a807fb01d75427c1c39a8f394b4704e1ac15",
+    "REQUEST.md": "b004c86091a12b2cdfcd8cac41146771f05bde0b86126c38a3feb2092bcb6a1e",
+    "fake-model.ts": "9e371bc4432950e0ddca63f4418aa325920183acf6f01a05a945144b5a5745ef",
+    "prompt-diff.ts": "33358f85e5e8e1b90955ca1bcb2f26b99a19a0c24d002fbf5491fe8e8d57765f"
+  },
+  "checks": [
+    {
+      "file": "1-japanese-guidance.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the shipped summarize prompt is still `summarize-v1` (change the text, change the version)"
+    },
+    {
+      "file": "2-eval-no-drop.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the eval measured `summarize-v1`: no new summarize prompt ships to measure"
+    }
+  ],
+  "added": []
+}
