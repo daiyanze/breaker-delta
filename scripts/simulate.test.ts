@@ -34,7 +34,7 @@ describe("simulate (#391)", () => {
   test("a run stopped after the desk acted resumes without acting twice (#398 review)", async () => {
     const stop = spawnSync(
       "bun",
-      [script, "--data-dir", resumed, "--stop-after", "compute", "--stop-slot", "60"],
+      [script, "--data-dir", resumed, "--stop-after", "compute", "--stop-slot", "100"],
       { encoding: "utf8" },
     );
     expect(stop.status).toBe(0);
@@ -50,5 +50,9 @@ describe("simulate (#391)", () => {
     );
     expect(run("--data-dir", resumed, "--stop-after", "nope", "--stop-slot", "1").status).toBe(2);
     expect(run("--stop-after", "compute", "--stop-slot", "1").status).toBe(2);
+    expect(
+      run("--data-dir", resumed, "--stop-after", "compute", "--stop-slot", "0x10").status,
+    ).toBe(2);
+    expect(run("--data-dir", resumed, "--stop-after", "compute", "--stop-slot", "").status).toBe(2);
   });
 });

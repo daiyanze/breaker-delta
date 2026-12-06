@@ -308,7 +308,7 @@ function parseArgs(argv: string[]) {
     if (!STEP_NAMES.slice(0, -1).includes(stopStep as (typeof STEP_NAMES)[number])) {
       throw new Error(`--stop-after takes one of ${STEP_NAMES.slice(0, -1).join(", ")}`);
     }
-    if (!Number.isInteger(Number(stopSlot)) || Number(stopSlot) < 0) {
+    if (!/^\d+$/.test(stopSlot ?? "")) {
       throw new Error("--stop-slot takes a slot number, 0 for the first");
     }
     // A stopped run is there to be resumed: a temporary folder would be lost.
