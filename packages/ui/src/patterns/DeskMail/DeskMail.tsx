@@ -107,7 +107,7 @@ export interface DeskMailProps {
       id: string;
       export: { action: string; label: string };
       delete: { action: string; label: string };
-      /** "Resume sending", for a paused address only. */
+      /** "Resume sending", for a paused confirmed address only. */
       resume?: { action: string; label: string };
       note: string;
     };

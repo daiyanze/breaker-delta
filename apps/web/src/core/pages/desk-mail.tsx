@@ -432,7 +432,7 @@ export function mailTab(t: Translate, lang: Language, panel: MailPanel): VNode {
               id: state.person.id,
               export: { action: `${MAIL_PATH}/export-person`, label: t("mail.pe") },
               delete: { action: `${MAIL_PATH}/delete`, label: t("mail.pd") },
-              ...(state.person.stopped
+              ...(state.person.stopped && state.person.status === "confirmed"
                 ? { resume: { action: `${MAIL_PATH}/resume`, label: t("mail.pr") } }
                 : {}),
               note: t("mail.pn"),

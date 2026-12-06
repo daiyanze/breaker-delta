@@ -40,8 +40,9 @@ the server and works without scripts.
   (never a password), the domain check's lines and button.
 - `sends`: the seven headings and the rows, finished text.
 - `subscribers`: the counts, Find, the person found (with "Resume
-  sending" when the address is paused) or the delete question, the list export, and the add form (`MailAddProps`) with what
-  the last add did.
+  sending" when a confirmed address is paused) or the delete question,
+  the list export, and the add form (`MailAddProps`) with what the last
+  add did.
 - `unavailable`: a sentence shown instead of the actions where there is
   no list.
 

@@ -417,6 +417,18 @@ describe("hold, send and delete (#156)", () => {
     expect(sent[0]?.text).toContain("Back by nine.");
   });
 
+  test("resume sending refuses an address that unsubscribed after it was paused (review of #442)", async () => {
+    add("gone@example.org");
+    priv
+      .query("UPDATE subscribers SET bounces_in_a_row = 3, stopped_at = 1, status = 'unsubscribed'")
+      .run();
+    expect(await desk.mailResume(editor, "sub-gone@example.org")).toEqual({ kind: "not_paused" });
+    const row = priv
+      .query<{ stopped_at: number | null }, []>("SELECT stopped_at FROM subscribers")
+      .get();
+    expect(row?.stopped_at).toBe(1);
+  });
+
   test("resume sending clears a pause and its bounces, for that address only, audited without it", async () => {
     add("paused@example.org");
     add("other@example.org");

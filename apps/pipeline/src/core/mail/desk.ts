@@ -823,12 +823,15 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       if (p === null) return refuse(editor, "mail_resume", { kind: "missing" });
       const at = now();
       const row = await p
-        .select({ stoppedAt: subscribers.stoppedAt })
+        .select({ stoppedAt: subscribers.stoppedAt, status: subscribers.status })
         .from(subscribers)
         .where(eq(subscribers.id, id))
         .get();
       if (row === undefined) return refuse(editor, "mail_resume", { kind: "missing" });
-      if (row.stoppedAt === null) return refuse(editor, "mail_resume", { kind: "not_paused" });
+      // Only a confirmed reader gets mail: resuming anyone else would promise an email that never comes.
+      if (row.stoppedAt === null || row.status !== "confirmed") {
+        return refuse(editor, "mail_resume", { kind: "not_paused" });
+      }
       await p
         .update(subscribers)
         .set({ stoppedAt: null, bouncesInARow: 0 })
