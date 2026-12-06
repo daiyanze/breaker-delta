@@ -579,6 +579,7 @@ export const en = {
   "changes.none": "Nothing has changed yet. After each scan, what changed shows here.",
   "changes.none.kind": "No change of this kind in these editions.",
   "changes.none.earlier": "There are no earlier changes.",
+  "masthead.tagline": "News that independent sources agree on, checked again later in public.",
   "about.title": "News, measured as waves.",
   "about.text":
     "{name} reads the places where news starts, {every}. When {count} independent sources pick up the same story, it becomes a wave. {days} days later we check whether we were right, in public.",

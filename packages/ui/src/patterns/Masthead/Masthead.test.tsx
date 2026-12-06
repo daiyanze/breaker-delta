@@ -128,10 +128,11 @@ describe("masthead", () => {
     expect(html).toContain(">&lt;u></a>");
   });
 
-  test("its states: default, current, open, tools, long, name, zh, ja", () => {
+  test("its states: default, current, tagline, open, tools, long, name, zh, ja", () => {
     expect(Object.keys(mastheadStates.states)).toEqual([
       "default",
       "current",
+      "tagline",
       "open",
       "tools",
       "long",

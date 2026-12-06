@@ -48,6 +48,7 @@ import {
   type Attempt,
   ChainExhaustedError,
   type ChainResult,
+  callChain,
   chainDriver,
   FAILURE_KINDS,
   PROMPTS,
@@ -64,6 +65,13 @@ import {
   TASKS,
   type Task,
 } from "./eval-cases.ts";
+import {
+  REVIEW_VERSION,
+  REVIEWED_LANGS,
+  type ReviewedLang,
+  reviewMessages,
+  validateReview,
+} from "./eval-review.ts";
 
 /** A count out of a total; the report prints both, never only a rate. */
 export interface Ratio {
@@ -106,6 +114,28 @@ export interface Metrics {
    * tried failed, in chain order.
    */
   tried: { case: string; failures: { provider: string; failure: string }[] }[];
+  /** summarize only, when the providers file has a `review` chain: the zh/ja spot-check (#52). */
+  review?: ReviewMetrics;
+}
+
+/**
+ * The Chinese and Japanese spot-check of a summarize run (#52): every zh and
+ * ja text of every answer, read by the tool-less `review` chain. Counts and
+ * problem kinds only, never a text.
+ */
+export interface ReviewMetrics {
+  prompt: string;
+  /** The review chain that ran, in order. */
+  reviewers: { name: string; model: string }[];
+  langs: {
+    lang: ReviewedLang;
+    /** Texts the reviewer judged readable, of the texts it judged. */
+    readable: Ratio;
+    /** The texts judged unreadable, by problem kind. */
+    problems: Record<string, number>;
+    /** Texts the review chain gave no verdict for. */
+    unanswered: number;
+  }[];
 }
 
 /**
@@ -136,12 +166,27 @@ export interface EvalResult {
   /** The contract floor the run was judged by; `DEFAULT_MIN_CONTRACT` when absent. */
   minContract?: number;
   tasks: TaskResult[];
+  /** Each candidate alone, on every task (#52). The floor does not apply to them. */
+  candidates?: CandidateResult[];
+}
+
+/** One candidate provider run alone, as a chain of one, on every task. */
+export interface CandidateResult {
+  name: string;
+  model: string;
+  tasks: TaskResult[];
 }
 
 /** The chain per task, as the providers file holds it (`Provider` from settings). */
 export interface ProviderFile {
   assign: Provider[];
   summarize: Provider[];
+  /** Model selection (#52): providers each evaluated alone on every task. */
+  candidates?: Provider[];
+  /** The tool-less chain that spot-checks Chinese and Japanese summaries (#52). */
+  review?: Provider[];
+  /** Least milliseconds between two requests to one host, to stay under free-tier rate limits. */
+  spacingMs?: number;
 }
 
 export interface EvalOptions {
@@ -289,6 +334,7 @@ async function evalSummarize(
   chain: ResolvedProvider[],
   prompt: NonNullable<Prompts["summarize"]>,
   fetchImpl?: typeof fetch,
+  reviewChain: readonly ResolvedProvider[] = [],
 ): Promise<Metrics> {
   const driver = chainDriver(
     chain,
@@ -339,11 +385,59 @@ async function evalSummarize(
     misses,
   );
   const n = counts.contract.n;
-  return {
+  const metrics: Metrics = {
     ...counts,
     citations: ratio(cited, n),
     languages: ratio(complete, n),
     publishable: ratio(publishable, n),
+  };
+  if (reviewChain.length > 0) metrics.review = await spotCheck(answers, reviewChain, fetchImpl);
+  return metrics;
+}
+
+/**
+ * The zh/ja spot-check (#52): each Chinese and Japanese text of each answer
+ * through the tool-less review chain, one at a time. Only verdicts are kept;
+ * a chain error may quote the text, so it is dropped.
+ */
+async function spotCheck(
+  answers: readonly (ChainResult<SummarizeResult> | null)[],
+  reviewChain: readonly ResolvedProvider[],
+  fetchImpl?: typeof fetch,
+): Promise<ReviewMetrics> {
+  const langs: ReviewMetrics["langs"] = [];
+  for (const lang of REVIEWED_LANGS) {
+    let judged = 0;
+    let readable = 0;
+    let unanswered = 0;
+    const problems: Record<string, number> = {};
+    for (const answer of answers) {
+      for (const t of answer?.value.texts ?? []) {
+        if (t.lang !== lang) continue;
+        try {
+          const verdict = await callChain(
+            reviewChain,
+            reviewMessages(lang, t.title, t.body),
+            validateReview,
+            {
+              ...(fetchImpl ? { fetch: fetchImpl } : {}),
+              promptVersion: REVIEW_VERSION,
+            },
+          );
+          judged++;
+          if (verdict.value.readable) readable++;
+          else problems[verdict.value.problem] = (problems[verdict.value.problem] ?? 0) + 1;
+        } catch {
+          unanswered++;
+        }
+      }
+    }
+    langs.push({ lang, readable: ratio(readable, judged), problems, unanswered });
+  }
+  return {
+    prompt: REVIEW_VERSION,
+    reviewers: reviewChain.map((p) => ({ name: p.name, model: p.model })),
+    langs,
   };
 }
 
@@ -381,6 +475,7 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
             chain,
             options.prompts.summarize as NonNullable<Prompts["summarize"]>,
             options.fetch,
+            resolveProviders(options.providers.review ?? [], options.secret),
           );
     out.push({
       task,
@@ -392,6 +487,54 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
     });
   }
   return out;
+}
+
+/**
+ * Model selection (#52): every candidate in the providers file alone, as a
+ * chain of one, on every task, with the same cases, checks and spot-check
+ * as the chains. A candidate whose key is not set is reported as
+ * `no-provider`, as a chain is.
+ */
+export async function runCandidates(options: EvalOptions): Promise<CandidateResult[]> {
+  const out: CandidateResult[] = [];
+  for (const candidate of options.providers.candidates ?? []) {
+    const alone: ProviderFile = {
+      assign: [candidate],
+      summarize: [candidate],
+      ...(options.providers.review ? { review: options.providers.review } : {}),
+    };
+    out.push({
+      name: candidate.name,
+      model: candidate.model,
+      tasks: await runEval({ ...options, providers: alone }),
+    });
+  }
+  return out;
+}
+
+/**
+ * A fetch that waits until `ms` have passed since the last request to the
+ * same host, so a run of many cases stays under a provider's per-minute limit.
+ */
+export function spaced(
+  fetchImpl: typeof fetch,
+  ms: number,
+  sleep: (ms: number) => Promise<void> = (t) => new Promise((r) => setTimeout(r, t)),
+  now: () => number = Date.now,
+): typeof fetch {
+  if (ms <= 0) return fetchImpl;
+  const last = new Map<string, number>();
+  return (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const host = new URL(url).host;
+    const prev = last.get(host);
+    if (prev !== undefined) {
+      const wait = prev + ms - now();
+      if (wait > 0) await sleep(wait);
+    }
+    last.set(host, now());
+    return fetchImpl(input, init);
+  }) as typeof fetch;
 }
 
 /** Whether the result is a pass for CI: every shipped prompt was evaluated. */
@@ -484,6 +627,7 @@ export function report(result: EvalResult): string {
               .map(([kind, list]) => `\`${kind}\` ${list.length} (${ids(list)})`)
               .join("; ")}`,
       );
+      if (t.metrics.review) lines.push(`- ${t.task} ${spotCheckLine(t.metrics.review)}`);
       if (t.metrics.tried.length > 0) {
         lines.push(
           `- ${t.task} unanswered, why each provider failed: ${t.metrics.tried
@@ -497,6 +641,8 @@ export function report(result: EvalResult): string {
     }
     lines.push("");
   }
+  if (result.candidates && result.candidates.length > 0)
+    lines.push(...candidateLines(result.candidates));
   const min = result.minContract ?? DEFAULT_MIN_CONTRACT;
   for (const t of result.tasks) {
     if (belowFloor(t, min) && t.status === "ran") {
@@ -528,22 +674,85 @@ export function report(result: EvalResult): string {
   return `${lines.join("\n")}\n`;
 }
 
+/** The spot-check of one summarize run, as one report line: counts and problem kinds only. */
+function spotCheckLine(r: ReviewMetrics): string {
+  const per = r.langs.map((l) => {
+    const problems = Object.entries(l.problems)
+      .map(([kind, n]) => `\`${kind}\` ${n}`)
+      .join(", ");
+    return `${l.lang} ${cell(l.readable)} readable${problems ? ` (${problems})` : ""}${
+      l.unanswered > 0 ? `, ${l.unanswered} with no verdict` : ""
+    }`;
+  });
+  const by = r.reviewers.map((p) => `${p.name} \`${p.model}\``).join(", ") || "no reviewer";
+  return `spot-check (\`${r.prompt}\`, tool-less, by ${by}): ${per.join("; ")}`;
+}
+
+/** The candidates section: one row per candidate and task, then each spot-check. */
+function candidateLines(candidates: readonly CandidateResult[]): string[] {
+  const lines = [
+    "#### Candidates, each alone",
+    "",
+    "| candidate | model | task | contract | citations | languages | publishable | repaired | zh readable | ja readable |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+  ];
+  const notes: string[] = [];
+  for (const c of candidates) {
+    for (const t of c.tasks) {
+      if (t.status === "ran") {
+        const m = t.metrics;
+        const lang = (l: ReviewedLang) => cell(m.review?.langs.find((x) => x.lang === l)?.readable);
+        lines.push(
+          `| ${c.name} | \`${c.model}\` | ${t.task} | ${cell(m.contract)} | ${cell(m.citations)} | ${cell(m.languages)} | ${cell(m.publishable)} | ${cell(m.repaired)} | ${lang("zh")} | ${lang("ja")} |`,
+        );
+        const kinds = Object.entries(m.unanswered);
+        if (kinds.length > 0)
+          notes.push(
+            `- ${c.name} \`${c.model}\` ${t.task} unanswered: ${kinds.map(([k, l]) => `\`${k}\` ${l.length}`).join("; ")}`,
+          );
+        if (m.review) notes.push(`- ${c.name} \`${c.model}\` ${t.task} ${spotCheckLine(m.review)}`);
+      } else if (t.status === "no-provider") {
+        notes.push(
+          `- ${c.name} \`${c.model}\` ${t.task}: no key (${t.keys.map((k) => `\`${k}\``).join(", ")}). **Not evaluated.**`,
+        );
+      }
+    }
+  }
+  return [...lines, "", ...notes, ""];
+}
+
+const PROVIDER_LISTS = ["candidates", "review"] as const;
+
 /** Reads the providers file; throws naming the chain and index of a bad entry. */
 export function parseProviders(json: unknown): ProviderFile {
   const o = (typeof json === "object" && json !== null ? json : {}) as Record<string, unknown>;
   const out: ProviderFile = { assign: [], summarize: [] };
   for (const key of Object.keys(o)) {
-    if (!(TASKS as readonly string[]).includes(key))
+    if (
+      !(TASKS as readonly string[]).includes(key) &&
+      !(PROVIDER_LISTS as readonly string[]).includes(key) &&
+      key !== "spacingMs"
+    )
       throw new Error(`providers: ${key} is not a task`);
   }
-  for (const task of TASKS) {
-    const chain = o[task] ?? [];
-    if (!Array.isArray(chain)) throw new Error(`providers: ${task} must be an array`);
-    out[task] = chain.map((p, i) => {
+  const list = (key: string): Provider[] => {
+    const chain = o[key] ?? [];
+    if (!Array.isArray(chain)) throw new Error(`providers: ${key} must be an array`);
+    return chain.map((p, i) => {
       const parsed = ProviderSchema.strict().safeParse(p);
-      if (!parsed.success) throw new Error(`providers: ${task}.${i} is not a provider`);
+      if (!parsed.success) throw new Error(`providers: ${key}.${i} is not a provider`);
       return parsed.data;
     });
+  };
+  for (const task of TASKS) out[task] = list(task);
+  for (const key of PROVIDER_LISTS) if (key in o) out[key] = list(key);
+  if ("spacingMs" in o) {
+    const ms = o.spacingMs;
+    if (typeof ms !== "number" || !Number.isInteger(ms) || ms < 0 || ms > 60_000)
+      throw new Error(
+        "providers: spacingMs must be a whole number of milliseconds from 0 to 60000",
+      );
+    out.spacingMs = ms;
   }
   return out;
 }
@@ -615,14 +824,22 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
     io.out(err instanceof CaseError || err instanceof Error ? err.message : String(err));
     return 2;
   }
-  const tasks = await runEval({
+  const fetchImpl = spaced(io.fetch ?? fetch, providers.spacingMs ?? 0);
+  const options: EvalOptions = {
     prompts: io.prompts ?? PROMPTS,
     cases,
     providers,
     secret: stringVars(io.env),
-    ...(io.fetch ? { fetch: io.fetch } : {}),
-  });
-  const result: EvalResult = { ...(values.sha ? { sha: values.sha } : {}), minContract, tasks };
+    fetch: fetchImpl,
+  };
+  const tasks = await runEval(options);
+  const candidates = await runCandidates(options);
+  const result: EvalResult = {
+    ...(values.sha ? { sha: values.sha } : {}),
+    minContract,
+    tasks,
+    ...(candidates.length > 0 ? { candidates } : {}),
+  };
   const markdown = report(result);
   if (values.report) writeFileSync(values.report, markdown);
   if (values.json) writeFileSync(values.json, `${JSON.stringify(result, null, 2)}\n`);

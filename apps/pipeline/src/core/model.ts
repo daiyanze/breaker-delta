@@ -114,9 +114,12 @@ export function resolveProviders(
 /**
  * The model for one run. With chains, a task whose chain in settings is
  * empty gets null (skipped), and so does a task with no prompt in `prompts`
- * (every task while `prompts` is null). One whose providers all lack their key gets a
- * driver over an empty chain, so its calls fail and its echoes or waves wait
- * for a later run: it was configured, so it is not skipped.
+ * (every task while `prompts` is null). So does one whose providers all lack
+ * their key: the settings ship with default chains (ADR 0023), so a chain in
+ * settings no longer means someone set it up, and an installation without
+ * keys runs as one without a model. Its echoes and waves wait for a later run
+ * either way: assign takes every echo still without a topic, and a skipped
+ * summarize leaves its waves due.
  */
 export function runModel(
   name: ModelDriverName | null,
@@ -132,10 +135,11 @@ export function runModel(
   }
   const usable = (providers: readonly Provider[], prompted: boolean) =>
     prompts !== null && prompted && providers.length > 0;
-  const chain = (providers: readonly Provider[], prompted: boolean) =>
-    prompts !== null && usable(providers, prompted)
-      ? chainDriver(resolveProviders(providers, secret), prompts, { fetch })
-      : null;
+  const chain = (providers: readonly Provider[], prompted: boolean) => {
+    if (prompts === null || !usable(providers, prompted)) return null;
+    const resolved = resolveProviders(providers, secret);
+    return resolved.length > 0 ? chainDriver(resolved, prompts, { fetch }) : null;
+  };
   const reviewProviders = settings.reviewProviders ?? [];
   return {
     assign: chain(settings.assignProviders, prompts?.assign !== undefined),

@@ -195,7 +195,29 @@ values) of the key variables to set. A model answer can quote fetched text
 and the comment is read by coding sessions, so no answer, case text or
 chain error is printed.
 
-Still by hand: spot checks of Chinese and Japanese readability.
+## Model selection (#52)
+
+`providers.json` can hold, besides the two chains:
+
+- `candidates`: providers each run alone, as a chain of one, on every task,
+  over the same cases and checks. The report's "Candidates, each alone"
+  table has one row per candidate and task. The contract floor does not
+  apply to candidates, so a weak or unreachable candidate never fails the
+  run; it shows as a low count or an `http-<status>`.
+- `review`: the chain that spot-checks Chinese and Japanese. After each
+  summarize run (the chain's and each candidate's), every `zh` and `ja`
+  text goes to this chain in one tool-less call with a fixed prompt
+  (`review-v1`, `scripts/eval-review.ts`). It answers `readable` and one
+  problem kind from a fixed list (`wrong-language`, `ungrammatical`,
+  `unnatural`, `mistranslated-name`, `truncated`). Only the counts and
+  kinds are reported, never the text: the owner decided (2026-12-06) that
+  a model, not the coding session, reads the answers (invariant 6). A text
+  the chain gives no verdict for is counted as "no verdict".
+- `spacingMs`: the least time between two requests to one host, so a long
+  run stays under a free tier's per-minute limit.
+
+The model-selection ADR (`docs/adr/0023-model-selection.md`) records the
+numbers and the chains chosen from them.
 
 ## The workflow
 

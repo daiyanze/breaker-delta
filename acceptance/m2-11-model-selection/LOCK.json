@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sprint": "m2-11-model-selection",
+  "request": "# [M2-11] Model selection\n\n## Summary\nRun the candidates through the evals, set the default chains for assign and summarize, write an ADR.\n\n## Acceptance criteria\n- [ ] Every candidate has metrics.\n- [ ] Chinese and Japanese summaries are spot-checked by the owner.\n\n## Depends on\nM2-09, M2-10, M0-14\n\n## Definition of done\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `CLAUDE.md` is broken\n\nSize: M (rough estimate). Owner: Owner decides or operates; Claude can do the implementation part.\n\n## Updated 2026-12-06\nOwner decisions (2026-12-06): #51 is dropped, so the selection rests on the committed synthetic cases only and records no agreement count. The Chinese and Japanese spot-check is done by a tool-less model session (invariant 6: the coding session never reads the summaries) and its verdict is recorded in the ADR. The chosen chains become the defaults of `assignProviders` and `summarizeProviders` in `@bd/contracts` (now `[]`), so production needs no hand-written settings row (#54). Keys reach the evals only through the `evals` workflow's secrets. Depends on: M2-09, M0-14. Owner: agent; the owner merges the protected-path PR.",
+  "tests": "bun test",
+  "files": {
+    "1-candidates-have-metrics.mjs": "16b0878d4815a629e837fd91ff06a6c137140b7ecf691a8d49ddd216d416b77d",
+    "2-zh-ja-spot-check.mjs": "ee98746fa3862830d7dc20c22410a60c80861b588c5336d2ad604fcc4dc887db",
+    "3-default-chains.sh": "54aa9b9ef430f8de3e62720503e4fe180a5641184f19d7532d6973b7d2f827c6",
+    "COVERAGE.md": "5bf836efdb56b60b44964e3f5d053eeb90c46eb0c7ae78fcfefa10a33650c10d",
+    "REQUEST.md": "80bc02e460b13fbf4d54bef3ebb544b71dddc5e172a2fcfd6339bb1cccaf2d4a",
+    "adr.mjs": "b58203e13783099e4677d44e58acf767ccb40011262bc8f05545fcb9d2c1bfad",
+    "defaults.ts": "6337953f127e66dbcaa2cd6b4680639d79a70bf9d7ecdc3738f54cb923e05213"
+  },
+  "checks": [
+    {
+      "file": "1-candidates-have-metrics.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no model-selection ADR in docs/adr (a record after 0022 about the assign and summarize chains)"
+    },
+    {
+      "file": "2-zh-ja-spot-check.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no model-selection ADR in docs/adr (a record after 0022 about the assign and summarize chains)"
+    },
+    {
+      "file": "3-default-chains.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: the seeded settings row has an empty assignProviders: production would need a hand-written settings row"
+    }
+  ],
+  "added": []
+}

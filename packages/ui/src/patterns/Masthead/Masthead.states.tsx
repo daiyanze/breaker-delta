@@ -24,6 +24,13 @@ const en = { home: "/", name: "Breaker Delta", navLabel: "Main", sectionsLabel: 
 export default states(Masthead, {
   default: { ...en, links: nav(EN) },
   current: { ...en, links: nav(EN, 3) },
+  // The front page's line under the wordmark (#66).
+  tagline: {
+    ...en,
+    links: nav(EN),
+    heading: true,
+    tagline: "News that independent sources agree on, checked again later in public.",
+  },
   open: { ...en, links: nav(EN), open: true },
   tools: {
     ...en,
