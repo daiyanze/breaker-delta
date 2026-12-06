@@ -397,7 +397,7 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
           <Button type="submit" variant="solid">
             {t("desk.save")}
           </Button>{" "}
-          <a href="/admin/settings">{t("desk.hist")}</a>
+          <Button href="/admin/settings">{t("desk.hist")}</Button>
         </p>
       </form>
       {data.setup === undefined ? null : (

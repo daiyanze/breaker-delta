@@ -34,6 +34,9 @@ island.
   summary model on a date and has not been edited since, is left out: the
   locked test is shown word for word with its hash already, and the page
   that renders the stub decides what it says beside a withdrawn summary.
+- The pointer's target (#141): the wave's name (the link) keeps its look and
+  takes a hit area at least `control-min-height` each way, an `::after`
+  inset by `--control-hit-inset` (`CONTROL.hitInset`).
 
 ## Props
 

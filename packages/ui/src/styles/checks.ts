@@ -4,7 +4,7 @@
  * tests run them on `uiCss()` (and the site's page head) and plant one
  * violation each to show they report it.
  */
-import { FONT_FILES, TWO_COLUMNS_FROM } from "../tokens/index.ts";
+import { FONT_FILES, preloadedFonts, TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { type CssRule, cssRules, cssValue, normalize, parseCss } from "./css.ts";
 
 const rulesOf = (css: string) => cssRules(parseCss(css));
@@ -51,11 +51,17 @@ export function smallType(css: string): string[] {
 
 /**
  * Fonts are self-hosted, preloaded and never swapped in late: one
- * `@font-face` per file with `font-display: optional`, and the page head
- * preloads exactly the files marked `preload`. `preloads` are the `href`s of
- * the head's `<link rel="preload" as="font">` elements.
+ * `@font-face` per file with `font-display: optional`, and the head of a
+ * page in `lang` preloads exactly its `preloadedFonts`. `preloads` are the
+ * `href`s of the head's `<link rel="preload" as="font">` elements.
  */
-export function fontLoading(css: string, preloads: readonly string[], base = "/fonts"): string[] {
+export function fontLoading(
+  css: string,
+  preloads: readonly string[],
+  base = "/fonts",
+  lang = "en",
+): string[] {
+  const first = preloadedFonts(lang);
   const problems: string[] = [];
   const faces = rulesOf(css).filter((r) => r.selector === "@font-face");
   if (faces.length !== FONT_FILES.length) {
@@ -68,8 +74,8 @@ export function fontLoading(css: string, preloads: readonly string[], base = "/f
     else if (cssValue(face, "font-display") !== "optional") {
       problems.push(`${url} is not font-display: optional, so it can swap in late`);
     }
-    if (f.preload && !preloads.includes(url)) problems.push(`${url} is not preloaded`);
-    if (!f.preload && preloads.includes(url))
+    if (first.includes(f) && !preloads.includes(url)) problems.push(`${url} is not preloaded`);
+    if (!first.includes(f) && preloads.includes(url))
       problems.push(`${url} is preloaded but not used first`);
   }
   for (const href of preloads) {

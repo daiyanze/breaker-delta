@@ -48,6 +48,7 @@
   }
 
   .TicketStub-topic {
+    position: relative;
     /* In a row of stubs the names line up at the bottom. */
     margin-top: auto;
     color: var(--ink);
@@ -57,6 +58,13 @@
     &:hover {
       color: var(--blue);
     }
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
+  .TicketStub-topic::after {
+    content: "";
+    position: absolute;
+    inset: var(--control-hit-inset);
   }
 
   .TicketStub-small {

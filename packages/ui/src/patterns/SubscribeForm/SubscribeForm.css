@@ -91,12 +91,20 @@
 
   /* The privacy policy link (#81): a text link on its own row under the field. */
   .SubscribeForm-privacy {
+    position: relative;
     flex-basis: 100%;
     color: var(--ink-2);
 
     &:hover {
       color: var(--blue);
     }
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
+  .SubscribeForm-privacy::after {
+    content: "";
+    position: absolute;
+    inset: var(--control-hit-inset);
   }
 
   .SubscribeForm-message {

@@ -38,6 +38,11 @@ an island; the trend line's motion is CSS alone. Used on the front page.
   `blue` to "走势线"; the boards draw it `ink`), and a lead that is going out
   is `ink-2` at 500 like any other headline (the boards keep the lead at
   900).
+- The pointer's target (#141): a headline's link is a block as wide as the heading,
+  at least `control-min-height` high: padding of `--control-hit-pad`
+  (`CONTROL.hitPad`) above and below, and the same as negative margin, so
+  the lines do not move. Not an absolute `::after`, which stops the
+  heading's `text-wrap` from balancing its lines.
 
 ## Props
 

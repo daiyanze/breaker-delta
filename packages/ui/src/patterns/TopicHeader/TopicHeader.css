@@ -46,6 +46,7 @@
   }
 
   .TopicHeader-home {
+    position: relative;
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -55,6 +56,13 @@
     &:hover {
       color: var(--red);
     }
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
+  .TopicHeader-home::after {
+    content: "";
+    position: absolute;
+    inset: var(--control-hit-inset);
   }
 
   .TopicHeader-here {
