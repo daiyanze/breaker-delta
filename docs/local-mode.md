@@ -231,6 +231,19 @@ stops the process right after that step of the n-th slot, as a killed
 process would; the same command again on the same folder resumes the run
 from `run_steps`.
 
+## Traffic drill
+
+`bun run drill` sends launch-day traffic at local mode (#98). It runs local
+mode once on the fixture sources with the fake model, then serves the site
+over that database and sends 400 page requests, 25 at a time: mostly the
+front page, then topic pages, Changes, the track record, About and the other
+languages. It prints the status codes, latency, how many pages came from the
+page cache and how many database reads each page cost, and exits 1 when
+fewer than 90% came from the cache or a page cost more than 8 reads on
+average (`apps/web/scripts/drill.ts`). `DRILL_REQUESTS` and
+`DRILL_CONCURRENCY` change the volume. It needs no network and leaves
+nothing behind.
+
 ## Environment variables
 
 Read once, at start. All are optional.
