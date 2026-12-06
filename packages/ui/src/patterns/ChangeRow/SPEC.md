@@ -38,7 +38,7 @@ the link to its page, one line of what happened, and the time. Used by
     alone, with the 60px height beside it.
 - The pointer's target (#141): the title link keeps its look and takes a hit
   area at least `control-min-height` each way, an `::after` inset by
-  `--hit-inset` (`src/styles/base.css`).
+  `--control-hit-inset` (`CONTROL.hitInset`).
 
 ## Props
 

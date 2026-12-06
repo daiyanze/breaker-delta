@@ -40,7 +40,7 @@ an island; the trend line's motion is CSS alone. Used on the front page.
   900).
 - The pointer's target (#141): a headline's link keeps its look and takes a
   hit area at least `control-min-height` each way, an `::after` inset by
-  `--hit-inset` (`src/styles/base.css`).
+  `--control-hit-inset` (`CONTROL.hitInset`).
 
 ## Props
 

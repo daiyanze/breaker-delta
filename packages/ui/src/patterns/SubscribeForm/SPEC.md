@@ -46,7 +46,7 @@ posted by the browser as the form would be without scripts.
   the board's sheet draws it at the same 30px.
 - The pointer's target (#141): the privacy link keeps its look and takes a
   hit area at least `control-min-height` each way, an `::after` inset by
-  `--hit-inset` (`src/styles/base.css`).
+  `--control-hit-inset` (`CONTROL.hitInset`).
 
 ## Props
 

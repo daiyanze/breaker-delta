@@ -58,11 +58,11 @@
     }
   }
 
-  /* The hit area, at least `control-min-height` each way (#141, `--hit-inset` in `base.css`). */
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
   .TopicHeader-home::after {
     content: "";
     position: absolute;
-    inset: var(--hit-inset);
+    inset: var(--control-hit-inset);
   }
 
   .TopicHeader-here {

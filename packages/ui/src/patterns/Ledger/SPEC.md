@@ -37,7 +37,7 @@ six are in a `<details>`.
   - Gaps and padding off the spacing scale use the nearest token.
 - The pointer's target (#141): the topic link keeps its look and takes a hit
   area at least `control-min-height` each way, an `::after` inset by
-  `--hit-inset` (`src/styles/base.css`).
+  `--control-hit-inset` (`CONTROL.hitInset`).
 
 ## Props
 

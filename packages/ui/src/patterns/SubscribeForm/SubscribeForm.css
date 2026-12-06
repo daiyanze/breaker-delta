@@ -100,11 +100,11 @@
     }
   }
 
-  /* The hit area, at least `control-min-height` each way (#141, `--hit-inset` in `base.css`). */
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
   .SubscribeForm-privacy::after {
     content: "";
     position: absolute;
-    inset: var(--hit-inset);
+    inset: var(--control-hit-inset);
   }
 
   .SubscribeForm-message {

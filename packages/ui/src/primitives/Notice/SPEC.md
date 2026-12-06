@@ -42,8 +42,8 @@ Not an island.
   have 10).
 - The pointer's target (#141): the title link, a block so the area follows
   the title however it wraps keeps its look and takes a hit area at least
-  `control-min-height` each way, an `::after` inset by `--hit-inset`
-  (`src/styles/base.css`).
+  `control-min-height` each way, an `::after` inset by `--control-hit-inset`
+  (`CONTROL.hitInset`).
 
 ## Props
 

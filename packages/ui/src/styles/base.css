@@ -103,20 +103,6 @@
   }
 
   /*
-   * A pointer's target is at least `control-min-height` each way (#141,
-   * WCAG 2.5.5; links inside running text are exempt). A link drawn smaller
-   * than that keeps its look and takes a larger hit area: the link is
-   * `position: relative` and its `::after` (`content: ""`, absolute) is
-   * inset by `--hit-inset`. The inset is negative by half of what the link
-   * lacks on each axis (a percentage of `top` and `bottom` is the link's
-   * height, of `left` and `right` its width), and zero where it lacks
-   * nothing.
-   */
-  :root {
-    --hit-inset: min(0%, (100% - var(--control-min-height)) / 2);
-  }
-
-  /*
    * A form control without a component of its own (the desk's settings
    * history and verdicts pages, #75) is as tall as a control. A checkbox
    * or a radio takes its click from its label.

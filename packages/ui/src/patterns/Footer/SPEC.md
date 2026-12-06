@@ -42,7 +42,7 @@ lands. Not an island: the motion is CSS only.
 - The pointer's target (#141): a link in the bar (a short Chinese or
   Japanese word is narrower than a control) keeps its look and takes a hit
   area at least `control-min-height` each way, an `::after` inset by
-  `--hit-inset` (`src/styles/base.css`).
+  `--control-hit-inset` (`CONTROL.hitInset`).
 
 ## Props
 
