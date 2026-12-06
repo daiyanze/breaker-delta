@@ -41,6 +41,9 @@ export const en = {
   "notFound.home": "Go to the front page",
   "notFound.search": "Search {name}",
   "notFound.lifebuoy": "A red and white lifebuoy floating on the sea",
+  "noWriter.name": "No summaries",
+  "noWriter.text":
+    "This site does not write summaries. Each wave shows its sources' own headlines.",
   "quiet.name": "Quiet seas",
   "quiet.one": "One wave is up. The tide table is left out until {min} or more form in a day.",
   "quiet.other":
