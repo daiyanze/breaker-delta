@@ -7,15 +7,19 @@
  *   every title is a placeholder and every summary is marked as fake. A real
  *   run's data never goes into a seed: it holds fetched text, which must not
  *   enter a coding session or the repository (invariant 6).
- * - **Fixed clock.** The runs start at `SEED_START` and tick `SEED_RUNS`
- *   times, one run interval apart, so a seed always has the same slots,
- *   counts and heights. Topic and summary ids are random (`assign`), so two
- *   seeds differ in their ids only.
+ * - **Given clock.** The runs start at the time the caller passes
+ *   (`SEED_START` when none, as tests do) and tick `SEED_RUNS` times, one
+ *   run interval apart (`scripts/seed-preview.ts` makes them end in the hour
+ *   before the seed is made). Topic and summary
+ *   ids are random (`assign`), so two seeds differ in their ids too.
  * - **Empty databases only.** Every statement inserts only while `runs` is
  *   empty, and the `runs` rows come last, so loading a seed into a database
  *   that already ran (or was seeded) changes nothing. Previews never run the
- *   pipeline themselves (no cron, no `/__tick`), so the shared preview
- *   database is seeded once.
+ *   pipeline themselves (no cron, no `/__tick`).
+ * - **Replacing a stale seed.** With `replaceStartedBefore`, the SQL first
+ *   deletes every content table's rows unless a run started at or after that
+ *   time, `runs` last, so a seed whose waves have faded is replaced and a
+ *   recent one is kept.
  * - **Content only.** `settings` and its history are left out: each
  *   deployment reads its own, with defaults from `@bd/contracts`
  *   (invariant 9). Raw responses and drafts are blobs, not rows, and are not
@@ -105,8 +109,20 @@ export function sqlLiteral(value: unknown): string {
   throw new Error(`no SQL literal for ${typeof value}`);
 }
 
+export interface SeedSqlOptions {
+  /**
+   * Replace a stale seed (#248): the SQL first deletes every content row,
+   * but only when no run started at or after this time (epoch ms). Then the
+   * inserts load into the emptied database. Only the preview workflow asks
+   * for it, on the preview database: the shared preview database is seeded
+   * once, so without it its edition grows older than `editionDays` and the
+   * preview shows no wave. Settings are never deleted.
+   */
+  replaceStartedBefore?: number;
+}
+
 /** The content of `sqlite` as guarded INSERT statements (see the file comment). */
-export function seedSql(sqlite: SQLite): string {
+export function seedSql(sqlite: SQLite, options: SeedSqlOptions = {}): string {
   const tables = (
     sqlite
       .query(
@@ -124,6 +140,16 @@ export function seedSql(sqlite: SQLite): string {
     "-- scrubbed fixture sources and the fake model only, no fetched content.",
     "-- Loads into an empty database only: every insert is skipped once `runs` has a row.",
   ];
+  const cutoff = options.replaceStartedBefore;
+  if (cutoff !== undefined) {
+    if (!Number.isSafeInteger(cutoff)) throw new Error("replaceStartedBefore must be epoch ms");
+    // `runs` last: until it is emptied, every delete reads the same answer.
+    const stale = `WHERE NOT EXISTS (SELECT 1 FROM ${ident(GUARD)} WHERE started_at >= ${cutoff})`;
+    lines.push(
+      `-- Replaces the content when no run started at or after ${new Date(cutoff).toISOString()}.`,
+      ...ordered.map((table) => `DELETE FROM ${ident(table)} ${stale};`),
+    );
+  }
   for (const table of ordered) {
     const columns = (
       sqlite.query(`PRAGMA table_info(${ident(table)})`).all() as { name: string }[]
@@ -149,10 +175,12 @@ export function seedSql(sqlite: SQLite): string {
 }
 
 /** A seed: run, export, close. */
-export async function buildSeed(options: { start?: number; runs?: number } = {}): Promise<string> {
+export async function buildSeed(
+  options: { start?: number; runs?: number } & SeedSqlOptions = {},
+): Promise<string> {
   const { sqlite } = await seedRun(options);
   try {
-    return seedSql(sqlite);
+    return seedSql(sqlite, options);
   } finally {
     sqlite.close();
   }

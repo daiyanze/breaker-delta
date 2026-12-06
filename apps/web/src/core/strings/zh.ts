@@ -361,6 +361,7 @@ export const zh: Table = {
   "group.echoes.note": "原文标题，从新到旧。",
   "group.echoes.seeks": "在等第二个来源",
   "group.echoes.part": "属于「{wave}」，{height}",
+  "group.echoes.wave": "属于一个浪，{height}",
   "group.echoes.empty": "今天它还没有带来回波。",
   "group.waves.name": "它参与的浪",
   "group.waves.note": "本周的浪，以及它在每个浪的来源中排第几。",
