@@ -274,6 +274,73 @@ export interface DeskActions {
   withdrawSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult>;
   /** Adds a correction note to any published version that is not withdrawn. */
   correctSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult>;
+  // The reads the desk's tabs show (#140). Each reads only: no audit row.
+  /** Every source group, by name, with its switch and minimum interval (#76). */
+  sourceGroups(): Promise<DeskSourceGroup[]>;
+  /**
+   * The topics `query` names, a few (the pipeline's limit): a slug (an old
+   * slug finds the topic it was merged into), else a part of a topic's name
+   * or published title. An empty query finds none.
+   */
+  findTopics(query: string): Promise<DeskTopic[]>;
+  /** The latest published summary version of each topic, newest first, up to the pipeline's limit. */
+  summaries(): Promise<DeskSummary[]>;
+  /** The latest runs, newest first, up to the pipeline's limit. */
+  scans(): Promise<DeskScan[]>;
+}
+
+/** A source group as the Settings tab shows it (#140). */
+export interface DeskSourceGroup {
+  id: string;
+  name: string;
+  enabled: boolean;
+  minIntervalMinutes: number;
+}
+
+/**
+ * A topic as the Topics tab shows it (#140). `title` is its latest
+ * published summary's, by language; empty before one. Counts are the latest
+ * computed run's. `echoes` are the topic's own, newest first, by id and the
+ * source's title (data, shown as text). `edits` are its corrections, newest
+ * first.
+ */
+export interface DeskTopic {
+  id: string;
+  slug: string;
+  name: string;
+  state: "echo" | "up" | "flat";
+  titles: { lang: string; text: string }[];
+  echoCount: number;
+  sourceCount: number;
+  echoes: { id: string; title: string; lang: string; group: string }[];
+  edits: { kind: "merge" | "split" | "rename" | "reassign"; at: number; editor: string }[];
+}
+
+/** A published summary version as the Corrections tab lists it (#140). */
+export interface DeskSummary {
+  id: string;
+  topicId: string;
+  slug: string;
+  version: number;
+  titles: { lang: string; text: string }[];
+  /** Epoch ms. */
+  publishedAt: number;
+  withdrawn: boolean;
+}
+
+/** One run as the Scans tab shows it (#140). Times are epoch ms. */
+export interface DeskScan {
+  slot: string;
+  status: "running" | "done" | "failed";
+  startedAt: number;
+  finishedAt: number | null;
+  /** Groups scanned, and those that failed, by name. */
+  groups: number;
+  failed: string[];
+  /** Echoes first seen in this run. */
+  newEchoes: number;
+  /** Summary versions published in this run. */
+  summaries: number;
 }
 
 /**

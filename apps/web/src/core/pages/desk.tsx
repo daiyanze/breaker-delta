@@ -9,7 +9,7 @@
  * `design/strings/desk-signin.json`.
  */
 import type { Language } from "@bd/contracts";
-import type { DeskSignInMethod } from "@bd/ports";
+import type { DeskSignInMethod, DeskTopic } from "@bd/ports";
 import {
   DeskBar,
   DeskSetting,
@@ -22,6 +22,15 @@ import {
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, translator } from "../strings/index.ts";
+import {
+  correctionsTab,
+  type DeskData,
+  scansTab,
+  settingsTab,
+  type TabState,
+  topicsTab,
+  verdictsTab,
+} from "./desk-tabs.tsx";
 import { siteHead } from "./head.tsx";
 
 export const DESK_PATH = "/admin";
@@ -52,15 +61,24 @@ export interface DeskView {
   canSignOut: boolean;
   /** The tab asked for (`?tab=`); Settings when it names none. */
   tab: string | null;
+  /** What the tabs show (#140); null where there is no pipeline to read from. */
+  data?: DeskData | null;
+  /** The open tab's notice, refused form or preview. */
+  state?: TabState;
+  /** The topic a merge or a move goes into, for its preview. */
+  into?: DeskTopic | null;
+  /** Now, epoch ms: the time a correction's preview says. */
+  now?: number;
 }
 
 /**
  * The desk itself, for a signed-in editor (#139, board 24): the top bar and
- * the five tabs, Settings first. Settings holds who can open the desk, the
+ * the five tabs, Settings first, each with its content (#140,
+ * `desk-tabs.tsx`). Settings also holds who can open the desk, the
  * configured method picked and its help line; picking another shows that
  * method's help, and nothing is saved: the method is set in the
- * configuration (`DESK_SIGN_IN`). The other tabs show their title and the
- * board's sentence; their content is #140's and later issues'.
+ * configuration (`DESK_SIGN_IN`). Without data (no pipeline to read from)
+ * each tab shows its title and the board's sentence only.
  */
 export function deskPage(lang: Language, view: DeskView): VNode {
   const t = translator(lang);
@@ -74,24 +92,18 @@ export function deskPage(lang: Language, view: DeskView): VNode {
       ...(content === undefined ? {} : { content }),
     }) satisfies DeskTab;
   const signIn = (
-    <>
-      <p>
-        <a href="/admin/settings">{t("desk.settings")}</a>
-      </p>
-      <DeskSetting
-        id="desk-sign-in"
-        label={t("desk.acL")}
-        note={t("desk.acH")}
-        value={view.method}
-        options={METHODS.map((m) => ({ value: m.method, label: t(m.name), help: t(m.help) }))}
-      />
-    </>
+    <DeskSetting
+      id="desk-sign-in"
+      label={t("desk.acL")}
+      note={t("desk.acH")}
+      value={view.method}
+      options={METHODS.map((m) => ({ value: m.method, label: t(m.name), help: t(m.help) }))}
+    />
   );
-  const verdicts = (
-    <p>
-      <a href="/admin/verdicts">{t("desk.verdicts")}</a>
-    </p>
-  );
+  const data = view.data ?? null;
+  const selected = view.tab ?? "settings";
+  // A notice, refused form or preview belongs to the open tab only.
+  const state = (id: string): TabState => (id === selected ? (view.state ?? {}) : {});
   return (
     <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
       <DeskBar
@@ -116,13 +128,47 @@ export function deskPage(lang: Language, view: DeskView): VNode {
       <main class="page" id={MAIN_ID} tabIndex={-1}>
         <DeskTabs
           label={t("desk.sub")}
-          selected={view.tab ?? "settings"}
+          selected={selected}
           tabs={[
-            tab("settings", t("desk.t1"), t("desk.setT"), t("desk.setN"), signIn),
-            tab("verdicts", t("desk.verdicts"), t("desk.verdicts"), t("desk.rvN"), verdicts),
-            tab("topics", t("desk.t3"), t("desk.tpT"), t("desk.tpN")),
-            tab("corrections", t("desk.t4"), t("desk.fxT"), t("desk.fxN")),
-            tab("scans", t("desk.t5"), t("desk.rnT")),
+            tab(
+              "settings",
+              t("desk.t1"),
+              t("desk.setT"),
+              t("desk.setN"),
+              data === null ? signIn : settingsTab(t, data, state("settings"), signIn),
+            ),
+            tab(
+              "verdicts",
+              t("desk.verdicts"),
+              t("desk.verdicts"),
+              t("desk.rvN"),
+              data === null ? undefined : verdictsTab(t, lang, data, state("verdicts")),
+            ),
+            tab(
+              "topics",
+              t("desk.t3"),
+              t("desk.tpT"),
+              t("desk.tpN"),
+              data === null
+                ? undefined
+                : topicsTab(t, lang, data, state("topics"), view.into ?? null),
+            ),
+            tab(
+              "corrections",
+              t("desk.t4"),
+              t("desk.fxT"),
+              t("desk.fxN"),
+              data === null
+                ? undefined
+                : correctionsTab(t, lang, data, state("corrections"), view.now ?? 0),
+            ),
+            tab(
+              "scans",
+              t("desk.t5"),
+              t("desk.rnT"),
+              undefined,
+              data === null ? undefined : scansTab(t, data),
+            ),
           ]}
         />
       </main>

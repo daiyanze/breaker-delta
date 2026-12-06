@@ -1,9 +1,10 @@
 /** @jsxImportSource preact */
 /**
  * One settings row of the desk (#139; `design/system/components/DeskTabs`,
- * board 24): the setting's name and what it means on the left, its control,
- * a select, on the right. Each option carries its own help line, shown
- * under the name; an island so that the line follows the option picked
+ * board 24): the setting's name on the left and its control, a select, on
+ * the right, on one line of 44px (#140: rows of a group share that content
+ * height), and under that line what it means. Each option carries its own
+ * help line, shown under the line; an island so that the line follows the option picked
  * before anything is saved. Without scripts the help of the option the
  * page chose stays.
  *
@@ -46,28 +47,28 @@ function DeskSetting(props: DeskSettingProps): VNode {
   const helpId = `${props.id}-help`;
   return (
     <div class="DeskSetting">
-      <div class="DeskSetting-text">
+      <div class="DeskSetting-line">
         <label class="DeskSetting-name" for={props.id}>
           {props.label}
         </label>
-        {props.note === undefined ? null : <p class="DeskSetting-note">{props.note}</p>}
-        <p class="DeskSetting-help" id={helpId} aria-live="polite">
-          {picked?.help ?? ""}
-        </p>
+        <select
+          class="DeskSetting-select"
+          id={props.id}
+          {...(props.name === undefined ? {} : { name: props.name })}
+          aria-describedby={helpId}
+          onChange={(event) => setValue(event.currentTarget.value)}
+        >
+          {props.options.map((o) => (
+            <option key={o.value} value={o.value} selected={o.value === picked?.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
       </div>
-      <select
-        class="DeskSetting-select"
-        id={props.id}
-        {...(props.name === undefined ? {} : { name: props.name })}
-        aria-describedby={helpId}
-        onChange={(event) => setValue(event.currentTarget.value)}
-      >
-        {props.options.map((o) => (
-          <option key={o.value} value={o.value} selected={o.value === picked?.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      {props.note === undefined ? null : <p class="DeskSetting-note">{props.note}</p>}
+      <p class="DeskSetting-help" id={helpId} aria-live="polite">
+        {picked?.help ?? ""}
+      </p>
     </div>
   );
 }

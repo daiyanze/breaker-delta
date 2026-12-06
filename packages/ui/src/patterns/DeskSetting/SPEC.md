@@ -2,12 +2,12 @@
 
 ## Purpose
 
-One settings row of the desk (#139): the setting's name and what it means
-on the left, a select on the right, and under the name a help line that
-belongs to the option picked. An island (`DeskSetting.island.tsx`,
+One settings row of the desk (#139): the setting's name on the left and a
+select on the right, on one line 44px high, and under that line the
+standing sentence and a help line that belongs to the option picked. An island (`DeskSetting.island.tsx`,
 `/client/DeskSetting.island.js`) so the help line follows the option as
 soon as it is picked, before anything is saved. Used by the desk page's
-Settings tab for who can open the desk (`apps/web/src/core/pages/desk.tsx`).
+Settings tab for who can open the desk (`apps/web/src/core/pages/desk-tabs.tsx`).
 It saves nothing: it holds no form.
 
 ## Design
@@ -23,9 +23,11 @@ It saves nothing: it holds no form.
   `paper` behind, `ink` text, 12px at the sides, 15px at weight 500:
   `type-small`, `DESK.controlWeight` from `src/tokens/supplement.ts`).
 - `design/boards/Admin2.dc.html` (board 24): the name in bold, the help
-  (`.sm`: `type-small`, `ink-2`) under it. The board puts the help across
-  the row under both parts; the README's layout, the help with the name
-  on the left, is followed.
+  (`.sm`: `type-small`, `ink-2`) across the row under both parts. Since
+  #140 the board's layout is followed: the name and the select share one
+  line (`.DeskSetting-line`) whose content is `control-min-height`, so the
+  row lines up with the run-settings rows (`DeskRow`) beside it, and the
+  note and the help follow under the line.
 - The left part takes the `rail`'s width before the two wrap; the select
   is never wider than the row.
 

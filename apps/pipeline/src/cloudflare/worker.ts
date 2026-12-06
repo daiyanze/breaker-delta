@@ -11,10 +11,14 @@ import type { Rendered } from "@bd/mail";
 import type {
   DeskActions,
   DeskEditor,
+  DeskScan,
   DeskSettingsResult,
   DeskSettingsView,
   DeskSignInAttempt,
   DeskSignInResult,
+  DeskSourceGroup,
+  DeskSummary,
+  DeskTopic,
   DeskVerdictResult,
   DeskVerdictRuling,
   DeskVerdictsView,
@@ -143,6 +147,18 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   correctSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult> {
     return this.actions().correctSummary(editor, fix);
+  }
+  sourceGroups(): Promise<DeskSourceGroup[]> {
+    return this.actions().sourceGroups();
+  }
+  findTopics(query: string): Promise<DeskTopic[]> {
+    return this.actions().findTopics(query);
+  }
+  summaries(): Promise<DeskSummary[]> {
+    return this.actions().summaries();
+  }
+  scans(): Promise<DeskScan[]> {
+    return this.actions().scans();
   }
 }
 

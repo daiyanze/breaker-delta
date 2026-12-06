@@ -82,9 +82,7 @@ function fakeActions(answer: DeskVerdictResult) {
     signOut: async () => {},
     pausedUntil: async () => null,
     setSourceGroup: async () => ({ kind: "unknown" }),
-    settings: async () => {
-      throw new Error("not asked in these tests");
-    },
+    settings: async () => ({ current: {}, updatedAt: null, history: [], version: "v" }),
     changeSettings: async () => ({ kind: "unchanged" }),
     verdicts: async () => VIEW,
     async ruleVerdict(editor, ruling) {
@@ -97,6 +95,10 @@ function fakeActions(answer: DeskVerdictResult) {
     reassignEcho: async () => ({ kind: "unknown" }),
     withdrawSummary: async () => ({ kind: "unknown" }),
     correctSummary: async () => ({ kind: "unknown" }),
+    sourceGroups: async () => [],
+    findTopics: async () => [],
+    summaries: async () => [],
+    scans: async () => [],
   };
   return { actions, rulings };
 }
@@ -117,7 +119,8 @@ describe("verdicts tab (#80)", () => {
   test("the desk links to it; it shows the proposal with confirm and overrule, and the confirmed with revise", async () => {
     const { actions } = fakeActions({ kind: "ok", verdictId: "v" });
     const go = site(actions);
-    expect(await (await go("/admin")).text()).toContain('href="/admin/verdicts"');
+    // The Verdicts tab holds the same rulings (#140); this page stays for links to it.
+    expect(await (await go("/admin")).text()).toContain('action="/admin/tab/verdict"');
     const res = await go("/admin/verdicts");
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");

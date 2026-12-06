@@ -43,6 +43,7 @@ import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
 import { deskLanguage, deskLanguageOf, languageCookie } from "./language.ts";
 import { issueSession, sessionCookie } from "./session.ts";
+import { showDesk, TAB_HANDLERS, type TabRequest } from "./tabs.ts";
 
 export interface DeskOptions {
   vars: DeskVars;
@@ -325,21 +326,43 @@ export async function serveDesk(
   if (url.pathname === DESK_VERDICTS_PATH) {
     return serveVerdicts(request, url, lang, editor, options.actions);
   }
+  const shell = {
+    account: editor.id,
+    method: editor.method,
+    canSignOut: editor.method === "password",
+  };
+  const actions = options.actions;
+  const tabs: TabRequest | null =
+    actions === null
+      ? null
+      : {
+          lang,
+          editor,
+          actions,
+          now,
+          draw: (view, status) => page(deskPage(lang, { ...shell, ...view }), status),
+          seeOther: (location) => seeOther(location),
+        };
+  // The tabs' forms (#140): each writes through the pipeline.
+  const handler = TAB_HANDLERS[url.pathname];
+  if (handler !== undefined) {
+    if (request.method !== "POST") {
+      return new Response("method not allowed", {
+        status: 405,
+        headers: { allow: "POST", ...PRIVATE },
+      });
+    }
+    if (tabs === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
+    return handler(tabs, await request.formData().catch(() => new FormData()));
+  }
   if (url.pathname === DESK_PATH || url.pathname === `${DESK_PATH}/`) {
     if (!reading)
       return new Response("method not allowed", {
         status: 405,
         headers: { allow: "GET", ...PRIVATE },
       });
-    return page(
-      deskPage(lang, {
-        account: editor.id,
-        method: editor.method,
-        canSignOut: editor.method === "password",
-        tab: url.searchParams.get("tab"),
-      }),
-      200,
-    );
+    if (tabs !== null) return showDesk(tabs, url);
+    return page(deskPage(lang, { ...shell, tab: url.searchParams.get("tab") }), 200);
   }
   return new Response("not found", { status: 404, headers: PRIVATE });
 }

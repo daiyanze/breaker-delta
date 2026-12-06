@@ -1,0 +1,382 @@
+/**
+ * The desk's tabs over HTTP (#140). `GET /admin` reads what the five tabs
+ * show through `DeskActions` (reads only); each tab's form posts to its own
+ * path under `/admin/tab/`, and every write goes to the pipeline, which
+ * audits it.
+ *
+ * A form that changes public content posts twice: first with
+ * `step=preview`, which writes nothing and draws the desk with the change as
+ * it will look in public; then, from the preview, with `step=send`, which
+ * writes it and goes back to the tab (303) with a notice. A refusal draws
+ * the tab again with what was typed and why (422, 404 or 409).
+ */
+import type { Language } from "@bd/contracts";
+import type { DeskActions, DeskEditor, DeskTopic } from "@bd/ports";
+import type { DeskView } from "../pages/desk.tsx";
+import {
+  type CorrectionForm,
+  type DeskData,
+  findVerdict,
+  SETTINGS_KEYS,
+  type TabState,
+  type TopicStep,
+  topicChange,
+  topicHref,
+  type VerdictForm,
+} from "../pages/desk-tabs.tsx";
+import { type StringKey, translator } from "../strings/index.ts";
+
+/** A string that takes no `{name}`, by a key held in a variable. */
+const say = (lang: Language, key: StringKey): string =>
+  (translator(lang) as unknown as (k: StringKey) => string)(key);
+
+/** What a tab page needs besides its data. */
+export interface TabRequest {
+  lang: Language;
+  editor: DeskEditor;
+  actions: DeskActions;
+  now: number;
+  /** The desk page for these, drawn by `serve.ts`. */
+  draw: (view: Omit<DeskView, "account" | "method" | "canSignOut">, status: number) => Response;
+  seeOther: (location: string) => Response;
+}
+
+/** Reads what the tabs show; `query` is the Topics tab's search. */
+export async function readDesk(actions: DeskActions, query: string): Promise<DeskData> {
+  const [settings, groups, verdicts, topics, summaries, scans] = await Promise.all([
+    actions.settings(),
+    actions.sourceGroups(),
+    actions.verdicts(),
+    actions.findTopics(query),
+    actions.summaries(),
+    actions.scans(),
+  ]);
+  return { settings, groups, verdicts, query, topics, summaries, scans };
+}
+
+/** The notices a tab says after `?done=`. */
+const DONE: Record<string, { tab: string; key: StringKey }> = {
+  saved: { tab: "settings", key: "desk.settings.saved" },
+  unchanged: { tab: "settings", key: "desk.settings.unchanged" },
+  confirmed: { tab: "verdicts", key: "desk.verdicts.confirmed" },
+  ruled: { tab: "verdicts", key: "desk.verdicts.ruled" },
+  topic: { tab: "topics", key: "desktab.tpDone" },
+  fix: { tab: "corrections", key: "desktab.fxDone" },
+};
+
+/** The desk at `GET /admin`: the tab asked for, its notice, a topic step from the query. */
+export async function showDesk(request: TabRequest, url: URL): Promise<Response> {
+  const t = translator(request.lang);
+  const tab = url.searchParams.get("tab");
+  const query = url.searchParams.get("q") ?? "";
+  const data = await readDesk(request.actions, query);
+  const state: TabState = {};
+  const done = DONE[url.searchParams.get("done") ?? ""];
+  if (done !== undefined && (tab ?? "settings") === done.tab) {
+    state.notice = { text: say(request.lang, done.key), alert: false };
+  }
+  const topic = url.searchParams.get("topic");
+  const step = url.searchParams.get("do");
+  if (tab === "topics" && topic !== null && isStep(step)) {
+    state.topic = { step: { topic, do: step }, preview: false };
+  }
+  return request.draw({ tab, data, state, now: request.now }, 200);
+}
+
+const isStep = (s: string | null): s is TopicStep["do"] =>
+  s === "merge" || s === "split" || s === "rename" || s === "move";
+
+const text = (form: FormData, name: string): string => {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
+};
+
+// ---------------------------------------------------------------- Settings
+
+/**
+ * The Settings tab's form: the run settings whose value changed, validated
+ * as a whole by the pipeline (`changeSettings`), then each source group whose
+ * switch or interval changed (`setSourceGroup`). A refused settings change
+ * stores nothing, groups included.
+ */
+export async function postSettings(request: TabRequest, form: FormData): Promise<Response> {
+  const { actions, editor } = request;
+  const t = translator(request.lang);
+  const data = await readDesk(actions, "");
+  const { current } = data.settings;
+  const submitted: Record<string, string> = {};
+  const patch: Record<string, unknown> = {};
+  for (const key of SETTINGS_KEYS) {
+    if (key === "languages") {
+      const picked = ["en", ...form.getAll("languages").filter((v) => typeof v === "string")];
+      const unique = [...new Set(picked)];
+      submitted.languages = unique.join(",");
+      const now = Array.isArray(current.languages) ? (current.languages as string[]) : [];
+      if (unique.join(",") !== now.join(",")) patch.languages = unique;
+      continue;
+    }
+    const raw = text(form, key).trim();
+    if (raw === "") continue;
+    submitted[key] = raw;
+    const value = Number(raw);
+    if (String(current[key]) !== raw) patch[key] = Number.isFinite(value) ? value : raw;
+  }
+  const on = new Set(form.getAll("group").filter((v): v is string => typeof v === "string"));
+  const listed = text(form, "groups").split(",").filter(Boolean);
+  const changes = [];
+  for (const group of data.groups) {
+    if (!listed.includes(group.id)) continue;
+    const raw = text(form, `interval:${group.id}`).trim();
+    submitted[`interval:${group.id}`] = raw;
+    const minutes = raw === "" ? group.minIntervalMinutes : Number(raw);
+    const enabled = on.has(group.id);
+    if (enabled !== group.enabled || minutes !== group.minIntervalMinutes) {
+      changes.push({ groupId: group.id, enabled, minIntervalMinutes: minutes });
+    }
+  }
+  const refuse = (issues: { key: string; code: string; message: string }[]) =>
+    request.draw(
+      {
+        tab: "settings",
+        data,
+        state: {
+          notice: { text: t("desk.settings.invalid"), alert: true },
+          settings: { submitted, issues },
+        },
+      },
+      422,
+    );
+  const badGroup = changes.find(
+    (c) => !Number.isSafeInteger(c.minIntervalMinutes) || c.minIntervalMinutes < 0,
+  );
+  if (badGroup !== undefined) {
+    return refuse([{ key: `interval:${badGroup.groupId}`, code: "invalid", message: "" }]);
+  }
+  let saved = false;
+  if (Object.keys(patch).length > 0) {
+    const result = await actions.changeSettings(editor, patch, text(form, "version"));
+    if (result.kind === "invalid") return refuse(result.issues);
+    if (result.kind === "conflict") {
+      return request.draw(
+        {
+          tab: "settings",
+          data: await readDesk(actions, ""),
+          state: { notice: { text: t("desk.settings.conflict"), alert: true } },
+        },
+        409,
+      );
+    }
+    saved = result.kind === "saved";
+  }
+  for (const change of changes) {
+    const result = await actions.setSourceGroup(editor, change);
+    if (result.kind === "ok") saved = true;
+  }
+  return request.seeOther(`/admin?tab=settings&done=${saved ? "saved" : "unchanged"}`);
+}
+
+// ---------------------------------------------------------------- Verdicts
+
+const VERDICT_REFUSED: Record<string, { key: StringKey; status: number }> = {
+  "no-reason": { key: "desk.verdicts.noReason", status: 422 },
+  invalid: { key: "desk.verdicts.invalid", status: 422 },
+  unknown: { key: "desk.verdicts.unknown", status: 404 },
+  stale: { key: "desk.verdicts.stale", status: 409 },
+};
+
+export async function postVerdict(request: TabRequest, form: FormData): Promise<Response> {
+  const { actions, editor } = request;
+  const t = translator(request.lang);
+  const typed: VerdictForm = {
+    verdict: text(form, "verdict"),
+    action: text(form, "action") === "confirm" ? "confirm" : "rule",
+    outcome: text(form, "outcome"),
+    reason: text(form, "reason").trim(),
+    lang: text(form, "lang"),
+  };
+  const refuse = async (kind: string) => {
+    const refused = VERDICT_REFUSED[kind] ?? VERDICT_REFUSED.invalid;
+    return request.draw(
+      {
+        tab: "verdicts",
+        data: await readDesk(actions, ""),
+        state: {
+          notice: { text: say(request.lang, refused?.key ?? "desk.verdicts.invalid"), alert: true },
+          verdict: { form: typed, preview: false },
+        },
+      },
+      refused?.status ?? 422,
+    );
+  };
+  if (text(form, "step") !== "send") {
+    // The preview writes nothing; what the pipeline would refuse at once is said now.
+    const data = await readDesk(actions, "");
+    const found = findVerdict(data.verdicts, typed.verdict);
+    if (found === null) return refuse("unknown");
+    if (typed.action === "rule" && typed.reason === "") return refuse("no-reason");
+    return request.draw(
+      { tab: "verdicts", data, state: { verdict: { form: typed, preview: true } } },
+      200,
+    );
+  }
+  const result = await actions.ruleVerdict(
+    editor,
+    typed.action === "confirm"
+      ? { kind: "confirm", verdictId: typed.verdict }
+      : {
+          kind: "rule",
+          verdictId: typed.verdict,
+          outcome: typed.outcome,
+          reason: typed.reason,
+          lang: typed.lang,
+        },
+  );
+  if (result.kind === "ok") {
+    return request.seeOther(
+      `/admin?tab=verdicts&done=${typed.action === "confirm" ? "confirmed" : "ruled"}`,
+    );
+  }
+  return refuse(result.kind);
+}
+
+// ---------------------------------------------------------------- Topics
+
+/** The topic `slug` names: the one whose slug it is, else the only one found. */
+async function topicBySlug(actions: DeskActions, slug: string): Promise<DeskTopic | null> {
+  const found = await actions.findTopics(slug.trim());
+  return (
+    found.find((x) => x.slug === slug.trim()) ?? (found.length === 1 ? found[0] : null) ?? null
+  );
+}
+
+export async function postTopic(request: TabRequest, form: FormData): Promise<Response> {
+  const { actions, editor } = request;
+  const t = translator(request.lang);
+  const query = text(form, "q");
+  const action = text(form, "do");
+  const step: TopicStep = {
+    topic: text(form, "topic"),
+    do: isStep(action) ? action : "rename",
+    ...(form.has("into") ? { into: text(form, "into").trim() } : {}),
+    ...(form.has("name") ? { name: text(form, "name").trim() } : {}),
+    echoes: form.getAll("echo").filter((v): v is string => typeof v === "string" && v !== ""),
+  };
+  const data = await readDesk(actions, query);
+  const topic = data.topics.find((x) => x.id === step.topic) ?? null;
+  const into =
+    step.into === undefined || step.into === "" ? null : await topicBySlug(actions, step.into);
+  const refuse = (key: StringKey, status: number) =>
+    request.draw(
+      {
+        tab: "topics",
+        data,
+        state: {
+          notice: { text: say(request.lang, key), alert: true },
+          topic: { step, preview: false },
+        },
+        into,
+      },
+      status,
+    );
+  if (topic === null) return refuse("desktab.tpUnknown", 404);
+  if (step.do !== "rename" && text(form, "step") !== "send") {
+    if ((step.do === "merge" || step.do === "move") && into === null) {
+      return refuse("desktab.tpUnknown", 404);
+    }
+    if (into !== null && into.id === topic.id) return refuse("desktab.tpInvalid", 422);
+    if (topicChange(t, request.lang, step, topic, into) === null) {
+      return refuse("desktab.tpInvalid", 422);
+    }
+    return request.draw(
+      { tab: "topics", data, state: { topic: { step, preview: true } }, into, now: request.now },
+      200,
+    );
+  }
+  const result =
+    step.do === "rename"
+      ? await actions.renameTopic(editor, { topicId: topic.id, name: step.name ?? "" })
+      : step.do === "merge"
+        ? into === null
+          ? { kind: "unknown" as const }
+          : await actions.mergeTopics(editor, { from: topic.id, into: into.id })
+        : step.do === "split"
+          ? await actions.splitTopic(editor, {
+              topicId: topic.id,
+              echoIds: step.echoes ?? [],
+              ...(step.name === undefined || step.name === "" ? {} : { name: step.name }),
+            })
+          : into === null || step.echoes?.[0] === undefined
+            ? { kind: "unknown" as const }
+            : await actions.reassignEcho(editor, { echoId: step.echoes[0], topicId: into.id });
+  if (result.kind === "ok") return request.seeOther(`${topicHref(result.slug)}&done=topic`);
+  return result.kind === "unknown"
+    ? refuse("desktab.tpUnknown", 404)
+    : refuse("desktab.tpInvalid", 422);
+}
+
+// ---------------------------------------------------------------- Corrections
+
+const FIX_REFUSED: Record<string, { key: StringKey; status: number }> = {
+  unknown: { key: "desktab.fxUnknown", status: 404 },
+  invalid: { key: "desktab.fxInvalid", status: 422 },
+  withdrawn: { key: "desktab.fxWithdrawn", status: 409 },
+};
+
+export async function postCorrection(request: TabRequest, form: FormData): Promise<Response> {
+  const { actions, editor } = request;
+  const t = translator(request.lang);
+  const typed: CorrectionForm = {
+    summary: text(form, "summary"),
+    action: text(form, "action") === "withdraw" ? "withdraw" : "correct",
+    lang: text(form, "lang") || request.lang,
+    note: text(form, "note").trim(),
+  };
+  const refuse = async (kind: string) => {
+    const refused = FIX_REFUSED[kind] ?? FIX_REFUSED.invalid;
+    return request.draw(
+      {
+        tab: "corrections",
+        data: await readDesk(actions, ""),
+        state: {
+          notice: { text: say(request.lang, refused?.key ?? "desktab.fxInvalid"), alert: true },
+          correction: { form: typed, preview: false },
+        },
+      },
+      refused?.status ?? 422,
+    );
+  };
+  if (text(form, "step") !== "send") {
+    const data = await readDesk(actions, "");
+    const summary = data.summaries.find((s) => s.id === typed.summary);
+    if (summary === undefined) return refuse("unknown");
+    if (summary.withdrawn) return refuse("withdrawn");
+    if (typed.note === "") return refuse("invalid");
+    return request.draw(
+      {
+        tab: "corrections",
+        data,
+        state: { correction: { form: typed, preview: true } },
+        now: request.now,
+      },
+      200,
+    );
+  }
+  const fix = {
+    summaryId: typed.summary,
+    ...(typed.note === "" ? {} : { texts: [{ lang: typed.lang, text: typed.note }] }),
+  };
+  const result =
+    typed.action === "withdraw"
+      ? await actions.withdrawSummary(editor, fix)
+      : await actions.correctSummary(editor, fix);
+  if (result.kind === "ok") return request.seeOther("/admin?tab=corrections&done=fix");
+  return refuse(result.kind);
+}
+
+/** The tab paths' handlers, by path. */
+export const TAB_HANDLERS: Record<string, (r: TabRequest, f: FormData) => Promise<Response>> = {
+  "/admin/tab/settings": postSettings,
+  "/admin/tab/verdict": postVerdict,
+  "/admin/tab/topic": postTopic,
+  "/admin/tab/correction": postCorrection,
+};

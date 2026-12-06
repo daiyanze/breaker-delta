@@ -1,0 +1,24 @@
+# Coverage of desk-tabs
+
+- not verified: Settings: rows such as summary model and scan frequency, plus the switch and minimum interval of each source group (#76). Every check needs the rows on the Settings tab (scan frequency, the provider's name and model, and a switch and a minimum interval for each source group), and check 5 switches a group off. No check changes a group's minimum interval or the summary model through the tab.
+- not verified: Topics: merge, split, retitle. Check 5 renames a topic from the Topics tab; merge, split and moving one echo are not done through the tab.
+- not covered: Corrections: withdraw or correct a summary (#78). Checks 2 and 5 publish a correction; no check withdraws a summary through the tab.
+- not verified: Rows in one settings group have the same content height (44px). Check 1 measures at 1440 pixels only, and finds rows from labelled controls; the phone width is for a person, from the pictures of check 6.
+- not verified: An action that changes public content shows how it will look in public before it is submitted. Check 2 does a correction and an overruled verdict; confirming a verdict as proposed, withdrawing a summary and renaming a topic are not checked for a preview.
+- not verified: Provider keys and other secrets are shown as references only; they are never stored in the settings table or written to logs (#42). Check 4 covers the provider key and the desk password in local mode, and the logs are the launcher's output; the proxy secret, Cloudflare Access and the Workers' logs on Cloudflare are not seen.
+- not verified: Every action writes an audit record; writes go to `apps/pipeline` through the internal call (#74). Check 5 does five kinds of action in local mode, where the internal call is the pipeline's desk actions in process; the service binding on Cloudflare is not used, and actions it does not do (merge, split, move an echo, withdraw, a group's interval) are not seen.
+- not verified: Matches the boards at desktop and phone widths. Check 6 measures what can be measured (44px controls on screen, right-aligned settings, dark buttons, the dashed italic ticket stub, the labelled search, framed scan badges); the rest of the likeness is for a person, from its pictures.
+- not verified: Correct in light and dark themes. Check 7 measures the page's theme, text contrast and field contrast on all five tabs; the rest is for a person, from its pictures.
+- not covered: What an editor does in the desk.
+- not covered: Take colour, type size and spacing from the design system's tokens; do not hard-code values.
+- not covered: The boards were never rendered and checked.
+- not covered: Where a board and the design system's written description disagree, follow the design system and note it here.
+- not covered: Data on the boards is sample data.
+- not covered: Read `design/README.md` first.
+- not covered: Live copies, owner only: canvas, design system.
+- not covered: #162 for its data: build against the read contracts and fixtures.
+- not covered: It does not need the pipeline or the database.
+- not covered: Added #74 to Depends on: every action writes through its internal call.
+- not covered: `bun run check` passes.
+- not covered: Rule changes are tested.
+- not covered: No invariant in `CLAUDE.md` is broken.

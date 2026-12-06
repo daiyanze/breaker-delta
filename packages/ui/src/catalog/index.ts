@@ -23,6 +23,10 @@ import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
 import dataLinksStates from "../patterns/DataLinks/DataLinks.states.tsx";
 import dateStripStates from "../patterns/DateStrip/DateStrip.states.tsx";
 import deskBarStates from "../patterns/DeskBar/DeskBar.states.tsx";
+import deskFieldStates from "../patterns/DeskField/DeskField.states.tsx";
+import deskListStates from "../patterns/DeskList/DeskList.states.tsx";
+import deskPreviewStates from "../patterns/DeskPreview/DeskPreview.states.tsx";
+import deskRowStates from "../patterns/DeskRow/DeskRow.states.tsx";
 import deskSettingStates from "../patterns/DeskSetting/DeskSetting.states.tsx";
 import deskSignInStates from "../patterns/DeskSignIn/DeskSignIn.states.tsx";
 import deskTabsStates from "../patterns/DeskTabs/DeskTabs.states.tsx";
@@ -194,4 +198,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("DeskTabs", "patterns", deskTabsStates),
   entry("DeskSetting", "patterns", deskSettingStates),
   entry("DeskSignIn", "patterns", deskSignInStates),
+  entry("DeskRow", "patterns", deskRowStates),
+  entry("DeskField", "patterns", deskFieldStates),
+  entry("DeskList", "patterns", deskListStates),
+  entry("DeskPreview", "patterns", deskPreviewStates),
 ];
