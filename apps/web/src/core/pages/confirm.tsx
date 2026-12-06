@@ -47,8 +47,12 @@ export interface Confirmed {
   address: string;
   /** When the first edition arrives: the mail send time, in the site's time zone. */
   first: { day: "today" | "tomorrow"; time: string };
-  /** What the weekly button posts back as `token`. */
-  token: string;
+  /**
+   * What the weekly button posts back as `token`. Left out (a confirm link
+   * older than 48 hours for an address confirmed already, #81): no button,
+   * as an old link is no way into the preferences.
+   */
+  token?: string;
 }
 
 /** The link was older than 48 hours: nothing was subscribed (#81). */
@@ -128,13 +132,16 @@ export function confirmedPage(ctx: RouteContext, confirmed: Confirmed) {
       }),
       lead: t("confirm.done.lead", { address: confirmed.address }),
       note: t("confirm.done.note"),
-      actions: [
-        {
-          action: pathIn(WEEKLY_PATH, ctx.lang, meta),
-          text: t("confirm.done.weekly"),
-          fields: { token: confirmed.token },
-        },
-      ],
+      actions:
+        confirmed.token === undefined
+          ? []
+          : [
+              {
+                action: pathIn(WEEKLY_PATH, ctx.lang, meta),
+                text: t("confirm.done.weekly"),
+                fields: { token: confirmed.token },
+              },
+            ],
       mascot: { mascot: "breaker", pose: "front", label: t("confirm.done.art") },
     },
   }));

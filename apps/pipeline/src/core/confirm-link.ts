@@ -9,9 +9,13 @@
  *
  * The subscriber's token (#81), for the preferences and unsubscribe links,
  * is signed with the same secret but over a payload that names its
- * purpose (`manage.<id>`), and has two parts where a confirm token has
- * three: neither is ever accepted as the other. It does not expire, as an
- * unsubscribe link must keep working in an old email.
+ * purpose and the subscriber's own random key (`manage.<id>.<key>`, the
+ * row's `token_key` in the private database, ADR 0012), and has two parts
+ * where a confirm token has three: neither is ever accepted as the other.
+ * It does not expire, as an unsubscribe link must keep working in an old
+ * email; a new key for one row revokes that subscriber's links only. The
+ * token names the id, so the pipeline can read the row's key before it
+ * checks the signature.
  */
 
 /** How long a confirmation link works: 48 hours. */
@@ -91,16 +95,34 @@ function decodeId(id: string): string | null {
 }
 
 /** The subscriber's own token, for the preferences and unsubscribe links: no expiry. */
-export async function makeSubscriberToken(secret: string, subscriberId: string): Promise<string> {
+export async function makeSubscriberToken(
+  secret: string,
+  subscriberId: string,
+  key: string,
+): Promise<string> {
+  if (key === "") throw new Error("a subscriber token needs the row's key");
   const id = base64url(encoder.encode(subscriberId));
-  return `${id}.${await sign(secret, `${MANAGE}.${id}`)}`;
+  return `${id}.${await sign(secret, `${MANAGE}.${id}.${key}`)}`;
 }
 
-/** The subscriber's id when `token` is a subscriber token signed with `secret`, else null. */
-export async function checkSubscriberToken(secret: string, token: string): Promise<string | null> {
+/**
+ * The subscriber id a token in the subscriber token's shape names, not yet
+ * checked: read the row's key with it, then `checkSubscriberToken`.
+ */
+export function subscriberTokenId(token: string): string | null {
   const parts = token.split(".");
-  if (parts.length !== 2) return null;
+  if (parts.length !== 2 || parts[0] === "") return null;
+  return decodeId(parts[0] as string);
+}
+
+/** Whether `token` is the subscriber token signed with `secret` over the row's `key`. */
+export async function checkSubscriberToken(
+  secret: string,
+  token: string,
+  key: string,
+): Promise<boolean> {
+  const parts = token.split(".");
+  if (parts.length !== 2 || key === "") return false;
   const [id, mac] = parts as [string, string];
-  if (id === "" || !same(mac, await sign(secret, `${MANAGE}.${id}`))) return null;
-  return decodeId(id);
+  return id !== "" && same(mac, await sign(secret, `${MANAGE}.${id}.${key}`));
 }

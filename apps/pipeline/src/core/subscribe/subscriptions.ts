@@ -13,12 +13,24 @@
  *   aligned to the clock's hour, counted in memory here and never stored.
  *   Over it, nothing is stored and the answer is `refused`.
  * - Bot check: a post with the hidden trap field filled in, or sent less
- *   than `MIN_FILL_MS` after its page was rendered, is answered `sent` like
- *   any other, so a bot learns nothing, and stores nothing.
+ *   than `subscribeMinFillSeconds` after its page was rendered, is answered
+ *   `sent` like any other, so a bot learns nothing, and stores nothing.
+ *   `since` is the form's own unsigned field: the time check stops only
+ *   naive bots that post the form as served at once, not one that writes
+ *   an older time in it.
  * - Double opt-in: the confirm link's token (`confirm-link.ts`, 48 hours)
  *   confirms a pending address. The email that carries it is #82's.
  * - The subscriber's token (`makeSubscriberToken`) changes the edition,
- *   the language, or unsubscribes, and never expires.
+ *   the language, or unsubscribes, and never expires. It is signed over the
+ *   row's random `token_key` (ADR 0012: tokens live in the private
+ *   database), set when the row is made, or on first use for an older row;
+ *   a new key revokes that subscriber's links only.
+ * - An email's weekly link is a GET a link scanner may make, so it only
+ *   switches a subscription that is on now; only a POSTed button
+ *   (the unsubscribed page's, or undo) subscribes an unsubscribed reader
+ *   again.
+ * - A confirm link older than 48 hours for an address confirmed already
+ *   says so but hands out no subscriber token.
  * - `recipients` is what the digest sends to (#83): confirmed, not
  *   unsubscribed, not stopped after bounces. It is not on the port the site
  *   gets.
@@ -40,10 +52,12 @@ import type {
 } from "@bd/ports";
 import { subscribers } from "@bd/private-db";
 import { and, eq, isNull } from "drizzle-orm";
-import { checkConfirmToken, checkSubscriberToken, makeSubscriberToken } from "../confirm-link.ts";
-
-/** A person takes longer than this to type an address after the page loads (bot check). */
-export const MIN_FILL_MS = 2000;
+import {
+  checkConfirmToken,
+  checkSubscriberToken,
+  makeSubscriberToken,
+  subscriberTokenId,
+} from "../confirm-link.ts";
 
 /** The window `subscribeLimitPerHour` counts in. */
 export const SUBSCRIBE_WINDOW_MS = 60 * 60 * 1000;
@@ -51,7 +65,7 @@ export const SUBSCRIBE_WINDOW_MS = 60 * 60 * 1000;
 /** The settings the flow reads, per call (invariant 9). */
 export type SubscribeSettings = Pick<
   Settings,
-  "subscribeLimitPerHour" | "timeZone" | "mailSendTime"
+  "subscribeLimitPerHour" | "subscribeMinFillSeconds" | "timeZone" | "mailSendTime"
 >;
 
 export interface SubscriptionsDeps {
@@ -125,6 +139,11 @@ export function newSubscribeSecret(): string {
   return base64url(crypto.getRandomValues(new Uint8Array(32)));
 }
 
+/** A fresh `token_key` for one subscriber: 16 random bytes, base64url. */
+export function newTokenKey(): string {
+  return base64url(crypto.getRandomValues(new Uint8Array(16)));
+}
+
 const toEdition = (stored: Row["edition"]): "daily" | "weekly" =>
   stored === "weekly" ? "weekly" : "daily";
 const toStored = (edition: "daily" | "weekly"): Row["edition"] =>
@@ -151,6 +170,19 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
   const byId = async (id: string): Promise<Row | null> =>
     (await db.select().from(subscribers).where(eq(subscribers.id, id)).get()) ?? null;
 
+  /** The row's `token_key`, set first when an older row has none. */
+  const keyOf = async (row: Row): Promise<string> => {
+    if (row.tokenKey !== "") return row.tokenKey;
+    await db
+      .update(subscribers)
+      .set({ tokenKey: newTokenKey() })
+      .where(and(eq(subscribers.id, row.id), eq(subscribers.tokenKey, "")));
+    // Read back: a request at the same moment may have set it first.
+    const key = (await byId(row.id))?.tokenKey ?? "";
+    if (key === "") throw new Error("subscriber key not set");
+    return key;
+  };
+
   const view = async (row: Row): Promise<SubscriberView> => {
     const s = await deps.settings();
     const edition = toEdition(row.edition);
@@ -160,15 +192,21 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       language: row.lang,
       next: nextEdition(edition, now(), s),
       time: s.mailSendTime,
-      token: await makeSubscriberToken(deps.secret, row.id),
+      token: await makeSubscriberToken(deps.secret, row.id, await keyOf(row)),
     };
+  };
+
+  /** The row a subscriber token names, checked against the row's own key. */
+  const tokenRow = async (token: string): Promise<Row | null> => {
+    const id = subscriberTokenId(token);
+    const row = id === null ? null : await byId(id);
+    if (row === null) return null;
+    return (await checkSubscriberToken(deps.secret, token, row.tokenKey)) ? row : null;
   };
 
   /** The row a subscriber token names, when the address was confirmed once. */
   const managed = async (token: string): Promise<Row | null> => {
-    const id = await checkSubscriberToken(deps.secret, token);
-    if (id === null) return null;
-    const row = await byId(id);
+    const row = await tokenRow(token);
     return row?.confirmedAt == null ? null : row;
   };
 
@@ -196,7 +234,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       request.trap !== "" ||
       request.since === null ||
       request.since > t ||
-      t - request.since < MIN_FILL_MS;
+      t - request.since < s.subscribeMinFillSeconds * 1000;
     if (bot) return { kind: "sent" };
     const lang = LanguageSchema.safeParse(request.lang);
     const existing = await db.select().from(subscribers).where(eq(subscribers.email, email)).get();
@@ -211,6 +249,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
           status: "pending",
           addedVia: "form",
           addedAt: t,
+          tokenKey: newTokenKey(),
         })
         // Two posts of one address at once: the second finds the first's row.
         .onConflictDoNothing({ target: subscribers.email });
@@ -233,15 +272,18 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       const id = check.ok ? check.subscriberId : await expiredId(deps.secret, token, t);
       const row = id === null ? null : await byId(id);
       if (row === null || row.status === "unsubscribed") return { kind: "invalid" };
+      const s = await deps.settings();
+      const day = nextEdition("daily", t, s) === "today" ? "today" : "tomorrow";
       let confirmed = row;
       if (row.status === "pending") {
         if (!check.ok) return { kind: "expired", token, address: row.email };
         const after = await update(row.id, { status: "confirmed", confirmedAt: t });
         if (after === null) return { kind: "invalid" };
         confirmed = after;
+      } else if (!check.ok) {
+        // Confirmed already, by an old link: say so, but no subscriber token.
+        return { kind: "already", address: row.email, first: { day, time: s.mailSendTime } };
       }
-      const s = await deps.settings();
-      const day = nextEdition("daily", t, s) === "today" ? "today" : "tomorrow";
       return {
         kind: "confirmed",
         subscriber: await view(confirmed),
@@ -260,9 +302,12 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       return { kind: "sent", address: row.email };
     },
 
-    async weekly(token) {
+    async weekly(token, from) {
       const row = await managed(token);
       if (row === null) return { kind: "invalid" };
+      // An email's link (a GET, maybe a link scanner's) never subscribes
+      // again: an unsubscribed reader stays so, and sees the unsubscribed page.
+      if (from === "link" && row.status !== "confirmed") return answer(row);
       return answer(await update(row.id, { status: "confirmed", edition: "weekly" }));
     },
 
@@ -300,8 +345,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     },
 
     async unsubscribe(token) {
-      const id = await checkSubscriberToken(deps.secret, token);
-      const row = id === null ? null : await byId(id);
+      const row = await tokenRow(token);
       if (row === null) return { kind: "invalid" };
       if (row.status === "unsubscribed") return answer(row);
       return answer(await update(row.id, { status: "unsubscribed", unsubscribedAt: now() }));

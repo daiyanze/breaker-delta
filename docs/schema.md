@@ -402,10 +402,13 @@ is opened. `added_via` is `form` or `desk`; `added_by` names the editor and
 is set exactly for `desk` (a CHECK). `bounces_in_a_row` counts bounces since
 the last delivery that did not bounce; `stopped_at` is set when sending
 stops after three in a row (#157) and is null while mail still goes out.
-No token is stored (#81): the confirm link's token (48 hours) and the
-subscriber's own token (the preferences and unsubscribe links, no expiry)
-are the row's `id` signed with `SUBSCRIBE_SECRET`
-(`apps/pipeline/src/core/confirm-link.ts`). The subscribe form adds a row
+The confirm link's token (48 hours) is the row's `id` and the time it was
+made, signed with `SUBSCRIBE_SECRET`, and stores nothing. The subscriber's
+own token (the preferences and unsubscribe links, no expiry) is signed over
+the `id` and `token_key`, a random value per row (migration 0001, #81; ADR
+0012 keeps tokens in this database): set when the row is made, or on first
+use for a row with `''`. Replacing one row's `token_key` revokes that
+subscriber's links only (`apps/pipeline/src/core/confirm-link.ts`). The subscribe form adds a row
 as `pending`, `edition = 'morning'`, `added_via = 'form'`, in the page's
 language; a row that unsubscribed goes back to `pending`; the confirm link
 sets `confirmed` and `confirmed_at`; unsubscribing sets `unsubscribed` and

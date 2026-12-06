@@ -50,7 +50,8 @@ export function siteFooter(
               button: t("footer.submit"),
               sending: t("footer.sending"),
               invalid: t("footer.invalid"),
-              // The bot check (#81): when the page was made, and a field a person leaves empty.
+              // The bot check (#81): when the page was made (unsigned, so it stops
+              // only naive bots), and a field a person leaves empty.
               since: String(Date.now()),
               trap: t("footer.trap"),
               privacy: {

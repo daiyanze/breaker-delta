@@ -588,7 +588,11 @@ export interface SubscribeRequest {
   client: string;
   /** The form's hidden trap field: a person leaves it empty (bot check). */
   trap: string;
-  /** When the page with the form was rendered (epoch ms); null when the field was missing or not a number. */
+  /**
+   * When the page with the form was rendered (epoch ms), as the form sent
+   * it back: unsigned, so the time check stops only naive bots. Null when
+   * the field was missing or not a number.
+   */
   since: number | null;
 }
 
@@ -621,8 +625,11 @@ export interface SubscriberView {
 
 /**
  * What the confirm link (`/confirm?token=`) leads to.
- * - confirmed: the address is confirmed (now, or already); `first` is when
- *   the first morning edition arrives.
+ * - confirmed: the address is confirmed (now, or already, by a link under
+ *   48 hours); `first` is when the first morning edition arrives.
+ * - already: a genuine link older than 48 hours for an address confirmed
+ *   already. The page says so, but carries no subscriber token: an old
+ *   confirm link is not a way into the preferences.
  * - expired: a genuine link older than 48 hours for an address still
  *   pending; `token` is what the "send a new link" button posts back.
  * - invalid: not a link the pipeline made, or for no pending or confirmed
@@ -634,6 +641,7 @@ export type ConfirmResult =
       subscriber: SubscriberView;
       first: { day: "today" | "tomorrow"; time: string };
     }
+  | { kind: "already"; address: string; first: { day: "today" | "tomorrow"; time: string } }
   | { kind: "expired"; token: string; address: string }
   | { kind: "invalid" };
 
@@ -673,8 +681,14 @@ export interface Subscriptions {
    * `sent` names where the new link goes. (#82 sends the email.)
    */
   confirmAgain(token: string): Promise<{ kind: "sent"; address: string } | { kind: "invalid" }>;
-  /** "Switch to weekly", from an email or the confirmed page. */
-  weekly(token: string): Promise<SubscriptionResult>;
+  /**
+   * "Switch to weekly". `link`: an email's link, a GET a link scanner may
+   * make too, so it only switches a subscription that is on now; an
+   * unsubscribed one is left as it is (`unsubscribed`). `button`: a POST of
+   * the confirmed or the unsubscribed page's button, which may also
+   * subscribe again.
+   */
+  weekly(token: string, from: "link" | "button"): Promise<SubscriptionResult>;
   /** The preferences form; edition `none` unsubscribes. */
   save(token: string, choice: SubscriptionChoice): Promise<SubscriptionResult>;
   /** The notice's undo: back to the other edition, or subscribed again after unsubscribing. */

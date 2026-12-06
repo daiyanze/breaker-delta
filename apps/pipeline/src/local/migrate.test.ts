@@ -42,7 +42,7 @@ for (const [label, dir, embedded] of [
 describe("migrate", () => {
   test("applies the private migrations to their own database (#81)", () => {
     const sqlite = new SQLite(":memory:");
-    expect(migrate(sqlite, PRIVATE_MIGRATIONS)).toEqual(["0000_subscribers.sql"]);
+    expect(migrate(sqlite, PRIVATE_MIGRATIONS)).toEqual(PRIVATE_MIGRATIONS.map((m) => m.name));
     expect(migrate(sqlite, PRIVATE_MIGRATIONS)).toEqual([]);
     const tables = sqlite.query("SELECT name FROM sqlite_master WHERE type = 'table'").all();
     expect(tables).toContainEqual({ name: "subscribers" });

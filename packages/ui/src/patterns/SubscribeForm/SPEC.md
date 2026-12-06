@@ -63,7 +63,9 @@ posted by the browser as the form would be without scripts.
   pages leave it out.
 - `since`: the bot check's time (#81), when the page was rendered (epoch
   ms as text), posted as the hidden field `since`; the backend refuses a
-  post sent too soon after it. Left out, no field.
+  post sent too soon after it (`subscribeMinFillSeconds`). It is not
+  signed, so it stops only naive bots that post the form as served at
+  once. Left out, no field.
 - `trap`: the bot check's trap (#81), the label of a text field named
   `website` that is clipped off the screen, out of the tab order
   (`tabindex="-1"`, `autocomplete="off"`) and hidden from screen readers

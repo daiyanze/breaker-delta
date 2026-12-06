@@ -197,6 +197,35 @@ describe("the links in the emails (issue 81)", () => {
     expect(main(sent.text)).toContain('MailAnswer-title">Sent.');
   });
 
+  test("the email's weekly link (a GET) is passed as a link, which may not subscribe again", async () => {
+    const { port, calls } = fake({
+      weekly: async () => ({ kind: "unsubscribed", subscriber: READER }),
+    });
+    const { res, text } = await get("/subscription/weekly?token=manage-1", port);
+    expect(res.status).toBe(200);
+    expect(main(text)).toContain('<h1 class="MailAnswer-title">You are unsubscribed.</h1>');
+    expect(calls).toEqual([]); // the override does not record
+    const recorded = fake();
+    await get("/subscription/weekly?token=manage-1", recorded.port);
+    expect(recorded.calls).toEqual([{ method: "weekly", args: ["manage-1", "link"] }]);
+  });
+
+  test("an old confirm link of a confirmed address: the confirmed page, with no token form", async () => {
+    const { port } = fake({
+      confirm: async () => ({
+        kind: "already",
+        address: "reader@example.org",
+        first: { day: "today", time: "08:00" },
+      }),
+    });
+    const { res, text } = await get("/confirm?token=old", port);
+    expect(res.status).toBe(200);
+    const body = main(text);
+    expect(body).toContain('MailAnswer-title">You are in.');
+    expect(body).not.toContain('name="token"');
+    expect(body).not.toContain("<form");
+  });
+
   test("a token the pipeline did not issue: the not-found page, no address", async () => {
     const { port } = fake({
       confirm: async () => ({ kind: "invalid" }),
@@ -235,7 +264,7 @@ describe("the links in the emails (issue 81)", () => {
     await post("/subscription", { token: "manage-1", edition: "daily", language: "ja" }, port);
     await post("/subscription/undo", { token: "manage-1" }, port);
     expect(calls.map((c) => [c.method, ...c.args])).toEqual([
-      ["weekly", "manage-1"],
+      ["weekly", "manage-1", "button"],
       ["save", "manage-1", { edition: "daily", language: "ja" }],
       ["undo", "manage-1"],
     ]);

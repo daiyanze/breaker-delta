@@ -22,6 +22,9 @@ import m0009 from "../../../../packages/db/migrations/0009_setup_steps.sql" with
 import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
   type: "text",
 };
+import p0001 from "../../../../packages/private-db/migrations/0001_subscriber_token_key.sql" with {
+  type: "text",
+};
 
 export interface Migration {
   name: string;
@@ -44,4 +47,5 @@ export const MIGRATIONS: readonly Migration[] = [
 /** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */
 export const PRIVATE_MIGRATIONS: readonly Migration[] = [
   { name: "0000_subscribers.sql", sql: p0000 },
+  { name: "0001_subscriber_token_key.sql", sql: p0001 },
 ];

@@ -15,8 +15,10 @@
  *   there is no pipeline to ask (503).
  * - `GET /confirm?token=`: confirmed, expired or not found.
  *   `POST /confirm/again`: the expired page's button.
- * - `GET /subscription/weekly?token=` (an email's link) and `POST` (the
- *   confirmed page's button); `POST /subscription` (edition, language);
+ * - `GET /subscription/weekly?token=` (an email's link, which only
+ *   switches a subscription that is on now: a link scanner's GET must not
+ *   subscribe an unsubscribed reader again) and `POST` (the confirmed or the
+ *   unsubscribed page's button, which may); `POST /subscription` (edition, language);
  *   `POST /subscription/undo`: the preferences page, or the unsubscribed
  *   page after "not at all".
  * - `GET /unsubscribe?token=`: unsubscribes at once, with no second step;
@@ -171,6 +173,10 @@ async function route({
           }),
         );
       }
+      if (result.kind === "already") {
+        // An old link of a confirmed address: the page, with no token.
+        return respond(await confirmedPage(ctx, { address: result.address, first: result.first }));
+      }
       if (result.kind === "expired") {
         return respond(await expiredPage(ctx, { token: result.token, address: result.address }));
       }
@@ -184,7 +190,7 @@ async function route({
       return missing();
     }
     case WEEKLY_PATH:
-      return page(await subscriptions.weekly(token));
+      return page(await subscriptions.weekly(token, posting ? "button" : "link"));
     case SUBSCRIPTION_PATH:
       if (!posting) return missing();
       return page(

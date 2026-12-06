@@ -185,7 +185,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       subscribe: (request) => subscriptions.subscribe(request),
       confirm: (token) => subscriptions.confirm(token),
       confirmAgain: (token) => subscriptions.confirmAgain(token),
-      weekly: (token) => subscriptions.weekly(token),
+      weekly: (token, from) => subscriptions.weekly(token, from),
       save: (token, choice) => subscriptions.save(token, choice),
       undo: (token) => subscriptions.undo(token),
       unsubscribe: (token) => subscriptions.unsubscribe(token),

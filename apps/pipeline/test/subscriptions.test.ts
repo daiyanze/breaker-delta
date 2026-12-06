@@ -10,7 +10,6 @@ import type { SubscribeRequest } from "@bd/ports";
 import { makeConfirmToken } from "../src/core/confirm-link.ts";
 import {
   createSubscriptions,
-  MIN_FILL_MS,
   nextEdition,
   type SubscribeSettings,
 } from "../src/core/subscribe/subscriptions.ts";
@@ -34,6 +33,7 @@ beforeEach(() => {
   const d = SettingsSchema.parse({});
   settings = {
     subscribeLimitPerHour: d.subscribeLimitPerHour,
+    subscribeMinFillSeconds: d.subscribeMinFillSeconds,
     timeZone: d.timeZone,
     mailSendTime: d.mailSendTime,
   };
@@ -120,16 +120,27 @@ describe("subscribe (issue 81)", () => {
 describe("bot check (issue 81)", () => {
   test("the trap filled in, or a post too soon after the page: sent, nothing stored", async () => {
     expect(await post("bot1@example.org", { trap: "Example Reader" })).toEqual({ kind: "sent" });
-    expect(await post("bot2@example.org", { since: now - (MIN_FILL_MS - 1) })).toEqual({
+    expect(await post("bot2@example.org", { since: now - 1999 })).toEqual({
       kind: "sent",
     });
     expect(await post("bot3@example.org", { since: null })).toEqual({ kind: "sent" });
     expect(await post("bot4@example.org", { since: now + 60_000 })).toEqual({ kind: "sent" });
     expect(count()).toBe(0);
-    expect(await post("person@example.org", { since: now - MIN_FILL_MS })).toEqual({
+    expect(await post("person@example.org", { since: now - 2000 })).toEqual({
       kind: "sent",
     });
     expect(count()).toBe(1);
+  });
+
+  test("the time is the subscribeMinFillSeconds setting; 0 turns it off", async () => {
+    settings = { ...settings, subscribeMinFillSeconds: 10 };
+    await post("slow@example.org", { since: now - 9000 });
+    expect(row("slow@example.org")).toBeNull();
+    await post("slow@example.org", { since: now - 10_000 });
+    expect(row("slow@example.org")?.status).toBe("pending");
+    settings = { ...settings, subscribeMinFillSeconds: 0 };
+    await post("quick@example.org", { since: now });
+    expect(row("quick@example.org")?.status).toBe("pending");
   });
 });
 
@@ -176,6 +187,12 @@ describe("confirm (issue 81, 48 hours)", () => {
     expect(await flow.confirm(good)).toEqual(first);
     // A new link is for a pending address only.
     expect(await flow.confirmAgain(old)).toEqual({ kind: "invalid" });
+    // The old link of a confirmed address says so, with no subscriber token.
+    expect(await flow.confirm(old)).toEqual({
+      kind: "already",
+      address: "d@example.org",
+      first: { day: "tomorrow", time: "08:00" },
+    });
   });
 
   test("a link signed with another secret, or a subscriber token, changes nothing", async () => {
@@ -195,7 +212,7 @@ describe("confirm (issue 81, 48 hours)", () => {
 describe("preferences (issue 81)", () => {
   test("weekly, save daily in another language, undo, then none unsubscribes", async () => {
     const token = await confirmed("f@example.org");
-    const weekly = await flow.weekly(token);
+    const weekly = await flow.weekly(token, "link");
     expect(weekly).toMatchObject({ kind: "prefs", subscriber: { edition: "weekly" } });
     expect(row("f@example.org")?.edition).toBe("weekly");
 
@@ -222,7 +239,7 @@ describe("preferences (issue 81)", () => {
     const id = row("g@example.org")?.id as string;
     const confirm = await makeConfirmToken(SECRET, id, now);
     for (const t of ["made-up", confirm]) {
-      expect(await flow.weekly(t)).toEqual({ kind: "invalid" });
+      expect(await flow.weekly(t, "button")).toEqual({ kind: "invalid" });
       expect(await flow.save(t, { edition: "none", language: "en" })).toEqual({ kind: "invalid" });
       expect(await flow.undo(t)).toEqual({ kind: "invalid" });
       expect(await flow.unsubscribe(t)).toEqual({ kind: "invalid" });
@@ -248,6 +265,68 @@ describe("preferences (issue 81)", () => {
   });
 });
 
+describe("the weekly link after unsubscribing (issue 81, review of #425)", () => {
+  test("a GET of the email's weekly link leaves an unsubscribed reader unsubscribed", async () => {
+    const token = await confirmed("u@example.org");
+    await flow.unsubscribe(token);
+    expect(await flow.weekly(token, "link")).toMatchObject({
+      kind: "unsubscribed",
+      subscriber: { address: "u@example.org" },
+    });
+    expect(row("u@example.org")).toMatchObject({ status: "unsubscribed", edition: "morning" });
+    expect(await flow.recipients("weekly")).toEqual([]);
+    expect(await flow.recipients("morning")).toEqual([]);
+  });
+
+  test("the unsubscribed page's button (a POST) subscribes again, weekly", async () => {
+    const token = await confirmed("v@example.org");
+    await flow.unsubscribe(token);
+    expect(await flow.weekly(token, "button")).toMatchObject({
+      kind: "prefs",
+      subscriber: { edition: "weekly" },
+    });
+    expect(row("v@example.org")).toMatchObject({ status: "confirmed", edition: "weekly" });
+    expect(await flow.recipients("weekly")).toEqual(["v@example.org"]);
+  });
+
+  test("the link switches a subscription that is on now", async () => {
+    const token = await confirmed("w@example.org");
+    expect((await flow.weekly(token, "link")).kind).toBe("prefs");
+    expect(row("w@example.org")?.edition).toBe("weekly");
+  });
+});
+
+describe("the subscriber's key (issue 81, ADR 0012)", () => {
+  test("a new row has its own random key; the token is signed over it", async () => {
+    await confirmed("k1@example.org");
+    await confirmed("k2@example.org");
+    const keys = sqlite.query("SELECT token_key AS k FROM subscribers").all() as { k: string }[];
+    expect(keys.every((r) => r.k.length >= 16)).toBe(true);
+    expect(new Set(keys.map((r) => r.k)).size).toBe(2);
+  });
+
+  test("a new key for one row revokes that subscriber's links only", async () => {
+    const one = await confirmed("r1@example.org");
+    const two = await confirmed("r2@example.org");
+    sqlite.run("UPDATE subscribers SET token_key = 'replaced' WHERE email = 'r1@example.org'");
+    expect(await flow.unsubscribe(one)).toEqual({ kind: "invalid" });
+    expect(await flow.weekly(one, "button")).toEqual({ kind: "invalid" });
+    expect(row("r1@example.org")?.status).toBe("confirmed");
+    expect((await flow.unsubscribe(two)).kind).toBe("unsubscribed");
+  });
+
+  test("an older row with no key gets one on first use, and its token works", async () => {
+    await post("old@example.org");
+    sqlite.run("UPDATE subscribers SET token_key = '' WHERE email = 'old@example.org'");
+    const id = row("old@example.org")?.id as string;
+    const answer = await flow.confirm(await makeConfirmToken(SECRET, id, now));
+    if (answer.kind !== "confirmed") throw new Error(answer.kind);
+    const key = (sqlite.query("SELECT token_key AS k FROM subscribers").get() as { k: string }).k;
+    expect(key).not.toBe("");
+    expect((await flow.unsubscribe(answer.subscriber.token)).kind).toBe("unsubscribed");
+  });
+});
+
 describe("unsubscribe (issue 81)", () => {
   test("one call unsubscribes; again is harmless", async () => {
     const token = await confirmed("h@example.org");
@@ -266,7 +345,7 @@ describe("recipients (issue 81: unconfirmed addresses receive no digest)", () =>
     await post("pending@example.org");
     await confirmed("daily@example.org");
     const weekly = await confirmed("weekly@example.org");
-    await flow.weekly(weekly);
+    await flow.weekly(weekly, "link");
     const gone = await confirmed("gone@example.org");
     await flow.unsubscribe(gone);
     await confirmed("stopped@example.org");
