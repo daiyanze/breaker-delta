@@ -1,7 +1,7 @@
 # Evidence: cf-mail
 
-**pass** · 6 of 6 checks pass · head 095716ef · plan 976db83 · lock a385dce640f3
-2026-12-06T14:38:55.714Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 6 of 6 checks pass · head a7245e51 · plan 976db83 · lock a385dce640f3
+2026-12-06T14:52:44.237Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
