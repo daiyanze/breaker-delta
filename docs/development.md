@@ -156,8 +156,9 @@ The owner sets this up once:
    `bd-pipeline` and `bd-web`, Settings, Domains & Routes, Preview URLs,
    leave Cloudflare Access off. A preview holds nothing to protect: no
    secrets, no write route (the desk's writes go over a service binding),
-   and only seeded fixture data. Cloudflare Access on the production
-   Workers' `workers.dev` URLs is a separate setting and stays on.
+   and only seeded fixture data. On the same page, do turn Cloudflare
+   Access on for `workers.dev`, limited to the owner's email: that is the
+   production Workers' own URL, a separate setting.
 4. **Smoke test.** After the previews are up, the job walks the key
    pages of the web preview in headless Chromium
    (`apps/web/scripts/preview-smoke.ts`, #73): the masthead's sections,
