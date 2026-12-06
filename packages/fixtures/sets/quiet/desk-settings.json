@@ -15,6 +15,7 @@
     "reviewWindowDays": 14,
     "tideMinWaves": 2,
     "apiRateLimit": 60,
+    "subscribeLimitPerHour": 10,
     "editionDays": 10,
     "siteCacheSeconds": 60,
     "siteName": "Breaker Delta",

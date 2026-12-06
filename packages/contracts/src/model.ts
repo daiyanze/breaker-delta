@@ -87,6 +87,12 @@ export const SettingsSchema = z.object({
   /** Requests one client may make to the public API (`/api/v1`) per minute; past it, a 429 (#68). */
   apiRateLimit: z.number().int().min(1).default(60),
   /**
+   * Posts of the subscribe form one client may make per hour, counted in
+   * fixed windows; past it, nothing is stored and the form says it could
+   * not save (#81).
+   */
+  subscribeLimitPerHour: z.number().int().min(1).max(1000).default(10),
+  /**
    * Calendar days in `timeZone`, today included, whose editions the site
    * offers; none older is shown, the latest included (ADR 0015). A limit on
    * what is shown: older runs stay stored.
