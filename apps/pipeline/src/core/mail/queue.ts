@@ -116,8 +116,7 @@ export async function editionDecided(
 
 /**
  * Records an edition with nothing in it (#83) as held by the pipeline, with
- * no delivery: later runs that day find it decided and send nothing, and
- * the desk's Mail tab can show why the day had no email.
+ * no delivery: later runs that day find it decided and send nothing.
  */
 export async function holdEmptyEdition(
   database: Database,

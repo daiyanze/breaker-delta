@@ -74,7 +74,8 @@ const DAY = 86_400_000;
 export interface Mail extends Rendered {
   subject: string;
   /**
-   * The edition has nothing to tell (#83): no wave and no verdict. The mail
+   * The edition has nothing to tell (#83): no wave up or gone flat, and no
+   * verdict. The mail
    * step sends no such edition. The same for every language: it reads the
    * edition, not the words.
    */
@@ -250,7 +251,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  return { ...rendered, subject, empty: n === 0 && dueLines.length === 0 };
+  return { ...rendered, subject, empty: n === 0 && dueLines.length === 0 && flat === 0 };
 }
 
 /** The last printed edition of a day, or null when there is none to read. */

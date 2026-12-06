@@ -290,6 +290,8 @@ describe("an edition with nothing in it (#83)", () => {
       } as unknown as Edition["verdicts"],
     });
     expect((await morning({ "2026-11-23": due })).empty).toBe(false);
+    const ebb = edition("2026-11-23", 0, [], { ebb: { notices: [], wentFlat24h: 1 } });
+    expect((await morning({ "2026-11-23": ebb })).empty).toBe(false);
   });
 
   test("weekly: empty with no wave all week and no verdict; not empty with a wave on one day", async () => {
