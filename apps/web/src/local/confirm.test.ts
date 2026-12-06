@@ -4,10 +4,9 @@ import { createFixtureReadQueries } from "@bd/fixtures";
 import { confirmedPage, expiredPage, sentPage } from "../core/pages/confirm.tsx";
 import { type RouteContext, respond } from "../core/routes.ts";
 
-// The confirm email's landing pages (issue 148, boards 36 to 38). No route
-// serves them until the subscription backend (#81); these render them as
-// that route will. The site core cannot import fixtures (check-deps), so
-// they are checked here.
+// The confirm email's landing pages (issue 148, boards 36 to 38), rendered
+// as the routes of `subscribe.ts` (#81, `subscribe.test.ts`) render them.
+// The site core cannot import fixtures (check-deps), so they are checked here.
 
 const queries = createFixtureReadQueries("busy");
 

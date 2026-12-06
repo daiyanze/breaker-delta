@@ -1,19 +1,18 @@
 /** @jsxImportSource preact */
 /**
- * Where the button in the confirm email leads (#148, boards 36 to 38): "You
- * are in." when the link is good, opened the first time or again; "That
- * link has expired." when it is older than 48 hours, with a button that
- * sends a new link; and "Sent." after that button. Each is the site's
- * masthead and footer around a `MailAnswer` of `@bd/ui`, in the page's
- * language.
+ * Where the links in the emails land (#148, boards 36 to 38; #145, boards
+ * 30 and 31): "You are in." when the confirm link is good, opened the
+ * first time or again; "That link has expired." when it is older than 48
+ * hours, with a button that sends a new link; "Sent." after that button;
+ * and "You are unsubscribed." after the unsubscribe link or the
+ * preferences form's "not at all". Each is the site's masthead and footer
+ * around a `MailAnswer` of `@bd/ui`, in the page's language.
  *
- * These are renderers only. Checking the link's token, recording the
- * subscription, switching it to weekly and sending a new link are the
- * subscription backend's (#81, the pipeline over the service binding): #81
- * adds the routes, `CONFIRM_PATH` and the two the forms post to, decides
- * which page to show, and passes what the page says. Nothing here reads a
- * token or writes anything; a form posts the `token` it is given back to
- * #81 as a hidden field.
+ * These are renderers only. The routes are `subscribe.ts` (#81): it takes
+ * the token, asks the pipeline (the `Subscriptions` port), which checks
+ * it, makes the change and says which page to show, and passes what the
+ * page says. Nothing here reads a token or writes anything; a form posts
+ * the `token` it is given back as a hidden field.
  *
  * No search engine indexes these pages: each sends an `x-robots-tag:
  * noindex` header of its own, and its head has the site's robots `noindex`
@@ -22,6 +21,7 @@
  * without it. None is cached, since a page shows the reader's address.
  */
 import type { SiteMeta } from "@bd/contracts";
+import type { SubscriberView } from "@bd/ports";
 import { MailAnswer, type MailAnswerProps } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
@@ -32,12 +32,13 @@ import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { pageStrip } from "./strip.tsx";
+import { SUBSCRIPTION_UNDO_PATH } from "./subscription.tsx";
 
-/** Where the confirm email's link goes (#81 serves it, board 36). */
+/** Where the confirm email's link goes (board 36). */
 export const CONFIRM_PATH = "/confirm";
-/** Where the expired page's button posts to send a new link (#81). */
+/** Where the expired page's button posts to send a new link. */
 export const CONFIRM_AGAIN_PATH = "/confirm/again";
-/** Where the confirmed page's button posts to switch to the weekly edition (#81). */
+/** Where the confirmed page's button posts to switch to the weekly edition; the emails' weekly link too. */
 export const WEEKLY_PATH = "/subscription/weekly";
 
 /** The link was good: the subscription is recorded (#81). */
@@ -46,8 +47,12 @@ export interface Confirmed {
   address: string;
   /** When the first edition arrives: the mail send time, in the site's time zone. */
   first: { day: "today" | "tomorrow"; time: string };
-  /** What the weekly button posts back as `token`. */
-  token: string;
+  /**
+   * What the weekly button posts back as `token`. Left out (a confirm link
+   * older than 48 hours for an address confirmed already, #81): no button,
+   * as an old link is no way into the preferences.
+   */
+  token?: string;
 }
 
 /** The link was older than 48 hours: nothing was subscribed (#81). */
@@ -127,13 +132,16 @@ export function confirmedPage(ctx: RouteContext, confirmed: Confirmed) {
       }),
       lead: t("confirm.done.lead", { address: confirmed.address }),
       note: t("confirm.done.note"),
-      actions: [
-        {
-          action: pathIn(WEEKLY_PATH, ctx.lang, meta),
-          text: t("confirm.done.weekly"),
-          fields: { token: confirmed.token },
-        },
-      ],
+      actions:
+        confirmed.token === undefined
+          ? []
+          : [
+              {
+                action: pathIn(WEEKLY_PATH, ctx.lang, meta),
+                text: t("confirm.done.weekly"),
+                fields: { token: confirmed.token },
+              },
+            ],
       mascot: { mascot: "breaker", pose: "front", label: t("confirm.done.art") },
     },
   }));
@@ -181,4 +189,37 @@ export function sentPage(ctx: RouteContext, sent: Sent) {
       mascot: { mascot: "breaker", pose: "letter", label: t("confirm.sent.art") },
     },
   }));
+}
+
+/**
+ * "You are unsubscribed.": boards 30 and 31. A daily reader is offered the
+ * weekly edition instead; either can undo, which subscribes them again to
+ * the edition they had.
+ */
+export function unsubscribedPage(ctx: RouteContext, subscriber: SubscriberView) {
+  return landing(ctx, (meta, t) => {
+    const fields = { token: subscriber.token };
+    const daily = subscriber.edition === "daily";
+    return {
+      title: t("unsub.title"),
+      answer: {
+        id: "unsubscribed",
+        title: t("unsub.title"),
+        heading: t("unsub.heading"),
+        lead: t("unsub.lead", { address: subscriber.address }),
+        note: t(daily ? "unsub.note.daily" : "unsub.note.weekly"),
+        actions: [
+          ...(daily
+            ? [{ action: pathIn(WEEKLY_PATH, ctx.lang, meta), text: t("unsub.weekly"), fields }]
+            : []),
+          {
+            action: pathIn(SUBSCRIPTION_UNDO_PATH, ctx.lang, meta),
+            text: t(daily ? "unsub.undo.daily" : "unsub.undo.weekly"),
+            fields,
+          },
+        ],
+        mascot: { mascot: "breaker", pose: "flying" },
+      },
+    };
+  });
 }

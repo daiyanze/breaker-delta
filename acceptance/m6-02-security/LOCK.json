@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "sprint": "m6-02-security",
+  "request": "[M6-02] Security review\n\n## Summary\nSecrets, permissions, rate limits, admin protection, workflows in the public repository.\n\n## Acceptance criteria\n- [ ] A review note exists and every finding is closed.\n\n## Depends on\nM4\n\n## Definition of done\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `CLAUDE.md` is broken",
+  "tests": "bun test",
+  "files": {
+    "1-review-note-findings-closed.mjs": "58de372620ec0999948b9766c6853a5f7c90c8f49ae03c7c007d1ac4d85ed81d",
+    "COVERAGE.md": "9f2771bb5dccd3558ac00349d4d80839ff0ff0d44715d79a4d0b40baf9ec6f6e",
+    "REQUEST.md": "717dd1a14a638a5a819571297bec253f13b700f3c2c9fb6eb12a2b63c11e7a64"
+  },
+  "checks": [
+    {
+      "file": "1-review-note-findings-closed.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no review note: no Markdown file at the root or under docs/ has a first heading that says \"security review\""
+    }
+  ],
+  "added": []
+}

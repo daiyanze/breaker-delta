@@ -40,6 +40,7 @@ const TEXT_LINKS: Readonly<Record<string, string>> = {
   "Headline-link": "a headline's title (Headline, issue 119; RelatedWaves, issue 128)",
   "Ledger-topic": "the topic's title in a ledger row (Ledger, issue 131)",
   "Notice-link": "the topic's title in an ebb notice (Notice, issue 122)",
+  "SubscribeForm-privacy": "the privacy link under the subscribe form's field (issue 81)",
   "TicketStub-topic": "the topic's title in a ticket stub (TicketStub, issue 115)",
   "WhatHappened-link": "a link inside a sentence under the summary or its name (issue 127)",
 };

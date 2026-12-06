@@ -29,6 +29,9 @@ posted by the browser as the form would be without scripts.
   as the words beside it say what happened.
 - `design/system/README.md`, "图标" (an 18px board, a line of about 1.8px)
   for the warning icon, and "颜色" (`red` for errors).
+- The privacy link (#81) is a plain text link in `ink-2`, `blue` on hover
+  like the footer's links; no board draws it (agent's choice). The trap
+  field is clipped away the way `NextEdition` hides a name it reads out.
 - Tokens: `headline-3` for the heading line, `button` for the submit
   button, `space-2` to `space-5`, `radius-none`; colours `ink`, `ink-2`,
   `paper`, `red`.
@@ -58,6 +61,18 @@ posted by the browser as the form would be without scripts.
   `text`), `failed` (`text`, and `retry`, the button's text in its place).
 - `start`: `"sending"` for the catalog's state that a press reaches;
   pages leave it out.
+- `since`: the bot check's time (#81), when the page was rendered (epoch
+  ms as text), posted as the hidden field `since`; the backend refuses a
+  post sent too soon after it (`subscribeMinFillSeconds`). It is not
+  signed, so it stops only naive bots that post the form as served at
+  once. Left out, no field.
+- `trap`: the bot check's trap (#81), the label of a text field named
+  `website` that is clipped off the screen, out of the tab order
+  (`tabindex="-1"`, `autocomplete="off"`) and hidden from screen readers
+  (`aria-hidden`), so a person leaves it empty and a bot that fills every
+  field does not. Left out, no field.
+- `privacy`: a short text link to the privacy policy, `href` and `text`,
+  on its own row inside the form (#81, from #87). Left out, no link.
 
 All text is finished text in the page's language.
 
@@ -74,6 +89,8 @@ All text is finished text in the page's language.
   button, so the wrapping is in the shot.
 - `zh`, `ja`: each language's own text, in the `invalid` state, the one
   with the most text.
+- `page`, `page-ja`: the form as the footer renders it (#81): the privacy
+  link under the field, and the bot check's two fields, which do not show.
 
 A server's answer arrives on a new page with its message already in the
 status region, which a screen reader does not read out by itself. So with

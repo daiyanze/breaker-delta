@@ -59,6 +59,20 @@ export interface SubscribeFormProps {
   invalid: string;
   /** The address the reader typed, kept in the field with an answer. */
   value?: string;
+  /**
+   * The bot check's time (#81): when the page was rendered, epoch ms as
+   * text, posted back as the hidden field `since`. Unsigned, so it stops
+   * only naive bots that post the form as served at once. Left out, no field.
+   */
+  since?: string;
+  /**
+   * The bot check's trap (#81): the label of a text field `website` that is
+   * off the screen and out of the tab order, so a person leaves it empty
+   * and a bot that fills every field does not. Left out, no field.
+   */
+  trap?: string;
+  /** A short link to the privacy policy, inside the form (#81, from #87). */
+  privacy?: { href: string; text: string };
   /** The server's answer to the last post; left out on a page that answers none. */
   answer?: SubscribeAnswer;
   /**

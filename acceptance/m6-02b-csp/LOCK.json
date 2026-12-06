@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "sprint": "m6-02b-csp",
+  "request": "[M6-02b] Content-Security-Policy for the site\n\n## Summary\nFound by the security review (#97). The site sends no `Content-Security-Policy`. #97's fixes add `nosniff`, a referrer policy and `X-Frame-Options`, but a CSP needs an inventory first. That means every inline script and style `Document` writes (`dangerouslySetInnerHTML` is allowed only there, ADR 0020), the islands' client files, fonts, images and the analytics endpoint (#155), so the policy breaks nothing.\n\nThe risk now is low. Pages are server-rendered by Preact, which escapes text, and model output never reaches a page as HTML. A CSP is defence in depth against a future escaping mistake.\n\n## Acceptance criteria\n- [ ] Every page sends a CSP with no `unsafe-inline` for scripts (a nonce or hashes instead).\n- [ ] The screenshot check (#258) and the smoke walk (#73) pass with it, with no CSP violation in the console.\n\n## Depends on\n#97",
+  "tests": "bun test",
+  "files": {
+    "1-csp-every-page.mjs": "cb47decbc02233e50ec799289db62a3a8609083b97b537a4ded3836f02999d3b",
+    "2-no-violations.mjs": "ca16095168d40b9bd34bd6cf2b2f4aad3e2e838f5b9af0e18fa77e87a5cf8675",
+    "COVERAGE.md": "0431b4445b1a0b0e766dbf1e0430d8100f1ac507f9f87c460313e2d9151736bd",
+    "REQUEST.md": "1c8d4a876195da226df7405944979bad2b4e5f199f7251211cd89b33318f6283",
+    "serve.ts": "485a8bde203abbc6ade2c321fd05baf9ab5c9b2208ec831f43d1c2172063a08a",
+    "site.mjs": "0ba706a85a19481d897df9ac4330ca8a7582cbd14805e354f51c0e43482e9986"
+  },
+  "checks": [
+    {
+      "file": "1-csp-every-page.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: 18 problem(s) on 18 pages:\n  /: no Content-Security-Policy\n  /record: no Content-Security-Policy\n  /search: no Content-Security-Policy\n  /sources: no Content-Security-Policy\n  /echoes: no Content-Security-Policy\n  /changes: no Content-Security-Policy\n  /search?q=model: no Content-Security-Policy\n  /about: no Content-Security-Policy"
+    },
+    {
+      "file": "2-no-violations.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: 36 problem(s):\n  desktop light /: no Content-Security-Policy, so nothing to violate\n  desktop light /record: no Content-Security-Policy, so nothing to violate\n  desktop light /search: no Content-Security-Policy, so nothing to violate\n  desktop light /sources: no Content-Security-Policy, so nothing to violate\n  desktop light /echoes: no Content-Security-Policy, so nothing to violate\n  desktop light /changes: no Content-Security-Policy, so nothing to violate\n  desktop light /search?q=model: no Content-Security-Policy, so nothing to violate\n  desktop light /about: no Content-Security-Policy, so nothing to violate\n  desktop light /privacy: no Content-Security-Policy, so nothing to violate\n  desktop light /terms: no Content-Security-Policy, so nothing to violate"
+    }
+  ],
+  "added": []
+}

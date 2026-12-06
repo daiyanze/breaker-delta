@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "sprint": "m6-02c-search-429",
+  "request": "[M6-02c] A rate-limited /search answers with a page in the reader's language\n\nFound by the review of #417. Past its limit, `/search` answers with the API's English JSON (`429 {\"error\":\"rate limit exceeded\"}`). A reader in a browser should get a short page in their language, with the same status and `Retry-After`, built from the Tide Paper components.\n\n## Acceptance criteria\n- [ ] A 429 from `/search` is an HTML page in the request's language (en, ja, zh), with `Retry-After`.\n- [ ] `/api/v1` keeps its JSON 429.\n\n## Depends on\n#410",
+  "tests": "bun test",
+  "files": {
+    "1-search-429-page.mjs": "f7c27d3af20ee6859f2fd817787317dde13dc24580e99cb0ad1a6e73b99f1d7f",
+    "2-api-keeps-json.mjs": "7946cb903ff4b797a8b09876f3e1b3b53e02ae5663c4be6c075ecfb8070ff68e",
+    "COVERAGE.md": "c459bca54117361704c9cc99ef0b8c66cb95fd545fb4ba1c0341ad91c8378101",
+    "REQUEST.md": "37c04ee46aa861362a6fa6bad857ddabce70769c796b886f608e6414512037d1",
+    "lib.mjs": "c0163f059714614037c16e4c9b81e4ed0b4d89b807e219670a9171fb3811ff95",
+    "serve.ts": "34df00bacdd8db3944699f4af7d85fc2c5d385126fea1a5a79af77d3c71bf945"
+  },
+  "checks": [
+    {
+      "file": "1-search-429-page.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: en: the 429 is application/json;charset=utf-8, not an HTML page: {\"error\":\"rate limit exceeded\"}"
+    },
+    {
+      "file": "2-api-keeps-json.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the API keeps JSON, but /search's 429 is still application/json;charset=utf-8 too, not an HTML page"
+    }
+  ],
+  "added": []
+}

@@ -35,6 +35,7 @@
         "@bd/judge": "workspace:*",
         "@bd/mail": "workspace:*",
         "@bd/ports": "workspace:*",
+        "@bd/private-db": "workspace:*",
         "@bd/ui": "workspace:*",
         "@resvg/resvg-wasm": "2.6.2",
         "drizzle-orm": "^0.45.4",
@@ -43,7 +44,6 @@
         "uqr": "0.1.3",
       },
       "devDependencies": {
-        "@bd/private-db": "workspace:*",
         "jsqr": "1.4.0",
       },
     },
