@@ -5,6 +5,7 @@
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { migrate } from "../apps/pipeline/src/local/migrate.ts";
+import { MIGRATIONS } from "../apps/pipeline/src/local/migrations.ts";
 import { seedRun } from "../apps/pipeline/src/local/seed.ts";
 import {
   appliedMigrations,
@@ -203,6 +204,33 @@ describe("data export", () => {
     });
     expect(Object.values(manifest.tables).some((t) => t.rows > 0)).toBe(true);
     expect(exportFiles(restored)).toEqual(first);
+  });
+
+  test("a database on an older schema exports the tables it has, and restores to that schema", () => {
+    // Production D1 before its pending migrations are applied: the first two
+    // only, recorded in d1_migrations as a `wrangler d1 export` keeps them.
+    const db = new SQLite(":memory:");
+    migrate(db, MIGRATIONS.slice(0, 2));
+    db.run("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT)");
+    db.run("INSERT INTO d1_migrations (name, applied_at) SELECT name, 'x' FROM _migrations");
+    db.run("DROP TABLE _migrations");
+    db.run("INSERT INTO runs (slot, status, started_at) VALUES ('20261119T0500', 'done', 1)");
+    const files = exportFiles(db);
+    const manifest = JSON.parse(files.get("manifest.json") ?? "{}");
+    expect(manifest.migrations).toEqual(MIGRATIONS.slice(0, 2).map((m) => m.name));
+    const present = new Set(tablesOf(db));
+    const exported = Object.keys(manifest.tables);
+    expect(exported.length).toBeGreaterThan(0);
+    expect(exported.length).toBeLessThan(TABLES.length);
+    for (const t of exported) expect(present.has(t)).toBe(true);
+    for (const t of TABLES) expect(files.has(`tables/${t}.jsonl`)).toBe(present.has(t));
+    expect(manifest.tables.runs).toEqual({ rows: 1 });
+    const restored = new SQLite(":memory:");
+    restoreFiles(restored, (p) => files.get(p) ?? "");
+    expect(new Set(tablesOf(restored))).toEqual(
+      new Set([...tablesOf(db), "_migrations"].filter((t) => t !== "d1_migrations")),
+    );
+    expect(exportFiles(restored)).toEqual(files);
   });
 
   test("a restore refuses an export from a newer schema", () => {

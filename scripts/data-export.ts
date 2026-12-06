@@ -4,8 +4,8 @@
  *
  * - `exportFiles(db)` turns a content database into files: `manifest.json`
  *   (format, migrations applied, row counts) and one `tables/<name>.jsonl`
- *   per allowed table, one JSON object per row, in a fixed order so an
- *   unchanged table gives the same bytes.
+ *   per allowed table the database has, one JSON object per row, in a
+ *   fixed order so an unchanged table gives the same bytes.
  * - `restoreFiles(db, read)` rebuilds a content database from those files:
  *   the migrations the manifest names are applied first (the schema comes
  *   from `packages/db/migrations`, never from the export), then the rows.
@@ -149,6 +149,10 @@ export function exportFiles(db: SQLite): Map<string, string> {
   };
   for (const table of TABLES) {
     const cols = columns(db, table);
+    // A database on an older schema (production before its migrations are
+    // applied) lacks the later tables: they are left out of the export, and
+    // the manifest's migrations rebuild that same older schema on restore.
+    if (cols.length === 0) continue;
     const key = primaryKey(db, table);
     // Rows in a fixed order: by primary key, else by every column.
     const order = (key.length > 0 ? key : cols).map((c) => `"${c}"`).join(", ");
