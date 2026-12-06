@@ -17,7 +17,14 @@ import { ADAPTERS } from "../sources/adapters/index.ts";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import { probeAll } from "../sources/probe.ts";
 import { PROBE_TARGETS } from "../sources/probe-targets.ts";
-import { type ModelDriverName, parseModelDriver, runModel, type SecretReader } from "./model.ts";
+import {
+  type ModelDriverName,
+  type ProviderKeyHosts,
+  parseModelDriver,
+  parseProviderKeyHosts,
+  runModel,
+  type SecretReader,
+} from "./model.ts";
 import { runReport } from "./report.ts";
 import { runSlot, type Step } from "./runner.ts";
 import { lastRun } from "./runs.ts";
@@ -75,6 +82,11 @@ export interface PipelineConfig {
    * skipped; absent: every model step is skipped. Tests pass their own.
    */
   prompts?: DriverPrompts;
+  /**
+   * The owner's extra provider keys and their hosts (`BD_PROVIDER_KEYS`,
+   * `parseProviderKeyHosts`), on top of `PROVIDER_KEY_HOSTS` (#414).
+   */
+  providerKeyHosts?: ProviderKeyHosts;
 }
 
 /**
@@ -85,12 +97,14 @@ export function pipelineConfig(vars: {
   PROBE_TOKEN?: string | undefined;
   REPORT_TOKEN?: string | undefined;
   MODEL_DRIVER?: string | undefined;
+  BD_PROVIDER_KEYS?: string | undefined;
 }): PipelineConfig {
   return {
     probeToken: vars.PROBE_TOKEN ? vars.PROBE_TOKEN : null,
     reportToken: vars.REPORT_TOKEN ? vars.REPORT_TOKEN : null,
     model: parseModelDriver(vars.MODEL_DRIVER),
     prompts: driverPrompts(PROMPTS),
+    providerKeyHosts: parseProviderKeyHosts(vars.BD_PROVIDER_KEYS),
   };
 }
 
@@ -136,6 +150,7 @@ export function createPipeline(
         secret,
         ports.modelFetch ?? fetch,
         config.prompts ?? null,
+        config.providerKeyHosts ?? {},
       ),
       site: ports.site ?? NO_SITE,
       groups: LAUNCH_GROUPS,

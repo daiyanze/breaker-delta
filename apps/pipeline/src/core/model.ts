@@ -90,13 +90,73 @@ export function noModelDriver(): ModelDriver {
  * holds a control character after trimming is left out rather than called
  * without its key; the rest of the chain is tried.
  * A provider with no `apiKeyRef` needs no key (a local model, the bridge).
+ * A provider whose key is not a provider key for its `baseUrl`'s host
+ * (`PROVIDER_KEY_HOSTS`) is left out too, and its secret is never read.
  */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point.
 const CONTROL = /[\u0000-\u001f\u007f]/;
 
+/**
+ * Which secrets are provider keys, and the one host each may be sent to
+ * (#414). The chains live in settings, which a desk editor can change, so
+ * a provider names its key and its URL itself. Without this map, an
+ * `apiKeyRef` of `PROBE_TOKEN` and a `baseUrl` of the editor's own server
+ * would send that secret there. A key is read only when its name is here
+ * (or in the owner's `BD_PROVIDER_KEYS`, `providerKeyHosts`) and the
+ * provider's `baseUrl` is `https://` on exactly that host.
+ */
+export type ProviderKeyHosts = Readonly<Record<string, readonly string[]>>;
+
+export const PROVIDER_KEY_HOSTS: ProviderKeyHosts = {
+  CF_AI_TOKEN: ["api.cloudflare.com"],
+  GROQ_API_KEY: ["api.groq.com"],
+  GEMINI_API_KEY: ["generativelanguage.googleapis.com"],
+};
+
+/** Names that are never provider keys, whatever `BD_PROVIDER_KEYS` says. */
+const NEVER_KEYS = /^(PROBE_TOKEN|REPORT_TOKEN|DESK_.*|CLOUDFLARE_.*|BD_.*|MODEL_DRIVER)$/;
+
+/**
+ * The owner's extra provider keys (`BD_PROVIDER_KEYS`, a deployment variable
+ * the desk cannot change): `NAME=host` pairs, comma-separated; a name may
+ * repeat for more hosts. A pair that is malformed, or names one of the
+ * app's own secrets, is ignored.
+ */
+export function parseProviderKeyHosts(value: string | undefined): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const pair of (value ?? "").split(",")) {
+    const m = /^\s*([A-Z][A-Z0-9_]*)=([a-z0-9.-]+)\s*$/.exec(pair);
+    if (m?.[1] && m[2] && !NEVER_KEYS.test(m[1])) out[m[1]] = [...(out[m[1]] ?? []), m[2]];
+  }
+  return out;
+}
+
+/** Whether the key named `ref` may be sent to `baseUrl`. */
+function keyAllowed(ref: string, baseUrl: string, extra: ProviderKeyHosts): boolean {
+  if (NEVER_KEYS.test(ref)) return false;
+  const hosts = [
+    ...(Object.hasOwn(PROVIDER_KEY_HOSTS, ref) ? (PROVIDER_KEY_HOSTS[ref] ?? []) : []),
+    ...(Object.hasOwn(extra, ref) ? (extra[ref] ?? []) : []),
+  ];
+  if (hosts.length === 0) return false;
+  let url: URL;
+  try {
+    url = new URL(baseUrl);
+  } catch {
+    return false;
+  }
+  return (
+    url.protocol === "https:" &&
+    url.username === "" &&
+    url.password === "" &&
+    hosts.includes(url.hostname)
+  );
+}
+
 export function resolveProviders(
   providers: readonly Provider[],
   secret: SecretReader,
+  providerKeyHosts: ProviderKeyHosts = {},
 ): ResolvedProvider[] {
   const out: ResolvedProvider[] = [];
   for (const p of providers) {
@@ -105,6 +165,8 @@ export function resolveProviders(
       out.push(base);
       continue;
     }
+    // Not read at all unless it is a provider key bound for its own host.
+    if (!keyAllowed(p.apiKeyRef, p.baseUrl, providerKeyHosts)) continue;
     const apiKey = secret(p.apiKeyRef)?.trim();
     if (apiKey && !CONTROL.test(apiKey)) out.push({ ...base, apiKey });
   }
@@ -128,6 +190,7 @@ export function runModel(
   secret: SecretReader,
   fetch: typeof globalThis.fetch,
   prompts: DriverPrompts | null = null,
+  providerKeyHosts: ProviderKeyHosts = {},
 ): RunModel {
   if (name === "fake") {
     const fake = fakeDriver();
@@ -137,7 +200,7 @@ export function runModel(
     prompts !== null && prompted && providers.length > 0;
   const chain = (providers: readonly Provider[], prompted: boolean) => {
     if (prompts === null || !usable(providers, prompted)) return null;
-    const resolved = resolveProviders(providers, secret);
+    const resolved = resolveProviders(providers, secret, providerKeyHosts);
     return resolved.length > 0 ? chainDriver(resolved, prompts, { fetch }) : null;
   };
   const reviewProviders = settings.reviewProviders ?? [];
@@ -146,7 +209,9 @@ export function runModel(
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
     review:
       prompts !== null && usable(reviewProviders, prompts.verdict !== undefined)
-        ? chainVerdictDriver(resolveProviders(reviewProviders, secret), prompts, { fetch })
+        ? chainVerdictDriver(resolveProviders(reviewProviders, secret, providerKeyHosts), prompts, {
+            fetch,
+          })
         : null,
   };
 }

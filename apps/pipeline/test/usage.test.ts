@@ -85,7 +85,10 @@ function setup() {
   };
   const pipeline = (driver?: string) =>
     createPipeline(ports, {
-      ...pipelineConfig(driver ? { MODEL_DRIVER: driver } : {}),
+      ...pipelineConfig({
+        ...(driver ? { MODEL_DRIVER: driver } : {}),
+        BD_PROVIDER_KEYS: "KEY=assign.test,KEY=summarize.test,KEY=down.test",
+      }),
       prompts: PROMPTS,
     });
   const rows = <T>(sql: string, ...params: string[]) => sqlite.query(sql).all(...params) as T[];

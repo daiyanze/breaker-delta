@@ -31,13 +31,17 @@ describe("pipeline config", () => {
       const { prompts: _, ...rest } = pipelineConfig(vars);
       return rest;
     };
-    const none = { probeToken: null, reportToken: null, model: null };
+    const none = { probeToken: null, reportToken: null, model: null, providerKeyHosts: {} };
     expect(without({})).toEqual(none);
     expect(without({ PROBE_TOKEN: "t" })).toEqual({ ...none, probeToken: "t" });
     expect(without({ REPORT_TOKEN: "r" })).toEqual({ ...none, reportToken: "r" });
     expect(without({ REPORT_TOKEN: "" })).toEqual(none);
     expect(without({ MODEL_DRIVER: "" })).toEqual(none);
     expect(without({ MODEL_DRIVER: "fake" })).toEqual({ ...none, model: "fake" });
+    expect(without({ BD_PROVIDER_KEYS: "LLM_KEY=llm.example.org" })).toEqual({
+      ...none,
+      providerKeyHosts: { LLM_KEY: ["llm.example.org"] },
+    });
   });
 
   test("hands the shipped prompts to the chains: assign-v1 and summarize-v1", () => {
