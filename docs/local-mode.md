@@ -197,6 +197,40 @@ Every setting, its default and its range is in `docs/settings.md`. A value
 outside a setting's range makes the settings unreadable and every run fail
 with `stored settings are invalid`; put the old value back to recover.
 
+## Fourteen simulated days
+
+`bun run simulate` (`scripts/simulate.ts`, #391) runs the pipeline through
+more than 14 days of hourly slots in a few seconds: a fake clock, the
+recorded fixture sources and the fake model, so nothing is fetched and no
+model is called. It stands in for the 14-day gate on M1 (#96); the official
+instance's own 14 days are #392.
+
+```sh
+bun run simulate                          # a temporary folder, removed after
+bun scripts/simulate.ts --data-dir /tmp/sim   # keep the folder
+BD_DATA_DIR=/tmp/sim BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local   # read it on the local site
+```
+
+What it does so that every change type happens with fixtures that never
+change:
+
+- From hour 72, four RSS groups also list follow-up items about the first
+  wave, written by the script under `example.org`, so the wave rises and
+  its summary gets a second version. After that no echo is new, so waves
+  decay and go flat.
+- At hour 48 the desk's own actions correct one summary and withdraw
+  another; after each slot they confirm every verdict the review step
+  proposed. The review step's news search gets three synthetic results.
+- It goes on past day 14 (at most 18) until a prediction came due and its
+  verdict was confirmed: a 14-day review is due 14 days after its wave
+  formed.
+
+The simulated days end before the real time it starts, so the site, which
+reads on the real clock, shows them. `--stop-after <step> --stop-slot <n>`
+stops the process right after that step of the n-th slot, as a killed
+process would; the same command again on the same folder resumes the run
+from `run_steps`.
+
 ## Environment variables
 
 Read once, at start. All are optional.
