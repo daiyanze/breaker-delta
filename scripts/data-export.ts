@@ -4,8 +4,9 @@
  *
  * - `exportFiles(db)` turns a content database into files: `manifest.json`
  *   (format, migrations applied, row counts) and one `tables/<name>.jsonl`
- *   per allowed table the database has, one JSON object per row, in a
- *   fixed order so an unchanged table gives the same bytes.
+ *   per allowed table that the database's applied migrations create, one
+ *   JSON object per row, in a fixed order so an unchanged table gives the
+ *   same bytes.
  * - `restoreFiles(db, read)` rebuilds a content database from those files:
  *   the migrations the manifest names are applied first (the schema comes
  *   from `packages/db/migrations`, never from the export), then the rows.
@@ -27,7 +28,7 @@
  * sends, deliveries) is a different file and a different D1 database; this
  * code never opens it.
  */
-import type { Database as SQLite } from "bun:sqlite";
+import { Database as SQLite } from "bun:sqlite";
 import { migrate } from "../apps/pipeline/src/local/migrate.ts";
 import { MIGRATIONS } from "../apps/pipeline/src/local/migrations.ts";
 
@@ -139,6 +140,37 @@ export function appliedMigrations(db: SQLite): string[] {
   throw new Error("no migrations table (_migrations or d1_migrations): not a content database");
 }
 
+/**
+ * The tables the given migrations create, read from a scratch database they
+ * are applied to. Throws on a migration this checkout does not have.
+ */
+function tablesCreatedBy(applied: readonly string[]): Set<string> {
+  const known = new Set(MIGRATIONS.map((m) => m.name));
+  const missing = applied.filter((m) => !known.has(m));
+  if (missing.length > 0) {
+    throw new Error(
+      `the database has migrations this checkout does not have: ${missing.join(", ")}`,
+    );
+  }
+  const wanted = new Set(applied);
+  const scratch = new SQLite(":memory:");
+  try {
+    migrate(
+      scratch,
+      MIGRATIONS.filter((m) => wanted.has(m.name)),
+    );
+    return new Set(
+      (
+        scratch.query("SELECT name FROM sqlite_master WHERE type = 'table'").all() as {
+          name: string;
+        }[]
+      ).map((r) => r.name),
+    );
+  } finally {
+    scratch.close();
+  }
+}
+
 /** The export's files, by path, from a content database. */
 export function exportFiles(db: SQLite): Map<string, string> {
   const files = new Map<string, string>();
@@ -147,12 +179,17 @@ export function exportFiles(db: SQLite): Map<string, string> {
     migrations: appliedMigrations(db),
     tables: {},
   };
+  // A database on an older schema (production before its pending
+  // migrations are applied) lacks the later tables: those are left out, and
+  // the manifest's migrations rebuild that same schema on restore. A table
+  // its applied migrations create but the database lacks is an error.
+  const expected = tablesCreatedBy(manifest.migrations);
   for (const table of TABLES) {
+    if (!expected.has(table)) continue;
     const cols = columns(db, table);
-    // A database on an older schema (production before its migrations are
-    // applied) lacks the later tables: they are left out of the export, and
-    // the manifest's migrations rebuild that same older schema on restore.
-    if (cols.length === 0) continue;
+    if (cols.length === 0) {
+      throw new Error(`${table} is missing, though the migrations applied create it`);
+    }
     const key = primaryKey(db, table);
     // Rows in a fixed order: by primary key, else by every column.
     const order = (key.length > 0 ? key : cols).map((c) => `"${c}"`).join(", ");

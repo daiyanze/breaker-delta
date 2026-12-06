@@ -233,6 +233,20 @@ describe("data export", () => {
     expect(exportFiles(restored)).toEqual(files);
   });
 
+  test("a table its applied migrations create but the database lacks fails the export", () => {
+    const db = new SQLite(":memory:");
+    migrate(db);
+    db.run("DROP TABLE runs");
+    expect(() => exportFiles(db)).toThrow(/runs is missing/);
+  });
+
+  test("a database with a migration this checkout lacks fails the export", () => {
+    const db = new SQLite(":memory:");
+    migrate(db);
+    db.run("INSERT INTO _migrations (name, applied_at) VALUES ('9999_future.sql', 1)");
+    expect(() => exportFiles(db)).toThrow(/9999_future/);
+  });
+
   test("a restore refuses an export from a newer schema", () => {
     const db = new SQLite(":memory:");
     migrate(db);
