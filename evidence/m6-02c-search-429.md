@@ -1,7 +1,7 @@
 # Evidence: m6-02c-search-429
 
-**pass** · 2 of 2 checks pass · head 39331a24 · plan 83b89e4 · lock 45d787e6da51
-2026-12-06T09:28:56.698Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 2 of 2 checks pass · head 2bf3a76b · plan 83b89e4 · lock 45d787e6da51
+2026-12-06T09:38:38.021Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -36,7 +36,7 @@ FAIL: en: the 429 is application/json;charset=utf-8, not an HTML page: {"error":
 ```
 Now (0):
 ```
-PASS: a rate-limited /search is a 429 HTML page with Retry-After, in the request's language and the site's stylesheets: en (retry-after 6), ja-prefix (retry-after 6), zh-prefix (retry-after 5), ja-accept-language (retry-after 5), zh-accept-language (retry-after 4)
+PASS: a rate-limited /search is a 429 HTML page with Retry-After, in the request's language and the site's stylesheets: en (retry-after 25), ja-prefix (retry-after 24), zh-prefix (retry-after 24), ja-accept-language (retry-after 24), zh-accept-language (retry-after 23)
 ```
 ![search-429-en.png](m6-02c-search-429/1-search-429-page.mjs/search-429-en.png)
 ![search-429-ja-accept-language.png](m6-02c-search-429/1-search-429-page.mjs/search-429-ja-accept-language.png)
@@ -52,5 +52,5 @@ FAIL: the API keeps JSON, but /search's 429 is still application/json;charset=ut
 ```
 Now (0):
 ```
-PASS: /api/v1's 429 stays JSON {"error":...} with Retry-After 4 for a browser request, while /search's 429 on the same site is HTML
+PASS: /api/v1's 429 stays JSON {"error":...} with Retry-After 23 for a browser request, while /search's 429 on the same site is HTML
 ```
