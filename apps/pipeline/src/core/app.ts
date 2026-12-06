@@ -169,7 +169,6 @@ export function createPipeline(
     }
   }
 
-
   async function handle(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === "/health") {
