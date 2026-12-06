@@ -91,6 +91,45 @@ export async function mailAlerts(found: readonly Alert[], deps: AlertMailDeps): 
   return fresh.length;
 }
 
+/** What `notifyOwner` needs: the mail ports, the owner's address, the settings. */
+export interface OwnerMailDeps {
+  privateDb: Database;
+  transport: (settings: Settings) => MailTransport | null;
+  /** `ALERT_EMAIL`; undefined or empty: nothing is mailed. */
+  to: string | undefined;
+  settings: Pick<Settings, "mailDelivery" | "mailFromAddress" | "mailFromName" | "siteName">;
+  now: number;
+  /** Told when the mail could not be sent or recorded; no address, no error text. */
+  warn: (message: string) => void;
+}
+
+/**
+ * Mails the new alerts to the owner at the end of a tick. Never throws: a
+ * failure is reported through `warn` and tried again at the next tick; the
+ * alerts stay in `/__report`. Returns how many alerts were mailed.
+ */
+export async function notifyOwner(found: readonly Alert[], deps: OwnerMailDeps): Promise<number> {
+  const { settings } = deps;
+  if (found.length === 0 || !deps.to) return 0;
+  if (settings.mailDelivery === "off" || settings.mailFromAddress === "") return 0;
+  try {
+    const transport = deps.transport(settings as Settings);
+    if (transport === null) return 0;
+    return await mailAlerts(found, {
+      privateDb: deps.privateDb,
+      transport,
+      to: deps.to,
+      from: { email: settings.mailFromAddress, name: settings.mailFromName || settings.siteName },
+      siteName: settings.siteName,
+      now: deps.now,
+    });
+  } catch {
+    // A failed record would mail the same alert again at every tick: say so.
+    deps.warn("alert mail: could not send or record the alerts; trying again at the next tick");
+    return 0;
+  }
+}
+
 function escapeHtml(s: string): string {
   return s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 }

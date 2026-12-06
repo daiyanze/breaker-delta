@@ -18,7 +18,7 @@ import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import { probeAll } from "../sources/probe.ts";
 import { PROBE_TARGETS } from "../sources/probe-targets.ts";
 import { type Alert, alerts } from "./alerts.ts";
-import { mailAlerts } from "./mail/alert-mail.ts";
+import { notifyOwner } from "./mail/alert-mail.ts";
 import type { MailDeps } from "./mail/step.ts";
 import {
   type ModelDriverName,
@@ -183,25 +183,17 @@ export function createPipeline(
   const notFound = () => new Response("not found", { status: 404 });
 
   /** Mails new alerts to the owner (`alert-mail.ts`); never fails the tick. */
-  async function notifyOwner(found: Alert[]): Promise<void> {
+  async function mailOwner(found: Alert[]): Promise<void> {
     if (found.length === 0 || !ports.mail) return;
-    const to = secret("ALERT_EMAIL");
     const { settings } = await readSettings(db, ports.clock.now());
-    if (!to || settings.mailDelivery === "off" || settings.mailFromAddress === "") return;
-    const transport = ports.mail.transport(settings);
-    if (transport === null) return;
-    try {
-      await mailAlerts(found, {
-        privateDb: ports.mail.privateDb,
-        transport,
-        to,
-        from: { email: settings.mailFromAddress, name: settings.mailFromName || settings.siteName },
-        siteName: settings.siteName,
-        now: ports.clock.now(),
-      });
-    } catch {
-      // Tried again at the next tick; the alerts stay in /__report.
-    }
+    await notifyOwner(found, {
+      privateDb: ports.mail.privateDb,
+      transport: ports.mail.transport,
+      to: secret("ALERT_EMAIL"),
+      settings,
+      now: ports.clock.now(),
+      warn: (message) => console.warn(message),
+    });
   }
 
   async function tick(): Promise<TickResult> {
@@ -218,7 +210,7 @@ export function createPipeline(
       maxAttempts: settings.stepMaxAttempts,
       leaseMs: settings.runLeaseMinutes * 60_000,
     });
-    await notifyOwner([...before, ...(await alerts(db, now(), settings))]);
+    await mailOwner([...before, ...(await alerts(db, now(), settings))]);
     switch (outcome.status) {
       case "finished":
         return { slot, started: false, reason: "slot already ran" };

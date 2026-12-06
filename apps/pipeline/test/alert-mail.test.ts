@@ -7,7 +7,7 @@ import { describe, expect, test } from "bun:test";
 import { sqliteDatabase } from "@bd/db/bun";
 import type { MailOutcome, MailTransport, OutgoingMail } from "@bd/ports";
 import type { Alert } from "../src/core/alerts.ts";
-import { alertKey, mailAlerts } from "../src/core/mail/alert-mail.ts";
+import { alertKey, mailAlerts, notifyOwner } from "../src/core/mail/alert-mail.ts";
 import { migrate } from "../src/local/migrate.ts";
 import { PRIVATE_MIGRATIONS } from "../src/local/migrations.ts";
 
@@ -72,5 +72,60 @@ describe("alert mail", () => {
     expect(
       alertKey({ kind: "no-run", lastSlot: "20261119T0400", lastStartedAt: 0, since: 0 }),
     ).toBe("no-run:20261119T0400");
+  });
+});
+
+describe("notifyOwner", () => {
+  const settings = {
+    mailDelivery: "smtp" as const,
+    mailFromAddress: "desk@example.org",
+    mailFromName: "",
+    siteName: "Breaker Delta",
+  };
+  function owner(over: Partial<Parameters<typeof notifyOwner>[1]> = {}) {
+    const { sqlite, sent, deps } = setup();
+    const warned: string[] = [];
+    return {
+      sqlite,
+      sent,
+      warned,
+      deps: {
+        privateDb: deps.privateDb,
+        transport: () => deps.transport,
+        to: "owner@example.org" as string | undefined,
+        settings,
+        now: 1,
+        warn: (m: string) => warned.push(m),
+        ...over,
+      },
+    };
+  }
+
+  test("mails nothing with mail off, no sender, no ALERT_EMAIL or no transport", async () => {
+    for (const over of [
+      { settings: { ...settings, mailDelivery: "off" as const } },
+      { settings: { ...settings, mailFromAddress: "" } },
+      { to: undefined },
+      { to: "" },
+      { transport: () => null },
+    ]) {
+      const { sent, deps } = owner(over);
+      expect(await notifyOwner([failed], deps)).toBe(0);
+      expect(sent).toHaveLength(0);
+    }
+  });
+
+  test("mails the owner when everything is set", async () => {
+    const { sent, deps } = owner();
+    expect(await notifyOwner([failed], deps)).toBe(1);
+    expect(sent[0]?.from).toEqual({ email: "desk@example.org", name: "Breaker Delta" });
+  });
+
+  test("never throws: a failed record is warned about, with no address in the warning", async () => {
+    const { sqlite, warned, deps } = owner();
+    sqlite.run("DROP TABLE alert_mails");
+    expect(await notifyOwner([failed], deps)).toBe(0);
+    expect(warned).toHaveLength(1);
+    expect(warned[0]).not.toContain("@");
   });
 });

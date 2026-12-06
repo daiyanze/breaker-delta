@@ -20,7 +20,7 @@
  *
  * Nothing is stored: an alert exists while its condition holds, so reading
  * the report twice gives the same list, and nothing has to be cleared by
- * hand. Mail to the owner is not built (it waits on #82 and #157).
+ * hand. Each alert is mailed to the owner once (`mail/alert-mail.ts`).
  *
  * Only slots, step names, ids and times are read, never `run_steps.error`,
  * `verdicts.reason` or other text (invariant 6).
