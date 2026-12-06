@@ -1,0 +1,7 @@
+- not verified: Each platform completes a run from a clean environment by following the docs; results are recorded. (check 1 runs the job that follows the docs for real, but only for this machine's OS, from a clean clone of the working tree rather than a fresh runner, and with no network: setup-bun, `bun install`, `git clone` of the project and the Bun installer are replaced by what is already here, sources are fixtures and the model is the fake driver unless the job sets them; for the other two OSes check 2 reads the workflow and cannot run a Windows or Linux runner from here; check 4 reads the record and cannot see that the GitHub Actions run it links exists, ran this job, or passed)
+- not verified: macOS, Linux and Windows. (as above: run here on one OS, read from the workflow for the others)
+- not verified: each job starts from a clean runner, follows the documented one-command setup, completes one run in local mode offline (as `spike-local.yml` does) (that the run is offline on each runner, for example inside a network namespace on Linux, is not checked: check 1 only keeps this check itself off the network)
+- not covered: The workflow is under `.github` (protected path), so the owner reviews it at merge.
+- not covered: `bun run check` passes.
+- not covered: Rule changes are tested.
+- not covered: No invariant in `CLAUDE.md` is broken.
