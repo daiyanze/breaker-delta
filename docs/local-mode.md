@@ -264,7 +264,7 @@ Read once, at start. All are optional.
 | `READ_SOURCE` | unset | `fixtures`: the site shows the sample data |
 | `FIXTURE_SET` | `busy` | The sample set when the page names none |
 | `PROBE_TOKEN` | unset | Turns on `/__tick` (start a run now) and `/__probe` (can each source be reached) on the pipeline, for requests with `Authorization: Bearer <token>` |
-| `REPORT_TOKEN` | unset | Turns on `/__report`, run counts and model usage of the last days, the same way |
+| `REPORT_TOKEN` | unset | Turns on `/__report`, run counts, model usage of the last days and open alerts (#84), the same way |
 | `BD_BRIDGE_COMMAND` | unset | The agent CLI the bridge runs, as a JSON array; unset, no bridge |
 | `BD_BRIDGE_PORT` | 8789 | The bridge's port, on 127.0.0.1 |
 | `BD_BRIDGE_TIMEOUT_SECONDS` | 120 | A bridge call running longer is stopped |

@@ -7,6 +7,7 @@
  * not fetched (invariant 6). The token is an obviously fake value.
  */
 import { describe, expect, test } from "bun:test";
+import { SettingsSchema } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import { createPipeline, pipelineConfig } from "../src/core/app.ts";
 import { runReport } from "../src/core/report.ts";
@@ -148,7 +149,10 @@ describe("runReport", () => {
     seedCall(sqlite, "20261113T0000", "ok", 100);
     seedCall(sqlite, "20261112T2300", "ok", 999);
 
-    const r = await runReport(drizzleOver(db), NOW, 7);
+    const r = await runReport(drizzleOver(db), NOW, {
+      ...SettingsSchema.parse({}),
+      reportWindowDays: 7,
+    });
     expect(r.window).toEqual({ days: 7, fromDay: "20261113", toDay: "20261119" });
     expect(r.runs).toEqual({
       total: 2,
@@ -171,7 +175,10 @@ describe("runReport", () => {
     const { sqlite, db } = setup();
     seedRun(sqlite, "20261119T0000", "done", Date.UTC(2026, 10, 19), 1000);
     seedRun(sqlite, "20261118T2300", "done", Date.UTC(2026, 10, 18, 23), 1000);
-    const r = await runReport(drizzleOver(db), NOW, 1);
+    const r = await runReport(drizzleOver(db), NOW, {
+      ...SettingsSchema.parse({}),
+      reportWindowDays: 1,
+    });
     expect(r.window).toEqual({ days: 1, fromDay: "20261119", toDay: "20261119" });
     expect(r.runs.total).toBe(1);
   });
@@ -185,7 +192,10 @@ describe("runReport", () => {
     seedStep(sqlite, "20261118T0200", "assign", "failed", 3);
     seedCall(sqlite, "20261118T0100", "ok", 50);
     seedCall(sqlite, "20261118T0200", "error", null);
-    const r = await runReport(drizzleOver(db), NOW, 7);
+    const r = await runReport(drizzleOver(db), NOW, {
+      ...SettingsSchema.parse({}),
+      reportWindowDays: 7,
+    });
     expect(r.runs).toMatchObject({ total: 2, done: 1, failed: 1 });
     expect(r.runs.averageDurationMs).toBe(45_000);
     expect(r.runs.maxDurationMs).toBe(60_000);
@@ -242,7 +252,10 @@ describe("source health and review statistics (#86)", () => {
     scan("20261118T0100", "hackernews", 1, 30);
     scan("20261119T0100", "hackernews", 1, 25);
     scan("20261119T0100", "arxiv", 0, 0); // never good
-    const r = await runReport(drizzleOver(db), NOW, 7);
+    const r = await runReport(drizzleOver(db), NOW, {
+      ...SettingsSchema.parse({}),
+      reportWindowDays: 7,
+    });
     expect(r.sources).toEqual([
       { group: "arxiv", scans: 1, ok: 0, missed: 1, items: 0, lastOkSlot: null },
       { group: "hackernews", scans: 2, ok: 2, missed: 0, items: 55, lastOkSlot: "20261119T0100" },
@@ -283,7 +296,10 @@ describe("source health and review statistics (#86)", () => {
     verdict("v2", "p2", "hit", "confirmed", inWindow + DAY);
     verdict("v3", "p4", "miss", "proposed", before); // before the window
     // v3 judged p4, so only p3 has no verdict at all.
-    const r = await runReport(drizzleOver(db), NOW, 7);
+    const r = await runReport(drizzleOver(db), NOW, {
+      ...SettingsSchema.parse({}),
+      reportWindowDays: 7,
+    });
     expect(r.reviews).toEqual({
       registered: 1,
       due: 2,
