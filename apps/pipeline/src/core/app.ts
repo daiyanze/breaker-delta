@@ -169,10 +169,6 @@ export function createPipeline(
     }
   }
 
-  function authorized(request: Request): boolean {
-    if (config.probeToken === null) return false;
-    return request.headers.get("authorization") === `Bearer ${config.probeToken}`;
-  }
 
   async function handle(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url);
@@ -188,7 +184,8 @@ export function createPipeline(
       return Response.json(await runReport(db, ports.clock.now(), reportWindowDays));
     }
     if (pathname === "/__probe" || pathname === "/__tick") {
-      if (!authorized(request)) return notFound();
+      // Compared in constant time, as /__report is (security review, #97).
+      if (!(await bearerMatches(request, config.probeToken))) return notFound();
       if (pathname === "/__tick") return Response.json(await tick());
       return Response.json(await probeAll(PROBE_TARGETS, ports.fetch ?? fetch));
     }
