@@ -1,7 +1,7 @@
 # Evidence: m6-03-traffic-drill
 
-**pass** · 1 of 1 checks pass · head c0577834 · plan 48d100b · lock f8d97740f549
-2026-12-06T09:17:10.094Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 1 of 1 checks pass · head 8c63a069 · plan 48d100b · lock f8d97740f549
+2026-12-06T09:30:29.879Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
