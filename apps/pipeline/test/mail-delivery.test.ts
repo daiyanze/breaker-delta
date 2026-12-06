@@ -11,7 +11,7 @@ import { sqliteDatabase } from "@bd/db/bun";
 import type { MailOutcome, MailTransport, OutgoingMail } from "@bd/ports";
 import { cloudflareTransport } from "../src/core/mail/cloudflare.ts";
 import { buildMessage, headerValue } from "../src/core/mail/mime.ts";
-import { drain, queueEdition } from "../src/core/mail/queue.ts";
+import { drain, editionDecided, holdEmptyEdition, queueEdition } from "../src/core/mail/queue.ts";
 import { smtpConfig, smtpTransport } from "../src/core/mail/smtp.ts";
 import { dueEditions } from "../src/core/mail/step.ts";
 import { transportFor } from "../src/core/mail/transport.ts";
@@ -295,6 +295,22 @@ describe("the send queue (#157)", () => {
     // A send that stopped before writing any reader takes them all next call.
     sqlite.query("DELETE FROM deliveries").run();
     expect((await queueEdition(db, "morning", "d", now + 6)).queued).toBe(2);
+  });
+
+  test("an empty edition is held: decided for the day, no delivery, never queued later (#83)", async () => {
+    add("a@example.org");
+    const db = sqliteDatabase(sqlite);
+    expect(await editionDecided(db, "morning", "d")).toBe(false);
+    await holdEmptyEdition(db, "morning", "d", now);
+    expect(await editionDecided(db, "morning", "d")).toBe(true);
+    expect((await queueEdition(db, "morning", "d", now + 5)).queued).toBe(0);
+    expect(row("SELECT status, created_by FROM sends")).toEqual({
+      status: "held",
+      created_by: "pipeline",
+    });
+    expect(row("SELECT count(*) AS n FROM deliveries").n).toBe(0);
+    const t = fake(() => ({ kind: "sent" }));
+    expect((await run(t.transport)).sent).toBe(0);
   });
 
   test("a failure is retried until mailMaxAttempts; then the send is done", async () => {
