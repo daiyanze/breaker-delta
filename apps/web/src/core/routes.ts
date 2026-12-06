@@ -11,6 +11,7 @@ import { ABOUT_PATH, aboutPage } from "./pages/about.tsx";
 import { CHANGES_PATH, changesPage } from "./pages/changes.tsx";
 import { ECHOES_PATH } from "./pages/classifieds.tsx";
 import { echoesPage } from "./pages/echoes.tsx";
+import type { FooterAnswer } from "./pages/footer.tsx";
 import { frontPage } from "./pages/front.tsx";
 import { editionPath } from "./pages/newsstand.tsx";
 import { recordPage } from "./pages/record.tsx";
@@ -30,6 +31,8 @@ export interface RouteContext {
   cards: boolean;
   /** The query layer is the fixtures' (`select.ts`, ADR 0021): only then does the front page say so. */
   fixtures: boolean;
+  /** The subscribe form's answer, on the page that answers its post (#81); none on any other. */
+  answer?: FooterAnswer;
 }
 
 /** A document with its status and headers (a 404 page, cache tags), or any other Response. */

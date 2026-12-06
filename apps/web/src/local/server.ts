@@ -8,7 +8,14 @@
  * section 7): the placeholder while the pipeline has not made the file.
  */
 import { readOnlyContent } from "@bd/db/bun";
-import type { DeskActions, PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
+import type {
+  DeskActions,
+  PurgeRequest,
+  PurgeResult,
+  ShareCards,
+  SiteCache,
+  Subscriptions,
+} from "@bd/ports";
 import { createPageCache } from "../core/cache.ts";
 import { purgeCaches } from "../core/purge.ts";
 import { withBaseline } from "../core/site.ts";
@@ -33,6 +40,11 @@ export interface LocalSiteOptions {
    * opens for this machine but password sign-in is refused.
    */
   desk?: DeskActions;
+  /**
+   * The pipeline's subscription flow (#81), called in process. None: the
+   * subscribe form answers that it could not save.
+   */
+  subscriptions?: Subscriptions;
   log?: (line: string) => void;
 }
 
@@ -64,9 +76,14 @@ export function startSite(options: LocalSiteOptions): LocalSite {
         request,
         options.vars,
         data,
-        { cards: options.cards ?? null, desk: options.desk ?? null },
+        {
+          cards: options.cards ?? null,
+          desk: options.desk ?? null,
+          subscriptions: options.subscriptions ?? null,
+        },
         cache,
-        // The socket's address, for the desk's "this machine only" (#74).
+        // The socket's address, for the desk's "this machine only" (#74) and
+        // the subscribe form's rate limit (#81).
         { address: server.requestIP(request)?.address ?? null },
       );
     },

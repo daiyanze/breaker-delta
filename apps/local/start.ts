@@ -85,8 +85,8 @@ if (config) {
 // database the pipeline writes in `dataDir`, read-only, from the first
 // request that finds it (ADR 0021); the pipeline migrates it in this same
 // synchronous stretch, so no request meets a file without tables.
-// The desk's writes go to the pipeline in process (#74); it starts below,
-// before any request can reach the desk.
+// The desk's writes and the subscription flow go to the pipeline in process
+// (#74, #81); it starts below, before any request can reach either.
 const site = startSite({
   port: Number(env.BD_WEB_PORT ?? 8788),
   vars: {
@@ -127,6 +127,16 @@ const site = startSite({
     setupSummaries: (editor, choice) => pipeline.desk.setupSummaries(editor, choice),
     setupSources: (editor, enabled) => pipeline.desk.setupSources(editor, enabled),
     startScan: (editor) => pipeline.desk.startScan(editor),
+  },
+  // The subscription flow (#81): the pipeline alone opens the private database.
+  subscriptions: {
+    subscribe: (request) => pipeline.subscriptions.subscribe(request),
+    confirm: (token) => pipeline.subscriptions.confirm(token),
+    confirmAgain: (token) => pipeline.subscriptions.confirmAgain(token),
+    weekly: (token) => pipeline.subscriptions.weekly(token),
+    save: (token, choice) => pipeline.subscriptions.save(token, choice),
+    undo: (token) => pipeline.subscriptions.undo(token),
+    unsubscribe: (token) => pipeline.subscriptions.unsubscribe(token),
   },
 });
 const pipeline = startPipeline({

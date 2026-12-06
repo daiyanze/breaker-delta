@@ -534,6 +534,15 @@ export const ja: Table = {
   "footer.submit": "購読する",
   "footer.sending": "送信中…",
   "footer.invalid": "メールアドレスが最後までありません。@ のあとを確かめてください。",
+  "footer.sent.title": "受信箱を確かめてください。",
+  "footer.sent.text":
+    "{address} にリンクを送りました。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+  "footer.again": "別のアドレスを使う",
+  "footer.failed":
+    "アドレスを保存できませんでした。入力欄にはそのまま残っています。しばらくしてからもう一度お試しください。",
+  "footer.retry": "もう一度試す",
+  "footer.privacy.link": "アドレスの扱いについて",
+  "footer.trap": "この欄は空のままにしてください",
   "footer.nav": "フッター",
   "footer.scoring": "波の高さの決め方",
   "footer.scoring.short": "高さの決め方",
@@ -676,6 +685,15 @@ export const ja: Table = {
   "confirm.sent.note":
     "届かないときは、迷惑メールのフォルダを確かめるか、どのページの下にもあるフォームからやり直してください。",
   "confirm.sent.art": "カモメの Breaker、手紙をくわえて",
+  "unsub.title": "購読を解除しました。",
+  "unsub.heading": "カモメの Breaker は配達をやめました。",
+  "unsub.lead": "{address} には、今からどの版も届きません。確認の操作は要りません。",
+  "unsub.note.daily":
+    "一日一通が多すぎたのなら、週刊版が月曜日に、いちばん高い七つの波を届けます。",
+  "unsub.note.weekly": "気が変わったら、取り消せば週刊版は月曜日に届き続けます。",
+  "unsub.weekly": "代わりに週刊版を受け取る",
+  "unsub.undo.daily": "取り消して日刊版を続ける",
+  "unsub.undo.weekly": "取り消して週刊版を続ける",
   "prefs.title": "購読の設定。",
   "prefs.changed.daily": "毎日の朝刊に切り替えました。",
   "prefs.changed.weekly": "週刊に切り替えました。",

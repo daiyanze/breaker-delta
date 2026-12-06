@@ -4,10 +4,9 @@ import { createFixtureReadQueries } from "@bd/fixtures";
 import { type Preferences, subscriptionPage } from "../core/pages/subscription.tsx";
 import { type RouteContext, respond } from "../core/routes.ts";
 
-// The subscription preferences page (issue 149, boards 39 and 40). No route
-// serves it until the subscription backend (#81); these render it as that
-// route will. The site core cannot import fixtures (check-deps), so it is
-// checked here.
+// The subscription preferences page (issue 149, boards 39 and 40), rendered
+// as the routes of `subscribe.ts` (#81, `subscribe.test.ts`) render it.
+// The site core cannot import fixtures (check-deps), so it is checked here.
 
 const queries = createFixtureReadQueries("busy");
 

@@ -546,6 +546,14 @@ export const en = {
   "footer.submit": "Subscribe",
   "footer.sending": "Sending…",
   "footer.invalid": "That is not a complete email address. Check the part after the @.",
+  "footer.sent.title": "Check your inbox.",
+  "footer.sent.text":
+    "We sent a link to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+  "footer.again": "Use a different address",
+  "footer.failed": "We could not save your address. It is still in the box. Try again later.",
+  "footer.retry": "Try again",
+  "footer.privacy.link": "How we use your address",
+  "footer.trap": "Leave this field empty",
   "footer.nav": "Footer",
   "footer.scoring": "How wave height is scored",
   "footer.scoring.short": "How it is scored",
@@ -690,6 +698,16 @@ export const en = {
   "confirm.sent.note":
     "Nothing yet? Look in the spam folder, or start again from the form at the bottom of any page.",
   "confirm.sent.art": "Breaker the gull, flying with a letter",
+  "unsub.title": "You are unsubscribed.",
+  "unsub.heading": "Breaker the gull has stopped delivering.",
+  "unsub.lead":
+    "{address} will get no more editions, starting now. You do not need to confirm anything.",
+  "unsub.note.daily":
+    "If one email a day was the problem, the weekly edition arrives on Mondays with the seven tallest waves.",
+  "unsub.note.weekly": "Changed your mind? Undo, and the weekly edition keeps coming on Mondays.",
+  "unsub.weekly": "Get the weekly edition instead",
+  "unsub.undo.daily": "Undo, keep the daily edition",
+  "unsub.undo.weekly": "Undo, keep the weekly edition",
   "prefs.title": "Your editions.",
   "prefs.changed.daily": "You now get the morning edition, every day.",
   "prefs.changed.weekly": "You now get the weekly edition.",

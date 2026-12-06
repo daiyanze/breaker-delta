@@ -18,7 +18,7 @@
  */
 import type { ReadQueries, Settings } from "@bd/contracts";
 import { createFixtureReadQueries, DEFAULT_FIXTURE_SET, isFixtureSetName } from "@bd/fixtures";
-import type { Clock, Database, DeskActions, ShareCards } from "@bd/ports";
+import type { Clock, Database, DeskActions, ShareCards, Subscriptions } from "@bd/ports";
 import { createRateLimiter, type EdgeRateLimit } from "./core/api.ts";
 import { type PageCache, stampOf } from "./core/cache.ts";
 import { type Connection, createSite, type DeskVars } from "./core/site.ts";
@@ -110,6 +110,8 @@ export interface Pipeline {
   cards: ShareCards | null;
   /** The desk's actions (#74); null where there is no pipeline to ask. */
   desk: DeskActions | null;
+  /** The subscription flow (#81); null or absent where there is none to ask. */
+  subscriptions?: Subscriptions | null;
 }
 
 /**
@@ -125,6 +127,7 @@ export async function handle(
   connection: Connection = { address: null },
 ): Promise<Response> {
   const { cards } = pipeline;
+  const subscriptions = pipeline.subscriptions ?? null;
   const desk = { vars, actions: pipeline.desk };
   // The rate is the `apiRateLimit` setting, read per request from `SiteMeta`.
   const api = { limiter, edge: vars.RATE_LIMITER ?? null };
@@ -136,13 +139,14 @@ export async function handle(
       cards,
       fixtures: true,
       desk,
+      subscriptions,
       api,
       cache,
       cacheScope: () => Promise.resolve(`fixtures ${name}`),
     }).fetch(request, connection);
   }
   if (data === undefined) {
-    return createSite(() => null, { cards, desk, api }).fetch(request, connection);
+    return createSite(() => null, { cards, desk, subscriptions, api }).fetch(request, connection);
   }
   const layer = () => {
     let db: Database | null;
@@ -172,6 +176,7 @@ export async function handle(
       cards,
       passes: isReadFailure,
       desk,
+      subscriptions,
       api,
       cache,
       cacheScope,
