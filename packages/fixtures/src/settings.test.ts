@@ -23,8 +23,15 @@ describe("settings defaults (#16)", () => {
     expect(d.editionDays).toBe(7);
     expect(d.timeZone).toBe("Asia/Tokyo");
     expect(d.mailSendTime).toBe("08:00");
-    expect(d.assignProviders).toEqual([]);
-    expect(d.summarizeProviders).toEqual([]);
+    // ADR 0023 (#52): chosen from the eval; keys by name only.
+    expect(d.assignProviders.map((p) => [p.name, p.model, p.apiKeyRef])).toEqual([
+      ["groq", "openai/gpt-oss-120b", "GROQ_API_KEY"],
+      ["gemini", "gemini-flash-lite-latest", "GEMINI_API_KEY"],
+    ]);
+    expect(d.summarizeProviders.map((p) => [p.name, p.model, p.apiKeyRef])).toEqual([
+      ["gemini", "gemini-flash-lite-latest", "GEMINI_API_KEY"],
+      ["groq", "openai/gpt-oss-120b", "GROQ_API_KEY"],
+    ]);
   });
 
   test("the fresh set, a new install, holds exactly the defaults", () => {

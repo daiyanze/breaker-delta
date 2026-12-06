@@ -23,7 +23,9 @@ import {
   parseProviders,
   passed,
   report,
+  runCandidates,
   runEval,
+  spaced,
   type TaskResult,
 } from "./eval.ts";
 import { type AssignCase, CaseError, parseCase, type SummarizeCase } from "./eval-cases.ts";
@@ -865,5 +867,197 @@ describe("the defaults", () => {
     } finally {
       process.chdir(before);
     }
+  });
+});
+
+describe("model selection (#52)", () => {
+  /** A reviewer endpoint: each request takes the next verdict, and records the language asked about. */
+  function reviewer(verdicts: (object | number)[]) {
+    const asked: string[] = [];
+    const impl = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
+      const host = new URL(String(url)).host;
+      const body = JSON.parse(String(init?.body)) as { messages: ChatMessage[] };
+      if (host !== "r.test") return standInModel({}).fetch(url, init);
+      asked.push((JSON.parse(body.messages[1]?.content ?? "{}") as { language: string }).language);
+      const v = verdicts.shift() ?? { readable: true, problem: "none" };
+      if (typeof v === "number") return new Response("no", { status: v });
+      return Response.json({ choices: [{ message: { content: JSON.stringify(v) } }] });
+    };
+    return { fetch: impl as typeof fetch, asked };
+  }
+  const review = [{ name: "r", baseUrl: "https://r.test/v1", model: "m-r" }];
+
+  test("spot-checks every zh and ja text through the tool-less review chain, counts only", async () => {
+    const model = reviewer([
+      { readable: true, problem: "none" }, // c1 zh
+      { readable: false, problem: "unnatural" }, // c2 zh
+      { readable: true, problem: "none" }, // c1 ja
+      500, // c2 ja: no verdict
+    ]);
+    const [, summarize] = await runEval({
+      prompts: { summarize: standIn.summarize },
+      cases: { assign: [], summarize: [summarizeCase("c1"), summarizeCase("c2")] },
+      providers: { ...providers, review },
+      secret,
+      fetch: model.fetch,
+    });
+    expect(model.asked).toEqual(["zh", "zh", "ja", "ja"]);
+    if (summarize?.status !== "ran") throw new Error("summarize did not run");
+    expect(summarize.metrics.review).toEqual({
+      prompt: "review-v1",
+      reviewers: [{ name: "r", model: "m-r" }],
+      langs: [
+        { lang: "zh", readable: { n: 1, of: 2 }, problems: { unnatural: 1 }, unanswered: 0 },
+        { lang: "ja", readable: { n: 1, of: 1 }, problems: {}, unanswered: 1 },
+      ],
+    });
+    const text = report({ tasks: [summarize] });
+    expect(text).toContain(
+      "spot-check (`review-v1`, tool-less, by r `m-r`): zh 1/2 (50%) readable (`unnatural` 1); ja 1/1 (100%) readable, 1 with no verdict",
+    );
+    expect(text).not.toContain("CASE-TEXT");
+    expect(text).not.toContain("OpenAI GPT-6 launch");
+  });
+
+  test("a verdict off its contract is repaired once, then counted as no verdict", async () => {
+    const model = reviewer([
+      { readable: true, problem: "unnatural" }, // contradicts itself
+      { readable: true, problem: "none" }, // the repair
+      { readable: "yes" },
+      { readable: "yes" },
+    ]);
+    const [, summarize] = await runEval({
+      prompts: { summarize: standIn.summarize },
+      cases: {
+        assign: [],
+        summarize: [
+          {
+            ...summarizeCase("c1"),
+            input: { ...summarizeCase("c1").input, languages: ["zh", "ja"] },
+          },
+        ],
+      },
+      providers: { ...providers, review },
+      secret,
+      fetch: model.fetch,
+    });
+    if (summarize?.status !== "ran") throw new Error("summarize did not run");
+    expect(summarize.metrics.review?.langs).toEqual([
+      { lang: "zh", readable: { n: 1, of: 1 }, problems: {}, unanswered: 0 },
+      { lang: "ja", readable: { n: 0, of: 0 }, problems: {}, unanswered: 1 },
+    ]);
+  });
+
+  test("evaluates each candidate alone on every task; one without its key is not evaluated", async () => {
+    const model = standInModel({ "b.test": [500, 500, 500, 500] });
+    const candidates = await runCandidates({
+      prompts: standIn,
+      cases: { assign: [assignCase("c1")], summarize: [summarizeCase("s1")] },
+      providers: {
+        ...providers,
+        candidates: [
+          { name: "a", baseUrl: "https://a.test/v1", model: "m-a", apiKeyRef: "A_KEY" },
+          { name: "b", baseUrl: "https://b.test/v1", model: "m-b" },
+          { name: "c", baseUrl: "https://c.test/v1", model: "m-c", apiKeyRef: "C_KEY" },
+        ],
+      },
+      secret,
+      fetch: model.fetch,
+    });
+    expect(candidates.map((c) => [c.name, c.tasks.map((t) => t.status)])).toEqual([
+      ["a", ["ran", "ran"]],
+      ["b", ["ran", "ran"]],
+      ["c", ["no-provider", "no-provider"]],
+    ]);
+    const [a, b] = candidates;
+    for (const t of a?.tasks ?? []) {
+      if (t.status !== "ran") throw new Error("a did not run");
+      expect(t.providers).toEqual([{ name: "a", model: "m-a" }]);
+      expect(t.metrics.contract).toEqual({ n: 1, of: 1 });
+    }
+    for (const t of b?.tasks ?? []) {
+      if (t.status !== "ran") throw new Error("b did not run");
+      expect(t.metrics.contract).toEqual({ n: 0, of: 1 });
+    }
+    const text = report({ tasks: [], candidates });
+    expect(text).toContain("| a | `m-a` | assign | 1/1 (100%) |");
+    expect(text).toContain("| b | `m-b` | summarize | 0/1 (0%) |");
+    expect(text).toContain("- b `m-b` assign unanswered: `http-500` 1");
+    expect(text).toContain("- c `m-c` assign: no key (`C_KEY`). **Not evaluated.**");
+  });
+
+  test("a candidate below the floor does not fail the run", async () => {
+    const lines: string[] = [];
+    const dir = mkdtempSync(join(tmpdir(), "bd-eval-cand-"));
+    mkdirSync(join(dir, "assign"));
+    writeFileSync(
+      join(dir, "assign", "c1.json"),
+      JSON.stringify({ synthetic: true, input: assignCase("c1").input }),
+    );
+    const file = join(dir, "providers.json");
+    writeFileSync(
+      file,
+      JSON.stringify({
+        assign: [{ name: "a", baseUrl: "https://a.test/v1", model: "m-a" }],
+        candidates: [{ name: "b", baseUrl: "https://b.test/v1", model: "m-b" }],
+      }),
+    );
+    const code = await main(["--cases", dir, "--providers", file], {
+      out: (l) => lines.push(l),
+      env: {},
+      prompts: { assign: standIn.assign },
+      fetch: standInModel({ "b.test": [500, 500] }).fetch,
+    });
+    expect(code).toBe(0);
+    expect(lines.join("\n")).toContain("#### Candidates, each alone");
+  });
+
+  test("parseProviders reads candidates, review and spacingMs, and refuses bad ones", () => {
+    const p = { name: "a", baseUrl: "https://a.test/v1", model: "m-a" };
+    expect(parseProviders({ assign: [p], candidates: [p], review: [p], spacingMs: 4000 })).toEqual({
+      assign: [p],
+      summarize: [],
+      candidates: [p],
+      review: [p],
+      spacingMs: 4000,
+    });
+    expect(() => parseProviders({ candidates: [{ ...p, url: "x" }] })).toThrow(
+      "providers: candidates.0 is not a provider",
+    );
+    expect(() => parseProviders({ review: p })).toThrow("providers: review must be an array");
+    expect(() => parseProviders({ spacingMs: -1 })).toThrow("spacingMs");
+    expect(() => parseProviders({ spacingMs: 1.5 })).toThrow("spacingMs");
+  });
+
+  test("the committed providers file names candidates and a review chain, keys by name only", () => {
+    const file = parseProviders(JSON.parse(readFileSync("evals/providers.json", "utf8")));
+    expect(file.candidates?.length).toBeGreaterThan(1);
+    expect(file.review?.length).toBeGreaterThan(0);
+    for (const p of [...(file.candidates ?? []), ...(file.review ?? [])])
+      expect(p.apiKeyRef).toMatch(/^[A-Z_]+$/);
+  });
+
+  test("spaced waits between two requests to one host, not across hosts", async () => {
+    let clock = 0;
+    const waits: number[] = [];
+    const calls: string[] = [];
+    const f = spaced(
+      (async (u: string | URL | Request) => {
+        calls.push(String(u));
+        return new Response("ok");
+      }) as typeof fetch,
+      1000,
+      async (ms) => {
+        waits.push(ms);
+        clock += ms;
+      },
+      () => clock,
+    );
+    await f("https://a.test/x");
+    clock += 300;
+    await f("https://b.test/x");
+    await f("https://a.test/y");
+    expect(waits).toEqual([700]);
+    expect(calls).toEqual(["https://a.test/x", "https://b.test/x", "https://a.test/y"]);
   });
 });

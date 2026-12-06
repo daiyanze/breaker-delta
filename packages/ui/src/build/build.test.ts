@@ -31,10 +31,10 @@ describe("buildClient (ADR 0020, section 11)", () => {
     }
   });
 
-  test("each CJK language's sheet has its own two Noto families' faces and no other (issue 147)", () => {
+  test("each CJK language's sheet has its own Noto Serif faces and no other (issues 147, 376)", () => {
     const cases = [
-      ["fonts-zh.css", ["Noto Sans SC", "Noto Serif SC"], "JP"],
-      ["fonts-ja.css", ["Noto Sans JP", "Noto Serif JP"], "SC"],
+      ["fonts-zh.css", ["Noto Serif SC"], "JP"],
+      ["fonts-ja.css", ["Noto Serif JP"], "SC"],
     ] as const;
     for (const [path, own, other] of cases) {
       const sheet = text(path);
