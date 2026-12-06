@@ -197,6 +197,19 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     return nextEditionDay(at, settings, queued);
   }
 
+  /** A refused action is audited too, with why and never the address (#156 review). */
+  async function refuse<R extends { kind: string; missing?: string[] }>(
+    editor: DeskEditor,
+    action: string,
+    result: R,
+  ): Promise<R> {
+    await audit(db, editor, action, now(), {
+      refused: result.kind,
+      ...(result.missing ? { missing: result.missing } : {}),
+    });
+    return result;
+  }
+
   /** Confirmed readers who get mail: not stopped; one edition, or both. */
   const audienceWhere = (to: "all" | "morning" | "weekly") =>
     and(
@@ -461,10 +474,11 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
 
     async mailTestEdition(editor, to, lang) {
       const address = normalise(to);
-      if (!isAddress(address)) return { kind: "invalid", missing: ["to"] };
+      if (!isAddress(address))
+        return refuse(editor, "mail_test_edition", { kind: "invalid", missing: ["to"] });
       const settings = await settingsNow();
       const mail = await editionHtml(settings, language(lang));
-      if (mail === null) return { kind: "unavailable" };
+      if (mail === null) return refuse(editor, "mail_test_edition", { kind: "unavailable" });
       const sent = await sendNow(settings, address, mail, {});
       await audit(db, editor, "mail_test_edition", now(), { sent });
       return sent ? { kind: "ok" } : { kind: "unavailable" };
@@ -472,10 +486,11 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
 
     async mailTestDraft(editor, draft, to) {
       const address = normalise(to);
-      if (!isAddress(address)) return { kind: "invalid", missing: ["to"] };
+      if (!isAddress(address))
+        return refuse(editor, "mail_test", { kind: "invalid", missing: ["to"] });
       const content = contentOf(draft);
       const missing = writtenMissing(content);
-      if (missing.length > 0) return { kind: "invalid", missing };
+      if (missing.length > 0) return refuse(editor, "mail_test", { kind: "invalid", missing });
       const settings = await settingsNow();
       const mail = await writtenEmail({ ...sampleBase(settings, "en"), content });
       const sent = await sendNow(settings, address, mail, {});
@@ -485,7 +500,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
 
     async mailHold(editor): Promise<DeskMailResult> {
       const p = priv();
-      if (p === null) return { kind: "unavailable" };
+      if (p === null) return refuse(editor, "mail_hold", { kind: "unavailable" });
       const settings = await settingsNow();
       const at = now();
       const next = await targetEdition(at, settings);
@@ -518,7 +533,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
 
     async mailRelease(editor): Promise<DeskMailResult> {
       const p = priv();
-      if (p === null) return { kind: "unavailable" };
+      if (p === null) return refuse(editor, "mail_release", { kind: "unavailable" });
       const settings = await settingsNow();
       const at = now();
       const next = await targetEdition(at, settings);
@@ -534,12 +549,14 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
 
     async mailSend(editor, draft): Promise<DeskMailResult> {
       const p = priv();
-      if (p === null || deps.mail === null) return { kind: "unavailable" };
+      if (p === null || deps.mail === null)
+        return refuse(editor, "mail_send", { kind: "unavailable" });
       const content = contentOf(draft);
       const missing = writtenMissing(content);
-      if (missing.length > 0) return { kind: "invalid", missing };
+      if (missing.length > 0) return refuse(editor, "mail_send", { kind: "invalid", missing });
       const settings = await settingsNow();
-      if (transportFor(settings) === null) return { kind: "unavailable" };
+      if (transportFor(settings) === null)
+        return refuse(editor, "mail_send", { kind: "unavailable" });
       const to = draft.to === "morning" || draft.to === "weekly" ? draft.to : "all";
       const id = crypto.randomUUID();
       const at = now();
@@ -573,8 +590,10 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
 
     async mailAdd(editor, add: DeskMailAdd): Promise<DeskMailAddResult> {
       const p = priv();
-      if (p === null || deps.mail === null) return { kind: "unavailable" };
-      if (add.how === "confirmed" && !add.asked) return { kind: "not_asked" };
+      if (p === null || deps.mail === null)
+        return refuse(editor, "mail_add", { kind: "unavailable" });
+      if (add.how === "confirmed" && !add.asked)
+        return refuse(editor, "mail_add", { kind: "not_asked" });
       const settings = await settingsNow();
       const lines = add.emails.map((e) => e.trim()).filter((e) => e !== "");
       // Every line is answered: not an address, given twice, already on the list,
@@ -786,7 +805,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     async mailDelete(editor, id) {
       const p = priv();
       const at = now();
-      if (p === null) return { kind: "missing" };
+      if (p === null) return refuse(editor, "mail_delete", { kind: "missing" });
       const row = await p
         .select({ id: subscribers.id })
         .from(subscribers)

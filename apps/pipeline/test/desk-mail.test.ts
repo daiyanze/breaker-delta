@@ -194,7 +194,7 @@ describe("audit (#156)", () => {
     await desk.mailTestDraft(editor, draft, "editor@example.org");
     await desk.mailSend(editor, draft);
     await desk.mailAdd(editor, {
-      emails: ["added@example.org"],
+      emails: ["hand-added@example.org"],
       edition: "morning",
       lang: "en",
       how: "confirm",
@@ -208,6 +208,16 @@ describe("audit (#156)", () => {
     await desk.mailExportPerson(editor, person?.id ?? "");
     await desk.mailExportList(editor);
     await desk.mailDelete(editor, person?.id ?? "");
+    // Refused actions are recorded too, with why and without the address.
+    await desk.mailTestEdition(editor, "refused-to@example", "en");
+    await desk.mailAdd(editor, {
+      emails: ["refused-add@example.org"],
+      edition: "morning",
+      lang: "en",
+      how: "confirmed",
+      asked: false,
+    });
+    await desk.mailSend(editor, { ...draft, versions: { en: { headline: "", message: "" } } });
     await Promise.all(work);
     const actions = audit().map((r) => r.action);
     expect(actions).toEqual([
@@ -223,12 +233,23 @@ describe("audit (#156)", () => {
       "mail_export_person",
       "mail_export_list",
       "mail_delete",
+      "mail_test_edition",
+      "mail_add",
+      "mail_send",
     ]);
-    const text = JSON.stringify(audit());
-    expect(text).not.toContain('@example.org"');
-    expect(text).not.toContain("reader@");
-    expect(text).not.toContain("added@");
-    expect(audit().every((r) => r.editor === "this-machine")).toBe(true);
+    expect(
+      audit()
+        .slice(-3)
+        .map((r) => JSON.parse(r.detail).refused),
+    ).toEqual(["invalid", "not_asked", "invalid"]);
+    // No part of any address: no "@", and no local part, in any row.
+    for (const row of audit()) {
+      expect(row.detail).not.toContain("@");
+      for (const local of ["reader", "hand-added", "refused-to", "refused-add"]) {
+        expect(row.detail).not.toContain(local);
+      }
+      expect(row.editor).toBe("this-machine");
+    }
   });
 });
 
