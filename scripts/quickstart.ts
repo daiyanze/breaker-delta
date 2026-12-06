@@ -113,7 +113,12 @@ async function main(): Promise<number> {
     if (ran.status !== 0) throw new Error(`a setup line failed (exit ${ran.status})`);
     const cwd = ran.stdout.trim().split("\n").at(-1) ?? work;
     console.log(`[quickstart] $ ${start}`);
-    proc = spawn("bash", ["-c", `exec ${start}`], { cwd, env, stdio: "inherit" });
+    // `cwd` is bash's own path (on Windows, Git Bash's `/d/...`), so bash goes there itself.
+    proc = spawn("bash", ["-c", `cd ${JSON.stringify(cwd)} && exec ${start}`], {
+      cwd: work,
+      env,
+      stdio: "inherit",
+    });
     const exited = new Promise<never>((_, reject) =>
       proc?.on("exit", (code) => reject(new Error(`\`${start}\` exited ${code}`))),
     );
