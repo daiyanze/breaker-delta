@@ -5,6 +5,15 @@
  * endpoint, and any other method is a 405. Each client may make the
  * `apiRateLimit` setting's requests a minute, read from `SiteMeta` like the
  * site's other settings (invariant 9); past it, a 429 with `Retry-After`.
+ * `/search` counts the same way (#410), in its own budget.
+ *
+ * That count is in memory, one process's or one Worker isolate's. On
+ * Cloudflare the Workers Rate Limiting binding (`RATE_LIMITER` in
+ * `wrangler.jsonc`) is asked first, so a client spread over many isolates,
+ * or one that waits out an isolate's restart, still meets a limit. Its
+ * limit and period are fixed in `wrangler.jsonc`, not settings: a ceiling
+ * for the whole edge, with `apiRateLimit` on top in each isolate. Local
+ * mode has one process and no binding (invariant 8).
  *
  * The read models hold every language, so the API has no language prefix.
  */
@@ -57,8 +66,43 @@ export function createRateLimiter(now: () => number): RateLimiter {
   };
 }
 
+/** The Workers Rate Limiting binding, as the site uses it (#410). */
+export interface EdgeRateLimit {
+  limit(options: { key: string }): Promise<{ success: boolean }>;
+}
+
+/** What a request to a limited path counts against. */
+export type LimitScope = "api" | "search";
+
 export interface ApiOptions {
   limiter: RateLimiter;
+  /** The edge's limit, counted across isolates; null or absent locally. */
+  edge?: EdgeRateLimit | null;
+}
+
+/**
+ * Counts one request to a limited path: the edge's limit first, then the
+ * in-process `limit` a minute. A 429 with `Retry-After` when either is
+ * spent, else null. The edge's binding gives no wait, so its 429 says one
+ * period (60 s at most). A binding that throws is skipped.
+ */
+export async function overLimit(
+  request: Request,
+  scope: LimitScope,
+  limit: number,
+  options: ApiOptions,
+): Promise<Response | null> {
+  const key = `${scope} ${clientOf(request)}`;
+  // A binding that fails counts as not refusing: the in-process count
+  // still holds, and the API and search stay up.
+  const edge = options.edge
+    ? await options.edge.limit({ key }).catch(() => ({ success: true }))
+    : null;
+  if (edge !== null && !edge.success) {
+    return error(429, "rate limit exceeded", { "retry-after": String(API_WINDOW_MS / 1000) });
+  }
+  const wait = options.limiter.take(key, { limit, windowMs: API_WINDOW_MS });
+  return wait === null ? null : error(429, "rate limit exceeded", { "retry-after": String(wait) });
 }
 
 /** The read model each path serves; null when the key names nothing. */
@@ -96,10 +140,8 @@ export async function serveApi(
   options: ApiOptions,
 ): Promise<Response> {
   const limit = q === null ? DEFAULT_API_RATE_LIMIT : (await q.siteMeta()).apiRateLimit;
-  const wait = options.limiter.take(clientOf(request), { limit, windowMs: API_WINDOW_MS });
-  if (wait !== null) {
-    return error(429, "rate limit exceeded", { "retry-after": String(wait) });
-  }
+  const over = await overLimit(request, "api", limit, options);
+  if (over !== null) return over;
   if (request.method !== "GET" && request.method !== "HEAD") {
     return error(405, "the API is read-only", { allow: "GET, HEAD" });
   }

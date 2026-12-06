@@ -13,7 +13,7 @@
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards } from "@bd/ports";
 import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
-import { type ApiOptions, createRateLimiter, isApiPath, serveApi } from "./api.ts";
+import { type ApiOptions, createRateLimiter, isApiPath, overLimit, serveApi } from "./api.ts";
 import { BOARD_TAG, type PageCache } from "./cache.ts";
 import { isCardPath, serveCard } from "./cards.ts";
 import { type Connection, type DeskOptions, isDeskPath, serveDesk } from "./desk/serve.ts";
@@ -29,6 +29,7 @@ import {
 } from "./languages.ts";
 import { type FailedContext, failedPage, notFoundPage } from "./pages/failed.tsx";
 import { placeholderPage } from "./pages/placeholder.tsx";
+import { SEARCH_PATH } from "./pages/search.tsx";
 import { match, ROUTES, type RouteResult, respond } from "./routes.ts";
 
 export type { DeskVars } from "./desk/config.ts";
@@ -245,6 +246,11 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       const failed: FailedContext = { url, lang: at.lang, meta };
       const found = match(ROUTES, target);
       if (found === null) return missing(failed, q);
+      // Search reads the database on every request (#410).
+      if (target.pathname === SEARCH_PATH) {
+        const over = await overLimit(request, "search", meta.apiRateLimit, api);
+        if (over !== null) return over;
+      }
       // Only a page without a prefix depends on the browser's language.
       const varies = !at.prefixed && meta.languages.length > 1;
       if (varies && isArrival(request)) {
