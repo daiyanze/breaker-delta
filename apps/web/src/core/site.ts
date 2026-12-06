@@ -12,6 +12,7 @@
  */
 import type { ReadQueries } from "@bd/contracts";
 import type { ShareCards, Subscriptions } from "@bd/ports";
+import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
 import { type ApiOptions, createRateLimiter, isApiPath, overLimit, serveApi } from "./api.ts";
 import { BOARD_TAG, type PageCache } from "./cache.ts";
 import { isCardPath, serveCard } from "./cards.ts";
@@ -152,7 +153,46 @@ export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-frame-options": "SAMEORIGIN",
+  "content-security-policy": contentSecurityPolicy(),
 };
+
+/**
+ * The Content-Security-Policy every answer carries (#411), defence in depth
+ * against an escaping mistake. Scripts and styles come from this origin;
+ * the one inline script, the theme script, runs by its hash
+ * (`THEME_SCRIPT_HASH`), and no inline event handler runs. The page's
+ * JSON-LD is a data block, which a CSP does not govern. The visit counters
+ * (#155, `pages/analytics.tsx`) are hosted elsewhere, so their hosts are
+ * listed; a counter that is off loads nothing from its host.
+ */
+function contentSecurityPolicy(): string {
+  // Umami Cloud's script sends to gateway.umami.is (older builds to
+  // api-gateway.umami.dev).
+  const umami = [
+    "https://cloud.umami.is",
+    "https://gateway.umami.is",
+    "https://api-gateway.umami.dev",
+  ];
+  const plausible = ["https://plausible.io"];
+  const google = [
+    "https://www.googletagmanager.com",
+    "https://*.google-analytics.com",
+    "https://*.analytics.google.com",
+  ];
+  return [
+    "default-src 'self'",
+    `script-src 'self' ${THEME_SCRIPT_HASH} ${[umami[0], ...plausible, google[0]].join(" ")}`,
+    "script-src-attr 'none'",
+    "style-src 'self'",
+    `img-src 'self' data: ${google.join(" ")}`,
+    "font-src 'self'",
+    `connect-src 'self' ${[...umami, ...plausible, ...google].join(" ")}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join("; ");
+}
 
 export function withBaseline(res: Response): Response {
   const headers = new Headers(res.headers);
