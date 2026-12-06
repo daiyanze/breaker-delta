@@ -67,6 +67,17 @@ describe("alerts", () => {
     expect(await alerts(d, NOW, S)).toEqual([]);
   });
 
+  test("run-failed: a run that ends failed after an overlapping run finished done", async () => {
+    const { sqlite, d } = setup();
+    // Started first, finished last: still a failure the owner must hear about.
+    sqlite.run(
+      "INSERT INTO runs (slot, status, started_at, finished_at) VALUES ('20261119T0400', 'failed', ?1, ?2), ('20261119T0500', 'done', ?3, ?4)",
+      [NOW - HOUR, NOW + 10 * 60_000, NOW, NOW + 60_000],
+    );
+    const got = await alerts(d, NOW + HOUR, S);
+    expect(got.map((a) => a.kind === "run-failed" && a.slot)).toEqual(["20261119T0400"]);
+  });
+
   test("verdict-waiting: proposed with no later verdict, past alertVerdictWaitDays", async () => {
     const { sqlite, d, run } = setup();
     run("20261119T0500", "done", NOW + 4 * DAY);

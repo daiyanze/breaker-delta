@@ -8,7 +8,8 @@
  *   there is none. A run that is stuck holding its slot counts as
  *   started; it shows as `running` in the report's totals instead.
  * - `run-failed`: a run ended failed and no run has finished `done` since.
- *   One entry per such run, naming its slot and the step that failed. A
+ *   "Since" is by finishing time, so runs that overlap are judged by when
+ *   they ended. One entry per such run, naming its slot and the step that failed. A
  *   step that failed and then passed on a retry is not a failed run. The
  *   next run that finishes clears them; the failure stays in the report's
  *   `runs.failed` count.
@@ -62,10 +63,10 @@ export async function alerts(db: Db, nowMs: number, settings: AlertSettings): Pr
   }
 
   const lastDone = await db
-    .select({ startedAt: runs.startedAt })
+    .select({ finishedAt: runs.finishedAt })
     .from(runs)
     .where(eq(runs.status, "done"))
-    .orderBy(desc(runs.startedAt))
+    .orderBy(desc(runs.finishedAt))
     .limit(1)
     .get();
   const failed = await db
@@ -78,8 +79,8 @@ export async function alerts(db: Db, nowMs: number, settings: AlertSettings): Pr
     })
     .from(runs)
     .where(
-      lastDone
-        ? and(eq(runs.status, "failed"), gt(runs.startedAt, lastDone.startedAt))
+      lastDone?.finishedAt != null
+        ? and(eq(runs.status, "failed"), gt(runs.finishedAt, lastDone.finishedAt))
         : eq(runs.status, "failed"),
     )
     .orderBy(asc(runs.startedAt));
