@@ -1,7 +1,7 @@
 # Evidence: mail-delivery
 
-**pass** · 9 of 9 checks pass · head a30006f9 · plan b8f264a · lock e26ec8b3fdb3
-2026-12-06T11:33:31.609Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 9 of 9 checks pass · head 73069991 · plan b8f264a · lock e26ec8b3fdb3
+2026-12-06T11:42:51.474Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
