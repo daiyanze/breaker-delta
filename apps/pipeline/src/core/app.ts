@@ -17,6 +17,8 @@ import { ADAPTERS } from "../sources/adapters/index.ts";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import { probeAll } from "../sources/probe.ts";
 import { PROBE_TARGETS } from "../sources/probe-targets.ts";
+import { type Alert, alerts } from "./alerts.ts";
+import { notifyOwner } from "./mail/alert-mail.ts";
 import type { MailDeps } from "./mail/step.ts";
 import {
   type ModelDriverName,
@@ -180,6 +182,20 @@ export function createPipeline(
   }
   const notFound = () => new Response("not found", { status: 404 });
 
+  /** Mails new alerts to the owner (`alert-mail.ts`); never fails the tick. */
+  async function mailOwner(found: Alert[]): Promise<void> {
+    if (found.length === 0 || !ports.mail) return;
+    const { settings } = await readSettings(db, ports.clock.now());
+    await notifyOwner(found, {
+      privateDb: ports.mail.privateDb,
+      transport: ports.mail.transport,
+      to: secret("ALERT_EMAIL"),
+      settings,
+      now: ports.clock.now(),
+      warn: (message) => console.warn(message),
+    });
+  }
+
   async function tick(): Promise<TickResult> {
     const now = () => ports.clock.now();
     const { settings } = await readSettings(db, now());
@@ -188,10 +204,13 @@ export function createPipeline(
     if (config.awaitSetup === true && setup.hold) {
       return { slot, started: false, reason: "waiting for first-run setup" };
     }
+    // A gap with no run shows only before the run that ends it (#84).
+    const before = await alerts(db, now(), settings);
     const outcome = await runSlot(db, now, slot, stepsFor(settings, setup.titlesOnly), {
       maxAttempts: settings.stepMaxAttempts,
       leaseMs: settings.runLeaseMinutes * 60_000,
     });
+    await mailOwner([...before, ...(await alerts(db, now(), settings))]);
     switch (outcome.status) {
       case "finished":
         return { slot, started: false, reason: "slot already ran" };
