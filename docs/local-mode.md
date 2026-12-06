@@ -324,6 +324,8 @@ BD_DATA_DIR=/tmp/restored BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local
   excerpts, fetched text the site never shows, become null). A
   test fails when a new table is in neither list, or an exported table
   gains a column nobody reviewed.
+- A restored database has no echo excerpts, so local mode run over it
+  gives the models only the titles of the echoes it had before.
 - Only `content.db` is opened. The private database (`private.sqlite`:
   subscribers, sends, deliveries) is never read.
 - The push uses git's own credentials (an SSH deploy key or a credential

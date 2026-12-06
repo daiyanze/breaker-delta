@@ -189,6 +189,7 @@ describe("data export", () => {
     expect(files.get("tables/topic_edits.jsonl")).toContain('"editor":"desk"');
     expect(files.get("tables/topic_edits.jsonl")).toContain('"editor":"pipeline"');
     for (const t of Object.keys(LEFT_OUT)) expect(files.has(`tables/${t}.jsonl`)).toBe(false);
+    expect(REDACT.echoes?.excerpt?.("fetched article text")).toBeNull();
   });
 
   test("a restore gives back every exported row, and exporting it again gives the same files", async () => {
