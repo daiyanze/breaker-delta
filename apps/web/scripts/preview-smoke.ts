@@ -30,6 +30,7 @@ import { ECHOES_PATH } from "../src/core/pages/classifieds.tsx";
 import { SEARCH_PATH } from "../src/core/pages/search.tsx";
 import { SOURCES_PATH } from "../src/core/pages/sources.tsx";
 import { TRACK_RECORD_PATH } from "../src/core/pages/verdicts.tsx";
+import { headerValue } from "./access-token.ts";
 
 const FIXED = ["/", TRACK_RECORD_PATH, SEARCH_PATH, SOURCES_PATH, ECHOES_PATH, CHANGES_PATH];
 /** Pages found by following a link: the first link matching each, in walking order. */
@@ -43,8 +44,17 @@ if (base === undefined || !/^https?:\/\//.test(base)) {
 const origin = new URL(base).origin;
 
 const headers: Record<string, string> = {};
-const id = process.env.CF_ACCESS_CLIENT_ID;
-const secret = process.env.CF_ACCESS_CLIENT_SECRET;
+const id = headerValue(process.env.CF_ACCESS_CLIENT_ID);
+const secret = headerValue(process.env.CF_ACCESS_CLIENT_SECRET);
+for (const [name, raw, value] of [
+  ["CF_ACCESS_CLIENT_ID", process.env.CF_ACCESS_CLIENT_ID, id],
+  ["CF_ACCESS_CLIENT_SECRET", process.env.CF_ACCESS_CLIENT_SECRET, secret],
+] as const) {
+  if (raw?.trim() && value === null) {
+    console.error(`${name} holds a character a header cannot carry; set the secret again`);
+    process.exit(1);
+  }
+}
 if (id && secret) {
   headers["CF-Access-Client-Id"] = id;
   headers["CF-Access-Client-Secret"] = secret;
