@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sprint": "alert-mail",
+  "request": "# [M4-11] Alerts\n\n## Summary\nNo run for more than two intervals; workflow failure; verdict waiting more than three days.\n\n## Acceptance criteria\n- [ ] Each of the three conditions, produced deliberately, triggers one alert.\n\n## Depends on\nM4-09\n\n## Left open (from PR #430, which put the alerts in the run report `/__report`): \"No alert reaches anyone by itself yet. An alert is an entry in `/__report`, which the owner (or a scheduled job) has to read. Mail to the owner waits on the sender (#157 / PR #429, #82).\" PR #429 (the mail sender: SMTP transport, send queue, mail step) is now merged.",
+  "tests": "bun test",
+  "files": {
+    "1-no-run-mails-owner.mjs": "68981024d826a3ccf996eb225e8e32718c2a6ef9976177b27d1967f7f9dc0a1b",
+    "2-run-failure-mails-owner.mjs": "2723a65d4e8e8bd5a603e78c9d29437425d117d6c025dd9ebe84543e9a1243c4",
+    "3-verdict-waiting-mails-owner.mjs": "81466fa2f1ee6952379f7cb45c2bdbbb13dbd0054dd6887fd72ca33a14054df1",
+    "COVERAGE.md": "799e2fa9891f5312af6bedd71fbbbb5610e106bcafc089831cef8bf841aee0ea",
+    "REQUEST.md": "3467cc41c5330f9feca1137fb534e1d2ae5bb99a969c59aa453bc8b84506bfbf",
+    "no-run.ts": "20a6bcabd9ec34d2423549086b9abcb40adfb0613ca220825d45cfbf86931777",
+    "pipe.ts": "a168a73a5b768a8fa9ba64ba1b0a815608bf9e18bdd6ec8dd3570b43ed7109d0",
+    "run-failure.ts": "c1b07190617e48478296e7fa8506673add22271c56c7daf7b6dda865ebdd94a2",
+    "run.mjs": "5c33528801670ed9ad52a74ace68062306a473ef5c952652457e5a3f78f02b3d",
+    "smtp.ts": "cec343e175b3789feaab3338316c81cc0cd4e40848cd8d6fe037b1ab58e12390",
+    "verdict-waiting.ts": "7e03cc56edc9cb17e4451281b6d67c1e3aec2462bde17caac6b9a4d025b676b4"
+  },
+  "checks": [
+    {
+      "file": "1-no-run-mails-owner.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: 3.5 intervals with no run, then the pipeline back: no alert mail reached the owner (messages the fake SMTP server accepted: 0)"
+    },
+    {
+      "file": "2-run-failure-mails-owner.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: a run that ended failed sent no alert mail to the owner (messages the fake SMTP server accepted: 0)"
+    },
+    {
+      "file": "3-verdict-waiting-mails-owner.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: a verdict waiting four to six days sent no alert mail to the owner (messages the fake SMTP server accepted: 0)"
+    }
+  ],
+  "added": []
+}
