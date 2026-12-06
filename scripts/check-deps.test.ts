@@ -203,6 +203,15 @@ describe("check-deps", () => {
     expect(found).toContain('private-db/src/q.ts imports "@bd/db"');
   });
 
+  test("only the pipeline core's subscription flow may name the private tables (#81)", () => {
+    const named = 'import { subscribers } from "@bd/private-db";';
+    file("apps/pipeline/src/core/subscribe/flow.ts", named);
+    file("apps/pipeline/src/core/subscribe-like.ts", named);
+    const found = violations(root, RULES).join("\n");
+    expect(found).not.toContain("core/subscribe/flow.ts");
+    expect(found).toContain('core/subscribe-like.ts imports "@bd/private-db"');
+  });
+
   test("ports have no imports at all", () => {
     file("packages/ports/src/f.ts", 'import { z } from "zod";');
     expect(violations(root, RULES).join("\n")).toContain('ports/src/f.ts imports "zod"');

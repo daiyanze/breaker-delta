@@ -6,16 +6,20 @@
 import { Database as SQLite } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { drizzleOver } from "@bd/db";
 import { CONTENT_FILE, sqliteDatabase } from "@bd/db/bun";
-import type { DeskActions, SiteCache } from "@bd/ports";
+import type { DeskActions, SiteCache, Subscriptions } from "@bd/ports";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { createDeskActions } from "../core/desk.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
+import { peekSettings } from "../core/settings.ts";
+import { createSubscriptions, newSubscribeSecret } from "../core/subscribe/subscriptions.ts";
 import { directoryBlobs } from "./blobs.ts";
 import { blobsDir } from "./cards.ts";
 import { FIXTURE_FILES } from "./fixtures.ts";
-import { localKeys } from "./keys.ts";
+import { ensureKey, localKeys } from "./keys.ts";
 import { migrate } from "./migrate.ts";
+import { PRIVATE_MIGRATIONS } from "./migrations.ts";
 
 /**
  * Options for the local HTTP server. `/__tick` answers only when the whole
@@ -24,6 +28,16 @@ import { migrate } from "./migrate.ts";
  * 0 turns it off. The server listens on 127.0.0.1 by default.
  */
 export const LOCAL_SERVE_OPTIONS = { idleTimeout: 0 } as const;
+
+/**
+ * The private database's file (bd-private, ADR 0012): the mailing list,
+ * beside the content database and apart from it. Only the pipeline opens
+ * it; the site never names it (#81).
+ */
+export const PRIVATE_FILE = "private.sqlite";
+
+/** The key in `keys.env` that signs confirm links and subscriber tokens (#81). */
+export const SUBSCRIBE_SECRET = "SUBSCRIBE_SECRET";
 
 export interface LocalPipelineOptions {
   /** Where the database lives. Created if missing. */
@@ -65,6 +79,14 @@ export interface LocalPipeline {
   pipeline: Pipeline;
   /** The desk's actions (#74), for the local site to call in process. */
   desk: DeskActions;
+  /** The subscription flow (#81), for the local site to call in process. */
+  subscriptions: Subscriptions;
+  /**
+   * What an edition's email goes to (#83): confirmed addresses, not
+   * unsubscribed, not stopped. Not part of `subscriptions`: the site never
+   * gets it.
+   */
+  recipients(edition: "morning" | "weekly"): Promise<string[]>;
   /** Resolves when no tick is running. */
   idle(): Promise<void>;
   /** Waits for a running tick, then closes the server and the database. */
@@ -88,8 +110,23 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       .run(Date.now());
   }
 
+  // The private database (#81): its own file and its own migrations.
+  const privateSqlite = new SQLite(join(options.dataDir, PRIVATE_FILE), { create: true });
+  privateSqlite.exec("PRAGMA journal_mode = WAL");
+  privateSqlite.exec("PRAGMA busy_timeout = 5000");
+  const ranPrivate = migrate(privateSqlite, PRIVATE_MIGRATIONS);
+  if (ranPrivate.length > 0) log(`[pipeline] applied private migrations: ${ranPrivate.join(", ")}`);
+
   const clock = { now: () => Date.now() };
   const keys = localKeys(options.dataDir);
+  const content = drizzleOver(sqliteDatabase(sqlite));
+  const subscriptions = createSubscriptions({
+    db: sqliteDatabase(privateSqlite),
+    settings: () => peekSettings(content),
+    clock,
+    // Made on first start and kept in keys.env, never in settings (ADR 0012).
+    secret: ensureKey(options.dataDir, SUBSCRIBE_SECRET, newSubscribeSecret),
+  });
   const secret = options.secret ?? keys.read;
   const pipeline = createPipeline(
     {
@@ -143,6 +180,17 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       startRun: tick,
       localModel: options.localModel ?? null,
     }),
+    // Only the port's methods: `recipients` stays with the pipeline.
+    subscriptions: {
+      subscribe: (request) => subscriptions.subscribe(request),
+      confirm: (token) => subscriptions.confirm(token),
+      confirmAgain: (token) => subscriptions.confirmAgain(token),
+      weekly: (token) => subscriptions.weekly(token),
+      save: (token, choice) => subscriptions.save(token, choice),
+      undo: (token) => subscriptions.undo(token),
+      unsubscribe: (token) => subscriptions.unsubscribe(token),
+    },
+    recipients: (edition) => subscriptions.recipients(edition),
     async idle() {
       await current;
     },
@@ -151,6 +199,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       await current;
       await server.stop();
       sqlite.close();
+      privateSqlite.close();
     },
   };
 }

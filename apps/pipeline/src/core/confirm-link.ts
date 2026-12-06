@@ -4,7 +4,14 @@
  * subscriber's id and when it was made, signed with HMAC-SHA-256 under a
  * secret only the pipeline holds, so it needs no stored row to check. The
  * subscribe flow (#81) makes one per request and checks it when the link is
- * opened; the secret is a Worker secret there.
+ * opened; the secret is a Worker secret there, and local mode keeps it in
+ * its key file (`SUBSCRIBE_SECRET`).
+ *
+ * The subscriber's token (#81), for the preferences and unsubscribe links,
+ * is signed with the same secret but over a payload that names its
+ * purpose (`manage.<id>`), and has two parts where a confirm token has
+ * three: neither is ever accepted as the other. It does not expire, as an
+ * unsubscribe link must keep working in an old email.
  */
 
 /** How long a confirmation link works: 48 hours. */
@@ -68,4 +75,32 @@ export async function checkConfirmToken(
     Uint8Array.from(atob(id.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)),
   );
   return { ok: true, subscriberId };
+}
+
+/** The purpose the subscriber's token is signed for, so a confirm token's signature never fits it. */
+const MANAGE = "manage";
+
+function decodeId(id: string): string | null {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(
+      Uint8Array.from(atob(id.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)),
+    );
+  } catch {
+    return null;
+  }
+}
+
+/** The subscriber's own token, for the preferences and unsubscribe links: no expiry. */
+export async function makeSubscriberToken(secret: string, subscriberId: string): Promise<string> {
+  const id = base64url(encoder.encode(subscriberId));
+  return `${id}.${await sign(secret, `${MANAGE}.${id}`)}`;
+}
+
+/** The subscriber's id when `token` is a subscriber token signed with `secret`, else null. */
+export async function checkSubscriberToken(secret: string, token: string): Promise<string | null> {
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [id, mac] = parts as [string, string];
+  if (id === "" || !same(mac, await sign(secret, `${MANAGE}.${id}`))) return null;
+  return decodeId(id);
 }

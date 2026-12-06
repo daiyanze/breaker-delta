@@ -1,6 +1,7 @@
 /// <reference path="./sql.d.ts" />
 /**
- * The migrations, embedded in the build. `bun build --compile` bundles text
+ * The migrations, embedded in the build: the content database's, and the
+ * private database's (#81, `PRIVATE_MIGRATIONS`, bd-private). `bun build --compile` bundles text
  * imports, so the local executable needs no `packages/db/migrations` folder.
  * Add a line here with every new migration; a test fails if one is missing.
  */
@@ -18,6 +19,9 @@ import m0008 from "../../../../packages/db/migrations/0008_review_attempts.sql" 
   type: "text",
 };
 import m0009 from "../../../../packages/db/migrations/0009_setup_steps.sql" with { type: "text" };
+import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
+  type: "text",
+};
 
 export interface Migration {
   name: string;
@@ -35,4 +39,9 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0007_desk_audit.sql", sql: m0007 },
   { name: "0008_review_attempts.sql", sql: m0008 },
   { name: "0009_setup_steps.sql", sql: m0009 },
+];
+
+/** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */
+export const PRIVATE_MIGRATIONS: readonly Migration[] = [
+  { name: "0000_subscribers.sql", sql: p0000 },
 ];

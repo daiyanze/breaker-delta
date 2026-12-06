@@ -1,0 +1,337 @@
+/**
+ * The subscription flow (#81; ADR 0010, 0012): the only code that writes
+ * the mailing list. The site calls it through the `Subscriptions` port (in
+ * process locally); it alone opens the private database (`@bd/private-db`,
+ * whose tables only this folder may name, `scripts/check-deps.ts`).
+ *
+ * - Subscribe: the address is trimmed and lower-cased. A valid one always
+ *   gets the same `sent` answer, whether it is new, pending or confirmed,
+ *   so the form never tells who is on the list. A new one is stored
+ *   `pending` (daily edition, the page's language); one that unsubscribed
+ *   is pending again; pending and confirmed ones are left as they are.
+ * - Rate limit: `subscribeLimitPerHour` posts per client in fixed windows
+ *   aligned to the clock's hour, counted in memory here and never stored.
+ *   Over it, nothing is stored and the answer is `refused`.
+ * - Bot check: a post with the hidden trap field filled in, or sent less
+ *   than `MIN_FILL_MS` after its page was rendered, is answered `sent` like
+ *   any other, so a bot learns nothing, and stores nothing.
+ * - Double opt-in: the confirm link's token (`confirm-link.ts`, 48 hours)
+ *   confirms a pending address. The email that carries it is #82's.
+ * - The subscriber's token (`makeSubscriberToken`) changes the edition,
+ *   the language, or unsubscribes, and never expires.
+ * - `recipients` is what the digest sends to (#83): confirmed, not
+ *   unsubscribed, not stopped after bounces. It is not on the port the site
+ *   gets.
+ *
+ * Nothing here logs an address.
+ */
+import { LanguageSchema, type Settings } from "@bd/contracts";
+import { drizzleOver } from "@bd/db";
+import type {
+  Clock,
+  ConfirmResult,
+  Database,
+  SubscribeRequest,
+  SubscribeResult,
+  SubscriberView,
+  SubscriptionChoice,
+  SubscriptionResult,
+  Subscriptions,
+} from "@bd/ports";
+import { subscribers } from "@bd/private-db";
+import { and, eq, isNull } from "drizzle-orm";
+import { checkConfirmToken, checkSubscriberToken, makeSubscriberToken } from "../confirm-link.ts";
+
+/** A person takes longer than this to type an address after the page loads (bot check). */
+export const MIN_FILL_MS = 2000;
+
+/** The window `subscribeLimitPerHour` counts in. */
+export const SUBSCRIBE_WINDOW_MS = 60 * 60 * 1000;
+
+/** The settings the flow reads, per call (invariant 9). */
+export type SubscribeSettings = Pick<
+  Settings,
+  "subscribeLimitPerHour" | "timeZone" | "mailSendTime"
+>;
+
+export interface SubscriptionsDeps {
+  /** The private database (bd-private), migrated. */
+  db: Database;
+  /** The settings now: the content database's, read per call. */
+  settings: () => Promise<SubscribeSettings>;
+  clock: Clock;
+  /** Signs confirm links and subscriber tokens. Never logged. */
+  secret: string;
+}
+
+/** What the digest sends to: one edition's addresses (#83). */
+export interface Recipients {
+  recipients(edition: "morning" | "weekly"): Promise<string[]>;
+}
+
+type Row = typeof subscribers.$inferSelect;
+
+/**
+ * Whether `text` is an email address the list takes: one `@`, a domain of
+ * two labels or more, no spaces, 254 characters at most. The same rule as
+ * the form's own check (`isEmailAddress` in `@bd/ui`), which a browser
+ * without scripts skips.
+ */
+export function isAddress(text: string): boolean {
+  return text.length <= 254 && /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(text);
+}
+
+/** The address as stored: trimmed, lower case. */
+export function normalise(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+/** The local time (`HH:MM`) and weekday (0 Sunday) of `ms` in `timeZone`. */
+function localTime(ms: number, timeZone: string): { hhmm: string; weekday: number } {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    hourCycle: "h23",
+    hour: "2-digit",
+    minute: "2-digit",
+    weekday: "short",
+  }).formatToParts(ms);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const weekday = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+  return { hhmm: `${get("hour")}:${get("minute")}`, weekday };
+}
+
+/** When the next edition of a kind arrives, seen from `now` in the site's time zone. */
+export function nextEdition(
+  edition: "daily" | "weekly",
+  now: number,
+  settings: Pick<Settings, "timeZone" | "mailSendTime">,
+): "today" | "tomorrow" | "monday" {
+  const { hhmm, weekday } = localTime(now, settings.timeZone);
+  const before = hhmm < settings.mailSendTime;
+  if (edition === "daily") return before ? "today" : "tomorrow";
+  if (weekday === 1 && before) return "today";
+  if (weekday === 0) return "tomorrow";
+  return "monday";
+}
+
+function base64url(bytes: Uint8Array): string {
+  let text = "";
+  for (const b of bytes) text += String.fromCharCode(b);
+  return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** A fresh secret for confirm links and subscriber tokens: 32 random bytes, base64url. */
+export function newSubscribeSecret(): string {
+  return base64url(crypto.getRandomValues(new Uint8Array(32)));
+}
+
+const toEdition = (stored: Row["edition"]): "daily" | "weekly" =>
+  stored === "weekly" ? "weekly" : "daily";
+const toStored = (edition: "daily" | "weekly"): Row["edition"] =>
+  edition === "weekly" ? "weekly" : "morning";
+
+export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Recipients {
+  const db = drizzleOver(deps.db);
+  const now = () => deps.clock.now();
+
+  // The rate limit's counts: this window's clients only, in memory.
+  let windowStart = Number.NEGATIVE_INFINITY;
+  let counts = new Map<string, number>();
+  const take = (client: string, limit: number): boolean => {
+    const t = now();
+    if (t >= windowStart + SUBSCRIBE_WINDOW_MS) {
+      windowStart = t - (t % SUBSCRIBE_WINDOW_MS);
+      counts = new Map();
+    }
+    const count = (counts.get(client) ?? 0) + 1;
+    counts.set(client, count);
+    return count <= limit;
+  };
+
+  const byId = async (id: string): Promise<Row | null> =>
+    (await db.select().from(subscribers).where(eq(subscribers.id, id)).get()) ?? null;
+
+  const view = async (row: Row): Promise<SubscriberView> => {
+    const s = await deps.settings();
+    const edition = toEdition(row.edition);
+    return {
+      address: row.email,
+      edition,
+      language: row.lang,
+      next: nextEdition(edition, now(), s),
+      time: s.mailSendTime,
+      token: await makeSubscriberToken(deps.secret, row.id),
+    };
+  };
+
+  /** The row a subscriber token names, when the address was confirmed once. */
+  const managed = async (token: string): Promise<Row | null> => {
+    const id = await checkSubscriberToken(deps.secret, token);
+    if (id === null) return null;
+    const row = await byId(id);
+    return row?.confirmedAt == null ? null : row;
+  };
+
+  const update = async (id: string, values: Partial<Row>): Promise<Row | null> => {
+    await db.update(subscribers).set(values).where(eq(subscribers.id, id));
+    return byId(id);
+  };
+
+  /** The preferences page after the change, or the unsubscribed page. */
+  const answer = async (row: Row | null): Promise<SubscriptionResult> => {
+    if (row === null) return { kind: "invalid" };
+    const subscriber = await view(row);
+    return row.status === "unsubscribed"
+      ? { kind: "unsubscribed", subscriber }
+      : { kind: "prefs", subscriber };
+  };
+
+  const subscribe = async (request: SubscribeRequest): Promise<SubscribeResult> => {
+    const s = await deps.settings();
+    if (!take(request.client, s.subscribeLimitPerHour)) return { kind: "refused" };
+    const email = normalise(request.email);
+    if (!isAddress(email)) return { kind: "invalid" };
+    const t = now();
+    const bot =
+      request.trap !== "" ||
+      request.since === null ||
+      request.since > t ||
+      t - request.since < MIN_FILL_MS;
+    if (bot) return { kind: "sent" };
+    const lang = LanguageSchema.safeParse(request.lang);
+    const existing = await db.select().from(subscribers).where(eq(subscribers.email, email)).get();
+    if (existing === undefined) {
+      await db
+        .insert(subscribers)
+        .values({
+          id: crypto.randomUUID(),
+          email,
+          lang: lang.success ? lang.data : "en",
+          edition: "morning",
+          status: "pending",
+          addedVia: "form",
+          addedAt: t,
+        })
+        // Two posts of one address at once: the second finds the first's row.
+        .onConflictDoNothing({ target: subscribers.email });
+    } else if (existing.status === "unsubscribed") {
+      // Back on the list only once the new confirm link is opened.
+      await update(existing.id, { status: "pending" });
+    }
+    // Here the confirm email would carry `makeConfirmToken(secret, id, now)`
+    // as `/confirm?token=`; sending it is #82's (no transport yet).
+    return { kind: "sent" };
+  };
+
+  return {
+    subscribe,
+
+    async confirm(token): Promise<ConfirmResult> {
+      const t = now();
+      const check = await checkConfirmToken(deps.secret, token, t);
+      if (!check.ok && check.reason === "invalid") return { kind: "invalid" };
+      const id = check.ok ? check.subscriberId : await expiredId(deps.secret, token, t);
+      const row = id === null ? null : await byId(id);
+      if (row === null || row.status === "unsubscribed") return { kind: "invalid" };
+      let confirmed = row;
+      if (row.status === "pending") {
+        if (!check.ok) return { kind: "expired", token, address: row.email };
+        const after = await update(row.id, { status: "confirmed", confirmedAt: t });
+        if (after === null) return { kind: "invalid" };
+        confirmed = after;
+      }
+      const s = await deps.settings();
+      const day = nextEdition("daily", t, s) === "today" ? "today" : "tomorrow";
+      return {
+        kind: "confirmed",
+        subscriber: await view(confirmed),
+        first: { day, time: s.mailSendTime },
+      };
+    },
+
+    async confirmAgain(token) {
+      const t = now();
+      const check = await checkConfirmToken(deps.secret, token, t);
+      const id = check.ok ? check.subscriberId : await expiredId(deps.secret, token, t);
+      const row = id === null ? null : await byId(id);
+      if (row === null || row.status !== "pending") return { kind: "invalid" };
+      // Here a new confirm link, `makeConfirmToken(secret, id, now)`, would
+      // be mailed; sending it is #82's (no transport yet).
+      return { kind: "sent", address: row.email };
+    },
+
+    async weekly(token) {
+      const row = await managed(token);
+      if (row === null) return { kind: "invalid" };
+      return answer(await update(row.id, { status: "confirmed", edition: "weekly" }));
+    },
+
+    async save(token, choice: SubscriptionChoice) {
+      const row = await managed(token);
+      const lang = LanguageSchema.safeParse(choice.language);
+      if (row === null || !lang.success) return { kind: "invalid" };
+      if (choice.edition === "none") {
+        return answer(
+          await update(row.id, {
+            status: "unsubscribed",
+            lang: lang.data,
+            unsubscribedAt: row.status === "unsubscribed" ? row.unsubscribedAt : now(),
+          }),
+        );
+      }
+      if (choice.edition !== "daily" && choice.edition !== "weekly") return { kind: "invalid" };
+      return answer(
+        await update(row.id, {
+          status: "confirmed",
+          edition: toStored(choice.edition),
+          lang: lang.data,
+        }),
+      );
+    },
+
+    async undo(token) {
+      const row = await managed(token);
+      if (row === null) return { kind: "invalid" };
+      // After unsubscribing: subscribed again to the edition they had.
+      if (row.status === "unsubscribed")
+        return answer(await update(row.id, { status: "confirmed" }));
+      const other = toEdition(row.edition) === "weekly" ? "daily" : "weekly";
+      return answer(await update(row.id, { edition: toStored(other) }));
+    },
+
+    async unsubscribe(token) {
+      const id = await checkSubscriberToken(deps.secret, token);
+      const row = id === null ? null : await byId(id);
+      if (row === null) return { kind: "invalid" };
+      if (row.status === "unsubscribed") return answer(row);
+      return answer(await update(row.id, { status: "unsubscribed", unsubscribedAt: now() }));
+    },
+
+    async recipients(edition) {
+      const rows = await db
+        .select({ email: subscribers.email })
+        .from(subscribers)
+        .where(
+          and(
+            eq(subscribers.status, "confirmed"),
+            eq(subscribers.edition, edition),
+            isNull(subscribers.stoppedAt),
+          ),
+        )
+        .orderBy(subscribers.email);
+      return rows.map((r) => r.email);
+    },
+  };
+}
+
+/**
+ * The subscriber an expired confirm token names. `checkConfirmToken` has
+ * checked its signature already (it said `expired`, not `invalid`); this
+ * reads the id back by checking it again an instant after it was made.
+ */
+async function expiredId(secret: string, token: string, now: number): Promise<string | null> {
+  const made = Number.parseInt(token.split(".")[1] ?? "", 36);
+  if (!Number.isFinite(made) || made > now) return null;
+  const check = await checkConfirmToken(secret, token, made);
+  return check.ok ? check.subscriberId : null;
+}

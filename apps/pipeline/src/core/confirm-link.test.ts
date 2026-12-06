@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { CONFIRM_LINK_TTL_MS, checkConfirmToken, makeConfirmToken } from "./confirm-link.ts";
+import {
+  CONFIRM_LINK_TTL_MS,
+  checkConfirmToken,
+  checkSubscriberToken,
+  makeConfirmToken,
+  makeSubscriberToken,
+} from "./confirm-link.ts";
 
 // #143: the confirmation link is valid for 48 hours.
 
@@ -54,5 +60,41 @@ describe("the confirmation link (issue 143)", () => {
   test("a token made in the future is refused", async () => {
     const token = await makeConfirmToken(SECRET, "sub-1", MADE + HOUR);
     expect(await checkConfirmToken(SECRET, token, MADE)).toEqual({ ok: false, reason: "invalid" });
+  });
+});
+
+// #81: the subscriber's token, for the preferences and unsubscribe links.
+describe("the subscriber's token (issue 81)", () => {
+  test("is accepted with its secret, at any age, and names the subscriber", async () => {
+    const token = await makeSubscriberToken(SECRET, "sub-1");
+    expect(await checkSubscriberToken(SECRET, token)).toBe("sub-1");
+    expect(await makeSubscriberToken(SECRET, "sub-1")).toBe(token);
+  });
+
+  test("is refused when changed, or signed with another secret", async () => {
+    const token = await makeSubscriberToken(SECRET, "sub-1");
+    const [id, mac] = token.split(".") as [string, string];
+    for (const forged of [
+      `${btoa("sub-2")}.${mac}`,
+      `${id}.${mac.slice(0, -1)}A`,
+      await makeSubscriberToken("another-secret", "sub-1"),
+      "not-a-token",
+      `.${mac}`,
+    ]) {
+      expect(await checkSubscriberToken(SECRET, forged)).toBeNull();
+    }
+  });
+
+  test("a confirm token is never a subscriber token, nor the other way round", async () => {
+    const confirm = await makeConfirmToken(SECRET, "sub-1", MADE);
+    const manage = await makeSubscriberToken(SECRET, "sub-1");
+    expect(await checkSubscriberToken(SECRET, confirm)).toBeNull();
+    expect(await checkConfirmToken(SECRET, manage, MADE + HOUR)).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
+    // Even the confirm token's id and signature, in the subscriber token's shape.
+    const [id, , mac] = confirm.split(".") as [string, string, string];
+    expect(await checkSubscriberToken(SECRET, `${id}.${mac}`)).toBeNull();
   });
 });
