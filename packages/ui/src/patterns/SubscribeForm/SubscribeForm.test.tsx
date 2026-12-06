@@ -185,6 +185,23 @@ describe("the six states", () => {
     expect(html).toContain('<input type="hidden" name="email" value="a@example.com"/>');
   });
 
+  test("the bot check's fields and the privacy link are inside the form (issue 81)", () => {
+    const html = body(state("page"));
+    const form = html.slice(html.indexOf("<form"), html.indexOf("</form>"));
+    expect(form).toContain('<input type="hidden" name="since" value="1795000000000"/>');
+    expect(form).toContain(
+      '<div class="SubscribeForm-trap" aria-hidden="true"><label for="subscribe-page-website">Leave this field empty</label><input id="subscribe-page-website" name="website" type="text" tabindex="-1" autocomplete="off" value/></div>',
+    );
+    expect(form).toContain(
+      '<a class="SubscribeForm-privacy" href="/privacy">How we use your address</a>',
+    );
+    // Left out, none of them.
+    const resting = body(state("resting"));
+    for (const part of ['name="since"', 'name="website"', "SubscribeForm-privacy"]) {
+      expect(resting).not.toContain(part);
+    }
+  });
+
   test("every state but sent is the island; text is text", () => {
     for (const [name, props] of Object.entries(subscribeStates.states)) {
       const island = renderDocument(<SubscribeForm {...props} />).includes(

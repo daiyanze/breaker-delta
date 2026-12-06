@@ -34,8 +34,9 @@ const at = (id: string, props: Omit<SubscribeFormProps, "id">): SubscribeFormPro
   ...props,
 });
 
-// Board 32's six states. `sending` is reached only by a press of the button,
-// so it is a starting prop; `sent`, `invalid`, `already` and `failed` are the
+// Board 32's six states, then the form as the footer renders it (#81).
+// `sending` is reached only by a press of the button, so it is a starting
+// prop; `sent`, `invalid`, `already` and `failed` are the
 // server's answers to a post (#81). The message wraps with its text, so a
 // long address and each language's own words are states too: Chinese and
 // Japanese show the error message, the state with the most text.
@@ -87,4 +88,18 @@ export default states(SubscribeForm, {
   }),
   zh: at("zh", { ...ZH, value: "reader@example", answer: { kind: "invalid" } }),
   ja: at("ja", { ...JA, value: "reader@example", answer: { kind: "invalid" } }),
+  // As the footer renders it (#81): the link to the privacy policy under the
+  // field, and the bot check's two fields, which nobody sees.
+  page: at("page", {
+    ...EN,
+    since: "1795000000000",
+    trap: "Leave this field empty",
+    privacy: { href: "/privacy", text: "How we use your address" },
+  }),
+  "page-ja": at("page-ja", {
+    ...JA,
+    since: "1795000000000",
+    trap: "この欄は空のままにしてください",
+    privacy: { href: "/ja/privacy", text: "アドレスの扱いについて" },
+  }),
 });

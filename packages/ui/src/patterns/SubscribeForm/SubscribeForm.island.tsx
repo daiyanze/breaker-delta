@@ -127,6 +127,29 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
         <button class="SubscribeForm-submit" type="submit" disabled={sending}>
           {button}
         </button>
+        {props.since === undefined ? null : (
+          <input type="hidden" name="since" value={props.since} />
+        )}
+        {props.trap === undefined ? null : (
+          // The bot check's trap: off the screen, out of the tab order and
+          // hidden from screen readers, so only a bot fills it in.
+          <div class="SubscribeForm-trap" aria-hidden="true">
+            <label for={`${props.id}-website`}>{props.trap}</label>
+            <input
+              id={`${props.id}-website`}
+              name="website"
+              type="text"
+              tabindex={-1}
+              autocomplete="off"
+              value=""
+            />
+          </div>
+        )}
+        {props.privacy === undefined ? null : (
+          <a class="SubscribeForm-privacy" href={props.privacy.href}>
+            {props.privacy.text}
+          </a>
+        )}
       </form>
       <p
         class="SubscribeForm-message"
