@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "sprint": "m6-07-launch-plan",
+  "request": "[M6-07] Launch-day plan\n\n## Summary\nAlert channel, withdrawal procedure, who answers comments and when.\n\n## Acceptance criteria\n- [ ] A one-page plan exists.\n\n## Updated 2026-12-06\nRelabelled `owner:agent-ok`: the agent writes the one-page plan (alert channel, withdrawal procedure from the desk, who answers comments and when, with the owner as the default responder). The owner's review of the PR settles the names and times.",
+  "tests": "bun test",
+  "files": {
+    "1-one-page-plan.mjs": "cc6f15e2431726453ba3e762bcf395f77d3d875e028018ea19cdddd2a06471db",
+    "COVERAGE.md": "dc48eba1245c488a8deb7fd6f444ef1eb46447550751c37c1b25cc3d91b14354",
+    "REQUEST.md": "50a28b308a4c622c45dd8782a2839bea29e8af6fc8403ed1702edf9f7b201c5d"
+  },
+  "checks": [
+    {
+      "file": "1-one-page-plan.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no launch-day plan: no Markdown file under docs/ with 'launch' in its name"
+    }
+  ],
+  "added": []
+}
