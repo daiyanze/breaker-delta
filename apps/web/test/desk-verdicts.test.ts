@@ -8,6 +8,7 @@ import type {
   DeskVerdictsView,
 } from "@bd/ports";
 import { createSite } from "../src/core/site.ts";
+import { SETUP_DONE } from "./setup-done.ts";
 
 /** Where `bun run local` serves the site: a loopback host, as the `local` method needs. */
 const LOCAL = "http://127.0.0.1:8788";
@@ -80,6 +81,7 @@ function fakeActions(answer: DeskVerdictResult) {
   const actions: DeskActions = {
     signIn: async () => ({ kind: "wrong", triesLeft: 1 }),
     signOut: async () => {},
+    ...SETUP_DONE,
     pausedUntil: async () => null,
     setSourceGroup: async () => ({ kind: "unknown" }),
     settings: async () => ({ current: {}, updatedAt: null, history: [], version: "v" }),

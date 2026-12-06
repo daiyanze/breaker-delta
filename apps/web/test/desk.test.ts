@@ -5,6 +5,7 @@ import { deskConfig } from "../src/core/desk/config.ts";
 import { isLoopback } from "../src/core/desk/gate.ts";
 import type { DeskVars } from "../src/core/site.ts";
 import { createSite, type QueryLayer } from "../src/core/site.ts";
+import { SETUP_DONE } from "./setup-done.ts";
 
 const ORIGIN = "http://desk.test";
 /** Where `bun run local` serves the site: a loopback host, as the `local` method needs. */
@@ -26,6 +27,7 @@ function fakeActions(
       calls.signIn.push(attempt);
       return answer(attempt);
     },
+    ...SETUP_DONE,
     async signOut(editor) {
       calls.signOut.push(editor);
     },
