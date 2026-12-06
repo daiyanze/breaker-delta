@@ -1,7 +1,8 @@
 /**
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
  * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
- * validate -> commit -> review -> publish -> retention. Sources (ADR 0021,
+ * validate -> commit -> review -> publish -> mail -> retention. Mail (#157)
+ * queues and sends the day's editions once mail is on (`mail/step.ts`). Sources (ADR 0021,
  * #325) writes the source list into the database first; a write it cannot
  * make fails the run before scan. Both publish steps purge the site's cached
  * pages (#70): publish-board as soon as compute wrote the board, publish once
@@ -32,6 +33,7 @@ import { commitStep } from "./commit.ts";
 import { computeStep } from "./compute.ts";
 import { enrichStep } from "./enrich.ts";
 import { ingestStep } from "./ingest.ts";
+import { type MailDeps, mailStep } from "./mail/step.ts";
 import type { RunModel } from "./model.ts";
 import { boardPublishStep, publishStep } from "./publish.ts";
 import { retentionStep } from "./retention.ts";
@@ -59,6 +61,7 @@ export const STEP_NAMES = [
   "commit",
   "review",
   "publish",
+  "mail",
   "retention",
 ] as const;
 
@@ -71,6 +74,8 @@ export interface StepDeps {
   site: SiteCache;
   groups: readonly ListedGroup[];
   adapters: Readonly<Record<string, Adapter>>;
+  /** The mail step's ports; null where there is no private database (it does nothing). */
+  mail: MailDeps | null;
 }
 
 export function buildSteps(deps: StepDeps): Step[] {
@@ -90,6 +95,7 @@ export function buildSteps(deps: StepDeps): Step[] {
     commitStep({ blobs, groups: deps.groups }),
     reviewStep({ driver: deps.model.review ?? null, fetch: deps.fetch }),
     publishStep({ site: deps.site }),
+    mailStep(deps.mail),
     retentionStep({ blobs }),
   ];
 }

@@ -36,6 +36,7 @@ beforeEach(() => {
     subscribeMinFillSeconds: d.subscribeMinFillSeconds,
     timeZone: d.timeZone,
     mailSendTime: d.mailSendTime,
+    mailDelivery: "smtp",
   };
   flow = createSubscriptions({
     db: sqliteDatabase(sqlite),

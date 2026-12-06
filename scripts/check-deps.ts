@@ -187,7 +187,11 @@ export const RULES: Rule[] = [
     // `@bd/queries`: the read query layer, for the emails' content (ADR 0024).
     allow: [/^@bd\/(contracts|core|db|judge|mail|queries)$/, PORTS, DRIZZLE, /^bun:test$/],
     // #81: the subscription flow alone names the private tables (#18).
-    allowUnder: [{ dir: "apps/pipeline/src/core/subscribe", allow: [/^@bd\/private-db$/] }],
+    // #157: so does the send queue.
+    allowUnder: [
+      { dir: "apps/pipeline/src/core/subscribe", allow: [/^@bd\/private-db$/] },
+      { dir: "apps/pipeline/src/core/mail", allow: [/^@bd\/private-db$/] },
+    ],
     reach: ["apps/pipeline/src/sources"],
     why: "the pipeline core depends on ports only (ADR 0018)",
   },

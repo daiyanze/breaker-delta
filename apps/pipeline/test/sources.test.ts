@@ -295,6 +295,7 @@ for (const [label, limited, list] of [
         site: { purge: async () => ({ purged: 0 }) },
         groups: list,
         adapters: {},
+        mail: null,
       });
       const outcome = await runSlot(t.db, () => NOW, SLOT, steps, { maxAttempts: 2, leaseMs: 1 });
       expect(outcome).toMatchObject({ status: "failed", step: "sources" });

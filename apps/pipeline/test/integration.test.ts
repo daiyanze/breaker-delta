@@ -114,6 +114,7 @@ function setup() {
       site,
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
+      mail: null,
     }),
   );
 

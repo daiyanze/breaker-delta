@@ -17,6 +17,7 @@ import { ADAPTERS } from "../sources/adapters/index.ts";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import { probeAll } from "../sources/probe.ts";
 import { PROBE_TARGETS } from "../sources/probe-targets.ts";
+import type { MailDeps } from "./mail/step.ts";
 import {
   type ModelDriverName,
   type ProviderKeyHosts,
@@ -57,6 +58,11 @@ export interface PipelinePorts {
    * secret is set, so only providers without a key are called.
    */
   secret?: SecretReader;
+  /**
+   * The mail step's ports (#157): the private database, the transport and
+   * the links' secret. Absent: no private database here, mail stays off.
+   */
+  mail?: MailDeps;
 }
 
 /** The site where there is none: nothing is cached, so nothing is dropped. */
@@ -160,6 +166,7 @@ export function createPipeline(
       site: ports.site ?? NO_SITE,
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
+      mail: ports.mail ?? null,
     });
   function modelFor(settings: Settings) {
     return runModel(

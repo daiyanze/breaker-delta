@@ -204,6 +204,7 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
       site: NO_SITE,
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
+      mail: null,
     });
     const stop = options.stop;
     const wrapped =
