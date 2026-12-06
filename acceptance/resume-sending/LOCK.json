@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "sprint": "resume-sending",
+  "request": "# Request: resume-sending (follow-up of #156)\n\nThe owner, word for word (two messages):\n\n> issues 141 148 149 150 156 157，这个几个 UI issue 如果还没完成，请直接开工。你有 开 PR 和 合并 PR 的权限\n\n> 看一下#435，CI没有通过。如果可以，帮我合并。然后接着把剩余的项目做完\n\nThe remaining item of #156 (desk Mail tab) that PR #435 did not build: the \"Resume sending\" action for a paused subscriber.\n\nFrom the approved strings and the reviewed table, word for word:\n\n- `design/strings/desk-mail.json`, note `pn` (en): \"Delete asks once more before it acts, removes the address at once and writes a line to the history with the time but not the address. A paused address shows “Resume sending” instead of “No bounces”.\"\n- `design/strings/reviewed-tables.zh.md`, row 订阅者：操作 (en / zh / ja): \"Export this person’s data / Delete this person / Resume sending\" / \"导出这个人的数据 / 删除这个人 / 恢复发送\" / \"この人のデータを書き出す / この人を削除 / 送信を再開\"\n- Counts row: \"paused after 3 bounces\" (an address is paused, `stopped_at` set, after `mailBouncesToStop` bounces in a row).\n\nFrom #156's acceptance criteria that apply to this action, word for word:\n- \"`apps/web` never binds the private database. Looking up, exporting, deleting and adding subscribers are done by `apps/pipeline` behind the desk sign-in, and addresses never reach logs, metrics or the public export.\"\n- \"Every action in this tab writes an audit record (#74).\"\n- \"Strings exist in three languages\"\n- \"Correct in light and dark themes.\" / \"No horizontal scrollbar.\"",
+  "tests": "bun test",
+  "files": {
+    "1-paused-shows-resume.mjs": "f013dd39eba7a6d2449ccdb95f054661e8d951e50beb7116527441bd8c99a935",
+    "2-resume-restarts-sending.mjs": "29ff72b246bc48dff11804a66e3cc2335093f45de706f54ee47bdac8b7b9f416",
+    "3-resume-audited.mjs": "bb28e2b6b84a432fd7ae1eb0129d75b97cc02cb37112e1e2e82e8ca388ee1a87",
+    "4-resume-behind-sign-in.mjs": "c4b51e02a2eedd951ee3cd0d69d13500eba424a0bd294d45db5356f6df896efc",
+    "5-strings-three-languages.mjs": "f9bab36f8c807fdc878a43e4215579636de7ef192c08cd6cb41d5c28c54cce82",
+    "6-themes.mjs": "9e122cf5ac67d538cafa6d232fc40ee53e623840b6046ccf055cc4198f522a52",
+    "7-no-horizontal-scroll.mjs": "e6c207014dd27a0c4123adce329e60b8a950f0eff7b51fd81f3b9b6ea6af5192",
+    "COVERAGE.md": "d98db5f80daffc69e16ef859237c360620e686194c3bf091298176306c44e0da",
+    "REQUEST.md": "491ad7b6af3fce3640b31ebada358d8b261d23a950002fa93a1edae66177b1e1",
+    "clock-preload.ts": "ab773445bbe413e6992e5fd86934c6417b78a946d26c6728c7ab61cda6226969",
+    "desk.mjs": "3a6bee5ef89399bff7e5c07be2703fffc7ff84595b172a98ad6a2e1995aedd68"
+  },
+  "checks": [
+    {
+      "file": "1-paused-shows-resume.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the paused reader shows no \"Resume sending\" button"
+    },
+    {
+      "file": "2-resume-restarts-sending.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the paused reader shows no \"Resume sending\" button"
+    },
+    {
+      "file": "3-resume-audited.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the paused reader shows no \"Resume sending\" button"
+    },
+    {
+      "file": "4-resume-behind-sign-in.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the paused reader shows no \"Resume sending\" button"
+    },
+    {
+      "file": "5-strings-three-languages.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: en: no \"Resume sending\" button; zh: no \"恢复发送\" button; ja: no \"送信を再開\" button"
+    },
+    {
+      "file": "6-themes.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: \"Resume sending\" in light and dark themes:\n- light, desktop: no \"Resume sending\" button\n- light, phone: no \"Resume sending\" button\n- dark, desktop: no \"Resume sending\" button\n- dark, phone: no \"Resume sending\" button"
+    },
+    {
+      "file": "7-no-horizontal-scroll.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: with \"Resume sending\" showing, the Mail tab scrolls sideways:\n- en: no \"Resume sending\" button\n- zh: no \"恢复发送\" button\n- ja: no \"送信を再開\" button"
+    }
+  ],
+  "added": []
+}

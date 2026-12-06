@@ -107,6 +107,8 @@ export interface DeskMailProps {
       id: string;
       export: { action: string; label: string };
       delete: { action: string; label: string };
+      /** "Resume sending", for a paused confirmed address only. */
+      resume?: { action: string; label: string };
       note: string;
     };
     ask?: {
@@ -395,6 +397,14 @@ function Subscribers(props: DeskMailProps["subscribers"] & { off: boolean }): VN
                 {props.person.export.label}
               </button>
             </form>
+            {props.person.resume === undefined ? null : (
+              <form method="post" action={props.person.resume.action}>
+                <input type="hidden" name="id" value={props.person.id} />
+                <button type="submit" class="Button">
+                  {props.person.resume.label}
+                </button>
+              </form>
+            )}
             <form method="post" action={props.person.delete.action}>
               <input type="hidden" name="id" value={props.person.id} />
               <button type="submit" class="Button DeskMail-danger">

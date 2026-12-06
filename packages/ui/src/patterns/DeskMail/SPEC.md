@@ -39,9 +39,10 @@ the server and works without scripts.
   value, the time zones offered, the SMTP values from the configuration
   (never a password), the domain check's lines and button.
 - `sends`: the seven headings and the rows, finished text.
-- `subscribers`: the counts, Find, the person found or the delete
-  question, the list export, and the add form (`MailAddProps`) with what
-  the last add did.
+- `subscribers`: the counts, Find, the person found (with "Resume
+  sending" when a confirmed address is paused) or the delete question,
+  the list export, and the add form (`MailAddProps`) with what the last
+  add did.
 - `unavailable`: a sentence shown instead of the actions where there is
   no list.
 
@@ -54,6 +55,7 @@ string table.
 - `held`: the edition held, the frame yellow and "Release".
 - `test`: "Send me a test" asked, the address field shown.
 - `found`: a person found, and the domain check with a failing line.
+- `paused`: a paused person found, with "Resume sending".
 - `delete-asked`: the question before a delete.
 - `added`: after an add, with the skipped addresses.
 - `no-sends`: an empty sends table.

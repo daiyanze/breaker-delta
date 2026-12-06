@@ -257,6 +257,12 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   mailDelete(editor: DeskEditor, id: string): Promise<{ kind: "deleted" | "missing" }> {
     return this.mail().mailDelete(editor, id);
   }
+  mailResume(
+    editor: DeskEditor,
+    id: string,
+  ): Promise<{ kind: "resumed" | "not_paused" | "missing" }> {
+    return this.mail().mailResume(editor, id);
+  }
   mailExportList(editor: DeskEditor): Promise<DeskMailFile> {
     return this.mail().mailExportList(editor);
   }
