@@ -4,13 +4,15 @@
  * `@bd/ui`, filled from the string tables in the page's language, each
  * section's link in that language too. Pages that are not built yet are
  * linked already, at the paths their issues will serve them on. A page with
- * the date strip (#109) puts it first in the same header.
+ * the date strip (#109) puts it first in the same header. Before it come the
+ * visit counters switched on, and the cookie choice bar (#155).
  */
-import type { Language } from "@bd/contracts";
+import type { Language, SiteMeta } from "@bd/contracts";
 import { Masthead } from "@bd/ui/patterns";
 import type { ComponentChildren, VNode } from "preact";
 import { type Languages, pathIn } from "../languages.ts";
 import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
+import { siteAnalytics } from "./analytics.tsx";
 
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
@@ -26,8 +28,12 @@ export type Section = (typeof SECTIONS)[number]["section"];
 
 export interface MastheadOptions {
   lang: Language;
-  /** The site's languages, which set each link's path; the placeholder has none. */
-  site?: Languages;
+  /**
+   * The site's languages, which set each link's path; the placeholder has
+   * none. With its visit counters (#155), they come first, right after the
+   * skip link (`analytics.tsx`).
+   */
+  site?: Languages & { analytics?: SiteMeta["analytics"] };
   /** The section the page belongs to, marked in the navigation. */
   current: Section | null;
   /** The wordmark: the site's name. */
@@ -47,23 +53,31 @@ export interface MastheadOptions {
 export function pageMasthead(o: MastheadOptions): VNode {
   const t = translator(o.lang);
   const path = (p: string) => (o.site === undefined ? p : pathIn(p, o.lang, o.site));
+  const analytics = o.site?.analytics;
+  const counters =
+    o.site === undefined || analytics === undefined
+      ? null
+      : siteAnalytics({ lang: o.lang }, { ...o.site, analytics });
   return (
-    <header class="page">
-      {o.strip}
-      <Masthead
-        home={path("/")}
-        name={o.name}
-        {...(LOCAL_NAMES[o.lang] === undefined ? {} : { localName: LOCAL_NAMES[o.lang] })}
-        navLabel={t("nav.label")}
-        sectionsLabel={t("nav.sections")}
-        links={SECTIONS.map((s) => ({
-          href: path(s.path),
-          label: t(s.label),
-          current: s.section === o.current,
-        }))}
-        heading={o.heading === true}
-        tools={o.tools}
-      />
-    </header>
+    <>
+      {counters}
+      <header class="page">
+        {o.strip}
+        <Masthead
+          home={path("/")}
+          name={o.name}
+          {...(LOCAL_NAMES[o.lang] === undefined ? {} : { localName: LOCAL_NAMES[o.lang] })}
+          navLabel={t("nav.label")}
+          sectionsLabel={t("nav.sections")}
+          links={SECTIONS.map((s) => ({
+            href: path(s.path),
+            label: t(s.label),
+            current: s.section === o.current,
+          }))}
+          heading={o.heading === true}
+          tools={o.tools}
+        />
+      </header>
+    </>
   );
 }

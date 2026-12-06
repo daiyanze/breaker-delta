@@ -30,6 +30,7 @@ in `../README.md`.
 | Change the settings in the desk (`/admin/settings`) | `settings.md` | not driven in CI; the routes: `apps/web/test/desk-settings.test.ts`, the pipeline side: `apps/pipeline/test/desk-settings.test.ts` (`bun run check`) |
 | Confirm, overrule or revise a verdict in the desk (`/admin/verdicts`) | `verdicts.md` | not driven in CI; the routes: `apps/web/test/desk-verdicts.test.ts`, the pipeline side: `apps/pipeline/test/desk-verdicts.test.ts` (`bun run check`) |
 | Answer model calls through the local bridge | `model-bridge.md` | not driven in CI; the bridge's behaviour: `apps/local/test/bridge.test.ts`, a run through it: `scripts/local-bridge.test.ts` (`bun run check`) |
+| Visit counters and the cookie choice | `analytics.md` | not driven in CI; `apps/web/test/analytics.test.tsx` and `packages/ui/src/patterns/ConsentBar/consent.test.ts` (`bun run check`) |
 
 Not driven by this procedure, and where each is checked instead:
 

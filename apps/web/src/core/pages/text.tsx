@@ -55,7 +55,18 @@ function section(id: string, heading: string, body: readonly TextBlock[]): TextS
   return { id, heading, body };
 }
 
-export function privacySections(t: Translate): TextSection[] {
+/**
+ * The privacy page's sections. With visit counters switched on (#155) it
+ * says so, as the page promised it would: what Umami and Plausible count,
+ * and that Google Analytics sets cookies only after Allow. Board 41 draws
+ * this wording; off by default, the page is as before.
+ */
+export function privacySections(
+  t: Translate,
+  analytics: SiteMeta["analytics"] = { googleAnalytics: null, umami: null, plausible: null },
+): TextSection[] {
+  const ga = analytics.googleAnalytics !== null;
+  const counters = ga || analytics.umami !== null || analytics.plausible !== null;
   return [
     section("keep", t("privacy.keep.heading"), [
       t("privacy.keep.text"),
@@ -63,6 +74,7 @@ export function privacySections(t: Translate): TextSection[] {
         list: [
           lead(t("privacy.keep.email.lead"), t("privacy.keep.email")),
           lead(t("privacy.keep.theme.lead"), t("privacy.keep.theme")),
+          ...(counters ? [lead(t("privacy.keep.counts.lead"), t("privacy.keep.counts"))] : []),
           lead(t("privacy.keep.logs.lead"), t("privacy.keep.logs")),
         ],
       },
@@ -71,13 +83,21 @@ export function privacySections(t: Translate): TextSection[] {
       {
         list: [
           t("privacy.not.ads"),
-          t("privacy.not.cookies"),
+          t(ga ? "privacy.not.cookiesUnlessAllowed" : "privacy.not.cookies"),
           t("privacy.not.sharing"),
           t("privacy.not.accounts"),
         ],
       },
     ]),
-    section("cookies", t("privacy.cookies.heading"), [t("privacy.cookies.text")]),
+    section("cookies", t("privacy.cookies.heading"), [
+      t(
+        ga
+          ? "privacy.cookies.ga"
+          : counters
+            ? "privacy.cookies.countersOnly"
+            : "privacy.cookies.text",
+      ),
+    ]),
     section("time", t("privacy.time.heading"), [t("privacy.time.text")]),
     section("choices", t("privacy.choices.heading"), [
       mailLine(t("privacy.choices.text", { email: PRIVACY_EMAIL }), PRIVACY_EMAIL),
@@ -152,8 +172,8 @@ export async function privacyPage(ctx: RouteContext): Promise<{ document: VNode 
     {
       name: t("privacy.name"),
       title: t("privacy.title"),
-      summary: t("privacy.summary"),
-      sections: privacySections(t),
+      summary: t(meta.analytics.googleAnalytics === null ? "privacy.summary" : "privacy.summaryGa"),
+      sections: privacySections(t, meta.analytics),
     },
     meta,
   );
