@@ -4,6 +4,42 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L37 Brief the check author on how onus runs a check, and run `check` before the first push
+
+- **Date:** 2026-12-06. **Status:** active.
+- **What happened:** three check authors' checks passed `onus lock` and then
+  could not do their job:
+  - #417 (m6-02a): the checks imported `bun`, and `onus verify` runs a
+    `.mjs` with `node` (`Cannot find package 'bun'`).
+  - #422 (m6-03): the check passed a preload as
+    `BUN_OPTIONS="--preload <path>"`. Bun 1.4.2 refuses the space form
+    under `bun run` and prints its usage instead of running the script, so
+    the check failed a working drill.
+  - #421 and #422: the locked checks were not formatted, and CI's `check`
+    failed on lint after the push.
+
+  Each lock had to be thrown away and made again, with the work
+  cherry-picked onto the new plan commit. Separately, on #420, merging
+  `develop` made `onus verify` report tamper because `develop` had deleted
+  a test file that existed at the plan commit (`d178b50f`).
+- **Rule:** The author's brief says three things:
+  - a numbered `.mjs` must run under `node <file>`, with Bun-only parts in
+    a helper run as a `bun` child;
+  - a preload goes through `BUN_OPTIONS` as `--preload=<path>`;
+  - the folder is formatted with `bunx biome check --write` before the
+    author finishes.
+
+  Before a check is locked, run it once with `node` and read why it fails.
+  After the plan commit and before the first push, run `bun run check`. A
+  locked check that biome would reformat gets its folder excluded in
+  `biome.json` (as for m2-11), never reformatted, since that is tamper.
+  A tamper that names only files `develop` changed after the plan commit
+  is not the branch's: say so in the PR and keep the last passing evidence.
+- **Scope:** every onus sprint in this repository.
+- **Check:** none. `onus lock` only checks that a check fails before the
+  work, not why it fails.
+- **Evidence:** #417, #420, #421, #422.
+
 ## L36 Never edit a migration once it is on develop
 
 - **Date:** 2026-12-06. **Status:** active.
