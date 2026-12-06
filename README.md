@@ -5,7 +5,15 @@ items from many independent sources), stacks echoes about the same topic, and
 calls it a **wave** once at least two independent sources agree. Every wave is
 checked again 14 days later, and the track record is public.
 
-> Status: 2.0 rewrite, milestone M0 (scaffold). Nothing here publishes yet.
+> Status: 2.0 rewrite, before launch (milestone M6). Local mode runs the
+> whole pipeline and site on your machine.
+
+![The front page: the latest edition, the tallest wave and the index of waves by height](docs/images/front-page.png)
+
+![A topic page: the wave's height, its independent sources, its echoes and what changed](docs/images/topic-page.png)
+
+The pictures are local mode on sample data (`READ_SOURCE=fixtures`);
+`bun apps/web/scripts/readme-screens.ts` takes them again.
 
 ## Quickstart
 
@@ -80,7 +88,7 @@ packages/fixtures   Fixture data and query layer behind the read contracts
 packages/judge      Model provider chain (OpenAI-compatible HTTP)
 packages/ports      Runtime ports (database, blobs, clock, runs) and adapter checks
 apps/pipeline       Pipeline: app core plus local (Bun) and Cloudflare adapters
-apps/web            Site and read-only API: app core plus adapters (stub until M3)
+apps/web            Site and read-only API: app core plus adapters
 apps/local          Local launcher and model bridge
 docs/adr            Architecture decisions, one per file
 evals               Evaluation cases captured from real runs (from M2)
@@ -88,6 +96,12 @@ evals               Evaluation cases captured from real runs (from M2)
 
 Read `AGENTS.md` before changing anything; it lists the invariants.
 
+## Contributing
+
+Issues and pull requests are welcome. Branch from `develop`, run
+`bun run check` before you open a pull request, and read
+[CONTRIBUTING.md](CONTRIBUTING.md) first.
+
 ## License
 
-Apache-2.0.
+Apache-2.0. See [LICENSE](LICENSE).
