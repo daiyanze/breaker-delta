@@ -18,7 +18,7 @@
  */
 import { Database as SQLite } from "bun:sqlite";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -86,7 +86,18 @@ export function main(argv: readonly string[], env = process.env): number {
   const work = mkdtempSync(join(tmpdir(), "bd-export-"));
   try {
     git(work, ["clone", "--quiet", repo, "."]);
-    git(work, ["checkout", "--quiet", "-B", branch]);
+    // Continue the branch the remote already has; a new branch starts empty.
+    const remoteHas = git(work, ["ls-remote", "--heads", "origin", branch]).trim() !== "";
+    if (remoteHas) {
+      git(work, ["fetch", "--quiet", "origin", branch]);
+      git(work, ["checkout", "--quiet", "-B", branch, "FETCH_HEAD"]);
+    } else {
+      git(work, ["checkout", "--quiet", "--orphan", branch]);
+      git(work, ["rm", "-r", "--quiet", "--cached", "--ignore-unmatch", "."]);
+      for (const name of readdirSync(work)) {
+        if (name !== ".git") rmSync(join(work, name), { recursive: true, force: true });
+      }
+    }
     rmSync(join(work, "tables"), { recursive: true, force: true });
     for (const [path, text] of files) {
       const file = join(work, path);

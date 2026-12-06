@@ -17,8 +17,11 @@
  *   adds a table that is in neither list, so a new table is never published
  *   by default.
  * - `REDACT` blanks columns of an allowed table: desk editors' ids (an email
- *   or a proxy's user name) become "desk", and error messages, which can
- *   quote a server, become null.
+ *   or a proxy's user name) become "desk"; error messages, which can quote a
+ *   server, and echo excerpts, fetched text the site never shows, become
+ *   null.
+ * - A test pins every allowed table's columns, so a column added later is
+ *   a decision too, not published by default.
  *
  * Only the content database is read. The private database (subscribers,
  * sends, deliveries) is a different file and a different D1 database; this
@@ -66,6 +69,7 @@ export const LEFT_OUT: Readonly<Record<string, string>> = {
   desk_audit: "who did what on the desk, by editor id",
   setup_steps: "this install's first-run setup",
   _migrations: "local bookkeeping; the manifest names the migrations instead",
+  d1_migrations: "D1's bookkeeping, in a database from wrangler d1 export; as _migrations",
 };
 
 const DESK = "desk";
@@ -78,6 +82,8 @@ export const REDACT: Readonly<Record<string, Readonly<Record<string, (v: unknown
   topic_edits: { editor },
   verdicts: { editor },
   corrections: { editor },
+  // Fetched article text the site never shows: not republished.
+  echoes: { excerpt: blank },
   run_steps: { error: blank },
   scan_results: { error: blank },
 };
@@ -115,14 +121,30 @@ function decode(value: unknown): unknown {
   return value;
 }
 
+/**
+ * The migrations applied to `db`: local mode records them in `_migrations`
+ * (`migrate.ts`), D1 in `d1_migrations` (a `wrangler d1 export` keeps it).
+ */
+export function appliedMigrations(db: SQLite): string[] {
+  for (const table of ["_migrations", "d1_migrations"]) {
+    const exists = db
+      .query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?1")
+      .get(table);
+    if (exists) {
+      return (
+        db.query(`SELECT name FROM "${table}" ORDER BY name`).all() as { name: string }[]
+      ).map((r) => r.name);
+    }
+  }
+  throw new Error("no migrations table (_migrations or d1_migrations): not a content database");
+}
+
 /** The export's files, by path, from a content database. */
 export function exportFiles(db: SQLite): Map<string, string> {
   const files = new Map<string, string>();
   const manifest: Manifest = {
     format: FORMAT,
-    migrations: (
-      db.query("SELECT name FROM _migrations ORDER BY name").all() as { name: string }[]
-    ).map((r) => r.name),
+    migrations: appliedMigrations(db),
     tables: {},
   };
   for (const table of TABLES) {

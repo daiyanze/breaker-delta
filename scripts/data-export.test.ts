@@ -6,7 +6,14 @@ import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { migrate } from "../apps/pipeline/src/local/migrate.ts";
 import { seedRun } from "../apps/pipeline/src/local/seed.ts";
-import { exportFiles, LEFT_OUT, REDACT, restoreFiles, TABLES } from "./data-export.ts";
+import {
+  appliedMigrations,
+  exportFiles,
+  LEFT_OUT,
+  REDACT,
+  restoreFiles,
+  TABLES,
+} from "./data-export.ts";
 
 function tablesOf(db: SQLite): string[] {
   return (
@@ -18,6 +25,116 @@ function tablesOf(db: SQLite): string[] {
   ).map((r) => r.name);
 }
 
+/**
+ * Every column of every exported table, as reviewed for #85. A migration that
+ * adds a column fails this test until the column is added here (it goes out)
+ * or blanked in `REDACT`: a new column is never published unseen.
+ */
+const REVIEWED_COLUMNS: Record<string, string[]> = {
+  settings: ["id", "json", "updated_at"],
+  settings_history: ["id", "json", "changed_at"],
+  source_groups: ["id", "name", "layer", "enabled", "min_interval_minutes"],
+  source_facts: ["group_id", "category", "delisted_at"],
+  source_texts: ["group_id", "lang", "description"],
+  source_members: ["group_id", "position", "name"],
+  runs: ["slot", "status", "started_at", "finished_at", "lease_until"],
+  run_steps: ["slot", "step", "status", "attempts", "output", "error", "finished_at"],
+  scan_results: ["id", "slot", "group_id", "ok", "http_status", "item_count", "error"],
+  echoes: [
+    "id",
+    "url",
+    "group_id",
+    "title",
+    "lang",
+    "excerpt",
+    "published_at",
+    "first_seen_at",
+    "first_slot",
+    "topic_id",
+  ],
+  echo_metrics: ["echo_id", "slot", "heat", "seen_at"],
+  topics: [
+    "id",
+    "slug",
+    "name",
+    "state",
+    "created_at",
+    "formed_at",
+    "went_flat_at",
+    "merged_into",
+    "merged_at",
+  ],
+  topic_aliases: ["topic_id", "alias", "created_at"],
+  topic_edits: ["id", "kind", "topic_id", "other_topic_id", "echo_id", "detail", "editor", "at"],
+  wave_points: ["slot", "topic_id", "state", "height", "rank", "source_count", "echo_count"],
+  summaries: [
+    "id",
+    "topic_id",
+    "version",
+    "status",
+    "reason",
+    "writer",
+    "unverified",
+    "source_text_read",
+    "risk_flags",
+    "slot",
+    "created_at",
+    "model",
+    "prompt_version",
+  ],
+  summary_texts: ["summary_id", "lang", "title", "body"],
+  summary_evidence: ["summary_id", "echo_id"],
+  events: [
+    "id",
+    "type",
+    "topic_id",
+    "slot",
+    "at",
+    "summary_id",
+    "verdict_id",
+    "correction_id",
+    "detail",
+  ],
+  predictions: [
+    "id",
+    "topic_id",
+    "summary_id",
+    "lang",
+    "criterion",
+    "hash",
+    "registered_at",
+    "due_at",
+  ],
+  verdicts: [
+    "id",
+    "prediction_id",
+    "outcome",
+    "status",
+    "lang",
+    "reason",
+    "evidence_ids",
+    "revises",
+    "writer",
+    "editor",
+    "decided_at",
+  ],
+  evidence: [
+    "id",
+    "prediction_id",
+    "source_id",
+    "kind",
+    "url",
+    "title",
+    "publisher",
+    "published_at",
+    "detail",
+    "fetched_at",
+  ],
+  review_attempts: ["prediction_id", "attempts", "last_attempt_at"],
+  corrections: ["id", "summary_id", "kind", "editor", "at"],
+  correction_texts: ["correction_id", "lang", "text"],
+};
+
 describe("data export", () => {
   test("every content table is either exported or left out on purpose", () => {
     const db = new SQLite(":memory:");
@@ -26,6 +143,29 @@ describe("data export", () => {
     expect(tablesOf(db).filter((t) => !listed.has(t))).toEqual([]);
     expect(TABLES.filter((t) => t in LEFT_OUT)).toEqual([]);
     for (const table of Object.keys(REDACT)) expect(TABLES).toContain(table as never);
+  });
+
+  test("every exported table's columns were reviewed", () => {
+    const db = new SQLite(":memory:");
+    migrate(db);
+    const now: Record<string, string[]> = {};
+    for (const t of TABLES) {
+      now[t] = (db.query(`PRAGMA table_info("${t}")`).all() as { name: string }[]).map(
+        (c) => c.name,
+      );
+    }
+    expect(now).toEqual(REVIEWED_COLUMNS);
+  });
+
+  test("the migrations are read from D1's d1_migrations too", () => {
+    const db = new SQLite(":memory:");
+    migrate(db);
+    db.run("CREATE TABLE d1_migrations (id INTEGER PRIMARY KEY, name TEXT, applied_at TEXT)");
+    db.run("INSERT INTO d1_migrations (name, applied_at) SELECT name, 'x' FROM _migrations");
+    const local = appliedMigrations(db);
+    db.run("DROP TABLE _migrations");
+    expect(appliedMigrations(db)).toEqual(local);
+    expect(local.length).toBeGreaterThan(0);
   });
 
   test("editors become desk, errors become null, left-out tables are absent", () => {

@@ -320,8 +320,10 @@ BD_DATA_DIR=/tmp/restored BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local
 - What goes out is decided in `scripts/data-export.ts`: `TABLES` is the
   allow-list, `LEFT_OUT` the content tables kept back (model usage, the
   desk's audit log, first-run setup), `REDACT` the columns changed on the
-  way out (desk editors' ids become `desk`, error messages become null). A
-  test fails when a new table is in neither list.
+  way out (desk editors' ids become `desk`; error messages and echo
+  excerpts, fetched text the site never shows, become null). A
+  test fails when a new table is in neither list, or an exported table
+  gains a column nobody reviewed.
 - Only `content.db` is opened. The private database (`private.sqlite`:
   subscribers, sends, deliveries) is never read.
 - The push uses git's own credentials (an SSH deploy key or a credential
