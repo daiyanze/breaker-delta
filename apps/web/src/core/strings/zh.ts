@@ -15,6 +15,11 @@ export const zh: Table = {
   "failed.title": "这个页面没有载入。",
   "failed.text": "请检查网络连接。如果你在运行自己的实例，请检查它是否还在运行。",
   "failed.retry": "重试",
+  "busy.page": "搜索太频繁",
+  "busy.title": "短时间内搜索次数太多。",
+  "busy.text.one": "为了让网站对每个人都保持流畅，每位读者的搜索次数有上限。请等待 1 秒后再搜索。",
+  "busy.text.other":
+    "为了让网站对每个人都保持流畅，每位读者的搜索次数有上限。请等待 {seconds} 秒后再搜索。",
   "failed.newsstand.title": "往期没有载入。",
   "failed.newsstand.text": "往期列表读取失败。下面是本期的浪，内容完整。重新载入页面即可看到列表。",
   "failed.verdicts.title": "战绩没有加载出来。",

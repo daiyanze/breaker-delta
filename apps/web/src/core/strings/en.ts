@@ -24,6 +24,12 @@ export const en = {
   "failed.text":
     "Check your connection. If you run your own instance, check that it is still running.",
   "failed.retry": "Try again",
+  "busy.page": "Too many searches",
+  "busy.title": "Too many searches at once.",
+  "busy.text.one":
+    "Search is limited per reader to keep the site fast for everyone. Wait 1 second, then search again.",
+  "busy.text.other":
+    "Search is limited per reader to keep the site fast for everyone. Wait {seconds} seconds, then search again.",
   "failed.newsstand.title": "The earlier editions did not load.",
   "failed.newsstand.text":
     "The list of past editions could not be read. The waves below are this edition's and complete. Load the page again to see the list.",
