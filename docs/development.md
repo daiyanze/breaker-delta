@@ -133,10 +133,14 @@ migrations are applied to the shared preview database with
 The preview database is then seeded (#41) with `bun scripts/seed-preview.ts`:
 three local runs over the scrubbed fixture sources with the fake model,
 exported as SQL (`apps/pipeline/src/local/seed.ts`). It never holds a real
-run's data, which has fetched text (invariant 6). Every insert is skipped
-once the database has a run, so the shared database is seeded once; to
-reseed it after a schema change, empty it first. `apps/pipeline/test/seed.test.ts`
-checks that the seed loads into a fresh database with waves and echoes.
+run's data, which has fetched text (invariant 6). The runs end in the hour
+before the seed is made, so the preview's pages show recent waves. Every
+insert is skipped once the database has a run, so a fresh seed loads once;
+the workflow passes `--replace-older-than-days 3`, which first deletes the
+content when the newest run is older than that, so the seed is replaced
+before its waves fade. Settings are kept. `apps/pipeline/test/seed.test.ts`
+checks that the seed loads into a fresh database with waves and echoes, and
+that the replace option empties a stale one and leaves a recent one alone.
 
 The owner sets this up once:
 

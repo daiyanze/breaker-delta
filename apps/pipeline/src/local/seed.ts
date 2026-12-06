@@ -7,15 +7,19 @@
  *   every title is a placeholder and every summary is marked as fake. A real
  *   run's data never goes into a seed: it holds fetched text, which must not
  *   enter a coding session or the repository (invariant 6).
- * - **Fixed clock.** The runs start at `SEED_START` and tick `SEED_RUNS`
- *   times, one run interval apart, so a seed always has the same slots,
- *   counts and heights. Topic and summary ids are random (`assign`), so two
- *   seeds differ in their ids only.
+ * - **Given clock.** The runs start at the time the caller passes
+ *   (`SEED_START` when none, as tests do) and tick `SEED_RUNS` times, one
+ *   run interval apart (`scripts/seed-preview.ts` makes them end in the hour
+ *   before the seed is made). Topic and summary
+ *   ids are random (`assign`), so two seeds differ in their ids too.
  * - **Empty databases only.** Every statement inserts only while `runs` is
  *   empty, and the `runs` rows come last, so loading a seed into a database
  *   that already ran (or was seeded) changes nothing. Previews never run the
- *   pipeline themselves (no cron, no `/__tick`), so the shared preview
- *   database is seeded once.
+ *   pipeline themselves (no cron, no `/__tick`).
+ * - **Replacing a stale seed.** With `replaceStartedBefore`, the SQL first
+ *   deletes every content table's rows unless a run started at or after that
+ *   time, `runs` last, so a seed whose waves have faded is replaced and a
+ *   recent one is kept.
  * - **Content only.** `settings` and its history are left out: each
  *   deployment reads its own, with defaults from `@bd/contracts`
  *   (invariant 9). Raw responses and drafts are blobs, not rows, and are not
