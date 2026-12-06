@@ -183,6 +183,7 @@ does not exist without it, for requests with
 | --- | --- |
 | `PROBE_TOKEN` | `/__tick` (start a run now) and `/__probe` (can each source be reached) |
 | `REPORT_TOKEN` | `/__report` (run counts, model usage of the last days and open alerts, #84) |
+| `ALERT_EMAIL` | the owner's address for alert mail (#84); needs mail on, which on Cloudflare waits for `bd-private` and a sending domain (#82) |
 
 Set them with `bun x --bun wrangler secret put <name>` like the others.
 
