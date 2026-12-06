@@ -29,6 +29,15 @@
     { "binding": "DESK", "service": "bd-pipeline", "entrypoint": "DeskEntrypoint" }
   ],
 
+  // The edge's rate limit for /api/v1 and /search (#410), counted across
+  // isolates per client (CF-Connecting-IP), each path its own budget. Fixed
+  // here, not in settings: a ceiling over the whole edge, with the
+  // apiRateLimit setting counted on top in each isolate (src/core/api.ts).
+  // Previews do not bind it; their limit is per isolate.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } }
+  ],
+
   // The content database bd-pipeline writes (ADR 0021, section 7). D1 has no
   // read-only binding (ADR 0021, P4): `readOnly` in src/queries/context.ts
   // refuses writes. No migrations from here: bd-pipeline applies them.

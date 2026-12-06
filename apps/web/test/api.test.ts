@@ -7,7 +7,7 @@ import { describe, expect, test } from "bun:test";
 import { type ReadQueries, SettingsSchema } from "@bd/contracts";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
 import { fixtureProbes, readContractChecks } from "@bd/fixtures/contract";
-import { createRateLimiter, DEFAULT_API_RATE_LIMIT } from "../src/core/api.ts";
+import { createRateLimiter, DEFAULT_API_RATE_LIMIT, type EdgeRateLimit } from "../src/core/api.ts";
 import { createSite } from "../src/core/site.ts";
 
 const BASE = "https://bd.test";
@@ -22,10 +22,12 @@ const limitedTo = (q: ReadQueries, limit: number): ReadQueries => ({
  * A site with a fake clock, so the window is the test's to move. `limit`
  * overrides the `apiRateLimit` setting; omitted, the set's own setting holds.
  */
-function siteOver(q: ReadQueries | null, limit?: number) {
+function siteOver(q: ReadQueries | null, limit?: number, edge: EdgeRateLimit | null = null) {
   let now = 0;
   const layer = q === null || limit === undefined ? q : limitedTo(q, limit);
-  const site = createSite(() => layer, { api: { limiter: createRateLimiter(() => now) } });
+  const site = createSite(() => layer, {
+    api: { limiter: createRateLimiter(() => now), edge },
+  });
   return {
     get: (path: string, init?: RequestInit) => site.fetch(new Request(BASE + path, init)),
     advance: (ms: number) => {
@@ -129,6 +131,34 @@ describe("/api/v1 rate limit", () => {
     expect((await site.get("/api/v1/changes", from("192.0.2.1"))).status).toBe(200);
     expect((await site.get("/api/v1/changes", from("192.0.2.1"))).status).toBe(429);
     expect((await site.get("/api/v1/changes", from("192.0.2.2"))).status).toBe(200);
+  });
+
+  test("/search has the same limit, in its own budget (#410)", async () => {
+    const site = siteOver(createFixtureReadQueries("busy"), 2);
+    for (let i = 0; i < 2; i++) expect((await site.get("/search?q=chip")).status).toBe(200);
+    const limited = await site.get("/search?q=chip");
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get("retry-after")).toBe("60");
+    expect((await site.get("/api/v1/changes")).status).toBe(200);
+  });
+
+  test("the edge's binding is asked first, per path and client (#410)", async () => {
+    const keys: string[] = [];
+    const edge: EdgeRateLimit = {
+      limit: async ({ key }) => {
+        keys.push(key);
+        return { success: keys.filter((k) => k === key).length <= 1 };
+      },
+    };
+    const site = siteOver(createFixtureReadQueries("busy"), 1000, edge);
+    const from = { headers: { "cf-connecting-ip": "192.0.2.9" } };
+    expect((await site.get("/api/v1/changes", from)).status).toBe(200);
+    const refused = await site.get("/api/v1/changes", from);
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get("retry-after")).toBe("60");
+    expect((await site.get("/search?q=chip", from)).status).toBe(200);
+    expect((await site.get("/changes", from)).status).toBe(200);
+    expect(keys).toEqual(["api 192.0.2.9", "api 192.0.2.9", "search 192.0.2.9"]);
   });
 
   test("leaves the pages alone", async () => {
