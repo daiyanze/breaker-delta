@@ -119,4 +119,21 @@ describe("visit counters on a public page (issue 155)", () => {
     expect(footer).toContain('href="#cookie-choice"');
     expect(footer).toContain("Cookie choice: not asked");
   });
+
+  test("the bar names only the other counters that run (review of #397)", () => {
+    const only = (analytics: {
+      googleAnalytics: string;
+      umami: string | null;
+      plausible: string | null;
+    }) => render(siteAnalytics({ lang: "en" }, { ...META, analytics }));
+    expect(only({ googleAnalytics: "G-ABC123", umami: null, plausible: null })).not.toContain(
+      "Umami",
+    );
+    expect(only({ googleAnalytics: "G-ABC123", umami: "u", plausible: null })).toContain(
+      "Our other counter, Umami, does not",
+    );
+    expect(only({ googleAnalytics: "G-ABC123", umami: "u", plausible: "p.example" })).toContain(
+      "Our other two counters, Umami and Plausible",
+    );
+  });
 });

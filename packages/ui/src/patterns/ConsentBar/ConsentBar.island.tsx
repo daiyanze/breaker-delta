@@ -81,13 +81,18 @@ function loadGa(id: string): void {
 
 /** Google Analytics' cookies, dropped after No thanks. */
 function dropGaCookies(): void {
-  const host = location.hostname;
+  // GA sets its cookies on the widest domain it can (`.example.com` from
+  // `www.example.com`): try the host and every parent domain.
+  const labels = location.hostname.split(".");
+  const domains = [""];
+  for (let i = 0; i < labels.length - 1; i++) {
+    const d = labels.slice(i).join(".");
+    domains.push(`; domain=${d}`, `; domain=.${d}`);
+  }
   for (const part of document.cookie.split(";")) {
     const name = part.split("=")[0]?.trim() ?? "";
     if (name !== "_ga" && !name.startsWith("_ga_") && name !== "_gid") continue;
-    for (const domain of ["", `; domain=${host}`, `; domain=.${host}`]) {
-      document.cookie = `${name}=; max-age=0; path=/${domain}`;
-    }
+    for (const domain of domains) document.cookie = `${name}=; max-age=0; path=/${domain}`;
   }
 }
 

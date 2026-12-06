@@ -35,6 +35,16 @@ export function siteAnalytics(
   const { umami, plausible, googleAnalytics } = meta.analytics;
   if (umami === null && plausible === null && googleAnalytics === null) return null;
   const t = translator(ctx.lang);
+  // The bar names only the other counters that run (#155 review).
+  const others = [umami === null ? null : "Umami", plausible === null ? null : "Plausible"].filter(
+    (n): n is string => n !== null,
+  );
+  const why =
+    others.length === 2
+      ? t("consent.why")
+      : others.length === 1
+        ? t("consent.why.one", { name: others[0] ?? "" })
+        : t("consent.why.none");
   return (
     <>
       {umami === null ? null : <script defer src={UMAMI_SCRIPT} data-website-id={umami} />}
@@ -43,7 +53,7 @@ export function siteAnalytics(
         <ConsentBar
           label={t("consent.label")}
           question={t("consent.question")}
-          why={t("consent.why")}
+          why={why}
           privacy={{ href: pathIn(PRIVACY_PATH, ctx.lang, meta), label: t("consent.privacy") }}
           allow={t("consent.allow")}
           no={t("consent.no")}
