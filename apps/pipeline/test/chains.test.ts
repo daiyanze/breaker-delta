@@ -177,6 +177,7 @@ describe("a key goes only to its own provider's host (#414)", () => {
       "OTHER=llm.example.org, PROBE_TOKEN=llm.example.org, DESK_PASSWORD=x.org, bad pair",
     );
     expect(extra).toEqual({ OTHER: ["llm.example.org"] });
+    expect(parseProviderKeyHosts("OTHER=LLM.Example.org")).toEqual({ OTHER: ["llm.example.org"] });
     expect(sent(at("https://llm.example.org/v1", "OTHER"), extra)).toEqual(["other"]);
     expect(sent(at("https://elsewhere.org/v1", "OTHER"), extra)).toEqual([]);
     expect(

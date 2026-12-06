@@ -125,8 +125,10 @@ const NEVER_KEYS = /^(PROBE_TOKEN|REPORT_TOKEN|DESK_.*|CLOUDFLARE_.*|BD_.*|MODEL
 export function parseProviderKeyHosts(value: string | undefined): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const pair of (value ?? "").split(",")) {
-    const m = /^\s*([A-Z][A-Z0-9_]*)=([a-z0-9.-]+)\s*$/.exec(pair);
-    if (m?.[1] && m[2] && !NEVER_KEYS.test(m[1])) out[m[1]] = [...(out[m[1]] ?? []), m[2]];
+    // Host names are case-insensitive; URL parsing lowers them too.
+    const m = /^\s*([A-Z][A-Z0-9_]*)=([A-Za-z0-9.-]+)\s*$/.exec(pair);
+    if (m?.[1] && m[2] && !NEVER_KEYS.test(m[1]))
+      out[m[1]] = [...(out[m[1]] ?? []), m[2].toLowerCase()];
   }
   return out;
 }
