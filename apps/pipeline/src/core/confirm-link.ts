@@ -86,7 +86,7 @@ const MANAGE = "manage";
 
 function decodeId(id: string): string | null {
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(
+    return new TextDecoder("utf-8", { fatal: true, ignoreBOM: false }).decode(
       Uint8Array.from(atob(id.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)),
     );
   } catch {

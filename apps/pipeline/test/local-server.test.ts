@@ -74,4 +74,31 @@ describe("startPipeline", () => {
     expect((await fetch(`${local.url}/__tick`)).status).toBe(404);
     await local.stop();
   });
+
+  test("mail on in settings but no SMTP_HOST: a subscribe stores nothing (review of #429)", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "bd-local-"));
+    let host: string | undefined;
+    const local = startPipeline({
+      dataDir,
+      port: 0,
+      tickSeconds: 3600,
+      vars: { BD_SETUP: "skip" },
+      sources: "fixtures",
+      log: quiet,
+      secret: (name) => (name === "SMTP_HOST" ? host : undefined),
+    });
+    await local.idle();
+    const view = await local.desk.settings();
+    await local.desk.changeSettings(
+      { id: "test", method: "local" },
+      { mailDelivery: "smtp", mailFromAddress: "desk@example.org", subscribeMinFillSeconds: 0 },
+      view.version,
+    );
+    const post = (email: string) =>
+      local.subscriptions.subscribe({ email, lang: "en", client: "c", trap: "", since: 0 });
+    expect(await post("a@example.org")).toEqual({ kind: "refused" });
+    host = "127.0.0.1";
+    expect(await post("b@example.org")).toEqual({ kind: "sent" });
+    await local.stop();
+  });
 });

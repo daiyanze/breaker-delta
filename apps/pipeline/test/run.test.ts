@@ -100,6 +100,7 @@ function setup() {
     site,
     groups: GROUPS,
     adapters: ADAPTERS,
+    mail: null,
   });
   let now = NOW;
   const pipeline = createPipeline(
@@ -136,7 +137,7 @@ function setup() {
 type StepRow = { step: string; status: string };
 
 describe("the wired run", () => {
-  test("runs every step in order: sources to retention, enrich between select and summarize", () => {
+  test("runs every step in order: sources to retention, enrich between select and summarize, mail after publish", () => {
     const names = buildSteps({
       blobs: memoryBlobs().blobs,
       fetch: fetch,
@@ -144,6 +145,7 @@ describe("the wired run", () => {
       site: { purge: async () => ({ purged: 0 }) },
       groups: [],
       adapters: {},
+      mail: null,
     }).map((s) => s.name);
     expect(names).toEqual([...STEP_NAMES]);
     expect(names).toEqual([
@@ -161,6 +163,7 @@ describe("the wired run", () => {
       "commit",
       "review",
       "publish",
+      "mail",
       "retention",
     ]);
   });

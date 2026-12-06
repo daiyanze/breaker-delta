@@ -70,6 +70,11 @@ export interface WeeklyInput extends Base {
 
 const DAY = 86_400_000;
 
+/** An edition email: what it renders, and the subject line its template shows. */
+export interface Mail extends Rendered {
+  subject: string;
+}
+
 function siteLink(origin: string): Link {
   return { label: new URL(origin).host, href: origin };
 }
@@ -141,7 +146,7 @@ function dayOf(ms: number, timeZone: string): string {
 }
 
 /** The morning edition in the reader's language, from the latest edition. */
-export async function morningEmail(input: MorningInput): Promise<Rendered> {
+export async function morningEmail(input: MorningInput): Promise<Mail> {
   const { lang, queries } = input;
   const s = MAIL_STRINGS[lang].morning;
   const meta = await queries.siteMeta();
@@ -187,7 +192,7 @@ export async function morningEmail(input: MorningInput): Promise<Rendered> {
     dueLines.push(fill(s.verdictDue, { title: (await waveName(queries, d, lang)).title }));
   const flat = edition?.ebb.wentFlat24h ?? 0;
 
-  return renderMorning({
+  const rendered = await renderMorning({
     lang,
     subject,
     preview: lead ? fill(s.preview, { title: lead.title }) : s.subjectNone,
@@ -239,6 +244,7 @@ export async function morningEmail(input: MorningInput): Promise<Rendered> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
+  return { ...rendered, subject };
 }
 
 /** The last printed edition of a day, or null when there is none to read. */
@@ -250,7 +256,7 @@ async function lastOfDay(queries: ReadQueries, day: string): Promise<Edition | n
 }
 
 /** The weekly edition in the reader's language: the seven days before `now`'s day. */
-export async function weeklyEmail(input: WeeklyInput): Promise<Rendered> {
+export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
   const { lang, queries } = input;
   const s = MAIL_STRINGS[lang].weekly;
   const meta = await queries.siteMeta();
@@ -315,9 +321,10 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Rendered> {
   }).length;
 
   const range = { from: dateShort(from, lang, tz), to: dateShort(days[6] as number, lang, tz) };
-  return renderWeekly({
+  const subject = fill(s.subject, { formed: whole(formed, lang) });
+  const rendered = await renderWeekly({
     lang,
-    subject: fill(s.subject, { formed: whole(formed, lang) }),
+    subject,
     preview: fill(s.preview, range),
     siteName: input.siteName,
     dateline: fill(s.dateline, { date: dateLong(input.now, lang, tz), ...range }),
@@ -355,4 +362,5 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Rendered> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
+  return { ...rendered, subject };
 }

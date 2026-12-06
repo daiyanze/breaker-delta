@@ -134,6 +134,7 @@ const site = startSite({
     confirm: (token) => pipeline.subscriptions.confirm(token),
     confirmAgain: (token) => pipeline.subscriptions.confirmAgain(token),
     weekly: (token, from) => pipeline.subscriptions.weekly(token, from),
+    daily: (token, from) => pipeline.subscriptions.daily(token, from),
     save: (token, choice) => pipeline.subscriptions.save(token, choice),
     undo: (token) => pipeline.subscriptions.undo(token),
     unsubscribe: (token) => pipeline.subscriptions.unsubscribe(token),
@@ -143,6 +144,8 @@ const pipeline = startPipeline({
   dataDir,
   port: Number(env.BD_PORT ?? 8787),
   tickSeconds: Number(env.BD_TICK_SECONDS ?? 60),
+  // Where the emails' links go (#157): the local site.
+  siteOrigin: `http://localhost:${Number(env.BD_WEB_PORT ?? 8788)}`,
   vars: {
     PROBE_TOKEN: env.PROBE_TOKEN,
     REPORT_TOKEN: env.REPORT_TOKEN,

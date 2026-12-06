@@ -8,7 +8,7 @@
  * front page, the edition pages (`/edition/<slot>`, #116: each holds the
  * newsstand) and the topic pages all go. It never writes the content
  * database: the site only reads it (invariant 7), through a read-only handle
- * locally and through `readOnly` in `src/queries/context.ts` on D1, whose
+ * locally and through `readOnly` in `packages/queries/src/context.ts` on D1, whose
  * binding has no read-only form (ADR 0021, section 7).
  */
 import type { PurgeRequest, PurgeResult } from "@bd/ports";

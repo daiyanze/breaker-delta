@@ -12,6 +12,7 @@ import type { DeskActions, SiteCache, Subscriptions } from "@bd/ports";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { createDeskActions } from "../core/desk.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
+import { transportFor } from "../core/mail/transport.ts";
 import { peekSettings } from "../core/settings.ts";
 import { createSubscriptions, newSubscribeSecret } from "../core/subscribe/subscriptions.ts";
 import { directoryBlobs } from "./blobs.ts";
@@ -20,6 +21,7 @@ import { FIXTURE_FILES } from "./fixtures.ts";
 import { ensureKey, localKeys } from "./keys.ts";
 import { migrate } from "./migrate.ts";
 import { PRIVATE_MIGRATIONS } from "./migrations.ts";
+import { nodeTcpConnect } from "./tcp.ts";
 
 /**
  * Options for the local HTTP server. `/__tick` answers only when the whole
@@ -48,6 +50,11 @@ export interface LocalPipelineOptions {
   hostname?: string;
   /** Seconds between ticks. The runner decides whether a slot is due. */
   tickSeconds: number;
+  /**
+   * The site's origin, where the emails' links go (#157). Default
+   * `http://localhost:8788`, the local site's default port.
+   */
+  siteOrigin?: string;
   /** PROBE_TOKEN, REPORT_TOKEN and MODEL_DRIVER, as on Cloudflare; BD_SETUP (`wait`, `skip`), #153. */
   vars: Record<string, string | undefined>;
   /**
@@ -120,14 +127,17 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   const clock = { now: () => Date.now() };
   const keys = localKeys(options.dataDir);
   const content = drizzleOver(sqliteDatabase(sqlite));
+  const secret = options.secret ?? keys.read;
+  // Made on first start and kept in keys.env, never in settings (ADR 0012).
+  const subscribeSecret = ensureKey(options.dataDir, SUBSCRIBE_SECRET, newSubscribeSecret);
   const subscriptions = createSubscriptions({
     db: sqliteDatabase(privateSqlite),
     settings: () => peekSettings(content),
     clock,
-    // Made on first start and kept in keys.env, never in settings (ADR 0012).
-    secret: ensureKey(options.dataDir, SUBSCRIBE_SECRET, newSubscribeSecret),
+    secret: subscribeSecret,
+    mailOn: (s) =>
+      s.mailFromAddress !== "" && transportFor(s, { secret, connect: nodeTcpConnect }) !== null,
   });
-  const secret = options.secret ?? keys.read;
   const pipeline = createPipeline(
     {
       db: sqliteDatabase(sqlite),
@@ -136,6 +146,16 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       ...(options.site ? { site: options.site } : {}),
       ...(options.sources === "fixtures" ? { fetch: fixtureFetch(readFixture, clock.now) } : {}),
       secret,
+      // Mail (#157): SMTP only here, read from the environment or keys.env;
+      // off until the editor chooses it and SMTP_HOST is set (ADR 0012).
+      mail: {
+        privateDb: sqliteDatabase(privateSqlite),
+        contentDb: sqliteDatabase(sqlite),
+        transport: (settings) => transportFor(settings, { secret, connect: nodeTcpConnect }),
+        secret: subscribeSecret,
+        origin: (options.siteOrigin ?? "http://localhost:8788").replace(/\/+$/, ""),
+        writerOutsideSettings: (options.vars.MODEL_DRIVER ?? "") !== "",
+      },
     },
     pipelineConfig({
       PROBE_TOKEN: options.vars.PROBE_TOKEN,
@@ -186,6 +206,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       confirm: (token) => subscriptions.confirm(token),
       confirmAgain: (token) => subscriptions.confirmAgain(token),
       weekly: (token, from) => subscriptions.weekly(token, from),
+      daily: (token, from) => subscriptions.daily(token, from),
       save: (token, choice) => subscriptions.save(token, choice),
       undo: (token) => subscriptions.undo(token),
       unsubscribe: (token) => subscriptions.unsubscribe(token),

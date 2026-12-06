@@ -16,10 +16,10 @@ import { join } from "node:path";
 import { changeSettings } from "../apps/pipeline/src/core/settings.ts";
 import { migrate } from "../apps/pipeline/src/local/migrate.ts";
 import { LAUNCH_GROUPS } from "../apps/pipeline/src/sources/launch-groups.ts";
-import { createDatabaseReadQueries } from "../apps/web/src/queries/index.ts";
 import { sqliteDatabase } from "../packages/db/src/bun/index.ts";
 import { drizzleOver } from "../packages/db/src/index.ts";
 import { readContractChecks } from "../packages/fixtures/src/contract.ts";
+import { createDatabaseReadQueries } from "../packages/queries/src/index.ts";
 
 const root = join(import.meta.dir, "..");
 const NOTES = ["Fixture data.", "示例数据。", "サンプルデータです。"];

@@ -14,6 +14,8 @@
  * | ShareCards | the local pipeline, in process | RPC over a service binding |
  * | DeskActions | the local pipeline, in process | RPC over a service binding |
  * | Subscriptions | the local pipeline, in process | not wired yet (no private database) |
+ * | MailTransport | SMTP over `TcpConnect` | Email Sending binding (not wired yet) |
+ * | TcpConnect | node:net / node:tls     | `cloudflare:sockets`       |
  *
  * Running a slot is not a port either: the core's step runner does it the
  * same way on every runtime.
@@ -689,6 +691,8 @@ export interface Subscriptions {
    * subscribe again.
    */
   weekly(token: string, from: "link" | "button"): Promise<SubscriptionResult>;
+  /** "Switch to daily", the weekly email's link (#157): as `weekly`, the other way. */
+  daily(token: string, from: "link" | "button"): Promise<SubscriptionResult>;
   /** The preferences form; edition `none` unsubscribes. */
   save(token: string, choice: SubscriptionChoice): Promise<SubscriptionResult>;
   /** The notice's undo: back to the other edition, or subscribed again after unsubscribing. */
@@ -696,3 +700,59 @@ export interface Subscriptions {
   /** The unsubscribe link: unsubscribed at once, no second step; again, harmless. */
   unsubscribe(token: string): Promise<SubscriptionResult>;
 }
+
+/**
+ * One email to one reader (#157, ADR 0012). Each reader gets their own
+ * message: it carries their own unsubscribe link.
+ */
+export interface OutgoingMail {
+  from: { email: string; name: string };
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  /** Extra headers, e.g. `List-Unsubscribe`. Never From, To or Subject. */
+  headers: Readonly<Record<string, string>>;
+}
+
+/**
+ * What became of one message. `bounced`: refused for good (the address is
+ * wrong or gone); it counts toward stopping the address. `retry`: not sent
+ * now (a temporary refusal, the server unreachable); the queue tries again.
+ * `error` is short and never holds the address.
+ */
+export type MailOutcome =
+  | { kind: "sent" }
+  | { kind: "bounced"; error: string }
+  | { kind: "retry"; error: string };
+
+/**
+ * A delivery method (ADR 0012): generic SMTP or Cloudflare Email Sending.
+ * "Off" is no transport at all. The queue opens one per batch, sends the
+ * batch's messages one by one and closes it.
+ */
+export interface MailTransport {
+  readonly name: "smtp" | "cloudflare";
+  send(mail: OutgoingMail): Promise<MailOutcome>;
+  /** Ends the batch: closes a connection the transport kept open. */
+  close(): Promise<void>;
+}
+
+/** A TCP connection as streams, for SMTP (#157). */
+export interface TcpSocket {
+  readable: ReadableStream<Uint8Array>;
+  writable: WritableStream<Uint8Array>;
+  /**
+   * Upgrades this connection to TLS (STARTTLS) and returns the new
+   * streams; the old ones must not be used again. Absent: not offered.
+   */
+  startTls?(host: string): Promise<TcpSocket>;
+  close(): Promise<void>;
+}
+
+/** Opens a TCP connection; `tls` at once (port 465) or plain. */
+export type TcpConnect = (
+  host: string,
+  port: number,
+  options: { tls: boolean },
+) => Promise<TcpSocket>;

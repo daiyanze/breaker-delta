@@ -38,7 +38,7 @@ import {
 import { readContractChecks } from "@bd/fixtures/contract";
 import type { Database } from "@bd/ports";
 import { and, eq } from "drizzle-orm";
-import { createDatabaseReadQueries } from "../src/queries/index.ts";
+import { createDatabaseReadQueries } from "../../../packages/queries/src/index.ts";
 import {
   at,
   BOARD,

@@ -39,7 +39,7 @@
   ],
 
   // The content database bd-pipeline writes (ADR 0021, section 7). D1 has no
-  // read-only binding (ADR 0021, P4): `readOnly` in src/queries/context.ts
+  // read-only binding (ADR 0021, P4): `readOnly` in packages/queries/src/context.ts
   // refuses writes. No migrations from here: bd-pipeline applies them.
   "d1_databases": [
     {

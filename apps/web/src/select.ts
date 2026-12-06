@@ -19,10 +19,10 @@
 import type { ReadQueries, Settings } from "@bd/contracts";
 import { createFixtureReadQueries, DEFAULT_FIXTURE_SET, isFixtureSetName } from "@bd/fixtures";
 import type { Clock, Database, DeskActions, ShareCards, Subscriptions } from "@bd/ports";
+import { createDatabaseLayer } from "@bd/queries";
 import { createRateLimiter, type EdgeRateLimit } from "./core/api.ts";
 import { type PageCache, stampOf } from "./core/cache.ts";
 import { type Connection, createSite, type DeskVars } from "./core/site.ts";
-import { createDatabaseLayer } from "./queries/index.ts";
 
 export interface SiteVars extends DeskVars {
   /** "fixtures" reads from `@bd/fixtures`. */

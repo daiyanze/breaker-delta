@@ -140,6 +140,24 @@ export const SettingsSchema = z.object({
   timeZone: TimeZoneSchema.default("Asia/Tokyo"),
   /** When the edition mail goes out, in `timeZone`; everyone at the same moment. */
   mailSendTime: ClockTimeSchema.default("08:00"),
+  /**
+   * How mail is delivered (ADR 0012, #157): generic SMTP, Cloudflare Email
+   * Sending, or off. Off, or a method whose credentials are not set, turns
+   * the whole mail feature off: no email, no new address stored. Off also
+   * hides the subscribe form. Credentials are secrets (`SMTP_HOST`,
+   * `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`), never settings.
+   */
+  mailDelivery: z.enum(["off", "smtp", "cloudflare"]).default("off"),
+  /** The sender's address on every email. Empty: the method is not configured. */
+  mailFromAddress: z.union([z.literal(""), z.string().trim().email().max(254)]).default(""),
+  /** The sender's name. Empty: `siteName`. */
+  mailFromName: z.string().trim().max(60).default(""),
+  /** Messages sent over one connection before the queue opens the next (#157). */
+  mailBatchSize: z.number().int().min(1).max(500).default(50),
+  /** Tries per message before it is left failed; a temporary refusal is tried again next run. */
+  mailMaxAttempts: z.number().int().min(1).max(10).default(3),
+  /** Bounces in a row after which an address gets no more mail (ADR 0012: three). */
+  mailBouncesToStop: z.number().int().min(1).max(10).default(3),
   /** Attempts per pipeline step before the run is marked failed. */
   stepMaxAttempts: z.number().int().min(1).max(10).default(3),
   /** How long a runner holds a run; it renews after each step. Longer than the slowest step. */

@@ -40,6 +40,8 @@ export const CONFIRM_PATH = "/confirm";
 export const CONFIRM_AGAIN_PATH = "/confirm/again";
 /** Where the confirmed page's button posts to switch to the weekly edition; the emails' weekly link too. */
 export const WEEKLY_PATH = "/subscription/weekly";
+/** The weekly email's "switch to daily" link (#157). */
+export const DAILY_PATH = "/subscription/daily";
 
 /** The link was good: the subscription is recorded (#81). */
 export interface Confirmed {

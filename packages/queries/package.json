@@ -1,0 +1,20 @@
+{
+  "name": "@bd/queries",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./time": "./src/time.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bd/contracts": "workspace:*",
+    "@bd/core": "workspace:*",
+    "@bd/db": "workspace:*",
+    "@bd/ports": "workspace:*",
+    "drizzle-orm": "^0.45.4"
+  }
+}

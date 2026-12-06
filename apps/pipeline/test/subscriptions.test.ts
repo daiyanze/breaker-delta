@@ -36,6 +36,8 @@ beforeEach(() => {
     subscribeMinFillSeconds: d.subscribeMinFillSeconds,
     timeZone: d.timeZone,
     mailSendTime: d.mailSendTime,
+    mailDelivery: "smtp",
+    mailFromAddress: "desk@example.org",
   };
   flow = createSubscriptions({
     db: sqliteDatabase(sqlite),
@@ -293,6 +295,38 @@ describe("the weekly link after unsubscribing (issue 81, review of #425)", () =>
     const token = await confirmed("w@example.org");
     expect((await flow.weekly(token, "link")).kind).toBe("prefs");
     expect(row("w@example.org")?.edition).toBe("weekly");
+  });
+});
+
+describe("mail delivery (issue 157)", () => {
+  test("the weekly email's daily link switches a weekly reader back; never an unsubscribed one", async () => {
+    const token = await confirmed("d@example.org");
+    await flow.weekly(token, "link");
+    expect((await flow.daily(token, "link")).kind).toBe("prefs");
+    expect(row("d@example.org")?.edition).toBe("morning");
+    await flow.unsubscribe(token);
+    expect((await flow.daily(token, "link")).kind).toBe("unsubscribed");
+    expect(row("d@example.org")?.status).toBe("unsubscribed");
+  });
+
+  test("with mail off a post stores nothing; readers already on the list keep their links", async () => {
+    const token = await confirmed("e@example.org");
+    settings = { ...settings, mailDelivery: "off" };
+    expect(await post("f@example.org")).toEqual({ kind: "refused" });
+    expect(row("f@example.org")).toBeNull();
+    expect((await flow.weekly(token, "link")).kind).toBe("prefs");
+  });
+
+  test("a method without its credentials here stores nothing either (review of #429)", async () => {
+    flow = createSubscriptions({
+      db: sqliteDatabase(sqlite),
+      settings: async () => settings,
+      clock: { now: () => now },
+      secret: SECRET,
+      mailOn: () => false,
+    });
+    expect(await post("g@example.org")).toEqual({ kind: "refused" });
+    expect(row("g@example.org")).toBeNull();
   });
 });
 

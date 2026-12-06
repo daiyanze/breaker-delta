@@ -319,15 +319,6 @@ export async function editionList(
   };
 }
 
-/**
- * Mail is off because the feature does not exist yet: nothing stores whether
- * it is on. #157 (mail delivery) replaces this with what it stores (ADR 0021,
- * section 4).
- */
-const NOT_BUILT: Pick<SiteMeta, "mail"> = {
-  mail: { enabled: false },
-};
-
 /** A visit counter's ID when it is switched on with one (#155), else null. */
 const counting = (on: boolean, id: string): string | null => (on && id !== "" ? id : null);
 
@@ -358,7 +349,10 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     siteCacheSeconds: s.siteCacheSeconds,
     apiRateLimit: s.apiRateLimit,
     summariesEnabled: await ctx.summaryWriter(),
-    mail: NOT_BUILT.mail,
+    // On once the editor chooses a delivery method and a sender (#157). The
+    // site cannot see the method's credentials; without them the pipeline
+    // sends nothing and stores no new address while the method is off.
+    mail: { enabled: s.mailDelivery !== "off" && s.mailFromAddress !== "" },
     analytics: {
       googleAnalytics: counting(s.googleAnalyticsEnabled, s.googleAnalyticsId),
       umami: counting(s.umamiEnabled, s.umamiWebsiteId),

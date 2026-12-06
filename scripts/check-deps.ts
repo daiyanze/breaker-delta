@@ -66,6 +66,14 @@ export const RULES: Rule[] = [
     allow: [/^@bd\/contracts$/, /^bun:test$/],
     why: "judge talks HTTP only; no database, no tools",
   },
+  // ADR 0024: the read query layer (#57), shared by the site and the
+  // pipeline's emails. The only code outside `packages/db` that names a
+  // content table; it never writes (invariant 7).
+  {
+    dir: "packages/queries/src",
+    allow: [/^@bd\/(contracts|core|db)$/, PORTS, DRIZZLE, /^bun:test$/],
+    why: "the query layer reads the content database through the port: no pages, no runtime APIs (ADR 0018, 0024)",
+  },
   {
     dir: "packages/fixtures/src",
     allow: [/^@bd\/contracts$/, /^bun:test$/],
@@ -176,9 +184,14 @@ export const RULES: Rule[] = [
   // ADR 0018: app cores run on any runtime, so no `cloudflare:*` and no Bun APIs.
   {
     dir: "apps/pipeline/src/core",
-    allow: [/^@bd\/(contracts|core|db|judge|mail)$/, PORTS, DRIZZLE, /^bun:test$/],
+    // `@bd/queries`: the read query layer, for the emails' content (ADR 0024).
+    allow: [/^@bd\/(contracts|core|db|judge|mail|queries)$/, PORTS, DRIZZLE, /^bun:test$/],
     // #81: the subscription flow alone names the private tables (#18).
-    allowUnder: [{ dir: "apps/pipeline/src/core/subscribe", allow: [/^@bd\/private-db$/] }],
+    // #157: so does the send queue.
+    allowUnder: [
+      { dir: "apps/pipeline/src/core/subscribe", allow: [/^@bd\/private-db$/] },
+      { dir: "apps/pipeline/src/core/mail", allow: [/^@bd\/private-db$/] },
+    ],
     reach: ["apps/pipeline/src/sources"],
     why: "the pipeline core depends on ports only (ADR 0018)",
   },
@@ -217,9 +230,9 @@ export const RULES: Rule[] = [
   },
   {
     dir: "apps/web/src/select.ts",
-    allow: [/^@bd\/(contracts|fixtures)$/, PORTS],
-    // The database query layer it picks (ADR 0021, section 7).
-    reach: ["apps/web/src/core", "apps/web/src/queries"],
+    // The database query layer it picks (ADR 0021, section 7; ADR 0024).
+    allow: [/^@bd\/(contracts|fixtures|queries)$/, PORTS],
+    reach: ["apps/web/src/core"],
     why: "the query-layer choice is shared by both adapters: no runtime APIs (ADR 0018)",
   },
   {
@@ -254,13 +267,6 @@ export const RULES: Rule[] = [
     allow: [/^@bd\/contracts$/, UI_SITE, PREACT, PORTS, /^bun:test$/],
     why: "the site core reads through the read contracts only (ADR 0018)",
   },
-  // #57: the only folder of the site that names a table. Pages read through
-  // the read contracts, so `src/core` has no `reach` to it.
-  {
-    dir: "apps/web/src/queries",
-    allow: [/^@bd\/(contracts|core|db)$/, PORTS, DRIZZLE, /^bun:test$/],
-    why: "the query layer reads the content database through the port: no pages, no runtime APIs (ADR 0018)",
-  },
   {
     dir: "apps/web/src/cloudflare",
     // No UI_CLIENT (the Worker serves the built files as static assets), no
@@ -273,10 +279,11 @@ export const RULES: Rule[] = [
   {
     dir: "apps/web/src",
     // UI_CLIENT, UI_CATALOG and DB_BUN for `src/local`, DB_D1 for
-    // `src/cloudflare`, PREACT for `src/core` and `@bd/core` and DRIZZLE for
-    // `src/queries`, which this rule covers too; each has its own rule above.
+    // `src/cloudflare`, PREACT for `src/core`, `@bd/queries` for
+    // `src/select.ts` (ADR 0024), which this rule covers too; each has its
+    // own rule above. `@bd/core`, `@bd/db` and DRIZZLE are for the tests.
     allow: [
-      /^@bd\/(contracts|core|db|fixtures)$/,
+      /^@bd\/(contracts|core|db|fixtures|queries)$/,
       DB_BUN,
       DB_D1,
       DRIZZLE,
