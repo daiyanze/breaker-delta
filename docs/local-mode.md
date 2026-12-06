@@ -336,4 +336,6 @@ BD_DATA_DIR=/tmp/restored BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local
 - On Cloudflare the content database is D1. Export it with
   `wrangler d1 export bd-content --remote --output content.sql`, load it
   into a SQLite file (`sqlite3 <dir>/content.db < content.sql`), then run
-  `bun run export --data-dir <dir>`. No scheduled export runs yet.
+  `bun run export --data-dir <dir>`. `.github/workflows/export.yml` does
+  this once a day once it is set up (`docs/deploy-cloudflare.md`, "Public
+  data export").
