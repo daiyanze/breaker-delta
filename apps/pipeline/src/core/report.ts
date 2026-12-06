@@ -16,8 +16,10 @@
  * `sources` and `reviews` (M4-13, #86) are what the weekly self-check
  * workflow reports as source health and review statistics.
  */
+import type { Settings } from "@bd/contracts";
 import { type Db, predictions, runSteps, runs, scanResults, verdicts } from "@bd/db";
 import { asc, type SQLWrapper, sql } from "drizzle-orm";
+import { type Alert, alerts } from "./alerts.ts";
 import { type DailyUsage, usageByDay } from "./usage.ts";
 
 const DAY_MS = 86_400_000;
@@ -68,6 +70,8 @@ export interface RunReport {
     overdue: number;
     verdicts: { outcome: string; status: string; count: number }[];
   };
+  /** The conditions the owner must hear about now (`alerts.ts`, #84). */
+  alerts: Alert[];
 }
 
 /** `YYYYMMDD` of the UTC day `ms` falls in. */
@@ -75,7 +79,15 @@ function utcDay(ms: number): string {
   return new Date(ms).toISOString().slice(0, 10).replaceAll("-", "");
 }
 
-export async function runReport(db: Db, nowMs: number, days: number): Promise<RunReport> {
+export async function runReport(
+  db: Db,
+  nowMs: number,
+  settings: Pick<
+    Settings,
+    "reportWindowDays" | "runIntervalMinutes" | "alertMissedRuns" | "alertVerdictWaitDays"
+  >,
+): Promise<RunReport> {
+  const days = settings.reportWindowDays;
   const fromDay = utcDay(nowMs - (days - 1) * DAY_MS);
   const toDay = utcDay(nowMs);
 
@@ -211,5 +223,6 @@ export async function runReport(db: Db, nowMs: number, days: number): Promise<Ru
         count: Number(v.count),
       })),
     },
+    alerts: await alerts(db, nowMs, settings),
   };
 }
