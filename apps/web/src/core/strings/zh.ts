@@ -29,6 +29,8 @@ export const zh: Table = {
   "notFound.home": "去头版",
   "notFound.search": "搜索 {name}",
   "notFound.lifebuoy": "漂在海上的红白救生圈",
+  "noWriter.name": "不写摘要",
+  "noWriter.text": "本站不写摘要。每个浪显示的是各来源自己的标题。",
   "quiet.name": "海面平静",
   "quiet.one": "现在只有 1 个浪。一天里新成 {min} 个以上的浪，才会显示潮汐表。",
   "quiet.other": "现在有 {count} 个浪。一天里新成 {min} 个以上的浪，才会显示潮汐表。",

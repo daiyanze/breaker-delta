@@ -36,6 +36,8 @@ export const ja: Table = {
   "notFound.home": "一面へ",
   "notFound.search": "{name} を検索",
   "notFound.lifebuoy": "海に浮かぶ赤と白の浮き輪",
+  "noWriter.name": "要約なし",
+  "noWriter.text": "このサイトは要約を書きません。それぞれの波には情報源自身の見出しが載ります。",
   "quiet.name": "静かな海",
   "quiet.one": "いま波は 1 つだけです。潮汐表は、一日に {min} 以上の波ができると載ります。",
   "quiet.other": "いま波は {count} です。潮汐表は、一日に {min} 以上の波ができると載ります。",

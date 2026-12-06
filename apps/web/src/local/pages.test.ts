@@ -62,9 +62,11 @@ describe("every page uses the band", () => {
     expect(busy).toContain('<h2 id="band-classifieds" class="Band-name">Classifieds</h2>');
     expect(busy).toContain("edition. Sea state");
     expect(busy).toContain("16 waves up");
-    // Before the first scan the page's content is the empty state (#137).
+    // Before the first scan the page's content is the empty state (#137),
+    // and, as the fresh set writes no summaries, the one band that says so (#90).
     expect(fresh).toContain('<h2 class="EmptyState-title">No waves yet.</h2>');
-    expect(fresh).not.toContain('class="Band"');
+    expect(fresh.match(/class="Band"/g)).toHaveLength(1);
+    expect(fresh).toContain('aria-labelledby="band-no-writer"');
   });
 
   test("the front page holds the theme switch island; the placeholder holds no island, issues 272 and 105", async () => {

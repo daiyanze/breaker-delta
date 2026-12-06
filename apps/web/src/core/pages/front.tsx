@@ -330,6 +330,21 @@ function quietBand(edition: Edition, meta: SiteMeta, t: Translate): VNode | null
 }
 
 /**
+ * "No summaries" (#90): when this site writes no summaries (no model
+ * outside settings, and the last summarize step had no model, or before
+ * any, no summarize chain), the front page says so, so a reader does not
+ * wait for summaries that will not come. Null when summaries are written.
+ */
+function noWriterBand(meta: SiteMeta, t: Translate): VNode | null {
+  if (meta.summariesEnabled) return null;
+  return (
+    <Band id="no-writer" name={t("noWriter.name")}>
+      <p>{t("noWriter.text")}</p>
+    </Band>
+  );
+}
+
+/**
  * A section built from its own read; when that read fails, the section is
  * replaced in its place by what is missing and what to do (#138), and the
  * rest of the page renders.
@@ -412,7 +427,11 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
       : tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang));
   const bands =
     edition === null ? (
-      noEdition(meta, ctx.lang, t)
+      <>
+        {noEdition(meta, ctx.lang, t)}
+        {/* Before the first scan, as board 17's "A model to write summaries"; not on a stopped site. */}
+        {meta.lastRunAt === null ? noWriterBand(meta, t) : null}
+      </>
     ) : (
       <>
         {edition.ranking.length === 0 ? (
@@ -433,6 +452,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             {headlines(tiers(edition))}
           </Band>
         )}
+        {noWriterBand(meta, t)}
         {tide ?? quietBand(edition, meta, t)}
         <FadingNotices {...fadingNotices(edition.ebb, meta, ctx.lang, t)} />
         {verdicts}
