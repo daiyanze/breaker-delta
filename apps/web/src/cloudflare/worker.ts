@@ -1,7 +1,14 @@
 /** Cloudflare adapter for bd-web (ADR 0018). */
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { d1Database } from "@bd/db/d1";
-import type { DeskActions, PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
+import type {
+  DeskActions,
+  PurgeRequest,
+  PurgeResult,
+  ShareCards,
+  SiteCache,
+  Subscriptions,
+} from "@bd/ports";
 import { createPageCache } from "../core/cache.ts";
 import { purgeCaches } from "../core/purge.ts";
 import { handle, type SiteVars } from "../select.ts";
@@ -25,6 +32,12 @@ export interface Env extends SiteVars {
    * bind it; there password sign-in is refused.
    */
   DESK?: DeskActions;
+  /**
+   * The mailing list (#81, #82): RPC over the service binding to
+   * bd-pipeline's `SubscriptionsEntrypoint`. Previews do not bind it; the
+   * subscribe form is then refused.
+   */
+  SUBSCRIPTIONS?: Subscriptions;
 }
 
 /**
@@ -50,6 +63,16 @@ export default {
     const data =
       db === undefined ? undefined : { db: () => d1Database(db), clock: { now: Date.now } };
     // No client address: "this machine only" lets nobody in on Cloudflare.
-    return handle(request, env, data, { cards: env.CARDS ?? null, desk: env.DESK ?? null }, cache);
+    return handle(
+      request,
+      env,
+      data,
+      {
+        cards: env.CARDS ?? null,
+        desk: env.DESK ?? null,
+        subscriptions: env.SUBSCRIPTIONS ?? null,
+      },
+      cache,
+    );
   },
 } satisfies ExportedHandler<Env>;

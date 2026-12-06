@@ -356,6 +356,22 @@ describe("the confirmation email (issue 81)", () => {
     expect(mailed).toEqual(["e@example.org", "e@example.org"]);
   });
 
+  test("the send is handed to background, so a Worker can keep it alive (#82)", async () => {
+    const handed: Promise<void>[] = [];
+    flow = createSubscriptions({
+      db: sqliteDatabase(sqlite),
+      settings: async () => settings,
+      clock: { now: () => now },
+      secret: SECRET,
+      sendConfirm: async () => {},
+      background: (work) => handed.push(work),
+    });
+    await post("f@example.org");
+    await confirmed("g@example.org");
+    expect(handed).toHaveLength(2);
+    await Promise.all(handed);
+  });
+
   test("send a new link mails again; a failed send still answers sent", async () => {
     withSpy(async () => {
       throw new Error("smtp down");

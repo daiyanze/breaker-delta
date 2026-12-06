@@ -18,8 +18,21 @@
       // Created in #10. Local mode does not use it.
       "database_id": "808d9065-90f1-4f41-8552-856b0235110f",
       "migrations_dir": "../../packages/db/migrations"
+    },
+    // The private database (ADR 0012, #82): subscribers, sends, deliveries,
+    // alert mails. Only this Worker binds it; bd-web reaches the mailing
+    // list through SubscriptionsEntrypoint. Its migrations are applied with
+    // `wrangler d1 migrations apply bd-private --remote`.
+    {
+      "binding": "PRIVATE_DB",
+      "database_name": "bd-private",
+      "database_id": "db065d82-ae28-4c3b-b2fc-9fe1c55364f0",
+      "migrations_dir": "../../packages/private-db/migrations"
     }
   ],
+
+  // Where the emails' links go (#82). Change it with the site's domain.
+  "vars": { "SITE_ORIGIN": "https://bd-web.ginoalex8964.workers.dev" },
   "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "bd-blobs" }],
 
   // The share cards' fonts and icon (#129, src/cloudflare/cards.ts). `.wasm`
@@ -66,5 +79,10 @@
     "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "bd-blobs-preview" }]
   }
 
-  // Secrets (wrangler secret put / .dev.vars): PROBE_TOKEN, REPORT_TOKEN (/__report, #53)
+  // Secrets (wrangler secret put / .dev.vars): PROBE_TOKEN, REPORT_TOKEN (/__report, #53),
+  // SUBSCRIBE_SECRET (signs confirm links and subscriber tokens, #81) and
+  // ALERT_EMAIL (the owner's address for alerts, #84).
+  // The send_email binding (EMAIL) is added by the owner once the sending
+  // domain is verified: docs/deploy-cloudflare.md, "Email". Previews bind no
+  // private database, so mail is off there.
 }

@@ -102,6 +102,12 @@ export interface SubscriptionsDeps {
     lang: Language;
     tokenKey: string;
   }) => Promise<void>;
+  /**
+   * Keeps work that outlives the answer alive: the confirm mail's send. A
+   * Worker passes `ctx.waitUntil`; absent, the promise just runs (a
+   * long-lived process like local mode keeps it alive).
+   */
+  background?: (work: Promise<void>) => void;
 }
 
 /** What the digest sends to: one edition's addresses (#83). */
@@ -218,7 +224,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
   const confirmMail = (row: Row): void => {
     const send = deps.sendConfirm;
     if (!send) return;
-    void (async () => {
+    const work = (async () => {
       try {
         await send({
           id: row.id,
@@ -231,6 +237,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
         console.warn("confirm mail: not sent; the reader can ask for a new link");
       }
     })();
+    if (deps.background) deps.background(work);
   };
 
   const view = async (row: Row): Promise<SubscriberView> => {

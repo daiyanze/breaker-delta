@@ -9,6 +9,7 @@ import { drizzleOver } from "@bd/db";
 import { d1Database } from "@bd/db/d1";
 import type { Rendered } from "@bd/mail";
 import type {
+  ConfirmResult,
   DeskActions,
   DeskEditor,
   DeskScan,
@@ -32,6 +33,11 @@ import type {
   SiteCache,
   SourceGroupChange,
   SourceGroupResult,
+  SubscribeRequest,
+  SubscribeResult,
+  SubscriptionChoice,
+  SubscriptionResult,
+  Subscriptions,
   SummaryFix,
   SummaryFixResult,
   TopicEditResult,
@@ -42,6 +48,10 @@ import type {
 import { createShareCards } from "../cards/index.ts";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { createDeskActions } from "../core/desk.ts";
+import type { EmailSendingBinding } from "../core/mail/cloudflare.ts";
+import { sendConfirmMail } from "../core/mail/confirm.ts";
+import type { MailDeps } from "../core/mail/step.ts";
+import { transportFor } from "../core/mail/transport.ts";
 import {
   type ConfirmInput,
   confirmEmail,
@@ -52,6 +62,7 @@ import {
 } from "../core/mail.ts";
 import { stringVars } from "../core/model.ts";
 import { peekSettings } from "../core/settings.ts";
+import { createSubscriptions } from "../core/subscribe/subscriptions.ts";
 import { engine } from "./cards.ts";
 import { r2Blobs } from "./r2.ts";
 
@@ -72,9 +83,49 @@ export interface Env {
   REPORT_TOKEN?: string;
   /** The model driver (`src/core/model.ts`). Unset = the provider chains from settings. */
   MODEL_DRIVER?: string;
+  /**
+   * The private database `bd-private` (ADR 0012, #82): the mailing list,
+   * sends and deliveries. Previews do not bind it; mail is then off.
+   */
+  PRIVATE_DB?: D1Database;
+  /**
+   * Cloudflare Email Sending's `send_email` binding (#82). The owner adds it
+   * once the sending domain is verified (docs/deploy-cloudflare.md, "Email");
+   * unbound, the `cloudflare` delivery method counts as off.
+   */
+  EMAIL?: EmailSendingBinding;
+  /** Signs confirm links and subscriber tokens (#81). Unset = mail is off. */
+  SUBSCRIBE_SECRET?: string;
+  /** The site's origin, where the emails' links go (wrangler.jsonc `vars`). */
+  SITE_ORIGIN?: string;
+}
+
+const secretsOf = (env: Env) => stringVars(env as unknown as Record<string, unknown>);
+const originOf = (env: Env) => (env.SITE_ORIGIN ?? "").replace(/\/+$/, "");
+const transportOf = (env: Env) => (settings: Parameters<typeof transportFor>[0]) =>
+  transportFor(settings, {
+    secret: secretsOf(env),
+    ...(env.EMAIL ? { emailBinding: env.EMAIL } : {}),
+  });
+
+/**
+ * The mail ports (#157, #82), as local mode builds them: present only with
+ * the private database bound and the links' secret set.
+ */
+function mailDeps(env: Env): MailDeps | undefined {
+  if (!env.PRIVATE_DB || !env.SUBSCRIBE_SECRET) return undefined;
+  return {
+    privateDb: d1Database(env.PRIVATE_DB),
+    contentDb: d1Database(env.DB),
+    transport: transportOf(env),
+    secret: env.SUBSCRIBE_SECRET,
+    origin: originOf(env),
+    writerOutsideSettings: (env.MODEL_DRIVER ?? "") !== "",
+  };
 }
 
 function pipeline(env: Env): Pipeline {
+  const mail = mailDeps(env);
   return createPipeline(
     {
       db: d1Database(env.DB),
@@ -82,7 +133,8 @@ function pipeline(env: Env): Pipeline {
       blobs: r2Blobs(env.BLOBS),
       ...(env.SITE ? { site: env.SITE } : {}),
       // A provider key is the Worker secret its `apiKeyRef` names (#42).
-      secret: stringVars(env as unknown as Record<string, unknown>),
+      secret: secretsOf(env),
+      ...(mail ? { mail } : {}),
     },
     pipelineConfig(env),
   );
@@ -188,6 +240,77 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
     return this.actions().startScan(editor);
   }
 }
+
+/**
+ * The `Subscriptions` port for bd-web (#81, #82): the subscribe form, the
+ * confirm link and the subscriber's links, over a service binding (ADR
+ * 0010), so bd-web never binds the private database. The confirm mail is
+ * sent in the background, kept alive with `ctx.waitUntil`.
+ */
+export class SubscriptionsEntrypoint extends WorkerEntrypoint<Env> implements Subscriptions {
+  private flow(): Subscriptions {
+    const env = this.env;
+    const content = drizzleOver(d1Database(env.DB));
+    const now = () => Date.now();
+    const secret = env.SUBSCRIBE_SECRET;
+    if (!env.PRIVATE_DB || !secret) return CLOSED;
+    const transport = transportOf(env);
+    return createSubscriptions({
+      db: d1Database(env.PRIVATE_DB),
+      settings: () => peekSettings(content),
+      clock: { now },
+      secret,
+      mailOn: (s) => s.mailFromAddress !== "" && transport(s) !== null,
+      sendConfirm: async (reader) => {
+        await sendConfirmMail(reader, await peekSettings(content), now(), {
+          transport,
+          secret,
+          origin: originOf(env),
+        });
+      },
+      background: (work) => this.ctx.waitUntil(work),
+    });
+  }
+  subscribe(request: SubscribeRequest): Promise<SubscribeResult> {
+    return this.flow().subscribe(request);
+  }
+  confirm(token: string): Promise<ConfirmResult> {
+    return this.flow().confirm(token);
+  }
+  confirmAgain(token: string): Promise<{ kind: "sent"; address: string } | { kind: "invalid" }> {
+    return this.flow().confirmAgain(token);
+  }
+  weekly(token: string, from: "link" | "button"): Promise<SubscriptionResult> {
+    return this.flow().weekly(token, from);
+  }
+  daily(token: string, from: "link" | "button"): Promise<SubscriptionResult> {
+    return this.flow().daily(token, from);
+  }
+  save(token: string, choice: SubscriptionChoice): Promise<SubscriptionResult> {
+    return this.flow().save(token, choice);
+  }
+  undo(token: string): Promise<SubscriptionResult> {
+    return this.flow().undo(token);
+  }
+  unsubscribe(token: string): Promise<SubscriptionResult> {
+    return this.flow().unsubscribe(token);
+  }
+}
+
+/**
+ * Without the private database or the links' secret there is no mailing
+ * list: the form is refused and no token is accepted.
+ */
+const CLOSED: Subscriptions = {
+  subscribe: async () => ({ kind: "refused" }),
+  confirm: async () => ({ kind: "invalid" }),
+  confirmAgain: async () => ({ kind: "invalid" }),
+  weekly: async () => ({ kind: "invalid" }),
+  daily: async () => ({ kind: "invalid" }),
+  save: async () => ({ kind: "invalid" }),
+  undo: async () => ({ kind: "invalid" }),
+  unsubscribe: async () => ({ kind: "invalid" }),
+};
 
 /**
  * The emails, rendered (#273): a named entrypoint like the cards', so only a
