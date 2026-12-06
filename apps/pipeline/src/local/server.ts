@@ -12,6 +12,7 @@ import type { DeskActions, DeskMail, SiteCache, Subscriptions } from "@bd/ports"
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { createDeskActions } from "../core/desk.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
+import { sendConfirmMail } from "../core/mail/confirm.ts";
 import { createDeskMail } from "../core/mail/desk.ts";
 import type { MailDeps } from "../core/mail/step.ts";
 import { transportFor } from "../core/mail/transport.ts";
@@ -134,6 +135,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   const secret = options.secret ?? keys.read;
   // Made on first start and kept in keys.env, never in settings (ADR 0012).
   const subscribeSecret = ensureKey(options.dataDir, SUBSCRIBE_SECRET, newSubscribeSecret);
+  const siteOrigin = (options.siteOrigin ?? "http://localhost:8788").replace(/\/+$/, "");
   const subscriptions = createSubscriptions({
     db: sqliteDatabase(privateSqlite),
     settings: () => peekSettings(content),
@@ -141,6 +143,13 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
     secret: subscribeSecret,
     mailOn: (s) =>
       s.mailFromAddress !== "" && transportFor(s, { secret, connect: nodeTcpConnect }) !== null,
+    sendConfirm: async (reader) => {
+      await sendConfirmMail(reader, await peekSettings(content), clock.now(), {
+        transport: (settings) => transportFor(settings, { secret, connect: nodeTcpConnect }),
+        secret: subscribeSecret,
+        origin: siteOrigin,
+      });
+    },
   });
   const mail: MailDeps = {
     privateDb: sqliteDatabase(privateSqlite),
