@@ -13,7 +13,7 @@
  * cookie is `SameSite=Strict` and bound to the real host.
  */
 import type { Language } from "@bd/contracts";
-import type { DeskActions, DeskEditor } from "@bd/ports";
+import type { DeskActions, DeskEditor, DeskMail } from "@bd/ports";
 import { renderDocument } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import {
@@ -43,6 +43,7 @@ import {
 import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
 import { deskLanguage, deskLanguageOf, languageCookie } from "./language.ts";
+import { MAIL_HANDLERS, MAIL_READS } from "./mail.ts";
 import { issueSession, sessionCookie } from "./session.ts";
 import { SETUP_HANDLERS, type SetupRequest, showSetup } from "./setup.ts";
 import { showDesk, TAB_HANDLERS, type TabRequest } from "./tabs.ts";
@@ -51,6 +52,8 @@ export interface DeskOptions {
   vars: DeskVars;
   /** The pipeline's desk actions; null where there is no pipeline to ask (previews). */
   actions: DeskActions | null;
+  /** The Mail tab's actions (#156), over the same binding; null or absent where there are none. */
+  mail?: DeskMail | null;
   /** Outbound HTTP, for Cloudflare Access's signing keys. Default: the global `fetch`. */
   fetch?: typeof fetch;
   now?: () => number;
@@ -341,6 +344,7 @@ export async function serveDesk(
           lang,
           editor,
           actions,
+          mail: options.mail ?? null,
           now,
           draw: (view, status) => page(deskPage(lang, { ...shell, ...view }), status),
           seeOther: (location) => seeOther(location),
@@ -368,7 +372,19 @@ export async function serveDesk(
     if (setup === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
     return setupHandler(setup, await request.formData().catch(() => new FormData()));
   }
-  const handler = TAB_HANDLERS[url.pathname];
+  // The Mail tab's two pages of email HTML (#156): reads, GET only.
+  const read = MAIL_READS[url.pathname];
+  if (read !== undefined) {
+    if (!reading) {
+      return new Response("method not allowed", {
+        status: 405,
+        headers: { allow: "GET", ...PRIVATE },
+      });
+    }
+    if (tabs === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
+    return read(tabs, url);
+  }
+  const handler = TAB_HANDLERS[url.pathname] ?? MAIL_HANDLERS[url.pathname];
   if (handler !== undefined) {
     if (request.method !== "POST") {
       return new Response("method not allowed", {

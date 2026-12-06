@@ -89,7 +89,7 @@ const methods = (html: string) =>
   );
 
 describe("the desk shell (#139)", () => {
-  test("the top bar, the five tabs with Settings open, and who can open the desk", async () => {
+  test("the top bar, the six tabs with Settings open, and who can open the desk", async () => {
     const res = await site()("/admin");
     expect(res.status).toBe(200);
     const html = await res.text();
@@ -102,6 +102,7 @@ describe("the desk shell (#139)", () => {
       "Topics",
       "Corrections",
       "Scans",
+      "Mail",
     ]);
     expect(html).toContain(
       '<label class="DeskSetting-name" for="desk-sign-in">Who can open the desk</label>',
@@ -132,11 +133,12 @@ describe("the desk shell (#139)", () => {
       "Topics (selected)",
       "Corrections",
       "Scans",
+      "Mail",
     ]);
     expect(html).toContain(
       '<section class="DeskTabs-panel" role="tabpanel" id="DeskTabs-panel-settings" aria-labelledby="DeskTabs-tab-settings" hidden>',
     );
-    const unknown = await (await site()("/admin?tab=mail")).text();
+    const unknown = await (await site()("/admin?tab=nowhere")).text();
     expect(tabs(unknown)[0]).toBe("Settings (selected)");
   });
 
