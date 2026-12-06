@@ -18,3 +18,8 @@ apps/web/public/client/
 
 # The screenshot check (#258): its output
 .ui-screens/
+
+# Local secrets: Bun loads .env files on its own (security review, #97)
+.env
+.env.*
+!.env.example

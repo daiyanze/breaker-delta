@@ -11,6 +11,7 @@ import { readOnlyContent } from "@bd/db/bun";
 import type { DeskActions, PurgeRequest, PurgeResult, ShareCards, SiteCache } from "@bd/ports";
 import { createPageCache } from "../core/cache.ts";
 import { purgeCaches } from "../core/purge.ts";
+import { withBaseline } from "../core/site.ts";
 import { handle, type SiteVars } from "../select.ts";
 import { serveCatalog } from "./catalog.tsx";
 import { clientServer } from "./client.ts";
@@ -55,12 +56,11 @@ export function startSite(options: LocalSiteOptions): LocalSite {
   const server = Bun.serve({
     port: options.port,
     hostname: options.hostname ?? "127.0.0.1",
-    fetch: (request, server) =>
-      client.serve(request) ??
-      serveFont(request) ??
-      serveIcon(request) ??
-      serveCatalog(request) ??
-      handle(
+    fetch: async (request, server) => {
+      const file =
+        client.serve(request) ?? serveFont(request) ?? serveIcon(request) ?? serveCatalog(request);
+      if (file !== null) return withBaseline(await file);
+      return handle(
         request,
         options.vars,
         data,
@@ -68,7 +68,8 @@ export function startSite(options: LocalSiteOptions): LocalSite {
         cache,
         // The socket's address, for the desk's "this machine only" (#74).
         { address: server.requestIP(request)?.address ?? null },
-      ),
+      );
+    },
   });
   return {
     url: `http://${server.hostname}:${server.port}`,
