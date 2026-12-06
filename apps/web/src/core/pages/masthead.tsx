@@ -32,7 +32,7 @@ export interface MastheadOptions {
   current: Section | null;
   /** The wordmark: the site's name. */
   name: string;
-  /** The wordmark is the page's heading: the front page's. */
+  /** The wordmark is the page's heading: the front page's. It also gets the line saying what the site is (#66). */
   heading?: boolean;
   /**
    * The language menu and the theme switch, for a page without the date
@@ -62,6 +62,7 @@ export function pageMasthead(o: MastheadOptions): VNode {
           current: s.section === o.current,
         }))}
         heading={o.heading === true}
+        {...(o.heading === true ? { tagline: t("masthead.tagline") } : {})}
         tools={o.tools}
       />
     </header>
