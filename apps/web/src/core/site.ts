@@ -268,7 +268,8 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
             varies && isArrival(request)
               ? preferredLanguage(request.headers.get("accept-language"), meta)
               : at.lang;
-          const wait = over.headers.get("retry-after") ?? "60";
+          // `overLimit` always sets Retry-After.
+          const wait = over.headers.get("retry-after") ?? "";
           return respond(tooManySearchesPage({ ...failed, lang }, wait));
         }
       }

@@ -13,7 +13,7 @@
  *
  * - Too many searches (#419): a reader past `/search`'s rate limit (#410).
  *   Status 429 with `Retry-After`, in the reader's language: the masthead,
- *   one paragraph saying how long to wait, and a link back to search
+ *   one paragraph saying how long to wait, and a retry of the same search
  *   (`EmptyState`). Never cached.
  *
  * A section whose own read fails while the page's does not is replaced in
@@ -150,8 +150,8 @@ export function tooManySearchesPage(ctx: FailedContext, retryAfter: string): Rou
   const content = (
     <EmptyState
       title={t("busy.title")}
-      text={t("busy.text", { seconds: retryAfter })}
-      action={{ href: path(ctx, SEARCH_PATH), label: t("failed.retry") }}
+      text={retryAfter === "1" ? t("busy.text.one") : t("busy.text.other", { seconds: retryAfter })}
+      action={{ href: retryHref(ctx.url), label: t("failed.retry") }}
     />
   );
   return {

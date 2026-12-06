@@ -26,7 +26,9 @@ export const en = {
   "failed.retry": "Try again",
   "busy.page": "Too many searches",
   "busy.title": "Too many searches at once.",
-  "busy.text":
+  "busy.text.one":
+    "Search is limited per reader to keep the site fast for everyone. Wait 1 second, then search again.",
+  "busy.text.other":
     "Search is limited per reader to keep the site fast for everyone. Wait {seconds} seconds, then search again.",
   "failed.newsstand.title": "The earlier editions did not load.",
   "failed.newsstand.text":

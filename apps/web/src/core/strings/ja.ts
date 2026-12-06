@@ -21,7 +21,9 @@ export const ja: Table = {
   "failed.retry": "もう一度",
   "busy.page": "検索が多すぎます",
   "busy.title": "短い間に検索が多すぎました。",
-  "busy.text":
+  "busy.text.one":
+    "サイトを誰にとっても速く保つため、検索の回数には上限があります。1秒待ってから、もう一度検索してください。",
+  "busy.text.other":
     "サイトを誰にとっても速く保つため、検索の回数には上限があります。{seconds}秒待ってから、もう一度検索してください。",
   "failed.newsstand.title": "過去の版を読み込めませんでした。",
   "failed.newsstand.text":
