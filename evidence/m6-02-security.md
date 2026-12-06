@@ -1,7 +1,7 @@
 # Evidence: m6-02-security
 
-**pass** · 1 of 1 checks pass · head 1f120f10 · plan dcc58e4 · lock 454e780cc3b0
-2026-12-06T07:43:45.901Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 1 of 1 checks pass · head 57f7c3dd · plan dcc58e4 · lock 454e780cc3b0
+2026-12-06T08:07:26.421Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
@@ -44,5 +44,5 @@ FAIL: no review note: no Markdown file at the root or under docs/ has a first he
 ```
 Now (0):
 ```
-PASS: docs/security-review.md reviews secrets, permissions, rate limits, admin protection and workflows, names all 12 workflows and 12 secrets, and each of its 12 findings cites the PR or issue that closes it
+PASS: docs/security-review.md reviews secrets, permissions, rate limits, admin protection and workflows, names all 12 workflows and 10 secrets, and each of its 12 findings cites the PR or issue that closes it
 ```
