@@ -21,8 +21,14 @@ front="$(v get /)"
 if ! grep -q "No. 323. Sea state: choppy." <<<"$front"; then fail "front page has no date strip line"; fi
 
 v tick
-runs="$(v sql "SELECT status FROM runs")"
-if ! grep -q '"status": "done"' <<<"$runs"; then fail "no finished run in the database"; fi
+# The instance's own timer may have started this slot first: the tick then
+# answers "slot is running" at once, before that run ends. Wait for it.
+for _ in $(seq 1 30); do
+  runs="$(v sql "SELECT status FROM runs")"
+  if grep -q '"status": "done"' <<<"$runs"; then break; fi
+  sleep 1
+done
+if ! grep -q '"status": "done"' <<<"$runs"; then fail "no finished run in the database after 30 s"; fi
 
 state=".verify/current.json"
 run_dir="$(bun -e "console.log(JSON.parse(await Bun.file('$state').text()).runDir)")"
