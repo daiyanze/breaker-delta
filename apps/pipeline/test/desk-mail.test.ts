@@ -349,6 +349,29 @@ describe("hold, send and delete (#156)", () => {
     expect(sent.map((m) => m.to)).toEqual(["one@example.org"]);
   });
 
+  test("a field a reader's version leaves empty takes the English words (#156 review)", async () => {
+    priv
+      .query(
+        `INSERT INTO subscribers (id, email, lang, edition, status, added_via, added_at, confirmed_at, token_key)
+         VALUES ('zh1', 'zh@example.org', 'zh', 'morning', 'confirmed', 'form', 0, 0, 'k')`,
+      )
+      .run();
+    const ok = await desk.mailSend(editor, {
+      template: "notice",
+      to: "all",
+      subject: "Down tonight",
+      versions: {
+        en: { headline: "Down", message: "Back by nine." },
+        zh: { headline: "今晚维护", message: "  " },
+      },
+    });
+    expect(ok.kind).toBe("ok");
+    await Promise.all(work);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.text).toContain("今晚维护");
+    expect(sent[0]?.text).toContain("Back by nine.");
+  });
+
   test("delete forgets the address and keeps the deliveries' counts", async () => {
     add("gone@example.org");
     priv

@@ -459,13 +459,21 @@ function buttonOf(fields: Record<string, string>): Link | null {
 /**
  * A hand-written email in the reader's language: their language's version
  * when it has words, else the English one, with that version's labels.
+ * A field the reader's version leaves empty takes the English words, so a
+ * version that lacks a required field never sends it blank (#156 review).
  */
 export async function writtenEmail(input: WrittenInput): Promise<Mail> {
   const { content } = input;
   const template: TemplateName = isTemplate(content.template) ? content.template : "notice";
   const own = content.versions[input.lang];
   const lang: Language = hasWords(own, template) ? input.lang : "en";
-  const fields = (lang === input.lang ? own : content.versions.en) ?? {};
+  const en = content.versions.en ?? {};
+  const fields: Record<string, string> = { ...en };
+  if (lang !== "en") {
+    for (const [name, value] of Object.entries(own ?? {})) {
+      if (value.trim() !== "") fields[name] = value;
+    }
+  }
   const s = MAIL_STRINGS[lang].desk;
   const get = (name: string) => (fields[name] ?? "").trim();
   const subject = (fields.subject ?? "").trim() || content.subject.trim();
