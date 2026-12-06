@@ -220,8 +220,7 @@ export function createPipeline(
       if (request.method !== "GET" || !(await bearerMatches(request, config.reportToken))) {
         return notFound();
       }
-      const { reportWindowDays } = await peekSettings(db);
-      return Response.json(await runReport(db, ports.clock.now(), reportWindowDays));
+      return Response.json(await runReport(db, ports.clock.now(), await peekSettings(db)));
     }
     if (pathname === "/__probe" || pathname === "/__tick") {
       // Compared in constant time, as /__report is (security review, #97).

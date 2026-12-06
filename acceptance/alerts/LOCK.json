@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "sprint": "alerts",
+  "request": "# [M4-11] Alerts\n\n## Summary\nNo run for more than two intervals; workflow failure; verdict waiting more than three days.\n\n## Acceptance criteria\n- [ ] Each of the three conditions, produced deliberately, triggers one alert.\n\n## Depends on\nM4-09\n\n## Definition of done\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `CLAUDE.md` is broken\n\nSize: M (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.",
+  "tests": "bun test",
+  "files": {
+    "1-no-run-two-intervals.sh": "f3deff77f8135a7d0599a1d6aad1f5ac01a6f9fa42ab650d36082ffbc8cb4d38",
+    "2-run-failure.sh": "e14fc7bd1cd8d092b01683dfdee84dbae358fae506910c2a24a7f01ea810a448",
+    "3-verdict-waiting.sh": "295ee327d83c30e02121e4bafd93915622a308304808a8798b82e1315fdf4b63",
+    "COVERAGE.md": "b260d62401ad94f683fba15f24ba6158dc189173404a2ca6c4da3692b5ced7ce",
+    "REQUEST.md": "f7e88a3a8b01ad5de966ced07a93fe1c439b4087d059e2d83759cb7e8e90b1b8"
+  },
+  "checks": [
+    {
+      "file": "1-no-run-two-intervals.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: the run report has no alerts list 1.5 intervals after the last run"
+    },
+    {
+      "file": "2-run-failure.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: the run report has no alerts list after a run whose step succeeded on retry"
+    },
+    {
+      "file": "3-verdict-waiting.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: the run report has no alerts list two days after the proposal"
+    }
+  ],
+  "added": []
+}

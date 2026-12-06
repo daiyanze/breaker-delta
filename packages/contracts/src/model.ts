@@ -186,6 +186,10 @@ export const SettingsSchema = z.object({
   rawRetentionDays: z.number().int().min(1).default(30),
   /** Days the run report (`/__report`, #53) covers: the current UTC day and the ones before it. */
   reportWindowDays: z.number().int().min(1).max(90).default(7),
+  /** Alerts (#84): no run started for more than this many run intervals raises an alert. */
+  alertMissedRuns: z.number().int().min(1).max(48).default(2),
+  /** Alerts (#84): a proposed verdict the desk has not ruled on for more than this many days raises an alert. */
+  alertVerdictWaitDays: z.number().int().min(1).max(30).default(3),
   /** Enrich: evidence pages fetched per selected wave at most. 0: none (#45). */
   enrichPagesPerTopic: z.number().int().min(0).max(10).default(3),
   /** Enrich: evidence pages fetched per run at most, over every selected wave (#45). */

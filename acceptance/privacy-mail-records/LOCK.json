@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "sprint": "privacy-mail-records",
+  "request": "# Request: privacy-mail-records\n\nThe owner, word for word:\n\n> issues 141 148 149 150 156 157，这个几个 UI issue 如果还没完成，请直接开工。你有 开 PR 和 合并 PR 的权限\n\nThis sprint is the part of issue #150 that is not done. Issue #150, \"[UI-47] Text page template, privacy policy and terms\", its open item, from its comment of 2026-12-05, word for word:\n\n> PR #367 merged the template and both pages; this issue stays open for the owner's legal review before launch. Before that review, fix one gap the independent review found (https://github.com/daiyanze/breaker-delta/pull/367#issuecomment-7435470894): the privacy page's \"What we keep\" list leaves out the per-subscriber bounce count and the delivery record for each email sent (`packages/private-db/src/schema.ts` lines 61 and 103).\n\nThe issue's acceptance criterion that applies: \"All three languages exist.\"",
+  "tests": "bun test",
+  "files": {
+    "1-bounce-count.mjs": "744a32be38d28d9e1374484a01d31ea3e6c0e14d7138b26a8dde0ccf3a4c92a2",
+    "2-delivery-record.mjs": "2f4ef00772fd3b771a16643ccf0c7c4fed5f6282ffcdc4feff66889327d47887",
+    "COVERAGE.md": "2fdccf246cc4726258e2efc2fd7c4230cdad6b9e010be5dd0a0ae786b5b02ed6",
+    "REQUEST.md": "70a52579b10128021ce9a699e891cf9159cbb2bd5924420764bc42f6471b1169",
+    "bounces.ts": "6a0b8adcc52c5bf176acda5ddf528564211df8b4974ea87f3c6967d81ad595fb",
+    "deliveries.ts": "b6ee25878f71e5c64e0d3379dc90320a819da004185a9599d0984c3ed4f9db56",
+    "privacy.ts": "6c0b3fd059024e0bddce9dfe383d4273a1aeb34ab9d6161680a84caa2b746274",
+    "run.mjs": "5c33528801670ed9ad52a74ace68062306a473ef5c952652457e5a3f78f02b3d"
+  },
+  "checks": [
+    {
+      "file": "1-bounce-count.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: /privacy: no item of \"What we keep\" (3 items) says that a count of bounced emails is kept"
+    },
+    {
+      "file": "2-delivery-record.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: /privacy: no item of \"What we keep\" (3 items) says that a record of each email sent is kept"
+    }
+  ],
+  "added": []
+}

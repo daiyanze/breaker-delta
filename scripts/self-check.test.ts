@@ -102,6 +102,7 @@ const REPORT: RunReport = {
     overdue: 2,
     verdicts: [{ outcome: "hit", status: "proposed", count: 3 }],
   },
+  alerts: [],
 };
 
 describe("issueBody", () => {

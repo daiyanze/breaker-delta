@@ -6,7 +6,7 @@
  *
  * These tests inject `PROMPTS`: the input as JSON, which the stand-in
  * endpoint reads back. It is not a real prompt; `assign-v1` and
- * `summarize-v1` are tested in `packages/judge/src/`. One test runs assign
+ * `summarize-v2` are tested in `packages/judge/src/`. One test runs assign
  * with the shipped prompts as `pipelineConfig` gives them.
  *
  * The runs use the recorded fixture sources and a stand-in model endpoint
@@ -435,7 +435,7 @@ describe("a run with chains from settings", () => {
   test("with the shipped prompts assign calls its chain at assign-v1", async () => {
     const t = setup();
     // Summarize's chain is empty, so its step is skipped: this test is about
-    // the shipped assign prompt (summarize-v1 is tested in packages/judge).
+    // the shipped assign prompt (summarize-v2 is tested in packages/judge).
     await changeSettings(t.orm, NOW - 1, {
       assignProviders: [provider("assign", "ASSIGN_KEY")],
       summarizeProviders: [],

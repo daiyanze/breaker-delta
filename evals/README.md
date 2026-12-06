@@ -19,7 +19,7 @@ PR. This directory is a protected path.
 | Workflow | `.github/workflows/evals.yml` |
 
 Assign ships `assign-v1` (#43, `packages/judge/src/assign-prompt.ts`) with
-its cases in `evals/cases/assign/`, and summarize ships `summarize-v1` (#44,
+its cases in `evals/cases/assign/`, and summarize ships `summarize-v2` (#44,
 `packages/judge/src/summarize-prompt.ts`) with its cases in
 `evals/cases/summarize/`. `pipelineConfig` hands every prompt in `PROMPTS`
 to the pipeline (`driverPrompts`), so an entry there is all the wiring a

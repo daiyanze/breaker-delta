@@ -7,7 +7,11 @@ attempts, model calls with their tokens per day, task, provider and
 model, source health (per fetch group scanned in the window: scans, good,
 missed, items, last good slot) and review statistics (predictions
 registered, due and due with no verdict; verdicts by outcome and status;
-#86). It holds counts, durations, names, slots and days only: no echo or
+#86), and `alerts` (#84): one entry per condition the owner must hear
+about now: no run for more than `alertMissedRuns` intervals (`no-run`),
+a failed run with no finished run since (`run-failed`), and a proposed
+verdict the desk has not ruled on for more than `alertVerdictWaitDays`
+days (`verdict-waiting`). It holds counts, durations, names, slots and days only: no echo or
 topic text, no URL, no step output or error message, no prediction or
 verdict text, no email address. It never
 writes, not even the settings seed.
@@ -21,7 +25,8 @@ instance's token.
 **Correct looks like:**
 
 - `200` and JSON with `window` (`days`, `fromDay`, `toDay`), `runs`,
-  `days`, `steps`, `models`, `sources` and `reviews`.
+  `days`, `steps`, `models`, `sources`, `reviews` and `alerts`.
+- Right after a run that finished, `alerts` is `[]`.
 - `sources` lists each group in `scan_results` for the window.
 - The weekly self-check (`.github/workflows/self-check.yml`) turns it into
   an issue: `bun scripts/self-check.ts body <saved report> 200 <outdated.txt>`

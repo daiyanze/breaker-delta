@@ -726,7 +726,7 @@ describe("main", () => {
     expect(code).toBe(1);
     expect(lines.join("\n")).toMatch(/assign: prompt `assign-v1`, \d+ cases, but no provider/);
     expect(lines.join("\n")).toMatch(
-      /summarize: prompt `summarize-v1`, \d+ cases, but no provider/,
+      /summarize: prompt `summarize-v2`, \d+ cases, but no provider/,
     );
   });
 });

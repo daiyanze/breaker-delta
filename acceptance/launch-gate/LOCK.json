@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "sprint": "launch-gate",
+  "request": "# [M6-01] Check the launch gate\n\n## Summary\n14 consecutive days on schedule, confirmed verdicts on the track record, local mode on three platforms, drills done, front page, About page and subscription working, export healthy.\n\n## Acceptance criteria\n- [ ] All six conditions are met and recorded.\n\n## Depends on\nM2 to M5\n\n## Definition of done\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `CLAUDE.md` is broken\n\nSize: S (rough estimate). Owner: Owner (needs a human: accounts, secrets, decisions or confirmation).\n\n## Updated 2026-11-21\nThere is no separate landing page in the UI design (#66).\n\n## Updated 2026-12-06\nRelabelled `owner:agent-ok`: the agent checks each condition with counts only (ADR 0019 readable columns) and records the result. Conditions changed by the owner's deferrals (2026-12-05 and 2026-12-06): subscription (#81), drills (#88) and export (#85) are after M6 and are no longer gate conditions. The gate is: 14 consecutive days on schedule, confirmed verdicts on the track record, local mode on three platforms (#92), front page and About page approved (#66).\n\n## Updated 2026-12-06 (later)\nOwner's decision: \"14 consecutive days on schedule\" and \"confirmed verdicts on the track record\" are verified before launch by the simulated 14-day run (M6-01a); the real observation is M7-01, after M6.",
+  "tests": null,
+  "files": {
+    "1-fourteen-days-on-schedule.mjs": "89e4fe246e78e119218afaa84e56380f9e970860554ceb7530e34b3ab059cf72",
+    "2-confirmed-verdicts-on-track-record.mjs": "3c666a6ae9fb94a0257b77a828897cae48a587dc6a893c8ddbb3f8aad2bc886e",
+    "3-local-mode-three-platforms.mjs": "333847fbc83e091219bb9894fd003c14c69374b0217417445255108cc014543f",
+    "4-front-and-about-approved.mjs": "1e9fcc97fc72d34f2ebc8570229ed325ebad4bc801fa5ba7b54736d619ecedac",
+    "COVERAGE.md": "19c3759c0cfef37e162a7009391eb0e742846d35cb33f95a5581b54efd5f556b",
+    "REQUEST.md": "495512466c76a0591ecd180052a0ac4b810274d659bb33a210c4d1e7da9cd8f7",
+    "days.ts": "37619082a1582c40add70fd29b8e961c5d80210abbceae5ec612c00b3689e95f",
+    "gate.ts": "8484b12940aa9e711a2e31d39174359da77e3361b1487ce746104a23020a8ec7",
+    "pages.ts": "1e1d1081df307b7db505ed72b9d881cfecd928cad5b7d6d53284d33b0f0fcbb5",
+    "platforms.ts": "4051d1bf92d380a299886b1be9e157f3bf88e3d3c09a25c17ba5c3129da7ec79",
+    "run.mjs": "5c33528801670ed9ad52a74ace68062306a473ef5c952652457e5a3f78f02b3d",
+    "verdicts.ts": "39d3a7ed50f9f0e0bf94bbdbc525248ba6d0e8b5eebeb1ceae7d52c82315dd7f"
+  },
+  "checks": [
+    {
+      "file": "1-fourteen-days-on-schedule.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no gate record at docs/launch/gate.md"
+    },
+    {
+      "file": "2-confirmed-verdicts-on-track-record.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no gate record at docs/launch/gate.md"
+    },
+    {
+      "file": "3-local-mode-three-platforms.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no gate record at docs/launch/gate.md"
+    },
+    {
+      "file": "4-front-and-about-approved.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no gate record at docs/launch/gate.md"
+    }
+  ],
+  "added": []
+}
