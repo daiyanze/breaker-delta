@@ -241,3 +241,29 @@ describe("a new install waits for setup (#153)", () => {
     expect((await setupGate(db)).titlesOnly).toBe(true);
   });
 });
+
+describe("review fixes (#153)", () => {
+  test("a provider added in Settings after none turns summaries back on", async () => {
+    const { setupGate } = await import("../src/core/setup.ts");
+    const { desk, sqlite } = setup();
+    await desk.setupSummaries(ED, { preset: "none" });
+    const db = (await import("@bd/db/bun")).sqliteDatabase(sqlite);
+    const { current, version } = await desk.settings();
+    expect(current.summarizeProviders).toEqual([]);
+    const provider = { name: "One", baseUrl: "http://x/v1/", apiKeyRef: "K", model: "m" };
+    const saved = await desk.changeSettings(ED, { summarizeProviders: [provider] }, version);
+    expect(saved.kind).toBe("saved");
+    const after = await desk.settings();
+    expect(
+      (await setupGate(db, (after.current.summarizeProviders as unknown[]).length)).titlesOnly,
+    ).toBe(false);
+  });
+
+  test("a 404 (no such address or model) is not called a wrong key", async () => {
+    const { desk } = setup({}, 404);
+    expect(await desk.setupSummaries(ED, { preset: "openai", key: KEY })).toEqual({
+      kind: "failed",
+      reason: "no_answer",
+    });
+  });
+});

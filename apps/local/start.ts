@@ -16,7 +16,7 @@
  *   PROBE_TOKEN       as on Cloudflare
  *   REPORT_TOKEN      as on Cloudflare: guards /__report (#53); unset = no report
  *   BD_SETUP          wait (default): a new install runs nothing until the desk's
- *                     first-run setup starts the first scan (#153); skip: run at once
+ *                     first-run setup starts the first scan (#153); skip: run at once, setup counted finished
  *   MODEL_DRIVER      as on Cloudflare: unset = the provider chains from settings, fake = the fake driver
  *   BD_BRIDGE_COMMAND the agent CLI the model bridge runs, as a JSON array (bridge.ts); unset = no bridge
  *   BD_BRIDGE_PORT    bridge port, on 127.0.0.1 only (default 8789)

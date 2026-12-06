@@ -162,7 +162,7 @@ export function createPipeline(
     const now = () => ports.clock.now();
     const { settings } = await readSettings(db, now());
     const slot = slotId(now(), settings.runIntervalMinutes);
-    const setup = await setupGate(ports.db);
+    const setup = await setupGate(ports.db, settings.summarizeProviders.length);
     if (config.awaitSetup === true && setup.hold) {
       return { slot, started: false, reason: "waiting for first-run setup" };
     }

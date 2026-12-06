@@ -147,6 +147,8 @@ function failureOf(err: unknown): DeskSetupFailure | null {
   if (last.kind === "not-json" || last.kind === "schema" || last.kind === "empty") return null;
   if (last.status === 401 || last.status === 403) return "wrong_key";
   if (last.status === 402 || last.status === 429) return "no_credit";
+  // 404: the address or the model is not there; the key was not refused.
+  if (last.status === 404) return "no_answer";
   if (last.kind === "http-4xx") return "wrong_key";
   return "no_answer";
 }
@@ -346,17 +348,20 @@ const GATE = `SELECT
 /**
  * What setup says to a run (#153): `hold` while a new install's setup has
  * not asked for the first scan (no run yet, no `scan` or `finished` row);
- * `titlesOnly` once summaries were set to none, so no summary or verdict is
- * written whatever the model driver.
+ * `titlesOnly` while summaries are set to none and no provider writes them,
+ * so no summary or verdict is written whatever the model driver. A provider
+ * added later in Settings turns summaries back on (`summarizers` is the
+ * length of the settings' summarize chain).
  */
 export async function setupGate(
   database: Database,
+  summarizers = 0,
 ): Promise<{ hold: boolean; titlesOnly: boolean }> {
   const row = await database.first<{ released: number; runs: number; summaries: string | null }>(
     GATE,
   );
   return {
     hold: Number(row?.released ?? 0) === 0 && Number(row?.runs ?? 0) === 0,
-    titlesOnly: row?.summaries === "none",
+    titlesOnly: row?.summaries === "none" && summarizers === 0,
   };
 }

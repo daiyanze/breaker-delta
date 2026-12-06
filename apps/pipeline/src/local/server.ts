@@ -79,6 +79,14 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   sqlite.exec("PRAGMA busy_timeout = 5000");
   const ran = migrate(sqlite);
   if (ran.length > 0) log(`[pipeline] applied migrations: ${ran.join(", ")}`);
+  // BD_SETUP=skip (tests, scripts): setup counts as finished, so the desk opens on its tabs.
+  if (options.vars.BD_SETUP === "skip") {
+    sqlite
+      .query(
+        "INSERT OR IGNORE INTO setup_steps (step, choice, editor, at) VALUES ('finished', NULL, 'skip', ?)",
+      )
+      .run(Date.now());
+  }
 
   const clock = { now: () => Date.now() };
   const keys = localKeys(options.dataDir);
