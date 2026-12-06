@@ -62,6 +62,8 @@ function startLauncher() {
       BD_DATA_DIR: dataDir,
       // One tick at start-up only; the spike calls the handler itself.
       BD_TICK_SECONDS: "3600",
+      // Run at start, without waiting for the desk's first-run setup (#153).
+      BD_SETUP: "skip",
       PROBE_TOKEN: token,
     },
     stdout: "inherit",

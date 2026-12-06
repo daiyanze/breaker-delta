@@ -25,6 +25,7 @@ import deskList from "../patterns/DeskList/DeskList.css" with { type: "text" };
 import deskPreview from "../patterns/DeskPreview/DeskPreview.css" with { type: "text" };
 import deskRow from "../patterns/DeskRow/DeskRow.css" with { type: "text" };
 import deskSetting from "../patterns/DeskSetting/DeskSetting.css" with { type: "text" };
+import deskSetup from "../patterns/DeskSetup/DeskSetup.css" with { type: "text" };
 import deskSignIn from "../patterns/DeskSignIn/DeskSignIn.css" with { type: "text" };
 import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
@@ -200,6 +201,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
   { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },
   { path: "patterns/DeskSetting/DeskSetting.css", layer: "patterns", text: deskSetting },
+  { path: "patterns/DeskSetup/DeskSetup.css", layer: "patterns", text: deskSetup },
   { path: "patterns/DeskSignIn/DeskSignIn.css", layer: "patterns", text: deskSignIn },
   { path: "patterns/DeskRow/DeskRow.css", layer: "patterns", text: deskRow },
   { path: "patterns/DeskField/DeskField.css", layer: "patterns", text: deskField },

@@ -1,0 +1,212 @@
+/*
+ * The desk's first-run setup (#153, board 46). On phones one column, the cat
+ * above at board 33's width for Delta walking; from the two-column
+ * breakpoint the cat and its line in a rail on the left
+ * (`--desk-setup-rail`, the cat `--desk-setup-art`) and the steps beside it,
+ * at most `--desk-setup-column` wide. The title is the sign-in page's
+ * (`--desk-sign-in-title` at `headline-lead`, the page header's phone size on
+ * phones; the CJK title line in Chinese and Japanese). The steps are a list
+ * between `ink` rules; each has its 40px square (`--desk-setup-marker`):
+ * `ink` with a `paper` tick when done, `sun` with the number now, an
+ * outlined `ink-2` number not yet. A step's name is the display face at
+ * `--desk-setup-step-size`, `-weight` and `-line`, `ink-2` when not yet; the state
+ * word above it in `type-small`, `ink-2`. A key that works is a 12px `blue`
+ * square before the words; a failure is `red` with the warning icon. The
+ * board's 72px, 20px, 22px and 14px gaps are `space-8`, `space-5`,
+ * `space-5` and `space-4`. The markup is `DeskSetup.tsx`.
+ */
+@layer patterns {
+  .DeskSetup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-block: var(--space-7);
+
+    @media (min-width: 960px) {
+      grid-template-columns: var(--desk-setup-rail) minmax(0, var(--desk-setup-column));
+      gap: var(--space-8);
+    }
+  }
+
+  .DeskSetup-art {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+
+    & .Mascot {
+      inline-size: var(--mascot-delta-walking);
+      max-inline-size: 100%;
+    }
+
+    @media (min-width: 960px) {
+      & .Mascot {
+        inline-size: var(--desk-setup-art);
+      }
+    }
+  }
+
+  .DeskSetup-cat,
+  .DeskSetup-intro,
+  .DeskSetup-note {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .DeskSetup-cat,
+  .DeskSetup-note {
+    font-size: var(--type-small-size);
+  }
+
+  .DeskSetup-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .DeskSetup-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--page-hero-title-phone);
+    line-height: var(--type-headline-lead-line);
+    font-weight: var(--type-headline-lead-weight);
+    letter-spacing: var(--type-headline-lead-tracking);
+    overflow-wrap: normal;
+
+    &:lang(zh),
+    &:lang(ja) {
+      line-height: var(--cjk-title-line);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+
+    @media (min-width: 960px) {
+      font-size: var(--desk-sign-in-title);
+    }
+  }
+
+  .DeskSetup-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: var(--rule-thin) solid var(--ink);
+  }
+
+  .DeskSetup-step {
+    display: flex;
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+    border-top: var(--rule-thin) solid var(--ink);
+  }
+
+  .DeskSetup-marker {
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--desk-setup-marker);
+    block-size: var(--desk-setup-marker);
+    font-family: var(--font-display);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-headline-lead-weight);
+
+    &[data-state="done"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    &[data-state="now"] {
+      background: var(--sun);
+      color: var(--on-sun);
+    }
+
+    &[data-state="todo"] {
+      border: var(--control-outline) solid var(--ink-2);
+      color: var(--ink-2);
+    }
+  }
+
+  .DeskSetup-tick {
+    inline-size: var(--icon-size);
+    block-size: var(--icon-size);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .DeskSetup-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+
+    & > p {
+      margin: 0;
+    }
+  }
+
+  /* The state word sits on the name, as the board's wrapper holds them; the step's gap follows. */
+  .DeskSetup-status {
+    margin-bottom: calc(-1 * var(--space-4));
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+
+  .DeskSetup-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--desk-setup-step-size);
+    line-height: var(--desk-setup-step-line);
+    font-weight: var(--desk-setup-step-weight);
+
+    [data-state="todo"] & {
+      color: var(--ink-2);
+    }
+
+    &:lang(zh),
+    &:lang(ja) {
+      line-height: var(--cjk-title-line);
+    }
+  }
+
+  .DeskSetup-result {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin: 0;
+    font-weight: var(--type-button-weight);
+
+    &[data-ok="false"] {
+      align-items: flex-start;
+      color: var(--red);
+    }
+
+    & > span:last-child {
+      min-width: 0;
+    }
+  }
+
+  .DeskSetup-square {
+    flex: none;
+    inline-size: var(--space-3);
+    block-size: var(--space-3);
+    background: var(--blue);
+  }
+
+  .DeskSetup-icon {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    margin-top: calc((1lh - var(--icon-size)) / 2);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}

@@ -12,6 +12,7 @@ import {
   CONTROL,
   colorOf,
   DESK,
+  DESK_SETUP,
   DESK_SIGN_IN,
   ECHO_STACK,
   ECHOES,
@@ -1468,6 +1469,33 @@ describe("the desk's sign-in page (#152)", () => {
     for (const [name, v] of Object.entries(DESK_SIGN_IN)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(css).toContain(`--desk-sign-in-${kebab}:${v};`);
+    }
+  });
+});
+
+describe("the desk's first-run setup (#153)", () => {
+  test("its values are the ones board 46 draws", async () => {
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/DeskSetup2.dc.html`,
+    ).text();
+    const d = DESK_SETUP;
+    for (const line of [
+      `flex: 0 0 ${d.rail}; display: flex; flex-direction: column; gap: 20px`,
+      `style="width: ${d.art}; height: auto; display: block"`,
+      `flex: 1; min-width: 0; max-width: ${d.column};`,
+      `width: ${d.marker}; height: ${d.marker};`,
+      `font-size: ${d.stepSize}; font-weight: ${d.stepWeight}; line-height: ${d.stepLine}`,
+      `font-size: ${DESK_SIGN_IN.title}; line-height: 0.95; font-weight: 900`,
+    ]) {
+      expect({ line, found: board.includes(line) }).toEqual({ line, found: true });
+    }
+  });
+
+  test("they are variables for its CSS", () => {
+    const css = tokensCss();
+    for (const [name, v] of Object.entries(DESK_SETUP)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(css).toContain(`--desk-setup-${kebab}:${v};`);
     }
   });
 });

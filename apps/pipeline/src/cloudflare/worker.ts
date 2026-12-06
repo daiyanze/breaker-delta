@@ -12,11 +12,15 @@ import type {
   DeskActions,
   DeskEditor,
   DeskScan,
+  DeskScanStart,
   DeskSettingsResult,
   DeskSettingsView,
+  DeskSetup,
   DeskSignInAttempt,
   DeskSignInResult,
   DeskSourceGroup,
+  DeskSummariesChoice,
+  DeskSummariesResult,
   DeskSummary,
   DeskTopic,
   DeskVerdictResult,
@@ -100,7 +104,16 @@ export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements Share
  */
 export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions {
   private actions(): DeskActions {
-    return createDeskActions(d1Database(this.env.DB), { now: () => Date.now() }, this.env.SITE);
+    const env = this.env;
+    return createDeskActions(d1Database(env.DB), { now: () => Date.now() }, env.SITE, {
+      // A key is a Worker secret the editor sets by its name; setup only tests it.
+      keys: { kind: "secret", put: async () => {} },
+      secret: stringVars(env as unknown as Record<string, unknown>),
+      modelFetch: fetch,
+      // The run goes on after the desk's answer; the runner's lease keeps it single.
+      startRun: () => this.ctx.waitUntil(pipeline(env).tick()),
+      localModel: null,
+    });
   }
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
     return this.actions().signIn(attempt);
@@ -159,6 +172,18 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   scans(): Promise<DeskScan[]> {
     return this.actions().scans();
+  }
+  setup(): Promise<DeskSetup> {
+    return this.actions().setup();
+  }
+  setupSummaries(editor: DeskEditor, choice: DeskSummariesChoice): Promise<DeskSummariesResult> {
+    return this.actions().setupSummaries(editor, choice);
+  }
+  setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }> {
+    return this.actions().setupSources(editor, enabled);
+  }
+  startScan(editor: DeskEditor): Promise<DeskScanStart> {
+    return this.actions().startScan(editor);
   }
 }
 

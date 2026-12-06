@@ -19,6 +19,7 @@ const note: DeskFieldProps = {
 export default states(DeskField, {
   default: note,
   search: { id: "find", label: "Find a topic", control: { kind: "search", name: "q" } },
+  secret: { id: "key", label: "API key", control: { kind: "secret", name: "key" } },
   select: {
     id: "summary",
     label: "Summary",
