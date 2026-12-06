@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "sprint": "export",
+  "request": "# [M4-12] ExportWorkflow\n\n## Summary\nExport the content database by table allow-list and push it to the public data repository.\n\n## Acceptance criteria\n- [ ] The export contains nothing from the private database.\n- [ ] The content database can be rebuilt from an export.\n\n## Depends on\nM1-01, M0-13\n\n## Definition of done\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `CLAUDE.md` is broken\n\nSize: M (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.",
+  "tests": "bun test",
+  "files": {
+    "1-no-private-data.mjs": "3977ebde5b25e505257b86099e030f6696900ab304ac5a53ea95e720f64cd128",
+    "2-rebuild-from-export.mjs": "ebf5a27e7fe091f822bcd5439139926161002157b7f26acec3dc0999991128cd",
+    "COVERAGE.md": "b25ae7be5071e96b5fb6759ac448b3612e829acd9aa55ac4b851e844fbe9a57c",
+    "REQUEST.md": "fe855a787294e1ff84b985b4c093512dc3774368a64b672740253c92c0be17e3",
+    "compare.ts": "5319beafa754d78c335e201a01cd67b2b744574a85eaa67d120505501c9e670c",
+    "lib.mjs": "5529b9f92155d28372392380b81421496998328d51fe30301285629315d901b9",
+    "setup.ts": "bad4dbb4bfbc8302dff5888aaaa21755ea8fce16f85671c2a1474fd23c9db9cf"
+  },
+  "checks": [
+    {
+      "file": "1-no-private-data.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: bun run export exited 1: error: Script not found \"export\""
+    },
+    {
+      "file": "2-rebuild-from-export.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: bun run export exited 1: error: Script not found \"export\""
+    }
+  ],
+  "added": []
+}
