@@ -48,8 +48,10 @@ if (base === undefined || !/^https?:\/\//.test(base)) {
 const origin = new URL(base).origin;
 
 const headers: Record<string, string> = {};
-const id = process.env.CF_ACCESS_CLIENT_ID;
-const secret = process.env.CF_ACCESS_CLIENT_SECRET;
+// A secret pasted with a trailing space or newline is refused as a header
+// ("Invalid character in header content"), so trim both.
+const id = process.env.CF_ACCESS_CLIENT_ID?.trim();
+const secret = process.env.CF_ACCESS_CLIENT_SECRET?.trim();
 if (id && secret) {
   headers["CF-Access-Client-Id"] = id;
   headers["CF-Access-Client-Secret"] = secret;
@@ -107,6 +109,8 @@ async function signIn(): Promise<boolean> {
     return signed;
   } catch (error) {
     console.log(
+      // First line only: Playwright's full message has a call log that lists
+      // every request header, the secret among them.
       `access: asking with the token failed: ${error instanceof Error ? error.message.split("\n")[0] : error}`,
     );
     return false;

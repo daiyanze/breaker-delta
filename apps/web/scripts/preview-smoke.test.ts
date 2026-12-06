@@ -58,7 +58,10 @@ describe("preview-smoke sends the Access token to the preview only", () => {
           stdout: "pipe",
           stderr: "pipe",
         });
+        const output =
+          (await new Response(proc.stdout).text()) + (await new Response(proc.stderr).text());
         await proc.exited;
+        expect(output).not.toContain(SECRET);
 
         expect(site.length).toBeGreaterThan(0);
         for (const s of site) expect([s.id, s.secret]).toEqual([ID, SECRET]);
@@ -115,12 +118,19 @@ describe("preview-smoke sends the Access token to the preview only", () => {
       });
       try {
         const proc = Bun.spawn(["bun", SCRIPT, main.url.origin], {
-          env: { ...process.env, CF_ACCESS_CLIENT_ID: ID, CF_ACCESS_CLIENT_SECRET: SECRET },
+          // Pasted secrets often carry a newline; the script trims them.
+          env: {
+            ...process.env,
+            CF_ACCESS_CLIENT_ID: `${ID} `,
+            CF_ACCESS_CLIENT_SECRET: `${SECRET}\n`,
+          },
           stdout: "pipe",
           stderr: "pipe",
         });
         const out = await new Response(proc.stdout).text();
+        const err = await new Response(proc.stderr).text();
         expect(await proc.exited).toBe(0);
+        expect(out + err).not.toContain(SECRET);
         expect(out).toContain("access: the token got 200, with Access's sign-in cookie");
         expect(seen.filter((s) => s.id !== null)).toHaveLength(1);
         expect(cookieRequests).toBe(7);
