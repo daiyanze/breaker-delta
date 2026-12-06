@@ -12,7 +12,7 @@
  *
  * The site already reads these rows: a withdrawn latest version shows as
  * withdrawn with no text, a correction's note shows under its version
- * (`apps/web/src/queries/summaries.ts`). So that a reader stops seeing the
+ * (`packages/queries/src/summaries.ts`). So that a reader stops seeing the
  * text at once, the action then purges the site's cached pages for the topic
  * through the `SiteCache` port, as the publish steps do. A purge that fails
  * leaves the change saved; the site then serves a page cached before it for

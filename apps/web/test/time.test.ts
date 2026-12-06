@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { addDays, clockOf, dayOf, dayRange, dayStart, instant } from "../src/queries/time.ts";
+import {
+  addDays,
+  clockOf,
+  dayOf,
+  dayRange,
+  dayStart,
+  instant,
+} from "../../../packages/queries/src/time.ts";
 
 const HOUR = 3_600_000;
 

@@ -36,6 +36,7 @@
         "@bd/mail": "workspace:*",
         "@bd/ports": "workspace:*",
         "@bd/private-db": "workspace:*",
+        "@bd/queries": "workspace:*",
         "@bd/ui": "workspace:*",
         "@resvg/resvg-wasm": "2.6.2",
         "drizzle-orm": "^0.45.4",
@@ -56,6 +57,7 @@
         "@bd/db": "workspace:*",
         "@bd/fixtures": "workspace:*",
         "@bd/ports": "workspace:*",
+        "@bd/queries": "workspace:*",
         "@bd/ui": "workspace:*",
         "drizzle-orm": "^0.45.4",
         "preact": "^11.2.0",
@@ -127,6 +129,17 @@
         "drizzle-orm": "^0.45.4",
       },
     },
+    "packages/queries": {
+      "name": "@bd/queries",
+      "version": "0.0.0",
+      "dependencies": {
+        "@bd/contracts": "workspace:*",
+        "@bd/core": "workspace:*",
+        "@bd/db": "workspace:*",
+        "@bd/ports": "workspace:*",
+        "drizzle-orm": "^0.45.4",
+      },
+    },
     "packages/ui": {
       "name": "@bd/ui",
       "version": "0.0.0",
@@ -165,6 +178,8 @@
     "@bd/ports": ["@bd/ports@workspace:packages/ports"],
 
     "@bd/private-db": ["@bd/private-db@workspace:packages/private-db"],
+
+    "@bd/queries": ["@bd/queries@workspace:packages/queries"],
 
     "@bd/ui": ["@bd/ui@workspace:packages/ui"],
 

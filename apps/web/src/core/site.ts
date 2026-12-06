@@ -4,7 +4,7 @@
  * only reads. See CLAUDE.md.
  *
  * The pages are rendered from whatever `ReadQueries` the adapter's query
- * layer gives: the content database's (`src/queries`) or the fixtures'
+ * layer gives: the content database's (`@bd/queries`) or the fixtures'
  * (`select.ts` chooses, ADR 0021), and the placeholder when it gives none.
  * Pages are Preact components in `pages/`; the route table is `routes.ts`.
  * Each enabled language has its own pages (#107): `languages.ts` reads the

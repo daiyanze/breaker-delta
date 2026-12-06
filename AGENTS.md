@@ -58,6 +58,9 @@ bun run local        # run locally, no cloud account
   `design/system/tokens.json`. `runtime` holds `Document` and
   `renderDocument`, the one place HTML text is made (Preact rendered on the
   server, so escaping is the renderer's). Imports no app. See its README.
+- `packages/queries` - the read query layer (#57, ADR 0024): the read
+  contracts' `ReadQueries` over the Database port. Never writes. The site
+  reads through it, and the pipeline's emails take their content from it.
 - `packages/mail` - the emails (ADR 0020, section 7): React and React Email,
   rendered on the server only, values from `@bd/ui/tokens` as literals. A
   template holds no text of its own; the pipeline passes its entry of
@@ -67,8 +70,8 @@ bun run local        # run locally, no cloud account
   resumes where it stopped; no Cloudflare Workflows.
 - `apps/web` - read-only site and API. Reads the content database (a
   read-only handle on the pipeline's file locally, `DB` on Cloudflare)
-  through its query layer, `src/queries`, which `src/select.ts` picks
-  (ADR 0021). Never writes, never binds the private database. Share cards
+  through the query layer, `@bd/queries`, which `src/select.ts` picks
+  (ADR 0021, 0024). Never writes, never binds the private database. Share cards
   and the desk's mail and subscriber actions are done by `apps/pipeline`
   over the service binding (ADR 0009, 0010). Its routes are
   a table of `URLPattern`s (`src/core/routes.ts`); a route reads through the

@@ -16,6 +16,7 @@
     "@bd/mail": "workspace:*",
     "@bd/ports": "workspace:*",
     "@bd/private-db": "workspace:*",
+    "@bd/queries": "workspace:*",
     "@bd/ui": "workspace:*",
     "@resvg/resvg-wasm": "2.6.2",
     "drizzle-orm": "^0.45.4",
