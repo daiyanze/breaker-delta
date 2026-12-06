@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "sprint": "empty-day",
+  "request": "# Request\n\nGitHub issue #83 of this repository, and the part of it left open by the\nmerged PR #429, quoted from its description, word for word:\n\n---\n# [M4-10] DigestWorkflow and email template\n\n## Summary\nA daily and a weekly edition, built with React Email; content and layout are specified in #143. Both go out at one moment by the site's time zone (a setting; default 08:00, Asia/Tokyo); each subscriber chooses daily or weekly (#149). No model call.\n\n## Acceptance criteria\n- [ ] Sent in each subscriber's language.\n- [ ] Unverified summaries are excluded.\n- [ ] Nothing is sent on a day with no content.\n\n## Left open (from PR #429): \"The editions' content comes from the existing renderers (`mail.ts`, #143). \"Nothing is sent on a day with no content\" (#83) is not built: an empty day sends the renderer's \"no waves\" edition.\"\n---",
+  "tests": "bun test",
+  "files": {
+    "1-nothing-on-empty-day.mjs": "f803f6b7d1f7c508be383062d975cf82de31774cc606c6dfcef264c892890f79",
+    "COVERAGE.md": "893cdc06a1549118ca6c44fc4e20363fe5b2801b13d35d0ab905390ac32e5f16",
+    "REQUEST.md": "e033cb8eebaed9310cabba06f0857e5b5d5567542a8424c32b7b043ce5749c48",
+    "empty-day.ts": "d0da6b14b9944afcfb08e82c4a2dbb5d718104dc6fbfe5d6ee47ff6ab2eb737b",
+    "mail.ts": "be47c16343cc33c3622e8b8a96624b1c56ecb3eef9ae2adc3a26c9dced77c2a7",
+    "run.mjs": "5c33528801670ed9ad52a74ace68062306a473ef5c952652457e5a3f78f02b3d",
+    "smtp.ts": "35139c54a87986c6da26ae2f07e654fdcc524cfa1b1fe74d5302bf3b2366e2ef"
+  },
+  "checks": [
+    {
+      "file": "1-nothing-on-empty-day.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: 3 email(s) went out on days with no content (sun-0830: Subject: No waves up this morning; mon-0830: Subject: =?UTF-8?B?5LuK6YCx44Gu5rW377ya56uL44Gj44Gf5rOi44GvIDAg5pys?=; mon-0830: Subject: No waves up this morning)"
+    }
+  ],
+  "added": []
+}

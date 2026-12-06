@@ -10,6 +10,8 @@
  * everyone at the same moment; then it drains the queue (`queue.ts`), which
  * also retries what an earlier run could not send. An edition is queued
  * once per day whatever the runs do (`sends_edition`).
+ * An edition with nothing in it (no wave, no verdict: `Mail.empty`) is
+ * held instead and goes to nobody (#83).
  *
  * An edition's content is the read query layer's (`@bd/queries`, ADR 0024):
  * the edition the site shows when the run started. Each message is written
@@ -23,7 +25,14 @@ import { makeSubscriberToken } from "../confirm-link.ts";
 import { morningEmail, weeklyEmail } from "../mail.ts";
 import type { Step, StepContext } from "../runner.ts";
 import { readSettings } from "../settings.ts";
-import { type DrainResult, drain, type EditionKind, queueEdition } from "./queue.ts";
+import {
+  type DrainResult,
+  drain,
+  type EditionKind,
+  editionDecided,
+  holdEmptyEdition,
+  queueEdition,
+} from "./queue.ts";
 
 /** What the mail step needs from the adapter. */
 export interface MailDeps {
@@ -43,7 +52,37 @@ export interface MailDeps {
 
 export type MailStepResult =
   | { skipped: "off" | "not configured" }
-  | ({ queued: Record<string, number> } & DrainResult);
+  | ({ queued: Record<string, number>; held?: EditionKind[] } & DrainResult);
+
+/** One edition in one language; `links` makes a reader's link from a path. */
+async function renderEdition(
+  kind: EditionKind,
+  input: {
+    lang: Language;
+    settings: Settings;
+    origin: string;
+    queries: ReturnType<typeof createDatabaseReadQueries>;
+    now: number;
+    links: (path: string) => Promise<string>;
+  },
+) {
+  const { lang, settings, origin, queries, now, links } = input;
+  const base = {
+    lang,
+    siteName: settings.siteName,
+    origin,
+    unsubscribeHref: await links("/unsubscribe"),
+  };
+  return kind === "weekly"
+    ? weeklyEmail({ ...base, queries, now, dailyHref: await links("/subscription/daily") })
+    : morningEmail({
+        ...base,
+        queries,
+        now,
+        weeklyHref: await links("/subscription/weekly"),
+        risingPercent24h: settings.risingPercent24h,
+      });
+}
 
 /** The local time (`HH:MM`), weekday (0 Sunday) and day (`YYYY-MM-DD`) of `ms` in `timeZone`. */
 export function localClock(
@@ -93,11 +132,6 @@ export function mailStep(deps: MailDeps | null): Step {
       if (probe === null) return { skipped: "not configured" };
       await probe.close();
 
-      const queued: Record<string, number> = {};
-      for (const { kind, key } of dueEditions(now, settings)) {
-        queued[kind] = (await queueEdition(deps.privateDb, kind, key, now)).queued;
-      }
-
       const queries = createDatabaseReadQueries({
         db: deps.contentDb,
         clock: { now: ctx.now },
@@ -107,6 +141,29 @@ export function mailStep(deps: MailDeps | null): Step {
         `${deps.origin}${path}?token=${encodeURIComponent(
           await makeSubscriberToken(deps.secret, reader.id, reader.tokenKey),
         )}`;
+      const edition = (
+        kind: EditionKind,
+        lang: Language,
+        links: (path: string) => Promise<string>,
+      ) => renderEdition(kind, { lang, settings, origin: deps.origin, queries, now, links });
+
+      // Each edition is decided once, at the first run at or after the send
+      // time: one with nothing in it is held and never sent (#83), even if a
+      // wave forms later that day, so every reader gets the day's edition at
+      // the same moment or not at all.
+      const queued: Record<string, number> = {};
+      const held: EditionKind[] = [];
+      for (const { kind, key } of dueEditions(now, settings)) {
+        if (!(await editionDecided(deps.privateDb, kind, key))) {
+          const probe = await edition(kind, "en", async (path) => `${deps.origin}${path}`);
+          if (probe.empty) {
+            await holdEmptyEdition(deps.privateDb, kind, key, now);
+            held.push(kind);
+            continue;
+          }
+        }
+        queued[kind] = (await queueEdition(deps.privateDb, kind, key, now)).queued;
+      }
       const drained = await drain(deps.privateDb, {
         transport: () => deps.transport(settings) as MailTransport,
         from: {
@@ -118,22 +175,8 @@ export function mailStep(deps: MailDeps | null): Step {
         async render(reader, send) {
           const lang = language(reader.lang);
           const unsubscribeHref = await link("/unsubscribe", reader);
-          const base = { lang, siteName: settings.siteName, origin: deps.origin, unsubscribeHref };
-          const mail =
-            send.kind === "weekly"
-              ? await weeklyEmail({
-                  ...base,
-                  queries,
-                  now,
-                  dailyHref: await link("/subscription/daily", reader),
-                })
-              : await morningEmail({
-                  ...base,
-                  queries,
-                  now,
-                  weeklyHref: await link("/subscription/weekly", reader),
-                  risingPercent24h: settings.risingPercent24h,
-                });
+          const kind: EditionKind = send.kind === "weekly" ? "weekly" : "morning";
+          const mail = await edition(kind, lang, (path) => link(path, reader));
           const headers: Record<string, string> = { "List-Unsubscribe": `<${unsubscribeHref}>` };
           if (unsubscribeHref.startsWith("https:")) {
             headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
@@ -141,7 +184,7 @@ export function mailStep(deps: MailDeps | null): Step {
           return { subject: mail.subject, html: mail.html, text: mail.text, headers };
         },
       });
-      return { queued, ...drained };
+      return { queued, ...(held.length > 0 ? { held } : {}), ...drained };
     },
   };
 }
