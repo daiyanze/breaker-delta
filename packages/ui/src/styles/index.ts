@@ -16,6 +16,7 @@ import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type
 import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
+import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "text" };
 import dataLinks from "../patterns/DataLinks/DataLinks.css" with { type: "text" };
 import dateStrip from "../patterns/DateStrip/DateStrip.css" with { type: "text" };
 import deskBar from "../patterns/DeskBar/DeskBar.css" with { type: "text" };
@@ -146,6 +147,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/NewsstandCat/NewsstandCat.css", layer: "patterns", text: newsstandCat },
   // After the newsstand: the pile and the drawer stand in it.
   { path: "patterns/BackIssues/BackIssues.css", layer: "patterns", text: backIssues },
+  { path: "patterns/ConsentBar/ConsentBar.css", layer: "patterns", text: consentBar },
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
   { path: "patterns/NotFound/NotFound.css", layer: "patterns", text: notFound },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },

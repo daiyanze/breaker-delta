@@ -1,0 +1,74 @@
+/*
+ * The cookie choice bar (#155, board 48, `Consent2.dc.html`): fixed to the
+ * bottom of the window across its width, `paper` behind, a `rule-heavy`
+ * `ink` rule along its top. The sentence and the two buttons share a line
+ * from `TWO_COLUMNS_FROM` (`padding: 18px 32px`, `CONSENT_BAR`) and stack
+ * below it, as on a phone (`space-4` all round, the sentence taking the
+ * whole line). The buttons
+ * are the system's `Button`, the same size: each at least
+ * `CONSENT_BAR.button` wide and the width of the wider. The privacy link
+ * is in `blue`. While the bar shows, `<html data-consent-bar>` gives the
+ * page room at its end as tall as the bar (`--consent-bar-space`, set by
+ * the island), so it covers nothing. The markup is `ConsentBar.island.tsx`.
+ */
+@layer patterns {
+  .ConsentBar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--consent-bar-gap-y) var(--consent-bar-gap-x);
+    padding: var(--space-4);
+    border-top: var(--rule-heavy) solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .ConsentBar[hidden] {
+    display: none;
+  }
+
+  .ConsentBar-text {
+    flex: 1 1 100%;
+    max-width: var(--consent-bar-measure);
+    margin: 0;
+  }
+
+  .ConsentBar-privacy {
+    color: var(--blue);
+  }
+
+  .ConsentBar-buttons {
+    display: grid;
+    grid-auto-columns: minmax(var(--consent-bar-button), 1fr);
+    grid-auto-flow: column;
+    flex: 1 1 100%;
+    justify-content: start;
+    gap: var(--space-3);
+  }
+
+  .ConsentBar-button {
+    min-height: var(--control-min-height);
+  }
+
+  html[data-consent-bar] body {
+    padding-block-end: var(--consent-bar-space);
+  }
+
+  @media (min-width: 960px) {
+    .ConsentBar {
+      padding: var(--consent-bar-pad-y) var(--consent-bar-pad-x);
+    }
+
+    .ConsentBar-text {
+      flex-basis: var(--consent-bar-text);
+    }
+
+    .ConsentBar-buttons {
+      flex: 0 0 auto;
+    }
+  }
+}

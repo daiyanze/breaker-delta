@@ -34,7 +34,23 @@ export type DeskRowControl =
       value: string;
       options: readonly { value: string; label: string }[];
     }
-  | { kind: "switch"; name: string; checked: boolean; value?: string }
+  | {
+      kind: "switch";
+      name: string;
+      checked: boolean;
+      value?: string;
+      /** Words beside the box ("On"), finished text; the row's name still names it. */
+      text?: string;
+    }
+  | {
+      /** A short text value (an ID), with its own label before the field (#155). */
+      kind: "text";
+      name: string;
+      value: string;
+      /** The field's label, finished text: "Website ID". */
+      label: string;
+      invalid?: boolean;
+    }
   | {
       kind: "checks";
       name: string;
@@ -104,6 +120,24 @@ function Control(props: {
             {...named}
             {...described}
           />
+          {control.text === undefined ? null : <span>{control.text}</span>}
+        </label>
+      );
+    case "text":
+      return (
+        <label class="DeskRow-field">
+          <span>{control.label}</span>
+          <input
+            class="DeskRow-text"
+            type="text"
+            id={id}
+            name={control.name}
+            value={control.value}
+            autocomplete="off"
+            spellcheck={false}
+            {...(control.invalid === true ? { "aria-invalid": true as const } : {})}
+            {...described}
+          />
         </label>
       );
     case "checks":
@@ -154,7 +188,9 @@ export function DeskRow(props: DeskRowProps): VNode {
               key={k}
               control={control}
               id={`${id}-${k}`}
-              labelledBy={labelled || control.kind === "checks" ? null : by}
+              labelledBy={
+                labelled || control.kind === "checks" || control.kind === "text" ? null : by
+              }
               describedBy={helpId}
             />
           ))}

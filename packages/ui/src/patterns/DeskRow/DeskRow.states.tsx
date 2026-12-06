@@ -65,6 +65,21 @@ export default states(DeskRow, {
       },
     ],
   },
+  counter: {
+    id: "set-umami",
+    label: "Umami",
+    unit: "No cookies",
+    help: "Open source; can be self-hosted.",
+    controls: [
+      {
+        kind: "text",
+        name: "umamiWebsiteId",
+        value: "b7e1c3d2-4a5f-4b6c-8d7e-9f0a1b2c9c42",
+        label: "Website ID",
+      },
+      { kind: "switch", name: "umamiEnabled", checked: true, text: "On" },
+    ],
+  },
   invalid: {
     ...number,
     help: "At least 1.",

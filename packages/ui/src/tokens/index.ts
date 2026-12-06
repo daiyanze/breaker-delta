@@ -16,6 +16,7 @@ import {
   CJK,
   CLASSIFIED,
   CLIPPINGS,
+  CONSENT_BAR,
   CONTROL,
   DESK,
   DESK_SIGN_IN,
@@ -91,6 +92,7 @@ export {
   CLASSIFIED,
   CLIPPINGS,
   CLIPPINGS_SCREEN,
+  CONSENT_BAR,
   CONTROL,
   DESK,
   DESK_SIGN_IN,
@@ -238,6 +240,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(SUBSCRIBE)) out.push(decl(`subscribe-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(MAIL_ANSWER)) {
     out.push(decl(`mail-answer-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(CONSENT_BAR)) {
+    out.push(decl(`consent-bar-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(SUBSCRIPTION_PREFS)) {
     out.push(decl(`subscription-prefs-${kebab(name)}`, v));
