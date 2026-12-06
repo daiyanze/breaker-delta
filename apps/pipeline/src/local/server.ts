@@ -11,10 +11,10 @@ import type { DeskActions, SiteCache } from "@bd/ports";
 import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { createDeskActions } from "../core/desk.ts";
 import { fixtureFetch } from "../core/fixture-sources.ts";
-import { stringVars } from "../core/model.ts";
 import { directoryBlobs } from "./blobs.ts";
 import { blobsDir } from "./cards.ts";
 import { FIXTURE_FILES } from "./fixtures.ts";
+import { localKeys } from "./keys.ts";
 import { migrate } from "./migrate.ts";
 
 /**
@@ -34,13 +34,16 @@ export interface LocalPipelineOptions {
   hostname?: string;
   /** Seconds between ticks. The runner decides whether a slot is due. */
   tickSeconds: number;
-  /** PROBE_TOKEN, REPORT_TOKEN and MODEL_DRIVER, as on Cloudflare. */
+  /** PROBE_TOKEN, REPORT_TOKEN and MODEL_DRIVER, as on Cloudflare; BD_SETUP (`wait`, `skip`), #153. */
   vars: Record<string, string | undefined>;
   /**
    * Reads the secret a provider's `apiKeyRef` names (#42). Default: the
-   * process environment. Keys are read per run and never stored.
+   * process environment, then the key file setup writes (`keys.ts`, #153).
+   * Keys are read per run and never stored in the database.
    */
   secret?: (name: string) => string | undefined;
+  /** A model the bridge serves without a key, offered by first-run setup (#153). */
+  localModel?: { baseUrl: string; model: string } | null;
   /**
    * Where scan fetches: the real sources (default), or each group's recorded
    * fixture (`fixtureFetch`), which fetches nothing. `BD_SOURCES` in
@@ -76,8 +79,18 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   sqlite.exec("PRAGMA busy_timeout = 5000");
   const ran = migrate(sqlite);
   if (ran.length > 0) log(`[pipeline] applied migrations: ${ran.join(", ")}`);
+  // BD_SETUP=skip (tests, scripts): setup counts as finished, so the desk opens on its tabs.
+  if (options.vars.BD_SETUP === "skip") {
+    sqlite
+      .query(
+        "INSERT OR IGNORE INTO setup_steps (step, choice, editor, at) VALUES ('finished', NULL, 'skip', ?)",
+      )
+      .run(Date.now());
+  }
 
   const clock = { now: () => Date.now() };
+  const keys = localKeys(options.dataDir);
+  const secret = options.secret ?? keys.read;
   const pipeline = createPipeline(
     {
       db: sqliteDatabase(sqlite),
@@ -85,13 +98,14 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       blobs: directoryBlobs(blobsDir(options.dataDir)),
       ...(options.site ? { site: options.site } : {}),
       ...(options.sources === "fixtures" ? { fetch: fixtureFetch(readFixture, clock.now) } : {}),
-      secret: options.secret ?? stringVars(process.env),
+      secret,
     },
     pipelineConfig({
       PROBE_TOKEN: options.vars.PROBE_TOKEN,
       REPORT_TOKEN: options.vars.REPORT_TOKEN,
       MODEL_DRIVER: options.vars.MODEL_DRIVER,
       BD_PROVIDER_KEYS: options.vars.BD_PROVIDER_KEYS,
+      BD_SETUP: options.vars.BD_SETUP,
     }),
   );
 
@@ -122,7 +136,13 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   return {
     url: `http://${server.hostname}:${server.port}`,
     pipeline,
-    desk: createDeskActions(sqliteDatabase(sqlite), clock, options.site),
+    desk: createDeskActions(sqliteDatabase(sqlite), clock, options.site, {
+      keys: keys.store,
+      secret,
+      modelFetch: fetch,
+      startRun: tick,
+      localModel: options.localModel ?? null,
+    }),
     async idle() {
       await current;
     },

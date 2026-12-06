@@ -71,6 +71,32 @@ export interface DeskView {
   now?: number;
 }
 
+/** The desk's top bar for a signed-in editor: who, the language switch, sign-out, the way back. */
+export function deskBar(lang: Language, view: Pick<DeskView, "account" | "canSignOut">): VNode {
+  const t = translator(lang);
+  return (
+    <DeskBar
+      name={WORDMARK}
+      sub={t("desk.sub")}
+      signedIn={t("desk.signed", { account: view.account })}
+      language={{
+        label: t("desk.langLabel"),
+        action: DESK_LANGUAGE_PATH,
+        field: "lang",
+        options: LANGUAGES.map((l) => ({
+          lang: l,
+          name: LANGUAGE_NAMES[l],
+          current: l === lang,
+        })),
+      }}
+      {...(view.canSignOut
+        ? { signOut: { action: DESK_SIGN_OUT_PATH, label: t("desk.out") } }
+        : {})}
+      back={{ href: "/", label: t("desk.back") }}
+    />
+  );
+}
+
 /**
  * The desk itself, for a signed-in editor (#139, board 24): the top bar and
  * the five tabs, Settings first, each with its content (#140,
@@ -106,25 +132,7 @@ export function deskPage(lang: Language, view: DeskView): VNode {
   const state = (id: string): TabState => (id === selected ? (view.state ?? {}) : {});
   return (
     <Document lang={lang} skip={t("skip.main")} title={t("desk.name")} head={siteHead()}>
-      <DeskBar
-        name={WORDMARK}
-        sub={t("desk.sub")}
-        signedIn={t("desk.signed", { account: view.account })}
-        language={{
-          label: t("desk.langLabel"),
-          action: DESK_LANGUAGE_PATH,
-          field: "lang",
-          options: LANGUAGES.map((l) => ({
-            lang: l,
-            name: LANGUAGE_NAMES[l],
-            current: l === lang,
-          })),
-        }}
-        {...(view.canSignOut
-          ? { signOut: { action: DESK_SIGN_OUT_PATH, label: t("desk.out") } }
-          : {})}
-        back={{ href: "/", label: t("desk.back") }}
-      />
+      {deskBar(lang, view)}
       <main class="page" id={MAIN_ID} tabIndex={-1}>
         <DeskTabs
           label={t("desk.sub")}

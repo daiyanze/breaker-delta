@@ -15,6 +15,8 @@
  *                     fixtures: each group's recorded fixture, no network
  *   PROBE_TOKEN       as on Cloudflare
  *   REPORT_TOKEN      as on Cloudflare: guards /__report (#53); unset = no report
+ *   BD_SETUP          wait (default): a new install runs nothing until the desk's
+ *                     first-run setup starts the first scan (#153); skip: run at once, setup counted finished
  *   MODEL_DRIVER      as on Cloudflare: unset = the provider chains from settings, fake = the fake driver
  *   BD_BRIDGE_COMMAND the agent CLI the model bridge runs, as a JSON array (bridge.ts); unset = no bridge
  *   BD_BRIDGE_PORT    bridge port, on 127.0.0.1 only (default 8789)
@@ -121,6 +123,10 @@ const site = startSite({
     findTopics: (query) => pipeline.desk.findTopics(query),
     summaries: () => pipeline.desk.summaries(),
     scans: () => pipeline.desk.scans(),
+    setup: () => pipeline.desk.setup(),
+    setupSummaries: (editor, choice) => pipeline.desk.setupSummaries(editor, choice),
+    setupSources: (editor, enabled) => pipeline.desk.setupSources(editor, enabled),
+    startScan: (editor) => pipeline.desk.startScan(editor),
   },
 });
 const pipeline = startPipeline({
@@ -132,9 +138,17 @@ const pipeline = startPipeline({
     REPORT_TOKEN: env.REPORT_TOKEN,
     MODEL_DRIVER: env.MODEL_DRIVER,
     BD_PROVIDER_KEYS: env.BD_PROVIDER_KEYS,
+    // A new install waits for the desk's first-run setup (#153); `skip` runs at once.
+    BD_SETUP: env.BD_SETUP === "skip" ? "skip" : "wait",
   },
   sources,
   site,
+  // Setup offers the bridge as "a local model"; not running, it is where it would listen,
+  // so its key test says it did not answer (docs/providers.md, "Local bridge").
+  localModel: {
+    baseUrl: bridge ? `${bridge.url}/v1` : "http://127.0.0.1:8789/v1",
+    model: "local-agent",
+  },
 });
 
 console.log(`[local] pipeline ${pipeline.url}, site ${site.url}, data in ${dataDir}`);

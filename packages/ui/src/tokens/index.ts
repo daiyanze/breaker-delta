@@ -18,6 +18,7 @@ import {
   CLIPPINGS,
   CONTROL,
   DESK,
+  DESK_SETUP,
   DESK_SIGN_IN,
   ECHO_STACK,
   ECHOES,
@@ -93,6 +94,7 @@ export {
   CLIPPINGS_SCREEN,
   CONTROL,
   DESK,
+  DESK_SETUP,
   DESK_SIGN_IN,
   ECHO_STACK,
   ECHOES,
@@ -290,6 +292,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(DESK)) out.push(decl(`desk-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(DESK_SIGN_IN)) {
     out.push(decl(`desk-sign-in-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(DESK_SETUP)) {
+    out.push(decl(`desk-setup-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(ABOUT)) out.push(decl(`about-${kebab(name)}`, v));
   return out.join("");

@@ -11,7 +11,7 @@
  * the tab again with what was typed and why (422, 404 or 409).
  */
 import type { Language } from "@bd/contracts";
-import type { DeskActions, DeskEditor, DeskTopic } from "@bd/ports";
+import type { DeskActions, DeskEditor, DeskSetupFailure, DeskTopic } from "@bd/ports";
 import type { DeskView } from "../pages/desk.tsx";
 import {
   type CorrectionForm,
@@ -43,20 +43,22 @@ export interface TabRequest {
 
 /** Reads what the tabs show; `query` is the Topics tab's search. */
 export async function readDesk(actions: DeskActions, query: string): Promise<DeskData> {
-  const [settings, groups, verdicts, topics, summaries, scans] = await Promise.all([
+  const [settings, groups, verdicts, topics, summaries, scans, setup] = await Promise.all([
     actions.settings(),
     actions.sourceGroups(),
     actions.verdicts(),
     actions.findTopics(query),
     actions.summaries(),
     actions.scans(),
+    actions.setup(),
   ]);
-  return { settings, groups, verdicts, query, topics, summaries, scans };
+  return { settings, groups, verdicts, query, topics, summaries, scans, setup };
 }
 
 /** The notices a tab says after `?done=`. */
 const DONE: Record<string, { tab: string; key: StringKey }> = {
   saved: { tab: "settings", key: "desk.settings.saved" },
+  provider: { tab: "settings", key: "desk.settings.saved" },
   unchanged: { tab: "settings", key: "desk.settings.unchanged" },
   confirmed: { tab: "verdicts", key: "desk.verdicts.confirmed" },
   ruled: { tab: "verdicts", key: "desk.verdicts.ruled" },
@@ -75,6 +77,10 @@ export async function showDesk(request: TabRequest, url: URL): Promise<Response>
   if (done !== undefined && (tab ?? "settings") === done.tab) {
     state.notice = { text: say(request.lang, done.key), alert: false };
   }
+  const failed = url.searchParams.get("failed");
+  if ((tab ?? "settings") === "settings" && isFailure(failed)) {
+    state.summaries = { ok: false, reason: failed, preset: data.setup?.summaries?.choice ?? "" };
+  }
   const topic = url.searchParams.get("topic");
   const step = url.searchParams.get("do");
   if (tab === "topics" && topic !== null && isStep(step)) {
@@ -82,6 +88,9 @@ export async function showDesk(request: TabRequest, url: URL): Promise<Response>
   }
   return request.draw({ tab, data, state, now: request.now }, 200);
 }
+
+const isFailure = (s: string | null): s is DeskSetupFailure | "unknown" =>
+  s === "wrong_key" || s === "no_credit" || s === "no_answer" || s === "no_key" || s === "unknown";
 
 const isStep = (s: string | null): s is TopicStep["do"] =>
   s === "merge" || s === "split" || s === "rename" || s === "move";

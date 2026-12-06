@@ -43,6 +43,13 @@ export {
   default as DeskSetting,
 } from "./DeskSetting/DeskSetting.island.tsx";
 export {
+  DeskSetup,
+  type DeskSetupProps,
+  type DeskSetupState,
+  DeskSetupStatus,
+  type DeskSetupStep,
+} from "./DeskSetup/DeskSetup.tsx";
+export {
   DeskSignIn,
   type DeskSignInPassword,
   type DeskSignInProps,

@@ -103,6 +103,8 @@ export async function fullRun(options: FullRunOptions): Promise<FullRunResult> {
       BD_DATA_DIR: dataDir,
       // The start-up tick only.
       BD_TICK_SECONDS: "3600",
+      // Run at start, without waiting for the desk's first-run setup (#153).
+      BD_SETUP: "skip",
       BD_SOURCES: "fixtures",
       MODEL_DRIVER: "fake",
     },
