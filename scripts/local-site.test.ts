@@ -84,6 +84,8 @@ test("the launcher's site shows the first run from content.db, and reads its set
     BD_WEB_PORT: "0",
     BD_DATA_DIR: dataDir,
     BD_TICK_SECONDS: "3600",
+    // Run at start, without waiting for the desk's first-run setup (#153).
+    BD_SETUP: "skip",
     BD_SOURCES: "fixtures",
     MODEL_DRIVER: "fake",
   };

@@ -22,6 +22,7 @@ import { runReport } from "./report.ts";
 import { runSlot, type Step } from "./runner.ts";
 import { lastRun } from "./runs.ts";
 import { peekSettings, readSettings } from "./settings.ts";
+import { setupGate } from "./setup.ts";
 import { buildSteps } from "./steps.ts";
 import { bearerMatches } from "./token.ts";
 
@@ -75,6 +76,13 @@ export interface PipelineConfig {
    * skipped; absent: every model step is skipped. Tests pass their own.
    */
   prompts?: DriverPrompts;
+  /**
+   * First-run setup (#153): a new install runs nothing until the desk's
+   * setup asks for the first scan (`BD_SETUP`, `wait` in local mode by
+   * default, `skip` to run at once). An install that has run, or whose
+   * setup is finished, is not held. Absent: never held (tests, Cloudflare).
+   */
+  awaitSetup?: boolean;
 }
 
 /**
@@ -85,8 +93,10 @@ export function pipelineConfig(vars: {
   PROBE_TOKEN?: string | undefined;
   REPORT_TOKEN?: string | undefined;
   MODEL_DRIVER?: string | undefined;
+  BD_SETUP?: string | undefined;
 }): PipelineConfig {
   return {
+    ...(vars.BD_SETUP === "wait" ? { awaitSetup: true } : {}),
     probeToken: vars.PROBE_TOKEN ? vars.PROBE_TOKEN : null,
     reportToken: vars.REPORT_TOKEN ? vars.REPORT_TOKEN : null,
     model: parseModelDriver(vars.MODEL_DRIVER),
@@ -125,29 +135,38 @@ export function createPipeline(
 ): Pipeline {
   const db = drizzleOver(ports.db);
   const secret: SecretReader = ports.secret ?? (() => undefined);
-  const stepsFor = (settings: Settings): readonly Step[] =>
+  const stepsFor = (settings: Settings, titlesOnly: boolean): readonly Step[] =>
     steps ??
     buildSteps({
       blobs: ports.blobs,
       fetch: ports.fetch ?? fetch,
-      model: runModel(
-        config.model,
-        settings,
-        secret,
-        ports.modelFetch ?? fetch,
-        config.prompts ?? null,
-      ),
+      model: titlesOnly
+        ? { ...modelFor(settings), summarize: null, review: null }
+        : modelFor(settings),
       site: ports.site ?? NO_SITE,
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
     });
+  function modelFor(settings: Settings) {
+    return runModel(
+      config.model,
+      settings,
+      secret,
+      ports.modelFetch ?? fetch,
+      config.prompts ?? null,
+    );
+  }
   const notFound = () => new Response("not found", { status: 404 });
 
   async function tick(): Promise<TickResult> {
     const now = () => ports.clock.now();
     const { settings } = await readSettings(db, now());
     const slot = slotId(now(), settings.runIntervalMinutes);
-    const outcome = await runSlot(db, now, slot, stepsFor(settings), {
+    const setup = await setupGate(ports.db);
+    if (config.awaitSetup === true && setup.hold) {
+      return { slot, started: false, reason: "waiting for first-run setup" };
+    }
+    const outcome = await runSlot(db, now, slot, stepsFor(settings, setup.titlesOnly), {
       maxAttempts: settings.stepMaxAttempts,
       leaseMs: settings.runLeaseMinutes * 60_000,
     });

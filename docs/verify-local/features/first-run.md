@@ -6,11 +6,12 @@ the database, and runs the current slot straight away: every step, from sources
 to retention (#40, #325).
 
 **How to reach it.** `bun scripts/verify-local.ts up` starts it the same way,
-with its own data folder and free ports. It always sets `BD_SOURCES=fixtures`
-and `MODEL_DRIVER=fake`, so the run scans each group's recorded fixture
+with its own data folder and free ports. It always sets `BD_SOURCES=fixtures`,
+`MODEL_DRIVER=fake` and `BD_SETUP=skip` (run at once instead of waiting for
+the desk's first-run setup, #153; `desk-setup.md` drives that), so the run scans each group's recorded fixture
 (embedded in the build, so the executable scans the same ones), calls no
 provider and fetches nothing real. By hand:
-`BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local`.
+`BD_SETUP=skip BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local`.
 
 **Correct looks like:**
 

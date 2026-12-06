@@ -287,7 +287,70 @@ export interface DeskActions {
   summaries(): Promise<DeskSummary[]>;
   /** The latest runs, newest first, up to the pipeline's limit. */
   scans(): Promise<DeskScan[]>;
+  /** First-run setup (#153): where each step stands. A read. */
+  setup(): Promise<DeskSetup>;
+  /**
+   * Setup's second step: test the preset's key with one call and, when it
+   * works, keep the key in the key store and make the preset every task's
+   * provider; or `none`, titles only. A failed test keeps nothing.
+   */
+  setupSummaries(editor: DeskEditor, choice: DeskSummariesChoice): Promise<DeskSummariesResult>;
+  /** Setup's third step: these groups on, the rest of the list off. */
+  setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }>;
+  /** Setup's fourth step: start a run now, unless one is going or done. */
+  startScan(editor: DeskEditor): Promise<DeskScanStart>;
 }
+
+/**
+ * Where a key typed in first-run setup goes (#153). `file`: `put` keeps it
+ * where the adapter's secret reader finds it (local mode's key file).
+ * `secret`: the editor sets it as a secret by its reference (Cloudflare), so
+ * setup never receives one and `put` is not called.
+ */
+export interface KeyStore {
+  kind: "file" | "secret";
+  put(ref: string, key: string): Promise<void>;
+}
+
+/** A provider first-run setup offers. `name` null: the local model, named by the site. */
+export interface DeskSetupPreset {
+  id: string;
+  name: string | null;
+  /** The secret its key goes under; null when it needs none. */
+  keyRef: string | null;
+}
+
+/** Where first-run setup stands (#153). */
+export interface DeskSetup {
+  finished: boolean;
+  /** The second step's choice, a preset's id or `none`; null until made. */
+  summaries: { choice: string } | null;
+  /** The third step was confirmed. */
+  sources: boolean;
+  /** The fourth step: no run yet, one going, one done, or only failed ones. */
+  firstScan: "none" | "running" | "done" | "failed";
+  keys: KeyStore["kind"];
+  presets: DeskSetupPreset[];
+  groups: DeskSourceGroup[];
+}
+
+export interface DeskSummariesChoice {
+  /** A preset's id, or `none`. */
+  preset: string;
+  /** Typed in local mode; absent on Cloudflare, where the secret is set. */
+  key?: string;
+}
+
+/** Why a key test failed: refused, out of credit, no answer, or no key to test. */
+export type DeskSetupFailure = "wrong_key" | "no_credit" | "no_answer" | "no_key";
+
+export type DeskSummariesResult =
+  | { kind: "ok"; ms: number }
+  | { kind: "skipped" }
+  | { kind: "failed"; reason: DeskSetupFailure }
+  | { kind: "unknown" };
+
+export type DeskScanStart = { kind: "started" } | { kind: "running" } | { kind: "done" };
 
 /** A source group as the Settings tab shows it (#140). */
 export interface DeskSourceGroup {

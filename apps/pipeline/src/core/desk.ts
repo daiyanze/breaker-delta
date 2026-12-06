@@ -29,6 +29,9 @@
  * The tabs' reads (#140: source groups, topics, summaries, runs) are
  * `desk-reads.ts`; they write nothing.
  *
+ * First-run setup (#153) is `setup.ts`; `setup` gives it the adapter's key
+ * store, a way to start a run, and the local model if there is one.
+ *
  * Each attempt is written before it is judged, in one statement that reads
  * only the rows before it (smaller `id`): SQLite and D1 run one statement
  * at a time, so attempts sent at once are judged one after another, and at
@@ -56,6 +59,7 @@ import {
 import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
 import { readDeskVerdicts, ruleDeskVerdict } from "./desk-verdicts.ts";
 import { peekSettings } from "./settings.ts";
+import { createSetup, NO_SETUP, type SetupPorts } from "./setup.ts";
 import { createSummaryCorrections } from "./summary-corrections.ts";
 import { createTopicCorrections } from "./topic-corrections.ts";
 
@@ -125,6 +129,7 @@ export function createDeskActions(
   database: Database,
   clock: Clock,
   site: SiteCache = NO_SITE,
+  setup: SetupPorts = NO_SETUP,
 ): DeskActions {
   const db = drizzleOver(database);
   return {
@@ -214,5 +219,6 @@ export function createDeskActions(
     findTopics: (query) => findDeskTopics(database, query),
     summaries: () => readDeskSummaries(database),
     scans: () => readDeskScans(database),
+    ...createSetup(database, db, clock, setup),
   };
 }
