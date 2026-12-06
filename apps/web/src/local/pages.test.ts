@@ -69,6 +69,21 @@ describe("every page uses the band", () => {
     expect(fresh).toContain('aria-labelledby="band-no-writer"');
   });
 
+  test("a front page with waves says so when no summaries are written, and not otherwise (#90)", async () => {
+    const busy = createFixtureReadQueries("busy");
+    expect(await front(busy)).not.toContain('aria-labelledby="band-no-writer"');
+    const none: ReadQueries = {
+      ...busy,
+      async siteMeta() {
+        return { ...(await busy.siteMeta()), summariesEnabled: false };
+      },
+    };
+    const html = await front(none);
+    expect(html).toContain('aria-labelledby="band-front"');
+    expect(html).toContain('<h2 id="band-no-writer" class="Band-name">No summaries</h2>');
+    expect(html).toContain("This site does not write summaries.");
+  });
+
   test("the front page holds the theme switch island; the placeholder holds no island, issues 272 and 105", async () => {
     const { placeholder, busy, fresh } = await pages();
     for (const html of [busy, fresh]) {

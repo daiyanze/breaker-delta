@@ -68,8 +68,9 @@ export interface QueryContext {
    * Whether this site writes summaries (#90): a model outside settings, or
    * the last summarize step that finished had a model (its output is not
    * `skipped`). Before any summarize step, whether settings name a
-   * summarize chain. Settings alone cannot say it: a chain whose providers
-   * have no key is not run, and the site never sees the keys.
+   * summarize chain. Settings alone cannot say it: the site never sees the
+   * provider keys, and a chain whose providers all lack theirs is skipped
+   * like an empty one once ADR 0023 (#393) lands.
    */
   summaryWriter(): Promise<boolean>;
   /**

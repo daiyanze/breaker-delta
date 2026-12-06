@@ -210,7 +210,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
             output: JSON.stringify(output),
             finishedAt: NOW,
           });
-      // The last summarize step had no model (its chain had no key): no writer.
+      // The last summarize step had no model (skipped): no writer, whatever settings name.
       await step("20261119T1300", { drafted: [], failed: [], skipped: true });
       equal((await layer(db).siteMeta()).summariesEnabled, false);
       const none = await topicOf(layer(db), "today-slug");
