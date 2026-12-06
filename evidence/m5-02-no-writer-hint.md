@@ -1,7 +1,7 @@
 # Evidence: m5-02-no-writer-hint
 
-**pass** · 4 of 4 checks pass · head e104b767 · plan 4aac6fe · lock b39465e9aa32
-2026-12-06T00:57:29.081Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 4 of 4 checks pass · head c81325ec · plan 4aac6fe · lock b39465e9aa32
+2026-12-06T01:04:13.680Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
