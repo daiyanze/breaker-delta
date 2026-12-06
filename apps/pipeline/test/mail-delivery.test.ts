@@ -283,17 +283,18 @@ describe("the send queue (#157)", () => {
     expect(row("SELECT status FROM sends").status).toBe("sent");
   });
 
-  test("a queue that stopped halfway is finished by the next call; a reader confirmed later is not added", async () => {
-    for (const e of ["a", "b", "c"]) add(`${e}@example.org`);
+  test("later calls that day add nobody, even a reader who switches to the edition (review of #429)", async () => {
+    add("a@example.org");
+    const weekly = add("b@example.org", "weekly");
     const db = sqliteDatabase(sqlite);
-    await queueEdition(db, "morning", "d", now);
-    sqlite
-      .query("DELETE FROM deliveries WHERE rowid IN (SELECT rowid FROM deliveries LIMIT 2)")
-      .run();
-    const late = add("late@example.org");
-    sqlite.query("UPDATE subscribers SET confirmed_at = ? WHERE id = ?").run(now + 1, late);
-    expect((await queueEdition(db, "morning", "d", now + 5)).queued).toBe(2);
-    expect(row("SELECT count(*) AS n FROM deliveries").n).toBe(3);
+    expect((await queueEdition(db, "morning", "d", now)).queued).toBe(1);
+    sqlite.query("UPDATE deliveries SET status = 'failed', attempts = 1").run();
+    sqlite.query("UPDATE subscribers SET edition = 'morning' WHERE id = ?").run(weekly);
+    expect((await queueEdition(db, "morning", "d", now + 5)).queued).toBe(0);
+    expect(row("SELECT count(*) AS n FROM deliveries").n).toBe(1);
+    // A send that stopped before writing any reader takes them all next call.
+    sqlite.query("DELETE FROM deliveries").run();
+    expect((await queueEdition(db, "morning", "d", now + 6)).queued).toBe(2);
   });
 
   test("a failure is retried until mailMaxAttempts; then the send is done", async () => {

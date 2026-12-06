@@ -4,8 +4,10 @@
  * records stay the same, so changing the method needs no migration.
  *
  * - `queueEdition` writes one `sends` row per edition and day, and one
- *   `deliveries` row per reader on the list when it was first queued (a
- *   reader confirmed later gets the next edition, not a late copy). `sends_edition` (kind, edition key) is
+ *   `deliveries` row per reader on that edition's list then, all in one
+ *   statement. Later calls that day add nobody: a reader who joins the
+ *   list later gets the next edition, not a late copy. (A send whose list
+ *   was empty when it was queued takes the readers of the next call.) `sends_edition` (kind, edition key) is
  *   unique and `deliveries` is keyed by (send, subscriber), so the same
  *   edition never reaches a person twice, however often a run repeats.
  * - `drain` sends what is due in batches of `mailBatchSize`, one transport
@@ -24,7 +26,7 @@ import type { Settings } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import type { Database, MailOutcome, MailTransport, OutgoingMail } from "@bd/ports";
 import { deliveries, sends, subscribers } from "@bd/private-db";
-import { and, eq, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 
 export type EditionKind = "morning" | "weekly";
 
@@ -78,45 +80,24 @@ export async function queueEdition(
     .get();
   if (!send) throw new Error("send row missing after insert");
   if (send.status !== "sending") return { sendId: send.id, queued: 0 };
-  const count = async () =>
-    (
-      await db
-        .select({ n: sql<number>`count(*)` })
-        .from(deliveries)
-        .where(eq(deliveries.sendId, send.id))
-        .get()
-    )?.n ?? 0;
-  const before = await count();
-  // The readers on the list when the send was first queued; written again
-  // on every call, so a call that stopped halfway is finished by the next.
-  const readers = await db
-    .select({ id: subscribers.id })
-    .from(subscribers)
-    .where(
-      and(
-        eq(subscribers.status, "confirmed"),
-        eq(subscribers.edition, kind),
-        isNull(subscribers.stoppedAt),
-        or(isNull(subscribers.confirmedAt), lte(subscribers.confirmedAt, send.createdAt)),
-      ),
-    )
-    .all();
-  // In chunks: D1 binds at most 100 values a statement.
-  for (let i = 0; i < readers.length; i += 20) {
-    await db
-      .insert(deliveries)
-      .values(
-        readers.slice(i, i + 20).map((r) => ({
-          sendId: send.id,
-          subscriberId: r.id,
-          status: "queued" as const,
-          attempts: 0,
-          updatedAt: now,
-        })),
-      )
-      .onConflictDoNothing();
-  }
-  return { sendId: send.id, queued: (await count()) - before };
+  const written = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(deliveries)
+    .where(eq(deliveries.sendId, send.id))
+    .get();
+  if ((written?.n ?? 0) > 0) return { sendId: send.id, queued: 0 };
+  // Every reader in one statement, so a call never writes half the list: the
+  // next one sees rows (and adds nobody) or none (and writes them all).
+  await db.run(sql`INSERT INTO deliveries (send_id, subscriber_id, status, attempts, updated_at)
+    SELECT ${send.id}, id, 'queued', 0, ${now} FROM subscribers
+    WHERE status = 'confirmed' AND edition = ${kind} AND stopped_at IS NULL
+    ON CONFLICT DO NOTHING`);
+  const after = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(deliveries)
+    .where(eq(deliveries.sendId, send.id))
+    .get();
+  return { sendId: send.id, queued: after?.n ?? 0 };
 }
 
 /** Sends what is due: queued, or failed with tries left, of a send still sending. */
