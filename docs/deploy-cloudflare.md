@@ -226,11 +226,19 @@ does nothing until you set it up:
    (a token with **D1 Read** only) and `CLOUDFLARE_ACCOUNT_ID`. It needs
    no required reviewer: it writes nothing to Cloudflare.
 4. Add the repository variable `BD_EXPORT_REPO`, the data repository's
-   SSH remote (`git@github.com:<owner>/<data-repo>.git`). The job is
-   skipped while it is empty.
+   SSH remote (`git@github.com:<owner>/<data-repo>.git`; GitHub only,
+   its host key is pinned in the workflow). The job is skipped while it
+   is empty.
+5. Run the workflow once by hand (Actions, `export`, Run workflow) and
+   check it is green and the data repository has `manifest.json`. That
+   is the only test of the token's permission against the real D1 API.
 
 Each run writes `manifest.json` and `tables/*.jsonl` on `main` and pushes
-only when something changed. `bd-private` is never read. To rebuild a
+only when something changed. `bd-private` is never read by the workflow,
+but a D1 Read token can read every D1 database on the account, so it is
+given to the export step only. While D1 exports, other requests to
+`bd-content` wait, so the site's reads are slower for that minute; the
+run is at a quiet hour for that reason. To rebuild a
 content database from it, see `docs/local-mode.md`, "Public data export".
 
 ## Updating
