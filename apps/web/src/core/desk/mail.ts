@@ -364,13 +364,25 @@ export const MAIL_DONE: Record<string, { block: MailStateBlock; key: StringKey; 
 
 type MailStateBlock = NonNullable<MailState["notice"]>["block"];
 
-/** The two reads that are pages of their own, by path: GET only. */
-export const MAIL_READS: Record<string, (r: TabRequest, url: URL) => Promise<Response>> = {
-  [`${MAIL_PATH}/preview`]: async (r, url) => {
+/** The preview, which the composer also posts to: a long draft does not fit in a URL (#156 review). */
+export const MAIL_PREVIEW_PATH = `${MAIL_PATH}/preview`;
+
+/**
+ * The two reads that are pages of their own, by path: GET, and POST for the
+ * preview, whose form (`lang`, `draft`) is read like its query.
+ */
+export const MAIL_READS: Record<
+  string,
+  (r: TabRequest, url: URL, form: FormData | null) => Promise<Response>
+> = {
+  [MAIL_PREVIEW_PATH]: async (r, url, form) => {
     if (r.mail === null) return emailPage("", 503);
-    const lang = langOf(url.searchParams.get("lang"));
+    const field = (name: string) => {
+      const v = form === null ? url.searchParams.get(name) : form.get(name);
+      return typeof v === "string" ? v : null;
+    };
     return emailPage(
-      await r.mail.mailPreviewDraft(parseDraft(url.searchParams.get("draft")), lang),
+      await r.mail.mailPreviewDraft(parseDraft(field("draft")), langOf(field("lang"))),
     );
   },
   "/admin/mail/edition": async (r, url) => {

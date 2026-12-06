@@ -14,8 +14,9 @@
  * The bar writes the three marks the email takes: `**bold**`, `[words](link)`
  * (the address asked for with the browser's prompt) and `- ` before each
  * line of a list. The preview is the email the pipeline renders for the
- * active language, loaded into a frame from `previewUrl` a moment after
- * each change; it is light whatever the desk's theme, as emails are.
+ * active language, posted to `previewUrl` into the frame a moment after
+ * each change (a form, not a URL, so a long draft fits); it is light
+ * whatever the desk's theme, as emails are.
  *
  * It imports `island.ts` directly, not the runtime's index, so the renderer
  * never reaches its browser bundle.
@@ -23,6 +24,9 @@
 import type { VNode } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { island } from "../../runtime/island.ts";
+
+/** The preview frame's name, which the posted preview targets. */
+const FRAME_NAME = "DeskMail-preview";
 
 export interface MailComposerTemplate {
   name: string;
@@ -54,7 +58,7 @@ export interface MailComposerProps {
   /** Where the form posts to send, and to send a test. */
   action: string;
   testAction: string;
-  /** Where the preview frame loads from (`?lang=&draft=`). */
+  /** Where the preview frame loads from: `?lang=&draft=`, or the same fields posted. */
   previewUrl: string;
   text: {
     template: string;
@@ -130,7 +134,6 @@ function MailComposer(props: MailComposerProps): VNode {
   const [lang, setLang] = useState(props.languages[0]?.lang ?? "en");
   const [step, setStep] = useState<"write" | "confirm" | "test">("write");
   const [missing, setMissing] = useState<string[]>([]);
-  const [src, setSrc] = useState("");
   const message = useRef<HTMLTextAreaElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
 
@@ -139,6 +142,8 @@ function MailComposer(props: MailComposerProps): VNode {
   const total = audience?.total ?? 0;
   const own = versions[lang] ?? {};
   const draft: MailDraftValue = { template, to, subject, versions };
+  // The frame's first page is a short GET; each change after it is posted.
+  const [initial] = useState(() => ({ lang, draft: JSON.stringify({ ...draft, versions: {} }) }));
 
   const set = (field: string, value: string) => {
     setVersions((v) => ({ ...v, [lang]: { ...(v[lang] ?? {}), [field]: value } }));
@@ -155,9 +160,22 @@ function MailComposer(props: MailComposerProps): VNode {
         subject,
         versions: { [lang]: versions[lang] ?? {}, en: versions.en ?? {} },
       };
-      setSrc(
-        `${props.previewUrl}?lang=${encodeURIComponent(lang)}&draft=${encodeURIComponent(JSON.stringify(d))}`,
-      );
+      // A form of its own, outside the composer's: forms do not nest.
+      const post = document.createElement("form");
+      post.method = "post";
+      post.action = props.previewUrl;
+      post.target = FRAME_NAME;
+      post.hidden = true;
+      for (const [name, value] of Object.entries({ lang, draft: JSON.stringify(d) })) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        post.appendChild(input);
+      }
+      document.body.appendChild(post);
+      post.submit();
+      post.remove();
     }, 120);
     return () => clearTimeout(timer);
   }, [key]);
@@ -444,11 +462,8 @@ function MailComposer(props: MailComposerProps): VNode {
           ref={frame}
           class="DeskMail-frame"
           title={text.previewTitle}
-          src={
-            src === ""
-              ? `${props.previewUrl}?lang=${encodeURIComponent(lang)}&draft=${encodeURIComponent(JSON.stringify({ ...draft, versions: {} }))}`
-              : src
-          }
+          name={FRAME_NAME}
+          src={`${props.previewUrl}?lang=${encodeURIComponent(initial.lang)}&draft=${encodeURIComponent(initial.draft)}`}
           onLoad={fit}
         />
       </div>

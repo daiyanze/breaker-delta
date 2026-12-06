@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { translator } from "../strings/index.ts";
 import { domainLines } from "./desk-mail.tsx";
 
-describe("the Mail tab's domain check (#156 review)", () => {
+describe("the Mail tab's domain check (issue 156, review)", () => {
   test("what the editor fills in is worded in the page's language", () => {
     const check = {
       kind: "checked" as const,

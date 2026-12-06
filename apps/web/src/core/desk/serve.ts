@@ -43,7 +43,7 @@ import {
 import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
 import { deskLanguage, deskLanguageOf, languageCookie } from "./language.ts";
-import { MAIL_HANDLERS, MAIL_READS } from "./mail.ts";
+import { MAIL_HANDLERS, MAIL_PREVIEW_PATH, MAIL_READS } from "./mail.ts";
 import { issueSession, sessionCookie } from "./session.ts";
 import { SETUP_HANDLERS, type SetupRequest, showSetup } from "./setup.ts";
 import { showDesk, TAB_HANDLERS, type TabRequest } from "./tabs.ts";
@@ -372,17 +372,19 @@ export async function serveDesk(
     if (setup === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
     return setupHandler(setup, await request.formData().catch(() => new FormData()));
   }
-  // The Mail tab's two pages of email HTML (#156): reads, GET only.
+  // The Mail tab's two pages of email HTML (#156): reads, GET only, and POST
+  // for the preview, which a long draft is posted to (the Origin check above holds).
   const read = MAIL_READS[url.pathname];
   if (read !== undefined) {
-    if (!reading) {
+    const posted = request.method === "POST" && url.pathname === MAIL_PREVIEW_PATH;
+    if (!reading && !posted) {
       return new Response("method not allowed", {
         status: 405,
-        headers: { allow: "GET", ...PRIVATE },
+        headers: { allow: url.pathname === MAIL_PREVIEW_PATH ? "GET, POST" : "GET", ...PRIVATE },
       });
     }
     if (tabs === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
-    return read(tabs, url);
+    return read(tabs, url, posted ? await request.formData().catch(() => new FormData()) : null);
   }
   const handler = TAB_HANDLERS[url.pathname] ?? MAIL_HANDLERS[url.pathname];
   if (handler !== undefined) {
