@@ -303,3 +303,31 @@ A slot runs once: in a slot that already ran, the answer is
 
 For contributors, `docs/verify-local/README.md` starts an isolated copy with
 its own data folder and checks each feature.
+
+## Public data export
+
+`bun run export` (#85) writes the content database as files, by a table
+allow-list, and pushes them to a git repository: the public data
+repository. `bun run restore` rebuilds a content database from a checkout
+of it.
+
+```sh
+bun run export --repo git@github.com:<owner>/<data-repo>.git   # or BD_EXPORT_REPO
+bun run restore --from <checkout of the data repo> --data-dir /tmp/restored
+BD_DATA_DIR=/tmp/restored BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local
+```
+
+- What goes out is decided in `scripts/data-export.ts`: `TABLES` is the
+  allow-list, `LEFT_OUT` the content tables kept back (model usage, the
+  desk's audit log, first-run setup), `REDACT` the columns changed on the
+  way out (desk editors' ids become `desk`, error messages become null). A
+  test fails when a new table is in neither list.
+- Only `content.db` is opened. The private database (`private.sqlite`:
+  subscribers, sends, deliveries) is never read.
+- The push uses git's own credentials (an SSH deploy key or a credential
+  helper); the command reads no secret. An export equal to the last one
+  pushes nothing.
+- On Cloudflare the content database is D1. Export it with
+  `wrangler d1 export bd-content --remote --output content.sql`, load it
+  into a SQLite file (`sqlite3 <dir>/content.db < content.sql`), then run
+  `bun run export --data-dir <dir>`. No scheduled export runs yet.
