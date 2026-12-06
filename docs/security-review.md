@@ -16,7 +16,7 @@ Where each secret lives and who can read it:
 | Name | Where | Read by |
 | --- | --- | --- |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub environments `production` and `preview` (a different token in each); the agent's own token in the keychain (ADR 0019) | `deploy.yml`; `preview.yml`; `scripts/cf.sh` |
-| `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | GitHub environment `preview` | the smoke step of `preview.yml` |
+| `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | GitHub environment `preview` | nothing since #406 made previews public; they can be deleted |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | GitHub environment `evals`; Worker secrets of `bd-pipeline` | `evals.yml`; the judge |
 | `CF_AI_TOKEN` | Worker secret of `bd-pipeline` | the judge |
 | `ANTHROPIC_API_KEY` (`CLAUDE_CODE_OAUTH_TOKEN` as a commented-out alternative) | meant as a repository secret; **not set** (finding 12) | `claude-implement.yml`, `claude-review.yml` |
