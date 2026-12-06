@@ -18,7 +18,6 @@
     "record-fixture": "bun scripts/record-fixture.ts",
     "height-trial": "bun scripts/height-trial.ts",
     "rebuild": "bun scripts/rebuild.ts",
-    "simulate": "bun scripts/simulate.ts",
     "local": "bun apps/local/start.ts",
     "icons": "bun scripts/build-icons.ts",
     "ui:screens": "bun apps/web/scripts/screens.ts",

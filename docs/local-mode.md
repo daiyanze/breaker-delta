@@ -199,14 +199,14 @@ with `stored settings are invalid`; put the old value back to recover.
 
 ## Fourteen simulated days
 
-`bun run simulate` (`scripts/simulate.ts`, #391) runs the pipeline through
+`bun scripts/simulate.ts` (#391) runs the pipeline through
 more than 14 days of hourly slots in a few seconds: a fake clock, the
 recorded fixture sources and the fake model, so nothing is fetched and no
 model is called. It stands in for the 14-day gate on M1 (#96); the official
 instance's own 14 days are #392.
 
 ```sh
-bun run simulate                          # a temporary folder, removed after
+bun scripts/simulate.ts                       # a temporary folder, removed after
 bun scripts/simulate.ts --data-dir /tmp/sim   # keep the folder
 BD_DATA_DIR=/tmp/sim BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local   # read it on the local site
 ```
