@@ -21,7 +21,7 @@
  *
  * Needs headless Chromium: `bun run ui:browser` once.
  */
-import { type Browser, chromium } from "playwright-core";
+import { type Browser, chromium, type Request } from "playwright-core";
 // The site first: the pages import each other in a cycle that only settles
 // when entered from the site, as the Worker does.
 import "../src/core/site.ts";
@@ -82,6 +82,15 @@ async function launch(): Promise<Browser> {
   }
 }
 
+/** Whether the page a request came from has closed (true when it has no page). */
+function pageClosed(request: Request): boolean {
+  try {
+    return request.frame().page().isClosed();
+  } catch {
+    return true;
+  }
+}
+
 const browser = await launch();
 const context = await browser.newContext();
 // The token goes only to the preview's own origin. Its requests are fetched
@@ -91,11 +100,19 @@ if (Object.keys(headers).length > 0) {
   await context.route("**/*", async (route) => {
     const request = route.request();
     if (new URL(request.url()).origin !== origin) return route.continue();
-    const response = await route.fetch({
-      headers: { ...request.headers(), ...headers },
-      maxRedirects: 0,
-    });
-    return route.fulfill({ response });
+    try {
+      const response = await route.fetch({
+        headers: { ...request.headers(), ...headers },
+        maxRedirects: 0,
+      });
+      return await route.fulfill({ response });
+    } catch (error) {
+      // A request still in flight when its page closes (a script the page
+      // loads late) fails here; the page is done with it, so it is no
+      // failure of the site. Anything else counts on that page.
+      if (pageClosed(route.request())) return;
+      throw error;
+    }
   });
 }
 const failures: string[] = [];
