@@ -345,6 +345,13 @@ export const MAIL_HANDLERS: Record<string, Handler> = {
     return result.kind === "deleted" ? back(r, "deleted") : drawMail(r, { person: null }, 404);
   }),
 
+  // "Resume sending" (#156): one step, since it only undoes a pause.
+  [`${MAIL_PATH}/resume`]: withMail(async (r, form) => {
+    const result = await r.mail.mailResume(r.editor, text(form, "id"));
+    if (result.kind === "missing") return drawMail(r, { person: null }, 404);
+    return back(r, result.kind === "resumed" ? "resumed" : "notPaused");
+  }),
+
   [`${MAIL_PATH}/export`]: withMail(async (r) => file(await r.mail.mailExportList(r.editor))),
 };
 
@@ -360,6 +367,8 @@ export const MAIL_DONE: Record<string, { block: MailStateBlock; key: StringKey; 
     saved: { block: "dl", key: "mail.saved", alert: false },
     unchanged: { block: "dl", key: "mail.unchanged", alert: false },
     deleted: { block: "sb", key: "mail.deleted", alert: false },
+    resumed: { block: "sb", key: "mail.resumed", alert: false },
+    notPaused: { block: "sb", key: "mail.notPaused", alert: false },
   };
 
 type MailStateBlock = NonNullable<MailState["notice"]>["block"];

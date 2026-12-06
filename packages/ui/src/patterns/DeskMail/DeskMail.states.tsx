@@ -309,6 +309,18 @@ export default states(DeskMail, {
       person,
     },
   },
+  paused: {
+    ...base,
+    subscribers: {
+      ...base.subscribers,
+      find: { ...base.subscribers.find, value: person.email },
+      person: {
+        ...person,
+        line: "The morning edition, in English. Subscribed and confirmed Nov 3. Last delivered Jan 7, 08:00. Paused after 3 bounces.",
+        resume: { action: "/admin/tab/mail/resume", label: "Resume sending" },
+      },
+    },
+  },
   "delete-asked": {
     ...base,
     subscribers: {
