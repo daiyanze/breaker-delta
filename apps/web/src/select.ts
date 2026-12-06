@@ -19,7 +19,7 @@
 import type { ReadQueries, Settings } from "@bd/contracts";
 import { createFixtureReadQueries, DEFAULT_FIXTURE_SET, isFixtureSetName } from "@bd/fixtures";
 import type { Clock, Database, DeskActions, ShareCards } from "@bd/ports";
-import { createRateLimiter } from "./core/api.ts";
+import { createRateLimiter, type EdgeRateLimit } from "./core/api.ts";
 import { type PageCache, stampOf } from "./core/cache.ts";
 import { type Connection, createSite, type DeskVars } from "./core/site.ts";
 import { createDatabaseLayer } from "./queries/index.ts";
@@ -31,6 +31,11 @@ export interface SiteVars extends DeskVars {
   FIXTURE_SET?: string | undefined;
   /** As the pipeline reads it: set and not empty, summaries come from a model settings do not name. */
   MODEL_DRIVER?: string | undefined;
+  /**
+   * The Workers Rate Limiting binding (#410), on Cloudflare only: counts
+   * `/api/v1` and `/search` across isolates. Locally there is none.
+   */
+  RATE_LIMITER?: EdgeRateLimit | undefined;
 }
 
 /**
@@ -122,7 +127,7 @@ export async function handle(
   const { cards } = pipeline;
   const desk = { vars, actions: pipeline.desk };
   // The rate is the `apiRateLimit` setting, read per request from `SiteMeta`.
-  const api = { limiter };
+  const api = { limiter, edge: vars.RATE_LIMITER ?? null };
   if (vars.READ_SOURCE === "fixtures") {
     const set = new URL(request.url).searchParams.get("set") ?? vars.FIXTURE_SET;
     const name = set ?? DEFAULT_FIXTURE_SET;
