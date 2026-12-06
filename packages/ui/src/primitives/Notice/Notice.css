@@ -77,9 +77,14 @@
   }
 
   .Notice-link {
-    /* A block, so its hit area is the title's box however the title wraps. */
+    /*
+     * The hit area, at least `control-min-height` high (#141,
+     * `CONTROL.hitPad`); above its neighbours, so they do not take it.
+     */
     display: block;
     position: relative;
+    padding-block: var(--control-hit-pad);
+    margin-block: calc(-1 * var(--control-hit-pad));
     color: inherit;
     text-decoration: none;
 
@@ -87,13 +92,6 @@
       text-decoration: underline;
       text-decoration-color: var(--red);
     }
-  }
-
-  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
-  .Notice-link::after {
-    content: "";
-    position: absolute;
-    inset: var(--control-hit-inset);
   }
 
   .Notice-text {

@@ -317,7 +317,14 @@
   }
 
   .Headline-link {
+    /*
+     * The hit area, at least `control-min-height` high (#141,
+     * `CONTROL.hitPad`); above its neighbours, so they do not take it.
+     */
+    display: block;
     position: relative;
+    padding-block: var(--control-hit-pad);
+    margin-block: calc(-1 * var(--control-hit-pad));
     color: inherit;
     text-decoration: none;
 
@@ -327,13 +334,6 @@
       text-decoration-thickness: 0.06em;
       text-underline-offset: 0.14em;
     }
-  }
-
-  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
-  .Headline-link::after {
-    content: "";
-    position: absolute;
-    inset: var(--control-hit-inset);
   }
 
   /*

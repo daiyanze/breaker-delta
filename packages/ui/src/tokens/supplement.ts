@@ -42,6 +42,14 @@ export const CONTROL = {
    * and `right` its width), and zero where it lacks nothing.
    */
   hitInset: `min(0%, (100% - ${CONTROL_MIN_HEIGHT}) / 2)`,
+  /**
+   * The same for a title link that is the whole of its heading: an
+   * absolute `::after` in a heading's text stops `text-wrap: balance` and
+   * `pretty`, so its lines broke elsewhere. The link is a block with this
+   * as its padding above and below and minus this as its margin: half of
+   * what one line (`1lh`) lacks, so nothing moves.
+   */
+  hitPad: `max(0%, (${CONTROL_MIN_HEIGHT} - 1lh) / 2)`,
 } as const;
 
 /**
