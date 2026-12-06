@@ -102,6 +102,43 @@ export interface SubscriptionsDeps {
     lang: Language;
     tokenKey: string;
   }) => Promise<void>;
+  /**
+   * Keeps work that outlives the answer alive: the confirm mail's send. A
+   * Worker passes `ctx.waitUntil`; absent, the promise just runs (a
+   * long-lived process like local mode keeps it alive).
+   */
+  background?: (work: Promise<void>) => void;
+  /**
+   * The rate limit's counts. Absent: this flow keeps its own. A Worker,
+   * which builds a flow per call, passes one that outlives the call.
+   */
+  limit?: SubscribeLimit;
+}
+
+/** Counts the subscribe form's posts per client: false once over `limit`. */
+export interface SubscribeLimit {
+  take(client: string, limit: number): boolean | Promise<boolean>;
+}
+
+/**
+ * `subscribeLimitPerHour` in fixed windows, in memory: this window's
+ * clients only. In a Worker that is one isolate's count.
+ */
+export function createSubscribeLimit(now: () => number): SubscribeLimit {
+  let windowStart = Number.NEGATIVE_INFINITY;
+  let counts = new Map<string, number>();
+  return {
+    take(client, limit) {
+      const t = now();
+      if (t >= windowStart + SUBSCRIBE_WINDOW_MS) {
+        windowStart = t - (t % SUBSCRIBE_WINDOW_MS);
+        counts = new Map();
+      }
+      const count = (counts.get(client) ?? 0) + 1;
+      counts.set(client, count);
+      return count <= limit;
+    },
+  };
 }
 
 /** What the digest sends to: one edition's addresses (#83). */
@@ -179,19 +216,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
   const db = drizzleOver(deps.db);
   const now = () => deps.clock.now();
 
-  // The rate limit's counts: this window's clients only, in memory.
-  let windowStart = Number.NEGATIVE_INFINITY;
-  let counts = new Map<string, number>();
-  const take = (client: string, limit: number): boolean => {
-    const t = now();
-    if (t >= windowStart + SUBSCRIBE_WINDOW_MS) {
-      windowStart = t - (t % SUBSCRIBE_WINDOW_MS);
-      counts = new Map();
-    }
-    const count = (counts.get(client) ?? 0) + 1;
-    counts.set(client, count);
-    return count <= limit;
-  };
+  const limit = deps.limit ?? createSubscribeLimit(now);
 
   const byId = async (id: string): Promise<Row | null> =>
     (await db.select().from(subscribers).where(eq(subscribers.id, id)).get()) ?? null;
@@ -218,7 +243,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
   const confirmMail = (row: Row): void => {
     const send = deps.sendConfirm;
     if (!send) return;
-    void (async () => {
+    const work = (async () => {
       try {
         await send({
           id: row.id,
@@ -231,6 +256,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
         console.warn("confirm mail: not sent; the reader can ask for a new link");
       }
     })();
+    if (deps.background) deps.background(work);
   };
 
   const view = async (row: Row): Promise<SubscriberView> => {
@@ -281,7 +307,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     if (!(deps.mailOn ?? ((x: SubscribeSettings) => x.mailDelivery !== "off"))(s)) {
       return { kind: "refused" };
     }
-    if (!take(request.client, s.subscribeLimitPerHour)) return { kind: "refused" };
+    if (!(await limit.take(request.client, s.subscribeLimitPerHour))) return { kind: "refused" };
     const email = normalise(request.email);
     if (!isAddress(email)) return { kind: "invalid" };
     const t = now();

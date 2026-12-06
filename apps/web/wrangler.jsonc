@@ -26,7 +26,15 @@
   // (src/core/desk/config.ts); unset, "this machine only" lets nobody in here.
   "services": [
     { "binding": "CARDS", "service": "bd-pipeline", "entrypoint": "ShareCardsEntrypoint" },
-    { "binding": "DESK", "service": "bd-pipeline", "entrypoint": "DeskEntrypoint" }
+    { "binding": "DESK", "service": "bd-pipeline", "entrypoint": "DeskEntrypoint" },
+    // The mailing list (#81, #82): the subscribe form and the readers' links,
+    // by bd-pipeline's SubscriptionsEntrypoint. This Worker never binds the
+    // private database.
+    {
+      "binding": "SUBSCRIPTIONS",
+      "service": "bd-pipeline",
+      "entrypoint": "SubscriptionsEntrypoint"
+    }
   ],
 
   // The edge's rate limit for /api/v1 and /search (#410), counted across
