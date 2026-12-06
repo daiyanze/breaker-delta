@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "sprint": "cjk-fonts",
+  "request": "Work issue #376 [M3-17a] First visit to a Chinese or Japanese page downloads about 2 MB of fonts.\n\n## Summary\nThe first visit to a Chinese or Japanese page downloads 1.5 to 1.8 MB of Noto font slices. Found by the M3-17 accessibility and performance pass (#72).\n\n## Measured\nLocal site, `busy` fixtures, empty cache, 375 px, until the network is idle (HTML, CSS and JS counted at gzip size):\n\n| Page | Weight | Of which Noto |\n| --- | --- | --- |\n| `/zh/` | 2024 KiB | about 1.7 MB, 36 slices (Serif SC and Sans SC) |\n| `/zh/topic/<slug>` | 2082 KiB | |\n| `/zh/changes` | 1874 KiB | |\n| `/ja/` | 1771 KiB | about 1.5 MB |\n| `/ja/topic/<slug>` | 1674 KiB | |\n\nThe English front page is about 250 KiB: 13 KiB HTML, 41 KiB CSS, 179 KiB fonts, 15 KiB JS (plus icons). The slices are already split by `unicode-range` (#147), and they are cached across pages, so the cost falls on the first page a reader opens. Running text in Chinese touches many slices, since the common characters are spread over them. The Latin italic Fraunces file (80 KiB) also loads on Chinese and Japanese pages, where #147 replaces italic with weight 500. Whether any Latin run there still uses it was not checked.\n\n## Options (owner's call)\n1. Subset the Noto files at build time to the characters the site's own strings use, and leave echo titles to the system font. The smallest download, but echo titles change face.\n2. Drop one family on CJK pages, for example body text in the system's sans (PingFang, Hiragino, Noto Sans CJK on Android) and Noto only for headlines. About half the weight.\n3. Keep it, and set a page-weight budget in settings (invariant 9) that these pages meet.\n\nOptions 1 and 2 change type on every Chinese and Japanese state, so the `screenshots` job moves many pictures. That is why this is ticketed and not done in #72.\n\n## Acceptance criteria\n- [ ] The owner picks an option.\n- [ ] The first visit to `/zh/` and `/ja/` weighs what the chosen option says, measured the way above.\n\nOwner's decision (2026-12-05): option 2. Body text on Chinese and Japanese pages uses the system's sans (PingFang, Hiragino, Noto Sans CJK on Android); Noto stays only for headlines. About half the weight. Screenshot changes for the zh and ja states are accepted.",
+  "tests": "bun test",
+  "files": {
+    "1-first-visit-weight.mjs": "1a47aaa2cbb587ec36ec05192967bf01cef341aed29f815dedd6e5905f64c302",
+    "2-body-system-sans.mjs": "642f78e9e2f6150a2733eab818fb1cce052b865ba74af7923b78b212f96fbdbe",
+    "COVERAGE.md": "e9fdd25dcbdbcc451c84b058a628bbdf53b878b72743847ffa90282efe105bd3",
+    "REQUEST.md": "f6c2c20fd6ba5b2f924db7aa2b372714c553d578125e6f6d7949dc5ee3eb59f5",
+    "lib.mjs": "1831091f6d467c6968e10f5f35700b2c2a6f4b361c495e0b08d8eedc2d57d97e",
+    "site.ts": "299186be7ae00bfb618b18861682c398b33ae43a5f9af66db5960e8cfa9b1225"
+  },
+  "checks": [
+    {
+      "file": "1-first-visit-weight.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: /zh/ still fetches 12 Noto body (non-serif) slices, 684 KiB (/fonts/noto/noto-sans-sc-119-wght-normal.woff2, ...); /zh/ fetches 1717 KiB of Noto, over 1116 KiB (about half of 1717 KiB); /zh/ weighs 2028 KiB, over 1423 KiB; /zh/topic/chipmaker-board-founder-ceo still fetches 14 Noto body (non-serif) slices, 809 KiB (/fonts/noto/noto-sans-sc-119-wght-normal.woff2, ...); /zh/changes still fetches 12 Noto body (non-serif) slices, 688 KiB (/fonts/noto/noto-sans-sc-119-wght-normal.woff2, ...); /ja/ still fetches 29 Noto body (non-serif) slices, 617 KiB (/fonts/noto/noto-sans-jp-118-wght-normal.woff2, ...); /ja/ fetches 1464 KiB of Noto, over 952 KiB (about half of 1464 KiB); /ja/ weighs 1775 KiB, over 1259 KiB; /ja/topic/chipmaker-board-founder-ceo still fetches 29 Noto body (non-serif) slices, 609 KiB (/fonts/noto/noto-sans-jp-118-wght-normal.woff2, ...) [measured: /zh/ 2028 KiB (Noto 1717 KiB), /zh/topic/chipmaker-board-founder-ceo 2086 KiB (Noto 1782 KiB), /zh/changes 1878 KiB (Noto 1581 KiB), /ja/ 1775 KiB (Noto 1464 KiB), /ja/topic/chipmaker-board-founder-ceo 1678 KiB (Noto 1375 KiB)]"
+    },
+    {
+      "file": "2-body-system-sans.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: /zh/: 542 of 906 Han/kana glyphs drawn with a downloaded non-serif face (e.g. \"11月\"); /zh/: only 0% of Han/kana glyphs drawn with a system font, under 50%; /zh/topic/chipmaker-board-founder-ceo: 681 of 827 Han/kana glyphs drawn with a downloaded non-serif face (e.g. \"11月\"); /zh/topic/chipmaker-board-founder-ceo: only 0% of Han/kana glyphs drawn with a system font, under 50%; /ja/: 758 of 1255 Han/kana glyphs drawn with a downloaded non-serif face (e.g. \"11月\"); /ja/: only 0% of Han/kana glyphs drawn with a system font, under 50%; /ja/topic/chipmaker-board-founder-ceo: 877 of 1058 Han/kana glyphs drawn with a downloaded non-serif face (e.g. \"11月\"); /ja/topic/chipmaker-board-founder-ceo: only 0% of Han/kana glyphs drawn with a system font, under 50% [seen: /zh/ system 0% (none), Noto Serif 364, other downloaded 542; /zh/topic/chipmaker-board-founder-ceo system 0% (none), Noto Serif 146, other downloaded 681; /ja/ system 0% (none), Noto Serif 497, other downloaded 758; /ja/topic/chipmaker-board-founder-ceo system 0% (none), Noto Serif 181, other downloaded 877]"
+    }
+  ],
+  "added": []
+}

@@ -1,7 +1,7 @@
 /**
  * The self-hosted font files and their `@font-face` rules. The files are in
  * `apps/web/public/fonts`, with their licences. The Chinese and Japanese
- * pages' Noto files (#147) are in its `noto` folder, listed in
+ * pages' Noto Serif files (#147, #376) are in its `noto` folder, listed in
  * `cjk-fonts.gen.ts`, and their faces are in a stylesheet of their own that
  * only those pages link, so the English page names no Noto file at all.
  */
@@ -108,33 +108,47 @@ export function isCjk(lang: string): lang is CjkLanguage {
 export interface CjkFontFile {
   /** Under `/fonts/`: `noto/<name>.woff2`. */
   file: string;
-  family: "Noto Serif SC" | "Noto Sans SC" | "Noto Serif JP" | "Noto Sans JP";
+  family: "Noto Serif SC" | "Noto Serif JP";
   lang: CjkLanguage;
   /** The variable font's weight axis, as `font-weight` takes it. */
   weight: string;
   unicodeRange: string;
 }
 
-/** Each CJK page language's Noto families: `display` with the serif, `body` with the sans. */
-const NOTO: { readonly [L in CjkLanguage]: { display: string; body: string } } = {
-  zh: { display: "Noto Serif SC", body: "Noto Sans SC" },
-  ja: { display: "Noto Serif JP", body: "Noto Sans JP" },
+/**
+ * Each CJK page language's families after the English ones: `display` the
+ * self-hosted Noto Serif, `body` the system's own sans (#376), named in the
+ * order the platforms carry them: macOS and iOS, then Android and Linux
+ * (Noto Sans CJK, Source Han Sans), then Windows. Running text touched most
+ * of a downloaded sans's slices, about a third of a first visit's weight, so
+ * body text takes the face the reader's device already has.
+ */
+const CJK: { readonly [L in CjkLanguage]: { display: string; body: string } } = {
+  zh: {
+    display: '"Noto Serif SC"',
+    body: '"PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei"',
+  },
+  ja: {
+    display: '"Noto Serif JP"',
+    body: '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Source Han Sans JP", "Yu Gothic", Meiryo',
+  },
 };
 
 /**
  * The two families of a Chinese or Japanese page: the English stack with the
- * language's Noto family second, so Latin letters and every number stay in
- * Fraunces or Instrument Sans and Han and kana come from Noto (design system
- * README: "Fraunces（拉丁字母和所有数字）加 Noto Serif SC 或 Noto Serif JP"). A
- * slice that is not loaded falls to the generic family, which the browser
- * picks by the page's language, so the text is readable while fonts load.
+ * language's families second, so Latin letters and every number stay in
+ * Fraunces or Instrument Sans (design system README: "Fraunces（拉丁字母和所有
+ * 数字）加 Noto Serif SC 或 Noto Serif JP"). Han and kana come from Noto Serif in
+ * headlines and from the system's sans in body text. A slice that is not
+ * loaded falls to the generic family, which the browser picks by the page's
+ * language, so the text is readable while fonts load.
  */
 export function cjkFamilies(lang: CjkLanguage): { display: string; body: string } {
-  const second = (stack: string, family: string) =>
-    stack.replace(/^("[^"]+"), /, `$1, "${family}", `);
+  const second = (stack: string, families: string) =>
+    stack.replace(/^("[^"]+"), /, `$1, ${families}, `);
   return {
-    display: second(FAMILIES.display, NOTO[lang].display),
-    body: second(FAMILIES.body, NOTO[lang].body),
+    display: second(FAMILIES.display, CJK[lang].display),
+    body: second(FAMILIES.body, CJK[lang].body),
   };
 }
 
