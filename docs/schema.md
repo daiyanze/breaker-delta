@@ -379,9 +379,13 @@ nothing else; ADR 0019 keeps its rows out of the agent's session. The
 drizzle definitions are in `packages/private-db/src/schema.ts`, the SQL in
 `packages/private-db/migrations`, and the same test compares the two. It is
 its own package so content-database code cannot name these tables: no
-`scripts/check-deps.ts` rule for content code allows `@bd/private-db`, and
-nothing allows it yet. The code that sends mail (#81, #82, #83) gets the
-first rule that does, and binds the database on both runtimes.
+`scripts/check-deps.ts` rule for content code allows `@bd/private-db`. The
+one place that may is the pipeline core's subscription flow
+(`apps/pipeline/src/core/subscribe`, #81). Local mode keeps it in
+`private.sqlite` in the data folder, migrated by the local adapter with
+the embedded migrations (`PRIVATE_MIGRATIONS`, `SHA256SUMS` beside them as
+for the content database); on Cloudflare it is not bound yet (#82, #83
+bind it).
 
 **Who decided it.** The tables and columns are the agent's proposal (#18),
 taken from the issue, ADR 0012, the desk mail contract (`DeskMail` in
@@ -398,7 +402,15 @@ is opened. `added_via` is `form` or `desk`; `added_by` names the editor and
 is set exactly for `desk` (a CHECK). `bounces_in_a_row` counts bounces since
 the last delivery that did not bounce; `stopped_at` is set when sending
 stops after three in a row (#157) and is null while mail still goes out.
-Confirmation and preference tokens come with the subscription flow (#81).
+No token is stored (#81): the confirm link's token (48 hours) and the
+subscriber's own token (the preferences and unsubscribe links, no expiry)
+are the row's `id` signed with `SUBSCRIBE_SECRET`
+(`apps/pipeline/src/core/confirm-link.ts`). The subscribe form adds a row
+as `pending`, `edition = 'morning'`, `added_via = 'form'`, in the page's
+language; a row that unsubscribed goes back to `pending`; the confirm link
+sets `confirmed` and `confirmed_at`; unsubscribing sets `unsubscribed` and
+`unsubscribed_at`. The digest's recipients are the `confirmed` rows of its
+edition with no `stopped_at`.
 
 ## sends
 
