@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "sprint": "m6-03-traffic-drill",
+  "request": "[M6-03] Traffic drill\n\n## Summary\nSimulate launch-day traffic.\n\n## Acceptance criteria\n- [ ] Pages are served from cache and database reads stay within expectations.\n\n## Depends on\nM3-15",
+  "tests": "bun test",
+  "files": {
+    "1-cache-holds-traffic.mjs": "bfea28e3bab35d1a186ea9124347de0abecd9a43cac98575555b0466dab6cd99",
+    "COVERAGE.md": "03051c88938dbf8f5125487590e93f00d8e8a4fda0c1335d8d1b16f4b8fca2c7",
+    "REQUEST.md": "0382048b6830277f2cce3da4e266a00c75e1d4453f161f75f9ad971de7deeac3"
+  },
+  "checks": [
+    {
+      "file": "1-cache-holds-traffic.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: there is no traffic drill: package.json has no `drill` script (`bun run drill`)"
+    }
+  ],
+  "added": []
+}
