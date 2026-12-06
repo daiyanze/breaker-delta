@@ -156,3 +156,17 @@ use the token is in `docs/development.md`, "Cloudflare credential".
 - `bd-content-preview` and `bd-blobs-preview` hold no fetched content until
   a preview pipeline fetches. Once one does, the data rules above apply to
   them as to `bd-content` and `bd-blobs`.
+
+## Amendment (2026-12-06): previews are public
+
+- The owner turned Cloudflare Access off for the Preview URLs: a service
+  token per CI run made every preview fail for a pasted character, and a
+  preview has nothing to protect. It has no secrets, so `/__probe` and
+  `/__tick` do not exist; the desk's writes go over a service binding, not
+  a route; its database holds only the seeded fixture data (#41).
+- The preview workflow no longer checks that Access is on, and the smoke
+  test sends no token. The `CF_ACCESS_CLIENT_ID` and
+  `CF_ACCESS_CLIENT_SECRET` secrets in the `preview` environment can be
+  deleted.
+- Access on the production Workers' `workers.dev` URLs is unchanged; the
+  previous amendment's other points stand.
