@@ -39,7 +39,8 @@
  *
  * `--stop-after <step> --stop-slot <n>` ends the process right after that
  * step of the n-th slot (0 is the first) is recorded, before the next step
- * starts, as a killed process would. Without `--data-dir` it works in a
+ * starts, as a killed process would; it needs `--data-dir`, since the
+ * stopped run is there to be resumed. Without `--data-dir` it works in a
  * temporary folder and removes it.
  *
  * Nothing is fetched and no hosted model is called (invariant 6). It prints
@@ -55,7 +56,7 @@ import { fixtureFetch } from "../apps/pipeline/src/core/fixture-sources.ts";
 import { runModel } from "../apps/pipeline/src/core/model.ts";
 import type { Step } from "../apps/pipeline/src/core/runner.ts";
 import { readSettings } from "../apps/pipeline/src/core/settings.ts";
-import { buildSteps } from "../apps/pipeline/src/core/steps.ts";
+import { buildSteps, STEP_NAMES } from "../apps/pipeline/src/core/steps.ts";
 import { directoryBlobs } from "../apps/pipeline/src/local/blobs.ts";
 import { blobsDir } from "../apps/pipeline/src/local/cards.ts";
 import { FIXTURE_FILES } from "../apps/pipeline/src/local/fixtures.ts";
@@ -228,15 +229,16 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
     );
     const result = await pipeline.tick();
     if (result.status === "failed") throw new Error(`slot ${slot}: ${result.reason}`);
-    await deskActs(i);
+    // A slot that already ran in an earlier process does not act again (resume).
+    await deskActs(i, result.started);
     if (i + 1 >= minSlots && (await confirmedDue()) > 0) {
       log(`[simulate] ${i + 1} slots`);
       break;
     }
   }
 
-  async function deskActs(i: number) {
-    if (i === Math.ceil((DESK_HOURS * HOUR_MS) / intervalMs)) {
+  async function deskActs(i: number, ranNow: boolean) {
+    if (ranNow && i === Math.ceil((DESK_HOURS * HOUR_MS) / intervalMs)) {
       const published = sqlite
         .query(
           `SELECT s.id, s.topic_id FROM summaries s
@@ -301,6 +303,17 @@ function parseArgs(argv: string[]) {
   if ((stopStep === undefined) !== (stopSlot === undefined)) {
     throw new Error("--stop-after and --stop-slot go together");
   }
+  if (stopStep !== undefined) {
+    // The last step has no next step to stop before; the run would just finish.
+    if (!STEP_NAMES.slice(0, -1).includes(stopStep as (typeof STEP_NAMES)[number])) {
+      throw new Error(`--stop-after takes one of ${STEP_NAMES.slice(0, -1).join(", ")}`);
+    }
+    if (!Number.isInteger(Number(stopSlot)) || Number(stopSlot) < 0) {
+      throw new Error("--stop-slot takes a slot number, 0 for the first");
+    }
+    // A stopped run is there to be resumed: a temporary folder would be lost.
+    if (dataDir === undefined) throw new Error("--stop-after needs --data-dir");
+  }
   return {
     dataDir,
     stop:
@@ -311,7 +324,13 @@ function parseArgs(argv: string[]) {
 }
 
 if (import.meta.main) {
-  const args = parseArgs(process.argv.slice(2));
+  let args: ReturnType<typeof parseArgs>;
+  try {
+    args = parseArgs(process.argv.slice(2));
+  } catch (err) {
+    console.error(`[simulate] ${err instanceof Error ? err.message : String(err)}`);
+    process.exit(2);
+  }
   const temp = args.dataDir === undefined;
   const dataDir = args.dataDir ?? mkdtempSync(join(tmpdir(), "bd-simulate-"));
   const started = performance.now();
