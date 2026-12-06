@@ -6,7 +6,8 @@
       "!**/*.md",
       "!design",
       "!packages/fixtures/sets",
-      "!acceptance/m2-11-model-selection"
+      "!acceptance/m2-11-model-selection",
+      "!acceptance/m6-03-traffic-drill"
     ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
