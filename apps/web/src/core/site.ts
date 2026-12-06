@@ -131,9 +131,10 @@ function isNowhere(url: URL): boolean {
 /**
  * Headers every answer carries unless it set its own (security review,
  * #97): no MIME sniffing, no full URL in the Referer sent to other sites,
- * and no framing by another site (the desk sets `DENY` itself). Static
- * files carry the same: `public/_headers` on Cloudflare, `withBaseline` in
- * the local server.
+ * and no framing by another site (the desk sets `DENY` itself). The local
+ * server adds them to static files too. On Cloudflare the static files
+ * (fonts, icons, CSS) come from the asset store without them: a
+ * `public/_headers` file is refused by `wrangler preview` (code 10021).
  */
 export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
   "x-content-type-options": "nosniff",
