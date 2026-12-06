@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "sprint": "confirm-mail",
+  "request": "# Request\n\nThe request, word for word (GitHub issue #81 of this repository, and the part of it left open by the merged PRs #425 and #429, quoted from their descriptions):\n\n---\n# [M4-08] Subscription flow\n\n## Summary\nForm, bot check, rate limit, double opt-in (the confirmation link is valid for 48 hours), one-click unsubscribe, and a tokened preferences link (daily, weekly, none). Pages: #145, #148, #149. The form is hidden when no delivery method is configured (#156).\n\n## Acceptance criteria\n- [ ] The site has no code path that can read an email address.\n- [ ] Unconfirmed addresses receive no digest.\n\n## Updated 2026-12-06\nFrom #87 (closed as covered by #150): the subscription form links to the privacy policy (/privacy).\n\n## Left open (from PR #425): \"No email is sent. The form answers \"sent\", but there is no mail transport yet (#82). Where the confirm link would be handed to mail is marked in `apps/pipeline/src/core/subscribe/subscriptions.ts`.\"\n\n## Left open (from the review of PR #429): \"turning mail on now shows a form that answers \"check your email\", but nothing sends the confirmation email yet (`subscriptions.ts` L265: \"Here the confirm email would carry ...\"; #82 is open), so no reader can be confirmed through the site and no edition reaches a new reader.\"\n---",
+  "tests": "bun test",
+  "files": {
+    "1-form-sends-confirm-email.mjs": "ba1f059fcd1fc491f41dd3f865e8eb503dad4c040ed27d28e3bbf6589eb14dbb",
+    "2-emailed-link-valid-48-hours.mjs": "e6391891f5e8b2d1f168418e896702f0ea85a0b3e0ae033fc242091a3ac0b02d",
+    "3-send-again-mails-new-link.mjs": "4029dad78a68f3c7aff366d1a2b0ba6386cba4276fd60302015caf61fd2dfa87",
+    "4-unconfirmed-no-edition.mjs": "66198c6f094d1136a2755117746a136eded965cc5e120a2ebde8a6764a2ba2ef",
+    "5-refused-posts-send-nothing.mjs": "8ef5f3fd271700417c4fb472da76976473966c18eaa2585befebf562fae97f9c",
+    "COVERAGE.md": "1b6098d1e37b7cf7271e8045ca5a68b92d44540fd719666aa5aa4b530a591211",
+    "REQUEST.md": "a9d75d20ca47076afc21abcb3d62848d7dbc0df048073d18c25522294aba0214",
+    "edition.ts": "a13dc2f9729a168415b82f9763ecc38464252b5b987f7787eb16a1a66ac241e2",
+    "form-mail.ts": "f56d341afa04a7c15c9fbfa32f0888568aa14a28d35b4a5e3d737913807db068",
+    "harness.ts": "cd3c4d50317af1045fc0efa2c4adb33c9ccdd19d984bd4e1e2874d6b2978b951",
+    "refused.ts": "3143c78ef87b35a779a3595980b0fb9df7df49ef5be9cd277d98de0eb6b4fc77",
+    "run.mjs": "5c33528801670ed9ad52a74ace68062306a473ef5c952652457e5a3f78f02b3d",
+    "send-again.ts": "e33b3cbbb553b39d1033b9a6d492d2eed5ea92ef2d770fd3e474fac93237b3f3",
+    "smtp.ts": "6c56ea9b4e903001f3ec5f84fcf312b393c1866a4ccafe2f25fbb0f21852e457",
+    "valid-48h.ts": "92ae1db9627a1bbb72a6b9d36106af7abb81191ca1e9ec1acac20a80069c08ab"
+  },
+  "checks": [
+    {
+      "file": "1-form-sends-confirm-email.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the form answered \"sent\" but no email reached reader-form-1-h3bf8r@example.org within 20 s (the SMTP server received 0 messages in all)"
+    },
+    {
+      "file": "2-emailed-link-valid-48-hours.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the form answered \"sent\" but no email reached reader-h47-1-oaxhog@example.org within 20 s (the SMTP server received 0 messages in all)"
+    },
+    {
+      "file": "3-send-again-mails-new-link.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the form answered \"sent\" but no email reached reader-again-1-wbc3f2@example.org within 20 s (the SMTP server received 0 messages in all)"
+    },
+    {
+      "file": "4-unconfirmed-no-edition.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the form answered \"sent\" but no email reached reader-yes-1-bpk094@example.org within 20 s (the SMTP server received 0 messages in all)"
+    },
+    {
+      "file": "5-refused-posts-send-nothing.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the form answered \"sent\" but no email reached reader-human-1-rcalfv@example.org within 20 s (the SMTP server received 0 messages in all)"
+    }
+  ],
+  "added": []
+}
