@@ -9,6 +9,7 @@ import {
   renderDocument,
   THEME_KEY,
   THEME_SCRIPT,
+  THEME_SCRIPT_HASH,
 } from "./index.ts";
 
 describe("Document and renderDocument", () => {
@@ -90,6 +91,12 @@ describe("Document and renderDocument", () => {
     expect(theme).toBeLessThan(head.indexOf("<link"));
     expect(head).toContain(`<script type="module" src="${CLIENT.loader}"></script>`);
     expect(THEME_SCRIPT).toContain(JSON.stringify(THEME_KEY));
+  });
+
+  test("THEME_SCRIPT_HASH is the theme script's SHA-256, for the CSP (issue 411)", async () => {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(THEME_SCRIPT));
+    const base64 = Buffer.from(digest).toString("base64");
+    expect(THEME_SCRIPT_HASH).toBe(`'sha256-${base64}'`);
   });
 
   test("the theme script sets a stored light or dark theme, and nothing else", () => {
