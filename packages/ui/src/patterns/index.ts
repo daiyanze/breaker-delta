@@ -40,6 +40,17 @@ export { DateStrip, type DateStripProps } from "./DateStrip/DateStrip.tsx";
 export { DeskBar, type DeskBarProps, type DeskLanguage } from "./DeskBar/DeskBar.tsx";
 export { DeskField, type DeskFieldControl, type DeskFieldProps } from "./DeskField/DeskField.tsx";
 export { DeskList, type DeskListItem, type DeskListProps } from "./DeskList/DeskList.tsx";
+export {
+  DeskMail,
+  type DeskMailChoice,
+  type DeskMailNotice,
+  type DeskMailProps,
+  type MailAddProps,
+  type MailComposerAudience,
+  type MailComposerProps,
+  type MailComposerTemplate,
+  type MailDraftValue,
+} from "./DeskMail/DeskMail.tsx";
 export { DeskPreview, type DeskPreviewProps } from "./DeskPreview/DeskPreview.tsx";
 export { DeskRow, type DeskRowControl, type DeskRowProps } from "./DeskRow/DeskRow.tsx";
 export {

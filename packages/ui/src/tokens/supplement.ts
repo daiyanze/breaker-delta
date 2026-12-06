@@ -1288,6 +1288,32 @@ export const DESK = {
 } as const;
 
 /**
+ * The desk's Mail tab (#156), board 49 (`DeskMail2.dc.html`). No token's
+ * usage names these roles; from the board (agent's choice to take them as
+ * drawn). The blocks' titles are `type-headline-3` (30px), "The next
+ * edition" line and "Add people by hand" are `type-clip-headline` (24px),
+ * the rules are `rule-thin` and `rule-dashed`, so none of those is here.
+ *
+ * - `measure`: the tab's blocks, `max-width: 1100px` (wider than a tab's
+ *   `DESK.measure`, so the preview sits beside the form).
+ * - `frame`: "The next edition"'s box, `border: 3px solid var(--ink)`; a
+ *   picked template's card has the same.
+ * - `form`, `preview`: the composer, `flex: 1 1 560px`, and the preview
+ *   beside it, `flex: 0 0 400px`.
+ * - `count`: a count of Subscribers, `font-size: 44px`.
+ * - `field`: a short field's width, `flex: 0 0 320px`.
+ * `tokens.test.ts` checks that the board still says so.
+ */
+export const DESK_MAIL = {
+  measure: "1100px",
+  frame: "3px",
+  form: "560px",
+  preview: "400px",
+  count: "44px",
+  field: "320px",
+} as const;
+
+/**
  * The desk's sign-in page (#152), board 45 (`DeskSignin2.dc.html`). No
  * token's usage names these roles; taken as drawn (agent's choice, #152):
  *
