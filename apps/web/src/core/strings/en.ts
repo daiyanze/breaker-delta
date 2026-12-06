@@ -709,8 +709,8 @@ export const en = {
   "unsub.lead":
     "{address} will get no more editions, starting now. You do not need to confirm anything.",
   "unsub.note.daily":
-    "If one email a day was the problem, the weekly edition arrives on Mondays with the seven tallest waves.",
-  "unsub.note.weekly": "Changed your mind? Undo, and the weekly edition keeps coming on Mondays.",
+    "If one email a day was the problem, the weekly edition arrives on {day}s with the seven tallest waves.",
+  "unsub.note.weekly": "Changed your mind? Undo, and the weekly edition keeps coming on {day}s.",
   "unsub.weekly": "Get the weekly edition instead",
   "unsub.undo.daily": "Undo, keep the daily edition",
   "unsub.undo.weekly": "Undo, keep the weekly edition",
@@ -719,7 +719,7 @@ export const en = {
   "prefs.changed.weekly": "You now get the weekly edition.",
   "prefs.next.today": "The next one arrives today at {time}.",
   "prefs.next.tomorrow": "The next one arrives tomorrow at {time}.",
-  "prefs.next.monday": "The next one arrives on Monday at {time}.",
+  "prefs.next.weekday": "The next one arrives on {day} at {time}.",
   "prefs.notice": "{changed} {next}",
   "prefs.undo": "Undo",
   "prefs.heading": "How often Breaker the gull visits",
@@ -727,7 +727,7 @@ export const en = {
   "prefs.edition": "Edition",
   "prefs.daily": "Every morning",
   "prefs.daily.text": "Daily at {time}, with the waves that formed since the last one.",
-  "prefs.weekly": "Every Monday",
+  "prefs.weekly": "Every {day}",
   "prefs.weekly.text": "Weekly at {time}: the seven tallest waves and the verdicts that came due.",
   "prefs.none": "Not at all",
   "prefs.none.text":

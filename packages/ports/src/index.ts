@@ -789,10 +789,12 @@ export interface SubscriberView {
   edition: "daily" | "weekly";
   /** The emails' language. */
   language: string;
-  /** When the next edition they get arrives, in the site's time zone. */
-  next: "today" | "tomorrow" | "monday";
+  /** When the next edition they get arrives, in the site's time zone: "weekday" is on `weeklyDay`. */
+  next: "today" | "tomorrow" | "weekday";
   /** The mail send time, "08:00". */
   time: string;
+  /** The weekly edition's day, 0 Sunday to 6 Saturday (`mailWeeklyDay`). */
+  weeklyDay: number;
   token: string;
 }
 

@@ -72,6 +72,7 @@ export type SubscribeSettings = Pick<
   | "subscribeMinFillSeconds"
   | "timeZone"
   | "mailSendTime"
+  | "mailWeeklyDay"
   | "mailDelivery"
   | "mailFromAddress"
 >;
@@ -128,18 +129,23 @@ function localTime(ms: number, timeZone: string): { hhmm: string; weekday: numbe
   return { hhmm: `${get("hour")}:${get("minute")}`, weekday };
 }
 
-/** When the next edition of a kind arrives, seen from `now` in the site's time zone. */
+/**
+ * When the next edition of a kind arrives, seen from `now` in the site's
+ * time zone: the weekly one on `mailWeeklyDay` (#156), Monday when it is
+ * not given.
+ */
 export function nextEdition(
   edition: "daily" | "weekly",
   now: number,
-  settings: Pick<Settings, "timeZone" | "mailSendTime">,
-): "today" | "tomorrow" | "monday" {
+  settings: Pick<Settings, "timeZone" | "mailSendTime"> & Partial<Pick<Settings, "mailWeeklyDay">>,
+): "today" | "tomorrow" | "weekday" {
   const { hhmm, weekday } = localTime(now, settings.timeZone);
   const before = hhmm < settings.mailSendTime;
   if (edition === "daily") return before ? "today" : "tomorrow";
-  if (weekday === 1 && before) return "today";
-  if (weekday === 0) return "tomorrow";
-  return "monday";
+  const day = settings.mailWeeklyDay ?? 1;
+  if (weekday === day && before) return "today";
+  if (weekday === (day + 6) % 7) return "tomorrow";
+  return "weekday";
 }
 
 function base64url(bytes: Uint8Array): string {
@@ -206,6 +212,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       language: row.lang,
       next: nextEdition(edition, now(), s),
       time: s.mailSendTime,
+      weeklyDay: s.mailWeeklyDay,
       token: await makeSubscriberToken(deps.secret, row.id, await keyOf(row)),
     };
   };
