@@ -91,6 +91,8 @@ const providers: EvalOptions["providers"] = {
   summarize: [{ name: "a", baseUrl: "https://a.test/v1", model: "m-a", apiKeyRef: "A_KEY" }],
 };
 const secret = (name: string) => (name === "A_KEY" ? KEY : undefined);
+/** The test keys go to the stand-in hosts only (#414). */
+const HOSTS = { A_KEY: ["a.test"], C_KEY: ["c.test"] };
 
 const assignCase = (id: string, labels?: Record<string, string>): AssignCase => ({
   id,
@@ -127,6 +129,7 @@ describe("runEval", () => {
       cases: { assign: [assignCase("c1"), assignCase("c2"), assignCase("c3")], summarize: [] },
       providers,
       secret,
+      providerKeyHosts: HOSTS,
       fetch: model.fetch,
     });
     expect(summarize).toEqual({ task: "summarize", status: "no-prompt" });
@@ -174,6 +177,7 @@ describe("runEval", () => {
       cases: { assign: [assignCase("c1"), assignCase("c2")], summarize: [] },
       providers,
       secret,
+      providerKeyHosts: HOSTS,
       fetch: model.fetch,
     });
     expect(assign?.status === "ran" && assign.metrics).toMatchObject({
@@ -211,6 +215,7 @@ describe("runEval", () => {
       },
       providers,
       secret,
+      providerKeyHosts: HOSTS,
       fetch: standInModel({}).fetch,
     });
     expect(assign?.status === "ran" && assign.metrics.agreement).toEqual({ n: 2, of: 3 });
@@ -240,6 +245,7 @@ describe("runEval", () => {
       },
       providers,
       secret,
+      providerKeyHosts: HOSTS,
       fetch: model.fetch,
     });
     expect(summarize?.status === "ran" && summarize.metrics).toEqual({
@@ -380,6 +386,7 @@ describe("runEval", () => {
       cases: { assign: [], summarize: [summarizeCase("t1")] },
       providers,
       secret,
+      providerKeyHosts: HOSTS,
       fetch: fetchImpl,
     });
     expect(summarize?.status === "ran" && summarize.metrics.unanswered).toEqual({
@@ -422,6 +429,7 @@ describe("runEval", () => {
       cases: { assign: [], summarize: [paged] },
       providers,
       secret,
+      providerKeyHosts: HOSTS,
       fetch: model.fetch,
     });
     expect(seen).toEqual([paged.input]);
@@ -459,6 +467,7 @@ describe("report", () => {
       cases: { assign: [assignCase("c1"), assignCase("c2"), assignCase("c3")], summarize: [] },
       providers,
       secret,
+      providerKeyHosts: HOSTS,
       fetch: model.fetch,
     });
     const md = report({ tasks });
@@ -476,6 +485,7 @@ describe("report", () => {
       cases: { assign: [assignCase("c1")], summarize: [summarizeCase("s1")] },
       providers,
       secret,
+      providerKeyHosts: HOSTS,
       fetch: standInModel({ "a.test": [leaky, "bad", "bad"] }).fetch,
     });
     const md = report({ sha: "0123456789abcdef", tasks });
@@ -610,7 +620,7 @@ describe("main", () => {
       ),
       {
         out: w.out,
-        env: { A_KEY: KEY },
+        env: { A_KEY: KEY, BD_PROVIDER_KEYS: "A_KEY=a.test,C_KEY=c.test" },
         fetch: standInModel({}).fetch,
         prompts: { assign: standIn.assign },
       },
@@ -636,7 +646,7 @@ describe("main", () => {
     const run = (...more: string[]) =>
       main(w.args("--json", join(w.dir, "r.json"), ...more), {
         out: w.out,
-        env: { A_KEY: KEY },
+        env: { A_KEY: KEY, BD_PROVIDER_KEYS: "A_KEY=a.test,C_KEY=c.test" },
         // The one case's answer fails the contract, and so does its repair: 0/1.
         fetch: standInModel({ "a.test": ["bad", "bad"] }).fetch,
         prompts: { assign: standIn.assign },
@@ -655,7 +665,7 @@ describe("main", () => {
       const model = standInModel({});
       const code = await main(w.args(`--min-contract=${bad}`), {
         out: w.out,
-        env: { A_KEY: KEY },
+        env: { A_KEY: KEY, BD_PROVIDER_KEYS: "A_KEY=a.test,C_KEY=c.test" },
         fetch: model.fetch,
         prompts: { assign: standIn.assign },
       });
@@ -673,7 +683,7 @@ describe("main", () => {
       const model = standInModel({});
       const code = await main([...w.args(), ...argv], {
         out: w.out,
-        env: { A_KEY: KEY },
+        env: { A_KEY: KEY, BD_PROVIDER_KEYS: "A_KEY=a.test,C_KEY=c.test" },
         fetch: model.fetch,
         prompts: { assign: standIn.assign },
       });
@@ -899,6 +909,7 @@ describe("model selection (#52)", () => {
       cases: { assign: [], summarize: [summarizeCase("c1"), summarizeCase("c2")] },
       providers: { ...providers, review },
       secret,
+      providerKeyHosts: HOSTS,
       fetch: model.fetch,
     });
     expect(model.asked).toEqual(["zh", "zh", "ja", "ja"]);
@@ -939,6 +950,7 @@ describe("model selection (#52)", () => {
       },
       providers: { ...providers, review },
       secret,
+      providerKeyHosts: HOSTS,
       fetch: model.fetch,
     });
     if (summarize?.status !== "ran") throw new Error("summarize did not run");
@@ -962,6 +974,7 @@ describe("model selection (#52)", () => {
         ],
       },
       secret,
+      providerKeyHosts: HOSTS,
       fetch: model.fetch,
     });
     expect(candidates.map((c) => [c.name, c.tasks.map((t) => t.status)])).toEqual([

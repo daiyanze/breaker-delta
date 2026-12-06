@@ -40,7 +40,12 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { validateAssignments } from "../apps/pipeline/src/core/assign.ts";
-import { resolveProviders, stringVars } from "../apps/pipeline/src/core/model.ts";
+import {
+  type ProviderKeyHosts,
+  parseProviderKeyHosts,
+  resolveProviders,
+  stringVars,
+} from "../apps/pipeline/src/core/model.ts";
 import { validateDraft } from "../apps/pipeline/src/core/validate.ts";
 import type { AssignResult, SummarizeResult } from "../packages/contracts/src/index.ts";
 import { type Provider, ProviderSchema } from "../packages/contracts/src/index.ts";
@@ -195,6 +200,11 @@ export interface EvalOptions {
   providers: ProviderFile;
   /** Reads a key by its `apiKeyRef`. */
   secret: (name: string) => string | undefined;
+  /**
+   * Extra provider keys and their hosts, as the pipeline's `BD_PROVIDER_KEYS`
+   * (#414). A key goes only to its own host, as in a run.
+   */
+  providerKeyHosts?: ProviderKeyHosts;
   fetch?: typeof fetch;
 }
 
@@ -456,7 +466,7 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
       continue;
     }
     const configured = options.providers[task];
-    const chain = resolveProviders(configured, options.secret);
+    const chain = resolveProviders(configured, options.secret, options.providerKeyHosts);
     if (chain.length === 0) {
       const keys = [...new Set(configured.flatMap((p) => (p.apiKeyRef ? [p.apiKeyRef] : [])))];
       out.push({ task, status: "no-provider", prompt: prompt.version, cases: cases.length, keys });
@@ -475,7 +485,11 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
             chain,
             options.prompts.summarize as NonNullable<Prompts["summarize"]>,
             options.fetch,
-            resolveProviders(options.providers.review ?? [], options.secret),
+            resolveProviders(
+              options.providers.review ?? [],
+              options.secret,
+              options.providerKeyHosts,
+            ),
           );
     out.push({
       task,
@@ -830,6 +844,7 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
     cases,
     providers,
     secret: stringVars(io.env),
+    providerKeyHosts: parseProviderKeyHosts(io.env.BD_PROVIDER_KEYS),
     fetch: fetchImpl,
   };
   const tasks = await runEval(options);

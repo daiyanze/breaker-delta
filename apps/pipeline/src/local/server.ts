@@ -104,6 +104,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       PROBE_TOKEN: options.vars.PROBE_TOKEN,
       REPORT_TOKEN: options.vars.REPORT_TOKEN,
       MODEL_DRIVER: options.vars.MODEL_DRIVER,
+      BD_PROVIDER_KEYS: options.vars.BD_PROVIDER_KEYS,
       BD_SETUP: options.vars.BD_SETUP,
     }),
   );

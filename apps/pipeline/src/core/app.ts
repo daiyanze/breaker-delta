@@ -17,7 +17,14 @@ import { ADAPTERS } from "../sources/adapters/index.ts";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import { probeAll } from "../sources/probe.ts";
 import { PROBE_TARGETS } from "../sources/probe-targets.ts";
-import { type ModelDriverName, parseModelDriver, runModel, type SecretReader } from "./model.ts";
+import {
+  type ModelDriverName,
+  type ProviderKeyHosts,
+  parseModelDriver,
+  parseProviderKeyHosts,
+  runModel,
+  type SecretReader,
+} from "./model.ts";
 import { runReport } from "./report.ts";
 import { runSlot, type Step } from "./runner.ts";
 import { lastRun } from "./runs.ts";
@@ -77,6 +84,11 @@ export interface PipelineConfig {
    */
   prompts?: DriverPrompts;
   /**
+   * The owner's extra provider keys and their hosts (`BD_PROVIDER_KEYS`,
+   * `parseProviderKeyHosts`), on top of `PROVIDER_KEY_HOSTS` (#414).
+   */
+  providerKeyHosts?: ProviderKeyHosts;
+  /**
    * First-run setup (#153): a new install runs nothing until the desk's
    * setup asks for the first scan (`BD_SETUP`, `wait` in local mode by
    * default, `skip` to run at once). An install that has run, or whose
@@ -93,6 +105,7 @@ export function pipelineConfig(vars: {
   PROBE_TOKEN?: string | undefined;
   REPORT_TOKEN?: string | undefined;
   MODEL_DRIVER?: string | undefined;
+  BD_PROVIDER_KEYS?: string | undefined;
   BD_SETUP?: string | undefined;
 }): PipelineConfig {
   return {
@@ -101,6 +114,7 @@ export function pipelineConfig(vars: {
     reportToken: vars.REPORT_TOKEN ? vars.REPORT_TOKEN : null,
     model: parseModelDriver(vars.MODEL_DRIVER),
     prompts: driverPrompts(PROMPTS),
+    providerKeyHosts: parseProviderKeyHosts(vars.BD_PROVIDER_KEYS),
   };
 }
 
@@ -154,6 +168,7 @@ export function createPipeline(
       secret,
       ports.modelFetch ?? fetch,
       config.prompts ?? null,
+      config.providerKeyHosts ?? {},
     );
   }
   const notFound = () => new Response("not found", { status: 404 });

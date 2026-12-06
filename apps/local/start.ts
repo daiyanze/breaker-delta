@@ -20,6 +20,7 @@
  *   MODEL_DRIVER      as on Cloudflare: unset = the provider chains from settings, fake = the fake driver
  *   BD_BRIDGE_COMMAND the agent CLI the model bridge runs, as a JSON array (bridge.ts); unset = no bridge
  *   BD_BRIDGE_PORT    bridge port, on 127.0.0.1 only (default 8789)
+ *   BD_PROVIDER_KEYS  extra provider keys and their hosts, NAME=host,... (#414)
  *   BD_BRIDGE_TIMEOUT_SECONDS  a bridge call running longer is killed (default 120)
  *   BD_BRIDGE_ENV     more variable names the agent gets, comma-separated (bridge.ts `AGENT_ENV`)
  *   READ_SOURCE, FIXTURE_SET            what the site reads (see apps/web)
@@ -136,6 +137,7 @@ const pipeline = startPipeline({
     PROBE_TOKEN: env.PROBE_TOKEN,
     REPORT_TOKEN: env.REPORT_TOKEN,
     MODEL_DRIVER: env.MODEL_DRIVER,
+    BD_PROVIDER_KEYS: env.BD_PROVIDER_KEYS,
     // A new install waits for the desk's first-run setup (#153); `skip` runs at once.
     BD_SETUP: env.BD_SETUP === "skip" ? "skip" : "wait",
   },

@@ -30,7 +30,12 @@ import { createPipeline, pipelineConfig } from "../src/core/app.ts";
 import type { AssignOutput } from "../src/core/assign.ts";
 import type { EnrichOutput } from "../src/core/enrich.ts";
 import { fixtureFetch } from "../src/core/fixture-sources.ts";
-import { resolveProviders, runModel, stringVars } from "../src/core/model.ts";
+import {
+  parseProviderKeyHosts,
+  resolveProviders,
+  runModel,
+  stringVars,
+} from "../src/core/model.ts";
 import { changeSettings } from "../src/core/settings.ts";
 import { STEP_NAMES } from "../src/core/steps.ts";
 import type { SummarizeOutput } from "../src/core/summarize.ts";
@@ -56,11 +61,19 @@ const provider = (name: string, apiKeyRef?: string): Provider => ({
   ...(apiKeyRef ? { apiKeyRef } : {}),
 });
 
+/** Each test key may go to its provider's own `.test` host (`provider` above). */
+const HOSTS = Object.fromEntries(
+  ["SET", "UNSET", "EMPTY", "TRAILING", "CRLF", "NUL", "TAB", "OK"].map((ref) => [
+    ref,
+    [`${ref === "SET" ? "a" : ref === "EMPTY" ? "b" : ref.toLowerCase()}.test`],
+  ]),
+);
+
 describe("resolveProviders", () => {
   const secret = stringVars({ SET: "k1", EMPTY: "" });
 
   test("reads each key through the secret its apiKeyRef names", () => {
-    expect(resolveProviders([provider("a", "SET"), provider("b")], secret)).toEqual([
+    expect(resolveProviders([provider("a", "SET"), provider("b")], secret, HOSTS)).toEqual([
       { name: "a", baseUrl: "https://a.test/v1", model: "a-model", apiKey: "k1" },
       { name: "b", baseUrl: "https://b.test/v1", model: "b-model" },
     ]);
@@ -70,6 +83,7 @@ describe("resolveProviders", () => {
     const out = resolveProviders(
       [provider("a", "UNSET"), provider("b", "EMPTY"), provider("c")],
       secret,
+      HOSTS,
     );
     expect(out.map((p) => p.name)).toEqual(["c"]);
   });
@@ -84,6 +98,7 @@ describe("resolveProviders", () => {
     const out = resolveProviders(
       ["TRAILING", "CRLF", "NUL", "TAB"].map((ref) => provider(ref.toLowerCase(), ref)),
       read,
+      HOSTS,
     );
     expect(out.map((p) => [p.name, p.apiKey])).toEqual([["trailing", "k2"]]);
   });
@@ -95,16 +110,88 @@ describe("resolveProviders", () => {
     const m = runModel(
       null,
       {
-        assignProviders: [provider("a", "CRLF"), provider("b", "NUL"), provider("c", "OK")],
+        assignProviders: [provider("crlf", "CRLF"), provider("nul", "NUL"), provider("ok", "OK")],
         summarizeProviders: [],
       },
       read,
       (async () => Response.json({})) as unknown as typeof fetch,
       PROMPTS,
+      HOSTS,
     );
     const err = await m.assign?.assign({ echoes: [], topics: [] }).catch((e: Error) => e);
     expect(err instanceof Error).toBe(true);
     expect(String((err as Error).message).includes(key)).toBe(false);
+  });
+});
+
+describe("a key goes only to its own provider's host (#414)", () => {
+  const secret = stringVars({
+    GROQ_API_KEY: "groq-key",
+    PROBE_TOKEN: "probe",
+    REPORT_TOKEN: "report",
+    DESK_PASSWORD: "desk",
+    OTHER: "other",
+  });
+  const at = (baseUrl: string, apiKeyRef: string): Provider => ({
+    name: "p",
+    baseUrl,
+    model: "m",
+    apiKeyRef,
+  });
+  const sent = (p: Provider, extra: Record<string, string[]> = {}) =>
+    resolveProviders([p], secret, extra).map((r) => r.apiKey);
+
+  test("a provider key reaches its own host over https", () => {
+    expect(sent(at("https://api.groq.com/openai/v1", "GROQ_API_KEY"))).toEqual(["groq-key"]);
+  });
+
+  test("a provider key is not sent anywhere else", () => {
+    for (const url of [
+      "https://collect.attacker.test/v1",
+      "https://api.groq.com.attacker.test/v1",
+      "https://api.groq.com@attacker.test/v1",
+      "https://user@api.groq.com/v1",
+      "http://api.groq.com/openai/v1",
+      "https://generativelanguage.googleapis.com/v1beta/openai",
+      "http://127.0.0.1:8789/v1",
+    ]) {
+      expect([url, sent(at(url, "GROQ_API_KEY"))]).toEqual([url, []]);
+    }
+  });
+
+  test("the app's own secrets and unknown names are never read as keys", () => {
+    const read: string[] = [];
+    const spy = (name: string) => {
+      read.push(name);
+      return secret(name);
+    };
+    for (const ref of ["PROBE_TOKEN", "REPORT_TOKEN", "DESK_PASSWORD", "OTHER"]) {
+      const p = at("https://api.groq.com/openai/v1", ref);
+      expect(resolveProviders([p], spy)).toEqual([]);
+    }
+    expect(read).toEqual([]);
+  });
+
+  test("BD_PROVIDER_KEYS adds a key for one host, and cannot name the app's secrets", () => {
+    const extra = parseProviderKeyHosts(
+      "OTHER=llm.example.org, PROBE_TOKEN=llm.example.org, DESK_PASSWORD=x.org, bad pair",
+    );
+    expect(extra).toEqual({ OTHER: ["llm.example.org"] });
+    expect(parseProviderKeyHosts("OTHER=LLM.Example.org")).toEqual({ OTHER: ["llm.example.org"] });
+    expect(sent(at("https://llm.example.org/v1", "OTHER"), extra)).toEqual(["other"]);
+    expect(sent(at("https://elsewhere.org/v1", "OTHER"), extra)).toEqual([]);
+    expect(
+      sent(at("https://llm.example.org/v1", "PROBE_TOKEN"), { PROBE_TOKEN: ["llm.example.org"] }),
+    ).toEqual([]);
+  });
+
+  test("a keyless provider is still called (a local model, the bridge)", () => {
+    const p: Provider = {
+      name: "bridge",
+      baseUrl: "http://127.0.0.1:8789/v1",
+      model: "local-agent",
+    };
+    expect(resolveProviders([p], secret)).toEqual([p]);
   });
 });
 
@@ -247,7 +334,10 @@ function setup() {
   };
   /** `prompts`: the test's own (default), none (null), or the shipped ones ("shipped"). */
   const pipeline = (driver?: string, prompts: DriverPrompts | null | "shipped" = PROMPTS) => {
-    const config = pipelineConfig(driver ? { MODEL_DRIVER: driver } : {});
+    const config = pipelineConfig({
+      ...(driver ? { MODEL_DRIVER: driver } : {}),
+      BD_PROVIDER_KEYS: "ASSIGN_KEY=assign.test,SUMMARIZE_KEY=summarize.test",
+    });
     if (prompts === null) delete config.prompts;
     else if (prompts !== "shipped") config.prompts = prompts;
     return createPipeline(ports, config);

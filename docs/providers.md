@@ -189,6 +189,24 @@ The key is trimmed and goes only into the request's authorization header. A
 provider whose secret is not set, is empty, or holds a control character
 (CR, LF, NUL) is left out of the chain, not called without its key.
 
+A key goes only to its own provider's host (#414). The chains are settings,
+which a desk editor can change, so without this an editor could name
+`PROBE_TOKEN` as a provider's key and point its `baseUrl` at their own
+server. Each run reads a key only when its name is a provider key and the
+provider's `baseUrl` is `https://` on that key's host, with no user name in
+the URL: `CF_AI_TOKEN` to `api.cloudflare.com`, `GROQ_API_KEY` to
+`api.groq.com`, `GEMINI_API_KEY` to `generativelanguage.googleapis.com`
+(`PROVIDER_KEY_HOSTS` in `apps/pipeline/src/core/model.ts`). Any other
+provider is left out of the chain, as with a missing key, and its secret is
+never read. The app's own secrets (`PROBE_TOKEN`, `REPORT_TOKEN`, `DESK_*`,
+`CLOUDFLARE_*`, `BD_*`) are never keys.
+
+To use another provider with a key, the owner sets `BD_PROVIDER_KEYS` in
+the deployment, not in the desk: `NAME=host` pairs, comma-separated, and a
+name may repeat for more hosts. For example,
+`BD_PROVIDER_KEYS=OPENROUTER_API_KEY=openrouter.ai` locally, or a Worker
+variable on Cloudflare. `scripts/eval.ts` reads the same variable.
+
 The key names and the arrangement in the table below were confirmed by the
 owner on 2026-11-23.
 

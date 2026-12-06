@@ -79,3 +79,13 @@ unreadable.
 
 The `fresh` fixture set is a new installation, so its settings equal these
 defaults; `packages/fixtures/src/settings.test.ts` checks that.
+
+## Not settings: deployment variables
+
+A few values are deployment configuration, not settings, because the desk
+can change every setting and these must stay out of an editor's reach. They
+are the recorded exceptions to invariant 9: the desk sign-in variables
+(`DESK_SIGN_IN` and the rest, ADR 0011), the route tokens (`PROBE_TOKEN`,
+`REPORT_TOKEN`), and `BD_PROVIDER_KEYS` (#414): which extra secrets are
+provider keys, and the host each may be sent to. As a setting, an editor
+could name `PROBE_TOKEN` a key for their own server.
