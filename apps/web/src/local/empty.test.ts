@@ -73,9 +73,15 @@ describe("before the first scan (boards 17 and 18)", () => {
         '<a class="Button" href="/sources">Check the sources</a></div>' +
         '<svg class="EmptyState-sunrise" viewBox="0 0 1216 230" role="img" aria-label="A calm sea at sunrise with a small sailboat">',
     );
-    // The sunrise (boards 17 and 18) is the page's one drawing, and the last thing in it.
+    // The sunrise (boards 17 and 18) is the page's one drawing, and the last
+    // thing in the empty state. The fresh set writes no summaries, so the
+    // band that says so follows it (#90), as board 17's "A model to write
+    // summaries" does.
     expect(html.match(/<svg/g)?.length).toBe(1);
-    expect(html.endsWith("</svg></section></main>")).toBe(true);
+    expect(html).toContain(
+      '</svg></section><section class="Band" aria-labelledby="band-no-writer">',
+    );
+    expect(html.endsWith("</p></div></section></main>")).toBe(true);
   });
 
   test("the sunrise is named in the page's language", async () => {

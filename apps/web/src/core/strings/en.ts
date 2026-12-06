@@ -41,6 +41,9 @@ export const en = {
   "notFound.home": "Go to the front page",
   "notFound.search": "Search {name}",
   "notFound.lifebuoy": "A red and white lifebuoy floating on the sea",
+  "noWriter.name": "No summaries",
+  "noWriter.text":
+    "This site does not write summaries. Each wave shows its sources' own headlines.",
   "quiet.name": "Quiet seas",
   "quiet.one": "One wave is up. The tide table is left out until {min} or more form in a day.",
   "quiet.other":
@@ -1038,6 +1041,55 @@ export const en = {
   "desktab.rnMissed": "Did not answer: {groups}.",
   "desktab.rnNone": "No scan yet.",
   "desktab.rnN": "Times are UTC. The newest scan is first.",
+  "setup.bar": "Breaker Delta, the desk",
+  "setup.lang": "Language",
+  "setup.title": "Set up your own Breaker Delta",
+  "setup.intro":
+    "Four steps. Nothing is published until the first scan finishes, and every choice can be changed later in Settings.",
+  "setup.cat": "Delta the cat will mind the stand once this is done. It takes about five minutes.",
+  "setup.done": "Done",
+  "setup.now": "Step {n} of 4",
+  "setup.todo": "Not yet",
+  "setup.s1": "Who can open the desk",
+  "setup.pwd": "Password.",
+  "setup.chg": "Change",
+  "setup.s2": "Who writes the summaries",
+  "setup.s2d":
+    "Summaries and the 14-day calls are written by a language model. Headlines are never rewritten. Your key stays on this installation.",
+  "setup.prov": "Provider",
+  "setup.loc": "A local model",
+  "setup.none": "None: no summaries, headlines only",
+  "setup.key": "API key",
+  "setup.ok": "The key works. A test summary came back in {seconds} seconds.",
+  "setup.save": "Save and continue",
+  "setup.test": "Test the key again",
+  "setup.s3": "Which sources to read",
+  "setup.s3d":
+    "A starter set of {count} source groups is ready. You will be able to switch groups off or add your own.",
+  "setup.s4": "Run the first scan",
+  "setup.s4d": "The first scan takes a few minutes. When it ends, your front page is live.",
+  "setup.note":
+    "If the key fails the test, this step stays open and says why: wrong key, no credit, or the provider did not answer. You can skip summaries and add a key later.",
+  "setup.fail.wrong_key":
+    "The provider refused the key. Check that it is copied whole, then test it again.",
+  "setup.fail.no_credit":
+    "The key works, but the account has no credit left. Add credit, then test it again.",
+  "setup.fail.no_answer": "The provider did not answer. Try again in a moment.",
+  "setup.fail.no_key": "There is no key to test yet.",
+  "setup.fail.unknown": "That provider is not one setup offers.",
+  "setup.secret":
+    "On this installation a key is a secret. Set the one named for your provider, then test it here:",
+  "setup.kept": "{provider}. The key is kept in this installation's key file, not in the settings.",
+  "setup.chosen": "{provider}.",
+  "setup.groupsLabel": "Source groups to read",
+  "setup.groupsOn": "{on} of {total} groups on.",
+  "setup.running": "The first scan is running. Reload this page to see it end.",
+  "setup.failed": "The last scan failed. The Scans tab says at which step.",
+  "setup.again": "Start it again",
+  "setup.check": "Check again",
+  "setup.skip": "Skip summaries",
+  "setup.catLabel": "Delta the cat, walking with its tail straight up",
+  "setup.change": "Change in Settings",
 } as const;
 
 export type StringKey = keyof typeof en;

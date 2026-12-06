@@ -33,6 +33,7 @@ import {
   SETTINGS_VERSION_FIELD,
   type SettingsNotice,
 } from "../pages/desk-settings.tsx";
+import { deskSetupPage } from "../pages/desk-setup.tsx";
 import {
   DESK_VERDICTS_PATH,
   deskVerdictsPage,
@@ -43,6 +44,7 @@ import { type DeskConfig, type DeskVars, deskConfig } from "./config.ts";
 import { type Admission, admit, PASSWORD_EDITOR } from "./gate.ts";
 import { deskLanguage, deskLanguageOf, languageCookie } from "./language.ts";
 import { issueSession, sessionCookie } from "./session.ts";
+import { SETUP_HANDLERS, type SetupRequest, showSetup } from "./setup.ts";
 import { showDesk, TAB_HANDLERS, type TabRequest } from "./tabs.ts";
 
 export interface DeskOptions {
@@ -343,7 +345,29 @@ export async function serveDesk(
           draw: (view, status) => page(deskPage(lang, { ...shell, ...view }), status),
           seeOther: (location) => seeOther(location),
         };
-  // The tabs' forms (#140): each writes through the pipeline.
+  const setup: SetupRequest | null =
+    actions === null
+      ? null
+      : {
+          lang,
+          editor,
+          actions,
+          shell,
+          draw: (view, status) => page(deskSetupPage(lang, view), status),
+          seeOther: (location) => seeOther(location),
+        };
+  // The tabs' forms (#140) and setup's (#153): each writes through the pipeline.
+  const setupHandler = SETUP_HANDLERS[url.pathname];
+  if (setupHandler !== undefined) {
+    if (request.method !== "POST") {
+      return new Response("method not allowed", {
+        status: 405,
+        headers: { allow: "POST", ...PRIVATE },
+      });
+    }
+    if (setup === null) return page(deskRefusedPage(lang, { kind: "closed" }), 503);
+    return setupHandler(setup, await request.formData().catch(() => new FormData()));
+  }
   const handler = TAB_HANDLERS[url.pathname];
   if (handler !== undefined) {
     if (request.method !== "POST") {
@@ -361,6 +385,11 @@ export async function serveDesk(
         status: 405,
         headers: { allow: "GET", ...PRIVATE },
       });
+    // Until setup is finished, `/admin` is setup (#153); `?tab=` opens the tabs to change a choice.
+    if (setup !== null && !url.searchParams.has("tab")) {
+      const shown = await showSetup(setup, url);
+      if (shown !== null) return shown;
+    }
     if (tabs !== null) return showDesk(tabs, url);
     return page(deskPage(lang, { ...shell, tab: url.searchParams.get("tab") }), 200);
   }

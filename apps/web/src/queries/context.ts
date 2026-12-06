@@ -12,9 +12,9 @@ import {
   SourceCategorySchema,
   type SourceGroup,
 } from "@bd/contracts";
-import { type Db, drizzleOver, runs, settings } from "@bd/db";
+import { type Db, drizzleOver, runSteps, runs, settings } from "@bd/db";
 import type { Clock, Database } from "@bd/ports";
-import { eq, max, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, max, type SQL, sql } from "drizzle-orm";
 
 /**
  * A source group's own facts: the part of a `SourceGroup` that no run
@@ -64,6 +64,15 @@ export interface QueryContext {
   /** Summaries are written by a model settings do not name (`MODEL_DRIVER`, local mode). */
   writerOutsideSettings: boolean;
   settings(): Promise<Settings>;
+  /**
+   * Whether this site writes summaries (#90): a model outside settings, or
+   * the last summarize step that finished had a model (its output is not
+   * `skipped`). Before any summarize step, whether settings name a
+   * summarize chain. Settings alone cannot say it: the site never sees the
+   * provider keys, and a chain whose providers all lack theirs is skipped
+   * like an empty one once ADR 0023 (#393) lands.
+   */
+  summaryWriter(): Promise<boolean>;
   /**
    * The board: the slot of the latest run that finished (`done`); null
    * before the first. Every query reads rows of this slot and earlier ones,
@@ -135,6 +144,27 @@ async function latestDone(db: ReadDb): Promise<string | null> {
   return row?.slot ?? null;
 }
 
+/**
+ * Whether the last finished summarize step had a model: true or false from
+ * its output's `skipped`, or null when no summarize step has finished.
+ */
+async function lastSummarizeHadModel(db: ReadDb): Promise<boolean | null> {
+  const row = await db
+    .select({ output: runSteps.output })
+    .from(runSteps)
+    .where(and(eq(runSteps.step, "summarize"), eq(runSteps.status, "done")))
+    .orderBy(desc(runSteps.slot))
+    .limit(1)
+    .get();
+  if (row === undefined) return null;
+  try {
+    const output = JSON.parse(row.output ?? "null") as { skipped?: unknown } | null;
+    return output?.skipped !== true;
+  } catch {
+    return true;
+  }
+}
+
 /** `layer` is the role: 1 discovery, 2 spread (ADR 0021). Layer 3 is no source. */
 const ROLE_OF_LAYER: Readonly<Record<number, SourceGroup["role"]>> = {
   1: "first_hand",
@@ -188,7 +218,8 @@ export function queryContext(deps: QueryDeps): QueryContext {
   let stored: Promise<Settings> | undefined;
   let board: Promise<string | null> | undefined;
   let sources: Promise<readonly SourceRow[]> | undefined;
-  return {
+  let writer: Promise<boolean> | undefined;
+  const context: QueryContext = {
     db,
     now: deps.clock.now(),
     writerOutsideSettings: deps.writerOutsideSettings,
@@ -204,7 +235,16 @@ export function queryContext(deps: QueryDeps): QueryContext {
       sources ??= readSources(db);
       return sources;
     },
+    summaryWriter() {
+      writer ??= deps.writerOutsideSettings
+        ? Promise.resolve(true)
+        : lastSummarizeHadModel(db).then(
+            async (had) => had ?? (await context.settings()).summarizeProviders.length > 0,
+          );
+      return writer;
+    },
   };
+  return context;
 }
 
 /** `IN` operand for a list of values as one parameter: D1 binds at most 100 per statement. */

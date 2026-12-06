@@ -1,0 +1,26 @@
+# Coverage of first-run
+
+- not verified: Four steps: who may open the desk; who writes the summaries (choose a provider, enter a key, test); which sources to read (8 preset groups, each can be turned off, more can be added); run the first scan. The checks go through all four steps, and check 7 counts four; no check turns a group off or adds a source inside step 3 (check 4 turns one off later in Settings), and none counts 8 preset groups (the checks run on fixture sources).
+- not verified: Each step has three looks: done, in progress, not started. Checks 5 and 7 tell the looks apart by their approved words ("Done", "Step n of 4", "Not yet"); how each look is drawn is for a person, from the pictures of checks 9 and 10.
+- not verified: When the key test fails, setup stays on that step and says why. Check 1 makes the test fail only one way, a provider that does not answer (outbound connections are refused, so no network is used); a wrong key and no credit are not seen, and the reason is any new sentence, not checked for its meaning.
+- not verified: All four choices can be changed later in Settings. Check 4 changes the source groups and the scan interval and reads them back; for who can open the desk and who writes the summaries it only sees that Settings shows the method in use and offers a way to change the provider. The scan interval stands in for the fourth step, which has no choice of its own.
+- not verified: A provider key is never stored in the settings table or written to logs (#42). Check 6 covers local mode only, and the logs are the launcher's output; the Workers' logs on Cloudflare are not seen.
+- not verified: Locally the key goes to the local config file. Check 6 sees it only when the setup accepts the key; with outbound connections refused, a key test that really calls the provider cannot pass, and then only the absence from settings and logs is seen.
+- not covered: On Cloudflare the step names the secret to set and tests it.
+- not verified: Strings exist in three languages; use the approved text in `design/strings/desk-setup.json`. Check 8 sees the 21 texts of step 2 in progress; "bar", "lang", "ok" (a key that works) and "test" are not seen.
+- not verified: Matches the boards at desktop and phone widths. Check 9 measures what can be measured (steps in order, the cat beside its line, 44px controls, the dark button); the rest of the likeness is for a person, from its pictures.
+- not verified: Components: `design/system/components/Mascot/`. Check 9 only sees a labelled picture beside the cat's line.
+- not verified: Correct in light and dark themes. Check 10 measures the theme, text contrast and the key field's contrast; the rest is for a person, from its pictures.
+- not covered: Take colour, type size and spacing from the design system's tokens; do not hard-code values.
+- not covered: The boards were never rendered and checked.
+- not covered: Where a board and the design system's written description disagree, follow the design system and note it here.
+- not covered: Data on the boards is sample data.
+- not covered: Read `design/README.md` first.
+- not covered: Live copies, owner only: canvas, design system.
+- not covered: #162 for its data: build against the read contracts and fixtures.
+- not covered: It does not need the pipeline or the database.
+- not covered: Related: #90. #90 has been updated to these four steps.
+- not covered: Depends on UI-34 (#137), UI-37 (#140), UI-49 (#152).
+- not covered: `bun run check` passes.
+- not covered: Rule changes are tested.
+- not covered: No invariant in `CLAUDE.md` is broken.

@@ -532,3 +532,22 @@ export const deskAudit = sqliteTable(
     check("desk_audit_method", oneOf("method", DESK_METHODS)),
   ],
 );
+
+const SETUP_STEPS = ["summaries", "sources", "scan", "finished"] as const;
+
+/**
+ * First-run setup (#153): one row per step the desk has settled. A step
+ * with no row is not done, so setup resumes at the first one missing.
+ * `choice` is the provider preset, `none` when summaries were skipped, or
+ * null. Never a key: a key goes to the local key file or a Worker secret.
+ */
+export const setupSteps = sqliteTable(
+  "setup_steps",
+  {
+    step: text("step", { enum: SETUP_STEPS }).primaryKey(),
+    choice: text("choice"),
+    editor: text("editor").notNull(),
+    at: integer("at").notNull(),
+  },
+  () => [check("setup_steps_step", oneOf("step", SETUP_STEPS))],
+);

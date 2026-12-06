@@ -17,6 +17,7 @@ import m0007 from "../../../../packages/db/migrations/0007_desk_audit.sql" with 
 import m0008 from "../../../../packages/db/migrations/0008_review_attempts.sql" with {
   type: "text",
 };
+import m0009 from "../../../../packages/db/migrations/0009_setup_steps.sql" with { type: "text" };
 
 export interface Migration {
   name: string;
@@ -33,4 +34,5 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0006_evidence.sql", sql: m0006 },
   { name: "0007_desk_audit.sql", sql: m0007 },
   { name: "0008_review_attempts.sql", sql: m0008 },
+  { name: "0009_setup_steps.sql", sql: m0009 },
 ];

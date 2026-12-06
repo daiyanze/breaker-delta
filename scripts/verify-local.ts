@@ -158,6 +158,8 @@ async function up(args: string[]) {
       BD_BRIDGE_PORT: "0",
       // One tick at start-up; later runs are started with `tick`.
       BD_TICK_SECONDS: "86400",
+      // Run at start, without waiting for the desk's first-run setup (#153).
+      BD_SETUP: "skip",
       PROBE_TOKEN: TOKEN,
       REPORT_TOKEN: TOKEN,
       // Recorded fixture sources and the fake model: driving an instance

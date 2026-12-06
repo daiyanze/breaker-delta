@@ -10,6 +10,7 @@ import type {
   SummaryFix,
 } from "@bd/ports";
 import { createSite } from "../src/core/site.ts";
+import { SETUP_DONE } from "./setup-done.ts";
 
 const LOCAL = "http://127.0.0.1:8788";
 const DEFAULTS = SettingsSchema.parse({});
@@ -42,6 +43,7 @@ function fakeActions() {
   const actions: DeskActions = {
     signIn: async () => ({ kind: "wrong", triesLeft: 1 }),
     signOut: async () => {},
+    ...SETUP_DONE,
     pausedUntil: async () => null,
     setSourceGroup: record("setSourceGroup", {
       kind: "ok" as const,
