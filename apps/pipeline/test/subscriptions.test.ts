@@ -6,8 +6,9 @@ import { Database as SQLite } from "bun:sqlite";
 import { beforeEach, describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import { sqliteDatabase } from "@bd/db/bun";
-import type { SubscribeRequest } from "@bd/ports";
-import { makeConfirmToken } from "../src/core/confirm-link.ts";
+import type { MailTransport, OutgoingMail, SubscribeRequest } from "@bd/ports";
+import { checkConfirmToken, makeConfirmToken } from "../src/core/confirm-link.ts";
+import { sendConfirmMail } from "../src/core/mail/confirm.ts";
 import {
   createSubscriptions,
   nextEdition,
@@ -295,6 +296,130 @@ describe("the weekly link after unsubscribing (issue 81, review of #425)", () =>
     const token = await confirmed("w@example.org");
     expect((await flow.weekly(token, "link")).kind).toBe("prefs");
     expect(row("w@example.org")?.edition).toBe("weekly");
+  });
+});
+
+describe("the confirmation email (issue 81)", () => {
+  let mailed: string[];
+  /** The sends run in the background: let them start. */
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  const withSpy = (send: () => Promise<void> = async () => {}) => {
+    mailed = [];
+    flow = createSubscriptions({
+      db: sqliteDatabase(sqlite),
+      settings: async () => settings,
+      clock: { now: () => now },
+      secret: SECRET,
+      sendConfirm: (reader) => {
+        mailed.push(reader.email);
+        return send();
+      },
+    });
+  };
+
+  test("a new address, a pending one posted again and a returning one are each mailed", async () => {
+    withSpy();
+    await post("a@example.org");
+    await settle();
+    expect(mailed).toEqual(["a@example.org"]);
+    await post("a@example.org");
+    await settle();
+    expect(mailed).toEqual(["a@example.org", "a@example.org"]);
+    const token = await confirmed("b@example.org");
+    await flow.unsubscribe(token);
+    mailed = [];
+    await post("b@example.org");
+    await settle();
+    expect(mailed).toEqual(["b@example.org"]);
+    expect(row("b@example.org")?.status).toBe("pending");
+  });
+
+  test("a confirmed address, a bot post and a post over the limit are not mailed", async () => {
+    withSpy();
+    await confirmed("c@example.org");
+    await settle();
+    mailed = [];
+    expect(await post("c@example.org")).toEqual({ kind: "sent" });
+    await post("bot@example.org", { trap: "x" });
+    await post("bot2@example.org", { since: now - 100 });
+    await settle();
+    expect(mailed).toEqual([]);
+  });
+
+  test("the answer never waits for the send: a send that never ends still answers sent", async () => {
+    withSpy(() => new Promise<void>(() => {}));
+    expect(await post("e@example.org")).toEqual({ kind: "sent" });
+    const id = row("e@example.org")?.id as string;
+    const old = await makeConfirmToken(SECRET, id, now - 49 * HOUR);
+    expect(await flow.confirmAgain(old)).toEqual({ kind: "sent", address: "e@example.org" });
+    await settle();
+    expect(mailed).toEqual(["e@example.org", "e@example.org"]);
+  });
+
+  test("send a new link mails again; a failed send still answers sent", async () => {
+    withSpy(async () => {
+      throw new Error("smtp down");
+    });
+    expect(await post("d@example.org")).toEqual({ kind: "sent" });
+    await settle();
+    expect(mailed).toEqual(["d@example.org"]);
+    const id = row("d@example.org")?.id as string;
+    const old = await makeConfirmToken(SECRET, id, now - 49 * HOUR);
+    expect(await flow.confirmAgain(old)).toEqual({ kind: "sent", address: "d@example.org" });
+    await settle();
+    expect(mailed).toEqual(["d@example.org", "d@example.org"]);
+  });
+});
+
+describe("sendConfirmMail (issue 81)", () => {
+  const all = SettingsSchema.parse({ mailDelivery: "smtp", mailFromAddress: "desk@example.org" });
+  const reader = { id: "sub-1", email: "r@example.org", lang: "ja" as const, tokenKey: "k1" };
+  function transport() {
+    const sent: OutgoingMail[] = [];
+    let closed = 0;
+    const t: MailTransport = {
+      name: "smtp",
+      send: async (m) => {
+        sent.push(m);
+        return { kind: "sent" };
+      },
+      close: async () => {
+        closed++;
+      },
+    };
+    return { sent, t, closed: () => closed };
+  }
+
+  test("one message in the reader's language with a 48-hour confirm link and an unsubscribe link", async () => {
+    const { sent, t, closed } = transport();
+    const outcome = await sendConfirmMail(reader, all, now, {
+      transport: () => t,
+      secret: SECRET,
+      origin: "https://example.org",
+    });
+    expect(outcome).toEqual({ kind: "sent" });
+    expect(sent).toHaveLength(1);
+    expect(closed()).toBe(1);
+    const m = sent[0] as OutgoingMail;
+    expect(m.to).toBe("r@example.org");
+    expect(m.from.email).toBe("desk@example.org");
+    const link = /https:\/\/example\.org\/confirm\?token=([^"\s<]+)/.exec(m.text)?.[1];
+    expect(link).toBeDefined();
+    const read = await checkConfirmToken(
+      SECRET,
+      decodeURIComponent(link as string),
+      now + 47 * HOUR,
+    );
+    expect(read).toEqual({ ok: true, subscriberId: "sub-1" });
+    expect(m.headers?.["List-Unsubscribe"]).toStartWith("<https://example.org/unsubscribe?token=");
+  });
+
+  test("no sender address or no transport: nothing is sent", async () => {
+    const { sent, t } = transport();
+    const deps = { transport: () => t, secret: SECRET, origin: "https://example.org" };
+    expect(await sendConfirmMail(reader, { ...all, mailFromAddress: "" }, now, deps)).toBeNull();
+    expect(await sendConfirmMail(reader, all, now, { ...deps, transport: () => null })).toBeNull();
+    expect(sent).toHaveLength(0);
   });
 });
 

@@ -22,7 +22,9 @@
  *   naive bots that post the form as served at once, not one that writes
  *   an older time in it.
  * - Double opt-in: the confirm link's token (`confirm-link.ts`, 48 hours)
- *   confirms a pending address. The email that carries it is #82's.
+ *   confirms a pending address. The email that carries it is sent by
+ *   `sendConfirm` (`mail/confirm.ts`), in the background: the answer never
+ *   waits for it, so how long the form takes reveals nothing.
  * - The subscriber's token (`makeSubscriberToken`) changes the edition,
  *   the language, or unsubscribes, and never expires. It is signed over the
  *   row's random `token_key` (ADR 0012: tokens live in the private
@@ -40,7 +42,7 @@
  *
  * Nothing here logs an address.
  */
-import { LanguageSchema, type Settings } from "@bd/contracts";
+import { type Language, LanguageSchema, type Settings } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import type {
   Clock,
@@ -90,6 +92,16 @@ export interface SubscriptionsDeps {
    * not off. While it says no, subscribe stores nothing.
    */
   mailOn?: (settings: SubscribeSettings) => boolean;
+  /**
+   * Sends the confirmation email (#81, `mail/confirm.ts`) to an address
+   * waiting for confirmation. Absent: nothing is sent (tests).
+   */
+  sendConfirm?: (reader: {
+    id: string;
+    email: string;
+    lang: Language;
+    tokenKey: string;
+  }) => Promise<void>;
 }
 
 /** What the digest sends to: one edition's addresses (#83). */
@@ -197,6 +209,30 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     return key;
   };
 
+  /**
+   * Mails the confirm link in the background: the answer never waits for
+   * it, so a pending address and a confirmed one answer in the same time
+   * (whether an address is on the list is not told). A failed send never
+   * changes the answer; the reader can ask for a new link.
+   */
+  const confirmMail = (row: Row): void => {
+    const send = deps.sendConfirm;
+    if (!send) return;
+    void (async () => {
+      try {
+        await send({
+          id: row.id,
+          email: row.email,
+          lang: LanguageSchema.catch("en").parse(row.lang),
+          tokenKey: await keyOf(row),
+        });
+      } catch {
+        // No address and no error text: the error may quote the server.
+        console.warn("confirm mail: not sent; the reader can ask for a new link");
+      }
+    })();
+  };
+
   const view = async (row: Row): Promise<SubscriberView> => {
     const s = await deps.settings();
     const edition = toEdition(row.edition);
@@ -276,8 +312,12 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       // Back on the list only once the new confirm link is opened.
       await update(existing.id, { status: "pending" });
     }
-    // Here the confirm email would carry `makeConfirmToken(secret, id, now)`
-    // as `/confirm?token=`; sending it is #82's (no transport yet).
+    // The confirm email goes to an address that waits for confirmation:
+    // new, back from unsubscribed, or posted again before confirming. A
+    // confirmed address gets nothing, so the form cannot be used to mail a
+    // subscriber; the answer is "sent" either way (it reveals nothing).
+    const row = await db.select().from(subscribers).where(eq(subscribers.email, email)).get();
+    if (row?.status === "pending") confirmMail(row);
     return { kind: "sent" };
   };
 
@@ -316,8 +356,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       const id = check.ok ? check.subscriberId : await expiredId(deps.secret, token, t);
       const row = id === null ? null : await byId(id);
       if (row === null || row.status !== "pending") return { kind: "invalid" };
-      // Here a new confirm link, `makeConfirmToken(secret, id, now)`, would
-      // be mailed; sending it is #82's (no transport yet).
+      confirmMail(row);
       return { kind: "sent", address: row.email };
     },
 
