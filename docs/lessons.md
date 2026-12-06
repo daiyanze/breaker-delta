@@ -15,10 +15,12 @@ Each rule applies only within its scope.
     `BUN_OPTIONS="--preload <path>"`. Bun 1.4.2 refuses the space form
     under `bun run` and prints its usage instead of running the script, so
     the check failed a working drill.
-  - #421 and #422: the locked checks were not formatted, and CI's `check`
-    failed on lint after the push.
+  - #421 and #422: the locked checks were not formatted. #421's CI `check`
+    failed on lint after the push (organize imports and format, both in
+    the locked m6-07 check); #422's was caught by `bun run check` before
+    its push. Both were fixed by excluding the folder in `biome.json`.
 
-  Each lock had to be thrown away and made again, with the work
+  The first two locks had to be thrown away and made again, with the work
   cherry-picked onto the new plan commit. Separately, on #420, merging
   `develop` made `onus verify` report tamper because `develop` had deleted
   a test file that existed at the plan commit (`d178b50f`).
