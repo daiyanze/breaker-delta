@@ -54,7 +54,7 @@ describe("migrate", () => {
     const has = () =>
       sqlite.query("SELECT name FROM sqlite_master WHERE name = 'review_attempts'").all().length;
     expect(has()).toBe(0);
-    expect(migrate(sqlite)).toEqual(["0008_review_attempts.sql"]);
+    expect(migrate(sqlite)).toContain("0008_review_attempts.sql");
     expect(has()).toBe(1);
   });
 

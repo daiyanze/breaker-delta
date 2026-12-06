@@ -19,7 +19,9 @@
  * - The run uses the recorded fixture sources and the fake model
  *   (`BD_SOURCES=fixtures`, `MODEL_DRIVER=fake`) unless the caller sets
  *   them, so it fetches nothing and needs no key, and its first run ends in
- *   seconds. The data folder is a temporary one (`BD_DATA_DIR`).
+ *   seconds. The data folder is a temporary one (`BD_DATA_DIR`). The
+ *   first-run setup on the desk is skipped (`BD_SETUP=skip`), as a person
+ *   would finish it before the first run.
  *
  * It prints the commands it runs and statuses, never a page.
  */
@@ -99,6 +101,9 @@ async function main(): Promise<number> {
     BD_DATA_DIR: join(work, "data"),
     BD_SOURCES: process.env.BD_SOURCES ?? "fixtures",
     MODEL_DRIVER: process.env.MODEL_DRIVER ?? "fake",
+    // A new user finishes the setup on the desk before the first run (#153);
+    // this script stands in for them by skipping it.
+    BD_SETUP: process.env.BD_SETUP ?? "skip",
   };
   let proc: ReturnType<typeof spawn> | null = null;
   try {

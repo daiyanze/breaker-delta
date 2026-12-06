@@ -20,6 +20,8 @@ type Options = readonly { value: string; label: string }[];
 
 export type DeskFieldControl =
   | { kind: "text" | "search"; name: string; value?: string; required?: boolean }
+  /** A key or password: never drawn back, not autocompleted. */
+  | { kind: "secret"; name: string }
   | { kind: "textarea"; name: string; value?: string; rows?: number; required?: boolean }
   | { kind: "select"; name: string; value?: string; options: Options }
   | { kind: "choice"; name: string; value?: string; options: Options }
@@ -113,6 +115,19 @@ export function DeskField(props: DeskFieldProps): VNode {
           </option>
         ))}
       </select>
+    );
+  } else if (control.kind === "secret") {
+    field = (
+      <input
+        class="DeskField-control"
+        type="password"
+        id={id}
+        name={control.name}
+        autocomplete="off"
+        spellcheck={false}
+        {...described}
+        {...invalid}
+      />
     );
   } else {
     const typed =

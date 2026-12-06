@@ -1310,6 +1310,32 @@ export const DESK_SIGN_IN = {
 } as const;
 
 /**
+ * The desk's first-run setup (#153), board 46 (`DeskSetup2.dc.html`). No
+ * token's usage names these roles; taken as drawn (agent's choice, #153):
+ *
+ * - `rail`: the cat's column, `flex: 0 0 240px`, beside the steps.
+ * - `art`: Delta walking in it, `width: 220px`. On phones the cat keeps
+ *   board 33's width.
+ * - `column`: the steps' column, `max-width: 760px`.
+ * - `marker`: each step's square, `width: 40px; height: 40px`.
+ * - `stepSize`, `stepWeight`, `stepLine`: a step's name, `font-size: 30px;
+ *   font-weight: 800; line-height: 1.15`, in the display face.
+ *
+ * The page's title is the sign-in page's (`DESK_SIGN_IN.title`, the same
+ * 64px at `headline-lead`). `tokens.test.ts` checks that the board still
+ * says so.
+ */
+export const DESK_SETUP = {
+  rail: "240px",
+  art: "220px",
+  column: "760px",
+  marker: "40px",
+  stepSize: "30px",
+  stepWeight: "800",
+  stepLine: "1.15",
+} as const;
+
+/**
  * The about page (#132), boards 09 (`About2.dc.html`) and 10
  * (`About2Mobile.dc.html`): no token's usage names these roles, and the
  * boards agree on them (agent's choice to take them as drawn).

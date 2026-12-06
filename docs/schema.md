@@ -164,7 +164,10 @@ new verdict's id, the verdict it rules on, the prediction and the outcome),
 and `topic_merge`, `topic_split`, `topic_rename`, `topic_reassign` (#77:
 detail the topic and echo ids; `topic_edits` holds the rest), and
 `summary_withdraw`, `summary_correct` (#78: detail the correction, summary
-and topic ids and the languages of its notes) so far; each desk
+and topic ids and the languages of its notes), and first-run setup's
+`setup_key_test` (#153: the preset, whether it worked and why not; never the
+key), `setup_summaries` (the preset or `none`), `setup_sources` (the groups
+on, and those changed) and `setup_scan` so far; each desk
 tab adds its own. `detail` is JSON with ids only, never a
 password. Password sign-in reads its failures back from here: the fifth
 failure within 15 minutes since the last success or pause writes a
@@ -414,3 +417,17 @@ send can never reach a person twice (#157). `status` goes from `queued` to
 refused it; `attempts` counts tries. `error` is the transport's short
 message, never the address. A deleted subscriber's rows keep their counts
 for Recent sends; the id they hold no longer leads to an address.
+
+## setup_steps
+
+First-run setup (#153, `apps/pipeline/src/core/setup.ts`): one row per step
+the desk has settled, `step` one of `summaries` (`choice` the provider preset,
+or `none` for titles only), `sources`, `scan` (the first scan was asked for)
+and `finished`, with the editor and the time. A step with no row is not done,
+so setup resumes at the first one missing. Migration 0008 writes `finished`
+for an instance that had finished a run before setup existed. While local
+mode waits for setup (`BD_SETUP=wait`, its default), a new install with no
+run and no `scan` or `finished` row runs nothing. `summaries` = `none` makes
+every run titles only. No key is ever stored here: local mode keeps a key
+typed in setup in `keys.env` beside the database (owner-only), and on
+Cloudflare it is a Worker secret.

@@ -30,6 +30,7 @@ import type {
   DeskScan,
   DeskSettingIssue,
   DeskSettingsView,
+  DeskSetup,
   DeskSourceGroup,
   DeskSummary,
   DeskTopic,
@@ -51,6 +52,7 @@ import {
 import { Button, Notice } from "@bd/ui/primitives";
 import type { VNode } from "preact";
 import { LANGUAGE_NAMES, type StringKey, type Translate } from "../strings/index.ts";
+import { type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
 
 /** Where each tab's forms post. */
 export const TAB_PATHS = {
@@ -75,6 +77,8 @@ export interface DeskData {
   topics: DeskTopic[];
   summaries: DeskSummary[];
   scans: DeskScan[];
+  /** Where first-run setup stands (#153): the Settings tab changes its summaries choice. */
+  setup?: DeskSetup;
 }
 
 /** A line at the top of a tab: what the last action did, or why it was refused. */
@@ -121,6 +125,8 @@ export interface TabState {
   verdict?: { form: VerdictForm; preview: boolean };
   topic?: { step: TopicStep; preview: boolean };
   correction?: { form: CorrectionForm; preview: boolean };
+  /** The summaries choice's last test, failed, drawn back on its form (#153). */
+  summaries?: SummariesOutcome;
 }
 
 /** `HH:MM` in UTC: the desk does not know the editor's time zone. */
@@ -330,6 +336,12 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
           <a href="/admin/settings">{t("desk.hist")}</a>
         </p>
       </form>
+      {data.setup === undefined ? null : (
+        <section aria-labelledby="set-summaries">
+          <h2 id="set-summaries">{t("setup.s2")}</h2>
+          {summariesForm(t, data.setup, state.summaries, "settings")}
+        </section>
+      )}
     </>
   );
 }
