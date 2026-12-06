@@ -22,7 +22,9 @@
  *   naive bots that post the form as served at once, not one that writes
  *   an older time in it.
  * - Double opt-in: the confirm link's token (`confirm-link.ts`, 48 hours)
- *   confirms a pending address. The email that carries it is #82's.
+ *   confirms a pending address. The email that carries it is sent by
+ *   `sendConfirm` (`mail/confirm.ts`), in the background: the answer never
+ *   waits for it, so how long the form takes reveals nothing.
  * - The subscriber's token (`makeSubscriberToken`) changes the edition,
  *   the language, or unsubscribes, and never expires. It is signed over the
  *   row's random `token_key` (ADR 0012: tokens live in the private
@@ -207,19 +209,28 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     return key;
   };
 
-  /** Mails the confirm link; a failed send never changes the answer. */
-  const confirmMail = async (row: Row): Promise<void> => {
-    if (!deps.sendConfirm) return;
-    try {
-      await deps.sendConfirm({
-        id: row.id,
-        email: row.email,
-        lang: LanguageSchema.catch("en").parse(row.lang),
-        tokenKey: await keyOf(row),
-      });
-    } catch {
-      // The reader can ask for a new link from the expired page.
-    }
+  /**
+   * Mails the confirm link in the background: the answer never waits for
+   * it, so a pending address and a confirmed one answer in the same time
+   * (whether an address is on the list is not told). A failed send never
+   * changes the answer; the reader can ask for a new link.
+   */
+  const confirmMail = (row: Row): void => {
+    const send = deps.sendConfirm;
+    if (!send) return;
+    void (async () => {
+      try {
+        await send({
+          id: row.id,
+          email: row.email,
+          lang: LanguageSchema.catch("en").parse(row.lang),
+          tokenKey: await keyOf(row),
+        });
+      } catch {
+        // No address and no error text: the error may quote the server.
+        console.warn("confirm mail: not sent; the reader can ask for a new link");
+      }
+    })();
   };
 
   const view = async (row: Row): Promise<SubscriberView> => {
@@ -306,7 +317,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     // confirmed address gets nothing, so the form cannot be used to mail a
     // subscriber; the answer is "sent" either way (it reveals nothing).
     const row = await db.select().from(subscribers).where(eq(subscribers.email, email)).get();
-    if (row?.status === "pending") await confirmMail(row);
+    if (row?.status === "pending") confirmMail(row);
     return { kind: "sent" };
   };
 
@@ -345,7 +356,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
       const id = check.ok ? check.subscriberId : await expiredId(deps.secret, token, t);
       const row = id === null ? null : await byId(id);
       if (row === null || row.status !== "pending") return { kind: "invalid" };
-      await confirmMail(row);
+      confirmMail(row);
       return { kind: "sent", address: row.email };
     },
 

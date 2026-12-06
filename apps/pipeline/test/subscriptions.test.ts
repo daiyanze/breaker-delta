@@ -301,16 +301,18 @@ describe("the weekly link after unsubscribing (issue 81, review of #425)", () =>
 
 describe("the confirmation email (issue 81)", () => {
   let mailed: string[];
-  const withSpy = (fail = false) => {
+  /** The sends run in the background: let them start. */
+  const settle = () => new Promise((r) => setTimeout(r, 0));
+  const withSpy = (send: () => Promise<void> = async () => {}) => {
     mailed = [];
     flow = createSubscriptions({
       db: sqliteDatabase(sqlite),
       settings: async () => settings,
       clock: { now: () => now },
       secret: SECRET,
-      sendConfirm: async (reader) => {
+      sendConfirm: (reader) => {
         mailed.push(reader.email);
-        if (fail) throw new Error("smtp down");
+        return send();
       },
     });
   };
@@ -318,11 +320,16 @@ describe("the confirmation email (issue 81)", () => {
   test("a new address, a pending one posted again and a returning one are each mailed", async () => {
     withSpy();
     await post("a@example.org");
+    await settle();
+    expect(mailed).toEqual(["a@example.org"]);
     await post("a@example.org");
+    await settle();
+    expect(mailed).toEqual(["a@example.org", "a@example.org"]);
     const token = await confirmed("b@example.org");
     await flow.unsubscribe(token);
     mailed = [];
     await post("b@example.org");
+    await settle();
     expect(mailed).toEqual(["b@example.org"]);
     expect(row("b@example.org")?.status).toBe("pending");
   });
@@ -330,20 +337,36 @@ describe("the confirmation email (issue 81)", () => {
   test("a confirmed address, a bot post and a post over the limit are not mailed", async () => {
     withSpy();
     await confirmed("c@example.org");
+    await settle();
     mailed = [];
     expect(await post("c@example.org")).toEqual({ kind: "sent" });
     await post("bot@example.org", { trap: "x" });
     await post("bot2@example.org", { since: now - 100 });
+    await settle();
     expect(mailed).toEqual([]);
   });
 
+  test("the answer never waits for the send: a send that never ends still answers sent", async () => {
+    withSpy(() => new Promise<void>(() => {}));
+    expect(await post("e@example.org")).toEqual({ kind: "sent" });
+    const id = row("e@example.org")?.id as string;
+    const old = await makeConfirmToken(SECRET, id, now - 49 * HOUR);
+    expect(await flow.confirmAgain(old)).toEqual({ kind: "sent", address: "e@example.org" });
+    await settle();
+    expect(mailed).toEqual(["e@example.org", "e@example.org"]);
+  });
+
   test("send a new link mails again; a failed send still answers sent", async () => {
-    withSpy(true);
+    withSpy(async () => {
+      throw new Error("smtp down");
+    });
     expect(await post("d@example.org")).toEqual({ kind: "sent" });
+    await settle();
     expect(mailed).toEqual(["d@example.org"]);
     const id = row("d@example.org")?.id as string;
     const old = await makeConfirmToken(SECRET, id, now - 49 * HOUR);
     expect(await flow.confirmAgain(old)).toEqual({ kind: "sent", address: "d@example.org" });
+    await settle();
     expect(mailed).toEqual(["d@example.org", "d@example.org"]);
   });
 });
