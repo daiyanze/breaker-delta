@@ -54,11 +54,14 @@ jobs:
         working-directory: apps/pipeline
         run: bun x --bun wrangler d1 migrations apply bd-content-preview --remote -c wrangler.preview-db.jsonc
       # Seed data (#41): fixture sources and the fake model, no fetched content.
-      # It inserts only while the database has no run, so it loads once.
+      # It inserts only while the database has no run. Its runs end in the last
+      # hour, and when the newest run is more than 3 days old the seed first
+      # empties the content (settings kept), so the preview's edition stays
+      # inside `editionDays` (#248).
       - name: Seed the preview database
         working-directory: apps/pipeline
         run: |
-          bun ../../scripts/seed-preview.ts ../../seed.sql
+          bun ../../scripts/seed-preview.ts --replace-older-than-days 3 ../../seed.sql
           bun x --bun wrangler d1 execute bd-content-preview --remote -c wrangler.preview-db.jsonc --file ../../seed.sql --yes
       # --ignore-base-config: no bindings from the dashboard's Preview base config.
       - name: Preview pipeline
