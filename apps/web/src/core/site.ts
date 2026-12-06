@@ -27,7 +27,12 @@ import {
   preferredLanguage,
   VARY,
 } from "./languages.ts";
-import { type FailedContext, failedPage, notFoundPage } from "./pages/failed.tsx";
+import {
+  type FailedContext,
+  failedPage,
+  notFoundPage,
+  tooManySearchesPage,
+} from "./pages/failed.tsx";
 import { placeholderPage } from "./pages/placeholder.tsx";
 import { SEARCH_PATH } from "./pages/search.tsx";
 import { match, ROUTES, type RouteResult, respond } from "./routes.ts";
@@ -252,13 +257,21 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       const failed: FailedContext = { url, lang: at.lang, meta };
       const found = match(ROUTES, target);
       if (found === null) return missing(failed, q);
-      // Search reads the database on every request (#410).
-      if (target.pathname === SEARCH_PATH) {
-        const over = await overLimit(request, "search", meta.apiRateLimit, api);
-        if (over !== null) return over;
-      }
       // Only a page without a prefix depends on the browser's language.
       const varies = !at.prefixed && meta.languages.length > 1;
+      // Search reads the database on every request (#410). Past its limit a
+      // reader gets a page in their language, not the API's JSON (#419).
+      if (target.pathname === SEARCH_PATH) {
+        const over = await overLimit(request, "search", meta.apiRateLimit, api);
+        if (over !== null) {
+          const lang =
+            varies && isArrival(request)
+              ? preferredLanguage(request.headers.get("accept-language"), meta)
+              : at.lang;
+          const wait = over.headers.get("retry-after") ?? "60";
+          return respond(tooManySearchesPage({ ...failed, lang }, wait));
+        }
+      }
       if (varies && isArrival(request)) {
         const wanted = preferredLanguage(request.headers.get("accept-language"), meta);
         if (wanted !== at.lang) return redirect(pathIn(at.path, wanted, meta) + url.search, true);
