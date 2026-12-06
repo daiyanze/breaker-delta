@@ -86,7 +86,9 @@ describe("every page links the stylesheet (ADR 0020, section 4)", () => {
 
   test("fonts are preloaded in every head and never swapped in late", async () => {
     for (const { name, html } of await pages()) {
-      expect({ name, problems: fontLoading(uiCss(), (await head(html)).fontPreloads) }).toEqual({
+      const lang = name.split(" ")[1] ?? "";
+      const preloads = (await head(html)).fontPreloads;
+      expect({ name, problems: fontLoading(uiCss(), preloads, FONTS, lang) }).toEqual({
         name,
         problems: [],
       });
