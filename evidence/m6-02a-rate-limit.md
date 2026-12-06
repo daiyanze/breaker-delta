@@ -1,7 +1,7 @@
 # Evidence: m6-02a-rate-limit
 
-**pass** · 2 of 2 checks pass · head b28abb87 · plan 1f10a80 · lock d0235a67cf76
-2026-12-06T08:34:26.656Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 2 of 2 checks pass · head 7744f730 · plan 1f10a80 · lock d0235a67cf76
+2026-12-06T08:43:49.151Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
