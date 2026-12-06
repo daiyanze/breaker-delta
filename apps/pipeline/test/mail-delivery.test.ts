@@ -109,6 +109,36 @@ describe("SMTP (#157)", () => {
     }
   });
 
+  test("never sends the password in clear to another machine", async () => {
+    const seen: string[] = [];
+    const t = smtpTransport(
+      { host: "mail.example.org", port: 587, user: "u", password: "p" },
+      async () => {
+        const replies = ["220 hi\r\n", "250-hi\r\n250 AUTH PLAIN\r\n"];
+        return {
+          readable: new ReadableStream({
+            pull(c) {
+              const next = replies.shift();
+              if (next) c.enqueue(new TextEncoder().encode(next));
+              else c.close();
+            },
+          }),
+          writable: new WritableStream({
+            write(chunk) {
+              seen.push(new TextDecoder().decode(chunk));
+            },
+          }),
+          close: async () => {},
+        };
+      },
+    );
+    expect(await t.send({ ...MAIL, to: "a@example.org" })).toEqual({
+      kind: "retry",
+      error: "smtp 530 5.7.0",
+    });
+    expect(seen.join("")).not.toContain("AUTH");
+  });
+
   test("an unreachable server is a retry, not a bounce", async () => {
     const server = smtpServer();
     const port = server.port;
@@ -251,6 +281,19 @@ describe("the send queue (#157)", () => {
     expect((await run(t.transport)).sent).toBe(0);
     expect(t.sent.sort()).toEqual(["a@example.org", "b@example.org", "c@example.org"]);
     expect(row("SELECT status FROM sends").status).toBe("sent");
+  });
+
+  test("a queue that stopped halfway is finished by the next call; a reader confirmed later is not added", async () => {
+    for (const e of ["a", "b", "c"]) add(`${e}@example.org`);
+    const db = sqliteDatabase(sqlite);
+    await queueEdition(db, "morning", "d", now);
+    sqlite
+      .query("DELETE FROM deliveries WHERE rowid IN (SELECT rowid FROM deliveries LIMIT 2)")
+      .run();
+    const late = add("late@example.org");
+    sqlite.query("UPDATE subscribers SET confirmed_at = ? WHERE id = ?").run(now + 1, late);
+    expect((await queueEdition(db, "morning", "d", now + 5)).queued).toBe(2);
+    expect(row("SELECT count(*) AS n FROM deliveries").n).toBe(3);
   });
 
   test("a failure is retried until mailMaxAttempts; then the send is done", async () => {

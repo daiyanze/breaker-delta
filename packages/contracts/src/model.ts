@@ -143,9 +143,9 @@ export const SettingsSchema = z.object({
   /**
    * How mail is delivered (ADR 0012, #157): generic SMTP, Cloudflare Email
    * Sending, or off. Off, or a method whose credentials are not set, turns
-   * the whole mail feature off: no email, no subscribe form. Credentials
-   * are secrets (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`),
-   * never settings.
+   * the whole mail feature off: no email, no new address stored. Off also
+   * hides the subscribe form. Credentials are secrets (`SMTP_HOST`,
+   * `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`), never settings.
    */
   mailDelivery: z.enum(["off", "smtp", "cloudflare"]).default("off"),
   /** The sender's address on every email. Empty: the method is not configured. */

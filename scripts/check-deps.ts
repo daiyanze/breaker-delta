@@ -267,8 +267,6 @@ export const RULES: Rule[] = [
     allow: [/^@bd\/contracts$/, UI_SITE, PREACT, PORTS, /^bun:test$/],
     why: "the site core reads through the read contracts only (ADR 0018)",
   },
-  // #57: the only folder of the site that names a table. Pages read through
-  // the read contracts, so `src/core` has no `reach` to it.
   {
     dir: "apps/web/src/cloudflare",
     // No UI_CLIENT (the Worker serves the built files as static assets), no

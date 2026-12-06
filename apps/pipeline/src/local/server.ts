@@ -127,6 +127,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   const clock = { now: () => Date.now() };
   const keys = localKeys(options.dataDir);
   const content = drizzleOver(sqliteDatabase(sqlite));
+  const secret = options.secret ?? keys.read;
   // Made on first start and kept in keys.env, never in settings (ADR 0012).
   const subscribeSecret = ensureKey(options.dataDir, SUBSCRIBE_SECRET, newSubscribeSecret);
   const subscriptions = createSubscriptions({
@@ -134,8 +135,9 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
     settings: () => peekSettings(content),
     clock,
     secret: subscribeSecret,
+    mailOn: (s) =>
+      s.mailFromAddress !== "" && transportFor(s, { secret, connect: nodeTcpConnect }) !== null,
   });
-  const secret = options.secret ?? keys.read;
   const pipeline = createPipeline(
     {
       db: sqliteDatabase(sqlite),

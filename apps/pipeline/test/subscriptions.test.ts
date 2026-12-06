@@ -37,6 +37,7 @@ beforeEach(() => {
     timeZone: d.timeZone,
     mailSendTime: d.mailSendTime,
     mailDelivery: "smtp",
+    mailFromAddress: "desk@example.org",
   };
   flow = createSubscriptions({
     db: sqliteDatabase(sqlite),
@@ -314,6 +315,18 @@ describe("mail delivery (issue 157)", () => {
     expect(await post("f@example.org")).toEqual({ kind: "refused" });
     expect(row("f@example.org")).toBeNull();
     expect((await flow.weekly(token, "link")).kind).toBe("prefs");
+  });
+
+  test("a method without its credentials here stores nothing either (review of #429)", async () => {
+    flow = createSubscriptions({
+      db: sqliteDatabase(sqlite),
+      settings: async () => settings,
+      clock: { now: () => now },
+      secret: SECRET,
+      mailOn: () => false,
+    });
+    expect(await post("g@example.org")).toEqual({ kind: "refused" });
+    expect(row("g@example.org")).toBeNull();
   });
 });
 

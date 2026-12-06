@@ -3,7 +3,7 @@
  * port 465, as Web Streams, with STARTTLS by node:tls over the open socket.
  * SMTP is the only user.
  */
-import { connect as netConnect, type Socket } from "node:net";
+import { isIP, connect as netConnect, type Socket } from "node:net";
 import { Readable, Writable } from "node:stream";
 import { connect as tlsConnect } from "node:tls";
 import type { TcpConnect, TcpSocket } from "@bd/ports";
@@ -19,7 +19,7 @@ function wrap(socket: Socket): TcpSocket {
       // The plain stream lets go of the socket; TLS reads it from here on.
       socket.removeAllListeners("data");
       socket.removeAllListeners("readable");
-      const secure = tlsConnect({ socket, servername: host });
+      const secure = tlsConnect({ socket, ...(isIP(host) ? {} : { servername: host }) });
       await new Promise<void>((resolve, reject) => {
         secure.once("secureConnect", () => resolve());
         secure.once("error", reject);
@@ -34,7 +34,9 @@ function wrap(socket: Socket): TcpSocket {
 
 export const nodeTcpConnect: TcpConnect = (host, port, { tls }) =>
   new Promise((resolve, reject) => {
-    const socket = tls ? tlsConnect({ host, port, servername: host }) : netConnect({ host, port });
+    // SNI takes a host name only, never an IP address.
+    const sni = isIP(host) ? {} : { servername: host };
+    const socket = tls ? tlsConnect({ host, port, ...sni }) : netConnect({ host, port });
     socket.once(tls ? "secureConnect" : "connect", () => {
       socket.off("error", reject);
       resolve(wrap(socket));

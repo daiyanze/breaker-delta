@@ -44,7 +44,7 @@ agent's proposal for `summariesPerRun`.
 | `feedLimit` | 100 | owner, 2026-11-23 | |
 | `timeZone` | Asia/Tokyo | owner, 2026-11-21 | The site's time zone: day boundaries, labels and the mail send time. |
 | `mailSendTime` | 08:00 | owner, 2026-11-21 | The edition mail goes out at one time of day in `timeZone`, to everyone at the same moment (#156, #157). The mail step queues the day's morning edition (and on Mondays the weekly one) at the first run at or after it. |
-| `mailDelivery` | off | owner, 2026-11-21 (ADR 0012) | How mail is delivered: `smtp`, `cloudflare` (Email Sending) or `off`. Off, or a method without its credentials (`SMTP_HOST` and the rest, or the Worker's binding), turns all mail off: no email, no new address stored, and with off no subscribe form (#157). Credentials are secrets, never settings. |
+| `mailDelivery` | off | owner, 2026-11-21 (ADR 0012) | How mail is delivered: `smtp`, `cloudflare` (Email Sending) or `off`. Off, or a method without its credentials (`SMTP_HOST` and the rest, or the Worker's binding), turns all mail off: no email and no new address stored (#157). The subscribe form shows once the method is not off and a sender is set; the site cannot see the credentials, so with them missing the form shows but a post stores nothing. Credentials are secrets, never settings. |
 | `mailFromAddress` | (empty) | agent's choice (#157), not reviewed | The sender's address. Empty: mail is not configured and the subscribe form stays hidden. |
 | `mailFromName` | (empty) | agent's choice (#157), not reviewed | The sender's name; empty uses `siteName`. |
 | `mailBatchSize` | 50 | agent's proposal (#157), not reviewed | Messages sent over one connection before the queue opens the next. 1 to 500. |

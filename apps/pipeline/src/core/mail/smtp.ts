@@ -3,7 +3,7 @@
  * `TcpConnect` port, so the same code runs on Bun (node:net) and on a
  * Worker (`cloudflare:sockets`). One connection per batch: EHLO, STARTTLS
  * when the server offers it and the socket can, AUTH (PLAIN, else LOGIN)
- * when a user is set, then per message MAIL FROM, RCPT TO, DATA, and RSET
+ * when a user is set (over TLS, or to this machine only), then per message MAIL FROM, RCPT TO, DATA, and RSET
  * after a refusal. QUIT on close.
  *
  * A permanent refusal of the recipient (5xx at RCPT TO) is a bounce. Any
@@ -131,6 +131,8 @@ function enhancedOf(reply: Reply): string {
 
 const is2 = (c: number) => c >= 200 && c < 300;
 
+const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
+
 /** The message body as DATA sends it: CRLF lines, a leading dot doubled. */
 function dotStuff(message: string): string {
   return message
@@ -148,9 +150,8 @@ export function smtpTransport(
   let open: Promise<Conversation> | null = null;
 
   async function start(): Promise<Conversation> {
-    let talk = new Conversation(
-      await connect(config.host, config.port, { tls: config.port === 465 }),
-    );
+    let secure = config.port === 465;
+    let talk = new Conversation(await connect(config.host, config.port, { tls: secure }));
     if (!is2((await talk.reply()).code)) throw new Error("smtp greeting refused");
     let ehlo = await talk.command(`EHLO ${helo}`, is2);
     const offers = (word: string) => ehlo.lines.some((l) => l.toUpperCase().startsWith(word));
@@ -158,9 +159,13 @@ export function smtpTransport(
       await talk.command("STARTTLS", is2);
       talk.release();
       talk = new Conversation(await talk.socket.startTls(config.host));
+      secure = true;
       ehlo = await talk.command(`EHLO ${helo}`, is2);
     }
     if (config.user !== "") {
+      // The password never crosses the network in clear: plain AUTH only to
+      // this machine (a local relay); elsewhere TLS or nothing.
+      if (!secure && !LOOPBACK.has(config.host)) throw new SmtpError(530, "5.7.0");
       const auth = ehlo.lines.find((l) => l.toUpperCase().startsWith("AUTH")) ?? "";
       if (/\bPLAIN\b/i.test(auth) || !/\bLOGIN\b/i.test(auth)) {
         await talk.command(`AUTH PLAIN ${b64(`\0${config.user}\0${config.password}`)}`, is2);

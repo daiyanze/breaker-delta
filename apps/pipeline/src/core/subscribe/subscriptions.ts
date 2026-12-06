@@ -4,8 +4,9 @@
  * process locally); it alone opens the private database (`@bd/private-db`,
  * whose tables only this folder may name, `scripts/check-deps.ts`).
  *
- * - Mail off (`mailDelivery`, #157): subscribe stores nothing and answers
- *   `refused`; the links of readers already on the list keep working.
+ * - Mail off (#157: `mailDelivery` off, no sender, or no credentials for
+ *   the method here): subscribe stores nothing and answers `refused`; the
+ *   links of readers already on the list keep working.
  * - Subscribe: the address is trimmed and lower-cased. A valid one always
  *   gets the same `sent` answer, whether it is new, pending or confirmed,
  *   so the form never tells who is on the list. A new one is stored
@@ -67,7 +68,12 @@ export const SUBSCRIBE_WINDOW_MS = 60 * 60 * 1000;
 /** The settings the flow reads, per call (invariant 9). */
 export type SubscribeSettings = Pick<
   Settings,
-  "subscribeLimitPerHour" | "subscribeMinFillSeconds" | "timeZone" | "mailSendTime" | "mailDelivery"
+  | "subscribeLimitPerHour"
+  | "subscribeMinFillSeconds"
+  | "timeZone"
+  | "mailSendTime"
+  | "mailDelivery"
+  | "mailFromAddress"
 >;
 
 export interface SubscriptionsDeps {
@@ -78,6 +84,12 @@ export interface SubscriptionsDeps {
   clock: Clock;
   /** Signs confirm links and subscriber tokens. Never logged. */
   secret: string;
+  /**
+   * Whether mail can go out with these settings: a method, a sender and the
+   * method's credentials here (#157). Absent: whenever `mailDelivery` is
+   * not off. While it says no, subscribe stores nothing.
+   */
+  mailOn?: (settings: SubscribeSettings) => boolean;
 }
 
 /** What the digest sends to: one edition's addresses (#83). */
@@ -230,7 +242,9 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     const s = await deps.settings();
     // Mail off (#157, ADR 0012): the form is hidden, and a post of an old
     // page stores nothing. Answered as refused: "try again later".
-    if (s.mailDelivery === "off") return { kind: "refused" };
+    if (!(deps.mailOn ?? ((x: SubscribeSettings) => x.mailDelivery !== "off"))(s)) {
+      return { kind: "refused" };
+    }
     if (!take(request.client, s.subscribeLimitPerHour)) return { kind: "refused" };
     const email = normalise(request.email);
     if (!isAddress(email)) return { kind: "invalid" };
