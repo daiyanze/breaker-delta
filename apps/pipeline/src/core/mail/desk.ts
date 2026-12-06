@@ -37,7 +37,7 @@ import type {
 } from "@bd/ports";
 import { deliveries, sends, subscribers } from "@bd/private-db";
 import { createDatabaseReadQueries } from "@bd/queries";
-import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { makeConfirmToken } from "../confirm-link.ts";
 import { changeDeskSettings } from "../desk-settings.ts";
 import {
@@ -86,7 +86,6 @@ export const DNS_URL = "https://cloudflare-dns.com/dns-query";
 
 /** Recent sends: the newest this many. */
 const RECENT = 20;
-const DAY = 86_400_000;
 
 const language = (lang: string): Language => LanguageSchema.catch("en").parse(lang);
 
@@ -108,23 +107,29 @@ async function audit(
   });
 }
 
-/** The next morning edition seen from `now`: today's before the send time, else tomorrow's. */
+/** The calendar day after `day` (YYYY-MM-DD) and its weekday, counted by date so a change of clocks cannot skip one. */
+function dayAfter(day: string): { day: string; weekday: number } {
+  const [y = 1970, m = 1, d = 1] = day.split("-").map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + 1));
+  return { day: next.toISOString().slice(0, 10), weekday: next.getUTCDay() };
+}
+
+/**
+ * The morning edition the next run will send, seen from `now`: today's
+ * while the run has not queued it (before the send time, or after it with
+ * no send decided for today, or one only the desk holds), else tomorrow's.
+ * Hold, release and the view all go by it (#156 review).
+ */
 export function nextEditionDay(
   now: number,
   settings: Pick<Settings, "timeZone" | "mailSendTime">,
+  todayQueued: boolean,
 ): { day: string; when: "today" | "tomorrow"; weekday: number } {
   const today = localClock(now, settings.timeZone);
-  if (today.hhmm < settings.mailSendTime) {
+  if (today.hhmm < settings.mailSendTime || !todayQueued) {
     return { day: today.day, when: "today", weekday: today.weekday };
   }
-  // A day later at noon of the local day, so a change of clocks cannot skip it.
-  let probe = now + DAY;
-  let next = localClock(probe, settings.timeZone);
-  while (next.day === today.day) {
-    probe += 3_600_000;
-    next = localClock(probe, settings.timeZone);
-  }
-  return { day: next.day, when: "tomorrow", weekday: next.weekday };
+  return { ...dayAfter(today.day), when: "tomorrow" };
 }
 
 /** A draft as a send keeps it: only the template's fields, each version trimmed of empties. */
@@ -174,6 +179,23 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
   const now = () => deps.clock.now();
   const settingsNow = () => peekSettings(db);
   const priv = () => (deps.mail === null ? null : drizzleOver(deps.mail.privateDb));
+
+  /** A held send the desk wrote, as opposed to one the run held for an empty edition (#83). */
+  const deskHeld = and(eq(sends.status, "held"), ne(sends.createdBy, "pipeline"));
+
+  /** The edition the next run will send (see `nextEditionDay`), from what the private database holds. */
+  async function targetEdition(at: number, settings: Settings) {
+    const p = priv();
+    if (p === null) return nextEditionDay(at, settings, true);
+    const today = localClock(at, settings.timeZone).day;
+    const row = await p
+      .select({ status: sends.status, createdBy: sends.createdBy })
+      .from(sends)
+      .where(and(eq(sends.kind, "morning"), eq(sends.editionKey, today)))
+      .get();
+    const queued = row !== undefined && !(row.status === "held" && row.createdBy !== "pipeline");
+    return nextEditionDay(at, settings, queued);
+  }
 
   /** Confirmed readers who get mail: not stopped; one edition, or both. */
   const audienceWhere = (to: "all" | "morning" | "weekly") =>
@@ -329,7 +351,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     async mailView(): Promise<DeskMailView> {
       const settings = await settingsNow();
       const at = now();
-      const next = nextEditionDay(at, settings);
+      const next = await targetEdition(at, settings);
       const smtp = smtpConfig(deps.secret);
       const delivery = {
         method: settings.mailDelivery,
@@ -396,9 +418,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       const held = await p
         .select({ id: sends.id })
         .from(sends)
-        .where(
-          and(eq(sends.kind, "morning"), eq(sends.editionKey, next.day), eq(sends.status, "held")),
-        )
+        .where(and(eq(sends.kind, "morning"), eq(sends.editionKey, next.day), deskHeld))
         .get();
       return {
         available: true,
@@ -468,7 +488,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       if (p === null) return { kind: "unavailable" };
       const settings = await settingsNow();
       const at = now();
-      const next = nextEditionDay(at, settings);
+      const next = await targetEdition(at, settings);
       const kinds: ("morning" | "weekly")[] =
         next.weekday === settings.mailWeeklyDay ? ["morning", "weekly"] : ["morning"];
       for (const kind of kinds) {
@@ -501,16 +521,12 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       if (p === null) return { kind: "unavailable" };
       const settings = await settingsNow();
       const at = now();
-      const next = nextEditionDay(at, settings);
+      const next = await targetEdition(at, settings);
       // The held row goes, so the run queues the edition as usual; the audit log keeps both.
       await p
         .delete(sends)
         .where(
-          and(
-            inArray(sends.kind, ["morning", "weekly"]),
-            eq(sends.editionKey, next.day),
-            eq(sends.status, "held"),
-          ),
+          and(inArray(sends.kind, ["morning", "weekly"]), eq(sends.editionKey, next.day), deskHeld),
         );
       await audit(db, editor, "mail_release", at, { day: next.day });
       return { kind: "ok" };

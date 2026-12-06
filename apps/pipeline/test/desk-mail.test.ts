@@ -9,7 +9,8 @@ import { Database as SQLite } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { sqliteDatabase } from "@bd/db/bun";
 import type { DeskEditor, DeskMail, MailOutcome, OutgoingMail } from "@bd/ports";
-import { createDeskMail } from "../src/core/mail/desk.ts";
+import { createDeskMail, nextEditionDay } from "../src/core/mail/desk.ts";
+import { queueEdition } from "../src/core/mail/queue.ts";
 import type { MailDeps } from "../src/core/mail/step.ts";
 import { migrate } from "../src/local/migrate.ts";
 import { PRIVATE_MIGRATIONS } from "../src/local/migrations.ts";
@@ -23,6 +24,7 @@ let desk: DeskMail;
 let sent: OutgoingMail[];
 let work: Promise<unknown>[];
 let dns: Record<string, string[]>;
+let clock: number;
 
 function make(withPrivate = true): DeskMail {
   const mail: MailDeps = {
@@ -43,7 +45,7 @@ function make(withPrivate = true): DeskMail {
   return createDeskMail({
     mail: withPrivate ? mail : null,
     contentDb: sqliteDatabase(content),
-    clock: { now: () => NOW },
+    clock: { now: () => clock },
     secret: () => undefined,
     fetch: (async (input: string | URL | Request) => {
       const name = new URL(String(input)).searchParams.get("name") ?? "";
@@ -88,6 +90,7 @@ beforeEach(() => {
   sent = [];
   work = [];
   dns = {};
+  clock = NOW;
   desk = make();
 });
 afterEach(async () => {
@@ -212,6 +215,83 @@ describe("hold, send and delete (#156)", () => {
     expect((await desk.mailView()).sends.map((s) => s.status)).toContain("held");
     await desk.mailRelease(editor);
     expect((await desk.mailView()).next.held).toBe(false);
+  });
+
+  // Tokyo is the default time zone and 08:00 the default send time; NOW is 2026-11-19, a Thursday.
+  const tokyo = (h: number, m: number) => Date.UTC(2026, 10, 19, h - 9, m);
+  const sendRows = () =>
+    priv
+      .query<{ kind: string; edition_key: string; status: string; created_by: string | null }, []>(
+        "SELECT kind, edition_key, status, created_by FROM sends ORDER BY edition_key, kind",
+      )
+      .all();
+
+  test("release after the send time, before the run queued today, frees today's edition (#156 review)", async () => {
+    add("reader@example.org");
+    clock = tokyo(7, 50);
+    await desk.mailHold(editor);
+    expect(sendRows()).toEqual([
+      { kind: "morning", edition_key: "2026-11-19", status: "held", created_by: "this-machine" },
+    ]);
+    clock = tokyo(8, 5);
+    const before = (await desk.mailView()).next;
+    expect([before.day, before.when, before.held]).toEqual(["2026-11-19", "today", true]);
+    await desk.mailRelease(editor);
+    expect(sendRows()).toEqual([]);
+    const after = (await desk.mailView()).next;
+    expect([after.day, after.held]).toEqual(["2026-11-19", false]);
+    const run = await queueEdition(sqliteDatabase(priv), "morning", "2026-11-19", clock);
+    expect(run.queued).toBe(1);
+  });
+
+  test("a hold after the send time, before the run queued today, holds today's edition (#156 review)", async () => {
+    add("reader@example.org");
+    clock = tokyo(8, 30);
+    await desk.mailHold(editor);
+    expect(sendRows().map((r) => [r.edition_key, r.status])).toEqual([["2026-11-19", "held"]]);
+    const run = await queueEdition(sqliteDatabase(priv), "morning", "2026-11-19", clock);
+    expect(run.queued).toBe(0);
+    expect((await desk.mailView()).next.held).toBe(true);
+  });
+
+  test("once the run queued today, hold and release go to tomorrow's, and leave the run's own hold (#156 review)", async () => {
+    add("reader@example.org");
+    clock = tokyo(8, 30);
+    await queueEdition(sqliteDatabase(priv), "morning", "2026-11-19", clock);
+    const next = (await desk.mailView()).next;
+    expect([next.day, next.when, next.held]).toEqual(["2026-11-20", "tomorrow", false]);
+    await desk.mailHold(editor);
+    expect(sendRows().map((r) => [r.edition_key, r.status])).toEqual([
+      ["2026-11-19", "sending"],
+      ["2026-11-20", "held"],
+    ]);
+    expect((await desk.mailView()).next.held).toBe(true);
+    await desk.mailRelease(editor);
+    expect(sendRows().map((r) => r.edition_key)).toEqual(["2026-11-19"]);
+
+    // An empty edition the run held (#83) is decided: the desk's next is tomorrow, and release keeps it.
+    priv.query("DELETE FROM deliveries").run();
+    priv.query("DELETE FROM sends").run();
+    priv
+      .query(
+        "INSERT INTO sends (id, kind, edition_key, status, created_by, created_at) VALUES ('e', 'morning', '2026-11-19', 'held', 'pipeline', 0)",
+      )
+      .run();
+    expect((await desk.mailView()).next.day).toBe("2026-11-20");
+    await desk.mailRelease(editor);
+    expect(sendRows().map((r) => r.created_by)).toEqual(["pipeline"]);
+  });
+
+  test("the next edition is the next calendar day across a change of clocks", () => {
+    // 2027-03-13 23:30 in New York; the clocks go forward that night.
+    const at = Date.UTC(2027, 2, 14, 4, 30);
+    const settings = { timeZone: "America/New_York", mailSendTime: "08:00" };
+    expect(nextEditionDay(at, settings, true)).toEqual({
+      day: "2027-03-14",
+      when: "tomorrow",
+      weekday: 0,
+    });
+    expect(nextEditionDay(at, settings, false).day).toBe("2027-03-13");
   });
 
   test("a send keeps its words, goes to the readers, and refuses a template's empty fields", async () => {
