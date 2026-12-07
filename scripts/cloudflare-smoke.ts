@@ -103,9 +103,9 @@ for (const [label, checks] of [
 }
 await conformance.dispose();
 
-/** Every migration of the content database, applied to a D1 database. */
-async function migrateD1(db: Pick<D1Database, "prepare">) {
-  const migrations = join(root, "packages", "db", "migrations");
+/** Every migration of a database (the content one by default), applied to a D1 database. */
+async function migrateD1(db: Pick<D1Database, "prepare">, pkg = "db") {
+  const migrations = join(root, "packages", pkg, "migrations");
   const files = readdirSync(migrations).filter((f) => f.endsWith(".sql"));
   for (const file of files.sort()) {
     for (const sql of statements(readFileSync(join(migrations, file), "utf8"))) {
@@ -202,6 +202,10 @@ async function smoke(label: string, bindings: Bindings) {
   try {
     const db = await mf.getD1Database("DB", config.name);
     await migrateD1(db);
+    // As deployed, bd-private is migrated too (`wrangler d1 migrations apply bd-private`).
+    if ("PRIVATE_DB" in d1Of(bindings)) {
+      await migrateD1(await mf.getD1Database("PRIVATE_DB", config.name), "private-db");
+    }
 
     const worker = await mf.getWorker(config.name);
     type Health = { lastRun: { slot: string; status: string } | null };
