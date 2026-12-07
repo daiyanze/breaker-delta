@@ -67,3 +67,13 @@ test("does nothing without a private database", async () => {
     unconfirmedDeleted: 0,
   });
 });
+
+test("a private database never migrated: skipped, not a failed run", async () => {
+  const { ctx } = setup();
+  const bare = sqliteDatabase(new SQLite(":memory:"));
+  expect(await forgetStep(bare).run(ctx)).toEqual({
+    unsubscribedDeleted: 0,
+    unconfirmedDeleted: 0,
+    skipped: "not migrated",
+  });
+});

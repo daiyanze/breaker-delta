@@ -8,7 +8,10 @@
  * A confirmed address is never deleted here.
  *
  * Every run, mail on or off: the page's promise does not depend on mail
- * being sent. Without a private database (`privateDb` null) it does nothing.
+ * being sent. Without a private database (`privateDb` null) it does nothing,
+ * and with one whose migrations were never applied (no `subscribers` table:
+ * bd-private's are applied by hand, `wrangler.jsonc`) it says so and does
+ * nothing, rather than failing the run and the retention step after it.
  * As the desk's delete, the deliveries keep their counts for Recent sends;
  * their subscriber id no longer leads to an address.
  *
@@ -29,6 +32,8 @@ const DAY = 24 * HOUR;
 export interface ForgetOutput {
   unsubscribedDeleted: number;
   unconfirmedDeleted: number;
+  /** Set when the private database has no `subscribers` table yet. */
+  skipped?: "not migrated";
 }
 
 export function forgetStep(privateDb: Database | null): Step {
@@ -36,6 +41,12 @@ export function forgetStep(privateDb: Database | null): Step {
     name: "forget",
     async run(ctx): Promise<ForgetOutput> {
       if (privateDb === null) return { unsubscribedDeleted: 0, unconfirmedDeleted: 0 };
+      const table = await privateDb.first(
+        "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'subscribers'",
+      );
+      if (table === null) {
+        return { unsubscribedDeleted: 0, unconfirmedDeleted: 0, skipped: "not migrated" };
+      }
       const now = ctx.now();
       const { settings } = await readSettings(ctx.db, now);
       const p = drizzleOver(privateDb);
