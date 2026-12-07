@@ -145,6 +145,7 @@ const site = startSite({
     mailFind: (editor, email) => pipeline.deskMail.mailFind(editor, email),
     mailExportPerson: (editor, id) => pipeline.deskMail.mailExportPerson(editor, id),
     mailDelete: (editor, id) => pipeline.deskMail.mailDelete(editor, id),
+    mailResume: (editor, id) => pipeline.deskMail.mailResume(editor, id),
     mailExportList: (editor) => pipeline.deskMail.mailExportList(editor),
   },
   // The subscription flow (#81): the pipeline alone opens the private database.

@@ -476,6 +476,15 @@ export interface DeskMail {
   mailFind(editor: DeskEditor, email: string): Promise<DeskMailPerson | null>;
   mailExportPerson(editor: DeskEditor, id: string): Promise<DeskMailFile | null>;
   mailDelete(editor: DeskEditor, id: string): Promise<{ kind: "deleted" | "missing" }>;
+  /**
+   * "Resume sending": a paused subscriber (stopped after `mailBouncesToStop`
+   * bounces in a row) gets mail again; their bounce count starts over.
+   * Audited without the address. "not_paused" when they were not paused.
+   */
+  mailResume(
+    editor: DeskEditor,
+    id: string,
+  ): Promise<{ kind: "resumed" | "not_paused" | "missing" }>;
   mailExportList(editor: DeskEditor): Promise<DeskMailFile>;
 }
 

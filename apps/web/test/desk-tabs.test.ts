@@ -363,3 +363,30 @@ describe("the Mail tab's preview (issue 156, review)", () => {
     expect(seen).toHaveLength(2);
   });
 });
+
+describe("the Mail tab's Resume sending (issue 156)", () => {
+  test("posts the id, answers 303 with a notice and no address, and refuses another origin", async () => {
+    const { actions } = fakeActions();
+    const seen: string[] = [];
+    const mail = {
+      async mailResume(_editor: DeskEditor, id: string) {
+        seen.push(id);
+        return { kind: id === "sub-1" ? ("resumed" as const) : ("missing" as const) };
+      },
+    } as unknown as DeskMail;
+    const s = createSite(() => null, { desk: { vars: {}, actions, mail } });
+    const go = (path: string, init: RequestInit = {}) =>
+      s.fetch(new Request(`${LOCAL}${path}`, init), { address: "127.0.0.1" });
+    const res = await go("/admin/tab/mail/resume", post({ id: "sub-1" }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/admin?tab=mail&done=resumed");
+    expect((await go("/admin/tab/mail/resume")).status).toBe(405);
+    const foreign = post({ id: "sub-1" });
+    const refused = await go("/admin/tab/mail/resume", {
+      ...foreign,
+      headers: { ...(foreign.headers as Record<string, string>), origin: "https://evil.example" },
+    });
+    expect(refused.status).toBe(403);
+    expect(seen).toEqual(["sub-1"]);
+  });
+});
