@@ -85,6 +85,7 @@ export {
   type FontFile,
   fontFaceCss,
   isCjk,
+  preloadedFonts,
 } from "./fonts.ts";
 export {
   ABOUT,

@@ -8,6 +8,7 @@ import type {
   PurgeResult,
   ShareCards,
   SiteCache,
+  Subscriptions,
 } from "@bd/ports";
 import { createPageCache } from "../core/cache.ts";
 import { purgeCaches } from "../core/purge.ts";
@@ -32,6 +33,12 @@ export interface Env extends SiteVars {
    * bind it; there password sign-in is refused.
    */
   DESK?: DeskActions & DeskMail;
+  /**
+   * The mailing list (#81, #82): RPC over the service binding to
+   * bd-pipeline's `SubscriptionsEntrypoint`. Previews do not bind it; the
+   * subscribe form is then refused.
+   */
+  SUBSCRIPTIONS?: Subscriptions;
 }
 
 /**
@@ -61,7 +68,12 @@ export default {
       request,
       env,
       data,
-      { cards: env.CARDS ?? null, desk: env.DESK ?? null, deskMail: env.DESK ?? null },
+      {
+        cards: env.CARDS ?? null,
+        desk: env.DESK ?? null,
+        deskMail: env.DESK ?? null,
+        subscriptions: env.SUBSCRIPTIONS ?? null,
+      },
       cache,
     );
   },

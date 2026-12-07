@@ -27,6 +27,10 @@ saves nothing: the page puts rows in its form.
   a switch "On" and whether it sets cookies.
 - Tokens: `space-1` to `space-5`, `rule-thin`, `hair`, `ink`, `ink-2`,
   `paper`, `radius-none`, `rail`, `type-small-size`.
+- The pointer's target (#141): a switch's label with no word beside it (the
+  checkbox is `space-5` wide) keeps its look and takes a hit area at least
+  `control-min-height` each way, an `::after` inset by `--control-hit-inset`
+  (`CONTROL.hitInset`).
 
 ## Props
 

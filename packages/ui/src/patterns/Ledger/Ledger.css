@@ -89,6 +89,7 @@
   }
 
   .Ledger-topic {
+    position: relative;
     color: var(--ink);
     font-weight: bold;
     text-decoration: none;
@@ -96,6 +97,13 @@
     &:hover {
       color: var(--blue);
     }
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
+  .Ledger-topic::after {
+    content: "";
+    position: absolute;
+    inset: var(--control-hit-inset);
   }
 
   .Ledger-evidence {

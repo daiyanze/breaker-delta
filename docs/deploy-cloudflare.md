@@ -183,18 +183,69 @@ does not exist without it, for requests with
 | --- | --- |
 | `PROBE_TOKEN` | `/__tick` (start a run now) and `/__probe` (can each source be reached) |
 | `REPORT_TOKEN` | `/__report` (run counts, model usage of the last days and open alerts, #84) |
-| `ALERT_EMAIL` | the owner's address for alert mail (#84); needs mail on, which on Cloudflare waits for `bd-private` and a sending domain (#82) |
+| `ALERT_EMAIL` | the owner's address for alert mail (#84); needs mail on ("Email" below) |
+| `SUBSCRIBE_SECRET` | signs the confirm, preferences and unsubscribe links (#81); unset, the mailing list is closed and nothing is mailed ("Email" below) |
 
 Set them with `bun x --bun wrangler secret put <name>` like the others.
 
-## What does not run on Cloudflare yet
+## Email
 
-- **Email.** The subscription flow and sending (#81, #82, #83) are not
-  built. The private database `bd-private` they will use is not bound by
-  either Worker, so this guide does not create it.
-- **The export** (#85) and **alerts** (#84).
+The mailing list, the editions and the alert mail run in `bd-pipeline`
+(#81, #82, #83, #84). Its private database `bd-private` holds the
+subscribers, sends, deliveries and alert mails; `bd-web` never binds it and
+reaches the list through `bd-pipeline`'s `SubscriptionsEntrypoint`. Until
+the steps below are done, nothing is mailed, the subscribe form is
+refused, and the pipeline runs as before.
 
-When those land, this guide gains their steps.
+1. The private database's id is in `apps/pipeline/wrangler.jsonc`
+   (`PRIVATE_DB`). On your own account, create it once and put your id
+   there instead:
+
+   ```sh
+   cd apps/pipeline
+   bun x --bun wrangler d1 create bd-private
+   ```
+
+2. Create its tables (run again after a release that adds a private
+   migration; `deploy.yml` applies only `bd-content`'s):
+
+   ```sh
+   bun x --bun wrangler d1 migrations apply bd-private --remote
+   ```
+
+3. Set the links' secret and, for alerts, your address. A new
+   `SUBSCRIBE_SECRET` makes every link already sent stop working, so set it
+   once:
+
+   ```sh
+   openssl rand -base64 32 | bun x --bun wrangler secret put SUBSCRIBE_SECRET
+   bun x --bun wrangler secret put ALERT_EMAIL
+   ```
+
+4. Verify a sending domain in Cloudflare (Email, Email Sending: add the
+   domain and the DNS records it shows, then wait until it says verified).
+   Then add the `send_email` binding to `apps/pipeline/wrangler.jsonc`
+   under the name `EMAIL`, next to `d1_databases`, and deploy:
+
+   ```jsonc
+   "send_email": [{ "name": "EMAIL" }],
+   ```
+
+5. Change `SITE_ORIGIN` in `apps/pipeline/wrangler.jsonc` `vars` to the
+   site's public address: the emails' confirm, preferences and unsubscribe
+   links go there. While the site is behind Cloudflare Access, readers
+   cannot open those links, so turn mail on when the site is public.
+
+6. On the desk, Settings: set `mailDelivery` to `cloudflare` and
+   `mailFromAddress` to an address at the verified domain (and
+   `mailFromName` if you like). The subscribe form appears on the site.
+
+7. Subscribe with your own address, open the confirm link, and check that
+   the confirmation mail and the next morning edition land in the inbox,
+   not in spam.
+
+Bounces Cloudflare reports later are not read yet; a refusal at send time
+is recorded on the delivery.
 
 ## Deploying on every merge
 
@@ -206,6 +257,39 @@ Account Settings Read on your account) and `CLOUDFLARE_ACCOUNT_ID`, and add
 yourself as a required reviewer so nothing deploys before you approve it.
 The job applies pending migrations, which cannot be undone: read them in
 the merged diff before you approve.
+
+## Public data export
+
+`.github/workflows/export.yml` (#85) exports `bd-content` once a day
+(03:41 UTC, or by hand from the Actions tab) by the allow-list in
+`scripts/data-export.ts` and pushes it to a git repository you name. It
+does nothing until you set it up:
+
+1. Create the data repository on GitHub (public, empty).
+2. Make an SSH key with no passphrase
+   (`ssh-keygen -t ed25519 -N "" -f export-key`) and add `export-key.pub`
+   to that repository as a deploy key **with write access**. Use it for
+   nothing else.
+3. Create a GitHub environment named `data-export` in this repository
+   (Deployment branches: `develop` only). Give it the secrets
+   `BD_EXPORT_DEPLOY_KEY` (the private key's text), `CLOUDFLARE_API_TOKEN`
+   (a token with **D1 Read** only) and `CLOUDFLARE_ACCOUNT_ID`. It needs
+   no required reviewer: it writes nothing to Cloudflare.
+4. Add the repository variable `BD_EXPORT_REPO`, the data repository's
+   SSH remote (`git@github.com:<owner>/<data-repo>.git`; GitHub only,
+   its host key is pinned in the workflow). The job is skipped while it
+   is empty.
+5. Run the workflow once by hand (Actions, `export`, Run workflow) and
+   check it is green and the data repository has `manifest.json`. That
+   is the only test of the token's permission against the real D1 API.
+
+Each run writes `manifest.json` and `tables/*.jsonl` on `main` and pushes
+only when something changed. `bd-private` is never read by the workflow,
+but a D1 Read token can read every D1 database on the account, so it is
+given to the export step only. While D1 exports, other requests to
+`bd-content` wait, so the site's reads are slower for that minute; the
+run is at a quiet hour for that reason. To rebuild a
+content database from it, see `docs/local-mode.md`, "Public data export".
 
 ## Updating
 

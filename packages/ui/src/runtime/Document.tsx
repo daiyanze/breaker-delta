@@ -7,7 +7,7 @@
  */
 import type { ComponentChildren, VNode } from "preact";
 import { renderToString } from "preact-render-to-string";
-import { type CjkLanguage, FONT_FILES, isCjk, type Theme } from "../tokens/index.ts";
+import { type CjkLanguage, isCjk, preloadedFonts, type Theme } from "../tokens/index.ts";
 import { THEME_SCRIPT } from "./theme.ts";
 
 /** Where both adapters serve the client files and the fonts (ADR 0020, section 11). */
@@ -74,7 +74,7 @@ export function jsonLd(data: JsonLd): string {
 
 /**
  * The constant script that applies a stored theme before first paint, a
- * preload for each font the first line uses, so it is ready before the
+ * preload for each font the first line uses (`preloadedFonts`), so it is ready before the
  * short block period ends (the faces are `font-display: optional`), the
  * stylesheet, and the island loader (a module, so it runs after parsing).
  * The theme script and the page's JSON-LD are the two uses of
@@ -90,7 +90,7 @@ export function Document(props: DocumentProps): VNode {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{props.title}</title>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        {FONT_FILES.filter((f) => f.preload).map((f) => (
+        {preloadedFonts(props.lang).map((f) => (
           <link
             key={f.file}
             rel="preload"

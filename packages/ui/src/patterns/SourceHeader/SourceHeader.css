@@ -30,6 +30,7 @@
   }
 
   .SourceHeader-home {
+    position: relative;
     display: inline-flex;
     align-items: center;
     min-height: var(--control-min-height);
@@ -38,6 +39,13 @@
     &:hover {
       color: var(--red);
     }
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
+  .SourceHeader-home::after {
+    content: "";
+    position: absolute;
+    inset: var(--control-hit-inset);
   }
 
   .SourceHeader-here {

@@ -57,6 +57,24 @@ describe("Document and renderDocument", () => {
     expect(head("zh").indexOf(CLIENT.css)).toBeLessThan(head("zh").indexOf(cjkFontsHref("zh")));
   });
 
+  test("a Chinese or Japanese page preloads the upright Latin files, not the italic one (issue 141)", () => {
+    const preloads = (lang: string) => {
+      const html = renderDocument(
+        <Document lang={lang} title="T">
+          {null}
+        </Document>,
+      );
+      return [...html.matchAll(/<link rel="preload" href="([^"]+)" as="font"/g)].map((m) => m[1]);
+    };
+    const url = (f: (typeof FONT_FILES)[number]) => `${CLIENT.fonts}/${f.file}`;
+    const marked = FONT_FILES.filter((f) => f.preload);
+    expect(preloads("en")).toEqual(marked.map(url));
+    for (const lang of ["zh", "ja"]) {
+      expect(preloads(lang)).toEqual(marked.filter((f) => f.style !== "italic").map(url));
+    }
+    expect(marked.some((f) => f.style === "italic")).toBe(true);
+  });
+
   test("a theme sets data-theme on <html>", () => {
     const html = renderDocument(
       <Document lang="en" title="T" theme="dark">

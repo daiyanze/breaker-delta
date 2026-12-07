@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "sprint": "export-workflow",
+  "request": "432 合并了，接着做 85",
+  "tests": "bun test",
+  "files": {
+    "1-scheduled-push.mjs": "35b97da6882ea04d35af845bf99f1d2bcf3bb7329979bf2f375477183c66e283",
+    "2-inert-until-set-up.mjs": "a6da7669bd9f9d64b9b098b798f44b7dc76d7f26b8688c064bf42b20dfe344db",
+    "3-rebuild-from-scheduled-export.mjs": "5cb4e85b4ac1464d4c7348fd56d6f55b699dba194742bcf0cf7c26346925c57c",
+    "COVERAGE.md": "dabff698ac0b695719369e4a32b8161ed64c20fd560d71955521a4c840c754ad",
+    "REQUEST.md": "1ee75beb479e4fcb6d7e0b358290f53230dff31a77c76a36eef49e62aaccbfc9",
+    "fake-d1.ts": "880942d6699ca06ecc8d9ebb17d0e3a072bbd89c57effc6686656968383eef9d",
+    "fake-wrangler.ts": "e9f529190ff536912c8a49a3114be0aa9d74ac55ac1d202881b825db4ed1d682",
+    "lib.mjs": "e2078e7c79b5a52fc259074b641d7b5c6380a5c90a0e04b53bfb0f3fe2ba0018",
+    "sim.ts": "221e46085c4955b5b39d5d0ebb4f527f2fe583091c6a3763ca621f562baaa344"
+  },
+  "checks": [
+    {
+      "file": "1-scheduled-push.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no workflow in .github/workflows runs the export on a schedule (scheduled workflows: screens-nightly.yml, self-check.yml; none runs `bun run export`, scripts/export.ts or `d1 export`)"
+    },
+    {
+      "file": "2-inert-until-set-up.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no workflow in .github/workflows runs the export on a schedule (scheduled workflows: screens-nightly.yml, self-check.yml; none runs `bun run export`, scripts/export.ts or `d1 export`)"
+    },
+    {
+      "file": "3-rebuild-from-scheduled-export.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no workflow in .github/workflows runs the export on a schedule (scheduled workflows: screens-nightly.yml, self-check.yml; none runs `bun run export`, scripts/export.ts or `d1 export`)"
+    }
+  ],
+  "added": []
+}

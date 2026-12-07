@@ -26,12 +26,30 @@ export const PHONE = {
  * board draw `.btn{… padding:0 20px …}` (#112). `tokens.test.ts` checks
  * that the README and the preview still say so.
  */
+const CONTROL_MIN_HEIGHT = "44px";
 export const CONTROL = {
-  minHeight: "44px",
+  minHeight: CONTROL_MIN_HEIGHT,
   height: "48px",
   /** The default and solid button's outline, the same README: "2px `ink` 描边". */
   outline: "2px",
   padding: "20px",
+  /**
+   * A pointer's target is at least `minHeight` each way (#141, WCAG 2.5.5).
+   * A link drawn smaller keeps its look and takes a hit area: the link is
+   * `position: relative` and its `::after` (`content: ""`, absolute) is
+   * inset by this. It is negative by half of what the link lacks on each
+   * axis (a percentage of `top` and `bottom` is the link's height, of `left`
+   * and `right` its width), and zero where it lacks nothing.
+   */
+  hitInset: `min(0%, (100% - ${CONTROL_MIN_HEIGHT}) / 2)`,
+  /**
+   * The same for a title link that is the whole of its heading: an
+   * absolute `::after` in a heading's text stops `text-wrap: balance` and
+   * `pretty`, so its lines broke elsewhere. The link is a block with this
+   * as its padding above and below and minus this as its margin: half of
+   * what one line (`1lh`) lacks, so nothing moves.
+   */
+  hitPad: `max(0%, (${CONTROL_MIN_HEIGHT} - 1lh) / 2)`,
 } as const;
 
 /**

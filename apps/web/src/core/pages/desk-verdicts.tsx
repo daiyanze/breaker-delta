@@ -12,6 +12,7 @@
 import type { Language } from "@bd/contracts";
 import type { DeskVerdict, DeskVerdictsView, DeskVerdictTest } from "@bd/ports";
 import { Band } from "@bd/ui/patterns";
+import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { LANGUAGE_NAMES, type StringKey, type Translate, translator } from "../strings/index.ts";
@@ -264,7 +265,9 @@ export function deskVerdictsPage(
           )}
         </Band>
         <p>
-          <a href="/admin">{t("desk.name")}</a>
+          <Button href="/admin" variant="secondary">
+            {t("desk.name")}
+          </Button>
         </p>
       </main>
     </Document>
