@@ -1,7 +1,7 @@
 /**
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
  * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
- * validate -> commit -> review -> publish -> mail -> retention. Mail (#157)
+ * validate -> commit -> review -> publish -> mail -> forget -> retention. Mail (#157)
  * queues and sends the day's editions once mail is on (`mail/step.ts`). Sources (ADR 0021,
  * #325) writes the source list into the database first; a write it cannot
  * make fails the run before scan. Both publish steps purge the site's cached
@@ -24,7 +24,7 @@
  * task (its chain in settings is empty, #42) its step is skipped the same
  * way, without a call.
  */
-import type { Blobs, SiteCache } from "@bd/ports";
+import type { Blobs, Database, SiteCache } from "@bd/ports";
 import type { Adapter } from "../sources/adapter.ts";
 import type { ListedGroup } from "../sources/launch-groups.ts";
 import { assignStep } from "./assign.ts";
@@ -42,6 +42,7 @@ import type { Step } from "./runner.ts";
 import { scanStep } from "./scan.ts";
 import { selectStep } from "./select.ts";
 import { sourcesStep } from "./sources.ts";
+import { forgetStep } from "./subscribe/forget.ts";
 import { summarizeStep } from "./summarize.ts";
 import { validateStep } from "./validate.ts";
 
@@ -62,6 +63,7 @@ export const STEP_NAMES = [
   "review",
   "publish",
   "mail",
+  "forget",
   "retention",
 ] as const;
 
@@ -76,6 +78,8 @@ export interface StepDeps {
   adapters: Readonly<Record<string, Adapter>>;
   /** The mail step's ports; null where there is no private database (it does nothing). */
   mail: MailDeps | null;
+  /** The private database, for the forget step; absent or null where there is none (it does nothing). */
+  privateDb?: Database | null;
 }
 
 export function buildSteps(deps: StepDeps): Step[] {
@@ -96,6 +100,7 @@ export function buildSteps(deps: StepDeps): Step[] {
     reviewStep({ driver: deps.model.review ?? null, fetch: deps.fetch }),
     publishStep({ site: deps.site }),
     mailStep(deps.mail),
+    forgetStep(deps.privateDb ?? null),
     retentionStep({ blobs }),
   ];
 }

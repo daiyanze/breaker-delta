@@ -65,6 +65,11 @@ export interface PipelinePorts {
    * the links' secret. Absent: no private database here, mail stays off.
    */
   mail?: MailDeps;
+  /**
+   * The private database, for the forget step (#150). Absent: the mail
+   * ports' one, if any; with neither, nothing is deleted.
+   */
+  privateDb?: Database;
 }
 
 /** The site where there is none: nothing is cached, so nothing is dropped. */
@@ -169,6 +174,7 @@ export function createPipeline(
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
       mail: ports.mail ?? null,
+      privateDb: ports.privateDb ?? ports.mail?.privateDb ?? null,
     });
   function modelFor(settings: Settings) {
     return runModel(

@@ -137,7 +137,7 @@ function setup() {
 type StepRow = { step: string; status: string };
 
 describe("the wired run", () => {
-  test("runs every step in order: sources to retention, enrich between select and summarize, mail after publish", () => {
+  test("runs every step in order: sources to retention, enrich between select and summarize, mail after publish, forget after mail", () => {
     const names = buildSteps({
       blobs: memoryBlobs().blobs,
       fetch: fetch,
@@ -164,6 +164,7 @@ describe("the wired run", () => {
       "review",
       "publish",
       "mail",
+      "forget",
       "retention",
     ]);
   });

@@ -151,6 +151,8 @@ function pipeline(env: Env): Pipeline {
       // A provider key is the Worker secret its `apiKeyRef` names (#42).
       secret: secretsOf(env),
       ...(mail ? { mail } : {}),
+      // The forget step (#150) needs only the private database, not the mail secret.
+      ...(env.PRIVATE_DB ? { privateDb: d1Database(env.PRIVATE_DB) } : {}),
     },
     pipelineConfig(env),
   );
