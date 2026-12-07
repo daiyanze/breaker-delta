@@ -99,7 +99,9 @@
     "plausibleEnabled": false,
     "plausibleDomain": "",
     "googleAnalyticsEnabled": false,
-    "googleAnalyticsId": ""
+    "googleAnalyticsId": "",
+    "pendingDeleteHours": 48,
+    "unsubscribedDeleteDays": 30
   },
   "updatedAt": "2026-11-18T21:15:00+09:00",
   "history": [

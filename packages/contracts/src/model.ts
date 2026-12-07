@@ -164,6 +164,10 @@ export const SettingsSchema = z.object({
   mailSendingLeaseMinutes: z.number().int().min(1).max(120).default(15),
   /** Bounces in a row after which an address gets no more mail (ADR 0012: three). */
   mailBouncesToStop: z.number().int().min(1).max(10).default(3),
+  /** Hours after it was added that an address never confirmed is deleted (#150; the privacy page says 48). */
+  pendingDeleteHours: z.number().int().min(1).max(720).default(48),
+  /** Days after unsubscribing that an address is deleted (#150; the privacy page says within 30). */
+  unsubscribedDeleteDays: z.number().int().min(1).max(365).default(30),
   /** The weekday the weekly edition goes out, in `timeZone`: 0 Sunday, 1 Monday (#156). */
   mailWeeklyDay: z.number().int().min(0).max(6).default(1),
   /** Where replies go (a Reply-To header). Empty: replies go to the sender (#156). */

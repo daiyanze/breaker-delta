@@ -342,8 +342,9 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
         // Two posts of one address at once: the second finds the first's row.
         .onConflictDoNothing({ target: subscribers.email });
     } else if (existing.status === "unsubscribed") {
-      // Back on the list only once the new confirm link is opened.
-      await update(existing.id, { status: "pending" });
+      // Back on the list only once the new confirm link is opened. Subscribed
+      // again now: the forget step (#150) counts the unconfirmed wait from here.
+      await update(existing.id, { status: "pending", addedAt: t });
     }
     // The confirm email goes to an address that waits for confirmation:
     // new, back from unsubscribed, or posted again before confirming. A
