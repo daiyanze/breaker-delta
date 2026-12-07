@@ -5,10 +5,12 @@
 import { Database as SQLite } from "bun:sqlite";
 import { beforeEach, describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
+import { drizzleOver } from "@bd/db";
 import { sqliteDatabase } from "@bd/db/bun";
 import type { MailTransport, OutgoingMail, SubscribeRequest } from "@bd/ports";
 import { checkConfirmToken, makeConfirmToken } from "../src/core/confirm-link.ts";
 import { sendConfirmMail } from "../src/core/mail/confirm.ts";
+import { forgetStep } from "../src/core/subscribe/forget.ts";
 import {
   createSubscribeLimit,
   createSubscriptions,
@@ -17,6 +19,7 @@ import {
 } from "../src/core/subscribe/subscriptions.ts";
 import { migrate } from "../src/local/migrate.ts";
 import { PRIVATE_MIGRATIONS } from "../src/local/migrations.ts";
+import { migratedDatabase } from "./helpers.ts";
 
 const SECRET = "test-secret-not-a-real-one";
 const HOUR = 3_600_000;
@@ -119,6 +122,27 @@ describe("subscribe (issue 81)", () => {
     await flow.unsubscribe(token);
     expect(await post("c@example.org")).toEqual({ kind: "sent" });
     expect(row("c@example.org")?.status).toBe("pending");
+  });
+
+  test("a reader back from unsubscribed waits a full 48 hours again before the forget step deletes them (review of #445)", async () => {
+    const token = await confirmed("back@example.org");
+    now += 60 * 24 * HOUR;
+    await flow.unsubscribe(token);
+    now += 5 * 24 * HOUR;
+    await post("back@example.org");
+    const id = row("back@example.org")?.id as string;
+    const content = migratedDatabase().db;
+    const forget = (at: number) =>
+      forgetStep(sqliteDatabase(sqlite)).run({
+        slot: "20261207T0000",
+        db: drizzleOver(content),
+        now: () => at,
+        outputs: new Map(),
+      });
+    expect(await forget(now + HOUR)).toEqual({ unsubscribedDeleted: 0, unconfirmedDeleted: 0 });
+    const link = await makeConfirmToken(SECRET, id, now);
+    now += 2 * HOUR;
+    expect((await flow.confirm(link)).kind).toBe("confirmed");
   });
 });
 

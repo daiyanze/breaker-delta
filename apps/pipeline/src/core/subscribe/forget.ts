@@ -3,6 +3,8 @@
  * privacy page says is deleted. An address unsubscribed `unsubscribedDeleteDays`
  * or more days ago, and an address still unconfirmed `pendingDeleteHours` or
  * more hours after it was added (invariant 9; defaults 30 days and 48 hours).
+ * An address that subscribes again after unsubscribing is added again then:
+ * `subscribe` resets its `added_at` (`subscriptions.ts`).
  * A confirmed address is never deleted here.
  *
  * Every run, mail on or off: the page's promise does not depend on mail
