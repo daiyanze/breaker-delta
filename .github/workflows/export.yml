@@ -13,7 +13,8 @@ name: export
 # - environment `data-export` (allow only `develop`), holding:
 #   - secret BD_EXPORT_DEPLOY_KEY: a deploy key with write access to that
 #     repository, and to no other;
-#   - secrets CLOUDFLARE_API_TOKEN (D1 read only) and CLOUDFLARE_ACCOUNT_ID.
+#   - secrets CLOUDFLARE_API_TOKEN (D1 Edit only: `d1 export` starts an
+#     export job, which D1 Read is refused) and CLOUDFLARE_ACCOUNT_ID.
 # Not the `production` environment: that one waits for the owner's review,
 # and this runs every day. Claude jobs never have access to its secrets.
 
