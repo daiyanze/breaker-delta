@@ -77,6 +77,7 @@ import {
   createSubscriptions,
   type SubscribeLimit,
 } from "../core/subscribe/subscriptions.ts";
+import type { WorkersAi } from "../core/workers-ai.ts";
 import { engine } from "./cards.ts";
 import { r2Blobs } from "./r2.ts";
 
@@ -89,6 +90,12 @@ export interface Env {
    * is. Previews do not bind it; the core then purges nothing (`NO_SITE`).
    */
   SITE?: SiteCache;
+  /**
+   * Workers AI (#447, wrangler.jsonc `ai`): the assign chain's first
+   * provider is answered through it, with no token. Unbound: that provider
+   * is left out of its chain.
+   */
+  AI?: { run(model: string, inputs: object): Promise<unknown> };
   /** Guards /__probe and /__tick. Unset = those routes do not exist. */
   PROBE_TOKEN?: string;
   /** The owner's extra provider keys, `NAME=host,...` (#414). */
@@ -116,6 +123,10 @@ export interface Env {
   SUBSCRIBE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
+/** The binding as the core's port: `run` with the model and the messages only. */
+const workersAiOf = (ai: NonNullable<Env["AI"]>): WorkersAi => ({
+  run: (model, inputs) => ai.run(model, inputs),
+});
 const secretsOf = (env: Env) => stringVars(env as unknown as Record<string, unknown>);
 const originOf = (env: Env) => (env.SITE_ORIGIN ?? "").replace(/\/+$/, "");
 const transportOf = (env: Env) => (settings: Parameters<typeof transportFor>[0]) =>
@@ -150,6 +161,7 @@ function pipeline(env: Env): Pipeline {
       ...(env.SITE ? { site: env.SITE } : {}),
       // A provider key is the Worker secret its `apiKeyRef` names (#42).
       secret: secretsOf(env),
+      ...(env.AI ? { workersAi: workersAiOf(env.AI) } : {}),
       ...(mail ? { mail } : {}),
       // The forget step (#150) needs only the private database, not the mail secret.
       ...(env.PRIVATE_DB ? { privateDb: d1Database(env.PRIVATE_DB) } : {}),

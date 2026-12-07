@@ -26,6 +26,8 @@ export interface ResolvedProvider {
   model: string;
   /** Resolved key. Omit for endpoints that need none (local models, bridge). */
   apiKey?: string;
+  /** `off`: the request asks for no reasoning pass (`thinking: { type: "disabled" }`). */
+  thinking?: "off" | undefined;
 }
 
 export interface ChatMessage {
@@ -277,7 +279,13 @@ async function complete(
   const res = await doFetch(`${provider.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
     method: "POST",
     headers,
-    body: JSON.stringify({ model: provider.model, messages, temperature: 0 }),
+    // Messages only: no tools or functions are ever sent (invariant 6).
+    body: JSON.stringify({
+      model: provider.model,
+      messages,
+      temperature: 0,
+      ...(provider.thinking === "off" ? { thinking: { type: "disabled" } } : {}),
+    }),
     signal: AbortSignal.timeout(options.timeoutMs ?? 60_000),
   });
   if (!res.ok) throw new HttpStatusError(res.status);

@@ -389,3 +389,27 @@ describe("chainVerdictDriver", () => {
     expect(f.calls).toHaveLength(0);
   });
 });
+
+describe("thinking off (#447)", () => {
+  async function bodyFor(provider: ResolvedProvider): Promise<Record<string, unknown>> {
+    let body: Record<string, unknown> = {};
+    const impl = async (_input: string | URL | Request, init?: RequestInit) => {
+      body = JSON.parse(String(init?.body));
+      return Response.json({ choices: [{ message: { content: '{"n":1}' } }] });
+    };
+    await callChain([provider], [{ role: "user", content: "x" }], validate, {
+      fetch: impl as typeof fetch,
+    });
+    return body;
+  }
+
+  test("a provider with thinking off asks for no reasoning pass", async () => {
+    const body = await bodyFor({ ...A, thinking: "off" });
+    expect(body.thinking).toEqual({ type: "disabled" });
+  });
+
+  test("any other provider gets no thinking field, and no request has tools", async () => {
+    const body = await bodyFor(A);
+    expect(Object.keys(body).sort()).toEqual(["messages", "model", "temperature"]);
+  });
+});

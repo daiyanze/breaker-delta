@@ -2,6 +2,14 @@
 import { z } from "zod";
 import { EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 
+/**
+ * The base URL of Workers AI reached through the pipeline Worker's `AI`
+ * binding (#447), not over HTTP: no key and no account id. Only the
+ * Cloudflare adapter can answer it; where no binding is given (local mode,
+ * the eval) a provider with this URL is left out of its chain.
+ */
+export const WORKERS_AI_BINDING_URL = "workers-ai://binding";
+
 /** One model endpoint. Protocol: OpenAI-compatible chat completions. */
 export const ProviderSchema = z.object({
   name: z.string().min(1),
@@ -9,8 +17,27 @@ export const ProviderSchema = z.object({
   /** Name of the secret/env var holding the key. The key itself is never stored. */
   apiKeyRef: z.string().min(1).optional(),
   model: z.string().min(1),
+  /**
+   * `off`: ask the provider to answer without a reasoning pass first
+   * (DeepSeek's `thinking: { type: "disabled" }`, #447). Absent: the
+   * provider's own default; nothing extra is sent.
+   */
+  thinking: z.literal("off").optional(),
 });
 export type Provider = z.infer<typeof ProviderSchema>;
+
+const WORKERS_AI_GPT_OSS: Provider = {
+  name: "workers-ai",
+  baseUrl: WORKERS_AI_BINDING_URL,
+  model: "@cf/openai/gpt-oss-120b",
+};
+const DEEPSEEK_FLASH: Provider = {
+  name: "deepseek",
+  baseUrl: "https://api.deepseek.com",
+  apiKeyRef: "DEEPSEEK_API_KEY",
+  model: "deepseek-flash",
+  thinking: "off",
+};
 
 const GROQ_GPT_OSS: Provider = {
   name: "groq",
@@ -26,13 +53,21 @@ const GEMINI_FLASH_LITE: Provider = {
 };
 
 /**
- * The default chains, chosen from the eval (ADR 0023, #52). Each provider
- * names its key by `apiKeyRef` only; a provider whose key is not set is left
- * out when a run builds its model, so an installation without keys calls
- * nothing.
+ * The default chains (ADR 0023, #52, #447). Each provider names its key by
+ * `apiKeyRef` only; a provider whose key is not set is left out when a run
+ * builds its model, and so is Workers AI where the adapter has no `AI`
+ * binding, so a local installation without keys calls nothing.
  */
-export const DEFAULT_ASSIGN_PROVIDERS: readonly Provider[] = [GROQ_GPT_OSS, GEMINI_FLASH_LITE];
-export const DEFAULT_SUMMARIZE_PROVIDERS: readonly Provider[] = [GEMINI_FLASH_LITE, GROQ_GPT_OSS];
+export const DEFAULT_ASSIGN_PROVIDERS: readonly Provider[] = [
+  WORKERS_AI_GPT_OSS,
+  GROQ_GPT_OSS,
+  DEEPSEEK_FLASH,
+];
+export const DEFAULT_SUMMARIZE_PROVIDERS: readonly Provider[] = [
+  GEMINI_FLASH_LITE,
+  DEEPSEEK_FLASH,
+  GROQ_GPT_OSS,
+];
 
 /** "HH:MM", 24-hour clock. */
 const ClockTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);

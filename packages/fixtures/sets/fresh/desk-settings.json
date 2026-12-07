@@ -36,16 +36,22 @@
     "keywordsExclude": [],
     "assignProviders": [
       {
+        "name": "workers-ai",
+        "baseUrl": "workers-ai://binding",
+        "model": "@cf/openai/gpt-oss-120b"
+      },
+      {
         "name": "groq",
         "baseUrl": "https://api.groq.com/openai/v1",
         "apiKeyRef": "GROQ_API_KEY",
         "model": "openai/gpt-oss-120b"
       },
       {
-        "name": "gemini",
-        "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
-        "apiKeyRef": "GEMINI_API_KEY",
-        "model": "gemini-flash-lite-latest"
+        "name": "deepseek",
+        "baseUrl": "https://api.deepseek.com",
+        "apiKeyRef": "DEEPSEEK_API_KEY",
+        "model": "deepseek-flash",
+        "thinking": "off"
       }
     ],
     "summarizeProviders": [
@@ -54,6 +60,13 @@
         "baseUrl": "https://generativelanguage.googleapis.com/v1beta/openai",
         "apiKeyRef": "GEMINI_API_KEY",
         "model": "gemini-flash-lite-latest"
+      },
+      {
+        "name": "deepseek",
+        "baseUrl": "https://api.deepseek.com",
+        "apiKeyRef": "DEEPSEEK_API_KEY",
+        "model": "deepseek-flash",
+        "thinking": "off"
       },
       {
         "name": "groq",
