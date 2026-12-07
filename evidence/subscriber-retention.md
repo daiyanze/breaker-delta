@@ -1,7 +1,7 @@
 # Evidence: subscriber-retention
 
-**pass** · 6 of 6 checks pass · head 7c90693e · plan 6419624 · lock fb52a229b7eb
-2026-12-07T00:53:02.259Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
+**pass** · 6 of 6 checks pass · head 11f72417 · plan 6419624 · lock fb52a229b7eb
+2026-12-07T01:04:33.880Z · onus 0.10.0 · node v26.7.0 · runtime unknown · model unknown
 
 ## No check proves these
 
