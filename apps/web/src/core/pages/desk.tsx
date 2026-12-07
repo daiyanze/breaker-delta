@@ -22,6 +22,7 @@ import {
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, translator } from "../strings/index.ts";
+import { type MailPanel, mailTab } from "./desk-mail.tsx";
 import {
   correctionsTab,
   type DeskData,
@@ -69,6 +70,8 @@ export interface DeskView {
   into?: DeskTopic | null;
   /** Now, epoch ms: the time a correction's preview says. */
   now?: number;
+  /** The Mail tab's view and what the last action left (#156); null without a pipeline to ask. */
+  mail?: MailPanel | null;
 }
 
 /** The desk's top bar for a signed-in editor: who, the language switch, sign-out, the way back. */
@@ -108,7 +111,14 @@ export function deskBar(lang: Language, view: Pick<DeskView, "account" | "canSig
  */
 export function deskPage(lang: Language, view: DeskView): VNode {
   const t = translator(lang);
-  const tab = (id: string, label: string, title: string, note?: string, content?: VNode) =>
+  const tab = (
+    id: string,
+    label: string,
+    title: string,
+    note?: string,
+    content?: VNode,
+    wide?: boolean,
+  ) =>
     ({
       id,
       label,
@@ -116,6 +126,7 @@ export function deskPage(lang: Language, view: DeskView): VNode {
       title,
       ...(note === undefined ? {} : { note }),
       ...(content === undefined ? {} : { content }),
+      ...(wide === true ? { wide } : {}),
     }) satisfies DeskTab;
   const signIn = (
     <DeskSetting
@@ -176,6 +187,14 @@ export function deskPage(lang: Language, view: DeskView): VNode {
               t("desk.rnT"),
               undefined,
               data === null ? undefined : scansTab(t, data),
+            ),
+            tab(
+              "mail",
+              t("mail.t6"),
+              t("mail.t6"),
+              undefined,
+              view.mail ? mailTab(t, lang, view.mail) : undefined,
+              true,
             ),
           ]}
         />

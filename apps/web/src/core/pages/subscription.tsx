@@ -45,10 +45,12 @@ export interface Preferences {
   address: string;
   /** The edition the subscriber gets now, after the change. */
   edition: "daily" | "weekly";
-  /** When the next one arrives: today, tomorrow, or on Monday for the weekly edition. */
-  next: "today" | "tomorrow" | "monday";
+  /** When the next one arrives: today, tomorrow, or on the weekly edition's day. */
+  next: "today" | "tomorrow" | "weekday";
   /** The mail send time, in the site's time zone: "08:00". */
   time: string;
+  /** The weekly edition's day, 0 Sunday to 6 Saturday. */
+  weeklyDay: number;
   /** The emails' language now. */
   language: Language;
   /** What both forms post back as `token`. */
@@ -70,6 +72,7 @@ export async function subscriptionPage(
   const t = translator(ctx.lang);
   const fields = { token: prefs.token };
   const time = { time: prefs.time };
+  const day = t(`weekday.${prefs.weeklyDay % 7}` as "weekday.1");
   const title = t("prefs.title");
   // The site's own description: this page is one reader's, so its tags name no address or schedule.
   const languages = pageLanguages(ctx, meta, {
@@ -101,7 +104,7 @@ export async function subscriptionPage(
                 changed: t(
                   prefs.edition === "daily" ? "prefs.changed.daily" : "prefs.changed.weekly",
                 ),
-                next: t(`prefs.next.${prefs.next}`, time),
+                next: t(`prefs.next.${prefs.next}`, { ...time, day }),
               }),
               undo: {
                 action: pathIn(SUBSCRIPTION_UNDO_PATH, ctx.lang, meta),
@@ -116,7 +119,11 @@ export async function subscriptionPage(
               legend: t("prefs.edition"),
               options: [
                 { value: "daily", title: t("prefs.daily"), text: t("prefs.daily.text", time) },
-                { value: "weekly", title: t("prefs.weekly"), text: t("prefs.weekly.text", time) },
+                {
+                  value: "weekly",
+                  title: t("prefs.weekly", { day }),
+                  text: t("prefs.weekly.text", time),
+                },
                 { value: "none", title: t("prefs.none"), text: t("prefs.none.text") },
               ],
               chosen: prefs.edition,

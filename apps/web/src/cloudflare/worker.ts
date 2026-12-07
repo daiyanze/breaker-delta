@@ -3,6 +3,7 @@ import { WorkerEntrypoint } from "cloudflare:workers";
 import { d1Database } from "@bd/db/d1";
 import type {
   DeskActions,
+  DeskMail,
   PurgeRequest,
   PurgeResult,
   ShareCards,
@@ -31,7 +32,7 @@ export interface Env extends SiteVars {
    * `DeskEntrypoint`, which writes and audits every one. Previews do not
    * bind it; there password sign-in is refused.
    */
-  DESK?: DeskActions;
+  DESK?: DeskActions & DeskMail;
   /**
    * The mailing list (#81, #82): RPC over the service binding to
    * bd-pipeline's `SubscriptionsEntrypoint`. Previews do not bind it; the
@@ -70,6 +71,7 @@ export default {
       {
         cards: env.CARDS ?? null,
         desk: env.DESK ?? null,
+        deskMail: env.DESK ?? null,
         subscriptions: env.SUBSCRIPTIONS ?? null,
       },
       cache,

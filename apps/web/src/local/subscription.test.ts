@@ -26,7 +26,8 @@ function ctx(lang: Language = "en"): RouteContext {
 const WEEKLY: Preferences = {
   address: "reader@example.com",
   edition: "weekly",
-  next: "monday",
+  next: "weekday",
+  weeklyDay: 1,
   time: "08:00",
   language: "en",
   token: "tok-1",

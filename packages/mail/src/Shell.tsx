@@ -8,12 +8,14 @@
  */
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import {
+  BLUE,
   DARK_TEXT,
   font,
   INK,
   INK_2,
   ON_SUN,
   PAPER,
+  RED,
   RULE,
   SPACE,
   SUN,
@@ -40,6 +42,17 @@ export interface Frame {
   dateline?: string;
   /** The tag above the content, as "16 waves up, 5 new since yesterday". */
   tag?: string;
+  /**
+   * The tag's colour (board 50): yellow by default, red for a correction,
+   * blue for an announcement.
+   */
+  tagTone?: "sun" | "red" | "blue";
+  /**
+   * A line above everything, with its link: for a reader an editor added by
+   * hand, who added them and the unsubscribe link, at the top of their first
+   * email (#156).
+   */
+  top?: { text: string; link: Link };
   /** Why the reader gets this email. */
   footer: string;
   /** The footer's links: the site, switching editions, unsubscribing. */
@@ -100,8 +113,15 @@ export function TextLink({ link }: { link: Link }): ReactElement {
   );
 }
 
+const TONES = {
+  sun: { background: SUN, color: ON_SUN },
+  red: { background: RED, color: PAPER },
+  blue: { background: BLUE, color: PAPER },
+} as const;
+
 export function Shell({ frame, children }: { frame: Frame; children: ReactNode }): ReactElement {
   const small = font("small");
+  const tone = TONES[frame.tagTone ?? "sun"];
   return (
     <html lang={frame.lang}>
       <head>
@@ -123,6 +143,23 @@ export function Shell({ frame, children }: { frame: Frame; children: ReactNode }
           style={{ width: WIDTH, maxWidth: "100%", background: PAPER, color: INK, ...font("body") }}
         >
           <tbody>
+            {frame.top ? (
+              <tr>
+                <td
+                  style={{
+                    padding: `${SPACE.sm} ${SPACE.xl}`,
+                    borderBottom: `${THIN} solid ${INK}`,
+                    ...small,
+                    color: INK,
+                  }}
+                >
+                  {frame.top.text}{" "}
+                  <a href={frame.top.link.href} style={{ color: INK }}>
+                    {frame.top.link.label}
+                  </a>
+                </td>
+              </tr>
+            ) : null}
             <tr>
               <td style={{ padding: `${SPACE.lg} ${SPACE.xl} 0` }}>
                 <p style={{ margin: 0, ...font("clip-headline"), fontWeight: 900, color: INK }}>
@@ -148,8 +185,7 @@ export function Shell({ frame, children }: { frame: Frame; children: ReactNode }
                   <span
                     style={{
                       display: "inline-block",
-                      background: SUN,
-                      color: ON_SUN,
+                      ...tone,
                       ...font("label"),
                       padding: `${SPACE.xs} ${SPACE.sm}`,
                     }}

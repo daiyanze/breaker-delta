@@ -128,6 +128,26 @@ const site = startSite({
     setupSources: (editor, enabled) => pipeline.desk.setupSources(editor, enabled),
     startScan: (editor) => pipeline.desk.startScan(editor),
   },
+  // The desk's Mail tab (#156): the pipeline alone opens the private database.
+  deskMail: {
+    mailView: () => pipeline.deskMail.mailView(),
+    mailPreviewEdition: (lang) => pipeline.deskMail.mailPreviewEdition(lang),
+    mailPreviewDraft: (draft, lang) => pipeline.deskMail.mailPreviewDraft(draft, lang),
+    mailTestEdition: (editor, to, lang) => pipeline.deskMail.mailTestEdition(editor, to, lang),
+    mailTestDraft: (editor, draft, to) => pipeline.deskMail.mailTestDraft(editor, draft, to),
+    mailHold: (editor) => pipeline.deskMail.mailHold(editor),
+    mailRelease: (editor) => pipeline.deskMail.mailRelease(editor),
+    mailSend: (editor, draft) => pipeline.deskMail.mailSend(editor, draft),
+    mailAdd: (editor, add) => pipeline.deskMail.mailAdd(editor, add),
+    mailSaveDelivery: (editor, patch, version) =>
+      pipeline.deskMail.mailSaveDelivery(editor, patch, version),
+    mailCheckDomain: (editor) => pipeline.deskMail.mailCheckDomain(editor),
+    mailFind: (editor, email) => pipeline.deskMail.mailFind(editor, email),
+    mailExportPerson: (editor, id) => pipeline.deskMail.mailExportPerson(editor, id),
+    mailDelete: (editor, id) => pipeline.deskMail.mailDelete(editor, id),
+    mailResume: (editor, id) => pipeline.deskMail.mailResume(editor, id),
+    mailExportList: (editor) => pipeline.deskMail.mailExportList(editor),
+  },
   // The subscription flow (#81): the pipeline alone opens the private database.
   subscriptions: {
     subscribe: (request) => pipeline.subscriptions.subscribe(request),

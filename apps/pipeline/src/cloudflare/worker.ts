@@ -11,7 +11,16 @@ import type { Rendered } from "@bd/mail";
 import type {
   ConfirmResult,
   DeskActions,
+  DeskDomainCheck,
   DeskEditor,
+  DeskMail,
+  DeskMailAdd,
+  DeskMailAddResult,
+  DeskMailDraft,
+  DeskMailFile,
+  DeskMailPerson,
+  DeskMailResult,
+  DeskMailView,
   DeskScan,
   DeskScanStart,
   DeskSettingsResult,
@@ -50,6 +59,7 @@ import { createPipeline, type Pipeline, pipelineConfig } from "../core/app.ts";
 import { createDeskActions } from "../core/desk.ts";
 import type { EmailSendingBinding } from "../core/mail/cloudflare.ts";
 import { sendConfirmMail } from "../core/mail/confirm.ts";
+import { createDeskMail } from "../core/mail/desk.ts";
 import type { MailDeps } from "../core/mail/step.ts";
 import { transportFor } from "../core/mail/transport.ts";
 import {
@@ -162,7 +172,7 @@ export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements Share
  * audited in `desk_audit`. A named entrypoint, not a route: only a Worker
  * with a service binding to it (`entrypoint: "DeskEntrypoint"`) can call it.
  */
-export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions {
+export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions, DeskMail {
   private actions(): DeskActions {
     const env = this.env;
     return createDeskActions(d1Database(env.DB), { now: () => Date.now() }, env.SITE, {
@@ -244,6 +254,75 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   startScan(editor: DeskEditor): Promise<DeskScanStart> {
     return this.actions().startScan(editor);
+  }
+  // The Mail tab (#156). Without the private database bound (bd-private,
+  // ADR 0012) the view says so and every action answers "unavailable".
+  private mail(): DeskMail {
+    const env = this.env;
+    return createDeskMail({
+      mail: mailDeps(env) ?? null,
+      contentDb: d1Database(env.DB),
+      clock: { now: () => Date.now() },
+      ...(env.SITE ? { site: env.SITE } : {}),
+      secret: stringVars(env as unknown as Record<string, unknown>),
+      fetch,
+      background: (work) => this.ctx.waitUntil(work),
+    });
+  }
+  mailView(): Promise<DeskMailView> {
+    return this.mail().mailView();
+  }
+  mailPreviewEdition(lang: string): Promise<string | null> {
+    return this.mail().mailPreviewEdition(lang);
+  }
+  mailPreviewDraft(draft: DeskMailDraft, lang: string): Promise<string> {
+    return this.mail().mailPreviewDraft(draft, lang);
+  }
+  mailTestEdition(editor: DeskEditor, to: string, lang: string): Promise<DeskMailResult> {
+    return this.mail().mailTestEdition(editor, to, lang);
+  }
+  mailTestDraft(editor: DeskEditor, draft: DeskMailDraft, to: string): Promise<DeskMailResult> {
+    return this.mail().mailTestDraft(editor, draft, to);
+  }
+  mailHold(editor: DeskEditor): Promise<DeskMailResult> {
+    return this.mail().mailHold(editor);
+  }
+  mailRelease(editor: DeskEditor): Promise<DeskMailResult> {
+    return this.mail().mailRelease(editor);
+  }
+  mailSend(editor: DeskEditor, draft: DeskMailDraft): Promise<DeskMailResult> {
+    return this.mail().mailSend(editor, draft);
+  }
+  mailAdd(editor: DeskEditor, add: DeskMailAdd): Promise<DeskMailAddResult> {
+    return this.mail().mailAdd(editor, add);
+  }
+  mailSaveDelivery(
+    editor: DeskEditor,
+    patch: Record<string, unknown>,
+    version: string,
+  ): Promise<DeskSettingsResult> {
+    return this.mail().mailSaveDelivery(editor, patch, version);
+  }
+  mailCheckDomain(editor: DeskEditor): Promise<DeskDomainCheck> {
+    return this.mail().mailCheckDomain(editor);
+  }
+  mailFind(editor: DeskEditor, email: string): Promise<DeskMailPerson | null> {
+    return this.mail().mailFind(editor, email);
+  }
+  mailExportPerson(editor: DeskEditor, id: string): Promise<DeskMailFile | null> {
+    return this.mail().mailExportPerson(editor, id);
+  }
+  mailDelete(editor: DeskEditor, id: string): Promise<{ kind: "deleted" | "missing" }> {
+    return this.mail().mailDelete(editor, id);
+  }
+  mailResume(
+    editor: DeskEditor,
+    id: string,
+  ): Promise<{ kind: "resumed" | "not_paused" | "missing" }> {
+    return this.mail().mailResume(editor, id);
+  }
+  mailExportList(editor: DeskEditor): Promise<DeskMailFile> {
+    return this.mail().mailExportList(editor);
   }
 }
 

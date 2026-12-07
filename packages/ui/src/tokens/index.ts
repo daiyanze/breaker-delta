@@ -19,6 +19,7 @@ import {
   CONSENT_BAR,
   CONTROL,
   DESK,
+  DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
   ECHO_STACK,
@@ -97,6 +98,7 @@ export {
   CONSENT_BAR,
   CONTROL,
   DESK,
+  DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
   ECHO_STACK,
@@ -296,6 +298,7 @@ function staticVars(): string {
     out.push(decl(`back-issues-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(DESK)) out.push(decl(`desk-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(DESK_MAIL)) out.push(decl(`desk-mail-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(DESK_SIGN_IN)) {
     out.push(decl(`desk-sign-in-${kebab(name)}`, v));
   }

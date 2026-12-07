@@ -157,6 +157,7 @@ async function route({
         edition: s.edition,
         next: s.next,
         time: s.time,
+        weeklyDay: s.weeklyDay,
         language: language.success ? language.data : ctx.lang,
         token: s.token,
       }),

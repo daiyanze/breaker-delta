@@ -423,8 +423,10 @@ unique index sends each edition once; hand-written emails have none (a
 CHECK). `subject` is a hand-written email's; `status` is `sending`, `sent`
 or `held` (a held edition is skipped and kept as a row, #156; the
 pipeline holds an edition with nothing in it, `created_by` = `pipeline`,
-#83). `created_by`
-is the editor, when there is one.
+#83). `created_by` is the editor, when there is one. `content` (migration
+0003) is a hand-written email's words as JSON: its template, subject and
+each language's fields, so a retry in a later run sends the same words;
+null for the editions.
 
 ## deliveries
 

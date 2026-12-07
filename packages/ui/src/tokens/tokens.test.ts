@@ -12,6 +12,7 @@ import {
   CONTROL,
   colorOf,
   DESK,
+  DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
   ECHO_STACK,
@@ -1443,6 +1444,33 @@ describe("the desk's frame (#139)", () => {
     for (const [name, v] of Object.entries(DESK)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(css).toContain(`--desk-${kebab}:${v};`);
+    }
+  });
+});
+
+describe("the desk's Mail tab (#156)", () => {
+  test("its values are the ones board 49 draws", async () => {
+    const board = await Bun.file(
+      `${import.meta.dir}/../../../../design/boards/DeskMail2.dc.html`,
+    ).text();
+    const d = DESK_MAIL;
+    for (const line of [
+      `gap: 16px; max-width: ${d.measure}">`,
+      `<div style="border: ${d.frame} solid var(--ink); padding: 18px 20px;`,
+      `<div style="flex: 1 1 ${d.form}; min-width: 0;`,
+      `<div style="flex: 0 0 ${d.preview}; display: flex;`,
+      `<span class="fr" style="font-size: ${d.count}; font-weight: 900;`,
+      `font-weight: 600; font-size: 15px; flex: 0 0 ${d.field}">`,
+    ]) {
+      expect({ line, found: board.includes(line) }).toEqual({ line, found: true });
+    }
+  });
+
+  test("they are variables for its CSS", () => {
+    const css = tokensCss();
+    for (const [name, v] of Object.entries(DESK_MAIL)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(css).toContain(`--desk-mail-${kebab}:${v};`);
     }
   });
 });

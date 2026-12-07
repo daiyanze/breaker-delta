@@ -283,6 +283,51 @@ describe("the send queue (#157)", () => {
     expect(row("SELECT status FROM sends").status).toBe("sent");
   });
 
+  test("two drains at once send each message once; a claim left by a stopped drain is retried after its lease (#156 review)", async () => {
+    add("a@example.org");
+    const db = sqliteDatabase(sqlite);
+    await queueEdition(db, "morning", "d", now);
+    // The first drain's send waits until the second drain has run to its end.
+    let release = () => {};
+    const gate = new Promise<void>((r) => {
+      release = r;
+    });
+    const sent: string[] = [];
+    const slow = (): MailTransport => ({
+      name: "smtp",
+      send: async (m) => {
+        sent.push(m.to);
+        await gate;
+        return { kind: "sent" };
+      },
+      close: async () => {},
+    });
+    const first = run(slow);
+    // Let the first drain claim the row and start sending.
+    for (let i = 0; i < 20 && sent.length === 0; i++) await Bun.sleep(5);
+    const second = await run(slow);
+    release();
+    await first;
+    expect(second.sent).toBe(0);
+    expect(sent).toEqual(["a@example.org"]);
+    expect(row("SELECT status, attempts FROM deliveries")).toEqual({ status: "sent", attempts: 1 });
+
+    // A drain that stopped mid-send leaves its claim: left alone during the lease, retried after.
+    sqlite.query("DELETE FROM deliveries").run();
+    sqlite.query("DELETE FROM sends").run();
+    await queueEdition(db, "morning", "e", now);
+    sqlite
+      .query(
+        "UPDATE deliveries SET status = 'failed', attempts = 1, error = 'sending', updated_at = ?",
+      )
+      .run(now);
+    const t = fake(() => ({ kind: "sent" }));
+    expect((await run(t.transport)).sent).toBe(0);
+    now += 16 * 60_000;
+    expect((await run(t.transport)).sent).toBe(1);
+    expect(row("SELECT attempts FROM deliveries").attempts).toBe(2);
+  });
+
   test("later calls that day add nobody, even a reader who switches to the edition (review of #429)", async () => {
     add("a@example.org");
     const weekly = add("b@example.org", "weekly");

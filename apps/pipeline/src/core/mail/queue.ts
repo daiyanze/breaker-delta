@@ -32,7 +32,17 @@ export type EditionKind = "morning" | "weekly";
 export type QueueSettings = Pick<
   Settings,
   "mailBatchSize" | "mailMaxAttempts" | "mailBouncesToStop"
->;
+> &
+  Partial<Pick<Settings, "mailSendingLeaseMinutes">>;
+
+/**
+ * The mark of a message a drain has claimed and is sending (#156). The
+ * table's statuses are fixed (`deliveries_status`), so a claim is a failed
+ * try in progress: `failed`, its attempt counted, `error` = this mark, and
+ * `updated_at` the moment of the claim. Another drain leaves it alone for
+ * `mailSendingLeaseMinutes`, then retries it as a failed try.
+ */
+export const SENDING = "sending";
 
 /** One reader as the renderer needs them: never logged. */
 export interface QueuedReader {
@@ -41,12 +51,24 @@ export interface QueuedReader {
   lang: string;
   edition: string;
   tokenKey: string;
+  addedVia: string;
+  /** The editor who added them by hand (#156); null when they used the form. */
+  addedBy: string | null;
+  /** True when nothing has reached them yet: their first email (#156). */
+  first: boolean;
+}
+
+/** The send a message belongs to. `content` is a hand-written email's words (#156). */
+export interface QueuedSend {
+  kind: string;
+  editionKey: string | null;
+  content: string | null;
 }
 
 /** One message for one reader of one send, written by the edition's renderer. */
 export type RenderMail = (
   reader: QueuedReader,
-  send: { kind: string; editionKey: string | null },
+  send: QueuedSend,
 ) => Promise<Omit<OutgoingMail, "to" | "from">>;
 
 export interface DrainResult {
@@ -152,6 +174,7 @@ export async function drain(
   const db = drizzleOver(database);
   const { settings } = deps;
   const result: DrainResult = { sent: 0, bounced: 0, failed: 0, stopped: 0 };
+  const leaseEnds = deps.now() - (settings.mailSendingLeaseMinutes ?? 15) * 60_000;
   const due = await db
     .select({
       sendId: deliveries.sendId,
@@ -159,6 +182,7 @@ export async function drain(
       attempts: deliveries.attempts,
       kind: sends.kind,
       editionKey: sends.editionKey,
+      content: sends.content,
     })
     .from(deliveries)
     .innerJoin(sends, eq(sends.id, deliveries.sendId))
@@ -167,7 +191,12 @@ export async function drain(
         eq(sends.status, "sending"),
         or(
           eq(deliveries.status, "queued"),
-          and(eq(deliveries.status, "failed"), lt(deliveries.attempts, settings.mailMaxAttempts)),
+          and(
+            eq(deliveries.status, "failed"),
+            lt(deliveries.attempts, settings.mailMaxAttempts),
+            // Not one another drain is sending now.
+            sql`NOT (coalesce(${deliveries.error}, '') = ${SENDING} AND ${deliveries.updatedAt} > ${leaseEnds})`,
+          ),
         ),
       ),
     )
@@ -202,6 +231,24 @@ export async function drain(
           .all()
       ).map((r) => [r.id, r]),
     );
+    // Readers something already reached: the rest get their first email.
+    const reached = new Set(
+      (
+        await db
+          .selectDistinct({ id: deliveries.subscriberId })
+          .from(deliveries)
+          .where(
+            and(
+              inArray(
+                deliveries.subscriberId,
+                batch.map((d) => d.subscriberId),
+              ),
+              inArray(deliveries.status, ["sent", "delivered"]),
+            ),
+          )
+          .all()
+      ).map((r) => r.id),
+    );
     const transport = deps.transport();
     try {
       for (const d of batch) {
@@ -212,9 +259,41 @@ export async function drain(
           result.failed += 1;
           continue;
         }
+        // Claimed before it is sent, so two drains at once (a run's and the
+        // desk's, #156) never send the same message twice: the claim is one
+        // compare-and-set on the row as this drain read it (its attempt
+        // count), and it marks the row as being sent, so a drain that reads
+        // it after the claim does not pick it up while the lease runs.
+        const claim = await database.run(
+          `UPDATE deliveries SET attempts = attempts + 1, status = 'failed', error = ?, updated_at = ?
+           WHERE send_id = ? AND subscriber_id = ? AND attempts = ?
+           AND (status = 'queued' OR (status = 'failed' AND attempts < ?
+             AND NOT (coalesce(error, '') = ? AND updated_at > ?)))`,
+          SENDING,
+          deps.now(),
+          d.sendId,
+          d.subscriberId,
+          d.attempts,
+          settings.mailMaxAttempts,
+          SENDING,
+          leaseEnds,
+        );
+        if (claim.changes === 0) continue;
         let outcome: MailOutcome;
         try {
-          const message = await deps.render(reader, { kind: d.kind, editionKey: d.editionKey });
+          const message = await deps.render(
+            {
+              id: reader.id,
+              email: reader.email,
+              lang: reader.lang,
+              edition: reader.edition,
+              tokenKey: reader.tokenKey,
+              addedVia: reader.addedVia,
+              addedBy: reader.addedBy,
+              first: !reached.has(reader.id),
+            },
+            { kind: d.kind, editionKey: d.editionKey, content: d.content },
+          );
           outcome = await transport.send({ ...message, from: deps.from, to: reader.email });
         } catch {
           outcome = { kind: "retry", error: "render failed" };
@@ -222,6 +301,7 @@ export async function drain(
         const attempts = d.attempts + 1;
         if (outcome.kind === "sent") {
           await settle(d, "sent", attempts, null);
+          reached.add(reader.id);
           if (reader.bouncesInARow !== 0) {
             await db
               .update(subscribers)

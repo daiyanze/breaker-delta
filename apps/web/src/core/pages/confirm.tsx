@@ -209,7 +209,9 @@ export function unsubscribedPage(ctx: RouteContext, subscriber: SubscriberView) 
         title: t("unsub.title"),
         heading: t("unsub.heading"),
         lead: t("unsub.lead", { address: subscriber.address }),
-        note: t(daily ? "unsub.note.daily" : "unsub.note.weekly"),
+        note: t(daily ? "unsub.note.daily" : "unsub.note.weekly", {
+          day: t(`weekday.${subscriber.weeklyDay % 7}` as "weekday.1"),
+        }),
         actions: [
           ...(daily
             ? [{ action: pathIn(WEEKLY_PATH, ctx.lang, meta), text: t("unsub.weekly"), fields }]

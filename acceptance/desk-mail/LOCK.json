@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "sprint": "desk-mail",
+  "request": "# Request: desk-mail (#156)\n\nThe owner, word for word:\n\n> issues 141 148 149 150 156 157，这个几个 UI issue 如果还没完成，请直接开工。你有 开 PR 和 合并 PR 的权限\n\nThis sprint is issue #156. Its title and body, word for word:\n\n# [UI-53] Desk Mail tab (#156)\n\n## Summary\nThe sixth desk tab: see, hold and send email, and look after the list.\n\n## What to build\nSix blocks. Next edition: preview, send a test to yourself, hold. Write an email: choose a template, recipients, subject, heading, body, optional button; one version per language; live preview on the right; test, send. Add subscribers by hand: one address per line, choose edition and language, send a confirmation email or add as confirmed. Delivery settings: one of three delivery methods (Cloudflare Email Sending, SMTP, Off), sender, send time and time zone, domain authentication check. Recent sends: one row per edition with sent to, delivered, failed, bounced, status. Subscribers: four counts, look up one person by address, export or delete that person, export all.\n\n## Design\n- Boards: 49, 50, 52, 24. Files in [`design/boards/`](https://github.com/daiyanze/breaker-delta/tree/develop/design/boards): `DeskMail2.dc.html`, `EmailTpls2.dc.html`, `ComposerFields2.dc.html`, `Admin2.dc.html`. The index is in [`design/README.md`](https://github.com/daiyanze/breaker-delta/tree/develop/design/README.md).\n- Components: `design/system/components/DeskTabs/`, `design/system/components/EmailTemplate/`.\n- Live copies, owner only: [canvas](https://claude.ai/artifact/JgaVWBaLnLKMfiibiMgrgB), [design system](https://claude.ai/artifact/JQu8jRY2BDFFYU5F1zLfXf).\n- Take colour, type size and spacing from the design system's tokens; do not hard-code values.\n- The boards were never rendered and checked. Where a board and the design system's written description disagree, follow the design system and note it here. Data on the boards is sample data. Read `design/README.md` first.\n\n## Acceptance criteria\n- [ ] Edition emails are still generated from data and cannot be hand-written.\n- [ ] A hand-written email must use a template; the template fixes layout, masthead, footer and unsubscribe link, and the author fills in words only.\n- [ ] The body supports bold, links and lists only.\n- [ ] Four templates ship: Notice, Correction, Announcement, Letter (layout on board 50, form fields on boards 49 and 52). Templates are React Email files in the repository, bundled at build time, so a self-hoster can add one and redeploy; the three edition emails use the same components.\n- [ ] Sending asks once more and shows the number of recipients; a language left empty falls back to English; the send is logged.\n- [ ] A held edition is skipped, not delayed, and is logged.\n- [ ] Deleting asks once more; afterwards history keeps the time but not the address.\n- [ ] At most 200 addresses per manual add; addresses already on the list are skipped.\n- [ ] \"Add as confirmed\" requires ticking \"these people all asked to be added\"; each address is marked as added by the desk with date and operator, and the first email says who added it.\n- [ ] When domain authentication fails, the page says which DNS record to add.\n- [ ] With delivery set to Off, the subscribe form on the public site is hidden.\n- [ ] All edition emails go out at the same moment, by the site's time zone. The time and the time zone are fields in Delivery settings; the defaults are 08:00 and Asia/Tokyo.\n- [ ] Strings exist in three languages; use the approved text in `design/strings/desk-mail.json`. Sample values in it (counts, times, addresses) are placeholders filled at run time; `design/strings/reviewed-tables.zh.md` marks them with `[ ]`.\n- [ ] \"Add as confirmed\" has had legal review before launch.\n- [ ] `apps/web` never binds the private database. Looking up, exporting, deleting and adding subscribers are done by `apps/pipeline` behind the desk sign-in, and addresses never reach logs, metrics or the public export.\n- [ ] SMTP credentials and sender keys are secrets or config-file values; they are never stored in the settings table (#42).\n- [ ] Every action in this tab writes an audit record (#74).\n- [ ] Choosing another template swaps only the fields shown on board 52; in the Correction template \"We wrote\" and \"It should say\" are required.\n- [ ] Matches the boards at desktop and phone widths.\n- [ ] Correct in light and dark themes.\n- [ ] No horizontal scrollbar.\n\n## Depends on\n- UI-36 (#139)\n- UI-40 (#143)\n- UI-54 (#157)\n- #162 for its data: build against the read contracts and fixtures. It does not need the pipeline or the database.\n\n## Related\nRelated: #82. Showing and exporting addresses in the desk widens the service binding between `apps/web` and `apps/pipeline` beyond the subscription methods in the design. Record it as an ADR before building. \"Export all\" here is a download for the editor and is separate from the public data export (#85), which never contains addresses.\n\n## Definition of done\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `CLAUDE.md` is broken\n\n---\n_Generated by [Claude Code](https://claude.ai/code)_",
+  "tests": "bun test",
+  "files": {
+    "1-editions-from-data.mjs": "f3b74a90316ac0696888fa4599f4be22505abe18cbee5864cc303919ae431508",
+    "10-domain-check-dns.mjs": "32c3e94becaabd7bcd02ca1d3d9cbd37c55fe36eee5b4bd0628286da3c9ff730",
+    "11-off-hides-subscribe-form.mjs": "4373fe05f504557ed728520dcae99c9ec3cba992664364671ad64ebf8e24d461",
+    "12-send-time-and-zone.mjs": "cbcbc5b5e21769b82ea88a53cb184298e7016419cc1a3f405092380bb6d1cd4b",
+    "13-strings-three-languages.mjs": "16a14cee76cb5f1e9a133dc67271848e268afa7ca236d21fb999b4be34de2c82",
+    "14-addresses-stay-private.mjs": "bb822dd7fd69d81ee2fd60b6a21be69f8e074427c982c3a863c8426024534047",
+    "15-smtp-secrets-not-in-settings.mjs": "c56fa650cbc52bbf186ad96491b2a86efe4d1c539e6489cb6b044fb79603821a",
+    "16-every-action-audited.mjs": "0eb7625762bcaf5a2f6ee49709f5ad981a9bb9b9b2dbf0d7bb73665bec5aa943",
+    "17-template-fields.mjs": "3381d59b1654605a274279af9f50886fa6199c63cf1306d3573ba18090a82b7f",
+    "18-matches-boards.mjs": "53edec54eb19a44b0fd83263f1b499e9432b6a180d8306c6c187bad460db0442",
+    "19-themes.mjs": "4d3e4eb0f9a68533e3b036bf7040b427380c4e030e2cb5e3da7747730236afa0",
+    "2-template-fixes-layout.mjs": "51546fbe4d006f2d10c09916ba54faff9d10fa074c37799114a9b11035208952",
+    "20-no-horizontal-scroll.mjs": "9beaf29c0d7dd82bdc82d4a5444786f1e19546d3f8e8535723186df57013248a",
+    "3-body-bold-links-lists.mjs": "1356b2a181ebc28c7ad419ed243bd92a23b9b698b2fff273c9092afbf1fd3336",
+    "4-four-templates.mjs": "fe0539d461938ed3ab2c4c09b5be4fad4d6f970517c8d308e98650f4ddadb28e",
+    "5-send-confirm-fallback-logged.mjs": "317aa078af278cbce9aab6a18f86b9f0d3a62ddf4ee5abdf012a13c1a435f95c",
+    "6-hold-skips.mjs": "3b6ea24349afd3da26736394eb01ab5986ecaac2a5b40b096596f69f176dc171",
+    "7-delete-forgets-address.mjs": "75a4f962f5f072d3676765f148e7fa53d471e52807fcc55d0d167efbafc02ea6",
+    "8-add-limit-and-duplicates.mjs": "4e5de902e2f2245666bfc556cc6a3c56dee15835df75fd62acd3a79386da2611",
+    "9-add-as-confirmed.mjs": "9652c950b707b131c6d607fad1e4ce6707207257178ae2d1ee3b290c9fdf1ea6",
+    "COVERAGE.md": "b4110164e627b4ca2110cb78aa3e10b7c274295ea9eaa27c86457f6a6c5c1351",
+    "REQUEST.md": "888952f5fa41fa1ea5914305fceceb52bc980f6de378eaee8c2ce1777e6e09e3",
+    "clock-preload.ts": "ab773445bbe413e6992e5fd86934c6417b78a946d26c6728c7ab61cda6226969",
+    "desk.mjs": "881c689899de46b60287121811b3313b4ca273a2ccba8cef6529142d46fe44a3",
+    "seed.mjs": "fd3d5a86c68fa7f0a2f89e33e25b733231e56b495dad59b9d5a076bfbccde80c"
+  },
+  "checks": [
+    {
+      "file": "1-editions-from-data.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "10-domain-check-dns.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "11-off-hides-subscribe-form.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "12-send-time-and-zone.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "13-strings-three-languages.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "14-addresses-stay-private.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "15-smtp-secrets-not-in-settings.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "16-every-action-audited.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "17-template-fields.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "18-matches-boards.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "19-themes.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "2-template-fixes-layout.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "20-no-horizontal-scroll.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "3-body-bold-links-lists.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "4-four-templates.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "5-send-confirm-fallback-logged.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "6-hold-skips.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "7-delete-forgets-address.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "8-add-limit-and-duplicates.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    },
+    {
+      "file": "9-add-as-confirmed.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the desk has no \"Mail\" tab (tabs: Settings, Verdicts, Topics, Corrections, Scans)"
+    }
+  ],
+  "added": []
+}

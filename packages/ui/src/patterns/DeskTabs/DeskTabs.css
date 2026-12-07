@@ -55,6 +55,11 @@
     }
   }
 
+  /* The Mail tab (#156, board 49): the form and its preview side by side. */
+  .DeskTabs-wide {
+    max-width: var(--desk-mail-measure);
+  }
+
   .DeskTabs-head {
     display: flex;
     flex-wrap: wrap;
