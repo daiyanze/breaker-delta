@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "sprint": "subscriber-retention",
+  "request": "# Request\n\nThe request, word for word:\n\n---\n\"The privacy page (/privacy, #150) says: 'Your email address stays until you unsubscribe. After that it is deleted within 30 days. An address that was never confirmed is deleted after 48 hours.' Make the pipeline do this: on every run, delete from the private database each subscriber that unsubscribed 30 or more days ago and each address still unconfirmed 48 hours or more after it was added. Confirmed subscribers are never deleted by it. The periods come from settings with defaults 48 hours and 30 days (invariant 9). It works in local mode and on Cloudflare, and does nothing where there is no private database. Its record of a run gives counts only, never an address.\"\n---",
+  "tests": "bun test",
+  "files": {
+    "1-local-run-deletes-due.mjs": "a494641d9227c3f82aa0a6ec3943ac723ddcdc42af675024c01a7f43b69187bf",
+    "2-confirmed-never-deleted.mjs": "7fff93a857af7514bac5ca0804371715a860494c4c8046e064617fac39f233e2",
+    "3-periods-from-settings.mjs": "f1b3bdb7b9ac4b54a6d8fb2e2888169a0fa522de918ffb81852df752409aa199",
+    "4-run-record-counts-only.mjs": "ae326151acc4a2cf4ce2f641fd162c18f750353fa56f022329941ea7c5122a60",
+    "5-cloudflare-deletes-due.mjs": "289ea564368ddb457ce5f8265d27b47af978b734c8762c47682479182cf84048",
+    "6-no-private-db-does-nothing.mjs": "bde26649c0a38138bc575a2919957c412f59be02e1a3de7cb1dd3896a6642a1b",
+    "COVERAGE.md": "837ff66de85dcb08855cb13dcfd0c604fe498c7d0ca683cb5443a657d1ff54eb",
+    "REQUEST.md": "6518019361f9617de5d0f1ba1e9dbc8acffd2fc71b509d0ae7b4ad77d1852a74",
+    "cf.ts": "a80cdbffc7667554631f39168956340d35228e1c30a3e2dcdae9bfb35ce2f495",
+    "cloudflare.ts": "1881a900f920c63f9ceab2c21f0369bb0e60df30650012037984d13359dc53bb",
+    "confirmed-kept.ts": "2818d8dcd24d3f5d868d21ff81c745dcd6d2940e27c759308d4b1590b9079cb2",
+    "harness.ts": "8a527f0da05452bc24bfc56d71671ddca07d47c867ce59579c9cad1bf23b5da4",
+    "local-defaults.ts": "1a91035c910d31d7c4584789918880d9d5309af8cf565a92bd6b87726cfd4253",
+    "no-private.ts": "255fc142a57fecf3216339d95d3ea08af2369ba71f27e3a062e3fbe980081de9",
+    "record.ts": "736d677801cfcf409d7eb9e49875ad38a93648612e8d1f57da73371fdfb28556",
+    "run.mjs": "5c33528801670ed9ad52a74ace68062306a473ef5c952652457e5a3f78f02b3d",
+    "settings-periods.ts": "8bb7fc74894c649305609e71ea4d6d9bec9fd7954db1cf94ddb0320992325ec9"
+  },
+  "checks": [
+    {
+      "file": "1-local-run-deletes-due.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: still there: an address unsubscribed exactly 30 days before the run; still there: an address unsubscribed 45 days before the run; still there: an address unconfirmed exactly 48 hours after it was added; still there: an address unconfirmed 10 days after it was added"
+    },
+    {
+      "file": "2-confirmed-never-deleted.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: still there: an address unsubscribed 31 days before the runs; still there: an address unconfirmed for 3 days"
+    },
+    {
+      "file": "3-periods-from-settings.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: settings have 0 keys for the unconfirmed period (default 48, named for hours and pending/unconfirmed): none"
+    },
+    {
+      "file": "4-run-record-counts-only.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: still there: reader-unsub-31d-1-ifjird (due); still there: reader-unsub-40d-2-r6zpyp (due); still there: reader-unsub-120d-3-y8h9l4 (due); still there: reader-pending-49h-4-dv6kzw (due); still there: reader-pending-100h-5-lhrh7t (due)"
+    },
+    {
+      "file": "5-cloudflare-deletes-due.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: after the Worker's cron run on PRIVATE_DB: still there: unsubscribed 30 days before; still there: unsubscribed 50 days before; still there: unconfirmed 48 hours after it was added; still there: unconfirmed 5 days after it was added"
+    },
+    {
+      "file": "6-no-private-db-does-nothing.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: with PRIVATE_DB bound, the same Worker's run: still there: unsubscribed 40 days before; still there: unconfirmed for 3 days"
+    }
+  ],
+  "added": []
+}
