@@ -10,7 +10,8 @@
       "!acceptance/m6-02-security",
       "!acceptance/m6-03-traffic-drill",
       "!acceptance/m6-07-launch-plan",
-      "!acceptance/export-workflow"
+      "!acceptance/export-workflow",
+      "!acceptance/model-chains"
     ]
   },
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },

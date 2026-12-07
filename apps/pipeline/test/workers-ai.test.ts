@@ -4,7 +4,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { DEFAULT_ASSIGN_PROVIDERS, type Provider, WORKERS_AI_BINDING_URL } from "@bd/contracts";
-import { callChain, type ResolvedProvider } from "@bd/judge";
+import { ChainExhaustedError, callChain, type ResolvedProvider } from "@bd/judge";
 import { resolveProviders, runModel } from "../src/core/model.ts";
 import {
   completionText,
@@ -129,7 +129,11 @@ describe("withWorkersAi", () => {
       const { ai } = recorder(new Error(message));
       const err = await callChain([PROVIDER], [{ role: "user", content: "x" }], ok, {
         fetch: withWorkersAi(noHttp, ai),
-      }).catch((e: unknown) => e as { attempts: { kind: string; error: string }[] });
+      }).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      if (!(err instanceof ChainExhaustedError)) throw new Error("the chain did not fail");
       expect(err.attempts[0]?.kind).toBe(kind);
       expect(err.attempts[0]?.error).not.toContain(message);
     }
