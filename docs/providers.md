@@ -18,6 +18,14 @@ an installation is set up with.
   header; OpenCode's docs describe Go as for coding agents' traffic,
   which an eval of news summaries is not. The hosted chains below never
   held it.
+- **Owner's decisions (2026-12-07, #447):** the hosted instance uses as
+  much free quota as possible and stays cheap, with no monthly agent or
+  coding subscription for now; Workers AI goes in through the Worker's
+  `AI` binding, with no `CF_AI_TOKEN` and no account id; DeepSeek's
+  official API is a paid fallback; the site may be public, so Cloudflare
+  Access on `bd-web` is not needed. The chains, DeepSeek's model and its
+  cost estimate below are the agent's proposal (ADR 0023, amendment of
+  2026-12-07), pending the eval.
 
 Free tiers change often. The figures below were read on 2026-11-22, mostly
 from recent third-party readings of the providers' own pages (September to
@@ -42,14 +50,19 @@ the agent's proposal (#36, #42), not reviewed.
 | Mode | assign (frequent, simple) | summarize (rare, demanding; en, zh, ja) |
 | --- | --- | --- |
 | Local mode | local bridge, then the hosted chain if set | local bridge, then the hosted chain if set |
-| Hosted instance | Workers AI `@cf/openai/gpt-oss-120b`, Groq `openai/gpt-oss-120b`, Gemini `gemini-flash-lite-latest` | Gemini `gemini-flash-lite-latest`, Groq `openai/gpt-oss-120b`, Workers AI `@cf/openai/gpt-oss-120b` |
+| Hosted instance | Workers AI `@cf/openai/gpt-oss-120b` (binding), Groq `openai/gpt-oss-120b`, DeepSeek `deepseek-flash` | Gemini `gemini-flash-lite-latest`, DeepSeek `deepseek-flash`, Groq `openai/gpt-oss-120b` |
 
-**The defaults (ADR 0023, #52).** A new installation's settings hold the
-assign chain Groq `openai/gpt-oss-120b`, Gemini `gemini-flash-lite-latest`
-and the summarize chain Gemini `gemini-flash-lite-latest`, Groq
-`openai/gpt-oss-120b`, chosen from the eval. A provider whose key is not set
-is left out, and a chain with no provider left is skipped. Workers AI is not
-in the defaults (its URL holds the account id); add it in Settings.
+**The defaults (ADR 0023, #52, #447).** A new installation's settings hold
+the hosted chains above. A provider whose key is not set is left out, and a
+chain with no provider left is skipped. Workers AI has the base URL
+`workers-ai://binding` and no key: the Cloudflare adapter answers it
+through the Worker's `AI` binding (`env.AI.run`, messages only), and where
+there is no binding (local mode, the eval) it is left out. So a keyless
+local install calls nothing, and a keyless Cloudflare install calls only
+Workers AI, on the account's free allowance. DeepSeek is sent
+`thinking: { type: "disabled" }` (the provider's `thinking: "off"`), so it
+answers without a reasoning pass. Which agent proposed what and who decided
+is in the amendment of ADR 0023.
 
 **Local mode uses the user's own agent first.** The local bridge (ADR 0005,
 #49) turns a request into one tool-less call to an agent CLI on the user's
@@ -121,7 +134,8 @@ The bridge adds guards of its own:
   `CLAUDE_CODE_OAUTH_TOKEN`, `CLAUDE_CONFIG_DIR`. `BD_BRIDGE_ENV` adds more
   names, comma-separated, for another CLI's sign-in; it may not name the
   app's own (`BD_*`, `PROBE_TOKEN`, `REPORT_TOKEN`, `MODEL_DRIVER`,
-  `CF_AI_TOKEN`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENCODE_GO_API_KEY`,
+  `CF_AI_TOKEN`, `GROQ_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`,
+  `OPENCODE_GO_API_KEY`,
   `CLOUDFLARE_*`). So the app's tokens and the provider keys never reach a
   process that reads fetched text.
 - A request that offers tools (`tools`, `functions`) or asks to stream is
@@ -151,7 +165,8 @@ the chain moves on. Measuring how long a real agent takes is for #43 and #44.
 
 | Provider | Free allowance | Terms and risks | Use |
 | --- | --- | --- | --- |
-| Cloudflare Workers AI | 10,000 Neurons a day, on the free and paid Workers plans. gpt-oss-120b costs about 31,800 Neurons per million input tokens and 68,200 per million output tokens. | Same account as the pipeline. Ongoing allowance, not a credit. | assign first; summarize last |
+| Cloudflare Workers AI | 10,000 Neurons a day, on the free and paid Workers plans. gpt-oss-120b costs about 31,800 Neurons per million input tokens and 68,200 per million output tokens. | Same account as the pipeline, reached through the `AI` binding, no token. Ongoing allowance, not a credit. | assign first |
+| DeepSeek (official API) | None: paid per token (prices in "Budget"). | Paid; reached only when the free providers before it fail. | summarize second; assign last |
 | Groq | Base limits Groq lists for gpt-oss-120b (its page labels them the Developer plan's; the free plan may be lower): 30 requests a minute, 1,000 a day, 8,000 tokens a minute, 200,000 tokens a day, per organisation. | A third-party reading says Groq does not train on API data; not yet confirmed in Groq's own terms. | Both chains |
 | Google Gemini (AI Studio) | Flash and Flash-Lite are free within per-project limits. Google no longer publishes the numbers; they are shown in the AI Studio console. | Free-tier requests may be used to improve Google products. The inputs are public items, so this is acceptable. | summarize first, as Flash-Lite (Flash was overloaded during verification; zh and ja quality not yet checked, M2 evals); assign last |
 | OpenRouter `:free` models | 20 requests a minute; 50 a day, or 1,000 a day after $10 of lifetime credit. | Free models come and go without notice. | Not chosen; a candidate if the chosen quotas run short |
@@ -169,6 +184,15 @@ is smaller. These are estimates until M2 measures real prompts (evals).
 - On Groq, 200,000 tokens a day per model covers about 55 summaries, and
   8,000 tokens a minute allows about two summaries a minute.
 - Gemini publishes no free-tier numbers; the console shows them per project.
+
+- On DeepSeek `deepseek-flash`, read from DeepSeek's pricing page on
+  2026-12-07, per million tokens: input $0.15 on a cache miss and $0.003
+  on a hit, output $0.60, off-peak. Peak hours cost twice that: 01:00 to
+  04:00 and 06:00 to 10:00 UTC, Monday to Friday, except Chinese public
+  holidays. A summary of 3,000 input and 500 output tokens is then about
+  $0.00075 off-peak and $0.0015 at peak; 72 a day all on DeepSeek would be
+  roughly $2 to $3.50 a month. That is the agent's estimate, not measured,
+  and DeepSeek is only reached when the free providers before it fail.
 
 So no single free tier carries 72 summaries a day (the default
 `summariesPerRun` of 3 at hourly runs) together with assign. The three
@@ -195,8 +219,8 @@ which a desk editor can change, so without this an editor could name
 server. Each run reads a key only when its name is a provider key and the
 provider's `baseUrl` is `https://` on that key's host, with no user name in
 the URL: `CF_AI_TOKEN` to `api.cloudflare.com`, `GROQ_API_KEY` to
-`api.groq.com`, `GEMINI_API_KEY` to `generativelanguage.googleapis.com`
-(`PROVIDER_KEY_HOSTS` in `apps/pipeline/src/core/model.ts`). Any other
+`api.groq.com`, `GEMINI_API_KEY` to `generativelanguage.googleapis.com`,
+`DEEPSEEK_API_KEY` to `api.deepseek.com` (`PROVIDER_KEY_HOSTS` in `apps/pipeline/src/core/model.ts`). Any other
 provider is left out of the chain, as with a missing key, and its secret is
 never read. The app's own secrets (`PROBE_TOKEN`, `REPORT_TOKEN`, `DESK_*`,
 `CLOUDFLARE_*`, `BD_*`) are never keys.
@@ -212,7 +236,8 @@ owner on 2026-11-23.
 
 | Provider | Key | Where it comes from |
 | --- | --- | --- |
-| Workers AI | `CF_AI_TOKEN` | An account-owned Cloudflare token with Workers AI permissions only. It is a separate token from the agent's operations token (ADR 0019) and from CI's deploy token, so each can be revoked on its own. Base URL: `https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1`. |
+| Workers AI | none on Cloudflare | The pipeline Worker's `AI` binding (`apps/pipeline/wrangler.jsonc`), since #447: no secret. `CF_AI_TOKEN` (an account-owned token with Workers AI permissions only, base URL `https://api.cloudflare.com/client/v4/accounts/<account id>/ai/v1`) is no longer needed by the pipeline; the `evals` environment uses it with `CF_ACCOUNT_ID` to measure the same model over HTTP. |
+| DeepSeek | `DEEPSEEK_API_KEY` | An API key created at https://platform.deepseek.com (API keys), on an account topped up with a small balance. The local agent sets it with `wrangler secret put DEEPSEEK_API_KEY` from the owner's local credential file (ADR 0019), never through chat; the `evals` environment holds it as a secret. Only the name is written down. |
 | Groq | `GROQ_API_KEY` | https://console.groq.com/keys |
 | Gemini | `GEMINI_API_KEY` | Google AI Studio, in a Google Cloud project used only for Breaker Delta, so its quota is not shared. |
 | OpenCode Go (removed 2026-11-26) | `OPENCODE_GO_API_KEY` | No longer used: see the decisions above. The bridge still refuses to pass this name to the agent (`BD_BRIDGE_ENV`), so a key left in the environment cannot reach it. The owner may delete the `evals` secret. |
@@ -249,5 +274,8 @@ Notes from the run:
 - Groq rate limits: https://console.groq.com/docs/rate-limits
 - Gemini API rate limits: https://ai.google.dev/gemini-api/docs/rate-limits
 - OpenRouter limits: https://openrouter.ai/docs/api-reference/limits
+- DeepSeek pricing: https://api-docs.deepseek.com/quick_start/pricing
+- DeepSeek thinking mode: https://api-docs.deepseek.com/guides/thinking_mode
+- Workers AI gpt-oss-120b: https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/
 - Cerebras rate limits: https://inference-docs.cerebras.ai/support/rate-limits
 - GitHub Models, responsible use: https://docs.github.com/en/github-models/responsible-use-of-github-models

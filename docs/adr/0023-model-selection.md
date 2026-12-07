@@ -162,3 +162,74 @@ What the failures mean:
   pipeline and would fail the eval. Left to Settings.
 - **Keep "configured but keyless fails".** It would make every keyless
   installation fail assign on every run once defaults ship.
+
+## Amendment (2026-12-07): Workers AI over the binding, DeepSeek as a paid fallback
+
+Status: proposed (agent, #447); the owner accepts it by merging. It
+replaces decision 5 above ("Workers AI is not measured and not in the
+defaults") and changes the chains of decisions 1 to 3.
+
+### Who decided what
+
+Marked per lesson L16.
+
+| Value | Decided by |
+| --- | --- |
+| The hosted instance uses as much free quota as possible and stays cheap; no monthly agent or coding subscription (a bridge over a tunnel, OpenCode Go in a Container) for now | owner, 2026-12-07 (#447) |
+| Workers AI goes in through the Worker's `AI` binding, so it needs no `CF_AI_TOKEN` and no account id | owner, 2026-12-07 (#447) |
+| DeepSeek's official API is added as a paid fallback, reached only when the free tiers are used up | owner, 2026-12-07 (#447) |
+| The site may be public; Cloudflare Access on `bd-web` is not needed (#444 step A dropped) | owner, 2026-12-07 (#447) |
+| The default chains with Workers AI and DeepSeek in them (below) | agent's proposal (#447), to be confirmed by the eval |
+| DeepSeek's cost estimate: a few US dollars a month at hourly runs | agent's estimate, not measured |
+| The reserved base URL `workers-ai://binding`, resolved only where the adapter passes the binding | agent's proposal (#447) |
+| DeepSeek `deepseek-flash` with thinking off (`thinking: { type: "disabled" }`) | agent's proposal (#447), from DeepSeek's docs read on 2026-12-07 |
+| The eval measures the binding provider on Workers AI's HTTP endpoint (`CF_ACCOUNT_ID`, `CF_AI_TOKEN` in the `evals` environment) | agent's proposal (#447) |
+| Previews do not bind Workers AI | agent's proposal (#447) |
+
+### Mechanism
+
+- A provider whose `baseUrl` is `workers-ai://binding`
+  (`WORKERS_AI_BINDING_URL` in `@bd/contracts`) has no `apiKeyRef`. The
+  pipeline keeps it in its chain only when the adapter passes the binding
+  (`PipelinePorts.workersAi`): the Cloudflare adapter passes `env.AI`
+  (`wrangler.jsonc` `"ai": { "binding": "AI" }`); local mode passes none,
+  so the provider is left out there and the rest of the chain runs, as a
+  provider without its key always was.
+- The judge's request for it is answered by `env.AI.run(model, { messages,
+  temperature })` (`apps/pipeline/src/core/workers-ai.ts`). Only the
+  messages and the temperature are passed, so the call stays tool-less
+  (invariant 6). The core sees an interface of its own, not a Cloudflare
+  type (ADR 0018). A failed `run` becomes HTTP 429 (a used-up daily
+  allowance) or 502, so the chain records the kind and moves on.
+- DeepSeek: `{ name: "deepseek", baseUrl: "https://api.deepseek.com",
+  apiKeyRef: "DEEPSEEK_API_KEY", model: "deepseek-flash", thinking: "off" }`.
+  `deepseek-flash` is the id DeepSeek's docs name today; `deepseek-v4-flash`
+  is a legacy alias billed at the same price. Thinking is on by default
+  for it; the provider's new optional `thinking: "off"` makes the judge
+  send `thinking: { type: "disabled" }`, so an answer costs no reasoning
+  tokens. `DEEPSEEK_API_KEY` is sent only to `api.deepseek.com`
+  (`PROVIDER_KEY_HOSTS`).
+
+### Default chains (agent's proposal, pending the eval)
+
+1. **Assign:** Workers AI `@cf/openai/gpt-oss-120b` (binding), then groq
+   `openai/gpt-oss-120b`, then deepseek `deepseek-flash`.
+2. **Summarize:** gemini `gemini-flash-lite-latest`, then deepseek
+   `deepseek-flash`, then groq `openai/gpt-oss-120b`.
+
+Workers AI serves the same model as groq's, which answered assign 7/7
+above; DeepSeek is last in assign and second in summarize because it is the
+only paid provider. A keyless local install still calls nothing: Workers AI
+is left out without the binding, and every other provider without its key.
+On Cloudflare, Workers AI is called with no secret at all; that is the
+owner's choice of free quota first.
+
+### Numbers
+
+Not measured yet. The `evals` environment has no `DEEPSEEK_API_KEY`,
+`CF_AI_TOKEN` or `CF_ACCOUNT_ID`, so on this PR's eval both new candidates
+show as keyless (`no-provider`). Once the owner sets them, the `evals`
+workflow runs again and this section gets a row per candidate and task
+(contract, citations, languages, publishable, zh and ja readable), and the
+chains are kept or changed by those numbers. Until then the chains above
+are a proposal; no number is written here that was not measured.
