@@ -14,7 +14,8 @@
  *
  * Keys are read from the environment by the names in the providers file
  * (`apiKeyRef`), as the pipeline reads them (`resolveProviders`). A provider
- * whose key is not set is left out.
+ * whose key is not set is left out. Workers AI over the binding is measured
+ * on its HTTP endpoint instead (`bindingStandIn`, #447).
  *
  * `--min-contract` is the contract floor, a ratio from 0 to 1 (default 0.5,
  * the owner's 3/6): an evaluated task whose contract rate (answers that fit
@@ -48,7 +49,11 @@ import {
 } from "../apps/pipeline/src/core/model.ts";
 import { validateDraft } from "../apps/pipeline/src/core/validate.ts";
 import type { AssignResult, SummarizeResult } from "../packages/contracts/src/index.ts";
-import { type Provider, ProviderSchema } from "../packages/contracts/src/index.ts";
+import {
+  type Provider,
+  ProviderSchema,
+  WORKERS_AI_BINDING_URL,
+} from "../packages/contracts/src/index.ts";
 import {
   type Attempt,
   ChainExhaustedError,
@@ -771,6 +776,46 @@ export function parseProviders(json: unknown): ProviderFile {
   return out;
 }
 
+/**
+ * The eval's stand-in for Workers AI over the binding (#447). A script has
+ * no `AI` binding, so a provider with `WORKERS_AI_BINDING_URL` is sent to
+ * the same model on Workers AI's OpenAI-compatible HTTP endpoint instead:
+ * `CF_ACCOUNT_ID` names the account and `CF_AI_TOKEN` is the key. With
+ * either unset the provider counts as keyless and is left out, and the
+ * report names `CF_AI_TOKEN`. Every other provider is returned as it is.
+ */
+export function bindingStandIn(
+  providers: ProviderFile,
+  env: Record<string, string | undefined>,
+): { providers: ProviderFile; secret: (name: string) => string | undefined } {
+  const account = env.CF_ACCOUNT_ID?.trim() ?? "";
+  const known = /^[0-9a-f]{32}$/i.test(account);
+  const swap = (list: readonly Provider[]): Provider[] =>
+    list.map((p) =>
+      p.baseUrl === WORKERS_AI_BINDING_URL
+        ? {
+            ...p,
+            baseUrl: `https://api.cloudflare.com/client/v4/accounts/${known ? account : "unset"}/ai/v1`,
+            apiKeyRef: "CF_AI_TOKEN",
+          }
+        : p,
+    );
+  const out: ProviderFile = {
+    ...providers,
+    assign: swap(providers.assign),
+    summarize: swap(providers.summarize),
+  };
+  for (const key of PROVIDER_LISTS) {
+    const list = providers[key];
+    if (list) out[key] = swap(list);
+  }
+  const vars = stringVars(env);
+  return {
+    providers: out,
+    secret: (name) => (name === "CF_AI_TOKEN" && !known ? undefined : vars(name)),
+  };
+}
+
 /** Whether `dir` is the committed cases folder, where a frozen case is refused. */
 export function isCommitted(dir: string): boolean {
   return resolve(dir) === resolve(COMMITTED_CASES);
@@ -839,11 +884,12 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
     return 2;
   }
   const fetchImpl = spaced(io.fetch ?? fetch, providers.spacingMs ?? 0);
+  const standIn = bindingStandIn(providers, io.env);
   const options: EvalOptions = {
     prompts: io.prompts ?? PROMPTS,
     cases,
-    providers,
-    secret: stringVars(io.env),
+    providers: standIn.providers,
+    secret: standIn.secret,
     providerKeyHosts: parseProviderKeyHosts(io.env.BD_PROVIDER_KEYS),
     fetch: fetchImpl,
   };

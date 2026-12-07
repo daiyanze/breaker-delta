@@ -12,6 +12,7 @@ import {
 } from "../packages/judge/src/index.ts";
 import {
   belowFloor,
+  bindingStandIn,
   DEFAULT_MIN_CONTRACT,
   type EvalOptions,
   evaluated,
@@ -850,7 +851,9 @@ describe("parseProviders", () => {
 
   test("the shipped file reads, and names its keys by reference only", () => {
     const file = parseProviders(JSON.parse(readFileSync("evals/providers.json", "utf8")));
-    for (const p of [...file.assign, ...file.summarize]) expect(p.apiKeyRef).toMatch(/^[A-Z_]+$/);
+    // Workers AI over the binding needs no key (#447); every other provider names one.
+    for (const p of [...file.assign, ...file.summarize])
+      if (p.baseUrl !== "workers-ai://binding") expect(p.apiKeyRef).toMatch(/^[A-Z_]+$/);
   });
 });
 
@@ -1047,7 +1050,7 @@ describe("model selection (#52)", () => {
     expect(file.candidates?.length).toBeGreaterThan(1);
     expect(file.review?.length).toBeGreaterThan(0);
     for (const p of [...(file.candidates ?? []), ...(file.review ?? [])])
-      expect(p.apiKeyRef).toMatch(/^[A-Z_]+$/);
+      if (p.baseUrl !== "workers-ai://binding") expect(p.apiKeyRef).toMatch(/^[A-Z_]+$/);
   });
 
   test("spaced waits between two requests to one host, not across hosts", async () => {
@@ -1072,5 +1075,46 @@ describe("model selection (#52)", () => {
     await f("https://a.test/y");
     expect(waits).toEqual([700]);
     expect(calls).toEqual(["https://a.test/x", "https://b.test/x", "https://a.test/y"]);
+  });
+});
+
+describe("bindingStandIn (#447)", () => {
+  const binding = {
+    name: "workers-ai",
+    baseUrl: "workers-ai://binding",
+    model: "@cf/openai/gpt-oss-120b",
+  };
+  const groq = {
+    name: "groq",
+    baseUrl: "https://api.groq.com/openai/v1",
+    apiKeyRef: "GROQ_API_KEY",
+    model: "openai/gpt-oss-120b",
+  };
+  const file = { assign: [binding, groq], summarize: [groq], candidates: [binding] };
+  const account = "0123456789abcdef0123456789abcdef";
+
+  test("the binding provider goes to the same model over HTTP, keyed by CF_AI_TOKEN", () => {
+    const { providers, secret } = bindingStandIn(file, {
+      CF_ACCOUNT_ID: account,
+      CF_AI_TOKEN: "t",
+    });
+    expect(providers.assign[0]).toEqual({
+      ...binding,
+      baseUrl: `https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1`,
+      apiKeyRef: "CF_AI_TOKEN",
+    });
+    expect(providers.candidates?.[0]?.apiKeyRef).toBe("CF_AI_TOKEN");
+    expect(providers.assign[1]).toEqual(groq);
+    expect(secret("CF_AI_TOKEN")).toBe("t");
+  });
+
+  test("without an account id the token is not read, so the provider is left out", () => {
+    const { secret } = bindingStandIn(file, {
+      CF_ACCOUNT_ID: "nope",
+      CF_AI_TOKEN: "t",
+      GROQ_API_KEY: "g",
+    });
+    expect(secret("CF_AI_TOKEN")).toBeUndefined();
+    expect(secret("GROQ_API_KEY")).toBe("g");
   });
 });
