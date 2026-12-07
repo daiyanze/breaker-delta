@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "sprint": "model-chains",
+  "request": "# Request\n\nWord for word:\n\n> https://github.com/daiyanze/breaker-delta/issues/447 完成这个 issue\n\n## The issue it names (#447, read on 2026-12-07)\n\n### [model-chains] Workers AI over the binding and DeepSeek as a paid fallback\n\n## Summary\n\nAdd two providers to the hosted instance's default chains: Workers AI through the Worker's `AI` binding (no token, no account id), and DeepSeek's official API as a cheap paid fallback. Run the eval on both before they enter the defaults.\n\n## Why\n\nOwner decisions (2026-12-07):\n\n- The hosted instance should use as much free quota as possible and stay cheap; a monthly agent or coding subscription (local bridge over a tunnel, OpenCode Go in a Container) is not pursued now.\n- Workers AI goes in through the binding, so it needs no `CF_AI_TOKEN` and no account id in a URL. ADR 0023 left it out of the defaults only because its HTTP base URL holds the account id.\n- DeepSeek's official API is added as a paid fallback: by the agent's estimate (not measured) a few US dollars a month at hourly runs, and it is reached only when the free tiers are used up.\n- The site may be public now; Cloudflare Access on `bd-web` is not needed (#444 step A is dropped).\n\n## What to build\n\n1. **Workers AI provider over the binding**\n   - `apps/pipeline/wrangler.jsonc`: `\"ai\": { \"binding\": \"AI\" }` (and in the preview env if previews should call it).\n   - A provider the chain can hold that the Cloudflare adapter answers with `env.AI.run(model, { messages })` instead of HTTP. Proposal: a reserved base URL such as `workers-ai://binding`, resolved only in `src/cloudflare`; the core stays free of Cloudflare types (ADR 0018). In local mode the provider is left out of the chain, as a provider without its key is today.\n   - The call stays tool-less (invariant 6): messages only, no tools or functions passed.\n   - Model: `@cf/openai/gpt-oss-120b` (same model as Groq's, per `docs/providers.md`).\n2. **DeepSeek provider**\n   - `{ name: \"deepseek\", baseUrl: \"https://api.deepseek.com\", apiKeyRef: \"DEEPSEEK_API_KEY\", model: <current Flash id> }`. Check the live model id on DeepSeek's pricing page (the docs now name `deepseek-flash`; `deepseek-v4-flash` is a legacy alias) and whether thinking mode must be turned off for the contract.\n3. **Eval**: add both to `evals/providers.json` `candidates` and run the `evals` workflow (needs `DEEPSEEK_API_KEY` in the `evals` environment; the binding provider may need a Cloudflare-side eval path or an HTTP stand-in, decide in the PR).\n4. **Default chains** (proposal, to be confirmed by the eval numbers):\n   - assign: Workers AI (binding) -> Groq `openai/gpt-oss-120b` -> DeepSeek Flash\n   - summarize: Gemini `gemini-flash-lite-latest` -> DeepSeek Flash -> Groq `openai/gpt-oss-120b`\n5. **Docs**: amend ADR 0023 (protected path, the owner merges), update `docs/providers.md` (chains, comparison, keys, budget with DeepSeek's current prices, including peak-hour pricing), and `docs/settings.md` if defaults change.\n\n## Acceptance criteria\n\n- [ ] On Cloudflare, an assign call answered by Workers AI over the binding passes the contract, with no `CF_AI_TOKEN` set.\n- [ ] In local mode, the binding provider is skipped and the rest of the chain runs.\n- [ ] Both providers have eval numbers in ADR 0023's tables, including zh and ja readability for summarize.\n- [ ] The default chains match the eval; a provider whose key is missing is still left out, so a keyless install calls nothing new.\n- [ ] `docs/providers.md` lists `DEEPSEEK_API_KEY` and where it comes from; only the secret's name is written down.\n- [ ] Each owner decision above is marked as the owner's; each proposal as the agent's (L16).\n\n## Owner steps (after merge)\n\n- Create a DeepSeek API key on platform.deepseek.com and top up (minimum is small); the local agent sets `DEEPSEEK_API_KEY` with `wrangler secret put` from the owner's local credential file (ADR 0019), never through chat.\n- `GROQ_API_KEY` and `GEMINI_API_KEY` as in #444 step B. `CF_AI_TOKEN` is no longer needed.\n\n## Related\n\n#444 (owner steps), #54 (official instance), #55 (usage and cost), ADR 0005, 0018, 0019, 0023.\n\n## Definition of done\n\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `AGENTS.md` is broken\n\nSize: M. Owner: agent-ok; the owner merges the ADR amendment and sets the keys.",
+  "tests": "bun test",
+  "files": {
+    "1-cloudflare-binding-assign.mjs": "4eae9da47174401a54a79016d4f8ec73b4493f37d5b25b5b20823c3f65dba4e0",
+    "2-local-skips-binding.mjs": "440eb497ac397b3bbbcab93485c6e89a8e5cfbd91ae5e71b19005655b421d7f7",
+    "3-eval-numbers.mjs": "d07de737f72f70be9190591345afda83d74979141403a032753c22870da35280",
+    "4-default-chains.mjs": "b06262d6784cea878b67e5b3f381b4395f5a50e119ad427ad7e742593aef7a6e",
+    "5-deepseek-key-doc.mjs": "1d2bef9a22f8241e1e538bd20f9a4babd14d8faa587510eb55e4aef8024cd6ac",
+    "6-who-decided.mjs": "ecc734c3479e01737b8232e2e302c6e8b8379d1bc8c2246efffb1af16db64102",
+    "COVERAGE.md": "46817b686bdf0a045ff2b82ce731341d3be60ba8391836dad12269db4d4ac05d",
+    "REQUEST.md": "e09d86c5f486f8f321dab93cd70378b05cbd86a956a8ca90c39733be2df46a2b",
+    "cf-run.ts": "ac7888cd4efde91360c1130e1417f27ae403b433c14ec0f4c0734f0112c22474",
+    "lib.mjs": "fbb27b9a67c5ccb5054f760dfd1a89dc8ea74e67a5e462231f2d90e82a3e944d",
+    "local-run.ts": "aa2d5172bf479d1dbb586f902aa8385276977486137464e82af9f302cf79a834"
+  },
+  "checks": [
+    {
+      "file": "1-cloudflare-binding-assign.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: apps/pipeline/wrangler.jsonc binds no Workers AI (`ai.binding`)"
+    },
+    {
+      "file": "2-local-skips-binding.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the seeded default assign chain has no Workers AI binding provider (@cf/openai/gpt-oss-120b): groq openai/gpt-oss-120b -> gemini gemini-flash-lite-latest"
+    },
+    {
+      "file": "3-eval-numbers.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the seeded default chains have no DeepSeek provider, so its model id is unknown"
+    },
+    {
+      "file": "4-default-chains.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the default assign chain has no Workers AI (@cf/openai/gpt-oss-120b): groq openai/gpt-oss-120b -> gemini gemini-flash-lite-latest"
+    },
+    {
+      "file": "5-deepseek-key-doc.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: docs/providers.md does not name DEEPSEEK_API_KEY"
+    },
+    {
+      "file": "6-who-decided.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: no row marks as the owner's (2026-12-07): free quota and cheap, no subscription; Workers AI through the binding; DeepSeek as a paid fallback; the site public, no Cloudflare Access"
+    }
+  ],
+  "added": []
+}
