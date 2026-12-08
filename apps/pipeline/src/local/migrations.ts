@@ -20,6 +20,9 @@ import m0008 from "../../../../packages/db/migrations/0008_review_attempts.sql" 
 };
 import m0009 from "../../../../packages/db/migrations/0009_setup_steps.sql" with { type: "text" };
 import m0010 from "../../../../packages/db/migrations/0010_rows_written.sql" with { type: "text" };
+import m0011 from "../../../../packages/db/migrations/0011_run_rows_written.sql" with {
+  type: "text",
+};
 import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
   type: "text",
 };
@@ -50,6 +53,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0008_review_attempts.sql", sql: m0008 },
   { name: "0009_setup_steps.sql", sql: m0009 },
   { name: "0010_rows_written.sql", sql: m0010 },
+  { name: "0011_run_rows_written.sql", sql: m0011 },
 ];
 
 /** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */

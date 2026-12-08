@@ -85,11 +85,16 @@ describe("runSlot", () => {
       ["a", 1, 5],
       ["b", 2, 14],
     ]);
+    // The run's count is everything between its start and its finish.
+    const run = await t.orm.select().from(runs).where(eq(runs.slot, SLOT)).get();
+    expect(run?.rowsWritten).toBe(19);
 
     const other = setup();
     await other.run([writes("c", 3)]);
     const [row] = await other.orm.select().from(runSteps);
     expect(row?.rowsWritten).toBeNull();
+    const [otherRun] = await other.orm.select().from(runs);
+    expect(otherRun?.rowsWritten).toBeNull();
   });
 
   test("a slot runs once: a finished slot starts nothing", async () => {

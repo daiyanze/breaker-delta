@@ -38,9 +38,14 @@ slot whose `select` row in `run_steps` finished; a failed row is skipped.
 Those waves go first in its order.
 
 `run_steps.rows_written` (#449) is the rows a step's attempts wrote, as D1
-bills them: every index entry a statement writes counts as a row. It is
-null on local SQLite, which cannot tell, and for steps recorded before it
-existed. The run report (`/__report`) sums it per day and per step.
+bills them: every index entry a statement writes counts as a row.
+`runs.rows_written` is the whole run's, the runner's own records (step
+rows, leases) included. Both are null on local SQLite, which cannot tell,
+and for runs from before they existed. Neither counts a write D1 reports no
+count for (`RETURNING`, through `raw()`: opening and claiming the run), the
+run's final status update, the desk's writes or the private database, so
+D1's dashboard is the bill. The run report (`/__report`) sums the runs'
+per day and the steps' per step.
 
 `scan_results` gets one row per fetch group the scan step tried in a slot
 (#26): `ok` is false when the group is missing. A group that was not due,
@@ -117,10 +122,10 @@ removed with it.
 The heat a source reported for an echo at one run; key `(echo_id, slot)`.
 Ingest adds a row for a known echo instead of a new echo (#27). Since #449 a
 known echo gets a row only when its heat differs from its latest row from an
-earlier slot, or that row was seen a day or more before: readers take the
+earlier slot, or that row was seen half a day or more before: readers take the
 latest row at or before a slot, so a run with no row has the heat of the one
 before. Retention reads the latest `seen_at` as the last sighting, so it can
-be up to a day behind.
+be up to half a day behind.
 
 ## topics
 

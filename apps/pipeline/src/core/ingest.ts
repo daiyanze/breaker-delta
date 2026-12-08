@@ -23,13 +23,13 @@
  *    fetched it, in this slot, not yet assigned to a topic). An echo kept
  *    gets an `echo_metrics` row for the slot with the item's heat (0 when
  *    the source has none) when it is new, when the heat differs from its
- *    latest row from an earlier slot, or when that row was seen a day or
- *    more before this sighting (#449). An unchanged heat adds no row:
+ *    latest row from an earlier slot, or when that row was seen half a day
+ *    or more before this sighting (#449). An unchanged heat adds no row:
  *    readers take the latest row at or before a slot (compute's `heatAt`),
  *    so the heat they see is the same, and D1 bills every row written. The
- *    daily row keeps retention's latest `seen_at` within a day of the last
- *    sighting. So ingesting the same data again in a later run adds no
- *    echoes, and a heat row at most once a day.
+ *    refresh keeps retention's latest `seen_at` within half a day of the
+ *    last sighting. So ingesting the same data again in a later run adds no
+ *    echoes, and an unchanged heat row about twice a day.
  *
  * Times come from the stored scan, not the clock: `first_seen_at` and
  * `seen_at` are the scan's `fetchedAt`. All writes for the slot are one
@@ -83,9 +83,11 @@ const CHUNK = 500;
 /**
  * An unchanged heat is written again once its latest row was seen this long
  * before, so retention (`retention.ts`), which reads the latest `seen_at` as
- * the last sighting, is never more than a day behind (#449).
+ * the last sighting, is at most this far behind (#449). Half a day, so even
+ * the shortest retention window (`echoRetentionDays` of 1) keeps a listed
+ * echo when one day's fetch comes a little earlier than the day before.
  */
-const SIGHTING_REFRESH_MS = 86_400_000;
+const SIGHTING_REFRESH_MS = 12 * 3_600_000;
 
 const fold = (text: string) => text.normalize("NFKC").toLowerCase();
 

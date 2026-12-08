@@ -13,7 +13,11 @@
  *   the run are marked failed and later steps do not run.
  * - When the database can tell (`rowsWritten`, D1 only), the rows a step
  *   wrote over all its attempts are recorded with it (`run_steps.rows_written`,
- *   #449), so a change to the writes can be checked against numbers.
+ *   #449), and the rows the whole run wrote, the runner's own records
+ *   included, with the run (`runs.rows_written`), so a change to the writes
+ *   can be checked against numbers. Neither sees a write the backend
+ *   reports no count for (D1's `raw()`, which drizzle's `RETURNING` uses:
+ *   opening and claiming the run), nor the final status update itself.
  *
  * Steps pass ids and counts, never fetched text (invariant 6). The runner
  * stores a failed step's error message cut short, so a step must not put
@@ -79,10 +83,16 @@ async function claim(db: Db, slot: string, nowMs: number, leaseMs: number): Prom
   return claimed.length === 1;
 }
 
-async function finish(db: Db, slot: string, status: "done" | "failed", nowMs: number) {
+async function finish(
+  db: Db,
+  slot: string,
+  status: "done" | "failed",
+  nowMs: number,
+  rowsWritten: number | null,
+) {
   await db
     .update(runs)
-    .set({ status, finishedAt: nowMs, leaseUntil: null })
+    .set({ status, finishedAt: nowMs, leaseUntil: null, rowsWritten })
     .where(eq(runs.slot, slot));
 }
 
@@ -93,6 +103,11 @@ export async function runSlot(
   steps: readonly Step[],
   options: RunnerOptions,
 ): Promise<RunOutcome> {
+  const runBefore = options.rowsWritten?.();
+  const runWritten = () => {
+    const after = options.rowsWritten?.();
+    return runBefore === undefined || after === undefined ? null : after - runBefore;
+  };
   const started = now();
   const opened = await db
     .insert(runs)
@@ -156,7 +171,7 @@ export async function runSlot(
       .values(record)
       .onConflictDoUpdate({ target: [runSteps.slot, runSteps.step], set: record });
     if (!ok) {
-      await finish(db, slot, "failed", now());
+      await finish(db, slot, "failed", now(), runWritten());
       return { status: "failed", resumed, step: step.name, error: lastError };
     }
     outputs.set(step.name, output);
@@ -167,6 +182,6 @@ export async function runSlot(
       .where(eq(runs.slot, slot));
   }
 
-  await finish(db, slot, "done", now());
+  await finish(db, slot, "done", now(), runWritten());
   return { status: "done", resumed };
 }

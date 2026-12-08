@@ -2,8 +2,9 @@
  * Rows written on D1, per step (#449): runs the pipeline `--runs` times
  * (default 24), `--interval` minutes apart (default 60), over the scrubbed
  * fixture sources with the fake model, on a D1 database in the Workers
- * runtime (miniflare, no account), and prints what `run_steps.rows_written`
- * recorded: per step, per run, and in all. D1 bills every index entry a
+ * runtime (miniflare, no account), and prints what the runner recorded:
+ * per step (`run_steps.rows_written`), per run and in all
+ * (`runs.rows_written`, which adds the runner's own records). D1 bills every index entry a
  * statement writes as a row written, and miniflare counts them the same way.
  *
  *   bun scripts/d1-writes.ts [--runs 24] [--interval 60]
@@ -106,16 +107,16 @@ export async function measureWrites(runs: number, intervalMinutes: number): Prom
 
     const rows = (
       await d1
-        .prepare("SELECT slot, step, rows_written AS n FROM run_steps ORDER BY slot, step")
-        .all<{ slot: string; step: string; n: number | null }>()
+        .prepare("SELECT step, rows_written AS n FROM run_steps")
+        .all<{ step: string; n: number | null }>()
     ).results;
     const steps: Record<string, number> = {};
-    const bySlot = new Map<string, number>();
-    for (const { slot, step, n } of rows) {
-      steps[step] = (steps[step] ?? 0) + (n ?? 0);
-      bySlot.set(slot, (bySlot.get(slot) ?? 0) + (n ?? 0));
-    }
-    const perRun = [...bySlot].map(([slot, rowsWritten]) => ({ slot, rowsWritten }));
+    for (const { step, n } of rows) steps[step] = (steps[step] ?? 0) + (n ?? 0);
+    const perRun = (
+      await d1
+        .prepare("SELECT slot, rows_written AS rowsWritten FROM runs ORDER BY slot")
+        .all<{ slot: string; rowsWritten: number | null }>()
+    ).results.map((r) => ({ slot: r.slot, rowsWritten: r.rowsWritten ?? 0 }));
     return { steps, runs: perRun, total: perRun.reduce((sum, r) => sum + r.rowsWritten, 0) };
   } finally {
     await mf.dispose();

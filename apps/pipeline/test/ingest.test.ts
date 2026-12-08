@@ -222,22 +222,22 @@ describe("ingest step", () => {
     ]);
   });
 
-  test("an unchanged heat is recorded again once its latest record is a day old (#449)", async () => {
+  test("an unchanged heat is recorded again once its latest record is half a day old (#449)", async () => {
     const { scanned, run, metrics } = setup();
     const data = { a: [[item("https://a.test/1", "One", 5)]] };
     scanned(SLOT, data);
     await run(SLOT, NOW, ["a"]);
-    // 23 hours later: still inside the day, no record.
-    const almost = "20261120T0400";
-    scanned(almost, data, NOW + 23 * 3_600_000);
-    await run(almost, NOW + 23 * 3_600_000, ["a"]);
-    // 24 hours after the last record: the sighting is recorded again.
-    const day = "20261120T0500";
-    scanned(day, data, NOW + 24 * 3_600_000);
-    await run(day, NOW + 24 * 3_600_000, ["a"]);
+    // 11 hours later: still inside the half day, no record.
+    const almost = "20261119T1600";
+    scanned(almost, data, NOW + 11 * 3_600_000);
+    await run(almost, NOW + 11 * 3_600_000, ["a"]);
+    // 12 hours after the last record: the sighting is recorded again.
+    const half = "20261119T1700";
+    scanned(half, data, NOW + 12 * 3_600_000);
+    await run(half, NOW + 12 * 3_600_000, ["a"]);
     expect(metrics()).toEqual([
       { url: "https://a.test/1", slot: SLOT, heat: 5, seen_at: NOW },
-      { url: "https://a.test/1", slot: day, heat: 5, seen_at: NOW + 24 * 3_600_000 },
+      { url: "https://a.test/1", slot: half, heat: 5, seen_at: NOW + 12 * 3_600_000 },
     ]);
   });
 

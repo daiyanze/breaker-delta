@@ -18,6 +18,7 @@ describe("drizzle over the Database port", () => {
       startedAt: 1,
       finishedAt: null,
       leaseUntil: null,
+      rowsWritten: null,
     });
     const all = await db.select({ slot: runs.slot }).from(runs).orderBy(runs.startedAt);
     expect(all).toEqual([{ slot: "20261119T0500" }, { slot: "20261119T0600" }]);

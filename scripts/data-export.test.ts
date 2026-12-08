@@ -38,7 +38,7 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
   source_facts: ["group_id", "category", "delisted_at"],
   source_texts: ["group_id", "lang", "description"],
   source_members: ["group_id", "position", "name"],
-  runs: ["slot", "status", "started_at", "finished_at", "lease_until"],
+  runs: ["slot", "status", "started_at", "finished_at", "lease_until", "rows_written"],
   run_steps: [
     "slot",
     "step",

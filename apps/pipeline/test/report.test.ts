@@ -192,7 +192,7 @@ describe("runReport", () => {
     expect(r.runs.total).toBe(1);
   });
 
-  test("sums rows written per day and per step, null where none was recorded (#449)", async () => {
+  test("sums rows written per day from the runs and per step from the steps, null where none was recorded (#449)", async () => {
     const { sqlite, db } = setup();
     seedRun(sqlite, "20261117T0100", "done", Date.UTC(2026, 10, 17, 1), 1000);
     seedRun(sqlite, "20261118T0100", "done", Date.UTC(2026, 10, 18, 1), 1000);
@@ -202,13 +202,16 @@ describe("runReport", () => {
     seedStep(sqlite, "20261118T0100", "ingest", "done", 1, { rowsWritten: 300 });
     seedStep(sqlite, "20261118T0200", "scan", "done", 1, { rowsWritten: 41 });
     seedStep(sqlite, "20261118T0200", "ingest", "done", 1);
+    // A run's count includes the runner's own records, so it exceeds its steps'.
+    sqlite.run("UPDATE runs SET rows_written = 400 WHERE slot = '20261118T0100'");
+    sqlite.run("UPDATE runs SET rows_written = 60 WHERE slot = '20261118T0200'");
     const r = await runReport(drizzleOver(db), NOW, {
       ...SettingsSchema.parse({}),
       reportWindowDays: 7,
     });
     expect(r.days.map((d) => [d.day, d.rowsWritten])).toEqual([
       ["20261117", null],
-      ["20261118", 381],
+      ["20261118", 460],
     ]);
     expect(r.steps.map((s) => [s.step, s.rowsWritten])).toEqual([
       ["ingest", 300],
