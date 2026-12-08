@@ -8,7 +8,7 @@ import type { StepContext } from "../src/core/runner.ts";
 import { type RawScan, rawKey, type ScanOutput } from "../src/core/scan.ts";
 import { changeSettings, readSettings } from "../src/core/settings.ts";
 import { type Adapter, ParseError, type SourceItem } from "../src/sources/adapter.ts";
-import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
+import { compoundTerms, d1Limited, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
 
@@ -33,7 +33,9 @@ function memoryBlobs() {
 }
 
 function setup() {
-  const { db, sqlite } = migratedDatabase();
+  const { db: plain, sqlite } = migratedDatabase();
+  // Refuses what D1 refuses (lessons L39, L40).
+  const db = d1Limited(plain);
   /** Every write statement the step sends, and the size of each batch. */
   const writes: string[] = [];
   const batches: number[] = [];
@@ -734,5 +736,22 @@ describe("run logs (#459)", () => {
     await t.run();
     const out = await t.run();
     expect(out.runLogsRemoved).toEqual({ runs: 0, runSteps: 0, scanResults: 0, modelCalls: 0 });
+  });
+});
+
+describe("D1 limits (lesson L40)", () => {
+  test("compoundTerms counts the terms of each compound SELECT, level by level", () => {
+    expect(compoundTerms("SELECT 1")).toBe(1);
+    expect(compoundTerms("SELECT a FROM t UNION SELECT b FROM t UNION ALL SELECT c FROM t")).toBe(
+      3,
+    );
+    expect(
+      compoundTerms(
+        "SELECT x WHERE y NOT IN (SELECT 1 UNION SELECT 2) AND z IN (SELECT 3 UNION SELECT 4)",
+      ),
+    ).toBe(2);
+    expect(compoundTerms("SELECT 'a UNION b UNION c UNION d UNION e UNION f'")).toBe(1);
+    const six = Array.from({ length: 6 }, (_, k) => `SELECT ${k}`).join(" UNION ");
+    expect(compoundTerms(`SELECT x WHERE y IN (${six})`)).toBe(6);
   });
 });

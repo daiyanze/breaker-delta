@@ -18,9 +18,10 @@ Each rule applies only within its scope.
   `EXCEPT`) of more than 5 terms in SQL that can run on D1. Split it into
   separate `NOT IN` / `IN` / `EXISTS` clauses.
 - **Scope:** SQL in `apps/*/src` and `packages/*/src` that can run on D1.
-- **Check:** the `cloudflare` CI job runs every step on Miniflare's D1
-  (`scripts/cloudflare-smoke.ts`); run it locally before pushing a change
-  to SQL a step sends.
+- **Check:** `d1Limited` (`apps/pipeline/test/helpers.ts`) refuses a
+  compound SELECT over 5 terms in any test that wraps its database with it
+  (the retention and desk deletion tests do); the `cloudflare` CI job runs
+  every step on Miniflare's D1 (`scripts/cloudflare-smoke.ts`).
 - **Evidence:** `cloudflare` job on ea3f54c (#462); fixed in the next commit.
 
 ## L39 D1 refuses a LIKE pattern over 50 bytes; local SQLite does not
