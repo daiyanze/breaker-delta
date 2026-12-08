@@ -515,6 +515,53 @@ export const modelCalls = sqliteTable(
   ],
 );
 
+// ---------------------------------------------- model job queue (ADR 0025)
+
+export const MODEL_JOB_TASKS = ["summarize"] as const;
+export const MODEL_JOB_STATUSES = [
+  "pending",
+  "answered",
+  "failed",
+  "used",
+  "rejected",
+  "expired",
+] as const;
+export type ModelJobStatus = (typeof MODEL_JOB_STATUSES)[number];
+
+/**
+ * One job the summarize step handed to the owner's machine (ADR 0025, #457).
+ * Ids, states and times only: the request and the answer are blobs under
+ * `raw/<createdSlot>/jobs/<id>/` (invariant 6). At most one open job
+ * (pending or answered) per wave and task.
+ */
+export const modelJobs = sqliteTable(
+  "model_jobs",
+  {
+    id: text("id").primaryKey(),
+    task: text("task", { enum: MODEL_JOB_TASKS }).notNull(),
+    topicId: text("topic_id").notNull(),
+    /** The summary reason the job was made for; a job for another reason is not used. */
+    reason: text("reason").notNull(),
+    /** The slot of the run that made it; its blobs live under this slot. */
+    createdSlot: text("created_slot").notNull(),
+    promptVersion: text("prompt_version"),
+    status: text("status", { enum: MODEL_JOB_STATUSES }).notNull(),
+    createdAt: integer("created_at").notNull(),
+    answeredAt: integer("answered_at"),
+    /** The model the runner reported, checked; null until answered. */
+    model: text("model"),
+    /** The slot whose summarize step used the answer. */
+    usedSlot: text("used_slot"),
+  },
+  (t) => [
+    uniqueIndex("model_jobs_open")
+      .on(t.topicId, t.task)
+      .where(sql`status IN ('pending', 'answered')`),
+    check("model_jobs_task", oneOf("task", MODEL_JOB_TASKS)),
+    check("model_jobs_status", oneOf("status", MODEL_JOB_STATUSES)),
+  ],
+);
+
 const DESK_METHODS = ["local", "password", "access", "proxy"] as const;
 
 /**

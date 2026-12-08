@@ -28,7 +28,7 @@
  * control character inside it (CR, LF, NUL, ...) is refused, since an
  * invalid header value would be quoted in the fetch error.
  */
-import type { Provider, Settings } from "@bd/contracts";
+import { type Provider, QUEUE_URL, type Settings } from "@bd/contracts";
 import {
   chainDriver,
   chainVerdictDriver,
@@ -73,13 +73,29 @@ export function stringVars(vars: Readonly<Record<string, unknown>>): SecretReade
 /** The driver each model step uses this run. Null: no model, the step is skipped. */
 export interface RunModel {
   assign: ModelDriver | null;
+  /** The summarize chain without its queue entry; null: no chain this run. */
   summarize: ModelDriver | null;
+  /**
+   * The summarize job queue (ADR 0025): set when `summarizeProviders` starts
+   * with `QUEUE_URL` and the summarize prompt ships. Null or left out: no
+   * queue. Whether it is on for a run (a recent valid poll) is the step's to
+   * read.
+   */
+  summarizeQueue?: SummarizeQueue | null;
   /**
    * The review's verdict model (#79): `reviewProviders` with the verdict
    * prompt, or the fake. Null or left out: the review step is skipped. No
    * verdict prompt ships yet, so with chains it is null.
    */
   review?: VerdictDriver | null;
+}
+
+/** The queue entry of the summarize chain, as the step needs it. */
+export interface SummarizeQueue {
+  /** The entry's `name`: a queue summary's writer, never a value from the runner. */
+  name: string;
+  /** The summarize prompt's version; a job records it and the runner must match it. */
+  promptVersion: string | null;
 }
 
 /** A driver whose every call fails, for tests of a model that is down. */
@@ -178,6 +194,9 @@ export function resolveProviders(
       model: p.model,
       ...(p.thinking ? { thinking: p.thinking } : {}),
     };
+    // The job queue (ADR 0025) is answered by the summarize step itself,
+    // never by the chain; any other `queue:` URL is refused by the settings.
+    if (/^queue:/i.test(p.baseUrl)) continue;
     // Workers AI over the binding (#447): kept only where the adapter has
     // the binding, and never with a key. Any other `workers-ai:` URL is
     // nothing anyone can answer.
@@ -219,7 +238,7 @@ export function runModel(
 ): RunModel {
   if (name === "fake") {
     const fake = fakeDriver();
-    return { assign: fake, summarize: fake, review: fake };
+    return { assign: fake, summarize: fake, review: fake, summarizeQueue: null };
   }
   const usable = (providers: readonly Provider[], prompted: boolean) =>
     prompts !== null && prompted && providers.length > 0;
@@ -231,7 +250,13 @@ export function runModel(
     return resolved.length > 0 ? chainDriver(resolved, prompts, { fetch: modelFetch }) : null;
   };
   const reviewProviders = settings.reviewProviders ?? [];
+  const head = settings.summarizeProviders[0];
+  const summarizeQueue: SummarizeQueue | null =
+    head?.baseUrl === QUEUE_URL && prompts?.summarize !== undefined
+      ? { name: head.name, promptVersion: prompts.versions?.summarize ?? null }
+      : null;
   return {
+    summarizeQueue,
     assign: chain(settings.assignProviders, prompts?.assign !== undefined),
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
     review:
