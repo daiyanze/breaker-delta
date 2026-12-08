@@ -98,6 +98,12 @@ describe("the desk tabs' reads (#140)", () => {
     expect(await desk.findTopics("100%_")).toEqual([]);
   });
 
+  test("a search ignores ASCII case and takes a query longer than D1's 50-byte LIKE limit", async () => {
+    const { desk } = setup();
+    expect((await desk.findTopics("OFFLINE V2")).map((x) => x.id)).toEqual(["t1"]);
+    expect(await desk.findTopics("x".repeat(80))).toEqual([]);
+  });
+
   test("summaries are each topic's latest published version, marked when retracted", async () => {
     const { desk, run } = setup();
     expect(await desk.summaries()).toMatchObject([

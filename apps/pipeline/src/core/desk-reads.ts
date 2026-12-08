@@ -84,16 +84,19 @@ export async function findDeskTopics(database: Database, query: string): Promise
     }
     ids = [id];
   } else {
-    const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    // `instr` on `lower`, not `LIKE`: D1 refuses a pattern over 50 bytes.
+    // Both sides fold ASCII letters only, as `LIKE` did, so what matches is
+    // unchanged.
+    const needle = q.replace(/[A-Z]/g, (c) => c.toLowerCase());
     const rows = await database.all<{ id: string }>(
       `SELECT t.id AS id FROM topics t
        WHERE t.merged_into IS NULL AND (
-         t.name LIKE ?1 ESCAPE '\\' OR t.slug LIKE ?1 ESCAPE '\\' OR EXISTS (
+         instr(lower(t.name), ?1) > 0 OR instr(lower(t.slug), ?1) > 0 OR EXISTS (
            SELECT 1 FROM summaries s JOIN summary_texts x ON x.summary_id = s.id
-           WHERE s.topic_id = t.id AND s.status = 'published' AND x.title LIKE ?1 ESCAPE '\\'))
+           WHERE s.topic_id = t.id AND s.status = 'published' AND instr(lower(x.title), ?1) > 0))
        ORDER BY COALESCE(t.formed_at, t.created_at) DESC, t.id
        LIMIT ?2`,
-      like,
+      needle,
       DESK_TOPICS_FOUND,
     );
     ids = rows.map((r) => r.id);

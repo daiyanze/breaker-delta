@@ -6,6 +6,7 @@ import { type AssignInput, fakeDriver, type ModelDriver } from "@bd/judge";
 import {
   type AssignOutput,
   assignStep,
+  freeSlug,
   MAX_SLUG,
   nameCitesNoAddress,
   type PoolTopic,
@@ -283,6 +284,33 @@ describe("slugBase", () => {
     const s = slugBase(`${"ab ".repeat(50)}`);
     expect(s.length).toBeLessThanOrEqual(MAX_SLUG);
     expect(s).not.toEndWith("-");
+  });
+});
+
+describe("freeSlug", () => {
+  const taken = (sqlite: ReturnType<typeof migratedDatabase>["sqlite"], slugs: string[]) => {
+    for (const [i, slug] of slugs.entries()) {
+      sqlite
+        .query(
+          "INSERT INTO topics (id, slug, name, state, created_at) VALUES (?, ?, 'n', 'echo', ?)",
+        )
+        .run(`t${i}`, slug, NOW);
+    }
+  };
+
+  test("counts the base and base-N, not a slug that only starts with the base", async () => {
+    const { db, sqlite } = migratedDatabase();
+    taken(sqlite, ["rust", "rust-2", "rust.x", "rusty", "rust-compiler"]);
+    expect(await freeSlug(drizzleOver(db), "Rust", "t9", new Set())).toBe("rust-3");
+  });
+
+  test("a base longer than D1's 50-byte LIKE limit still finds its taken slugs (2026-12-08)", async () => {
+    const { db, sqlite } = migratedDatabase();
+    const name = "December Android drop features tap to share and more for everyone";
+    const base = slugBase(name);
+    expect(base.length).toBeGreaterThan(50);
+    taken(sqlite, [base, `${base}-2`]);
+    expect(await freeSlug(drizzleOver(db), name, "t9", new Set())).toBe(`${base}-3`);
   });
 });
 

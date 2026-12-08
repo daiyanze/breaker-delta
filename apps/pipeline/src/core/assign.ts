@@ -281,11 +281,15 @@ export async function freeSlug(
   taken: Set<string>,
 ): Promise<string> {
   const base = slugBase(name) || id;
-  // The base holds only [a-z0-9-], so it has no LIKE wildcards.
+  // The base itself, or the base and "-" then anything: every such slug
+  // sorts at or after `base-` and before `base.` ("." follows "-"). Not
+  // `LIKE`: D1 refuses a pattern over 50 bytes, and a base can be 60.
   const rows = await db
     .select({ slug: topics.slug })
     .from(topics)
-    .where(sql`${topics.slug} = ${base} OR ${topics.slug} LIKE ${`${base}-%`}`);
+    .where(
+      sql`${topics.slug} = ${base} OR (${topics.slug} >= ${`${base}-`} AND ${topics.slug} < ${`${base}.`})`,
+    );
   for (const r of rows) taken.add(r.slug);
   let slug = base;
   for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`;
