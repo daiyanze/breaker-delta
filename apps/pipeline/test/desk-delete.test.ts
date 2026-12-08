@@ -220,6 +220,25 @@ describe("deleting", () => {
     expect(t.ids("topic_aliases", "topic_id")).toEqual(["kept"]);
   });
 
+  test("removes a deleted wave's summarize jobs (ADR 0025), and no other topic's", async () => {
+    const t = setup();
+    t.topic("gone", 40, true);
+    t.topic("kept", 40, true);
+    for (const [id, topic, status] of [
+      ["j1", "gone", "pending"],
+      ["j2", "gone", "failed"],
+      ["j3", "kept", "pending"],
+    ] as const) {
+      t.sqlite.run(
+        `INSERT INTO model_jobs (id, task, topic_id, reason, created_slot, status, created_at)
+         VALUES (?1, 'summarize', ?2, 'formed', 's1', ?3, 0)`,
+        [id, topic, status],
+      );
+    }
+    await t.desk.deleteTopics(editor, { topicIds: ["gone"] });
+    expect(t.ids("model_jobs")).toEqual(["j3"]);
+  });
+
   test("is audited with the topic ids and echo count, and purges the site's pages", async () => {
     const purges: PurgeRequest[] = [];
     const t = setup({

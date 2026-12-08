@@ -126,7 +126,8 @@ readers still need (`docs/settings.md`).
 The desk deletes topics an editor picks the same way (#460,
 `apps/pipeline/src/core/desk-delete.ts`): a deletable topic, a wave that
 formed with no summary included, goes with its echoes, `echo_metrics`,
-`wave_points`, `topic_aliases` and its `wave_rising` / `went_flat` events.
+`wave_points`, `topic_aliases`, its `wave_rising` / `went_flat` events and
+its `model_jobs` rows (none of them `used`: a used job means a summary).
 
 ## echo_metrics
 

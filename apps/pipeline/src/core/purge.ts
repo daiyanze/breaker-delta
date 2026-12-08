@@ -20,8 +20,8 @@
  * it has a `wave_formed` event; any one makes it a wave.
  *
  * **Removal.** The topic's echoes and their `echo_metrics`, its
- * `wave_points`, `topic_aliases` and `wave_rising` / `went_flat` events,
- * then the topic. The schema has no
+ * `wave_points`, `topic_aliases`, `wave_rising` / `went_flat` events and
+ * `model_jobs` (the summarize queue, ADR 0025), then the topic. The schema has no
  * foreign keys (`docs/schema.md`), so nothing cascades; these are all the
  * rows keyed by the topic or its echoes once the topic is deletable.
  */
@@ -82,6 +82,9 @@ export function purgeTopicStatements(db: Db, ids: readonly string[], guard: SQL 
       db.run(sql`DELETE FROM topic_aliases WHERE topic_id IN ${gone}`),
       db.run(sql`DELETE FROM events WHERE topic_id IN ${gone}
         AND type IN ('wave_rising', 'went_flat')`),
+      // Its summarize jobs (ADR 0025): none is `used`, since a used job
+      // means a summary; the rest would only point at a topic that is gone.
+      db.run(sql`DELETE FROM model_jobs WHERE topic_id IN ${gone}`),
       db.run(sql`DELETE FROM echoes WHERE topic_id IN ${gone}`),
     );
   }
