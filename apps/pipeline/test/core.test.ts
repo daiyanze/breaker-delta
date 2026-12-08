@@ -31,11 +31,19 @@ describe("pipeline config", () => {
       const { prompts: _, ...rest } = pipelineConfig(vars);
       return rest;
     };
-    const none = { probeToken: null, reportToken: null, model: null, providerKeyHosts: {} };
+    const none = {
+      probeToken: null,
+      reportToken: null,
+      jobsToken: null,
+      model: null,
+      providerKeyHosts: {},
+    };
     expect(without({})).toEqual(none);
     expect(without({ PROBE_TOKEN: "t" })).toEqual({ ...none, probeToken: "t" });
     expect(without({ REPORT_TOKEN: "r" })).toEqual({ ...none, reportToken: "r" });
     expect(without({ REPORT_TOKEN: "" })).toEqual(none);
+    expect(without({ BD_JOBS_TOKEN: "j" })).toEqual({ ...none, jobsToken: "j" });
+    expect(without({ BD_JOBS_TOKEN: "" })).toEqual(none);
     expect(without({ MODEL_DRIVER: "" })).toEqual(none);
     expect(without({ MODEL_DRIVER: "fake" })).toEqual({ ...none, model: "fake" });
     expect(without({ BD_PROVIDER_KEYS: "LLM_KEY=llm.example.org" })).toEqual({

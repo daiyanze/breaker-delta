@@ -186,6 +186,7 @@ does not exist without it, for requests with
 | --- | --- |
 | `PROBE_TOKEN` | `/__tick` (start a run now) and `/__probe` (can each source be reached) |
 | `REPORT_TOKEN` | `/__report` (run counts, model usage of the last days and open alerts, #84) |
+| `BD_JOBS_TOKEN` | `/__jobs` (the summarize job queue, ADR 0025): the owner's machine asks for jobs and posts answers. It reads fetched text: keep it out of the repository folder and any coding agent's environment. Also set on the machine running `bun run jobs`, with a Cloudflare Access service token allowed on `bd-pipeline` |
 | `ALERT_EMAIL` | the owner's address for alert mail (#84); needs mail on ("Email" below) |
 | `SUBSCRIBE_SECRET` | signs the confirm, preferences and unsubscribe links (#81); unset, the mailing list is closed and nothing is mailed ("Email" below) |
 

@@ -18,6 +18,7 @@ import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import { probeAll } from "../sources/probe.ts";
 import { PROBE_TARGETS } from "../sources/probe-targets.ts";
 import { type Alert, alerts } from "./alerts.ts";
+import { jobsApi } from "./jobs-api.ts";
 import { notifyOwner } from "./mail/alert-mail.ts";
 import type { MailDeps } from "./mail/step.ts";
 import {
@@ -94,6 +95,13 @@ export interface PipelineConfig {
    * `probeToken`, which can start a run. Null: the route does not exist.
    */
   reportToken: string | null;
+  /**
+   * Guards the jobs API, `/__jobs` (ADR 0025, #457): the owner's machine
+   * asks for summarize jobs and posts answers. It reads fetched text, so it
+   * is its own secret (`BD_JOBS_TOKEN`). Null or absent: the routes do not
+   * exist.
+   */
+  jobsToken?: string | null;
   /** The model driver (`MODEL_DRIVER`, `model.ts`). Null: the chains from settings. */
   model: ModelDriverName | null;
   /**
@@ -123,6 +131,7 @@ export interface PipelineConfig {
 export function pipelineConfig(vars: {
   PROBE_TOKEN?: string | undefined;
   REPORT_TOKEN?: string | undefined;
+  BD_JOBS_TOKEN?: string | undefined;
   MODEL_DRIVER?: string | undefined;
   BD_PROVIDER_KEYS?: string | undefined;
   BD_SETUP?: string | undefined;
@@ -131,6 +140,7 @@ export function pipelineConfig(vars: {
     ...(vars.BD_SETUP === "wait" ? { awaitSetup: true } : {}),
     probeToken: vars.PROBE_TOKEN ? vars.PROBE_TOKEN : null,
     reportToken: vars.REPORT_TOKEN ? vars.REPORT_TOKEN : null,
+    jobsToken: vars.BD_JOBS_TOKEN ? vars.BD_JOBS_TOKEN : null,
     model: parseModelDriver(vars.MODEL_DRIVER),
     prompts: driverPrompts(PROMPTS),
     providerKeyHosts: parseProviderKeyHosts(vars.BD_PROVIDER_KEYS),
@@ -218,13 +228,17 @@ export function createPipeline(
       return { slot, started: false, reason: "waiting for first-run setup" };
     }
     // A gap with no run shows only before the run that ends it (#84).
-    const before = await alerts(db, now(), settings);
+    const queueAlerts = {
+      blobs: ports.blobs,
+      promptVersion: config.prompts?.versions?.summarize ?? null,
+    };
+    const before = await alerts(db, now(), settings, queueAlerts);
     const outcome = await runSlot(db, now, slot, stepsFor(settings, setup.titlesOnly), {
       maxAttempts: settings.stepMaxAttempts,
       leaseMs: settings.runLeaseMinutes * 60_000,
       ...(ports.db.rowsWritten ? { rowsWritten: () => ports.db.rowsWritten?.() ?? 0 } : {}),
     });
-    await mailOwner([...before, ...(await alerts(db, now(), settings))]);
+    await mailOwner([...before, ...(await alerts(db, now(), settings, queueAlerts))]);
     switch (outcome.status) {
       case "finished":
         return { slot, started: false, reason: "slot already ran" };
@@ -253,7 +267,23 @@ export function createPipeline(
       if (request.method !== "GET" || !(await bearerMatches(request, config.reportToken))) {
         return notFound();
       }
-      return Response.json(await runReport(db, ports.clock.now(), await peekSettings(db)));
+      return Response.json(
+        await runReport(db, ports.clock.now(), await peekSettings(db), {
+          blobs: ports.blobs,
+          promptVersion: config.prompts?.versions?.summarize ?? null,
+        }),
+      );
+    }
+    if (pathname === "/__jobs" || pathname.startsWith("/__jobs/")) {
+      // Not configured, no token or a wrong one: the routes do not exist.
+      if (!(await bearerMatches(request, config.jobsToken ?? null))) return notFound();
+      return jobsApi(request, {
+        db,
+        blobs: ports.blobs,
+        now: () => ports.clock.now(),
+        settings: await peekSettings(db),
+        promptVersion: config.prompts?.versions?.summarize ?? null,
+      });
     }
     if (pathname === "/__probe" || pathname === "/__tick") {
       // Compared in constant time, as /__report is (security review, #97).

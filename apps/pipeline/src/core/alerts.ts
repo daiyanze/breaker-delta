@@ -18,6 +18,14 @@
  *   (the desk's ruling is a new row, ADR 0013). One entry per
  *   verdict, naming it and its prediction.
  *
+ * - `queue-silent` (ADR 0025, #457): the job queue is first in the summarize
+ *   chain, but the runner has made no valid poll (one with the current
+ *   prompt version) for more than `queueFallbackMinutes`. One entry, naming
+ *   the last valid poll, if any.
+ * - `queue-misses`: of the jobs made in the last day that have ended, at
+ *   least `QUEUE_MISS_MIN` and more than half ended failed, rejected or
+ *   expired. One entry per UTC day.
+ *
  * Nothing is stored: an alert exists while its condition holds, so reading
  * the report twice gives the same list, and nothing has to be cleared by
  * hand. Each alert is mailed to the owner once (`mail/alert-mail.ts`).
@@ -25,23 +33,43 @@
  * Only slots, step names, ids and times are read, never `run_steps.error`,
  * `verdicts.reason` or other text (invariant 6).
  */
-import type { Settings } from "@bd/contracts";
-import { type Db, runs, verdicts } from "@bd/db";
+import { QUEUE_URL, type Settings } from "@bd/contracts";
+import { type Db, modelJobs, runs, verdicts } from "@bd/db";
+import type { Blobs } from "@bd/ports";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
+import { LAST_POLL_KEY } from "./queue.ts";
 
 const DAY_MS = 86_400_000;
 
 export type Alert =
   | { kind: "no-run"; lastSlot: string; lastStartedAt: number; since: number }
   | { kind: "run-failed"; slot: string; step: string | null; since: number }
-  | { kind: "verdict-waiting"; verdictId: string; predictionId: string; since: number };
+  | { kind: "verdict-waiting"; verdictId: string; predictionId: string; since: number }
+  | { kind: "queue-silent"; lastPollAt: number | null; since: number }
+  | { kind: "queue-misses"; day: string; missed: number; ended: number; since: number };
+
+/** The fewest ended jobs in a day before `queue-misses` can be raised. */
+export const QUEUE_MISS_MIN = 4;
 
 type AlertSettings = Pick<
   Settings,
   "runIntervalMinutes" | "alertMissedRuns" | "alertVerdictWaitDays"
->;
+> &
+  Partial<Pick<Settings, "summarizeProviders" | "queueFallbackMinutes">>;
 
-export async function alerts(db: Db, nowMs: number, settings: AlertSettings): Promise<Alert[]> {
+/** What the queue alerts read besides the database; absent: no queue alerts. */
+export interface QueueAlertInput {
+  blobs: Blobs;
+  /** The summarize prompt's version: a poll with another counts as none. */
+  promptVersion: string | null;
+}
+
+export async function alerts(
+  db: Db,
+  nowMs: number,
+  settings: AlertSettings,
+  queue?: QueueAlertInput | null,
+): Promise<Alert[]> {
   const out: Alert[] = [];
 
   const last = await db
@@ -120,5 +148,59 @@ export async function alerts(db: Db, nowMs: number, settings: AlertSettings): Pr
     });
   }
 
+  if (queue && settings.summarizeProviders?.[0]?.baseUrl === QUEUE_URL) {
+    out.push(...(await queueAlerts(db, nowMs, settings.queueFallbackMinutes ?? 30, queue)));
+  }
+
+  return out;
+}
+
+async function queueAlerts(
+  db: Db,
+  nowMs: number,
+  fallbackMinutes: number,
+  queue: QueueAlertInput,
+): Promise<Alert[]> {
+  const out: Alert[] = [];
+  let poll: { at?: unknown; promptVersion?: unknown } | null = null;
+  try {
+    const bytes = await queue.blobs.get(LAST_POLL_KEY);
+    poll = bytes ? JSON.parse(new TextDecoder().decode(bytes)) : null;
+  } catch {
+    poll = null;
+  }
+  const valid =
+    poll !== null &&
+    typeof poll.at === "number" &&
+    (poll.promptVersion ?? null) === queue.promptVersion
+      ? poll.at
+      : null;
+  const fallbackMs = fallbackMinutes * 60_000;
+  if (valid === null || nowMs - valid > fallbackMs) {
+    out.push({
+      kind: "queue-silent",
+      lastPollAt: valid,
+      since: valid === null ? nowMs : valid + fallbackMs,
+    });
+  }
+  const ended = await db
+    .select({
+      ended: sql<number>`COUNT(*)`,
+      missed: sql<number>`SUM(CASE WHEN ${modelJobs.status} IN ('failed', 'rejected', 'expired') THEN 1 ELSE 0 END)`,
+    })
+    .from(modelJobs)
+    .where(
+      and(
+        gt(modelJobs.createdAt, nowMs - DAY_MS),
+        sql`${modelJobs.status} IN ('used', 'failed', 'rejected', 'expired')`,
+      ),
+    )
+    .get();
+  const total = Number(ended?.ended ?? 0);
+  const missed = Number(ended?.missed ?? 0);
+  if (total >= QUEUE_MISS_MIN && missed * 2 > total) {
+    const day = new Date(nowMs).toISOString().slice(0, 10).replaceAll("-", "");
+    out.push({ kind: "queue-misses", day, missed, ended: total, since: nowMs });
+  }
   return out;
 }

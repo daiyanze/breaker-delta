@@ -15,6 +15,7 @@
  *                     fixtures: each group's recorded fixture, no network
  *   PROBE_TOKEN       as on Cloudflare
  *   REPORT_TOKEN      as on Cloudflare: guards /__report (#53); unset = no report
+ *   BD_JOBS_TOKEN     as on Cloudflare: guards /__jobs (ADR 0025); unset = no job queue API
  *   BD_SETUP          wait (default): a new install runs nothing until the desk's
  *                     first-run setup starts the first scan (#153); skip: run at once, setup counted finished
  *   MODEL_DRIVER      as on Cloudflare: unset = the provider chains from settings, fake = the fake driver
@@ -169,6 +170,7 @@ const pipeline = startPipeline({
   vars: {
     PROBE_TOKEN: env.PROBE_TOKEN,
     REPORT_TOKEN: env.REPORT_TOKEN,
+    BD_JOBS_TOKEN: env.BD_JOBS_TOKEN,
     MODEL_DRIVER: env.MODEL_DRIVER,
     BD_PROVIDER_KEYS: env.BD_PROVIDER_KEYS,
     // A new install waits for the desk's first-run setup (#153); `skip` runs at once.

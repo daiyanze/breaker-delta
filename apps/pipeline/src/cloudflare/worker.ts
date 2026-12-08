@@ -102,6 +102,8 @@ export interface Env {
   BD_PROVIDER_KEYS?: string;
   /** Guards /__report, the read-only run report (#53). Unset = it does not exist. */
   REPORT_TOKEN?: string;
+  /** Guards /__jobs, the summarize job queue (ADR 0025). Unset = it does not exist. */
+  BD_JOBS_TOKEN?: string;
   /** The model driver (`src/core/model.ts`). Unset = the provider chains from settings. */
   MODEL_DRIVER?: string;
   /**

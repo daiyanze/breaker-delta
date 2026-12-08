@@ -22,6 +22,7 @@ Where each secret lives and who can read it:
 | `ANTHROPIC_API_KEY` (`CLAUDE_CODE_OAUTH_TOKEN` as a commented-out alternative) | meant as a repository secret; **not set** (finding 12) | `claude-implement.yml`, `claude-review.yml` |
 | `REPORT_TOKEN` | meant as a repository secret (**not set**, finding 12); Worker secret of `bd-pipeline` | `self-check.yml`; `/__report` |
 | `PROBE_TOKEN` | Worker secret of `bd-pipeline` | `/__probe`, `/__tick` |
+| `BD_JOBS_TOKEN` | Worker secret of `bd-pipeline`, and the environment of `bun run jobs` on the owner's machine, never the repository folder or a coding agent's environment (ADR 0025) | `/__jobs` |
 | `DESK_PASSWORD`, `DESK_PROXY_SECRET` | Worker secrets of `bd-web`, or the local environment | the desk gate |
 | `GITHUB_TOKEN` | issued per job | every workflow, scoped by its `permissions` |
 
