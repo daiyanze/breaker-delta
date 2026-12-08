@@ -159,10 +159,8 @@ describe("rebuild", () => {
       ["a", "echo"],
       ["b", "echo"],
     ]);
-    expect(by(slot(T0 + HOUR))).toEqual([
-      ["a", "up"],
-      ["b", "echo"],
-    ]);
+    // `b` is still an echo with the same counts: no point (#449).
+    expect(by(slot(T0 + HOUR))).toEqual([["a", "up"]]);
     expect(by(slot(T0 + 2 * HOUR))).toEqual([
       ["a", "up"],
       ["b", "up"],
@@ -179,8 +177,36 @@ describe("rebuild", () => {
     const result = await rebuild(h.orm, h.scratch());
     expect(result.differences).toEqual([]);
     expect(result.slots).toEqual(h.slots);
-    expect(result.points).toBe(10);
+    expect(result.points).toBe(9);
     expect(result.topics).toBe(2);
+  });
+
+  test("an echo point that repeats the one before, as stored before #449, is no difference", async () => {
+    const h = await history();
+    // What compute wrote for `b` at run 2 before #449: the same counts again.
+    h.sqlite.run(
+      `INSERT INTO wave_points (slot, topic_id, state, height, rank, source_count, echo_count)
+       SELECT ?, topic_id, state, height / 2, rank, source_count, echo_count
+       FROM wave_points WHERE slot = ? AND topic_id = 'b'`,
+      [slot(T0 + HOUR), slot(T0)],
+    );
+    const { differences } = await rebuild(h.orm, h.scratch());
+    expect(differences).toEqual([]);
+    // One whose counts changed is still compared.
+    h.sqlite.run(
+      "UPDATE wave_points SET echo_count = echo_count + 1 WHERE slot = ? AND topic_id = 'b'",
+      [slot(T0 + HOUR)],
+    );
+    expect((await rebuild(h.orm, h.scratch())).differences).toEqual([
+      {
+        table: "point",
+        slot: slot(T0 + HOUR),
+        topicId: "b",
+        field: "row",
+        stored: "present",
+        rebuilt: null,
+      },
+    ]);
   });
 
   test("never writes the stored database", async () => {
@@ -322,7 +348,7 @@ describe("the command", () => {
     const { dir, file, lines, io } = await onFile();
     const before = state(file);
     expect(await main(["--data-dir", dir], io)).toBe(0);
-    expect(lines).toEqual(["rebuild matches: 6 slots, 10 points, 2 topics"]);
+    expect(lines).toEqual(["rebuild matches: 6 slots, 9 points, 2 topics"]);
     expect(state(file)).toEqual(before);
     expect((await rebuildFile(join(dir, "content.db"))).differences).toEqual([]);
   });
@@ -332,7 +358,7 @@ describe("the command", () => {
     file.run("UPDATE topics SET went_flat_at = 1 WHERE id = 'b'");
     expect(await main(["--data-dir", dir], io)).toBe(1);
     expect(lines).toEqual([
-      "rebuild differs: 1 differences (6 slots, 10 points, 2 topics)",
+      "rebuild differs: 1 differences (6 slots, 9 points, 2 topics)",
       formatDifference({
         table: "topic",
         topicId: "b",
@@ -351,7 +377,7 @@ describe("the command", () => {
     expect(file.query("PRAGMA journal_mode = WAL").get()).toEqual({ journal_mode: "wal" });
     const before = state(file);
     expect(await main(["--data-dir", dir], io)).toBe(0);
-    expect(lines).toEqual(["rebuild matches: 6 slots, 10 points, 2 topics"]);
+    expect(lines).toEqual(["rebuild matches: 6 slots, 9 points, 2 topics"]);
     expect(state(file)).toEqual(before);
     file.close();
   });

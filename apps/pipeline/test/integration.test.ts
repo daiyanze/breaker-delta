@@ -266,7 +266,9 @@ describe("two consecutive runs on fixtures (acceptance: the second processes onl
         "SELECT echo_id FROM echo_metrics WHERE slot = ?",
         SLOT_2,
       );
-      expect(metrics2).toHaveLength(ingest2.newEchoes + ingest2.knownEchoes);
+      // The fixtures list the same heat again an hour later, so only the new
+      // echoes get a heat record (#449).
+      expect(sorted(metrics2.map((m) => m.echo_id))).toEqual(sorted(fresh.map((e) => e.id)));
       // No echo of a group run 2 did not fetch got a heat record.
       const notFetched = new Set(daily);
       const groupOf = new Map(echoes2.map((e) => [e.id, e.group_id]));

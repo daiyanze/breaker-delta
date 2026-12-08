@@ -1,7 +1,7 @@
 /**
  * The compute step (M1-13, #29): each live topic's state, wave height and
- * rank for this run, written as one `wave_points` row per topic, and the
- * topic's state and dates updated to match. Every number comes from
+ * rank for this run, written as `wave_points` rows, and the topic's state
+ * and dates updated to match. Every number comes from
  * `@bd/core` (invariant 1); this step only reads the inputs and writes the
  * results.
  *
@@ -22,8 +22,18 @@
  *    `heatNormalisation: "group"`, a group's reference heat is
  *    `groupHeatReferences` over every echo first seen in the same window as
  *    step 2, whatever its topic.
- * 5. **Write.** One batch: every point (written again with the same values on
- *    a retry), and the topics whose state or dates changed.
+ * 5. **Write.** One batch: the points (written again with the same values on
+ *    a retry), and the topics whose state or dates changed. A point that is
+ *    up or flat is always written. A point that is still an echo is written
+ *    only when it is the topic's first, its source or echo count differs
+ *    from the topic's latest earlier point, or the topic already has a point
+ *    in this slot (#449). Nothing reads an echo point's height or
+ *    needs one per slot: pages and the changes step read up and flat points
+ *    only, an echo point counts there as "not up", and the desk reads a
+ *    topic's latest counts, which are the same. D1 bills every row written,
+ *    and echo topics are most of the live ones. The last clause keeps a
+ *    retry, or a desk correction's recount of the slot, from leaving a stale
+ *    point behind.
  *
  * Setting `formed_at` here is not the wave forming of invariant 5: that is
  * the commit step's batch of first summary, `wave_formed` event and
@@ -52,7 +62,10 @@ import { readSettings } from "./settings.ts";
 
 /** What the step returns; the runner stores it in `run_steps.output`. */
 export interface ComputeOutput {
-  /** Topics given a point in this slot. */
+  /**
+   * Topics computed in this slot. Each is given a point, except an echo topic
+   * whose counts did not change (#449).
+   */
   topics: number;
   /** Of those, the ones up after this run. */
   up: number;
@@ -103,6 +116,28 @@ async function liveTopics(db: Db, slot: string, since: number): Promise<TopicRow
           AND w.topic_id = ${topics.id}))`,
     )
     .orderBy(asc(topics.id));
+}
+
+/**
+ * Each topic's latest point at or before `slot`: whether it is in `slot`
+ * itself, and its state and counts.
+ */
+async function latestPoints(db: Db, slot: string, ids: readonly string[]) {
+  const found = new Map<
+    string,
+    { here: boolean; state: string; sourceCount: number; echoCount: number }
+  >();
+  for (const part of chunks(ids)) {
+    const rows = await db.values<[string, string, string, number, number]>(sql`
+      SELECT p.topic_id, p.slot, p.state, p.source_count, p.echo_count FROM wave_points p
+      WHERE p.topic_id IN (SELECT value FROM json_each(${JSON.stringify(part)}))
+        AND p.slot = (SELECT MAX(x.slot) FROM wave_points x
+          WHERE x.topic_id = p.topic_id AND x.slot <= ${slot})`);
+    for (const [id, at, state, sourceCount, echoCount] of rows) {
+      found.set(id, { here: at === slot, state, sourceCount, echoCount });
+    }
+  }
+  return found;
 }
 
 async function echoesOf(db: Db, slot: string, ids: readonly string[]) {
@@ -192,7 +227,7 @@ export function computeStep(opts: { settings?: Settings } = {}): Step {
           .map((r) => ({ id: r.topic.id, height: r.height })),
       );
 
-      const points = results.map((r) => ({
+      const computed = results.map((r) => ({
         topicId: r.topic.id,
         state: r.next.state,
         height: r.height,
@@ -200,6 +235,22 @@ export function computeStep(opts: { settings?: Settings } = {}): Step {
         sourceCount: r.sourceCount,
         echoCount: r.echoCount,
       }));
+      const latest = await latestPoints(
+        ctx.db,
+        ctx.slot,
+        computed.filter((p) => p.state === "echo").map((p) => p.topicId),
+      );
+      const points = computed.filter((p) => {
+        if (p.state !== "echo") return true;
+        const last = latest.get(p.topicId);
+        return (
+          last === undefined ||
+          last.here ||
+          last.state !== "echo" ||
+          last.sourceCount !== p.sourceCount ||
+          last.echoCount !== p.echoCount
+        );
+      });
       const changed = results.filter(
         (r) =>
           r.next.state !== r.topic.state ||
@@ -230,7 +281,7 @@ export function computeStep(opts: { settings?: Settings } = {}): Step {
       if (first) await ctx.db.batch([first, ...rest]);
 
       return {
-        topics: points.length,
+        topics: computed.length,
         up: ranks.size,
         formed: results.filter((r) => r.next.formedAt === nowMs).map((r) => r.topic.id),
         wentFlat: results

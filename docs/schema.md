@@ -37,6 +37,11 @@ The select step (#33) reads the `waiting` list from the latest earlier
 slot whose `select` row in `run_steps` finished; a failed row is skipped.
 Those waves go first in its order.
 
+`run_steps.rows_written` (#449) is the rows a step's attempts wrote, as D1
+bills them: every index entry a statement writes counts as a row. It is
+null on local SQLite, which cannot tell, and for steps recorded before it
+existed. The run report (`/__report`) sums it per day and per step.
+
 `scan_results` gets one row per fetch group the scan step tried in a slot
 (#26): `ok` is false when the group is missing. A group that was not due,
 was switched off at the desk (`source_groups.enabled`, #76), or has no
@@ -110,7 +115,12 @@ removed with it.
 ## echo_metrics
 
 The heat a source reported for an echo at one run; key `(echo_id, slot)`.
-Ingest adds a row for a known echo instead of a new echo (#27); there is one row per echo per run.
+Ingest adds a row for a known echo instead of a new echo (#27). Since #449 a
+known echo gets a row only when its heat differs from its latest row from an
+earlier slot, or that row was seen a day or more before: readers take the
+latest row at or before a slot, so a run with no row has the heat of the one
+before. Retention reads the latest `seen_at` as the last sighting, so it can
+be up to a day behind.
 
 ## topics
 
@@ -177,12 +187,19 @@ failure within 15 minutes since the last success or pause writes a
 
 A topic's `state`, `height`, `rank` (null when not up), source count and
 echo count at one run, computed by `@bd/core` at the slot's start; key
-`(slot, topic_id)`. The compute step (#29) writes one for each topic not
+`(slot, topic_id)`. The compute step (#29) computes each topic not
 merged away that is up, has an echo first seen in the last
 `calmAfterDays`, or already has a point in that slot; a flat wave's last
-point is the one that turned it flat. The
-history chart, the newsstand's editions and the 24-hour change read it
-(ADR 0015).
+point is the one that turned it flat. Every up or flat result is written.
+An echo result is written only when it is the topic's first point, its
+source or echo count differs from the topic's latest earlier point, or the
+topic already has a point in that slot (#449): so a topic's latest point
+always has its current counts, and an up topic has a point at every run it
+was up. The history chart, the newsstand's editions and the 24-hour change
+read up and flat points (ADR 0015).
+
+`scripts/d1-writes.ts` runs the pipeline over the fixture sources on a D1
+database in the Workers runtime and prints the rows written per step.
 
 ## summaries
 
