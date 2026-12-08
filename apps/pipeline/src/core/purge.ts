@@ -28,19 +28,19 @@ export const PURGE_CHUNK = 500;
 
 /**
  * True when the topic whose id is `id` (an SQL expression) may be deleted.
- * One set of every topic something names, read once per statement rather
- * than once per topic: `events.topic_id`, `topic_edits.other_topic_id` and
- * `topics.merged_into` have no index (#462 review).
+ * Each list is read once per statement rather than once per topic:
+ * `events.topic_id`, `topic_edits.other_topic_id` and `topics.merged_into`
+ * have no index (#462 review). Separate `NOT IN`s, not one `UNION`: D1
+ * refuses a compound SELECT of more than 5 terms (`docs/lessons.md`).
  */
 export function deletable(id: SQL): SQL {
-  return sql`(${id} NOT IN (
-    SELECT topic_id FROM summaries
-    UNION SELECT topic_id FROM events
-    UNION SELECT topic_id FROM predictions
-    UNION SELECT topic_id FROM topic_edits
-    UNION SELECT other_topic_id FROM topic_edits WHERE other_topic_id IS NOT NULL
-    UNION SELECT merged_into FROM topics WHERE merged_into IS NOT NULL
-    UNION SELECT c.topic_id FROM summary_evidence se JOIN echoes c ON c.id = se.echo_id
+  return sql`(${id} NOT IN (SELECT topic_id FROM summaries)
+    AND ${id} NOT IN (SELECT topic_id FROM events)
+    AND ${id} NOT IN (SELECT topic_id FROM predictions)
+    AND ${id} NOT IN (SELECT topic_id FROM topic_edits
+      UNION SELECT other_topic_id FROM topic_edits WHERE other_topic_id IS NOT NULL)
+    AND ${id} NOT IN (SELECT merged_into FROM topics WHERE merged_into IS NOT NULL)
+    AND ${id} NOT IN (SELECT c.topic_id FROM summary_evidence se JOIN echoes c ON c.id = se.echo_id
       WHERE c.topic_id IS NOT NULL))`;
 }
 
