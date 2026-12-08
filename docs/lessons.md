@@ -4,6 +4,24 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L39 D1 refuses a LIKE pattern over 50 bytes; local SQLite does not
+
+- **Date:** 2026-12-08. **Status:** active.
+- **What happened:** The first production runs that called a model failed
+  in `assign` with "Failed query: select "slug" from "topics" where ... LIKE
+  ?": `freeSlug` matched `<base>-%`, and a topic name made a base of more
+  than 48 bytes (bases go up to `MAX_SLUG`, 60). D1 limits a LIKE or GLOB
+  pattern to 50 bytes; `bun:sqlite`, used by every test and local mode,
+  allows 50,000, so no test failed. `packages/queries/src/search.ts`
+  already avoided LIKE for this reason; the desk's topic search did not.
+- **Rule:** No `LIKE` or `GLOB` with a bound pattern that can exceed 50
+  bytes in code that runs on D1. Match a prefix with a range
+  (`>= p AND < next`) and a substring with `instr`.
+- **Scope:** SQL in `apps/*/src` and `packages/*/src` that can run on D1.
+- **Evidence:** run `20261208T1400` on `bd-content`; fixed in this PR,
+  tests in `apps/pipeline/test/assign.test.ts` ("freeSlug") and
+  `desk-reads.test.ts`.
+
 ## L38 A token permission named "Read" may not cover an export
 
 - **Date:** 2026-12-06. **Status:** active.
