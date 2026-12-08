@@ -12,11 +12,16 @@
  * - **How many.** At most `deskDeleteTopicsMax` per deletion (invariant 9):
  *   a choice by id over it is refused, a filter over it deletes that many
  *   and says how many still match.
- * - **When.** Not while a run holds its lease: the run could be assigning
- *   echoes to these topics. Every delete and the audit row hold that check
- *   in the same batch, so a run that starts in between leaves everything.
- * - **Audit.** One `topics_deleted` row in the batch: the choice, the topic
- *   ids and the echo count (ids and counts only, never titles).
+ * - **When.** Not while a run is in progress: one holding its lease, or
+ *   the current slot's run still `running` with its lease run out (it
+ *   resumes at the next tick, and its commit could publish a summary for a
+ *   topic deleted meanwhile; #463 review). A stalled run of an earlier slot
+ *   never resumes, so it does not block. Every delete and the audit row hold
+ *   that check in the same batch, so a run that starts in between leaves
+ *   everything.
+ * - **Audit.** One `topics_deleted` row, last in the batch, built from what
+ *   the deletes left: the choice, the ids actually deleted and their echo
+ *   count (ids and counts only, never titles).
  * - **Site.** Then the site's cached pages for those topics are purged; a
  *   deleted wave leaves the board, earlier editions and the changes page.
  *
@@ -55,9 +60,10 @@ const ACTIVITY = sql.raw(`max(t.created_at,
 
 const ECHOES = sql.raw("(SELECT count(*) FROM echoes e WHERE e.topic_id = t.id)");
 
-/** A run holds its lease now. */
-const running = (nowMs: number) =>
-  sql`EXISTS (SELECT 1 FROM runs WHERE status = 'running' AND lease_until > ${nowMs})`;
+/** A run is in progress: it holds its lease, or it is the current slot's and will resume. */
+const running = (nowMs: number, slot: string) =>
+  sql`EXISTS (SELECT 1 FROM runs WHERE status = 'running'
+    AND (lease_until > ${nowMs} OR slot = ${slot}))`;
 
 /** The choice checked: its ids, or its filter's condition; null when malformed. */
 function condition(choice: unknown, nowMs: number, max: number): SQL | null {
@@ -96,13 +102,19 @@ function condition(choice: unknown, nowMs: number, max: number): SQL | null {
 
 const NONE: DeskDeletableList = { topics: [], total: 0, echoes: 0 };
 
+/**
+ * `limit`: the most ids a choice by id may name; the desk's is
+ * `deskDeleteTopicsMax`. `findTopics` asks about the few topics it found
+ * with no limit, so a low setting does not hide that they may be deleted.
+ */
 export async function findDeletable(
   db: Db,
   nowMs: number,
   choice: DeskDeleteChoice,
+  limit?: number,
 ): Promise<DeskDeletableList> {
-  const settings = await peekSettings(db);
-  const where = condition(choice, nowMs, settings.deskDeleteTopicsMax);
+  const max = limit ?? (await peekSettings(db)).deskDeleteTopicsMax;
+  const where = condition(choice, nowMs, max);
   if (where === null) return NONE;
   const [totals] = await db.values<[number, number]>(
     sql`SELECT count(*), coalesce(sum(${ECHOES}), 0) FROM topics t WHERE ${where}`,
@@ -139,7 +151,9 @@ export async function deleteTopics(
   const max = settings.deskDeleteTopicsMax;
   const where = condition(choice, nowMs, max);
   if (where === null) return { kind: "invalid" };
-  const [busy] = await db.values<[number]>(sql`SELECT ${running(nowMs)}`);
+  const slot = slotId(nowMs, settings.runIntervalMinutes);
+  const busy_ = running(nowMs, slot);
+  const [busy] = await db.values<[number]>(sql`SELECT ${busy_}`);
   if (Number(busy?.[0]) === 1) return { kind: "running" };
 
   const [counted] = await db.values<[number]>(sql`SELECT count(*) FROM topics t WHERE ${where}`);
@@ -160,17 +174,25 @@ export async function deleteTopics(
   const echoesBefore = await echoesIn();
 
   const request = crypto.randomUUID();
-  const detail = JSON.stringify({
-    request,
-    choice: "filter" in choice ? { filter: choice.filter } : { topicIds: ids.length },
-    topicIds: ids,
-    echoes: echoesBefore,
-  });
-  const free = sql`NOT ${running(nowMs)}`;
+  const asked = JSON.stringify(
+    "filter" in choice ? { filter: choice.filter } : { topicIds: ids.length },
+  );
+  const free = sql`NOT ${busy_}`;
+  const inList = sql`(SELECT value FROM json_each(${list}))`;
+  const [first, ...rest] = purgeTopicStatements(db, ids, free);
+  if (first === undefined) return { kind: "none" };
   await db.batch([
+    first,
+    ...rest,
+    // Last, from what the deletes left: the ids gone and their echoes.
     db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)
-      SELECT ${editor.id}, ${editor.method}, 'topics_deleted', ${detail}, ${nowMs} WHERE ${free}`),
-    ...purgeTopicStatements(db, ids, free),
+      SELECT ${editor.id}, ${editor.method}, 'topics_deleted', json_object(
+        'request', ${request},
+        'choice', json(${asked}),
+        'topicIds', (SELECT json_group_array(value) FROM json_each(${list})
+          WHERE value NOT IN (SELECT id FROM topics)),
+        'echoes', ${echoesBefore} - (SELECT count(*) FROM echoes WHERE topic_id IN ${inList})
+      ), ${nowMs} WHERE ${free}`),
   ]);
   const [audited] = await db.values<[number]>(
     sql`SELECT count(*) FROM desk_audit WHERE action = 'topics_deleted'
@@ -182,14 +204,15 @@ export async function deleteTopics(
     sql`SELECT count(*) FROM topics WHERE id IN (SELECT value FROM json_each(${list}))`,
   );
   const topics = ids.length - Number(left?.[0] ?? 0);
+  if (topics === 0) return { kind: "none" };
   const echoes = echoesBefore - (await echoesIn());
   let purged = true;
   try {
-    await site.purge({ slot: slotId(nowMs, settings.runIntervalMinutes), topicIds: ids });
+    await site.purge({ slot, topicIds: ids });
   } catch {
     purged = false;
   }
-  return { kind: "ok", topics, echoes, more: Math.max(0, matched - topics), purged };
+  return { kind: "ok", topics, echoes, more: Math.max(0, matched - ids.length), purged };
 }
 
 export function createDeskDelete(db: Db, clock: Clock, site: SiteCache) {

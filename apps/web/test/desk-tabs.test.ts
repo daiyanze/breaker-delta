@@ -458,6 +458,7 @@ describe("deleting topics never summarized (#460)", () => {
     const { actions } = fakeActions();
     const up = await (await site(actions)("/admin?tab=topics&q=banks-offline")).text();
     expect(up).not.toContain("do=delete");
+    expect(up).toContain("Cannot be deleted: a summary, prediction or edit depends on it.");
     const later = await (await site(actions)("/admin?tab=topics&q=banks-later")).text();
     expect(later).toContain("do=delete");
     const step = await (
@@ -533,6 +534,21 @@ describe("deleting topics never summarized (#460)", () => {
     });
     const after = await (await go(sent.headers.get("location") ?? "")).text();
     expect(after).toContain("Deleted 500 topics and 1500 echoes. 200 more still match.");
+  });
+
+  test("a deletion the site's cache could not follow says so", async () => {
+    reset();
+    deleteAnswer.result = { kind: "ok", topics: 1, echoes: 3, more: 0, purged: false };
+    const { actions } = fakeActions();
+    const go = site(actions);
+    const sent = await go(
+      "/admin/tab/delete",
+      post({ pick: "checked", topic: ["t9"], step: "send" }),
+    );
+    expect(sent.headers.get("location")).toContain("&purged=0");
+    const after = await (await go(sent.headers.get("location") ?? "")).text();
+    expect(after).toContain("cached pages could not be cleared");
+    reset();
   });
 
   test("refusals: nothing picked, a run in progress, nothing deletable", async () => {

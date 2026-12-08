@@ -61,27 +61,28 @@ export function neverWave(id: SQL): SQL {
 /**
  * The statements that remove these topics and every row keyed by them or
  * their echoes, in chunks. Send them in one batch: a topic and its rows go
- * together. Each statement checks `deletable` again, so a topic that gained
- * a summary or an edit since it was picked is left whole; `guard`, when
- * given, must hold too (the desk's: no run holds its lease).
+ * together. The topic rows go first, each checked against `deletable` again
+ * (so a topic that gained a summary or an edit since it was picked is left
+ * whole) and against `guard` when given (the desk's: no run in progress);
+ * the other statements then remove the rows of the ids whose topic is gone.
+ * One check per chunk, not one per statement (#463 review).
  */
 export function purgeTopicStatements(db: Db, ids: readonly string[], guard: SQL = sql`1 = 1`) {
   const out = [];
   for (let i = 0; i < ids.length; i += PURGE_CHUNK) {
     const part = JSON.stringify(ids.slice(i, i + PURGE_CHUNK));
-    const picked = sql`(SELECT value FROM json_each(${part}) j
-      WHERE ${deletable(sql.raw("j.value"))} AND ${guard})`;
+    const gone = sql`(SELECT value FROM json_each(${part})
+      WHERE value NOT IN (SELECT id FROM topics))`;
     out.push(
+      db.run(sql`DELETE FROM topics WHERE id IN (SELECT value FROM json_each(${part}) j
+        WHERE ${deletable(sql.raw("j.value"))} AND ${guard})`),
       db.run(sql`DELETE FROM echo_metrics
-        WHERE echo_id IN (SELECT id FROM echoes WHERE topic_id IN ${picked})`),
-      db.run(sql`DELETE FROM wave_points WHERE topic_id IN ${picked}`),
-      db.run(sql`DELETE FROM topic_aliases WHERE topic_id IN ${picked}`),
-      db.run(sql`DELETE FROM events WHERE topic_id IN ${picked}
+        WHERE echo_id IN (SELECT id FROM echoes WHERE topic_id IN ${gone})`),
+      db.run(sql`DELETE FROM wave_points WHERE topic_id IN ${gone}`),
+      db.run(sql`DELETE FROM topic_aliases WHERE topic_id IN ${gone}`),
+      db.run(sql`DELETE FROM events WHERE topic_id IN ${gone}
         AND type IN ('wave_rising', 'went_flat')`),
-      // Echoes before the topic row: `deletable` reads them (cited echoes).
-      db.run(sql`DELETE FROM topics WHERE id IN ${picked}`),
-      db.run(sql`DELETE FROM echoes WHERE topic_id IN (SELECT value FROM json_each(${part}))
-        AND topic_id NOT IN (SELECT id FROM topics)`),
+      db.run(sql`DELETE FROM echoes WHERE topic_id IN ${gone}`),
     );
   }
   return out;

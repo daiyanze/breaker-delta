@@ -4,13 +4,26 @@ import { drizzleOver } from "@bd/db";
 import type { DeskEditor, PurgeRequest, SiteCache } from "@bd/ports";
 import { createDeskActions } from "../src/core/desk.ts";
 import { changeSettings } from "../src/core/settings.ts";
-import { migratedDatabase, NOW } from "./helpers.ts";
+import { d1Limited, migratedDatabase, NOW } from "./helpers.ts";
 
 const DAY = 86_400_000;
 const editor: DeskEditor = { id: "a@example.org", method: "access" };
 
 function setup(site?: SiteCache) {
-  const { sqlite, db } = migratedDatabase();
+  const { sqlite, db: plain } = migratedDatabase();
+  /** Runs once, just before the next batch: what changes between the checks and the deletion. */
+  let beforeBatch: (() => void) | null = null;
+  // Refuses what D1 refuses (lessons L39, L40).
+  const limited = d1Limited(plain);
+  const db = {
+    ...limited,
+    batch: (statements: Parameters<typeof limited.batch>[0]) => {
+      const hook = beforeBatch;
+      beforeBatch = null;
+      hook?.();
+      return limited.batch(statements);
+    },
+  };
   let now = NOW;
   const desk = createDeskActions(db, { now: () => now }, site);
   const all = <T>(q: string) => sqlite.query(q).all() as T[];
@@ -44,6 +57,9 @@ function setup(site?: SiteCache) {
         "SELECT editor, action, detail FROM desk_audit ORDER BY id",
       ),
     advance: (ms: number) => (now += ms),
+    before: (hook: () => void) => {
+      beforeBatch = hook;
+    },
   };
 }
 
@@ -271,5 +287,77 @@ describe("deleting", () => {
     expect(await t.desk.deleteTopics(editor, { topicIds: ["nope"] })).toEqual({ kind: "none" });
     expect(t.ids("topics")).toEqual(["x"]);
     expect(t.audit()).toEqual([]);
+  });
+});
+
+describe("between the checks and the batch (#463 review)", () => {
+  test("a run that starts just before the batch leaves everything, audit row included", async () => {
+    const t = setup();
+    t.topic("gone", 40);
+    t.echo("e1", "gone", 40);
+    t.before(() =>
+      t.sqlite.run(
+        "INSERT INTO runs (slot, status, started_at, lease_until) VALUES ('s', 'running', 0, ?1)",
+        [NOW + 60_000],
+      ),
+    );
+    expect(await t.desk.deleteTopics(editor, { topicIds: ["gone"] })).toEqual({ kind: "running" });
+    expect(t.ids("topics")).toEqual(["gone"]);
+    expect(t.ids("echoes")).toEqual(["e1"]);
+    expect(t.audit()).toEqual([]);
+  });
+
+  test("a topic that gains a summary just before the batch is left whole, and the audit says so", async () => {
+    const t = setup();
+    t.topic("kept", 40);
+    t.echo("e1", "kept", 40);
+    t.topic("gone", 40);
+    t.echo("e2", "gone", 40);
+    t.before(() =>
+      t.sqlite.run(
+        `INSERT INTO summaries (id, topic_id, status, reason, writer, slot, created_at)
+         VALUES ('s', 'kept', 'discarded', 'formed', 'w', 's1', 0)`,
+      ),
+    );
+    const out = await t.desk.deleteTopics(editor, { topicIds: ["kept", "gone"] });
+    expect(out).toEqual({ kind: "ok", topics: 1, echoes: 1, more: 0, purged: true });
+    expect(t.ids("topics")).toEqual(["kept"]);
+    expect(t.ids("echoes")).toEqual(["e1"]);
+    const detail = JSON.parse(t.audit()[0]?.detail ?? "{}");
+    expect(detail).toMatchObject({ topicIds: ["gone"], echoes: 1 });
+  });
+
+  test("when every topic gains a summary just before the batch, nothing is deleted", async () => {
+    const t = setup();
+    t.topic("kept", 40);
+    t.before(() =>
+      t.sqlite.run(
+        `INSERT INTO summaries (id, topic_id, status, reason, writer, slot, created_at)
+         VALUES ('s', 'kept', 'discarded', 'formed', 'w', 's1', 0)`,
+      ),
+    );
+    expect(await t.desk.deleteTopics(editor, { topicIds: ["kept"] })).toEqual({ kind: "none" });
+    expect(t.ids("topics")).toEqual(["kept"]);
+  });
+
+  test("the current slot's run blocks even with its lease run out; an earlier slot's does not", async () => {
+    const t = setup();
+    t.topic("gone", 40);
+    // The current slot (hourly) is 20261119T0500; its run stalled, lease expired.
+    t.sqlite.run(
+      "INSERT INTO runs (slot, status, started_at, lease_until) VALUES ('20261119T0500', 'running', 0, 1)",
+    );
+    expect(await t.desk.deleteTopics(editor, { topicIds: ["gone"] })).toEqual({ kind: "running" });
+    t.sqlite.run("UPDATE runs SET slot = '20261119T0400'");
+    expect(await t.desk.deleteTopics(editor, { topicIds: ["gone"] })).toMatchObject({ kind: "ok" });
+  });
+
+  test("findTopics marks deletable topics even when the deletion limit is lower than what it found", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { deskDeleteTopicsMax: 1 });
+    t.topic("quiet-one", 40);
+    t.topic("quiet-two", 40);
+    const found = await t.desk.findTopics("quiet");
+    expect(found.map((x) => x.deletable)).toEqual([true, true]);
   });
 });

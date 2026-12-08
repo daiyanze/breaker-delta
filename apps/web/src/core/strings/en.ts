@@ -1120,6 +1120,9 @@ export const en = {
   "desktab.dlRunning": "A run is in progress. Nothing was deleted; try again when it finishes.",
   "desktab.dlGone": "Nothing to delete: none of these can be deleted any more.",
   "desktab.dlInvalid": "Nothing was deleted: pick at least one topic, or a filter.",
+  "desktab.dlKept": "Cannot be deleted: a summary, prediction or edit depends on it.",
+  "desktab.dlNotPurged":
+    "The site's cached pages could not be cleared; they update when the cache runs out.",
   "desktab.tpUnknown": "Nothing was saved: that topic or echo is not there.",
   "desktab.tpInvalid": "Nothing was saved: pick at least one echo, and two different topics.",
   "desktab.edit.merge": "{date}: merged, by {editor}",

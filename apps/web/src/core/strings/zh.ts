@@ -1038,6 +1038,8 @@ export const zh: Table = {
   "desktab.dlRunning": "正在运行，未删除任何内容；请在运行结束后再试。",
   "desktab.dlGone": "没有可删除的：这些话题都已不能删除。",
   "desktab.dlInvalid": "未删除任何内容：请至少勾选一个话题，或设定条件。",
+  "desktab.dlKept": "不能删除：已有总结、预判或人工编辑。",
+  "desktab.dlNotPurged": "未能清除网站缓存；缓存过期后页面会更新。",
   "desktab.tpUnknown": "没有保存：找不到这个话题或回波。",
   "desktab.tpInvalid": "没有保存：至少选一条回波，且两个话题不能相同。",
   "desktab.edit.merge": "{date}：合并，{editor}",

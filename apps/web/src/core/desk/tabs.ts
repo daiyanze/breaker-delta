@@ -105,9 +105,11 @@ export async function showDesk(request: TabRequest, url: URL): Promise<Response>
   if (tab === "topics" && url.searchParams.get("done") === "deleted") {
     const n = (name: string) => Number(url.searchParams.get(name) ?? 0) || 0;
     const counts = { topics: n("n"), echoes: n("e"), more: n("more") };
+    const said = counts.more > 0 ? t("desktab.dlDoneMore", counts) : t("desktab.dlDone", counts);
+    const cache = url.searchParams.get("purged") === "0";
     state.notice = {
-      text: counts.more > 0 ? t("desktab.dlDoneMore", counts) : t("desktab.dlDone", counts),
-      alert: false,
+      text: cache ? `${said} ${t("desktab.dlNotPurged")}` : said,
+      alert: cache,
     };
   }
   const failed = url.searchParams.get("failed");
@@ -514,6 +516,7 @@ export async function postDelete(request: TabRequest, form: FormData): Promise<R
     n: String(result.topics),
     e: String(result.echoes),
     more: String(result.more),
+    ...(result.purged ? {} : { purged: "0" }),
   });
   return request.seeOther(`/admin?${done.toString()}`);
 }

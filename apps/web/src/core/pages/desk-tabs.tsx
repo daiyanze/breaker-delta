@@ -1102,6 +1102,7 @@ export function topicsTab(
                   sources: topic.sourceCount,
                   slug: topic.slug,
                 }),
+                ...(topic.deletable ? [] : [t("desktab.dlKept")]),
               ],
               actions: [...STEPS, ...(topic.deletable ? [DELETE_STEP] : [])].map((s) => ({
                 href: topicHref(query, { topic: topic.id, do: s.do }),

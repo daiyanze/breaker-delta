@@ -223,9 +223,12 @@ export function createDeskActions(
     async findTopics(query) {
       const found = await findDeskTopics(database, query);
       if (found.length === 0) return [];
-      const { topics } = await findDeletable(db, clock.now(), {
-        topicIds: found.map((t) => t.id),
-      });
+      const { topics } = await findDeletable(
+        db,
+        clock.now(),
+        { topicIds: found.map((t) => t.id) },
+        found.length,
+      );
       const ok = new Set(topics.map((t) => t.id));
       return found.map((t) => ({ ...t, deletable: ok.has(t.id) }));
     },
