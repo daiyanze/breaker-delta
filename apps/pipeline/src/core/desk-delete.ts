@@ -189,8 +189,10 @@ export async function deleteTopics(
       SELECT ${editor.id}, ${editor.method}, 'topics_deleted', json_object(
         'request', ${request},
         'choice', json(${asked}),
-        'topicIds', (SELECT json_group_array(value) FROM json_each(${list})
-          WHERE value NOT IN (SELECT id FROM topics)),
+        -- json(): a subquery's result loses its JSON type in some SQLite
+        -- versions, and would be stored as a string.
+        'topicIds', json((SELECT json_group_array(value) FROM json_each(${list})
+          WHERE value NOT IN (SELECT id FROM topics))),
         'echoes', ${echoesBefore} - (SELECT count(*) FROM echoes WHERE topic_id IN ${inList})
       ), ${nowMs} WHERE ${free}`),
   ]);
