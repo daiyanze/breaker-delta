@@ -30,7 +30,8 @@
  *    in this slot (#449). Nothing reads an echo point's height or
  *    needs one per slot: pages and the changes step read up and flat points
  *    only, an echo point counts there as "not up", and the desk reads a
- *    topic's latest counts, which are the same. D1 bills every row written,
+ *    topic's latest counts, which stay current (a desk recount computes the
+ *    topics it changed, `topics` below). D1 bills every row written,
  *    and echo topics are most of the live ones. The last clause keeps a
  *    retry, or a desk correction's recount of the slot, from leaving a stale
  *    point behind.
@@ -98,7 +99,12 @@ interface TopicRow {
   wentFlatAt: number | null;
 }
 
-async function liveTopics(db: Db, slot: string, since: number): Promise<TopicRow[]> {
+async function liveTopics(
+  db: Db,
+  slot: string,
+  since: number,
+  include: readonly string[],
+): Promise<TopicRow[]> {
   return db
     .select({
       id: topics.id,
@@ -113,7 +119,8 @@ async function liveTopics(db: Db, slot: string, since: number): Promise<TopicRow
         OR EXISTS (SELECT 1 FROM echoes e WHERE e.topic_id = ${topics.id}
           AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since})
         OR EXISTS (SELECT 1 FROM wave_points w WHERE w.slot = ${slot}
-          AND w.topic_id = ${topics.id}))`,
+          AND w.topic_id = ${topics.id})
+        OR ${topics.id} IN (SELECT value FROM json_each(${JSON.stringify(include)})))`,
     )
     .orderBy(asc(topics.id));
 }
@@ -179,15 +186,19 @@ async function windowEchoes(db: Db, slot: string, since: number) {
  * `settings`: the settings to compute with instead of the current ones. A
  * desk correction's recount passes those the slot was computed with (#77),
  * so a change saved since still takes effect from the next run only.
+ * `topics`: topics to compute whatever step 2 says. A recount passes the
+ * topics its correction changed, so one left with no recent echo still gets
+ * a point with its new counts: an echo topic that skipped this slot (#449)
+ * has no point here to make it live.
  */
-export function computeStep(opts: { settings?: Settings } = {}): Step {
+export function computeStep(opts: { settings?: Settings; topics?: readonly string[] } = {}): Step {
   return {
     name: "compute",
     async run(ctx): Promise<ComputeOutput> {
       const settings = opts.settings ?? (await readSettings(ctx.db, ctx.now())).settings;
       const nowMs = slotStart(ctx.slot);
       const since = nowMs - settings.calmAfterDays * DAY_MS;
-      const live = await liveTopics(ctx.db, ctx.slot, since);
+      const live = await liveTopics(ctx.db, ctx.slot, since, opts.topics ?? []);
       const byTopic = await echoesOf(
         ctx.db,
         ctx.slot,

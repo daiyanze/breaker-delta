@@ -43,7 +43,8 @@ export interface RunReport {
   /**
    * Runs per day that had any, oldest first. `rowsWritten`: the rows the
    * day's runs wrote, steps and the runner's own records included, as D1
-   * bills them (#449; `runs.rows_written`); null when no run that day
+   * bills them (#449; `runs.rows_written`, which for a resumed run counts
+   * only the invocation that finished it); null when no run that day
    * recorded it (local SQLite, or before it was recorded). It leaves out
    * what the runner cannot count (see `runner.ts`), the desk's writes and
    * the private database, so D1's own dashboard is the bill.
