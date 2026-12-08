@@ -23,6 +23,10 @@
  *    out on both sides: compute writes none since #449, and points stored
  *    before then have one per run.
  *
+ * Retention (#459) removes old `run_steps` rows: a slot whose `compute` row
+ * is gone takes its settings at the slot's start, so a settings change made
+ * during that slot's run can show here as a difference too.
+ *
  * What replay cannot see: inputs that changed after a slot ran. An echo
  * assigned in a later run (assign failed the first time) or removed by
  * retention (#38) changes what an earlier slot recomputes to, and shows

@@ -38,7 +38,8 @@ const BARS = 3;
 /**
  * The days whose editions are offered by the site's calendar, newest first:
  * the `editionDays` setting's number of them, today included (ADR 0015). A
- * limit on what the site offers; older runs stay stored (#144).
+ * limit on what the site offers (#144); retention keeps runs at least this
+ * long, plus the days `trendRuns` reaches back (#459).
  */
 async function offeredDays(ctx: QueryContext): Promise<string[]> {
   const { timeZone, editionDays } = await ctx.settings();

@@ -136,7 +136,8 @@ export const SettingsSchema = z.object({
   /**
    * Calendar days in `timeZone`, today included, whose editions the site
    * offers; none older is shown, the latest included (ADR 0015). A limit on
-   * what is shown: older runs stay stored.
+   * what is shown. Runs are kept at least this long, plus the days
+   * `trendRuns` reaches back, by the retention step (`runLogRetentionDays`).
    */
   editionDays: z.number().int().min(1).max(EDITION_DAYS_MAX).default(7),
   /**

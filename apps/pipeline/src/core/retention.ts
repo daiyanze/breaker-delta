@@ -39,8 +39,10 @@
  * **Run logs** (#459). Rows of `runs`, `run_steps`, `scan_results` and
  * `model_calls` whose slot started before the run-log cutoff are removed,
  * except what a reader still needs. The cutoff is
- * `max(runLogRetentionDays, reportWindowDays, editionDays)` days back: the
- * run report and the site's editions read `runs` that far.
+ * `max(runLogRetentionDays, reportWindowDays, editionDays + trend days)`
+ * days back: the run report reads `reportWindowDays`, and the oldest edition
+ * offered reads `trendRuns` runs before it (trend days: those runs at
+ * `runIntervalMinutes`, in whole days).
  *
  * - `runs`: the latest finished run and everything after it (the site's
  *   board is the latest finished run), and any run still `running`.
@@ -107,10 +109,7 @@ export function retentionStep(deps: RetentionDeps): Step {
             WHERE m.echo_id = ${echoes.id} AND m.seen_at >= ${echoCutoff})
           AND NOT EXISTS (SELECT 1 FROM summary_evidence s WHERE s.echo_id = ${echoes.id})
           AND NOT EXISTS (SELECT 1 FROM topic_edits t WHERE t.echo_id = ${echoes.id})
-          AND (${echoes.topicId} IS NULL OR ${echoes.topicId} NOT IN (
-            SELECT id FROM topics WHERE state IN ('up', 'flat') OR formed_at IS NOT NULL
-            UNION SELECT topic_id FROM wave_points WHERE state IN ('up', 'flat')
-            UNION SELECT topic_id FROM events WHERE type = 'wave_formed'))`);
+          AND (${echoes.topicId} IS NULL OR ${neverWave(sql`${echoes.topicId}`)})`);
 
       const ids = expired.map((e) => e.id);
       const writes = [];
@@ -136,10 +135,12 @@ export function retentionStep(deps: RetentionDeps): Step {
       );
       if (firstPurge) await ctx.db.batch([firstPurge, ...restPurge]);
 
+      // The oldest edition offered reads `trendRuns` runs before it.
+      const trendDays = Math.ceil((settings.trendRuns * settings.runIntervalMinutes) / 1440);
       const logDays = Math.max(
         settings.runLogRetentionDays,
         settings.reportWindowDays,
-        settings.editionDays,
+        settings.editionDays + trendDays,
       );
       const runLogsRemoved = await trimRunLogs(
         ctx.db,
@@ -180,7 +181,9 @@ function runLogRows(cutoff: string, recentScans: number) {
           ROW_NUMBER() OVER (PARTITION BY group_id ORDER BY slot, id) AS earliest,
           MAX(CASE WHEN ok = 1 THEN slot END) OVER (PARTITION BY group_id) AS good,
           MAX(CASE WHEN ok = 0 THEN slot END) OVER (PARTITION BY group_id) AS missed
-        FROM scan_results)
+        FROM scan_results
+        WHERE slot <= (SELECT MAX(slot) FROM runs WHERE status = 'done')
+          AND EXISTS (SELECT 1 FROM scan_results o WHERE o.slot < ${cutoff}))
       WHERE slot < ${cutoff} AND latest > ${recentScans} AND earliest > 1 AND good IS NOT NULL
         AND slot < COALESCE(MIN(good, missed), good)`,
     modelCalls: sql`SELECT rowid AS id FROM model_calls WHERE slot < ${cutoff}`,

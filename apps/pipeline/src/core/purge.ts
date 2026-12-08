@@ -26,15 +26,22 @@ import { type SQL, sql } from "drizzle-orm";
 /** Ids per statement, passed as one JSON parameter (D1 binds at most 100 values). */
 export const PURGE_CHUNK = 500;
 
-/** True when the topic whose id is `id` (an SQL expression) may be deleted. */
+/**
+ * True when the topic whose id is `id` (an SQL expression) may be deleted.
+ * One set of every topic something names, read once per statement rather
+ * than once per topic: `events.topic_id`, `topic_edits.other_topic_id` and
+ * `topics.merged_into` have no index (#462 review).
+ */
 export function deletable(id: SQL): SQL {
-  return sql`(NOT EXISTS (SELECT 1 FROM summaries s WHERE s.topic_id = ${id})
-    AND NOT EXISTS (SELECT 1 FROM events v WHERE v.topic_id = ${id})
-    AND NOT EXISTS (SELECT 1 FROM predictions p WHERE p.topic_id = ${id})
-    AND NOT EXISTS (SELECT 1 FROM topic_edits d WHERE d.topic_id = ${id} OR d.other_topic_id = ${id})
-    AND NOT EXISTS (SELECT 1 FROM topics m WHERE m.merged_into = ${id})
-    AND NOT EXISTS (SELECT 1 FROM echoes c JOIN summary_evidence se ON se.echo_id = c.id
-      WHERE c.topic_id = ${id}))`;
+  return sql`(${id} NOT IN (
+    SELECT topic_id FROM summaries
+    UNION SELECT topic_id FROM events
+    UNION SELECT topic_id FROM predictions
+    UNION SELECT topic_id FROM topic_edits
+    UNION SELECT other_topic_id FROM topic_edits WHERE other_topic_id IS NOT NULL
+    UNION SELECT merged_into FROM topics WHERE merged_into IS NOT NULL
+    UNION SELECT c.topic_id FROM summary_evidence se JOIN echoes c ON c.id = se.echo_id
+      WHERE c.topic_id IS NOT NULL))`;
 }
 
 /** True when the topic whose id is `id` (an SQL expression) was never a wave. */

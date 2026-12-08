@@ -468,8 +468,28 @@ describe("emptied topics (#459)", () => {
     const t = setup();
     t.topic("formed", "echo", NOW - 90 * DAY);
     t.topic("flat", "flat");
+    t.topic("pointed");
+    t.sqlite.run(
+      `INSERT INTO wave_points (slot, topic_id, state, height, source_count, echo_count)
+       VALUES ('s1', 'pointed', 'up', 1, 3, 3)`,
+    );
+    t.topic("formed-event");
+    t.sqlite.run(
+      "INSERT INTO events (type, topic_id, slot, at) VALUES ('wave_formed', 'formed-event', 's1', 0)",
+    );
     await t.run();
-    expect(topicIds(t)).toEqual(["flat", "formed"]);
+    expect(topicIds(t)).toEqual(["flat", "formed", "formed-event", "pointed"]);
+  });
+
+  test("an empty topic one of whose former echoes a summary cites stays (the purge checks again)", async () => {
+    const t = setup();
+    t.topic("cited");
+    // The echo is cited, so retention keeps it; the topic is not empty.
+    t.echo("c", 400, "cited");
+    t.sqlite.run("INSERT INTO summary_evidence (summary_id, echo_id) VALUES ('s', 'c')");
+    await t.run();
+    expect(topicIds(t)).toEqual(["cited"]);
+    expect(t.ids()).toEqual(["c"]);
   });
 
   test("an empty topic a summary, event, prediction or edit names, or one merged into, stays", async () => {
@@ -559,9 +579,37 @@ describe("run logs (#459)", () => {
     for (const days of [8, 6, 1]) runRow(t, slotAgo(days));
     await t.run();
     expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([slotAgo(6), slotAgo(1)]);
-    await changeSettings(t.orm, NOW, { editionDays: 1, reportWindowDays: 1 });
+    await changeSettings(t.orm, NOW, { editionDays: 1, reportWindowDays: 1, trendRuns: 1 });
     await t.run();
     expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([slotAgo(1)]);
+  });
+
+  test("the report window decides when it is the largest", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, {
+      runLogRetentionDays: 2,
+      reportWindowDays: 10,
+      editionDays: 1,
+      trendRuns: 1,
+    });
+    for (const days of [12, 9, 1]) runRow(t, slotAgo(days));
+    await t.run();
+    expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([slotAgo(9), slotAgo(1)]);
+  });
+
+  test("the oldest edition's trend runs are kept: editionDays plus trendRuns at the interval", async () => {
+    const t = setup();
+    // 48 runs every 60 minutes reach 2 days before the oldest edition day.
+    await changeSettings(t.orm, NOW, {
+      runLogRetentionDays: 1,
+      reportWindowDays: 1,
+      editionDays: 3,
+      trendRuns: 48,
+      runIntervalMinutes: 60,
+    });
+    for (const days of [6, 4, 1]) runRow(t, slotAgo(days));
+    await t.run();
+    expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([slotAgo(4), slotAgo(1)]);
   });
 
   test("the latest finished run and after, a running run and its steps stay, however old", async () => {
@@ -602,6 +650,7 @@ describe("run logs (#459)", () => {
   test("scans: a group keeps its first row, its latest recentScans and its current streak", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW, { recentScans: 1 });
+    runRow(t, slotAgo(0));
     // "good": missed at 300, good since 200: keeps 100 days' worth from the miss on.
     scanRow(t, slotAgo(400), "good", true); // first row
     scanRow(t, slotAgo(350), "good", true); // removed
@@ -636,6 +685,7 @@ describe("run logs (#459)", () => {
   test("scans: a group's latest recentScans rows stay past the cutoff", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW, { recentScans: 3 });
+    runRow(t, slotAgo(0));
     for (const days of [500, 400, 300, 200, 100]) scanRow(t, slotAgo(days), "g", true);
     await t.run();
     expect(slots(t, "SELECT slot FROM scan_results ORDER BY slot")).toEqual([
@@ -644,6 +694,38 @@ describe("run logs (#459)", () => {
       slotAgo(200),
       slotAgo(100),
     ]);
+  });
+
+  test("scans: decided up to the board; scans after the latest finished run stay", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { recentScans: 1 });
+    // The board is 300 days back; the 200-day run did not finish.
+    runRow(t, slotAgo(300));
+    runRow(t, slotAgo(200), "failed");
+    // Missing since 400 up to the board; good in the unfinished run after it.
+    scanRow(t, slotAgo(500), "g", true); // first row
+    scanRow(t, slotAgo(450), "g", true); // last good up to the board
+    scanRow(t, slotAgo(400), "g", false);
+    scanRow(t, slotAgo(300), "g", false);
+    scanRow(t, slotAgo(200), "g", true); // after the board
+    await t.run();
+    // Seen from the board the streak starts at 450, so nothing goes; deciding
+    // over every row would have dropped the misses the page still counts.
+    expect(slots(t, "SELECT slot FROM scan_results ORDER BY slot")).toEqual([
+      slotAgo(500),
+      slotAgo(450),
+      slotAgo(400),
+      slotAgo(300),
+      slotAgo(200),
+    ]);
+  });
+
+  test("scans: nothing is trimmed before any run finished", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { recentScans: 1 });
+    for (const days of [500, 400, 300]) scanRow(t, slotAgo(days), "g", true);
+    const out = await t.run();
+    expect(out.runLogsRemoved.scanResults).toBe(0);
   });
 
   test("running again removes nothing more", async () => {

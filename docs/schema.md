@@ -387,8 +387,9 @@ calls are new rows: each was a real call. The row holds no key, no message
 and no error text (`apps/pipeline/src/core/usage.ts`). The fake driver
 records one `ok` call per answer with no tokens.
 Totals per day group by the slot's day, UTC (`usageByDay` in `usage.ts`);
-tokens are summed over the calls that reported them. Nothing removes these
-rows yet.
+tokens are summed over the calls that reported them. Retention (#459)
+removes rows older than the run-log cutoff (`runLogRetentionDays`,
+`docs/settings.md`).
 
 ## Not in this schema
 
