@@ -8,8 +8,9 @@
  * 1. **Time.** The slot's start (`slotStart`), not the clock, so a retried
  *    or resumed attempt computes the same numbers.
  * 2. **Topics.** Not merged away, and up, or with an echo first seen in this
- *    slot or the `calmAfterDays` before it, or already given a point in this
- *    slot. A flat wave or an echo topic with no recent echo gets no new point;
+ *    slot or the `calmAfterDays` before it, or already given an up or flat
+ *    point in this slot (an echo point there says nothing an echo topic's
+ *    recent echoes do not: #449). A flat wave or an echo topic with no recent echo gets no new point;
  *    its last one stands, so an echo topic whose echoes are all older never
  *    forms, even if a merge brings it to the threshold. The last clause
  *    keeps a retry's topics the same as the first attempt's, after that
@@ -97,6 +98,8 @@ interface TopicRow {
   state: TopicState;
   formedAt: number | null;
   wentFlatAt: number | null;
+  /** Live only because the caller named it (`topics`): its counts are recomputed, not its state. */
+  forced: number;
 }
 
 async function liveTopics(
@@ -105,22 +108,24 @@ async function liveTopics(
   since: number,
   include: readonly string[],
 ): Promise<TopicRow[]> {
+  const live = sql`(${topics.state} = 'up'
+    OR EXISTS (SELECT 1 FROM echoes e WHERE e.topic_id = ${topics.id}
+      AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since})
+    OR EXISTS (SELECT 1 FROM wave_points w WHERE w.slot = ${slot}
+      AND w.topic_id = ${topics.id} AND w.state <> 'echo'))`;
   return db
     .select({
       id: topics.id,
       state: topics.state,
       formedAt: topics.formedAt,
       wentFlatAt: topics.wentFlatAt,
+      forced: sql<number>`NOT ${live}`,
     })
     .from(topics)
     .where(
-      sql`${topics.mergedInto} IS NULL AND (
-        ${topics.state} = 'up'
-        OR EXISTS (SELECT 1 FROM echoes e WHERE e.topic_id = ${topics.id}
-          AND e.first_slot <= ${slot} AND e.first_seen_at >= ${since})
-        OR EXISTS (SELECT 1 FROM wave_points w WHERE w.slot = ${slot}
-          AND w.topic_id = ${topics.id})
-        OR ${topics.id} IN (SELECT value FROM json_each(${JSON.stringify(include)})))`,
+      sql`${topics.mergedInto} IS NULL AND (${live}
+        OR (${topics.state} = 'echo'
+          AND ${topics.id} IN (SELECT value FROM json_each(${JSON.stringify(include)}))))`,
     )
     .orderBy(asc(topics.id));
 }
@@ -186,10 +191,13 @@ async function windowEchoes(db: Db, slot: string, since: number) {
  * `settings`: the settings to compute with instead of the current ones. A
  * desk correction's recount passes those the slot was computed with (#77),
  * so a change saved since still takes effect from the next run only.
- * `topics`: topics to compute whatever step 2 says. A recount passes the
- * topics its correction changed, so one left with no recent echo still gets
- * a point with its new counts: an echo topic that skipped this slot (#449)
- * has no point here to make it live.
+ * `topics`: echo topics to recount even when step 2 leaves them out. A
+ * recount passes the topics its correction changed, so an echo topic left
+ * with no recent echo still gets a point with its new counts: one that
+ * skipped this slot (#449) has no point here to make it live. Such a topic
+ * keeps its state (it stays an echo, whatever its counts), and a topic in
+ * any other state is not added, so a recount never forms a wave or moves a
+ * flat one from echoes step 2 would not look at.
  */
 export function computeStep(opts: { settings?: Settings; topics?: readonly string[] } = {}): Step {
   return {
@@ -223,7 +231,11 @@ export function computeStep(opts: { settings?: Settings; topics?: readonly strin
 
       const results = live.map((topic) => {
         const list = byTopic.get(topic.id) ?? [];
-        const next = nextTopicStatus(topic, list, nowMs, params);
+        // A forced topic keeps its state: its echoes are all older than the
+        // window, so a recount must not form a wave from them (step 2).
+        const next = topic.forced
+          ? { state: topic.state, formedAt: topic.formedAt, wentFlatAt: topic.wentFlatAt }
+          : nextTopicStatus(topic, list, nowMs, params);
         return {
           topic,
           next,

@@ -150,11 +150,12 @@ async function latestComputed(db: Db): Promise<{ slot: string; settings: Setting
   return { slot: row.slot, settings };
 }
 
-/** Runs the compute step again for the slot, with the settings it ran with. */
 /**
- * `touched`: the topics the correction changed. They are computed even when
- * nothing else makes them live in the slot (an echo topic whose last recent
- * echo moved away), so their latest point gets their new counts (#449).
+ * Runs the compute step again for the slot, with the settings it ran with.
+ * `touched`: the topics the correction changed. An echo topic among them is
+ * recounted even when nothing else makes it live in the slot (its last
+ * recent echo moved away), so its latest point gets its new counts; it
+ * stays an echo (#449, `computeStep`'s `topics`).
  */
 async function recount(
   db: Db,
