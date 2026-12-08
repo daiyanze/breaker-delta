@@ -11,6 +11,14 @@
   // Previews (`wrangler preview`) never get cron triggers.
   "triggers": { "crons": ["*/15 * * * *"] },
 
+  // Subrequests per invocation (#452, owner's decision 2026-12-08). One run
+  // fetches every due source URL, calls the models and reads and writes D1
+  // and R2, and each counts. Workers Free allows 50 external subrequests, which
+  // a run passes during the scan; Workers Paid defaults to 10,000. Stated here
+  // so the run does not depend on a default. The hosted instance needs
+  // Workers Paid.
+  "limits": { "subrequests": 10000 },
+
   "d1_databases": [
     {
       "binding": "DB",
