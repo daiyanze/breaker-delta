@@ -10,6 +10,48 @@ import { EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
  */
 export const WORKERS_AI_BINDING_URL = "workers-ai://binding";
 
+/**
+ * The summarize job queue (ADR 0025, #457): not a model endpoint but the
+ * marker that turns the queue on. Allowed only as the first entry of
+ * `summarizeProviders`, once, with no key; the summarize step answers it
+ * itself, before the chain, and the chain is built from the other entries.
+ */
+export const QUEUE_URL = "queue://local";
+
+/** Any `queue:` URL, the reserved one or not. */
+const QUEUE_SCHEME = /^queue:/i;
+
+/** A chain with no `queue:` provider at all (assign, review). */
+const noQueue = (providers: readonly { baseUrl: string }[], ctx: z.RefinementCtx) => {
+  providers.forEach((p, i) => {
+    if (QUEUE_SCHEME.test(p.baseUrl))
+      ctx.addIssue({
+        code: "custom",
+        path: [i, "baseUrl"],
+        message: "the job queue is allowed only first in summarizeProviders (ADR 0025)",
+      });
+  });
+};
+
+/** The summarize chain: the queue only as its first entry, exactly `QUEUE_URL`, with no key. */
+const queueFirstOnly = (
+  providers: readonly { baseUrl: string; apiKeyRef?: string | undefined }[],
+  ctx: z.RefinementCtx,
+) => {
+  providers.forEach((p, i) => {
+    if (!QUEUE_SCHEME.test(p.baseUrl)) return;
+    const message =
+      i !== 0
+        ? "the job queue is allowed only as the first entry (ADR 0025)"
+        : p.baseUrl !== QUEUE_URL
+          ? `the job queue's base URL is ${QUEUE_URL}`
+          : p.apiKeyRef !== undefined
+            ? "the job queue takes no key"
+            : null;
+    if (message) ctx.addIssue({ code: "custom", path: [i, "baseUrl"], message });
+  });
+};
+
 /** One model endpoint. Protocol: OpenAI-compatible chat completions. */
 export const ProviderSchema = z.object({
   name: z.string().min(1),
@@ -167,10 +209,19 @@ export const SettingsSchema = z.object({
   keywordsExclude: z.array(z.string()).default([]),
   assignProviders: z
     .array(ProviderSchema)
+    .superRefine(noQueue)
     .default(() => DEFAULT_ASSIGN_PROVIDERS.map((p) => ProviderSchema.parse(p))),
   summarizeProviders: z
     .array(ProviderSchema)
+    .superRefine(queueFirstOnly)
     .default(() => DEFAULT_SUMMARIZE_PROVIDERS.map((p) => ProviderSchema.parse(p))),
+  /**
+   * The summarize job queue (ADR 0025, #457): a job not answered within this
+   * many minutes goes to the rest of the chain, and the queue counts as on
+   * only while the runner has made a valid poll within it. Owner, 2026-12-08:
+   * 30 minutes.
+   */
+  queueFallbackMinutes: z.number().int().min(10).max(720).default(30),
   feedLimit: z.number().int().positive().default(100),
   /** The site's time zone: day boundaries, labels and the mail send time. */
   timeZone: TimeZoneSchema.default("Asia/Tokyo"),
@@ -257,7 +308,7 @@ export const SettingsSchema = z.object({
    */
   factGateFirstHandSources: z.number().int().min(1).max(10).default(2),
   /** Review (#79): the chain that proposes verdicts, its own as assign's and summarize's are (ADR 0005). */
-  reviewProviders: z.array(ProviderSchema).default([]),
+  reviewProviders: z.array(ProviderSchema).superRefine(noQueue).default([]),
   /** Review: due predictions reviewed per run at most, oldest due first (#79). 0: none. */
   reviewsPerRun: z.number().int().min(0).max(50).default(3),
   /**

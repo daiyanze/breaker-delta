@@ -98,6 +98,7 @@
     "assignShortlistSize": 30,
     "assignActivityDays": 7,
     "echoRetentionDays": 30,
+    "queueFallbackMinutes": 30,
     "rawRetentionDays": 30,
     "reportWindowDays": 7,
     "alertMissedRuns": 2,
