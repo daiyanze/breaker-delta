@@ -35,8 +35,13 @@ export function jobRequestKey(createdSlot: string, id: string): string {
   return `raw/${createdSlot}/jobs/${id}/request.json`;
 }
 
-export function jobAnswerKey(createdSlot: string, id: string): string {
-  return `raw/${createdSlot}/jobs/${id}/answer.json`;
+/**
+ * One posted answer's blob. Each post writes its own key (`answerId`), and
+ * only the post whose conditional update accepts the job records its id, so
+ * a losing post never replaces the accepted answer.
+ */
+export function jobAnswerKey(createdSlot: string, id: string, answerId: string): string {
+  return `raw/${createdSlot}/jobs/${id}/answer-${answerId}.json`;
 }
 
 /** What a job asks: the summarize input the step would send a model. Fetched text. */
@@ -91,7 +96,8 @@ export async function readRequest(blobs: Blobs, job: ModelJob): Promise<JobReque
 }
 
 export async function readAnswer(blobs: Blobs, job: ModelJob): Promise<JobAnswer | null> {
-  const raw = decodeJson(await blobs.get(jobAnswerKey(job.createdSlot, job.id)));
+  if (job.answerId === null) return null;
+  const raw = decodeJson(await blobs.get(jobAnswerKey(job.createdSlot, job.id, job.answerId)));
   return raw !== null && typeof raw === "object" && "answer" in raw ? (raw as JobAnswer) : null;
 }
 
@@ -113,7 +119,7 @@ export function checkAnswer(
     : { ok: false };
 }
 
-/** The open (pending or answered) or failed job of a wave, the latest first. */
+/** The open (pending or answered) or failed job of a wave, the latest (`model_jobs_topic`). */
 export async function openJob(db: Db, topicId: string): Promise<ModelJob | null> {
   const row = await db
     .select()

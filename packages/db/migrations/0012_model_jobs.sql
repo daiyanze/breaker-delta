@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS model_jobs (
   created_at INTEGER NOT NULL,
   answered_at INTEGER,
   model TEXT,
+  answer_id TEXT,
   used_slot TEXT,
   CONSTRAINT model_jobs_task CHECK (task IN ('summarize')),
   CONSTRAINT model_jobs_status CHECK (status IN ('pending', 'answered', 'failed', 'used', 'rejected', 'expired'))
@@ -23,3 +24,9 @@ CREATE TABLE IF NOT EXISTS model_jobs (
 -- At most one open job per wave and task.
 CREATE UNIQUE INDEX IF NOT EXISTS model_jobs_open ON model_jobs (topic_id, task)
   WHERE status IN ('pending', 'answered');
+
+-- A wave's jobs, the latest first (the summarize step's lookups).
+CREATE INDEX IF NOT EXISTS model_jobs_topic ON model_jobs (topic_id, task, created_at);
+
+-- The pending jobs, oldest first (the runner's poll).
+CREATE INDEX IF NOT EXISTS model_jobs_pending ON model_jobs (created_at) WHERE status = 'pending';

@@ -550,6 +550,12 @@ export const modelJobs = sqliteTable(
     answeredAt: integer("answered_at"),
     /** The model the runner reported, checked; null until answered. */
     model: text("model"),
+    /**
+     * Which posted answer was accepted: its blob is
+     * `raw/<createdSlot>/jobs/<id>/answer-<answerId>.json`, set by the same
+     * conditional update that accepts it, so a losing post cannot replace it.
+     */
+    answerId: text("answer_id"),
     /** The slot whose summarize step used the answer. */
     usedSlot: text("used_slot"),
   },
@@ -557,6 +563,8 @@ export const modelJobs = sqliteTable(
     uniqueIndex("model_jobs_open")
       .on(t.topicId, t.task)
       .where(sql`status IN ('pending', 'answered')`),
+    index("model_jobs_topic").on(t.topicId, t.task, t.createdAt),
+    index("model_jobs_pending").on(t.createdAt).where(sql`status = 'pending'`),
     check("model_jobs_task", oneOf("task", MODEL_JOB_TASKS)),
     check("model_jobs_status", oneOf("status", MODEL_JOB_STATUSES)),
   ],

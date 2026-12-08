@@ -43,9 +43,14 @@
  * - answered: the answer is checked (`checkAnswer`) and, if it passes, it is
  *   the draft, written by the queue entry's `name`; if not, the job is
  *   rejected and the chain is called;
- * - for another reason than the wave's now: expired, as if there were none.
+ * - for another reason than the wave's now, or (pending) for another prompt
+ *   version than the current one: expired at once, as if there were none.
  *
- * A wave that needs the chain when there is none stays due (`waiting`). A
+ * Every job that ends writes one `model_calls` row under the entry's name
+ * (ADR 0025, decision 6). An answer may cite only echoes the job offered
+ * that are still the wave's (invariant 2). A wave that needs the chain when
+ * there is none stays due (`noChain`); with no chain and the queue off, a
+ * step that drafted nothing is `skipped`, as with no model (decision 1). A
  * retried attempt of a slot that used a job's answer reads it again.
  *
  * A retried or resumed attempt asks again and replaces the drafts.
@@ -98,7 +103,7 @@ export interface SummarizeOutput {
   /** Waves left due while their job waits for the owner's machine (ADR 0025). */
   queued?: string[];
   /** Waves left due because they needed the chain and there was none this run. */
-  waiting?: string[];
+  noChain?: string[];
 }
 
 /** One draft as stored in the blob. Written by code except `answer`. */
@@ -193,13 +198,15 @@ export function summarizeStep(deps: SummarizeDeps): Step {
         q: SummarizeQueue,
         job: ModelJob,
         reason: SummaryReason,
+        current: ReadonlySet<string>,
       ): Promise<Draft | "gone" | "invalid"> => {
         const [request, answer] = await Promise.all([
           readRequest(deps.blobs, job),
           readAnswer(deps.blobs, job),
         ]);
         if (request === null || answer === null) return "gone";
-        const offered = request.echoes.map((e) => e.id);
+        // Offered by the job and still the wave's (invariant 2).
+        const offered = request.echoes.map((e) => e.id).filter((id) => current.has(id));
         const checked = checkAnswer(answer.answer, offered);
         if (!checked.ok) return "invalid";
         return {
@@ -224,20 +231,37 @@ export function summarizeStep(deps: SummarizeDeps): Step {
         q: SummarizeQueue,
         topicId: string,
         reason: SummaryReason,
-        request: () => JobRequest,
+        request: JobRequest,
       ): Promise<"drafted" | "queued" | "chain"> => {
+        const current = new Set(request.echoes.map((e) => e.id));
+        /** Ends a job; its usage row only when this writer moved it. */
+        const end = async (job: ModelJob, to: "expired" | "rejected") => {
+          if (await moveJob(ctx.db, job.id, job.status, to)) {
+            await recordCalls(ctx, "summarize", [
+              jobCall(q.name, job, to === "rejected" ? "invalid" : "error"),
+            ]);
+            return true;
+          }
+          return false;
+        };
         // A retried attempt of this slot reads the answer it already used.
         const used = await usedInSlot(ctx.db, topicId, ctx.slot);
         if (used) {
-          const draft = await draftFromJob(q, used, reason);
+          const draft = await draftFromJob(q, used, reason, current);
           if (typeof draft === "object") {
             await writeDraft(draft);
             return "drafted";
           }
         }
         let job = await openJob(ctx.db, topicId);
-        if (job && job.reason !== reason) {
-          await moveJob(ctx.db, job.id, job.status, "expired");
+        // Made for another reason, or (pending) for a prompt the runner no
+        // longer asks for: it can never be used, so it ends now.
+        const stale =
+          job !== null &&
+          (job.reason !== reason ||
+            (job.status === "pending" && job.promptVersion !== q.promptVersion));
+        if (job && stale) {
+          if (!(await end(job, "expired"))) return "queued";
           job = null;
         }
         if (job === null) {
@@ -246,12 +270,12 @@ export function summarizeStep(deps: SummarizeDeps): Step {
             ctx.db,
             deps.blobs,
             { topicId, reason, slot: ctx.slot, promptVersion: q.promptVersion, now: ctx.now() },
-            request(),
+            request,
           );
           return "queued";
         }
         if (job.status === "answered") {
-          const draft = await draftFromJob(q, job, reason);
+          const draft = await draftFromJob(q, job, reason, current);
           if (typeof draft === "object") {
             if (await moveJob(ctx.db, job.id, "answered", "used", { usedSlot: ctx.slot })) {
               await recordCalls(ctx, "summarize", [jobCall(q.name, job, "ok")]);
@@ -260,20 +284,13 @@ export function summarizeStep(deps: SummarizeDeps): Step {
             }
             return "chain";
           }
-          const to = draft === "invalid" ? "rejected" : "expired";
-          if (await moveJob(ctx.db, job.id, "answered", to))
-            await recordCalls(ctx, "summarize", [
-              jobCall(q.name, job, draft === "invalid" ? "invalid" : "error"),
-            ]);
+          await end(job, draft === "invalid" ? "rejected" : "expired");
           return "chain";
         }
         if (job.status === "pending" && on && ctx.now() - job.createdAt < fallbackMs)
           return "queued";
         // Pending too long or with the queue off, or failed on the runner.
-        if (await moveJob(ctx.db, job.id, job.status, "expired")) {
-          await recordCalls(ctx, "summarize", [jobCall(q.name, job, "error")]);
-          return "chain";
-        }
+        if (await end(job, "expired")) return "chain";
         // Answered in the meantime: its answer is used by the next run.
         return "queued";
       };
@@ -298,7 +315,7 @@ export function summarizeStep(deps: SummarizeDeps): Step {
         const input: JobRequest = { name: topic.name, echoes: cited, languages, first };
 
         if (queue !== null) {
-          const part = await fromQueue(queue, topicId, reason, () => input);
+          const part = await fromQueue(queue, topicId, reason, input);
           if (part === "drafted") continue;
           if (part === "queued") {
             output.queued = [...(output.queued ?? []), topicId];
@@ -306,7 +323,7 @@ export function summarizeStep(deps: SummarizeDeps): Step {
           }
         }
         if (driver === null) {
-          output.waiting = [...(output.waiting ?? []), topicId];
+          output.noChain = [...(output.noChain ?? []), topicId];
           continue;
         }
         let answer: Awaited<ReturnType<ModelDriver["summarize"]>>;
@@ -333,6 +350,9 @@ export function summarizeStep(deps: SummarizeDeps): Step {
           answer: answer.value,
         });
       }
+      // Only the queue, and it off: a step that drafted nothing had no model.
+      if (driver === null && !on && output.drafted.length === 0)
+        return { drafted: [], failed: output.failed, skipped: true };
       return output;
     },
   };

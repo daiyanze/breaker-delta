@@ -108,13 +108,15 @@ function setup({ chain = fakeDriver() as ModelDriver | null, queue = QUEUE } = {
     const [job] = all("SELECT created_slot FROM model_jobs WHERE id = ?1", id);
     const slot = String(job?.created_slot);
     const request = JSON.parse(store.get(jobRequestKey(slot, id)) ?? "") as JobRequest;
+    const answerId = `a${id}`;
     await blobs.put(
-      jobAnswerKey(slot, id),
+      jobAnswerKey(slot, id, answerId),
       JSON.stringify({ answer: edit(fakeSummarize(request)), model }),
     );
     sqlite.run(
-      "UPDATE model_jobs SET status = 'answered', model = ?2, answered_at = ?3 WHERE id = ?1",
-      [id, reportedModel(model), NOW + MINUTE],
+      `UPDATE model_jobs SET status = 'answered', model = ?2, answered_at = ?3, answer_id = ?4
+       WHERE id = ?1`,
+      [id, reportedModel(model), NOW + MINUTE, answerId],
     );
   };
   return { sqlite, orm, blobs, store, wave, run, poll, all, jobs, answer, step };
@@ -331,13 +333,97 @@ describe("summarize with the job queue (ADR 0025)", () => {
       { reason: "rising", status: "expired" },
       { reason: "formed", status: "pending" },
     ]);
+    expect(t.all("SELECT provider, outcome FROM model_calls")).toEqual([
+      { provider: "local-agent", outcome: "error" },
+    ]);
   });
 
-  test("with only the queue and the queue off, the wave waits; the step is not skipped", async () => {
+  test("with only the queue and the queue off, the step is skipped, as with no model", async () => {
     const t = setup({ chain: null });
     t.wave("t1");
     const { summarize } = await t.run();
-    expect(summarize).toEqual({ drafted: [], failed: [], waiting: ["t1"] });
+    expect(summarize).toEqual({ drafted: [], failed: [], skipped: true });
+  });
+
+  test("with only the queue and it off, an answered job is still used", async () => {
+    const t = setup({ chain: null });
+    await t.poll(NOW);
+    t.wave("t1");
+    t.wave("t2");
+    await t.run();
+    await t.answer(String(t.all("SELECT id FROM model_jobs WHERE topic_id = 't1'")[0]?.id));
+    t.wave("t1", 1, NEXT);
+    t.wave("t2", 1, NEXT);
+    const { summarize } = await t.run(NEXT, NEXT_NOW);
+    expect(summarize).toEqual({
+      drafted: [{ topicId: "t1", reason: "formed" }],
+      failed: [],
+      noChain: ["t2"],
+    });
+  });
+
+  test("a pending job of another prompt version is expired at once, with its usage row", async () => {
+    const t = setup();
+    await t.poll(NOW);
+    t.wave("t1");
+    await t.run();
+    t.sqlite.run("UPDATE model_jobs SET prompt_version = 'summarize-v1'");
+    await t.poll(NOW + 2 * MINUTE);
+    t.wave("t1", 1, NEXT);
+    const { summarize } = await t.run(NEXT, NOW + 3 * MINUTE);
+    expect(summarize).toEqual({ drafted: [], failed: [], queued: ["t1"] });
+    expect(t.all("SELECT prompt_version, status FROM model_jobs ORDER BY created_at")).toEqual([
+      { prompt_version: "summarize-v1", status: "expired" },
+      { prompt_version: "summarize-v2", status: "pending" },
+    ]);
+    expect(t.all("SELECT outcome FROM model_calls")).toEqual([{ outcome: "error" }]);
+  });
+
+  test("an answer citing an echo that has left the wave is rejected", async () => {
+    const t = setup();
+    await t.poll(NOW);
+    t.wave("t1");
+    await t.run();
+    await t.answer(String(t.jobs()[0]?.id));
+    t.sqlite.run("UPDATE echoes SET topic_id = 'other' WHERE id = 'e1'");
+    t.wave("t1", 1, NEXT);
+    await t.run(NEXT, NEXT_NOW);
+    expect(t.all("SELECT status FROM model_jobs")).toEqual([{ status: "rejected" }]);
+  });
+
+  test("a losing post's blob does not replace the accepted answer", async () => {
+    const t = setup();
+    await t.poll(NOW);
+    t.wave("t1");
+    await t.run();
+    const id = String(t.jobs()[0]?.id);
+    await t.answer(id);
+    // A second post writes its own key; the row still names the first.
+    await t.blobs.put(
+      jobAnswerKey(SLOT, id, "late"),
+      JSON.stringify({ answer: { texts: [] }, model: "x" }),
+    );
+    t.wave("t1", 1, NEXT);
+    const { summarize } = await t.run(NEXT, NEXT_NOW);
+    expect(summarize.drafted).toHaveLength(1);
+    expect(t.all("SELECT status FROM model_jobs")).toEqual([{ status: "used" }]);
+  });
+
+  test("when another writer moved the job first, the step does not use or end it", async () => {
+    const t = setup();
+    await t.poll(NOW);
+    t.wave("t1");
+    await t.run();
+    await t.answer(String(t.jobs()[0]?.id));
+    // Between the step's read and its update, the job is used elsewhere.
+    t.sqlite.run(`CREATE TRIGGER steal BEFORE UPDATE ON model_jobs
+      WHEN NEW.status = 'used' AND OLD.status = 'answered'
+      BEGIN SELECT RAISE(IGNORE); END`);
+    t.wave("t1", 1, NEXT);
+    const { summarize } = await t.run(NEXT, NEXT_NOW);
+    expect(t.all("SELECT status FROM model_jobs")).toEqual([{ status: "answered" }]);
+    expect(t.all("SELECT provider FROM model_calls")).toEqual([{ provider: "fake" }]);
+    expect(summarize.drafted).toHaveLength(1);
   });
 
   test("with no chain and no queue the step is skipped, as before", async () => {
@@ -386,6 +472,27 @@ describe("summarize with the job queue (ADR 0025)", () => {
         [SLOT],
       ),
     ).toThrow();
+  });
+});
+
+describe("model_jobs indexes", () => {
+  const plan = (q: string) => {
+    const { sqlite } = migratedDatabase();
+    return JSON.stringify(sqlite.query(`EXPLAIN QUERY PLAN ${q}`).all());
+  };
+
+  test("the step's lookups and the poll use an index, not a scan", () => {
+    expect(
+      plan(`SELECT * FROM model_jobs WHERE topic_id = 't' AND task = 'summarize'
+            AND status IN ('pending', 'answered', 'failed') ORDER BY created_at DESC`),
+    ).toContain("model_jobs_topic");
+    expect(
+      plan(`SELECT * FROM model_jobs WHERE topic_id = 't' AND task = 'summarize'
+            AND status = 'used' AND used_slot = 's'`),
+    ).toContain("model_jobs_topic");
+    expect(
+      plan("SELECT id FROM model_jobs WHERE status = 'pending' ORDER BY created_at"),
+    ).toContain("model_jobs_pending");
   });
 });
 
