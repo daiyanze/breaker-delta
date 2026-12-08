@@ -80,8 +80,8 @@ const REPORT: RunReport = {
   },
   days: [],
   steps: [
-    { step: "scan", done: 168, failed: 0, attempts: 168 },
-    { step: "summarize", done: 161, failed: 7, attempts: 180 },
+    { step: "scan", done: 168, failed: 0, attempts: 168, rowsWritten: null },
+    { step: "summarize", done: 161, failed: 7, attempts: 180, rowsWritten: null },
   ],
   models: [],
   sources: [

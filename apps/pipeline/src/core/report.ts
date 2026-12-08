@@ -40,10 +40,20 @@ export interface RunReport {
     averageDurationMs: number | null;
     maxDurationMs: number | null;
   };
-  /** Runs per day that had any, oldest first. */
-  days: { day: string; runs: number; done: number; failed: number }[];
-  /** Per step name: recorded results and attempts. */
-  steps: { step: string; done: number; failed: number; attempts: number }[];
+  /**
+   * Runs per day that had any, oldest first. `rowsWritten`: the rows the
+   * day's steps wrote, as D1 bills them (#449); null when no step that day
+   * recorded it (local SQLite, or before it was recorded).
+   */
+  days: { day: string; runs: number; done: number; failed: number; rowsWritten: number | null }[];
+  /** Per step name: recorded results, attempts and rows written (as for `days`). */
+  steps: {
+    step: string;
+    done: number;
+    failed: number;
+    attempts: number;
+    rowsWritten: number | null;
+  }[];
   /** Model calls per day, task, provider and model (`usageByDay`). */
   models: DailyUsage[];
   /**
@@ -126,11 +136,23 @@ export async function runReport(
       done: sql<number>`sum(${runSteps.status} = 'done')`,
       failed: sql<number>`sum(${runSteps.status} = 'failed')`,
       attempts: sql<number>`sum(${runSteps.attempts})`,
+      rowsWritten: sql<number | null>`sum(${runSteps.rowsWritten})`,
     })
     .from(runSteps)
     .where(sql`${stepDay} >= ${fromDay} AND ${stepDay} <= ${toDay}`)
     .groupBy(runSteps.step)
     .orderBy(asc(runSteps.step));
+  // By the step's slot day, as `steps` counts it; a day with no step that
+  // recorded the count stays null.
+  const writtenRows = await db
+    .select({ day: stepDay, rowsWritten: sql<number | null>`sum(${runSteps.rowsWritten})` })
+    .from(runSteps)
+    .where(sql`${stepDay} >= ${fromDay} AND ${stepDay} <= ${toDay}`)
+    .groupBy(stepDay);
+  const writtenByDay = new Map<string, number>();
+  for (const w of writtenRows) {
+    if (w.rowsWritten !== null) writtenByDay.set(w.day, Number(w.rowsWritten));
+  }
 
   // The two correlated subqueries name the outer table in raw SQL: drizzle
   // writes a column of the selected table without its table name.
@@ -197,12 +219,14 @@ export async function runReport(
       runs: Number(d.runs),
       done: Number(d.done),
       failed: Number(d.failed),
+      rowsWritten: writtenByDay.get(d.day) ?? null,
     })),
     steps: steps.map((s) => ({
       step: s.step,
       done: Number(s.done),
       failed: Number(s.failed),
       attempts: Number(s.attempts),
+      rowsWritten: orNull(s.rowsWritten),
     })),
     models: await usageByDay(db, { fromDay, toDay }),
     sources: sources.map((g) => ({

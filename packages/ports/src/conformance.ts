@@ -105,6 +105,29 @@ export function databaseChecks(open: () => Promise<Database>): PortCheck[] {
       },
     },
     {
+      name: "rowsWritten, when there is one, counts run and batch writes and index entries",
+      async run() {
+        const db = await open();
+        if (!db.rowsWritten) return;
+        await db.run(table);
+        await db.run("CREATE INDEX t_n ON t (n)");
+        const start = db.rowsWritten();
+        await db.run("INSERT INTO t (id, name, n) VALUES (1, 'a', 1)");
+        const afterRun = db.rowsWritten();
+        // A table row and its index entry.
+        expectEqual(
+          afterRun - start >= 2,
+          true,
+          "rows written by one insert into an indexed table",
+        );
+        await db.batch([{ sql: "INSERT INTO t (id, name, n) VALUES (2, 'b', 2)" }]);
+        expectEqual(db.rowsWritten() - afterRun >= 2, true, "rows written by a batch");
+        const beforeRead = db.rowsWritten();
+        await db.all("SELECT id FROM t");
+        expectEqual(db.rowsWritten(), beforeRead, "rows written by a read");
+      },
+    },
+    {
       name: "batch is atomic: one failing statement rolls back the others",
       async run() {
         const db = await open();

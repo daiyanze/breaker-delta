@@ -111,6 +111,8 @@ export const runSteps = sqliteTable(
     output: text("output"),
     /** A short error class and message for a failed step. */
     error: text("error"),
+    /** Rows its attempts wrote, as D1 bills them (#449); null when the database cannot tell. */
+    rowsWritten: integer("rows_written"),
     finishedAt: integer("finished_at").notNull(),
   },
   (t) => [primaryKey({ columns: [t.slot, t.step] })],

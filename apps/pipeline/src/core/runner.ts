@@ -11,6 +11,9 @@
  *   once its lease has expired, without repeating finished steps.
  * - A failing step is retried up to `maxAttempts` times, then the step and
  *   the run are marked failed and later steps do not run.
+ * - When the database can tell (`rowsWritten`, D1 only), the rows a step
+ *   wrote over all its attempts are recorded with it (`run_steps.rows_written`,
+ *   #449), so a change to the writes can be checked against numbers.
  *
  * Steps pass ids and counts, never fetched text (invariant 6). The runner
  * stores a failed step's error message cut short, so a step must not put
@@ -36,6 +39,12 @@ export interface Step {
 export interface RunnerOptions {
   maxAttempts: number;
   leaseMs: number;
+  /**
+   * Rows written so far through the run's database handle, as the backend
+   * bills them (the Database port's `rowsWritten`). Absent when it cannot
+   * tell; the steps' `rows_written` is then null.
+   */
+  rowsWritten?: () => number;
 }
 
 export type RunOutcome =
@@ -116,6 +125,7 @@ export async function runSlot(
     let output: unknown = null;
     let json: string | null = null;
     let attempts = 0;
+    const writtenBefore = options.rowsWritten?.();
     while (json === null && attempts < options.maxAttempts) {
       attempts++;
       try {
@@ -127,6 +137,7 @@ export async function runSlot(
       }
     }
     const ok = json !== null;
+    const writtenAfter = options.rowsWritten?.();
     const record = {
       slot,
       step: step.name,
@@ -134,6 +145,10 @@ export async function runSlot(
       attempts,
       output: json,
       error: ok ? null : lastError,
+      rowsWritten:
+        writtenBefore === undefined || writtenAfter === undefined
+          ? null
+          : writtenAfter - writtenBefore,
       finishedAt: now(),
     };
     await db

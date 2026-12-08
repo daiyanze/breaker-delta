@@ -39,7 +39,16 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
   source_texts: ["group_id", "lang", "description"],
   source_members: ["group_id", "position", "name"],
   runs: ["slot", "status", "started_at", "finished_at", "lease_until"],
-  run_steps: ["slot", "step", "status", "attempts", "output", "error", "finished_at"],
+  run_steps: [
+    "slot",
+    "step",
+    "status",
+    "attempts",
+    "output",
+    "error",
+    "finished_at",
+    "rows_written",
+  ],
   scan_results: ["id", "slot", "group_id", "ok", "http_status", "item_count", "error"],
   echoes: [
     "id",
