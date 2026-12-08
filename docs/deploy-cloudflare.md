@@ -152,18 +152,21 @@ A value the site cannot use keeps the desk closed to everyone.
 
 ## 7. Give it a model
 
-Out of the box no model is called: the pipeline fetches, stores and ranks,
-but groups no echoes into topics and writes no summaries until you set the
-provider chains (`docs/providers.md`). A provider names the secret that
-holds its key (`apiKeyRef`); the key itself never goes into the settings.
-For Groq, for example:
+A new database holds the default provider chains (`docs/providers.md`).
+Their first assign provider, Workers AI, is answered through the Worker's
+`AI` binding (`wrangler.jsonc`), so assign runs on the account's free
+allowance with no secret at all. Every other provider names the secret
+that holds its key (`apiKeyRef`) and is left out until that secret is set;
+the key itself never goes into the settings. For Groq, for example:
 
 ```sh
 (cd apps/pipeline && bun x --bun wrangler secret put GROQ_API_KEY)
 ```
 
-Then, in the desk's Settings tab (`/admin/settings`), set
-`assignProviders` and `summarizeProviders`, for example:
+The defaults also name `GEMINI_API_KEY` and `DEEPSEEK_API_KEY` (a paid
+fallback). To use other chains, set `assignProviders` and
+`summarizeProviders` in the desk's Settings tab (`/admin/settings`), for
+example:
 
 ```json
 [{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }]

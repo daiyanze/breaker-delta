@@ -17,8 +17,8 @@ Where each secret lives and who can read it:
 | --- | --- | --- |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub environments `production` and `preview` (a different token in each); the agent's own token in the keychain (ADR 0019) | `deploy.yml`; `preview.yml`; `scripts/cf.sh` |
 | `CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET` | GitHub environment `preview` | nothing since #406 made previews public; they can be deleted |
-| `GROQ_API_KEY`, `GEMINI_API_KEY` | GitHub environment `evals`; Worker secrets of `bd-pipeline` | `evals.yml`; the judge |
-| `CF_AI_TOKEN` | Worker secret of `bd-pipeline` | the judge |
+| `GROQ_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY` | GitHub environment `evals`; Worker secrets of `bd-pipeline` | `evals.yml`; the judge |
+| `CF_AI_TOKEN`, `CF_ACCOUNT_ID` | GitHub environment `evals` only, for Workers AI's HTTP stand-in (#447); the pipeline reaches Workers AI through its `AI` binding and needs no token, so a `CF_AI_TOKEN` Worker secret can be deleted | `evals.yml` (`scripts/eval.ts`) |
 | `ANTHROPIC_API_KEY` (`CLAUDE_CODE_OAUTH_TOKEN` as a commented-out alternative) | meant as a repository secret; **not set** (finding 12) | `claude-implement.yml`, `claude-review.yml` |
 | `REPORT_TOKEN` | meant as a repository secret (**not set**, finding 12); Worker secret of `bd-pipeline` | `self-check.yml`; `/__report` |
 | `PROBE_TOKEN` | Worker secret of `bd-pipeline` | `/__probe`, `/__tick` |

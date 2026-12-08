@@ -229,10 +229,16 @@ marker). A shipped prompt it could not evaluate, or a task below the
 contract floor, fails the job (the job runs the default floor).
 
 The owner sets up once: in the GitHub environment `evals`, the secrets
-`GROQ_API_KEY` and `GEMINI_API_KEY` (the keys in `docs/providers.md`; one
-is enough, the chain skips a provider without its key). No required reviewers.
-The chains in `providers.json` are the agent's proposal (#50), not
-reviewed: the hosted chains of `docs/providers.md` in the same order, without
-Workers AI, whose base URL holds the account id. OpenCode Go was in both
+`GROQ_API_KEY`, `GEMINI_API_KEY` and `DEEPSEEK_API_KEY` (the keys in
+`docs/providers.md`; one is enough, the chain skips a provider without its
+key), and `CF_AI_TOKEN` with `CF_ACCOUNT_ID` for Workers AI. No required
+reviewers. The chains in `providers.json` are the hosted chains of
+`docs/providers.md` in the same order, the agent's proposal (#50, #447).
+Workers AI is reached through the Worker's binding in production; a script
+has no binding, so the eval sends that provider (`workers-ai://binding`) to
+the same model on Workers AI's OpenAI-compatible HTTP endpoint for the
+account `CF_ACCOUNT_ID`, keyed by `CF_AI_TOKEN` (`bindingStandIn` in
+`scripts/eval.ts`). With either unset it is left out like a keyless
+provider. OpenCode Go was in both
 chains for a day and is removed (owner's decision, 2026-11-26,
 `docs/providers.md`).

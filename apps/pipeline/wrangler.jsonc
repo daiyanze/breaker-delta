@@ -53,6 +53,11 @@
   "vars": { "SITE_ORIGIN": "https://bd-web.ginoalex8964.workers.dev" },
   "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "bd-blobs" }],
 
+  // Workers AI (#447): the default assign chain's first provider is answered
+  // through this binding (src/core/workers-ai.ts), with no token and no
+  // account id. Previews do not bind it, so a preview spends no allowance.
+  "ai": { "binding": "AI" },
+
   // The share cards' fonts and icon (#129, src/cloudflare/cards.ts). `.wasm`
   // files are compiled modules by default.
   "rules": [

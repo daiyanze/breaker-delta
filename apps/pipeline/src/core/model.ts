@@ -38,6 +38,12 @@ import {
   type ResolvedProvider,
   type VerdictDriver,
 } from "@bd/judge";
+import {
+  isWorkersAiBinding,
+  usesWorkersAiScheme,
+  type WorkersAi,
+  withWorkersAi,
+} from "./workers-ai.ts";
 
 export const MODEL_DRIVERS = ["fake"] as const;
 export type ModelDriverName = (typeof MODEL_DRIVERS)[number];
@@ -92,6 +98,8 @@ export function noModelDriver(): ModelDriver {
  * A provider with no `apiKeyRef` needs no key (a local model, the bridge).
  * A provider whose key is not a provider key for its `baseUrl`'s host
  * (`PROVIDER_KEY_HOSTS`) is left out too, and its secret is never read.
+ * Workers AI over the binding (`WORKERS_AI_BINDING_URL`, #447) needs no key
+ * and stays only when `workersAi` says the adapter has the binding.
  */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point.
 const CONTROL = /[\u0000-\u001f\u007f]/;
@@ -111,6 +119,7 @@ export const PROVIDER_KEY_HOSTS: ProviderKeyHosts = {
   CF_AI_TOKEN: ["api.cloudflare.com"],
   GROQ_API_KEY: ["api.groq.com"],
   GEMINI_API_KEY: ["generativelanguage.googleapis.com"],
+  DEEPSEEK_API_KEY: ["api.deepseek.com"],
 };
 
 /** Names that are never provider keys, whatever `BD_PROVIDER_KEYS` says. */
@@ -159,10 +168,23 @@ export function resolveProviders(
   providers: readonly Provider[],
   secret: SecretReader,
   providerKeyHosts: ProviderKeyHosts = {},
+  workersAi = false,
 ): ResolvedProvider[] {
   const out: ResolvedProvider[] = [];
   for (const p of providers) {
-    const base = { name: p.name, baseUrl: p.baseUrl, model: p.model };
+    const base: ResolvedProvider = {
+      name: p.name,
+      baseUrl: p.baseUrl,
+      model: p.model,
+      ...(p.thinking ? { thinking: p.thinking } : {}),
+    };
+    // Workers AI over the binding (#447): kept only where the adapter has
+    // the binding, and never with a key. Any other `workers-ai:` URL is
+    // nothing anyone can answer.
+    if (usesWorkersAiScheme(p.baseUrl)) {
+      if (workersAi && p.apiKeyRef === undefined && isWorkersAiBinding(p.baseUrl)) out.push(base);
+      continue;
+    }
     if (p.apiKeyRef === undefined) {
       out.push(base);
       continue;
@@ -193,6 +215,7 @@ export function runModel(
   fetch: typeof globalThis.fetch,
   prompts: DriverPrompts | null = null,
   providerKeyHosts: ProviderKeyHosts = {},
+  workersAi: WorkersAi | null = null,
 ): RunModel {
   if (name === "fake") {
     const fake = fakeDriver();
@@ -200,10 +223,12 @@ export function runModel(
   }
   const usable = (providers: readonly Provider[], prompted: boolean) =>
     prompts !== null && prompted && providers.length > 0;
+  const bound = workersAi !== null;
+  const modelFetch = workersAi ? withWorkersAi(fetch, workersAi) : fetch;
   const chain = (providers: readonly Provider[], prompted: boolean) => {
     if (prompts === null || !usable(providers, prompted)) return null;
-    const resolved = resolveProviders(providers, secret, providerKeyHosts);
-    return resolved.length > 0 ? chainDriver(resolved, prompts, { fetch }) : null;
+    const resolved = resolveProviders(providers, secret, providerKeyHosts, bound);
+    return resolved.length > 0 ? chainDriver(resolved, prompts, { fetch: modelFetch }) : null;
   };
   const reviewProviders = settings.reviewProviders ?? [];
   return {
@@ -211,9 +236,11 @@ export function runModel(
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
     review:
       prompts !== null && usable(reviewProviders, prompts.verdict !== undefined)
-        ? chainVerdictDriver(resolveProviders(reviewProviders, secret, providerKeyHosts), prompts, {
-            fetch,
-          })
+        ? chainVerdictDriver(
+            resolveProviders(reviewProviders, secret, providerKeyHosts, bound),
+            prompts,
+            { fetch: modelFetch },
+          )
         : null,
   };
 }

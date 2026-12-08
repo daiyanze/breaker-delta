@@ -35,6 +35,7 @@ import { peekSettings, readSettings } from "./settings.ts";
 import { setupGate } from "./setup.ts";
 import { buildSteps } from "./steps.ts";
 import { bearerMatches } from "./token.ts";
+import type { WorkersAi } from "./workers-ai.ts";
 
 export interface PipelinePorts {
   db: Database;
@@ -54,6 +55,11 @@ export interface PipelinePorts {
    * `fetch` above, which local mode may point at recorded source fixtures.
    */
   modelFetch?: typeof fetch;
+  /**
+   * Workers AI's `AI` binding (#447), on Cloudflare only. Absent: a provider
+   * with the binding's base URL is left out of its chain.
+   */
+  workersAi?: WorkersAi;
   /**
    * Reads the secret a provider's `apiKeyRef` names (`model.ts`): an
    * environment variable locally, a Worker secret on Cloudflare. Absent: no
@@ -184,6 +190,7 @@ export function createPipeline(
       ports.modelFetch ?? fetch,
       config.prompts ?? null,
       config.providerKeyHosts ?? {},
+      ports.workersAi ?? null,
     );
   }
   const notFound = () => new Response("not found", { status: 404 });
