@@ -11,6 +11,9 @@ import type { Rendered } from "@bd/mail";
 import type {
   ConfirmResult,
   DeskActions,
+  DeskDeletableList,
+  DeskDeleteChoice,
+  DeskDeleteResult,
   DeskDomainCheck,
   DeskEditor,
   DeskMail,
@@ -250,6 +253,12 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   findTopics(query: string): Promise<DeskTopic[]> {
     return this.actions().findTopics(query);
+  }
+  findDeletable(choice: DeskDeleteChoice): Promise<DeskDeletableList> {
+    return this.actions().findDeletable(choice);
+  }
+  deleteTopics(editor: DeskEditor, choice: DeskDeleteChoice): Promise<DeskDeleteResult> {
+    return this.actions().deleteTopics(editor, choice);
   }
   summaries(): Promise<DeskSummary[]> {
     return this.actions().summaries();

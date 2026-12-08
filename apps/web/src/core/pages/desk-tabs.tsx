@@ -27,6 +27,8 @@
  */
 import type { Language } from "@bd/contracts";
 import type {
+  DeskDeletableList,
+  DeskDeleteFilter,
   DeskScan,
   DeskSettingIssue,
   DeskSettingsView,
@@ -60,6 +62,7 @@ export const TAB_PATHS = {
   verdict: "/admin/tab/verdict",
   topic: "/admin/tab/topic",
   correction: "/admin/tab/correction",
+  delete: "/admin/tab/delete",
 } as const;
 
 const DESK = "/admin";
@@ -79,6 +82,8 @@ export interface DeskData {
   scans: DeskScan[];
   /** Where first-run setup stands (#153): the Settings tab changes its summaries choice. */
   setup?: DeskSetup;
+  /** The Topics tab's deletion filter, when one was asked for, and what it found (#460). */
+  deleting?: { filter: DeskDeleteFilter; found: DeskDeletableList };
 }
 
 /** A line at the top of a tab: what the last action did, or why it was refused. */
@@ -105,7 +110,7 @@ export interface VerdictForm {
 /** The Topics tab's step: which action on which topic, and what was typed. */
 export interface TopicStep {
   topic: string;
-  do: "merge" | "split" | "rename" | "move";
+  do: "merge" | "split" | "rename" | "move" | "delete";
   into?: string;
   echoes?: string[];
   name?: string;
@@ -127,6 +132,19 @@ export interface TabState {
   correction?: { form: CorrectionForm; preview: boolean };
   /** The summaries choice's last test, failed, drawn back on its form (#153). */
   summaries?: SummariesOutcome;
+  /** A deletion about to be sent (#460): the form's fields and what it takes. */
+  deletion?: DeletionPreview;
+}
+
+/** What a deletion will take, before it is sent (#460). */
+export interface DeletionPreview {
+  /** The fields that carry the choice to `step=send`. */
+  fields: { name: string; value: string }[];
+  found: DeskDeletableList;
+  /** The most one deletion takes (`deskDeleteTopicsMax`). */
+  max: number;
+  /** Where "back" goes. */
+  back: string;
 }
 
 /** `HH:MM` in UTC: the desk does not know the editor's time zone. */
@@ -733,6 +751,167 @@ const STEPS = [
   { do: "move", label: "desk.tp4" },
 ] as const satisfies readonly { do: TopicStep["do"]; label: StringKey }[];
 
+/** The step a deletable topic adds (#460). */
+const DELETE_STEP = { do: "delete", label: "desk.tp5" } as const satisfies {
+  do: TopicStep["do"];
+  label: StringKey;
+};
+
+/** The deletion filter's kinds, in the order the form offers them (#460). */
+const DELETE_KINDS = [
+  { value: "both", label: "desk.dlK.both" },
+  { value: "echo", label: "desk.dlK.echo" },
+  { value: "wave", label: "desk.dlK.wave" },
+] as const satisfies readonly { value: DeskDeleteFilter["kind"]; label: StringKey }[];
+
+/** The filter's fields in a query or a form: `dq` quiet days, `dk` kind, `dg` group. */
+export function deleteFilterFields(filter: DeskDeleteFilter): Record<string, string> {
+  return {
+    dq: String(filter.quietDays),
+    dk: filter.kind,
+    ...(filter.groupId === undefined ? {} : { dg: filter.groupId }),
+  };
+}
+
+/** A filter read from `dq`, `dk` and `dg`; null when `dq` is absent or not a whole number. */
+export function readDeleteFilter(get: (name: string) => string | null): DeskDeleteFilter | null {
+  const days = get("dq");
+  if (days === null || !/^\d+$/.test(days.trim())) return null;
+  const kind = get("dk");
+  const group = get("dg") ?? "";
+  return {
+    quietDays: Number(days.trim()),
+    kind: kind === "echo" || kind === "wave" ? kind : "both",
+    ...(group === "" ? {} : { groupId: group }),
+  };
+}
+
+/** One deletable topic as a line: name, echoes, last seen, and whether it was a wave. */
+function deletableLine(t: Translate, topic: DeskDeletableList["topics"][number]): string {
+  const line = t("desktab.dlItem", {
+    name: topic.name,
+    echoes: topic.echoCount,
+    date: when(topic.lastSeenAt),
+  });
+  return topic.wave ? `${line} · ${t("desktab.dlWave")}` : line;
+}
+
+/** The Topics tab's deletion section (#460): the filter, then what it found to pick from. */
+function DeleteSection(props: { t: Translate; data: DeskData }): VNode {
+  const { t, data } = props;
+  const current = data.deleting;
+  const filter = current?.filter ?? { quietDays: 30, kind: "both" as const };
+  const max = Number(data.settings.current.deskDeleteTopicsMax ?? 0) || 0;
+  return (
+    <>
+      <h2>{t("desk.dlT")}</h2>
+      <p>{t("desk.dlI")}</p>
+      <form method="get" action={DESK}>
+        {hidden({ tab: "topics", q: data.query })}
+        <DeskRow
+          id="delete-quiet"
+          label={t("desk.dlQ")}
+          unit={t("desk.rvU")}
+          controls={[{ kind: "number", name: "dq", value: filter.quietDays, min: 1 }]}
+        />
+        <DeskRow
+          id="delete-kind"
+          label={t("desk.dlK")}
+          controls={[
+            {
+              kind: "select",
+              name: "dk",
+              value: filter.kind,
+              options: DELETE_KINDS.map((k) => ({ value: k.value, label: t(k.label) })),
+            },
+          ]}
+        />
+        <DeskRow
+          id="delete-group"
+          label={t("desk.dlG")}
+          help={t("desk.dlGH")}
+          controls={[
+            {
+              kind: "select",
+              name: "dg",
+              value: filter.groupId ?? "",
+              options: [
+                { value: "", label: t("desk.dlG.any") },
+                ...data.groups.map((g) => ({ value: g.id, label: g.name })),
+              ],
+            },
+          ]}
+        />
+        <p>
+          <Button type="submit">{t("desktab.find")}</Button>
+        </p>
+      </form>
+      {current === undefined ? null : current.found.total === 0 ? (
+        <p>{t("desktab.dlNone")}</p>
+      ) : (
+        <form method="post" action={TAB_PATHS.delete}>
+          {hidden({ ...deleteFilterFields(current.filter), q: data.query, step: "preview" })}
+          <p>
+            {t("desktab.dlCount", {
+              total: current.found.total,
+              echoes: current.found.echoes,
+              shown: current.found.topics.length,
+            })}
+          </p>
+          <DeskField
+            id="delete-topics"
+            label={t("desk.dlField")}
+            control={{
+              kind: "checks",
+              name: "topic",
+              options: current.found.topics.map((x) => ({
+                value: x.id,
+                label: deletableLine(t, x),
+                checked: true,
+              })),
+            }}
+          />
+          <p>
+            <Button type="submit" name="pick" value="checked">
+              {t("desktab.dlChecked")}
+            </Button>{" "}
+            <Button type="submit" name="pick" value="all">
+              {t("desktab.dlAll", { max })}
+            </Button>
+          </p>
+        </form>
+      )}
+    </>
+  );
+}
+
+/** A deletion about to be sent (#460): what it takes, then the button that sends it. */
+function DeletePreview(props: { t: Translate; preview: DeletionPreview }): VNode {
+  const { t, preview } = props;
+  const { found, max } = preview;
+  const taken = Math.min(found.total, max);
+  const more = found.total - taken;
+  return (
+    <DeskPreview
+      title={t("desktab.dlPreview")}
+      note={t("desk.dlN")}
+      action={TAB_PATHS.delete}
+      fields={[...preview.fields, { name: "step", value: "send" }]}
+      button={t("desktab.dlB")}
+      back={{ href: preview.back, label: t("desktab.back") }}
+    >
+      <p>
+        {more > 0
+          ? t("desktab.dlWillMore", { topics: taken, more })
+          : t("desktab.dlWill", { topics: found.total, echoes: found.echoes })}
+      </p>
+      <DeskList
+        items={found.topics.map((x) => ({ id: `delete-${x.id}`, lines: [deletableLine(t, x)] }))}
+      />
+    </DeskPreview>
+  );
+}
+
 /** What a topic change will do, in a sentence; null when the step names nothing to do. */
 export function topicChange(
   t: Translate,
@@ -769,6 +948,17 @@ function StepForm(props: {
 }): VNode {
   const { t, query, topic, step } = props;
   const base = { q: query, topic: topic.id, do: step.do };
+  if (step.do === "delete") {
+    return (
+      <form method="post" action={TAB_PATHS.delete}>
+        {hidden({ q: query, topic: topic.id, pick: "checked", step: "preview" })}
+        <p>{t("desktab.dlOne", { name: topic.name, count: topic.echoCount })}</p>
+        <p>
+          <Button type="submit">{t("desktab.next")}</Button>
+        </p>
+      </form>
+    );
+  }
   if (step.do === "rename") {
     return (
       <form method="post" action={TAB_PATHS.topic}>
@@ -849,6 +1039,7 @@ export function topicsTab(
   into: DeskTopic | null,
 ): VNode {
   const { query, topics } = data;
+  if (state.deletion !== undefined) return <DeletePreview t={t} preview={state.deletion} />;
   const typed = state.topic;
   const chosen = typed === undefined ? undefined : topics.find((x) => x.id === typed.step.topic);
   if (typed?.preview === true && chosen !== undefined) {
@@ -912,7 +1103,7 @@ export function topicsTab(
                   slug: topic.slug,
                 }),
               ],
-              actions: STEPS.map((s) => ({
+              actions: [...STEPS, ...(topic.deletable ? [DELETE_STEP] : [])].map((s) => ({
                 href: topicHref(query, { topic: topic.id, do: s.do }),
                 label: t(s.label),
               })),
@@ -934,6 +1125,7 @@ export function topicsTab(
           />
         </>
       )}
+      <DeleteSection t={t} data={data} />
     </>
   );
 }

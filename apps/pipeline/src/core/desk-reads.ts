@@ -62,7 +62,10 @@ export async function readSourceGroups(database: Database): Promise<DeskSourceGr
   }));
 }
 
-export async function findDeskTopics(database: Database, query: string): Promise<DeskTopic[]> {
+/** A topic found, before the desk adds whether it may be deleted (`desk.ts`, #460). */
+export type FoundTopic = Omit<DeskTopic, "deletable">;
+
+export async function findDeskTopics(database: Database, query: string): Promise<FoundTopic[]> {
   const q = query.trim();
   if (q === "") return [];
   // A slug first, following merges; then names and published titles.
@@ -103,7 +106,7 @@ export async function findDeskTopics(database: Database, query: string): Promise
   }
   if (ids.length === 0) return [];
   const titles = await latestTitles(database, ids);
-  const out: DeskTopic[] = [];
+  const out: FoundTopic[] = [];
   for (const id of ids) {
     const topic = await database.first<{ id: string; slug: string; name: string; state: string }>(
       "SELECT id, slug, name, state FROM topics WHERE id = ?",

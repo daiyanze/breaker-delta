@@ -29,6 +29,9 @@
  * The tabs' reads (#140: source groups, topics, summaries, runs) are
  * `desk-reads.ts`; they write nothing.
  *
+ * Deleting topics that were never summarized (#460) is `desk-delete.ts`;
+ * a topic found by `findTopics` says whether it may be deleted.
+ *
  * First-run setup (#153) is `setup.ts`; `setup` gives it the adapter's key
  * store, a way to start a run, and the local model if there is one.
  *
@@ -50,6 +53,7 @@ import type {
   SourceGroupResult,
 } from "@bd/ports";
 import { eq, sql } from "drizzle-orm";
+import { createDeskDelete, findDeletable } from "./desk-delete.ts";
 import {
   findDeskTopics,
   readDeskScans,
@@ -216,9 +220,18 @@ export function createDeskActions(
     ruleVerdict: (editor, ruling) => ruleDeskVerdict(db, clock.now(), editor, ruling),
     ...createSummaryCorrections(db, clock, site),
     sourceGroups: () => readSourceGroups(database),
-    findTopics: (query) => findDeskTopics(database, query),
+    async findTopics(query) {
+      const found = await findDeskTopics(database, query);
+      if (found.length === 0) return [];
+      const { topics } = await findDeletable(db, clock.now(), {
+        topicIds: found.map((t) => t.id),
+      });
+      const ok = new Set(topics.map((t) => t.id));
+      return found.map((t) => ({ ...t, deletable: ok.has(t.id) }));
+    },
     summaries: () => readDeskSummaries(database),
     scans: () => readDeskScans(database),
     ...createSetup(database, db, clock, setup),
+    ...createDeskDelete(db, clock, site),
   };
 }

@@ -310,7 +310,73 @@ export interface DeskActions {
   setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }>;
   /** Setup's fourth step: start a run now, unless one is going or done. */
   startScan(editor: DeskEditor): Promise<DeskScanStart>;
+  // Deleting topics that were never summarized (#460). Only a deletable
+  // topic can go: no summary of any status, no event, no prediction, no
+  // topic edit, no topic merged into it, no echo of it cited
+  // (`apps/pipeline/src/core/purge.ts`).
+  /** The deletable topics a choice takes, a few by name and the total. A read: no audit row. */
+  findDeletable(choice: DeskDeleteChoice): Promise<DeskDeletableList>;
+  /**
+   * Deletes the deletable topics a choice takes, at most the
+   * `deskDeleteTopicsMax` setting's number (a filter takes the longest quiet
+   * first), with their echoes, heat, points and aliases, and its audit row,
+   * in one batch; then purges the site's cached pages. Refused while a run
+   * holds its lease.
+   */
+  deleteTopics(editor: DeskEditor, choice: DeskDeleteChoice): Promise<DeskDeleteResult>;
 }
+
+/**
+ * Which topics a deletion takes (#460): `wave` picks waves that formed but
+ * have no summary, `echo` topics that never became a wave, `both` either.
+ * `quietDays`: no echo first seen, and no sighting, in that many days.
+ * `groupId`: only topics every echo of which is that group's.
+ */
+export interface DeskDeleteFilter {
+  quietDays: number;
+  kind: "echo" | "wave" | "both";
+  groupId?: string;
+}
+
+/** Topics by id (at most `deskDeleteTopicsMax`), or a filter. */
+export type DeskDeleteChoice = { topicIds: string[] } | { filter: DeskDeleteFilter };
+
+/** A deletable topic as the desk lists it before deleting. */
+export interface DeskDeletable {
+  id: string;
+  slug: string;
+  name: string;
+  /** True for a wave that formed but was never summarized. */
+  wave: boolean;
+  echoCount: number;
+  /** The latest of its creation, its echoes' first sightings and their heat records (epoch ms). */
+  lastSeenAt: number;
+}
+
+/**
+ * The deletable topics a choice takes: `topics`, a few of them by name,
+ * longest quiet first; `total`, every one; `echoes`, their echoes in all.
+ * For a choice by id, ids that are not deletable are left out.
+ */
+export interface DeskDeletableList {
+  topics: DeskDeletable[];
+  total: number;
+  echoes: number;
+}
+
+/**
+ * - ok: `topics` and `echoes` deleted; `more` still match the choice (a
+ *   filter over the limit); `purged` false when the site's cache could not
+ *   be told.
+ * - running: a run holds its lease; nothing deleted.
+ * - none: nothing the choice takes is deletable; nothing deleted.
+ * - invalid: the choice is malformed or over the limit.
+ */
+export type DeskDeleteResult =
+  | { kind: "ok"; topics: number; echoes: number; more: number; purged: boolean }
+  | { kind: "running" }
+  | { kind: "none" }
+  | { kind: "invalid" };
 
 // ---------------------------------------------------------------- desk mail
 
@@ -572,6 +638,8 @@ export interface DeskTopic {
   sourceCount: number;
   echoes: { id: string; title: string; lang: string; group: string }[];
   edits: { kind: "merge" | "split" | "rename" | "reassign"; at: number; editor: string }[];
+  /** True when the desk may delete it (#460): see `DeskActions.deleteTopics`. */
+  deletable: boolean;
 }
 
 /** A published summary version as the Corrections tab lists it (#140). */

@@ -11,14 +11,24 @@
  * the tab again with what was typed and why (422, 404 or 409).
  */
 import type { Language } from "@bd/contracts";
-import type { DeskActions, DeskEditor, DeskMail, DeskSetupFailure, DeskTopic } from "@bd/ports";
+import type {
+  DeskActions,
+  DeskDeleteChoice,
+  DeskDeleteFilter,
+  DeskEditor,
+  DeskMail,
+  DeskSetupFailure,
+  DeskTopic,
+} from "@bd/ports";
 import type { DeskView } from "../pages/desk.tsx";
 import type { MailState } from "../pages/desk-mail.tsx";
 import {
   COUNTERS,
   type CorrectionForm,
   type DeskData,
+  deleteFilterFields,
   findVerdict,
+  readDeleteFilter,
   SETTINGS_KEYS,
   type TabState,
   type TopicStep,
@@ -46,8 +56,15 @@ export interface TabRequest {
   seeOther: (location: string) => Response;
 }
 
-/** Reads what the tabs show; `query` is the Topics tab's search. */
-export async function readDesk(actions: DeskActions, query: string): Promise<DeskData> {
+/**
+ * Reads what the tabs show; `query` is the Topics tab's search, `filter` its
+ * deletion filter when one was asked for (#460).
+ */
+export async function readDesk(
+  actions: DeskActions,
+  query: string,
+  filter: DeskDeleteFilter | null = null,
+): Promise<DeskData> {
   const [settings, groups, verdicts, topics, summaries, scans, setup] = await Promise.all([
     actions.settings(),
     actions.sourceGroups(),
@@ -57,7 +74,9 @@ export async function readDesk(actions: DeskActions, query: string): Promise<Des
     actions.scans(),
     actions.setup(),
   ]);
-  return { settings, groups, verdicts, query, topics, summaries, scans, setup };
+  const data: DeskData = { settings, groups, verdicts, query, topics, summaries, scans, setup };
+  if (filter !== null) data.deleting = { filter, found: await actions.findDeletable({ filter }) };
+  return data;
 }
 
 /** The notices a tab says after `?done=`. */
@@ -76,11 +95,20 @@ export async function showDesk(request: TabRequest, url: URL): Promise<Response>
   const t = translator(request.lang);
   const tab = url.searchParams.get("tab");
   const query = url.searchParams.get("q") ?? "";
-  const data = await readDesk(request.actions, query);
+  const filter = tab === "topics" ? readDeleteFilter((n) => url.searchParams.get(n)) : null;
+  const data = await readDesk(request.actions, query, filter);
   const state: TabState = {};
   const done = DONE[url.searchParams.get("done") ?? ""];
   if (done !== undefined && (tab ?? "settings") === done.tab) {
     state.notice = { text: say(request.lang, done.key), alert: false };
+  }
+  if (tab === "topics" && url.searchParams.get("done") === "deleted") {
+    const n = (name: string) => Number(url.searchParams.get(name) ?? 0) || 0;
+    const counts = { topics: n("n"), echoes: n("e"), more: n("more") };
+    state.notice = {
+      text: counts.more > 0 ? t("desktab.dlDoneMore", counts) : t("desktab.dlDone", counts),
+      alert: false,
+    };
   }
   const failed = url.searchParams.get("failed");
   if ((tab ?? "settings") === "settings" && isFailure(failed)) {
@@ -116,7 +144,7 @@ const isFailure = (s: string | null): s is DeskSetupFailure | "unknown" =>
   s === "wrong_key" || s === "no_credit" || s === "no_answer" || s === "no_key" || s === "unknown";
 
 const isStep = (s: string | null): s is TopicStep["do"] =>
-  s === "merge" || s === "split" || s === "rename" || s === "move";
+  s === "merge" || s === "split" || s === "rename" || s === "move" || s === "delete";
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -419,10 +447,82 @@ export async function postCorrection(request: TabRequest, form: FormData): Promi
   return refuse(result.kind);
 }
 
+// ---------------------------------------------------------------- Delete
+
+const DELETE_REFUSED: Record<string, { key: StringKey; status: number }> = {
+  running: { key: "desktab.dlRunning", status: 409 },
+  none: { key: "desktab.dlGone", status: 409 },
+  invalid: { key: "desktab.dlInvalid", status: 422 },
+};
+
+/**
+ * Deleting topics that were never summarized (#460). `pick=all` takes the
+ * filter in `dq`, `dk`, `dg`; `pick=checked` the `topic` ids ticked. The
+ * first post (`step=preview`) writes nothing and shows what the deletion
+ * takes; the second (`step=send`) deletes and goes back to the tab.
+ */
+export async function postDelete(request: TabRequest, form: FormData): Promise<Response> {
+  const { actions, editor } = request;
+  const query = text(form, "q");
+  const filter = readDeleteFilter((n) => (form.has(n) ? text(form, n) : null));
+  const ids = form.getAll("topic").filter((v): v is string => typeof v === "string" && v !== "");
+  const all = text(form, "pick") === "all";
+  const choice: DeskDeleteChoice | null =
+    all && filter !== null ? { filter } : !all && ids.length > 0 ? { topicIds: ids } : null;
+  const back = topicHref(query, filter === null ? {} : deleteFilterFields(filter));
+  const refuse = async (kind: string) => {
+    const refused = DELETE_REFUSED[kind] ?? DELETE_REFUSED.invalid;
+    return request.draw(
+      {
+        tab: "topics",
+        data: await readDesk(actions, query, filter),
+        state: {
+          notice: { text: say(request.lang, refused?.key ?? "desktab.dlInvalid"), alert: true },
+        },
+      },
+      refused?.status ?? 422,
+    );
+  };
+  if (choice === null) return refuse("invalid");
+  if (text(form, "step") !== "send") {
+    const data = await readDesk(actions, query);
+    const found = await actions.findDeletable(choice);
+    if (found.total === 0) return refuse("none");
+    const max = Number(data.settings.current.deskDeleteTopicsMax ?? 0) || found.total;
+    if ("topicIds" in choice && choice.topicIds.length > max) return refuse("invalid");
+    const fields = [
+      { name: "q", value: query },
+      { name: "pick", value: all ? "all" : "checked" },
+      ...Object.entries(filter === null ? {} : deleteFilterFields(filter)).map(([name, value]) => ({
+        name,
+        value,
+      })),
+      ...("topicIds" in choice ? choice.topicIds.map((id) => ({ name: "topic", value: id })) : []),
+    ];
+    return request.draw(
+      { tab: "topics", data, state: { deletion: { fields, found, max, back } } },
+      200,
+    );
+  }
+  const result = await actions.deleteTopics(editor, choice);
+  if (result.kind !== "ok") return refuse(result.kind);
+  const done = new URLSearchParams({
+    tab: "topics",
+    q: query,
+    ...(filter === null ? {} : deleteFilterFields(filter)),
+    done: "deleted",
+    n: String(result.topics),
+    e: String(result.echoes),
+    more: String(result.more),
+  });
+  return request.seeOther(`/admin?${done.toString()}`);
+}
+
 /** The tab paths' handlers, by path. */
 export const TAB_HANDLERS: Record<string, (r: TabRequest, f: FormData) => Promise<Response>> = {
   "/admin/tab/settings": postSettings,
   "/admin/tab/verdict": postVerdict,
   "/admin/tab/topic": postTopic,
   "/admin/tab/correction": postCorrection,
+  "/admin/tab/delete": postDelete,
 };

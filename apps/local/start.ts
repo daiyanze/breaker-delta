@@ -127,6 +127,8 @@ const site = startSite({
     setupSummaries: (editor, choice) => pipeline.desk.setupSummaries(editor, choice),
     setupSources: (editor, enabled) => pipeline.desk.setupSources(editor, enabled),
     startScan: (editor) => pipeline.desk.startScan(editor),
+    findDeletable: (choice) => pipeline.desk.findDeletable(choice),
+    deleteTopics: (editor, choice) => pipeline.desk.deleteTopics(editor, choice),
   },
   // The desk's Mail tab (#156): the pipeline alone opens the private database.
   deskMail: {

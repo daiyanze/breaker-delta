@@ -49,6 +49,8 @@ function fakeActions(
     reassignEcho: async () => ({ kind: "unknown" }),
     withdrawSummary: async () => ({ kind: "unknown" }),
     correctSummary: async () => ({ kind: "unknown" }),
+    findDeletable: async () => ({ topics: [], total: 0, echoes: 0 }),
+    deleteTopics: async () => ({ kind: "none" }),
     sourceGroups: async () => [],
     findTopics: async () => [],
     summaries: async () => [],
