@@ -97,6 +97,12 @@ export const runs = sqliteTable("runs", {
   finishedAt: integer("finished_at"),
   /** Epoch ms until which a runner holds this run. Null: nobody does. */
   leaseUntil: integer("lease_until"),
+  /**
+   * Rows the run wrote through its handle, steps and the runner's own
+   * records included, as D1 bills them (#449); null when the database
+   * cannot tell. A resumed run counts from where it resumed.
+   */
+  rowsWritten: integer("rows_written"),
 });
 
 /** One finished or failed step of a run (the step runner, #171). */
@@ -111,6 +117,8 @@ export const runSteps = sqliteTable(
     output: text("output"),
     /** A short error class and message for a failed step. */
     error: text("error"),
+    /** Rows its attempts wrote, as D1 bills them (#449); null when the database cannot tell. */
+    rowsWritten: integer("rows_written"),
     finishedAt: integer("finished_at").notNull(),
   },
   (t) => [primaryKey({ columns: [t.slot, t.step] })],

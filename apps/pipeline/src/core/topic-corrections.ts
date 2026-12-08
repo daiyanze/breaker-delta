@@ -150,13 +150,20 @@ async function latestComputed(db: Db): Promise<{ slot: string; settings: Setting
   return { slot: row.slot, settings };
 }
 
-/** Runs the compute step again for the slot, with the settings it ran with. */
+/**
+ * Runs the compute step again for the slot, with the settings it ran with.
+ * `touched`: the topics the correction changed. An echo topic among them is
+ * recounted even when nothing else makes it live in the slot (its last
+ * recent echo moved away), so its latest point gets its new counts; it
+ * stays an echo (#449, `computeStep`'s `topics`).
+ */
 async function recount(
   db: Db,
   run: { slot: string; settings: Settings },
   clock: Clock,
+  touched: readonly string[],
 ): Promise<void> {
-  await computeStep({ settings: run.settings }).run({
+  await computeStep({ settings: run.settings, topics: touched }).run({
     slot: run.slot,
     db,
     now: () => clock.now(),
@@ -213,7 +220,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
         );
       }
       await send(db, writes);
-      if (run !== null) await recount(db, run, clock);
+      if (run !== null) await recount(db, run, clock, [into.id]);
       return { kind: "ok", topicId: into.id, slug: into.slug };
     },
 
@@ -247,7 +254,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           WHERE topic_id = ${topic.id} AND id IN (SELECT value FROM json_each(${list}))`),
         auditRow(db, editor, "topic_split", at, { topicId: topic.id, into: id, echoes: ids }),
       ]);
-      if (run !== null) await recount(db, run, clock);
+      if (run !== null) await recount(db, run, clock, [topic.id, id]);
       return { kind: "ok", topicId: id, slug };
     },
 
@@ -305,7 +312,14 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           to: topic.id,
         }),
       ]);
-      if (run !== null) await recount(db, run, clock);
+      if (run !== null) {
+        await recount(
+          db,
+          run,
+          clock,
+          echo.topicId === null ? [topic.id] : [echo.topicId, topic.id],
+        );
+      }
       return { kind: "ok", topicId: topic.id, slug: topic.slug };
     },
   };

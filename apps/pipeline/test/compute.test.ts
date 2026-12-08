@@ -332,3 +332,76 @@ describe("re-running", () => {
     expect(now?.height).toBeLessThan(before?.height ?? 0);
   });
 });
+
+describe("echo points only on change (#449)", () => {
+  const NEXT = "20261119T0600";
+  const AFTER = "20261119T0700";
+
+  test("an echo topic with the same counts gets no new point; new counts get one", async () => {
+    const t = setup();
+    t.topic("e");
+    t.echo("e1", "e", "hn", T + 60_000);
+    t.topic("w");
+    threeSources(t, "w");
+    await t.run();
+    expect(t.points().map((p) => p.topic_id)).toEqual(["e", "w"]);
+
+    // Nothing new for `e`: the wave gets its point, the echo topic none.
+    expect(await t.run(NEXT, NOW + HOUR)).toEqual({ topics: 2, up: 1, formed: [], wentFlat: [] });
+    expect(t.points(NEXT).map((p) => p.topic_id)).toEqual(["w"]);
+
+    // A second echo from another group: the counts change, so a point.
+    t.echo("e2", "e", "lobsters", slotStart(AFTER) + 60_000, AFTER);
+    await t.run(AFTER, NOW + 2 * HOUR);
+    expect(t.points(AFTER).map((p) => [p.topic_id, p.state, p.source_count, p.echo_count])).toEqual(
+      [
+        ["e", "echo", 2, 2],
+        ["w", "up", 3, 3],
+      ],
+    );
+  });
+
+  test("an echo topic's latest point keeps its current counts", async () => {
+    const t = setup();
+    t.topic("e");
+    t.echo("e1", "e", "hn", T + 60_000);
+    await t.run();
+    await t.run(NEXT, NOW + HOUR);
+    const latest = t.sqlite
+      .query(
+        "SELECT slot, source_count, echo_count FROM wave_points WHERE topic_id = 'e' ORDER BY slot DESC LIMIT 1",
+      )
+      .get();
+    expect(latest).toEqual({ slot: SLOT, source_count: 1, echo_count: 1 });
+  });
+
+  test("a point already in the slot is written again with the slot's values, not left stale", async () => {
+    const t = setup();
+    t.topic("e");
+    t.echo("e1", "e", "hn", T + 60_000);
+    await t.run();
+    // A point for the next slot with counts a recount would now correct
+    // (an echo moved away at the desk, say), equal to the earlier point's.
+    t.sqlite.run(
+      `INSERT INTO wave_points (slot, topic_id, state, height, rank, source_count, echo_count)
+       VALUES (?1, 'e', 'echo', 1, NULL, 2, 2)`,
+      [NEXT],
+    );
+    await t.run(NEXT, NOW + HOUR);
+    expect(t.points(NEXT).map((p) => [p.topic_id, p.source_count, p.echo_count])).toEqual([
+      ["e", 1, 1],
+    ]);
+  });
+
+  test("a retry after a skip skips again, and writes the same rows", async () => {
+    const t = setup();
+    t.topic("e");
+    t.echo("e1", "e", "hn", T + 60_000);
+    await t.run();
+    const first = await t.run(NEXT, NOW + HOUR);
+    const rows = t.allPoints();
+    expect(await t.run(NEXT, NOW + HOUR + 30 * 60_000)).toEqual(first);
+    expect(t.allPoints()).toEqual(rows);
+    expect(t.points(NEXT)).toEqual([]);
+  });
+});

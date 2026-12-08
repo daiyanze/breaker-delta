@@ -51,13 +51,22 @@ function seedStep(
   step: string,
   status: "done" | "failed",
   attempts: number,
-  extra: { output?: string; error?: string } = {},
+  extra: { output?: string; error?: string; rowsWritten?: number } = {},
 ) {
   sqlite
     .query(
-      "INSERT INTO run_steps (slot, step, status, attempts, output, error, finished_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      "INSERT INTO run_steps (slot, step, status, attempts, output, error, rows_written, finished_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
     )
-    .run(slot, step, status, attempts, extra.output ?? null, extra.error ?? null, NOW);
+    .run(
+      slot,
+      step,
+      status,
+      attempts,
+      extra.output ?? null,
+      extra.error ?? null,
+      extra.rowsWritten ?? null,
+      NOW,
+    );
 }
 
 function seedCall(sqlite: Sqlite, slot: string, outcome: "ok" | "error", tokens: number | null) {
@@ -163,10 +172,10 @@ describe("runReport", () => {
       maxDurationMs: 90_000,
     });
     expect(r.days).toEqual([
-      { day: "20261113", runs: 1, done: 1, failed: 0 },
-      { day: "20261119", runs: 1, done: 0, failed: 0 },
+      { day: "20261113", runs: 1, done: 1, failed: 0, rowsWritten: null },
+      { day: "20261119", runs: 1, done: 0, failed: 0, rowsWritten: null },
     ]);
-    expect(r.steps).toEqual([{ step: "scan", done: 1, failed: 0, attempts: 1 }]);
+    expect(r.steps).toEqual([{ step: "scan", done: 1, failed: 0, attempts: 1, rowsWritten: null }]);
     expect(r.models).toHaveLength(1);
     expect(r.models[0]).toMatchObject({ day: "20261113", calls: 1, promptTokens: 100 });
   });
@@ -181,6 +190,33 @@ describe("runReport", () => {
     });
     expect(r.window).toEqual({ days: 1, fromDay: "20261119", toDay: "20261119" });
     expect(r.runs.total).toBe(1);
+  });
+
+  test("sums rows written per day from the runs and per step from the steps, null where none was recorded (#449)", async () => {
+    const { sqlite, db } = setup();
+    seedRun(sqlite, "20261117T0100", "done", Date.UTC(2026, 10, 17, 1), 1000);
+    seedRun(sqlite, "20261118T0100", "done", Date.UTC(2026, 10, 18, 1), 1000);
+    seedRun(sqlite, "20261118T0200", "done", Date.UTC(2026, 10, 18, 2), 1000);
+    seedStep(sqlite, "20261117T0100", "scan", "done", 1);
+    seedStep(sqlite, "20261118T0100", "scan", "done", 1, { rowsWritten: 40 });
+    seedStep(sqlite, "20261118T0100", "ingest", "done", 1, { rowsWritten: 300 });
+    seedStep(sqlite, "20261118T0200", "scan", "done", 1, { rowsWritten: 41 });
+    seedStep(sqlite, "20261118T0200", "ingest", "done", 1);
+    // A run's count includes the runner's own records, so it exceeds its steps'.
+    sqlite.run("UPDATE runs SET rows_written = 400 WHERE slot = '20261118T0100'");
+    sqlite.run("UPDATE runs SET rows_written = 60 WHERE slot = '20261118T0200'");
+    const r = await runReport(drizzleOver(db), NOW, {
+      ...SettingsSchema.parse({}),
+      reportWindowDays: 7,
+    });
+    expect(r.days.map((d) => [d.day, d.rowsWritten])).toEqual([
+      ["20261117", null],
+      ["20261118", 460],
+    ]);
+    expect(r.steps.map((s) => [s.step, s.rowsWritten])).toEqual([
+      ["ingest", 300],
+      ["scan", 81],
+    ]);
   });
 
   test("aggregates steps, failures, durations and model calls", async () => {
@@ -199,10 +235,10 @@ describe("runReport", () => {
     expect(r.runs).toMatchObject({ total: 2, done: 1, failed: 1 });
     expect(r.runs.averageDurationMs).toBe(45_000);
     expect(r.runs.maxDurationMs).toBe(60_000);
-    expect(r.days).toEqual([{ day: "20261118", runs: 2, done: 1, failed: 1 }]);
+    expect(r.days).toEqual([{ day: "20261118", runs: 2, done: 1, failed: 1, rowsWritten: null }]);
     expect(r.steps).toEqual([
-      { step: "assign", done: 0, failed: 1, attempts: 3 },
-      { step: "scan", done: 2, failed: 0, attempts: 3 },
+      { step: "assign", done: 0, failed: 1, attempts: 3, rowsWritten: null },
+      { step: "scan", done: 2, failed: 0, attempts: 3, rowsWritten: null },
     ]);
     expect(r.models).toEqual([
       {

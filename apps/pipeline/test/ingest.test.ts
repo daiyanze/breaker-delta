@@ -110,7 +110,7 @@ function setup() {
       .query(
         "SELECT e.url, m.slot, m.heat, m.seen_at FROM echo_metrics m JOIN echoes e ON e.id = m.echo_id ORDER BY m.slot, e.url",
       )
-      .all();
+      .all() as { url: string; slot: string; heat: number; seen_at: number }[];
   return { orm, sqlite, blobs, store, scanned, ctx, run, echoes, metrics, adapters, batches };
 }
 
@@ -196,7 +196,7 @@ describe("ingest step", () => {
     ]);
   });
 
-  test("the same data in a later run adds heat records and no echoes", async () => {
+  test("a later run adds no echoes, and a heat record only where the heat changed (#449)", async () => {
     const { scanned, run, echoes, metrics } = setup();
     const data = { a: [[item("https://a.test/1", "One", 5), item("https://a.test/2", "Two", 7)]] };
     scanned(SLOT, data);
@@ -219,7 +219,45 @@ describe("ingest step", () => {
       { url: "https://a.test/1", slot: SLOT, heat: 5, seen_at: NOW },
       { url: "https://a.test/2", slot: SLOT, heat: 7, seen_at: NOW },
       { url: "https://a.test/1", slot: NEXT_SLOT, heat: 9, seen_at: NEXT_NOW },
-      { url: "https://a.test/2", slot: NEXT_SLOT, heat: 7, seen_at: NEXT_NOW },
+    ]);
+  });
+
+  test("an unchanged heat is recorded again once its latest record is half a day old (#449)", async () => {
+    const { scanned, run, metrics } = setup();
+    const data = { a: [[item("https://a.test/1", "One", 5)]] };
+    scanned(SLOT, data);
+    await run(SLOT, NOW, ["a"]);
+    // 11 hours later: still inside the half day, no record.
+    const almost = "20261119T1600";
+    scanned(almost, data, NOW + 11 * 3_600_000);
+    await run(almost, NOW + 11 * 3_600_000, ["a"]);
+    // 12 hours after the last record: the sighting is recorded again.
+    const half = "20261119T1700";
+    scanned(half, data, NOW + 12 * 3_600_000);
+    await run(half, NOW + 12 * 3_600_000, ["a"]);
+    expect(metrics()).toEqual([
+      { url: "https://a.test/1", slot: SLOT, heat: 5, seen_at: NOW },
+      { url: "https://a.test/1", slot: half, heat: 5, seen_at: NOW + 12 * 3_600_000 },
+    ]);
+  });
+
+  test("a retried attempt of a run that skipped an unchanged heat skips it again (#449)", async () => {
+    const { scanned, run, metrics } = setup();
+    scanned(SLOT, {
+      a: [[item("https://a.test/1", "One", 5), item("https://a.test/2", "Two", 7)]],
+    });
+    await run(SLOT, NOW, ["a"]);
+    scanned(NEXT_SLOT, {
+      a: [[item("https://a.test/1", "One", 6), item("https://a.test/2", "Two", 7)]],
+    });
+    const first = await run(NEXT_SLOT, NEXT_NOW, ["a"]);
+    const rows = metrics();
+    // The first attempt's own row for the slot does not count as the earlier heat.
+    const again = await run(NEXT_SLOT, NEXT_NOW + 5 * 60_000, ["a"]);
+    expect(again).toEqual(first);
+    expect(metrics()).toEqual(rows);
+    expect(rows.filter((r) => r.slot === NEXT_SLOT).map((r) => r.url)).toEqual([
+      "https://a.test/1",
     ]);
   });
 

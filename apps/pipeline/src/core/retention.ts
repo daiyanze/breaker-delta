@@ -10,7 +10,9 @@
  * - No sighting of it has been recorded for longer than the window: its
  *   `first_seen_at` and its latest `echo_metrics.seen_at` are both older
  *   than the cutoff. Ingest records a sighting only when the group that
- *   owns the echo lists it and its title passes the keyword filters (#27).
+ *   owns the echo lists it and its title passes the keyword filters (#27),
+ *   and an unchanged heat only every half day (#449), so the latest
+ *   `seen_at` can be up to half a day before the last sighting.
  *   So an echo only another group still lists is removed, and the next
  *   ingest creates it again (same id, no topic) under whichever group
  *   lists it first; an echo whose title the desk now filters out is

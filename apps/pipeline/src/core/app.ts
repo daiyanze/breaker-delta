@@ -215,6 +215,7 @@ export function createPipeline(
     const outcome = await runSlot(db, now, slot, stepsFor(settings, setup.titlesOnly), {
       maxAttempts: settings.stepMaxAttempts,
       leaseMs: settings.runLeaseMinutes * 60_000,
+      ...(ports.db.rowsWritten ? { rowsWritten: () => ports.db.rowsWritten?.() ?? 0 } : {}),
     });
     await mailOwner([...before, ...(await alerts(db, now(), settings))]);
     switch (outcome.status) {

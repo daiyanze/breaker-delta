@@ -40,10 +40,24 @@ export interface RunReport {
     averageDurationMs: number | null;
     maxDurationMs: number | null;
   };
-  /** Runs per day that had any, oldest first. */
-  days: { day: string; runs: number; done: number; failed: number }[];
-  /** Per step name: recorded results and attempts. */
-  steps: { step: string; done: number; failed: number; attempts: number }[];
+  /**
+   * Runs per day that had any, oldest first. `rowsWritten`: the rows the
+   * day's runs wrote, steps and the runner's own records included, as D1
+   * bills them (#449; `runs.rows_written`, which for a resumed run counts
+   * only the invocation that finished it); null when no run that day
+   * recorded it (local SQLite, or before it was recorded). It leaves out
+   * what the runner cannot count (see `runner.ts`), the desk's writes and
+   * the private database, so D1's own dashboard is the bill.
+   */
+  days: { day: string; runs: number; done: number; failed: number; rowsWritten: number | null }[];
+  /** Per step name: recorded results, attempts and the rows its attempts wrote (`run_steps.rows_written`). */
+  steps: {
+    step: string;
+    done: number;
+    failed: number;
+    attempts: number;
+    rowsWritten: number | null;
+  }[];
   /** Model calls per day, task, provider and model (`usageByDay`). */
   models: DailyUsage[];
   /**
@@ -113,6 +127,7 @@ export async function runReport(
       runs: sql<number>`count(*)`,
       done: sql<number>`sum(${runs.status} = 'done')`,
       failed: sql<number>`sum(${runs.status} = 'failed')`,
+      rowsWritten: sql<number | null>`sum(${runs.rowsWritten})`,
     })
     .from(runs)
     .where(inWindow)
@@ -126,6 +141,7 @@ export async function runReport(
       done: sql<number>`sum(${runSteps.status} = 'done')`,
       failed: sql<number>`sum(${runSteps.status} = 'failed')`,
       attempts: sql<number>`sum(${runSteps.attempts})`,
+      rowsWritten: sql<number | null>`sum(${runSteps.rowsWritten})`,
     })
     .from(runSteps)
     .where(sql`${stepDay} >= ${fromDay} AND ${stepDay} <= ${toDay}`)
@@ -197,12 +213,14 @@ export async function runReport(
       runs: Number(d.runs),
       done: Number(d.done),
       failed: Number(d.failed),
+      rowsWritten: orNull(d.rowsWritten),
     })),
     steps: steps.map((s) => ({
       step: s.step,
       done: Number(s.done),
       failed: Number(s.failed),
       attempts: Number(s.attempts),
+      rowsWritten: orNull(s.rowsWritten),
     })),
     models: await usageByDay(db, { fromDay, toDay }),
     sources: sources.map((g) => ({

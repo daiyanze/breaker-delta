@@ -64,6 +64,14 @@ export interface Database {
    * (invariant 5).
    */
   batch(statements: readonly Statement[]): Promise<void>;
+  /**
+   * Rows written through this handle so far, as the backend bills them:
+   * D1's `rows_written`, which counts every index entry a statement writes
+   * as a row (#449). Absent when the backend cannot tell (bun:sqlite reports
+   * changed rows only, without index entries). Reads that return rows by
+   * position (`values`, `first`) carry no count on D1 and add nothing.
+   */
+  rowsWritten?(): number;
 }
 
 /**

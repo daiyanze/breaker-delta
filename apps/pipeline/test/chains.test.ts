@@ -28,6 +28,7 @@ import {
 } from "@bd/judge";
 import { createPipeline, pipelineConfig } from "../src/core/app.ts";
 import type { AssignOutput } from "../src/core/assign.ts";
+import type { ComputeOutput } from "../src/core/compute.ts";
 import type { EnrichOutput } from "../src/core/enrich.ts";
 import { fixtureFetch } from "../src/core/fixture-sources.ts";
 import {
@@ -429,7 +430,13 @@ describe("a run with chains from settings", () => {
       SLOT_2,
     );
     expect(steps).toBe(STEP_NAMES.length);
-    expect(t.count("SELECT count(*) AS n FROM wave_points WHERE slot = ?", SLOT_2)).toBe(points1);
+    // Every topic is computed again; the waves get a point, and echo topics
+    // with the same counts keep their last one (#449).
+    expect(t.output<ComputeOutput>(SLOT_2, "compute").topics).toBe(points1);
+    const up = (slot: string) =>
+      t.count("SELECT count(*) AS n FROM wave_points WHERE slot = ? AND state = 'up'", slot);
+    expect(up(SLOT)).toBeGreaterThan(0);
+    expect(up(SLOT_2)).toBe(up(SLOT));
   });
 
   test("with the shipped prompts assign calls its chain at assign-v1", async () => {

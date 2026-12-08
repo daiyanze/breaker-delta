@@ -18,7 +18,10 @@
  *    compute step runs on the scratch copy for that slot.
  * 4. **Compare.** Every point by `(slot, topic)`, field by field, and every
  *    topic's state, `formed_at` and `went_flat_at`. Heights are compared
- *    exactly: the same code on the same inputs gives the same number.
+ *    exactly: the same code on the same inputs gives the same number. An
+ *    echo point with the same counts as the topic's point before it is left
+ *    out on both sides: compute writes none since #449, and points stored
+ *    before then have one per run.
  *
  * What replay cannot see: inputs that changed after a slot ran. An echo
  * assigned in a later run (assign failed the first time) or removed by
@@ -62,7 +65,7 @@ export interface RebuildResult {
   differences: Difference[];
 }
 
-interface PointRow {
+export interface PointRow {
   slot: string;
   topic_id: string;
   state: string;
@@ -212,14 +215,32 @@ export async function rebuild(stored: Db, scratch: Db): Promise<RebuildResult> {
     differences: [
       ...diffRows(
         "point",
-        points,
-        rebuiltPoints,
+        withoutRepeatedEchoes(points),
+        withoutRepeatedEchoes(rebuiltPoints),
         (p) => ({ slot: p.slot, topicId: p.topic_id }),
         POINT_FIELDS,
       ),
       ...diffRows("topic", topicRows, rebuiltTopics, (t) => ({ topicId: t.id }), TOPIC_FIELDS),
     ],
   };
+}
+
+/**
+ * The rows without an echo point whose counts repeat the topic's point
+ * before it, which compute no longer writes (#449). `rows` are in slot order.
+ */
+export function withoutRepeatedEchoes(rows: readonly PointRow[]): PointRow[] {
+  const last = new Map<string, PointRow>();
+  return rows.filter((row) => {
+    const before = last.get(row.topic_id);
+    last.set(row.topic_id, row);
+    return !(
+      row.state === "echo" &&
+      before?.state === "echo" &&
+      before.source_count === row.source_count &&
+      before.echo_count === row.echo_count
+    );
+  });
 }
 
 /** One line per difference, for the command's output. */

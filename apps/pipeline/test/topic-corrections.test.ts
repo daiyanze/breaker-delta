@@ -310,6 +310,67 @@ describe("reassign (#77)", () => {
     ]);
   });
 
+  test("an echo topic left empty after a slot it skipped gets a point with its new counts (#449)", async () => {
+    const w = setup();
+    w.topic("a");
+    w.topic("b");
+    w.echo("e1", "a", "g1");
+    const step = (slot: string, now: number) =>
+      computeStep().run({ slot, db: drizzleOver(w.db), now: () => now, outputs: new Map() });
+    await step(SLOT, NOW);
+    // The next run: `a` has the same counts, so compute gives it no point there.
+    const next = "20261119T0600";
+    await step(next, NOW + 3_600_000);
+    w.sqlite.run(
+      `INSERT INTO run_steps (slot, step, status, attempts, output, finished_at)
+       VALUES (?1, 'compute', 'done', 1, '{}', ?2)`,
+      [next, NOW + 3_600_000],
+    );
+    expect(w.all("SELECT slot FROM wave_points WHERE topic_id = 'a'")).toEqual([{ slot: SLOT }]);
+
+    w.advance(2 * 3_600_000);
+    await w.desk.reassignEcho(who, { echoId: "e1", topicId: "b" });
+    const latest = (id: string) =>
+      w.get<{ slot: string; source_count: number; echo_count: number }>(
+        `SELECT slot, source_count, echo_count FROM wave_points WHERE topic_id = ?1
+         ORDER BY slot DESC LIMIT 1`,
+        id,
+      );
+    expect(latest("a")).toEqual({ slot: next, source_count: 0, echo_count: 0 });
+    expect(latest("b")).toEqual({ slot: next, source_count: 1, echo_count: 1 });
+  });
+
+  test("a recount never forms a wave from stale echoes, nor touches a flat one (#449)", async () => {
+    const w = setup();
+    const old = T - 18 * DAY;
+    // Two echo topics whose echoes are all 18 days old: 2 sources and 1.
+    w.topic("a");
+    w.echo("a1", "a", "g1", old);
+    w.echo("a2", "a", "g2", old);
+    w.topic("b");
+    w.echo("b1", "b", "g3", old);
+    // A flat wave, gone flat long ago.
+    w.topic("f", { state: "flat", formedAt: old, wentFlatAt: old + 7 * DAY });
+    w.echo("f1", "f", "g1", old);
+    w.echo("f2", "f", "g2", old);
+    w.echo("f3", "f", "g3", old);
+    w.echo("f4", "f", "g4", old);
+    w.computed();
+    await w.desk.mergeTopics(who, { from: "b", into: "a" });
+    await w.desk.reassignEcho(who, { echoId: "f4", topicId: "a" });
+    expect(
+      w.all("SELECT id, state, formed_at FROM topics WHERE id IN ('a', 'f') ORDER BY id"),
+    ).toEqual([
+      { id: "a", state: "echo", formed_at: null },
+      { id: "f", state: "flat", formed_at: old },
+    ]);
+    // `a` gets a point with its new counts, still an echo; `f` gets none.
+    expect(
+      w.all("SELECT topic_id, state, source_count, echo_count FROM wave_points ORDER BY topic_id"),
+    ).toEqual([{ topic_id: "a", state: "echo", source_count: 4, echo_count: 4 }]);
+    expect(w.all("SELECT type FROM events")).toEqual([]);
+  });
+
   test("refuses its own topic, an unknown echo or topic, and writes nothing", async () => {
     const w = setup();
     w.topic("a");

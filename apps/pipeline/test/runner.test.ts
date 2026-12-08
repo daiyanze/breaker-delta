@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { drizzleOver, runSteps, runs } from "@bd/db";
 import { eq } from "drizzle-orm";
-import { runSlot, type Step } from "../src/core/runner.ts";
+import { type RunnerOptions, runSlot, type Step } from "../src/core/runner.ts";
 import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const OPTIONS = { maxAttempts: 3, leaseMs: 30 * 60_000 };
@@ -17,7 +17,7 @@ function setup() {
     advance: (ms: number) => {
       clock += ms;
     },
-    run: (steps: readonly Step[], options = OPTIONS) =>
+    run: (steps: readonly Step[], options: RunnerOptions = OPTIONS) =>
       runSlot(orm, () => clock, SLOT, steps, options),
   };
 }
@@ -58,6 +58,43 @@ describe("runSlot", () => {
     ]);
     const run = await t.orm.select().from(runs).where(eq(runs.slot, SLOT)).get();
     expect(run).toMatchObject({ status: "done", leaseUntil: null, finishedAt: NOW });
+  });
+
+  test("records the rows each step wrote over all its attempts, null when the database cannot tell (#449)", async () => {
+    const t = setup();
+    let written = 0;
+    const writes = (name: string, n: number, failures = 0): Step => {
+      let calls = 0;
+      return {
+        name,
+        async run() {
+          calls++;
+          written += n;
+          if (calls <= failures) throw new Error("try again");
+          return null;
+        },
+      };
+    };
+    const outcome = await t.run([writes("a", 5), writes("b", 7, 1)], {
+      ...OPTIONS,
+      rowsWritten: () => written,
+    });
+    expect(outcome.status).toBe("done");
+    const rows = await t.orm.select().from(runSteps).orderBy(runSteps.step);
+    expect(rows.map((r) => [r.step, r.attempts, r.rowsWritten])).toEqual([
+      ["a", 1, 5],
+      ["b", 2, 14],
+    ]);
+    // The run's count is everything between its start and its finish.
+    const run = await t.orm.select().from(runs).where(eq(runs.slot, SLOT)).get();
+    expect(run?.rowsWritten).toBe(19);
+
+    const other = setup();
+    await other.run([writes("c", 3)]);
+    const [row] = await other.orm.select().from(runSteps);
+    expect(row?.rowsWritten).toBeNull();
+    const [otherRun] = await other.orm.select().from(runs);
+    expect(otherRun?.rowsWritten).toBeNull();
   });
 
   test("a slot runs once: a finished slot starts nothing", async () => {

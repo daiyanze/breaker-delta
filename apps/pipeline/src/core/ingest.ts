@@ -20,16 +20,24 @@
  *    groups listed this run gets no heat record: heat is each source's own
  *    count, and two sources' counts are not on one scale (`otherGroup`).
  * 4. **New or known.** A new URL becomes an echo (first seen when the scan
- *    fetched it, in this slot, not yet assigned to a topic). Every echo kept, new or known, gets
- *    one `echo_metrics` row for the slot with the item's heat (0 when the
- *    source has none). So ingesting the same data again in a later run adds
- *    heat rows and no echoes.
+ *    fetched it, in this slot, not yet assigned to a topic). An echo kept
+ *    gets an `echo_metrics` row for the slot with the item's heat (0 when
+ *    the source has none) when it is new, when the heat differs from its
+ *    latest row from an earlier slot, or when that row was seen half a day
+ *    or more before this sighting (#449). An unchanged heat adds no row:
+ *    readers take the latest row at or before a slot (compute's `heatAt`),
+ *    so the heat they see is the same, and D1 bills every row written. The
+ *    refresh keeps retention's latest `seen_at` within half a day of the
+ *    last sighting. So ingesting the same data again in a later run adds no
+ *    echoes, and an unchanged heat row about twice a day.
  *
  * Times come from the stored scan, not the clock: `first_seen_at` and
  * `seen_at` are the scan's `fetchedAt`. All writes for the slot are one
  * batch, and each insert ignores a row that is already there (echoes) or
- * replaces it with the same values (the slot's heat), so a retried or
- * resumed attempt, at any later time, leaves the same rows as one attempt.
+ * replaces it with the same values (the slot's heat). Whether a heat row is
+ * written compares with rows from earlier slots only, never this one, so a
+ * retried or resumed attempt, at any later time, decides the same and
+ * leaves the same rows as one attempt.
  * Rows travel as one JSON parameter per statement (`json_each`), in chunks:
  * D1 binds at most 100 values per statement and limits the statements per
  * invocation, and a run can have thousands of items.
@@ -71,6 +79,15 @@ export const MAX_TITLE = 500;
 
 /** Rows per statement. Each row is a few hundred bytes of JSON; this keeps a statement well under 1 MB. */
 const CHUNK = 500;
+
+/**
+ * An unchanged heat is written again once its latest row was seen this long
+ * before, so retention (`retention.ts`), which reads the latest `seen_at` as
+ * the last sighting, is at most this far behind (#449). Half a day, so even
+ * the shortest retention window (`echoRetentionDays` of 1) keeps a listed
+ * echo when one day's fetch comes a little earlier than the day before.
+ */
+const SIGHTING_REFRESH_MS = 12 * 3_600_000;
 
 const fold = (text: string) => text.normalize("NFKC").toLowerCase();
 
@@ -155,6 +172,20 @@ async function existing(db: Db, urls: readonly string[]) {
   return found;
 }
 
+/** Each echo's latest heat row from a slot before `slot`: its heat and when it was seen. */
+async function latestHeat(db: Db, slot: string, ids: readonly string[]) {
+  const found = new Map<string, { heat: number; seenAt: number }>();
+  for (const part of chunks(ids)) {
+    const rows = await db.values<[string, number, number]>(sql`
+      SELECT m.echo_id, m.heat, m.seen_at FROM echo_metrics m
+      WHERE m.echo_id IN (SELECT value FROM json_each(${JSON.stringify(part)}))
+        AND m.slot = (SELECT MAX(x.slot) FROM echo_metrics x
+          WHERE x.echo_id = m.echo_id AND x.slot < ${slot})`);
+    for (const [id, heat, seenAt] of rows) found.set(id, { heat, seenAt });
+  }
+  return found;
+}
+
 export function ingestStep(deps: IngestDeps): Step {
   return {
     name: "ingest",
@@ -205,11 +236,12 @@ export function ingestStep(deps: IngestDeps): Step {
         }
       }
 
-      const known = await existing(ctx.db, [...byUrl.keys()]);
+      const found = await existing(ctx.db, [...byUrl.keys()]);
       const created: (Kept & { id: string })[] = [];
       const metrics: { id: string; heat: number; seenAt: number }[] = [];
+      const known: { id: string; heat: number; seenAt: number }[] = [];
       for (const [url, seen] of byUrl) {
-        const echo = known.get(url);
+        const echo = found.get(url);
         // A known URL takes its heat from the group that owns it; a new one
         // belongs to the group that listed it first.
         const item = echo ? seen.find((s) => s.groupId === echo.groupId) : seen[0];
@@ -222,13 +254,28 @@ export function ingestStep(deps: IngestDeps): Step {
           // An earlier attempt of this run already created it: still new to the run.
           if (echo.firstSlot === ctx.slot) output.newEchoes++;
           else output.knownEchoes++;
-          metrics.push({ id: echo.id, heat: item.heat, seenAt: item.seenAt });
+          known.push({ id: echo.id, heat: item.heat, seenAt: item.seenAt });
           continue;
         }
         const id = await echoId(url);
         created.push({ ...item, id });
         metrics.push({ id, heat: item.heat, seenAt: item.seenAt });
         output.newEchoes++;
+      }
+      const before = await latestHeat(
+        ctx.db,
+        ctx.slot,
+        known.map((k) => k.id),
+      );
+      for (const k of known) {
+        const last = before.get(k.id);
+        if (
+          last === undefined ||
+          last.heat !== k.heat ||
+          last.seenAt <= k.seenAt - SIGHTING_REFRESH_MS
+        ) {
+          metrics.push(k);
+        }
       }
 
       const writes = [
