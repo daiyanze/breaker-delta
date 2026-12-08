@@ -93,8 +93,16 @@ export function buildSteps(deps: StepDeps): Step[] {
     boardPublishStep({ site: deps.site }),
     changesStep(),
     selectStep(),
-    enrichStep({ blobs, fetch: deps.fetch, skip: deps.model.summarize === null }),
-    summarizeStep({ driver: deps.model.summarize, blobs }),
+    enrichStep({
+      blobs,
+      fetch: deps.fetch,
+      skip: deps.model.summarize === null && !deps.model.summarizeQueue,
+    }),
+    summarizeStep({
+      driver: deps.model.summarize,
+      blobs,
+      queue: deps.model.summarizeQueue ?? null,
+    }),
     validateStep({ blobs }),
     commitStep({ blobs, groups: deps.groups }),
     reviewStep({ driver: deps.model.review ?? null, fetch: deps.fetch }),

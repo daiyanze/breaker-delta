@@ -28,8 +28,11 @@
  *
  * With no summarize model the step is skipped, as summarize is: no page is
  * fetched that nothing would read. A run has none when the summarize chain
- * in settings is empty, or when there is no summarize prompt (`model.ts`,
- * #42), unless `MODEL_DRIVER=fake`.
+ * in settings is empty and has no job queue (ADR 0025), or when there is no
+ * summarize prompt (`model.ts`, #42), unless `MODEL_DRIVER=fake`. With the
+ * queue configured the step runs even while the runner is away or a job
+ * waits, so it may read pages summarize does not use that run (bounded by
+ * `enrichPagesPerRun`).
  *
  * A retried or resumed attempt fetches again and replaces the blobs; a wave
  * it leaves unread loses the blob an earlier attempt stored.

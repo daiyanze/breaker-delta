@@ -384,6 +384,28 @@ Totals per day group by the slot's day, UTC (`usageByDay` in `usage.ts`);
 tokens are summed over the calls that reported them. Nothing removes these
 rows yet.
 
+## model_jobs
+
+One job the summarize step handed to the owner's machine (ADR 0025, #457):
+`id` (`j` and 24 random hex digits), `task` (`summarize`), `topic_id`, the
+summary `reason` it was made for, `created_slot` (the run that made it),
+`prompt_version`, `status`, `created_at`, `answered_at`, the `model` the
+runner reported (kept only when it looks like a model name, else
+`unknown`), `answer_id` (which posted answer was accepted: its blob is
+`answer-<answer_id>.json`, so a losing post cannot replace it), and
+`used_slot` (the run whose summarize step used the answer).
+`status` is `pending`, `answered`, `failed` (the runner reported it could
+not answer), `used`, `rejected` (the answer failed the step's check) or
+`expired` (too old, the reason or prompt version changed, or its blobs are gone). Every change
+is a conditional update guarded by the status it leaves
+(`apps/pipeline/src/core/queue.ts`). The partial unique index
+`model_jobs_open` keeps at most one pending or answered job per wave and
+task; `model_jobs_topic` serves the step's lookups and `model_jobs_pending`
+the runner's poll. The row holds no text: the request and the answer are blobs under
+`raw/<created_slot>/jobs/<id>/`, removed with the raw responses
+(`rawRetentionDays`). Nothing removes these rows yet. Left out of the data
+export.
+
 ## Not in this schema
 
 - Model-written short titles (`shortTitles` in the read contracts): the
