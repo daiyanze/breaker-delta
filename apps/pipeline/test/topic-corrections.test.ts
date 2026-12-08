@@ -310,6 +310,36 @@ describe("reassign (#77)", () => {
     ]);
   });
 
+  test("an echo topic left empty after a slot it skipped gets a point with its new counts (#449)", async () => {
+    const w = setup();
+    w.topic("a");
+    w.topic("b");
+    w.echo("e1", "a", "g1");
+    const step = (slot: string, now: number) =>
+      computeStep().run({ slot, db: drizzleOver(w.db), now: () => now, outputs: new Map() });
+    await step(SLOT, NOW);
+    // The next run: `a` has the same counts, so compute gives it no point there.
+    const next = "20261119T0600";
+    await step(next, NOW + 3_600_000);
+    w.sqlite.run(
+      `INSERT INTO run_steps (slot, step, status, attempts, output, finished_at)
+       VALUES (?1, 'compute', 'done', 1, '{}', ?2)`,
+      [next, NOW + 3_600_000],
+    );
+    expect(w.all("SELECT slot FROM wave_points WHERE topic_id = 'a'")).toEqual([{ slot: SLOT }]);
+
+    w.advance(2 * 3_600_000);
+    await w.desk.reassignEcho(who, { echoId: "e1", topicId: "b" });
+    const latest = (id: string) =>
+      w.get<{ slot: string; source_count: number; echo_count: number }>(
+        `SELECT slot, source_count, echo_count FROM wave_points WHERE topic_id = ?1
+         ORDER BY slot DESC LIMIT 1`,
+        id,
+      );
+    expect(latest("a")).toEqual({ slot: next, source_count: 0, echo_count: 0 });
+    expect(latest("b")).toEqual({ slot: next, source_count: 1, echo_count: 1 });
+  });
+
   test("refuses its own topic, an unknown echo or topic, and writes nothing", async () => {
     const w = setup();
     w.topic("a");
