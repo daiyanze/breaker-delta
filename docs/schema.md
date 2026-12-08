@@ -116,7 +116,13 @@ was ever a wave, a summary cites it, or a topic edit names it
 the group that owns the echo lists it and its title passes the keyword
 filters. An echo another group still lists is removed, and the next ingest
 creates it again under whichever group lists it first. Nothing else is
-removed with it.
+removed with it. Since #459 retention also removes a topic that never
+became a wave once it has no echo left and was created before that cutoff,
+with its `wave_points` and `topic_aliases`, unless a summary, event,
+prediction or topic edit names it or another topic was merged into it
+(`apps/pipeline/src/core/purge.ts`); and it trims `runs`, `run_steps`,
+`scan_results` and `model_calls` after `runLogRetentionDays`, keeping what
+readers still need (`docs/settings.md`).
 
 ## echo_metrics
 

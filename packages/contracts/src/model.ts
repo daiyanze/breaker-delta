@@ -229,6 +229,13 @@ export const SettingsSchema = z.object({
   echoRetentionDays: z.number().int().min(1).default(30),
   /** Days after its slot that a scan's raw responses are removed from blob storage. */
   rawRetentionDays: z.number().int().min(1).default(30),
+  /**
+   * Days after its slot that a run's log rows (`runs`, `run_steps`,
+   * `scan_results`, `model_calls`) are removed, keeping what readers still
+   * need (#459). Never fewer than `reportWindowDays` or `editionDays`: the
+   * step uses the largest, since the run report and editions read `runs`.
+   */
+  runLogRetentionDays: z.number().int().min(1).default(90),
   /** Days the run report (`/__report`, #53) covers: the current UTC day and the ones before it. */
   reportWindowDays: z.number().int().min(1).max(90).default(7),
   /** Alerts (#84): no run started for more than this many run intervals raises an alert. */

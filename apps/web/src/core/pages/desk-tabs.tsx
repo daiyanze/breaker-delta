@@ -182,8 +182,26 @@ const ROWS = [
   step?: "any";
 }[];
 
+/** How long data is kept (#459), each a row under its own heading. */
+const KEEP_ROWS = [
+  { key: "echoRetentionDays", label: "desk.keL", unit: "desk.rvU", help: "desk.keH", min: 1 },
+  { key: "rawRetentionDays", label: "desk.krL", unit: "desk.rvU", help: "desk.krH", min: 1 },
+  { key: "runLogRetentionDays", label: "desk.klL", unit: "desk.rvU", help: "desk.klH", min: 1 },
+] as const satisfies readonly {
+  key: string;
+  label: StringKey;
+  unit: StringKey;
+  help: StringKey;
+  min: number;
+}[];
+
 /** The keys the tab's form can change. */
-export const SETTINGS_KEYS = ["runIntervalMinutes", ...ROWS.map((r) => r.key), "languages"];
+export const SETTINGS_KEYS = [
+  "runIntervalMinutes",
+  ...ROWS.map((r) => r.key),
+  ...KEEP_ROWS.map((r) => r.key),
+  "languages",
+];
 
 /**
  * The visit counters (#155, board 48), each a switch and an ID in the
@@ -329,6 +347,28 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
             },
           ]}
         />
+        <h2>{t("desk.keT")}</h2>
+        {KEEP_ROWS.map((row) => {
+          const text = help(row.key, row.help);
+          return (
+            <DeskRow
+              key={row.key}
+              id={`set-${row.key}`}
+              label={t(row.label)}
+              unit={t(row.unit)}
+              {...(text === undefined ? {} : { help: text })}
+              controls={[
+                {
+                  kind: "number",
+                  name: row.key,
+                  value: value(row.key),
+                  min: row.min,
+                  ...(issue(row.key) ? { invalid: true } : {}),
+                },
+              ]}
+            />
+          );
+        })}
         <h2>{t("desk.pvT")}</h2>
         <p>{providers.length === 0 ? t("desktab.noProviders") : t("desk.pvN")}</p>
         {providers.length === 0 ? null : (

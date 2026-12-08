@@ -418,3 +418,239 @@ describe("raw responses", () => {
     expect([...t.store.keys()]).toEqual([rawKey(slotDaysAgo(1), "a")]);
   });
 });
+
+describe("emptied topics (#459)", () => {
+  const topicIds = (t: ReturnType<typeof setup>) =>
+    (t.sqlite.query("SELECT id FROM topics ORDER BY id").all() as { id: string }[]).map(
+      (r) => r.id,
+    );
+  const count = (t: ReturnType<typeof setup>, table: string) =>
+    (t.sqlite.query(`SELECT count(*) AS n FROM ${table}`).get() as { n: number }).n;
+
+  test("a never-wave topic left with no echo is removed with its points and aliases", async () => {
+    const t = setup();
+    t.topic("quiet");
+    t.echo("old", 40, "quiet");
+    t.sqlite.run(
+      `INSERT INTO wave_points (slot, topic_id, state, height, source_count, echo_count)
+       VALUES ('s1', 'quiet', 'echo', 1, 1, 1)`,
+    );
+    t.sqlite.run(
+      "INSERT INTO topic_aliases (topic_id, alias, created_at) VALUES ('quiet', 'q', 0)",
+    );
+    const out = await t.run();
+    expect(out.topicsRemoved).toBe(1);
+    expect(topicIds(t)).toEqual([]);
+    expect(count(t, "wave_points")).toBe(0);
+    expect(count(t, "topic_aliases")).toBe(0);
+  });
+
+  test("a topic that still has an echo stays", async () => {
+    const t = setup();
+    t.topic("busy");
+    t.echo("young", 5, "busy");
+    const out = await t.run();
+    expect(out.topicsRemoved).toBe(0);
+    expect(topicIds(t)).toEqual(["busy"]);
+  });
+
+  test("a topic created inside the window stays, even with no echo", async () => {
+    const t = setup();
+    t.sqlite.run(
+      "INSERT INTO topics (id, slug, name, state, created_at) VALUES ('new', 'new', 'new', 'echo', ?1)",
+      [NOW - 2 * DAY],
+    );
+    await t.run();
+    expect(topicIds(t)).toEqual(["new"]);
+  });
+
+  test("an empty topic that was a wave stays", async () => {
+    const t = setup();
+    t.topic("formed", "echo", NOW - 90 * DAY);
+    t.topic("flat", "flat");
+    await t.run();
+    expect(topicIds(t)).toEqual(["flat", "formed"]);
+  });
+
+  test("an empty topic a summary, event, prediction or edit names, or one merged into, stays", async () => {
+    const t = setup();
+    for (const id of ["summed", "evented", "predicted", "edited", "other", "target", "merged"]) {
+      t.topic(id);
+    }
+    t.sqlite.run(
+      `INSERT INTO summaries (id, topic_id, status, reason, writer, slot, created_at)
+       VALUES ('s', 'summed', 'discarded', 'formed', 'w', 's1', 0)`,
+    );
+    t.sqlite.run(
+      "INSERT INTO events (type, topic_id, slot, at) VALUES ('wave_rising', 'evented', 's1', 0)",
+    );
+    t.sqlite.run(
+      `INSERT INTO predictions (id, topic_id, summary_id, lang, criterion, hash, registered_at, due_at)
+       VALUES ('p', 'predicted', 's', 'en', 'c', 'h', 0, 0)`,
+    );
+    t.sqlite.run(
+      `INSERT INTO topic_edits (kind, topic_id, other_topic_id, editor, at)
+       VALUES ('rename', 'other', 'edited', 'e', 0)`,
+    );
+    t.sqlite.run("UPDATE topics SET merged_into = 'target' WHERE id = 'merged'");
+    const out = await t.run();
+    expect(out.topicsRemoved).toBe(0);
+    expect(topicIds(t)).toEqual([
+      "edited",
+      "evented",
+      "merged",
+      "other",
+      "predicted",
+      "summed",
+      "target",
+    ]);
+  });
+});
+
+describe("run logs (#459)", () => {
+  /** The slot `days` days before NOW, at NOW's hour. */
+  const slotAgo = (days: number) => {
+    const d = new Date(NOW - days * DAY);
+    const p = (n: number) => String(n).padStart(2, "0");
+    return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}00`;
+  };
+  const runRow = (t: ReturnType<typeof setup>, slot: string, status = "done") =>
+    t.sqlite.run("INSERT INTO runs (slot, status, started_at) VALUES (?1, ?2, 0)", [slot, status]);
+  const stepRow = (t: ReturnType<typeof setup>, slot: string, step: string, status = "done") =>
+    t.sqlite.run(
+      "INSERT INTO run_steps (slot, step, status, attempts, finished_at) VALUES (?1, ?2, ?3, 1, 0)",
+      [slot, step, status],
+    );
+  const scanRow = (t: ReturnType<typeof setup>, slot: string, group: string, ok: boolean) =>
+    t.sqlite.run("INSERT INTO scan_results (slot, group_id, ok) VALUES (?1, ?2, ?3)", [
+      slot,
+      group,
+      ok ? 1 : 0,
+    ]);
+  const slots = (t: ReturnType<typeof setup>, sql: string) =>
+    (t.sqlite.query(sql).all() as { slot: string }[]).map((r) => r.slot);
+
+  test("runs, steps and model calls over 90 days old are removed; newer ones stay", async () => {
+    const t = setup();
+    for (const days of [100, 91, 89, 1]) {
+      runRow(t, slotAgo(days));
+      stepRow(t, slotAgo(days), "compute");
+      t.sqlite.run(
+        `INSERT INTO model_calls (slot, task, provider, model, outcome, at)
+         VALUES (?1, 'assign', 'p', 'm', 'ok', 0)`,
+        [slotAgo(days)],
+      );
+    }
+    const out = await t.run();
+    expect(out.runLogsRemoved).toEqual({ runs: 2, runSteps: 2, scanResults: 0, modelCalls: 2 });
+    const kept = [slotAgo(89), slotAgo(1)];
+    expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual(kept);
+    expect(slots(t, "SELECT slot FROM run_steps ORDER BY slot")).toEqual(kept);
+    expect(slots(t, "SELECT slot FROM model_calls ORDER BY slot")).toEqual(kept);
+  });
+
+  test("the window comes from settings, but never under the report window or editionDays", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, {
+      runLogRetentionDays: 2,
+      reportWindowDays: 5,
+      editionDays: 7,
+    });
+    for (const days of [8, 6, 1]) runRow(t, slotAgo(days));
+    await t.run();
+    expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([slotAgo(6), slotAgo(1)]);
+    await changeSettings(t.orm, NOW, { editionDays: 1, reportWindowDays: 1 });
+    await t.run();
+    expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([slotAgo(1)]);
+  });
+
+  test("the latest finished run and after, a running run and its steps stay, however old", async () => {
+    const t = setup();
+    runRow(t, slotAgo(200), "running");
+    stepRow(t, slotAgo(200), "scan");
+    stepRow(t, slotAgo(150), "scan");
+    runRow(t, slotAgo(150));
+    runRow(t, slotAgo(120));
+    runRow(t, slotAgo(110), "failed");
+    stepRow(t, slotAgo(1), "scan");
+    await t.run();
+    expect(slots(t, "SELECT slot FROM runs ORDER BY slot")).toEqual([
+      slotAgo(200),
+      slotAgo(120),
+      slotAgo(110),
+    ]);
+    expect(slots(t, "SELECT slot FROM run_steps ORDER BY slot")).toEqual([
+      slotAgo(200),
+      slotAgo(1),
+    ]);
+  });
+
+  test("each step's latest done row stays, however old", async () => {
+    const t = setup();
+    stepRow(t, slotAgo(300), "summarize");
+    stepRow(t, slotAgo(200), "summarize");
+    stepRow(t, slotAgo(150), "summarize", "failed");
+    stepRow(t, slotAgo(1), "scan");
+    await t.run();
+    expect(slots(t, "SELECT slot FROM run_steps ORDER BY slot")).toEqual([
+      slotAgo(200),
+      slotAgo(150),
+      slotAgo(1),
+    ]);
+  });
+
+  test("scans: a group keeps its first row, its latest recentScans and its current streak", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { recentScans: 1 });
+    // "good": missed at 300, good since 200: keeps 100 days' worth from the miss on.
+    scanRow(t, slotAgo(400), "good", true); // first row
+    scanRow(t, slotAgo(350), "good", true); // removed
+    scanRow(t, slotAgo(300), "good", false); // last miss: the streak starts here
+    scanRow(t, slotAgo(200), "good", true);
+    scanRow(t, slotAgo(100), "good", true);
+    // "missing": good at 300, missing since: keeps from the last good on.
+    scanRow(t, slotAgo(400), "missing", false); // first row
+    scanRow(t, slotAgo(350), "missing", true); // removed
+    scanRow(t, slotAgo(300), "missing", true); // last good
+    scanRow(t, slotAgo(200), "missing", false);
+    scanRow(t, slotAgo(100), "missing", false);
+    // "steady": never missed: its first and latest rows.
+    scanRow(t, slotAgo(400), "steady", true);
+    scanRow(t, slotAgo(300), "steady", true); // removed
+    scanRow(t, slotAgo(200), "steady", true);
+    // "never": never good: every row stays.
+    scanRow(t, slotAgo(400), "never", false);
+    scanRow(t, slotAgo(300), "never", false);
+    const out = await t.run();
+    expect(out.runLogsRemoved.scanResults).toBe(3);
+    const rows = t.sqlite
+      .query("SELECT group_id AS g, slot FROM scan_results ORDER BY g, slot")
+      .all() as { g: string; slot: string }[];
+    const of = (g: string) => rows.filter((r) => r.g === g).map((r) => r.slot);
+    expect(of("good")).toEqual([slotAgo(400), slotAgo(300), slotAgo(200), slotAgo(100)]);
+    expect(of("missing")).toEqual([slotAgo(400), slotAgo(300), slotAgo(200), slotAgo(100)]);
+    expect(of("steady")).toEqual([slotAgo(400), slotAgo(200)]);
+    expect(of("never")).toEqual([slotAgo(400), slotAgo(300)]);
+  });
+
+  test("scans: a group's latest recentScans rows stay past the cutoff", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { recentScans: 3 });
+    for (const days of [500, 400, 300, 200, 100]) scanRow(t, slotAgo(days), "g", true);
+    await t.run();
+    expect(slots(t, "SELECT slot FROM scan_results ORDER BY slot")).toEqual([
+      slotAgo(500),
+      slotAgo(300),
+      slotAgo(200),
+      slotAgo(100),
+    ]);
+  });
+
+  test("running again removes nothing more", async () => {
+    const t = setup();
+    for (const days of [100, 1]) runRow(t, slotAgo(days));
+    await t.run();
+    const out = await t.run();
+    expect(out.runLogsRemoved).toEqual({ runs: 0, runSteps: 0, scanResults: 0, modelCalls: 0 });
+  });
+});
