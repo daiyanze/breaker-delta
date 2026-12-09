@@ -73,7 +73,7 @@ import {
   type WeeklyInput,
   weeklyEmail,
 } from "../core/mail.ts";
-import { stringVars } from "../core/model.ts";
+import { parseProviderKeyHosts, stringVars } from "../core/model.ts";
 import { peekSettings } from "../core/settings.ts";
 import {
   createSubscribeLimit,
@@ -202,6 +202,9 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
       // The run goes on after the desk's answer; the runner's lease keeps it single.
       startRun: () => this.ctx.waitUntil(pipeline(env).tick()),
       localModel: null,
+      // The desk's chain warning (#451) resolves providers as a run does.
+      providerKeyHosts: parseProviderKeyHosts(env.BD_PROVIDER_KEYS),
+      workersAi: env.AI !== undefined,
     });
   }
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
@@ -273,6 +276,9 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   setupSummaries(editor: DeskEditor, choice: DeskSummariesChoice): Promise<DeskSummariesResult> {
     return this.actions().setupSummaries(editor, choice);
+  }
+  useDefaultChains(editor: DeskEditor, version: string): Promise<DeskSettingsResult> {
+    return this.actions().useDefaultChains(editor, version);
   }
   setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }> {
     return this.actions().setupSources(editor, enabled);

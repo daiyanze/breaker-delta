@@ -306,6 +306,13 @@ export interface DeskActions {
    * provider; or `none`, titles only. A failed test keeps nothing.
    */
   setupSummaries(editor: DeskEditor, choice: DeskSummariesChoice): Promise<DeskSummariesResult>;
+  /**
+   * Sets `assignProviders` and `summarizeProviders` to the default chains
+   * (#451), keeping a summarize job queue that leads the chain (ADR 0025);
+   * `reviewProviders` is left alone. Audited and versioned like any
+   * settings change (`changeSettings`); tests no key.
+   */
+  useDefaultChains(editor: DeskEditor, version: string): Promise<DeskSettingsResult>;
   /** Setup's third step: these groups on, the rest of the list off. */
   setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }>;
   /** Setup's fourth step: start a run now, unless one is going or done. */
@@ -573,19 +580,43 @@ export interface KeyStore {
   put(ref: string, key: string): Promise<void>;
 }
 
-/** A provider first-run setup offers. `name` null: the local model, named by the site. */
+/**
+ * A provider first-run setup offers. `name` null: named by the site (the
+ * local model, `local`; the default chains, `recommended`).
+ */
 export interface DeskSetupPreset {
   id: string;
   name: string | null;
-  /** The secret its key goes under; null when it needs none. */
+  /** The secret its key goes under; null when it needs none, or several (`keyRefs`). */
   keyRef: string | null;
+  /** The default chains' preset (#451): every key its providers name, in order. */
+  keyRefs?: string[];
+}
+
+/**
+ * One model chain as the desk warns about it (#451): how many providers it
+ * lists, and how many a run could call now (a key that is set and may go to
+ * that host, Workers AI where the binding is, the summarize job queue). A
+ * chain with `usable` 0 calls no model.
+ */
+export interface DeskChainStatus {
+  task: "assign" | "summarize";
+  providers: number;
+  usable: number;
 }
 
 /** Where first-run setup stands (#153). */
 export interface DeskSetup {
   finished: boolean;
-  /** The second step's choice, a preset's id or `none`; null until made. */
+  /**
+   * The second step's choice, a preset's id or `none`; `settings` when no
+   * choice was made here but the summarize chain can already call a model
+   * (#451: set in Settings or by hand), so setup does not offer to replace
+   * it; null until one of these.
+   */
   summaries: { choice: string } | null;
+  /** The assign and summarize chains, for the desk's warning (#451). */
+  chains: DeskChainStatus[];
   /** The third step was confirmed. */
   sources: boolean;
   /** The fourth step: no run yet, one going, one done, or only failed ones. */
