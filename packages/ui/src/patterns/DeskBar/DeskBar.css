@@ -128,6 +128,26 @@
     }
   }
 
+  /*
+   * The theme switch (#454) in the bar's light outline, as the language
+   * button: `currentcolor` (the light `paper`) for its ring and icon
+   * instead of `ink`, which would vanish on `solid`; on hover inverted, as
+   * every button, light `paper` behind an `ink` icon.
+   */
+  .DeskBar-theme {
+    display: flex;
+
+    & .ThemeSwitch {
+      border-color: currentcolor;
+      color: inherit;
+
+      &:hover {
+        background: var(--paper);
+        color: var(--ink);
+      }
+    }
+  }
+
   .DeskBar-out {
     display: contents;
   }

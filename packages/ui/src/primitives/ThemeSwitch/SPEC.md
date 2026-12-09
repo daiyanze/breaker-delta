@@ -2,8 +2,9 @@
 
 ## Purpose
 
-The masthead's theme switch of boards 01 and 02 (#105). An island (ADR
-0020, section 2): `/client/ThemeSwitch.island.js`.
+The masthead's theme switch of boards 01 and 02 (#105), also in the
+desk's top bar (`DeskBar`, #454), which draws it in its light outline. An
+island (ADR 0020, section 2): `/client/ThemeSwitch.island.js`.
 
 - A click flips `<html data-theme>` between `light` and `dark` and stores
   the choice in `localStorage` under `THEME_KEY` (`@bd/ui/runtime`). The

@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { THEME_SCRIPT, THEME_SCRIPT_HASH } from "@bd/ui/runtime";
 import { issueSession } from "../src/core/desk/session.ts";
 import type { DeskVars } from "../src/core/site.ts";
 import { createSite } from "../src/core/site.ts";
@@ -190,5 +191,50 @@ describe("the desk shell (#139)", () => {
     expect(res.status).toBe(200);
     expect(html).toContain('<form class="DeskBar-out" method="post" action="/admin/sign-out">');
     expect(methods(html)).toEqual(["local", "password (picked)", "access", "proxy"]);
+  });
+});
+
+/** The theme switch's island and its two names, as the bar draws it. */
+const themeSwitch = (toDark: string, toLight: string) =>
+  `<span class="DeskBar-theme"><bd-island name="ThemeSwitch" props="{&quot;toDark&quot;:&quot;${toDark}&quot;,&quot;toLight&quot;:&quot;${toLight}&quot;}"><button type="button" class="ThemeSwitch">`;
+
+describe("the desk's theme switch (#454)", () => {
+  test("the desk's bar has it after the language switch, named in the desk's language", async () => {
+    const get = site();
+    const en = await (await get("/admin")).text();
+    expect(en).toContain(`</details>${themeSwitch("Switch to dark mode", "Switch to light mode")}`);
+    const zh = await (await get("/admin", { headers: { "accept-language": "zh" } })).text();
+    expect(zh).toContain(themeSwitch("切换到深色模式", "切换到浅色模式"));
+    const ja = await (await get("/admin", { headers: { "accept-language": "ja" } })).text();
+    expect(ja).toContain(themeSwitch("ダークモードに切り替える", "ライトモードに切り替える"));
+  });
+
+  test("the sign-in page's bar has it too", async () => {
+    const res = await site({ DESK_SIGN_IN: "password", DESK_PASSWORD: "pw" })("/admin/sign-in");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('class="DeskSignIn');
+    expect(html).toContain(
+      `</details>${themeSwitch("Switch to dark mode", "Switch to light mode")}`,
+    );
+  });
+
+  test("the stored choice applies before first paint, and the CSP lets the island and that script run", async () => {
+    for (const [vars, path] of [
+      [{}, "/admin"],
+      [{ DESK_SIGN_IN: "password", DESK_PASSWORD: "pw" }, "/admin/sign-in"],
+    ] as const) {
+      const res = await site(vars)(path);
+      const html = await res.text();
+      // The same constant script as the site's, so one stored key holds on both.
+      expect(html).toContain(`<script>${THEME_SCRIPT}</script>`);
+      expect(html).toContain('<script type="module" src="/client/loader.js">');
+      // No inline handler: the island binds its click in the browser.
+      expect(html).not.toMatch(/\son[a-z]+=/);
+      const policy = res.headers.get("content-security-policy") ?? "";
+      const scripts = policy.split(";").find((p) => p.trim().startsWith("script-src "));
+      expect(scripts?.trim().split(/\s+/).slice(1, 3)).toEqual(["'self'", THEME_SCRIPT_HASH]);
+      expect(policy).toContain("script-src-attr 'none'");
+    }
   });
 });

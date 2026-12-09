@@ -4,12 +4,17 @@
 
 The desk's top bar (#139): a dark band across the top of every desk page
 with the name, "the desk", who is signed in, the in-page language switch,
-sign-out where the sign-in method has one, and the link back to the site.
+the theme switch (#454), sign-out where the sign-in method has one, and the
+link back to the site.
 Used by the desk page and the sign-in page (`apps/web/src/core/pages/desk.tsx`;
 board 45 draws the sign-in page's bar with only the name, "Breaker Delta,
-the desk", and the language switch). Not an island:
-the language switch is a drop-down (`MENU_ATTRIBUTE`, a `<details>`) whose
-buttons post the language to the server, which remembers it.
+the desk", and the language switch; the theme switch is added there too).
+Not an island itself, but the host of one: the language switch is a
+drop-down (`MENU_ATTRIBUTE`, a `<details>`) whose buttons post the language
+to the server, which remembers it; the theme switch is the `ThemeSwitch`
+island the page passes as `theme`, the public site's, so it stores the
+choice under the same `THEME_KEY` and one choice holds on the desk and the
+site. `Document`'s theme script applies it before first paint on both.
 
 ## Design
 
@@ -31,6 +36,13 @@ buttons post the language to the server, which remembers it.
   between the parts (the board's 6px and 24px). From
   `src/tokens/supplement.ts`: `DESK.barHeight`, `wordmarkSize`,
   `wordmarkWeight`, `wordmarkTracking`, `subSize`.
+- The theme switch (#454): boards 24 and 45 draw none; it sits right
+  after the language switch, as on the site's strip, and keeps
+  `ThemeSwitch`'s square and icon. Its outline and icon take
+  `currentcolor` (the light `paper`) instead of `ink`, as the language
+  button's, since `ink` would vanish on `solid`; on hover it inverts to
+  light `paper` behind an `ink` icon, as every button. The bar stays
+  `solid` with light text in both themes.
 - In Chinese and Japanese "the desk" is weight 500, not italic (#147).
 - `design/boards/DeskSignin2.dc.html` (board 45): the sign-in page's bar,
   the name and the language switch. The board draws a lighthouse mark
@@ -49,6 +61,8 @@ buttons post the language to the server, which remembers it.
 - `language`: the switch's accessible `label`, the form's `action` and
   `field`, and each language's `lang`, own `name` and whether it is
   `current`.
+- `theme`: the theme switch, a `ThemeSwitch` with the page's names for
+  it; left out, the bar has none.
 - `signOut`: the sign-out form's `action` and `label`; left out when the
   sign-in method has no sign-out.
 - `back`: the link back to the site, `href` and `label`; left out on the
@@ -59,17 +73,21 @@ buttons post the language to the server, which remembers it.
 
 ## States
 
+Every state has the theme switch, in the state's language.
+
 - `default`: board 24's bar in English, with sign-out.
 - `no-sign-out`: a method without sign-out (this machine only).
 - `open`: the language list open, a starting prop since a click opens it.
 - `sign-in`: board 45's bar on the sign-in page (#152): the whole name,
-  pushing the switch to the end, no globe, and nothing else.
+  pushing the switches to the end, no globe, and nothing else.
 - `long`: an account longer than a phone's row, the list open.
 - `zh`, `ja`: the bar in each language.
 
 ## Do not
 
 - Translate a language's name: each is the language's own.
+- Read or store the theme here, or give the theme switch its own key:
+  it is `ThemeSwitch`'s, shared with the site.
 - Switch the language in place with script, or link to a page per
   language: the desk is one page and the server remembers the choice.
 - Put a second `header` or a navigation of the public site in it.
