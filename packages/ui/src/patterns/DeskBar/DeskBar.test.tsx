@@ -21,7 +21,7 @@ const state = (name: string) => {
 };
 
 describe("the desk's top bar (issue 139)", () => {
-  test("one header: name, the desk, account, language, sign-out, back, in that order", () => {
+  test("one header: name, the desk, account, language, theme, sign-out, back, in that order", () => {
     const html = body(<DeskBar {...state("default")} />);
     expect(html.match(/<header\b/g)?.length).toBe(1);
     const order = [
@@ -29,6 +29,7 @@ describe("the desk's top bar (issue 139)", () => {
       '<span class="DeskBar-sub">the desk</span>',
       '<span class="DeskBar-signed">Signed in as editor@example.org</span>',
       '<summary class="DeskBar-button" aria-label="Desk language">',
+      '<span class="DeskBar-theme"><bd-island name="ThemeSwitch"',
       '<form class="DeskBar-out" method="post" action="/admin/sign-out">',
       '<a class="DeskBar-link" href="/">Back to the site</a>',
     ].map((part) => html.indexOf(part));
@@ -59,23 +60,41 @@ describe("the desk's top bar (issue 139)", () => {
     expect(html.match(/<form\b/g)?.length).toBe(1);
   });
 
-  test("the sign-in page's bar: the whole name and the language switch only (issue 152)", () => {
+  test("the sign-in page's bar: the whole name, the language and theme switches only (issues 152, 454)", () => {
     const html = body(<DeskBar {...state("sign-in")} />);
     expect(html).toContain('<span class="DeskBar-name">Breaker Delta, the desk</span><details');
     expect(html).toContain('aria-label="Language"><span>English</span></summary>');
-    expect(html).not.toContain("<svg");
+    expect(html).not.toContain('class="DeskBar-icon"');
+    expect(html).toContain('</details><span class="DeskBar-theme"><bd-island name="ThemeSwitch"');
     for (const part of ["DeskBar-sub", "DeskBar-signed", "DeskBar-out", "DeskBar-link"]) {
       expect(html).not.toContain(part);
     }
   });
 
-  test("text is text, and no script, island or style attribute", () => {
+  test("text is text; no script or style attribute, and the one island is the theme switch", () => {
     const html = body(<DeskBar {...state("default")} signedIn="Signed in as <b>x</b>" />);
     expect(html).toContain("Signed in as &lt;b>x&lt;/b>");
     for (const props of Object.values(deskBarStates.states)) {
       const all = body(<DeskBar {...props} />);
-      for (const tag of ["<script", "<bd-island", "style="]) expect(all).not.toContain(tag);
+      for (const tag of ["<script", "style="]) expect(all).not.toContain(tag);
+      expect(all.match(/<bd-island name="[^"]+"/g)).toEqual(['<bd-island name="ThemeSwitch"']);
     }
+  });
+
+  test("without a theme switch there is no island and no slot for one", () => {
+    const { theme: _theme, ...none } = state("default");
+    const html = body(<DeskBar {...none} />);
+    expect(html).not.toContain("<bd-island");
+    expect(html).not.toContain("DeskBar-theme");
+  });
+
+  test("the switch's name in each language (issue 454)", () => {
+    expect(body(<DeskBar {...state("zh")} />)).toContain(
+      '<span class="ThemeSwitch-name ThemeSwitch-to-dark">切换到深色模式</span><span class="ThemeSwitch-name ThemeSwitch-to-light">切换到浅色模式</span>',
+    );
+    expect(body(<DeskBar {...state("ja")} />)).toContain(
+      '<span class="ThemeSwitch-name ThemeSwitch-to-dark">ダークモードに切り替える</span><span class="ThemeSwitch-name ThemeSwitch-to-light">ライトモードに切り替える</span>',
+    );
   });
 
   test("its states", () => {

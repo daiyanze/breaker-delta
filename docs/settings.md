@@ -106,7 +106,7 @@ installation only for a key the row does not have yet; a key already
 stored keeps its value through any release (`parseStored`,
 `apps/pipeline/src/core/settings.ts`). The production row was seeded when
 `assignProviders` and `summarizeProviders` defaulted to `[]`, and kept them
-after #52 changed the defaults (`docs/lessons.md`, L41). For the model
+after #52 changed the defaults (`docs/lessons.md`, L42). For the model
 chains the desk has a way back (#451): "Use the default model chains" on
 the Settings tab, and the recommended preset in first-run setup, both set
 both chains to the defaults of the version deployed, audited and kept in
