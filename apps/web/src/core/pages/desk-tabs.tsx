@@ -13,7 +13,8 @@
  * - **Topics**: find a topic, then merge, split, rename it or move one echo
  *   (#77).
  * - **Corrections**: correct or retract a summary version (#78).
- * - **Scans**: the scan log.
+ * - **Scans**: the scan log, and "Retry this slot" for the latest run
+ *   (#453): fetch again the groups it missed and run its later steps now.
  *
  * Every action goes to the pipeline (`DeskActions`), which audits it. An
  * action that changes public content (a verdict, a correction, a merge, a
@@ -63,6 +64,7 @@ export const TAB_PATHS = {
   topic: "/admin/tab/topic",
   correction: "/admin/tab/correction",
   delete: "/admin/tab/delete",
+  retry: "/admin/tab/retry",
 } as const;
 
 const DESK = "/admin";
@@ -153,7 +155,7 @@ function clock(at: number): string {
 }
 
 /** `YYYY-MM-DD HH:MM UTC`. */
-function when(at: number): string {
+export function when(at: number): string {
   const iso = new Date(at).toISOString();
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 }
@@ -1277,11 +1279,22 @@ export function correctionsTab(
 
 // ---------------------------------------------------------------- Scans
 
-export function scansTab(t: Translate, data: DeskData): VNode {
+export function scansTab(t: Translate, data: DeskData, state: TabState = {}): VNode {
   if (data.scans.length === 0) return <p>{t("desktab.rnNone")}</p>;
+  const retryable = data.scans.find((scan) => scan.retryable);
   return (
     <>
+      <NoticeLine notice={state.notice} />
       <p>{t("desktab.rnN")}</p>
+      {retryable === undefined ? null : (
+        <form method="post" action={TAB_PATHS.retry}>
+          {hidden({ slot: retryable.slot })}
+          <p>{t("desktab.rtN", { slot: when(retryable.startedAt) })}</p>
+          <p>
+            <Button type="submit">{t("desktab.rtB")}</Button>
+          </p>
+        </form>
+      )}
       <DeskList
         items={data.scans.map((scan) => ({
           id: scan.slot,
@@ -1302,6 +1315,15 @@ export function scansTab(t: Translate, data: DeskData): VNode {
             ...(scan.failed.length === 0
               ? []
               : [t("desktab.rnMissed", { groups: scan.failed.join(", ") })]),
+            ...(scan.retries === 0 || scan.retriedAt === null
+              ? []
+              : [
+                  t("desktab.rtLine", {
+                    count: scan.retries,
+                    editor: scan.retriedBy ?? "",
+                    at: when(scan.retriedAt),
+                  }),
+                ]),
           ],
         }))}
       />

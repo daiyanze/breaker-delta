@@ -1087,6 +1087,17 @@ export const zh: Table = {
   "desktab.rnMissed": "没有响应：{groups}。",
   "desktab.rnNone": "还没有扫描。",
   "desktab.rnN": "时间为 UTC，最新的扫描在最上面。",
+  "desktab.rtN":
+    "最新一次扫描：{slot}。重试只重新抓取这次没有响应的来源组，然后重跑后续步骤，不必等下一次运行。",
+  "desktab.rtB": "重试这个时段",
+  "desktab.rtLine": "已重试 {count} 次；最近一次由 {editor} 于 {at} 发起。",
+  "desktab.rtStarted": "已开始重试：重新抓取 {groups} 个来源组。刷新本页可查看是否完成。",
+  "desktab.rtStartedNone":
+    "已开始重试：没有失败的来源组，因此不抓取任何内容，只重跑后续步骤。刷新本页可查看是否完成。",
+  "desktab.rtNothing": "所有来源组都有响应，运行也已完成：无需重试，未抓取任何内容。",
+  "desktab.rtRunning": "这个时段正在运行，未开始重试；请在运行结束后再试。",
+  "desktab.rtLimited": "已达到每小时的重试上限，未开始重试；下一次可在 {at} 开始。",
+  "desktab.rtUnknown": "只能重试最新一次扫描，未开始重试。",
   "setup.bar": "浪尖 · 编辑台",
   "setup.lang": "编辑台语言",
   "setup.title": "设置你自己的浪尖",

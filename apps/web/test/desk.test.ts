@@ -55,6 +55,7 @@ function fakeActions(
     findTopics: async () => [],
     summaries: async () => [],
     scans: async () => [],
+    retrySlot: async () => ({ kind: "unknown" as const }),
     async verdicts() {
       return { waiting: [], confirmed: [] };
     },

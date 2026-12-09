@@ -8,6 +8,7 @@ import type {
   DeskEditor,
   DeskMail,
   DeskMailDraft,
+  DeskRetryResult,
   DeskTopic,
   DeskVerdictRuling,
   SourceGroupChange,
@@ -56,6 +57,12 @@ const QUIET = {
 const deleteAnswer: { found: DeskDeletableList; result: DeskDeleteResult } = {
   found: { topics: [QUIET], total: 1, echoes: 3 },
   result: { kind: "ok", topics: 1, echoes: 3, more: 0, purged: true },
+};
+
+/** What the fake's slot retry answers (#453), and whether its latest scan may be retried; tests change it. */
+const retryAnswer: { result: DeskRetryResult; retryable: boolean } = {
+  result: { kind: "started", groups: 2 },
+  retryable: false,
 };
 
 function fakeActions() {
@@ -164,12 +171,17 @@ function fakeActions() {
         withdrawn: false,
       },
     ],
+    retrySlot: record("retrySlot", retryAnswer.result),
     scans: async () => [
       {
         slot: "2026-12-05T14",
         status: "done",
         startedAt: Date.UTC(2026, 11, 5, 14, 0),
         finishedAt: Date.UTC(2026, 11, 5, 14, 3),
+        retries: 0,
+        retriedAt: null,
+        retriedBy: null,
+        retryable: retryAnswer.retryable,
         groups: 24,
         failed: ["X accounts"],
         newEchoes: 64,
@@ -641,5 +653,67 @@ describe("deleting topics never summarized (#460)", () => {
     );
     expect(res.status).toBe(403);
     expect(calls.some((c) => c.method === "deleteTopics")).toBe(false);
+  });
+});
+
+describe("retrying a slot from the Scans tab (#453)", () => {
+  const reset = () => {
+    retryAnswer.result = { kind: "started", groups: 2 };
+    retryAnswer.retryable = false;
+  };
+
+  test("the latest scan offers Retry this slot only when it may be retried", async () => {
+    reset();
+    const off = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    expect(off).not.toContain('action="/admin/tab/retry"');
+    retryAnswer.retryable = true;
+    const on = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    expect(on).toContain('action="/admin/tab/retry"');
+    expect(on).toContain('name="slot" value="2026-12-05T14"');
+    expect(on).toContain("Retry this slot");
+  });
+
+  test("a retry goes to the pipeline with the slot and comes back with how many groups", async () => {
+    reset();
+    const { actions, calls } = fakeActions();
+    const go = site(actions);
+    const res = await go("/admin/tab/retry", post({ slot: "2026-12-05T14" }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/admin?tab=scans&done=retry&g=2");
+    expect(calls).toContainEqual({
+      method: "retrySlot",
+      editor: { id: "this-machine", method: "local" },
+      arg: "2026-12-05T14",
+    });
+    const after = await (await go(res.headers.get("location") ?? "")).text();
+    expect(after).toContain("Retry started: 2 groups to fetch again.");
+  });
+
+  test("a slot whose groups all answered says nothing was fetched", async () => {
+    reset();
+    retryAnswer.result = { kind: "nothing" };
+    const go = site(fakeActions().actions);
+    const res = await go("/admin/tab/retry", post({ slot: "2026-12-05T14" }));
+    expect(res.headers.get("location")).toBe("/admin?tab=scans&done=retry-nothing");
+    const after = await (await go(res.headers.get("location") ?? "")).text();
+    expect(after).toContain("nothing to retry. Nothing was fetched.");
+  });
+
+  test("a refusal draws the tab again with why", async () => {
+    for (const [result, status, said] of [
+      [{ kind: "running" }, 409, "This slot is running."],
+      [{ kind: "unknown" }, 404, "Only the latest scan can be retried."],
+      [
+        { kind: "limited", until: Date.UTC(2026, 11, 5, 15, 7) },
+        429,
+        "the next can start at 2026-12-05 15:07 UTC",
+      ],
+    ] as const) {
+      reset();
+      retryAnswer.result = result;
+      const res = await site(fakeActions().actions)("/admin/tab/retry", post({ slot: "x" }));
+      expect(res.status).toBe(status);
+      expect(await res.text()).toContain(said);
+    }
   });
 });

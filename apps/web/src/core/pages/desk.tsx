@@ -186,7 +186,7 @@ export function deskPage(lang: Language, view: DeskView): VNode {
               t("desk.t5"),
               t("desk.rnT"),
               undefined,
-              data === null ? undefined : scansTab(t, data),
+              data === null ? undefined : scansTab(t, data, state("scans")),
             ),
             tab(
               "mail",

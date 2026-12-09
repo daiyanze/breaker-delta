@@ -46,6 +46,7 @@ function fakeActions(answer: (patch: Record<string, unknown>) => DeskSettingsRes
     findTopics: async () => [],
     summaries: async () => [],
     scans: async () => [],
+    retrySlot: async () => ({ kind: "unknown" as const }),
     verdicts: async () => ({ waiting: [], confirmed: [] }),
     ruleVerdict: async () => ({ kind: "unknown" }),
   };
