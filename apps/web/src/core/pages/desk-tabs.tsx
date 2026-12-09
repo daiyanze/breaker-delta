@@ -334,20 +334,14 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
   const languages = Array.isArray(current.languages) ? (current.languages as string[]) : [];
   const languagesNow = refused?.submitted.languages?.split(",") ?? languages;
   const providers = providersOf(current);
-  const numberRow = (row: {
-    key: string;
-    label: StringKey;
-    unit: StringKey;
-    help: StringKey;
-    min: number;
-  }) => {
+  const numberRow = (row: (typeof KEEP_ROWS)[number] | (typeof MAIL_ROWS)[number]) => {
     const text = help(row.key, row.help);
     return (
       <DeskRow
         key={row.key}
         id={`set-${row.key}`}
-        label={(t as unknown as (k: StringKey) => string)(row.label)}
-        unit={(t as unknown as (k: StringKey) => string)(row.unit)}
+        label={t(row.label)}
+        unit={t(row.unit)}
         {...(text === undefined ? {} : { help: text })}
         controls={[
           {

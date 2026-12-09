@@ -886,10 +886,10 @@ export const en = {
   "desk.klH":
     "Runs, steps, scan results and model calls. Never less than the run report's window or the days the editions offer; the latest finished run and what a source's page shows are kept.",
   "desk.mqT": "Subscriptions and mail queue",
-  "desk.slL": "Subscribe posts from one client, at most",
+  "desk.slL": "Subscribe posts from one network address, at most",
   "desk.slU": "an hour",
   "desk.slH":
-    "Past it, nothing is stored and the form says it could not save. The address it counts by is never stored.",
+    "Past it, nothing is stored and the form says it could not save. The network address it counts by is never stored.",
   "desk.sfL": "Ignore a subscribe post sent sooner than",
   "desk.sfU": "seconds after the page",
   "desk.sfH":
