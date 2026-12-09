@@ -137,10 +137,21 @@ it needed (`contract 3/7 is below the floor of 0.5 (at least 4/7)`), and
 the JSON holds the floor used (`minContract`). The floor is a flag of the
 eval script, not a pipeline setting: the eval reads no `settings` table.
 
-Exit 0 when every shipped prompt was evaluated and none is below the
-contract floor; 1 when one has no cases or no provider with a key, or when
-an evaluated task is below the floor; 2 on a bad case or providers file or
-a bad `--min-contract`.
+**Providers unavailable (#468).** A case every provider of the chain
+failed for a passing reason (`http-429`, an HTTP 5xx, `timeout`, `network`)
+says nothing about the prompt, so the floor leaves it out: 7 cases with 3
+lost to rate limits need 2 of the other 4. When more than half a task's
+cases are lost that way, the task is **inconclusive**: not below the floor,
+not measured either; the report says so and asks for a rerun before a
+prompt or model change merges. Other failures (`http-404`, `schema`,
+`not-json`, `empty`) still count: they say something about the prompt or
+the model chosen.
+
+Exit 0 when every shipped prompt was evaluated, none is below the contract
+floor and none is inconclusive; 1 when one has no cases or no provider with
+a key, or when an evaluated task is below the floor; 3 when it would be 0
+but a task is inconclusive; 2 on a bad case or providers file or a bad
+`--min-contract`.
 
 ## Metrics
 
@@ -226,7 +237,8 @@ prompt, the judge, the eval or its cases, or the pipeline checks it scores
 with. It runs only for the owner's same-repository PRs, in the `evals`
 environment, and updates one comment on the PR (its bot's, found by a
 marker). A shipped prompt it could not evaluate, or a task below the
-contract floor, fails the job (the job runs the default floor).
+contract floor, fails the job (the job runs the default floor). An
+inconclusive task (exit 3) gives a warning, not a failure.
 
 The owner sets up once: in the GitHub environment `evals`, the secrets
 `GROQ_API_KEY`, `GEMINI_API_KEY` and `DEEPSEEK_API_KEY` (the keys in

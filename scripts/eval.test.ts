@@ -16,6 +16,7 @@ import {
   DEFAULT_MIN_CONTRACT,
   type EvalOptions,
   evaluated,
+  inconclusive,
   isCommitted,
   MARKER,
   main,
@@ -28,6 +29,8 @@ import {
   runEval,
   spaced,
   type TaskResult,
+  transient,
+  unavailable,
 } from "./eval.ts";
 import { type AssignCase, CaseError, parseCase, type SummarizeCase } from "./eval-cases.ts";
 
@@ -537,6 +540,52 @@ describe("contract floor", () => {
     expect(passed([ran(2, 6)], 0.5)).toBe(false);
   });
 
+  /** `ran(n, of)` with `lost` cases every provider failed with `failure`. */
+  const lostTo = (n: number, of: number, lost: number, failure: string): TaskResult => {
+    const t = ran(n, of);
+    if (t.status !== "ran") throw new Error("not ran");
+    t.metrics.tried = Array.from({ length: lost }, (_, k) => ({
+      case: `c${k}`,
+      failures: [
+        { provider: "a", failure },
+        { provider: "b", failure: "http-503" },
+      ],
+    }));
+    return t;
+  };
+
+  test("transient failures: rate limit, server error, timeout, network; not 404 or a bad answer (#468)", () => {
+    for (const f of ["http-429", "http-500", "http-503", "http-5xx", "timeout", "network"]) {
+      expect(transient(f)).toBe(true);
+    }
+    for (const f of ["http-404", "http-400", "http-4xx", "schema", "not-json", "empty", "other"]) {
+      expect(transient(f)).toBe(false);
+    }
+  });
+
+  test("cases lost to unavailable providers leave the floor's count (#468)", () => {
+    // 7 cases, 3 lost: 2 of the other 4 pass the floor; 1 does not.
+    expect(unavailable(lostTo(2, 7, 3, "http-429"))).toBe(3);
+    expect(belowFloor(lostTo(2, 7, 3, "http-429"), 0.5)).toBe(false);
+    expect(belowFloor(lostTo(1, 7, 3, "http-429"), 0.5)).toBe(true);
+    // A 404 counts: the model chosen is wrong.
+    expect(unavailable(lostTo(2, 7, 3, "http-404"))).toBe(0);
+    expect(belowFloor(lostTo(2, 7, 3, "http-404"), 0.5)).toBe(true);
+  });
+
+  test("a case one provider failed for another reason is not unavailable (#468)", () => {
+    const t = lostTo(0, 7, 1, "schema");
+    expect(unavailable(t)).toBe(0);
+  });
+
+  test("more than half the cases lost: inconclusive, never below the floor, still passes (#468)", () => {
+    const t = lostTo(1, 7, 6, "http-429");
+    expect(inconclusive(t)).toBe(true);
+    expect(belowFloor(t, 0.5)).toBe(false);
+    expect(passed([t], 0.5)).toBe(true);
+    expect(inconclusive(lostTo(4, 7, 3, "http-429"))).toBe(false);
+  });
+
   test("rounds up to whole cases: 7 cases need 4", () => {
     expect(needed(0.5, 7)).toBe(4);
     expect(belowFloor(ran(3, 7), 0.5)).toBe(true);
@@ -640,6 +689,23 @@ describe("main", () => {
     expect(await main(w.args(), { ...io, prompts: { assign: standIn.assign } })).toBe(1);
     expect(await main(w.args(), { ...io, prompts: { summarize: standIn.summarize } })).toBe(1);
     expect(await main(w.args(), { ...io, prompts: {} })).toBe(0);
+  });
+
+  test("exits 3 and says inconclusive when the provider rate-limits every case (#468)", async () => {
+    const w = workspace();
+    const code = await main(w.args("--report", join(w.dir, "r.md")), {
+      out: w.out,
+      env: { A_KEY: KEY, BD_PROVIDER_KEYS: "A_KEY=a.test,C_KEY=c.test" },
+      fetch: standInModel({ "a.test": Array.from({ length: 20 }, () => 429) }).fetch,
+      prompts: { assign: standIn.assign },
+    });
+    expect(code).toBe(3);
+    const md = readFileSync(join(w.dir, "r.md"), "utf8");
+    expect(md).toContain(
+      "providers unavailable (rate limit, server error, timeout or network) for 1/1 cases",
+    );
+    expect(md).toContain("**Inconclusive");
+    expect(md).not.toContain("**Below the floor.**");
   });
 
   test("exits 1 when an evaluated task is below the contract floor", async () => {

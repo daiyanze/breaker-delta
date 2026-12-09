@@ -22,12 +22,21 @@
  * the contract, of its cases) is below it fails the run. It applies to every
  * task, rounded up to whole cases: at 0.5, 7 cases need 4.
  *
- * Exit code: 0 when every shipped prompt was evaluated (or none ships) and
- * no evaluated task is below the contract floor; 1 when a prompt has no
- * cases or no provider with a key, so a prompt PR whose eval could not run
- * is red, or when an evaluated task is below the floor; 2 on a bad case or
- * providers file, a bad `--min-contract` value or a malformed command line
- * (an unknown option, a missing value, `--min-contract -0.5`).
+ * **Providers unavailable (#468).** A case every provider of the chain
+ * failed for a passing reason (`http-429`, an HTTP 5xx, `timeout`,
+ * `network`) says nothing about the prompt: the floor leaves it out and
+ * counts the other cases. When that is more than half a task's cases, the
+ * task is inconclusive: not below the floor, but not measured either.
+ *
+ * Exit code: 0 when every shipped prompt was evaluated (or none ships), no
+ * evaluated task is below the contract floor and none is inconclusive; 1
+ * when a prompt has no cases or no provider with a key, so a prompt PR whose
+ * eval could not run is red, or when an evaluated task is below the floor;
+ * 3 when it would be 0 but a task is inconclusive (the workflow warns and
+ * the comment asks for a rerun before a prompt or model change merges); 2
+ * on a bad case or providers file, a bad `--min-contract` value or a
+ * malformed command line (an unknown option, a missing value,
+ * `--min-contract -0.5`).
  *
  * Only the commit SHA, task names, counts and ratios (per-provider answer
  * counts included), prompt versions, provider and model names, failure
@@ -571,10 +580,34 @@ export function needed(min: number, of: number): number {
   return n;
 }
 
-/** Whether an evaluated task's contract rate is below `min`. Other tasks never are. */
-export function belowFloor(task: TaskResult, min: number): boolean {
+/** A failure that passes and says nothing about the prompt: rate limit, server error, timeout, network (#468). */
+export function transient(failure: string): boolean {
+  return /^http-(429|5\d\d|5xx)$/.test(failure) || failure === "timeout" || failure === "network";
+}
+
+/** An evaluated task's cases that every provider tried failed for a transient reason. */
+export function unavailable(task: TaskResult): number {
+  if (task.status !== "ran") return 0;
+  return task.metrics.tried.filter(
+    (c) => c.failures.length > 0 && c.failures.every((f) => transient(f.failure)),
+  ).length;
+}
+
+/** An evaluated task with transient failures on more than half its cases: not measured. */
+export function inconclusive(task: TaskResult): boolean {
   if (task.status !== "ran") return false;
-  const { n, of } = task.metrics.contract;
+  return unavailable(task) * 2 > task.metrics.contract.of;
+}
+
+/**
+ * Whether an evaluated task's contract rate is below `min`, over the cases
+ * not lost to unavailable providers. Other tasks, and inconclusive ones,
+ * never are.
+ */
+export function belowFloor(task: TaskResult, min: number): boolean {
+  if (task.status !== "ran" || inconclusive(task)) return false;
+  const { n } = task.metrics.contract;
+  const of = task.metrics.contract.of - unavailable(task);
   return of > 0 && n < needed(min, of);
 }
 
@@ -664,10 +697,18 @@ export function report(result: EvalResult): string {
     lines.push(...candidateLines(result.candidates));
   const min = result.minContract ?? DEFAULT_MIN_CONTRACT;
   for (const t of result.tasks) {
-    if (belowFloor(t, min) && t.status === "ran") {
-      const { n, of } = t.metrics.contract;
+    if (t.status === "ran" && inconclusive(t)) {
       lines.push(
-        `- ${t.task}: contract ${n}/${of} is below the floor of ${min} (at least ${needed(min, of)}/${of}). **Below the floor.**`,
+        `- ${t.task}: providers unavailable (rate limit, server error, timeout or network) for ${unavailable(t)}/${t.metrics.contract.of} cases. **Inconclusive: run the eval again before merging a prompt or model change.**`,
+      );
+    }
+    if (belowFloor(t, min) && t.status === "ran") {
+      const { n } = t.metrics.contract;
+      const lost = unavailable(t);
+      const of = t.metrics.contract.of - lost;
+      const left = lost > 0 ? ` (${lost} cases left out: providers unavailable)` : "";
+      lines.push(
+        `- ${t.task}: contract ${n}/${of} is below the floor of ${min} (at least ${needed(min, of)}/${of})${left}. **Below the floor.**`,
       );
     }
     if (t.status === "no-prompt") lines.push(`- ${t.task}: no prompt ships, nothing to evaluate.`);
@@ -905,7 +946,8 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
   if (values.report) writeFileSync(values.report, markdown);
   if (values.json) writeFileSync(values.json, `${JSON.stringify(result, null, 2)}\n`);
   io.out(markdown.trimEnd());
-  return passed(tasks, minContract) ? 0 : 1;
+  if (!passed(tasks, minContract)) return 1;
+  return tasks.some(inconclusive) ? 3 : 0;
 }
 
 if (import.meta.main) process.exit(await main(process.argv.slice(2)));

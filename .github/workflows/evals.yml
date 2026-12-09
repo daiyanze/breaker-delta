@@ -11,7 +11,9 @@ name: evals
 #   CF_AI_TOKEN with CF_ACCOUNT_ID for Workers AI's HTTP stand-in (the
 #   binding exists only in the Worker, scripts/eval.ts). A provider whose key
 #   is not set is left out; a shipped prompt with no provider left fails the
-#   job, and the comment says which key to set. Only same-repository PRs
+#   job, and the comment says which key to set. A task that lost most of its
+#   cases to rate limits or server errors is inconclusive (exit 3): the job
+#   warns instead of failing (#468). Only same-repository PRs
 #   opened by the owner run this job; forks never get the keys (ADR 0007).
 # - The comment holds numbers, failure kinds, case ids, prompt versions,
 #   provider and model names, and the names (never the values) of unset key
@@ -84,8 +86,15 @@ jobs:
           else
             gh pr comment "$PR" --body-file eval.md
           fi
+      - name: Warn when providers were unavailable
+        # Exit 3 (#468): a task lost more than half its cases to rate limits,
+        # server errors, timeouts or network failures. Not measured, so not
+        # failed; the comment asks for a rerun before a prompt or model change
+        # merges.
+        if: steps.eval.outputs.code == '3'
+        run: echo "::warning title=eval inconclusive::providers unavailable for most cases of a task; run the eval again before merging a prompt or model change"
       - name: Fail when a shipped prompt was not evaluated
-        if: steps.eval.outputs.code != '0'
+        if: steps.eval.outputs.code != '0' && steps.eval.outputs.code != '3'
         env:
           CODE: ${{ steps.eval.outputs.code }}
         run: |
