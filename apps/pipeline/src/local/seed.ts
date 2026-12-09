@@ -151,12 +151,26 @@ export function seedSql(sqlite: SQLite, options: SeedSqlOptions = {}): string {
     );
   }
   for (const table of ordered) {
-    const columns = (
-      sqlite.query(`PRAGMA table_info(${ident(table)})`).all() as { name: string }[]
-    ).map((c) => c.name);
-    const list = columns.map(ident).join(", ");
+    const info = sqlite.query(`PRAGMA table_info(${ident(table)})`).all() as {
+      name: string;
+      pk: number;
+    }[];
+    const list = info.map((c) => ident(c.name)).join(", ");
+    // A WITHOUT ROWID table (#449: echo_metrics, wave_points) has no rowid;
+    // its key orders it as the rowid orders the others.
+    const { wr } = sqlite
+      .query("SELECT wr FROM pragma_table_list WHERE schema = 'main' AND name = ?1")
+      .get(table) as { wr: number };
+    const order =
+      wr === 1
+        ? info
+            .filter((c) => c.pk > 0)
+            .sort((a, b) => a.pk - b.pk)
+            .map((c) => ident(c.name))
+            .join(", ")
+        : "rowid";
     const rows = sqlite
-      .query(`SELECT ${list} FROM ${ident(table)} ORDER BY rowid`)
+      .query(`SELECT ${list} FROM ${ident(table)} ORDER BY ${order}`)
       .values() as unknown[][];
     // The guard's own rows go in one statement: SQLite reads its SELECT in
     // full before inserting, so the guard holds for all of them.

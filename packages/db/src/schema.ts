@@ -169,7 +169,11 @@ export const echoes = sqliteTable(
   ],
 );
 
-/** The heat a source reported for an echo at one run. */
+/**
+ * The heat a source reported for an echo at one run. A `WITHOUT ROWID`
+ * table (migration `0014`, #449), which drizzle cannot declare: the
+ * migration is where it is said, and `schema.test.ts` checks it.
+ */
 export const echoMetrics = sqliteTable(
   "echo_metrics",
   {
@@ -243,7 +247,10 @@ export const topicEdits = sqliteTable(
   ],
 );
 
-/** A topic's state, height and rank at one run, computed by `@bd/core`. */
+/**
+ * A topic's state, height and rank at one run, computed by `@bd/core`. A
+ * `WITHOUT ROWID` table (migration `0014`, #449), like `echoMetrics`.
+ */
 export const wavePoints = sqliteTable(
   "wave_points",
   {
