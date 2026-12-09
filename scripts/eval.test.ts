@@ -558,7 +558,18 @@ describe("contract floor", () => {
     for (const f of ["http-429", "http-500", "http-503", "http-5xx", "timeout", "network"]) {
       expect(transient(f)).toBe(true);
     }
-    for (const f of ["http-404", "http-400", "http-4xx", "schema", "not-json", "empty", "other"]) {
+    for (const f of [
+      "http-404",
+      "http-400",
+      "http-401",
+      "http-403",
+      "http-413",
+      "http-4xx",
+      "schema",
+      "not-json",
+      "empty",
+      "other",
+    ]) {
       expect(transient(f)).toBe(false);
     }
   });
@@ -579,11 +590,19 @@ describe("contract floor", () => {
   });
 
   test("more than half the cases lost: inconclusive, never below the floor, still passes (#468)", () => {
-    const t = lostTo(1, 7, 6, "http-429");
+    // 0 of the 1 left would be below the floor if it were counted.
+    const t = lostTo(0, 7, 6, "http-429");
     expect(inconclusive(t)).toBe(true);
     expect(belowFloor(t, 0.5)).toBe(false);
     expect(passed([t], 0.5)).toBe(true);
     expect(inconclusive(lostTo(4, 7, 3, "http-429"))).toBe(false);
+  });
+
+  test("exactly half lost is not inconclusive: the floor counts the other half (#475 review)", () => {
+    expect(inconclusive(lostTo(2, 8, 4, "http-429"))).toBe(false);
+    expect(belowFloor(lostTo(2, 8, 4, "http-429"), 0.5)).toBe(false);
+    expect(belowFloor(lostTo(1, 8, 4, "http-429"), 0.5)).toBe(true);
+    expect(inconclusive(lostTo(0, 8, 5, "http-429"))).toBe(true);
   });
 
   test("rounds up to whole cases: 7 cases need 4", () => {
@@ -706,6 +725,45 @@ describe("main", () => {
     );
     expect(md).toContain("**Inconclusive");
     expect(md).not.toContain("**Below the floor.**");
+  });
+
+  test("an invalid answer whose repair hits a 429 counts as schema, not unavailable (#475 review)", async () => {
+    const w = workspace();
+    const code = await main(w.args("--report", join(w.dir, "r.md")), {
+      out: w.out,
+      env: { A_KEY: KEY, BD_PROVIDER_KEYS: "A_KEY=a.test,C_KEY=c.test" },
+      fetch: standInModel({ "a.test": ["bad", 429] }).fetch,
+      prompts: { assign: standIn.assign },
+    });
+    expect(code).toBe(1);
+    const md = readFileSync(join(w.dir, "r.md"), "utf8");
+    expect(md).toContain("`schema`");
+    expect(md).toContain("**Below the floor.**");
+    expect(md).not.toContain("Inconclusive");
+  });
+
+  test("some cases lost but not most: exit 3, the floor over the rest, and the report says so (#475 review)", async () => {
+    const w = workspace();
+    for (const id of ["c2", "c3"]) {
+      const { id: _, ...body } = assignCase(id);
+      writeFileSync(
+        join(w.cases, "assign", `${id}.json`),
+        JSON.stringify({ synthetic: true, ...body }),
+      );
+    }
+    // Case order: c1, c2, c3. c1 answers; c2 is rate-limited (with its
+    // retry); c3 answers. 1 of 3 lost.
+    const code = await main(w.args("--report", join(w.dir, "r.md")), {
+      out: w.out,
+      env: { A_KEY: KEY, BD_PROVIDER_KEYS: "A_KEY=a.test,C_KEY=c.test" },
+      fetch: standInModel({ "a.test": ["ok", 429, "ok"] }).fetch,
+      prompts: { assign: standIn.assign },
+    });
+    expect(code).toBe(3);
+    const md = readFileSync(join(w.dir, "r.md"), "utf8");
+    expect(md).toContain("1/3 cases left out of the floor: providers unavailable");
+    expect(md).toContain("**Not fully measured");
+    expect(md).not.toContain("Inconclusive");
   });
 
   test("exits 1 when an evaluated task is below the contract floor", async () => {
