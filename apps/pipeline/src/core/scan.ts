@@ -353,17 +353,31 @@ export async function rescanMissing(
     }),
   ]);
   if (first) await db.batch([first, ...rest]);
-  // The output follows the rows, not this call: a retry stopped after the
-  // rows and before its scan output was saved finds them here when resumed.
+  // Rows are written after the raw blobs: a group's good row means its blob
+  // is there, so the output below may follow the rows (`scanOutputFromRows`).
+  const output = await scanOutputFromRows(db, slot, before);
+  return { output, tried: scans.map((s) => s.groupId), recovered };
+}
+
+/**
+ * The scan output after a retry's scan: every group of `before.missing` that
+ * now has a good row in `scan_results` moves to `fetched`, whether this call
+ * or an earlier stopped attempt wrote that row. A retry resumed after a
+ * stopped or failed save of its scan row gets the same output from here.
+ */
+export async function scanOutputFromRows(
+  db: Db,
+  slot: string,
+  before: ScanOutput,
+): Promise<ScanOutput> {
   const answered = await db
     .select({ groupId: scanResults.groupId })
     .from(scanResults)
     .where(and(eq(scanResults.slot, slot), eq(scanResults.ok, true)));
   const back = new Set(answered.map((r) => r.groupId).filter((id) => before.missing.includes(id)));
-  const output: ScanOutput = {
+  return {
     ...before,
     fetched: [...before.fetched, ...[...back].filter((id) => !before.fetched.includes(id))],
     missing: before.missing.filter((id) => !back.has(id)),
   };
-  return { output, tried: scans.map((s) => s.groupId), recovered };
 }

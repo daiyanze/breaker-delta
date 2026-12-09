@@ -35,7 +35,7 @@ import {
   type RunnerOptions,
   type Step,
 } from "./runner.ts";
-import { rescanMissing, type ScanDeps, type ScanOutput } from "./scan.ts";
+import { rescanMissing, type ScanDeps, type ScanOutput, scanOutputFromRows } from "./scan.ts";
 
 export type RetryResult =
   | (Exclude<RetryOutcome, { status: "refused" }> & {
@@ -88,11 +88,14 @@ export async function runRetry(
       tried = rescan.tried;
       recovered = rescan.recovered;
       outputs.set("scan", rescan.output);
-    } catch {
+    } catch (err) {
       // A rescan that cannot finish (storage, the database) must not hold
-      // every tick: the later steps run on the scan as it was. The next
-      // retry asked for fetches the missed groups again.
-      outputs.set("scan", before);
+      // every tick. The later steps run on the scan as its rows now stand:
+      // a group whose row was written as answered goes to ingest, the rest
+      // stay missing for the next retry. If even that read fails, the throw
+      // leaves the lease to lapse and a later tick resumes the retry.
+      console.warn(`retry ${slot}: scan not completed (${(err as Error)?.name ?? "error"})`);
+      outputs.set("scan", await scanOutputFromRows(db, slot, before));
     }
   });
   if (outcome.status === "refused") return outcome;

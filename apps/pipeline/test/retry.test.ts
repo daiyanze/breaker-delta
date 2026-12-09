@@ -5,7 +5,7 @@
  */
 import { describe, expect, test } from "bun:test";
 import { drizzleOver, runSteps, runs } from "@bd/db";
-import type { DeskEditor } from "@bd/ports";
+import type { DeskEditor, SqlValue } from "@bd/ports";
 import { eq } from "drizzle-orm";
 import { createPipeline } from "../src/core/app.ts";
 import { createDeskActions } from "../src/core/desk.ts";
@@ -355,7 +355,7 @@ describe("a retry stopped or failing midway (#453, review of eb27c2b)", () => {
     let failed = false;
     const db = {
       ...t.db,
-      async run(query: string, ...params: unknown[]) {
+      async run(query: string, ...params: SqlValue[]) {
         if (!failed && /update "run_steps" set "output"/i.test(query)) {
           failed = true;
           throw new Error("D1_ERROR: storage busy");

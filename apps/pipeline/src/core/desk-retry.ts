@@ -3,8 +3,9 @@
  * the latest slot without waiting for the next one. This marks the retry and
  * audits it; the run is `retry.ts`, at the pipeline's next tick.
  *
- * - **Which slot.** Only the latest run, by start time. An older slot's
- *   later steps would rebuild a board that newer runs have moved past.
+ * - **Which slot.** Only the latest run, by start time, checked again in the
+ *   mark itself. An older slot's later steps would rebuild a board that
+ *   newer runs have moved past.
  * - **Not alongside a run.** Refused while a runner holds the run's lease (a
  *   tick or a retry) or a retry of it is pending. The mark is one
  *   conditional statement, so of two retries sent at once one is marked and
@@ -96,7 +97,9 @@ export async function retryDeskSlot(
     db.run(sql`UPDATE runs SET retries = retries + 1, retried_at = ${now}, retried_by = ${editor.id}
       WHERE slot = ${slot} AND (lease_until IS NULL OR lease_until < ${now})
         AND (finished_at IS NULL OR finished_at < ${now})
-        AND NOT (retried_at IS NOT NULL AND (finished_at IS NULL OR finished_at < retried_at))`),
+        AND NOT (retried_at IS NOT NULL AND (finished_at IS NULL OR finished_at < retried_at))
+        AND NOT EXISTS (SELECT 1 FROM runs newer WHERE newer.started_at > runs.started_at
+          OR (newer.started_at = runs.started_at AND newer.slot > runs.slot))`),
     db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)
       SELECT ${editor.id}, ${editor.method}, 'retry_slot', ${detail}, ${now}
       FROM runs WHERE slot = ${slot} AND retried_at = ${now} AND retried_by = ${editor.id}
@@ -110,7 +113,11 @@ export async function retryDeskSlot(
     now,
     request,
   );
-  if (Number(marked?.n ?? 0) !== 1) return { kind: "running" };
+  if (Number(marked?.n ?? 0) !== 1) {
+    // Not marked: a newer slot opened since the read above, or a runner took it.
+    const latestNow = await database.first<{ slot: string }>(LATEST);
+    return latestNow?.slot === slot ? { kind: "running" } : { kind: "unknown" };
+  }
   ports.start();
   return { kind: "started", groups };
 }

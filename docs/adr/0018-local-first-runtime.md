@@ -128,8 +128,9 @@ recorded done even when groups failed.
   slot's raw responses, then runs every step after scan again. Each step
   already writes the same rows when run again for its slot; content stays
   append-only (invariant 4). A retry cut off midway resumes at a later tick
-  from the step it stopped at; one that fails leaves a done run done, with
-  the failed step recorded.
+  from the step it stopped at, once its lease (`runLeaseMinutes`) lapses;
+  until then no later slot starts. One that fails leaves a done run done,
+  with the failed step recorded.
 - `runs` counts the retries and keeps the latest one's time and editor
   (migration 0015); `desk_audit` keeps every one.
 
