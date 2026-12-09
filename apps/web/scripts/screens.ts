@@ -58,6 +58,13 @@ const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]
 const WORKERS = Math.min(8, availableParallelism());
 /** How long an island may take to hydrate, in milliseconds. */
 const HYDRATE_LIMIT = 10_000;
+
+/**
+ * How long every frame on a sheet must stay unchanged before its picture is
+ * taken (#466). Longer than the mail composer's preview delay (120 ms) with
+ * room for the post it then makes.
+ */
+const FRAME_QUIET = 500;
 /** Room above and below a state for what paints outside its box: rings, shadows. */
 const ROOM = 48;
 /** The tallest piece of a sheet taken at once: Chromium draws at most 16384 pixels. */
@@ -236,7 +243,7 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
   // the page asked for may still be loading or have failed. A face the page
   // does not use stays unloaded.
   const problems = await page.evaluate(
-    async ({ limit, room, focusable }) => {
+    async ({ limit, room, focusable, quiet }) => {
       const frame = () => new Promise((done) => requestAnimationFrame(done));
       // No caret in a picture; room above each state, and nothing collapses into it.
       const sheet = new CSSStyleSheet();
@@ -272,6 +279,48 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
         await frame();
         await document.fonts.ready;
       } while (loading() && performance.now() < fontsEnd);
+      // A frame loads on its own schedule, and may load again: the mail
+      // composer posts its preview into its frame a moment after it renders
+      // (#466), then fits the frame to the page. The outer document's fonts
+      // and islands do not cover a frame's. Wait until every frame has
+      // loaded, its own faces have come and nothing about it has changed for
+      // `FRAME_QUIET` ms: its size, how many times it loaded, its document.
+      const frames = () => [...document.querySelectorAll("iframe")];
+      if (frames().length > 0) {
+        const loads = new Map<HTMLIFrameElement, number>();
+        for (const f of frames()) {
+          loads.set(f, 0);
+          f.addEventListener("load", () => loads.set(f, (loads.get(f) ?? 0) + 1));
+        }
+        const state = () =>
+          frames()
+            .map((f) => {
+              let doc = "opaque";
+              try {
+                const d = f.contentDocument;
+                const busy = d ? [...d.fonts].some((x) => x.status === "loading") : false;
+                doc = d
+                  ? `${d.readyState}:${busy}:${d.documentElement?.scrollHeight ?? 0}`
+                  : "none";
+              } catch {}
+              return `${f.offsetWidth}x${f.offsetHeight}:${loads.get(f) ?? 0}:${doc}`;
+            })
+            .join("|");
+        const settled = (s: string) => !s.includes("loading") && !s.includes(":true:");
+        const framesEnd = performance.now() + limit;
+        let last = state();
+        let quietSince = performance.now();
+        while (performance.now() < framesEnd) {
+          await new Promise((done) => setTimeout(done, 25));
+          await frame();
+          const now = state();
+          if (now !== last || !settled(now)) {
+            last = now;
+            quietSince = performance.now();
+          } else if (performance.now() - quietSince >= quiet) break;
+        }
+        if (performance.now() >= framesEnd) late.push("a frame (still loading)");
+      }
       // Whole-pixel cells, as tall as all they draw, so each starts on a pixel.
       for (const cell of document.querySelectorAll<HTMLElement>("[data-sheet-cell]")) {
         const { top } = cell.getBoundingClientRect();
@@ -295,7 +344,7 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
         .map((f) => `${f.family} ${f.style} (font-display: ${f.display})`);
       return [...late, ...missing.map((family) => `${family} (not declared)`), ...bad, ...early];
     },
-    { limit: HYDRATE_LIMIT, room: ROOM, focusable: FOCUSABLE },
+    { limit: HYDRATE_LIMIT, room: ROOM, focusable: FOCUSABLE, quiet: FRAME_QUIET },
   );
   if (problems.length > 0) throw new Error(`not ready: ${sheetKey(sheet)}: ${problems.join(", ")}`);
 }
