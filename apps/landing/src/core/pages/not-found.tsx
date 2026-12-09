@@ -4,15 +4,15 @@ import type { Language } from "@bd/contracts";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
+import { translator } from "../strings/index.ts";
 import { ICON_LINKS } from "./head.tsx";
-import { word } from "./text.ts";
 
 export function notFoundPage(lang: Language): VNode {
   return (
     <Document
       lang={lang}
-      title={`${word(lang, "notFound.page")} · Breaker Delta`}
-      skip={word(lang, "skip.main")}
+      title={`${translator(lang)("notFound.page")} · Breaker Delta`}
+      skip={translator(lang)("skip.main")}
       head={
         <>
           <meta name="robots" content="noindex" />
@@ -23,9 +23,9 @@ export function notFoundPage(lang: Language): VNode {
       }
     >
       <main id={MAIN_ID} tabindex={-1}>
-        <h1>{word(lang, "notFound.page")}</h1>
+        <h1>{translator(lang)("notFound.page")}</h1>
         <p>
-          <a href={pathIn("/", lang)}>{word(lang, "notFound.home")}</a>
+          <a href={pathIn("/", lang)}>{translator(lang)("notFound.home")}</a>
         </p>
       </main>
     </Document>

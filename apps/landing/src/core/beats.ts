@@ -87,17 +87,18 @@ export function withOrigins(
 }
 
 /**
- * The official instance's beats. The names and lines in Chinese and
- * Japanese are drafts until the owner reviews the landing strings (#482).
+ * The official instance's beats, named as on the landing boards
+ * (`design/landing/`). The Chinese and Japanese are drafts until the owner
+ * reviews the landing strings (#482).
  */
 export const BEATS: readonly Beat[] = parseBeats([
   {
     slug: "ai-tech",
-    name: { en: "AI & Tech", zh: "AI 与科技", ja: "AI・テック" },
+    name: { en: "AI and tech", zh: "AI 与科技", ja: "AI・テック" },
     line: {
-      en: "What AI and tech sources agree on, hour by hour.",
-      zh: "AI 与科技信源的共识，每小时更新。",
-      ja: "AI とテックの情報源が一致した話題を、1 時間ごとに。",
+      en: "Models, chips, agents and the companies behind them.",
+      zh: "模型、芯片、智能体，以及它们背后的公司。",
+      ja: "モデル、半導体、エージェント、そしてそれを作る企業。",
     },
     origin: "https://ai-tech.breakerdelta.com",
     bindings: { site: "AI_TECH_SITE", subscriptions: "AI_TECH_SUBSCRIPTIONS" },
