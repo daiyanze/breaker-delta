@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
+    "@bd/judge": "workspace:*",
     "@bd/pipeline": "workspace:*",
     "@bd/web": "workspace:*"
   }

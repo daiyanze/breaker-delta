@@ -21,6 +21,7 @@
     "export": "bun scripts/export.ts",
     "restore": "bun scripts/restore.ts",
     "local": "bun apps/local/start.ts",
+    "jobs": "bun apps/local/jobs.ts",
     "drill": "bun apps/web/scripts/drill.ts",
     "icons": "bun scripts/build-icons.ts",
     "ui:screens": "bun apps/web/scripts/screens.ts",

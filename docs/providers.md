@@ -161,6 +161,55 @@ The judge waits 60 seconds per call (`packages/judge`), less than the
 bridge's default, so a slower agent answer is cut off by the judge first and
 the chain moves on. Measuring how long a real agent takes is for #43 and #44.
 
+## Job queue: the hosted instance's summaries from your machine
+
+ADR 0025 (#457). The hosted pipeline hands summarize work to a runner on the
+owner's machine, which answers it with his own Claude Code through the
+bridge and sends the answers back. Cloudflare never calls the machine: the
+runner asks.
+
+1. On `bd-pipeline`: set the secret `BD_JOBS_TOKEN`, and allow a Cloudflare
+   Access service token on its Access application (ADR 0019).
+2. In the settings, put `{ "name": "local-agent", "baseUrl": "queue://local",
+   "model": "local" }` first in `summarizeProviders`; the entries after it
+   are the chain a job falls back to. The `name` is what the site shows as
+   the writer.
+3. On the machine, in your own terminal (not inside a coding agent; the
+   runner refuses to start where `CLAUDECODE` is set), put the variables in
+   the environment the runner starts with, never in the repository folder
+   or a coding agent's environment. A file outside the repository that you
+   source keeps the secrets out of shell history:
+
+```sh
+# ~/.config/bd/jobs.env (chmod 600), sourced with: set -a; . ~/.config/bd/jobs.env; set +a
+BD_JOBS_URL=https://bd-pipeline.<account>.workers.dev
+BD_JOBS_TOKEN=...
+BD_JOBS_ACCESS_ID=...
+BD_JOBS_ACCESS_SECRET=...
+BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]'
+```
+
+```sh
+bun run jobs
+```
+
+The runner takes only a tool-less `claude` command (the flags above, plus
+`--model <name>` if you want one). Other variables: `BD_JOBS_POLL_SECONDS`
+(60, 10 to 600), `BD_JOBS_MODEL` (the model name reported with each answer,
+`claude-code`), `BD_BRIDGE_TIMEOUT_SECONDS` (120, at most 280 here) and
+`BD_BRIDGE_ENV` (as for the local bridge). It asks only for jobs of its
+checkout's summarize prompt version (another version gets none and says
+so), skips a job that would expire before a call and its retry could end,
+and logs job ids and outcomes only. A job nobody answers within
+`queueFallbackMinutes` (30) goes to the rest of the chain; with no valid
+poll for that long the queue is skipped altogether, and `/__report` shows
+`queue-silent`. `bun run jobs --once` polls once and exits: 0 when done, 1
+when the pipeline was unreachable, refused the token or runs another prompt
+version, 2 on bad configuration.
+
+Check Anthropic's terms for using a personal subscription this way before
+turning it on (ADR 0005).
+
 ## Comparison
 
 | Provider | Free allowance | Terms and risks | Use |

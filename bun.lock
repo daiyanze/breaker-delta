@@ -21,6 +21,7 @@
       "name": "@bd/local",
       "version": "0.0.0",
       "dependencies": {
+        "@bd/judge": "workspace:*",
         "@bd/pipeline": "workspace:*",
         "@bd/web": "workspace:*",
       },

@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "types": ["bun"] },
-  "include": ["start.ts", "bridge.ts", "test"]
+  "include": ["start.ts", "bridge.ts", "jobs.ts", "test"]
 }
