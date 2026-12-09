@@ -53,8 +53,18 @@ export interface MastheadProps {
    * the first screen. Other pages leave it out.
    */
   tagline?: string;
-  /** The row above the wordmark, at its end: the language menu, the theme switch. */
+  /**
+   * The row above the wordmark, at its end: the language menu, the theme
+   * switch. In a `compact` masthead they sit in the wordmark's row instead.
+   */
   tools?: ComponentChildren;
+  /**
+   * The landing page's masthead (`design/landing/`, ADR 0026, #483): one
+   * row, the wordmark at `--masthead-compact-max` at most, then the
+   * navigation, a thin rule and the tools. On phones the navigation folds
+   * into the disclosure and the tools stay beside the wordmark.
+   */
+  compact?: boolean;
   /**
    * Starts the phone disclosure open. It opens by a click, so the catalog
    * gives its open state as this prop (ADR 0020, section 12); pages leave it out.
@@ -188,9 +198,11 @@ function links(list: readonly MastheadLink[], className: string): VNode[] {
 
 export function Masthead(props: MastheadProps): VNode {
   const Title = props.heading === true ? "h1" : "div";
+  const compact = props.compact === true;
+  const tools = props.tools === undefined ? null : <div class="Masthead-tools">{props.tools}</div>;
   return (
-    <div class="Masthead">
-      {props.tools === undefined ? null : <div class="Masthead-tools">{props.tools}</div>}
+    <div class="Masthead" {...(compact ? { "data-compact": "" } : {})}>
+      {compact ? null : tools}
       <div class="Masthead-row">
         <Title class="Masthead-title">
           <a class="Masthead-home" href={props.home}>
@@ -213,6 +225,12 @@ export function Masthead(props: MastheadProps): VNode {
         <nav class="Masthead-nav" aria-label={props.navLabel}>
           {links(props.links, "Masthead-link")}
         </nav>
+        {compact && tools !== null ? (
+          <>
+            <span class="Masthead-divider" aria-hidden="true" />
+            {tools}
+          </>
+        ) : null}
         <details class="Masthead-sections" {...{ [MENU_ATTRIBUTE]: "" }} open={props.open === true}>
           <summary class="Masthead-button">
             {props.sectionsLabel}

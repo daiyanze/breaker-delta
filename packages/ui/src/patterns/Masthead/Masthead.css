@@ -379,4 +379,66 @@
       transform: rotate(var(--masthead-boat-pitch));
     }
   }
+
+  /*
+   * The compact masthead (`design/landing/`, ADR 0026, #483): one row. The
+   * wordmark scales to `--masthead-compact-max`; the navigation, a thin rule
+   * and the tools follow it, centred on it. On phones the navigation is in
+   * the disclosure and the tools stay beside the wordmark, before it.
+   */
+  .Masthead[data-compact] {
+    & .Masthead-row {
+      align-items: center;
+
+      @media (min-width: 960px) {
+        align-items: center;
+        column-gap: var(--space-3);
+        padding-top: var(--space-3);
+        padding-bottom: 0;
+      }
+    }
+
+    & .Masthead-home {
+      @media (min-width: 960px) {
+        font-size: clamp(
+          var(--masthead-wordmark-phone),
+          var(--masthead-compact-fluid),
+          var(--masthead-compact-max)
+        );
+        line-height: 1;
+      }
+    }
+
+    & .Masthead-tools {
+      min-height: 0;
+      margin-inline-start: auto;
+      order: 1;
+
+      @media (min-width: 960px) {
+        margin-inline-start: 0;
+        order: 0;
+      }
+    }
+
+    & .Masthead-sections {
+      order: 2;
+      margin-inline-start: 0;
+    }
+
+    & .Masthead-nav {
+      margin-inline-start: auto;
+    }
+  }
+
+  .Masthead-divider {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: block;
+      align-self: center;
+      inline-size: var(--rule-thin);
+      block-size: var(--control-height);
+      background: var(--ink);
+    }
+  }
 }

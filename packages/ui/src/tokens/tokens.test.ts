@@ -189,7 +189,7 @@ describe("design tokens as CSS", () => {
     expect(root).toContain(`--masthead-wordmark-phone:${MASTHEAD.wordmarkPhone};`);
     expect(root).toContain(`--masthead-wave-loop:${MASTHEAD.waveLoop};`);
     expect(root).toContain(`--masthead-sail-desktop:${MASTHEAD.sailDesktop};`);
-    expect(Object.keys(MASTHEAD)).toHaveLength(15);
+    expect(Object.keys(MASTHEAD)).toHaveLength(17);
   });
 
   test("the echo stack's sizes and timing are variables for its CSS", () => {
