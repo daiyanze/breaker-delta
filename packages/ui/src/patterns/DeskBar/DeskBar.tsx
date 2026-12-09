@@ -9,10 +9,12 @@
  * (DeskTabs README: "管理端在页面内切换英文、中文、日文，记住选择"): a
  * drop-down (`MENU_ATTRIBUTE`, a `<details>`, so it opens without
  * JavaScript) holding one form whose buttons post the language picked; the
- * server remembers it and draws the desk again in it. Not an island.
- * Styles: `DeskBar.css`.
+ * server remembers it and draws the desk again in it. Not an island
+ * itself: beside the language switch it holds the page's theme switch
+ * (#454), passed as `theme`, the same `ThemeSwitch` island and stored key
+ * as the public site's, so one choice holds on both. Styles: `DeskBar.css`.
  */
-import type { VNode } from "preact";
+import type { ComponentChildren, VNode } from "preact";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
 
 export interface DeskLanguage {
@@ -45,6 +47,12 @@ export interface DeskBarProps {
     field: string;
     options: readonly DeskLanguage[];
   };
+  /**
+   * The theme switch after the language switch (#454): the page passes
+   * `ThemeSwitch`, as the site's strip does; the bar draws it in its own
+   * light outline.
+   */
+  theme?: ComponentChildren;
   /** The sign-out form; left out when the sign-in method has none (the editor signs out elsewhere). */
   signOut?: { action: string; label: string };
   /** The link back to the public site; left out on the sign-in page, as board 45 draws it. */
@@ -103,6 +111,7 @@ export function DeskBar(props: DeskBarProps): VNode {
               ))}
             </form>
           </details>
+          {props.theme === undefined ? null : <span class="DeskBar-theme">{props.theme}</span>}
           {props.signOut === undefined ? null : (
             <form class="DeskBar-out" method="post" action={props.signOut.action}>
               <button class="DeskBar-link" type="submit">

@@ -139,8 +139,9 @@ its `model_jobs` rows (none of them `used`: a used job means a summary).
 
 ## echo_metrics
 
-The heat a source reported for an echo at one run; key `(echo_id, slot)`.
-Ingest adds a row for a known echo instead of a new echo (#27). Since #449 a
+The heat a source reported for an echo at one run; key `(echo_id, slot)`,
+a `WITHOUT ROWID` table, so the key is the table and D1 bills one row written
+per heat row, not two (#449, migration `0014`). Ingest adds a row for a known echo instead of a new echo (#27). Since #449 a
 known echo gets a row only when its heat differs from its latest row from an
 earlier slot, or that row was seen half a day or more before: readers take the
 latest row at or before a slot, so a run with no row has the heat of the one
@@ -212,7 +213,8 @@ failure within 15 minutes since the last success or pause writes a
 
 A topic's `state`, `height`, `rank` (null when not up), source count and
 echo count at one run, computed by `@bd/core` at the slot's start; key
-`(slot, topic_id)`. The compute step (#29) computes each topic not
+`(slot, topic_id)`, a `WITHOUT ROWID` table (#449, migration `0014`): a
+point costs two rows written, itself and `wave_points_topic`, not three. The compute step (#29) computes each topic not
 merged away that is up, has an echo first seen in the last
 `calmAfterDays`, or already has a point in that slot; a flat wave's last
 point is the one that turned it flat. Every up or flat result is written.
@@ -226,6 +228,14 @@ read up and flat points (ADR 0015).
 
 `scripts/d1-writes.ts` runs the pipeline over the fixture sources on a D1
 database in the Workers runtime and prints the rows written per step.
+
+Indexes on the hot tables (#449, scope item 5): every one is used. Each of
+`echoes_topic`, `echoes_group`, `echoes_seen`, `wave_points_topic`,
+`scan_results_slot`, `scan_results_group_ok`, `topics_state`, `events_slot`
+and `model_calls_slot` is in the query plan of statements the pipeline, the
+query layer and the desk run (a query plan of every statement the test suite
+sent); `events_*_once` and `summaries_version` hold uniqueness. None was
+dropped.
 
 ## summaries
 

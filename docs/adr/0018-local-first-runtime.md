@@ -123,7 +123,7 @@ recorded done even when groups failed.
   already writes the same rows when run again for its slot; content stays
   append-only (invariant 4).
 - `runs` counts the retries and keeps the latest one's time and editor
-  (migration 0014); `desk_audit` keeps every one. At most
+  (migration 0015); `desk_audit` keeps every one. At most
   `deskSlotRetriesPerHour` start in any hour, so a retry cannot hammer
   sources or model quotas.
 

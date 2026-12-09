@@ -72,7 +72,9 @@ function section(id: string, heading: string, body: readonly TextBlock[]): TextS
  * The privacy page's sections. With visit counters switched on (#155) it
  * says so, as the page promised it would: what Umami and Plausible count,
  * and that Google Analytics sets cookies only after Allow. Board 41 draws
- * this wording; off by default, the page is as before.
+ * this wording; off by default, the page is as before. The "copies" section
+ * names `host`, the address the page is served from (#478, ADR 0026), so a
+ * copy run by someone else names its own and a beat names its subdomain.
  */
 export function privacySections(
   t: Translate,
@@ -81,6 +83,7 @@ export function privacySections(
     SiteMeta,
     "unsubscribedDeleteDays" | "pendingDeleteHours" | "mailBouncesToStop"
   > = KEEP_DEFAULTS,
+  host = "example.com",
 ): TextSection[] {
   const ga = analytics.googleAnalytics !== null;
   const counters = ga || analytics.umami !== null || analytics.plausible !== null;
@@ -129,7 +132,7 @@ export function privacySections(
       mailLine(t("privacy.choices.text", { email: PRIVACY_EMAIL }), PRIVACY_EMAIL),
     ]),
     section("others", t("privacy.others.heading"), [t("privacy.others.text")]),
-    section("copies", t("privacy.copies.heading"), [t("privacy.copies.text")]),
+    section("copies", t("privacy.copies.heading"), [t("privacy.copies.text", { host })]),
     section("changes", t("privacy.changes.heading"), [t("privacy.changes.text")]),
   ];
 }
@@ -212,7 +215,7 @@ export async function privacyPage(ctx: RouteContext): Promise<{ document: VNode 
       name: t("privacy.name"),
       title: t("privacy.title"),
       summary: t(meta.analytics.googleAnalytics === null ? "privacy.summary" : "privacy.summaryGa"),
-      sections: privacySections(t, meta.analytics, meta),
+      sections: privacySections(t, meta.analytics, meta, ctx.url.host),
       updated: updatedDay(meta.privacyChangedAt),
     },
     meta,

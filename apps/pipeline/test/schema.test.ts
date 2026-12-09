@@ -573,6 +573,80 @@ describe("source tables (ADR 0021)", () => {
   });
 });
 
+describe("WITHOUT ROWID tables (#449)", () => {
+  /** The tables whose key is the table: D1 bills no autoindex row for them. */
+  const WITHOUT_ROWID = ["echo_metrics", "wave_points"];
+
+  test("echo_metrics and wave_points are WITHOUT ROWID, and no other content table is", () => {
+    const sqlite = migrated();
+    const wr = (
+      sqlite
+        .query("SELECT name FROM pragma_table_list WHERE schema = 'main' AND wr = 1 ORDER BY name")
+        .all() as { name: string }[]
+    ).map((t) => t.name);
+    expect(wr).toEqual(WITHOUT_ROWID);
+    // No autoindex left to write: the key is the table.
+    const auto = (
+      sqlite
+        .query(
+          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name IN ('echo_metrics', 'wave_points')",
+        )
+        .all() as { name: string }[]
+    ).map((i) => i.name);
+    expect(auto).toEqual(["wave_points_topic"]);
+    sqlite.close();
+  });
+
+  test("0014_without_rowid keeps every row, the CHECK and the index", () => {
+    const at = MIGRATIONS.findIndex((m) => m.name === "0014_without_rowid.sql");
+    expect(at).toBeGreaterThan(0);
+    const dir = mkdtempSync(join(tmpdir(), "bd-without-rowid-"));
+    // The file in the journal mode `startPipeline` gives it (L23).
+    const sqlite = new SQLite(join(dir, "content.db"), { create: true });
+    try {
+      sqlite.exec("PRAGMA journal_mode = WAL");
+      migrate(sqlite, MIGRATIONS.slice(0, at));
+      sqlite.exec(`
+        INSERT INTO echo_metrics (echo_id, slot, heat, seen_at) VALUES
+          ('e1', '20261207T0900', 12.5, 1), ('e1', '20261207T1000', 13, 2), ('e2', '20261207T0900', 0, 3);
+        INSERT INTO wave_points (slot, topic_id, state, height, rank, source_count, echo_count) VALUES
+          ('20261207T0900', 't1', 'up', 4.25, 1, 3, 5), ('20261207T0900', 't2', 'echo', 0.5, NULL, 1, 1),
+          ('20261207T1000', 't1', 'flat', 2, NULL, 3, 5);
+      `);
+      const rows = () =>
+        WITHOUT_ROWID.map((name) => ({
+          name,
+          rows: sqlite.query(`SELECT * FROM ${name} ORDER BY 1, 2`).all(),
+        }));
+      const before = rows();
+      expect(migrate(sqlite, MIGRATIONS.slice(0, at + 1))).toEqual(["0014_without_rowid.sql"]);
+      expect(rows()).toEqual(before);
+      // The copy is gone and the index is back on the renamed table.
+      const objects = sqlite
+        .query(
+          "SELECT type, name, tbl_name FROM sqlite_master WHERE name LIKE '%_wr' OR name = 'wave_points_topic'",
+        )
+        .all();
+      expect(objects).toEqual([
+        { type: "index", name: "wave_points_topic", tbl_name: "wave_points" },
+      ]);
+      expect(() =>
+        sqlite.exec(
+          "INSERT INTO wave_points (slot, topic_id, state, height, source_count, echo_count) VALUES ('s', 't', 'gone', 0, 0, 0)",
+        ),
+      ).toThrow(/CHECK constraint failed/);
+      expect(() =>
+        sqlite.exec(
+          "INSERT INTO echo_metrics (echo_id, slot, seen_at) VALUES ('e1', '20261207T0900', 9)",
+        ),
+      ).toThrow(/UNIQUE constraint failed/);
+    } finally {
+      sqlite.close(true);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("private tables (#18)", () => {
   const ADD = `INSERT INTO subscribers (id, email, lang, edition, added_via, added_by, added_at)
      VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0)`;
