@@ -11,8 +11,15 @@ export const ROBOTS_PATH = "/robots.txt";
 /** The pages, by their path without a language. */
 const PAGES = ["/"] as const;
 
+/** Text for XML, as the site's `xml` (`apps/web/src/core/files.ts`): no character XML 1.0 forbids, five escapes. */
 const xml = (value: string) =>
-  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  value
+    .replace(/[^\t\n\r\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
 
 const text = (body: string, type: string) =>
   new Response(body, { headers: { "content-type": `${type}; charset=utf-8` } });

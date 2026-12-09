@@ -25,7 +25,9 @@ const text = (body: string, status: number) =>
 export function createLanding(_options: LandingOptions): Landing {
   return {
     async fetch(request) {
-      return withBaseline(await answer(request));
+      const res = withBaseline(await answer(request));
+      // HEAD gets the headers of GET and no body, for every answer.
+      return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };
 }
@@ -45,7 +47,7 @@ async function answer(request: Request): Promise<Response> {
   const document =
     route === null ? notFoundPage(at.lang) : route.handle({ lang: at.lang, origin: url.origin });
   const html = renderDocument(document);
-  return new Response(request.method === "HEAD" ? null : html, {
+  return new Response(html, {
     status: route === null ? 404 : 200,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
   });

@@ -9,7 +9,7 @@ import type { VNode } from "preact";
 import { alternates, pathIn } from "../languages.ts";
 
 /** The site's icons (`apps/web/src/core/icon.ts`), served from `/icons/`. */
-const ICON_LINKS = [
+export const ICON_LINKS = [
   { rel: "icon", href: "/icons/favicon.svg", type: "image/svg+xml" },
   { rel: "icon", href: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
   { rel: "icon", href: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },

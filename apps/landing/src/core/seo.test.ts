@@ -41,6 +41,8 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
       ["/en/?a=1", "/?a=1"],
       ["/en//evil.example", "/evil.example"],
       ["/en/\\evil.example", "/evil.example"],
+      ["/en//evil.example?q=1", "/evil.example?q=1"],
+      ["/en/%2F%2Fevil.example", "/%2F%2Fevil.example"],
       ["/zh", "/zh/"],
       ["/ja", "/ja/"],
     ] as const) {
@@ -77,6 +79,20 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
     }
     expect(xml.match(/<url>/g)).toHaveLength(3);
     expect(xml.match(/hreflang="zh"/g)).toHaveLength(3);
+  });
+
+  test("HEAD answers the sitemap and robots with their headers and no body", async () => {
+    for (const path of ["/sitemap.xml", "/robots.txt", "/nowhere"]) {
+      const res = await landing.fetch(
+        new Request(`https://example.org${path}`, { method: "HEAD" }),
+      );
+      expect(res.headers.get("content-type")).toContain("charset=utf-8");
+      expect(await res.text()).toBe("");
+    }
+  });
+
+  test("the 404 page has the icons, as the front pages do", async () => {
+    expect(await (await get("/nowhere")).text()).toContain('href="/icons/favicon.svg"');
   });
 
   test("robots.txt allows all and names the sitemap", async () => {
