@@ -88,7 +88,11 @@ describe("live figures from the beat's read API (ADR 0026 section 4, issue 481)"
 
   test("an error status is null, and its body is released", async () => {
     let cancelled = false;
-    const body = new ReadableStream({ cancel: () => void (cancelled = true) });
+    const body = new ReadableStream({
+      cancel: () => {
+        cancelled = true;
+      },
+    });
     const { read } = reader(site(() => new Response(body, { status: 502 })).fetch);
     expect(await read(beat)).toBeNull();
     expect(cancelled).toBe(true);
