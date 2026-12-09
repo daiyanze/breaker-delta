@@ -103,3 +103,29 @@ Not yet proven:
   looks there.
 - Windows `spike-local` still has the runner's Node. Its code path is the
   same one Linux and macOS prove without Node.
+
+## Amendment (2026-12-09, #453)
+
+A slot runs once, with one exception: an editor's explicit "Retry this
+slot" on the desk. On 2026-12-08 four hourly runs in a row lost 11 of 17
+fetch groups (#452), and each fix could only be checked by the next tick,
+because the runner never starts a done or failed slot again and `scan` is
+recorded done even when groups failed.
+
+- The desk action goes through the pipeline over the `DESK` binding (ADR
+  0010), or in process locally; the site stays read-only.
+- Only the latest run, and never while a runner holds its lease. The runner
+  reopens the run under its lease (`reopenSlot`), so a retry and a tick of
+  the same slot never run together.
+- It keeps the `sources` and `scan` steps, fetches again only the groups the
+  slot missed (`scan_results.ok = 0`) and adds what they return to the
+  slot's raw responses, then runs every step after scan again. Each step
+  already writes the same rows when run again for its slot; content stays
+  append-only (invariant 4).
+- `runs` counts the retries and keeps the latest one's time and editor
+  (migration 0014); `desk_audit` keeps every one. At most
+  `deskSlotRetriesPerHour` start in any hour, so a retry cannot hammer
+  sources or model quotas.
+
+A tick still never reopens a slot. "Run now" and a check-only scan, which
+#453 also suggested, are not built.
