@@ -77,7 +77,9 @@ bun run local        # run locally, no cloud account
   a table of `URLPattern`s (`src/core/routes.ts`); a route reads through the
   read contracts and returns a Preact document (`src/core/pages`) or a
   `Response`. It holds no component of its own.
-- `apps/local` - launcher and model bridge for local mode.
+- `apps/local` - launcher and model bridge for local mode, and `bun run jobs`,
+  the runner that answers the hosted pipeline's summarize jobs with the
+  judge over the bridge (ADR 0025).
 
 Both apps are split the same way (ADR 0018):
 

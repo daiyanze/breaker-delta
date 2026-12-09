@@ -34,7 +34,8 @@
  *   BD_BRIDGE_ENV             more variable names the agent may see
  *
  *   bun run jobs              poll until stopped
- *   bun run jobs --once       one poll, then exit (0: done, 1: the pipeline was unreachable)
+ *   bun run jobs --once       one poll, then exit (0: done; 1: the pipeline was unreachable,
+ *                             refused the token, or runs another prompt version; 2: bad configuration)
  */
 import {
   type ChainExhaustedError,
@@ -56,6 +57,19 @@ export interface RunnerConfig {
   pollMs: number;
   model: string;
 }
+
+/** How long one request to the pipeline may take. */
+const REQUEST_MS = 30_000;
+
+/** A job id as the pipeline makes it (`createJob`). */
+const JOB_ID = /^j[0-9a-f]{24}$/;
+
+/**
+ * The longest bridge timeout the runner takes: a call and its retry must
+ * fit well inside the shortest `queueFallbackMinutes` (10), or every job
+ * would be skipped while the polls keep the queue on.
+ */
+export const MAX_CALL_SECONDS = 280;
 
 /** A model name the pipeline keeps (its `REPORTED_MODEL`). */
 const MODEL_NAME = /^[A-Za-z0-9._:/-]{1,64}$/;
@@ -113,6 +127,11 @@ export function runnerBridge(env: Readonly<Record<string, string | undefined>>) 
   const config = bridgeConfig(env);
   if (config === null)
     throw new Error("BD_BRIDGE_COMMAND must be set: the agent CLI the runner calls");
+  if (config.timeoutMs > MAX_CALL_SECONDS * 1000) {
+    throw new Error(
+      `BD_BRIDGE_TIMEOUT_SECONDS must be at most ${MAX_CALL_SECONDS} for the runner: a call and its retry must end well before a job expires`,
+    );
+  }
   if (!isClaudeCommand(config.command)) {
     throw new Error(
       "the runner takes only a claude command for now: it cannot check another CLI's tool-less flags (ADR 0025)",
@@ -178,7 +197,7 @@ export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
   try {
     const res = await doFetch(
       `${config.url}/__jobs?prompt=${encodeURIComponent(deps.promptVersion ?? "")}`,
-      { headers, redirect: "manual" },
+      { headers, redirect: "manual", signal: AbortSignal.timeout(REQUEST_MS) },
     );
     if (res.status !== 200) {
       log(
@@ -191,11 +210,15 @@ export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
     log("[jobs] the pipeline could not be reached");
     return result;
   }
+  if (body === null || typeof body !== "object" || !Array.isArray(body.jobs ?? [])) {
+    log("[jobs] the pipeline's answer was not a job list");
+    return result;
+  }
   result.reached = true;
   if ((body.promptVersion ?? null) !== deps.promptVersion) {
     result.outdated = body.promptVersion ?? null;
     log(
-      `[jobs] this checkout's summarize prompt is ${deps.promptVersion}, the pipeline's is ${body.promptVersion}: update the checkout`,
+      `[jobs] this checkout's summarize prompt is ${deps.promptVersion}, the pipeline's is ${body.promptVersion}: run the same version as the pipeline`,
     );
     return result;
   }
@@ -204,6 +227,9 @@ export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
   // worked twice; one that would expire before its call could end is left
   // to the pipeline's fallback.
   for (const job of body.jobs ?? []) {
+    // Only well-formed jobs: the id goes into a URL and the log.
+    if (job === null || typeof job !== "object" || typeof job.id !== "string") continue;
+    if (!JOB_ID.test(job.id) || job.request === null || typeof job.request !== "object") continue;
     if (job.task !== "summarize" || job.promptVersion !== deps.promptVersion) continue;
     if (typeof job.expiresAt === "number" && job.expiresAt - now() < (deps.callMs ?? 0)) {
       result.skipped = (result.skipped ?? 0) + 1;
@@ -224,6 +250,7 @@ export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
         headers: { ...headers, "content-type": "application/json" },
         body: JSON.stringify(posted),
         redirect: "manual",
+        signal: AbortSignal.timeout(REQUEST_MS),
       });
       status = res.status;
     } catch {
@@ -245,6 +272,9 @@ async function main() {
   let config: RunnerConfig;
   let bridgeConf: ReturnType<typeof runnerBridge>;
   try {
+    // Never inside a coding agent's session: the jobs hold fetched text
+    // (invariant 6). Claude Code sets CLAUDECODE in the shells it runs.
+    if (env.CLAUDECODE) throw new Error("run it from your own terminal, not inside a coding agent");
     config = runnerConfig(env);
     bridgeConf = runnerBridge(env);
   } catch (err) {
@@ -268,8 +298,8 @@ async function main() {
     config,
     driver,
     promptVersion: prompts.versions?.summarize ?? null,
-    // The chain may ask twice (the retry), each up to the bridge's timeout.
-    callMs: 2 * bridgeConf.timeoutMs,
+    // The chain may ask twice (the retry), each up to the chain's timeout.
+    callMs: 2 * (bridgeConf.timeoutMs + 10_000),
   };
   console.log(`[jobs] polling ${config.url} every ${config.pollMs / 1000}s`);
   const stop = async (code: number) => {
@@ -279,8 +309,13 @@ async function main() {
   process.on("SIGINT", () => void stop(0));
   process.on("SIGTERM", () => void stop(0));
   for (;;) {
-    const result = await pollOnce(deps);
-    if (once) await stop(result.reached ? 0 : 1);
+    let result: PollResult = { reached: false, answered: 0, failed: 0, refused: 0 };
+    try {
+      result = await pollOnce(deps);
+    } catch {
+      console.log("[jobs] a poll failed; trying again at the next one");
+    }
+    if (once) await stop(result.reached && result.outdated === undefined ? 0 : 1);
     await Bun.sleep(config.pollMs);
   }
 }

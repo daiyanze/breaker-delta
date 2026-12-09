@@ -9,6 +9,10 @@ import { ChainExhaustedError, fakeSummarize, type SummarizeInput } from "@bd/jud
 import { CLAUDE_TOOLLESS } from "../bridge.ts";
 import { failureCode, pollOnce, type RunnerConfig, runnerBridge, runnerConfig } from "../jobs.ts";
 
+const J1 = `j${"1".repeat(24)}`;
+const J2 = `j${"2".repeat(24)}`;
+const J3 = `j${"3".repeat(24)}`;
+
 const env = {
   BD_JOBS_URL: "https://bd-pipeline.example.workers.dev/",
   BD_JOBS_TOKEN: "fake-jobs-token-for-tests",
@@ -53,6 +57,15 @@ describe("runnerBridge", () => {
 
   test("takes a tool-less claude command", () => {
     expect(runnerBridge({ BD_BRIDGE_COMMAND: claude }).command[0]).toBe("claude");
+  });
+
+  test("refuses a timeout too long for a job to be answered before it expires", () => {
+    expect(() =>
+      runnerBridge({ BD_BRIDGE_COMMAND: claude, BD_BRIDGE_TIMEOUT_SECONDS: "900" }),
+    ).toThrow("at most 280");
+    expect(
+      runnerBridge({ BD_BRIDGE_COMMAND: claude, BD_BRIDGE_TIMEOUT_SECONDS: "280" }).timeoutMs,
+    ).toBe(280_000);
   });
 
   test("refuses a claude command without the tool-less flags, any other CLI, and none", () => {
@@ -120,7 +133,7 @@ describe("pollOnce", () => {
   };
 
   test("asks with its prompt version and both tokens, answers and posts", async () => {
-    const p = pipeline([{ id: "j1", task: "summarize", promptVersion: "summarize-v2", request }]);
+    const p = pipeline([{ id: J1, task: "summarize", promptVersion: "summarize-v2", request }]);
     const lines: string[] = [];
     const result = await pollOnce({
       config,
@@ -133,7 +146,7 @@ describe("pollOnce", () => {
     expect(p.seen[0]?.url).toBe("https://bd.test/__jobs?prompt=summarize-v2");
     expect(p.seen[0]?.headers.get("authorization")).toBe("Bearer fake-jobs-token-for-tests");
     expect(p.seen[0]?.headers.get("cf-access-client-id")).toBe("aid");
-    expect(p.seen[1]).toMatchObject({ url: "https://bd.test/__jobs/j1", method: "POST" });
+    expect(p.seen[1]).toMatchObject({ url: `https://bd.test/__jobs/${J1}`, method: "POST" });
     const posted = JSON.parse(p.seen[1]?.body ?? "");
     expect(posted.model).toBe("claude-code");
     expect(posted.answer.evidenceEchoIds).toEqual(["e1"]);
@@ -142,7 +155,7 @@ describe("pollOnce", () => {
   });
 
   test("a failed call posts a failure code", async () => {
-    const p = pipeline([{ id: "j1", task: "summarize", promptVersion: "summarize-v2", request }]);
+    const p = pipeline([{ id: J1, task: "summarize", promptVersion: "summarize-v2", request }]);
     const result = await pollOnce({
       config,
       driver: {
@@ -171,15 +184,15 @@ describe("pollOnce", () => {
       log: (l) => lines.push(l),
     });
     expect(result).toMatchObject({ reached: true, outdated: "summarize-v3", answered: 0 });
-    expect(lines.join("\n")).toContain("update the checkout");
+    expect(lines.join("\n")).toContain("run the same version as the pipeline");
   });
 
   test("a refused post is counted; a job of another version or task is skipped", async () => {
     const p = pipeline(
       [
-        { id: "j1", task: "summarize", promptVersion: "summarize-v2", request },
-        { id: "j2", task: "summarize", promptVersion: "summarize-v1", request },
-        { id: "j3", task: "assign", promptVersion: "summarize-v2", request },
+        { id: J1, task: "summarize", promptVersion: "summarize-v2", request },
+        { id: J2, task: "summarize", promptVersion: "summarize-v1", request },
+        { id: J3, task: "assign", promptVersion: "summarize-v2", request },
       ],
       "summarize-v2",
       409,
@@ -198,14 +211,14 @@ describe("pollOnce", () => {
   test("a job that would expire before a call could end is skipped", async () => {
     const p = pipeline([
       {
-        id: "j1",
+        id: J1,
         task: "summarize",
         promptVersion: "summarize-v2",
         expiresAt: 1_000 + 60_000,
         request,
       },
       {
-        id: "j2",
+        id: J2,
         task: "summarize",
         promptVersion: "summarize-v2",
         expiresAt: 1_000 + 600_000,
@@ -223,8 +236,30 @@ describe("pollOnce", () => {
     });
     expect(result).toEqual({ reached: true, answered: 1, failed: 0, refused: 0, skipped: 1 });
     expect(p.seen.filter((s) => s.method === "POST").map((s) => s.url)).toEqual([
-      "https://bd.test/__jobs/j2",
+      `https://bd.test/__jobs/${J2}`,
     ]);
+  });
+
+  test("a malformed answer or malformed jobs never throw", async () => {
+    const bodies = [
+      null,
+      { promptVersion: "summarize-v2", jobs: "nope" },
+      {
+        promptVersion: "summarize-v2",
+        jobs: [null, { id: "../x", task: "summarize", promptVersion: "summarize-v2", request }],
+      },
+    ];
+    for (const b of bodies) {
+      const f = (async () => Response.json(b)) as unknown as typeof fetch;
+      const result = await pollOnce({
+        config,
+        driver: answering,
+        promptVersion: "summarize-v2",
+        fetch: f,
+        log: () => {},
+      });
+      expect(result.answered).toBe(0);
+    }
   });
 
   test("a 404 or a network error is unreached, with no jobs answered", async () => {
