@@ -102,6 +102,12 @@ export const SiteMetaSchema = z.object({
   runIntervalMinutes: z.number().int().min(15),
   /** The `reviewWindowDays` setting: the days the "Were we right?" note names. */
   reviewWindowDays: z.number().int().positive(),
+  /** The `unsubscribedDeleteDays` setting: the days the privacy page says an unsubscribed address is kept (#467). */
+  unsubscribedDeleteDays: z.number().int().min(1),
+  /** The `pendingDeleteHours` setting: the hours the privacy page says an unconfirmed address is kept (#467). */
+  pendingDeleteHours: z.number().int().min(1),
+  /** The `mailBouncesToStop` setting: bounces in a row after which the privacy page says mail stops (#467). */
+  mailBouncesToStop: z.number().int().min(1),
   /** The `tideMinWaves` setting: the tide table band needs at least this many waves formed today. */
   tideMinWaves: z.number().int().min(1),
   /** The `siteCacheSeconds` setting: how long the site serves a cached page without a purge (#70). */

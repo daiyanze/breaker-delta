@@ -245,7 +245,12 @@ describe("desk tabs (#140)", () => {
     const { actions, calls } = fakeActions();
     const html = await (await site(actions)("/admin")).text();
     expect(html).toContain("Data kept");
-    for (const key of ["echoRetentionDays", "rawRetentionDays", "runLogRetentionDays"]) {
+    for (const key of [
+      "echoRetentionDays",
+      "rawRetentionDays",
+      "runLogRetentionDays",
+      "unsubscribedDeleteDays",
+    ]) {
       expect(html).toContain(`name="${key}"`);
     }
     const res = await site(actions)(
@@ -255,12 +260,13 @@ describe("desk tabs (#140)", () => {
         echoRetentionDays: "14",
         rawRetentionDays: String(DEFAULTS.rawRetentionDays),
         runLogRetentionDays: "180",
+        unsubscribedDeleteDays: "14",
         languages: ["zh", "ja"],
       }),
     );
     expect(res.status).toBe(303);
     expect(calls[0]?.arg).toEqual({
-      patch: { echoRetentionDays: 14, runLogRetentionDays: 180 },
+      patch: { echoRetentionDays: 14, runLogRetentionDays: 180, unsubscribedDeleteDays: 14 },
       version: "v1",
     });
   });
@@ -279,8 +285,6 @@ describe("desk tabs (#140)", () => {
       "mailAddLimit",
     ];
     for (const key of keys) expect(html).toContain(`name="${key}"`);
-    // The privacy page states this period as fixed text, so the desk does not offer it.
-    expect(html).not.toContain('name="unsubscribedDeleteDays"');
     const res = await site(actions)(
       "/admin/tab/settings",
       post({

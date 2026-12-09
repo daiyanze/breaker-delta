@@ -10,7 +10,7 @@
  * `UPDATED` is the day the text last changed, shown as "Last updated" in
  * the page's language. Change it with the text.
  */
-import type { Language, SiteMeta } from "@bd/contracts";
+import { type Language, SettingsSchema, type SiteMeta } from "@bd/contracts";
 import { type TextBlock, type TextLine, TextPage, type TextSection } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
@@ -29,6 +29,17 @@ export const UPDATED = "2026-12-06";
 /** Where to ask about the data we hold, and where to send a correction (issue #150). */
 export const PRIVACY_EMAIL = "privacy@breakerdelta.com";
 export const CORRECTIONS_EMAIL = "corrections@breakerdelta.com";
+
+/**
+ * The retention periods and the bounce limit the page states when it is drawn without the
+ * settings (tests): `SettingsSchema`'s defaults. The page itself states the
+ * settings' values (#467), so it says what the forget step does.
+ */
+const KEEP_DEFAULTS = {
+  unsubscribedDeleteDays: SettingsSchema.shape.unsubscribedDeleteDays.parse(undefined),
+  pendingDeleteHours: SettingsSchema.shape.pendingDeleteHours.parse(undefined),
+  mailBouncesToStop: SettingsSchema.shape.mailBouncesToStop.parse(undefined),
+};
 
 /** A day (`YYYY-MM-DD`) as the page's language writes a date in full: "December 5, 2026". */
 export function longDate(day: string, lang: Language): string {
@@ -64,6 +75,10 @@ function section(id: string, heading: string, body: readonly TextBlock[]): TextS
 export function privacySections(
   t: Translate,
   analytics: SiteMeta["analytics"] = { googleAnalytics: null, umami: null, plausible: null },
+  keep: Pick<
+    SiteMeta,
+    "unsubscribedDeleteDays" | "pendingDeleteHours" | "mailBouncesToStop"
+  > = KEEP_DEFAULTS,
 ): TextSection[] {
   const ga = analytics.googleAnalytics !== null;
   const counters = ga || analytics.umami !== null || analytics.plausible !== null;
@@ -73,7 +88,10 @@ export function privacySections(
       {
         list: [
           lead(t("privacy.keep.email.lead"), t("privacy.keep.email")),
-          lead(t("privacy.keep.mail.lead"), t("privacy.keep.mail")),
+          lead(
+            t("privacy.keep.mail.lead"),
+            t("privacy.keep.mail", { bounces: String(keep.mailBouncesToStop) }),
+          ),
           lead(t("privacy.keep.theme.lead"), t("privacy.keep.theme")),
           ...(counters ? [lead(t("privacy.keep.counts.lead"), t("privacy.keep.counts"))] : []),
           lead(t("privacy.keep.logs.lead"), t("privacy.keep.logs")),
@@ -99,7 +117,12 @@ export function privacySections(
             : "privacy.cookies.text",
       ),
     ]),
-    section("time", t("privacy.time.heading"), [t("privacy.time.text")]),
+    section("time", t("privacy.time.heading"), [
+      t("privacy.time.text", {
+        days: String(keep.unsubscribedDeleteDays),
+        hours: String(keep.pendingDeleteHours),
+      }),
+    ]),
     section("choices", t("privacy.choices.heading"), [
       mailLine(t("privacy.choices.text", { email: PRIVACY_EMAIL }), PRIVACY_EMAIL),
     ]),
@@ -174,7 +197,7 @@ export async function privacyPage(ctx: RouteContext): Promise<{ document: VNode 
       name: t("privacy.name"),
       title: t("privacy.title"),
       summary: t(meta.analytics.googleAnalytics === null ? "privacy.summary" : "privacy.summaryGa"),
-      sections: privacySections(t, meta.analytics),
+      sections: privacySections(t, meta.analytics, meta),
     },
     meta,
   );
