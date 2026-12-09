@@ -643,3 +643,89 @@ describe("deleting topics never summarized (#460)", () => {
     expect(calls.some((c) => c.method === "deleteTopics")).toBe(false);
   });
 });
+
+describe("the model chains on the Settings tab (#451)", () => {
+  const LANG_COOKIE = (lang: string) => ({ headers: { cookie: `bd_desk_lang=${lang}` } });
+  const keyless = {
+    chains: [
+      { task: "assign" as const, providers: 3, usable: 0 },
+      { task: "summarize" as const, providers: 0, usable: 0 },
+    ],
+  };
+
+  test("an empty or keyless chain is said on the tab, in each language", async () => {
+    const { actions } = fakeActions();
+    const done = await actions.setup();
+    actions.setup = async () => ({ ...done, ...keyless });
+    const go = site(actions);
+    const en = await (await go("/admin?tab=settings")).text();
+    expect(en).toContain("No provider in the grouping chain has its key set");
+    expect(en).toContain("The summary chain is empty: no summary is written.");
+    const zh = await (await go("/admin?tab=settings", LANG_COOKIE("zh"))).text();
+    expect(zh).toContain("归类链里没有一个提供方设了密钥");
+    expect(zh).toContain("摘要链是空的");
+    const ja = await (await go("/admin?tab=settings", LANG_COOKIE("ja"))).text();
+    expect(ja).toContain("分類チェーンのどのプロバイダーにもキーが設定されていません");
+    expect(ja).toContain("要約チェーンが空です");
+  });
+
+  test("a chain that can call a model says nothing", async () => {
+    const { actions } = fakeActions();
+    const done = await actions.setup();
+    actions.setup = async () => ({
+      ...done,
+      chains: [
+        { task: "assign", providers: 3, usable: 1 },
+        { task: "summarize", providers: 3, usable: 2 },
+      ],
+    });
+    const html = await (await site(actions)("/admin?tab=settings")).text();
+    expect(html).not.toContain("grouping chain");
+    expect(html).not.toContain("summary chain is");
+  });
+
+  test("the one-provider form has its own heading, not setup's step title", async () => {
+    const html = await (await site(fakeActions().actions)("/admin?tab=settings")).text();
+    expect(html).toContain(">Use one provider for every task</h2>");
+    expect(html).not.toContain(">Who writes the summaries</h2><form");
+  });
+
+  test("Use the default model chains posts the version and comes back with a notice", async () => {
+    const { actions } = fakeActions();
+    const asked: { editor: DeskEditor; version: string }[] = [];
+    actions.useDefaultChains = async (editor, version) => {
+      asked.push({ editor, version });
+      return { kind: "saved", changes: [] };
+    };
+    const go = site(actions);
+    expect(await (await go("/admin?tab=settings")).text()).toContain('action="/admin/tab/chains"');
+    const res = await go("/admin/tab/chains", post({ version: "v1" }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/admin?tab=settings&done=chains");
+    expect(asked.map((a) => a.version)).toEqual(["v1"]);
+    const after = await (await go("/admin?tab=settings&done=chains")).text();
+    expect(after).toContain("The default model chains are set.");
+  });
+
+  test("from settings that moved on, nothing is set and the tab says so", async () => {
+    const { actions } = fakeActions();
+    actions.useDefaultChains = async () => ({ kind: "conflict" });
+    const res = await site(actions)("/admin/tab/chains", post({ version: "old" }));
+    expect(res.status).toBe(409);
+  });
+
+  test("the action takes POST only, from the desk's own origin", async () => {
+    const { actions } = fakeActions();
+    let called = 0;
+    actions.useDefaultChains = async () => {
+      called++;
+      return { kind: "unchanged" };
+    };
+    const go = site(actions);
+    expect((await go("/admin/tab/chains")).status).toBe(405);
+    expect(
+      (await go("/admin/tab/chains", post({ version: "v1" }, "https://elsewhere.example"))).status,
+    ).toBe(403);
+    expect(called).toBe(0);
+  });
+});

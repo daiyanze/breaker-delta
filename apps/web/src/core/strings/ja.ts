@@ -1210,6 +1210,24 @@ export const ja: Table = {
   "setup.skip": "要約をスキップ",
   "setup.catLabel": "尻尾をぴんと立てて歩く猫の Delta",
   "setup.change": "設定で変更",
+  "setup.rec": "おすすめ：既定のモデルチェーン",
+  "setup.recKeys":
+    "既定のチェーンは、次の名前のシークレットか環境変数からキーを読みます。ここでは入力しません。キーが設定されていないプロバイダーは飛ばされます：",
+  "setup.inSettings": "設定で設定済み：要約チェーンはモデルを呼べます。",
+  "setup.skipNote":
+    "要約をスキップすると、分類・要約・振り返りの三つのチェーンがすべて空になります。設定でチェーンを決めるまで、モデルは呼ばれません。",
+  "setup.oneT": "すべての作業に一つのプロバイダーを使う",
+  "desktab.emptyAssign":
+    "分類チェーンが空です。エコーをトピックにまとめるモデルがないので、波はできません。",
+  "desktab.keylessAssign":
+    "分類チェーンのどのプロバイダーにもキーが設定されていません。エコーをトピックにまとめるモデルがないので、波はできません。",
+  "desktab.emptySummarize": "要約チェーンが空です。要約は書かれません。",
+  "desktab.keylessSummarize":
+    "要約チェーンのどのプロバイダーにもキーが設定されていません。要約は書かれません。",
+  "desktab.useDefaults": "既定のモデルチェーンを使う",
+  "desktab.useDefaultsN":
+    "分類と要約のチェーンを、このバージョンの既定に戻します。振り返りのチェーンはそのままで、キーのテストはしません。",
+  "desk.settings.chains": "既定のモデルチェーンにしました。次の実行から使います。",
   // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "次の号",
   "mail.nxd": "各号のメールは、送信時点のデータから自動で作られます。手で書く必要はありません。",

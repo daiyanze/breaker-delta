@@ -21,6 +21,7 @@ import { type Translate, translator } from "../strings/index.ts";
 import { DESK_PATH, deskBar } from "./desk.tsx";
 import { siteHead } from "./head.tsx";
 import {
+  chainWarnings,
   presetName,
   SETTINGS_TAB,
   SETUP_SCAN_PATH,
@@ -78,11 +79,13 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
     choice === undefined ? null : (
       <>
         <p>
-          {choice !== "none" && chosenPreset?.keyRef != null && setup.keys === "file"
-            ? t("setup.kept", { provider: presetName(t, setup, choice) })
-            : choice === "none"
-              ? presetName(t, setup, choice)
-              : t("setup.chosen", { provider: presetName(t, setup, choice) })}{" "}
+          {choice === "settings"
+            ? t("setup.inSettings")
+            : choice !== "none" && chosenPreset?.keyRef != null && setup.keys === "file"
+              ? t("setup.kept", { provider: presetName(t, setup, choice) })
+              : choice === "none"
+                ? presetName(t, setup, choice)
+                : t("setup.chosen", { provider: presetName(t, setup, choice) })}{" "}
           {change(t)}
         </p>
         {view.summaries?.ok === true ? (
@@ -92,6 +95,13 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
         ) : null}
       </>
     );
+
+  // #451: a chain that calls no model is said on the step, done or not.
+  const warnings = chainWarnings(t, setup).map((w) => (
+    <DeskSetupStatus key={w} ok={false}>
+      {w}
+    </DeskSetupStatus>
+  ));
 
   const scanBody = (() => {
     if (state(3) !== "now") return <p>{t("setup.s4d")}</p>;
@@ -128,15 +138,18 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
     step(
       1,
       t("setup.s2"),
-      summariesDone ??
-        (state(1) === "now" ? (
-          <>
+      <>
+        {summariesDone ??
+          (state(1) === "now" ? (
+            <>
+              <p>{t("setup.s2d")}</p>
+              {summariesForm(t, setup, view.summaries, "setup")}
+            </>
+          ) : (
             <p>{t("setup.s2d")}</p>
-            {summariesForm(t, setup, view.summaries, "setup")}
-          </>
-        ) : (
-          <p>{t("setup.s2d")}</p>
-        )),
+          ))}
+        {warnings}
+      </>,
     ),
     step(
       2,
