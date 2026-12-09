@@ -24,6 +24,9 @@ import m0011 from "../../../../packages/db/migrations/0011_run_rows_written.sql"
   type: "text",
 };
 import m0012 from "../../../../packages/db/migrations/0012_model_jobs.sql" with { type: "text" };
+import m0013 from "../../../../packages/db/migrations/0013_model_jobs_created.sql" with {
+  type: "text",
+};
 import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
   type: "text",
 };
@@ -56,6 +59,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0010_rows_written.sql", sql: m0010 },
   { name: "0011_run_rows_written.sql", sql: m0011 },
   { name: "0012_model_jobs.sql", sql: m0012 },
+  { name: "0013_model_jobs_created.sql", sql: m0013 },
 ];
 
 /** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */

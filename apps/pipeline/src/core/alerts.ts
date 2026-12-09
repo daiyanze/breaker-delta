@@ -21,10 +21,12 @@
  * - `queue-silent` (ADR 0025, #457): the job queue is first in the summarize
  *   chain, but the runner has made no valid poll (one with the current
  *   prompt version) for more than `queueFallbackMinutes`. One entry, naming
- *   the last valid poll, if any.
+ *   the last valid poll, if any, and the current prompt version, so a new
+ *   version that the runner has not caught up with is mailed again.
  * - `queue-misses`: of the jobs made in the last day that have ended, at
  *   least `QUEUE_MISS_MIN` and more than half ended failed, rejected or
- *   expired. One entry per UTC day.
+ *   expired (an expiry for a changed reason counts too). One entry per UTC
+ *   day. `QUEUE_MISS_MIN` is the agent's proposal, not in ADR 0025.
  *
  * Nothing is stored: an alert exists while its condition holds, so reading
  * the report twice gives the same list, and nothing has to be cleared by
@@ -45,10 +47,18 @@ export type Alert =
   | { kind: "no-run"; lastSlot: string; lastStartedAt: number; since: number }
   | { kind: "run-failed"; slot: string; step: string | null; since: number }
   | { kind: "verdict-waiting"; verdictId: string; predictionId: string; since: number }
-  | { kind: "queue-silent"; lastPollAt: number | null; since: number }
+  | {
+      kind: "queue-silent";
+      lastPollAt: number | null;
+      promptVersion: string | null;
+      since: number;
+    }
   | { kind: "queue-misses"; day: string; missed: number; ended: number; since: number };
 
-/** The fewest ended jobs in a day before `queue-misses` can be raised. */
+/**
+ * The fewest ended jobs in a day before `queue-misses` can be raised, so two
+ * misses out of three do not mail the owner. Agent's proposal (#457).
+ */
 export const QUEUE_MISS_MIN = 4;
 
 type AlertSettings = Pick<
@@ -180,6 +190,7 @@ async function queueAlerts(
     out.push({
       kind: "queue-silent",
       lastPollAt: valid,
+      promptVersion: queue.promptVersion,
       since: valid === null ? nowMs : valid + fallbackMs,
     });
   }

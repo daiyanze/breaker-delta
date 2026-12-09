@@ -8,7 +8,11 @@
  *
  * - `GET /__jobs?prompt=<version>`: the pending, unexpired jobs of that
  *   prompt version, oldest first, at most `JOBS_PER_POLL`, each with its
- *   request (fetched text: it leaves only to a holder of the token). The
+ *   request (fetched text: it leaves only to a holder of the token) and
+ *   `expiresAt`, after which an answer is refused. A job stays pending, and
+ *   so in every poll, until it is answered: a runner works through one
+ *   poll's jobs before it polls again, and skips a job that would expire
+ *   before its call could end. The
  *   poll is recorded (`LAST_POLL_KEY`) only when the version is the
  *   pipeline's current one, so a runner on an old checkout does not keep
  *   the queue on.
@@ -84,19 +88,32 @@ async function poll(url: URL, deps: JobsApiDeps): Promise<Response> {
   const poll: LastPoll = { at: now, promptVersion: deps.promptVersion };
   await deps.blobs.put(LAST_POLL_KEY, JSON.stringify(poll), "application/json");
   const cutoff = now - deps.settings.queueFallbackMinutes * 60_000;
+  const fallbackMs = deps.settings.queueFallbackMinutes * 60_000;
   const rows = await deps.db
     .select()
     .from(modelJobs)
-    .where(and(eq(modelJobs.status, "pending"), gt(modelJobs.createdAt, cutoff)))
+    .where(
+      and(
+        eq(modelJobs.status, "pending"),
+        gt(modelJobs.createdAt, cutoff),
+        // In the query, not after it: old-version jobs never crowd out current ones.
+        eq(modelJobs.promptVersion, String(deps.promptVersion)),
+      ),
+    )
     .orderBy(asc(modelJobs.createdAt))
-    .limit(JOBS_PER_POLL * 2);
+    .limit(JOBS_PER_POLL);
   const jobs = [];
   for (const job of rows) {
-    if (job.promptVersion !== deps.promptVersion) continue;
     const request = await readRequest(deps.blobs, job);
+    // A job whose request retention removed cannot be answered usefully.
     if (request === null) continue;
-    jobs.push({ id: job.id, task: job.task, promptVersion: job.promptVersion, request });
-    if (jobs.length === JOBS_PER_POLL) break;
+    jobs.push({
+      id: job.id,
+      task: job.task,
+      promptVersion: job.promptVersion,
+      expiresAt: job.createdAt + fallbackMs,
+      request,
+    });
   }
   return json({ promptVersion: deps.promptVersion, jobs });
 }
@@ -122,11 +139,31 @@ function parsePosted(text: string): Posted | null {
   return null;
 }
 
+/** The body as text, or null past `MAX_POST_BYTES`, stopping as soon as it is. */
 async function readCapped(request: Request): Promise<string | null> {
   const declared = Number(request.headers.get("content-length") ?? "0");
   if (declared > MAX_POST_BYTES) return null;
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  return bytes.byteLength > MAX_POST_BYTES ? null : new TextDecoder().decode(bytes);
+  if (request.body === null) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_POST_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    bytes.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 async function post(id: string, request: Request, deps: JobsApiDeps): Promise<Response> {

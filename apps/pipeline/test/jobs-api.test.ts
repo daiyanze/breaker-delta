@@ -110,9 +110,11 @@ describe("/__jobs token", () => {
     expect((await t.call("/__jobs/j000000000000000000000000")).status).toBe(404);
   });
 
-  test("the report token does not open the jobs API", async () => {
-    const t = setup({ REPORT_TOKEN: TOKEN });
-    expect((await t.poll()).status).toBe(404);
+  test("the report token does not open the jobs API, nor the jobs token the report", async () => {
+    const t = setup({ REPORT_TOKEN: "fake-report-token", BD_JOBS_TOKEN: TOKEN });
+    expect((await t.call(`/__jobs?prompt=${t.version}`, {}, "fake-report-token")).status).toBe(404);
+    expect((await t.call("/__report", {}, TOKEN)).status).toBe(404);
+    expect((await t.poll()).status).toBe(200);
   });
 });
 
@@ -164,6 +166,23 @@ describe("GET /__jobs", () => {
       expect(ids.has(row.id)).toBe(false);
     }
   });
+});
+
+test("old-version jobs never crowd out current ones", async () => {
+  const t = setup();
+  for (let i = 0; i < JOBS_PER_POLL * 3; i++)
+    await t.job(`old${i}`, "summarize-v0", NOW - 20 * MINUTE + i);
+  const current = await t.job("now");
+  const body = (await (await t.poll()).json()) as { jobs: { id: string }[] };
+  expect(body.jobs.map((j) => j.id)).toEqual([current]);
+});
+
+test("a job whose request retention removed is not handed out", async () => {
+  const t = setup();
+  await t.job("t1");
+  for (const key of [...t.store.keys()]) if (key.includes("/jobs/")) t.store.delete(key);
+  const body = (await (await t.poll()).json()) as { jobs: unknown[] };
+  expect(body.jobs).toEqual([]);
 });
 
 describe("POST /__jobs/<id>", () => {
@@ -245,6 +264,25 @@ describe("POST /__jobs/<id>", () => {
     expect(t.row(id).status).toBe("pending");
   });
 
+  test("a body with no Content-Length over the limit is refused while it streams", async () => {
+    const t = setup();
+    const id = await t.job("t1");
+    const big = new TextEncoder().encode(`{"answer":"${"x".repeat(MAX_POST_BYTES)}","model":"m"}`);
+    const body = new ReadableStream<Uint8Array>({
+      start(c) {
+        for (let i = 0; i < big.length; i += 4096) c.enqueue(big.slice(i, i + 4096));
+        c.close();
+      },
+    });
+    const res = await t.call(`/__jobs/${id}`, {
+      method: "POST",
+      body,
+      duplex: "half",
+    } as RequestInit);
+    expect(res.status).toBe(413);
+    expect(t.row(id).status).toBe("pending");
+  });
+
   test("errors hold a code only, never the posted text", async () => {
     const t = setup();
     const id = await t.job("t1");
@@ -267,7 +305,7 @@ describe("queue alerts", () => {
     const input = { blobs: t.blobs, promptVersion: t.version };
     const on = { ...base, summarizeProviders: queueFirst };
     expect(await alerts(t.orm, NOW, on, input)).toEqual([
-      { kind: "queue-silent", lastPollAt: null, since: NOW },
+      { kind: "queue-silent", lastPollAt: null, promptVersion: t.version, since: NOW },
     ]);
     expect(await alerts(t.orm, NOW, { ...base, summarizeProviders: [] }, input)).toEqual([]);
     expect(await alerts(t.orm, NOW, on)).toEqual([]);
@@ -280,8 +318,16 @@ describe("queue alerts", () => {
     await t.poll();
     expect(await alerts(t.orm, NOW + 10 * MINUTE, on, input)).toEqual([]);
     const late = await alerts(t.orm, NOW + 31 * MINUTE, on, input);
-    expect(late).toEqual([{ kind: "queue-silent", lastPollAt: NOW, since: NOW + 30 * MINUTE }]);
-    expect(alertKey(late[0] as never)).toBe(`queue-silent:${NOW}`);
+    expect(late).toEqual([
+      { kind: "queue-silent", lastPollAt: NOW, promptVersion: t.version, since: NOW + 30 * MINUTE },
+    ]);
+    expect(alertKey(late[0] as never)).toBe(`queue-silent:${t.version}:${NOW}`);
+    // A new prompt version the runner has not caught up with is a new alert.
+    const newer = await alerts(t.orm, NOW + 31 * MINUTE, on, {
+      ...input,
+      promptVersion: "summarize-v9",
+    });
+    expect(alertKey(newer[0] as never)).toBe("queue-silent:summarize-v9:never");
     await t.blobs.put(LAST_POLL_KEY, JSON.stringify({ at: NOW, promptVersion: "summarize-v0" }));
     expect((await alerts(t.orm, NOW + MINUTE, on, input))[0]).toMatchObject({ lastPollAt: null });
   });
@@ -308,4 +354,15 @@ describe("queue alerts", () => {
     t.sqlite.run("UPDATE model_jobs SET status = 'used' WHERE id = ?1", [again]);
     expect(await alerts(t.orm, NOW + MINUTE, on, input)).toEqual([]);
   });
+});
+
+test("the queue-misses query reads by an index, not the whole table", () => {
+  const { sqlite } = migratedDatabase();
+  const plan = JSON.stringify(
+    sqlite
+      .query(`EXPLAIN QUERY PLAN SELECT COUNT(*) FROM model_jobs WHERE created_at > 0
+        AND status IN ('used', 'failed', 'rejected', 'expired')`)
+      .all(),
+  );
+  expect(plan).toContain("model_jobs_created");
 });

@@ -31,7 +31,7 @@ export function alertKey(alert: Alert): string {
     case "verdict-waiting":
       return `verdict-waiting:${alert.verdictId}`;
     case "queue-silent":
-      return `queue-silent:${alert.lastPollAt ?? "never"}`;
+      return `queue-silent:${alert.promptVersion ?? "none"}:${alert.lastPollAt ?? "never"}`;
     case "queue-misses":
       return `queue-misses:${alert.day}`;
   }
