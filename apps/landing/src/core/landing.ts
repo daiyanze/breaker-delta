@@ -8,6 +8,7 @@ import type { Beat } from "./beats.ts";
 import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
 import { withBaseline } from "./headers.ts";
 import { locate } from "./languages.ts";
+import type { BoardReader } from "./live.ts";
 import { notFoundPage } from "./pages/not-found.tsx";
 import { match } from "./routes.ts";
 
@@ -18,6 +19,11 @@ export interface Landing {
 /** The beats the page lists and links to (`beats.ts`), checked. */
 export interface LandingOptions {
   beats: readonly Beat[];
+  /**
+   * Each live beat's board, for the beat directory's figures (#485). Absent,
+   * no figures: the page renders without them (ADR 0026, section 4).
+   */
+  boards?: BoardReader;
 }
 
 const text = (body: string, status: number) =>
