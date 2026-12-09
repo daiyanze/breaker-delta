@@ -8,8 +8,9 @@
  *
  * The sections are the first segments of the site's paths
  * (`apps/web/src/core`: its route table, the subscription and desk routes,
- * the API, share cards and its files). `test/redirects.test.ts` reads the
- * site's source and fails when it serves a section this list lacks.
+ * the API, share cards and its files). `test/redirects.test.ts` reads every
+ * path literal in the site's source and fails when one names a section
+ * this list lacks.
  */
 import { LanguageSchema } from "@bd/contracts";
 
@@ -48,7 +49,13 @@ export function beatRedirect(url: URL, beatOrigin: string): string | null {
   return beatOrigin + url.pathname + url.search;
 }
 
-/** 301 keeps a GET a GET; a form posted to an old address keeps its method and body (308). */
+/**
+ * 301 for a GET or HEAD (ADR 0026). Anything else answers 308, which keeps
+ * the method and body: the case it serves is a mail program's one-click
+ * unsubscribe (RFC 8058, a POST to `/unsubscribe`) from an email sent while
+ * the site was on the root domain. A form posted from the old address to
+ * `/subscribe` gains nothing: the beat refuses a POST from another origin.
+ */
 export function redirectTo(location: string, method: string): Response {
   const status = method === "GET" || method === "HEAD" ? 301 : 308;
   return new Response(null, { status, headers: { location } });
