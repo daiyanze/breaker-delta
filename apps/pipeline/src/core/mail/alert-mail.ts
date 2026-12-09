@@ -30,6 +30,10 @@ export function alertKey(alert: Alert): string {
       return `run-failed:${alert.slot}`;
     case "verdict-waiting":
       return `verdict-waiting:${alert.verdictId}`;
+    case "queue-silent":
+      return `queue-silent:${alert.promptVersion ?? "none"}:${alert.lastPollAt ?? "never"}`;
+    case "queue-misses":
+      return `queue-misses:${alert.day}`;
   }
 }
 
@@ -42,6 +46,12 @@ function line(alert: Alert): string {
       return `Run ${alert.slot} failed${alert.step ? ` at step ${alert.step}` : ""}.`;
     case "verdict-waiting":
       return `Verdict ${alert.verdictId} (prediction ${alert.predictionId}) waits for the desk since ${at(alert.since)}.`;
+    case "queue-silent":
+      return alert.lastPollAt === null
+        ? "The job queue is on, but the runner (bun run jobs) has never polled with the current prompt version."
+        : `The job queue's runner (bun run jobs) has not polled since ${at(alert.lastPollAt)}.`;
+    case "queue-misses":
+      return `${alert.missed} of the ${alert.ended} summarize jobs that ended in the last day were failed, rejected or expired.`;
   }
 }
 

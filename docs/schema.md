@@ -412,8 +412,8 @@ not answer), `used`, `rejected` (the answer failed the step's check) or
 is a conditional update guarded by the status it leaves
 (`apps/pipeline/src/core/queue.ts`). The partial unique index
 `model_jobs_open` keeps at most one pending or answered job per wave and
-task; `model_jobs_topic` serves the step's lookups and `model_jobs_pending`
-the runner's poll. The row holds no text: the request and the answer are blobs under
+task; `model_jobs_topic` serves the step's lookups, `model_jobs_pending`
+the runner's poll and `model_jobs_created` (0013) the `queue-misses` alert. The row holds no text: the request and the answer are blobs under
 `raw/<created_slot>/jobs/<id>/`, removed with the raw responses
 (`rawRetentionDays`). Nothing removes these rows yet. Left out of the data
 export.

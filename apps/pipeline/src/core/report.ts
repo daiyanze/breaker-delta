@@ -19,7 +19,7 @@
 import type { Settings } from "@bd/contracts";
 import { type Db, predictions, runSteps, runs, scanResults, verdicts } from "@bd/db";
 import { asc, type SQLWrapper, sql } from "drizzle-orm";
-import { type Alert, alerts } from "./alerts.ts";
+import { type Alert, alerts, type QueueAlertInput } from "./alerts.ts";
 import { type DailyUsage, usageByDay } from "./usage.ts";
 
 const DAY_MS = 86_400_000;
@@ -99,7 +99,9 @@ export async function runReport(
   settings: Pick<
     Settings,
     "reportWindowDays" | "runIntervalMinutes" | "alertMissedRuns" | "alertVerdictWaitDays"
-  >,
+  > &
+    Partial<Pick<Settings, "summarizeProviders" | "queueFallbackMinutes">>,
+  queue?: QueueAlertInput | null,
 ): Promise<RunReport> {
   const days = settings.reportWindowDays;
   const fromDay = utcDay(nowMs - (days - 1) * DAY_MS);
@@ -241,6 +243,6 @@ export async function runReport(
         count: Number(v.count),
       })),
     },
-    alerts: await alerts(db, nowMs, settings),
+    alerts: await alerts(db, nowMs, settings, queue),
   };
 }

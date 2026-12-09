@@ -565,6 +565,7 @@ export const modelJobs = sqliteTable(
       .where(sql`status IN ('pending', 'answered')`),
     index("model_jobs_topic").on(t.topicId, t.task, t.createdAt),
     index("model_jobs_pending").on(t.createdAt).where(sql`status = 'pending'`),
+    index("model_jobs_created").on(t.createdAt),
     check("model_jobs_task", oneOf("task", MODEL_JOB_TASKS)),
     check("model_jobs_status", oneOf("status", MODEL_JOB_STATUSES)),
   ],
