@@ -52,7 +52,14 @@ export function localFiles(
 }
 
 async function fromSite(siteDir: string, pathname: string): Promise<Response> {
-  const path = normalize(join(siteDir, decodeURIComponent(pathname)));
+  let decoded: string;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return notFound(); // a malformed escape (`%E0%A4%A`)
+  }
+  if (decoded.includes("\0")) return notFound();
+  const path = normalize(join(siteDir, decoded));
   // Never outside the site's folder (`/fonts/../../…`).
   if (!path.startsWith(siteDir + sep)) return notFound();
   const file = Bun.file(path);
@@ -63,4 +70,8 @@ async function fromSite(siteDir: string, pathname: string): Promise<Response> {
   });
 }
 
-const notFound = () => new Response("not found\n", { status: 404 });
+const notFound = () =>
+  new Response("not found\n", {
+    status: 404,
+    headers: { "content-type": "text/plain; charset=utf-8" },
+  });

@@ -28,6 +28,7 @@ Marked per lesson L16.
 | The subscribe form subscribes to the only beat; with two or more, the reader chooses | owner, 2026-12-09 (answer 3) |
 | Old paths on the root domain are redirected to the beat | owner, 2026-12-09 (answer 4) |
 | The Japanese word for a beat | open: settled in the strings review (section 6) |
+| `bun run landing`, a command of its own, not part of `bun run local` (section 13) | agent's amendment, #479, awaiting the owner |
 | Everything else below | agent's proposal, not reviewed |
 
 ## Decision

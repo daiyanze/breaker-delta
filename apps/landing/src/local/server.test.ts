@@ -41,6 +41,16 @@ describe("the local landing adapter (issue 479)", () => {
     expect(res.status).toBe(404);
   });
 
+  test("a malformed escape or a NUL is a plain 404 with the baseline headers, not an error page", async () => {
+    for (const path of ["/fonts/%E0%A4%A", "/fonts/a%00b", "/icons/%ZZ"]) {
+      const res = await fetch(`${landing.url}${path}`);
+      expect({ path, status: res.status }).toEqual({ path, status: 404 });
+      expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8");
+      expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(await res.text()).toBe("not found\n");
+    }
+  });
+
   test("the site's folder is apps/web/public, with its fonts and icons", async () => {
     expect(await Bun.file(join(SITE_PUBLIC, "icons", "favicon.svg")).exists()).toBe(true);
     expect(await Bun.file(join(SITE_PUBLIC, "fonts", "fraunces-latin.woff2")).exists()).toBe(true);
