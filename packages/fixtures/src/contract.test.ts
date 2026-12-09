@@ -327,6 +327,10 @@ describe("rules that hold in every set", () => {
       expect(meta.apiRateLimit).toBe(settings.apiRateLimit);
       expect(meta.reviewWindowDays).toBe(settings.reviewWindowDays);
       expect(meta.runIntervalMinutes).toBe(settings.runIntervalMinutes);
+      // The privacy page states these three (#467).
+      expect(meta.unsubscribedDeleteDays).toBe(settings.unsubscribedDeleteDays);
+      expect(meta.pendingDeleteHours).toBe(settings.pendingDeleteHours);
+      expect(meta.mailBouncesToStop).toBe(settings.mailBouncesToStop);
     });
 
     test(`${name}: the ledger has one row per registered prediction, oldest first (#131)`, () => {
