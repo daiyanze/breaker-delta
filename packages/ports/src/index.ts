@@ -301,8 +301,9 @@ export interface DeskActions {
   /**
    * Retry a slot (#453): fetch again the groups it missed, then run its
    * steps after scan again, without waiting for the next tick. Only the
-   * latest run, and not while a runner holds it. Audited; at most
-   * `deskSlotRetriesPerHour` in any hour. The run goes on after the answer.
+   * latest run, and not while a runner holds it or a retry of it is
+   * pending. Audited; at most `deskSlotRetriesPerHour` in any hour. The
+   * pipeline runs it at its next tick, after the answer.
    */
   retrySlot(editor: DeskEditor, slot: string): Promise<DeskRetryResult>;
   /** First-run setup (#153): where each step stands. A read. */
@@ -702,8 +703,12 @@ export interface DeskScan {
   retries: number;
   retriedAt: number | null;
   retriedBy: string | null;
-  /** True for the latest run while no runner holds it: the desk may retry it. */
+  /** True for the latest run while no runner holds it and no retry of it is pending: the desk may retry it. */
   retryable: boolean;
+  /** A retry was asked for and has not finished: it runs at the pipeline's next tick. */
+  retrying: boolean;
+  /** The step the latest finished retry failed at, or null. The run keeps its first attempt's content. */
+  retryFailed: string | null;
   /** Groups scanned, and those that failed, by name. */
   groups: number;
   failed: string[];
@@ -715,9 +720,10 @@ export interface DeskScan {
 
 /**
  * What a slot retry did (#453):
- * - started: the run goes on after this answer; `groups` is how many groups
- *   it fetches again, those that did not answer (0 when only later steps
- *   failed).
+ * - started: the retry is marked; the pipeline runs it at its next tick
+ *   (at once locally, at the next cron tick on Cloudflare). `groups` is how
+ *   many groups it fetches again, those that did not answer (0 when only
+ *   later steps failed).
  * - nothing: the run is done and every group answered, so nothing was
  *   fetched or run.
  * - running: a runner holds the slot; nothing was started.

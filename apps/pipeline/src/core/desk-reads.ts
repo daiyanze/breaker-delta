@@ -188,7 +188,7 @@ export async function readDeskSummaries(database: Database): Promise<DeskSummary
 
 /**
  * The latest runs for the Scans tab. The latest one is `retryable` (#453)
- * while no runner holds its lease at `now`.
+ * while no runner holds its lease at `now` and no retry of it is pending.
  */
 export async function readDeskScans(database: Database, now: number): Promise<DeskScan[]> {
   const runs = await database.all<{
@@ -200,9 +200,15 @@ export async function readDeskScans(database: Database, now: number): Promise<De
     retries: number;
     retriedAt: number | null;
     retriedBy: string | null;
+    pending: number;
+    retryFailed: string | null;
   }>(
     `SELECT slot, status, started_at AS startedAt, finished_at AS finishedAt,
-       lease_until AS leaseUntil, retries, retried_at AS retriedAt, retried_by AS retriedBy
+       lease_until AS leaseUntil, retries, retried_at AS retriedAt, retried_by AS retriedBy,
+       (retried_at IS NOT NULL AND (finished_at IS NULL OR finished_at < retried_at)) AS pending,
+       (SELECT s.step FROM run_steps s WHERE s.slot = runs.slot AND s.status = 'failed'
+          AND runs.retried_at IS NOT NULL AND s.finished_at >= runs.retried_at
+        ORDER BY s.finished_at DESC LIMIT 1) AS retryFailed
      FROM runs ORDER BY started_at DESC, slot DESC LIMIT ?`,
     DESK_SCANS,
   );
@@ -230,7 +236,12 @@ export async function readDeskScans(database: Database, now: number): Promise<De
       retries: Number(run.retries ?? 0),
       retriedAt: run.retriedAt === null ? null : Number(run.retriedAt),
       retriedBy: run.retriedBy,
-      retryable: i === 0 && (run.leaseUntil === null || Number(run.leaseUntil) < now),
+      retryable:
+        i === 0 &&
+        (run.leaseUntil === null || Number(run.leaseUntil) < now) &&
+        Number(run.pending) !== 1,
+      retrying: Number(run.pending) === 1,
+      retryFailed: Number(run.pending) === 1 ? null : run.retryFailed,
       groups: groups.length,
       failed: groups.filter((g) => Number(g.ok) !== 1).map((g) => g.name),
       newEchoes: Number(echoes?.n ?? 0),

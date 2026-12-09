@@ -35,9 +35,11 @@ group was the topic's first), and a clipping's "merged from" (the
 
 A slot runs once: a tick never starts a done or failed run again. The
 desk's "Retry this slot" (#453, ADR 0018 amendment) is the one exception:
-the runner reopens the latest run (`reopenSlot`), keeps its `sources` and
-`scan` step rows, fetches again the groups the slot missed and runs the
-later steps again. `runs.retries` counts the retries, and `retried_at` and
+the desk sets `runs.retried_at` on the latest run, and the next tick runs
+the retry (`continueRetry`) without changing the run's status. A retry is
+pending while `retried_at` is later than `finished_at`; a step counts as done
+in it when its `run_steps` row finished at or after `retried_at` (or it is
+`sources`). `runs.retries` counts the retries, and `retried_at` and
 `retried_by` (an editor id, blanked in the public export) are the latest
 one's; `desk_audit` (`retry_slot`) keeps every one.
 

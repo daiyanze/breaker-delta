@@ -1,50 +1,48 @@
 /**
  * The desk's "Retry this slot" (#453, ADR 0018 amendment): an editor repairs
- * the latest slot at once instead of waiting for the next tick. The work is
- * `retry.ts`; this is the action's guards and its audit row.
+ * the latest slot without waiting for the next one. This marks the retry and
+ * audits it; the run is `retry.ts`, at the pipeline's next tick.
  *
  * - **Which slot.** Only the latest run, by start time. An older slot's
  *   later steps would rebuild a board that newer runs have moved past.
  * - **Not alongside a run.** Refused while a runner holds the run's lease (a
- *   tick or another retry). The runner checks again when it reopens the run
- *   (`reopenSlot`), so two retries sent at once run once.
+ *   tick or a retry) or a retry of it is pending. The mark is one
+ *   conditional statement, so of two retries sent at once one is marked and
+ *   the other answers `running`.
  * - **Nothing to do.** A done run with no missed group (`scan_results.ok =
- *   0`, the groups the Scans tab lists as not answering) answers `nothing`
- *   and starts nothing. A failed run with no failed group still runs its
- *   later steps again, fetching nothing.
- * - **How often.** At most `deskSlotRetriesPerHour` retries start in any 60
- *   minutes (invariant 9), counted from the audit log, so a retry cannot be
- *   used to hammer sources or model quotas. The audit row is written in the
- *   statement that counts, so retries sent at once cannot pass the limit
- *   together.
+ *   0`, the groups the Scans tab lists as not answering) and no failed step
+ *   answers `nothing` and marks nothing. A missed group switched off at the
+ *   desk is not counted: a retry does not fetch it.
+ * - **How often.** At most `deskSlotRetriesPerHour` retries are marked in any
+ *   60 minutes (invariant 9), counted from the audit log. Only a marked
+ *   retry is audited, in the same transaction as the mark.
  *
- * The run itself goes on after the answer (`RetryPorts.retry`): on
- * Cloudflare through the pipeline Worker's `waitUntil`, locally in the
- * pipeline's process, after any tick it is running.
+ * `RetryPorts.start` then asks the adapter for a tick: locally it runs the
+ * retry at once; on Cloudflare the next cron tick does (`NO_RETRY`).
  */
 import type { Db } from "@bd/db";
 import type { Database, DeskEditor, DeskRetryResult } from "@bd/ports";
+import { sql } from "drizzle-orm";
 import { peekSettings } from "./settings.ts";
 
 /** What the action needs from the adapter. */
 export interface RetryPorts {
-  /** Starts `slot`'s retry now without waiting for it (`Pipeline.retry`). */
-  retry: (slot: string, by: string) => void;
+  /** Starts a tick now without waiting for it; it runs the pending retry. */
+  start: () => void;
 }
 
-/** No adapter offered a pipeline to run (tests, previews): nothing starts. */
-export const NO_RETRY: RetryPorts = { retry: () => {} };
+/** The next scheduled tick runs the retry (Cloudflare, tests, previews). */
+export const NO_RETRY: RetryPorts = { start: () => {} };
 
 const HOUR = 60 * 60 * 1000;
 
-/**
- * Writes the audit row only when fewer than ?6 retries started after ?5.
- * Params: ?1 editor, ?2 method, ?3 detail, ?4 now, ?5 since, ?6 limit.
- */
-const AUDIT = `INSERT INTO desk_audit (editor, method, action, detail, at)
-SELECT ?1, ?2, 'retry_slot', ?3, ?4
-WHERE (SELECT COUNT(*) FROM desk_audit WHERE action = 'retry_slot' AND at > ?5) < ?6
-RETURNING id`;
+const LATEST = `SELECT slot, status, lease_until AS leaseUntil,
+  (retried_at IS NOT NULL AND (finished_at IS NULL OR finished_at < retried_at)) AS pending
+FROM runs ORDER BY started_at DESC, slot DESC LIMIT 1`;
+
+const MISSED = `SELECT COUNT(*) AS n FROM scan_results r
+LEFT JOIN source_groups g ON g.id = r.group_id
+WHERE r.slot = ? AND r.ok = 0 AND COALESCE(g.enabled, 1) = 1`;
 
 export async function retryDeskSlot(
   database: Database,
@@ -54,36 +52,58 @@ export async function retryDeskSlot(
   slot: string,
   ports: RetryPorts,
 ): Promise<DeskRetryResult> {
-  const latest = await database.first<{ slot: string; status: string; leaseUntil: number | null }>(
-    `SELECT slot, status, lease_until AS leaseUntil FROM runs
-     ORDER BY started_at DESC, slot DESC LIMIT 1`,
-  );
+  const latest = await database.first<{
+    slot: string;
+    status: string;
+    leaseUntil: number | null;
+    pending: number;
+  }>(LATEST);
   if (latest === null || typeof slot !== "string" || latest.slot !== slot) {
     return { kind: "unknown" };
   }
-  if (latest.leaseUntil !== null && Number(latest.leaseUntil) >= now) return { kind: "running" };
-  const failed = await database.first<{ n: number }>(
-    "SELECT COUNT(*) AS n FROM scan_results WHERE slot = ? AND ok = 0",
+  const held = latest.leaseUntil !== null && Number(latest.leaseUntil) >= now;
+  if (held || Number(latest.pending) === 1) return { kind: "running" };
+  const missed = await database.first<{ n: number }>(MISSED, slot);
+  const groups = Number(missed?.n ?? 0);
+  const failedSteps = await database.first<{ n: number }>(
+    "SELECT COUNT(*) AS n FROM run_steps WHERE slot = ? AND status = 'failed'",
     slot,
   );
-  const groups = Number(failed?.n ?? 0);
-  if (groups === 0 && latest.status === "done") return { kind: "nothing" };
+  if (groups === 0 && Number(failedSteps?.n ?? 0) === 0 && latest.status === "done") {
+    return { kind: "nothing" };
+  }
 
   const limit = (await peekSettings(db)).deskSlotRetriesPerHour;
-  const since = now - HOUR;
-  const detail = JSON.stringify({ slot, groups });
-  const written = await database.first(AUDIT, editor.id, editor.method, detail, now, since, limit);
-  if (written === null) {
+  const recent = await database.all<{ at: number }>(
+    `SELECT at FROM desk_audit WHERE action = 'retry_slot' AND at > ?
+     ORDER BY at DESC LIMIT ?`,
+    now - HOUR,
+    limit,
+  );
+  if (recent.length >= limit) {
     // The oldest retry of the last `limit` leaves the window first.
-    const rows = await database.all<{ at: number }>(
-      `SELECT at FROM desk_audit WHERE action = 'retry_slot' AND at > ?
-       ORDER BY at DESC LIMIT ?`,
-      since,
-      limit,
-    );
-    const oldest = rows.at(-1)?.at;
-    return { kind: "limited", until: (oldest === undefined ? now : Number(oldest)) + HOUR };
+    return { kind: "limited", until: Number(recent.at(-1)?.at ?? now) + HOUR };
   }
-  ports.retry(slot, editor.id);
+
+  const detail = JSON.stringify({ slot, groups });
+  // One transaction: the mark, then its audit row only when the mark took.
+  await db.batch([
+    db.run(sql`UPDATE runs SET retries = retries + 1, retried_at = ${now}, retried_by = ${editor.id}
+      WHERE slot = ${slot} AND (lease_until IS NULL OR lease_until < ${now})
+        AND NOT (retried_at IS NOT NULL AND (finished_at IS NULL OR finished_at < retried_at))`),
+    db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)
+      SELECT ${editor.id}, ${editor.method}, 'retry_slot', ${detail}, ${now}
+      FROM runs WHERE slot = ${slot} AND retried_at = ${now} AND retried_by = ${editor.id}
+        AND (finished_at IS NULL OR finished_at < retried_at)`),
+  ]);
+  const marked = await database.first<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM runs WHERE slot = ? AND retried_at = ? AND retried_by = ?
+     AND (finished_at IS NULL OR finished_at < retried_at)`,
+    slot,
+    now,
+    editor.id,
+  );
+  if (Number(marked?.n ?? 0) !== 1) return { kind: "running" };
+  ports.start();
   return { kind: "started", groups };
 }

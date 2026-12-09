@@ -1091,12 +1091,15 @@ export const zh: Table = {
     "最新一次扫描：{slot}。重试只重新抓取这次没有响应的来源组，然后重跑后续步骤，不必等下一次运行。",
   "desktab.rtB": "重试这个时段",
   "desktab.rtLine": "已重试 {count} 次；最近一次由 {editor} 于 {at} 发起。",
-  "desktab.rtStarted": "已开始重试：重新抓取 {groups} 个来源组。刷新本页可查看是否完成。",
+  "desktab.rtStarted":
+    "已提交重试：重新抓取 {groups} 个来源组。流水线会在下一次检查时运行；刷新本页可查看是否完成。",
   "desktab.rtStartedNone":
-    "已开始重试：没有失败的来源组，因此不抓取任何内容，只重跑后续步骤。刷新本页可查看是否完成。",
+    "已提交重试：没有失败的来源组，因此不抓取任何内容，后续步骤会在流水线下一次检查时重跑。刷新本页可查看是否完成。",
   "desktab.rtNothing": "所有来源组都有响应，运行也已完成：无需重试，未抓取任何内容。",
-  "desktab.rtRunning": "这个时段正在运行，未开始重试；请在运行结束后再试。",
+  "desktab.rtRunning": "这个时段正在运行，或已有重试在等待运行，未提交新的重试；请在它结束后再试。",
   "desktab.rtLimited": "已达到每小时的重试上限，未开始重试；下一次可在 {at} 开始。",
+  "desktab.rtWaiting": "有一次重试正在等待流水线的下一次检查，或正在运行。",
+  "desktab.rtFailed": "上一次重试在步骤 {step} 失败。这次扫描已发布的内容保持不变。",
   "desktab.rtUnknown": "只能重试最新一次扫描，未开始重试。",
   "setup.bar": "浪尖 · 编辑台",
   "setup.lang": "编辑台语言",

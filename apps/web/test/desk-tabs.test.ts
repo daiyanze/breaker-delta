@@ -60,9 +60,16 @@ const deleteAnswer: { found: DeskDeletableList; result: DeskDeleteResult } = {
 };
 
 /** What the fake's slot retry answers (#453), and whether its latest scan may be retried; tests change it. */
-const retryAnswer: { result: DeskRetryResult; retryable: boolean } = {
+const retryAnswer: {
+  result: DeskRetryResult;
+  retryable: boolean;
+  retrying: boolean;
+  retryFailed: string | null;
+} = {
   result: { kind: "started", groups: 2 },
   retryable: false,
+  retrying: false,
+  retryFailed: null,
 };
 
 function fakeActions() {
@@ -182,6 +189,8 @@ function fakeActions() {
         retriedAt: null,
         retriedBy: null,
         retryable: retryAnswer.retryable,
+        retrying: retryAnswer.retrying,
+        retryFailed: retryAnswer.retryFailed,
         groups: 24,
         failed: ["X accounts"],
         newEchoes: 64,
@@ -746,6 +755,8 @@ describe("retrying a slot from the Scans tab (#453)", () => {
   const reset = () => {
     retryAnswer.result = { kind: "started", groups: 2 };
     retryAnswer.retryable = false;
+    retryAnswer.retrying = false;
+    retryAnswer.retryFailed = null;
   };
 
   test("the latest scan offers Retry this slot only when it may be retried", async () => {
@@ -772,7 +783,18 @@ describe("retrying a slot from the Scans tab (#453)", () => {
       arg: "2026-12-05T14",
     });
     const after = await (await go(res.headers.get("location") ?? "")).text();
-    expect(after).toContain("Retry started: 2 groups to fetch again.");
+    expect(after).toContain("Retry asked for: 2 groups to fetch again.");
+  });
+
+  test("a scan says when a retry waits to run, and where the last one failed", async () => {
+    reset();
+    retryAnswer.retrying = true;
+    const waiting = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    expect(waiting).toContain("A retry is waiting for the pipeline's next check, or running.");
+    reset();
+    retryAnswer.retryFailed = "summarize";
+    const failed = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    expect(failed).toContain("The last retry failed at step summarize.");
   });
 
   test("a slot whose groups all answered says nothing was fetched", async () => {
@@ -787,7 +809,7 @@ describe("retrying a slot from the Scans tab (#453)", () => {
 
   test("a refusal draws the tab again with why", async () => {
     for (const [result, status, said] of [
-      [{ kind: "running" }, 409, "This slot is running."],
+      [{ kind: "running" }, 409, "This slot is running, or a retry of it is waiting to run."],
       [{ kind: "unknown" }, 404, "Only the latest scan can be retried."],
       [
         { kind: "limited", until: Date.UTC(2026, 11, 5, 15, 7) },

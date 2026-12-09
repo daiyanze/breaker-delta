@@ -1,4 +1,5 @@
 /** The local pipeline adapter end to end: SQLite file, timer, HTTP server. */
+import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -43,9 +44,10 @@ describe("startPipeline", () => {
     await second.stop();
   });
 
-  test("a slot retried from the desk (#453) reruns its later steps and keeps its rows", async () => {
+  test("a slot retried from the desk (#453) fetches the group it missed and keeps its rows", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "bd-local-"));
     const local = startPipeline({
-      dataDir: mkdtempSync(join(tmpdir(), "bd-local-")),
+      dataDir,
       port: 0,
       tickSeconds: 3600,
       vars: {},
@@ -55,25 +57,44 @@ describe("startPipeline", () => {
     await local.idle();
     const [before] = await local.desk.scans();
     if (!before) throw new Error("the start-up tick ran no slot");
-    // Every fixture group answered and the run is done: the desk starts nothing.
+    // Every fixture group answered and the run is done: the desk marks nothing.
     expect(before).toMatchObject({ status: "done", failed: [], retryable: true });
     const editor = { id: "this-machine", method: "local" } as const;
     expect(await local.desk.retrySlot(editor, before.slot)).toEqual({ kind: "nothing" });
-    // The pipeline's retry itself, as the desk starts it: the later steps run
-    // again on the same data and add no echo.
-    expect(await local.pipeline.retry(before.slot, editor.id)).toEqual({
-      status: "done",
-      tried: [],
-      recovered: [],
+    // One group did not answer, as a fetch failure would leave it.
+    const file = new SQLite(join(dataDir, "content.db"));
+    const { group } = file
+      .query(
+        'SELECT group_id AS "group" FROM scan_results WHERE slot = ? AND error IS NULL LIMIT 1',
+      )
+      .get(before.slot) as { group: string };
+    file.run(
+      "UPDATE scan_results SET ok = 0, item_count = 0, error = 'gone' WHERE slot = ? AND group_id = ?",
+      [before.slot, group],
+    );
+    expect(await local.desk.retrySlot(editor, before.slot)).toEqual({ kind: "started", groups: 1 });
+    // The desk asked for a tick: it runs the retry at once.
+    await local.idle();
+    expect(
+      file
+        .query("SELECT ok, error FROM scan_results WHERE slot = ? AND group_id = ?")
+        .get(before.slot, group),
+    ).toEqual({
+      ok: 1,
+      error: null,
     });
+    file.close();
     const [after] = await local.desk.scans();
     expect(after).toMatchObject({
       slot: before.slot,
       status: "done",
       retries: 1,
       retriedBy: editor.id,
+      retrying: false,
+      retryFailed: null,
+      failed: [],
+      // The later steps ran again on the same data and added no echo.
       newEchoes: before.newEchoes,
-      groups: before.groups,
     });
     await local.stop();
   });

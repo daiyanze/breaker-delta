@@ -112,20 +112,26 @@ fetch groups (#452), and each fix could only be checked by the next tick,
 because the runner never starts a done or failed slot again and `scan` is
 recorded done even when groups failed.
 
-- The desk action goes through the pipeline over the `DESK` binding (ADR
-  0010), or in process locally; the site stays read-only.
-- Only the latest run, and never while a runner holds its lease. The runner
-  reopens the run under its lease (`reopenSlot`), so a retry and a tick of
-  the same slot never run together.
-- It keeps the `sources` and `scan` steps, fetches again only the groups the
+- The desk only marks the latest run (`runs.retried_at`, one conditional
+  statement with its `desk_audit` row), through the pipeline over the `DESK`
+  binding (ADR 0010) or in process locally; the site stays read-only. It is
+  refused while a runner holds the run's lease or a retry of it is pending,
+  and at most `deskSlotRetriesPerHour` are marked in any hour.
+- The step runner runs it: `tick` runs a pending retry of the latest run
+  before anything else, and starts no later slot while one holds the lease.
+  Locally the desk starts a tick at once; on Cloudflare the next cron tick
+  runs it, within the scheduled handler's limits, never in a request's
+  `waitUntil` (it ends 30 seconds after the answer).
+- The run's status does not change while it runs, so a done slot stays on
+  the site. It keeps the `sources` step, fetches again only the groups the
   slot missed (`scan_results.ok = 0`) and adds what they return to the
   slot's raw responses, then runs every step after scan again. Each step
   already writes the same rows when run again for its slot; content stays
-  append-only (invariant 4).
+  append-only (invariant 4). A retry cut off midway resumes at a later tick
+  from the step it stopped at; one that fails leaves a done run done, with
+  the failed step recorded.
 - `runs` counts the retries and keeps the latest one's time and editor
-  (migration 0015); `desk_audit` keeps every one. At most
-  `deskSlotRetriesPerHour` start in any hour, so a retry cannot hammer
-  sources or model quotas.
+  (migration 0015); `desk_audit` keeps every one.
 
-A tick still never reopens a slot. "Run now" and a check-only scan, which
-#453 also suggested, are not built.
+A tick still never starts a finished slot of its own accord. "Run now" and a
+check-only scan, which #453 also suggested, are not built.

@@ -192,37 +192,31 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   });
 
   // One tick at a time in this process; the runner's lease covers the rest.
+  // A tick asked for while one runs (a desk retry, #453) runs right after it.
   let current: Promise<void> | null = null;
-  const tick = () => {
-    if (current) return;
+  let again = false;
+  const tick = (asked = false) => {
+    if (current) {
+      if (asked) again = true;
+      return;
+    }
     current = (async () => {
       try {
-        log(`[pipeline] tick ${JSON.stringify(await pipeline.tick())}`);
-      } catch (err) {
-        log(`[pipeline] tick failed: ${err instanceof Error ? err.message : String(err)}`);
+        do {
+          again = false;
+          try {
+            log(`[pipeline] tick ${JSON.stringify(await pipeline.tick())}`);
+          } catch (err) {
+            log(`[pipeline] tick failed: ${err instanceof Error ? err.message : String(err)}`);
+          }
+        } while (again);
       } finally {
         current = null;
       }
     })();
   };
-  // A desk retry (#453) waits for a tick that is running, then runs in its
-  // place: the timer's ticks are skipped meanwhile, as during a tick.
-  const retry = (slot: string, by: string) => {
-    const before = current ?? Promise.resolve();
-    const run: Promise<void> = before.then(async () => {
-      current = run;
-      try {
-        log(`[pipeline] retry ${JSON.stringify(await pipeline.retry(slot, by))}`);
-      } catch (err) {
-        log(`[pipeline] retry failed: ${err instanceof Error ? err.message : String(err)}`);
-      } finally {
-        if (current === run) current = null;
-      }
-    });
-    current = run;
-  };
   tick();
-  const timer = setInterval(tick, options.tickSeconds * 1000);
+  const timer = setInterval(() => tick(), options.tickSeconds * 1000);
 
   return {
     url: `http://${server.hostname}:${server.port}`,
@@ -239,7 +233,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
         localModel: options.localModel ?? null,
         providerKeyHosts: parseProviderKeyHosts(options.vars.BD_PROVIDER_KEYS),
       },
-      { retry },
+      { start: () => tick(true) },
     ),
     deskMail: createDeskMail({
       mail,

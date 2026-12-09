@@ -6,8 +6,10 @@ tick: the pipeline fetches again only the groups that slot did not answer
 (`scan_results.ok = 0`, the tab's "Did not answer" list), adds what they
 return to the slot's raw responses, and runs every step after scan again.
 A group fetched in part (a bundle with one dead feed) counts as fetched and
-is left alone. The button shows on the latest run only, and not while a
-runner holds it. The desk answers at once; the run goes on after.
+is left alone. The button shows on the latest run only, not while a runner
+holds it, and not while a retry of it is pending. The desk only marks the
+retry; the pipeline's next tick runs it (locally the desk starts one at
+once). The run stays done while it runs, so the site keeps the slot.
 
 **How to reach it.** `/admin?tab=scans` on the site `up` started. The form
 posts `slot` to `/admin/tab/retry`.
@@ -18,15 +20,17 @@ posts `slot` to `/admin/tab/retry`.
   `/admin?tab=scans&done=retry-nothing`, "nothing to retry. Nothing was
   fetched.", no `retry_slot` row, nothing run.
 - A run that missed groups: 303 to `/admin?tab=scans&done=retry&g=<n>`,
-  "Retry started: <n> groups to fetch again.", one `retry_slot` row in
+  "Retry asked for: <n> groups to fetch again.", one `retry_slot` row in
   `desk_audit` with the editor and `{"slot", "groups"}`. Then `instance.log`
-  has `[pipeline] retry {"status":"done","tried":[...],"recovered":[...]}`,
+  has `[pipeline] tick {...,"retried":true,"status":"done"}`,
   only the missed groups were fetched, `runs.retries` is 1 with
   `retried_by` and `retried_at`, every step in `run_steps` is done again,
   and the tab says "Retries: 1. Last by <editor>, <time>." The echo count
   does not grow from running the later steps again on the same data.
+- A retry whose later step fails leaves the run done and the tab says "The
+  last retry failed at step <step>."
 - An older slot: 404, "Only the latest scan can be retried." A slot a
-  runner holds: 409. More than `deskSlotRetriesPerHour` (3) in an hour:
+  runner holds, or whose retry is pending: 409. More than `deskSlotRetriesPerHour` (3) in an hour:
   429 with the time the next can start.
 
 **Check it.** Fixture sources always answer, so a missed group is made by
@@ -50,5 +54,5 @@ bun scripts/verify-local.ts down
 group that still fails are driven by `apps/pipeline/test/retry.test.ts`;
 the form, its notices and refusals by `apps/web/test/desk-tabs.test.ts`;
 a retry in the local server by `apps/pipeline/test/local-server.test.ts`.
-On Cloudflare the run goes on in the pipeline Worker's `waitUntil`, as the
-setup's first scan does; that path is not driven here.
+On Cloudflare the next cron tick (every 15 minutes) runs the retry; that
+path is not driven here.

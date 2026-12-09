@@ -211,10 +211,8 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
         providerKeyHosts: parseProviderKeyHosts(env.BD_PROVIDER_KEYS),
         workersAi: env.AI !== undefined,
       },
-      {
-        // As startRun: the retry goes on after the answer; the lease keeps it single.
-        retry: (slot, by) => this.ctx.waitUntil(pipeline(env).retry(slot, by)),
-      },
+      // A desk retry (#453) runs at the next cron tick, not in this call's
+      // waitUntil, which ends 30 seconds after the answer (NO_RETRY).
     );
   }
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {

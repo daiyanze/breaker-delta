@@ -1,83 +1,92 @@
 /**
- * Retrying a slot from the desk (#453): repairs one slot at once instead of
- * waiting for the next tick.
+ * Retrying a slot from the desk (#453): repairs the latest slot without
+ * waiting for the next slot.
  *
- * 1. **Reopen.** `reopenSlot` sets the run back to running under its lease,
- *    counts the retry on it (by whom, when) and forgets every step row but
- *    the done rows of `sources` and `scan`. A slot whose run holds its lease
- *    (a tick or another retry is running it) is refused, so a retry never
- *    runs alongside the scheduled run of the same slot.
- * 2. **Fetch what was missed.** When the slot's scan finished, the groups it
- *    missed are fetched again (`rescanMissing`) and the scan
- *    row's output is rewritten with the groups that now answered, so ingest
- *    reads them. Groups that succeeded are not fetched again. When the scan
- *    did not finish, the runner runs it whole.
- * 3. **Run the rest.** The lease is released and `runSlot` runs every step
- *    after scan again. Each step writes the same rows when run again for
- *    its slot (the steps' own docs), and content stays append-only
- *    (invariant 4): a committed summary is not rewritten. A tick that takes
- *    the run between the release and the claim runs the same steps, and the
- *    retry answers `busy`.
+ * 1. **Asked.** The desk marks the latest run (`desk-retry.ts`): it counts
+ *    the retry and sets `retried_at`, which makes the retry pending
+ *    (`RETRY_PENDING`). Nothing runs in the desk's call.
+ * 2. **Run.** `tick` runs a pending retry of the latest run before anything
+ *    else (`app.ts`): on Cloudflare at the next cron tick, within the
+ *    scheduled handler's limits rather than a request's; locally at once,
+ *    since the desk starts a tick. `continueRetry` takes the lease, so a
+ *    retry never runs alongside another runner of the slot, and a tick does
+ *    not start the next slot while a retry of the latest one holds it.
+ * 3. **Fetch what was missed.** When the slot's scan finished and has not
+ *    been completed in this retry, the groups it missed are fetched again
+ *    (`rescanMissing`) and the scan row's output is rewritten with the
+ *    groups that now answered, so ingest reads them. Groups that answered
+ *    are not fetched again. When the scan never finished, it runs whole.
+ * 4. **Run the rest.** Every step after scan runs again. Each step writes
+ *    the same rows when run again for its slot (the steps' own docs), and
+ *    content stays append-only (invariant 4): a committed summary is not
+ *    rewritten.
  *
- * The desk's guards (one slot, the latest; the hourly limit; the audit row)
- * are `desk-retry.ts`. Fetched text stays in blobs (invariant 6): this
- * passes group ids and counts only.
+ * The run's status does not change while it runs, so the site keeps a done
+ * slot; a retry cut off midway resumes at the next tick from the step it
+ * stopped at. Fetched text stays in blobs (invariant 6): this passes group
+ * ids and counts only.
  */
-import { type Db, runSteps } from "@bd/db";
-import { and, eq } from "drizzle-orm";
-import { type RunnerOptions, releaseSlot, reopenSlot, runSlot, type Step } from "./runner.ts";
+import { type Db, runSteps, runs } from "@bd/db";
+import { and, desc, eq } from "drizzle-orm";
+import {
+  continueRetry,
+  RETRY_PENDING,
+  type RetryOutcome,
+  type RunnerOptions,
+  type Step,
+} from "./runner.ts";
 import { rescanMissing, type ScanDeps, type ScanOutput } from "./scan.ts";
 
-/** Steps a retry keeps: what ran before scan, and scan, which `rescanMissing` completes. */
-export const RETRY_KEEPS = ["sources", "scan"] as const;
-
 export type RetryResult =
-  | {
-      status: "done" | "failed" | "busy";
+  | (Exclude<RetryOutcome, { status: "refused" }> & {
+      slot: string;
       /** Groups fetched again, and those of them that now answered. */
       tried: string[];
       recovered: string[];
-    }
-  /** The slot has no run, or a runner holds its lease. Nothing was written. */
+    })
   | { status: "refused" };
 
-export async function retrySlot(
+/** The latest run's slot when a retry of it is pending, else null. */
+export async function pendingRetry(db: Db): Promise<string | null> {
+  const latest = await db
+    .select({ slot: runs.slot, pending: RETRY_PENDING })
+    .from(runs)
+    .orderBy(desc(runs.startedAt), desc(runs.slot))
+    .limit(1)
+    .get();
+  return latest && Number(latest.pending) === 1 ? latest.slot : null;
+}
+
+/** Runs the pending retry of `slot` from where it stopped (`continueRetry`). */
+export async function runRetry(
   db: Db,
   now: () => number,
   slot: string,
-  by: string,
   scan: ScanDeps,
   steps: readonly Step[],
   options: RunnerOptions,
 ): Promise<RetryResult> {
-  if (!(await reopenSlot(db, slot, now(), options.leaseMs, { by, keep: RETRY_KEEPS }))) {
-    return { status: "refused" };
-  }
   let tried: string[] = [];
   let recovered: string[] = [];
-  try {
-    const where = and(eq(runSteps.slot, slot), eq(runSteps.step, "scan"));
+  const outcome = await continueRetry(db, now, slot, steps, options, async (since, outputs) => {
+    if (outputs.has("scan")) return;
+    const where = and(
+      eq(runSteps.slot, slot),
+      eq(runSteps.step, "scan"),
+      eq(runSteps.status, "done"),
+    );
     const row = await db.select({ output: runSteps.output }).from(runSteps).where(where).get();
-    if (row?.output) {
-      const rescan = await rescanMissing(
-        scan,
-        db,
-        slot,
-        now(),
-        JSON.parse(row.output) as ScanOutput,
-      );
-      tried = rescan.tried;
-      recovered = rescan.recovered;
-      await db
-        .update(runSteps)
-        .set({ output: JSON.stringify(rescan.output), finishedAt: now() })
-        .where(where);
-    }
-  } finally {
-    // Whatever the fetch did, the run goes on: the rest runs on what the scan has.
-    await releaseSlot(db, slot);
-  }
-  const outcome = await runSlot(db, now, slot, steps, options);
-  if (outcome.status === "finished") return { status: "busy", tried, recovered };
-  return { status: outcome.status, tried, recovered };
+    if (!row?.output) return; // The scan never finished: it runs whole.
+    const rescan = await rescanMissing(scan, db, slot, now(), JSON.parse(row.output) as ScanOutput);
+    tried = rescan.tried;
+    recovered = rescan.recovered;
+    const output = JSON.stringify(rescan.output);
+    await db
+      .update(runSteps)
+      .set({ output, finishedAt: Math.max(now(), since) })
+      .where(where);
+    outputs.set("scan", rescan.output);
+  });
+  if (outcome.status === "refused") return outcome;
+  return { ...outcome, slot, tried, recovered };
 }

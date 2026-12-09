@@ -1321,11 +1321,11 @@ export function scansTab(t: Translate, data: DeskData, state: TabState = {}): VN
           lead: clock(scan.startedAt),
           title: new Date(scan.startedAt).toISOString().slice(0, 10),
           badge:
-            scan.status === "done"
-              ? t("desk.rnD")
-              : scan.status === "failed"
-                ? t("desktab.rnFailed")
-                : t("desktab.rnRunning"),
+            scan.status === "running" || scan.retrying
+              ? t("desktab.rnRunning")
+              : scan.status === "done"
+                ? t("desk.rnD")
+                : t("desktab.rnFailed"),
           lines: [
             t("desktab.rnLine", {
               groups: scan.groups,
@@ -1344,6 +1344,10 @@ export function scansTab(t: Translate, data: DeskData, state: TabState = {}): VN
                     at: when(scan.retriedAt),
                   }),
                 ]),
+            ...(scan.retrying ? [t("desktab.rtWaiting")] : []),
+            ...(scan.retryFailed === null
+              ? []
+              : [t("desktab.rtFailed", { step: scan.retryFailed })]),
           ],
         }))}
       />
