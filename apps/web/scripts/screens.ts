@@ -23,7 +23,8 @@
  *
  * It starts the local site in process (no Cloudflare tooling) and drives
  * headless Chromium with Playwright's library on Bun. The browser is not
- * part of `bun install`: `bun run ui:browser` downloads it once.
+ * part of `bun install`: `bun run ui:browser` downloads it once, or
+ * `BD_SCREENS_CHROME` names a Chrome already on the machine.
  */
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
@@ -65,6 +66,9 @@ const HYDRATE_LIMIT = 10_000;
  * room for the post it then makes.
  */
 const FRAME_QUIET = 500;
+
+/** What every frame on a sheet loads (#466): a fixed, empty page. */
+const FRAME_PAGE = "<!doctype html><html><head><meta charset=utf-8></head><body></body></html>";
 /** Room above and below a state for what paints outside its box: rings, shadows. */
 const ROOM = 48;
 /** The tallest piece of a sheet taken at once: Chromium draws at most 16384 pixels. */
@@ -158,7 +162,9 @@ const stylesheets = new Map<string, string>();
 
 async function launch(): Promise<Browser> {
   try {
-    return await chromium.launch();
+    // A browser already on the machine, when `ui:browser` cannot download one.
+    const path = process.env.BD_SCREENS_CHROME;
+    return await chromium.launch(path ? { executablePath: path } : {});
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (message.includes("Executable doesn't exist")) {
@@ -180,6 +186,30 @@ async function startWorker(browser: Browser): Promise<Worker> {
   await page.route(`**${SHEET_PATH}`, (route) =>
     route.fulfill({ contentType: "text/html; charset=utf-8", body: worker.html }),
   );
+  // A frame's own page (the mail composer's preview) is not part of any
+  // component's pictures, and the site answers it with whatever the desk's
+  // state is, its stylesheet's faces `optional`, so it drew differently from
+  // run to run (#466). Every frame gets the same empty page instead.
+  await page.route("**/*", (route) => {
+    const request = route.request();
+    if (request.resourceType() === "document" && request.frame() !== page.mainFrame()) {
+      return route.fulfill({ contentType: "text/html; charset=utf-8", body: FRAME_PAGE });
+    }
+    return route.fallback();
+  });
+  // Requests a frame has not had answered yet: a frame's old document stays
+  // `complete` while its next one is on the way.
+  let inFlight = 0;
+  const mine = (r: { frame(): unknown }) => r.frame() !== page.mainFrame();
+  page.on("request", (r) => {
+    if (mine(r)) inFlight++;
+  });
+  const ended = (r: { frame(): unknown }) => {
+    if (mine(r)) inFlight = Math.max(0, inFlight - 1);
+  };
+  page.on("requestfinished", ended);
+  page.on("requestfailed", ended);
+  await page.exposeFunction("bdFramesBusy", () => inFlight > 0);
   return worker;
 }
 
@@ -287,39 +317,50 @@ async function open(worker: Worker, side: Side, sheet: Sheet, states: readonly s
       // `FRAME_QUIET` ms: its size, how many times it loaded, its document.
       const frames = () => [...document.querySelectorAll("iframe")];
       if (frames().length > 0) {
+        // Counted from here: a frame's first load may have come already,
+        // which is fine, since only a change in the count matters.
         const loads = new Map<HTMLIFrameElement, number>();
         for (const f of frames()) {
           loads.set(f, 0);
           f.addEventListener("load", () => loads.set(f, (loads.get(f) ?? 0) + 1));
         }
+        const busy = (globalThis as unknown as { bdFramesBusy?: () => Promise<boolean> })
+          .bdFramesBusy;
+        let ready = true;
         const state = () =>
           frames()
             .map((f) => {
               let doc = "opaque";
               try {
                 const d = f.contentDocument;
-                const busy = d ? [...d.fonts].some((x) => x.status === "loading") : false;
-                doc = d
-                  ? `${d.readyState}:${busy}:${d.documentElement?.scrollHeight ?? 0}`
-                  : "none";
+                if (d) {
+                  const fonts = [...d.fonts].some((x) => x.status === "loading");
+                  if (d.readyState !== "complete" || fonts) ready = false;
+                  doc = `${d.readyState}:${fonts}:${d.documentElement?.scrollHeight ?? 0}`;
+                }
               } catch {}
               return `${f.offsetWidth}x${f.offsetHeight}:${loads.get(f) ?? 0}:${doc}`;
             })
             .join("|");
-        const settled = (s: string) => !s.includes("loading") && !s.includes(":true:");
         const framesEnd = performance.now() + limit;
-        let last = state();
+        let last = "";
         let quietSince = performance.now();
+        let settled = false;
         while (performance.now() < framesEnd) {
           await new Promise((done) => setTimeout(done, 25));
           await frame();
+          ready = true;
           const now = state();
-          if (now !== last || !settled(now)) {
+          if ((await busy?.()) === true) ready = false;
+          if (now !== last || !ready) {
             last = now;
             quietSince = performance.now();
-          } else if (performance.now() - quietSince >= quiet) break;
+          } else if (performance.now() - quietSince >= quiet) {
+            settled = true;
+            break;
+          }
         }
-        if (performance.now() >= framesEnd) late.push("a frame (still loading)");
+        if (!settled) late.push("a frame (still loading or changing)");
       }
       // Whole-pixel cells, as tall as all they draw, so each starts on a pixel.
       for (const cell of document.querySelectorAll<HTMLElement>("[data-sheet-cell]")) {

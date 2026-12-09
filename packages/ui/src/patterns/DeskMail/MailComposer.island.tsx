@@ -25,8 +25,12 @@ import type { VNode } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { island } from "../../runtime/island.ts";
 
-/** The preview frame's name, which the posted preview targets. */
-const FRAME_NAME = "DeskMail-preview";
+/**
+ * The preview frame's name, which the posted preview targets: one per
+ * composer (its `id`), so a page with several, as the catalog's sheet of
+ * states is, never posts into another's frame (#466).
+ */
+const frameName = (id: string) => `${id}-preview`;
 
 export interface MailComposerTemplate {
   name: string;
@@ -164,7 +168,7 @@ function MailComposer(props: MailComposerProps): VNode {
       const post = document.createElement("form");
       post.method = "post";
       post.action = props.previewUrl;
-      post.target = FRAME_NAME;
+      post.target = frameName(props.id);
       post.hidden = true;
       for (const [name, value] of Object.entries({ lang, draft: JSON.stringify(d) })) {
         const input = document.createElement("input");
@@ -185,6 +189,12 @@ function MailComposer(props: MailComposerProps): VNode {
     const height = doc?.documentElement?.scrollHeight ?? 0;
     if (frame.current && height > 0) frame.current.style.height = `${height}px`;
   };
+  // A frame whose first page loaded before the island hydrated fired its
+  // `load` with no listener: fit it now, or it keeps its default height
+  // (#466).
+  useEffect(() => {
+    if (frame.current?.contentDocument?.readyState === "complete") fit();
+  }, []);
 
   const tool = (kind: "bold" | "link" | "list") => {
     const el = message.current;
@@ -462,7 +472,7 @@ function MailComposer(props: MailComposerProps): VNode {
           ref={frame}
           class="DeskMail-frame"
           title={text.previewTitle}
-          name={FRAME_NAME}
+          name={frameName(props.id)}
           src={`${props.previewUrl}?lang=${encodeURIComponent(initial.lang)}&draft=${encodeURIComponent(initial.draft)}`}
           onLoad={fit}
         />
