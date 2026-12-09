@@ -77,15 +77,23 @@ export async function runRetry(
     );
     const row = await db.select({ output: runSteps.output }).from(runSteps).where(where).get();
     if (!row?.output) return; // The scan never finished: it runs whole.
-    const rescan = await rescanMissing(scan, db, slot, now(), JSON.parse(row.output) as ScanOutput);
-    tried = rescan.tried;
-    recovered = rescan.recovered;
-    const output = JSON.stringify(rescan.output);
-    await db
-      .update(runSteps)
-      .set({ output, finishedAt: Math.max(now(), since) })
-      .where(where);
-    outputs.set("scan", rescan.output);
+    const before = JSON.parse(row.output) as ScanOutput;
+    try {
+      const rescan = await rescanMissing(scan, db, slot, now(), before);
+      const output = JSON.stringify(rescan.output);
+      await db
+        .update(runSteps)
+        .set({ output, finishedAt: Math.max(now(), since) })
+        .where(where);
+      tried = rescan.tried;
+      recovered = rescan.recovered;
+      outputs.set("scan", rescan.output);
+    } catch {
+      // A rescan that cannot finish (storage, the database) must not hold
+      // every tick: the later steps run on the scan as it was. The next
+      // retry asked for fetches the missed groups again.
+      outputs.set("scan", before);
+    }
   });
   if (outcome.status === "refused") return outcome;
   return { ...outcome, slot, tried, recovered };

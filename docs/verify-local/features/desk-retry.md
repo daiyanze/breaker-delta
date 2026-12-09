@@ -21,7 +21,7 @@ posts `slot` to `/admin/tab/retry`.
   fetched.", no `retry_slot` row, nothing run.
 - A run that missed groups: 303 to `/admin?tab=scans&done=retry&g=<n>`,
   "Retry asked for: <n> groups to fetch again.", one `retry_slot` row in
-  `desk_audit` with the editor and `{"slot", "groups"}`. Then `instance.log`
+  `desk_audit` with the editor and `{"slot", "groups", "request"}`. Then `instance.log`
   has `[pipeline] tick {...,"retried":true,"status":"done"}`,
   only the missed groups were fetched, `runs.retries` is 1 with
   `retried_by` and `retried_at`, every step in `run_steps` is done again,

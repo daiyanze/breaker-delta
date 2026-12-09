@@ -454,15 +454,15 @@ describe("the desk's Retry this slot (#453)", () => {
     // c answered in part: it counts as fetched, as the Scans tab shows it.
     expect(await actions.retrySlot(editor, SLOT)).toEqual({ kind: "started", groups: 1 });
     expect(started()).toBe(1);
-    expect(audits()).toEqual([
-      {
-        editor: editor.id,
-        method: "access",
-        action: "retry_slot",
-        detail: JSON.stringify({ slot: SLOT, groups: 1 }),
-        at: NOW,
-      } as never,
-    ]);
+    const [row] = audits();
+    expect(row).toMatchObject({
+      editor: editor.id,
+      method: "access",
+      action: "retry_slot",
+      at: NOW,
+    });
+    expect(JSON.parse(row?.detail ?? "{}")).toMatchObject({ slot: SLOT, groups: 1 });
+    expect(audits()).toHaveLength(1);
     expect(t.run()).toMatchObject({
       status: "done",
       retries: 1,

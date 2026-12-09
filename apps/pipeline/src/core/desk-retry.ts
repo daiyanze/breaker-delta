@@ -85,23 +85,30 @@ export async function retryDeskSlot(
     return { kind: "limited", until: Number(recent.at(-1)?.at ?? now) + HOUR };
   }
 
-  const detail = JSON.stringify({ slot, groups });
-  // One transaction: the mark, then its audit row only when the mark took.
+  // `request` tells this call's audit row from one sent in the same
+  // millisecond by the same editor.
+  const request = crypto.randomUUID();
+  const detail = JSON.stringify({ slot, groups, request });
+  // One transaction: the mark, then its audit row only when this mark took.
+  // A run that finished at `now` or later is not marked: its retry would not
+  // be pending.
   await db.batch([
     db.run(sql`UPDATE runs SET retries = retries + 1, retried_at = ${now}, retried_by = ${editor.id}
       WHERE slot = ${slot} AND (lease_until IS NULL OR lease_until < ${now})
+        AND (finished_at IS NULL OR finished_at < ${now})
         AND NOT (retried_at IS NOT NULL AND (finished_at IS NULL OR finished_at < retried_at))`),
     db.run(sql`INSERT INTO desk_audit (editor, method, action, detail, at)
       SELECT ${editor.id}, ${editor.method}, 'retry_slot', ${detail}, ${now}
       FROM runs WHERE slot = ${slot} AND retried_at = ${now} AND retried_by = ${editor.id}
-        AND (finished_at IS NULL OR finished_at < retried_at)`),
+        AND (finished_at IS NULL OR finished_at < retried_at)
+        AND NOT EXISTS (SELECT 1 FROM desk_audit WHERE action = 'retry_slot' AND at = ${now}
+          AND editor = ${editor.id} AND json_extract(detail, '$.slot') = ${slot})`),
   ]);
   const marked = await database.first<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM runs WHERE slot = ? AND retried_at = ? AND retried_by = ?
-     AND (finished_at IS NULL OR finished_at < retried_at)`,
-    slot,
+    `SELECT COUNT(*) AS n FROM desk_audit
+     WHERE action = 'retry_slot' AND at = ? AND json_extract(detail, '$.request') = ?`,
     now,
-    editor.id,
+    request,
   );
   if (Number(marked?.n ?? 0) !== 1) return { kind: "running" };
   ports.start();

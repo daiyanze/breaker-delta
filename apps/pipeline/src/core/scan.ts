@@ -294,7 +294,9 @@ export async function missedGroups(db: Db, slot: string): Promise<string[]> {
  * step would, whether or not it is due now. Each gets its new row: a group
  * that answers also gets its raw blob, a group still missing keeps no blob
  * and the latest error. A group switched off or without an adapter is not
- * fetched. Groups the slot fetched are not touched.
+ * fetched. Groups the slot fetched are not touched. The returned output moves
+ * every group of `before.missing` that now has a good row to `fetched`, this
+ * call's or an earlier stopped attempt's.
  */
 export async function rescanMissing(
   deps: ScanDeps,
@@ -351,10 +353,16 @@ export async function rescanMissing(
     }),
   ]);
   if (first) await db.batch([first, ...rest]);
-  const back = new Set(recovered);
+  // The output follows the rows, not this call: a retry stopped after the
+  // rows and before its scan output was saved finds them here when resumed.
+  const answered = await db
+    .select({ groupId: scanResults.groupId })
+    .from(scanResults)
+    .where(and(eq(scanResults.slot, slot), eq(scanResults.ok, true)));
+  const back = new Set(answered.map((r) => r.groupId).filter((id) => before.missing.includes(id)));
   const output: ScanOutput = {
     ...before,
-    fetched: [...before.fetched, ...recovered.filter((id) => !before.fetched.includes(id))],
+    fetched: [...before.fetched, ...[...back].filter((id) => !before.fetched.includes(id))],
     missing: before.missing.filter((id) => !back.has(id)),
   };
   return { output, tried: scans.map((s) => s.groupId), recovered };
