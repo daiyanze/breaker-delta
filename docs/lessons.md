@@ -4,6 +4,29 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L41 A changed default does not reach a stored settings key
+
+- **Date:** 2026-12-09. **Status:** active.
+- **What happened:** The production settings row was seeded at M0
+  (2026-11-22), when `assignProviders` and `summarizeProviders` defaulted
+  to `[]`. #52 changed the defaults to working chains, but the row stores
+  the whole JSON, so only keys missing from it read as their default. With
+  both keys set as Worker secrets, the pipeline called no model and formed
+  no topics, and the desk could neither show nor fix it; the owner
+  approved a one-time manual write on #54 (#451).
+- **Rule:** A change to a setting's default reaches new installations
+  only. When an existing instance should follow it, the same PR gives it a
+  path that needs no hand-written row (a desk action, or a migration the
+  owner approves), and says so in `docs/settings.md`.
+- **Scope:** changes to defaults in `SettingsSchema`
+  (`packages/contracts/src/model.ts`), above all ones a run cannot work
+  without, such as the model chains.
+- **Check:** for the chains, the desk warns about an empty or keyless chain
+  and offers "Use the default model chains"
+  (`apps/pipeline/test/setup.test.ts`, "the default model chains from the
+  desk"); no check covers other keys.
+- **Evidence:** #451, the manual write recorded on #54.
+
 ## L40 D1 refuses a compound SELECT of more than 5 terms; local SQLite does not
 
 - **Date:** 2026-12-09. **Status:** active.

@@ -176,6 +176,27 @@ The next run reads the new value. The keys the project uses and where each
 comes from are in `docs/providers.md`, "Keys". A provider whose secret is
 not set is left out of its chain.
 
+The settings row stores every key, so a database seeded before a default
+changed keeps the old value (`docs/settings.md`, "A changed default"). An
+instance whose chains are empty, or whose providers all lack their secret,
+calls no model, and the desk says so on the Settings tab and on the setup
+page (#451). Two ways to the default chains, without writing the settings
+row by hand:
+
+- **First-run setup**, step "Who writes the summaries": pick "Recommended:
+  the default model chains". Each of its providers whose secret is set is
+  tested with one call; then the assign and summarize chains become the
+  defaults, each its own chain, and the review chain is left alone. The
+  other presets still make one provider every task's chain, and "Skip
+  summaries" still empties all three chains. Once the summarize chain can
+  call a model, however it was set, the step counts as done and offers no
+  preset over it.
+- **Settings tab**, "Use the default model chains": sets `assignProviders`
+  and `summarizeProviders` to the defaults of the deployed version, keeping
+  the job queue first if the summarize chain starts with it. It tests no
+  key, and it is audited and kept in the settings history like any other
+  change.
+
 ## Optional secrets
 
 On `bd-pipeline` (`cd apps/pipeline` first), each one turns on a route that
