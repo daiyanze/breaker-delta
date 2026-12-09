@@ -28,6 +28,14 @@ tests it.
   and `/admin` is the tabs.
 - With summaries set to none, `summaries` stays empty after the run, even
   with `MODEL_DRIVER=fake`.
+- Step 2 offers "Recommended: the default model chains" first (#451),
+  naming the keys it reads; it tests each provider whose key is set, then
+  sets the assign and summarize chains to the defaults (`setup_steps`
+  choice `recommended`). Once the summarize chain can call a model, set
+  however, step 2 shows "Set in Settings" with no preset to pick and
+  writes no `setup_steps` row. "Skip summaries" says it empties all three
+  chains. An empty or keyless chain is said on the step
+  (`features/settings.md`, "The model chains").
 
 **Check it** (ids and counts only):
 

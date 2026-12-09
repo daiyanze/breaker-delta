@@ -16,6 +16,7 @@ import { sendConfirmMail } from "../core/mail/confirm.ts";
 import { createDeskMail } from "../core/mail/desk.ts";
 import type { MailDeps } from "../core/mail/step.ts";
 import { transportFor } from "../core/mail/transport.ts";
+import { parseProviderKeyHosts } from "../core/model.ts";
 import { peekSettings } from "../core/settings.ts";
 import { createSubscriptions, newSubscribeSecret } from "../core/subscribe/subscriptions.ts";
 import { directoryBlobs } from "./blobs.ts";
@@ -236,6 +237,7 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
         modelFetch: fetch,
         startRun: tick,
         localModel: options.localModel ?? null,
+        providerKeyHosts: parseProviderKeyHosts(options.vars.BD_PROVIDER_KEYS),
       },
       { retry },
     ),

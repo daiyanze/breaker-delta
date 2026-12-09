@@ -85,6 +85,7 @@ const DONE: Record<string, { tab: string; key: StringKey }> = {
   saved: { tab: "settings", key: "desk.settings.saved" },
   provider: { tab: "settings", key: "desk.settings.saved" },
   unchanged: { tab: "settings", key: "desk.settings.unchanged" },
+  chains: { tab: "settings", key: "desk.settings.chains" },
   confirmed: { tab: "verdicts", key: "desk.verdicts.confirmed" },
   ruled: { tab: "verdicts", key: "desk.verdicts.ruled" },
   topic: { tab: "topics", key: "desktab.tpDone" },
@@ -260,6 +261,37 @@ export async function postSettings(request: TabRequest, form: FormData): Promise
     if (result.kind === "ok") saved = true;
   }
   return request.seeOther(`/admin?tab=settings&done=${saved ? "saved" : "unchanged"}`);
+}
+
+/**
+ * "Use the default model chains" (#451): the pipeline sets the assign and
+ * summarize chains to the defaults, audited as a settings change, from the
+ * version the tab was drawn with.
+ */
+export async function postChains(request: TabRequest, form: FormData): Promise<Response> {
+  const { actions, editor } = request;
+  const t = translator(request.lang);
+  const result = await actions.useDefaultChains(editor, text(form, "version"));
+  if (result.kind === "conflict" || result.kind === "invalid") {
+    return request.draw(
+      {
+        tab: "settings",
+        data: await readDesk(actions, ""),
+        state: {
+          notice: {
+            text: t(
+              result.kind === "conflict" ? "desk.settings.conflict" : "desk.settings.invalid",
+            ),
+            alert: true,
+          },
+        },
+      },
+      result.kind === "conflict" ? 409 : 422,
+    );
+  }
+  return request.seeOther(
+    `/admin?tab=settings&done=${result.kind === "saved" ? "chains" : "unchanged"}`,
+  );
 }
 
 // ---------------------------------------------------------------- Verdicts
@@ -568,6 +600,7 @@ export async function postRetry(request: TabRequest, form: FormData): Promise<Re
 /** The tab paths' handlers, by path. */
 export const TAB_HANDLERS: Record<string, (r: TabRequest, f: FormData) => Promise<Response>> = {
   "/admin/tab/settings": postSettings,
+  "/admin/tab/chains": postChains,
   "/admin/tab/verdict": postVerdict,
   "/admin/tab/topic": postTopic,
   "/admin/tab/correction": postCorrection,

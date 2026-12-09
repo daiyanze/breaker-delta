@@ -58,3 +58,43 @@ values. **Edges.** The whole flow, a run included, is driven by the
 acceptance checks in `acceptance/m4-02-settings/`; the routes by
 `apps/web/test/desk-settings.test.ts` and the pipeline side by
 `apps/pipeline/test/desk-settings.test.ts`.
+
+## The model chains (#451)
+
+**What it is.** The Settings tab's "Who writes the summaries" says when the
+assign (grouping) or summarize chain calls no model: empty, or no provider
+in it has its key (Workers AI counts only where the adapter has its
+binding; the job queue counts first in summarize). "Use the default model
+chains" posts to `/admin/tab/chains` with the tab's `version` and sets both
+chains to the defaults of the version running, keeping a leading job queue;
+the review chain is left alone and no key is tested. The one-provider form
+below it is headed "Use one provider for every task", not setup's step
+title. First-run setup shows the same warnings on its second step.
+
+**Correct looks like:**
+
+- On chains stored as `[]` (an instance seeded at M0), the tab says both
+  chains are empty; after the action both hold the defaults (`workers-ai`
+  first in assign, `gemini` first in summarize), `settings_history` has one
+  more row and `desk_audit` a `settings_changed` row naming the two keys.
+- The answer is 303 to `/admin?tab=settings&done=chains`, whose notice is
+  "The default model chains are set."; from an older `version`, 409 and
+  nothing stored.
+
+**Check it** (counts and names only):
+
+```sh
+bun scripts/verify-local.ts up
+bun scripts/verify-local.ts get "/admin?tab=settings"
+SITE=http://127.0.0.1:<site port>
+VERSION=<the page's name="version" value>
+curl -si -X POST "$SITE/admin/tab/chains" -H "Origin: $SITE" --data "version=$VERSION"
+bun scripts/verify-local.ts sql "SELECT json_extract(json,'$.assignProviders[0].name') AS a, json_extract(json,'$.summarizeProviders[0].name') AS s FROM settings"
+bun scripts/verify-local.ts sql "SELECT action, json_extract(detail,'$.keys') FROM desk_audit ORDER BY id DESC LIMIT 1"
+bun scripts/verify-local.ts down
+```
+
+To see the empty-chain warning, store `[]` in both keys of the `settings`
+row of the run folder's `data/content.db` first (the harness's `sql` is
+read-only). **Edges** are in `apps/pipeline/test/setup.test.ts` ("the
+default model chains from the desk") and `apps/web/test/desk-tabs.test.ts`.

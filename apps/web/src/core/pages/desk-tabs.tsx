@@ -48,6 +48,7 @@ import {
   DeskPreview,
   DeskRow,
   type DeskRowControl,
+  DeskSetupStatus,
   TicketStub,
   type TicketStubProps,
   WhatHappened,
@@ -55,7 +56,7 @@ import {
 import { Button, Notice } from "@bd/ui/primitives";
 import type { VNode } from "preact";
 import { LANGUAGE_NAMES, type StringKey, type Translate } from "../strings/index.ts";
-import { type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
+import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
 
 /** Where each tab's forms post. */
 export const TAB_PATHS = {
@@ -64,6 +65,7 @@ export const TAB_PATHS = {
   topic: "/admin/tab/topic",
   correction: "/admin/tab/correction",
   delete: "/admin/tab/delete",
+  chains: "/admin/tab/chains",
   retry: "/admin/tab/retry",
 } as const;
 
@@ -416,6 +418,14 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
         <h2>{t("desk.mqT")}</h2>
         {MAIL_ROWS.map((row) => numberRow(row))}
         <h2>{t("desk.pvT")}</h2>
+        {/* A chain that calls no model is said here, not left silent (issue 451). */}
+        {data.setup === undefined
+          ? null
+          : chainWarnings(t, data.setup).map((w) => (
+              <DeskSetupStatus key={w} ok={false}>
+                {w}
+              </DeskSetupStatus>
+            ))}
         <p>{providers.length === 0 ? t("desktab.noProviders") : t("desk.pvN")}</p>
         {providers.length === 0 ? null : (
           <DeskList
@@ -487,8 +497,18 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
         </p>
       </form>
       {data.setup === undefined ? null : (
+        <section aria-labelledby="set-chains">
+          <h2 id="set-chains">{t("desktab.useDefaults")}</h2>
+          <p>{t("desktab.useDefaultsN")}</p>
+          <form method="post" action={TAB_PATHS.chains}>
+            {hidden({ version })}
+            <Button type="submit">{t("desktab.useDefaults")}</Button>
+          </form>
+        </section>
+      )}
+      {data.setup === undefined ? null : (
         <section aria-labelledby="set-summaries">
-          <h2 id="set-summaries">{t("setup.s2")}</h2>
+          <h2 id="set-summaries">{t("setup.oneT")}</h2>
           {summariesForm(t, data.setup, state.summaries, "settings")}
         </section>
       )}

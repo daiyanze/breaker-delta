@@ -23,3 +23,6 @@ apps/web/public/client/
 .env
 .env.*
 !.env.example
+
+# The landing page's assets its build command writes (ADR 0026)
+apps/landing/public/

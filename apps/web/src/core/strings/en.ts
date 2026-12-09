@@ -1238,6 +1238,24 @@ export const en = {
   "setup.skip": "Skip summaries",
   "setup.catLabel": "Delta the cat, walking with its tail straight up",
   "setup.change": "Change in Settings",
+  "setup.rec": "Recommended: the default model chains",
+  "setup.recKeys":
+    "The default chains read their keys from these names, as secrets or environment variables, never typed here. A provider whose key is not set is skipped:",
+  "setup.inSettings": "Set in Settings: the summary chain can call a model.",
+  "setup.skipNote":
+    "Skip summaries empties all three chains, for grouping, summaries and reviews: no model is called until a chain is set in Settings.",
+  "setup.oneT": "Use one provider for every task",
+  "desktab.emptyAssign":
+    "The grouping chain is empty: no model groups echoes into topics, so no wave can form.",
+  "desktab.keylessAssign":
+    "No provider in the grouping chain has its key set: no model groups echoes into topics, so no wave can form.",
+  "desktab.emptySummarize": "The summary chain is empty: no summary is written.",
+  "desktab.keylessSummarize":
+    "No provider in the summary chain has its key set: no summary is written.",
+  "desktab.useDefaults": "Use the default model chains",
+  "desktab.useDefaultsN":
+    "Sets the grouping and summary chains to the ones this version ships. The review chain is left as it is, and no key is tested.",
+  "desk.settings.chains": "The default model chains are set. The next run uses them.",
   // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "The next edition",
   "mail.nxd":
