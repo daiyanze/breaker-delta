@@ -25,6 +25,17 @@ describe("the beat list (ADR 0026 section 3, issue 480)", () => {
     ]);
   });
 
+  test("the official beats are on https, at the subdomain their slug names", () => {
+    for (const b of BEATS) {
+      const url = new URL(b.origin);
+      expect({ slug: b.slug, protocol: url.protocol, label: url.hostname.split(".")[0] }).toEqual({
+        slug: b.slug,
+        protocol: "https:",
+        label: b.slug,
+      });
+    }
+  });
+
   test("only live beats are shown, in the list's order; no placeholder for one that is not live", () => {
     const list = parseBeats([beat(), other({ live: false })]);
     expect(liveBeats(list).map((b) => b.slug)).toEqual(["ai-tech"]);
@@ -32,6 +43,7 @@ describe("the beat list (ADR 0026 section 3, issue 480)", () => {
 
   test("an invalid list fails loudly, naming the problem", () => {
     expect(() => parseBeats([])).toThrow("invalid beat list");
+    expect(() => parseBeats([beat({ live: false })])).toThrow("no live beat");
     expect(() => parseBeats([beat({ name: { en: "A", zh: "", ja: "エー" } })])).toThrow("name.zh");
     expect(() => parseBeats([beat({ origin: "https://a.example.org/path" })])).toThrow("origin");
     expect(() => parseBeats([beat({ origin: "ftp://a.example.org" })])).toThrow("origin");

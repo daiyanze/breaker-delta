@@ -19,8 +19,9 @@ const landing = startLanding({
 console.log(`[landing] ${landing.url}`);
 
 function localBeats() {
-  const first = liveBeats(BEATS)[0];
-  if (first === undefined) return BEATS;
+  // `parseBeats` refuses a list with no live beat, so there is a first.
+  const [first] = liveBeats(BEATS);
+  if (first === undefined) throw new Error("no live beat");
   const origin = env.BD_BEAT_ORIGIN ?? `http://localhost:${Number(env.BD_WEB_PORT ?? 8788)}`;
   return withOrigins(BEATS, { [first.slug]: origin });
 }

@@ -22,7 +22,7 @@ const LocalizedSchema = z.object(
 const BindingSchema = z.string().regex(/^[A-Z][A-Z0-9_]*$/);
 
 export const BeatSchema = z.object({
-  /** Stable id, also the subdomain's first label (`ai-tech`). */
+  /** Stable id; on the official instance also the subdomain's first label (`ai-tech`, tested). */
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
   name: LocalizedSchema,
   /** One line under the name. */
@@ -37,7 +37,8 @@ export const BeatSchema = z.object({
   /**
    * The Cloudflare service bindings that reach it: its site (`bd-web`, for
    * the read API, #481) and its pipeline's subscriptions (#487). Locally the
-   * site is reached at its origin and the pipeline is not reached.
+   * site is reached at its origin (`withOrigins`); how the local pipeline's
+   * subscriptions are reached is #487's to add (ADR 0026, section 5).
    */
   bindings: z.object({ site: BindingSchema, subscriptions: BindingSchema }),
   live: z.boolean(),
@@ -48,6 +49,9 @@ export const BeatListSchema = z
   .array(BeatSchema)
   .min(1)
   .superRefine((beats, ctx) => {
+    // #481, #487 and #490 each need a live beat: one to read, to subscribe
+    // to and to redirect to.
+    if (!beats.some((b) => b.live)) ctx.addIssue({ code: "custom", message: "no live beat" });
     for (const key of ["slug", "origin"] as const) {
       const seen = new Set<string>();
       for (const beat of beats) {
