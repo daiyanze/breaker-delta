@@ -30,6 +30,7 @@ import {
   type SecretReader,
 } from "./model.ts";
 import { runReport } from "./report.ts";
+import { pendingRetry, runRetry } from "./retry.ts";
 import { runSlot, type Step } from "./runner.ts";
 import { lastRun } from "./runs.ts";
 import { peekSettings, readSettings } from "./settings.ts";
@@ -154,6 +155,8 @@ export interface TickResult {
   /** The run ended in `done` or `failed`; absent when nothing ran. */
   status?: "done" | "failed";
   resumed?: boolean;
+  /** True when this tick ran the desk's pending retry of the slot (#453), not the slot itself. */
+  retried?: boolean;
   reason?: string;
 }
 
@@ -227,17 +230,44 @@ export function createPipeline(
     if (config.awaitSetup === true && setup.hold) {
       return { slot, started: false, reason: "waiting for first-run setup" };
     }
+    const options = {
+      maxAttempts: settings.stepMaxAttempts,
+      leaseMs: settings.runLeaseMinutes * 60_000,
+      ...(ports.db.rowsWritten ? { rowsWritten: () => ports.db.rowsWritten?.() ?? 0 } : {}),
+    };
+    // A retry the desk asked for (#453, `retry.ts`) runs first, and the next
+    // slot waits while it runs: it repairs the latest slot, so it must end
+    // before a later slot moves the board on.
+    const retrying = await pendingRetry(db);
+    if (retrying !== null) {
+      const scan = {
+        blobs: ports.blobs,
+        fetch: ports.fetch ?? fetch,
+        groups: LAUNCH_GROUPS,
+        adapters: ADAPTERS,
+      };
+      const steps = stepsFor(settings, setup.titlesOnly);
+      const retry = await runRetry(db, now, retrying, scan, steps, options);
+      if (retry.status === "refused") {
+        return { slot: retrying, started: false, reason: "a retry of this slot is running" };
+      }
+      return {
+        slot: retrying,
+        started: true,
+        retried: true,
+        status: retry.status,
+        ...(retry.status === "failed"
+          ? { reason: `step ${retry.step} failed: ${retry.error}` }
+          : {}),
+      };
+    }
     // A gap with no run shows only before the run that ends it (#84).
     const queueAlerts = {
       blobs: ports.blobs,
       promptVersion: config.prompts?.versions?.summarize ?? null,
     };
     const before = await alerts(db, now(), settings, queueAlerts);
-    const outcome = await runSlot(db, now, slot, stepsFor(settings, setup.titlesOnly), {
-      maxAttempts: settings.stepMaxAttempts,
-      leaseMs: settings.runLeaseMinutes * 60_000,
-      ...(ports.db.rowsWritten ? { rowsWritten: () => ports.db.rowsWritten?.() ?? 0 } : {}),
-    });
+    const outcome = await runSlot(db, now, slot, stepsFor(settings, setup.titlesOnly), options);
     await mailOwner([...before, ...(await alerts(db, now(), settings, queueAlerts))]);
     switch (outcome.status) {
       case "finished":

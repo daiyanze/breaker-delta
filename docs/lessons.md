@@ -4,6 +4,27 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L43 A migration a preview applied keeps its name, even before develop has it
+
+- **Date:** 2026-12-09. **Status:** active.
+- **What happened:** #502 (issue #453) pushed `0014_run_retries.sql`, and
+  its preview applied it to the shared preview database. `develop` then
+  merged `0014_without_rowid.sql` (#499), so merging `develop` into the
+  branch renumbered the retry migration to `0015_run_retries.sql`. The next
+  preview tried to apply 0015 and failed with "duplicate column name:
+  retries": wrangler skips a migration by name, and the columns were
+  already there under the old name. Every later PR's preview would fail the
+  same way once it merged.
+- **Rule:** A migration name a preview has applied is fixed. When `develop`
+  takes its number, the renumbering PR also gets the preview database's
+  `d1_migrations` row renamed to the new name, by the owner (the agent has
+  no preview token), before it merges. L36 already says a migration on
+  `develop` is never edited; this covers the same mistake one step earlier.
+- **Scope:** `packages/db/migrations` in a PR whose preview has run.
+- **Check:** none. The `preview` job fails on the PR that renumbers, which
+  is how it was caught.
+- **Evidence:** the `preview` job on 2a7094c (#502).
+
 ## L42 A changed default does not reach a stored settings key
 
 - **Date:** 2026-12-09. **Status:** active.

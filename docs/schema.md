@@ -33,6 +33,16 @@ group was the topic's first), and a clipping's "merged from" (the
 `settings`, `settings_history`, `source_groups`, `runs`, `run_steps`,
 `scan_results`: see the comments in `schema.ts`.
 
+A slot runs once: a tick never starts a done or failed run again. The
+desk's "Retry this slot" (#453, ADR 0018 amendment) is the one exception:
+the desk sets `runs.retried_at` on the latest run, and the next tick runs
+the retry (`continueRetry`) without changing the run's status. A retry is
+pending while `retried_at` is later than `finished_at`; a step counts as done
+in it when its `run_steps` row finished at or after `retried_at` (or it is
+`sources`). `runs.retries` counts the retries, and `retried_at` and
+`retried_by` (an editor id, blanked in the public export) are the latest
+one's; `desk_audit` (`retry_slot`) keeps every one.
+
 The select step (#33) reads the `waiting` list from the latest earlier
 slot whose `select` row in `run_steps` finished; a failed row is skipped.
 Those waves go first in its order.

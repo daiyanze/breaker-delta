@@ -35,6 +35,7 @@ import {
   topicChange,
   topicHref,
   type VerdictForm,
+  when,
 } from "../pages/desk-tabs.tsx";
 import { type StringKey, translator } from "../strings/index.ts";
 import { MAIL_DONE } from "./mail.ts";
@@ -112,6 +113,16 @@ export async function showDesk(request: TabRequest, url: URL): Promise<Response>
       text: cache ? `${said} ${t("desktab.dlNotPurged")}` : said,
       alert: cache,
     };
+  }
+  if (tab === "scans" && url.searchParams.get("done") === "retry") {
+    const groups = Number(url.searchParams.get("g") ?? 0) || 0;
+    state.notice = {
+      text: groups === 0 ? t("desktab.rtStartedNone") : t("desktab.rtStarted", { groups }),
+      alert: false,
+    };
+  }
+  if (tab === "scans" && url.searchParams.get("done") === "retry-nothing") {
+    state.notice = { text: t("desktab.rtNothing"), alert: false };
   }
   const failed = url.searchParams.get("failed");
   if ((tab ?? "settings") === "settings" && isFailure(failed)) {
@@ -553,6 +564,39 @@ export async function postDelete(request: TabRequest, form: FormData): Promise<R
   return request.seeOther(`/admin?${done.toString()}`);
 }
 
+// ---------------------------------------------------------------- Retry
+
+/**
+ * "Retry this slot" on the Scans tab (#453). One post, no preview: it
+ * changes no public text by itself, and the pipeline guards it (the latest
+ * slot only, not while it runs, an hourly limit) and audits it. Started or
+ * nothing to do goes back to the tab (303) with a notice; a refusal draws
+ * the tab again with why (404, 409 or 429).
+ */
+export async function postRetry(request: TabRequest, form: FormData): Promise<Response> {
+  const { actions, editor } = request;
+  const t = translator(request.lang);
+  const result = await actions.retrySlot(editor, text(form, "slot"));
+  if (result.kind === "started") {
+    return request.seeOther(`/admin?tab=scans&done=retry&g=${result.groups}`);
+  }
+  if (result.kind === "nothing") return request.seeOther("/admin?tab=scans&done=retry-nothing");
+  const [said, status] =
+    result.kind === "limited"
+      ? [t("desktab.rtLimited", { at: when(result.until) }), 429]
+      : result.kind === "running"
+        ? [t("desktab.rtRunning"), 409]
+        : [t("desktab.rtUnknown"), 404];
+  return request.draw(
+    {
+      tab: "scans",
+      data: await readDesk(actions, ""),
+      state: { notice: { text: said, alert: true } },
+    },
+    status,
+  );
+}
+
 /** The tab paths' handlers, by path. */
 export const TAB_HANDLERS: Record<string, (r: TabRequest, f: FormData) => Promise<Response>> = {
   "/admin/tab/settings": postSettings,
@@ -561,4 +605,5 @@ export const TAB_HANDLERS: Record<string, (r: TabRequest, f: FormData) => Promis
   "/admin/tab/topic": postTopic,
   "/admin/tab/correction": postCorrection,
   "/admin/tab/delete": postDelete,
+  "/admin/tab/retry": postRetry,
 };

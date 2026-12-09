@@ -103,3 +103,36 @@ Not yet proven:
   looks there.
 - Windows `spike-local` still has the runner's Node. Its code path is the
   same one Linux and macOS prove without Node.
+
+## Amendment (2026-12-09, #453)
+
+A slot runs once, with one exception: an editor's explicit "Retry this
+slot" on the desk. On 2026-12-08 four hourly runs in a row lost 11 of 17
+fetch groups (#452), and each fix could only be checked by the next tick,
+because the runner never starts a done or failed slot again and `scan` is
+recorded done even when groups failed.
+
+- The desk only marks the latest run (`runs.retried_at`, one conditional
+  statement with its `desk_audit` row), through the pipeline over the `DESK`
+  binding (ADR 0010) or in process locally; the site stays read-only. It is
+  refused while a runner holds the run's lease or a retry of it is pending,
+  and at most `deskSlotRetriesPerHour` are marked in any hour.
+- The step runner runs it: `tick` runs a pending retry of the latest run
+  before anything else, and starts no later slot while one holds the lease.
+  Locally the desk starts a tick at once; on Cloudflare the next cron tick
+  runs it, within the scheduled handler's limits, never in a request's
+  `waitUntil` (it ends 30 seconds after the answer).
+- The run's status does not change while it runs, so a done slot stays on
+  the site. It keeps the `sources` step, fetches again only the groups the
+  slot missed (`scan_results.ok = 0`) and adds what they return to the
+  slot's raw responses, then runs every step after scan again. Each step
+  already writes the same rows when run again for its slot; content stays
+  append-only (invariant 4). A retry cut off midway resumes at a later tick
+  from the step it stopped at, once its lease (`runLeaseMinutes`) lapses;
+  until then no later slot starts. One that fails leaves a done run done,
+  with the failed step recorded.
+- `runs` counts the retries and keeps the latest one's time and editor
+  (migration 0015); `desk_audit` keeps every one.
+
+A tick still never starts a finished slot of its own accord. "Run now" and a
+check-only scan, which #453 also suggested, are not built.

@@ -3,7 +3,12 @@
  * order for one slot. The same code runs locally and on Cloudflare; there is
  * no Workflows engine underneath.
  *
- * - A slot runs once. A run that is done or failed is never started again.
+ * - A slot runs once. A run that is done or failed is never started again
+ *   by a tick. The one exception is an editor's explicit retry from the desk
+ *   (#453, `retry.ts`): the desk marks the run (`runs.retried_at`), and
+ *   `continueRetry` runs its later steps again under the same lease, without
+ *   changing the run's status while it does, so readers that take done runs
+ *   keep the slot. A retry cut off midway resumes the same way.
  * - A run holds a lease (`runs.lease_until`) while it executes and renews it
  *   after each step, so a second tick cannot run the same slot meanwhile.
  * - Each step's result is written to `run_steps`. A run that stopped halfway
@@ -24,7 +29,7 @@
  * fetched text into the errors it throws.
  */
 import { type Db, runSteps, runs } from "@bd/db";
-import { and, eq, isNull, lt, or } from "drizzle-orm";
+import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 
 export interface StepContext {
   slot: string;
@@ -103,11 +108,7 @@ export async function runSlot(
   steps: readonly Step[],
   options: RunnerOptions,
 ): Promise<RunOutcome> {
-  const runBefore = options.rowsWritten?.();
-  const runWritten = () => {
-    const after = options.rowsWritten?.();
-    return runBefore === undefined || after === undefined ? null : after - runBefore;
-  };
+  const written = counter(options);
   const started = now();
   const opened = await db
     .insert(runs)
@@ -134,6 +135,37 @@ export async function runSlot(
     done.map((d) => [d.step, d.output === null ? null : JSON.parse(d.output)]),
   );
 
+  const failed = await execute(db, now, slot, steps, options, outputs);
+  if (failed) {
+    await finish(db, slot, "failed", now(), written());
+    return { status: "failed", resumed, ...failed };
+  }
+  await finish(db, slot, "done", now(), written());
+  return { status: "done", resumed };
+}
+
+/** Rows written since this was called, or null when the database cannot tell. */
+function counter(options: RunnerOptions): () => number | null {
+  const before = options.rowsWritten?.();
+  return () => {
+    const after = options.rowsWritten?.();
+    return before === undefined || after === undefined ? null : after - before;
+  };
+}
+
+/**
+ * Runs each step that has no entry in `outputs`, in order, recording each in
+ * `run_steps` and renewing the lease after it. Stops at the first step that
+ * fails all its attempts and returns it; null when every step finished.
+ */
+async function execute(
+  db: Db,
+  now: () => number,
+  slot: string,
+  steps: readonly Step[],
+  options: RunnerOptions,
+  outputs: Map<string, unknown>,
+): Promise<{ step: string; error: string } | null> {
   for (const step of steps) {
     if (outputs.has(step.name)) continue;
     let lastError = "";
@@ -170,10 +202,7 @@ export async function runSlot(
       .insert(runSteps)
       .values(record)
       .onConflictDoUpdate({ target: [runSteps.slot, runSteps.step], set: record });
-    if (!ok) {
-      await finish(db, slot, "failed", now(), runWritten());
-      return { status: "failed", resumed, step: step.name, error: lastError };
-    }
+    if (!ok) return { step: step.name, error: lastError };
     outputs.set(step.name, output);
     // Renew the lease so a long run is not taken over between steps.
     await db
@@ -181,7 +210,73 @@ export async function runSlot(
       .set({ leaseUntil: now() + options.leaseMs })
       .where(eq(runs.slot, slot));
   }
+  return null;
+}
 
-  await finish(db, slot, "done", now(), runWritten());
-  return { status: "done", resumed };
+/**
+ * A retry the desk asked for (#453) and that has not finished: `retried_at`
+ * is set and later than `finished_at` (or the run never finished). In SQL,
+ * over `runs`.
+ */
+export const RETRY_PENDING = sql`(${runs.retriedAt} IS NOT NULL AND (${runs.finishedAt} IS NULL OR ${runs.finishedAt} < ${runs.retriedAt}))`;
+
+/** Steps a retry keeps from the slot's first attempt: what runs before scan. */
+export const RETRY_KEEPS: readonly string[] = ["sources"];
+
+export type RetryOutcome =
+  | { status: "done"; since: number }
+  | { status: "failed"; since: number; step: string; error: string }
+  /** No pending retry on the slot, or a runner holds its lease. Nothing ran. */
+  | { status: "refused" };
+
+/**
+ * Runs `slot`'s pending retry (#453) to its end, from where it stopped: it
+ * takes the lease, then counts as done in this retry only the done rows of
+ * `RETRY_KEEPS` and the rows finished since the retry was asked for
+ * (`retried_at`); every other step runs again. `prepare` runs first, under
+ * the lease, with those outputs (`retry.ts` completes the scan there).
+ *
+ * The run's status does not change while it runs, so a done slot stays on
+ * the site. At the end `finished_at` is set, which ends the retry: done when
+ * every step finished; when one failed, the run keeps a done status it had
+ * (its first attempt's content stays published) and the failed step's row
+ * says why; a run that was not done becomes failed.
+ */
+export async function continueRetry(
+  db: Db,
+  now: () => number,
+  slot: string,
+  steps: readonly Step[],
+  options: RunnerOptions,
+  prepare: (since: number, outputs: Map<string, unknown>) => Promise<void> = async () => {},
+): Promise<RetryOutcome> {
+  const written = counter(options);
+  const t = now();
+  const claimed = await db
+    .update(runs)
+    .set({ leaseUntil: t + options.leaseMs })
+    .where(
+      and(eq(runs.slot, slot), RETRY_PENDING, or(isNull(runs.leaseUntil), lt(runs.leaseUntil, t))),
+    )
+    .returning({ status: runs.status, since: runs.retriedAt });
+  const run = claimed[0];
+  if (!run || run.since === null) return { status: "refused" };
+  const since = run.since;
+
+  const done = await db
+    .select({ step: runSteps.step, output: runSteps.output, finishedAt: runSteps.finishedAt })
+    .from(runSteps)
+    .where(and(eq(runSteps.slot, slot), eq(runSteps.status, "done")));
+  const outputs = new Map<string, unknown>(
+    done
+      .filter((d) => RETRY_KEEPS.includes(d.step) || d.finishedAt >= since)
+      .map((d) => [d.step, d.output === null ? null : JSON.parse(d.output)]),
+  );
+  // A throw here (the database, not a step) leaves the lease to lapse; a
+  // later tick resumes the retry.
+  await prepare(since, outputs);
+  const failed = await execute(db, now, slot, steps, options, outputs);
+  const status = failed && run.status !== "done" ? "failed" : "done";
+  await finish(db, slot, status, now(), written());
+  return failed ? { status: "failed", since, ...failed } : { status: "done", since };
 }

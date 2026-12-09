@@ -298,6 +298,14 @@ export interface DeskActions {
   summaries(): Promise<DeskSummary[]>;
   /** The latest runs, newest first, up to the pipeline's limit. */
   scans(): Promise<DeskScan[]>;
+  /**
+   * Retry a slot (#453): fetch again the groups it missed, then run its
+   * steps after scan again, without waiting for the next tick. Only the
+   * latest run, and not while a runner holds it or a retry of it is
+   * pending. Audited; at most `deskSlotRetriesPerHour` in any hour. The
+   * pipeline runs it at its next tick, after the answer.
+   */
+  retrySlot(editor: DeskEditor, slot: string): Promise<DeskRetryResult>;
   /** First-run setup (#153): where each step stands. A read. */
   setup(): Promise<DeskSetup>;
   /**
@@ -691,6 +699,16 @@ export interface DeskScan {
   status: "running" | "done" | "failed";
   startedAt: number;
   finishedAt: number | null;
+  /** Times the desk retried it (#453), and the latest retry's time and editor. */
+  retries: number;
+  retriedAt: number | null;
+  retriedBy: string | null;
+  /** True for the latest run while no runner holds it and no retry of it is pending: the desk may retry it. */
+  retryable: boolean;
+  /** A retry was asked for and has not finished: it runs at the pipeline's next tick. */
+  retrying: boolean;
+  /** The step the latest finished retry failed at, or null. The run keeps its first attempt's content. */
+  retryFailed: string | null;
   /** Groups scanned, and those that failed, by name. */
   groups: number;
   failed: string[];
@@ -699,6 +717,27 @@ export interface DeskScan {
   /** Summary versions published in this run. */
   summaries: number;
 }
+
+/**
+ * What a slot retry did (#453):
+ * - started: the retry is marked; the pipeline runs it at its next tick
+ *   (at once locally, at the next cron tick on Cloudflare). `groups` is how
+ *   many groups it fetches again, those that did not answer (0 when only
+ *   later steps failed).
+ * - nothing: the run is done and every group answered, so nothing was
+ *   fetched or run.
+ * - running: a runner holds the slot; nothing was started.
+ * - limited: `deskSlotRetriesPerHour` retries were started in the last hour;
+ *   the next can start at `until` (epoch ms).
+ * - unknown: no run with that slot, or not the latest run.
+ * Only `started` writes (the audit row; the run then counts the retry).
+ */
+export type DeskRetryResult =
+  | { kind: "started"; groups: number }
+  | { kind: "nothing" }
+  | { kind: "running" }
+  | { kind: "limited"; until: number }
+  | { kind: "unknown" };
 
 /**
  * A withdrawal or correction of summary version `summaryId` (#78).

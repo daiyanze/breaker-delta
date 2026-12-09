@@ -29,6 +29,9 @@
  * The tabs' reads (#140: source groups, topics, summaries, runs) are
  * `desk-reads.ts`; they write nothing.
  *
+ * Retrying the latest slot (#453) is `desk-retry.ts`; `retry` gives it a
+ * way to start the run.
+ *
  * Deleting topics that were never summarized (#460) is `desk-delete.ts`;
  * a topic found by `findTopics` says whether it may be deleted.
  *
@@ -60,6 +63,7 @@ import {
   readDeskSummaries,
   readSourceGroups,
 } from "./desk-reads.ts";
+import { NO_RETRY, type RetryPorts, retryDeskSlot } from "./desk-retry.ts";
 import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
 import { readDeskVerdicts, ruleDeskVerdict } from "./desk-verdicts.ts";
 import { peekSettings } from "./settings.ts";
@@ -134,6 +138,7 @@ export function createDeskActions(
   clock: Clock,
   site: SiteCache = NO_SITE,
   setup: SetupPorts = NO_SETUP,
+  retry: RetryPorts = NO_RETRY,
 ): DeskActions {
   const db = drizzleOver(database);
   return {
@@ -233,7 +238,8 @@ export function createDeskActions(
       return found.map((t) => ({ ...t, deletable: ok.has(t.id) }));
     },
     summaries: () => readDeskSummaries(database),
-    scans: () => readDeskScans(database),
+    scans: () => readDeskScans(database, clock.now()),
+    retrySlot: (editor, slot) => retryDeskSlot(database, db, clock.now(), editor, slot, retry),
     ...createSetup(database, db, clock, setup),
     ...createDeskDelete(db, clock, site),
   };

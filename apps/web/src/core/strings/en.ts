@@ -1175,6 +1175,24 @@ export const en = {
   "desktab.rnMissed": "Did not answer: {groups}.",
   "desktab.rnNone": "No scan yet.",
   "desktab.rnN": "Times are UTC. The newest scan is first.",
+  "desktab.rtN":
+    "Latest scan: {slot}. A retry fetches again only the groups it missed, then runs its later steps again, without waiting for the next run.",
+  "desktab.rtB": "Retry this slot",
+  "desktab.rtLine": "Retries: {count}. Last by {editor}, {at}.",
+  "desktab.rtStarted":
+    "Retry asked for: {groups} groups to fetch again. The pipeline runs it at its next check; reload this tab to see it finish.",
+  "desktab.rtStartedNone":
+    "Retry asked for: no group failed, so nothing is fetched; the later steps run again at the pipeline's next check. Reload this tab to see it finish.",
+  "desktab.rtNothing":
+    "Every group answered and the run finished: nothing to retry. Nothing was fetched.",
+  "desktab.rtRunning":
+    "This slot is running, or a retry of it is waiting to run. Nothing was started; try again when it finishes.",
+  "desktab.rtLimited":
+    "The hourly limit of retries is reached. Nothing was started; the next can start at {at}.",
+  "desktab.rtWaiting": "A retry is waiting for the pipeline's next check, or running.",
+  "desktab.rtFailed":
+    "The last retry failed at step {step}. What this scan published stays as it was.",
+  "desktab.rtUnknown": "Only the latest scan can be retried. Nothing was started.",
   "setup.bar": "Breaker Delta, the desk",
   "setup.lang": "Language",
   "setup.title": "Set up your own Breaker Delta",
