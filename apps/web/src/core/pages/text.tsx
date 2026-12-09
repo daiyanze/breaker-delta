@@ -78,12 +78,12 @@ function section(id: string, heading: string, body: readonly TextBlock[]): TextS
  */
 export function privacySections(
   t: Translate,
+  host: string,
   analytics: SiteMeta["analytics"] = { googleAnalytics: null, umami: null, plausible: null },
   keep: Pick<
     SiteMeta,
     "unsubscribedDeleteDays" | "pendingDeleteHours" | "mailBouncesToStop"
   > = KEEP_DEFAULTS,
-  host = "example.com",
 ): TextSection[] {
   const ga = analytics.googleAnalytics !== null;
   const counters = ga || analytics.umami !== null || analytics.plausible !== null;
@@ -215,7 +215,7 @@ export async function privacyPage(ctx: RouteContext): Promise<{ document: VNode 
       name: t("privacy.name"),
       title: t("privacy.title"),
       summary: t(meta.analytics.googleAnalytics === null ? "privacy.summary" : "privacy.summaryGa"),
-      sections: privacySections(t, meta.analytics, meta, ctx.url.host),
+      sections: privacySections(t, ctx.url.host, meta.analytics, meta),
       updated: updatedDay(meta.privacyChangedAt),
     },
     meta,

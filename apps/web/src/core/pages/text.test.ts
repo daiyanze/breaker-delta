@@ -10,6 +10,8 @@ import {
   updatedDay,
 } from "./text.tsx";
 
+const HOST = "site.example.org";
+
 describe("the text pages (issue 150)", () => {
   test("the date updated is written in full in each language", () => {
     expect(UPDATED).toBe("2026-12-06");
@@ -28,7 +30,7 @@ describe("the text pages (issue 150)", () => {
     for (const lang of ["en", "zh", "ja"] as const) {
       const t = translator(lang);
       for (const [sections, email] of [
-        [privacySections(t), PRIVACY_EMAIL],
+        [privacySections(t, HOST), PRIVACY_EMAIL],
         [termsSections(t), CORRECTIONS_EMAIL],
       ] as const) {
         const links = sections
@@ -44,7 +46,7 @@ describe("the text pages (issue 150)", () => {
   });
 
   test("the privacy page states the real retention periods", () => {
-    const text = JSON.stringify(privacySections(translator("en")));
+    const text = JSON.stringify(privacySections(translator("en"), HOST));
     for (const period of ["within 30 days", "after 48 hours", "after 14 days"]) {
       expect(text).toContain(period);
     }
@@ -57,7 +59,7 @@ describe("the text pages (issue 150)", () => {
       ["zh", ["退订后 7 天内删除", "在 24 小时后删除", "连续退回 5 次后"]],
       ["ja", ["やめてから 7 日以内", "24 時間後に削除", "5 回続いたら"]],
     ] as const) {
-      const text = JSON.stringify(privacySections(translator(lang), undefined, keep));
+      const text = JSON.stringify(privacySections(translator(lang), HOST, undefined, keep));
       for (const part of expected)
         expect({ lang, has: text.includes(part) }).toEqual({ lang, has: true });
       expect(text).not.toMatch(/\{(days|hours|bounces)\}/);
@@ -67,26 +69,30 @@ describe("the text pages (issue 150)", () => {
   test("What we keep names the delivery record and the bounce count, in every language", () => {
     for (const lang of ["en", "zh", "ja"] as const) {
       const t = translator(lang);
-      const keep = JSON.stringify(privacySections(t).find((s) => s.id === "keep"));
+      const keep = JSON.stringify(privacySections(t, HOST).find((s) => s.id === "keep"));
       expect(keep).toContain(t("privacy.keep.mail.lead"));
       expect(keep).toContain(t("privacy.keep.mail", { bounces: "3" }));
     }
-    const en = JSON.stringify(privacySections(translator("en")));
+    const en = JSON.stringify(privacySections(translator("en"), HOST));
     expect(en).toContain("delivered or bounced");
     expect(en).toContain("after 3 in a row");
   });
 
   test("the privacy page says which visit counters run, and that only Google Analytics asks (issue 155)", () => {
-    const off = JSON.stringify(privacySections(translator("en")));
+    const off = JSON.stringify(privacySections(translator("en"), HOST));
     expect(off).toContain("loads no visitor statistics");
     expect(off).not.toContain("Umami");
     const counters = JSON.stringify(
-      privacySections(translator("en"), { googleAnalytics: null, umami: "u", plausible: null }),
+      privacySections(translator("en"), HOST, {
+        googleAnalytics: null,
+        umami: "u",
+        plausible: null,
+      }),
     );
     expect(counters).toContain("Umami and Plausible");
     expect(counters).toContain("The visit counters it uses set none either.");
     const ga = JSON.stringify(
-      privacySections(translator("en"), {
+      privacySections(translator("en"), HOST, {
         googleAnalytics: "G-X1234",
         umami: null,
         plausible: null,
@@ -99,12 +105,7 @@ describe("the text pages (issue 150)", () => {
 
   test("the copies section names the address the page is served from, in every language (issue 478)", () => {
     for (const lang of ["en", "zh", "ja"] as const) {
-      const sections = privacySections(
-        translator(lang),
-        undefined,
-        undefined,
-        "ai-tech.example.org",
-      );
+      const sections = privacySections(translator(lang), "ai-tech.example.org");
       const copies = JSON.stringify(sections.find((s) => s.id === "copies"));
       expect(copies).toContain("ai-tech.example.org");
       expect(copies).not.toContain("breakerdelta.com");
