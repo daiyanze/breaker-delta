@@ -17,8 +17,10 @@
   "build": {
     "command": "bun scripts/write-assets.ts public",
     "watch_dir": "../../packages/ui/src"
-  }
-  // The beats are listed in src/core/beats.ts (ADR 0026, section 3). Their
-  // live figures (#481) and the subscribe form (#487) will reach them over
-  // the service bindings each entry names, added with those issues.
+  },
+  // The beats are listed in src/core/beats.ts (ADR 0026, section 3). Each
+  // live beat's site is reached over the service binding its entry names,
+  // for its live figures (#481); its subscriptions binding comes with #487.
+  // A preview binds the production site too: it only reads its public API.
+  "services": [{ "binding": "AI_TECH_SITE", "service": "bd-web" }]
 }

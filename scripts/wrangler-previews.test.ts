@@ -36,6 +36,22 @@ describe("the landing Worker binds no database, bucket or route (ADR 0026, secti
   });
 });
 
+describe("every live beat's site is bound in the landing Worker (ADR 0026 section 4, #481)", () => {
+  test("each live beat's bindings.site is a service binding to bd-web", async () => {
+    const { BEATS, liveBeats } = await import("../apps/landing/src/core/beats.ts");
+    const landing = Bun.JSONC.parse(
+      await Bun.file(join(root, "apps/landing/wrangler.jsonc")).text(),
+    ) as { services?: { binding: string; service: string }[] };
+    const bound = new Map((landing.services ?? []).map((s) => [s.binding, s.service] as const));
+    for (const beat of liveBeats(BEATS)) {
+      expect({ beat: beat.slug, service: bound.get(beat.bindings.site) }).toEqual({
+        beat: beat.slug,
+        service: "bd-web",
+      });
+    }
+  });
+});
+
 describe("previews bind preview resources only (#11)", () => {
   test("the real configs pass", () => {
     expect(previewViolations({ pipeline, web })).toEqual([]);
