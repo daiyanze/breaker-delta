@@ -4,6 +4,7 @@
  * the baseline headers.
  */
 import { renderDocument } from "@bd/ui/runtime";
+import type { Beat } from "./beats.ts";
 import { withBaseline } from "./headers.ts";
 import { match } from "./routes.ts";
 
@@ -11,9 +12,9 @@ export interface Landing {
   fetch(request: Request): Promise<Response>;
 }
 
-/** Where the page's links and live figures go: the beat's public origin. */
+/** The beats the page lists and links to (`beats.ts`), checked. */
 export interface LandingOptions {
-  beatOrigin: string;
+  beats: readonly Beat[];
 }
 
 const text = (body: string, status: number) =>
