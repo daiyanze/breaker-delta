@@ -4,6 +4,32 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L41 Run the whole job once on the plan production uses before relying on it
+
+- **Date:** 2026-12-09. **Status:** active.
+- **What happened:** The official instance ran on Workers Free until
+  2026-12-08, when the `10:00 UTC` run failed: 11 of 17 fetch groups and
+  `publish` hit "Too many subrequests by single Worker invocation" (#54).
+  Free allows 50 external subrequests per invocation, and one run fetches
+  more URLs than that before any model call. No end-to-end run had been
+  tried on that plan: the M0 spike probe (`docs/spikes/m0.md`) sent one
+  request per group, which shows reachability, not a run's worth of
+  requests. The deploy guide asked for Workers Paid for other reasons (a
+  compressed size limit Cloudflare no longer has, and CPU), so nothing
+  pointed at subrequests (#452).
+- **Rule:** Before a deploy guide, a spike result or a plan says the hosted
+  instance works, run one full run (every step, every group) on the plan
+  and limits production uses, and write down the limits the run touches
+  with the date they were read. A probe of one request per thing proves
+  reachability only.
+- **Scope:** `docs/deploy-cloudflare.md`, `docs/spikes/`, and any change
+  that adds fetch groups, model calls or writes per run.
+- **Check:** none yet. A run does not count its subrequests; once it does
+  (#452's optional item, for #55), a test can hold one run's count under
+  the plan's limit.
+- **Evidence:** run `10:00 UTC` on 2026-12-08 on the official instance
+  (#54); the owner moved to Workers Paid the same day.
+
 ## L40 D1 refuses a compound SELECT of more than 5 terms; local SQLite does not
 
 - **Date:** 2026-12-09. **Status:** active.

@@ -11,9 +11,25 @@ otherwise, and wrangler runs from the repository's own dependencies
 
 ## Before you start
 
-- **A Cloudflare account on the Workers Paid plan.** The built pipeline is
-  over 3 MB compressed, the free plan's limit for a Worker, and a run uses
-  more CPU time than the free plan allows.
+- **A Cloudflare account on the Workers Paid plan** ($5 a month). A full
+  run does not fit in Workers Free, and you find out from a failed run, not
+  from the deploy: on 2026-12-08 this project's own instance ran on
+  Free, and 11 of 17 fetch groups and the `publish` step failed with "Too
+  many subrequests by single Worker invocation" (#54). A run hits three
+  Free limits
+  ([Workers limits](https://developers.cloudflare.com/workers/platform/limits/),
+  [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/), read
+  2026-12-09):
+  - **Subrequests:** 50 external ones (fetches, model calls) and 1,000 to
+    Cloudflare services per invocation. One run fetches more URLs than that
+    before its first model call. Paid allows 10,000.
+  - **CPU time:** 10 ms per invocation, a cron trigger included. Paid
+    allows 30 seconds by default, 15 minutes for an hourly cron.
+  - **D1 rows written:** 100,000 a day; past it, D1 refuses queries until
+    00:00 UTC. Paid includes 50 million a month.
+
+  To run Breaker Delta without paying, use local mode
+  ([local-mode.md](local-mode.md)): same code, no Cloudflare account.
 - **R2 turned on.** In the dashboard, open R2 once and accept its plan (the
   free allowance covers this project's use). Until then, creating a bucket
   fails.
