@@ -53,6 +53,15 @@ describe("check-ui (issue 259)", () => {
     expect(found).toContain('apps/web/src/core/b.ts:1: size: "1.5rem"');
   });
 
+  test("the landing page is read as the site is (ADR 0026, #479)", () => {
+    const r = tree({
+      "apps/landing/src/core/pages/a.tsx": `${PRAGMA}const css = "a{color:#C8351D}";\nconst pad = "padding: 12px";\n`,
+    });
+    const found = uiProblems(r, undefined, none).join("\n");
+    expect(found).toContain('apps/landing/src/core/pages/a.tsx:2: colour: "#C8351D"');
+    expect(found).toContain('apps/landing/src/core/pages/a.tsx:3: size: "12px"');
+  });
+
   test("the same values inside packages/ui/src/tokens pass", () => {
     const r = tree({
       "packages/ui/src/tokens/supplement.ts":

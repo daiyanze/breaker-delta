@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["bun"] },
+  "include": ["src/local", "src/core/**/*.test.ts", "src/core/**/*.test.tsx", "scripts", "test"]
+}

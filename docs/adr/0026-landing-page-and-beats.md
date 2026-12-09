@@ -135,9 +135,12 @@ Marked per lesson L16.
     screen's lighthouse and beside the subscribe form, Delta on the big
     card.
 
-13. **Local mode.** `bun run local` also starts the landing page on Bun, at
-    `BD_LANDING_PORT` (default 8790; 8789 is the bridge), reading the local
-    site. No wrangler (0018).
+13. **Local mode.** `bun run landing` starts the landing page on Bun, at
+    `BD_LANDING_PORT` (default 8790; 8789 is the bridge), linking to and
+    reading the local site (`BD_BEAT_ORIGIN`, default the local site's
+    address). No wrangler (0018). `bun run local` does not start it: an
+    instance has no landing page (section 1). Amended in #479 from "`bun
+    run local` also starts the landing page", which section 1 contradicts.
 
 14. **Nothing moves without the owner.** Deploying `bd-landing`, binding
     `ai-tech.breakerdelta.com` and the root domain, changing `SITE_ORIGIN`
