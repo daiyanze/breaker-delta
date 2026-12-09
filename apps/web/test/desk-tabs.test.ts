@@ -3,6 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { SettingsSchema } from "@bd/contracts";
 import type {
   DeskActions,
+  DeskDeletableList,
+  DeskDeleteResult,
   DeskEditor,
   DeskMail,
   DeskMailDraft,
@@ -31,8 +33,30 @@ const TOPIC: DeskTopic = {
     { id: "e2", title: "Bank B too", lang: "en", group: "Reddit" },
   ],
   edits: [{ kind: "rename", at: Date.UTC(2026, 11, 4, 9), editor: "ed@example.org" }],
+  deletable: false,
 };
-const OTHER: DeskTopic = { ...TOPIC, id: "t2", slug: "banks-later", titles: [], name: "later" };
+const OTHER: DeskTopic = {
+  ...TOPIC,
+  id: "t2",
+  slug: "banks-later",
+  titles: [],
+  name: "later",
+  deletable: true,
+};
+const QUIET = {
+  id: "t9",
+  slug: "quiet-one",
+  name: "a quiet topic",
+  wave: true,
+  echoCount: 3,
+  lastSeenAt: Date.UTC(2026, 9, 1, 8),
+};
+
+/** What the fake's deletion reads and writes answer (#460); tests change it. */
+const deleteAnswer: { found: DeskDeletableList; result: DeskDeleteResult } = {
+  found: { topics: [QUIET], total: 1, echoes: 3 },
+  result: { kind: "ok", topics: 1, echoes: 3, more: 0, purged: true },
+};
 
 function fakeActions() {
   const calls: { method: string; editor: DeskEditor; arg: unknown }[] = [];
@@ -116,6 +140,14 @@ function fakeActions() {
       correctionId: "c2",
       purged: true,
     }),
+    async findDeletable(choice) {
+      calls.push({ method: "findDeletable", editor: { id: "", method: "local" }, arg: choice });
+      return deleteAnswer.found;
+    },
+    deleteTopics: async (editor, choice) => {
+      calls.push({ method: "deleteTopics", editor, arg: choice });
+      return deleteAnswer.result;
+    },
     sourceGroups: async () => [
       { id: "hn", name: "Hacker News", enabled: true, minIntervalMinutes: 60 },
     ],
@@ -154,14 +186,14 @@ function site(actions: DeskActions) {
     s.fetch(new Request(`${LOCAL}${path}`, init), { address: "127.0.0.1" });
 }
 
-const post = (fields: Record<string, string | string[]>): RequestInit => {
+const post = (fields: Record<string, string | string[]>, origin = LOCAL): RequestInit => {
   const body = new URLSearchParams();
   for (const [k, v] of Object.entries(fields)) {
     for (const one of Array.isArray(v) ? v : [v]) body.append(k, one);
   }
   return {
     method: "POST",
-    headers: { origin: LOCAL, "content-type": "application/x-www-form-urlencoded" },
+    headers: { origin, "content-type": "application/x-www-form-urlencoded" },
     body: body.toString(),
   };
 };
@@ -412,5 +444,144 @@ describe("the Mail tab's Resume sending (issue 156)", () => {
     });
     expect(refused.status).toBe(403);
     expect(seen).toEqual(["sub-1"]);
+  });
+});
+
+describe("deleting topics never summarized (#460)", () => {
+  const reset = () => {
+    deleteAnswer.found = { topics: [QUIET], total: 1, echoes: 3 };
+    deleteAnswer.result = { kind: "ok", topics: 1, echoes: 3, more: 0, purged: true };
+  };
+
+  test("a found topic offers Delete only when it can be deleted", async () => {
+    reset();
+    const { actions } = fakeActions();
+    const up = await (await site(actions)("/admin?tab=topics&q=banks-offline")).text();
+    expect(up).not.toContain("do=delete");
+    expect(up).toContain("Cannot be deleted: a summary, prediction or edit depends on it.");
+    const later = await (await site(actions)("/admin?tab=topics&q=banks-later")).text();
+    expect(later).toContain("do=delete");
+    const step = await (
+      await site(actions)("/admin?tab=topics&q=banks-later&topic=t2&do=delete")
+    ).text();
+    expect(step).toContain('action="/admin/tab/delete"');
+    expect(step).toContain("“later” and its 2 echoes will be deleted.");
+  });
+
+  test("the filter lists what it found, all ticked, longest quiet first", async () => {
+    reset();
+    const { actions, calls } = fakeActions();
+    const html = await (await site(actions)("/admin?tab=topics&dq=45&dk=wave&dg=hn")).text();
+    expect(calls).toContainEqual({
+      method: "findDeletable",
+      editor: { id: "", method: "local" },
+      arg: { filter: { quietDays: 45, kind: "wave", groupId: "hn" } },
+    });
+    expect(html).toContain("1 topics match, 3 echoes in all.");
+    expect(html).toContain(
+      "a quiet topic · 3 echoes · last seen 2026-10-01 08:00 UTC · wave, no summary",
+    );
+    expect(html).toContain('value="t9" checked');
+    expect(html).toContain("Delete all that match (at most 500)");
+  });
+
+  test("without a filter the section shows only its form", async () => {
+    reset();
+    const { actions, calls } = fakeActions();
+    const html = await (await site(actions)("/admin?tab=topics")).text();
+    expect(html).toContain("Delete topics never summarized");
+    expect(calls.some((c) => c.method === "findDeletable")).toBe(false);
+  });
+
+  test("the ticked topics are previewed with nothing deleted, then deleted when sent", async () => {
+    reset();
+    const { actions, calls } = fakeActions();
+    const go = site(actions);
+    const fields = { dq: "45", dk: "both", pick: "checked", topic: ["t9"] };
+    const preview = await go("/admin/tab/delete", post({ ...fields, step: "preview" }));
+    expect(preview.status).toBe(200);
+    const html = await preview.text();
+    expect(html).toContain("1 topics and 3 echoes will be deleted.");
+    expect(html).toContain("This cannot be undone.");
+    expect(html).toContain('name="step" value="send"');
+    expect(calls.some((c) => c.method === "deleteTopics")).toBe(false);
+    const sent = await go("/admin/tab/delete", post({ ...fields, step: "send" }));
+    expect(sent.status).toBe(303);
+    expect(sent.headers.get("location")).toBe(
+      "/admin?tab=topics&q=&dq=45&dk=both&done=deleted&n=1&e=3&more=0",
+    );
+    const call = calls.find((c) => c.method === "deleteTopics");
+    expect(call?.arg).toEqual({ topicIds: ["t9"] });
+    expect(call?.editor).toEqual({ id: "this-machine", method: "local" });
+    const after = await (await go(sent.headers.get("location") ?? "")).text();
+    expect(after).toContain("Deleted 1 topics and 3 echoes.");
+  });
+
+  test("all that match sends the filter; over the limit the preview says what stays", async () => {
+    reset();
+    deleteAnswer.found = { topics: [QUIET], total: 700, echoes: 2100 };
+    deleteAnswer.result = { kind: "ok", topics: 500, echoes: 1500, more: 200, purged: true };
+    const { actions, calls } = fakeActions();
+    const go = site(actions);
+    const fields = { dq: "30", dk: "echo", pick: "all" };
+    const preview = await (
+      await go("/admin/tab/delete", post({ ...fields, step: "preview" }))
+    ).text();
+    expect(preview).toContain("The 500 quiet the longest will be deleted; 200 more match");
+    const sent = await go("/admin/tab/delete", post({ ...fields, step: "send" }));
+    expect(calls.find((c) => c.method === "deleteTopics")?.arg).toEqual({
+      filter: { quietDays: 30, kind: "echo" },
+    });
+    const after = await (await go(sent.headers.get("location") ?? "")).text();
+    expect(after).toContain("Deleted 500 topics and 1500 echoes. 200 more still match.");
+  });
+
+  test("a deletion the site's cache could not follow says so", async () => {
+    reset();
+    deleteAnswer.result = { kind: "ok", topics: 1, echoes: 3, more: 0, purged: false };
+    const { actions } = fakeActions();
+    const go = site(actions);
+    const sent = await go(
+      "/admin/tab/delete",
+      post({ pick: "checked", topic: ["t9"], step: "send" }),
+    );
+    expect(sent.headers.get("location")).toContain("&purged=0");
+    const after = await (await go(sent.headers.get("location") ?? "")).text();
+    expect(after).toContain("cached pages could not be cleared");
+    reset();
+  });
+
+  test("refusals: nothing picked, a run in progress, nothing deletable", async () => {
+    reset();
+    const { actions } = fakeActions();
+    const go = site(actions);
+    const empty = await go("/admin/tab/delete", post({ pick: "checked", step: "preview" }));
+    expect(empty.status).toBe(422);
+    expect(await empty.text()).toContain("pick at least one topic");
+    deleteAnswer.result = { kind: "running" };
+    const busy = await go(
+      "/admin/tab/delete",
+      post({ pick: "checked", topic: ["t9"], step: "send" }),
+    );
+    expect(busy.status).toBe(409);
+    expect(await busy.text()).toContain("A run is in progress. Nothing was deleted");
+    deleteAnswer.found = { topics: [], total: 0, echoes: 0 };
+    const gone = await go(
+      "/admin/tab/delete",
+      post({ pick: "checked", topic: ["t9"], step: "preview" }),
+    );
+    expect(gone.status).toBe(409);
+    reset();
+  });
+
+  test("a deletion from another page never reaches the pipeline", async () => {
+    reset();
+    const { actions, calls } = fakeActions();
+    const res = await site(actions)(
+      "/admin/tab/delete",
+      post({ pick: "checked", topic: ["t9"], step: "send" }, "https://elsewhere.example"),
+    );
+    expect(res.status).toBe(403);
+    expect(calls.some((c) => c.method === "deleteTopics")).toBe(false);
   });
 });

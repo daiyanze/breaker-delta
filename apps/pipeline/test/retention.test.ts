@@ -504,7 +504,7 @@ describe("emptied topics (#459)", () => {
        VALUES ('s', 'summed', 'discarded', 'formed', 'w', 's1', 0)`,
     );
     t.sqlite.run(
-      "INSERT INTO events (type, topic_id, slot, at) VALUES ('wave_rising', 'evented', 's1', 0)",
+      "INSERT INTO events (type, topic_id, slot, at) VALUES ('summary_updated', 'evented', 's1', 0)",
     );
     t.sqlite.run(
       `INSERT INTO predictions (id, topic_id, summary_id, lang, criterion, hash, registered_at, due_at)

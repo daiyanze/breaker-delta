@@ -288,6 +288,8 @@ export const SettingsSchema = z.object({
    * step uses the largest, since the run report and editions read `runs`.
    */
   runLogRetentionDays: z.number().int().min(1).default(90),
+  /** The most topics one desk deletion takes (#460); a filter that matches more leaves the rest for the next. */
+  deskDeleteTopicsMax: z.number().int().min(1).max(5000).default(500),
   /** Days the run report (`/__report`, #53) covers: the current UTC day and the ones before it. */
   reportWindowDays: z.number().int().min(1).max(90).default(7),
   /** Alerts (#84): no run started for more than this many run intervals raises an alert. */
