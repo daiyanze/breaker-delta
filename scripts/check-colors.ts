@@ -1,7 +1,8 @@
 /**
  * No colour value is hard-coded in the site's code (issue #104): colours come
  * from `design/system/tokens.json` as CSS variables. Reports every hex, rgb(),
- * hsl() or other colour function literal in `apps/web/src` and in `@bd/ui`
+ * hsl() or other colour function literal in `apps/web/src`, `apps/landing/src`
+ * (ADR 0026) and in `@bd/ui`
  * outside `tokens` (`SCANNED`), and a colour
  * property set to a keyword such as `red`. Comment lines are skipped, so issue
  * references such as "#104" there are not colours.
@@ -36,7 +37,7 @@ function files(dir: string, skip: readonly string[]): string[] {
  * The folders scanned: the site's code, and `@bd/ui` outside `tokens`, the
  * one layer that holds the values (ADR 0020, section 4).
  */
-export const SCANNED = ["apps/web/src", "packages/ui/src"] as const;
+export const SCANNED = ["apps/web/src", "apps/landing/src", "packages/ui/src"] as const;
 const SKIPPED = ["packages/ui/src/tokens"];
 
 export function hardCodedColors(root: string, dirs: readonly string[] = SCANNED): string[] {

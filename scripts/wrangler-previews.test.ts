@@ -22,6 +22,20 @@ const pipeline = await read("apps/pipeline/wrangler.jsonc");
 const web = await read("apps/web/wrangler.jsonc");
 const previewDb = await read("apps/pipeline/wrangler.preview-db.jsonc");
 
+describe("the landing Worker binds no database, bucket or route (ADR 0026, section 2; #479)", () => {
+  test("apps/landing/wrangler.jsonc has no D1, R2, KV, routes or custom domain, in production or previews", async () => {
+    const landing = Bun.JSONC.parse(
+      await Bun.file(join(root, "apps/landing/wrangler.jsonc")).text(),
+    ) as Record<string, unknown> & { previews?: Record<string, unknown> };
+    expect(landing.name).toBe("bd-landing");
+    for (const config of [landing, landing.previews ?? {}]) {
+      for (const key of ["d1_databases", "r2_buckets", "kv_namespaces", "routes", "route"]) {
+        expect({ key, value: config[key] }).toEqual({ key, value: undefined });
+      }
+    }
+  });
+});
+
 describe("previews bind preview resources only (#11)", () => {
   test("the real configs pass", () => {
     expect(previewViolations({ pipeline, web })).toEqual([]);

@@ -28,6 +28,7 @@ Marked per lesson L16.
 | The subscribe form subscribes to the only beat; with two or more, the reader chooses | owner, 2026-12-09 (answer 3) |
 | Old paths on the root domain are redirected to the beat | owner, 2026-12-09 (answer 4) |
 | The Japanese word for a beat | open: settled in the strings review (section 6) |
+| `bun run landing`, a command of its own, not part of `bun run local` (section 13) | agent's amendment, #479, awaiting the owner |
 | Everything else below | agent's proposal, not reviewed |
 
 ## Decision
@@ -135,9 +136,12 @@ Marked per lesson L16.
     screen's lighthouse and beside the subscribe form, Delta on the big
     card.
 
-13. **Local mode.** `bun run local` also starts the landing page on Bun, at
-    `BD_LANDING_PORT` (default 8790; 8789 is the bridge), reading the local
-    site. No wrangler (0018).
+13. **Local mode.** `bun run landing` starts the landing page on Bun, at
+    `BD_LANDING_PORT` (default 8790; 8789 is the bridge), linking to and
+    reading the local site (`BD_BEAT_ORIGIN`, default the local site's
+    address). No wrangler (0018). `bun run local` does not start it: an
+    instance has no landing page (section 1). Amended in #479 from "`bun
+    run local` also starts the landing page", which section 1 contradicts.
 
 14. **Nothing moves without the owner.** Deploying `bd-landing`, binding
     `ai-tech.breakerdelta.com` and the root domain, changing `SITE_ORIGIN`

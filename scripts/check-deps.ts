@@ -301,6 +301,27 @@ export const RULES: Rule[] = [
     reach: ["apps/web/src/core", "apps/web/src/select.ts"],
     why: "web is read-only: no judge, no pipeline code",
   },
+  // ADR 0026 (#479): the official root domain's landing page. Not part of
+  // an instance: it reads the beat's public read API only (over HTTP or a
+  // service binding), so no database, no query layer, no judge, no mail and
+  // no other app.
+  {
+    dir: "apps/landing/src/core",
+    allow: [/^@bd\/contracts$/, UI_SITE, PREACT, /^bun:test$/],
+    why: "the landing core reads the beat's public API only: no database, no other app (ADR 0026)",
+  },
+  {
+    dir: "apps/landing/src/local",
+    allow: [/^@bd\/contracts$/, UI_SITE, UI_CLIENT, /^bun:/, /^node:/],
+    reach: ["apps/landing/src/core"],
+    why: "the local landing adapter runs on Bun, never on Cloudflare APIs (ADR 0018, ADR 0026)",
+  },
+  {
+    dir: "apps/landing/src/cloudflare",
+    allow: [/^@bd\/contracts$/, UI_SITE, /^cloudflare:/, /^bun:test$/],
+    reach: ["apps/landing/src/core"],
+    why: "the Cloudflare landing adapter serves the core; its files are static assets (ADR 0026)",
+  },
 ];
 
 /**

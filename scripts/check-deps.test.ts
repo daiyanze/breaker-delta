@@ -189,6 +189,26 @@ describe("check-deps", () => {
     expect(relativeViolations(root, RULES).join("\n")).toContain("core/direct.ts imports");
   });
 
+  test("the landing page reads no database and no other app (ADR 0026, #479)", () => {
+    file("apps/landing/src/core/db.ts", 'import { drizzleOver } from "@bd/db";');
+    file("apps/landing/src/core/q.ts", 'import { x } from "@bd/queries";');
+    file("apps/landing/src/core/j.ts", 'import { x } from "@bd/judge";');
+    file("apps/landing/src/local/m.ts", 'import { x } from "@bd/mail";');
+    file("apps/landing/src/cloudflare/w.ts", 'import { x } from "@bd/web/local";');
+    file("apps/landing/src/core/ok.tsx", 'import { Document } from "@bd/ui/runtime";');
+    const found = violations(root, RULES).join("\n");
+    expect(found).toContain('landing/src/core/db.ts imports "@bd/db"');
+    expect(found).toContain('landing/src/core/q.ts imports "@bd/queries"');
+    expect(found).toContain('landing/src/core/j.ts imports "@bd/judge"');
+    expect(found).toContain('landing/src/local/m.ts imports "@bd/mail"');
+    expect(found).toContain('landing/src/cloudflare/w.ts imports "@bd/web/local"');
+    expect(found).not.toContain("landing/src/core/ok.tsx");
+    file("apps/landing/src/core/site.ts", 'import { x } from "../../../web/src/core/site.ts";');
+    expect(relativeViolations(root, RULES).join("\n")).toContain(
+      "landing/src/core/site.ts imports",
+    );
+  });
+
   test("content-database code may not reference the private database (#18)", () => {
     const named = 'import { subscribers } from "@bd/private-db";';
     file("packages/db/src/p.ts", named);

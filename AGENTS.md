@@ -34,6 +34,7 @@ bun test             # tests only
 bun run format       # apply formatting
 bun run probe        # source reachability from this network
 bun run local        # run locally, no cloud account
+bun run landing      # the official landing page, locally (ADR 0026)
 ```
 
 ## Architecture map
@@ -77,6 +78,9 @@ bun run local        # run locally, no cloud account
   a table of `URLPattern`s (`src/core/routes.ts`); a route reads through the
   read contracts and returns a Preact document (`src/core/pages`) or a
   `Response`. It holds no component of its own.
+- `apps/landing` - the official root domain's landing page (ADR 0026), not
+  part of an instance: no database; it reads a beat's public read API only.
+  `bun run landing` runs it locally on port 8790; `bun run local` does not.
 - `apps/local` - launcher and model bridge for local mode, and `bun run jobs`,
   the runner that answers the hosted pipeline's summarize jobs with the
   judge over the bridge (ADR 0025).

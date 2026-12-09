@@ -17,6 +17,15 @@
         "wrangler": "^4.164.0",
       },
     },
+    "apps/landing": {
+      "name": "@bd/landing",
+      "version": "0.0.0",
+      "dependencies": {
+        "@bd/contracts": "workspace:*",
+        "@bd/ui": "workspace:*",
+        "preact": "^11.2.0",
+      },
+    },
     "apps/local": {
       "name": "@bd/local",
       "version": "0.0.0",
@@ -169,6 +178,8 @@
     "@bd/fixtures": ["@bd/fixtures@workspace:packages/fixtures"],
 
     "@bd/judge": ["@bd/judge@workspace:packages/judge"],
+
+    "@bd/landing": ["@bd/landing@workspace:apps/landing"],
 
     "@bd/local": ["@bd/local@workspace:apps/local"],
 
