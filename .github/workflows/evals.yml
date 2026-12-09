@@ -11,7 +11,10 @@ name: evals
 #   CF_AI_TOKEN with CF_ACCOUNT_ID for Workers AI's HTTP stand-in (the
 #   binding exists only in the Worker, scripts/eval.ts). A provider whose key
 #   is not set is left out; a shipped prompt with no provider left fails the
-#   job, and the comment says which key to set. Only same-repository PRs
+#   job, and the comment says which key to set. Cases lost to rate limits,
+#   server errors, timeouts or network failures leave the floor (exit 3,
+#   #468): the job fails on a PR that changes a prompt, the judge or
+#   evals/providers.json, and warns on any other. Only same-repository PRs
 #   opened by the owner run this job; forks never get the keys (ADR 0007).
 # - The comment holds numbers, failure kinds, case ids, prompt versions,
 #   provider and model names, and the names (never the values) of unset key
@@ -84,10 +87,36 @@ jobs:
           else
             gh pr comment "$PR" --body-file eval.md
           fi
-      - name: Fail when a shipped prompt was not evaluated
-        if: steps.eval.outputs.code != '0'
+      - name: Is this a prompt or provider change?
+        # Exit 3 (#468): some cases were lost to rate limits, server errors,
+        # timeouts or network failures, so the run is not fully measured. A
+        # change to a prompt, the judge or the eval's providers can itself
+        # cause those failures (a longer prompt, a slower model), so it must
+        # be measured: there exit 3 fails. Any other change gets a warning.
+        id: scope
+        if: steps.eval.outputs.code == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')"
+          if printf '%s\n' "$files" | grep -Eq '^(packages/judge/|evals/providers\.json$)'; then
+            echo "prompt=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "prompt=0" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Warn when providers were unavailable
+        if: steps.eval.outputs.code == '3' && steps.scope.outputs.prompt == '0'
+        run: echo "::warning title=eval not fully measured::providers unavailable for some cases; run the eval again before merging a prompt or model change"
+      - name: Fail when a prompt or provider change was not fully measured
+        if: steps.eval.outputs.code == '3' && steps.scope.outputs.prompt != '0'
+        run: |
+          echo "providers were unavailable for some cases of a PR that changes a prompt, the judge or evals/providers.json: run the eval again"
+          exit 1
+      - name: Fail when the eval did not pass
+        if: steps.eval.outputs.code != '0' && steps.eval.outputs.code != '3'
         env:
           CODE: ${{ steps.eval.outputs.code }}
         run: |
-          echo "eval exited $CODE: a shipped prompt has no cases or no provider key (see the comment)"
+          echo "eval exited $CODE: a shipped prompt has no cases or no provider key, a task is below the contract floor, or a case or providers file is bad (see the comment)"
           exit 1
