@@ -252,6 +252,34 @@ describe("validateAssignments", () => {
     }
   });
 
+  test("CJK prose written against a version number or name is not part of a label", () => {
+    for (const text of [
+      "OpenAI 发布 GPT-5.5模型",
+      "GPT-5.5发布",
+      "バージョン2.0では速度が上がった",
+      "新版本1.2.3已上线",
+      "Rust 2.0版本",
+    ]) {
+      expect([text, nameCitesNoAddress(text, "")]).toEqual([text, true]);
+    }
+    // A name the echo's title has passes with prose on either side.
+    expect(nameCitesNoAddress("团队使用Node.js重写了服务", "Rewriting it in Node.js")).toBe(true);
+    expect(nameCitesNoAddress("Node.jsで書き直した", "Rewriting it in Node.js")).toBe(true);
+  });
+
+  test("an address with CJK prose against it is still refused (invariant 2)", () => {
+    for (const text of [
+      "x.ai发布新模型",
+      "详情见example.com页面",
+      "使用Node.js重写",
+      "例子.com",
+      "例子.中国",
+      "詳細はnews.example.jpで",
+    ]) {
+      expect([text, nameCitesNoAddress(text, "")]).toEqual([text, false]);
+    }
+  });
+
   test("a stop between a Latin word or number and a capital fails closed", () => {
     // Rare prose such as this is refused, the price of catching Example。Com.
     expect(nameCitesNoAddress("OpenAI 推出 GPT-5。OpenAI 表示……", "")).toBe(false);
