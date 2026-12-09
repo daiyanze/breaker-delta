@@ -1175,6 +1175,24 @@ export const en = {
   "desktab.rnMissed": "Did not answer: {groups}.",
   "desktab.rnNone": "No scan yet.",
   "desktab.rnN": "Times are UTC. The newest scan is first.",
+  "desktab.rtN":
+    "Latest scan: {slot}. A retry fetches again only the groups it missed, then runs its later steps again, without waiting for the next run.",
+  "desktab.rtB": "Retry this slot",
+  "desktab.rtLine": "Retries: {count}. Last by {editor}, {at}.",
+  "desktab.rtStarted":
+    "Retry asked for: {groups} groups to fetch again. The pipeline runs it at its next check; reload this tab to see it finish.",
+  "desktab.rtStartedNone":
+    "Retry asked for: no group failed, so nothing is fetched; the later steps run again at the pipeline's next check. Reload this tab to see it finish.",
+  "desktab.rtNothing":
+    "Every group answered and the run finished: nothing to retry. Nothing was fetched.",
+  "desktab.rtRunning":
+    "This slot is running, or a retry of it is waiting to run. Nothing was started; try again when it finishes.",
+  "desktab.rtLimited":
+    "The hourly limit of retries is reached. Nothing was started; the next can start at {at}.",
+  "desktab.rtWaiting": "A retry is waiting for the pipeline's next check, or running.",
+  "desktab.rtFailed":
+    "The last retry failed at step {step}. What this scan published stays as it was.",
+  "desktab.rtUnknown": "Only the latest scan can be retried. Nothing was started.",
   "setup.bar": "Breaker Delta, the desk",
   "setup.lang": "Language",
   "setup.title": "Set up your own Breaker Delta",
@@ -1224,6 +1242,24 @@ export const en = {
   "setup.skip": "Skip summaries",
   "setup.catLabel": "Delta the cat, walking with its tail straight up",
   "setup.change": "Change in Settings",
+  "setup.rec": "Recommended: the default model chains",
+  "setup.recKeys":
+    "The default chains read their keys from these names, as secrets or environment variables, never typed here. A provider whose key is not set is skipped:",
+  "setup.inSettings": "Set in Settings: the summary chain can call a model.",
+  "setup.skipNote":
+    "Skip summaries empties all three chains, for grouping, summaries and reviews: no model is called until a chain is set in Settings.",
+  "setup.oneT": "Use one provider for every task",
+  "desktab.emptyAssign":
+    "The grouping chain is empty: no model groups echoes into topics, so no wave can form.",
+  "desktab.keylessAssign":
+    "No provider in the grouping chain has its key set: no model groups echoes into topics, so no wave can form.",
+  "desktab.emptySummarize": "The summary chain is empty: no summary is written.",
+  "desktab.keylessSummarize":
+    "No provider in the summary chain has its key set: no summary is written.",
+  "desktab.useDefaults": "Use the default model chains",
+  "desktab.useDefaultsN":
+    "Sets the grouping and summary chains to the ones this version ships. The review chain is left as it is, and no key is tested.",
+  "desk.settings.chains": "The default model chains are set. The next run uses them.",
   // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "The next edition",
   "mail.nxd":

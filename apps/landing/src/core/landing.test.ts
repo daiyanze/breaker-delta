@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { BEATS } from "./beats.ts";
 import { BASELINE_HEADERS } from "./headers.ts";
 import { createLanding } from "./landing.ts";
 
-const landing = createLanding({ beatOrigin: "https://beat.example.org" });
+const landing = createLanding({ beats: BEATS });
 const get = (path: string, method = "GET") =>
   landing.fetch(new Request(`https://example.org${path}`, { method }));
 

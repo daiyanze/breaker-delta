@@ -24,6 +24,7 @@ import type {
   DeskMailPerson,
   DeskMailResult,
   DeskMailView,
+  DeskRetryResult,
   DeskScan,
   DeskScanStart,
   DeskSettingsResult,
@@ -73,7 +74,7 @@ import {
   type WeeklyInput,
   weeklyEmail,
 } from "../core/mail.ts";
-import { stringVars } from "../core/model.ts";
+import { parseProviderKeyHosts, stringVars } from "../core/model.ts";
 import { peekSettings } from "../core/settings.ts";
 import {
   createSubscribeLimit,
@@ -194,15 +195,25 @@ export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements Share
 export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions, DeskMail {
   private actions(): DeskActions {
     const env = this.env;
-    return createDeskActions(d1Database(env.DB), { now: () => Date.now() }, env.SITE, {
-      // A key is a Worker secret the editor sets by its name; setup only tests it.
-      keys: { kind: "secret", put: async () => {} },
-      secret: stringVars(env as unknown as Record<string, unknown>),
-      modelFetch: fetch,
-      // The run goes on after the desk's answer; the runner's lease keeps it single.
-      startRun: () => this.ctx.waitUntil(pipeline(env).tick()),
-      localModel: null,
-    });
+    return createDeskActions(
+      d1Database(env.DB),
+      { now: () => Date.now() },
+      env.SITE,
+      {
+        // A key is a Worker secret the editor sets by its name; setup only tests it.
+        keys: { kind: "secret", put: async () => {} },
+        secret: stringVars(env as unknown as Record<string, unknown>),
+        modelFetch: fetch,
+        // The run goes on after the desk's answer; the runner's lease keeps it single.
+        startRun: () => this.ctx.waitUntil(pipeline(env).tick()),
+        localModel: null,
+        // The desk's chain warning (#451) resolves providers as a run does.
+        providerKeyHosts: parseProviderKeyHosts(env.BD_PROVIDER_KEYS),
+        workersAi: env.AI !== undefined,
+      },
+      // A desk retry (#453) runs at the next cron tick, not in this call's
+      // waitUntil, which ends 30 seconds after the answer (NO_RETRY).
+    );
   }
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
     return this.actions().signIn(attempt);
@@ -268,11 +279,17 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   scans(): Promise<DeskScan[]> {
     return this.actions().scans();
   }
+  retrySlot(editor: DeskEditor, slot: string): Promise<DeskRetryResult> {
+    return this.actions().retrySlot(editor, slot);
+  }
   setup(): Promise<DeskSetup> {
     return this.actions().setup();
   }
   setupSummaries(editor: DeskEditor, choice: DeskSummariesChoice): Promise<DeskSummariesResult> {
     return this.actions().setupSummaries(editor, choice);
+  }
+  useDefaultChains(editor: DeskEditor, version: string): Promise<DeskSettingsResult> {
+    return this.actions().useDefaultChains(editor, version);
   }
   setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }> {
     return this.actions().setupSources(editor, enabled);

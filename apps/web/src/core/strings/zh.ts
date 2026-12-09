@@ -1087,6 +1087,20 @@ export const zh: Table = {
   "desktab.rnMissed": "没有响应：{groups}。",
   "desktab.rnNone": "还没有扫描。",
   "desktab.rnN": "时间为 UTC，最新的扫描在最上面。",
+  "desktab.rtN":
+    "最新一次扫描：{slot}。重试只重新抓取这次没有响应的来源组，然后重跑后续步骤，不必等下一次运行。",
+  "desktab.rtB": "重试这个时段",
+  "desktab.rtLine": "已重试 {count} 次；最近一次由 {editor} 于 {at} 发起。",
+  "desktab.rtStarted":
+    "已提交重试：重新抓取 {groups} 个来源组。流水线会在下一次检查时运行；刷新本页可查看是否完成。",
+  "desktab.rtStartedNone":
+    "已提交重试：没有失败的来源组，因此不抓取任何内容，后续步骤会在流水线下一次检查时重跑。刷新本页可查看是否完成。",
+  "desktab.rtNothing": "所有来源组都有响应，运行也已完成：无需重试，未抓取任何内容。",
+  "desktab.rtRunning": "这个时段正在运行，或已有重试在等待运行，未提交新的重试；请在它结束后再试。",
+  "desktab.rtLimited": "已达到每小时的重试上限，未开始重试；下一次可在 {at} 开始。",
+  "desktab.rtWaiting": "有一次重试正在等待流水线的下一次检查，或正在运行。",
+  "desktab.rtFailed": "上一次重试在步骤 {step} 失败。这次扫描已发布的内容保持不变。",
+  "desktab.rtUnknown": "只能重试最新一次扫描，未开始重试。",
   "setup.bar": "浪尖 · 编辑台",
   "setup.lang": "编辑台语言",
   "setup.title": "设置你自己的浪尖",
@@ -1131,6 +1145,21 @@ export const zh: Table = {
   "setup.skip": "跳过摘要",
   "setup.catLabel": "黑猫 Delta，竖着尾巴走路",
   "setup.change": "在设置里修改",
+  "setup.rec": "推荐：默认模型链",
+  "setup.recKeys":
+    "默认模型链从下面这些名字读取密钥，设成 secret 或环境变量，不在这里输入。没设密钥的提供方会被跳过：",
+  "setup.inSettings": "已在设置里配置：摘要链可以调用模型。",
+  "setup.skipNote":
+    "跳过摘要会清空全部三条链（归类、摘要、复盘）：在设置里配置之前，不会调用任何模型。",
+  "setup.oneT": "所有任务都用同一个提供方",
+  "desktab.emptyAssign": "归类链是空的：没有模型把回声归入话题，所以不会形成浪。",
+  "desktab.keylessAssign":
+    "归类链里没有一个提供方设了密钥：没有模型把回声归入话题，所以不会形成浪。",
+  "desktab.emptySummarize": "摘要链是空的：不会写摘要。",
+  "desktab.keylessSummarize": "摘要链里没有一个提供方设了密钥：不会写摘要。",
+  "desktab.useDefaults": "使用默认模型链",
+  "desktab.useDefaultsN": "把归类链和摘要链设成这个版本自带的默认链。复盘链不变，也不测试密钥。",
+  "desk.settings.chains": "已设为默认模型链。下一次运行开始使用。",
   // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "下一版",
   "mail.nxd": "版次邮件在发送的那一刻由当版数据生成，不需要人来写。",

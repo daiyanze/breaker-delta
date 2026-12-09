@@ -13,7 +13,8 @@
  * - **Topics**: find a topic, then merge, split, rename it or move one echo
  *   (#77).
  * - **Corrections**: correct or retract a summary version (#78).
- * - **Scans**: the scan log.
+ * - **Scans**: the scan log, and "Retry this slot" for the latest run
+ *   (#453): fetch again the groups it missed and run its later steps now.
  *
  * Every action goes to the pipeline (`DeskActions`), which audits it. An
  * action that changes public content (a verdict, a correction, a merge, a
@@ -47,6 +48,7 @@ import {
   DeskPreview,
   DeskRow,
   type DeskRowControl,
+  DeskSetupStatus,
   TicketStub,
   type TicketStubProps,
   WhatHappened,
@@ -54,7 +56,7 @@ import {
 import { Button, Notice } from "@bd/ui/primitives";
 import type { VNode } from "preact";
 import { LANGUAGE_NAMES, type StringKey, type Translate } from "../strings/index.ts";
-import { type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
+import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-summaries.tsx";
 
 /** Where each tab's forms post. */
 export const TAB_PATHS = {
@@ -63,6 +65,8 @@ export const TAB_PATHS = {
   topic: "/admin/tab/topic",
   correction: "/admin/tab/correction",
   delete: "/admin/tab/delete",
+  chains: "/admin/tab/chains",
+  retry: "/admin/tab/retry",
 } as const;
 
 const DESK = "/admin";
@@ -153,7 +157,7 @@ function clock(at: number): string {
 }
 
 /** `YYYY-MM-DD HH:MM UTC`. */
-function when(at: number): string {
+export function when(at: number): string {
   const iso = new Date(at).toISOString();
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 }
@@ -414,6 +418,14 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
         <h2>{t("desk.mqT")}</h2>
         {MAIL_ROWS.map((row) => numberRow(row))}
         <h2>{t("desk.pvT")}</h2>
+        {/* A chain that calls no model is said here, not left silent (issue 451). */}
+        {data.setup === undefined
+          ? null
+          : chainWarnings(t, data.setup).map((w) => (
+              <DeskSetupStatus key={w} ok={false}>
+                {w}
+              </DeskSetupStatus>
+            ))}
         <p>{providers.length === 0 ? t("desktab.noProviders") : t("desk.pvN")}</p>
         {providers.length === 0 ? null : (
           <DeskList
@@ -485,8 +497,18 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
         </p>
       </form>
       {data.setup === undefined ? null : (
+        <section aria-labelledby="set-chains">
+          <h2 id="set-chains">{t("desktab.useDefaults")}</h2>
+          <p>{t("desktab.useDefaultsN")}</p>
+          <form method="post" action={TAB_PATHS.chains}>
+            {hidden({ version })}
+            <Button type="submit">{t("desktab.useDefaults")}</Button>
+          </form>
+        </section>
+      )}
+      {data.setup === undefined ? null : (
         <section aria-labelledby="set-summaries">
-          <h2 id="set-summaries">{t("setup.s2")}</h2>
+          <h2 id="set-summaries">{t("setup.oneT")}</h2>
           {summariesForm(t, data.setup, state.summaries, "settings")}
         </section>
       )}
@@ -1277,22 +1299,33 @@ export function correctionsTab(
 
 // ---------------------------------------------------------------- Scans
 
-export function scansTab(t: Translate, data: DeskData): VNode {
+export function scansTab(t: Translate, data: DeskData, state: TabState = {}): VNode {
   if (data.scans.length === 0) return <p>{t("desktab.rnNone")}</p>;
+  const retryable = data.scans.find((scan) => scan.retryable);
   return (
     <>
+      <NoticeLine notice={state.notice} />
       <p>{t("desktab.rnN")}</p>
+      {retryable === undefined ? null : (
+        <form method="post" action={TAB_PATHS.retry}>
+          {hidden({ slot: retryable.slot })}
+          <p>{t("desktab.rtN", { slot: when(retryable.startedAt) })}</p>
+          <p>
+            <Button type="submit">{t("desktab.rtB")}</Button>
+          </p>
+        </form>
+      )}
       <DeskList
         items={data.scans.map((scan) => ({
           id: scan.slot,
           lead: clock(scan.startedAt),
           title: new Date(scan.startedAt).toISOString().slice(0, 10),
           badge:
-            scan.status === "done"
-              ? t("desk.rnD")
-              : scan.status === "failed"
-                ? t("desktab.rnFailed")
-                : t("desktab.rnRunning"),
+            scan.status === "running" || scan.retrying
+              ? t("desktab.rnRunning")
+              : scan.status === "done"
+                ? t("desk.rnD")
+                : t("desktab.rnFailed"),
           lines: [
             t("desktab.rnLine", {
               groups: scan.groups,
@@ -1302,6 +1335,19 @@ export function scansTab(t: Translate, data: DeskData): VNode {
             ...(scan.failed.length === 0
               ? []
               : [t("desktab.rnMissed", { groups: scan.failed.join(", ") })]),
+            ...(scan.retries === 0 || scan.retriedAt === null
+              ? []
+              : [
+                  t("desktab.rtLine", {
+                    count: scan.retries,
+                    editor: scan.retriedBy ?? "",
+                    at: when(scan.retriedAt),
+                  }),
+                ]),
+            ...(scan.retrying ? [t("desktab.rtWaiting")] : []),
+            ...(scan.retryFailed === null
+              ? []
+              : [t("desktab.rtFailed", { step: scan.retryFailed })]),
           ],
         }))}
       />

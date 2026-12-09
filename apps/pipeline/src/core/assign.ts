@@ -102,6 +102,14 @@ export const MAX_SLUG = 60;
  * Rare prose with a Latin word or number on both sides (`GPT-5。OpenAI`) is
  * refused: it fails closed. Not caught: a CJK label before the stop
  * (`例子。com`); with an ASCII dot it is.
+ *
+ * Chinese and Japanese put no space between a Latin word or number and the
+ * text around it (`GPT-5.5发布`, `使用Node.js`, `バージョン2.0では`). A run of
+ * CJK characters at either end of a dotted word, written against a Latin
+ * letter or digit, is that prose, not part of a label, so it is cut off on
+ * both sides before the check: `GPT-5.5发布` reads as `gpt-5.5` and passes,
+ * `x.ai发布` reads as `x.ai` and is refused. A run that touches the dot is
+ * a label and stays (`例子.com`, `例子.中国` are refused).
  */
 const SCHEME_OR_WWW = /\p{L}[\p{L}\p{N}+.-]*:\/\/|(?:^|[^\p{L}\p{N}])www\./iu;
 const DOTTED_WORD = /[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+/gu;
@@ -114,12 +122,22 @@ function plain(text: string): string {
   return text.replace(/．/g, "。").normalize("NFKC").replace(STOP_AS_DOT, ".").toLowerCase();
 }
 
+const CJK_HEAD = new RegExp(`^[${CJK}]+(?=[^${CJK}.])`, "u");
+const CJK_TAIL = new RegExp(`(?<=[^${CJK}.])[${CJK}]+$`, "u");
+
+/** The dotted words of a plain text, without the CJK prose written against them. */
+function dottedWords(text: string): string[] {
+  return Array.from(text.matchAll(DOTTED_WORD), ([w]) =>
+    w.replace(CJK_HEAD, "").replace(CJK_TAIL, ""),
+  );
+}
+
 /** Whether a new topic's name keeps to invariant 2 for the echo titled `title`. Pure. */
 export function nameCitesNoAddress(name: string, title: string): boolean {
   const n = plain(name);
   if (SCHEME_OR_WWW.test(n)) return false;
-  const inTitle = new Set(Array.from(plain(title).matchAll(DOTTED_WORD), (m) => m[0]));
-  for (const [word] of n.matchAll(DOTTED_WORD)) {
+  const inTitle = new Set(dottedWords(plain(title)));
+  for (const word of dottedWords(n)) {
     const last = word.slice(word.lastIndexOf(".") + 1);
     if (last.length >= 2 && /\p{L}/u.test(last) && !inTitle.has(word)) return false;
   }

@@ -1160,6 +1160,24 @@ export const ja: Table = {
   "desktab.rnMissed": "応答なし：{groups}。",
   "desktab.rnNone": "まだスキャンしていません。",
   "desktab.rnN": "時刻は UTC です。新しいスキャンが上です。",
+  "desktab.rtN":
+    "最新のスキャン：{slot}。再試行では応答のなかったグループだけを取得し直し、後続のステップをやり直します。次の実行を待つ必要はありません。",
+  "desktab.rtB": "この時間枠を再試行",
+  "desktab.rtLine": "再試行 {count} 回。最後は {editor}、{at}。",
+  "desktab.rtStarted":
+    "再試行を受け付けました：{groups} グループを取得し直します。パイプラインの次のチェックで実行されます。完了はこのタブを再読み込みして確認してください。",
+  "desktab.rtStartedNone":
+    "再試行を受け付けました：失敗したグループがないため何も取得せず、パイプラインの次のチェックで後続のステップだけをやり直します。完了はこのタブを再読み込みして確認してください。",
+  "desktab.rtNothing":
+    "すべてのグループが応答し、実行も完了しています。再試行するものはなく、何も取得していません。",
+  "desktab.rtRunning":
+    "この時間枠は実行中か、再試行が実行待ちのため、受け付けていません。終わってからもう一度お試しください。",
+  "desktab.rtLimited":
+    "1 時間あたりの再試行の上限に達したため、開始していません。次は {at} から開始できます。",
+  "desktab.rtWaiting": "再試行がパイプラインの次のチェックを待っているか、実行中です。",
+  "desktab.rtFailed":
+    "前回の再試行はステップ {step} で失敗しました。このスキャンで公開した内容はそのままです。",
+  "desktab.rtUnknown": "再試行できるのは最新のスキャンだけです。開始していません。",
   "setup.bar": "波頭・デスク",
   "setup.lang": "デスクの表示言語",
   "setup.title": "あなたの波頭をセットアップ",
@@ -1210,6 +1228,24 @@ export const ja: Table = {
   "setup.skip": "要約をスキップ",
   "setup.catLabel": "尻尾をぴんと立てて歩く猫の Delta",
   "setup.change": "設定で変更",
+  "setup.rec": "おすすめ：既定のモデルチェーン",
+  "setup.recKeys":
+    "既定のチェーンは、次の名前のシークレットか環境変数からキーを読みます。ここでは入力しません。キーが設定されていないプロバイダーは飛ばされます：",
+  "setup.inSettings": "設定で設定済み：要約チェーンはモデルを呼べます。",
+  "setup.skipNote":
+    "要約をスキップすると、分類・要約・振り返りの三つのチェーンがすべて空になります。設定でチェーンを決めるまで、モデルは呼ばれません。",
+  "setup.oneT": "すべての作業に一つのプロバイダーを使う",
+  "desktab.emptyAssign":
+    "分類チェーンが空です。エコーをトピックにまとめるモデルがないので、波はできません。",
+  "desktab.keylessAssign":
+    "分類チェーンのどのプロバイダーにもキーが設定されていません。エコーをトピックにまとめるモデルがないので、波はできません。",
+  "desktab.emptySummarize": "要約チェーンが空です。要約は書かれません。",
+  "desktab.keylessSummarize":
+    "要約チェーンのどのプロバイダーにもキーが設定されていません。要約は書かれません。",
+  "desktab.useDefaults": "既定のモデルチェーンを使う",
+  "desktab.useDefaultsN":
+    "分類と要約のチェーンを、このバージョンの既定に戻します。振り返りのチェーンはそのままで、キーのテストはしません。",
+  "desk.settings.chains": "既定のモデルチェーンにしました。次の実行から使います。",
   // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "次の号",
   "mail.nxd": "各号のメールは、送信時点のデータから自動で作られます。手で書く必要はありません。",

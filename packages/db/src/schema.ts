@@ -103,6 +103,14 @@ export const runs = sqliteTable("runs", {
    * cannot tell. A resumed run counts from where it resumed.
    */
   rowsWritten: integer("rows_written"),
+  /**
+   * Times the desk retried the slot (#453): the runner opens a done or failed
+   * run again only for that. `retriedAt` (epoch ms) and `retriedBy` (the
+   * editor's id) are the latest retry's; `desk_audit` keeps every one.
+   */
+  retries: integer("retries").notNull().default(0),
+  retriedAt: integer("retried_at"),
+  retriedBy: text("retried_by"),
 });
 
 /** One finished or failed step of a run (the step runner, #171). */

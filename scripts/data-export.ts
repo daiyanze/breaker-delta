@@ -84,6 +84,8 @@ export const REDACT: Readonly<Record<string, Readonly<Record<string, (v: unknown
   topic_edits: { editor },
   verdicts: { editor },
   corrections: { editor },
+  // The latest retry's editor (#453): who it was stays in desk_audit, which is left out.
+  runs: { retried_by: editor },
   // Fetched article text the site never shows: not republished.
   echoes: { excerpt: blank },
   run_steps: { error: blank },

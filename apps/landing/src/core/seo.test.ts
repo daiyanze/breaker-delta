@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { BEATS } from "./beats.ts";
 import { createLanding } from "./landing.ts";
 
-const landing = createLanding({ beatOrigin: "https://beat.example.org" });
+const landing = createLanding({ beats: BEATS });
 const get = (path: string) => landing.fetch(new Request(`https://example.org${path}`));
 const head = (html: string) => html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
 

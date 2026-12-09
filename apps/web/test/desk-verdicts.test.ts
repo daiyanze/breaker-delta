@@ -103,6 +103,7 @@ function fakeActions(answer: DeskVerdictResult) {
     findTopics: async () => [],
     summaries: async () => [],
     scans: async () => [],
+    retrySlot: async () => ({ kind: "unknown" as const }),
   };
   return { actions, rulings };
 }

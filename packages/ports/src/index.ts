@@ -298,6 +298,14 @@ export interface DeskActions {
   summaries(): Promise<DeskSummary[]>;
   /** The latest runs, newest first, up to the pipeline's limit. */
   scans(): Promise<DeskScan[]>;
+  /**
+   * Retry a slot (#453): fetch again the groups it missed, then run its
+   * steps after scan again, without waiting for the next tick. Only the
+   * latest run, and not while a runner holds it or a retry of it is
+   * pending. Audited; at most `deskSlotRetriesPerHour` in any hour. The
+   * pipeline runs it at its next tick, after the answer.
+   */
+  retrySlot(editor: DeskEditor, slot: string): Promise<DeskRetryResult>;
   /** First-run setup (#153): where each step stands. A read. */
   setup(): Promise<DeskSetup>;
   /**
@@ -306,6 +314,13 @@ export interface DeskActions {
    * provider; or `none`, titles only. A failed test keeps nothing.
    */
   setupSummaries(editor: DeskEditor, choice: DeskSummariesChoice): Promise<DeskSummariesResult>;
+  /**
+   * Sets `assignProviders` and `summarizeProviders` to the default chains
+   * (#451), keeping a summarize job queue that leads the chain (ADR 0025);
+   * `reviewProviders` is left alone. Audited and versioned like any
+   * settings change (`changeSettings`); tests no key.
+   */
+  useDefaultChains(editor: DeskEditor, version: string): Promise<DeskSettingsResult>;
   /** Setup's third step: these groups on, the rest of the list off. */
   setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }>;
   /** Setup's fourth step: start a run now, unless one is going or done. */
@@ -573,19 +588,43 @@ export interface KeyStore {
   put(ref: string, key: string): Promise<void>;
 }
 
-/** A provider first-run setup offers. `name` null: the local model, named by the site. */
+/**
+ * A provider first-run setup offers. `name` null: named by the site (the
+ * local model, `local`; the default chains, `recommended`).
+ */
 export interface DeskSetupPreset {
   id: string;
   name: string | null;
-  /** The secret its key goes under; null when it needs none. */
+  /** The secret its key goes under; null when it needs none, or several (`keyRefs`). */
   keyRef: string | null;
+  /** The default chains' preset (#451): every key its providers name, in order. */
+  keyRefs?: string[];
+}
+
+/**
+ * One model chain as the desk warns about it (#451): how many providers it
+ * lists, and how many a run could call now (a key that is set and may go to
+ * that host, Workers AI where the binding is, the summarize job queue). A
+ * chain with `usable` 0 calls no model.
+ */
+export interface DeskChainStatus {
+  task: "assign" | "summarize";
+  providers: number;
+  usable: number;
 }
 
 /** Where first-run setup stands (#153). */
 export interface DeskSetup {
   finished: boolean;
-  /** The second step's choice, a preset's id or `none`; null until made. */
+  /**
+   * The second step's choice, a preset's id or `none`; `settings` when no
+   * choice was made here but the summarize chain can already call a model
+   * (#451: set in Settings or by hand), so setup does not offer to replace
+   * it; null until one of these.
+   */
   summaries: { choice: string } | null;
+  /** The assign and summarize chains, for the desk's warning (#451). */
+  chains: DeskChainStatus[];
   /** The third step was confirmed. */
   sources: boolean;
   /** The fourth step: no run yet, one going, one done, or only failed ones. */
@@ -660,6 +699,16 @@ export interface DeskScan {
   status: "running" | "done" | "failed";
   startedAt: number;
   finishedAt: number | null;
+  /** Times the desk retried it (#453), and the latest retry's time and editor. */
+  retries: number;
+  retriedAt: number | null;
+  retriedBy: string | null;
+  /** True for the latest run while no runner holds it and no retry of it is pending: the desk may retry it. */
+  retryable: boolean;
+  /** A retry was asked for and has not finished: it runs at the pipeline's next tick. */
+  retrying: boolean;
+  /** The step the latest finished retry failed at, or null. The run keeps its first attempt's content. */
+  retryFailed: string | null;
   /** Groups scanned, and those that failed, by name. */
   groups: number;
   failed: string[];
@@ -668,6 +717,27 @@ export interface DeskScan {
   /** Summary versions published in this run. */
   summaries: number;
 }
+
+/**
+ * What a slot retry did (#453):
+ * - started: the retry is marked; the pipeline runs it at its next tick
+ *   (at once locally, at the next cron tick on Cloudflare). `groups` is how
+ *   many groups it fetches again, those that did not answer (0 when only
+ *   later steps failed).
+ * - nothing: the run is done and every group answered, so nothing was
+ *   fetched or run.
+ * - running: a runner holds the slot; nothing was started.
+ * - limited: `deskSlotRetriesPerHour` retries were started in the last hour;
+ *   the next can start at `until` (epoch ms).
+ * - unknown: no run with that slot, or not the latest run.
+ * Only `started` writes (the audit row; the run then counts the retry).
+ */
+export type DeskRetryResult =
+  | { kind: "started"; groups: number }
+  | { kind: "nothing" }
+  | { kind: "running" }
+  | { kind: "limited"; until: number }
+  | { kind: "unknown" };
 
 /**
  * A withdrawal or correction of summary version `summaryId` (#78).

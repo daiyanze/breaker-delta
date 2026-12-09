@@ -16,6 +16,7 @@ import { sendConfirmMail } from "../core/mail/confirm.ts";
 import { createDeskMail } from "../core/mail/desk.ts";
 import type { MailDeps } from "../core/mail/step.ts";
 import { transportFor } from "../core/mail/transport.ts";
+import { parseProviderKeyHosts } from "../core/model.ts";
 import { peekSettings } from "../core/settings.ts";
 import { createSubscriptions, newSubscribeSecret } from "../core/subscribe/subscriptions.ts";
 import { directoryBlobs } from "./blobs.ts";
@@ -191,32 +192,49 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
   });
 
   // One tick at a time in this process; the runner's lease covers the rest.
+  // A tick asked for while one runs (a desk retry, #453) runs right after it.
   let current: Promise<void> | null = null;
-  const tick = () => {
-    if (current) return;
+  let again = false;
+  const tick = (asked = false) => {
+    if (current) {
+      if (asked) again = true;
+      return;
+    }
     current = (async () => {
       try {
-        log(`[pipeline] tick ${JSON.stringify(await pipeline.tick())}`);
-      } catch (err) {
-        log(`[pipeline] tick failed: ${err instanceof Error ? err.message : String(err)}`);
+        do {
+          again = false;
+          try {
+            log(`[pipeline] tick ${JSON.stringify(await pipeline.tick())}`);
+          } catch (err) {
+            log(`[pipeline] tick failed: ${err instanceof Error ? err.message : String(err)}`);
+          }
+        } while (again);
       } finally {
         current = null;
       }
     })();
   };
   tick();
-  const timer = setInterval(tick, options.tickSeconds * 1000);
+  const timer = setInterval(() => tick(), options.tickSeconds * 1000);
 
   return {
     url: `http://${server.hostname}:${server.port}`,
     pipeline,
-    desk: createDeskActions(sqliteDatabase(sqlite), clock, options.site, {
-      keys: keys.store,
-      secret,
-      modelFetch: fetch,
-      startRun: tick,
-      localModel: options.localModel ?? null,
-    }),
+    desk: createDeskActions(
+      sqliteDatabase(sqlite),
+      clock,
+      options.site,
+      {
+        keys: keys.store,
+        secret,
+        modelFetch: fetch,
+        startRun: tick,
+        localModel: options.localModel ?? null,
+        providerKeyHosts: parseProviderKeyHosts(options.vars.BD_PROVIDER_KEYS),
+      },
+      { start: () => tick(true) },
+    ),
     deskMail: createDeskMail({
       mail,
       contentDb: sqliteDatabase(sqlite),

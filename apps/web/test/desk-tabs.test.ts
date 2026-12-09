@@ -8,6 +8,7 @@ import type {
   DeskEditor,
   DeskMail,
   DeskMailDraft,
+  DeskRetryResult,
   DeskTopic,
   DeskVerdictRuling,
   SourceGroupChange,
@@ -56,6 +57,19 @@ const QUIET = {
 const deleteAnswer: { found: DeskDeletableList; result: DeskDeleteResult } = {
   found: { topics: [QUIET], total: 1, echoes: 3 },
   result: { kind: "ok", topics: 1, echoes: 3, more: 0, purged: true },
+};
+
+/** What the fake's slot retry answers (#453), and whether its latest scan may be retried; tests change it. */
+const retryAnswer: {
+  result: DeskRetryResult;
+  retryable: boolean;
+  retrying: boolean;
+  retryFailed: string | null;
+} = {
+  result: { kind: "started", groups: 2 },
+  retryable: false,
+  retrying: false,
+  retryFailed: null,
 };
 
 function fakeActions() {
@@ -164,12 +178,19 @@ function fakeActions() {
         withdrawn: false,
       },
     ],
+    retrySlot: record("retrySlot", retryAnswer.result),
     scans: async () => [
       {
         slot: "2026-12-05T14",
         status: "done",
         startedAt: Date.UTC(2026, 11, 5, 14, 0),
         finishedAt: Date.UTC(2026, 11, 5, 14, 3),
+        retries: 0,
+        retriedAt: null,
+        retriedBy: null,
+        retryable: retryAnswer.retryable,
+        retrying: retryAnswer.retrying,
+        retryFailed: retryAnswer.retryFailed,
         groups: 24,
         failed: ["X accounts"],
         newEchoes: 64,
@@ -641,5 +662,166 @@ describe("deleting topics never summarized (#460)", () => {
     );
     expect(res.status).toBe(403);
     expect(calls.some((c) => c.method === "deleteTopics")).toBe(false);
+  });
+});
+
+describe("the model chains on the Settings tab (#451)", () => {
+  const LANG_COOKIE = (lang: string) => ({ headers: { cookie: `bd_desk_lang=${lang}` } });
+  const keyless = {
+    chains: [
+      { task: "assign" as const, providers: 3, usable: 0 },
+      { task: "summarize" as const, providers: 0, usable: 0 },
+    ],
+  };
+
+  test("an empty or keyless chain is said on the tab, in each language", async () => {
+    const { actions } = fakeActions();
+    const done = await actions.setup();
+    actions.setup = async () => ({ ...done, ...keyless });
+    const go = site(actions);
+    const en = await (await go("/admin?tab=settings")).text();
+    expect(en).toContain("No provider in the grouping chain has its key set");
+    expect(en).toContain("The summary chain is empty: no summary is written.");
+    const zh = await (await go("/admin?tab=settings", LANG_COOKIE("zh"))).text();
+    expect(zh).toContain("归类链里没有一个提供方设了密钥");
+    expect(zh).toContain("摘要链是空的");
+    const ja = await (await go("/admin?tab=settings", LANG_COOKIE("ja"))).text();
+    expect(ja).toContain("分類チェーンのどのプロバイダーにもキーが設定されていません");
+    expect(ja).toContain("要約チェーンが空です");
+  });
+
+  test("a chain that can call a model says nothing", async () => {
+    const { actions } = fakeActions();
+    const done = await actions.setup();
+    actions.setup = async () => ({
+      ...done,
+      chains: [
+        { task: "assign", providers: 3, usable: 1 },
+        { task: "summarize", providers: 3, usable: 2 },
+      ],
+    });
+    const html = await (await site(actions)("/admin?tab=settings")).text();
+    expect(html).not.toContain("grouping chain");
+    expect(html).not.toContain("summary chain is");
+  });
+
+  test("the one-provider form has its own heading, not setup's step title", async () => {
+    const html = await (await site(fakeActions().actions)("/admin?tab=settings")).text();
+    expect(html).toContain(">Use one provider for every task</h2>");
+    expect(html).not.toContain(">Who writes the summaries</h2><form");
+  });
+
+  test("Use the default model chains posts the version and comes back with a notice", async () => {
+    const { actions } = fakeActions();
+    const asked: { editor: DeskEditor; version: string }[] = [];
+    actions.useDefaultChains = async (editor, version) => {
+      asked.push({ editor, version });
+      return { kind: "saved", changes: [] };
+    };
+    const go = site(actions);
+    expect(await (await go("/admin?tab=settings")).text()).toContain('action="/admin/tab/chains"');
+    const res = await go("/admin/tab/chains", post({ version: "v1" }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/admin?tab=settings&done=chains");
+    expect(asked.map((a) => a.version)).toEqual(["v1"]);
+    const after = await (await go("/admin?tab=settings&done=chains")).text();
+    expect(after).toContain("The default model chains are set.");
+  });
+
+  test("from settings that moved on, nothing is set and the tab says so", async () => {
+    const { actions } = fakeActions();
+    actions.useDefaultChains = async () => ({ kind: "conflict" });
+    const res = await site(actions)("/admin/tab/chains", post({ version: "old" }));
+    expect(res.status).toBe(409);
+  });
+
+  test("the action takes POST only, from the desk's own origin", async () => {
+    const { actions } = fakeActions();
+    let called = 0;
+    actions.useDefaultChains = async () => {
+      called++;
+      return { kind: "unchanged" };
+    };
+    const go = site(actions);
+    expect((await go("/admin/tab/chains")).status).toBe(405);
+    expect(
+      (await go("/admin/tab/chains", post({ version: "v1" }, "https://elsewhere.example"))).status,
+    ).toBe(403);
+    expect(called).toBe(0);
+  });
+});
+
+describe("retrying a slot from the Scans tab (#453)", () => {
+  const reset = () => {
+    retryAnswer.result = { kind: "started", groups: 2 };
+    retryAnswer.retryable = false;
+    retryAnswer.retrying = false;
+    retryAnswer.retryFailed = null;
+  };
+
+  test("the latest scan offers Retry this slot only when it may be retried", async () => {
+    reset();
+    const off = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    expect(off).not.toContain('action="/admin/tab/retry"');
+    retryAnswer.retryable = true;
+    const on = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    expect(on).toContain('action="/admin/tab/retry"');
+    expect(on).toContain('name="slot" value="2026-12-05T14"');
+    expect(on).toContain("Retry this slot");
+  });
+
+  test("a retry goes to the pipeline with the slot and comes back with how many groups", async () => {
+    reset();
+    const { actions, calls } = fakeActions();
+    const go = site(actions);
+    const res = await go("/admin/tab/retry", post({ slot: "2026-12-05T14" }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/admin?tab=scans&done=retry&g=2");
+    expect(calls).toContainEqual({
+      method: "retrySlot",
+      editor: { id: "this-machine", method: "local" },
+      arg: "2026-12-05T14",
+    });
+    const after = await (await go(res.headers.get("location") ?? "")).text();
+    expect(after).toContain("Retry asked for: 2 groups to fetch again.");
+  });
+
+  test("a scan says when a retry waits to run, and where the last one failed", async () => {
+    reset();
+    retryAnswer.retrying = true;
+    const waiting = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    expect(waiting).toContain("A retry is waiting for the pipeline's next check, or running.");
+    reset();
+    retryAnswer.retryFailed = "summarize";
+    const failed = await (await site(fakeActions().actions)("/admin?tab=scans")).text();
+    expect(failed).toContain("The last retry failed at step summarize.");
+  });
+
+  test("a slot whose groups all answered says nothing was fetched", async () => {
+    reset();
+    retryAnswer.result = { kind: "nothing" };
+    const go = site(fakeActions().actions);
+    const res = await go("/admin/tab/retry", post({ slot: "2026-12-05T14" }));
+    expect(res.headers.get("location")).toBe("/admin?tab=scans&done=retry-nothing");
+    const after = await (await go(res.headers.get("location") ?? "")).text();
+    expect(after).toContain("nothing to retry. Nothing was fetched.");
+  });
+
+  test("a refusal draws the tab again with why", async () => {
+    for (const [result, status, said] of [
+      [{ kind: "running" }, 409, "This slot is running, or a retry of it is waiting to run."],
+      [{ kind: "unknown" }, 404, "Only the latest scan can be retried."],
+      [
+        { kind: "limited", until: Date.UTC(2026, 11, 5, 15, 7) },
+        429,
+        "the next can start at 2026-12-05 15:07 UTC",
+      ],
+    ] as const) {
+      reset();
+      retryAnswer.result = result;
+      const res = await site(fakeActions().actions)("/admin/tab/retry", post({ slot: "x" }));
+      expect(res.status).toBe(status);
+      expect(await res.text()).toContain(said);
+    }
   });
 });

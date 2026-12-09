@@ -290,6 +290,8 @@ export const SettingsSchema = z.object({
   runLogRetentionDays: z.number().int().min(1).default(90),
   /** The most topics one desk deletion takes (#460); a filter that matches more leaves the rest for the next. */
   deskDeleteTopicsMax: z.number().int().min(1).max(5000).default(500),
+  /** The most slot retries the desk starts in any hour (#453), so a retry cannot hammer sources or model quotas. */
+  deskSlotRetriesPerHour: z.number().int().min(1).max(20).default(3),
   /** Days the run report (`/__report`, #53) covers: the current UTC day and the ones before it. */
   reportWindowDays: z.number().int().min(1).max(90).default(7),
   /** Alerts (#84): no run started for more than this many run intervals raises an alert. */

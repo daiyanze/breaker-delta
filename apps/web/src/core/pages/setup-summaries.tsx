@@ -29,8 +29,23 @@ export function seconds(ms: number): string {
 
 export function presetName(t: Translate, setup: SetupState, id: string): string {
   if (id === "none") return t("setup.none");
+  if (id === "recommended") return t("setup.rec");
   const preset = setup.presets.find((p) => p.id === id);
   return preset?.name ?? t("setup.loc");
+}
+
+/**
+ * What the desk says about the assign and summarize chains (#451): one line
+ * for each that calls no model, because it is empty or no provider in it
+ * has its key. The setup page and the Settings tab both show them.
+ */
+export function chainWarnings(t: Translate, setup: SetupState): string[] {
+  return setup.chains.flatMap((c) => {
+    if (c.usable > 0) return [];
+    if (c.task === "assign")
+      return [t(c.providers === 0 ? "desktab.emptyAssign" : "desktab.keylessAssign")];
+    return [t(c.providers === 0 ? "desktab.emptySummarize" : "desktab.keylessSummarize")];
+  });
 }
 
 /** The summaries form: the Settings tab draws it too, to change the choice later. */
@@ -59,11 +74,12 @@ export function summariesForm(
           name: "preset",
           ...(picked === undefined ? {} : { value: picked }),
           options: [
-            ...setup.presets.map((p) => ({ value: p.id, label: p.name ?? t("setup.loc") })),
+            ...setup.presets.map((p) => ({ value: p.id, label: presetName(t, setup, p.id) })),
             { value: "none", label: t("setup.none") },
           ],
         }}
       />
+      {recommendedKeys(t, setup)}
       {setup.keys === "file" ? (
         <DeskField
           id={`${back}-key`}
@@ -89,6 +105,7 @@ export function summariesForm(
       {outcome?.ok === true ? (
         <DeskSetupStatus ok>{t("setup.ok", { seconds: seconds(outcome.ms) })}</DeskSetupStatus>
       ) : null}
+      <p>{t("setup.skipNote")}</p>
       <p>
         <Button type="submit" variant="solid">
           {t("setup.save")}
@@ -103,5 +120,23 @@ export function summariesForm(
         </Button>
       </p>
     </form>
+  );
+}
+
+/** The default chains' keys (#451): they are never typed in the form, only named. */
+function recommendedKeys(t: Translate, setup: SetupState): VNode | null {
+  const refs = setup.presets.find((p) => p.id === "recommended")?.keyRefs ?? [];
+  if (refs.length === 0) return null;
+  return (
+    <>
+      <p>{t("setup.recKeys")}</p>
+      <ul>
+        {refs.map((ref) => (
+          <li key={ref}>
+            <code>{ref}</code>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

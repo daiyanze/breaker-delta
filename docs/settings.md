@@ -40,7 +40,7 @@ agent's proposal for `summariesPerRun`.
 | `overdueGraceDays` | 3 | owner, 2026-12-01, that it is a setting; the default is board 07's ("3 days after its due date"), as a default the agent's proposal, accepted by the owner, 2026-12-01 ("都按建议" to question 3 of ADR 0021); the name, the minimum and the maximum are the agent's proposal (ADR 0021), not reviewed | Days of 24 hours past its due date from which a test with no confirmed verdict is overdue, 0 to 90. |
 | `languages` | en, zh, ja | owner, 2026-11-23 | |
 | `keywordsInclude`, `keywordsExclude` | empty | owner, 2026-11-23 | |
-| `assignProviders`, `summarizeProviders` | assign: workers-ai `@cf/openai/gpt-oss-120b` (binding), groq `openai/gpt-oss-120b`, deepseek `deepseek-flash`; summarize: gemini `gemini-flash-lite-latest`, deepseek `deepseek-flash`, groq `openai/gpt-oss-120b` | owner, 2026-12-06, that the chosen chains are the defaults; owner, 2026-12-07, that Workers AI goes in over the binding and DeepSeek as a paid fallback; the chains are the agent's proposal (ADR 0023 and its amendment, #447), pending the eval | Keys are named by `apiKeyRef` (`GROQ_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`), never stored. Workers AI (`workers-ai://binding`) needs no key and is left out where the adapter has no `AI` binding (local mode). A chain whose providers all lack their key is skipped. `queue://local` (the job queue, ADR 0025) is accepted only as the first entry of `summarizeProviders`, once, with no key, and refused in the other chains. Local mode puts the bridge first (`docs/local-mode.md`); other chains are in `docs/providers.md`. |
+| `assignProviders`, `summarizeProviders` | assign: workers-ai `@cf/openai/gpt-oss-120b` (binding), groq `openai/gpt-oss-120b`, deepseek `deepseek-flash`; summarize: gemini `gemini-flash-lite-latest`, deepseek `deepseek-flash`, groq `openai/gpt-oss-120b` | owner, 2026-12-06, that the chosen chains are the defaults; owner, 2026-12-07, that Workers AI goes in over the binding and DeepSeek as a paid fallback; the chains are the agent's proposal (ADR 0023 and its amendment, #447), pending the eval | Keys are named by `apiKeyRef` (`GROQ_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`), never stored. Workers AI (`workers-ai://binding`) needs no key and is left out where the adapter has no `AI` binding (local mode). A chain whose providers all lack their key is skipped, and the desk warns about it and about an empty chain; the desk's "Use the default model chains" (Settings tab) or setup's recommended preset sets both chains to these defaults (#451). `queue://local` (the job queue, ADR 0025) is accepted only as the first entry of `summarizeProviders`, once, with no key, and refused in the other chains. Local mode puts the bridge first (`docs/local-mode.md`); other chains are in `docs/providers.md`. |
 | `feedLimit` | 100 | owner, 2026-11-23 | |
 | `timeZone` | Asia/Tokyo | owner, 2026-11-21 | The site's time zone: day boundaries, labels and the mail send time. |
 | `mailSendTime` | 08:00 | owner, 2026-11-21 | The edition mail goes out at one time of day in `timeZone`, to everyone at the same moment (#156, #157). The mail step queues the day's morning edition (and on `mailWeeklyDay` the weekly one) at the first run at or after it. |
@@ -69,6 +69,7 @@ agent's proposal for `summariesPerRun`.
 | `rawRetentionDays` | 30 | owner, issue #38 | A scan's raw responses (`raw/<slot>/...` blobs) are removed this many days after the slot started. The desk's Settings tab shows it under "Data kept" (#459). |
 | `runLogRetentionDays` | 90 | owner, issue #459 (that run logs are trimmed and the desk sets how long); the default, the floor and what is kept were proposed by the agent in the issue | Rows of `runs`, `run_steps`, `scan_results` and `model_calls` are removed this many days after their slot, but never sooner than `reportWindowDays` or `editionDays` (the step uses the largest): the run report and the editions read `runs`. Kept past it: the latest finished run and every run after it, a running run and its steps, each step's latest done row, and per source group its first scan, its latest `recentScans` scans and its current streak (a group with no good scan keeps all), so a source's page reads the same (`apps/pipeline/src/core/retention.ts`). 90 rather than 30 so usage by day (`model_calls`) covers a quarter. |
 | `deskDeleteTopicsMax` | 500 | owner, issue #460 (deleting from the desk); the number and the bounds (1 to 5000) were proposed by the agent in the issue | The most topics one desk deletion takes (`apps/pipeline/src/core/desk-delete.ts`). A choice by id over it is refused; a filter that matches more deletes the longest quiet first and the desk says how many still match. Keeps one deletion's batch within what D1 takes in one request. |
+| `deskSlotRetriesPerHour` | 3 | agent's proposal (#453), not reviewed | The most "Retry this slot" retries the desk marks within any 60 minutes, counted from `desk_audit` (`apps/pipeline/src/core/desk-retry.ts`). A retry fetches only the groups its slot missed and runs the steps after scan again, models included, so the limit keeps it from hammering sources or model quotas. 3 is enough to check a fix twice within an hour; the bounds 1 to 20 are the agent's choice. |
 | `reportWindowDays` | 7 | owner, issue #53 ("the last seven days") | Whole UTC days of run slots the run report (`/__report`) covers: the current day and the six before it, as `usageByDay` counts days. Counting by UTC slot day, not the last 168 hours, is the agent's reading (#53), not reviewed. |
 | `alertMissedRuns` | 2 | owner, issue #84 ("no run for more than two intervals") | No run started for more than this many run intervals (`runIntervalMinutes`) is an alert in the run report (`/__report`). At least 1; the upper bound 48 is the agent's choice, not reviewed. |
 | `alertVerdictWaitDays` | 3 | owner, issue #84 ("verdict waiting more than three days") | A verdict the review step proposed and the desk has not confirmed or overruled for more than this many days is an alert in the run report (`/__report`). At least 1; the upper bound 30 is the agent's choice, not reviewed. |
@@ -98,6 +99,21 @@ unreadable.
 
 The `fresh` fixture set is a new installation, so its settings equal these
 defaults; `packages/fixtures/src/settings.test.ts` checks that.
+
+## A changed default
+
+The settings row holds the whole JSON, so a default reaches an existing
+installation only for a key the row does not have yet; a key already
+stored keeps its value through any release (`parseStored`,
+`apps/pipeline/src/core/settings.ts`). The production row was seeded when
+`assignProviders` and `summarizeProviders` defaulted to `[]`, and kept them
+after #52 changed the defaults (`docs/lessons.md`, L42). For the model
+chains the desk has a way back (#451): "Use the default model chains" on
+the Settings tab, and the recommended preset in first-run setup, both set
+both chains to the defaults of the version deployed, audited and kept in
+`settings_history`. The desk also warns when a chain is empty or none of
+its providers has its key. Any other key that should follow a new default
+is changed on the Settings tab like any setting.
 
 ## Not settings: deployment variables
 
