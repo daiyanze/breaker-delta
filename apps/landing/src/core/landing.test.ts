@@ -25,7 +25,7 @@ describe("the landing core (issue 479)", () => {
     expect(await res.text()).toBe("");
   });
 
-  test("an unknown path is a 404 and another method a 405", async () => {
+  test("an unknown path is a 404 page and another method a 405", async () => {
     expect((await get("/nowhere")).status).toBe(404);
     expect((await get("/", "POST")).status).toBe(405);
   });
