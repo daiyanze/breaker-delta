@@ -9,7 +9,13 @@
  *    to the settings table: the provider's `apiKeyRef` names it, and the key
  *    goes to the adapter's `KeyStore` (the local key file), or, on
  *    Cloudflare, the editor sets the Worker secret it names and the step
- *    tests it.
+ *    tests it. One preset, `recommended` (#451), is the default chains, a
+ *    chain per task: each of its providers whose key is set is tested, and
+ *    its keys are set as secrets or in the environment, never typed here.
+ *    A one-provider preset makes it every task's chain; none empties every
+ *    chain. The step also counts as done, with the choice `settings`, once
+ *    the summarize chain can call a model however it was set, so setup
+ *    never offers to replace a working chain.
  * 3. Which sources to read: the launch list's groups, each switched on or off.
  * 4. Run the first scan: asks the adapter to start a run now; done once a run
  *    is `done`. Where the adapter holds a new install's runs until then
@@ -23,14 +29,23 @@
  * row exists (migration 0008 writes it for an instance that ran before
  * setup existed). Each write is audited in `desk_audit`.
  */
-import type { Provider } from "@bd/contracts";
+import {
+  DEFAULT_ASSIGN_PROVIDERS,
+  DEFAULT_SUMMARIZE_PROVIDERS,
+  type Provider,
+  QUEUE_URL,
+  type Settings,
+  WORKERS_AI_BINDING_URL,
+} from "@bd/contracts";
 import { type Db, deskAudit, setupSteps, sourceGroups } from "@bd/db";
 import { ChainExhaustedError, callChain, type ResolvedProvider } from "@bd/judge";
 import type {
   Clock,
   Database,
+  DeskChainStatus,
   DeskEditor,
   DeskScanStart,
+  DeskSettingsResult,
   DeskSetup,
   DeskSetupFailure,
   DeskSetupPreset,
@@ -42,7 +57,8 @@ import { eq } from "drizzle-orm";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import { readSourceGroups } from "./desk-reads.ts";
 import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
-import type { SecretReader } from "./model.ts";
+import { type ProviderKeyHosts, resolveProviders, type SecretReader } from "./model.ts";
+import { peekSettings } from "./settings.ts";
 import { syncSources } from "./sources.ts";
 
 /** What setup needs from the adapter. */
@@ -57,6 +73,10 @@ export interface SetupPorts {
   startRun: () => void;
   /** A local model this install can call without a key (the bridge), if any. */
   localModel: { baseUrl: string; model: string } | null;
+  /** The owner's extra provider keys (`BD_PROVIDER_KEYS`), as a run reads them. */
+  providerKeyHosts?: ProviderKeyHosts;
+  /** Whether the adapter has the Workers AI binding (#447), as a run reads it. */
+  workersAi?: boolean;
 }
 
 /** No adapter offered setup: no key store, nothing to start. Tests and previews. */
@@ -68,16 +88,50 @@ export const NO_SETUP: SetupPorts = {
   localModel: null,
 };
 
-interface Preset extends DeskSetupPreset {
-  provider: Provider;
+/** A preset is one provider for every task, or a chain per task (`recommended`). */
+type Preset = DeskSetupPreset &
+  ({ provider: Provider } | { chains: { assign: Provider[]; summarize: Provider[] } });
+
+/** The settings' default chains (`@bd/contracts`), whatever they are now (#447). */
+const defaultChains = () => ({
+  assign: DEFAULT_ASSIGN_PROVIDERS.map((p) => ({ ...p })),
+  summarize: DEFAULT_SUMMARIZE_PROVIDERS.map((p) => ({ ...p })),
+});
+
+/** Every key a list of providers names, each once, in order. */
+const keyRefsOf = (providers: readonly Provider[]): string[] => [
+  ...new Set(providers.flatMap((p) => (p.apiKeyRef === undefined ? [] : [p.apiKeyRef]))),
+];
+
+/**
+ * The default chains as a settings patch (#451). A summarize chain that
+ * starts with the job queue (ADR 0025) keeps it first: the queue is a
+ * switch the editor turned on, not a provider the defaults replace.
+ */
+function defaultChainsPatch(current: Pick<Settings, "summarizeProviders">) {
+  const { assign, summarize } = defaultChains();
+  const queue = current.summarizeProviders[0];
+  return {
+    assignProviders: assign,
+    summarizeProviders: queue?.baseUrl === QUEUE_URL ? [queue, ...summarize] : summarize,
+  };
 }
 
 /**
- * The providers setup offers. The model is a starting point; every value is
- * an ordinary provider in settings afterwards. Keys go under these names.
+ * The providers setup offers: the default chains first, then one provider
+ * for every task. The model is a starting point; every value is an
+ * ordinary provider in settings afterwards. Keys go under these names.
  */
 function presets(local: SetupPorts["localModel"]): Preset[] {
+  const chains = defaultChains();
   const list: Preset[] = [
+    {
+      id: "recommended",
+      name: null,
+      keyRef: null,
+      keyRefs: keyRefsOf([...chains.assign, ...chains.summarize]),
+      chains,
+    },
     {
       id: "anthropic",
       name: "Anthropic",
@@ -112,7 +166,10 @@ function presets(local: SetupPorts["localModel"]): Preset[] {
   return list;
 }
 
-const publicPreset = ({ provider: _, ...rest }: Preset): DeskSetupPreset => rest;
+const publicPreset = (preset: Preset): DeskSetupPreset => {
+  const { id, name, keyRef, keyRefs } = preset;
+  return { id, name, keyRef, ...(keyRefs === undefined ? {} : { keyRefs }) };
+};
 
 /**
  * The starter set step 3 offers ticked (the request's "8 preset groups"):
@@ -199,10 +256,21 @@ export function createSetup(
 ): {
   setup(): Promise<DeskSetup>;
   setupSummaries(editor: DeskEditor, choice: DeskSummariesChoice): Promise<DeskSummariesResult>;
+  useDefaultChains(editor: DeskEditor, version: string): Promise<DeskSettingsResult>;
   setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }>;
   startScan(editor: DeskEditor): Promise<DeskScanStart>;
 } {
   const list = () => presets(ports.localModel);
+
+  /** The chain's providers a run could call now, with their keys, as `runModel` resolves them. */
+  const resolve = (chain: readonly Provider[]) =>
+    resolveProviders(chain, ports.secret, ports.providerKeyHosts ?? {}, ports.workersAi ?? false);
+
+  /** A chain for the desk's warning: the job queue first in summarize counts as callable. */
+  function chainStatus(task: DeskChainStatus["task"], chain: readonly Provider[]): DeskChainStatus {
+    const queue = task === "summarize" && chain[0]?.baseUrl === QUEUE_URL ? 1 : 0;
+    return { task, providers: chain.length, usable: resolve(chain).length + queue };
+  }
 
   async function firstScan(): Promise<DeskSetup["firstScan"]> {
     if (await database.first(ANY_DONE)) return "done";
@@ -223,6 +291,12 @@ export function createSetup(
       .onConflictDoUpdate({ target: setupSteps.step, set: { choice, editor: editor.id, at } });
   }
 
+  /** The default chains, with the summarize queue kept when it leads (`defaultChainsPatch`). */
+  async function useDefaults(editor: DeskEditor, version: string) {
+    const { current } = await readDeskSettings(db);
+    return changeDeskSettings(db, clock.now(), editor, defaultChainsPatch(current), version);
+  }
+
   /** Every task's chain becomes this one provider, or empty for none. */
   async function useProvider(editor: DeskEditor, provider: Provider | null) {
     const chain = provider === null ? [] : [provider];
@@ -236,18 +310,80 @@ export function createSetup(
     );
   }
 
+  /**
+   * The default chains' preset (#451): every distinct provider in them that
+   * a run could call now is tested with one call; none callable is `no_key`,
+   * and the first that fails says why and keeps nothing. Then the assign and
+   * summarize chains become the defaults; the review chain is left alone.
+   * Keys are never typed here: each is the secret or variable it names.
+   */
+  async function useRecommended(
+    editor: DeskEditor,
+    id: string,
+    chains: { assign: Provider[]; summarize: Provider[] },
+  ): Promise<DeskSummariesResult> {
+    const seen = new Set<string>();
+    const callable = resolve([...chains.assign, ...chains.summarize]).filter((p) => {
+      const k = `${p.baseUrl} ${p.model}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    if (callable.length === 0) return { kind: "failed", reason: "no_key" };
+    let ms = 0;
+    const tested: { name: string; ok: boolean; reason?: DeskSetupFailure }[] = [];
+    let failed: DeskSetupFailure | null = null;
+    for (const p of callable) {
+      // Workers AI over the binding is not an HTTP endpoint the key test can reach.
+      if (p.baseUrl === WORKERS_AI_BINDING_URL) continue;
+      const result = await testProvider(ports, clock, p);
+      tested.push({ name: p.name, ok: result.ok, ...(result.ok ? {} : { reason: result.reason }) });
+      if (!result.ok) {
+        failed = result.reason;
+        break;
+      }
+      ms += result.ms;
+    }
+    await audit(db, editor, "setup_key_test", clock.now(), {
+      preset: id,
+      ok: failed === null,
+      tested,
+    });
+    if (failed !== null) return { kind: "failed", reason: failed };
+    const { version } = await readDeskSettings(db);
+    await useDefaults(editor, version);
+    await record("summaries", id, editor);
+    await audit(db, editor, "setup_summaries", clock.now(), { preset: id });
+    return { kind: "ok", ms };
+  }
+
   return {
     async setup(): Promise<DeskSetup> {
       const rows = await db.select().from(setupSteps).all();
       const row = (step: string) => rows.find((r) => r.step === step) ?? null;
-      const summaries = row("summaries");
       const sources = row("sources");
       const scan = await firstScan();
       const groups = await readSourceGroups(database);
+      const settingsNow = await peekSettings(db);
+      const chains = [
+        chainStatus("assign", settingsNow.assignProviders),
+        chainStatus("summarize", settingsNow.summarizeProviders),
+      ];
+      // A choice made here, else `settings` once the summarize chain can
+      // call a model however it was set (#451), so the step offers no
+      // preset that would replace a working chain.
+      const made = row("summaries");
+      const summaries =
+        made !== null
+          ? { choice: made.choice ?? "none" }
+          : (chains[1]?.usable ?? 0) > 0
+            ? { choice: "settings" }
+            : null;
       return {
         finished:
           row("finished") !== null || (summaries !== null && sources !== null && scan === "done"),
-        summaries: summaries === null ? null : { choice: summaries.choice ?? "none" },
+        summaries,
+        chains,
         sources: sources !== null,
         firstScan: scan,
         keys: ports.keys.kind,
@@ -274,6 +410,7 @@ export function createSetup(
       }
       const preset = list().find((p) => p.id === choice.preset);
       if (!preset) return { kind: "unknown" };
+      if ("chains" in preset) return await useRecommended(editor, preset.id, preset.chains);
       const { provider } = preset;
       const typed = choice.key?.trim() ?? "";
       let apiKey: string | undefined;
@@ -306,6 +443,8 @@ export function createSetup(
       await audit(db, editor, "setup_summaries", clock.now(), { preset: preset.id });
       return { kind: "ok", ms: tested.ms };
     },
+
+    useDefaultChains: (editor, version) => useDefaults(editor, version),
 
     async setupSources(editor, enabled) {
       const now = clock.now();

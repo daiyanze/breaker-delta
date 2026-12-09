@@ -126,6 +126,7 @@ const site = startSite({
     scans: () => pipeline.desk.scans(),
     setup: () => pipeline.desk.setup(),
     setupSummaries: (editor, choice) => pipeline.desk.setupSummaries(editor, choice),
+    useDefaultChains: (editor, version) => pipeline.desk.useDefaultChains(editor, version),
     setupSources: (editor, enabled) => pipeline.desk.setupSources(editor, enabled),
     startScan: (editor) => pipeline.desk.startScan(editor),
     findDeletable: (choice) => pipeline.desk.findDeletable(choice),

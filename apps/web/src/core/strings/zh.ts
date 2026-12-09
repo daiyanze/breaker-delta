@@ -1131,6 +1131,21 @@ export const zh: Table = {
   "setup.skip": "跳过摘要",
   "setup.catLabel": "黑猫 Delta，竖着尾巴走路",
   "setup.change": "在设置里修改",
+  "setup.rec": "推荐：默认模型链",
+  "setup.recKeys":
+    "默认模型链从下面这些名字读取密钥，设成 secret 或环境变量，不在这里输入。没设密钥的提供方会被跳过：",
+  "setup.inSettings": "已在设置里配置：摘要链可以调用模型。",
+  "setup.skipNote":
+    "跳过摘要会清空全部三条链（归类、摘要、复盘）：在设置里配置之前，不会调用任何模型。",
+  "setup.oneT": "所有任务都用同一个提供方",
+  "desktab.emptyAssign": "归类链是空的：没有模型把回声归入话题，所以不会形成浪。",
+  "desktab.keylessAssign":
+    "归类链里没有一个提供方设了密钥：没有模型把回声归入话题，所以不会形成浪。",
+  "desktab.emptySummarize": "摘要链是空的：不会写摘要。",
+  "desktab.keylessSummarize": "摘要链里没有一个提供方设了密钥：不会写摘要。",
+  "desktab.useDefaults": "使用默认模型链",
+  "desktab.useDefaultsN": "把归类链和摘要链设成这个版本自带的默认链。复盘链不变，也不测试密钥。",
+  "desk.settings.chains": "已设为默认模型链。下一次运行开始使用。",
   // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "下一版",
   "mail.nxd": "版次邮件在发送的那一刻由当版数据生成，不需要人来写。",

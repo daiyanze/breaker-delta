@@ -11,6 +11,7 @@ function fake(state: Partial<DeskSetup>, answer: DeskSummariesResult = { kind: "
   const setup: DeskSetup = {
     finished: false,
     summaries: null,
+    chains: [],
     sources: false,
     firstScan: "none",
     keys: "file",
@@ -148,5 +149,51 @@ describe("first-run setup (#153)", () => {
     });
     expect(res.status).toBe(403);
     expect(calls).toEqual([]);
+  });
+
+  test("the default chains' preset is offered first, with its keys named, never typed", async () => {
+    const html = await (
+      await fake({
+        presets: [
+          {
+            id: "recommended",
+            name: null,
+            keyRef: null,
+            keyRefs: ["GROQ_API_KEY", "GEMINI_API_KEY"],
+          },
+          { id: "anthropic", name: "Anthropic", keyRef: "SUMMARY_KEY_ANTHROPIC" },
+        ],
+      }).go("/admin")
+    ).text();
+    expect(html).toContain("Recommended: the default model chains");
+    expect(html).toContain("<code>GROQ_API_KEY</code>");
+    expect(html).toContain("<code>GEMINI_API_KEY</code>");
+    expect(html.indexOf('value="recommended"')).toBeLessThan(html.indexOf('value="anthropic"'));
+  });
+
+  test("skip says it empties all three chains", async () => {
+    const html = await (await fake({}).go("/admin")).text();
+    expect(html).toContain("Skip summaries empties all three chains");
+  });
+
+  test("a chain set elsewhere settles the step: no preset is offered over it, and setup points to Settings", async () => {
+    const html = await (await fake({ summaries: { choice: "settings" } }).go("/admin")).text();
+    expect(html).toContain("Set in Settings: the summary chain can call a model.");
+    expect(html).toContain('href="/admin?tab=settings"');
+    expect(html).not.toContain('name="preset"');
+    expect(html).toContain("Step 3 of 4");
+  });
+
+  test("the checklist says when a chain calls no model", async () => {
+    const html = await (
+      await fake({
+        chains: [
+          { task: "assign", providers: 0, usable: 0 },
+          { task: "summarize", providers: 2, usable: 0 },
+        ],
+      }).go("/admin")
+    ).text();
+    expect(html).toContain("The grouping chain is empty");
+    expect(html).toContain("No provider in the summary chain has its key set");
   });
 });

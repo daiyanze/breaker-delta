@@ -40,7 +40,7 @@ agent's proposal for `summariesPerRun`.
 | `overdueGraceDays` | 3 | owner, 2026-12-01, that it is a setting; the default is board 07's ("3 days after its due date"), as a default the agent's proposal, accepted by the owner, 2026-12-01 ("都按建议" to question 3 of ADR 0021); the name, the minimum and the maximum are the agent's proposal (ADR 0021), not reviewed | Days of 24 hours past its due date from which a test with no confirmed verdict is overdue, 0 to 90. |
 | `languages` | en, zh, ja | owner, 2026-11-23 | |
 | `keywordsInclude`, `keywordsExclude` | empty | owner, 2026-11-23 | |
-| `assignProviders`, `summarizeProviders` | assign: workers-ai `@cf/openai/gpt-oss-120b` (binding), groq `openai/gpt-oss-120b`, deepseek `deepseek-flash`; summarize: gemini `gemini-flash-lite-latest`, deepseek `deepseek-flash`, groq `openai/gpt-oss-120b` | owner, 2026-12-06, that the chosen chains are the defaults; owner, 2026-12-07, that Workers AI goes in over the binding and DeepSeek as a paid fallback; the chains are the agent's proposal (ADR 0023 and its amendment, #447), pending the eval | Keys are named by `apiKeyRef` (`GROQ_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`), never stored. Workers AI (`workers-ai://binding`) needs no key and is left out where the adapter has no `AI` binding (local mode). A chain whose providers all lack their key is skipped. `queue://local` (the job queue, ADR 0025) is accepted only as the first entry of `summarizeProviders`, once, with no key, and refused in the other chains. Local mode puts the bridge first (`docs/local-mode.md`); other chains are in `docs/providers.md`. |
+| `assignProviders`, `summarizeProviders` | assign: workers-ai `@cf/openai/gpt-oss-120b` (binding), groq `openai/gpt-oss-120b`, deepseek `deepseek-flash`; summarize: gemini `gemini-flash-lite-latest`, deepseek `deepseek-flash`, groq `openai/gpt-oss-120b` | owner, 2026-12-06, that the chosen chains are the defaults; owner, 2026-12-07, that Workers AI goes in over the binding and DeepSeek as a paid fallback; the chains are the agent's proposal (ADR 0023 and its amendment, #447), pending the eval | Keys are named by `apiKeyRef` (`GROQ_API_KEY`, `GEMINI_API_KEY`, `DEEPSEEK_API_KEY`), never stored. Workers AI (`workers-ai://binding`) needs no key and is left out where the adapter has no `AI` binding (local mode). A chain whose providers all lack their key is skipped, and the desk warns about it and about an empty chain; the desk's "Use the default model chains" (Settings tab) or setup's recommended preset sets both chains to these defaults (#451). `queue://local` (the job queue, ADR 0025) is accepted only as the first entry of `summarizeProviders`, once, with no key, and refused in the other chains. Local mode puts the bridge first (`docs/local-mode.md`); other chains are in `docs/providers.md`. |
 | `feedLimit` | 100 | owner, 2026-11-23 | |
 | `timeZone` | Asia/Tokyo | owner, 2026-11-21 | The site's time zone: day boundaries, labels and the mail send time. |
 | `mailSendTime` | 08:00 | owner, 2026-11-21 | The edition mail goes out at one time of day in `timeZone`, to everyone at the same moment (#156, #157). The mail step queues the day's morning edition (and on `mailWeeklyDay` the weekly one) at the first run at or after it. |
@@ -98,6 +98,21 @@ unreadable.
 
 The `fresh` fixture set is a new installation, so its settings equal these
 defaults; `packages/fixtures/src/settings.test.ts` checks that.
+
+## A changed default
+
+The settings row holds the whole JSON, so a default reaches an existing
+installation only for a key the row does not have yet; a key already
+stored keeps its value through any release (`parseStored`,
+`apps/pipeline/src/core/settings.ts`). The production row was seeded when
+`assignProviders` and `summarizeProviders` defaulted to `[]`, and kept them
+after #52 changed the defaults (`docs/lessons.md`, L42). For the model
+chains the desk has a way back (#451): "Use the default model chains" on
+the Settings tab, and the recommended preset in first-run setup, both set
+both chains to the defaults of the version deployed, audited and kept in
+`settings_history`. The desk also warns when a chain is empty or none of
+its providers has its key. Any other key that should follow a new default
+is changed on the Settings tab like any setting.
 
 ## Not settings: deployment variables
 
