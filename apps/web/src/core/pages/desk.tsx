@@ -19,6 +19,7 @@ import {
   type DeskTab,
   DeskTabs,
 } from "@bd/ui/patterns";
+import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { LANGUAGE_NAMES, STRINGS, type StringKey, translator } from "../strings/index.ts";
@@ -74,7 +75,19 @@ export interface DeskView {
   mail?: MailPanel | null;
 }
 
-/** The desk's top bar for a signed-in editor: who, the language switch, sign-out, the way back. */
+/**
+ * The theme switch in the desk's top bar (#454): the site's `ThemeSwitch`
+ * with its strings, so a choice made here holds on the site and the reverse.
+ */
+function deskTheme(lang: Language): VNode {
+  const t = translator(lang);
+  return <ThemeSwitch toDark={t("theme.toDark")} toLight={t("theme.toLight")} />;
+}
+
+/**
+ * The desk's top bar for a signed-in editor: who, the language and theme
+ * switches, sign-out, the way back.
+ */
 export function deskBar(lang: Language, view: Pick<DeskView, "account" | "canSignOut">): VNode {
   const t = translator(lang);
   return (
@@ -92,6 +105,7 @@ export function deskBar(lang: Language, view: Pick<DeskView, "account" | "canSig
           current: l === lang,
         })),
       }}
+      theme={deskTheme(lang)}
       {...(view.canSignOut
         ? { signOut: { action: DESK_SIGN_OUT_PATH, label: t("desk.out") } }
         : {})}
@@ -266,6 +280,7 @@ function signInDocument(lang: Language, content: DeskSignInProps): VNode {
             current: l === lang,
           })),
         }}
+        theme={deskTheme(lang)}
       />
       <main class="page" id={MAIN_ID} tabIndex={-1}>
         <DeskSignIn {...content} />
