@@ -39,6 +39,8 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
       ["/en/", "/"],
       ["/en", "/"],
       ["/en/?a=1", "/?a=1"],
+      ["/en//evil.example", "/evil.example"],
+      ["/en/\\evil.example", "/evil.example"],
       ["/zh", "/zh/"],
       ["/ja", "/ja/"],
     ] as const) {

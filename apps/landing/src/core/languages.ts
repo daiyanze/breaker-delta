@@ -22,10 +22,19 @@ export function locate(pathname: string): Located {
   if (m === null) return { kind: "page", lang: DEFAULT_LANGUAGE, path: pathname };
   const lang = m[1] as Language;
   const path = m[2] ?? "/";
-  if (lang === DEFAULT_LANGUAGE) return { kind: "redirect", location: path };
+  if (lang === DEFAULT_LANGUAGE) return { kind: "redirect", location: sitePath(path) };
   // `/zh` is the Chinese front page's address without its slash.
   if (m[2] === undefined) return { kind: "redirect", location: `/${lang}/` };
   return { kind: "page", lang, path };
+}
+
+/**
+ * `path` as a path on this site: one leading `/`. `/en//evil.example` must
+ * not redirect to `//evil.example`, which a browser reads as another host
+ * (the site's `sitePath`).
+ */
+export function sitePath(path: string): string {
+  return `/${path.replace(/^[/\\]+/, "")}`;
 }
 
 /** The path of the page at `path` (without a language) in `lang`. */
