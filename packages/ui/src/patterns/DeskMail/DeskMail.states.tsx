@@ -263,96 +263,114 @@ const person: DeskMailProps["subscribers"]["person"] = {
   note: "Delete asks once more before it acts, removes the address at once and writes a line to the history with the time but not the address.",
 };
 
-export default states(DeskMail, {
-  default: base,
-  held: {
-    ...base,
-    next: {
-      ...base.next,
-      held: true,
-      hold: { action: "/admin/tab/mail/release", label: "Release" },
-      notice: { text: "This edition is held. It will be skipped.", alert: false },
-    },
-  },
-  test: {
-    ...base,
-    next: {
-      ...base.next,
-      asking: {
-        action: "/admin/tab/mail/test-edition",
-        label: "Send the test to",
-        go: "Send the test",
-        cancel: { href: "/admin?tab=mail", label: "Cancel" },
+/**
+ * Each state's composer gets its own id, so on the catalog's sheet, where
+ * every state is one page, each posts its preview into its own frame (#466).
+ */
+const ownComposer = (all: Record<string, DeskMailProps>) =>
+  Object.fromEntries(
+    Object.entries(all).map(([name, props]) => [
+      name,
+      {
+        ...props,
+        write: { ...props.write, composer: { ...props.write.composer, id: `mail-${name}` } },
+      },
+    ]),
+  );
+
+export default states(
+  DeskMail,
+  ownComposer({
+    default: base,
+    held: {
+      ...base,
+      next: {
+        ...base.next,
+        held: true,
+        hold: { action: "/admin/tab/mail/release", label: "Release" },
+        notice: { text: "This edition is held. It will be skipped.", alert: false },
       },
     },
-  },
-  found: {
-    ...base,
-    delivery: {
-      ...base.delivery,
-      domain: {
-        ...base.delivery.domain,
-        lines: [
-          {
-            text: "SPF fails: add a TXT record at example.org with v=spf1 include:_spf.example.org ~all",
-            ok: false,
-          },
-          { text: "DKIM is not checked: set MAIL_DKIM_SELECTOR to check it.", ok: null },
-          { text: "DMARC passes", ok: true },
-        ],
-        checked: "Checked today at 07:55",
+    test: {
+      ...base,
+      next: {
+        ...base.next,
+        asking: {
+          action: "/admin/tab/mail/test-edition",
+          label: "Send the test to",
+          go: "Send the test",
+          cancel: { href: "/admin?tab=mail", label: "Cancel" },
+        },
       },
     },
-    subscribers: {
-      ...base.subscribers,
-      find: { ...base.subscribers.find, value: person.email },
-      person,
-    },
-  },
-  paused: {
-    ...base,
-    subscribers: {
-      ...base.subscribers,
-      find: { ...base.subscribers.find, value: person.email },
-      person: {
-        ...person,
-        line: "The morning edition, in English. Subscribed and confirmed Nov 3. Last delivered Jan 7, 08:00. Paused after 3 bounces.",
-        resume: { action: "/admin/tab/mail/resume", label: "Resume sending" },
+    found: {
+      ...base,
+      delivery: {
+        ...base.delivery,
+        domain: {
+          ...base.delivery.domain,
+          lines: [
+            {
+              text: "SPF fails: add a TXT record at example.org with v=spf1 include:_spf.example.org ~all",
+              ok: false,
+            },
+            { text: "DKIM is not checked: set MAIL_DKIM_SELECTOR to check it.", ok: null },
+            { text: "DMARC passes", ok: true },
+          ],
+          checked: "Checked today at 07:55",
+        },
+      },
+      subscribers: {
+        ...base.subscribers,
+        find: { ...base.subscribers.find, value: person.email },
+        person,
       },
     },
-  },
-  "delete-asked": {
-    ...base,
-    subscribers: {
-      ...base.subscribers,
-      ask: {
-        text: "Delete this person? The address is removed at once and cannot be brought back.",
-        action: "/admin/tab/mail/delete",
-        id: "sub-1",
-        yes: "Yes, delete",
-        cancel: { href: "/admin?tab=mail", label: "Cancel" },
+    paused: {
+      ...base,
+      subscribers: {
+        ...base.subscribers,
+        find: { ...base.subscribers.find, value: person.email },
+        person: {
+          ...person,
+          line: "The morning edition, in English. Subscribed and confirmed Nov 3. Last delivered Jan 7, 08:00. Paused after 3 bounces.",
+          resume: { action: "/admin/tab/mail/resume", label: "Resume sending" },
+        },
       },
     },
-  },
-  added: {
-    ...base,
-    subscribers: {
-      ...base.subscribers,
-      add: {
-        ...base.subscribers.add,
-        notice: { text: "197 added.", alert: false },
-        lists: [
-          {
-            label: "Already on the list, skipped:",
-            items: ["old1@example.org", "old2@example.org", "old3@example.org"],
-          },
-        ],
+    "delete-asked": {
+      ...base,
+      subscribers: {
+        ...base.subscribers,
+        ask: {
+          text: "Delete this person? The address is removed at once and cannot be brought back.",
+          action: "/admin/tab/mail/delete",
+          id: "sub-1",
+          yes: "Yes, delete",
+          cancel: { href: "/admin?tab=mail", label: "Cancel" },
+        },
       },
     },
-  },
-  "no-sends": { ...base, sends: { ...base.sends, rows: [] } },
-  unavailable: {
-    ...base,
-    unavailable: "Mail is not available on this installation: it has no list of readers.",
-  },
-});
+    added: {
+      ...base,
+      subscribers: {
+        ...base.subscribers,
+        add: {
+          ...base.subscribers.add,
+          notice: { text: "197 added.", alert: false },
+          lists: [
+            {
+              label: "Already on the list, skipped:",
+              items: ["old1@example.org", "old2@example.org", "old3@example.org"],
+            },
+          ],
+        },
+      },
+    },
+    "no-sends": { ...base, sends: { ...base.sends, rows: [] } },
+    unavailable: {
+      ...base,
+      unavailable: "Mail is not available on this installation: it has no list of readers.",
+    },
+  }),
+);
