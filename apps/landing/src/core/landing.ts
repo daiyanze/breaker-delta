@@ -4,8 +4,9 @@
  * the baseline headers.
  */
 import { renderDocument } from "@bd/ui/runtime";
-import type { Beat } from "./beats.ts";
+import { type Beat, liveBeats } from "./beats.ts";
 import { withBaseline } from "./headers.ts";
+import { beatRedirect, redirectTo } from "./redirects.ts";
 import { match } from "./routes.ts";
 
 export interface Landing {
@@ -20,17 +21,21 @@ export interface LandingOptions {
 const text = (body: string, status: number) =>
   new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
-export function createLanding(_options: LandingOptions): Landing {
+export function createLanding(options: LandingOptions): Landing {
+  // `parseBeats` keeps a live beat in every list; the old addresses go to the first.
+  const live = liveBeats(options.beats)[0];
   return {
     async fetch(request) {
-      return withBaseline(await answer(request));
+      return withBaseline(await answer(request, live?.origin ?? null));
     },
   };
 }
 
-async function answer(request: Request): Promise<Response> {
+async function answer(request: Request, beatOrigin: string | null): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === "/health") return Response.json({ ok: true });
+  const moved = beatOrigin === null ? null : beatRedirect(url, beatOrigin);
+  if (moved !== null) return redirectTo(moved, request.method);
   if (request.method !== "GET" && request.method !== "HEAD")
     return text("method not allowed\n", 405);
   const route = match(url);
