@@ -4,6 +4,26 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L40 D1 refuses a compound SELECT of more than 5 terms; local SQLite does not
+
+- **Date:** 2026-12-09. **Status:** active.
+- **What happened:** The review of #462 asked for a set-based form of the
+  retention step's "may this topic be deleted" test, and it became one
+  `NOT IN (... UNION ...)` of seven terms. Every test passed on
+  `bun:sqlite`; the `cloudflare` job's smoke run failed in `retention` with
+  "too many terms in compound SELECT". D1 allows at most 5 terms in one
+  compound SELECT (measured on Miniflare: 5 passes, 6 fails); SQLite's
+  default is 500.
+- **Rule:** No compound SELECT (`UNION`, `UNION ALL`, `INTERSECT`,
+  `EXCEPT`) of more than 5 terms in SQL that can run on D1. Split it into
+  separate `NOT IN` / `IN` / `EXISTS` clauses.
+- **Scope:** SQL in `apps/*/src` and `packages/*/src` that can run on D1.
+- **Check:** `d1Limited` (`apps/pipeline/test/helpers.ts`) refuses a
+  compound SELECT over 5 terms in any test that wraps its database with it
+  (the retention and desk deletion tests do); the `cloudflare` CI job runs
+  every step on Miniflare's D1 (`scripts/cloudflare-smoke.ts`).
+- **Evidence:** `cloudflare` job on ea3f54c (#462); fixed in the next commit.
+
 ## L39 D1 refuses a LIKE pattern over 50 bytes; local SQLite does not
 
 - **Date:** 2026-12-08. **Status:** active.

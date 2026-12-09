@@ -876,6 +876,15 @@ export const en = {
   "desk.rvL": "Check a wave after",
   "desk.rvU": "days",
   "desk.rvH": "Only for waves that form from now on. Tests already locked keep their date.",
+  "desk.keT": "Data kept",
+  "desk.keL": "Keep echoes that never made a wave for",
+  "desk.keH":
+    "Counted from the last time a source listed the echo. Topics left with no echo go too. Waves and anything published are kept.",
+  "desk.krL": "Keep raw source responses for",
+  "desk.krH": "Raw responses, page texts and drafts each run saved in storage.",
+  "desk.klL": "Keep run logs for",
+  "desk.klH":
+    "Runs, steps, scan results and model calls. Never less than the run report's window or the days the editions offer; the latest finished run and what a source's page shows are kept.",
   "desk.pvT": "Who writes the summaries",
   "desk.pvN": "Tried in this order. If one fails or is rate-limited, the next takes over.",
   "desk.up": "Move up",

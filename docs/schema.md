@@ -116,7 +116,13 @@ was ever a wave, a summary cites it, or a topic edit names it
 the group that owns the echo lists it and its title passes the keyword
 filters. An echo another group still lists is removed, and the next ingest
 creates it again under whichever group lists it first. Nothing else is
-removed with it.
+removed with it. Since #459 retention also removes a topic that never
+became a wave once it has no echo left and was created before that cutoff,
+with its `wave_points` and `topic_aliases`, unless a summary, event,
+prediction or topic edit names it or another topic was merged into it
+(`apps/pipeline/src/core/purge.ts`); and it trims `runs`, `run_steps`,
+`scan_results` and `model_calls` after `runLogRetentionDays`, keeping what
+readers still need (`docs/settings.md`).
 
 ## echo_metrics
 
@@ -381,8 +387,9 @@ calls are new rows: each was a real call. The row holds no key, no message
 and no error text (`apps/pipeline/src/core/usage.ts`). The fake driver
 records one `ok` call per answer with no tokens.
 Totals per day group by the slot's day, UTC (`usageByDay` in `usage.ts`);
-tokens are summed over the calls that reported them. Nothing removes these
-rows yet.
+tokens are summed over the calls that reported them. Retention (#459)
+removes rows older than the run-log cutoff (`runLogRetentionDays`,
+`docs/settings.md`).
 
 ## model_jobs
 

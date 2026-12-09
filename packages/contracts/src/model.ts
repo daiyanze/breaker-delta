@@ -178,7 +178,8 @@ export const SettingsSchema = z.object({
   /**
    * Calendar days in `timeZone`, today included, whose editions the site
    * offers; none older is shown, the latest included (ADR 0015). A limit on
-   * what is shown: older runs stay stored.
+   * what is shown. Runs are kept at least this long, plus the days
+   * `trendRuns` reaches back, by the retention step (`runLogRetentionDays`).
    */
   editionDays: z.number().int().min(1).max(EDITION_DAYS_MAX).default(7),
   /**
@@ -280,6 +281,13 @@ export const SettingsSchema = z.object({
   echoRetentionDays: z.number().int().min(1).default(30),
   /** Days after its slot that a scan's raw responses are removed from blob storage. */
   rawRetentionDays: z.number().int().min(1).default(30),
+  /**
+   * Days after its slot that a run's log rows (`runs`, `run_steps`,
+   * `scan_results`, `model_calls`) are removed, keeping what readers still
+   * need (#459). Never fewer than `reportWindowDays` or `editionDays`: the
+   * step uses the largest, since the run report and editions read `runs`.
+   */
+  runLogRetentionDays: z.number().int().min(1).default(90),
   /** Days the run report (`/__report`, #53) covers: the current UTC day and the ones before it. */
   reportWindowDays: z.number().int().min(1).max(90).default(7),
   /** Alerts (#84): no run started for more than this many run intervals raises an alert. */
