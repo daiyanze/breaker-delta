@@ -722,7 +722,7 @@ export const zh: Table = {
     "网站运行在 Cloudflare 上，邮件通过一家邮件发送服务寄出。它们只替我们处理上面这些数据，不用于自己的任何目的。",
   "privacy.copies.heading": "别人运行的副本",
   "privacy.copies.text":
-    "Breaker Delta 是开源项目，任何人都可以运行自己的副本。这一页只适用于 breakerdelta.com；其他地址上的副本由别人运行，遵守他们自己的规则。",
+    "Breaker Delta 是开源项目，任何人都可以运行自己的副本。这一页只适用于 {host}；其他地址上的副本由别人运行，遵守他们自己的规则。",
   "privacy.changes.heading": "变更",
   "privacy.changes.text": "如果这一页有重要变更，订阅者会在变更生效前收到邮件通知。",
   "terms.name": "条款",

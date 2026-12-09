@@ -786,7 +786,7 @@ export const en = {
     "The site runs on Cloudflare, and emails are sent through an email delivery service. They handle the data above for us, and for no purpose of their own.",
   "privacy.copies.heading": "Copies run by other people",
   "privacy.copies.text":
-    "Breaker Delta is open source, and anyone can run their own copy. This page covers breakerdelta.com only; a copy at another address is run by someone else, under their own rules.",
+    "Breaker Delta is open source, and anyone can run their own copy. This page covers {host} only; a copy at another address is run by someone else, under their own rules.",
   "privacy.changes.heading": "Changes",
   "privacy.changes.text":
     "If this page changes in a way that matters, subscribers hear about it by email before it takes effect.",

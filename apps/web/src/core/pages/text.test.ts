@@ -96,4 +96,19 @@ describe("the text pages (issue 150)", () => {
     expect(ga).toContain("remembered in your browser for 6 months");
     expect(ga).toContain("unless you say yes to Google Analytics");
   });
+
+  test("the copies section names the address the page is served from, in every language (issue 478)", () => {
+    for (const lang of ["en", "zh", "ja"] as const) {
+      const sections = privacySections(
+        translator(lang),
+        undefined,
+        undefined,
+        "ai-tech.example.org",
+      );
+      const copies = JSON.stringify(sections.find((s) => s.id === "copies"));
+      expect(copies).toContain("ai-tech.example.org");
+      expect(copies).not.toContain("breakerdelta.com");
+      expect(copies).not.toContain("{host}");
+    }
+  });
 });
