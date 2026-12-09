@@ -30,8 +30,10 @@ export const en = {
   "footer.trap": "Leave this field empty",
   "footer.nav": "Footer",
   "footer.scoring": "How wave height is scored",
+  "footer.scoring.short": "How it is scored",
   "footer.own": "Run your own radar",
   "footer.data": "Atom feed, API and open data",
+  "footer.data.short": "Feed, API, data",
   "footer.github": "GitHub",
   "footer.art": "A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat",
   "footer.open": "Breaker Delta is open source.",
@@ -74,7 +76,7 @@ export const en = {
   "landing.record.lede": "The track record is public from day one.",
   "landing.record.kicker": "Every call is checked fourteen days later.",
   "landing.record.text":
-    "Hit or miss, the verdict goes on the beat’s public track record. A confirmed verdict is never rewritten; a revision is added as a new entry.",
+    "Hit or miss, the verdict goes on the beat's public track record. A confirmed verdict is never rewritten; a revision is added as a new entry.",
   "landing.run.lede": "Open source, Apache-2.0.",
   "landing.run.text":
     "Breaker Delta runs on your own machine with Bun. No cloud account is needed.",
