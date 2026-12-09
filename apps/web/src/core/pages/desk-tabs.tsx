@@ -213,11 +213,34 @@ const KEEP_ROWS = [
   min: number;
 }[];
 
+/**
+ * The subscribe form's guards and the mail queue (#467), each a row under
+ * its own heading. The bounds are `SettingsSchema`'s: a value outside them
+ * is refused by the pipeline and the row says so. `unsubscribedDeleteDays`
+ * is left out: the privacy page states that period as fixed text.
+ */
+const MAIL_ROWS = [
+  { key: "subscribeLimitPerHour", label: "desk.slL", unit: "desk.slU", help: "desk.slH", min: 1 },
+  { key: "subscribeMinFillSeconds", label: "desk.sfL", unit: "desk.sfU", help: "desk.sfH", min: 0 },
+  { key: "mailBatchSize", label: "desk.mbL", unit: "desk.mbU", help: "desk.mbH", min: 1 },
+  { key: "mailMaxAttempts", label: "desk.maL", unit: "desk.maU", help: "desk.maH", min: 1 },
+  { key: "mailSendingLeaseMinutes", label: "desk.mlL", unit: "desk.mlU", help: "desk.mlH", min: 1 },
+  { key: "mailBouncesToStop", label: "desk.msL", unit: "desk.msU", help: "desk.msH", min: 1 },
+  { key: "mailAddLimit", label: "desk.mhL", unit: "desk.mhU", help: "desk.mhH", min: 1 },
+] as const satisfies readonly {
+  key: string;
+  label: StringKey;
+  unit: StringKey;
+  help: StringKey;
+  min: number;
+}[];
+
 /** The keys the tab's form can change. */
 export const SETTINGS_KEYS = [
   "runIntervalMinutes",
   ...ROWS.map((r) => r.key),
   ...KEEP_ROWS.map((r) => r.key),
+  ...MAIL_ROWS.map((r) => r.key),
   "languages",
 ];
 
@@ -311,6 +334,33 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
   const languages = Array.isArray(current.languages) ? (current.languages as string[]) : [];
   const languagesNow = refused?.submitted.languages?.split(",") ?? languages;
   const providers = providersOf(current);
+  const numberRow = (row: {
+    key: string;
+    label: StringKey;
+    unit: StringKey;
+    help: StringKey;
+    min: number;
+  }) => {
+    const text = help(row.key, row.help);
+    return (
+      <DeskRow
+        key={row.key}
+        id={`set-${row.key}`}
+        label={(t as unknown as (k: StringKey) => string)(row.label)}
+        unit={(t as unknown as (k: StringKey) => string)(row.unit)}
+        {...(text === undefined ? {} : { help: text })}
+        controls={[
+          {
+            kind: "number",
+            name: row.key,
+            value: value(row.key),
+            min: row.min,
+            ...(issue(row.key) ? { invalid: true } : {}),
+          },
+        ]}
+      />
+    );
+  };
   return (
     <>
       <NoticeLine notice={state.notice} />
@@ -366,27 +416,9 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
           ]}
         />
         <h2>{t("desk.keT")}</h2>
-        {KEEP_ROWS.map((row) => {
-          const text = help(row.key, row.help);
-          return (
-            <DeskRow
-              key={row.key}
-              id={`set-${row.key}`}
-              label={t(row.label)}
-              unit={t(row.unit)}
-              {...(text === undefined ? {} : { help: text })}
-              controls={[
-                {
-                  kind: "number",
-                  name: row.key,
-                  value: value(row.key),
-                  min: row.min,
-                  ...(issue(row.key) ? { invalid: true } : {}),
-                },
-              ]}
-            />
-          );
-        })}
+        {KEEP_ROWS.map((row) => numberRow(row))}
+        <h2>{t("desk.mqT")}</h2>
+        {MAIL_ROWS.map((row) => numberRow(row))}
         <h2>{t("desk.pvT")}</h2>
         <p>{providers.length === 0 ? t("desktab.noProviders") : t("desk.pvN")}</p>
         {providers.length === 0 ? null : (
