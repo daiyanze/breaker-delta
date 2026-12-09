@@ -1,0 +1,975 @@
+{
+  "_about": "Every text on the landing boards, by board line, in reading order. Generated from LandingEn/Zh/Ja.dc.html and BeatSite.dc.html when they were committed (#477). The zh and ja texts are unreviewed drafts written with the boards; the Japanese word for a beat (エディション here) is open (#482). Texts in [brackets] are placeholders; numbers and headlines are sample data (design/README.md).",
+  "landing": [
+    {
+      "board_line": 51,
+      "section": "masthead",
+      "en": [
+        "Breaker Delta"
+      ],
+      "zh": [
+        "Breaker Delta",
+        "浪尖"
+      ],
+      "ja": [
+        "Breaker Delta",
+        "波頭",
+        "なみがしら"
+      ]
+    },
+    {
+      "board_line": 53,
+      "section": "masthead",
+      "en": [
+        "[aria-label] Sections",
+        "Beats",
+        "How it works",
+        "Track record",
+        "Run your own"
+      ],
+      "zh": [
+        "[aria-label] Sections",
+        "版面",
+        "原理",
+        "战绩",
+        "自己运行"
+      ],
+      "ja": [
+        "[aria-label] Sections",
+        "エディション",
+        "しくみ",
+        "的中記録",
+        "自分で動かす"
+      ]
+    },
+    {
+      "board_line": 57,
+      "section": "masthead",
+      "en": [
+        "[aria-label] Language",
+        "English"
+      ],
+      "zh": [
+        "[aria-label] 语言",
+        "中文"
+      ],
+      "ja": [
+        "[aria-label] 言語",
+        "日本語"
+      ]
+    },
+    {
+      "board_line": 59,
+      "section": "masthead",
+      "en": [
+        "English",
+        "中文",
+        "日本語"
+      ],
+      "zh": [
+        "English",
+        "中文",
+        "日本語"
+      ],
+      "ja": [
+        "English",
+        "中文",
+        "日本語"
+      ]
+    },
+    {
+      "board_line": 62,
+      "section": "masthead",
+      "en": [
+        "[aria-label] Switch to dark theme"
+      ],
+      "zh": [
+        "[aria-label] 切换到深色模式"
+      ],
+      "ja": [
+        "[aria-label] ダークテーマに切り替える"
+      ]
+    },
+    {
+      "board_line": 70,
+      "section": "masthead",
+      "en": [
+        "News, measured as waves"
+      ],
+      "zh": [
+        "把新闻量成浪"
+      ],
+      "ja": [
+        "ニュースを、波として測る"
+      ]
+    },
+    {
+      "board_line": 71,
+      "section": "masthead",
+      "en": [
+        "Catch waves before they break."
+      ],
+      "zh": [
+        "在浪破之前，",
+        "先看见它。"
+      ],
+      "ja": [
+        "波が砕ける前に、",
+        "つかまえる。"
+      ]
+    },
+    {
+      "board_line": 72,
+      "section": "masthead",
+      "en": [
+        "Breaker Delta reads many independent sources every hour. One source is an echo. Two or more make a wave. Fourteen days later, we check whether we called it right."
+      ],
+      "zh": [
+        "浪尖每小时读一遍许多彼此独立的来源。一个来源是一条回波，两个以上成浪。十四天后，我们回头检查当初的判断对不对。"
+      ],
+      "ja": [
+        "波頭は、互いに独立した多くのソースを1時間ごとに読みます。ひとつのソースはエコー、ふたつ以上で波。14日後、その判断が正しかったかを確かめます。"
+      ]
+    },
+    {
+      "board_line": 74,
+      "section": "masthead",
+      "en": [
+        "Open the AI and tech beat"
+      ],
+      "zh": [
+        "打开 AI 与科技版"
+      ],
+      "ja": [
+        "AI・テック版を開く"
+      ]
+    },
+    {
+      "board_line": 75,
+      "section": "masthead",
+      "en": [
+        "How a wave forms"
+      ],
+      "zh": [
+        "浪是怎么形成的"
+      ],
+      "ja": [
+        "波ができるまで"
+      ]
+    },
+    {
+      "board_line": 79,
+      "section": "masthead",
+      "en": [
+        "[aria-label] Breaker the gull"
+      ],
+      "zh": [
+        "[aria-label] 海鸥 Breaker"
+      ],
+      "ja": [
+        "[aria-label] カモメのBreaker"
+      ]
+    },
+    {
+      "board_line": 85,
+      "section": "masthead",
+      "en": [
+        "[aria-label] A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat"
+      ],
+      "zh": [
+        "[aria-label] 礁石上的灯塔用光束扫过起伏的海浪和一艘小帆船"
+      ],
+      "ja": [
+        "[aria-label] 岩の上の灯台が、うねる波と小さな帆船を光で照らしている"
+      ]
+    },
+    {
+      "board_line": 104,
+      "section": "beats",
+      "en": [
+        "Beats",
+        "Each beat is its own site, with its own sources, front page and track record."
+      ],
+      "zh": [
+        "版面",
+        "每个版面是一个独立站点，有自己的来源、头版和战绩。"
+      ],
+      "ja": [
+        "エディション",
+        "エディションはそれぞれ独立したサイトで、独自のソース、一面、的中記録を持ちます。"
+      ]
+    },
+    {
+      "board_line": 108,
+      "section": "beats",
+      "en": [
+        "[aria-label] Delta the cat, napping"
+      ],
+      "zh": [
+        "[aria-label] Delta the cat, napping"
+      ],
+      "ja": [
+        "[aria-label] Delta the cat, napping"
+      ]
+    },
+    {
+      "board_line": 115,
+      "section": "beats",
+      "en": [
+        "Live"
+      ],
+      "zh": [
+        "运行中"
+      ],
+      "ja": [
+        "稼働中"
+      ]
+    },
+    {
+      "board_line": 116,
+      "section": "beats",
+      "en": [
+        "AI and tech"
+      ],
+      "zh": [
+        "AI 与科技"
+      ],
+      "ja": [
+        "AI・テック"
+      ]
+    },
+    {
+      "board_line": 117,
+      "section": "beats",
+      "en": [
+        "Models, chips, agents and the companies behind them."
+      ],
+      "zh": [
+        "模型、芯片、智能体，以及它们背后的公司。"
+      ],
+      "ja": [
+        "モデル、半導体、エージェント、そしてそれを作る企業。"
+      ]
+    },
+    {
+      "board_line": 118,
+      "section": "beats",
+      "en": [
+        "16",
+        "waves up",
+        "5",
+        "new today",
+        "196",
+        "tallest wave"
+      ],
+      "zh": [
+        "16",
+        "个浪",
+        "5",
+        "今天新成",
+        "196",
+        "最高的浪"
+      ],
+      "ja": [
+        "16",
+        "波の数",
+        "5",
+        "きょう新たに",
+        "196",
+        "最も高い波"
+      ]
+    },
+    {
+      "board_line": 120,
+      "section": "beats",
+      "en": [
+        "Open the beat"
+      ],
+      "zh": [
+        "打开这个版面"
+      ],
+      "ja": [
+        "このエディションを開く"
+      ]
+    },
+    {
+      "board_line": 121,
+      "section": "beats",
+      "en": [
+        "ai-tech.breakerdelta.com"
+      ],
+      "zh": [
+        "ai-tech.breakerdelta.com"
+      ],
+      "ja": [
+        "ai-tech.breakerdelta.com"
+      ]
+    },
+    {
+      "board_line": 126,
+      "section": "beats",
+      "en": [
+        "Tallest wave right now"
+      ],
+      "zh": [
+        "此刻最高的浪"
+      ],
+      "ja": [
+        "いま最も高い波"
+      ]
+    },
+    {
+      "board_line": 127,
+      "section": "beats",
+      "en": [
+        "Sample data"
+      ],
+      "zh": [
+        "示例数据"
+      ],
+      "ja": [
+        "見本データ"
+      ]
+    },
+    {
+      "board_line": 129,
+      "section": "beats",
+      "en": [
+        "Chipmaker board rules out its founder CEO"
+      ],
+      "zh": [
+        "芯片制造商董事会排除创始人回任 CEO 的可能"
+      ],
+      "ja": [
+        "半導体メーカーの取締役会、創業者のCEO復帰を否定"
+      ]
+    },
+    {
+      "board_line": 131,
+      "section": "beats",
+      "en": [
+        "State sues an AI lab over rogue agents"
+      ],
+      "zh": [
+        "州总检察长就 80 起失控智能体事件起诉一家 AI 实验室"
+      ],
+      "ja": [
+        "州司法長官、暴走エージェント80件でAI研究所を提訴"
+      ]
+    },
+    {
+      "board_line": 132,
+      "section": "beats",
+      "en": [
+        "181"
+      ],
+      "zh": [
+        "181"
+      ],
+      "ja": [
+        "181"
+      ]
+    },
+    {
+      "board_line": 135,
+      "section": "beats",
+      "en": [
+        "Six US banks go offline the same afternoon"
+      ],
+      "zh": [
+        "六家美国银行在同一个下午下线"
+      ],
+      "ja": [
+        "米6銀行、同じ午後に一斉停止"
+      ]
+    },
+    {
+      "board_line": 136,
+      "section": "beats",
+      "en": [
+        "171"
+      ],
+      "zh": [
+        "171"
+      ],
+      "ja": [
+        "171"
+      ]
+    },
+    {
+      "board_line": 138,
+      "section": "beats",
+      "en": [
+        "Read the whole front page"
+      ],
+      "zh": [
+        "看完整头版"
+      ],
+      "ja": [
+        "一面をすべて読む"
+      ]
+    },
+    {
+      "board_line": 145,
+      "section": "beats",
+      "en": [
+        "In preparation"
+      ],
+      "zh": [
+        "筹备中"
+      ],
+      "ja": [
+        "準備中"
+      ]
+    },
+    {
+      "board_line": 146,
+      "section": "beats",
+      "en": [
+        "[Beat name]"
+      ],
+      "zh": [
+        "[版面名称]"
+      ],
+      "ja": [
+        "[エディション名]"
+      ]
+    },
+    {
+      "board_line": 147,
+      "section": "beats",
+      "en": [
+        "[One line on what this beat watches.]"
+      ],
+      "zh": [
+        "[一句话说明这个版面看什么。]"
+      ],
+      "ja": [
+        "[このエディションが何を見るかを一文で。]"
+      ]
+    },
+    {
+      "board_line": 150,
+      "section": "beats",
+      "en": [
+        "In preparation"
+      ],
+      "zh": [
+        "筹备中"
+      ],
+      "ja": [
+        "準備中"
+      ]
+    },
+    {
+      "board_line": 151,
+      "section": "beats",
+      "en": [
+        "[Beat name]"
+      ],
+      "zh": [
+        "[版面名称]"
+      ],
+      "ja": [
+        "[エディション名]"
+      ]
+    },
+    {
+      "board_line": 152,
+      "section": "beats",
+      "en": [
+        "[One line on what this beat watches.]"
+      ],
+      "zh": [
+        "[一句话说明这个版面看什么。]"
+      ],
+      "ja": [
+        "[このエディションが何を見るかを一文で。]"
+      ]
+    },
+    {
+      "board_line": 155,
+      "section": "beats",
+      "en": [
+        "Your own beat"
+      ],
+      "zh": [
+        "你自己的版面"
+      ],
+      "ja": [
+        "あなたのエディション"
+      ]
+    },
+    {
+      "board_line": 156,
+      "section": "beats",
+      "en": [
+        "Breaker Delta is open source. Point it at your own sources and run it on your own machine."
+      ],
+      "zh": [
+        "Breaker Delta 是开源的。接上你自己的来源，在自己的机器上运行。"
+      ],
+      "ja": [
+        "Breaker Deltaはオープンソースです。自分のソースをつなぎ、自分のマシンで動かせます。"
+      ]
+    },
+    {
+      "board_line": 157,
+      "section": "beats",
+      "en": [
+        "Read how on GitHub"
+      ],
+      "zh": [
+        "到 GitHub 看做法"
+      ],
+      "ja": [
+        "GitHubで手順を見る"
+      ]
+    },
+    {
+      "board_line": 165,
+      "section": "how",
+      "en": [
+        "How a wave forms",
+        "Three steps, the same for every story."
+      ],
+      "zh": [
+        "浪是怎么形成的",
+        "三步，每条消息都一样。"
+      ],
+      "ja": [
+        "波ができるまで",
+        "どの話題も同じ3つの段階です。"
+      ]
+    },
+    {
+      "board_line": 169,
+      "section": "how",
+      "en": [
+        "1",
+        "Echo"
+      ],
+      "zh": [
+        "1",
+        "回波"
+      ],
+      "ja": [
+        "1",
+        "エコー"
+      ]
+    },
+    {
+      "board_line": 170,
+      "section": "how",
+      "en": [
+        "One source reports something. That is an echo."
+      ],
+      "zh": [
+        "一个来源报道了一件事，这是一条回波。"
+      ],
+      "ja": [
+        "あるソースが何かを報じる。これがエコーです。"
+      ]
+    },
+    {
+      "board_line": 174,
+      "section": "how",
+      "en": [
+        "2",
+        "Wave"
+      ],
+      "zh": [
+        "2",
+        "浪"
+      ],
+      "ja": [
+        "2",
+        "波"
+      ]
+    },
+    {
+      "board_line": 175,
+      "section": "how",
+      "en": [
+        "A second independent source picks it up. Now it is a wave, and its height is scored."
+      ],
+      "zh": [
+        "第二个独立来源跟进，它就成了浪，并得到一个浪高。"
+      ],
+      "ja": [
+        "独立した2つ目のソースが取り上げると波になり、高さが付きます。"
+      ]
+    },
+    {
+      "board_line": 178,
+      "section": "how",
+      "en": [
+        "Held up",
+        "Missed"
+      ],
+      "zh": [
+        "命中",
+        "落空"
+      ],
+      "ja": [
+        "的中",
+        "外れ"
+      ]
+    },
+    {
+      "board_line": 179,
+      "section": "how",
+      "en": [
+        "3",
+        "Verdict"
+      ],
+      "zh": [
+        "3",
+        "结论"
+      ],
+      "ja": [
+        "3",
+        "判定"
+      ]
+    },
+    {
+      "board_line": 180,
+      "section": "how",
+      "en": [
+        "Fourteen days later we check the call and publish the result, hit or miss."
+      ],
+      "zh": [
+        "十四天后我们复核这次判断，命中还是落空都公开。"
+      ],
+      "ja": [
+        "14日後にその判断を検証し、当たりも外れも公開します。"
+      ]
+    },
+    {
+      "board_line": 186,
+      "section": "record",
+      "en": [
+        "Were we right?",
+        "The track record is public from day one."
+      ],
+      "zh": [
+        "我们说对了吗？",
+        "战绩从第一天起公开。"
+      ],
+      "ja": [
+        "当たっていたか？",
+        "的中記録は初日から公開します。"
+      ]
+    },
+    {
+      "board_line": 188,
+      "section": "record",
+      "en": [
+        "Every call is checked fourteen days later."
+      ],
+      "zh": [
+        "每次判断，十四天后复核。"
+      ],
+      "ja": [
+        "すべての判断を、14日後に検証します。"
+      ]
+    },
+    {
+      "board_line": 189,
+      "section": "record",
+      "en": [
+        "Hit or miss, the verdict goes on the beat's public track record. A confirmed verdict is never rewritten; a revision is added as a new entry."
+      ],
+      "zh": [
+        "命中还是落空，结论都记入该版面公开的战绩。已确认的结论不会被改写，改判是新增一条记录。"
+      ],
+      "ja": [
+        "当たりも外れも、判定はそのエディションの公開の的中記録に残ります。確定した判定を書き換えることはなく、見直しは新しい記録として追加します。"
+      ]
+    },
+    {
+      "board_line": 190,
+      "section": "record",
+      "en": [
+        "Open the track record"
+      ],
+      "zh": [
+        "打开战绩页"
+      ],
+      "ja": [
+        "的中記録を開く"
+      ]
+    },
+    {
+      "board_line": 195,
+      "section": "run",
+      "en": [
+        "Run your own",
+        "Open source, Apache-2.0."
+      ],
+      "zh": [
+        "自己跑一个",
+        "开源，Apache-2.0。"
+      ],
+      "ja": [
+        "自分で動かす",
+        "オープンソース、Apache-2.0。"
+      ]
+    },
+    {
+      "board_line": 197,
+      "section": "run",
+      "en": [
+        "Breaker Delta runs on your own machine with Bun. No cloud account is needed."
+      ],
+      "zh": [
+        "浪尖用 Bun 在你自己的机器上运行，不需要云账号。"
+      ],
+      "ja": [
+        "波頭はBunがあれば自分のマシンで動きます。クラウドのアカウントは不要です。"
+      ]
+    },
+    {
+      "board_line": 198,
+      "section": "run",
+      "en": [
+        "bun install && bun run local"
+      ],
+      "zh": [
+        "bun install && bun run local"
+      ],
+      "ja": [
+        "bun install && bun run local"
+      ]
+    },
+    {
+      "board_line": 199,
+      "section": "run",
+      "en": [
+        "Open the GitHub repository"
+      ],
+      "zh": [
+        "打开 GitHub 仓库"
+      ],
+      "ja": [
+        "GitHubリポジトリを開く"
+      ]
+    },
+    {
+      "board_line": 208,
+      "section": "footer",
+      "en": [
+        "One email a day, with the new waves."
+      ],
+      "zh": [
+        "每天一封邮件，带来新成的浪。"
+      ],
+      "ja": [
+        "1日1通、新しい波をメールで。"
+      ]
+    },
+    {
+      "board_line": 209,
+      "section": "footer",
+      "en": [
+        "[aria-label] Breaker the gull, carrying a letter"
+      ],
+      "zh": [
+        "[aria-label] Breaker the gull, carrying a letter"
+      ],
+      "ja": [
+        "[aria-label] Breaker the gull, carrying a letter"
+      ]
+    },
+    {
+      "board_line": 218,
+      "section": "footer",
+      "en": [
+        "[aria-label] Email address",
+        "[placeholder] you@example.com"
+      ],
+      "zh": [
+        "[aria-label] 邮箱地址",
+        "[placeholder] you@example.com"
+      ],
+      "ja": [
+        "[aria-label] メールアドレス",
+        "[placeholder] you@example.com"
+      ]
+    },
+    {
+      "board_line": 219,
+      "section": "footer",
+      "en": [
+        "Subscribe"
+      ],
+      "zh": [
+        "订阅"
+      ],
+      "ja": [
+        "登録する"
+      ]
+    },
+    {
+      "board_line": 221,
+      "section": "footer",
+      "en": [
+        "[aria-label] Footer",
+        "How wave height is scored",
+        "Run your own radar",
+        "Atom feed, API and open data",
+        "GitHub"
+      ],
+      "zh": [
+        "[aria-label] Footer",
+        "浪高是怎么算的",
+        "运行你自己的雷达",
+        "Atom 订阅、API 和开放数据",
+        "GitHub"
+      ],
+      "ja": [
+        "[aria-label] Footer",
+        "波の高さの決め方",
+        "自分のレーダーを動かす",
+        "Atomフィード、APIとオープンデータ",
+        "GitHub"
+      ]
+    },
+    {
+      "board_line": 224,
+      "section": "footer",
+      "en": [
+        "[aria-label] A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat"
+      ],
+      "zh": [
+        "[aria-label] 礁石上的灯塔用光束扫过起伏的海浪和一艘小帆船"
+      ],
+      "ja": [
+        "[aria-label] 岩の上の灯台が、うねる波と小さな帆船を光で照らしている"
+      ]
+    },
+    {
+      "board_line": 239,
+      "section": "footer",
+      "en": [
+        "© 2026 Breaker Delta",
+        "Breaker Delta is open source."
+      ],
+      "zh": [
+        "© 2026 Breaker Delta",
+        "Breaker Delta 是开源项目。"
+      ],
+      "ja": [
+        "© 2026 Breaker Delta",
+        "Breaker Deltaはオープンソースです。"
+      ]
+    }
+  ],
+  "beat_site": [
+    {
+      "board_line": 37,
+      "en": [
+        "Breaker Delta"
+      ]
+    },
+    {
+      "board_line": 39,
+      "en": [
+        "AI and tech"
+      ]
+    },
+    {
+      "board_line": 41,
+      "en": [
+        "Beats"
+      ]
+    },
+    {
+      "board_line": 43,
+      "en": [
+        "AI and tech",
+        "You are here"
+      ]
+    },
+    {
+      "board_line": 45,
+      "en": [
+        "[Beat name]",
+        "[One line on what this beat watches.]"
+      ]
+    },
+    {
+      "board_line": 47,
+      "en": [
+        "[Beat name]",
+        "[One line on what this beat watches.]"
+      ]
+    },
+    {
+      "board_line": 48,
+      "en": [
+        "All beats at breakerdelta.com"
+      ]
+    },
+    {
+      "board_line": 52,
+      "en": [
+        "[aria-label] Pages",
+        "Front page",
+        "Changes",
+        "Echoes",
+        "Track record",
+        "Sources",
+        "About"
+      ]
+    },
+    {
+      "board_line": 58,
+      "en": [
+        "Sister beats"
+      ]
+    },
+    {
+      "board_line": 61,
+      "en": [
+        "[Beat name]"
+      ]
+    },
+    {
+      "board_line": 62,
+      "en": [
+        "[One line on what this beat watches.]"
+      ]
+    },
+    {
+      "board_line": 64,
+      "en": [
+        "[Beat name]"
+      ]
+    },
+    {
+      "board_line": 65,
+      "en": [
+        "[One line on what this beat watches.]"
+      ]
+    },
+    {
+      "board_line": 67,
+      "en": [
+        "All beats"
+      ]
+    },
+    {
+      "board_line": 68,
+      "en": [
+        "Every Breaker Delta beat, on one page, at breakerdelta.com."
+      ]
+    },
+    {
+      "board_line": 70,
+      "en": [
+        "Breaker Delta is open source."
+      ]
+    }
+  ]
+}
