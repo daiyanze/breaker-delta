@@ -319,6 +319,16 @@ Add a `routes` entry to `apps/web/wrangler.jsonc` (for example
 `"routes": [{ "pattern": "news.example.com", "custom_domain": true }]`) for
 a domain on the same account, and deploy `bd-web` again.
 
+A site can live on a subdomain, as the official instance's first beat does
+at `ai-tech.breakerdelta.com` (ADR 0026). Bind the subdomain the same way,
+then change `SITE_ORIGIN` in `apps/pipeline/wrangler.jsonc` `vars` to the
+new address and deploy `bd-pipeline`: the emails' links, and the host
+their footer names, come from it. Share cards and the privacy page take the
+host from the request, so they need no change; but while two addresses
+serve one site (the old domain and the new one), each redraws the other's
+share cards (ADR 0022), so move the old address off `bd-web`, or redirect
+it, once the new one works.
+
 ## Troubleshooting
 
 - **`binding ... Worker bd-web does not exist` (code 10143)** on the
