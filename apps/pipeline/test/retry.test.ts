@@ -344,6 +344,40 @@ describe("a retry stopped or failing midway (#453, review of eb27c2b)", () => {
     expect(seen.at(-1)).toMatchObject({ fetched: ["a", "c", "b"], missing: [] });
   });
 
+  test("a database error saving the scan row still gives ingest the groups whose rows say they answered", async () => {
+    const t = setup();
+    const seen: ScanOutput[] = [];
+    await changeSettings(t.orm, NOW, settings);
+    await firstRun(t, seen);
+    t.advance(MINUTE);
+    mark(t, t.now());
+    // The scan row's update (the only UPDATE of run_steps with an output) fails once.
+    let failed = false;
+    const db = {
+      ...t.db,
+      async run(query: string, ...params: unknown[]) {
+        if (!failed && /update "run_steps" set "output"/i.test(query)) {
+          failed = true;
+          throw new Error("D1_ERROR: storage busy");
+        }
+        return t.db.run(query, ...params);
+      },
+    } as typeof t.db;
+    const { f } = fakeFetch({ "https://b.test/feed": [json({ items: [5] })] });
+    const scan = { blobs: t.blobs, fetch: f, groups: GROUPS, adapters: ADAPTERS };
+    const result = await runRetry(
+      drizzleOver(db),
+      t.now,
+      SLOT,
+      scan,
+      [scanStep(scan), laterStep("ingest", seen)],
+      OPTIONS,
+    );
+    expect(failed).toBe(true);
+    expect(result.status).toBe("done");
+    expect(seen.at(-1)).toMatchObject({ fetched: ["a", "c", "b"], missing: [] });
+  });
+
   test("a scan that cannot be completed does not hold the retry: the later steps run on the scan as it was", async () => {
     const t = setup();
     const seen: ScanOutput[] = [];
@@ -502,6 +536,28 @@ describe("the desk's Retry this slot (#453)", () => {
     expect(answers.map((a) => a.kind).sort()).toEqual(["running", "started"]);
     expect(started()).toBe(1);
     expect(audits()).toHaveLength(1);
+  });
+
+  test("a run that is no longer the latest when the mark is written is not marked", async () => {
+    const t = setup();
+    addRun(t, SLOT, "failed", NOW - MINUTE);
+    // The desk read the latest run, then a tick opened the next slot before its mark.
+    const inner = t.db;
+    let opened = false;
+    const db = {
+      ...inner,
+      async batch(statements: Parameters<typeof inner.batch>[0]) {
+        if (!opened) {
+          opened = true;
+          addRun(t, "20261119T0600", "running", NOW, NOW + HOUR);
+        }
+        return inner.batch(statements);
+      },
+    } as typeof inner;
+    const actions = createDeskActions(db, { now: t.now });
+    expect(await actions.retrySlot(editor, SLOT)).toEqual({ kind: "unknown" });
+    expect(t.run()).toMatchObject({ retries: 0 });
+    expect(t.sqlite.query("SELECT COUNT(*) AS n FROM desk_audit").get()).toEqual({ n: 0 });
   });
 
   test("a run that finished at the desk's own clock reading is not marked with nothing pending", async () => {
