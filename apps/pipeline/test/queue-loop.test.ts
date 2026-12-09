@@ -80,6 +80,8 @@ test("a job goes out through /__jobs, comes back, and is published at the next r
     },
     driver: fakeDriver(),
     promptVersion: config.prompts?.versions?.summarize ?? null,
+    callMs: 240_000,
+    now: () => now,
     fetch: ((input: string | URL | Request, init?: RequestInit) =>
       pipeline.fetch(new Request(String(input), init))) as typeof fetch,
     log: () => {},

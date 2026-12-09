@@ -195,6 +195,38 @@ describe("pollOnce", () => {
     expect(p.seen.filter((s) => s.method === "POST")).toHaveLength(1);
   });
 
+  test("a job that would expire before a call could end is skipped", async () => {
+    const p = pipeline([
+      {
+        id: "j1",
+        task: "summarize",
+        promptVersion: "summarize-v2",
+        expiresAt: 1_000 + 60_000,
+        request,
+      },
+      {
+        id: "j2",
+        task: "summarize",
+        promptVersion: "summarize-v2",
+        expiresAt: 1_000 + 600_000,
+        request,
+      },
+    ]);
+    const result = await pollOnce({
+      config,
+      driver: answering,
+      promptVersion: "summarize-v2",
+      callMs: 240_000,
+      now: () => 1_000,
+      fetch: p.fetchFn,
+      log: () => {},
+    });
+    expect(result).toEqual({ reached: true, answered: 1, failed: 0, refused: 0, skipped: 1 });
+    expect(p.seen.filter((s) => s.method === "POST").map((s) => s.url)).toEqual([
+      "https://bd.test/__jobs/j2",
+    ]);
+  });
+
   test("a 404 or a network error is unreached, with no jobs answered", async () => {
     const notFound = (async () =>
       new Response("Not found", { status: 404 })) as unknown as typeof fetch;

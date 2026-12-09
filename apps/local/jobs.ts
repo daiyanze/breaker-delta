@@ -135,6 +135,8 @@ interface Job {
   id: string;
   task: string;
   promptVersion: string | null;
+  /** After this the pipeline refuses an answer. */
+  expiresAt?: number;
   request: SummarizeInput;
 }
 
@@ -146,12 +148,17 @@ export interface PollResult {
   answered: number;
   failed: number;
   refused: number;
+  /** Jobs left alone: they would expire before a call could end. */
+  skipped?: number;
 }
 
 export interface RunnerDeps {
   config: RunnerConfig;
   driver: Pick<ModelDriver, "summarize">;
   promptVersion: string | null;
+  /** How long one call may take; a job expiring sooner is skipped. Default 0. */
+  callMs?: number;
+  now?: () => number;
   fetch?: typeof fetch;
   log?: (line: string) => void;
 }
@@ -192,8 +199,17 @@ export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
     );
     return result;
   }
+  const now = deps.now ?? Date.now;
+  // One poll's jobs are worked through before the next poll, so no job is
+  // worked twice; one that would expire before its call could end is left
+  // to the pipeline's fallback.
   for (const job of body.jobs ?? []) {
     if (job.task !== "summarize" || job.promptVersion !== deps.promptVersion) continue;
+    if (typeof job.expiresAt === "number" && job.expiresAt - now() < (deps.callMs ?? 0)) {
+      result.skipped = (result.skipped ?? 0) + 1;
+      log(`[jobs] ${job.id}: skipped, it expires before a call could end`);
+      continue;
+    }
     let posted: { answer: unknown; model: string } | { failed: FailureCode };
     try {
       const answer = await deps.driver.summarize(job.request);
@@ -248,7 +264,13 @@ async function main() {
     prompts,
     { timeoutMs: bridgeConf.timeoutMs + 10_000 },
   );
-  const deps: RunnerDeps = { config, driver, promptVersion: prompts.versions?.summarize ?? null };
+  const deps: RunnerDeps = {
+    config,
+    driver,
+    promptVersion: prompts.versions?.summarize ?? null,
+    // The chain may ask twice (the retry), each up to the bridge's timeout.
+    callMs: 2 * bridgeConf.timeoutMs,
+  };
   console.log(`[jobs] polling ${config.url} every ${config.pollMs / 1000}s`);
   const stop = async (code: number) => {
     await bridge.stop();
