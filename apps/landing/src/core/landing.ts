@@ -5,7 +5,10 @@
  */
 import { renderDocument } from "@bd/ui/runtime";
 import type { Beat } from "./beats.ts";
+import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
 import { withBaseline } from "./headers.ts";
+import { locate } from "./languages.ts";
+import { notFoundPage } from "./pages/not-found.tsx";
 import { match } from "./routes.ts";
 
 export interface Landing {
@@ -23,7 +26,9 @@ const text = (body: string, status: number) =>
 export function createLanding(_options: LandingOptions): Landing {
   return {
     async fetch(request) {
-      return withBaseline(await answer(request));
+      const res = withBaseline(await answer(request));
+      // HEAD gets the headers of GET and no body, for every answer.
+      return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };
 }
@@ -33,10 +38,18 @@ async function answer(request: Request): Promise<Response> {
   if (url.pathname === "/health") return Response.json({ ok: true });
   if (request.method !== "GET" && request.method !== "HEAD")
     return text("method not allowed\n", 405);
-  const route = match(url);
-  if (route === null) return text("not found\n", 404);
-  const html = renderDocument(route.handle());
-  return new Response(request.method === "HEAD" ? null : html, {
+  if (url.pathname === SITEMAP_PATH) return serveSitemap(url);
+  if (url.pathname === ROBOTS_PATH) return serveRobots(url);
+  const at = locate(url.pathname);
+  if (at.kind === "redirect") {
+    return new Response(null, { status: 301, headers: { location: at.location + url.search } });
+  }
+  const route = match(at.path);
+  const document =
+    route === null ? notFoundPage(at.lang) : route.handle({ lang: at.lang, origin: url.origin });
+  const html = renderDocument(document);
+  return new Response(html, {
+    status: route === null ? 404 : 200,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
   });
 }
