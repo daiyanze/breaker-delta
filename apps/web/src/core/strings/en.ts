@@ -908,7 +908,8 @@ export const en = {
   "desk.mlH": "If a send stops midway, the message is tried again after this, as a failed try.",
   "desk.msL": "Stop mailing an address after",
   "desk.msU": "bounces in a row",
-  "desk.msH": "A delivery resets the count. A stopped address can be resumed from Mail.",
+  "desk.msH":
+    "A delivery resets the count. A stopped address can be resumed from Mail. The privacy page states this number.",
   "desk.mhL": "Add by hand, at most",
   "desk.mhU": "addresses at a time",
   "desk.mhH": "Lines past it are not added, and Mail says so.",
