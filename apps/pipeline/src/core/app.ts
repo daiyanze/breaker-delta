@@ -30,6 +30,7 @@ import {
   type SecretReader,
 } from "./model.ts";
 import { runReport } from "./report.ts";
+import { type RetryResult, retrySlot } from "./retry.ts";
 import { runSlot, type Step } from "./runner.ts";
 import { lastRun } from "./runs.ts";
 import { peekSettings, readSettings } from "./settings.ts";
@@ -164,6 +165,12 @@ export interface Pipeline {
    * it. Resolves when the run ends.
    */
   tick(): Promise<TickResult>;
+  /**
+   * A retry from the desk (#453, `retry.ts`): fetch again the groups `slot`
+   * missed and run its steps after scan again. `by` is the editor's id. The
+   * desk's guards are `desk-retry.ts`. Resolves when the run ends.
+   */
+  retry(slot: string, by: string): Promise<RetryResult>;
 }
 
 /**
@@ -257,6 +264,23 @@ export function createPipeline(
     }
   }
 
+  async function retry(slot: string, by: string): Promise<RetryResult> {
+    const now = () => ports.clock.now();
+    const { settings } = await readSettings(db, now());
+    const setup = await setupGate(ports.db, settings.summarizeProviders.length);
+    const scan = {
+      blobs: ports.blobs,
+      fetch: ports.fetch ?? fetch,
+      groups: LAUNCH_GROUPS,
+      adapters: ADAPTERS,
+    };
+    return retrySlot(db, now, slot, by, scan, stepsFor(settings, setup.titlesOnly), {
+      maxAttempts: settings.stepMaxAttempts,
+      leaseMs: settings.runLeaseMinutes * 60_000,
+      ...(ports.db.rowsWritten ? { rowsWritten: () => ports.db.rowsWritten?.() ?? 0 } : {}),
+    });
+  }
+
   async function handle(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (pathname === "/health") {
@@ -294,5 +318,5 @@ export function createPipeline(
     return notFound();
   }
 
-  return { fetch: handle, tick };
+  return { fetch: handle, tick, retry };
 }

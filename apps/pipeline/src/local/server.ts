@@ -204,19 +204,41 @@ export function startPipeline(options: LocalPipelineOptions): LocalPipeline {
       }
     })();
   };
+  // A desk retry (#453) waits for a tick that is running, then runs in its
+  // place: the timer's ticks are skipped meanwhile, as during a tick.
+  const retry = (slot: string, by: string) => {
+    const before = current ?? Promise.resolve();
+    const run: Promise<void> = before.then(async () => {
+      current = run;
+      try {
+        log(`[pipeline] retry ${JSON.stringify(await pipeline.retry(slot, by))}`);
+      } catch (err) {
+        log(`[pipeline] retry failed: ${err instanceof Error ? err.message : String(err)}`);
+      } finally {
+        if (current === run) current = null;
+      }
+    });
+    current = run;
+  };
   tick();
   const timer = setInterval(tick, options.tickSeconds * 1000);
 
   return {
     url: `http://${server.hostname}:${server.port}`,
     pipeline,
-    desk: createDeskActions(sqliteDatabase(sqlite), clock, options.site, {
-      keys: keys.store,
-      secret,
-      modelFetch: fetch,
-      startRun: tick,
-      localModel: options.localModel ?? null,
-    }),
+    desk: createDeskActions(
+      sqliteDatabase(sqlite),
+      clock,
+      options.site,
+      {
+        keys: keys.store,
+        secret,
+        modelFetch: fetch,
+        startRun: tick,
+        localModel: options.localModel ?? null,
+      },
+      { retry },
+    ),
     deskMail: createDeskMail({
       mail,
       contentDb: sqliteDatabase(sqlite),

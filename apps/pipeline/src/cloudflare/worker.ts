@@ -24,6 +24,7 @@ import type {
   DeskMailPerson,
   DeskMailResult,
   DeskMailView,
+  DeskRetryResult,
   DeskScan,
   DeskScanStart,
   DeskSettingsResult,
@@ -194,15 +195,24 @@ export class ShareCardsEntrypoint extends WorkerEntrypoint<Env> implements Share
 export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions, DeskMail {
   private actions(): DeskActions {
     const env = this.env;
-    return createDeskActions(d1Database(env.DB), { now: () => Date.now() }, env.SITE, {
-      // A key is a Worker secret the editor sets by its name; setup only tests it.
-      keys: { kind: "secret", put: async () => {} },
-      secret: stringVars(env as unknown as Record<string, unknown>),
-      modelFetch: fetch,
-      // The run goes on after the desk's answer; the runner's lease keeps it single.
-      startRun: () => this.ctx.waitUntil(pipeline(env).tick()),
-      localModel: null,
-    });
+    return createDeskActions(
+      d1Database(env.DB),
+      { now: () => Date.now() },
+      env.SITE,
+      {
+        // A key is a Worker secret the editor sets by its name; setup only tests it.
+        keys: { kind: "secret", put: async () => {} },
+        secret: stringVars(env as unknown as Record<string, unknown>),
+        modelFetch: fetch,
+        // The run goes on after the desk's answer; the runner's lease keeps it single.
+        startRun: () => this.ctx.waitUntil(pipeline(env).tick()),
+        localModel: null,
+      },
+      {
+        // As startRun: the retry goes on after the answer; the lease keeps it single.
+        retry: (slot, by) => this.ctx.waitUntil(pipeline(env).retry(slot, by)),
+      },
+    );
   }
   signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
     return this.actions().signIn(attempt);
@@ -267,6 +277,9 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   scans(): Promise<DeskScan[]> {
     return this.actions().scans();
+  }
+  retrySlot(editor: DeskEditor, slot: string): Promise<DeskRetryResult> {
+    return this.actions().retrySlot(editor, slot);
   }
   setup(): Promise<DeskSetup> {
     return this.actions().setup();

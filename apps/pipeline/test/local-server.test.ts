@@ -43,6 +43,41 @@ describe("startPipeline", () => {
     await second.stop();
   });
 
+  test("a slot retried from the desk (#453) reruns its later steps and keeps its rows", async () => {
+    const local = startPipeline({
+      dataDir: mkdtempSync(join(tmpdir(), "bd-local-")),
+      port: 0,
+      tickSeconds: 3600,
+      vars: {},
+      sources: "fixtures",
+      log: quiet,
+    });
+    await local.idle();
+    const [before] = await local.desk.scans();
+    if (!before) throw new Error("the start-up tick ran no slot");
+    // Every fixture group answered and the run is done: the desk starts nothing.
+    expect(before).toMatchObject({ status: "done", failed: [], retryable: true });
+    const editor = { id: "this-machine", method: "local" } as const;
+    expect(await local.desk.retrySlot(editor, before.slot)).toEqual({ kind: "nothing" });
+    // The pipeline's retry itself, as the desk starts it: the later steps run
+    // again on the same data and add no echo.
+    expect(await local.pipeline.retry(before.slot, editor.id)).toEqual({
+      status: "done",
+      tried: [],
+      recovered: [],
+    });
+    const [after] = await local.desk.scans();
+    expect(after).toMatchObject({
+      slot: before.slot,
+      status: "done",
+      retries: 1,
+      retriedBy: editor.id,
+      newEchoes: before.newEchoes,
+      groups: before.groups,
+    });
+    await local.stop();
+  });
+
   test("a request longer than Bun's 10-second idle timeout gets its answer", async () => {
     // /__tick waits for the whole run; a run with real sources can pass 10 s.
     const server = Bun.serve({

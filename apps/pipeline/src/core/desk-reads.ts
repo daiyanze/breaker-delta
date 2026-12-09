@@ -186,19 +186,28 @@ export async function readDeskSummaries(database: Database): Promise<DeskSummary
   }));
 }
 
-export async function readDeskScans(database: Database): Promise<DeskScan[]> {
+/**
+ * The latest runs for the Scans tab. The latest one is `retryable` (#453)
+ * while no runner holds its lease at `now`.
+ */
+export async function readDeskScans(database: Database, now: number): Promise<DeskScan[]> {
   const runs = await database.all<{
     slot: string;
     status: DeskScan["status"];
     startedAt: number;
     finishedAt: number | null;
+    leaseUntil: number | null;
+    retries: number;
+    retriedAt: number | null;
+    retriedBy: string | null;
   }>(
-    `SELECT slot, status, started_at AS startedAt, finished_at AS finishedAt
+    `SELECT slot, status, started_at AS startedAt, finished_at AS finishedAt,
+       lease_until AS leaseUntil, retries, retried_at AS retriedAt, retried_by AS retriedBy
      FROM runs ORDER BY started_at DESC, slot DESC LIMIT ?`,
     DESK_SCANS,
   );
   const out: DeskScan[] = [];
-  for (const run of runs) {
+  for (const [i, run] of runs.entries()) {
     const groups = await database.all<{ name: string; ok: number }>(
       `SELECT COALESCE(g.name, r.group_id) AS name, MAX(r.ok) AS ok
        FROM scan_results r LEFT JOIN source_groups g ON g.id = r.group_id
@@ -218,6 +227,10 @@ export async function readDeskScans(database: Database): Promise<DeskScan[]> {
       status: run.status,
       startedAt: Number(run.startedAt),
       finishedAt: run.finishedAt === null ? null : Number(run.finishedAt),
+      retries: Number(run.retries ?? 0),
+      retriedAt: run.retriedAt === null ? null : Number(run.retriedAt),
+      retriedBy: run.retriedBy,
+      retryable: i === 0 && (run.leaseUntil === null || Number(run.leaseUntil) < now),
       groups: groups.length,
       failed: groups.filter((g) => Number(g.ok) !== 1).map((g) => g.name),
       newEchoes: Number(echoes?.n ?? 0),

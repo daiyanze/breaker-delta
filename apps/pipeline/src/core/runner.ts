@@ -3,7 +3,10 @@
  * order for one slot. The same code runs locally and on Cloudflare; there is
  * no Workflows engine underneath.
  *
- * - A slot runs once. A run that is done or failed is never started again.
+ * - A slot runs once. A run that is done or failed is never started again
+ *   by a tick. The one exception is an editor's explicit retry from the desk
+ *   (#453, `retry.ts`): `reopenSlot` sets the run back to running and
+ *   forgets the steps it names, so the next `runSlot` runs them again.
  * - A run holds a lease (`runs.lease_until`) while it executes and renews it
  *   after each step, so a second tick cannot run the same slot meanwhile.
  * - Each step's result is written to `run_steps`. A run that stopped halfway
@@ -24,7 +27,7 @@
  * fetched text into the errors it throws.
  */
 import { type Db, runSteps, runs } from "@bd/db";
-import { and, eq, isNull, lt, or } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, notInArray, or, sql } from "drizzle-orm";
 
 export interface StepContext {
   slot: string;
@@ -184,4 +187,65 @@ export async function runSlot(
 
   await finish(db, slot, "done", now(), runWritten());
   return { status: "done", resumed };
+}
+
+export interface Reopen {
+  /** The editor's id, kept on the run as the latest retry's. */
+  by: string;
+  /** Steps whose done rows are kept; every other step of the slot runs again. */
+  keep: readonly string[];
+}
+
+/**
+ * Opens a done or failed run again for a retry from the desk (#453), and
+ * takes its lease. A running run whose lease has lapsed (its runner was
+ * stopped) is taken the same way. False, and nothing written, when the slot
+ * has no run or a runner holds its lease. It counts the retry on
+ * the run (`retries`, `retried_at`, `retried_by`) and removes the slot's
+ * step rows except the done rows of `keep`, so `runSlot` runs the rest
+ * again once the caller releases the lease (`releaseSlot`).
+ */
+export async function reopenSlot(
+  db: Db,
+  slot: string,
+  nowMs: number,
+  leaseMs: number,
+  reopen: Reopen,
+): Promise<boolean> {
+  const opened = await db
+    .update(runs)
+    .set({
+      status: "running",
+      finishedAt: null,
+      leaseUntil: nowMs + leaseMs,
+      retries: sql`${runs.retries} + 1`,
+      retriedAt: nowMs,
+      retriedBy: reopen.by,
+    })
+    .where(
+      and(
+        eq(runs.slot, slot),
+        inArray(runs.status, ["done", "failed", "running"]),
+        or(isNull(runs.leaseUntil), lt(runs.leaseUntil, nowMs)),
+      ),
+    )
+    .returning({ slot: runs.slot });
+  if (opened.length !== 1) return false;
+  const keep = [...reopen.keep];
+  await db
+    .delete(runSteps)
+    .where(
+      and(
+        eq(runSteps.slot, slot),
+        keep.length === 0
+          ? sql`1 = 1`
+          : or(notInArray(runSteps.step, keep), eq(runSteps.status, "failed")),
+      ),
+    );
+  return true;
+}
+
+/** Gives up a lease `reopenSlot` took, so `runSlot` can claim the run. */
+export async function releaseSlot(db: Db, slot: string): Promise<void> {
+  await db.update(runs).set({ leaseUntil: null }).where(eq(runs.slot, slot));
 }

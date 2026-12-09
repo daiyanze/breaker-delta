@@ -26,6 +26,12 @@
  * retried or resumed attempt leaves one row per group; a group missing on
  * that attempt also loses the raw blob an earlier one stored.
  *
+ * A retry from the desk (#453) does not run this step again: `rescanMissing`
+ * fetches only the groups the slot missed (a row with `ok = false`), adds
+ * what they return to the slot's raw responses, and leaves every other
+ * group's row and blob as they are. A group fetched in part (a bundle with
+ * one dead feed) counts as fetched here, so a retry leaves it too.
+ *
  * Fetched content is data (invariant 6): bodies go to the blob only. The
  * step's output and `scan_results.error` hold ids, counts, statuses and
  * this file's own messages, never fetched text.
@@ -262,4 +268,94 @@ export function scanStep(deps: ScanDeps): Step {
       return output;
     },
   };
+}
+
+/** What `rescanMissing` did, by group id. */
+export interface Rescan {
+  /** The scan step's output with the groups that now answered moved to `fetched`. */
+  output: ScanOutput;
+  /** Groups fetched again: missing, still on and with an adapter. */
+  tried: string[];
+  /** Of those, the groups that now answered. */
+  recovered: string[];
+}
+
+/** The groups `slot` missed: a row with `ok = false`. */
+export async function missedGroups(db: Db, slot: string): Promise<string[]> {
+  const rows = await db
+    .select({ groupId: scanResults.groupId })
+    .from(scanResults)
+    .where(and(eq(scanResults.slot, slot), eq(scanResults.ok, false)));
+  return rows.map((r) => r.groupId);
+}
+
+/**
+ * A retry's scan (#453): fetches again each group `slot` missed, as the scan
+ * step would, whether or not it is due now. Each gets its new row: a group
+ * that answers also gets its raw blob, a group still missing keeps no blob
+ * and the latest error. A group switched off or without an adapter is not
+ * fetched. Groups the slot fetched are not touched.
+ */
+export async function rescanMissing(
+  deps: ScanDeps,
+  db: Db,
+  slot: string,
+  nowMs: number,
+  before: ScanOutput,
+): Promise<Rescan> {
+  const { settings } = await readSettings(db, nowMs);
+  const fetchOne = (url: string) =>
+    fetchSource(url, {
+      timeoutMs: settings.fetchTimeoutSeconds * 1000,
+      retries: settings.fetchRetries,
+      retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
+      fetch: deps.fetch,
+      ...(deps.sleep ? { sleep: deps.sleep } : {}),
+    });
+  const desk = await switches(db);
+  const due: { group: LaunchGroup; adapter: Adapter }[] = [];
+  for (const id of await missedGroups(db, slot)) {
+    const listed = deps.groups.find((g) => g.id === id);
+    const adapter = deps.adapters[id];
+    if (!listed || !adapter || desk.get(id)?.enabled === false) continue;
+    due.push({ group: listed, adapter });
+  }
+  const scans = await Promise.all(
+    due.map(({ group, adapter }) => scanGroup(group, adapter, nowMs, fetchOne)),
+  );
+
+  const recovered: string[] = [];
+  for (const scan of scans) {
+    if (!scan.ok) continue;
+    const raw: RawScan = {
+      groupId: scan.groupId,
+      slot,
+      fetchedAt: nowMs,
+      responses: scan.responses,
+    };
+    await deps.blobs.put(rawKey(slot, scan.groupId), JSON.stringify(raw), "application/json");
+    recovered.push(scan.groupId);
+  }
+  // One delete and one insert per group, in one batch (D1 binds 100 values a statement).
+  const [first, ...rest] = scans.flatMap((s) => [
+    db
+      .delete(scanResults)
+      .where(and(eq(scanResults.slot, slot), eq(scanResults.groupId, s.groupId))),
+    db.insert(scanResults).values({
+      slot,
+      groupId: s.groupId,
+      ok: s.ok,
+      httpStatus: s.httpStatus,
+      itemCount: s.itemCount,
+      error: s.error,
+    }),
+  ]);
+  if (first) await db.batch([first, ...rest]);
+  const back = new Set(recovered);
+  const output: ScanOutput = {
+    ...before,
+    fetched: [...before.fetched, ...recovered.filter((id) => !before.fetched.includes(id))],
+    missing: before.missing.filter((id) => !back.has(id)),
+  };
+  return { output, tried: scans.map((s) => s.groupId), recovered };
 }

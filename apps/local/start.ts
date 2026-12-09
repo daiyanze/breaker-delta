@@ -124,6 +124,7 @@ const site = startSite({
     findTopics: (query) => pipeline.desk.findTopics(query),
     summaries: () => pipeline.desk.summaries(),
     scans: () => pipeline.desk.scans(),
+    retrySlot: (editor, slot) => pipeline.desk.retrySlot(editor, slot),
     setup: () => pipeline.desk.setup(),
     setupSummaries: (editor, choice) => pipeline.desk.setupSummaries(editor, choice),
     setupSources: (editor, enabled) => pipeline.desk.setupSources(editor, enabled),
