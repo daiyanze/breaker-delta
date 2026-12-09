@@ -98,8 +98,9 @@ imports and relative imports; see "What enforces each rule" for what it does
 not cover.
 
 UI components are built from the Tide Paper design system. No third-party
-component library. There is no separate landing page: `/` is the front page
-(ADR 0015).
+component library. An instance (`apps/web`) has no landing page: `/` is its
+front page (ADR 0015). The official root domain's landing page is a separate
+app, not part of an instance (ADR 0026).
 
 ## Invariants (do not change without the owner's explicit approval)
 
