@@ -38,7 +38,17 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
   source_facts: ["group_id", "category", "delisted_at"],
   source_texts: ["group_id", "lang", "description"],
   source_members: ["group_id", "position", "name"],
-  runs: ["slot", "status", "started_at", "finished_at", "lease_until", "rows_written"],
+  runs: [
+    "slot",
+    "status",
+    "started_at",
+    "finished_at",
+    "lease_until",
+    "rows_written",
+    "retries",
+    "retried_at",
+    "retried_by",
+  ],
   run_steps: [
     "slot",
     "step",
@@ -188,7 +198,9 @@ describe("data export", () => {
       `INSERT INTO topic_edits (id, topic_id, kind, editor, at) VALUES
          (1, 't1', 'rename', 'owner@example.org', 1), (2, 't1', 'rename', 'pipeline', 2)`,
     );
-    db.run("INSERT INTO runs (slot, status, started_at) VALUES ('20261119T0500', 'failed', 1)");
+    db.run(
+      "INSERT INTO runs (slot, status, started_at, retries, retried_at, retried_by) VALUES ('20261119T0500', 'failed', 1, 1, 3, 'owner@example.org')",
+    );
     db.run(
       "INSERT INTO run_steps (slot, step, status, attempts, error, finished_at) VALUES ('20261119T0500', 'scan', 'failed', 3, 'Error: host.example said no', 2)",
     );
@@ -198,6 +210,7 @@ describe("data export", () => {
     expect(all).not.toContain("host.example");
     expect(files.get("tables/topic_edits.jsonl")).toContain('"editor":"desk"');
     expect(files.get("tables/topic_edits.jsonl")).toContain('"editor":"pipeline"');
+    expect(files.get("tables/runs.jsonl")).toContain('"retried_by":"desk"');
     for (const t of Object.keys(LEFT_OUT)) expect(files.has(`tables/${t}.jsonl`)).toBe(false);
     expect(REDACT.echoes?.excerpt?.("fetched article text")).toBeNull();
   });

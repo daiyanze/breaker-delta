@@ -63,6 +63,7 @@
     "runLeaseMinutes": 30,
     "runLogRetentionDays": 90,
     "deskDeleteTopicsMax": 500,
+    "deskSlotRetriesPerHour": 3,
     "fetchTimeoutSeconds": 20,
     "fetchRetries": 2,
     "fetchRetryDelaySeconds": 2,
