@@ -161,6 +161,40 @@ The judge waits 60 seconds per call (`packages/judge`), less than the
 bridge's default, so a slower agent answer is cut off by the judge first and
 the chain moves on. Measuring how long a real agent takes is for #43 and #44.
 
+## Job queue: the hosted instance's summaries from your machine
+
+ADR 0025 (#457). The hosted pipeline hands summarize work to a runner on the
+owner's machine, which answers it with his own Claude Code through the
+bridge and sends the answers back. Cloudflare never calls the machine: the
+runner asks.
+
+1. On `bd-pipeline`: set the secret `BD_JOBS_TOKEN`, and allow a Cloudflare
+   Access service token on its Access application (ADR 0019).
+2. In the settings, put `{ "name": "local-agent", "baseUrl": "queue://local",
+   "model": "local" }` first in `summarizeProviders`; the entries after it
+   are the chain a job falls back to. The `name` is what the site shows as
+   the writer.
+3. On the machine, with the variables in the environment the runner starts
+   with (never in the repository folder or a coding agent's environment):
+
+```sh
+BD_JOBS_URL=https://bd-pipeline.<account>.workers.dev \
+BD_JOBS_TOKEN=... BD_JOBS_ACCESS_ID=... BD_JOBS_ACCESS_SECRET=... \
+BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' \
+bun run jobs
+```
+
+The runner takes only that tool-less `claude` command for now. It polls
+every minute (`BD_JOBS_POLL_SECONDS`), asks only for jobs of its checkout's
+summarize prompt version (an outdated checkout gets none and says so), and
+logs job ids and outcomes only. A job nobody answers within
+`queueFallbackMinutes` (30) goes to the rest of the chain; with no valid
+poll for that long the queue is skipped altogether, and `/__report` shows
+`queue-silent`. `bun run jobs --once` polls once and exits.
+
+Check Anthropic's terms for using a personal subscription this way before
+turning it on (ADR 0005).
+
 ## Comparison
 
 | Provider | Free allowance | Terms and risks | Use |

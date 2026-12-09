@@ -257,8 +257,8 @@ export const RULES: Rule[] = [
   },
   {
     dir: "apps/local",
-    allow: [/^@bd\/(pipeline|web)\/local$/, /^bun:/, /^node:/],
-    why: "local mode starts the local adapters only: no wrangler, no Cloudflare (ADR 0018)",
+    allow: [/^@bd\/(pipeline|web)\/local$/, /^@bd\/judge$/, /^bun:/, /^node:/],
+    why: "local mode starts the local adapters only: no wrangler, no Cloudflare (ADR 0018); the job runner answers with the judge's tool-less chain over the bridge (ADR 0025)",
   },
   {
     dir: "apps/web/src/core",
