@@ -699,7 +699,7 @@ export const zh: Table = {
   "privacy.keep.email": "，如果你订阅：连同你选的版次、语言，以及订阅和确认的日期。",
   "privacy.keep.mail.lead": "每封发给你的邮件的记录",
   "privacy.keep.mail":
-    "：是否送达或被退回，以及时间。我们还会统计发往你地址的邮件连续被退回的次数；连续退回 3 次后就不再发送。",
+    "：是否送达或被退回，以及时间。我们还会统计发往你地址的邮件连续被退回的次数；连续退回 {bounces} 次后就不再发送。",
   "privacy.keep.theme.lead": "你选的主题",
   "privacy.keep.theme": "（浅色或深色），如果你选过。它存在你的浏览器里，不在我们的服务器上。",
   "privacy.keep.logs.lead": "服务器日志",
@@ -713,7 +713,7 @@ export const zh: Table = {
   "privacy.cookies.text": "本站不设置 Cookie，也不加载访问统计。如果这一点有变，这一页会先说明。",
   "privacy.time.heading": "保存多久",
   "privacy.time.text":
-    "你的邮箱地址一直保存到你退订，退订后 30 天内删除。从未确认的地址在 48 小时后删除。服务器日志保存 14 天后删除。",
+    "你的邮箱地址一直保存到你退订，退订后 {days} 天内删除。从未确认的地址在 {hours} 小时后删除。服务器日志保存 14 天后删除。",
   "privacy.choices.heading": "你的选择",
   "privacy.choices.text":
     "每封邮件里都有退订链接。你也可以要求我们删除关于你的数据，或者把一份副本发给你：请写信到 {email}。",
@@ -817,6 +817,8 @@ export const zh: Table = {
   "desk.klL": "运行日志保留",
   "desk.klH":
     "运行、步骤、扫描结果和模型调用。不会短于运行报告的天数或往期展示的天数；最近一次完成的运行和来源页面要显示的内容会保留。",
+  "desk.kuL": "退订地址删除前保留",
+  "desk.kuH": "隐私页会写出这个天数，修改后隐私页的承诺也随之改变。",
   "desk.mqT": "订阅与发信队列",
   "desk.slL": "同一 IP 每小时最多提交订阅",
   "desk.slU": "次",

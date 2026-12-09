@@ -43,12 +43,26 @@ describe("the text pages (issue 150)", () => {
     }
   });
 
+  test("the privacy page states the settings' periods and bounce limit, not fixed ones (issue 467)", () => {
+    const keep = { unsubscribedDeleteDays: 7, pendingDeleteHours: 24, mailBouncesToStop: 5 };
+    for (const [lang, expected] of [
+      ["en", ["within 7 days", "after 24 hours", "after 5 in a row"]],
+      ["zh", ["退订后 7 天内删除", "在 24 小时后删除", "连续退回 5 次后"]],
+      ["ja", ["やめてから 7 日以内", "24 時間後に削除", "5 回続いたら"]],
+    ] as const) {
+      const text = JSON.stringify(privacySections(translator(lang), undefined, keep));
+      for (const part of expected)
+        expect({ lang, has: text.includes(part) }).toEqual({ lang, has: true });
+      expect(text).not.toMatch(/\{(days|hours|bounces)\}/);
+    }
+  });
+
   test("What we keep names the delivery record and the bounce count, in every language", () => {
     for (const lang of ["en", "zh", "ja"] as const) {
       const t = translator(lang);
       const keep = JSON.stringify(privacySections(t).find((s) => s.id === "keep"));
       expect(keep).toContain(t("privacy.keep.mail.lead"));
-      expect(keep).toContain(t("privacy.keep.mail"));
+      expect(keep).toContain(t("privacy.keep.mail", { bounces: "3" }));
     }
     const en = JSON.stringify(privacySections(translator("en")));
     expect(en).toContain("delivered or bounced");

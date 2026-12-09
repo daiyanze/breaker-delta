@@ -760,7 +760,7 @@ export const en = {
     ", if you subscribe, with the edition you chose, its language, and when you subscribed and confirmed.",
   "privacy.keep.mail.lead": "A record of each email we send you",
   "privacy.keep.mail":
-    ": whether it was delivered or bounced, and when. We also count how many emails to your address bounced in a row; after 3 in a row we stop sending to it.",
+    ": whether it was delivered or bounced, and when. We also count how many emails to your address bounced in a row; after {bounces} in a row we stop sending to it.",
   "privacy.keep.theme.lead": "Your theme choice",
   "privacy.keep.theme":
     " (light or dark), if you pick one. It is stored in your browser, not on our servers.",
@@ -777,7 +777,7 @@ export const en = {
     "The site sets no cookies and loads no visitor statistics. If that changes, this page will say so first.",
   "privacy.time.heading": "How long we keep it",
   "privacy.time.text":
-    "Your email address stays until you unsubscribe. After that it is deleted within 30 days. An address that was never confirmed is deleted after 48 hours. Server logs are deleted after 14 days.",
+    "Your email address stays until you unsubscribe. After that it is deleted within {days} days. An address that was never confirmed is deleted after {hours} hours. Server logs are deleted after 14 days.",
   "privacy.choices.heading": "Your choices",
   "privacy.choices.text":
     "Every email has a link to unsubscribe. You can also ask us to delete what we hold about you, or to send you a copy: write to {email}.",
@@ -885,6 +885,8 @@ export const en = {
   "desk.klL": "Keep run logs for",
   "desk.klH":
     "Runs, steps, scan results and model calls. Never less than the run report's window or the days the editions offer; the latest finished run and what a source's page shows are kept.",
+  "desk.kuL": "Delete an unsubscribed address after",
+  "desk.kuH": "The privacy page states this period, so changing it changes what the page promises.",
   "desk.mqT": "Subscriptions and mail queue",
   "desk.slL": "Subscribe posts from one network address, at most",
   "desk.slU": "an hour",

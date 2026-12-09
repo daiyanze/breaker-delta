@@ -205,6 +205,7 @@ const KEEP_ROWS = [
   { key: "echoRetentionDays", label: "desk.keL", unit: "desk.rvU", help: "desk.keH", min: 1 },
   { key: "rawRetentionDays", label: "desk.krL", unit: "desk.rvU", help: "desk.krH", min: 1 },
   { key: "runLogRetentionDays", label: "desk.klL", unit: "desk.rvU", help: "desk.klH", min: 1 },
+  { key: "unsubscribedDeleteDays", label: "desk.kuL", unit: "desk.rvU", help: "desk.kuH", min: 1 },
 ] as const satisfies readonly {
   key: string;
   label: StringKey;
@@ -216,8 +217,7 @@ const KEEP_ROWS = [
 /**
  * The subscribe form's guards and the mail queue (#467), each a row under
  * its own heading. The bounds are `SettingsSchema`'s: a value outside them
- * is refused by the pipeline and the row says so. `unsubscribedDeleteDays`
- * is left out: the privacy page states that period as fixed text.
+ * is refused by the pipeline and the row says so.
  */
 const MAIL_ROWS = [
   { key: "subscribeLimitPerHour", label: "desk.slL", unit: "desk.slU", help: "desk.slH", min: 1 },
