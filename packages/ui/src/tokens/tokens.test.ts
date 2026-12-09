@@ -190,6 +190,8 @@ describe("design tokens as CSS", () => {
     expect(root).toContain(`--masthead-wave-loop:${MASTHEAD.waveLoop};`);
     expect(root).toContain(`--masthead-sail-desktop:${MASTHEAD.sailDesktop};`);
     expect(Object.keys(MASTHEAD)).toHaveLength(17);
+    expect(root).toContain(`--masthead-compact-fluid:${MASTHEAD.compactFluid};`);
+    expect(root).toContain(`--masthead-compact-max:${MASTHEAD.compactMax};`);
   });
 
   test("the echo stack's sizes and timing are variables for its CSS", () => {

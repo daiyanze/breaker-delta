@@ -222,15 +222,24 @@ export function Masthead(props: MastheadProps): VNode {
             )}
           </a>
         </Title>
-        <nav class="Masthead-nav" aria-label={props.navLabel}>
-          {links(props.links, "Masthead-link")}
-        </nav>
-        {compact && tools !== null ? (
-          <>
-            <span class="Masthead-divider" aria-hidden="true" />
-            {tools}
-          </>
-        ) : null}
+        {compact ? (
+          // One box, as on the boards, so the three wrap together.
+          <div class="Masthead-end">
+            <nav class="Masthead-nav" aria-label={props.navLabel}>
+              {links(props.links, "Masthead-link")}
+            </nav>
+            {tools === null ? null : (
+              <>
+                <span class="Masthead-divider" aria-hidden="true" />
+                {tools}
+              </>
+            )}
+          </div>
+        ) : (
+          <nav class="Masthead-nav" aria-label={props.navLabel}>
+            {links(props.links, "Masthead-link")}
+          </nav>
+        )}
         <details class="Masthead-sections" {...{ [MENU_ATTRIBUTE]: "" }} open={props.open === true}>
           <summary class="Masthead-button">
             {props.sectionsLabel}
