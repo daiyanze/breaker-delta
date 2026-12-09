@@ -56,6 +56,44 @@ describe("live figures from the beat's read API (ADR 0026 section 4, issue 481)"
     expect(logs.join("\n")).toContain("timeout");
   });
 
+  test("a body that never finishes is null, on time", async () => {
+    const stalled = new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode("{")) });
+    const { read, logs } = reader(
+      site(() => new Response(stalled, { status: 200 })).fetch,
+      { t: 0 },
+      30,
+    );
+    const started = performance.now();
+    expect(await read(beat)).toBeNull();
+    expect(performance.now() - started).toBeLessThan(1_000);
+    expect(logs.join("\n")).toContain("timeout");
+  });
+
+  test("a cache that fails is a miss when read and not kept when written; the reader never rejects", async () => {
+    const s = site(() => Response.json(board));
+    const logs: string[] = [];
+    const read = createBoardReader({
+      reach: () => s.fetch,
+      cache: {
+        get: () => Promise.reject(new SyntaxError("corrupt entry")),
+        put: () => Promise.reject(new TypeError("cache down")),
+      },
+      log: (line) => logs.push(line),
+    });
+    expect(await read(beat)).toEqual(board);
+    expect(logs.join("\n")).toContain("cache read: error SyntaxError");
+    expect(logs.join("\n")).toContain("cache write: error TypeError");
+    expect(logs.join("\n")).not.toContain("corrupt entry");
+  });
+
+  test("an error status is null, and its body is released", async () => {
+    let cancelled = false;
+    const body = new ReadableStream({ cancel: () => void (cancelled = true) });
+    const { read } = reader(site(() => new Response(body, { status: 502 })).fetch);
+    expect(await read(beat)).toBeNull();
+    expect(cancelled).toBe(true);
+  });
+
   test("an error status is null", async () => {
     const { read, logs } = reader(site(() => new Response("down", { status: 500 })).fetch);
     expect(await read(beat)).toBeNull();

@@ -4,7 +4,7 @@
  * board is kept in the edge cache (a named cache, `caches.open`) for the time the core
  * gives. A missing binding means no figures, not an error.
  */
-import type { Edition } from "@bd/contracts";
+import { type Edition, EditionSchema } from "@bd/contracts";
 import type { Beat } from "../core/beats.ts";
 import { type BoardCache, type BoardReader, createBoardReader } from "../core/live.ts";
 
@@ -19,7 +19,11 @@ export function edgeBoardCache(open: () => Promise<Cache>): BoardCache {
     async get(slug) {
       const hit = await (await open()).match(keyOf(slug));
       if (hit === undefined) return undefined;
-      return (await hit.json()) as Edition | null;
+      const kept: unknown = await hit.json();
+      if (kept === null) return null;
+      // A board kept by an older deploy is checked against today's schema; refused, it is a miss.
+      const parsed = EditionSchema.safeParse(kept);
+      return parsed.success ? (parsed.data as Edition) : undefined;
     },
     async put(slug, board, ttlMs) {
       await (await open()).put(
