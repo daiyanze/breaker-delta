@@ -5,7 +5,11 @@
  */
 import { renderDocument } from "@bd/ui/runtime";
 import { type Beat, liveBeats } from "./beats.ts";
+import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
 import { withBaseline } from "./headers.ts";
+import { locate } from "./languages.ts";
+import type { BoardReader } from "./live.ts";
+import { notFoundPage } from "./pages/not-found.tsx";
 import { beatRedirect, redirectTo } from "./redirects.ts";
 import { match } from "./routes.ts";
 
@@ -16,6 +20,11 @@ export interface Landing {
 /** The beats the page lists and links to (`beats.ts`), checked. */
 export interface LandingOptions {
   beats: readonly Beat[];
+  /**
+   * Each live beat's board, for the beat directory's figures (#485). Absent,
+   * no figures: the page renders without them (ADR 0026, section 4).
+   */
+  boards?: BoardReader;
 }
 
 const text = (body: string, status: number) =>
@@ -26,7 +35,9 @@ export function createLanding(options: LandingOptions): Landing {
   const live = liveBeats(options.beats)[0];
   return {
     async fetch(request) {
-      return withBaseline(await answer(request, live?.origin ?? null));
+      const res = withBaseline(await answer(request, live?.origin ?? null));
+      // HEAD gets the headers of GET and no body, for every answer.
+      return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };
 }
@@ -38,10 +49,18 @@ async function answer(request: Request, beatOrigin: string | null): Promise<Resp
   if (moved !== null) return redirectTo(moved, request.method);
   if (request.method !== "GET" && request.method !== "HEAD")
     return text("method not allowed\n", 405);
-  const route = match(url);
-  if (route === null) return text("not found\n", 404);
-  const html = renderDocument(route.handle());
-  return new Response(request.method === "HEAD" ? null : html, {
+  if (url.pathname === SITEMAP_PATH) return serveSitemap(url);
+  if (url.pathname === ROBOTS_PATH) return serveRobots(url);
+  const at = locate(url.pathname);
+  if (at.kind === "redirect") {
+    return new Response(null, { status: 301, headers: { location: at.location + url.search } });
+  }
+  const route = match(at.path);
+  const document =
+    route === null ? notFoundPage(at.lang) : route.handle({ lang: at.lang, origin: url.origin });
+  const html = renderDocument(document);
+  return new Response(html, {
+    status: route === null ? 404 : 200,
     headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-cache" },
   });
 }

@@ -91,6 +91,11 @@ A board is an HTML file written for a design canvas. Read it as source: the mark
 
 Boards 51 and 52 were added on 2026-11-21 and approved by the owner the same day. The Withdrawn and Verdict in tags on boards 11 and 12 were added with them.
 
+## Landing page boards
+
+The official root domain's landing page and a beat's links to its sister
+beats (ADR 0026) are in [`landing/`](landing/README.md), with their own index.
+
 ## Keeping this in step
 
 The live canvas and design system are kept outside the repository. This folder is a copy taken on 2026-11-21. When the design changes, export again and replace the folder in one PR.
