@@ -4,12 +4,13 @@
  * the baseline headers.
  */
 import { renderDocument } from "@bd/ui/runtime";
-import type { Beat } from "./beats.ts";
+import { type Beat, liveBeats } from "./beats.ts";
 import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
 import { withBaseline } from "./headers.ts";
 import { locate } from "./languages.ts";
 import type { BoardReader } from "./live.ts";
 import { notFoundPage } from "./pages/not-found.tsx";
+import { beatRedirect, redirectTo } from "./redirects.ts";
 import { match } from "./routes.ts";
 
 export interface Landing {
@@ -29,19 +30,23 @@ export interface LandingOptions {
 const text = (body: string, status: number) =>
   new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
-export function createLanding(_options: LandingOptions): Landing {
+export function createLanding(options: LandingOptions): Landing {
+  // `parseBeats` keeps a live beat in every list; the old addresses go to the first.
+  const live = liveBeats(options.beats)[0];
   return {
     async fetch(request) {
-      const res = withBaseline(await answer(request));
+      const res = withBaseline(await answer(request, live?.origin ?? null));
       // HEAD gets the headers of GET and no body, for every answer.
       return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };
 }
 
-async function answer(request: Request): Promise<Response> {
+async function answer(request: Request, beatOrigin: string | null): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === "/health") return Response.json({ ok: true });
+  const moved = beatOrigin === null ? null : beatRedirect(url, beatOrigin);
+  if (moved !== null) return redirectTo(moved, request.method);
   if (request.method !== "GET" && request.method !== "HEAD")
     return text("method not allowed\n", 405);
   if (url.pathname === SITEMAP_PATH) return serveSitemap(url);
