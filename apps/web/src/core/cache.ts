@@ -7,7 +7,8 @@
  * - **What is kept.** A GET with no query string whose page answered 200:
  *   paths only name things that exist, so the cache cannot be filled with
  *   made-up keys. The key is the adapter's scope (which query layer, and a
- *   stamp of the settings it read), the request's origin and the page's
+ *   stamp of the settings it read), when a value the privacy page states
+ *   last changed (#467), the request's origin and the page's
  *   language and path, after the language redirect: a page links to its own
  *   origin (hreflang, share card), so one host's page is never served to
  *   another, and a settings change is seen on the next request.

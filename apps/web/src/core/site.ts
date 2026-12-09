@@ -325,10 +325,12 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       };
       // A GET with no query string, by scope, origin, language and path
       // (`cache.ts`): a page links to its own origin, so one host's page is
-      // never another's, and the scope changes with the settings.
+      // never another's, and the scope changes with the settings. The privacy
+      // page's date follows the settings' history too (#467), which a return
+      // to earlier settings does not change.
       const key =
         cache !== null && request.method === "GET" && url.search === ""
-          ? `${await cacheScope()} ${url.origin} ${at.lang} ${at.path}`
+          ? `${await cacheScope()} ${meta.privacyChangedAt ?? "-"} ${url.origin} ${at.lang} ${at.path}`
           : null;
       const maxAgeMs = meta.siteCacheSeconds * 1000;
       let res = key === null ? null : (cache?.get(key, maxAgeMs) ?? null);

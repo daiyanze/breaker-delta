@@ -107,6 +107,20 @@ describe("page cache", () => {
     expect(t.cache.purge({ slot: "x", topicIds: [] })).toBe(0);
   });
 
+  test("a change to when the privacy page's values last changed is a new key (#467)", async () => {
+    const base = createFixtureReadQueries("busy");
+    let changedAt: string | null = null;
+    const t = setup({
+      siteMeta: async () => ({ ...(await base.siteMeta()), privacyChangedAt: changedAt }),
+    });
+    const before = await (await t.get("/privacy")).text();
+    expect(before).toContain('datetime="2026-12-06"');
+    // Same settings stamp (the fixtures' layer has none), a later change day.
+    changedAt = "2026-12-20T09:00:00+09:00";
+    const after = await (await t.get("/privacy")).text();
+    expect(after).toContain('datetime="2026-12-20"');
+  });
+
   test("a query string, a POST, a redirect and a 404 are not kept", async () => {
     const t = setup();
     await t.get("/?x=1");
