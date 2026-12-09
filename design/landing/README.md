@@ -2,10 +2,13 @@
 
 Boards for the official root domain's landing page and for the two places
 on a beat's site that point at other beats (ADR 0026). Read them as
-`design/README.md`, "How to read a board", says: the same canvas format,
-the same tokens (`design/system/tokens.json`; the canvas's copy is
-identical), and the same rules (sample data, never rendered by their author,
-fix layout mistakes in code and note them in the issue).
+`design/README.md`, "How to read a board", says: the same canvas format
+and the same rules (sample data, never rendered by their author, fix layout
+mistakes in code and note them in the issue). The values are the tokens'
+(`design/system/tokens.json`; the canvas's copy is identical), but unlike
+the site's boards these write most colours as literal values inline rather
+than as variables on `.tp` and `.tp.dk`, and draw light only: take every
+value from the tokens, never from a board.
 
 Exported on 2026-12-10 from the owner's design canvas "Breaker Delta ·
 Landing page（breakerdelta.com）" (#477).
@@ -16,7 +19,7 @@ Landing page（breakerdelta.com）" (#477).
 | [`LandingZh.dc.html`](LandingZh.dc.html) | Landing page, Chinese (`/zh/`) | 1440×3700 | #483–#487 |
 | [`LandingJa.dc.html`](LandingJa.dc.html) | Landing page, Japanese (`/ja/`) | 1440×3700 | #483–#487 |
 | [`BeatSite.dc.html`](BeatSite.dc.html) | A beat's site: masthead beat switcher and footer "Sister beats" | 1440×900 | #491 |
-| [`landing-strings.json`](landing-strings.json) | Every text on the boards, by board line, in en/zh/ja | | #482 |
+| [`landing-strings.json`](landing-strings.json) | Every text on the boards, by board line: the landing page in en/zh/ja; the beat site (`beat_site`) in English only, its zh/ja come with #491 | | #482, #491 |
 
 ## Changed on the way in
 
@@ -27,7 +30,8 @@ Landing page（breakerdelta.com）" (#477).
   "Sister beats", "All beats at breakerdelta.com", and the anchor
   `#editions` is `#beats` in all three languages. "Edition" meaning one
   run's time slot on the newsstand (ADR 0015) does not appear here.
-- The canvas's `Main.dc.html` is `LandingEn.dc.html`.
+- The canvas's `Main.dc.html` is `LandingEn.dc.html`, and the language
+  menus link to it by that name.
 
 ## Not built as drawn
 
@@ -40,6 +44,10 @@ Landing page（breakerdelta.com）" (#477).
 - **The footer** follows the site's implementation
   (`apps/web/src/core/pages/footer.tsx`) where the board differs, with the
   bar's left side replaced by "© {year} Breaker Delta" (ADR 0026, section 9).
+- **Links to the beat.** The boards point "Open the track record" and the
+  footer's first three links at the beat's bare address. They go to
+  `/record`, `/about#height`, `/about#own` and `/about#open` on the beat, in
+  the page's language (ADR 0026, section 9; #486).
 - **Dark mode and narrow screens** are not drawn; they follow ADR 0026,
   sections 7 and 8.
 
