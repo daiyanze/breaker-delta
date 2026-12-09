@@ -4,15 +4,16 @@
  * served before the Worker runs (`assets` in wrangler.jsonc); everything
  * else reaches the core. No database, no bucket.
  */
+import { BEATS } from "../core/beats.ts";
 import { createLanding } from "../core/landing.ts";
 
-export interface Env {
-  /** The beat the page links to and reads (wrangler.jsonc `vars`). */
-  BEAT_ORIGIN: string;
-}
+/** Bindings come with #481 (the beats' sites) and #487 (their subscriptions). */
+export type Env = Record<string, never>;
+
+const landing = createLanding({ beats: BEATS });
 
 export default {
-  fetch(request: Request, env: Env): Promise<Response> {
-    return createLanding({ beatOrigin: env.BEAT_ORIGIN }).fetch(request);
+  fetch(request: Request): Promise<Response> {
+    return landing.fetch(request);
   },
 } satisfies ExportedHandler<Env>;

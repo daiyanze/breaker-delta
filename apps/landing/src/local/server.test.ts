@@ -2,6 +2,7 @@ import { afterAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { BEATS } from "../core/beats.ts";
 import { localFiles, SITE_PUBLIC } from "./files.ts";
 import { startLanding } from "./server.ts";
 
@@ -15,7 +16,7 @@ const files = localFiles(
   ],
   site,
 );
-const landing = startLanding({ port: 0, beatOrigin: "http://localhost:8788", files });
+const landing = startLanding({ port: 0, beats: BEATS, files });
 afterAll(() => landing.stop());
 
 describe("the local landing adapter (issue 479)", () => {

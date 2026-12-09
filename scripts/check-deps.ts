@@ -307,7 +307,8 @@ export const RULES: Rule[] = [
   // no other app.
   {
     dir: "apps/landing/src/core",
-    allow: [/^@bd\/contracts$/, UI_SITE, PREACT, /^bun:test$/],
+    // `zod`: the beat list is checked when it loads (#480).
+    allow: [/^@bd\/contracts$/, /^zod$/, UI_SITE, PREACT, /^bun:test$/],
     why: "the landing core reads the beat's public API only: no database, no other app (ADR 0026)",
   },
   {

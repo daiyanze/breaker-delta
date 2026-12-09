@@ -17,8 +17,8 @@
   "build": {
     "command": "bun scripts/write-assets.ts public",
     "watch_dir": "../../packages/ui/src"
-  },
-  // The beat the page links to. Its live figures (#481) and the subscribe
-  // form (#487) will reach it over service bindings, added with those issues.
-  "vars": { "BEAT_ORIGIN": "https://ai-tech.breakerdelta.com" }
+  }
+  // The beats are listed in src/core/beats.ts (ADR 0026, section 3). Their
+  // live figures (#481) and the subscribe form (#487) will reach them over
+  // the service bindings each entry names, added with those issues.
 }

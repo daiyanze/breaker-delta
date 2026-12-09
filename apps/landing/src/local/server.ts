@@ -3,6 +3,7 @@
  * server around the same core that runs on Cloudflare. No wrangler, no
  * database.
  */
+import type { Beat } from "../core/beats.ts";
 import { withBaseline } from "../core/headers.ts";
 import { createLanding } from "../core/landing.ts";
 import { type Files, localFiles } from "./files.ts";
@@ -12,8 +13,8 @@ export interface LocalLandingOptions {
   port: number;
   /** Localhost only unless the owner says otherwise. */
   hostname?: string;
-  /** The beat the page links to and reads, e.g. the local site `http://localhost:8788`. */
-  beatOrigin: string;
+  /** The beats, with origins this machine reaches (`withOrigins`): the local site for the live one. */
+  beats: readonly Beat[];
   files?: Files;
 }
 
@@ -23,7 +24,7 @@ export interface LocalLanding {
 }
 
 export function startLanding(options: LocalLandingOptions): LocalLanding {
-  const landing = createLanding({ beatOrigin: options.beatOrigin });
+  const landing = createLanding({ beats: options.beats });
   const files = options.files ?? localFiles();
   const server = Bun.serve({
     port: options.port,
