@@ -169,6 +169,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       reviewWindowDays: 14,
       unsubscribedDeleteDays: 30,
       pendingDeleteHours: 48,
+      privacyChangedAt: null,
       mailBouncesToStop: 3,
       tideMinWaves: 2,
       siteCacheSeconds: 60,
@@ -447,6 +448,37 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const e = await layer(db).edition();
     ok(e?.classifieds.items.some((i) => i.id === "p1"));
   });
+
+  check(
+    "siteMeta: privacyChangedAt is when a value the privacy page states last changed (#467)",
+    async () => {
+      const zone = { timeZone: "Asia/Tokyo" };
+      const row = (settings: Record<string, unknown>, changedAt: number) => (db: Db) =>
+        db
+          .insert(settingsHistory)
+          .values({ json: JSON.stringify({ ...zone, ...settings }), changedAt });
+      // The seed, then another setting, then the bounce limit, then another setting again.
+      const meta = await (
+        await changed(async (db) => {
+          await db.delete(settingsHistory);
+          await row({}, at(17, 1))(db);
+          await row({ waveThreshold: 4 }, at(18, 2))(db);
+          await row({ waveThreshold: 4, mailBouncesToStop: 5 }, at(18, 9, 30))(db);
+          await row({ waveThreshold: 5, mailBouncesToStop: 5 }, at(19, 3))(db);
+        })
+      ).siteMeta();
+      equal(meta.privacyChangedAt, "2026-11-18T18:30:00+09:00");
+      // Only the seed and changes to other settings: never.
+      const none = await (
+        await changed(async (db) => {
+          await db.delete(settingsHistory);
+          await row({}, at(17, 1))(db);
+          await row({ waveThreshold: 4 }, at(18, 2))(db);
+        })
+      ).siteMeta();
+      equal(none.privacyChangedAt, null);
+    },
+  );
 
   check("editionList: the current slot's failed run is missed, not to come", async () => {
     const q = await changed((db) =>

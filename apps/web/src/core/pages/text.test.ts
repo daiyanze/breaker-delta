@@ -7,6 +7,7 @@ import {
   privacySections,
   termsSections,
   UPDATED,
+  updatedDay,
 } from "./text.tsx";
 
 describe("the text pages (issue 150)", () => {
@@ -15,6 +16,12 @@ describe("the text pages (issue 150)", () => {
     expect(longDate(UPDATED, "en")).toBe("December 6, 2026");
     expect(longDate(UPDATED, "zh")).toBe("2026年12月6日");
     expect(longDate(UPDATED, "ja")).toBe("2026年12月6日");
+  });
+
+  test("Last updated moves to the day a stated setting changed, never before the text's day (issue 467)", () => {
+    expect(updatedDay(null)).toBe(UPDATED);
+    expect(updatedDay("2026-12-20T09:00:00+09:00")).toBe("2026-12-20");
+    expect(updatedDay("2026-11-30T23:59:00+09:00")).toBe(UPDATED);
   });
 
   test("each page's address is a mail link inside its sentence, in every language", () => {

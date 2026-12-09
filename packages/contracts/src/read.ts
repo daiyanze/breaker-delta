@@ -106,6 +106,13 @@ export const SiteMetaSchema = z.object({
   unsubscribedDeleteDays: z.number().int().min(1),
   /** The `pendingDeleteHours` setting: the hours the privacy page says an unconfirmed address is kept (#467). */
   pendingDeleteHours: z.number().int().min(1),
+  /**
+   * When one of the three values the privacy page states (the two above and
+   * `mailBouncesToStop`) last changed, by `settings_history`; null when none
+   * has changed since the defaults were stored. The page's "Last updated"
+   * is the later of this day and the day its text last changed (#467).
+   */
+  privacyChangedAt: InstantSchema.nullable(),
   /** The `mailBouncesToStop` setting: bounces in a row after which the privacy page says mail stops (#467). */
   mailBouncesToStop: z.number().int().min(1),
   /** The `tideMinWaves` setting: the tide table band needs at least this many waves formed today. */

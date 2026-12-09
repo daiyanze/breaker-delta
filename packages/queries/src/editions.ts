@@ -323,6 +323,44 @@ export async function editionList(
 /** A visit counter's ID when it is switched on with one (#155), else null. */
 const counting = (on: boolean, id: string): string | null => (on && id !== "" ? id : null);
 
+/** The settings the privacy page states (#467). */
+const PRIVACY_KEYS = ["unsubscribedDeleteDays", "pendingDeleteHours", "mailBouncesToStop"] as const;
+
+/**
+ * When a value the privacy page states last changed: the latest history row
+ * whose values differ from the row before it. A row written before a key
+ * existed had its default, and so does a value the schema no longer takes.
+ * The first row, the seed of the defaults, changed nothing.
+ */
+async function privacyChangedAt(ctx: QueryContext, timeZone: string): Promise<string | null> {
+  const rows = await ctx.db
+    .select({
+      at: settingsHistory.changedAt,
+      days: sql<unknown>`json_extract(${settingsHistory.json}, '$.unsubscribedDeleteDays')`,
+      hours: sql<unknown>`json_extract(${settingsHistory.json}, '$.pendingDeleteHours')`,
+      bounces: sql<unknown>`json_extract(${settingsHistory.json}, '$.mailBouncesToStop')`,
+    })
+    .from(settingsHistory)
+    .orderBy(asc(settingsHistory.changedAt), asc(settingsHistory.id));
+  const read = (key: (typeof PRIVACY_KEYS)[number], value: unknown) => {
+    const field = SettingsSchema.shape[key];
+    const parsed = field.safeParse(value ?? undefined);
+    return parsed.success ? parsed.data : field.parse(undefined);
+  };
+  let before: string | null = null;
+  let changed: number | null = null;
+  for (const r of rows) {
+    const now = [
+      read("unsubscribedDeleteDays", r.days),
+      read("pendingDeleteHours", r.hours),
+      read("mailBouncesToStop", r.bounces),
+    ].join(",");
+    if (before !== null && now !== before) changed = r.at;
+    before = now;
+  }
+  return changed === null ? null : instant(changed, timeZone);
+}
+
 export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
   const s = await ctx.settings();
   const slot = await ctx.board();
@@ -349,6 +387,7 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     unsubscribedDeleteDays: s.unsubscribedDeleteDays,
     pendingDeleteHours: s.pendingDeleteHours,
     mailBouncesToStop: s.mailBouncesToStop,
+    privacyChangedAt: await privacyChangedAt(ctx, s.timeZone),
     tideMinWaves: s.tideMinWaves,
     siteCacheSeconds: s.siteCacheSeconds,
     apiRateLimit: s.apiRateLimit,

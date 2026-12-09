@@ -7,8 +7,10 @@
  * two addresses are the owner's (issue #150). The wording has had no legal
  * review; that is a step for the owner before launch.
  *
- * `UPDATED` is the day the text last changed, shown as "Last updated" in
- * the page's language. Change it with the text.
+ * `UPDATED` is the day the text last changed. "Last updated" shows the
+ * later of it and, on `/privacy`, the day one of the values the page states
+ * last changed (`SiteMeta.privacyChangedAt`, #467). Change `UPDATED` with
+ * the text.
  */
 import { type Language, SettingsSchema, type SiteMeta } from "@bd/contracts";
 import { type TextBlock, type TextLine, TextPage, type TextSection } from "@bd/ui/patterns";
@@ -145,11 +147,24 @@ export function termsSections(t: Translate): TextSection[] {
   ];
 }
 
+/** The day "Last updated" shows: the text's, or a later day a stated setting changed. */
+export function updatedDay(changedAt: string | null): string {
+  const day = changedAt?.slice(0, 10) ?? "";
+  return day > UPDATED ? day : UPDATED;
+}
+
 async function textPage(
   ctx: RouteContext,
-  page: { name: string; title: string; summary: string; sections: readonly TextSection[] },
+  page: {
+    name: string;
+    title: string;
+    summary: string;
+    sections: readonly TextSection[];
+    updated?: string;
+  },
   meta: SiteMeta,
 ): Promise<{ document: VNode }> {
+  const updated = page.updated ?? UPDATED;
   const t = translator(ctx.lang);
   const edition = await ctx.queries.edition();
   const title = `${page.name} · ${meta.siteName}`;
@@ -176,8 +191,8 @@ async function textPage(
             summary={page.summary}
             updated={{
               label: t("text.updated"),
-              date: UPDATED,
-              text: longDate(UPDATED, ctx.lang),
+              date: updated,
+              text: longDate(updated, ctx.lang),
             }}
             sections={page.sections}
           />
@@ -198,6 +213,7 @@ export async function privacyPage(ctx: RouteContext): Promise<{ document: VNode 
       title: t("privacy.title"),
       summary: t(meta.analytics.googleAnalytics === null ? "privacy.summary" : "privacy.summaryGa"),
       sections: privacySections(t, meta.analytics, meta),
+      updated: updatedDay(meta.privacyChangedAt),
     },
     meta,
   );
