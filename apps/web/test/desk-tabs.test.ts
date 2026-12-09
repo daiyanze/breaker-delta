@@ -265,6 +265,60 @@ describe("desk tabs (#140)", () => {
     });
   });
 
+  test("the subscription and mail-queue rows (#467) show the settings and save them", async () => {
+    const { actions, calls } = fakeActions();
+    const html = await (await site(actions)("/admin")).text();
+    expect(html).toContain("Subscriptions and mail queue");
+    const keys = [
+      "subscribeLimitPerHour",
+      "subscribeMinFillSeconds",
+      "mailBatchSize",
+      "mailMaxAttempts",
+      "mailSendingLeaseMinutes",
+      "mailBouncesToStop",
+      "mailAddLimit",
+    ];
+    for (const key of keys) expect(html).toContain(`name="${key}"`);
+    // The privacy page states this period as fixed text, so the desk does not offer it.
+    expect(html).not.toContain('name="unsubscribedDeleteDays"');
+    const res = await site(actions)(
+      "/admin/tab/settings",
+      post({
+        version: "v1",
+        subscribeLimitPerHour: "20",
+        subscribeMinFillSeconds: "0",
+        mailBatchSize: String(DEFAULTS.mailBatchSize),
+        mailBouncesToStop: "5",
+        languages: ["zh", "ja"],
+      }),
+    );
+    expect(res.status).toBe(303);
+    expect(calls[0]?.arg).toEqual({
+      patch: { subscribeLimitPerHour: 20, subscribeMinFillSeconds: 0, mailBouncesToStop: 5 },
+      version: "v1",
+    });
+  });
+
+  test("a mail-queue value the pipeline refuses is named on its row", async () => {
+    const { actions } = fakeActions();
+    actions.changeSettings = async () => ({
+      kind: "invalid",
+      issues: [{ key: "mailBatchSize", code: "too_big", message: "" }],
+    });
+    const res = await site(actions)(
+      "/admin/tab/settings",
+      post({ version: "v1", mailBatchSize: "9999", languages: ["zh", "ja"] }),
+    );
+    expect(res.status).toBe(422);
+    const html = await res.text();
+    expect(html).toMatch(
+      /name="mailBatchSize"[^>]*value="9999"|value="9999"[^>]*name="mailBatchSize"/,
+    );
+    expect(html).toMatch(
+      /name="mailBatchSize"[^>]*aria-invalid="true"|aria-invalid="true"[^>]*name="mailBatchSize"/,
+    );
+  });
+
   test("a verdict is previewed with the topic page's stub, and stored only when sent", async () => {
     const { actions, calls } = fakeActions();
     const go = site(actions);
