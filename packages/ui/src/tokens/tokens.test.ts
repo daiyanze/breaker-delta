@@ -3,6 +3,7 @@ import tokens from "../../../../design/system/tokens.json" with { type: "json" }
 import {
   ABOUT,
   BACK_ISSUES,
+  BEAT_CARD,
   CHANGE_ROW,
   CJK,
   CLASSIFIED,
@@ -1392,6 +1393,13 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(LANDING_HERO)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--landing-hero-${kebab}:${v};`);
+    }
+  });
+
+  test("the landing page's beat cards' values are variables for their CSS (#485)", () => {
+    for (const [name, v] of Object.entries(BEAT_CARD)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--beat-card-${kebab}:${v};`);
     }
   });
 

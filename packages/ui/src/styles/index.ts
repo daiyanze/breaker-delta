@@ -10,6 +10,9 @@
 import aboutComic from "../patterns/AboutComic/AboutComic.css" with { type: "text" };
 import backIssues from "../patterns/BackIssues/BackIssues.css" with { type: "text" };
 import band from "../patterns/Band/Band.css" with { type: "text" };
+import beatCard from "../patterns/BeatCard/BeatCard.css" with { type: "text" };
+import beatDirectory from "../patterns/BeatDirectory/BeatDirectory.css" with { type: "text" };
+import beatTile from "../patterns/BeatTile/BeatTile.css" with { type: "text" };
 import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
 import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
 import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type: "text" };
@@ -127,6 +130,9 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "primitives/SearchEntry/SearchEntry.css", layer: "primitives", text: searchEntry },
   { path: "primitives/ThemeSwitch/ThemeSwitch.css", layer: "primitives", text: themeSwitch },
   { path: "patterns/Band/Band.css", layer: "patterns", text: band },
+  { path: "patterns/BeatCard/BeatCard.css", layer: "patterns", text: beatCard },
+  { path: "patterns/BeatDirectory/BeatDirectory.css", layer: "patterns", text: beatDirectory },
+  { path: "patterns/BeatTile/BeatTile.css", layer: "patterns", text: beatTile },
   { path: "patterns/ChangeRow/ChangeRow.css", layer: "patterns", text: changeRow },
   { path: "patterns/ChangeRows/ChangeRows.css", layer: "patterns", text: changeRows },
   { path: "patterns/ClassifiedAd/ClassifiedAd.css", layer: "patterns", text: classifiedAd },

@@ -14,6 +14,9 @@ import { type ComponentType, h, type VNode } from "preact";
 import aboutComicStates from "../patterns/AboutComic/AboutComic.states.tsx";
 import backIssuesStates from "../patterns/BackIssues/BackIssues.states.tsx";
 import bandStates from "../patterns/Band/Band.states.tsx";
+import beatCardStates from "../patterns/BeatCard/BeatCard.states.tsx";
+import beatDirectoryStates from "../patterns/BeatDirectory/BeatDirectory.states.tsx";
+import beatTileStates from "../patterns/BeatTile/BeatTile.states.tsx";
 import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
 import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
 import classifiedAdStates from "../patterns/ClassifiedAd/ClassifiedAd.states.tsx";
@@ -139,6 +142,9 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("ThemeSwitch", "primitives", themeSwitchStates),
   entry("BackIssues", "patterns", backIssuesStates),
   entry("Band", "patterns", bandStates),
+  entry("BeatCard", "patterns", beatCardStates),
+  entry("BeatDirectory", "patterns", beatDirectoryStates),
+  entry("BeatTile", "patterns", beatTileStates),
   entry("ChangeRow", "patterns", changeRowStates),
   entry("ChangeRows", "patterns", changeRowsStates),
   entry("ClassifiedAd", "patterns", classifiedAdStates),

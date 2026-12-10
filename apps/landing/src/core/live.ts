@@ -11,6 +11,8 @@
  * minute (the agent's choice, not in the ADR), so a beat that is down does
  * not hold every page for the timeout. A cache that fails counts as a miss
  * when read and as not kept when written: the reader itself never rejects.
+ * Given `background` (the Worker's `waitUntil`), the cache write runs after
+ * the answer instead of before it.
  */
 import { type Edition, EditionSchema } from "@bd/contracts";
 import type { Beat } from "./beats.ts";
@@ -39,23 +41,28 @@ export interface BoardReaderOptions {
   log?: (line: string) => void;
 }
 
-export type BoardReader = (beat: Beat) => Promise<Edition | null>;
+/** Runs work after the answer is sent: the Worker's `ctx.waitUntil`. */
+export type Background = (work: Promise<unknown>) => void;
+
+export type BoardReader = (beat: Beat, background?: Background) => Promise<Edition | null>;
 
 export function createBoardReader(options: BoardReaderOptions): BoardReader {
   const timeoutMs = options.timeoutMs ?? BOARD_TIMEOUT_MS;
   const log = options.log ?? (() => {});
-  return async (beat) => {
+  return async (beat, background) => {
     const kept = await options.cache.get(beat.slug).catch((err: unknown) => {
       log(`[landing] ${beat.slug} board cache read: error ${(err as Error)?.name ?? "unknown"}`);
       return undefined;
     });
     if (kept !== undefined) return kept;
     const board = await fetchBoard(beat, options.reach(beat), timeoutMs, log);
-    await options.cache
+    const write = options.cache
       .put(beat.slug, board, board === null ? FAILURE_TTL_MS : BOARD_TTL_MS)
       .catch((err: unknown) => {
         log(`[landing] ${beat.slug} board cache write: error ${(err as Error)?.name ?? "unknown"}`);
       });
+    if (background === undefined) await write;
+    else background(write);
     return board;
   };
 }
