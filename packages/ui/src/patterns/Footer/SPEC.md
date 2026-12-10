@@ -16,7 +16,10 @@ lands. Not an island: the motion is CSS only.
   answer": Privacy and Terms as links in the solid bar, in its `small`
   type. They are underlined, where the board draws them plain, so they read
   as links among the notes, and at least `control-min-height` tall; the
-  board's "Cookie choice" link is #155's.
+  board's "Cookie choice" link is #155's. They sit side by side as the
+  board draws them, on a phone on the line after the notes, and the bar's
+  padding is only what a link's height leaves of board 01's (6px over the
+  line, 22px under it), so the bar is no taller than the board's (#518).
 - `design/system/README.md`: "图和动效清单" (页尾: three wave layers
   flowing against each other, a sailboat, the lighthouse, the beam 7
   seconds there and back), "颜色" (dark mode: `solid` deeper than the
