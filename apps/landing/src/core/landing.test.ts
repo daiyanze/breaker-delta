@@ -16,7 +16,7 @@ describe("the landing core (issue 479)", () => {
     expect(html.startsWith("<!doctype html>")).toBe(true);
     expect(html).toContain('<html lang="en"');
     expect(html).toContain('href="#main"');
-    expect(html).toContain('<main id="main"');
+    expect(html).toContain('id="main"');
     expect(html).toContain('href="/client/ui.css"');
   });
 

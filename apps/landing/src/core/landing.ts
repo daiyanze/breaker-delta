@@ -35,17 +35,17 @@ export function createLanding(options: LandingOptions): Landing {
   const live = liveBeats(options.beats)[0];
   return {
     async fetch(request) {
-      const res = withBaseline(await answer(request, live?.origin ?? null));
+      const res = withBaseline(await answer(request, live));
       // HEAD gets the headers of GET and no body, for every answer.
       return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };
 }
 
-async function answer(request: Request, beatOrigin: string | null): Promise<Response> {
+async function answer(request: Request, beat: Beat | undefined): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === "/health") return Response.json({ ok: true });
-  const moved = beatOrigin === null ? null : beatRedirect(url, beatOrigin);
+  const moved = beat === undefined ? null : beatRedirect(url, beat.origin);
   if (moved !== null) return redirectTo(moved, request.method);
   if (request.method !== "GET" && request.method !== "HEAD")
     return text("method not allowed\n", 405);
@@ -55,9 +55,11 @@ async function answer(request: Request, beatOrigin: string | null): Promise<Resp
   if (at.kind === "redirect") {
     return new Response(null, { status: 301, headers: { location: at.location + url.search } });
   }
-  const route = match(at.path);
+  const route = beat === undefined ? null : match(at.path);
   const document =
-    route === null ? notFoundPage(at.lang) : route.handle({ lang: at.lang, origin: url.origin });
+    route === null || beat === undefined
+      ? notFoundPage(at.lang)
+      : route.handle({ lang: at.lang, origin: url.origin, beat });
   const html = renderDocument(document);
   return new Response(html, {
     status: route === null ? 404 : 200,

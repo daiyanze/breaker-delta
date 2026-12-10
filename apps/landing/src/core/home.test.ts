@@ -1,0 +1,61 @@
+import { describe, expect, test } from "bun:test";
+import { BEATS } from "./beats.ts";
+import { createLanding } from "./landing.ts";
+import { STRINGS } from "./strings/index.ts";
+
+const landing = createLanding({ beats: BEATS });
+const page = async (path: string) =>
+  (await landing.fetch(new Request(`https://example.org${path}`))).text();
+const beat = BEATS[0];
+
+describe("the front page: masthead and first screen (issue 484)", () => {
+  for (const [path, lang] of [
+    ["/", "en"],
+    ["/zh/", "zh"],
+    ["/ja/", "ja"],
+  ] as const) {
+    test(`${path}: the masthead is a header before <main>, the first screen the first thing in it`, async () => {
+      const html = await page(path);
+      const header = html.indexOf('<header class="page">');
+      const main = html.indexOf('<main class="page" id="main"');
+      expect(header).toBeGreaterThan(-1);
+      expect(header).toBeLessThan(main);
+      expect(html.slice(header, main)).toContain("data-compact");
+      expect(html.slice(header, main)).not.toContain("<h1");
+      expect(html.slice(main)).toMatch(
+        /^<main class="page" id="main" tabindex="-1"><section class="LandingHero">/,
+      );
+      expect(html.match(/<h1/g)?.length).toBe(1);
+      const text = STRINGS[lang];
+      for (const key of [
+        "landing.headline",
+        "landing.intro",
+        "landing.cta.how",
+        "nav.record",
+      ] as const) {
+        expect(html).toContain(text[key].replaceAll("&", "&amp;"));
+      }
+    });
+  }
+
+  test("the first button opens the live beat, named in the page's language", async () => {
+    expect(await page("/")).toContain(`href="${beat?.origin}"`);
+    expect(await page("/ja/")).toContain(`${beat?.name.ja}版を開く`);
+  });
+
+  test("the masthead links to the page's sections and the language menu to each language's front page", async () => {
+    const html = await page("/zh/");
+    for (const anchor of ["#beats", "#how", "#record", "#run"])
+      expect(html).toContain(`href="${anchor}"`);
+    for (const href of ['href="/"', 'href="/zh/"', 'href="/ja/"']) expect(html).toContain(href);
+    expect(html).toContain('href="/zh/"'); // the wordmark goes home in the page's language
+    expect(html).toContain("ThemeSwitch");
+  });
+
+  test("no sample figure from the boards is written into the page", async () => {
+    for (const path of ["/", "/zh/", "/ja/"]) {
+      const html = (await page(path)).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ");
+      for (const sample of ["196", "181", "171"]) expect(html).not.toContain(sample);
+    }
+  });
+});
