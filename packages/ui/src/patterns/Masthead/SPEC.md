@@ -67,6 +67,20 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   agent for #66, the owner approves it in that PR's review.
 - `tools`: what goes in the row above the wordmark, at its end.
 - `open`: starts the phone disclosure open. Only the catalog sets it.
+- `compact`: the landing page's masthead (`design/landing/LandingEn.dc.html`,
+  ADR 0026, #483). One row: the wordmark at
+  `clamp(--masthead-wordmark-phone, --masthead-compact-fluid,
+  --masthead-compact-max)` (the boards' `clamp(34px, 4.6vw, 60px)`; under 34px
+  the phone wordmark's 38px is kept), then one box holding the navigation, a
+  `rule-thin` rule half a control tall (the boards' 24px) and `tools`,
+  `space-5` apart, all centred on the wordmark. The box wraps whole: where it
+  does not fit beside the wordmark (960px to about 1050px, by language) it
+  goes to the line under it, at the end. Below the
+  two-column breakpoint the navigation folds into the disclosure, and the
+  tools stay beside the wordmark with the disclosure after them (ADR 0026,
+  section 8; not drawn on the boards); on a 390px phone they do not fit
+  beside the 38px wordmark and go to the line under it, at the end, as the
+  site's disclosure does. The wave line is as on the site.
 
 ## States
 
@@ -83,6 +97,9 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   in the shots.
 - `zh`, `ja`: board 35's navigation in each language, with the site's
   name in that language beside the wordmark.
+- `compact`, `compactOpen`, `compactZh`, `compactJa`: the landing page's
+  masthead in English (closed and with the phone disclosure open), and in
+  Chinese and Japanese with the local name, the tools in the row.
 
 ## Do not
 
