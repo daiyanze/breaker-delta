@@ -47,7 +47,9 @@ import { handle, type SiteVars } from "../select.ts";
 // og:description, og:type, og:url, og:site_name, twitter:card) and its
 // schema.org JSON-LD. #81 changed it on purpose: the subscribe form has the
 // privacy link and the bot check's fields; the `since` field is the time
-// the page was rendered, so `render` writes it as `<since>`. Update with
+// the page was rendered, so `render` writes it as `<since>`. #517 changed
+// it on purpose: `/echoes` has only the rows it shows and a link to the next
+// batch, no `<details>`. Update with
 // `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.
 

@@ -7,8 +7,8 @@ source so far, one `ClassifiedAd` each, in columns, then the site's own ad,
 in a `Band` with a note, the link to the Echoes page and a message in a
 bottle. With no echo waiting, the section is its name, one sentence and the
 link. The Echoes page (#135) uses it too, for its echoes not yet in a wave:
-without the link, and with the boxes past the first screen folded under a
-"Show N more" button. Not an island.
+without the link, with only the boxes the page shows and a "Show N more"
+link to the next batch (#517). Not an island.
 
 ## Design
 
@@ -41,10 +41,12 @@ without the link, and with the boxes past the first screen folded under a
 - The Echoes page: `design/boards/Echoes2.dc.html` and
   `design/boards/Echoes2Mobile.dc.html` (boards 13 and 14), section
   "Classifieds": eleven boxes and the site's own ad, then "Show 160 more"
-  (`ECHOES_SHOWN.boxes` in `src/tokens/supplement.ts`). The fold is a
-  `<details>` whose summary is a `Button`, as the ledger's is, so it opens
-  without JavaScript; the rest of the boxes are in a second list under it,
-  all plain, since the filled boxes are used once a screen. Departure from
+  (`ECHOES_SHOWN.boxes` in `src/tokens/supplement.ts`). The button is a
+  link with `Button`'s class to the same page with the next batch
+  (`ECHOES_MORE.boxes`, #517), so it works without JavaScript and the boxes
+  not shown are not in the page; the boxes past the first screen are in a
+  second list (`Classifieds-rest`), all plain, since the filled boxes are
+  used once a screen. Departure from
   boards 13 and 14: the rail keeps the bottle, which the boards leave out,
   because the design system puts it on the Classifieds section
   ("图和动效清单"), and the design system wins over a board.
@@ -61,10 +63,8 @@ without the link, and with the boxes past the first screen folded under a
   `sun`, `inverse`.
 - `own`: the site's own ad: `href`, `title`, `text`.
 - `none`: the one sentence when `echoes` is empty.
-- `more`: `{ showAll, showFewer }`, the fold's button while folded and
-  while open ("Show 160 more", "Show fewer"); without it every box shows.
-- `open`: start unfolded, for the catalog's `open` state; pages leave it
-  out.
+- `more`: `{ href, label }`, the link to the next batch ("Show 24 more");
+  left out when every box shows.
 - `children`: after the boxes; the front page's fixture note.
 
 ## States
@@ -75,10 +75,10 @@ without the link, and with the boxes past the first screen folded under a
 - `long`: a long name, note and link, and titles with a word wider than a
   column.
 - `zh`, `ja`: each language's own text; the titles stay the sources' own.
-- `echoes`: the Echoes page's section (board 13): no link, its own lines,
-  fourteen echoes, so three are folded under "Show 3 more".
-- `open`: the same, unfolded, as a click on the button leaves it: the
-  button reads "Show fewer".
+- `echoes`: the Echoes page's first screen (board 13): no link, its own
+  lines, eleven echoes, the site's own ad, then "Show 24 more".
+- `loaded`: after a press: fourteen echoes, the last three in their own
+  columns, then the link to the next batch.
 
 ## Do not
 

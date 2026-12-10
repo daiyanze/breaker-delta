@@ -709,6 +709,14 @@ export const ECHOES = {
 export const ECHOES_SHOWN = { boxes: 11, rows: 4 } as const;
 
 /**
+ * How many more of each list a press of "Show N more" adds (#517): the page
+ * renders only what it shows and the button loads the next batch. Not on
+ * the boards; picked by the agent for #517 (two dozen boxes, twenty rows),
+ * for the owner to change.
+ */
+export const ECHOES_MORE = { boxes: 24, rows: 20 } as const;
+
+/**
  * A row of the Changes page (#134): `design/system/components/ChangeRow/`,
  * whose preview draws the tag `.kd{… border:2px solid var(--ink); …
  * padding:1px 10px …}` (`tagBorder`, `tagPadding`), the Withdrawn tag

@@ -212,7 +212,6 @@ export const ja: Table = {
   "echoes.wave.none": "今日のエコーで波に入ったものはまだありません。",
   "echoes.wave.part": "ある波の一部",
   "echoes.more": "さらに {count} 件を表示",
-  "echoes.fewer": "折りたたむ",
   "category.lab_blog": "ラボのブログ",
   "category.code_host": "コードホスティング",
   "category.forum": "フォーラム",

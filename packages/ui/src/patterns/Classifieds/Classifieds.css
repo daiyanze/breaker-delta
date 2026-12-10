@@ -35,32 +35,15 @@
   }
 
   /*
-   * The Echoes page's fold (#135): the button under the first boxes, the
-   * rest under it once open. The summary is a `.Button`; its marker is
-   * hidden, and its text says what a press does.
+   * The Echoes page's later boxes, in columns of their own under the first
+   * ones, and the link to the next batch (#517), a `.Button`.
    */
+  .Classifieds-rest {
+    margin-top: var(--space-5);
+  }
+
   .Classifieds-more {
     margin-top: var(--space-3);
-
-    & > summary {
-      list-style: none;
-
-      &::-webkit-details-marker {
-        display: none;
-      }
-    }
-
-    & > .Classifieds-list {
-      margin-top: var(--space-5);
-    }
-
-    &[open] .Classifieds-showAll {
-      display: none;
-    }
-
-    &:not([open]) .Classifieds-showFewer {
-      display: none;
-    }
   }
 
   .Classifieds-bottle {

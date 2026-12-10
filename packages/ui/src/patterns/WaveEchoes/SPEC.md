@@ -6,7 +6,8 @@ The Echoes page's "Already in a wave" section (#135): the day's echoes that
 belong to a wave, one row each, in a `Band`. A row is one link, to the
 wave's topic page: the source's tile, name and time, the source's own
 title, which wave it is part of and that wave's height. Not an island: the
-rows past the first screen are in a `<details>`.
+page passes only the rows it shows, and "Show N more" is a link to the next
+batch (#517).
 
 ## Design
 
@@ -20,7 +21,8 @@ rows past the first screen are in a `<details>`.
   `wave-number` weight for the height. From `src/tokens/supplement.ts`:
   `ECHOES` (the three parts' widths, the title's 20px on phones, the
   height's 26px) and `ECHOES_SHOWN.rows` (4, the rows the boards draw).
-  The button is `Button`'s class on the `<summary>`, as in `Ledger`.
+  The button is a link with `Button`'s class; `ECHOES_MORE.rows` (20) is
+  the batch it adds (#517).
 - The source tile is `SourceTile` at `size="small"`, outlined, with the
   generic icon of the source's kind: the same tile, in the same markup, as
   in a `ClassifiedAd` (issue 135: "Source icons are drawn the same way in
@@ -32,8 +34,9 @@ rows past the first screen are in a `<details>`.
 - Departures from the boards: the gaps are tokens, `space-2` and `space-5`
   where the boards have 10px and 28px, and a row's padding `space-5` where
   they have 20px. The
-  boards' "Show 39 more" is a `<button>`; here it is the summary of a
-  `<details>`, so it works without JavaScript and the rows are in the page.
+  boards' "Show 39 more" is a `<button>`; here it is a link to the same page
+  with the next batch, so it works without JavaScript and the rows not
+  shown are not in the page (#517).
 
 ## Props
 
@@ -45,16 +48,14 @@ rows past the first screen are in a `<details>`.
   page's language ("part of Founder CEO ousted"); `height`, the wave's
   height as `@bd/core` computed it, shown rounded.
 - `empty`: the sentence in place of the rows when there is none.
-- `more`: `{ showAll, showFewer }`, the fold's button while folded and while
-  open; without it every row shows.
-- `open`: start unfolded, for the catalog's `open` state; pages leave it
-  out.
+- `more`: `{ href, label }`, the link to the next batch ("Show 20 more");
+  left out when every row shows.
 
 ## States
 
-- `default`: board 13's four rows, so no fold.
-- `folded`: seven rows, three folded under "Show 3 more".
-- `open`: the same, unfolded, as a click on the button leaves it.
+- `default`: board 13's four rows, then "Show 20 more".
+- `loaded`: after a press: seven rows, then the last batch's "Show 3 more".
+- `all`: seven rows and no link: every row shows.
 - `empty`: no echo in a wave: the name and the sentence.
 - `long`: a long name, note and source names, titles with a word wider than
   a column, and a long wave line, so every part wraps.

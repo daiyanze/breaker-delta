@@ -4,9 +4,12 @@
  * #135): echoes not yet in a wave, one `ClassifiedAd` each, in columns, then
  * the site's own ad. Its band holds a note, a message in a bottle and, on
  * the front page, the link to the Echoes page. With no echo waiting the
- * section is its name, one sentence and the link. On the Echoes page, with
- * `more`, the boxes past `ECHOES_SHOWN.boxes` fold into a `<details>`, which
- * opens without JavaScript. Styles: `Classifieds.css`.
+ * section is its name, one sentence and the link. On the Echoes page the
+ * page passes only the boxes it shows (#517): the first `ECHOES_SHOWN.boxes`
+ * fill the first columns with the site's ad, the rest follow in columns of
+ * their own, and `more` is a link under them to the same page with the next
+ * batch, so the boxes not shown are never in the page. Styles:
+ * `Classifieds.css`.
  *
  * The second box is the `sun` one and the fourth the inverse one, as on the
  * boards: places in the list, whatever the echoes are. The order is the
@@ -46,10 +49,8 @@ export interface ClassifiedsProps {
   own: Pick<ClassifiedAdProps, "href" | "title" | "text">;
   /** The one sentence the section says when `echoes` is empty. */
   none: string;
-  /** Fold the boxes past `ECHOES_SHOWN.boxes`: the button while folded, and while open. */
-  more?: { showAll: string; showFewer: string };
-  /** Start unfolded (the catalog's `open` state); pages leave it out. */
-  open?: boolean;
+  /** The link to the next batch, "Show 24 more" (#517); left out when every box shows. */
+  more?: { href: string; label: string };
   /** After the boxes: the front page's fixture note. */
   children?: ComponentChildren;
 }
@@ -138,7 +139,7 @@ export function Classifieds(props: ClassifiedsProps): VNode {
       </Band>
     );
   }
-  const folded = more !== undefined && echoes.length > ECHOES_SHOWN.boxes;
+  const rest = echoes.slice(ECHOES_SHOWN.boxes);
   return (
     <Band
       id="classifieds"
@@ -148,28 +149,23 @@ export function Classifieds(props: ClassifiedsProps): VNode {
       art={<Bottle label={props.bottle} />}
     >
       <div class="Classifieds">
-        <Boxes
-          echoes={folded ? echoes.slice(0, ECHOES_SHOWN.boxes) : echoes}
-          from={0}
-          seeks={props.seeks}
-        >
+        <Boxes echoes={echoes.slice(0, ECHOES_SHOWN.boxes)} from={0} seeks={props.seeks}>
           <li class="Classifieds-item">
             <ClassifiedAd {...props.own} variant="own" />
           </li>
         </Boxes>
-        {folded ? (
-          <details class="Classifieds-more" open={props.open === true}>
-            <summary class="Button">
-              <span class="Classifieds-showAll">{more.showAll}</span>
-              <span class="Classifieds-showFewer">{more.showFewer}</span>
-            </summary>
-            <Boxes
-              echoes={echoes.slice(ECHOES_SHOWN.boxes)}
-              from={ECHOES_SHOWN.boxes}
-              seeks={props.seeks}
-            />
-          </details>
-        ) : null}
+        {rest.length === 0 ? null : (
+          <div class="Classifieds-rest">
+            <Boxes echoes={rest} from={ECHOES_SHOWN.boxes} seeks={props.seeks} />
+          </div>
+        )}
+        {more === undefined ? null : (
+          <p class="Classifieds-more">
+            <a class="Button" href={more.href}>
+              {more.label}
+            </a>
+          </p>
+        )}
         {props.children}
       </div>
     </Band>

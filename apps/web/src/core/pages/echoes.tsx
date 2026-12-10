@@ -4,8 +4,11 @@
  * header (`PageHero`) with a filter per kind of source, then the echoes not
  * yet in a wave as classified boxes, each linking to its own URL at its
  * source, then "Already in a wave", a row per echo that links to its wave's
- * topic page. Each list shows its first screen and folds the rest under a
- * "Show N more" button.
+ * topic page. Each list shows its first screen and a "Show N more" link to
+ * the same page with the next batch (#517): `?boxes=` and `?rows=` say how
+ * many of each list to show, in whole batches (`ECHOES_MORE`), so the page
+ * holds only the echoes it shows. Unfiltered, the page asks the query layer
+ * for only as many as it shows.
  *
  * Both halves draw a source the same way: its group's category gives the
  * generic icon (`kindOf`), and a group the source list does not hold gets
@@ -24,6 +27,7 @@
  * kept). The read contract filters nothing, so the page reads the whole day
  * and keeps the echoes whose group has that category. Unfiltered, the
  * counts are the contract's totals; filtered, they are the echoes kept.
+ * A filter link keeps the shown counts, as it keeps the rest of the query.
  */
 import {
   type Echoes,
@@ -36,7 +40,7 @@ import {
 } from "@bd/contracts";
 import { type ClassifiedEcho, Classifieds, kindOf, PageHero, WaveEchoes } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import { ECHOES_SHOWN } from "@bd/ui/tokens";
+import { ECHOES_MORE, ECHOES_SHOWN } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -50,6 +54,36 @@ import { localClock } from "./tide.tsx";
 
 /** The query parameter a filter sets. */
 export const SOURCE_PARAM = "source";
+
+/** The query parameters that say how many boxes and rows to show (#517). */
+export const BOXES_PARAM = "boxes";
+export const ROWS_PARAM = "rows";
+
+/**
+ * How many of a list to show for a URL's value: the first screen, plus as
+ * many whole batches as the value reaches (rounded up to the batch), so the
+ * page has a few forms, not one per number. Anything that is not a whole
+ * number above `first` is the first screen.
+ */
+export function shownCount(value: string | null, first: number, step: number): number {
+  const n = value === null || value === "" ? Number.NaN : Number(value);
+  if (!Number.isSafeInteger(n) || n <= first) return first;
+  return first + Math.ceil((n - first) / step) * step;
+}
+
+/** The same page with `param` set to `count`, the rest of the query kept, at the list `anchor`. */
+export function moreHref(
+  url: Pick<URL, "search">,
+  param: string,
+  count: number,
+  anchor: string,
+  lang: Language,
+  meta: Pick<SiteMeta, "languages" | "defaultLanguage">,
+): string {
+  const query = new URLSearchParams(url.search);
+  query.set(param, String(count));
+  return `${pathIn(ECHOES_PATH, lang, meta)}?${query.toString()}#${anchor}`;
+}
 
 /** The category a URL's `source` names, or null for every source (none, or one that is not a category). */
 export function sourceFilter(value: string | null): SourceCategory | null {
@@ -88,11 +122,31 @@ export function heroText(total: number, t: Translate): string {
   return total === 1 ? t("echoes.text.one") : t("echoes.text", { count: total });
 }
 
-/** The fold's button: how many more there are, and what it reads once open. */
-function more(count: number, shown: number, t: Translate) {
+/**
+ * The link to the next batch, as a list's `more` prop (#517): none when the
+ * list holds fewer than were asked for (the query layer had no more, even
+ * where a total says otherwise) or the total is shown.
+ */
+function more(
+  total: number,
+  held: number,
+  asked: number,
+  step: number,
+  href: (count: number) => string,
+  t: Translate,
+): { more?: { href: string; label: string } } {
+  const left = total - asked;
+  if (held < asked || left <= 0) return {};
   return {
-    showAll: t("echoes.more", { count: Math.max(0, count - shown) }),
-    showFewer: t("echoes.fewer"),
+    more: { href: href(asked + step), label: t("echoes.more", { count: Math.min(step, left) }) },
+  };
+}
+
+/** How many boxes and rows the URL asks to show (#517). */
+export function shownOf(url: Pick<URL, "searchParams">): { boxes: number; rows: number } {
+  return {
+    boxes: shownCount(url.searchParams.get(BOXES_PARAM), ECHOES_SHOWN.boxes, ECHOES_MORE.boxes),
+    rows: shownCount(url.searchParams.get(ROWS_PARAM), ECHOES_SHOWN.rows, ECHOES_MORE.rows),
   };
 }
 
@@ -127,7 +181,16 @@ function lists(
     },
     title: e.title,
   }));
-  const shown = [...echoes.single.items, ...echoes.inWave.items];
+  // The filters' categories: the echoes read, and, since an unfiltered page
+  // reads only what it shows (#517), every group with an echo today.
+  const shown = [
+    ...echoes.single.items,
+    ...echoes.inWave.items,
+    ...groups.filter((g) => g.echoesToday > 0).map((g) => ({ groupId: g.id })),
+  ];
+  const counts = shownOf(ctx.url);
+  const href = (param: string, anchor: string) => (count: number) =>
+    moreHref(ctx.url, param, count, anchor, lang, meta);
   return (
     <>
       <PageHero
@@ -150,7 +213,7 @@ function lists(
             : t("echoes.single.note", { count: singleCount })
         }
         bottle={t("classifieds.bottle")}
-        echoes={boxes}
+        echoes={boxes.slice(0, counts.boxes)}
         seeks={{
           plain: t("echoes.seeks"),
           sun: t("echoes.seeks.sun"),
@@ -162,14 +225,21 @@ function lists(
           text: t("classifieds.own.text"),
         }}
         none={t("echoes.single.none")}
-        more={more(boxes.length, ECHOES_SHOWN.boxes, t)}
+        {...more(
+          singleCount,
+          boxes.length,
+          counts.boxes,
+          ECHOES_MORE.boxes,
+          href(BOXES_PARAM, "classifieds"),
+          t,
+        )}
       />
       <WaveEchoes
         name={t("echoes.wave.name")}
         note={
           waveCount === 1 ? t("echoes.wave.note.one") : t("echoes.wave.note", { count: waveCount })
         }
-        rows={inWave.map((e) => ({
+        rows={inWave.slice(0, counts.rows).map((e) => ({
           id: e.id,
           href: pathIn(`/topic/${e.wave.slug}`, lang, meta),
           source: { name: e.groupName, kind: kind(e.groupId) },
@@ -179,7 +249,14 @@ function lists(
           height: e.wave.height,
         }))}
         empty={t("echoes.wave.none")}
-        more={more(inWave.length, ECHOES_SHOWN.rows, t)}
+        {...more(
+          waveCount,
+          inWave.length,
+          counts.rows,
+          ECHOES_MORE.rows,
+          href(ROWS_PARAM, "in-wave"),
+          t,
+        )}
       />
     </>
   );
@@ -189,7 +266,12 @@ export async function echoesPage(ctx: RouteContext): Promise<{ document: VNode }
   const [meta, edition, echoes, sources] = await Promise.all([
     ctx.queries.siteMeta(),
     ctx.queries.edition(),
-    ctx.queries.echoes(),
+    // Unfiltered, the lists are the contract's, so the page asks for only
+    // as many as it shows; a filter keeps echoes the query layer cannot
+    // pick, so it reads the whole day (#517).
+    sourceFilter(ctx.url.searchParams.get(SOURCE_PARAM)) === null
+      ? ctx.queries.echoes({ limit: Math.max(...Object.values(shownOf(ctx.url))) })
+      : ctx.queries.echoes(),
     ctx.queries.sources(),
   ]);
   const t = translator(ctx.lang);

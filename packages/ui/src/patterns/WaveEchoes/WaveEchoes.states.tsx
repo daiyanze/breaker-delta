@@ -96,22 +96,26 @@ const MORE: readonly WaveEchoRow[] = [
   ),
 ];
 
-const EN: Omit<WaveEchoesProps, "rows"> = {
+const EN: Omit<WaveEchoesProps, "rows"> & Required<Pick<WaveEchoesProps, "more">> = {
   name: "Already in a wave",
   note: "43 of today’s echoes belong to a wave.",
   empty: "No echo of today is in a wave yet.",
-  more: { showAll: "Show 39 more", showFewer: "Show fewer" },
+  more: { href: "/echoes?rows=24#in-wave", label: "Show 20 more" },
 };
+
+const { more: _more, ...NO_MORE } = EN;
 
 export default states(WaveEchoes, {
   default: { ...EN, rows: ROWS },
-  folded: { ...EN, rows: MORE, more: { showAll: "Show 3 more", showFewer: "Show fewer" } },
-  open: {
+  // A press loaded the next batch: more rows than the first screen, and the
+  // last batch's link (#517).
+  loaded: {
     ...EN,
     rows: MORE,
-    more: { showAll: "Show 3 more", showFewer: "Show fewer" },
-    open: true,
+    more: { href: "/echoes?rows=44#in-wave", label: "Show 3 more" },
   },
+  // Every row shows: no link.
+  all: { ...NO_MORE, rows: MORE },
   empty: { ...EN, rows: [] },
   long: {
     ...EN,
@@ -131,7 +135,7 @@ export default states(WaveEchoes, {
     name: "已在浪中",
     note: "今天的回波中有 43 条属于某个浪。",
     empty: "今天还没有回波进入浪中。",
-    more: { showAll: "再显示 39 条", showFewer: "收起" },
+    more: { href: "/zh/echoes?rows=24#in-wave", label: "再显示 20 条" },
     rows: ROWS.map((r, i) => ({
       ...r,
       wave: [
@@ -146,7 +150,7 @@ export default states(WaveEchoes, {
     name: "すでに波の中",
     note: "今日のエコーのうち 43 件が波に入っています。",
     empty: "今日のエコーで波に入ったものはまだありません。",
-    more: { showAll: "さらに 39 件を表示", showFewer: "折りたたむ" },
+    more: { href: "/ja/echoes?rows=24#in-wave", label: "さらに 20 件を表示" },
     rows: ROWS.map((r, i) => ({
       ...r,
       wave: [

@@ -112,27 +112,8 @@
     font-weight: var(--type-wave-number-weight);
   }
 
+  /* The link to the next batch (#517), a `.Button`. */
   .WaveEchoes-more {
     margin-top: var(--space-5);
-
-    & > summary {
-      list-style: none;
-
-      &::-webkit-details-marker {
-        display: none;
-      }
-    }
-
-    & > .WaveEchoes-list {
-      margin-top: var(--space-5);
-    }
-
-    &[open] .WaveEchoes-showAll {
-      display: none;
-    }
-
-    &:not([open]) .WaveEchoes-showFewer {
-      display: none;
-    }
   }
 }

@@ -193,7 +193,6 @@ export const zh: Table = {
   "echoes.wave.none": "今天还没有回波进入浪中。",
   "echoes.wave.part": "属于一个浪",
   "echoes.more": "再显示 {count} 条",
-  "echoes.fewer": "收起",
   "category.lab_blog": "实验室博客",
   "category.code_host": "代码托管",
   "category.forum": "论坛",
