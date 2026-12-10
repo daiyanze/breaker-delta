@@ -250,21 +250,27 @@ export function topicHeader(
 }
 
 export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
-  const lookup = await ctx.queries.topic(ctx.params.slug ?? "");
+  // Together: each statement is a round trip to D1 on Cloudflare (#514).
+  const [lookup, meta, edition] = await Promise.all([
+    ctx.queries.topic(ctx.params.slug ?? ""),
+    ctx.queries.siteMeta(),
+    ctx.queries.edition(),
+  ]);
   if (lookup === null) return new Response("not found", { status: 404 });
-  const meta = await ctx.queries.siteMeta();
   if (lookup.kind === "redirect") {
     const location = pathIn(topicPath(lookup.to), ctx.lang, meta) + ctx.url.search;
     return new Response(null, { status: 301, headers: { location } });
   }
   const { topic } = lookup;
-  const edition = await ctx.queries.edition();
   const t = translator(ctx.lang);
   const { slug } = topic;
   // A page names only a card there is: the query layer may have none for it.
   // Without one, the preview image is the About card (`siteCardOf`).
-  const card =
-    ctx.cards && (await ctx.queries.shareCard({ kind: "topic", slug, lang: ctx.lang })) !== null;
+  const [shared, { groups }] = await Promise.all([
+    ctx.cards ? ctx.queries.shareCard({ kind: "topic", slug, lang: ctx.lang }) : null,
+    ctx.queries.sources(),
+  ]);
+  const card = ctx.cards && shared !== null;
   const base = topicHeader(named(topic), edition, meta, ctx.lang, t);
   const title = `${base.title.text} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
@@ -295,7 +301,6 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
         }
       : {}),
   };
-  const { groups } = await ctx.queries.sources();
   const time = (at: string) => stripTime(at, meta.timeZone, t);
   const formed = (formedAt: string) => formedOn({ formedAt }, edition, meta.timeZone);
   const now = edition?.startsAt ?? null;
