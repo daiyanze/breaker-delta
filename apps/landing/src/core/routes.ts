@@ -3,7 +3,7 @@
  * without its language (`languages.ts`), as the site's
  * (`apps/web/src/core/routes.ts`). A route returns a Preact document.
  */
-import type { Language } from "@bd/contracts";
+import type { Edition, Language } from "@bd/contracts";
 import type { VNode } from "preact";
 import type { Beat } from "./beats.ts";
 import { homePage } from "./pages/home.tsx";
@@ -14,6 +14,13 @@ export interface RouteContext {
   origin: string;
   /** The beat the page opens: the first live one. */
   beat: Beat;
+  /** Every live beat, in the list's order, with its board (`null` when it did not answer). */
+  live: readonly LiveBeat[];
+}
+
+export interface LiveBeat {
+  beat: Beat;
+  board: Edition | null;
 }
 
 export interface Route {

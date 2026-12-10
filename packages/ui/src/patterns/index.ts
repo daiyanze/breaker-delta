@@ -10,6 +10,15 @@ export {
   type BackIssuesProps,
 } from "./BackIssues/BackIssues.tsx";
 export { Band, type BandProps } from "./Band/Band.tsx";
+export {
+  BeatCard,
+  type BeatCardBoard,
+  type BeatCardFigure,
+  type BeatCardProps,
+  type BeatCardWave,
+} from "./BeatCard/BeatCard.tsx";
+export { BeatDirectory, type BeatDirectoryProps } from "./BeatDirectory/BeatDirectory.tsx";
+export { BeatTile, type BeatTileProps } from "./BeatTile/BeatTile.tsx";
 export { CHANGE_KINDS, ChangeRow, type ChangeRowProps } from "./ChangeRow/ChangeRow.tsx";
 export {
   ChangeRows,

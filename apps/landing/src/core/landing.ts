@@ -8,13 +8,14 @@ import { type Beat, liveBeats } from "./beats.ts";
 import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
 import { withBaseline } from "./headers.ts";
 import { locate } from "./languages.ts";
-import type { BoardReader } from "./live.ts";
+import type { Background, BoardReader } from "./live.ts";
 import { notFoundPage } from "./pages/not-found.tsx";
 import { beatRedirect, redirectTo } from "./redirects.ts";
-import { match } from "./routes.ts";
+import { type LiveBeat, match } from "./routes.ts";
 
 export interface Landing {
-  fetch(request: Request): Promise<Response>;
+  /** `background` runs work after the answer (the Worker's `waitUntil`); without it, before. */
+  fetch(request: Request, background?: Background): Promise<Response>;
 }
 
 /** The beats the page lists and links to (`beats.ts`), checked. */
@@ -34,18 +35,32 @@ export function createLanding(options: LandingOptions): Landing {
   // `parseBeats` keeps a live beat in every list; a list that skipped it
   // fails here, at start, not as a front page that answers 404. The old
   // addresses and the first screen's button go to the first live beat.
-  const live = liveBeats(options.beats)[0];
+  const all = liveBeats(options.beats);
+  const live = all[0];
   if (live === undefined) throw new Error("createLanding: no live beat (parseBeats the list)");
+  const read = options.boards;
+  // Each live beat with its board, read in parallel; with no reader, none.
+  const boards = (later: Background | undefined): Promise<LiveBeat[]> =>
+    Promise.all(
+      all.map(async (beat) => ({
+        beat,
+        board: read === undefined ? null : await read(beat, later),
+      })),
+    );
   return {
-    async fetch(request) {
-      const res = withBaseline(await answer(request, live));
+    async fetch(request, background) {
+      const res = withBaseline(await answer(request, live, () => boards(background)));
       // HEAD gets the headers of GET and no body, for every answer.
       return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };
 }
 
-async function answer(request: Request, beat: Beat): Promise<Response> {
+async function answer(
+  request: Request,
+  beat: Beat,
+  boards: () => Promise<LiveBeat[]>,
+): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === "/health") return Response.json({ ok: true });
   const moved = beatRedirect(url, beat.origin);
@@ -62,7 +77,7 @@ async function answer(request: Request, beat: Beat): Promise<Response> {
   const document =
     route === null
       ? notFoundPage(at.lang)
-      : route.handle({ lang: at.lang, origin: url.origin, beat });
+      : route.handle({ lang: at.lang, origin: url.origin, beat, live: await boards() });
   const html = renderDocument(document);
   return new Response(html, {
     status: route === null ? 404 : 200,

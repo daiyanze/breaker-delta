@@ -1,0 +1,209 @@
+/*
+ * The landing page's card for a live beat (#485, `design/landing/`, the
+ * "Beats" section). Two columns that stack by wrapping when there is no
+ * room for both, as the board's flex values give; Delta naps on the frame's
+ * top edge at its right. The markup is `BeatCard.tsx`.
+ */
+@layer patterns {
+  .BeatCard {
+    position: relative;
+    margin-block-start: var(--beat-card-cat-top);
+  }
+
+  .BeatCard-cat {
+    position: absolute;
+    inset-inline-end: var(--beat-card-cat-right);
+    inset-block-start: calc(-1 * var(--beat-card-cat-rise));
+    inline-size: var(--beat-card-cat-width);
+
+    & .Mascot {
+      inline-size: 100%;
+    }
+  }
+
+  .BeatCard-frame {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5) var(--space-7);
+    padding: var(--space-5);
+    border: var(--control-outline) solid var(--ink);
+    box-shadow: var(--shadow-clip);
+  }
+
+  .BeatCard-info {
+    flex: 1 1 var(--beat-card-info-column);
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .BeatCard-live {
+    padding: var(--space-1) var(--space-3);
+    background: var(--sun);
+    color: var(--solid);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+  }
+
+  .BeatCard-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(
+      var(--beat-card-name-min),
+      var(--beat-card-name-fluid),
+      var(--beat-card-name-max)
+    );
+    font-weight: 900;
+    line-height: var(--beat-card-name-line);
+    letter-spacing: var(--beat-card-name-tracking);
+    overflow-wrap: break-word;
+
+    &:lang(zh),
+    &:lang(ja) {
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .BeatCard-line {
+    margin: 0;
+    font-size: var(--beat-card-line-size);
+  }
+
+  .BeatCard-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+    margin: 0;
+    padding-block: var(--space-2);
+  }
+
+  /* The number above its label, as the board draws it; the label first in the markup. */
+  .BeatCard-figure {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-1);
+  }
+
+  .BeatCard-value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--beat-card-figure-size);
+    font-weight: 900;
+    line-height: var(--beat-card-figure-line);
+    letter-spacing: var(--beat-card-figure-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .BeatCard-label {
+    font-size: var(--type-small-size);
+    line-height: var(--type-label-line);
+    color: var(--ink-2);
+  }
+
+  .BeatCard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-block-start: auto;
+  }
+
+  .BeatCard-host {
+    font-size: var(--type-small-size);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+
+  .BeatCard-board {
+    flex: 1 1 var(--beat-card-board-column);
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .BeatCard-kicker {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--beat-card-kicker-size);
+    font-style: italic;
+    font-weight: 400;
+    line-height: var(--type-label-line);
+    color: var(--red);
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+    }
+  }
+
+  .BeatCard-waves {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .BeatCard-lead {
+    font-family: var(--font-display);
+    font-size: var(--beat-card-lead-size);
+    font-weight: 900;
+    line-height: var(--beat-card-lead-line);
+    letter-spacing: var(--beat-card-lead-tracking);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-size: var(--beat-card-cjk-lead-size);
+      line-height: var(--beat-card-cjk-lead-line);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .BeatCard-wave {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block-start: var(--space-3);
+    border-block-start: var(--rule-thin) solid var(--ink);
+  }
+
+  .BeatCard-headline {
+    min-inline-size: 0;
+    font-family: var(--font-display);
+    font-size: var(--beat-card-row-size);
+    font-weight: 700;
+    line-height: var(--beat-card-row-line);
+    overflow-wrap: break-word;
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: 900;
+    }
+  }
+
+  .BeatCard-height {
+    font-family: var(--font-display);
+    font-size: var(--beat-card-height-size);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: var(--beat-card-lead-tracking);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .BeatCard-front {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: var(--control-min-height);
+    font-weight: 600;
+  }
+}

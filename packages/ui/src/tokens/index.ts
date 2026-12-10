@@ -12,6 +12,7 @@ import { CJK_LANGUAGES, cjkFamilies } from "./fonts.ts";
 import {
   ABOUT,
   BACK_ISSUES,
+  BEAT_CARD,
   CHANGE_ROW,
   CJK,
   CLASSIFIED,
@@ -91,6 +92,7 @@ export {
 export {
   ABOUT,
   BACK_ISSUES,
+  BEAT_CARD,
   CHANGE_ROW,
   CJK,
   CLASSIFIED,
@@ -277,6 +279,7 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(LANDING_HERO)) {
     out.push(decl(`landing-hero-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(BEAT_CARD)) out.push(decl(`beat-card-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LIFE)) out.push(decl(`life-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));

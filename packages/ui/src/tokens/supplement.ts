@@ -426,6 +426,47 @@ export const LANDING_HERO = {
 } as const;
 
 /**
+ * The landing page's beat directory (`design/landing/LandingEn.dc.html`,
+ * the "Beats" section; ADR 0026, sections 3 and 4; #485): no token's usage
+ * names these roles. The big card's two columns, Delta napping on its top
+ * edge, the beat's name, its line, the three figures, the tallest wave and
+ * the next two with their heights, and the small cards' names. Chinese and
+ * Japanese take their boards' lead (26px, line 1.3). The values copy the
+ * board, not the type styles, on purpose: a later change to those styles
+ * does not reach this component.
+ */
+export const BEAT_CARD = {
+  infoColumn: "300px",
+  boardColumn: "320px",
+  catTop: "40px",
+  catWidth: "150px",
+  catRight: "36px",
+  catRise: "62px",
+  nameMin: "36px",
+  nameFluid: "4vw",
+  nameMax: "52px",
+  nameLine: "1.1",
+  nameTracking: "-0.03em",
+  lineSize: "19px",
+  figureSize: "56px",
+  figureLine: "0.8",
+  figureTracking: "-0.04em",
+  kickerSize: "18px",
+  leadSize: "30px",
+  leadLine: "1.05",
+  leadTracking: "-0.03em",
+  cjkLeadSize: "26px",
+  cjkLeadLine: "1.3",
+  rowSize: "20px",
+  rowLine: "1.3",
+  heightSize: "30px",
+  tileNameSize: "28px",
+  tileNameLine: "1.2",
+  /** The narrowest small card before the row drops a column (the boards: three across, one under 760px). */
+  tileMin: "220px",
+} as const;
+
+/**
  * The top of the topic page (#125), from boards 03 (`Topic2.dc.html`) and 04
  * (`Topic2Mobile.dc.html`): no token's usage names these roles. Board 03
  * sets the headline at `clamp(44px, 6.2vw, 96px)` (the 96px is the

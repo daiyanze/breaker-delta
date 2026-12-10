@@ -14,11 +14,12 @@ export type Env = SiteBindings;
 let landing: Landing | undefined;
 
 export default {
-  fetch(request: Request, env: Env): Promise<Response> {
+  fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     landing ??= createLanding({
       beats: BEATS,
       boards: cloudflareBoards(env, () => caches.open("landing-boards")),
     });
-    return landing.fetch(request);
+    // The board cache's writes run after the answer (ADR 0026, section 4).
+    return landing.fetch(request, (work) => ctx.waitUntil(work));
   },
 } satisfies ExportedHandler<Env>;
