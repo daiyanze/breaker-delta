@@ -228,8 +228,8 @@ before starting a task.
    2026-11-23). A merge to `develop` deploys nothing by itself: it queues the
    `production` deploy job, which waits for the owner's approval, then
    applies migrations and deploys the three Workers (`bd-pipeline`,
-   `bd-web`, and `bd-landing` on its `workers.dev` address only). This
-   holds only while the
+   `bd-web`, and `bd-landing`, with no route of its own: the owner binds
+   its domains). This holds only while the
    `production` environment requires the owner's review and no hosting
    service builds on push (the Cloudflare Workers and Pages app is
    installed but builds nothing); if either changes, update this line. The

@@ -75,13 +75,20 @@ jobs:
       - name: Preview web
         working-directory: apps/web
         run: bun x --bun wrangler preview --name "$NAME" --ignore-base-config --json > ../../web.json
+      # A failed landing preview does not stop the others' URLs, comment and
+      # smoke test; the last step fails the job for it.
       - name: Preview landing
+        id: landing
+        continue-on-error: true
         working-directory: apps/landing
         run: bun x --bun wrangler preview --name "$NAME" --ignore-base-config --json > ../../landing.json
       - name: Preview URLs
         id: urls
+        env:
+          LANDING_OUTCOME: ${{ steps.landing.outcome }}
         run: |
           for app in pipeline web landing; do
+            if [ "$app" = landing ] && [ "$LANDING_OUTCOME" != success ]; then continue; fi
             # The JSON is the last thing wrangler prints; skip any log line before it.
             url="$(sed -n '/^{/,$p' "$app.json" | jq -r '(.preview.urls // [])[0] // (.deployment.urls // [])[0] // empty')"
             if [ -z "$url" ]; then echo "no preview URL for $app"; exit 1; fi
@@ -94,7 +101,7 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           PIPELINE: ${{ steps.urls.outputs.pipeline }}
           WEB: ${{ steps.urls.outputs.web }}
-          LANDING: ${{ steps.urls.outputs.landing }}
+          LANDING: ${{ steps.urls.outputs.landing || 'failed, see the preview job' }}
         run: |
           printf '%s\n' "<!-- bd-preview -->" "Preview for ${SHA::7}:" "" \
             "- web: $WEB" "- pipeline: $PIPELINE" "- landing: $LANDING" "" \
@@ -132,10 +139,15 @@ jobs:
       # files, the 404 and the old paths' redirects. No browser. Runs even
       # when the web smoke test failed, so each failure is reported.
       - name: Smoke test on the landing preview
-        if: ${{ !cancelled() && steps.urls.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.urls.outputs.landing != '' }}
         env:
           LANDING: ${{ steps.urls.outputs.landing }}
         run: bun apps/landing/scripts/preview-smoke.ts "$LANDING"
+      - name: Fail when the landing preview failed
+        if: ${{ !cancelled() && steps.landing.outcome == 'failure' }}
+        run: |
+          echo "::error::the landing preview failed (step 'Preview landing'): is bd-landing in the preview token's scope? docs/development.md, Previews"
+          exit 1
 
   # A closed PR's previews are deleted. The preview database is shared and kept.
   cleanup:
@@ -155,6 +167,9 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Delete previews
         run: |
-          for app in pipeline web landing; do
+          for app in pipeline web; do
             (cd "apps/$app" && bun x --bun wrangler preview delete --name "$NAME" --skip-confirmation)
           done
+          # A PR opened before #492, or whose landing preview failed, has none to delete.
+          (cd apps/landing && bun x --bun wrangler preview delete --name "$NAME" --skip-confirmation) \
+            || echo "::warning::no landing preview deleted for $NAME"
