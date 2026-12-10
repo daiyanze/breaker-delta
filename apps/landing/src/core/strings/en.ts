@@ -49,6 +49,7 @@ export const en = {
   "landing.cta.how": "How a wave forms",
   "landing.nav.beats": "Beats",
   "landing.nav.how": "How it works",
+  "landing.nav.run": "Run your own",
   "landing.beats.title": "Beats",
   "landing.beats.text":
     "Each beat is its own site, with its own sources, front page and track record.",
