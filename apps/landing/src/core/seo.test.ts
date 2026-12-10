@@ -101,20 +101,4 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
       "User-agent: *\nAllow: /\n\nSitemap: https://example.org/sitemap.xml\n",
     );
   });
-
-  test("the words are the site's, word for word", async () => {
-    const { WORDS } = await import("./pages/text.ts");
-    for (const lang of ["en", "zh", "ja"] as const) {
-      const src = await Bun.file(
-        new URL(`../../../web/src/core/strings/${lang}.ts`, import.meta.url),
-      ).text();
-      for (const [key, value] of Object.entries(WORDS[lang])) {
-        expect({ lang, key, found: src.includes(`"${key}": ${JSON.stringify(value)}`) }).toEqual({
-          lang,
-          key,
-          found: true,
-        });
-      }
-    }
-  });
 });

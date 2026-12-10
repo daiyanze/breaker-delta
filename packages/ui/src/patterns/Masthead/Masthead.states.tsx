@@ -131,14 +131,14 @@ export default states(Masthead, {
     compact: true,
     tools: landingTools("zh", "语言：中文", "切换到深色模式", "切换到浅色模式"),
   },
-  // The Japanese word for a beat is open (#482); the board's draft is used here.
+  // A beat is 版 in Japanese (owner, 2026-12-10, #482).
   compactJa: {
     home: "/ja/",
     name: "Breaker Delta",
     navLabel: "セクション",
     sectionsLabel: "セクション",
     localName: { text: "波頭", reading: "なみがしら" },
-    links: landing(["エディション", "しくみ", "的中記録", "自分で動かす"]),
+    links: landing(["版", "しくみ", "的中記録", "自分で動かす"]),
     compact: true,
     tools: landingTools(
       "ja",

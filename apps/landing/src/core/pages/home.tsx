@@ -7,15 +7,16 @@
 import type { Language } from "@bd/contracts";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
+import { translator } from "../strings/index.ts";
 import { landingHead } from "./head.tsx";
-import { word } from "./text.ts";
 
 export function homePage(lang: Language, origin: string): VNode {
+  const t = translator(lang);
   return (
     <Document
       lang={lang}
-      title="Breaker Delta"
-      skip={word(lang, "skip.main")}
+      title={t("landing.title")}
+      skip={t("skip.main")}
       head={landingHead("/", lang, origin)}
     >
       <main id={MAIN_ID} tabindex={-1}>
