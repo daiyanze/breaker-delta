@@ -30,7 +30,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run check
 
-  # The Cloudflare adapter (ADR 0018, #173): build both Workers without an
+  # The Cloudflare adapter (ADR 0018, #173): build the Workers without an
   # account, then run the built pipeline in the Workers runtime (miniflare).
   # Kept out of `check` so local development never runs Cloudflare tooling.
   # `check` still reads the type declarations of `miniflare` and
@@ -51,9 +51,10 @@ jobs:
           ! command -v node
       - run: bun install --frozen-lockfile
       # `--bun` runs wrangler on Bun instead of the `node` in its shebang.
-      - name: Build both Workers (dry run)
+      - name: Build the three Workers (dry run)
         run: |
           (cd apps/pipeline && bun x --bun wrangler deploy --dry-run --outdir ../../.wrangler-dist/pipeline)
           (cd apps/web && bun x --bun wrangler deploy --dry-run --outdir ../../.wrangler-dist/web)
+          (cd apps/landing && bun x --bun wrangler deploy --dry-run --outdir ../../.wrangler-dist/landing)
       - name: Run the built pipeline in the Workers runtime
         run: bun scripts/cloudflare-smoke.ts .wrangler-dist/pipeline

@@ -21,12 +21,7 @@
   // The beats are listed in src/core/beats.ts (ADR 0026, section 3). Each
   // live beat's site is reached over the service binding its entry names,
   // for its live figures (#481), and its pipeline's SubscriptionsEntrypoint
-  // over another, for the footer's form (#487, ADR 0026 section 5). There
-  // is no `previews` block yet: when #492 adds landing previews, it must
-  // deploy them as preview.yml does pipeline and web, with
-  // `--ignore-base-config`, so a preview gets only that block's bindings and
-  // subscribes no one to the production list. Without the binding the form
-  // answers "could not save" (src/cloudflare/subscribe.ts).
+  // over another, for the footer's form (#487, ADR 0026 section 5).
   "services": [
     { "binding": "AI_TECH_SITE", "service": "bd-web" },
     {
@@ -34,5 +29,12 @@
       "service": "bd-pipeline",
       "entrypoint": "SubscriptionsEntrypoint"
     }
-  ]
+  ],
+  // Per-PR previews (#492), deployed by preview.yml with
+  // `--ignore-base-config`, get only this block's bindings: none. A preview
+  // reaches no beat, so it shows no live figures, and its form answers
+  // "could not save" (src/cloudflare/subscribe.ts): it subscribes no one to
+  // the production list. Any binding added here must name a preview
+  // resource (scripts/wrangler-previews.test.ts).
+  "previews": {}
 }
