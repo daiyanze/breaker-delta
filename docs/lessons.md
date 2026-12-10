@@ -4,6 +4,24 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L44 On D1 a page takes as long as its longest chain of statements
+
+- **Date:** 2026-12-10. **Status:** active.
+- **What happened:** Every public page took 0.7 to 1.1 seconds on a cache
+  miss (#514). Each statement is a round trip from the Worker to D1, about
+  20 ms each on the official instance, and the query layer and the pages
+  awaited one statement after another: the front page sent 46 in a row,
+  the About page 22. Local SQLite answers in microseconds, so nothing
+  showed it before production.
+- **Rule:** In `packages/queries` and a page's reads, a statement that
+  does not need another's rows goes out with it (`Promise.all`). Keep a
+  drizzle query in a promise of its own (`Promise.resolve(query)`) before
+  handing it to two awaits: a builder runs again on every `then`.
+- **Scope:** `packages/queries/src`, `apps/web/src/core/pages`.
+- **Check:** none. To measure, wrap the Database port so each statement
+  waits 20 ms and time a page (numbers in #514's pull request).
+- **Evidence:** #514; production timings of 2026-12-10.
+
 ## L43 A migration a preview applied keeps its name, even before develop has it
 
 - **Date:** 2026-12-09. **Status:** active.

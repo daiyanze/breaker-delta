@@ -356,8 +356,7 @@ async function results(
 }
 
 export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }> {
-  const meta = await ctx.queries.siteMeta();
-  const edition = await ctx.queries.edition();
+  const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
   const query = ctx.url.searchParams.get("q") ?? "";
   const only = sectionOf(ctx.url);

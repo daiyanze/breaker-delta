@@ -150,13 +150,15 @@ export function changeList(
 }
 
 export async function changesPage(ctx: RouteContext): Promise<{ document: VNode }> {
-  const meta = await ctx.queries.siteMeta();
-  const edition = await ctx.queries.edition();
   const view = changesView(ctx.url);
-  const changes = await ctx.queries.changes({
-    ...(view.before === null ? {} : { before: view.before }),
-    ...(view.type === null ? {} : { types: [view.type] }),
-  });
+  const [meta, edition, changes] = await Promise.all([
+    ctx.queries.siteMeta(),
+    ctx.queries.edition(),
+    ctx.queries.changes({
+      ...(view.before === null ? {} : { before: view.before }),
+      ...(view.type === null ? {} : { types: [view.type] }),
+    }),
+  ]);
   const t = translator(ctx.lang);
   const title = `${t("nav.changes")} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {

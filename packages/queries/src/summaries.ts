@@ -61,24 +61,43 @@ export async function summaryHistory(
       ),
     )
     .orderBy(desc(summaries.version));
-  const fixes = await ctx.db
-    .select({
-      id: corrections.id,
-      summaryId: corrections.summaryId,
-      kind: corrections.kind,
-      at: corrections.at,
-    })
-    .from(corrections)
-    .where(sql`${corrections.summaryId} IN ${among(versions.map((v) => v.id))}`)
-    .orderBy(asc(corrections.at), asc(corrections.id));
-  const notes = await correctionNotes(
-    ctx,
-    fixes.map((f) => f.id),
-  );
+  const [latest] = versions;
+  // The corrections, the latest version's evidence and its texts each need
+  // only the versions, so they are read together (#514).
+  const textsOfLatest =
+    latest === undefined
+      ? Promise.resolve([])
+      : // A promise of its own: a query builder runs again on every `then`.
+        Promise.resolve(
+          ctx.db
+            .select({ lang: summaryTexts.lang, title: summaryTexts.title, body: summaryTexts.body })
+            .from(summaryTexts)
+            .where(eq(summaryTexts.summaryId, latest.id)),
+        );
+  // Awaited in `summaryNow`, or not at all when the latest was withdrawn.
+  textsOfLatest.catch(() => {});
+  const [{ fixes, notes }, cited] = await Promise.all([
+    ctx.db
+      .select({
+        id: corrections.id,
+        summaryId: corrections.summaryId,
+        kind: corrections.kind,
+        at: corrections.at,
+      })
+      .from(corrections)
+      .where(sql`${corrections.summaryId} IN ${among(versions.map((v) => v.id))}`)
+      .orderBy(asc(corrections.at), asc(corrections.id))
+      .then(async (fixes) => ({
+        fixes,
+        notes: await correctionNotes(
+          ctx,
+          fixes.map((f) => f.id),
+        ),
+      })),
+    evidenceOf(latest?.id),
+  ]);
   const withdrawals = fixes.filter((f) => f.kind === "withdrawal");
   const withdrawalOf = (id: string) => withdrawals.find((w) => w.summaryId === id);
-  const [latest] = versions;
-  const cited = await evidenceOf(latest?.id);
   // Citations resolve to the topic's own rows or the text is not shown: an
   // edit that moved every cited echo away leaves nothing to rest on.
   const unsupported = latest !== undefined && cited.length === 0 ? latest.id : null;
@@ -113,10 +132,7 @@ export async function summaryHistory(
         reason: notes(gone.id, "change.withdrawn"),
       };
     }
-    const texts = await ctx.db
-      .select({ lang: summaryTexts.lang, title: summaryTexts.title, body: summaryTexts.body })
-      .from(summaryTexts)
-      .where(eq(summaryTexts.summaryId, latest.id));
+    const texts = await textsOfLatest;
     // A version written before the languages changed keeps the ones it has.
     const ours = inSite(texts, languages);
     const inLanguages = ours.length > 0 ? ours : inSite(texts, LanguageSchema.options);

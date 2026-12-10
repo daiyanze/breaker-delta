@@ -84,8 +84,7 @@ async function landing(
   ctx: RouteContext,
   build: Answer,
 ): Promise<{ document: VNode; headers: Readonly<Record<string, string>> }> {
-  const meta = await ctx.queries.siteMeta();
-  const edition = await ctx.queries.edition();
+  const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
   const { title, answer } = build(meta, t);
   // The site's own description: a landing page is one reader's, so its tags name no address.

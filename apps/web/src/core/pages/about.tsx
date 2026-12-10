@@ -203,8 +203,7 @@ function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
 }
 
 export async function aboutPage(ctx: RouteContext): Promise<{ document: VNode }> {
-  const meta = await ctx.queries.siteMeta();
-  const edition = await ctx.queries.edition();
+  const [meta, edition] = await Promise.all([ctx.queries.siteMeta(), ctx.queries.edition()]);
   const t = translator(ctx.lang);
   const title = `${t("nav.about")} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
