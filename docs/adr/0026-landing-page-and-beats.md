@@ -27,8 +27,10 @@ Marked per lesson L16.
 | No placeholder card for a beat not yet live | owner, 2026-12-09 (answer 2) |
 | The subscribe form subscribes to the only beat; with two or more, the reader chooses | owner, 2026-12-09 (answer 3) |
 | Old paths on the root domain are redirected to the beat | owner, 2026-12-09 (answer 4) |
-| The Japanese word for a beat | open: settled in the strings review (section 6) |
-| `bun run landing`, a command of its own, not part of `bun run local` (section 13) | agent's amendment, #479, awaiting the owner |
+| A beat is 版 in Japanese; the zh/ja landing strings as drafted | owner, 2026-12-10 (#509: "都同意") |
+| `bun run landing`, a command of its own, not part of `bun run local` (section 13) | agent's amendment, #479; the owner merged it, 2026-12-09 |
+| On a phone too narrow for both, the tools go under the wordmark (section 8) | owner, 2026-12-10 (#510: "都同意") |
+| A non-GET to an old path answers 308 (section 10) | owner, 2026-12-10 (#507: "308可以") |
 | Everything else below | agent's proposal, not reviewed |
 
 ## Decision
@@ -49,7 +51,8 @@ Marked per lesson L16.
    concern, and `bd-web` keys its cache, hreflang and share cards by origin,
    so a second host inside it would touch all three.
    - `check-deps` gets rules for `apps/landing`: it may import
-     `@bd/contracts` (the read schemas, to parse what the API returns) and
+     `@bd/contracts` (the read schemas, to parse what the API returns),
+     `zod` (the beat list is checked when it loads, #480), Preact and
      `@bd/ui` (`runtime`, `primitives`, `patterns`, `styles`, `build`); never
      `@bd/db`, `@bd/queries`, `@bd/judge`, `@bd/mail` or another app.
    - `check-ui` reads `apps/landing/src` as it reads `apps/web/src`.
@@ -102,7 +105,9 @@ Marked per lesson L16.
    The boards draw light only.
 
 8. **Narrow screens.** The four section links fold into one menu button; the
-   language and theme buttons stay to the right of the wordmark. The boards
+   language and theme buttons stay to the right of the wordmark where they
+   fit, and on a phone too narrow for both (390px) go to the line under it,
+   at the end, before the menu button (owner, 2026-12-10, #510). The boards
    do not draw this.
 
 9. **The footer matches the site's footer** (`apps/web/src/core/pages/footer.tsx`):
@@ -120,7 +125,9 @@ Marked per lesson L16.
     example `/topic/…`, `/edition/…`, `/record`, `/about`, `/api/v1/…`,
     `/og/…`, `/unsubscribe`, `/feed.xml`), with or without a language
     prefix, answer 301 to the same path and query on the live beat (one
-    beat today). Any other path that is not the landing page's answers 404
+    beat today); a request other than GET or HEAD answers 308, so a mail
+    program's one-click unsubscribe keeps its method (owner, 2026-12-10,
+    #507). Any other path that is not the landing page's answers 404
     with a link to `/`. A test keeps this list in step with `bd-web`'s
     routes.
 
@@ -156,7 +163,9 @@ Marked per lesson L16.
 vertical is a beat; code, issues and English UI text say "beat". The boards
 in `design/landing/` were drawn calling a beat an "edition" ("Sister
 editions", `EditionSite.dc.html`); they are committed with the beat words
-(`BeatSite.dc.html`), and the README there notes it.
+(`BeatSite.dc.html`), and the README there notes it. In Japanese a beat is
+版 (owner, 2026-12-10), as in the board's 「AI・テック版を開く」; the
+Japanese board's エディション is not used.
 
 ## Consequences
 
