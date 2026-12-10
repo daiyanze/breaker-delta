@@ -52,6 +52,53 @@ const queueFirstOnly = (
   });
 };
 
+/**
+ * An address another beat's site, or the beats' directory, is served at
+ * (ADR 0026, section 11; #491): https, or http on this machine for local
+ * mode. Never a script or data URL, since it becomes a link on every page.
+ */
+const httpsOrLocal = (value: string): boolean => {
+  const url = URL.parse(value);
+  if (url === null || url.username !== "" || url.password !== "") return false;
+  if (url.protocol === "https:") return true;
+  return url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+};
+
+/** A beat's name or line in each language it has one in, each language once (#491). */
+const beatText = (max: number) =>
+  z
+    .array(z.object({ lang: LanguageSchema, text: z.string().trim().min(1).max(max) }))
+    .min(1)
+    .refine(
+      (texts) => new Set(texts.map((t) => t.lang)).size === texts.length,
+      "each language once",
+    );
+
+/**
+ * A sister beat (ADR 0026, section 11; #491): another site of the same
+ * project, by its origin, with its name and one line on what it watches.
+ * The list may hold this site's own entry: the site marks it by its origin.
+ */
+export const SisterBeatSchema = z.strictObject({
+  origin: z
+    .string()
+    .max(200)
+    .refine(httpsOrLocal, "https, or http on localhost, with no user or password")
+    .refine(
+      (v) => URL.parse(v)?.origin === v,
+      "an origin as the browser writes it: lower case, punycode, no path, query or trailing slash",
+    ),
+  name: beatText(40),
+  line: beatText(120),
+});
+export type SisterBeat = z.infer<typeof SisterBeatSchema>;
+
+/** Where "All beats" links to (#491): empty, or an address as `httpsOrLocal` allows. */
+export const BeatsDirectorySchema = z.union([
+  z.literal(""),
+  z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
+]);
+
 /** One model endpoint. Protocol: OpenAI-compatible chat completions. */
 export const ProviderSchema = z.object({
   name: z.string().min(1),
@@ -352,6 +399,24 @@ export const SettingsSchema = z.object({
   googleAnalyticsEnabled: z.boolean().default(false),
   /** Google Analytics' measurement ID, `G-` and letters or digits (#155). */
   googleAnalyticsId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]{4,20}$/)]).default(""),
+  /**
+   * The project's other beats (ADR 0026, section 11; #491): the masthead's
+   * beat menu and the footer's "Sister beats" list. Empty by default, so a
+   * self-hosted instance shows neither. Each origin once.
+   */
+  sisterBeats: z
+    .array(SisterBeatSchema)
+    .max(8)
+    .refine(
+      (beats) => new Set(beats.map((b) => b.origin)).size === beats.length,
+      "each origin once",
+    )
+    .default([]),
+  /**
+   * The page that lists every beat, for the "All beats" links beside the
+   * sister beats (#491, owner 2026-12-10). Empty: no such link.
+   */
+  beatsDirectory: BeatsDirectorySchema.default(""),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

@@ -365,9 +365,12 @@ async function section(
 /** The front page of the run in the path, or of the latest one. */
 export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const { slot } = ctx.params;
-  const edition = await ctx.queries.edition(slot === undefined ? undefined : { slot });
+  // Together: each statement is a round trip to D1 on Cloudflare (#514).
+  const [edition, meta] = await Promise.all([
+    ctx.queries.edition(slot === undefined ? undefined : { slot }),
+    ctx.queries.siteMeta(),
+  ]);
   if (slot !== undefined && edition === null) return new Response("not found", { status: 404 });
-  const meta = await ctx.queries.siteMeta();
   const t = translator(ctx.lang);
   const day = edition === null ? "" : editionDay(edition.startsAt, meta.timeZone, t);
   const title =
@@ -382,30 +385,6 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         : t("meta.edition", { site: meta.siteName, label: edition.label, day }),
     ...(slot === undefined ? {} : { node: { "@type": "CollectionPage" } }),
   });
-  // The three sections read apart from each other, so their reads go out
-  // together: on D1 each statement is a round trip (#514).
-  const verdictsRead =
-    edition === null
-      ? null
-      : section("verdicts", t, () =>
-          verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord()),
-        );
-  const classifiedsRead =
-    edition === null
-      ? null
-      : section("classifieds", t, () =>
-          classifiedsBand(
-            edition,
-            meta,
-            ctx.lang,
-            t,
-            {
-              echoes: () => ctx.queries.echoes({ limit: 1 }),
-              sources: () => ctx.queries.sources(),
-            },
-            ctx.fixtures ? fixtureNote(t) : null,
-          ),
-        );
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
   const tiers = (e: Edition): Tiers => ({
     edition: e,
@@ -414,20 +393,34 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     timeZone: meta.timeZone,
     href,
   });
-  const standRead =
+  // The three sections each read on their own, so they read together (#514).
+  const [verdicts, classifieds, stand] =
     edition === null
-      ? null
-      : section("newsstand", t, () =>
-          newsstand(edition, meta, ctx.lang, t, ctx.queries, {
-            path: slot === undefined ? "/" : editionPath(slot),
-            day: ctx.url.searchParams.get("day"),
-          }),
-        );
-  const [verdicts, classifieds, stand] = await Promise.all([
-    verdictsRead,
-    classifiedsRead,
-    standRead,
-  ]);
+      ? [null, null, null]
+      : await Promise.all([
+          section("verdicts", t, () =>
+            verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord()),
+          ),
+          section("classifieds", t, () =>
+            classifiedsBand(
+              edition,
+              meta,
+              ctx.lang,
+              t,
+              {
+                echoes: () => ctx.queries.echoes({ limit: 1 }),
+                sources: () => ctx.queries.sources(),
+              },
+              ctx.fixtures ? fixtureNote(t) : null,
+            ),
+          ),
+          section("newsstand", t, () =>
+            newsstand(edition, meta, ctx.lang, t, ctx.queries, {
+              path: slot === undefined ? "/" : editionPath(slot),
+              day: ctx.url.searchParams.get("day"),
+            }),
+          ),
+        ]);
   const tide =
     edition === null
       ? null
@@ -478,6 +471,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
+          here: ctx.url.origin,
           current: "front",
           name: meta.siteName,
           heading: true,

@@ -271,6 +271,113 @@
     }
   }
 
+  /*
+   * The beat menu (`design/landing/BeatSite.dc.html`, #491): beside the
+   * wordmark, at its foot from the two-column breakpoint; a `sun` button,
+   * then a list as wide as the rail at most, below it and aligned to its
+   * start, with the `shadow-clip` of the board. On phones the list hangs
+   * from the masthead's row instead, at its start, so it never runs past
+   * the page's edge wherever the button lands. This site's beat is on
+   * `sun`, each other beat its name over its line, and "All beats" under a
+   * `control-outline` rule.
+   */
+  .Masthead-beats {
+    flex: none;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    @media (min-width: 960px) {
+      position: relative;
+      align-self: flex-end;
+      margin-bottom: var(--space-2);
+      font-size: var(--type-body-size);
+    }
+  }
+
+  .Masthead-beat-button {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    border: var(--control-outline) solid var(--ink);
+    background: var(--sun);
+    color: var(--on-sun);
+    font-weight: var(--type-button-weight);
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .Masthead-beat-list {
+    position: absolute;
+    inset-inline-start: 0;
+    top: calc(100% + var(--space-2));
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    inline-size: min(var(--rail), calc(100vw - 2 * var(--page-gutter)));
+    background: var(--paper);
+    border: var(--control-outline) solid var(--ink);
+    box-shadow: var(--shadow-clip);
+  }
+
+  .Masthead-beat-heading {
+    padding: var(--space-2) var(--space-4);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    font-weight: var(--type-button-weight);
+  }
+
+  .Masthead-beat {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: var(--control-min-height);
+    padding: var(--space-3) var(--space-4);
+    border-top: var(--rule-thin) solid var(--hair);
+    color: var(--ink);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--tint);
+    }
+
+    &[aria-current] {
+      background: var(--sun);
+      color: var(--on-sun);
+    }
+  }
+
+  .Masthead-beat-name {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  .Masthead-beat-line {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    [aria-current] > & {
+      color: inherit;
+    }
+  }
+
+  .Masthead-beat-all {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-4);
+    border-top: var(--control-outline) solid var(--ink);
+    color: var(--blue);
+    font-weight: var(--type-button-weight);
+  }
+
   .Masthead-tagline {
     margin: var(--space-1) 0 0;
     color: var(--ink-2);

@@ -21,6 +21,7 @@ async function read(path: string) {
 const pipeline = await read("apps/pipeline/wrangler.jsonc");
 const web = await read("apps/web/wrangler.jsonc");
 const previewDb = await read("apps/pipeline/wrangler.preview-db.jsonc");
+const landing = await read("apps/landing/wrangler.jsonc");
 
 describe("the landing Worker binds no database, bucket or route (ADR 0026, section 2; #479)", () => {
   test("apps/landing/wrangler.jsonc has no D1, R2, KV, routes or custom domain, in production or previews", async () => {
@@ -54,7 +55,15 @@ describe("every live beat's site is bound in the landing Worker (ADR 0026 sectio
 
 describe("previews bind preview resources only (#11)", () => {
   test("the real configs pass", () => {
-    expect(previewViolations({ pipeline, web })).toEqual([]);
+    expect(previewViolations({ pipeline, web, landing })).toEqual([]);
+  });
+
+  test("a landing preview binds nothing, so it reaches no beat and subscribes no one (#492)", () => {
+    expect(Object.keys(landing.previews)).toEqual([]);
+    const previews = { services: [{ binding: "AI_TECH_SITE", service: "bd-web" }] };
+    expect(previewViolations({ pipeline, web, landing: { ...landing, previews } })).toContain(
+      "landing: previews binds production resource service=bd-web",
+    );
   });
 
   test("the pipeline preview binds DB and BLOBS to preview resources", () => {

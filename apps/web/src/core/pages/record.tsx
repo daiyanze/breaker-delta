@@ -149,9 +149,11 @@ function overview(
 }
 
 export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }> {
-  const meta = await ctx.queries.siteMeta();
-  const edition = await ctx.queries.edition();
-  const record = await ctx.queries.trackRecord();
+  const [meta, edition, record] = await Promise.all([
+    ctx.queries.siteMeta(),
+    ctx.queries.edition(),
+    ctx.queries.trackRecord(),
+  ]);
   const t = translator(ctx.lang);
   const title = `${t("nav.record")} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
@@ -170,6 +172,7 @@ export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
+          here: ctx.url.origin,
           current: "record",
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),

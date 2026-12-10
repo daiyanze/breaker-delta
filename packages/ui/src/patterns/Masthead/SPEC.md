@@ -81,6 +81,21 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   section 8; not drawn on the boards); on a 390px phone they do not fit
   beside the 38px wordmark and go to the line under it, at the end, as the
   site's disclosure does. The wave line is as on the site.
+- `beats`: the beat menu beside the wordmark (`design/landing/BeatSite.dc.html`,
+  ADR 0026 section 11, #491), on a beat's site whose `sisterBeats` setting
+  names other beats: a `<details>` drop-down (`MENU_ATTRIBUTE`, like the
+  language menu). `heading` ("Beats") heads the list and is the button's
+  text when no beat is `current`; `label` is the button's accessible name
+  ("Beat: AI and tech"); `links` are each beat's `href`, `name`, `line`
+  and whether it is this site's (`current`: the button's text, marked
+  `aria-current="true"` on `sun`, as the language menu marks its own); `all` is the "All beats" link under a
+  `control-outline` rule; `open` starts it open (catalog only). The button
+  is `sun` with `on-sun` text in a `control-outline` frame; the list is the
+  `rail` wide at most (the board's 340px, never past the page's gutter),
+  below the button and aligned to its start, with `shadow-clip` (the
+  board's 5px hard shadow). From the two-column breakpoint it sits at the
+  wordmark's foot, as on the board; on phones it wraps under the wordmark
+  with the row (not drawn).
 
 ## States
 
@@ -100,6 +115,10 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
 - `compact`, `compactOpen`, `compactZh`, `compactJa`: the landing page's
   masthead in English (closed and with the phone disclosure open), and in
   Chinese and Japanese with the local name, the tools in the row.
+- `beats`, `beatsOpen`, `beatsLong`, `beatsNoneHere`, `beatsZh`, `beatsJa`:
+  the beat menu closed, open with this site's beat marked and one other
+  and "All beats", with a long name and line, with no beat marked (the
+  button says "Beats"), and in Chinese and Japanese.
 
 ## Do not
 

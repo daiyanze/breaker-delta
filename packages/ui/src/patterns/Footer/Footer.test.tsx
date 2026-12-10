@@ -192,3 +192,37 @@ describe("the drawing", () => {
     }
   });
 });
+
+describe("Sister beats (issue 491)", () => {
+  test("left out, nothing of it is drawn", () => {
+    expect(body(<Footer {...state("default")} />)).not.toContain("Footer-beat");
+  });
+
+  test("a titled list before the form: each beat's name links to it, its line under it, then All beats", () => {
+    const html = body(<Footer {...state("beats")} />);
+    const list = html.indexOf('<section class="Footer-beats" aria-labelledby="footer-beats-');
+    expect(list).toBeGreaterThan(-1);
+    expect(list).toBeLessThan(html.indexOf('<div class="Footer-top">'));
+    expect(html).toMatch(
+      /<h2 class="Footer-beats-title" id="footer-beats-[^"]+">Sister beats<\/h2>/,
+    );
+    expect(html).toContain(
+      '<li class="Footer-beat"><a class="Footer-beat-name" href="https://sea.example.org">The sea</a><p class="Footer-beat-line">Tides, ships and the ports between them.</p></li>',
+    );
+    expect(html.indexOf('href="https://breakerdelta.com">All beats</a>')).toBeGreaterThan(
+      html.indexOf('href="https://climate.example.org"'),
+    );
+  });
+
+  test("two footers on one page label their lists by ids of their own", () => {
+    const html = body(
+      <>
+        <Footer {...state("beats")} />
+        <Footer {...state("beatsZh")} />
+      </>,
+    );
+    const ids = [...html.matchAll(/id="(footer-beats-[^"]+)"/g)].map((m) => m[1]);
+    expect(ids.length).toBe(2);
+    expect(new Set(ids).size).toBe(2);
+  });
+});
