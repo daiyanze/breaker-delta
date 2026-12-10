@@ -46,7 +46,7 @@ function beatMenu(lang: "en" | "zh" | "ja"): MastheadBeats {
       "版",
       "版：AI とテック",
       "AI とテック",
-      "現在の版",
+      "表示中の版",
       "海",
       "潮、船、そしてそのあいだの港。",
       "breakerdelta.com のすべての版",

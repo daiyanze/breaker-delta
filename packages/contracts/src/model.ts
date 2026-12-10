@@ -59,7 +59,7 @@ const queueFirstOnly = (
  */
 const httpsOrLocal = (value: string): boolean => {
   const url = URL.parse(value);
-  if (url === null) return false;
+  if (url === null || url.username !== "" || url.password !== "") return false;
   if (url.protocol === "https:") return true;
   return url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 };
@@ -79,16 +79,25 @@ const beatText = (max: number) =>
  * project, by its origin, with its name and one line on what it watches.
  * The list may hold this site's own entry: the site marks it by its origin.
  */
-export const SisterBeatSchema = z.object({
+export const SisterBeatSchema = z.strictObject({
   origin: z
     .string()
     .max(200)
-    .refine(httpsOrLocal, "https, or http on localhost")
-    .refine((v) => URL.parse(v)?.origin === v, "an origin: no path, query or trailing slash"),
+    .refine(httpsOrLocal, "https, or http on localhost, with no user or password")
+    .refine(
+      (v) => URL.parse(v)?.origin === v,
+      "an origin as the browser writes it: lower case, punycode, no path, query or trailing slash",
+    ),
   name: beatText(40),
   line: beatText(120),
 });
 export type SisterBeat = z.infer<typeof SisterBeatSchema>;
+
+/** Where "All beats" links to (#491): empty, or an address as `httpsOrLocal` allows. */
+export const BeatsDirectorySchema = z.union([
+  z.literal(""),
+  z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
+]);
 
 /** One model endpoint. Protocol: OpenAI-compatible chat completions. */
 export const ProviderSchema = z.object({
@@ -407,9 +416,7 @@ export const SettingsSchema = z.object({
    * The page that lists every beat, for the "All beats" links beside the
    * sister beats (#491, owner 2026-12-10). Empty: no such link.
    */
-  beatsDirectory: z
-    .union([z.literal(""), z.string().max(200).refine(httpsOrLocal, "https, or http on localhost")])
-    .default(""),
+  beatsDirectory: BeatsDirectorySchema.default(""),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

@@ -666,7 +666,7 @@ export const ja: Table = {
   "footer.open": "Breaker Delta はオープンソースです。",
   "beats.heading": "版",
   "beats.label": "版：{beat}",
-  "beats.here": "現在の版",
+  "beats.here": "表示中の版",
   "beats.all": "{host} のすべての版",
   "beats.sisters": "ほかの版",
   "beats.directory": "すべての版",

@@ -137,6 +137,9 @@ describe("sisterBeats and beatsDirectory (ADR 0026, section 11; issue 491)", () 
       [beat("https://sea.example.org/")],
       [beat("https://sea.example.org/front")],
       [beat("https://sea.example.org?x=1")],
+      [beat("https://user:pw@sea.example.org")],
+      [beat("https://Sea.Example.org")],
+      [{ ...beat("https://sea.example.org"), url: "https://sea.example.org" }],
       [beat("https://sea.example.org"), beat("https://sea.example.org", "Again")],
       Array.from({ length: 9 }, (_, i) => beat(`https://b${i}.example.org`)),
     ]) {
@@ -175,7 +178,12 @@ describe("sisterBeats and beatsDirectory (ADR 0026, section 11; issue 491)", () 
     for (const ok of ["", "https://breakerdelta.com", "https://breakerdelta.com/#beats"]) {
       expect(SettingsSchema.parse({ beatsDirectory: ok }).beatsDirectory).toBe(ok);
     }
-    for (const bad of ["breakerdelta.com", "http://breakerdelta.com", "javascript:alert(1)"]) {
+    for (const bad of [
+      "breakerdelta.com",
+      "http://breakerdelta.com",
+      "javascript:alert(1)",
+      "https://user:pw@evil.example.org/",
+    ]) {
       expect(SettingsSchema.safeParse({ beatsDirectory: bad }).success).toBe(false);
     }
   });

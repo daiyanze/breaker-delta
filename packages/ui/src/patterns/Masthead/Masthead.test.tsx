@@ -174,7 +174,7 @@ describe("the beat menu (issue 491)", () => {
       '<summary class="Masthead-beat-button" aria-label="Beat: AI and tech">AI and tech<svg',
     );
     expect(html).toContain(
-      '<a class="Masthead-beat" href="https://ai-tech.example.org" aria-current="page"><span class="Masthead-beat-name">AI and tech</span><span class="Masthead-beat-line">You are here</span></a>',
+      '<a class="Masthead-beat" href="https://ai-tech.example.org" aria-current="true"><span class="Masthead-beat-name">AI and tech</span><span class="Masthead-beat-line">You are here</span></a>',
     );
     expect(html).toContain(
       '<a class="Masthead-beat" href="https://sea.example.org"><span class="Masthead-beat-name">The sea</span>',
@@ -187,6 +187,6 @@ describe("the beat menu (issue 491)", () => {
   test("with no beat marked, the button says the heading", () => {
     const html = body(<Masthead {...state("beatsNoneHere")} />);
     expect(html).toContain('aria-label="Beats">Beats<svg');
-    expect(html).not.toContain('aria-current="page"><span class="Masthead-beat-name">');
+    expect(html).not.toContain('aria-current="true"><span class="Masthead-beat-name">');
   });
 });

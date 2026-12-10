@@ -248,7 +248,7 @@ function BeatMenu(props: MastheadBeats): VNode {
             key={b.href}
             class="Masthead-beat"
             href={b.href}
-            {...(b.current === true ? { "aria-current": "page" } : {})}
+            {...(b.current === true ? { "aria-current": "true" } : {})}
           >
             <span class="Masthead-beat-name">{b.name}</span>
             <span class="Masthead-beat-line">{b.line}</span>

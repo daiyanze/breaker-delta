@@ -88,7 +88,7 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   text when no beat is `current`; `label` is the button's accessible name
   ("Beat: AI and tech"); `links` are each beat's `href`, `name`, `line`
   and whether it is this site's (`current`: the button's text, marked
-  `aria-current` on `sun`); `all` is the "All beats" link under a
+  `aria-current="true"` on `sun`, as the language menu marks its own); `all` is the "All beats" link under a
   `control-outline` rule; `open` starts it open (catalog only). The button
   is `sun` with `on-sun` text in a `control-outline` frame; the list is the
   `rail` wide at most (the board's 340px, never past the page's gutter),

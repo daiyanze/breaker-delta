@@ -37,13 +37,13 @@ function sisters(lang: "en" | "zh" | "ja"): FooterBeats {
       "Every Breaker Delta beat, on one page, at breakerdelta.com.",
     ],
     zh: [
-      "姊妹版面",
+      "姐妹版面",
       "海洋",
       "潮汐、船只和它们之间的港口。",
       "气候与能源",
       "电网、储能，以及推动它们的政策。",
       "全部版面",
-      "Breaker Delta 的全部版面，都在 breakerdelta.com 这一页上。",
+      "Breaker Delta 的全部版面，汇集在 breakerdelta.com 的一个页面上。",
     ],
     ja: [
       "ほかの版",

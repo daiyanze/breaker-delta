@@ -26,8 +26,8 @@ function inLanguage(texts: Texts, lang: Language): string {
 function listed(beats: Partial<Beats> | undefined, here: string | undefined) {
   const list = beats?.sisterBeats ?? [];
   if (!list.some((b) => b.origin !== here)) return null;
-  const dir = beats?.beatsDirectory ?? "";
-  return { list, directory: dir === "" ? null : { href: dir, host: new URL(dir).host } };
+  const dir = URL.parse(beats?.beatsDirectory ?? "");
+  return { list, directory: dir === null ? null : { href: dir.href, host: dir.host } };
 }
 
 /** The masthead's beat menu, or undefined when the site lists no other beat. */

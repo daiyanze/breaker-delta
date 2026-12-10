@@ -62,7 +62,7 @@ describe("the beat menu and Sister beats (issue 491)", () => {
     expect(status).toBe(200);
     expect(html).toContain('aria-label="Beat: AI and tech">AI and tech<svg');
     expect(html).toContain(
-      `<a class="Masthead-beat" href="${HERE}/" aria-current="page"><span class="Masthead-beat-name">AI and tech</span><span class="Masthead-beat-line">You are here</span></a>`,
+      `<a class="Masthead-beat" href="${HERE}/" aria-current="true"><span class="Masthead-beat-name">AI and tech</span><span class="Masthead-beat-line">You are here</span></a>`,
     );
     expect(html).toContain(
       `<a class="Masthead-beat" href="${SEA}/"><span class="Masthead-beat-name">The sea</span><span class="Masthead-beat-line">Tides, ships and ports.</span></a>`,
@@ -70,7 +70,8 @@ describe("the beat menu and Sister beats (issue 491)", () => {
     expect(html).toContain(
       '<a class="Masthead-beat-all" href="https://breakerdelta.com/#beats">All beats at breakerdelta.com</a>',
     );
-    const footer = html.slice(html.indexOf('<section class="Footer-beats"'));
+    const start = html.indexOf('<section class="Footer-beats"');
+    const footer = html.slice(start, html.indexOf("</section>", start));
     expect(footer).toContain(">Sister beats</h2>");
     expect(footer).toContain(`<a class="Footer-beat-name" href="${SEA}/">The sea</a>`);
     expect(footer).not.toContain(`href="${HERE}/"`);
@@ -85,7 +86,7 @@ describe("the beat menu and Sister beats (issue 491)", () => {
     expect(zh).toContain(
       '<span class="Masthead-beat-name">海洋</span><span class="Masthead-beat-line">潮汐、船只和港口。</span>',
     );
-    expect(zh).toContain(">姊妹版面</h2>");
+    expect(zh).toContain(">姐妹版面</h2>");
     const ja = (await get(`${HERE}/ja/`)).html;
     expect(ja).toContain('aria-label="版：AI とテック">AI とテック<svg');
     // No Japanese name or line for the sea: its first, English.
@@ -104,8 +105,9 @@ describe("the beat menu and Sister beats (issue 491)", () => {
   test("on an address the list does not name, no beat is marked and the footer lists them all", async () => {
     const { html } = await siteWith({ sisterBeats: BEATS })("https://bd-web.example.workers.dev/");
     expect(html).toContain('aria-label="Beats">Beats<svg');
-    expect(html).not.toContain('aria-current="page"><span class="Masthead-beat-name">');
-    const footer = html.slice(html.indexOf('<section class="Footer-beats"'));
+    expect(html).not.toContain('aria-current="true"><span class="Masthead-beat-name">');
+    const start = html.indexOf('<section class="Footer-beats"');
+    const footer = html.slice(start, html.indexOf("</section>", start));
     expect(footer).toContain(`href="${HERE}/"`);
     expect(footer).toContain(`href="${SEA}/"`);
   });

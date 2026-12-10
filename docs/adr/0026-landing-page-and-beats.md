@@ -130,12 +130,13 @@ Marked per lesson L16.
     (a list of names and origins), empty by default, so a self-hosted
     instance shows neither. It is a contract change (`@bd/contracts`) in an
     issue of its own.
-    Amended in #491 (owner, 2026-12-10): a second setting,
-    `beatsDirectory` (empty by default), is where the "All beats" links
-    go; empty, there is none, so a self-hosted instance never links to
-    `breakerdelta.com`. The list may hold the site's own entry: the site
-    marks the one whose origin is the request's ("You are here") and
-    leaves it out of the footer, so no setting names "this beat".
+    Amended in #491: a second setting, `beatsDirectory` (empty by
+    default), is where the "All beats" links go; empty, there is none, so
+    a self-hosted instance never links to `breakerdelta.com` (owner,
+    2026-12-10). The list may hold the site's own entry: the site marks
+    the one whose origin is the request's ("You are here") and leaves it
+    out of the footer, so no setting names "this beat" (the agent's
+    proposal in the plan the owner approved, 2026-12-10).
 
 12. **Mascots.** At most one mascot per illustration, by
     `design/system/components/Mascot/README.md`: Breaker on the first
