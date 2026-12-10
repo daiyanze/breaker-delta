@@ -396,6 +396,8 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     // site cannot see the method's credentials; without them the pipeline
     // sends nothing and stores no new address while the method is off.
     mail: { enabled: s.mailDelivery !== "off" && s.mailFromAddress !== "" },
+    sisterBeats: s.sisterBeats,
+    beatsDirectory: s.beatsDirectory,
     analytics: {
       googleAnalytics: counting(s.googleAnalyticsEnabled, s.googleAnalyticsId),
       umami: counting(s.umamiEnabled, s.umamiWebsiteId),

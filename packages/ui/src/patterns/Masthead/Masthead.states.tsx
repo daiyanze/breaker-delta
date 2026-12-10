@@ -2,7 +2,7 @@
 import ThemeSwitch from "../../primitives/ThemeSwitch/ThemeSwitch.island.tsx";
 import { states } from "../../runtime/index.ts";
 import { LanguageMenu } from "../LanguageMenu/LanguageMenu.tsx";
-import { Masthead, type MastheadLink } from "./Masthead.tsx";
+import { Masthead, type MastheadBeats, type MastheadLink } from "./Masthead.tsx";
 
 const PATHS = ["/", "/changes", "/echoes", "/record", "/sources", "/about"];
 
@@ -21,6 +21,57 @@ const en = { home: "/", name: "Breaker Delta", navLabel: "Main", sectionsLabel: 
 const LANDING = ["Beats", "How it works", "Track record", "Run your own"];
 const landing = (labels: readonly string[]): MastheadLink[] =>
   labels.map((label, i) => ({ href: ["#beats", "#how", "#record", "#run"][i] ?? "#", label }));
+/** The beat menu's sample beats (#491), in each language. */
+function beatMenu(lang: "en" | "zh" | "ja"): MastheadBeats {
+  const text = {
+    en: [
+      "Beats",
+      "Beat: AI and tech",
+      "AI and tech",
+      "You are here",
+      "The sea",
+      "Tides, ships and the ports between them.",
+      "All beats at breakerdelta.com",
+    ],
+    zh: [
+      "版面",
+      "版面：AI 与科技",
+      "AI 与科技",
+      "你在这里",
+      "海洋",
+      "潮汐、船只和它们之间的港口。",
+      "breakerdelta.com 上的全部版面",
+    ],
+    ja: [
+      "版",
+      "版：AI とテック",
+      "AI とテック",
+      "現在の版",
+      "海",
+      "潮、船、そしてそのあいだの港。",
+      "breakerdelta.com のすべての版",
+    ],
+  }[lang];
+  const [heading, label, here, hereLine, sea, seaLine, all] = text as [
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+    string,
+  ];
+  return {
+    heading,
+    label,
+    links: [
+      { href: "https://ai-tech.example.org", name: here, line: hereLine, current: true },
+      { href: "https://sea.example.org", name: sea, line: seaLine },
+    ],
+    all: { href: "https://breakerdelta.com", label: all },
+  };
+}
+
 const landingTools = (lang: "en" | "zh" | "ja", label: string, toDark: string, toLight: string) => (
   <>
     <LanguageMenu
@@ -146,5 +197,54 @@ export default states(Masthead, {
       "ダークモードに切り替える",
       "ライトモードに切り替える",
     ),
+  },
+  // The beat menu (#491, `design/landing/BeatSite.dc.html`): closed, open
+  // with this site's beat marked and two others, a long name and line, and
+  // each language's text. With no beat marked the button says "Beats".
+  beats: { ...en, links: nav(EN), beats: beatMenu("en") },
+  beatsOpen: { ...en, links: nav(EN), beats: { ...beatMenu("en"), open: true } },
+  beatsLong: {
+    ...en,
+    links: nav(EN),
+    beats: {
+      ...beatMenu("en"),
+      links: [
+        ...beatMenu("en").links,
+        {
+          href: "https://long.example.org",
+          name: "Climate, energy and the industries in between",
+          line: "Grid storage, carbon markets, heat pumps, and every policy that moves them, in one radar.",
+        },
+      ],
+      open: true,
+    },
+  },
+  beatsNoneHere: {
+    ...en,
+    links: nav(EN),
+    beats: {
+      ...beatMenu("en"),
+      label: "Beats",
+      links: beatMenu("en").links.filter((b) => b.current !== true),
+      open: true,
+    },
+  },
+  beatsZh: {
+    home: "/zh/",
+    name: "Breaker Delta",
+    navLabel: "主导航",
+    sectionsLabel: "栏目",
+    localName: { text: "浪尖" },
+    links: nav(ZH),
+    beats: { ...beatMenu("zh"), open: true },
+  },
+  beatsJa: {
+    home: "/ja/",
+    name: "Breaker Delta",
+    navLabel: "メイン",
+    sectionsLabel: "セクション",
+    localName: { text: "波頭", reading: "なみがしら" },
+    links: nav(JA),
+    beats: { ...beatMenu("ja"), open: true },
   },
 });

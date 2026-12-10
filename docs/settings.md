@@ -91,6 +91,8 @@ agent's proposal for `summariesPerRun`.
 | `plausibleDomain` | empty | issue #155 | The domain the site is registered under at Plausible, lower case. |
 | `googleAnalyticsEnabled` | false | issue #155 (off by default) | Google Analytics sets cookies, so when it is on with an ID the public site shows the cookie choice bar and loads it only after Allow; never under Do Not Track or Global Privacy Control. The answer is kept in the browser for 183 days (6 months). |
 | `googleAnalyticsId` | empty | issue #155 | Google Analytics' measurement ID: `G-` and 4 to 20 capital letters or digits. |
+| `sisterBeats` | empty | owner, 2026-12-10, that it is a setting (ADR 0026, section 11); its shape and bounds are the agent's proposal (#491), not reviewed | The project's other beats: the masthead's beat menu and the footer's "Sister beats" list. Each has an `origin` (https, or http on `localhost`/`127.0.0.1`; no path, query or trailing slash), a `name` (at most 40 characters) and a `line` on what it watches (at most 120), each a list of `{ lang, text }` with each language once. At most 8, each origin once. The list may hold this site's own entry: the site marks the one whose origin is the request's ("You are here") and leaves it out of the footer. Pages pick the text in their language, else the first. Both places show only when the list names a beat other than this one; empty, a self-hosted instance shows neither. |
+| `beatsDirectory` | empty | owner, 2026-12-10 (#491) | Where the "All beats" links beside the sister beats go: https, or http on `localhost`. Empty: no such link. |
 
 The eight settings from `siteName` to `overdueGraceDays` are ADR 0021,
 section 5. The site reads them at each request. A range can be widened

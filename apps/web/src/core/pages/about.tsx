@@ -229,6 +229,7 @@ export async function aboutPage(ctx: RouteContext): Promise<{ document: VNode }>
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
+          here: ctx.url.origin,
           current: "about",
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),

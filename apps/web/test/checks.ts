@@ -176,10 +176,18 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       apiRateLimit: 60,
       summariesEnabled: true,
       mail: { enabled: false },
+      sisterBeats: [],
+      beatsDirectory: "",
       analytics: { googleAnalytics: null, umami: null, plausible: null },
     });
   });
 
+  // A sister beat (#491), as the desk stores one.
+  const SISTER = {
+    origin: "https://sea.example.org",
+    name: [{ lang: "en" as const, text: "The sea" }],
+    line: [{ lang: "en" as const, text: "Tides and ships." }],
+  };
   check("siteMeta: stored settings decide, and an empty database has the defaults", async () => {
     const db = await open();
     const before = await layer(db).siteMeta();
@@ -192,9 +200,12 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         timeZone: "UTC",
         tideMinWaves: 5,
         summarizeProviders: [],
+        sisterBeats: [SISTER],
+        beatsDirectory: "https://example.org/beats",
       },
     });
     const meta = await layer(db).siteMeta();
+    equal([meta.sisterBeats, meta.beatsDirectory], [[SISTER], "https://example.org/beats"]);
     equal(meta.nextRunAt, "2026-11-19T06:30:00+00:00");
     equal([meta.languages, meta.defaultLanguage, meta.tideMinWaves], [["ja"], "ja", 5]);
     equal(meta.summariesEnabled, false);

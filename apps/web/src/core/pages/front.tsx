@@ -471,6 +471,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
+          here: ctx.url.origin,
           current: "front",
           name: meta.siteName,
           heading: true,

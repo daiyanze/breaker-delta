@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
-import { Footer, type FooterProps } from "./Footer.tsx";
+import { Footer, type FooterBeats, type FooterProps } from "./Footer.tsx";
 
 const EN: FooterProps = {
   subscribe: {
@@ -23,6 +23,47 @@ const EN: FooterProps = {
 };
 
 const { subscribe: _form, ...NO_FORM } = EN;
+
+/** The "Sister beats" sample (#491), in each language. */
+function sisters(lang: "en" | "zh" | "ja"): FooterBeats {
+  const t = {
+    en: [
+      "Sister beats",
+      "The sea",
+      "Tides, ships and the ports between them.",
+      "Climate and energy",
+      "Grids, storage and the policies that move them.",
+      "All beats",
+      "Every Breaker Delta beat, on one page, at breakerdelta.com.",
+    ],
+    zh: [
+      "姊妹版面",
+      "海洋",
+      "潮汐、船只和它们之间的港口。",
+      "气候与能源",
+      "电网、储能，以及推动它们的政策。",
+      "全部版面",
+      "Breaker Delta 的全部版面，都在 breakerdelta.com 这一页上。",
+    ],
+    ja: [
+      "ほかの版",
+      "海",
+      "潮、船、そしてそのあいだの港。",
+      "気候とエネルギー",
+      "送電網、蓄電、それを動かす政策。",
+      "すべての版",
+      "Breaker Delta のすべての版を、breakerdelta.com の一ページで。",
+    ],
+  }[lang] as [string, string, string, string, string, string, string];
+  return {
+    title: t[0],
+    links: [
+      { href: "https://sea.example.org", name: t[1], line: t[2] },
+      { href: "https://climate.example.org", name: t[3], line: t[4] },
+    ],
+    all: { href: "https://breakerdelta.com", name: t[5], line: t[6] },
+  };
+}
 
 // The form's heading line and the links wrap with their text, so long text
 // and each language's own text are states (ADR 0020, section 12). The form
@@ -105,4 +146,13 @@ export default states(Footer, {
     art: "岩の上の灯台が、うねる波と小さな帆船の上に光を走らせています",
     notes: ["© 2026 Breaker Delta", "Breaker Delta はオープンソースです。"],
   },
+  // "Sister beats" (#491, `design/landing/BeatSite.dc.html`): two other
+  // beats and "All beats"; one beat and no directory; and each language.
+  beats: { ...EN, beats: sisters("en") },
+  beatsOne: {
+    ...NO_FORM,
+    beats: { title: sisters("en").title, links: sisters("en").links.slice(0, 1) },
+  },
+  beatsZh: { ...EN, beats: sisters("zh") },
+  beatsJa: { ...EN, beats: sisters("ja") },
 });

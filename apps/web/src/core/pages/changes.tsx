@@ -176,6 +176,7 @@ export async function changesPage(ctx: RouteContext): Promise<{ document: VNode 
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
+          here: ctx.url.origin,
           current: "changes",
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
