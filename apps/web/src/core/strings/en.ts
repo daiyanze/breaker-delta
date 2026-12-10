@@ -674,6 +674,7 @@ export const en = {
   "about.open.data.text": "Planned: the full history in a public repository.",
   "about.open.mail": "Daily email",
   "about.open.mail.text": "One message with the new waves.",
+  "footer.copyright": "© {year} Breaker Delta",
   "footer.open": "Breaker Delta is open source.",
   "confirm.home": "Go to the front page",
   "confirm.done.title": "You are in.",
