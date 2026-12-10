@@ -4,8 +4,10 @@
  * header before `<main>` with its four section links and the language and
  * theme tools; in `<main>` the first screen, then Beats, How a wave forms,
  * Were we right?, Run your own; then the footer. At 1440 px the first
- * screen's copy and picture sit side by side and the beat card's two columns
- * too; at 390 px both stack. Every section link leads to its section.
+ * screen's copy and picture sit side by side (the picture starts at the
+ * copy's right edge) and the beat card's two columns too; at 390 px both
+ * stack (the second starts at the first's bottom edge). A layout that is
+ * neither, such as a column squeezed beside another, fails. Every section link leads to its section.
  */
 import { check, fail, open, PAGES, picture, WIDTHS } from "./harness.ts";
 
@@ -31,6 +33,17 @@ await check(async (site, browser) => {
         const links = [...document.querySelectorAll(".Masthead-link")].map((a) =>
           a.getAttribute("href"),
         );
+        // Side by side: the second starts at or after the first's right edge.
+        // Stacked: the second starts at or below the first's bottom edge.
+        // Anything else (squeezed beside, or overlapping) is neither.
+        const arrangement = (a?: DOMRect, b?: DOMRect) =>
+          !a || !b
+            ? "missing"
+            : b.left >= a.right - 1 && b.top < a.bottom
+              ? "beside"
+              : b.top >= a.bottom - 1
+                ? "stacked"
+                : "neither";
         return {
           headerBeforeMain:
             !!header &&
@@ -40,9 +53,8 @@ await check(async (site, browser) => {
             !!header?.querySelector(".LanguageMenu") && !!header?.querySelector(".ThemeSwitch"),
           order,
           links,
-          heroBeside:
-            !!copy && !!art && Math.abs(copy.top - art.top) < art.height && art.left > copy.left,
-          cardBeside: !!info && !!waves && waves.left > info.left + info.width / 2,
+          hero: arrangement(copy, art),
+          card: arrangement(info, waves),
         };
       });
       if (!seen.headerBeforeMain) fail(`${where}the masthead is not a header before <main>`);
@@ -54,11 +66,9 @@ await check(async (site, browser) => {
       const wantLinks = ["#beats", "#how", "#record", "#run"];
       if (JSON.stringify(seen.links) !== JSON.stringify(wantLinks))
         fail(`${where}section links ${seen.links.join(" ")}`);
-      const wide = width === WIDTHS.desktop;
-      if (seen.heroBeside !== wide)
-        fail(`${where}first screen ${seen.heroBeside ? "side by side" : "stacked"}`);
-      if (seen.cardBeside !== wide)
-        fail(`${where}beat card ${seen.cardBeside ? "side by side" : "stacked"}`);
+      const want = width === WIDTHS.desktop ? "beside" : "stacked";
+      if (seen.hero !== want) fail(`${where}first screen ${seen.hero}, not ${want}`);
+      if (seen.card !== want) fail(`${where}beat card ${seen.card}, not ${want}`);
       const file = picture(`layout.${lang}.${name}.png`);
       if (file && lang === "en") {
         await page.screenshot({ path: file, fullPage: true });

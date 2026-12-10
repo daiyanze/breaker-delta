@@ -29,9 +29,9 @@ beat on this machine is ever asked).
 
 ```sh
 CHROME_PATH=/usr/bin/google-chrome node acceptance/landing-page/1-three-languages-two-themes.mjs
-node acceptance/landing-page/2-beat-site-down.mjs
-node acceptance/landing-page/3-matches-boards.mjs
+CHROME_PATH=/usr/bin/google-chrome node acceptance/landing-page/2-beat-site-down.mjs
+CHROME_PATH=/usr/bin/google-chrome node acceptance/landing-page/3-matches-boards.mjs
 ```
 
-Set `ONUS_PICTURES` to a folder to keep their pictures. The evidence of the
+`CHROME_PATH` names a browser when playwright's own is not installed. Set `ONUS_PICTURES` to a folder to keep their pictures. The evidence of the
 last run is `evidence/landing-page.md`.

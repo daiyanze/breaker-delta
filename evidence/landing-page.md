@@ -70,7 +70,7 @@ Compared by eye with `design/landing/Landing{En,Zh,Ja}.dc.html`. Each difference
 | Beat card: kicker | 18px | 18px | Matches (owner, #528) |
 | Rows of small cards and steps | 3 across, one column under 760px | 3 across where they fit, down to one (220px) | 760px is not one of the design system's breakpoints; #528, #530 |
 | Verdict step's stamps | hand-drawn red and grey | the site's `Stamp` (hit, miss) | The design system over the board (L33); #530 |
-| Record button, Run heading, Chinese and Japanese | 打开战绩页, 自己跑一个, 的中記録を開く | the same | Matches (owner, #530) |
+| Record button, Run heading, Chinese and Japanese | 打开战绩页, 自己跑一个, 的中記録を開く, 自分で動かす | the same | Matches (owner, #530) |
 | Footer link texts | the board's | the site's (`footer.*`) | ADR 0026 §9: the footer is the site's |
 | Footer: Breaker with a letter | beside the label | at the end of the label's line | ADR 0026 §12; #532 |
 | Beat choice in the form | not drawn | a select, only with two or more live beats with mail on | The owner, 2026-12-10 (#487) |
@@ -81,5 +81,7 @@ Read together on this head: ADR 0026 (with the amendment in #511, not merged yet
 
 - **ADR 0026 §5 does not say how the landing page learns that a beat's mail is on.** The owner chose a field in the beat list (`mail`, #487, recorded on the issue). Proposal: one line in §5 in a later amendment; `docs/adr` is protected, so the owner decides.
 - **ADR 0026 §5 says the form "posts to the landing page"; the path is `/signup`** (`/zh/signup`, `/ja/signup`), because `/subscribe` is one of the site's old paths that §10 redirects. Recorded in #532; the same amendment could name it.
+- **`design/landing/README.md` called the Chinese and Japanese texts unreviewed drafts**; the owner approved them in #509. Fixed in this PR.
+- **#482, #483 and #484 are still open** although their work is merged (#509; #510 and #522; #512, #522 and #531), and I find nothing in their criteria left to do. For the owner to close.
 - **#511 is open.** Until it is merged, the ADR on `develop` lacks the 2026-12-10 decisions (版, the phone masthead, 308, the night picture).
 - **Still to do:** #491 (the beat site's `sisterBeats` setting; protected `packages/contracts`), #492 (CI, previews and deploy for `bd-landing`; protected `.github`), #494 (the cutover runbook). #534 (the 404 page) is in review as #535.
