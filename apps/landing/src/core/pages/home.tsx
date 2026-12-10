@@ -19,38 +19,19 @@ import {
   type BeatTileProps,
   LandingCall,
   LandingHero,
-  LanguageMenu,
-  Masthead,
   WaveSteps,
 } from "@bd/ui/patterns";
-import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import type { Beat } from "../beats.ts";
-import { LANGUAGES, pathIn } from "../languages.ts";
+import { pathIn } from "../languages.ts";
 import { beatFront, beatPath, RECORD_PATH, REPOSITORY, RUN_COMMAND } from "../links.ts";
 import type { LiveBeat } from "../routes.ts";
-import {
-  LANGUAGE_NAMES,
-  LOCAL_NAMES,
-  type StringKey,
-  type Translate,
-  translator,
-} from "../strings/index.ts";
+import { type Translate, translator } from "../strings/index.ts";
 import type { SignupResult } from "../subscribe.ts";
 import { landingFooter } from "./footer.tsx";
 import { landingHead } from "./head.tsx";
-
-/** The product's name, the wordmark, in every language. */
-export const NAME = "Breaker Delta";
-
-/** The page's sections, in the masthead's order, by their anchors (the boards'). */
-export const SECTIONS = [
-  { anchor: "#beats", label: "landing.nav.beats" },
-  { anchor: "#how", label: "landing.nav.how" },
-  { anchor: "#record", label: "nav.record" },
-  { anchor: "#run", label: "landing.nav.run" },
-] as const satisfies readonly { anchor: string; label: StringKey }[];
+import { landingMasthead } from "./masthead.tsx";
 
 export interface HomeContext {
   lang: Language;
@@ -71,21 +52,6 @@ export interface HomeContext {
 export function homePage(ctx: HomeContext): VNode {
   const { lang, beat } = ctx;
   const t = translator(lang);
-  const local = LOCAL_NAMES[lang];
-  const tools = (
-    <>
-      <LanguageMenu
-        label={t("language.menu", { language: LANGUAGE_NAMES[lang] })}
-        links={LANGUAGES.map((l) => ({
-          href: pathIn("/", l),
-          lang: l,
-          name: LANGUAGE_NAMES[l],
-          current: l === lang,
-        }))}
-      />
-      <ThemeSwitch toDark={t("theme.toDark")} toLight={t("theme.toLight")} />
-    </>
-  );
   return (
     <Document
       lang={lang}
@@ -93,18 +59,7 @@ export function homePage(ctx: HomeContext): VNode {
       skip={t("skip.main")}
       head={landingHead("/", lang, ctx.origin)}
     >
-      <header class="page">
-        <Masthead
-          compact
-          home={pathIn("/", lang)}
-          name={NAME}
-          {...(local === undefined ? {} : { localName: local })}
-          navLabel={t("nav.label")}
-          sectionsLabel={t("nav.sections")}
-          links={SECTIONS.map((s) => ({ href: s.anchor, label: t(s.label) }))}
-          tools={tools}
-        />
-      </header>
+      {landingMasthead(lang, { front: true })}
       <main class="page" id={MAIN_ID} tabindex={-1}>
         <LandingHero
           tagline={t("landing.tagline")}
