@@ -245,9 +245,10 @@ export function readSource(path: string, source: string): Read {
   const result = parseSync(path, source, {
     sourceType: "module",
     lang: path.endsWith(".tsx") ? "tsx" : "ts",
+    // Parentheses leave no node, as with Babel: `("x" as string)!` unwraps.
     preserveParens: false,
   });
-  const error = result.errors[0];
+  const error = result.errors.find((e) => e.severity === "Error");
   if (error !== undefined) {
     throw new ParseError(error.message, lineOf(error.labels[0]?.start ?? 0));
   }
@@ -294,8 +295,7 @@ export function readSource(path: string, source: string): Read {
         v.type === "TSAsExpression" ||
         v.type === "TSSatisfiesExpression" ||
         v.type === "TSTypeAssertion" ||
-        v.type === "TSNonNullExpression" ||
-        v.type === "ParenthesizedExpression"
+        v.type === "TSNonNullExpression"
       ) {
         v = v.expression as Node;
       }

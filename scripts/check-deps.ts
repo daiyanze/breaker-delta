@@ -652,21 +652,33 @@ export function unpinned(root: string): string[] {
 /** `@babel/*`, `babel` and `babel-*`: the Babel family, by package name. */
 const BABEL = /^(?:@babel\/|babel$|babel-)/;
 
+/** The package name in `name@range`, `npm:name@range` or `name`, scoped or not. */
+function packageName(spec: string): string {
+  const bare = spec.startsWith("npm:") ? spec.slice(4) : spec;
+  const at = bare.indexOf("@", 1);
+  return at === -1 ? bare : bare.slice(0, at);
+}
+
 /**
  * Issue #302: no Babel-family tooling, directly or through another
- * package. A manifest may not name one, and `bun.lock` may not hold one.
+ * package. A manifest may not name one (an `npm:` alias included), and
+ * `bun.lock` may not hold one: each entry's value starts with the real
+ * `name@version`, whatever its key (a nested `parent/child` or an alias).
  */
 export function babel(root: string): string[] {
   const found = dependencies(root)
-    .filter(([, dep]) => BABEL.test(dep))
+    .filter(
+      ([, dep, spec]) =>
+        BABEL.test(dep) || (spec.startsWith("npm:") && BABEL.test(packageName(spec))),
+    )
     .map(([path, dep]) => `${relative(root, path)}: ${dep} is Babel-family tooling (#302)`);
   const lock = join(root, "bun.lock");
   if (existsSync(lock)) {
     const names = new Set<string>();
-    // A lockfile entry's key is the package name, quoted at the start of its line.
-    for (const m of readFileSync(lock, "utf8").matchAll(/^\s*"([^"]+)": \[/gm)) {
-      const name = m[1] ?? "";
-      if (BABEL.test(name)) names.add(name);
+    for (const m of readFileSync(lock, "utf8").matchAll(/^\s*"([^"]+)": \["([^"]+)"/gm)) {
+      const key = m[1] ?? "";
+      const name = packageName(m[2] ?? "");
+      if (BABEL.test(name)) names.add(name === key ? name : `${name} (as ${key})`);
     }
     for (const name of names) found.push(`bun.lock: ${name} is Babel-family tooling (#302)`);
   }

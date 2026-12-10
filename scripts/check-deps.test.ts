@@ -67,12 +67,19 @@ describe("check-deps", () => {
       put("packages/b/package.json", JSON.stringify({ optionalDependencies: { babel: "1.0.0" } }));
       put("packages/c/package.json", JSON.stringify({ dependencies: { "not-babel": "1.0.0" } }));
       put(
+        "packages/d/package.json",
+        JSON.stringify({ dependencies: { p: "npm:@babel/parser@8" } }),
+      );
+      put(
         "bun.lock",
         [
           "{",
           '  "packages": {',
           '    "@babel/types": ["@babel/types@8.1.3", "", {}, "sha512-x"],',
           '    "not-babel": ["not-babel@1.0.0", "", { "dependencies": { "@babel/core": "^8" } }, "sha512-y"],',
+          '    "not-babel/@babel/core": ["@babel/core@8.0.0", "", {}, "sha512-z"],',
+          '    "my-parser": ["@babel/parser@8.1.3", "", {}, "sha512-w"],',
+          '    "@scope/x": ["@scope/x@1.0.0", "", {}, "sha512-v"],',
           "  }",
           "}",
         ].join("\n"),
@@ -80,8 +87,11 @@ describe("check-deps", () => {
       expect(babel(own)).toEqual([
         "package.json: @babel/parser is Babel-family tooling (#302)",
         "packages/b/package.json: babel is Babel-family tooling (#302)",
+        "packages/d/package.json: p is Babel-family tooling (#302)",
         "apps/a/package.json: babel-plugin-x is Babel-family tooling (#302)",
         "bun.lock: @babel/types is Babel-family tooling (#302)",
+        "bun.lock: @babel/core (as not-babel/@babel/core) is Babel-family tooling (#302)",
+        "bun.lock: @babel/parser (as my-parser) is Babel-family tooling (#302)",
       ]);
     } finally {
       rmSync(own, { recursive: true, force: true });
