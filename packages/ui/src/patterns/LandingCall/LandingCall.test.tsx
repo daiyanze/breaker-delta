@@ -27,12 +27,17 @@ describe("the landing page's section with one action (issue 486)", () => {
     expect(html).not.toContain("LandingCall-command");
   });
 
-  test("a command is code, escaped", () => {
+  test("a command is code, escaped, in a box that takes focus and has a name", () => {
     const html = body(
-      <LandingCall text="Run it." command="bun install && bun run local" link={link} />,
+      <LandingCall
+        text="Run it."
+        command="bun install && bun run local"
+        commandLabel="Command to run"
+        link={link}
+      />,
     );
     expect(html).toContain(
-      '<pre class="LandingCall-command"><code>bun install &amp;&amp; bun run local</code></pre>',
+      '<section class="LandingCall-command" tabindex="0" aria-label="Command to run"><pre class="LandingCall-code"><code>bun install &amp;&amp; bun run local</code></pre></section>',
     );
     expect(html).not.toContain("LandingCall-statement");
   });

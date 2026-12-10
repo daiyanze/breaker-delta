@@ -474,21 +474,19 @@ export const BEAT_CARD = {
 /**
  * The landing page's middle sections (`design/landing/LandingEn.dc.html`,
  * "How a wave forms", "Were we right?" and "Run your own"; ADR 0026; #486):
- * no token's usage names these roles. Each step's drawing, its title's line
- * (the size and weight are `headline-3`'s), the track record's statement
- * and the measure of the sentences under it.
+ * no token's usage names these roles. Each step's drawing (its title is
+ * `headline-3`), the track record's statement (its weight and tracking are
+ * `headline-lead`'s) and the measure of the sentences under it.
  */
 export const LANDING_SECTIONS = {
   /** The narrowest step before the row drops a column (the boards: three across, one under 760px). */
   stepMin: "220px",
   stepArtWidth: "120px",
   stepArtHeight: "90px",
-  stepTitleLine: "1.2",
   statementMin: "36px",
   statementFluid: "5vw",
   statementMax: "64px",
   statementLine: "1.16",
-  statementTracking: "-0.03em",
   measure: "640px",
   commandLine: "1.5",
 } as const;

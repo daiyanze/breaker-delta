@@ -40,7 +40,8 @@ describe("the landing page's middle sections (issue 486)", () => {
         "landing.how.echo.text",
         "landing.record.kicker",
         "landing.run.text",
-        "verdicts.link",
+        "landing.record.link",
+        "landing.run.title",
       ] as const) {
         expect(html).toContain(t[key]);
       }

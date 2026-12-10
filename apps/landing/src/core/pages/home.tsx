@@ -148,13 +148,17 @@ export function homePage(ctx: HomeContext): VNode {
           <LandingCall
             statement={t("landing.record.kicker")}
             text={t("landing.record.text")}
-            link={{ href: beatPath(beat.origin, RECORD_PATH, lang), label: t("verdicts.link") }}
+            link={{
+              href: beatPath(beat.origin, RECORD_PATH, lang),
+              label: t("landing.record.link"),
+            }}
           />
         </Band>
-        <Band id="run" anchor="run" name={t("footer.own.short")} note={t("landing.run.lede")}>
+        <Band id="run" anchor="run" name={t("landing.run.title")} note={t("landing.run.lede")}>
           <LandingCall
             text={t("landing.run.text")}
             command={RUN_COMMAND}
+            commandLabel={t("landing.run.command")}
             link={{ href: REPOSITORY, label: t("landing.run.link") }}
           />
         </Band>

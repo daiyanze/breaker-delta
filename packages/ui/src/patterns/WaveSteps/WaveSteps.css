@@ -67,13 +67,9 @@
     font-family: var(--font-display);
     font-size: var(--type-headline-3-size);
     font-weight: var(--type-headline-3-weight);
-    line-height: var(--landing-sections-step-title-line);
+    line-height: var(--type-headline-3-line);
+    letter-spacing: var(--type-headline-3-tracking);
     overflow-wrap: break-word;
-
-    &:lang(zh),
-    &:lang(ja) {
-      font-weight: var(--type-headline-lead-weight);
-    }
   }
 
   .WaveSteps-number {

@@ -64,7 +64,10 @@ export function WaveSteps(props: WaveStepsProps): VNode {
         <li key={step.title} class="WaveSteps-step">
           {arts[i]}
           <h3 class="WaveSteps-title">
-            <span class="WaveSteps-number">{i + 1}</span> {step.title}
+            <span class="WaveSteps-number" aria-hidden="true">
+              {i + 1}
+            </span>{" "}
+            {step.title}
           </h3>
           <p class="WaveSteps-text">{step.text}</p>
         </li>

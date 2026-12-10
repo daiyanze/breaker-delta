@@ -15,6 +15,11 @@ export interface LandingCallProps {
   text: string;
   /** A command to copy, shown as code ("bun install && bun run local"). */
   command?: string;
+  /**
+   * The command's name, read out for its box, which scrolls sideways and so
+   * takes keyboard focus ("Command to run"). Given with `command`.
+   */
+  commandLabel?: string;
   link: { href: string; label: string };
 }
 
@@ -26,9 +31,11 @@ export function LandingCall(props: LandingCallProps): VNode {
       )}
       <p class="LandingCall-text">{props.text}</p>
       {props.command === undefined ? null : (
-        <pre class="LandingCall-command">
-          <code>{props.command}</code>
-        </pre>
+        <section class="LandingCall-command" tabindex={0} aria-label={props.commandLabel}>
+          <pre class="LandingCall-code">
+            <code>{props.command}</code>
+          </pre>
+        </section>
       )}
       <Button href={props.link.href}>{props.link.label}</Button>
     </div>

@@ -25,8 +25,9 @@ describe("the landing page's steps (issue 486)", () => {
     const html = body(<WaveSteps steps={steps} held="Held up" missed="Missed" />);
     expect(html.startsWith('<ol class="WaveSteps">')).toBe(true);
     expect(html.match(/<li class="WaveSteps-step">/g)?.length).toBe(3);
+    // The list numbers the steps for assistive technology; the drawn number is hidden from it.
     expect(html).toContain(
-      '<h3 class="WaveSteps-title"><span class="WaveSteps-number">1</span> Echo</h3>',
+      '<h3 class="WaveSteps-title"><span class="WaveSteps-number" aria-hidden="true">1</span> Echo</h3>',
     );
     expect(html.indexOf("Echo")).toBeLessThan(html.indexOf("Wave<"));
     expect(html).toContain("One &lt;source>.");

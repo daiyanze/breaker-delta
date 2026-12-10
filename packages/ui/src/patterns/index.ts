@@ -249,7 +249,6 @@ export {
   WaveLife,
   type WaveLifeProps,
 } from "./WaveLife/WaveLife.tsx";
-
 export { type WaveStep, WaveSteps, type WaveStepsProps } from "./WaveSteps/WaveSteps.tsx";
 export {
   type PublishedSummary,
@@ -260,6 +259,5 @@ export {
   WhatHappened,
   type WhatHappenedProps,
 } from "./WhatHappened/WhatHappened.tsx";
-
 export { WhoDoesWhat, type WhoDoesWhatProps, type WhoSide } from "./WhoDoesWhat/WhoDoesWhat.tsx";
 export { WriterScores, type WriterScoresProps } from "./WriterScores/WriterScores.tsx";
