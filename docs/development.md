@@ -300,7 +300,8 @@ exit condition holds, without stopping to ask for "continue". The rules:
     `bunfig.toml` or `tsconfig*.json`, `scripts/check-deps.ts` or
     `scripts/agent-files.*`, or a new config file of the same kind. Test
     files are not the gate; the review reads them.
-  - **Deploys.** A merge to `develop` only queues the `production` deploy,
+  - **Deploys.** A merge to `develop` deploys nothing; a release, the owner's PR from
+    `develop` into `main`, queues the `production` deploy,
     which waits for the owner's approval (`AGENTS.md`). The agent never
     approves it.
   - **CI after a merge.** The CI to wait for on the merge commit is
