@@ -366,6 +366,179 @@ serve one site (the old domain and the new one), each redraws the other's
 share cards (ADR 0022), so move the old address off `bd-web`, or redirect
 it, once the new one works.
 
+## Cutover: the landing page on the root domain
+
+The official instance only (ADR 0026, section 14; #494). Today
+`breakerdelta.com` is served by something older than this repository
+(most likely the old Cloudflare Pages project built from
+`breaker-delta-data`), `bd-web` answers on its `workers.dev` address, and
+`bd-landing` is not deployed. After the cutover, `breakerdelta.com` is
+`bd-landing`, the first beat is `bd-web` at `ai-tech.breakerdelta.com`, and
+the site's old paths on the root domain redirect to the beat.
+
+**These steps are the owner's.** An agent writes and changes this runbook,
+and opens the pull requests it names; it deploys nothing, binds no domain,
+changes no DNS record and approves no deployment. Do the steps in order;
+each ends with a check, and each says how to go back.
+
+Before you start:
+
+- Merge what is still open of the landing page (the ADR's amendment #511,
+  the 404 page #535, the local verification #536) on `develop`, and read
+  `evidence/landing-page.md` (#493), the local check of all three
+  languages, both themes and the bd-web-down case.
+- Decide whether the landing page's deploy waits for #492 (CI, previews
+  and deploy for `bd-landing`). Until then, step 4 deploys it by hand.
+- Note the time: the redirects of step 5 are permanent (301), and a
+  browser keeps a 301 it has seen. Check each step's redirects with `curl`,
+  not a browser, before you move on.
+
+### 1. Find what serves the root domain today
+
+1. In the Cloudflare dashboard, open **Websites → breakerdelta.com → DNS →
+   Records**. Note every record for `breakerdelta.com` and
+   `www.breakerdelta.com`: type, target, proxied or not.
+2. Open **Workers & Pages** and find the project or Worker that has
+   `breakerdelta.com` under **Custom domains** (or a route on it). Note its
+   name and kind (Pages or Worker), and whether anything else (another
+   subdomain) is bound to it.
+3. In **Websites → breakerdelta.com → Rules** (Redirect Rules, Page Rules,
+   Bulk Redirects, Transform Rules) and **Workers Routes**, note every rule
+   or route that matches `breakerdelta.com` or `www`: one of them can
+   answer before the new Worker does. Remove or keep each on purpose in
+   step 5.
+4. Note the old site's own addresses that readers or search engines know:
+   its sitemap, its feed, any path the new site does not have. The landing
+   page redirects only the new site's paths (ADR 0026, section 10,
+   `apps/landing/src/core/redirects.ts`); any other old path answers 404
+   after step 5, unless you add a redirect for it (a pull request to that
+   list, or a dashboard redirect rule).
+5. From a terminal:
+   ```sh
+   curl -sI https://breakerdelta.com/ | sed -n '1p;/^server/Ip;/^cf-/Ip'
+   curl -sI https://www.breakerdelta.com/ | sed -n '1p;/^location/Ip'
+   ```
+   Keep the output; it is what step 5 goes back to.
+
+Write what you found in #494.
+
+### 2. Bind `ai-tech.breakerdelta.com` to `bd-web`
+
+1. Prefer the configuration: merge a pull request (an agent may open it)
+   that adds `"routes": [{ "pattern": "ai-tech.breakerdelta.com", "custom_domain": true }]`
+   to `apps/web/wrangler.jsonc`, and approve its `production` deployment;
+   the binding then lives in the repository and survives the next deploy.
+   (The dashboard works too: **Workers & Pages → bd-web → Settings →
+   Domains & Routes → Add → Custom domain**; a later deploy from a config
+   without that route may then remove it.) Cloudflare creates the DNS record
+   and the certificate. Keep the `workers.dev` address: emails already sent
+   have their links on it (step 6).
+2. Check, once the certificate is issued (a few minutes):
+   ```sh
+   curl -s https://ai-tech.breakerdelta.com/health
+   curl -sI https://ai-tech.breakerdelta.com/zh/ | sed -n 1p      # 200 while Chinese is an enabled, non-default language
+   curl -s https://ai-tech.breakerdelta.com/api/v1/board | head -c 200
+   ```
+   Open `https://ai-tech.breakerdelta.com/` in a browser: the front page, in
+   your language.
+
+Back: remove the custom domain from `bd-web`. Nothing else uses it yet.
+
+### 3. The emails' links go to the beat
+
+1. Merge a pull request that sets `SITE_ORIGIN` in
+   `apps/pipeline/wrangler.jsonc` (`vars`) to
+   `https://ai-tech.breakerdelta.com` (an agent may open it), and approve
+   its `production` deployment.
+2. Check: subscribe a test address on `https://ai-tech.breakerdelta.com/`;
+   the confirmation email's links and the host its footer names are
+   `ai-tech.breakerdelta.com`. Open the confirm link: it confirms.
+
+Back: revert the pull request and approve that deployment. Emails sent in
+between keep their links; `bd-web` still answers on both addresses.
+
+### 4. Deploy `bd-landing` and check it on `workers.dev`
+
+1. Deploy it by hand, from an up-to-date `develop`, signed in to Cloudflare
+   as yourself (until #492 adds it to `deploy.yml`):
+   ```sh
+   git switch develop && git pull
+   cd apps/landing && bun x --bun wrangler deploy
+   ```
+   Do not create `bd-landing` previews before #492: there is no `previews`
+   block for it yet.
+   Its build step writes the client files, fonts and icons into
+   `apps/landing/public`. It binds `bd-web` (the live figures) and
+   `bd-pipeline`'s `SubscriptionsEntrypoint` (the footer's form), which
+   must already be deployed; it binds no database.
+2. Check on its `workers.dev` address (the deploy prints it):
+   ```sh
+   L=https://bd-landing.<your-subdomain>.workers.dev
+   for p in / /zh/ /ja/; do curl -sI "$L$p" | sed -n 1p; done           # 200 each
+   curl -s "$L/" | grep -o 'class="BeatCard-value"' | wc -l             # 3 (2 with no wave up); 0: the binding failed
+   curl -sI "$L/topic/anything" | sed -n '1p;/^location/Ip'              # 301 to the beat
+   curl -sI -X POST "$L/unsubscribe?token=x" | sed -n '1p;/^location/Ip' # 308 to the beat
+   curl -sI "$L/nowhere" | sed -n 1p                                    # 404
+   ```
+   On this address the redirects still go to the beat, which is right: the
+   beat's address is in `apps/landing/src/core/beats.ts`, not the request's.
+   Open the page in a browser in light and dark, wide and narrow, and
+   subscribe a test address from its footer: the confirmation email comes
+   from the beat, with the beat's links.
+
+Back: `bun x --bun wrangler delete` in `apps/landing`, or leave it: nothing
+points at it yet.
+
+### 5. Move `breakerdelta.com` to `bd-landing`
+
+1. Remove `breakerdelta.com` (and `www.breakerdelta.com`, if step 1 found
+   it there) from the custom domains of what step 1 found. The root domain
+   is down from here until line 3 is done: do lines 1 to 3 together.
+2. In **DNS → Records**, delete any record left for `breakerdelta.com`
+   (removing a Pages domain can leave its CNAME behind; a Worker's custom
+   domain cannot be added on a name that still has one). Remove or keep
+   each rule and route step 1 listed.
+3. In **Workers & Pages → bd-landing → Settings → Domains & Routes**, add
+   the custom domain `breakerdelta.com`.
+4. If `www` should keep working: keep (or create) a **proxied** DNS record
+   for `www` (for example an `AAAA` to `100::`), and add a redirect rule from
+   `www.breakerdelta.com` to `https://breakerdelta.com` with status 301 that
+   keeps the path and the query (a dashboard rule, not code).
+3. Check:
+   ```sh
+   curl -sI https://breakerdelta.com/ | sed -n 1p                              # 200, the landing page
+   curl -sI https://breakerdelta.com/topic/anything | sed -n '1p;/^location/Ip' # 301 to ai-tech
+   curl -sI https://breakerdelta.com/zh/record | sed -n '1p;/^location/Ip'      # 301 to ai-tech /zh/record
+   curl -sI https://breakerdelta.com/feed.xml | sed -n '1p;/^location/Ip'       # 301 to ai-tech
+   curl -sI https://breakerdelta.com/robots.txt | sed -n 1p                     # 200, the landing page's
+   curl -sI -X POST "https://breakerdelta.com/unsubscribe?token=x" | sed -n '1p;/^location/Ip'  # 308 to ai-tech, query kept
+   curl -sI http://breakerdelta.com/ | sed -n '1p;/^location/Ip'               # to https
+   curl -sI https://www.breakerdelta.com/zh/ | sed -n '1p;/^location/Ip'       # 301 to https://breakerdelta.com/zh/, if kept
+   ```
+
+Back: remove the custom domain from `bd-landing` and add it back to the old
+project, with its DNS records and rules as step 1 recorded. A browser, a
+feed reader or a search engine that saw a 301 in between keeps going to the
+beat for that path, which still works.
+
+### 6. Retire the old site
+
+1. Once step 5 has held for a day or two: delete the old project's
+   remaining domains, then the project, or keep it unbound as a record.
+2. Decide about the old pipeline that still commits to `breaker-delta-data`
+   (stop its schedule, or keep it for its data) and note the decision in
+   #494.
+3. Keep `bd-web`'s `workers.dev` address for a while: confirmation and
+   unsubscribe links in emails sent before step 3 point at it. While both
+   addresses serve the site, each redraws the other's share cards (ADR
+   0022, and "Custom domain" above), so send readers to the custom domains
+   only. Once those emails are old (the confirm links expire in 48 hours;
+   give unsubscribe links a few weeks), retire the address with a pull
+   request that sets `"workers_dev": false` in `apps/web/wrangler.jsonc`.
+   `bd-landing`'s `workers.dev` address can go the same way.
+
+When all six are done, note it in #494 and close it.
+
 ## Troubleshooting
 
 - **`binding ... Worker bd-web does not exist` (code 10143)** on the
