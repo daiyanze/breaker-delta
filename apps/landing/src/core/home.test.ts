@@ -8,6 +8,13 @@ const page = async (path: string) =>
   (await landing.fetch(new Request(`https://example.org${path}`))).text();
 const beat = BEATS[0];
 
+/** The boards' sample headline, in each language (ADR 0026, section 4: sample data). */
+const SAMPLE_HEADLINES = [
+  "Chipmaker board rules out its founder CEO",
+  "芯片制造商董事会排除创始人回任 CEO 的可能",
+  "半導体メーカーの取締役会、創業者のCEO復帰を否定",
+];
+
 describe("the front page: masthead and first screen (issue 484)", () => {
   for (const [path, lang] of [
     ["/", "en"],
@@ -48,14 +55,21 @@ describe("the front page: masthead and first screen (issue 484)", () => {
     for (const anchor of ["#beats", "#how", "#record", "#run"])
       expect(html).toContain(`href="${anchor}"`);
     for (const href of ['href="/"', 'href="/zh/"', 'href="/ja/"']) expect(html).toContain(href);
-    expect(html).toContain('href="/zh/"'); // the wordmark goes home in the page's language
-    expect(html).toContain("ThemeSwitch");
+    expect(html).toContain('class="Masthead-home" href="/zh/"'); // the wordmark, in the page's language
+    expect(html).toContain('<bd-island name="ThemeSwitch"');
   });
 
   test("no sample figure from the boards is written into the page", async () => {
     for (const path of ["/", "/zh/", "/ja/"]) {
       const html = (await page(path)).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ");
       for (const sample of ["196", "181", "171"]) expect(html).not.toContain(sample);
+      for (const headline of SAMPLE_HEADLINES) expect(html).not.toContain(headline);
     }
+  });
+
+  test("a list with no live beat fails at start, not as a front page that answers 404", () => {
+    expect(() => createLanding({ beats: BEATS.map((b) => ({ ...b, live: false })) })).toThrow(
+      "no live beat",
+    );
   });
 });
