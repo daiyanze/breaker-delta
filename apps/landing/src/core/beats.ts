@@ -110,7 +110,7 @@ export const BEATS: readonly Beat[] = parseBeats([
     origin: "https://ai-tech.breakerdelta.com",
     bindings: { site: "AI_TECH_SITE", subscriptions: "AI_TECH_SUBSCRIPTIONS" },
     live: true,
-    // Off until the owner turns it on (#487).
-    mail: false,
+    // On (owner, 2026-12-10, #532).
+    mail: true,
   },
 ]);
