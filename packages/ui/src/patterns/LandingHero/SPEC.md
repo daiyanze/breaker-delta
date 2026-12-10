@@ -2,20 +2,24 @@
 
 ## Purpose
 
-The landing page's first screen (ADR 0026, #484): the compact masthead it
-is given, then the tagline, the title (the page's `h1`), the introduction
-and two buttons on the left, and the day lighthouse with Breaker the gull
-standing on its top edge on the right. One window high, at most
-`--landing-hero-first-screen-max` (900px, the brief), and taller when its
-content needs it. Server-rendered, not an island. Only `apps/landing` uses
-it.
+The landing page's first screen under its masthead (ADR 0026, #484): the
+tagline, the title (the page's `h1`), the introduction and two buttons on
+the left, and the day lighthouse with Breaker the gull standing on its top
+edge on the right. The page draws the compact masthead above it, outside
+its `<main>`, and this as the first thing inside, so the skip link skips
+the navigation and the header keeps its landmark. Masthead and hero
+together are one window high, at most `--landing-hero-first-screen-max`
+(900px, the brief), and taller when the content needs it. Server-rendered,
+not an island. Only `apps/landing` uses it.
 
 ## Design
 
 - `design/landing/LandingEn.dc.html` (and `LandingZh`, `LandingJa`), the
   first `<section>` after the masthead.
 - `LANDING_HERO` in `src/tokens/supplement.ts` (`--landing-hero-*`): the
-  first screen's height, the tagline (22px italic `display`, `red`), the
+  first screen's height and the compact masthead's (124px in one row,
+  164px on a phone, measured; where the masthead wraps, 960px to about
+  1050px, the first screen is that much taller), the tagline (22px italic `display`, `red`), the
   title (`clamp(46px, 7vw, 96px)`, weight 900, line 0.95, tracking −0.03em),
   the introduction (22px, line 1.6, at most 620px), the two columns (520px
   and 400px, at least 240px), the picture's 72px drop, and the gull (120px
@@ -28,22 +32,28 @@ it.
   for the second, as the board draws them.
 - The picture is the board's square drawing (the product's icon drawn
   large) with the board's shapes and coordinates; its colours are the
-  theme's tokens by class, as the footer's lighthouse is: `tint` sky, `sun`
-  beam and lamp, `solid` rock and near sea, `paper` tower and foam, `red`
-  bands and roof, `sky` and `blue` the far and middle sea. The frame is
-  `control-outline` in `ink` with `shadow-clip`.
+  theme's tokens by class: `tint` sky, `sun` beam and lamp, `solid` rock
+  and near sea, `paper` tower and foam, `red` bands and roof, `sky` and
+  `blue` the far and middle sea, and `ink` every outline (edge, lamp,
+  mullion, rail, mast), as on the footer's lighthouse. The frame is
+  `control-outline` in `ink` with `shadow-clip`. In the dark theme (ADR
+  0026, section 7; for the owner, #512): the sky and far sea darken, the
+  middle sea lightens (dark `blue`), so the depth order turns over, the
+  tower and the foam take the dark `paper`, and the outlines the light
+  `ink`.
 - The gull is `Mascot` (`breaker`, `standing`), the board's pose, at 120px
   rather than the pose's own 160px. One mascot in this illustration
   (`design/system/components/Mascot/README.md`).
-- The two columns stack by wrapping when there is no room for both.
-- Chinese and Japanese: the tagline is upright at `cjk-emphasis-weight`,
-  and the title takes `cjk-title-line` and `cjk-title-tracking`, as the
-  site's other large titles do.
+- The two columns stack by wrapping when there is no room for both: below
+  about 1056px (520 + 72 + 400 plus the page's margins), as the board's
+  flex values give, so on a 1024px laptop the picture is under the copy.
+- Chinese and Japanese follow their boards: the tagline is upright at
+  `cjk-emphasis-weight` (the boards' 500); the title is
+  `clamp(40px, 5.8vw, 76px)` at line 1.2 with `cjk-title-tracking`; the
+  introduction 19px at line 1.75.
 
 ## Props
 
-- `masthead`: the page's masthead (`Masthead` with `compact`), inside the
-  first screen.
 - `tagline`, `title`, `intro`: finished text in the page's language.
 - `primary`, `secondary`: `{ href, label }`, the beat and the page's own
   "how a wave forms" section.
@@ -52,8 +62,7 @@ it.
 
 ## States
 
-- `default`: the board's English, without a masthead.
-- `page`: with the compact masthead, as the page shows it.
+- `default`: the board's English.
 - `long`: a long title, introduction and button label.
 - `zh`, `ja`: the approved Chinese and Japanese.
 
@@ -61,3 +70,4 @@ it.
 
 - Do not put a second mascot in the picture.
 - Do not write the beat's address here; the page passes it.
+- Do not put the masthead inside it: the masthead belongs outside `<main>`.

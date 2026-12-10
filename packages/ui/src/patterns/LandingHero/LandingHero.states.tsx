@@ -1,48 +1,16 @@
 /** @jsxImportSource preact */
 
-import ThemeSwitch from "../../primitives/ThemeSwitch/ThemeSwitch.island.tsx";
 import { states } from "../../runtime/index.ts";
-import { LanguageMenu } from "../LanguageMenu/LanguageMenu.tsx";
-import { Masthead } from "../Masthead/Masthead.tsx";
 import { LandingHero } from "./LandingHero.tsx";
 
 // Text from the landing strings (`apps/landing/src/core/strings/`, approved
-// by the owner on 2026-12-10). Hrefs are samples. With the compact
-// masthead, as the page shows it, and without, for the hero alone.
+// by the owner on 2026-12-10). Hrefs are samples. The page draws the
+// compact masthead above it (Masthead's compact states show that part).
 const PICTURE = {
   en: "A lighthouse on a rock sweeps its beam over rolling waves",
   zh: "礁石上的灯塔，光束扫过起伏的海浪",
   ja: "岩の上の灯台が、うねる波の上に光を走らせている",
 };
-
-const masthead = (
-  <Masthead
-    home="/"
-    name="Breaker Delta"
-    navLabel="Sections"
-    sectionsLabel="Sections"
-    compact
-    links={[
-      { href: "#beats", label: "Beats" },
-      { href: "#how", label: "How it works" },
-      { href: "#record", label: "Track record" },
-      { href: "#run", label: "Run your own" },
-    ]}
-    tools={
-      <>
-        <LanguageMenu
-          label="Language: English"
-          links={[
-            { href: "/", lang: "en", name: "English", current: true },
-            { href: "/zh/", lang: "zh", name: "中文", current: false },
-            { href: "/ja/", lang: "ja", name: "日本語", current: false },
-          ]}
-        />
-        <ThemeSwitch toDark="Switch to dark mode" toLight="Switch to light mode" />
-      </>
-    }
-  />
-);
 
 const en = {
   tagline: "News, measured as waves",
@@ -57,7 +25,6 @@ const en = {
 
 export default states(LandingHero, {
   default: en,
-  page: { ...en, masthead },
   long: {
     ...en,
     title:

@@ -141,10 +141,10 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Headline/Headline.css", layer: "patterns", text: headline },
   { path: "patterns/Index/Index.css", layer: "patterns", text: index },
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
+  { path: "patterns/LandingHero/LandingHero.css", layer: "patterns", text: landingHero },
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
   { path: "patterns/Ledger/Ledger.css", layer: "patterns", text: ledger },
   { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
-  { path: "patterns/LandingHero/LandingHero.css", layer: "patterns", text: landingHero },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/Newsstand/Newsstand.css", layer: "patterns", text: newsstand },
   // After the Mascot's: its sizes give way to the cat's on the roof.

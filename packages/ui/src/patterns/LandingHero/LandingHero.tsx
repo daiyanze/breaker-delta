@@ -1,14 +1,16 @@
 /** @jsxImportSource preact */
 /**
- * The landing page's first screen (`design/landing/LandingEn.dc.html`,
- * ADR 0026, #484): the masthead it is given, then on the left the tagline,
+ * The landing page's first screen under its masthead
+ * (`design/landing/LandingEn.dc.html`, ADR 0026, #484): on the left the tagline,
  * the title, the introduction and two buttons (the beat, and the page's
  * own "how it works"), and on the right the day lighthouse picture with
- * Breaker the gull standing on its top edge. One window high, at most
- * `--landing-hero-first-screen-max`, taller when its content needs it.
+ * Breaker the gull standing on its top edge. With the masthead above it,
+ * one window high, at most `--landing-hero-first-screen-max`, taller when
+ * its content needs it. The page draws the masthead outside its `<main>`
+ * and this inside, so the skip link skips the navigation.
  * Server-rendered, not an island. Styles: `LandingHero.css`.
  */
-import type { ComponentChildren, VNode } from "preact";
+import type { VNode } from "preact";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 
@@ -18,8 +20,6 @@ export interface LandingHeroLink {
 }
 
 export interface LandingHeroProps {
-  /** The page's masthead, shown above the rest inside the first screen. */
-  masthead?: ComponentChildren;
   /** The italic line above the title. */
   tagline: string;
   /** The page's `h1`. */
@@ -37,28 +37,25 @@ export interface LandingHeroProps {
 
 export function LandingHero(props: LandingHeroProps): VNode {
   return (
-    <div class="LandingHero">
-      {props.masthead}
-      <section class="LandingHero-body">
-        <div class="LandingHero-copy">
-          <p class="LandingHero-tagline">{props.tagline}</p>
-          <h1 class="LandingHero-title">{props.title}</h1>
-          <p class="LandingHero-intro">{props.intro}</p>
-          <div class="LandingHero-actions">
-            <Button href={props.primary.href} variant="solid">
-              {props.primary.label}
-            </Button>
-            <Button href={props.secondary.href}>{props.secondary.label}</Button>
-          </div>
+    <section class="LandingHero">
+      <div class="LandingHero-copy">
+        <p class="LandingHero-tagline">{props.tagline}</p>
+        <h1 class="LandingHero-title">{props.title}</h1>
+        <p class="LandingHero-intro">{props.intro}</p>
+        <div class="LandingHero-actions">
+          <Button href={props.primary.href} variant="solid">
+            {props.primary.label}
+          </Button>
+          <Button href={props.secondary.href}>{props.secondary.label}</Button>
         </div>
-        <div class="LandingHero-art">
-          <div class="LandingHero-gull">
-            <Mascot mascot="breaker" pose="standing" label={props.gullLabel} />
-          </div>
-          <Lighthouse label={props.pictureLabel} />
+      </div>
+      <div class="LandingHero-art">
+        <div class="LandingHero-gull">
+          <Mascot mascot="breaker" pose="standing" label={props.gullLabel} />
         </div>
-      </section>
-    </div>
+        <Lighthouse label={props.pictureLabel} />
+      </div>
+    </section>
   );
 }
 

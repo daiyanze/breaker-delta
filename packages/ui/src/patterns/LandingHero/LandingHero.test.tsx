@@ -49,12 +49,14 @@ describe("the landing page's first screen (issue 484)", () => {
     );
   });
 
-  test("the masthead it is given comes first, inside the first screen", () => {
-    const html = body(<LandingHero {...props} masthead={<header class="M">m</header>} />);
-    expect(html.indexOf('<div class="LandingHero"><header class="M">')).toBe(0);
+  test("it is one section: no masthead of its own, so the page keeps its header outside <main>", () => {
+    const html = body(<LandingHero {...props} />);
+    expect(html.startsWith('<section class="LandingHero">')).toBe(true);
+    expect(html).not.toContain("Masthead");
+    expect(html).not.toContain("<main");
   });
 
-  test("its states: default, page, long, zh, ja", () => {
-    expect(Object.keys(heroStates.states)).toEqual(["default", "page", "long", "zh", "ja"]);
+  test("its states: default, long, zh, ja", () => {
+    expect(Object.keys(heroStates.states)).toEqual(["default", "long", "zh", "ja"]);
   });
 });

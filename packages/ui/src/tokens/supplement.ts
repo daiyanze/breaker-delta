@@ -358,6 +358,24 @@ export const CLASSIFIED = {
  * (the component's preview has the same), and `titleColumn` and
  * `textColumn`, the widths under which the two parts stack.
  */
+export const PAGE_HERO = {
+  titleMin: "56px",
+  titleFluid: "7.6vw",
+  titleMax: "116px",
+  titlePhone: "52px",
+  titleWeight: "900",
+  titleLine: "0.92",
+  titleTracking: "-0.035em",
+  titleColumn: "480px",
+  textSize: "22px",
+  textPhone: "19px",
+  textLine: "1.5",
+  textColumn: "380px",
+  measure: "30em",
+  cjkTitleLine: "1.16",
+  cjkTitleTracking: "0",
+} as const;
+
 /**
  * The landing page's first screen (`design/landing/LandingEn.dc.html`,
  * ADR 0026, #484): no token's usage names these roles. The first screen is
@@ -368,6 +386,14 @@ export const CLASSIFIED = {
  */
 export const LANDING_HERO = {
   firstScreenMax: "900px",
+  /**
+   * The compact masthead's height, which the page draws above the hero,
+   * outside its <main>: measured 124px in one row and 164px on a phone (it
+   * is taller where it wraps, 960px to about 1050px, and the hero then
+   * grows by that much). The first screen is the masthead plus the hero.
+   */
+  masthead: "124px",
+  mastheadPhone: "164px",
   kickerSize: "22px",
   kickerLine: "1.3",
   titleMin: "46px",
@@ -385,24 +411,13 @@ export const LANDING_HERO = {
   gullWidth: "120px",
   gullLeft: "32px",
   gullRise: "86px",
-} as const;
-
-export const PAGE_HERO = {
-  titleMin: "56px",
-  titleFluid: "7.6vw",
-  titleMax: "116px",
-  titlePhone: "52px",
-  titleWeight: "900",
-  titleLine: "0.92",
-  titleTracking: "-0.035em",
-  titleColumn: "480px",
-  textSize: "22px",
-  textPhone: "19px",
-  textLine: "1.5",
-  textColumn: "380px",
-  measure: "30em",
-  cjkTitleLine: "1.16",
-  cjkTitleTracking: "0",
+  /** The Chinese and Japanese boards' title and introduction. */
+  cjkTitleMin: "40px",
+  cjkTitleFluid: "5.8vw",
+  cjkTitleMax: "76px",
+  cjkTitleLine: "1.2",
+  cjkIntroSize: "19px",
+  cjkIntroLine: "1.75",
 } as const;
 
 /**
