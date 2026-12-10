@@ -49,7 +49,7 @@ export const SECTIONS = [
   { anchor: "#beats", label: "landing.nav.beats" },
   { anchor: "#how", label: "landing.nav.how" },
   { anchor: "#record", label: "nav.record" },
-  { anchor: "#run", label: "footer.own.short" },
+  { anchor: "#run", label: "landing.nav.run" },
 ] as const satisfies readonly { anchor: string; label: StringKey }[];
 
 export interface HomeContext {

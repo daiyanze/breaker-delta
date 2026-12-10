@@ -53,6 +53,7 @@ export const ja = {
   "landing.cta.how": "波ができるまで",
   "landing.nav.beats": "版",
   "landing.nav.how": "しくみ",
+  "landing.nav.run": "自分で動かす",
   "landing.beats.title": "版",
   "landing.beats.text": "それぞれの版は独立したサイトで、独自のソース、一面、的中記録を持ちます。",
   "landing.beat.live": "稼働中",

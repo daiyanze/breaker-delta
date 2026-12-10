@@ -60,6 +60,11 @@ describe("the front page: masthead and first screen (issue 484)", () => {
     expect(html).toContain('<bd-island name="ThemeSwitch"');
   });
 
+  test("the masthead's last link is the boards' word for running your own", async () => {
+    expect(await page("/zh/")).toContain('<a class="Masthead-link" href="#run">自己运行</a>');
+    expect(await page("/ja/")).toContain('<a class="Masthead-link" href="#run">自分で動かす</a>');
+  });
+
   test("no sample figure from the boards is written into the page", async () => {
     for (const path of ["/", "/zh/", "/ja/"]) {
       const html = (await page(path)).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ");

@@ -52,6 +52,7 @@ export const zh = {
   "landing.cta.how": "浪是怎么形成的",
   "landing.nav.beats": "版面",
   "landing.nav.how": "原理",
+  "landing.nav.run": "自己运行",
   "landing.beats.title": "版面",
   "landing.beats.text": "每个版面是一个独立站点，有自己的来源、头版和战绩。",
   "landing.beat.live": "运行中",
