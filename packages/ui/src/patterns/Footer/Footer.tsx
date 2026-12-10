@@ -37,7 +37,10 @@ export interface FooterProps {
   links: readonly FooterLink[];
   /** The illustration's accessible name. */
   art: string;
-  /** The bar's short lines, first one at the start: "Breaker Delta is open source." */
+  /**
+   * The bar's short lines, the first at the start and the rest after it, by
+   * the links: "© 2026 Breaker Delta", "Breaker Delta is open source." (#519).
+   */
   notes: readonly string[];
   /** Links in the bar, after the notes: Privacy, Terms (board 48). */
   barLinks?: readonly FooterLink[];

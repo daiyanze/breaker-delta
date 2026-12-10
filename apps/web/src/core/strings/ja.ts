@@ -662,6 +662,7 @@ export const ja: Table = {
   "about.open.data.text": "準備中：これまでの全履歴を公開リポジトリで。",
   "about.open.mail": "毎日のメール",
   "about.open.mail.text": "新しい波をまとめた一通。",
+  "footer.copyright": "© {year} Breaker Delta",
   "footer.open": "Breaker Delta はオープンソースです。",
   "confirm.home": "一面へ戻る",
   "confirm.done.title": "購読が始まりました。",

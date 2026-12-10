@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, setSystemTime, test } from "bun:test";
 import { type RankRow, RankRowSchema, type ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { echoStackLayers } from "@bd/ui/patterns";
@@ -274,6 +274,26 @@ describe("the footer", () => {
     expect(en).toContain(
       '<a class="Footer-link" href="https://github.com/daiyanze/breaker-delta">GitHub</a>',
     );
+  });
+});
+
+describe("the footer bar, issue 519", () => {
+  test("starts with the copyright line, the year in the site's time zone", async () => {
+    const q = createFixtureReadQueries("busy");
+    const { timeZone } = await q.siteMeta();
+    expect(timeZone).toBe("Asia/Tokyo");
+    // 15:30 UTC on Dec 31 is already the new year in Tokyo.
+    setSystemTime(new Date("2026-12-31T15:30:00Z"));
+    try {
+      for (const lang of ["en", "zh", "ja"]) {
+        const html = await front(q, lang);
+        expect(html).toContain(
+          '<div class="Footer-notes"><span class="Footer-note">© 2027 Breaker Delta</span><span class="Footer-note">',
+        );
+      }
+    } finally {
+      setSystemTime();
+    }
   });
 });
 

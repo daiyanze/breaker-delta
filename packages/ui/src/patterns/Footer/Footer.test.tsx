@@ -66,7 +66,8 @@ describe("footer markup", () => {
   test("links in the bar come after the notes, each a link with its label (issue 150)", () => {
     const html = body(<Footer {...state("links")} />);
     expect(html).toContain(
-      '<div class="Footer-notes"><span class="Footer-note">Breaker Delta is open source.</span>' +
+      '<div class="Footer-notes"><span class="Footer-note">© 2026 Breaker Delta</span>' +
+        '<span class="Footer-note">Breaker Delta is open source.</span>' +
         '<a class="Footer-bar-link Footer-note" href="/privacy">Privacy</a>' +
         '<a class="Footer-bar-link Footer-note" href="/terms">Terms</a></div>',
     );

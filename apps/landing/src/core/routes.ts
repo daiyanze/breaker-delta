@@ -5,12 +5,15 @@
  */
 import type { Language } from "@bd/contracts";
 import type { VNode } from "preact";
+import type { Beat } from "./beats.ts";
 import { homePage } from "./pages/home.tsx";
 
 export interface RouteContext {
   lang: Language;
   /** The request's origin, for canonical and alternate addresses. */
   origin: string;
+  /** The beat the page opens: the first live one. */
+  beat: Beat;
 }
 
 export interface Route {
@@ -19,7 +22,7 @@ export interface Route {
 }
 
 export const ROUTES: readonly Route[] = [
-  { pattern: new URLPattern({ pathname: "/" }), handle: (ctx) => homePage(ctx.lang, ctx.origin) },
+  { pattern: new URLPattern({ pathname: "/" }), handle: (ctx) => homePage(ctx) },
 ];
 
 /** The first route whose pattern matches `path` (without a language), or null. */

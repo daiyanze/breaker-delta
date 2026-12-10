@@ -622,6 +622,7 @@ export const zh: Table = {
   "about.open.data.text": "计划中：完整的历史，放在一个公开仓库里。",
   "about.open.mail": "每日邮件",
   "about.open.mail.text": "每天一封，列出新成的浪。",
+  "footer.copyright": "© {year} Breaker Delta",
   "footer.open": "Breaker Delta 是开源项目。",
   "confirm.home": "回到头版",
   "confirm.done.title": "你已订阅。",

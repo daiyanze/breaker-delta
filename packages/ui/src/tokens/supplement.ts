@@ -377,6 +377,55 @@ export const PAGE_HERO = {
 } as const;
 
 /**
+ * The landing page's first screen (`design/landing/LandingEn.dc.html`,
+ * ADR 0026, #484): no token's usage names these roles. The first screen is
+ * one window high, at most `firstScreenMax` (the brief); the rest are the
+ * board's: the italic tagline, the title's clamp (the `headline-lead`
+ * style's 96px at most), the introduction, the two columns' widths, and the
+ * gull standing on the picture's top edge. The tagline, title and
+ * introduction copy the `kicker`, `headline-lead` and `lead-body` values on
+ * purpose, as the board sets them: a later change to those styles does not
+ * reach this component. `masthead` and `mastheadPhone` are measurements of
+ * the compact masthead (one row; a 390px phone), not values it reads; the
+ * phone value is an upper bound (116px between 640px and 960px).
+ */
+export const LANDING_HERO = {
+  firstScreenMax: "900px",
+  /**
+   * The compact masthead's height, which the page draws above the hero,
+   * outside its <main>: measured 124px in one row and 164px on a phone (it
+   * is taller where it wraps, 960px to about 1050px, and the hero then
+   * grows by that much). The first screen is the masthead plus the hero.
+   */
+  masthead: "124px",
+  mastheadPhone: "164px",
+  kickerSize: "22px",
+  kickerLine: "1.3",
+  titleMin: "46px",
+  titleFluid: "7vw",
+  titleMax: "96px",
+  titleLine: "0.95",
+  titleTracking: "-0.03em",
+  introSize: "22px",
+  introLine: "1.6",
+  introMeasure: "620px",
+  copyColumn: "520px",
+  artColumn: "400px",
+  artMin: "240px",
+  artTop: "72px",
+  gullWidth: "120px",
+  gullLeft: "32px",
+  gullRise: "86px",
+  /** The Chinese and Japanese boards' title and introduction. */
+  cjkTitleMin: "40px",
+  cjkTitleFluid: "5.8vw",
+  cjkTitleMax: "76px",
+  cjkTitleLine: "1.2",
+  cjkIntroSize: "19px",
+  cjkIntroLine: "1.75",
+} as const;
+
+/**
  * The top of the topic page (#125), from boards 03 (`Topic2.dc.html`) and 04
  * (`Topic2Mobile.dc.html`): no token's usage names these roles. Board 03
  * sets the headline at `clamp(44px, 6.2vw, 96px)` (the 96px is the

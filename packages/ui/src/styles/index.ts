@@ -40,6 +40,7 @@ import independentSources from "../patterns/IndependentSources/IndependentSource
 };
 import index from "../patterns/Index/Index.css" with { type: "text" };
 import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
+import landingHero from "../patterns/LandingHero/LandingHero.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
 import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
@@ -140,6 +141,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Headline/Headline.css", layer: "patterns", text: headline },
   { path: "patterns/Index/Index.css", layer: "patterns", text: index },
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
+  { path: "patterns/LandingHero/LandingHero.css", layer: "patterns", text: landingHero },
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
   { path: "patterns/Ledger/Ledger.css", layer: "patterns", text: ledger },
   { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
