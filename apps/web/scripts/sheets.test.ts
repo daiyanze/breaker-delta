@@ -9,8 +9,10 @@ import {
   judge,
   LANGUAGE_DEPENDENT,
   LANGUAGE_FREE,
+  languageFindings,
   markChanges,
   overThreshold,
+  POSES,
   sheetKey,
   sheetsOf,
   THRESHOLD,
@@ -64,6 +66,39 @@ describe("what a run takes (#258)", () => {
     const names = CATALOG.map((e) => e.name);
     expect(names.filter((n) => !LANGUAGE_DEPENDENT.has(n) && !LANGUAGE_FREE.has(n))).toEqual([]);
     expect(names.filter((n) => LANGUAGE_DEPENDENT.has(n) && LANGUAGE_FREE.has(n))).toEqual([]);
+  });
+});
+
+describe("languageFindings (#526)", () => {
+  const dep = [...LANGUAGE_DEPENDENT][0] as string;
+  const free = [...LANGUAGE_FREE][0] as string;
+  const sheets = sheetsOf([dep, free], ["light"], ["en", "zh", "ja"], true);
+  const hashes = (differ: Record<string, string[]>) =>
+    Object.fromEntries(
+      sheets.flatMap((s) =>
+        POSES.map((pose) => [
+          `${sheetKey(s)}.${pose}`,
+          differ[s.component]?.includes(`${s.lang}.${pose}`) ? "other" : `${s.component}.${pose}`,
+        ]),
+      ),
+    );
+
+  test("a listed component that never differs is reported; a free one that never differs is fine", () => {
+    expect(languageFindings(sheets, hashes({}))).toEqual({ free: [], dependent: [dep] });
+  });
+
+  test("a listed component that differs in one language and pose is not reported", () => {
+    expect(languageFindings(sheets, hashes({ [dep]: ["ja.hover"] }))).toEqual({
+      free: [],
+      dependent: [],
+    });
+  });
+
+  test("a free component that differs fails", () => {
+    expect(languageFindings(sheets, hashes({ [dep]: ["zh.rest"], [free]: ["zh.focus"] }))).toEqual({
+      free: [free],
+      dependent: [],
+    });
   });
 });
 

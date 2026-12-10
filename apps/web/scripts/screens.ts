@@ -12,8 +12,9 @@
  *   --write=<file>                   only take the pictures and write their hashes
  *   --languages                      only check that the components not in
  *                                    LANGUAGE_DEPENDENT look the same in every
- *                                    language (Linux: macOS picks CJK fonts by
- *                                    page language)
+ *                                    language, and report the listed ones that
+ *                                    do (Linux: macOS picks CJK fonts by page
+ *                                    language)
  *
  * No picture is committed. A component's states share one page (a sheet), so
  * a run loads hundreds of pages, not thousands, and hover and focus are
@@ -37,6 +38,7 @@ import {
   fontsSwap,
   judge,
   LANGUAGE_DEPENDENT,
+  languageFindings,
   markChanges,
   overThreshold,
   POSES,
@@ -596,21 +598,25 @@ const sheetsIn = (side: Side, every = false): Sheet[] =>
 
 /** `--languages`: the components not listed must look the same in every language. */
 async function checkLanguages(side: Side): Promise<number> {
-  const sheets = sheetsIn(side, true).filter((s) => !LANGUAGE_DEPENDENT.has(s.component));
+  // Every component, so the run also sees the listed ones that never change (#526).
+  const sheets = sheetsIn(side, true);
   const taken = await hashes(side, sheets);
-  const differ = new Set<string>();
-  for (const sheet of sheets) {
-    for (const pose of POSES) {
-      const same = taken[pictureKey({ ...sheet, lang: BASE_LANGUAGE }, pose)];
-      if (taken[pictureKey(sheet, pose)] !== same) differ.add(sheet.component);
-    }
+  const { free, dependent } = languageFindings(sheets, taken);
+  const freeSheets = sheets.filter((s) => !LANGUAGE_DEPENDENT.has(s.component)).length;
+  if (dependent.length === 0) {
+    console.log("ui screenshots: every component in LANGUAGE_DEPENDENT differs between languages");
+  } else {
+    // Reported, not failed: a wrong entry only costs each PR's run its time.
+    console.log(
+      `ui screenshots: the page's language does not change ${dependent.join(", ")}: move them to LANGUAGE_FREE, or note in sheets.ts why they stay (#526)`,
+    );
   }
-  if (differ.size === 0) {
-    console.log(`ui screenshots: ${sheets.length} sheets are the same in every language`);
+  if (free.length === 0) {
+    console.log(`ui screenshots: ${freeSheets} sheets are the same in every language`);
     return 0;
   }
   console.error(
-    `ui screenshots: the page's language changes ${[...differ].sort().join(", ")}: list them in LANGUAGE_DEPENDENT, not LANGUAGE_FREE (apps/web/scripts/sheets.ts)`,
+    `ui screenshots: the page's language changes ${free.join(", ")}: list them in LANGUAGE_DEPENDENT, not LANGUAGE_FREE (apps/web/scripts/sheets.ts)`,
   );
   return 1;
 }

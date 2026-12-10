@@ -273,3 +273,32 @@ export function inputsOf(tree: string): string {
 export function fontsSwap(css: string): string {
   return css.replace(/font-display\s*:\s*[a-z-]+/gi, "font-display:swap");
 }
+
+/**
+ * What a `--languages` run found (#521, #526), from every sheet in every
+ * language and each picture's hash, keyed `${sheetKey}.${pose}`:
+ * - `free`: components not in `LANGUAGE_DEPENDENT` whose pictures differ from
+ *   English in some language, which fails the run;
+ * - `dependent`: components in `LANGUAGE_DEPENDENT` whose pictures equal
+ *   English in every language, sheet and pose: candidates for
+ *   `LANGUAGE_FREE`, reported but not failed, since a wrong entry only costs
+ *   time.
+ */
+export function languageFindings(
+  sheets: readonly Sheet[],
+  taken: Readonly<Record<string, string>>,
+): { free: string[]; dependent: string[] } {
+  const differs = new Set<string>();
+  for (const sheet of sheets) {
+    if (sheet.lang === BASE_LANGUAGE) continue;
+    for (const pose of POSES) {
+      const english = taken[`${sheetKey({ ...sheet, lang: BASE_LANGUAGE })}.${pose}`];
+      if (taken[`${sheetKey(sheet)}.${pose}`] !== english) differs.add(sheet.component);
+    }
+  }
+  const components = [...new Set(sheets.map((s) => s.component))].sort();
+  return {
+    free: components.filter((c) => !LANGUAGE_DEPENDENT.has(c) && differs.has(c)),
+    dependent: components.filter((c) => LANGUAGE_DEPENDENT.has(c) && !differs.has(c)),
+  };
+}
