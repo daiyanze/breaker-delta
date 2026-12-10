@@ -26,6 +26,8 @@ Marked per lesson L16.
 | ADR 0020 is not amended | this run's reading of "no extra changes" (agent's) |
 | Which characters the fonts hold, and `uqr` for the QR code | agent's proposal |
 | Everything under "Decision" that no row above names | agent's proposal |
+| A `canonicalOrigin` setting exists | owner, 2026-12-02 (answer 2 below) |
+| Its values in the amendment of 2026-12-10 under "Two origins share one file": empty by default, used for the QR code and `og:image` only, http or https origins only | agent's proposal (#338), not reviewed |
 
 ## Shapes considered
 
@@ -161,7 +163,8 @@ such texts out in a process of its own.
    to fail on Cloudflare until the plan or the way a card is drawn changes.
    Local mode is not affected. Not run on Cloudflare.
 2. A setting for the site's canonical origin, in an issue of its own: agreed
-   (#338). Not built here.
+   (#338). Built by #338: see the amendment under "Two origins share one
+   file".
 3. resvg-wasm 2.6.2 beside satori 0.32.0: accepted.
 4. The fonts in the bundle, with a gap for a missing character: accepted.
 5. This record: accepted.
