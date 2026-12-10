@@ -63,6 +63,9 @@ link to the next batch (#517). Not an island.
   `sun`, `inverse`.
 - `own`: the site's own ad: `href`, `title`, `text`.
 - `none`: the one sentence when `echoes` is empty.
+- `paged`: the Echoes page: the boxes past `ECHOES_SHOWN.boxes` go in a
+  second list after the site's ad. Left out (the front page, whatever
+  `classifiedsShown` is), every box is in one list and the ad ends it.
 - `more`: `{ href, label }`, the link to the next batch ("Show 24 more");
   left out when every box shows.
 - `children`: after the boxes; the front page's fixture note.
@@ -70,6 +73,8 @@ link to the next batch (#517). Not an island.
 ## States
 
 - `default`: six echoes and the site's own ad, as on board 01.
+- `many`: the front page with fourteen echoes (`classifiedsShown` above
+  eleven): one list, the site's ad last.
 - `one`: a single echo, so no filled box.
 - `none`: no echo waiting: the name, one sentence and the link.
 - `long`: a long name, note and link, and titles with a word wider than a

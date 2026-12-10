@@ -21,7 +21,8 @@ page in Chinese and Japanese (`languages.md`).
   are not in a wave yet, each seeking another source."; 11 boxes (9
   plain, one sun, one inverse) and the site's own box, then
   `<a class="Button" href="/echoes?boxes=35#classifieds">Show 24 more</a>`,
-  since the total is 171. "43 of today’s echoes belong to a wave."; 4 rows, each `<a class="WaveEchoes-row" href="/topic/<slug>">`,
+  since the total is 171. "43 of today’s echoes belong to a wave."; 4
+  rows, each `<a class="WaveEchoes-row" href="/topic/<slug>">`,
   the first "Hacker News front page and Show HN", "13:40", "Board will not
   bring the founder back", "part of Founder CEO ousted", `196`, then
   `href="/echoes?rows=24#in-wave">Show 20 more`.

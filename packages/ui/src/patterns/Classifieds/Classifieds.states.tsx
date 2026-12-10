@@ -100,11 +100,15 @@ const ECHOES_PAGE: Omit<ClassifiedsProps, "echoes" | "link"> = {
     inverse: "Wanted: anyone else who saw this.",
   },
   none: "No echo is waiting for another source.",
+  paged: true,
   more: { href: "/echoes?boxes=35#classifieds", label: "Show 24 more" },
 };
 
 export default states(Classifieds, {
   default: { ...EN, echoes: ECHOES },
+  // The front page with `classifiedsShown` above eleven: one list, the
+  // site's ad last (#517).
+  many: { ...EN, echoes: MORE_ECHOES },
   one: { ...EN, echoes: ECHOES.slice(0, 1) },
   none: { ...EN, echoes: [] },
   long: {

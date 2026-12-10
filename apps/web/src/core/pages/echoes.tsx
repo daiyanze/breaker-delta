@@ -59,16 +59,20 @@ export const SOURCE_PARAM = "source";
 export const BOXES_PARAM = "boxes";
 export const ROWS_PARAM = "rows";
 
+/** The most batches a URL can ask for, so its count stays a sane query limit (#517). */
+export const MAX_BATCHES = 100;
+
 /**
  * How many of a list to show for a URL's value: the first screen, plus as
  * many whole batches as the value reaches (rounded up to the batch), so the
- * page has a few forms, not one per number. Anything that is not a whole
- * number above `first` is the first screen.
+ * page has a few forms, not one per number, and at most `MAX_BATCHES`
+ * batches. Anything that is not a whole number above `first` is the first
+ * screen.
  */
 export function shownCount(value: string | null, first: number, step: number): number {
   const n = value === null || value === "" ? Number.NaN : Number(value);
   if (!Number.isSafeInteger(n) || n <= first) return first;
-  return first + Math.ceil((n - first) / step) * step;
+  return first + Math.min(Math.ceil((n - first) / step), MAX_BATCHES) * step;
 }
 
 /** The same page with `param` set to `count`, the rest of the query kept, at the list `anchor`. */
@@ -214,6 +218,7 @@ function lists(
         }
         bottle={t("classifieds.bottle")}
         echoes={boxes.slice(0, counts.boxes)}
+        paged
         seeks={{
           plain: t("echoes.seeks"),
           sun: t("echoes.seeks.sun"),

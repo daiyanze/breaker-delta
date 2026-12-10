@@ -118,11 +118,12 @@ under no rule and fails `check-deps`.
   is the front page's section of them in a `Band` with the bottle and the
   link to the Echoes page, at most two columns on phones and three on
   desktop; with no echo it is one sentence and the link. The Echoes page
-  (#135) passes no link and `more`, which folds the boxes past
-  `ECHOES_SHOWN.boxes` (11) into a `<details>`. Values the type
+  (#135) passes no link, `paged` and only the boxes it shows: those past
+  `ECHOES_SHOWN.boxes` (11) are in a second list, and `more` is a link with
+  `.Button`'s class to the next batch (`ECHOES_MORE.boxes`, #517). Values the type
   scale lacks are `CLASSIFIED` in the supplement (`--classified-*`). Classes
   `.ClassifiedAd`, `-title`, `-text`; `.Classifieds`, `-none`, `-list`,
-  `-item`, `-more`, `-showAll`, `-showFewer`, `-bottle`; in the drawing
+  `-item`, `-rest`, `-more`, `-bottle`; in the drawing
   `-line`, `-far`, `-float`, `-glass`,
   `-paper`, `-writing`, `-seal`, `-shine`, `-cork`, `-near`, `-ripple`.
 - `DateStrip` (`patterns/DateStrip`, boards 01 and 02, #109): the row
@@ -449,12 +450,13 @@ under no rule and fails `check-deps`.
   page's "Already in a wave", in a `Band`: one row per echo, the row a link
   to the wave's topic page, with the source tile (drawn as in a
   `ClassifiedAd`), name and time, the source's own title, the wave it is
-  part of and its height. Three lines on phones. With `more`, the rows past
-  `ECHOES_SHOWN.rows` (4) are in a `<details>` whose summary is a
-  `.Button`. Finished text, no island. Values: `ECHOES` (`--echoes-*`).
+  part of and its height. Three lines on phones. The page passes only the
+  rows it shows (`ECHOES_SHOWN.rows`, 4, at first), and `more` is a link
+  with `.Button`'s class to the next batch (`ECHOES_MORE.rows`, #517).
+  Finished text, no island. Values: `ECHOES` (`--echoes-*`).
   Classes `.WaveEchoes`, `-empty`, `-list`, `-item`, `-row`, `-source`,
-  `-time`, `-title`, `-wave`, `-part`, `-height`, `-more`, `-showAll`,
-  `-showFewer`. `SPEC.md` in its folder.
+  `-time`, `-title`, `-wave`, `-part`, `-height`, `-more`. `SPEC.md` in its
+  folder.
 
 ## `@bd/ui/styles` and `@bd/ui/build`
 

@@ -141,6 +141,21 @@ describe("on the Echoes page, issue 135", () => {
     expect(ids).toEqual(props.echoes.slice(6).map((e) => e.id));
   });
 
+  test("without paged (the front page), every box in one list, the site's ad last (issue 517)", () => {
+    const props = state("many");
+    expect(props.echoes).toHaveLength(14);
+    const out = html(<Classifieds {...props} />);
+    expect(out).not.toContain("Classifieds-rest");
+    expect(variants(out)).toEqual([
+      "plain",
+      "sun",
+      "plain",
+      "inverse",
+      ...Array(10).fill("plain"),
+      "own",
+    ]);
+  });
+
   test("no more, no link", () => {
     const { more: _, ...all } = state("loaded");
     const out = html(<Classifieds {...all} />);

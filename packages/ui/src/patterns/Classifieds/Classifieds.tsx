@@ -4,11 +4,13 @@
  * #135): echoes not yet in a wave, one `ClassifiedAd` each, in columns, then
  * the site's own ad. Its band holds a note, a message in a bottle and, on
  * the front page, the link to the Echoes page. With no echo waiting the
- * section is its name, one sentence and the link. On the Echoes page the
- * page passes only the boxes it shows (#517): the first `ECHOES_SHOWN.boxes`
- * fill the first columns with the site's ad, the rest follow in columns of
- * their own, and `more` is a link under them to the same page with the next
- * batch, so the boxes not shown are never in the page. Styles:
+ * section is its name, one sentence and the link. The Echoes page passes
+ * `paged` and only the boxes it shows (#517): the first
+ * `ECHOES_SHOWN.boxes` fill the first columns with the site's ad, the rest
+ * follow in columns of their own, and `more` is a link under them to the
+ * same page with the next batch, so the boxes not shown are never in the
+ * page. Without `paged` (the front page) every box is in one list and the
+ * site's ad ends it, however many there are. Styles:
  * `Classifieds.css`.
  *
  * The second box is the `sun` one and the fourth the inverse one, as on the
@@ -49,6 +51,11 @@ export interface ClassifiedsProps {
   own: Pick<ClassifiedAdProps, "href" | "title" | "text">;
   /** The one sentence the section says when `echoes` is empty. */
   none: string;
+  /**
+   * The Echoes page (#517): the boxes past `ECHOES_SHOWN.boxes` go in columns
+   * of their own, after the site's ad. Left out (the front page), one list.
+   */
+  paged?: boolean;
   /** The link to the next batch, "Show 24 more" (#517); left out when every box shows. */
   more?: { href: string; label: string };
   /** After the boxes: the front page's fixture note. */
@@ -139,7 +146,8 @@ export function Classifieds(props: ClassifiedsProps): VNode {
       </Band>
     );
   }
-  const rest = echoes.slice(ECHOES_SHOWN.boxes);
+  const split = props.paged === true ? ECHOES_SHOWN.boxes : echoes.length;
+  const rest = echoes.slice(split);
   return (
     <Band
       id="classifieds"
@@ -149,14 +157,14 @@ export function Classifieds(props: ClassifiedsProps): VNode {
       art={<Bottle label={props.bottle} />}
     >
       <div class="Classifieds">
-        <Boxes echoes={echoes.slice(0, ECHOES_SHOWN.boxes)} from={0} seeks={props.seeks}>
+        <Boxes echoes={echoes.slice(0, split)} from={0} seeks={props.seeks}>
           <li class="Classifieds-item">
             <ClassifiedAd {...props.own} variant="own" />
           </li>
         </Boxes>
         {rest.length === 0 ? null : (
           <div class="Classifieds-rest">
-            <Boxes echoes={rest} from={ECHOES_SHOWN.boxes} seeks={props.seeks} />
+            <Boxes echoes={rest} from={split} seeks={props.seeks} />
           </div>
         )}
         {more === undefined ? null : (

@@ -284,6 +284,8 @@ describe("the Echoes page, issue 135", () => {
     expect(shownCount("12", 11, 24)).toBe(35);
     expect(shownCount("35", 11, 24)).toBe(35);
     expect(shownCount("36", 11, 24)).toBe(59);
+    // At most a hundred batches, whatever the URL says.
+    expect(shownCount("999999999", 11, 24)).toBe(11 + 100 * 24);
   });
 
   test("/echoes/ is not the page", async () => {
