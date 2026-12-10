@@ -34,8 +34,8 @@ export const sheetKey = (s: Sheet): string => `${s.component}.${s.theme}.${s.lan
  * type rules and fonts of its own (body size and line, the Noto families), so
  * almost every component is here; the ones left out looked the same in every
  * language in a `--languages` run on #147's branch, and are `LANGUAGE_FREE`.
- * The 30 components made after that run joined in #521, from a
- * `--languages` run on develop.
+ * The components made after that run joined in #521, from a `--languages`
+ * run on develop.
  */
 export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "AboutComic",
@@ -70,6 +70,7 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "IndependentSources",
   "Index",
   "IndexRow",
+  "LandingHero",
   "LanguageMenu",
   "Ledger",
   "MailAnswer",

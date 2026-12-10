@@ -562,7 +562,8 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   and focused, in English, and in every language for a component listed in
   `LANGUAGE_DEPENDENT` (`apps/web/scripts/sheets.ts`). Every component is in
   that list or in `LANGUAGE_FREE`, and `sheets.test.ts` fails on one in
-  neither: a new component with text goes in `LANGUAGE_DEPENDENT`.
+  neither: a new component goes in `LANGUAGE_DEPENDENT` unless it looks the
+  same in every language (no text and no `:lang()` rule).
   `--languages`, run nightly, fails when a `LANGUAGE_FREE` component differs
   between languages. Hover and focus are forced on the
   first control of every state at once, so they show CSS, not what pointer
