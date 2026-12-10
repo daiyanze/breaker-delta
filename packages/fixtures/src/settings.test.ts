@@ -114,3 +114,77 @@ describe("display settings (#322, ADR 0021 section 5)", () => {
     }
   });
 });
+
+describe("sisterBeats and beatsDirectory (ADR 0026, section 11; issue 491)", () => {
+  const beat = (origin: string, name = "The sea") => ({
+    origin,
+    name: [{ lang: "en", text: name }],
+    line: [{ lang: "en", text: "Tides and ships." }],
+  });
+
+  test("empty by default, so a self-hosted instance shows neither", () => {
+    const d = SettingsSchema.parse({});
+    expect(d.sisterBeats).toEqual([]);
+    expect(d.beatsDirectory).toBe("");
+  });
+
+  test("an origin over https, or http on this machine, each once, at most 8", () => {
+    const ok = [beat("https://ai-tech.breakerdelta.com"), beat("http://localhost:8787")];
+    expect(SettingsSchema.parse({ sisterBeats: ok }).sisterBeats as unknown).toEqual(ok);
+    for (const bad of [
+      [beat("http://sea.example.org")],
+      [beat("javascript:alert(1)")],
+      [beat("https://sea.example.org/")],
+      [beat("https://sea.example.org/front")],
+      [beat("https://sea.example.org?x=1")],
+      [beat("https://user:pw@sea.example.org")],
+      [beat("https://Sea.Example.org")],
+      [{ ...beat("https://sea.example.org"), url: "https://sea.example.org" }],
+      [beat("https://sea.example.org"), beat("https://sea.example.org", "Again")],
+      Array.from({ length: 9 }, (_, i) => beat(`https://b${i}.example.org`)),
+    ]) {
+      expect(SettingsSchema.safeParse({ sisterBeats: bad }).success).toBe(false);
+    }
+  });
+
+  test("a name of 40 characters at most and a line of 120, each language once", () => {
+    const at = (name: string, line: string) => ({
+      origin: "https://sea.example.org",
+      name: [{ lang: "en", text: name }],
+      line: [{ lang: "en", text: line }],
+    });
+    expect(
+      SettingsSchema.safeParse({ sisterBeats: [at("n".repeat(40), "l".repeat(120))] }).success,
+    ).toBe(true);
+    for (const bad of [
+      at("n".repeat(41), "line"),
+      at("name", "l".repeat(121)),
+      at(" ", "line"),
+      { ...at("name", "line"), name: [] },
+      {
+        ...at("name", "line"),
+        name: [
+          { lang: "en", text: "a" },
+          { lang: "en", text: "b" },
+        ],
+      },
+      { ...at("name", "line"), name: [{ lang: "fr", text: "a" }] },
+    ]) {
+      expect(SettingsSchema.safeParse({ sisterBeats: [bad] }).success).toBe(false);
+    }
+  });
+
+  test("the directory is empty or an https address", () => {
+    for (const ok of ["", "https://breakerdelta.com", "https://breakerdelta.com/#beats"]) {
+      expect(SettingsSchema.parse({ beatsDirectory: ok }).beatsDirectory).toBe(ok);
+    }
+    for (const bad of [
+      "breakerdelta.com",
+      "http://breakerdelta.com",
+      "javascript:alert(1)",
+      "https://user:pw@evil.example.org/",
+    ]) {
+      expect(SettingsSchema.safeParse({ beatsDirectory: bad }).success).toBe(false);
+    }
+  });
+});

@@ -21,6 +21,36 @@ export interface MastheadLink {
   current?: boolean;
 }
 
+/** One beat in the beat menu (ADR 0026, section 11; #491). */
+export interface MastheadBeat {
+  /** The beat's front page. */
+  href: string;
+  /** Its name, in the page's language where it has one. */
+  name: string;
+  /** One line on what it watches; for the beat this site is, "You are here". */
+  line: string;
+  /** This site's own beat: marked, and the button shows its name. */
+  current?: boolean;
+}
+
+/**
+ * The beat menu beside the wordmark (`design/landing/BeatSite.dc.html`,
+ * #491): a `<details>` drop-down of the project's beats, like the language
+ * menu, and an "All beats" link under them.
+ */
+export interface MastheadBeats {
+  /** The list's heading, and the button's text when no beat is `current`: "Beats". */
+  heading: string;
+  /** The button's accessible name: "Beat: AI and tech". */
+  label: string;
+  /** The beats, this site's own among them where it is listed. */
+  links: readonly MastheadBeat[];
+  /** The page that lists every beat ("All beats at breakerdelta.com"). */
+  all?: { href: string; label: string };
+  /** Starts open. Only the catalog sets it; pages leave it out. */
+  open?: boolean;
+}
+
 export interface MastheadProps {
   /** The front page in the page's language: where the mark and the wordmark link to. */
   home: string;
@@ -65,6 +95,11 @@ export interface MastheadProps {
    * into the disclosure and the tools stay beside the wordmark.
    */
   compact?: boolean;
+  /**
+   * The beat menu beside the wordmark (#491), on a beat's site whose
+   * `sisterBeats` setting names other beats. Left out, nothing is drawn.
+   */
+  beats?: MastheadBeats;
   /**
    * Starts the phone disclosure open. It opens by a click, so the catalog
    * gives its open state as this prop (ADR 0020, section 12); pages leave it out.
@@ -196,6 +231,39 @@ function links(list: readonly MastheadLink[], className: string): VNode[] {
   ));
 }
 
+function BeatMenu(props: MastheadBeats): VNode {
+  const current = props.links.find((b) => b.current === true);
+  return (
+    <details class="Masthead-beats" {...{ [MENU_ATTRIBUTE]: "" }} open={props.open === true}>
+      <summary class="Masthead-beat-button" aria-label={props.label}>
+        {current?.name ?? props.heading}
+        <svg class="Masthead-chevron" viewBox="0 0 12 8" aria-hidden="true">
+          <path d="M1 1 L6 6 L11 1" />
+        </svg>
+      </summary>
+      <div class="Masthead-beat-list">
+        <span class="Masthead-beat-heading">{props.heading}</span>
+        {props.links.map((b) => (
+          <a
+            key={b.href}
+            class="Masthead-beat"
+            href={b.href}
+            {...(b.current === true ? { "aria-current": "true" } : {})}
+          >
+            <span class="Masthead-beat-name">{b.name}</span>
+            <span class="Masthead-beat-line">{b.line}</span>
+          </a>
+        ))}
+        {props.all === undefined ? null : (
+          <a class="Masthead-beat-all" href={props.all.href}>
+            {props.all.label}
+          </a>
+        )}
+      </div>
+    </details>
+  );
+}
+
 export function Masthead(props: MastheadProps): VNode {
   const Title = props.heading === true ? "h1" : "div";
   const compact = props.compact === true;
@@ -222,6 +290,7 @@ export function Masthead(props: MastheadProps): VNode {
             )}
           </a>
         </Title>
+        {props.beats === undefined ? null : <BeatMenu {...props.beats} />}
         {compact ? (
           // One box, as on the boards, so the three wrap together.
           <div class="Masthead-end">

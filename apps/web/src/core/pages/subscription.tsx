@@ -91,6 +91,7 @@ export async function subscriptionPage(
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
+          here: ctx.url.origin,
           current: null,
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),

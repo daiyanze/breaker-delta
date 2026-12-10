@@ -170,6 +170,7 @@ export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
+          here: ctx.url.origin,
           current: "record",
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
