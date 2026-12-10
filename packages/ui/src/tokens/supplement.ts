@@ -358,6 +358,35 @@ export const CLASSIFIED = {
  * (the component's preview has the same), and `titleColumn` and
  * `textColumn`, the widths under which the two parts stack.
  */
+/**
+ * The landing page's first screen (`design/landing/LandingEn.dc.html`,
+ * ADR 0026, #484): no token's usage names these roles. The first screen is
+ * one window high, at most `firstScreenMax` (the brief); the rest are the
+ * board's: the italic tagline, the title's clamp (the `headline-lead`
+ * style's 96px at most), the introduction, the two columns' widths, and the
+ * gull standing on the picture's top edge.
+ */
+export const LANDING_HERO = {
+  firstScreenMax: "900px",
+  kickerSize: "22px",
+  kickerLine: "1.3",
+  titleMin: "46px",
+  titleFluid: "7vw",
+  titleMax: "96px",
+  titleLine: "0.95",
+  titleTracking: "-0.03em",
+  introSize: "22px",
+  introLine: "1.6",
+  introMeasure: "620px",
+  copyColumn: "520px",
+  artColumn: "400px",
+  artMin: "240px",
+  artTop: "72px",
+  gullWidth: "120px",
+  gullLeft: "32px",
+  gullRise: "86px",
+} as const;
+
 export const PAGE_HERO = {
   titleMin: "56px",
   titleFluid: "7.6vw",
