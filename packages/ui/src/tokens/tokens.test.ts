@@ -31,6 +31,7 @@ import {
   INDEX,
   INDEX_PHONE_ROWS,
   LANDING_HERO,
+  LANDING_SECTIONS,
   LEDGER,
   LEDGER_ROWS,
   LIFE,
@@ -1400,6 +1401,13 @@ describe("supplement: values the design states only in prose", () => {
     for (const [name, v] of Object.entries(BEAT_CARD)) {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--beat-card-${kebab}:${v};`);
+    }
+  });
+
+  test("the landing page's middle sections' values are variables for their CSS (#486)", () => {
+    for (const [name, v] of Object.entries(LANDING_SECTIONS)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--landing-sections-${kebab}:${v};`);
     }
   });
 

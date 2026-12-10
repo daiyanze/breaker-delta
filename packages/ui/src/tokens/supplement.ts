@@ -472,6 +472,28 @@ export const BEAT_CARD = {
 } as const;
 
 /**
+ * The landing page's middle sections (`design/landing/LandingEn.dc.html`,
+ * "How a wave forms", "Were we right?" and "Run your own"; ADR 0026; #486):
+ * no token's usage names these roles. Each step's drawing, its title's line
+ * (the size and weight are `headline-3`'s), the track record's statement
+ * and the measure of the sentences under it.
+ */
+export const LANDING_SECTIONS = {
+  /** The narrowest step before the row drops a column (the boards: three across, one under 760px). */
+  stepMin: "220px",
+  stepArtWidth: "120px",
+  stepArtHeight: "90px",
+  stepTitleLine: "1.2",
+  statementMin: "36px",
+  statementFluid: "5vw",
+  statementMax: "64px",
+  statementLine: "1.16",
+  statementTracking: "-0.03em",
+  measure: "640px",
+  commandLine: "1.5",
+} as const;
+
+/**
  * The top of the topic page (#125), from boards 03 (`Topic2.dc.html`) and 04
  * (`Topic2Mobile.dc.html`): no token's usage names these roles. Board 03
  * sets the headline at `clamp(44px, 6.2vw, 96px)` (the 96px is the

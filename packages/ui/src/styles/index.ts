@@ -43,6 +43,7 @@ import independentSources from "../patterns/IndependentSources/IndependentSource
 };
 import index from "../patterns/Index/Index.css" with { type: "text" };
 import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
+import landingCall from "../patterns/LandingCall/LandingCall.css" with { type: "text" };
 import landingHero from "../patterns/LandingHero/LandingHero.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
 import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
@@ -84,6 +85,7 @@ import waveEchoes from "../patterns/WaveEchoes/WaveEchoes.css" with { type: "tex
 import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
 import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
 import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
+import waveSteps from "../patterns/WaveSteps/WaveSteps.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
 import writerScores from "../patterns/WriterScores/WriterScores.css" with { type: "text" };
@@ -147,6 +149,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/Headline/Headline.css", layer: "patterns", text: headline },
   { path: "patterns/Index/Index.css", layer: "patterns", text: index },
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
+  { path: "patterns/LandingCall/LandingCall.css", layer: "patterns", text: landingCall },
   { path: "patterns/LandingHero/LandingHero.css", layer: "patterns", text: landingHero },
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
   { path: "patterns/Ledger/Ledger.css", layer: "patterns", text: ledger },
@@ -183,6 +186,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
     layer: "patterns",
     text: independentSources,
   },
+  { path: "patterns/WaveSteps/WaveSteps.css", layer: "patterns", text: waveSteps },
   { path: "patterns/WhoDoesWhat/WhoDoesWhat.css", layer: "patterns", text: whoDoesWhat },
   { path: "patterns/RunYourOwn/RunYourOwn.css", layer: "patterns", text: runYourOwn },
   { path: "patterns/DataLinks/DataLinks.css", layer: "patterns", text: dataLinks },

@@ -45,6 +45,7 @@ import headlineStates from "../patterns/Headline/Headline.states.tsx";
 import independentSourcesStates from "../patterns/IndependentSources/IndependentSources.states.tsx";
 import indexStates from "../patterns/Index/Index.states.tsx";
 import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
+import landingCallStates from "../patterns/LandingCall/LandingCall.states.tsx";
 import landingHeroStates from "../patterns/LandingHero/LandingHero.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
 import ledgerStates from "../patterns/Ledger/Ledger.states.tsx";
@@ -84,6 +85,7 @@ import waveEchoesStates from "../patterns/WaveEchoes/WaveEchoes.states.tsx";
 import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
 import waveHeightStates from "../patterns/WaveHeight/WaveHeight.states.tsx";
 import waveLifeStates from "../patterns/WaveLife/WaveLife.states.tsx";
+import waveStepsStates from "../patterns/WaveSteps/WaveSteps.states.tsx";
 import whatHappenedStates from "../patterns/WhatHappened/WhatHappened.states.tsx";
 import whoDoesWhatStates from "../patterns/WhoDoesWhat/WhoDoesWhat.states.tsx";
 import writerScoresStates from "../patterns/WriterScores/WriterScores.states.tsx";
@@ -159,6 +161,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Headline", "patterns", headlineStates),
   entry("Index", "patterns", indexStates),
   entry("IndexRow", "patterns", indexRowStates),
+  entry("LandingCall", "patterns", landingCallStates),
   entry("LandingHero", "patterns", landingHeroStates),
   entry("LanguageMenu", "patterns", languageMenuStates),
   entry("Ledger", "patterns", ledgerStates),
@@ -186,6 +189,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("AboutComic", "patterns", aboutComicStates),
   entry("WaveHeight", "patterns", waveHeightStates),
   entry("IndependentSources", "patterns", independentSourcesStates),
+  entry("WaveSteps", "patterns", waveStepsStates),
   entry("WhoDoesWhat", "patterns", whoDoesWhatStates),
   entry("RunYourOwn", "patterns", runYourOwnStates),
   entry("DataLinks", "patterns", dataLinksStates),

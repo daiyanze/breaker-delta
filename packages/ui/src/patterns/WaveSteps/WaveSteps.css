@@ -1,0 +1,87 @@
+/*
+ * "How a wave forms" (#486, `design/landing/`): three steps three across where
+ * they fit and fewer where they do not, each under a heavy rule, with its
+ * drawing, its numbered title and a sentence. The drawings' colours are the
+ * tokens by class: `blue` bars, `sky` the pale bars and rings, an `ink`
+ * ground line. The markup is `WaveSteps.tsx`.
+ */
+@layer patterns {
+  .WaveSteps {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fill,
+        minmax(min(100%, var(--landing-sections-step-min)), 1fr)
+      );
+    gap: var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .WaveSteps-step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-block-start: var(--space-4);
+    border-block-start: var(--rule-heavy) solid var(--ink);
+  }
+
+  .WaveSteps-art {
+    display: block;
+    inline-size: var(--landing-sections-step-art-width);
+    block-size: var(--landing-sections-step-art-height);
+  }
+
+  .WaveSteps-ring {
+    fill: none;
+    stroke: var(--sky);
+  }
+
+  .WaveSteps-bar {
+    fill: var(--blue);
+  }
+
+  .WaveSteps-pale {
+    fill: var(--sky);
+  }
+
+  .WaveSteps-ground {
+    stroke: var(--ink);
+    stroke-linecap: round;
+  }
+
+  .WaveSteps-stamps {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    block-size: var(--landing-sections-step-art-height);
+
+    /* The stamp sits at the start of its row elsewhere; here, centred in the drawing's box. */
+    & .Stamp {
+      align-self: center;
+    }
+  }
+
+  .WaveSteps-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-3-size);
+    font-weight: var(--type-headline-3-weight);
+    line-height: var(--landing-sections-step-title-line);
+    overflow-wrap: break-word;
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-weight: var(--type-headline-lead-weight);
+    }
+  }
+
+  .WaveSteps-number {
+    color: var(--red);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .WaveSteps-text {
+    margin: 0;
+  }
+}
