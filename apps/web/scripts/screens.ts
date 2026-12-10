@@ -610,7 +610,7 @@ async function checkLanguages(side: Side): Promise<number> {
     return 0;
   }
   console.error(
-    `ui screenshots: the page's language changes ${[...differ].sort().join(", ")}: add them to LANGUAGE_DEPENDENT (apps/web/scripts/sheets.ts)`,
+    `ui screenshots: the page's language changes ${[...differ].sort().join(", ")}: move them from LANGUAGE_FREE to LANGUAGE_DEPENDENT (apps/web/scripts/sheets.ts)`,
   );
   return 1;
 }

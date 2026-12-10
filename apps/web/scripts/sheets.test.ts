@@ -8,6 +8,7 @@ import {
   isInput,
   judge,
   LANGUAGE_DEPENDENT,
+  LANGUAGE_FREE,
   markChanges,
   overThreshold,
   sheetKey,
@@ -56,6 +57,13 @@ describe("what a run takes (#258)", () => {
   test("LANGUAGE_DEPENDENT names components of the catalog", () => {
     const names = new Set(CATALOG.map((e) => e.name));
     expect([...LANGUAGE_DEPENDENT].filter((name) => !names.has(name))).toEqual([]);
+    expect([...LANGUAGE_FREE].filter((name) => !names.has(name))).toEqual([]);
+  });
+
+  test("every component is in exactly one of LANGUAGE_DEPENDENT and LANGUAGE_FREE (#521)", () => {
+    const names = CATALOG.map((e) => e.name);
+    expect(names.filter((n) => !LANGUAGE_DEPENDENT.has(n) && !LANGUAGE_FREE.has(n))).toEqual([]);
+    expect(names.filter((n) => LANGUAGE_DEPENDENT.has(n) && LANGUAGE_FREE.has(n))).toEqual([]);
   });
 });
 

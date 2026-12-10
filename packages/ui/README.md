@@ -560,9 +560,11 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   puts every state of a component on one page (a sheet; each state's own
   page is `&shot=`), at 1440 and 390 wide, in both themes, at rest, hovered
   and focused, in English, and in every language for a component listed in
-  `LANGUAGE_DEPENDENT` (`apps/web/scripts/sheets.ts`): add one whose CSS uses
-  the page's `:lang()`. `--languages`, run nightly, fails when another
-  component differs between languages. Hover and focus are forced on the
+  `LANGUAGE_DEPENDENT` (`apps/web/scripts/sheets.ts`). Every component is in
+  that list or in `LANGUAGE_FREE`, and `sheets.test.ts` fails on one in
+  neither: a new component with text goes in `LANGUAGE_DEPENDENT`.
+  `--languages`, run nightly, fails when a `LANGUAGE_FREE` component differs
+  between languages. Hover and focus are forced on the
   first control of every state at once, so they show CSS, not what pointer
   events do; an island's behaviour is for its tests.
 - The pictures are compared with another commit's, taken on the same machine:

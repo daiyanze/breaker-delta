@@ -33,23 +33,41 @@ export const sheetKey = (s: Sheet): string => `${s.component}.${s.theme}.${s.lan
  * the component then belongs here. Since #147 a Chinese or Japanese page has
  * type rules and fonts of its own (body size and line, the Noto families), so
  * almost every component is here; the ones left out looked the same in every
- * language in a `--languages` run on #147's branch.
+ * language in a `--languages` run on #147's branch, and are `LANGUAGE_FREE`.
+ * The 30 components made after that run joined in #521, from a
+ * `--languages` run on develop.
  */
 export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
+  "AboutComic",
   "BackIssues",
   "Band",
   "Button",
+  "ChangeRow",
+  "ChangeRows",
   "ClassifiedAd",
   "Classifieds",
   "Clipping",
   "Clippings",
+  "ConsentBar",
   "CopyLink",
+  "DataLinks",
   "DateStrip",
+  "DeskBar",
+  "DeskField",
+  "DeskList",
+  "DeskMail",
+  "DeskPreview",
+  "DeskRow",
+  "DeskSetting",
+  "DeskSetup",
+  "DeskSignIn",
+  "DeskTabs",
   "EmptyState",
   "FadingNotices",
   "Filters",
   "Footer",
   "Headline",
+  "IndependentSources",
   "Index",
   "IndexRow",
   "LanguageMenu",
@@ -58,26 +76,56 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "Masthead",
   "Newsstand",
   "NextEdition",
+  "NotFound",
   "Notice",
   "PageHero",
   "RecordHero",
   "RelatedWaves",
+  "RunYourOwn",
+  "ScanHistory",
   "SearchBox",
   "SearchEntry",
   "SearchNone",
   "SearchResults",
+  "SourceEchoes",
+  "SourceHeader",
+  "SourceList",
+  "SourceMembers",
+  "SourceRow",
   "SourceTile",
   "Stamp",
+  "SubscribeForm",
+  "SubscriptionPrefs",
+  "TextPage",
   "TicketStub",
   "TicketStubs",
   "TideTable",
   "TopicHeader",
   "VerdictMarks",
   "VerdictSteps",
+  "WaveEchoes",
   "WaveField",
+  "WaveHeight",
   "WaveLife",
   "WhatHappened",
+  "WhoDoesWhat",
   "WriterScores",
+]);
+
+/**
+ * The components that look the same in every language (no text, or text the
+ * page's language does not touch), each checked by a `--languages` run. Every
+ * component of the catalog is in exactly one of the two lists, so a new one
+ * cannot be left out of both unnoticed (`sheets.test.ts`): its author picks,
+ * and the nightly run checks the pick (#521).
+ */
+export const LANGUAGE_FREE: ReadonlySet<string> = new Set([
+  "EchoStack",
+  "EditionPaper",
+  "Mascot",
+  "NewsstandCat",
+  "ThemeSwitch",
+  "VerdictMark",
 ]);
 
 /** The language whose pictures stand for the others'. */
