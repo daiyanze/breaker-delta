@@ -565,7 +565,8 @@ no Bun or Cloudflare types, so emails and share cards can import it.
   neither: a new component goes in `LANGUAGE_DEPENDENT` unless it looks the
   same in every language (no text and no `:lang()` rule).
   `--languages`, run nightly, fails when a `LANGUAGE_FREE` component differs
-  between languages. Hover and focus are forced on the
+  between languages, and reports (as a warning) a `LANGUAGE_DEPENDENT` one
+  that never does. Hover and focus are forced on the
   first control of every state at once, so they show CSS, not what pointer
   events do; an island's behaviour is for its tests.
 - The pictures are compared with another commit's, taken on the same machine:

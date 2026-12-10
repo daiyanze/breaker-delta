@@ -10,11 +10,11 @@
  *   --allow-surprises                a changed component whose files are not in
  *                                    this change does not fail the run
  *   --write=<file>                   only take the pictures and write their hashes
- *   --languages                      only check that the components not in
- *                                    LANGUAGE_DEPENDENT look the same in every
- *                                    language, and report the listed ones that
- *                                    do (Linux: macOS picks CJK fonts by page
- *                                    language)
+ *   --languages                      take every component in every language:
+ *                                    fail if one not in LANGUAGE_DEPENDENT
+ *                                    differs from English, report one listed
+ *                                    that never does (Linux: macOS picks CJK
+ *                                    fonts by page language)
  *
  * No picture is committed. A component's states share one page (a sheet), so
  * a run loads hundreds of pages, not thousands, and hover and focus are
@@ -43,6 +43,7 @@ import {
   overThreshold,
   POSES,
   type Pose,
+  pictureKey,
   type Sheet,
   sheetKey,
   sheetsOf,
@@ -465,7 +466,6 @@ async function* capture(worker: Worker, side: Side, sheet: Sheet): AsyncGenerato
 
 /** Names a picture's bytes and where its states are in it. */
 const hashOf = (p: Picture): string => Bun.hash(JSON.stringify([p.strips, p.cells])).toString(36);
-const pictureKey = (sheet: Sheet, pose: Pose): string => `${sheetKey(sheet)}.${pose}`;
 
 interface StateDifference {
   state: string;
@@ -596,7 +596,11 @@ async function hashes(side: Side, sheets: readonly Sheet[]): Promise<Record<stri
 const sheetsIn = (side: Side, every = false): Sheet[] =>
   sheetsOf([...side.states.keys()], side.themes, side.languages, every);
 
-/** `--languages`: the components not listed must look the same in every language. */
+/**
+ * `--languages`: every component in every language. Fails when one not in
+ * `LANGUAGE_DEPENDENT` differs from English; reports, without failing, one
+ * listed that never does (#526), as a warning annotation on GitHub Actions.
+ */
 async function checkLanguages(side: Side): Promise<number> {
   // Every component, so the run also sees the listed ones that never change (#526).
   const sheets = sheetsIn(side, true);
@@ -607,12 +611,16 @@ async function checkLanguages(side: Side): Promise<number> {
     console.log("ui screenshots: every component in LANGUAGE_DEPENDENT differs between languages");
   } else {
     // Reported, not failed: a wrong entry only costs each PR's run its time.
-    console.log(
-      `ui screenshots: the page's language does not change ${dependent.join(", ")}: move them to LANGUAGE_FREE, or note in sheets.ts why they stay (#526)`,
-    );
+    // On GitHub Actions also an annotation, so the green run shows it.
+    const line = `the page's language does not change ${dependent.join(", ")}: move them to LANGUAGE_FREE, or note in sheets.ts why they stay (#526)`;
+    console.log(`ui screenshots: ${line}`);
+    if (process.env.GITHUB_ACTIONS === "true")
+      console.log(`::warning title=ui screenshots::${line}`);
   }
   if (free.length === 0) {
-    console.log(`ui screenshots: ${freeSheets} sheets are the same in every language`);
+    console.log(
+      `ui screenshots: the ${freeSheets} sheets of LANGUAGE_FREE are the same in every language`,
+    );
     return 0;
   }
   console.error(

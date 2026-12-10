@@ -72,7 +72,7 @@ describe("what a run takes (#258)", () => {
 describe("languageFindings (#526)", () => {
   const dep = [...LANGUAGE_DEPENDENT][0] as string;
   const free = [...LANGUAGE_FREE][0] as string;
-  const sheets = sheetsOf([dep, free], ["light"], ["en", "zh", "ja"], true);
+  const sheets = sheetsOf([dep, free], ["light", "dark"], ["en", "zh", "ja"], true);
   const hashes = (differ: Record<string, string[]>) =>
     Object.fromEntries(
       sheets.flatMap((s) =>
@@ -92,6 +92,19 @@ describe("languageFindings (#526)", () => {
       free: [],
       dependent: [],
     });
+  });
+
+  test("a listed component that differs only in the dark theme is not reported", () => {
+    const taken = hashes({});
+    const key = Object.keys(taken).find((k) => k.startsWith(`${dep}.dark.zh.`));
+    expect(languageFindings(sheets, { ...taken, [key as string]: "other" }).dependent).toEqual([]);
+  });
+
+  test("a missing picture is an error, not a match", () => {
+    const taken = hashes({});
+    const key = Object.keys(taken).find((k) => k.startsWith(`${dep}.light.ja.`)) as string;
+    const { [key]: _gone, ...rest } = taken;
+    expect(() => languageFindings(sheets, rest)).toThrow("no picture taken");
   });
 
   test("a free component that differs fails", () => {
