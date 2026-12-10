@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
+  babel,
   RULES,
   relativeViolations,
   selfImports,
@@ -28,6 +29,7 @@ describe("check-deps", () => {
       ...uncovered(repo),
       ...selfImports(repo),
       ...unpinned(repo),
+      ...babel(repo),
     ];
     expect(found).toEqual([]);
   });
@@ -51,6 +53,39 @@ describe("check-deps", () => {
     expect(found).toContain('package.json: r is "latest"');
     expect(found).toContain('packages/z/package.json: p is "*"');
     expect(found).toContain('packages/z/package.json: o is "latest"');
+  });
+
+  test("no Babel-family package in a manifest or in bun.lock (#302)", () => {
+    const own = mkdtempSync(join(tmpdir(), "bd-babel-"));
+    try {
+      const put = (path: string, text: string) => {
+        mkdirSync(dirname(join(own, path)), { recursive: true });
+        writeFileSync(join(own, path), text);
+      };
+      put("package.json", JSON.stringify({ devDependencies: { "@babel/parser": "8.1.3" } }));
+      put("apps/a/package.json", JSON.stringify({ dependencies: { "babel-plugin-x": "^1.0.0" } }));
+      put("packages/b/package.json", JSON.stringify({ optionalDependencies: { babel: "1.0.0" } }));
+      put("packages/c/package.json", JSON.stringify({ dependencies: { "not-babel": "1.0.0" } }));
+      put(
+        "bun.lock",
+        [
+          "{",
+          '  "packages": {',
+          '    "@babel/types": ["@babel/types@8.1.3", "", {}, "sha512-x"],',
+          '    "not-babel": ["not-babel@1.0.0", "", { "dependencies": { "@babel/core": "^8" } }, "sha512-y"],',
+          "  }",
+          "}",
+        ].join("\n"),
+      );
+      expect(babel(own)).toEqual([
+        "package.json: @babel/parser is Babel-family tooling (#302)",
+        "packages/b/package.json: babel is Babel-family tooling (#302)",
+        "apps/a/package.json: babel-plugin-x is Babel-family tooling (#302)",
+        "bun.lock: @babel/types is Babel-family tooling (#302)",
+      ]);
+    } finally {
+      rmSync(own, { recursive: true, force: true });
+    }
   });
 
   test("a module and its package entry may not import each other (lesson L1)", () => {

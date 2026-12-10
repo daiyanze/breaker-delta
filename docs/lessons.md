@@ -4,6 +4,21 @@ Mistakes made while building Breaker Delta, kept so they are not repeated.
 How to add, scope and retire entries: `docs/development.md`. Newest first.
 Each rule applies only within its scope.
 
+## L45 No Babel-family tooling
+
+- **Date:** 2026-12-10. **Status:** active.
+- **What happened:** #286 moved `scripts/check-ui.ts` to `@babel/parser`
+  and added `@babel/parser` and `@babel/types` as dev dependencies. The
+  owner does not allow Babel-family tooling here: it is slow, JavaScript-
+  based tooling against a Bun-native, fast toolchain (#302).
+- **Rule:** No `@babel/*`, `babel` or `babel-*` package, directly or
+  through another dependency. To parse TypeScript or JSX in a script, use
+  `oxc-parser` (what `check-ui` uses) or Bun's own transpiler.
+- **Scope:** every `package.json` in the workspace, and `bun.lock`.
+- **Check:** `babel` in `scripts/check-deps.ts` fails on such a package in
+  a manifest or in `bun.lock`.
+- **Evidence:** #286, #302.
+
 ## L44 On D1 a page takes as long as its longest chain of statements
 
 - **Date:** 2026-12-10. **Status:** active.

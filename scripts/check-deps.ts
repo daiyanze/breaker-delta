@@ -606,20 +606,22 @@ export function selfImports(root: string): string[] {
 
 const FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
 
-/**
- * Issue #3: every dependency names a version range. `latest`, `*` or an
- * empty spec lets an install pick up a new major release unannounced.
- */
-export function unpinned(root: string): string[] {
-  const found: string[] = [];
-  const manifests = [join(root, "package.json")];
+/** Every workspace manifest: the root's, then each package's and app's. */
+function manifests(root: string): string[] {
+  const paths = [join(root, "package.json")];
   for (const group of ["packages", "apps"]) {
     if (!existsSync(join(root, group))) continue;
     for (const name of readdirSync(join(root, group))) {
-      manifests.push(join(root, group, name, "package.json"));
+      paths.push(join(root, group, name, "package.json"));
     }
   }
-  for (const path of manifests) {
+  return paths;
+}
+
+/** Each manifest's dependencies over every field, as [manifest path, name, spec]. */
+function dependencies(root: string): [string, string, string][] {
+  const found: [string, string, string][] = [];
+  for (const path of manifests(root)) {
     let manifest: Record<string, unknown>;
     try {
       manifest = JSON.parse(readFileSync(path, "utf8"));
@@ -628,12 +630,45 @@ export function unpinned(root: string): string[] {
     }
     for (const field of FIELDS) {
       const deps = (manifest[field] ?? {}) as Record<string, string>;
-      for (const [dep, spec] of Object.entries(deps)) {
-        if (spec === "latest" || spec === "*" || spec.trim() === "") {
-          found.push(`${relative(root, path)}: ${dep} is "${spec}"; name a version range (#3)`);
-        }
-      }
+      for (const [dep, spec] of Object.entries(deps)) found.push([path, dep, spec]);
     }
+  }
+  return found;
+}
+
+/**
+ * Issue #3: every dependency names a version range. `latest`, `*` or an
+ * empty spec lets an install pick up a new major release unannounced.
+ */
+export function unpinned(root: string): string[] {
+  return dependencies(root)
+    .filter(([, , spec]) => spec === "latest" || spec === "*" || spec.trim() === "")
+    .map(
+      ([path, dep, spec]) =>
+        `${relative(root, path)}: ${dep} is "${spec}"; name a version range (#3)`,
+    );
+}
+
+/** `@babel/*`, `babel` and `babel-*`: the Babel family, by package name. */
+const BABEL = /^(?:@babel\/|babel$|babel-)/;
+
+/**
+ * Issue #302: no Babel-family tooling, directly or through another
+ * package. A manifest may not name one, and `bun.lock` may not hold one.
+ */
+export function babel(root: string): string[] {
+  const found = dependencies(root)
+    .filter(([, dep]) => BABEL.test(dep))
+    .map(([path, dep]) => `${relative(root, path)}: ${dep} is Babel-family tooling (#302)`);
+  const lock = join(root, "bun.lock");
+  if (existsSync(lock)) {
+    const names = new Set<string>();
+    // A lockfile entry's key is the package name, quoted at the start of its line.
+    for (const m of readFileSync(lock, "utf8").matchAll(/^\s*"([^"]+)": \[/gm)) {
+      const name = m[1] ?? "";
+      if (BABEL.test(name)) names.add(name);
+    }
+    for (const name of names) found.push(`bun.lock: ${name} is Babel-family tooling (#302)`);
   }
   return found;
 }
@@ -646,6 +681,7 @@ if (import.meta.main) {
     ...uncovered(root),
     ...selfImports(root),
     ...unpinned(root),
+    ...babel(root),
   ];
   if (found.length > 0) {
     console.error(`check-deps found:\n${found.map((v) => `  - ${v}`).join("\n")}`);

@@ -29,8 +29,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { parse } from "@babel/parser";
-import type { Node } from "@babel/types";
+import { parseSync } from "oxc-parser";
 import { TWO_COLUMNS_FROM } from "../packages/ui/src/tokens/supplement.ts";
 import { hardCodedColors } from "./check-colors.ts";
 import { pragmaProblems } from "./jsx-pragma.ts";
@@ -177,24 +176,60 @@ export interface Read {
   pieces: Piece[];
 }
 
-/** Babel node keys that are not children. */
-const NOT_CHILDREN = new Set([
-  "loc",
-  "leadingComments",
-  "trailingComments",
-  "innerComments",
-  "extra",
-]);
+/**
+ * The parts of an ESTree node (`oxc-parser`'s output) that `readSource`
+ * reads. Offsets are UTF-16 indices into the source, as `String.slice` takes.
+ */
+interface Node {
+  type: string;
+  start: number;
+  end: number;
+  [key: string]: unknown;
+}
+
+interface Quasi extends Node {
+  value: { raw: string };
+  tail: boolean;
+}
 
 // A `${}` part of a template stands for a value the template does not know:
 // read it as a variable, so `font: ${size} var(--font-sans)` names no font.
 const HOLE = "var(--hole)";
 
+/** A file `oxc-parser` reports a syntax error in; `line` is the error's. */
+export class ParseError extends Error {
+  constructor(
+    message: string,
+    readonly line: number,
+  ) {
+    super(message);
+  }
+}
+
+/** The line (from 1) of each offset, from a table of where lines start. */
+function lineFinder(source: string): (offset: number) => number {
+  const starts = [0];
+  for (let k = source.indexOf("\n"); k !== -1; k = source.indexOf("\n", k + 1)) starts.push(k + 1);
+  return (offset) => {
+    let lo = 0;
+    let hi = starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if ((starts[mid] ?? 0) <= offset) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
+  };
+}
+
+const isString = (n: Node) => n.type === "Literal" && typeof n.value === "string";
+
 /**
- * Reads a file for the style rules. Code is parsed with `@babel/parser`
+ * Reads a file for the style rules. Code is parsed with `oxc-parser`
  * (TypeScript, and JSX in `.tsx`), so a string is what the parser calls one:
  * JSX text, regular expressions and comments are not strings (#285). A
- * `.css` file keeps its text with the comments blanked.
+ * `.css` file keeps its text with the comments blanked. A syntax error
+ * throws `ParseError`.
  */
 export function readSource(path: string, source: string): Read {
   const out = source.split("");
@@ -206,23 +241,33 @@ export function readSource(path: string, source: string): Read {
     const code = out.join("");
     return { code, pieces: [{ text: code, line: 1 }] };
   }
-  const ast = parse(source, {
+  const lineOf = lineFinder(source);
+  const result = parseSync(path, source, {
     sourceType: "module",
-    plugins: path.endsWith(".tsx") ? ["typescript", "jsx"] : ["typescript"],
+    lang: path.endsWith(".tsx") ? "tsx" : "ts",
+    preserveParens: false,
   });
-  for (const c of ast.comments ?? []) blank(c.start ?? 0, c.end ?? 0);
+  const error = result.errors[0];
+  if (error !== undefined) {
+    throw new ParseError(error.message, lineOf(error.labels[0]?.start ?? 0));
+  }
+  for (const c of result.comments) blank(c.start, c.end);
   const pieces: Piece[] = [];
-  const lineAt = (node: Node) => node.loc?.start.line ?? 1;
+  const lineAt = (node: Node) => lineOf(node.start);
   // A string's text without its quotes; a template's, with each `${}` part
   // read as `HOLE` and the lines it spans kept, so later matches keep their line.
+  // A template element's span holds the delimiter after its text (`${` or the
+  // closing backtick), so its text ends one or two before the span does.
   const inner = (n: Node): string => {
-    if (n.type !== "TemplateLiteral") return source.slice((n.start ?? 0) + 1, (n.end ?? 0) - 1);
+    if (n.type !== "TemplateLiteral") return source.slice(n.start + 1, n.end - 1);
+    const quasis = n.quasis as Quasi[];
+    const textEnd = (q: Quasi) => q.end - (q.tail ? 1 : 2);
     let text = "";
-    n.quasis.forEach((q, i) => {
+    quasis.forEach((q, i) => {
       text += q.value.raw;
-      const next = n.quasis[i + 1];
+      const next = quasis[i + 1];
       if (next === undefined) return;
-      const hole = source.slice(q.end ?? 0, next.start ?? 0);
+      const hole = source.slice(textEnd(q), textEnd(next) - next.value.raw.length);
       text += HOLE + "\n".repeat(hole.split("\n").length - 1);
     });
     return text;
@@ -234,30 +279,29 @@ export function readSource(path: string, source: string): Read {
     }
     if (node === null || typeof node !== "object" || !("type" in node)) return;
     const n = node as Node;
-    if (n.type === "StringLiteral") {
+    if (isString(n) || n.type === "TemplateLiteral") {
       pieces.push({ text: inner(n), line: lineAt(n) });
-    } else if (n.type === "TemplateLiteral") {
-      pieces.push({ text: inner(n), line: lineAt(n) });
-    } else if (n.type === "ObjectProperty" && !n.computed) {
+    } else if (n.type === "Property" && n.kind === "init" && !n.method && !n.computed) {
       // A style object's entry, `{ fontFamily: "Georgia" }` or `{ font: "..." }`,
       // read as the declaration it stands for.
-      const key = n.key;
+      const key = n.key as Node;
       const name =
-        key.type === "Identifier" ? key.name : key.type === "StringLiteral" ? key.value : "";
+        key.type === "Identifier" ? String(key.name) : isString(key) ? String(key.value) : "";
       // `"Georgia" as const`, `satisfies`, `<const>"Georgia"` and `!` wrap
       // the value without changing it.
-      let v: Node = n.value;
+      let v = n.value as Node;
       while (
         v.type === "TSAsExpression" ||
         v.type === "TSSatisfiesExpression" ||
         v.type === "TSTypeAssertion" ||
-        v.type === "TSNonNullExpression"
+        v.type === "TSNonNullExpression" ||
+        v.type === "ParenthesizedExpression"
       ) {
-        v = v.expression;
+        v = v.expression as Node;
       }
       if (/^(?:font-?family|font)$/i.test(name)) {
-        if (v.type === "StringLiteral" || v.type === "TemplateLiteral") {
-          const q = source[v.start ?? 0] ?? '"';
+        if (isString(v) || v.type === "TemplateLiteral") {
+          const q = source[v.start] ?? '"';
           pieces.push({
             text: `${name}: ${q}${inner(v)}${q}`,
             line: lineAt(v),
@@ -266,11 +310,11 @@ export function readSource(path: string, source: string): Read {
         }
       }
     }
-    for (const [k, child] of Object.entries(n)) {
-      if (!NOT_CHILDREN.has(k) && child !== null && typeof child === "object") visit(child);
+    for (const child of Object.values(n)) {
+      if (child !== null && typeof child === "object") visit(child);
     }
   };
-  visit(ast.program);
+  visit(result.program);
   return { code: out.join(""), pieces };
 }
 
@@ -348,7 +392,7 @@ function scan(root: string, files: readonly string[]): Found[] {
     try {
       read = readSource(file, text);
     } catch (e) {
-      const line = (e as { loc?: { line?: number } }).loc?.line;
+      const line = e instanceof ParseError ? e.line : undefined;
       add(file, line, "parse", `could not be parsed: ${(e as Error).message}`);
       continue;
     }
