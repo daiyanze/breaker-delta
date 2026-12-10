@@ -37,8 +37,8 @@ not an island. Only `apps/landing` uses it.
   and near sea, `paper` tower and foam, `red` bands and roof, `sky` and
   `blue` the far and middle sea, and `ink` every outline (edge, lamp,
   mullion, rail, mast), as on the footer's lighthouse. The frame is
-  `control-outline` in `ink` with `shadow-clip`. In the dark theme (ADR
-  0026, section 7; for the owner, #512): the sky and far sea darken, the
+  `control-outline` in `ink` with `shadow-clip`. In the dark theme it
+  becomes a night scene, as the owner chose on 2026-12-10 (#512): the sky and far sea darken, the
   middle sea lightens (dark `blue`), so the depth order turns over, the
   tower and the foam take the dark `paper`, and the outlines the light
   `ink`.
