@@ -121,11 +121,13 @@ Rules:
 
 ## Previews
 
-Every PR the owner opens gets a preview of both Workers
-(`.github/workflows/preview.yml`, #11). A preview is a `wrangler preview`
+Every PR the owner opens gets a preview of the three Workers
+(`.github/workflows/preview.yml`, #11, #492). A preview is a `wrangler preview`
 named `pr-<number>`; its URLs are posted as a PR comment. It binds
 `bd-content-preview` and `bd-blobs-preview` only (the `previews` block in
-each `wrangler.jsonc`, checked by `scripts/wrangler-previews.test.ts`), has
+each `wrangler.jsonc`, checked by `scripts/wrangler-previews.test.ts`); the
+landing page's binds nothing (checked by the same test), so it shows no
+live figures and its form saves nothing. It has
 no cron and no secrets, and is deleted when the PR closes. Preview
 migrations are applied to the shared preview database with
 `apps/pipeline/wrangler.preview-db.jsonc`.
@@ -145,8 +147,13 @@ that the replace option empties a stale one and leaves a recent one alone.
 The owner sets this up once:
 
 1. **Token.** An account API token only for previews, separate from the
-   deploy job's and the local agent's: Workers Admin on `bd-pipeline` and
-   `bd-web`, D1 Edit, Account Settings Read. Edit is not enough: it creates
+   deploy job's and the local agent's: Workers Admin on `bd-pipeline`,
+   `bd-web` and `bd-landing`, D1 Edit, Account Settings Read. A token
+   scoped to named Workers cannot create one: `bd-landing` must exist
+   before its first preview (#492), so deploy it once first (the cutover
+   runbook's step 4 in `docs/deploy-cloudflare.md`, by hand), then add it
+   to this token, and check one preview's create and delete end to end
+   (L18). Edit is not enough: it creates
    Previews, but the `cleanup` job's `wrangler preview delete` is refused
    with "No access to the specified resource" (owner raised it to Admin,
    2026-11-23). D1 Edit is account-wide, so the token could
@@ -157,7 +164,7 @@ The owner sets this up once:
    the owner.
 3. **No Access on previews.** Preview URLs are public (owner's decision,
    2026-12-06, ADR 0019 amendment): in the dashboard, for each of
-   `bd-pipeline` and `bd-web`, Settings, Domains & Routes, Preview URLs,
+   `bd-pipeline`, `bd-web` and `bd-landing`, Settings, Domains & Routes, Preview URLs,
    leave Cloudflare Access off. A preview holds nothing to protect: no
    secrets, no write route (the desk's writes go over a service binding),
    and only seeded fixture data. On the same page, do turn Cloudflare
@@ -169,7 +176,10 @@ The owner sets this up once:
    search and one topic, each answering 200 with a heading and no failed
    stylesheet, script or uncaught error. It needs no token. Run it by hand
    against any site with `bun apps/web/scripts/preview-smoke.ts <web URL>`
-   (headless Chromium from `bun run ui:browser`).
+   (headless Chromium from `bun run ui:browser`). The landing preview
+   gets a plain HTTP check (`apps/landing/scripts/preview-smoke.ts`,
+   #492): three languages and their own files, the 404, and the old
+   paths' redirects to the beat.
 
 ## The loop
 

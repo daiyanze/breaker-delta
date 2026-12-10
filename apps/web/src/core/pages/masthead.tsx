@@ -13,6 +13,7 @@ import type { ComponentChildren, VNode } from "preact";
 import { type Languages, pathIn } from "../languages.ts";
 import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
+import { type Beats, beatMenu } from "./beats.ts";
 
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
@@ -33,7 +34,12 @@ export interface MastheadOptions {
    * none. With its visit counters (#155), they come first, right after the
    * skip link (`analytics.tsx`).
    */
-  site?: Languages & { analytics?: SiteMeta["analytics"] };
+  site?: Languages & { analytics?: SiteMeta["analytics"] } & Partial<Beats>;
+  /**
+   * This site's origin, the request's: it marks this site's own beat in the
+   * beat menu (#491). The menu shows when `site` lists another beat.
+   */
+  here?: string;
   /** The section the page belongs to, marked in the navigation. */
   current: Section | null;
   /** The wordmark: the site's name. */
@@ -54,6 +60,7 @@ export function pageMasthead(o: MastheadOptions): VNode {
   const t = translator(o.lang);
   const path = (p: string) => (o.site === undefined ? p : pathIn(p, o.lang, o.site));
   const analytics = o.site?.analytics;
+  const menu = beatMenu(o.lang, o.site, o.here);
   const counters =
     o.site === undefined || analytics === undefined
       ? null
@@ -77,6 +84,7 @@ export function pageMasthead(o: MastheadOptions): VNode {
           heading={o.heading === true}
           {...(o.heading === true ? { tagline: t("masthead.tagline") } : {})}
           tools={o.tools}
+          {...(menu === undefined ? {} : { beats: menu })}
         />
       </header>
     </>

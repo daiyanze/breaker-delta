@@ -93,6 +93,8 @@ export { EmptyState, type EmptyStateProps } from "./EmptyState/EmptyState.tsx";
 export { FadingNotices, type FadingNoticesProps } from "./FadingNotices/FadingNotices.tsx";
 export {
   Footer,
+  type FooterBeat,
+  type FooterBeats,
   type FooterLink,
   type FooterProps,
   type FooterSubscribe,
@@ -138,7 +140,13 @@ export {
   Mascot,
   type MascotProps,
 } from "./Mascot/Mascot.tsx";
-export { Masthead, type MastheadLink, type MastheadProps } from "./Masthead/Masthead.tsx";
+export {
+  Masthead,
+  type MastheadBeat,
+  type MastheadBeats,
+  type MastheadLink,
+  type MastheadProps,
+} from "./Masthead/Masthead.tsx";
 export { Newsstand, type NewsstandProps } from "./Newsstand/Newsstand.tsx";
 export {
   default as NextEdition,

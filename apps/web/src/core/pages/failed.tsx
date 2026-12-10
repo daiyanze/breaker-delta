@@ -80,6 +80,7 @@ function page(
       {pageMasthead({
         lang: ctx.lang,
         ...(meta === null ? {} : { site: meta }),
+        here: ctx.url.origin,
         current: null,
         name,
         ...(meta === null || edition === undefined

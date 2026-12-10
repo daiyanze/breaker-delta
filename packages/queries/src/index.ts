@@ -36,10 +36,25 @@ export function createDatabaseLayer(deps: QueryDeps): {
   return { queries: readQueriesOver(ctx), settings: () => ctx.settings() };
 }
 
+/**
+ * The layer over one context, which is one request's (`queryContext`). The
+ * site meta and the latest edition are kept once read: the site reads the
+ * meta before routing and the page reads it again, and every page reads the
+ * latest edition for its masthead (#514).
+ */
 function readQueriesOver(ctx: QueryContext): ReadQueries {
+  let meta: ReturnType<ReadQueries["siteMeta"]> | undefined;
+  let latest: ReturnType<ReadQueries["edition"]> | undefined;
   return {
-    siteMeta: () => siteMeta(ctx),
-    edition: (opts) => edition(ctx, opts),
+    siteMeta: () => {
+      meta ??= siteMeta(ctx);
+      return meta;
+    },
+    edition: (opts) => {
+      if (opts?.slot !== undefined) return edition(ctx, opts);
+      latest ??= edition(ctx);
+      return latest;
+    },
     editionList: (opts) => editionList(ctx, opts),
     changes: (opts) => changes(ctx, opts),
     topic: (slug) => topic(ctx, slug),

@@ -128,7 +128,7 @@ describe("masthead", () => {
     expect(html).toContain(">&lt;u></a>");
   });
 
-  test("its states: default, current, tagline, open, tools, long, name, zh, ja, and the compact ones", () => {
+  test("its states: default, current, tagline, open, tools, long, name, zh, ja, and the compact ones, and the beat menu's", () => {
     expect(Object.keys(mastheadStates.states)).toEqual([
       "default",
       "current",
@@ -143,6 +143,12 @@ describe("masthead", () => {
       "compactOpen",
       "compactZh",
       "compactJa",
+      "beats",
+      "beatsOpen",
+      "beatsLong",
+      "beatsNoneHere",
+      "beatsZh",
+      "beatsJa",
     ]);
     for (const name of Object.keys(mastheadStates.states)) {
       const props = state(name);
@@ -153,3 +159,34 @@ describe("masthead", () => {
   });
 });
 // Its stylesheet's rules: `src/styles/masthead.test.ts`.
+
+describe("the beat menu (issue 491)", () => {
+  test("left out, nothing of it is drawn", () => {
+    expect(body(<Masthead {...state("default")} />)).not.toContain("Masthead-beat");
+  });
+
+  test("a drop-down after the wordmark: the button names this site's beat, which is marked", () => {
+    const html = body(<Masthead {...state("beatsOpen")} />);
+    const title = html.indexOf("</a></div>");
+    const menu = html.indexOf('<details class="Masthead-beats" data-menu open>');
+    expect(menu).toBeGreaterThan(title);
+    expect(html).toContain(
+      '<summary class="Masthead-beat-button" aria-label="Beat: AI and tech">AI and tech<svg',
+    );
+    expect(html).toContain(
+      '<a class="Masthead-beat" href="https://ai-tech.example.org" aria-current="true"><span class="Masthead-beat-name">AI and tech</span><span class="Masthead-beat-line">You are here</span></a>',
+    );
+    expect(html).toContain(
+      '<a class="Masthead-beat" href="https://sea.example.org"><span class="Masthead-beat-name">The sea</span>',
+    );
+    expect(html).toContain(
+      '<a class="Masthead-beat-all" href="https://breakerdelta.com">All beats at breakerdelta.com</a>',
+    );
+  });
+
+  test("with no beat marked, the button says the heading", () => {
+    const html = body(<Masthead {...state("beatsNoneHere")} />);
+    expect(html).toContain('aria-label="Beats">Beats<svg');
+    expect(html).not.toContain('aria-current="true"><span class="Masthead-beat-name">');
+  });
+});

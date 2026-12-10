@@ -11,6 +11,7 @@
  * - Every text field carries the language it is in.
  */
 import { z } from "zod";
+import { BeatsDirectorySchema, SisterBeatSchema } from "./model.ts";
 import { type ChangeType, ChangeTypeSchema, EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 
 // ---------------------------------------------------------------- primitives
@@ -124,6 +125,10 @@ export const SiteMetaSchema = z.object({
   /** False when no summary writer is set up: pages show sources' own headlines only. */
   summariesEnabled: z.boolean(),
   mail: z.object({ enabled: z.boolean() }),
+  /** The `sisterBeats` setting (ADR 0026, section 11; #491): the masthead's beat menu and the footer's list. */
+  sisterBeats: z.array(SisterBeatSchema).max(8),
+  /** The `beatsDirectory` setting (#491): where "All beats" links to; empty, no such link. */
+  beatsDirectory: BeatsDirectorySchema,
   /**
    * The visit counters that count (#155): each one's ID when it is switched
    * on with an ID in the settings, else null. Google Analytics loads only

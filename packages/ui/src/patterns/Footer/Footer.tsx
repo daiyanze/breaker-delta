@@ -29,6 +29,28 @@ export interface FooterLink {
  */
 export type FooterSubscribe = Omit<SubscribeFormProps, "id">;
 
+/** A beat in the footer's "Sister beats" list (#491), or the "All beats" entry after them. */
+export interface FooterBeat {
+  href: string;
+  /** Its name, in the page's language where it has one. */
+  name: string;
+  /** One line on what it watches. */
+  line: string;
+}
+
+/**
+ * The "Sister beats" list (`design/landing/BeatSite.dc.html`, ADR 0026
+ * section 11, #491): the project's other beats, then "All beats".
+ */
+export interface FooterBeats {
+  /** The list's heading: "Sister beats". */
+  title: string;
+  /** The other beats; never this site's own. */
+  links: readonly FooterBeat[];
+  /** The page that lists every beat. */
+  all?: FooterBeat;
+}
+
 export interface FooterProps {
   /** The subscribe form; left out when the site sends no email. */
   subscribe?: FooterSubscribe;
@@ -44,6 +66,29 @@ export interface FooterProps {
   notes: readonly string[];
   /** Links in the bar, after the notes: Privacy, Terms (board 48). */
   barLinks?: readonly FooterLink[];
+  /** The "Sister beats" list above the form (#491); left out on a site with none. */
+  beats?: FooterBeats;
+}
+
+function SisterBeats(props: FooterBeats & { id: string }): VNode {
+  const items = props.all === undefined ? props.links : [...props.links, props.all];
+  return (
+    <section class="Footer-beats" aria-labelledby={props.id}>
+      <h2 class="Footer-beats-title" id={props.id}>
+        {props.title}
+      </h2>
+      <ul class="Footer-beats-list">
+        {items.map((b) => (
+          <li key={b.href} class="Footer-beat">
+            <a class="Footer-beat-name" href={b.href}>
+              {b.name}
+            </a>
+            <p class="Footer-beat-line">{b.line}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 }
 
 /**
@@ -134,9 +179,12 @@ function Art(props: { label: string }): VNode {
 export function Footer(props: FooterProps): VNode {
   const form = props.subscribe;
   // Ties the label to its field, unique per footer on the page (the catalog shows several).
-  const fieldId = `footer-email-${useId()}`;
+  const id = useId();
+  const fieldId = `footer-email-${id}`;
+  const beatsId = `footer-beats-${id}`;
   return (
     <footer class="Footer">
+      {props.beats === undefined ? null : <SisterBeats id={beatsId} {...props.beats} />}
       <div class="Footer-top">
         {form === undefined ? null : <SubscribeForm id={fieldId} {...form} />}
         <nav class="Footer-nav" aria-label={props.navLabel}>

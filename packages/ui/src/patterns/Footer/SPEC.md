@@ -16,7 +16,10 @@ lands. Not an island: the motion is CSS only.
   answer": Privacy and Terms as links in the solid bar, in its `small`
   type. They are underlined, where the board draws them plain, so they read
   as links among the notes, and at least `control-min-height` tall; the
-  board's "Cookie choice" link is #155's.
+  board's "Cookie choice" link is #155's. They sit side by side as the
+  board draws them, on a phone on the line after the notes, and the bar's
+  padding is only what a link's height leaves of board 01's (6px over the
+  line, 22px under it), so the bar is no taller than the board's (#518).
 - `design/system/README.md`: "图和动效清单" (页尾: three wave layers
   flowing against each other, a sailboat, the lighthouse, the beam 7
   seconds there and back), "颜色" (dark mode: `solid` deeper than the
@@ -60,6 +63,14 @@ lands. Not an island: the motion is CSS only.
 - `barLinks`: links in the bar after the notes, each `href` and `label`
   (the privacy policy and the terms, #150); left out, none. In the notes'
   light `paper`.
+- `beats`: the "Sister beats" list (`design/landing/BeatSite.dc.html`,
+  ADR 0026 section 11, #491), above the form inside the page width: the
+  `title` in the section style, then each of `links` (the other beats,
+  never this site's) and `all` ("All beats") as a column under a
+  `rule-heavy` rule, its `name` a link in the display face at the beat
+  tile's name size, its `line` in `ink-2` under it. Three columns from the
+  two-column breakpoint, as on the board; one on phones. Left out, nothing
+  is drawn. The heading's id is the footer's own, like the field's.
 
 All text is finished text in the page's language.
 
@@ -71,6 +82,9 @@ All text is finished text in the page's language.
 - `long`: a long heading line, button, link and two long notes, so the
   wrapping is in the shot.
 - `zh`, `ja`: each language's own text.
+- `beats`, `beatsOne`, `beatsZh`, `beatsJa`: "Sister beats" with two beats
+  and "All beats", with one beat and no directory (and no form), and in
+  Chinese and Japanese.
 
 The form's answers (sending, sent, wrong format, already subscribed, could
 not save) are `SubscribeForm`'s states (#145).
