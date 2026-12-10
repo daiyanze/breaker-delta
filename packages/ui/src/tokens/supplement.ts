@@ -382,7 +382,12 @@ export const PAGE_HERO = {
  * one window high, at most `firstScreenMax` (the brief); the rest are the
  * board's: the italic tagline, the title's clamp (the `headline-lead`
  * style's 96px at most), the introduction, the two columns' widths, and the
- * gull standing on the picture's top edge.
+ * gull standing on the picture's top edge. The tagline, title and
+ * introduction copy the `kicker`, `headline-lead` and `lead-body` values on
+ * purpose, as the board sets them: a later change to those styles does not
+ * reach this component. `masthead` and `mastheadPhone` are measurements of
+ * the compact masthead (one row; a 390px phone), not values it reads; the
+ * phone value is an upper bound (116px between 640px and 960px).
  */
 export const LANDING_HERO = {
   firstScreenMax: "900px",

@@ -18,7 +18,8 @@ not an island. Only `apps/landing` uses it.
   first `<section>` after the masthead.
 - `LANDING_HERO` in `src/tokens/supplement.ts` (`--landing-hero-*`): the
   first screen's height and the compact masthead's (124px in one row,
-  164px on a phone, measured; where the masthead wraps, 960px to about
+  164px on a phone, measured, an upper bound: 116px between 640px and
+  960px, where the stacked columns are taller than the minimum anyway; where the masthead wraps, 960px to about
   1050px, the first screen is that much taller), the tagline (22px italic `display`, `red`), the
   title (`clamp(46px, 7vw, 96px)`, weight 900, line 0.95, tracking −0.03em),
   the introduction (22px, line 1.6, at most 620px), the two columns (520px
