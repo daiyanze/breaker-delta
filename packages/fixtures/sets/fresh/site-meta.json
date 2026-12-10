@@ -25,6 +25,7 @@
   },
   "sisterBeats": [],
   "beatsDirectory": "",
+  "canonicalOrigin": "",
   "analytics": {
     "googleAnalytics": null,
     "umami": null,

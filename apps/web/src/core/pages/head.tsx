@@ -4,7 +4,7 @@ import type { SiteMeta } from "@bd/contracts";
 import { LanguageMenu } from "@bd/ui/patterns";
 import type { JsonLd, JsonValue } from "@bd/ui/runtime";
 import type { VNode } from "preact";
-import { CARD_SIZE, type SiteCardName, siteCardPath } from "../card-path.ts";
+import { CARD_SIZE, cardOrigin, type SiteCardName, siteCardPath } from "../card-path.ts";
 import { FEED_PATH } from "../files.ts";
 import { ICON_LINKS } from "../icon.ts";
 import { alternates, locate, pathIn } from "../languages.ts";
@@ -138,20 +138,21 @@ function structuredData(
  *
  * Where the site has cards (`ctx.cards`), the head names the page's preview
  * image (#154): `page.card`, the page's own path under `/og/`, or else the
- * site card `siteCardOf` picks, in the page's language. Without cards (a
+ * site card `siteCardOf` picks, in the page's language, at the
+ * `canonicalOrigin` setting's origin when it is set (#338). Without cards (a
  * preview with no pipeline) there is none, and the Twitter card is the small
  * one.
  */
 export function pageLanguages(
   ctx: Pick<RouteContext, "url" | "lang"> & Partial<Pick<RouteContext, "cards">>,
-  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName">,
+  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName" | "canonicalOrigin">,
   page: PageMeta,
 ): { head: VNode; menu: VNode | null; data: JsonLd } {
   const at = locate(ctx.url.pathname, meta);
   const path = (at.kind === "page" ? at.path : at.location) + ctx.url.search;
   const image =
     ctx.cards === true
-      ? ctx.url.origin +
+      ? cardOrigin(ctx.url, meta) +
         (page.card ?? siteCardPath(siteCardOf(at.kind === "page" ? at.path : "/"), ctx.lang))
       : null;
   const url = ctx.url.origin + ctx.url.pathname;

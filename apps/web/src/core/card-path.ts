@@ -8,6 +8,13 @@ export const CARD_SIZE = {
   tall: { width: 1080, height: 1920 },
 } as const satisfies Record<CardOrientation, { width: number; height: number }>;
 
+/**
+ * The origin a card's address and QR code use (#338, ADR 0022): the
+ * `canonicalOrigin` setting when it is set, else the request's.
+ */
+export const cardOrigin = (url: URL, meta: { canonicalOrigin: string }) =>
+  meta.canonicalOrigin || url.origin;
+
 /** A card names its language itself, so its path has no language prefix. */
 export const cardPath = (slug: string, lang: Language, orientation: CardOrientation) =>
   `/og/topic/${slug}/${lang}-${orientation}.png`;

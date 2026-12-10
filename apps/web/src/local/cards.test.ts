@@ -367,3 +367,57 @@ describe("the site's own cards", () => {
     }
   });
 });
+
+// #338: one site at two addresses shares one card when the canonical origin is set.
+describe("the canonicalOrigin setting (issue 338)", () => {
+  function twoOrigins(canonicalOrigin: string) {
+    const q = createFixtureReadQueries("busy");
+    const asked: ShareCardRequest[] = [];
+    const cards: ShareCards = {
+      card: (request) => {
+        asked.push(request);
+        return Promise.resolve(PNG);
+      },
+    };
+    const meta = q.siteMeta();
+    const s = createSite(
+      () => ({ ...q, siteMeta: async () => ({ ...(await meta), canonicalOrigin }) }),
+      { cards },
+    );
+    const get = (origin: string, path: string) => s.fetch(new Request(`${origin}${path}`));
+    return { asked, get };
+  }
+  const ORIGINS = ["http://news.example", "https://bd-web.example.workers.dev"];
+
+  test("set: both addresses ask for the same card, its QR code at the canonical URL", async () => {
+    const { asked, get } = twoOrigins("https://news.example");
+    for (const origin of ORIGINS) {
+      expect((await get(origin, `/og/topic/${SLUG}/zh-tall.png`)).status).toBe(200);
+      expect((await get(origin, "/og/site/about/en.png")).status).toBe(200);
+    }
+    const [topicA, siteA, topicB, siteB] = asked;
+    expect(topicA?.url).toBe(`https://news.example/zh/topic/${SLUG}`);
+    expect(siteA?.url).toBe("https://news.example/");
+    // The same request is the same stamp, so the pipeline draws once and
+    // stores one file (`apps/pipeline/test/cards.test.ts`, "storage").
+    expect(topicB).toEqual(topicA as ShareCardRequest);
+    expect(siteB).toEqual(siteA as ShareCardRequest);
+  });
+
+  test("set: a page's og:image names the card at the canonical origin, og:url stays the request's", async () => {
+    const { get } = twoOrigins("https://news.example");
+    const html = await (await get(ORIGINS[1] as string, `/topic/${SLUG}`)).text();
+    expect(html).toContain(
+      `<meta property="og:image" content="https://news.example/og/topic/${SLUG}/en-landscape.png"`,
+    );
+    expect(html).toContain(
+      `<meta property="og:url" content="https://bd-web.example.workers.dev/topic/${SLUG}"`,
+    );
+  });
+
+  test("empty: each address asks with its own origin, as before", async () => {
+    const { asked, get } = twoOrigins("");
+    for (const origin of ORIGINS) await get(origin, `/og/topic/${SLUG}/en-landscape.png`);
+    expect(asked.map((r) => r.url)).toEqual(ORIGINS.map((o) => `${o}/topic/${SLUG}`));
+  });
+});

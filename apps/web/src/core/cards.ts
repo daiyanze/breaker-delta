@@ -12,7 +12,7 @@ import {
   type SiteMeta,
 } from "@bd/contracts";
 import type { CardOrientation, ShareCards } from "@bd/ports";
-import { SITE_CARDS } from "./card-path.ts";
+import { cardOrigin, SITE_CARDS } from "./card-path.ts";
 import { pathIn } from "./languages.ts";
 import { topicPath } from "./pages/topic.tsx";
 
@@ -68,7 +68,7 @@ export async function serveCard(
   try {
     png = await cards.card({
       orientation: named.orientation,
-      url: url.origin + pageOf(data, meta),
+      url: cardOrigin(url, meta) + pageOf(data, meta),
       siteName: meta.siteName,
       data,
     });
