@@ -89,7 +89,7 @@ const MORE_ECHOES: ClassifiedsProps["echoes"] = [
   box("e41014", "News search, 05:58", "search", "A port reopens after a storm"),
 ];
 
-/** The Echoes page's section (board 13): no link, other lines, the fold. */
+/** The Echoes page's section (board 13): no link, other lines, the link to the next batch. */
 const { link: _, ...UNLINKED } = EN;
 const ECHOES_PAGE: Omit<ClassifiedsProps, "echoes" | "link"> = {
   ...UNLINKED,
@@ -100,11 +100,15 @@ const ECHOES_PAGE: Omit<ClassifiedsProps, "echoes" | "link"> = {
     inverse: "Wanted: anyone else who saw this.",
   },
   none: "No echo is waiting for another source.",
-  more: { showAll: "Show 3 more", showFewer: "Show fewer" },
+  paged: true,
+  more: { href: "/echoes?boxes=35#classifieds", label: "Show 24 more" },
 };
 
 export default states(Classifieds, {
   default: { ...EN, echoes: ECHOES },
+  // The front page with `classifiedsShown` above eleven: one list, the
+  // site's ad last (#517).
+  many: { ...EN, echoes: MORE_ECHOES },
   one: { ...EN, echoes: ECHOES.slice(0, 1) },
   none: { ...EN, echoes: [] },
   long: {
@@ -159,6 +163,13 @@ export default states(Classifieds, {
     none: "いま二つ目の情報源を待っているエコーはありません。",
     echoes: ECHOES,
   },
-  echoes: { ...ECHOES_PAGE, echoes: MORE_ECHOES },
-  open: { ...ECHOES_PAGE, echoes: MORE_ECHOES, open: true },
+  // The first screen: eleven boxes and the site's ad, then the link (#517).
+  echoes: { ...ECHOES_PAGE, echoes: MORE_ECHOES.slice(0, 11) },
+  // A press loaded the next batch: more boxes than the first screen, under it
+  // in their own columns, and still a link (#517).
+  loaded: {
+    ...ECHOES_PAGE,
+    echoes: MORE_ECHOES,
+    more: { href: "/echoes?boxes=59#classifieds", label: "Show 24 more" },
+  },
 });

@@ -99,12 +99,11 @@ describe("on the Echoes page, issue 135", () => {
     );
   });
 
-  test("with more, the first ECHOES_SHOWN.boxes and the site's own ad, then the rest folded", () => {
+  test("the first screen: eleven boxes and the site's own ad, then the link to the next batch (issue 517)", () => {
     const props = state("echoes");
-    expect(props.echoes).toHaveLength(14);
+    expect(props.echoes).toHaveLength(11);
     const out = html(<Classifieds {...props} />);
-    const [shown = "", rest = ""] = out.split('<details class="Classifieds-more">');
-    expect(variants(shown)).toEqual([
+    expect(variants(out)).toEqual([
       "plain",
       "sun",
       "plain",
@@ -112,25 +111,55 @@ describe("on the Echoes page, issue 135", () => {
       ...Array(7).fill("plain"),
       "own",
     ]);
-    expect(rest).toStartWith(
-      '<summary class="Button"><span class="Classifieds-showAll">Show 3 more</span><span class="Classifieds-showFewer">Show fewer</span></summary><ul class="Classifieds-list">',
+    expect(out).not.toContain("<details");
+    expect(out).not.toContain("Classifieds-rest");
+    expect(out).toContain(
+      '</ul><p class="Classifieds-more"><a class="Button" href="/echoes?boxes=35#classifieds">Show 24 more</a></p>',
     );
+  });
+
+  test("past the first screen, the rest in columns of their own, then the link (issue 517)", () => {
+    const props = state("loaded");
+    expect(props.echoes).toHaveLength(14);
+    const out = html(<Classifieds {...props} />);
+    const [first = "", rest = ""] = out.split('<div class="Classifieds-rest">');
+    expect(variants(first)).toEqual([
+      "plain",
+      "sun",
+      "plain",
+      "inverse",
+      ...Array(7).fill("plain"),
+      "own",
+    ]);
     expect(variants(rest)).toEqual(["plain", "plain", "plain"]);
+    expect(rest).toContain(
+      '</ul></div><p class="Classifieds-more"><a class="Button" href="/echoes?boxes=59#classifieds">Show 24 more</a></p>',
+    );
     const ids = [...out.matchAll(/href="https:\/\/source\.example\/item\/(e\d+)"/g)].map(
       (m) => m[1],
     );
     expect(ids).toEqual(props.echoes.slice(6).map((e) => e.id));
   });
 
-  test("the open state starts unfolded; no more, or no more than the screen, folds nothing", () => {
-    expect(html(<Classifieds {...state("open")} />)).toContain(
-      '<details class="Classifieds-more" open>',
-    );
-    const { more: _, ...unfolded } = state("echoes");
-    expect(html(<Classifieds {...unfolded} />)).not.toContain("<details");
-    const props = state("echoes");
-    expect(html(<Classifieds {...props} echoes={props.echoes.slice(0, 11)} />)).not.toContain(
-      "<details",
-    );
+  test("without paged (the front page), every box in one list, the site's ad last (issue 517)", () => {
+    const props = state("many");
+    expect(props.echoes).toHaveLength(14);
+    const out = html(<Classifieds {...props} />);
+    expect(out).not.toContain("Classifieds-rest");
+    expect(variants(out)).toEqual([
+      "plain",
+      "sun",
+      "plain",
+      "inverse",
+      ...Array(10).fill("plain"),
+      "own",
+    ]);
+  });
+
+  test("no more, no link", () => {
+    const { more: _, ...all } = state("loaded");
+    const out = html(<Classifieds {...all} />);
+    expect(out).not.toContain("Classifieds-more");
+    expect(out).toContain('<div class="Classifieds-rest">');
   });
 });

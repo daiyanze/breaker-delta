@@ -57,25 +57,20 @@ describe("the echoes already in a wave", () => {
     expect(tile(row)).toBe(tile(ad));
   });
 
-  test("with more, the first ECHOES_SHOWN.rows rows, then the rest folded under the button", () => {
-    const props = state("folded");
+  test("every row it is given, then the link to the next batch (issue 517)", () => {
+    const props = state("loaded");
     expect(props.rows.length).toBeGreaterThan(ECHOES_SHOWN.rows);
     const out = html(<WaveEchoes {...props} />);
-    const [shown = "", rest = ""] = out.split('<details class="WaveEchoes-more">');
-    expect(hrefs(shown)).toEqual(props.rows.slice(0, ECHOES_SHOWN.rows).map((r) => r.href));
-    expect(rest).toStartWith(
-      '<summary class="Button"><span class="WaveEchoes-showAll">Show 3 more</span><span class="WaveEchoes-showFewer">Show fewer</span></summary><ul class="WaveEchoes-list">',
-    );
-    expect(hrefs(rest)).toEqual(props.rows.slice(ECHOES_SHOWN.rows).map((r) => r.href));
-    expect(html(<WaveEchoes {...state("open")} />)).toContain(
-      '<details class="WaveEchoes-more" open>',
+    expect(hrefs(out)).toEqual(props.rows.map((r) => r.href));
+    expect(out).not.toContain("<details");
+    expect(out).toContain(
+      '</ul><p class="WaveEchoes-more"><a class="Button" href="/echoes?rows=44#in-wave">Show 3 more</a></p>',
     );
   });
 
-  test("no fold without more, or with no more rows than the screen", () => {
-    const { more: _, ...plain } = state("folded");
-    expect(html(<WaveEchoes {...plain} />)).not.toContain("<details");
-    expect(html(<WaveEchoes {...state("default")} />)).not.toContain("<details");
+  test("no link without more, or with no row", () => {
+    expect(html(<WaveEchoes {...state("all")} />)).not.toContain("WaveEchoes-more");
+    expect(html(<WaveEchoes {...state("empty")} />)).not.toContain("WaveEchoes-more");
   });
 
   test("with no row: the name and the sentence; no note, list or button", () => {

@@ -219,7 +219,6 @@ export const en = {
   "echoes.wave.none": "No echo of today is in a wave yet.",
   "echoes.wave.part": "part of a wave",
   "echoes.more": "Show {count} more",
-  "echoes.fewer": "Show fewer",
   "category.lab_blog": "Lab blogs",
   "category.code_host": "Code hosts",
   "category.forum": "Forums",

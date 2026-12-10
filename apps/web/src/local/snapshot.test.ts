@@ -49,7 +49,9 @@ import { handle, type SiteVars } from "../select.ts";
 // privacy link and the bot check's fields; the `since` field is the time
 // the page was rendered, so `render` writes it as `<since>`. #519 changed
 // it on purpose: the footer bar starts with the copyright line, whose year
-// is the clock's, so `render` writes it as `© <year>`. Update with
+// is the clock's, so `render` writes it as `© <year>`. #517 changed it on
+// purpose: `/echoes` has only the rows it shows and a link to the next
+// batch, no `<details>`. Update with
 // `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.
 

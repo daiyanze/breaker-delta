@@ -3,13 +3,13 @@
  * The Echoes page's "Already in a wave" section (#135, boards 13 and 14):
  * the day's echoes that belong to a wave, one row each. A row is one link,
  * to the wave's topic page: the source's tile, name and time, the source's
- * own title, then which wave it is part of and that wave's height. Past
- * `ECHOES_SHOWN.rows` rows a list with `more` folds the rest into a
- * `<details>`, which opens without JavaScript. Every text is finished text.
+ * own title, then which wave it is part of and that wave's height. The page
+ * passes only the rows it shows (#517), and `more` is a link under them to
+ * the same page with the next batch, so the rows not shown are never in the
+ * page. Every text is finished text.
  * Styles: `WaveEchoes.css`.
  */
 import type { VNode } from "preact";
-import { ECHOES_SHOWN } from "../../tokens/index.ts";
 import { Band } from "../Band/Band.tsx";
 import { type SourceKind, SourceTile } from "../SourceTile/SourceTile.tsx";
 
@@ -39,10 +39,8 @@ export interface WaveEchoesProps {
   rows: readonly WaveEchoRow[];
   /** The sentence in place of the rows when there is none. */
   empty: string;
-  /** Fold the rows past `ECHOES_SHOWN.rows`: the button while folded, and while open. */
-  more?: { showAll: string; showFewer: string };
-  /** Start unfolded (the catalog's `open` state); pages leave it out. */
-  open?: boolean;
+  /** The link to the next batch, "Show 20 more" (#517); left out when every row shows. */
+  more?: { href: string; label: string };
 }
 
 function Rows(props: { rows: readonly WaveEchoRow[] }): VNode {
@@ -78,25 +76,18 @@ function Rows(props: { rows: readonly WaveEchoRow[] }): VNode {
 
 export function WaveEchoes(props: WaveEchoesProps): VNode {
   const { rows, more } = props;
-  const folded = more !== undefined && rows.length > ECHOES_SHOWN.rows;
   const noted = rows.length === 0 || props.note === undefined ? {} : { note: props.note };
   return (
     <Band id="in-wave" name={props.name} {...noted}>
       <div class="WaveEchoes">
-        {rows.length === 0 ? (
-          <p class="WaveEchoes-empty">{props.empty}</p>
-        ) : (
-          <Rows rows={folded ? rows.slice(0, ECHOES_SHOWN.rows) : rows} />
+        {rows.length === 0 ? <p class="WaveEchoes-empty">{props.empty}</p> : <Rows rows={rows} />}
+        {more === undefined || rows.length === 0 ? null : (
+          <p class="WaveEchoes-more">
+            <a class="Button" href={more.href}>
+              {more.label}
+            </a>
+          </p>
         )}
-        {folded ? (
-          <details class="WaveEchoes-more" open={props.open === true}>
-            <summary class="Button">
-              <span class="WaveEchoes-showAll">{more.showAll}</span>
-              <span class="WaveEchoes-showFewer">{more.showFewer}</span>
-            </summary>
-            <Rows rows={rows.slice(ECHOES_SHOWN.rows)} />
-          </details>
-        ) : null}
       </div>
     </Band>
   );

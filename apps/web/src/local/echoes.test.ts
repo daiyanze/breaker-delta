@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import type { EchoItem, ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
-import { ECHOES_SHOWN } from "@bd/ui/tokens";
+import { ECHOES_MORE, ECHOES_SHOWN } from "@bd/ui/tokens";
+import { shownCount } from "../core/pages/echoes.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
@@ -102,7 +103,8 @@ describe("the Echoes page, issue 135", () => {
         const lines = [...rows.matchAll(/<span class="WaveEchoes-part">([^<]*)</g)].map(
           (m) => m[1],
         );
-        expect(lines).toHaveLength(inWave.items.length);
+        // The first screen's rows (#517).
+        expect(lines).toHaveLength(Math.min(inWave.items.length, ECHOES_SHOWN.rows));
         for (const line of lines) expect(line).toBe(translator(lang)("echoes.wave.part"));
         // No short title (the summary model's) is shown, in any language.
         for (const e of inWave.items)
@@ -214,7 +216,7 @@ describe("the Echoes page, issue 135", () => {
     expect(html).not.toContain("Band-note");
   });
 
-  test("each list folds past its first screen, the button counting the rest", async () => {
+  test("each list shows its first screen and links to the next batch; the rest is not in the page (issue 517)", async () => {
     const q = createFixtureReadQueries("busy");
     const day = await q.echoes();
     const copies = (items: EchoItem[], n: number) =>
@@ -222,25 +224,68 @@ describe("the Echoes page, issue 135", () => {
         const e = items[i % items.length] as EchoItem;
         return { ...e, id: `${e.id}-${i}`, url: `${e.url}?copy=${i}` };
       });
-    const single = copies(day.single.items, 20);
-    const inWave = copies(day.inWave.items, 10);
-    const html = await page({
+    const single = copies(day.single.items, 40);
+    const inWave = copies(day.inWave.items, 30);
+    const asked: (number | undefined)[] = [];
+    const busy: ReadQueries = {
       ...q,
-      echoes: async () => ({
-        ...day,
-        single: { total: 20, items: single },
-        inWave: { total: 10, items: inWave },
-      }),
-    });
-    const { boxes, rows } = halves(html);
-    const [boxScreen = "", boxRest = ""] = boxes.split('<details class="Classifieds-more">');
-    expect(boxHrefs(boxScreen)).toHaveLength(ECHOES_SHOWN.boxes);
-    expect(boxRest).toContain('<span class="Classifieds-showAll">Show 9 more</span>');
-    expect(boxHrefs(boxRest)).toEqual(single.slice(ECHOES_SHOWN.boxes).map((e) => e.url));
-    const [rowScreen = "", rowRest = ""] = rows.split('<details class="WaveEchoes-more">');
-    expect(rowHrefs(rowScreen)).toHaveLength(ECHOES_SHOWN.rows);
-    expect(rowRest).toContain('<span class="WaveEchoes-showAll">Show 6 more</span>');
-    expect(rowHrefs(rowRest)).toHaveLength(6);
+      // As the contract says: `limit` caps each list, totals unaffected.
+      echoes: async (opts) => {
+        asked.push(opts?.limit);
+        const n = opts?.limit ?? Number.POSITIVE_INFINITY;
+        return {
+          ...day,
+          single: { total: 40, items: single.slice(0, n) },
+          inWave: { total: 30, items: inWave.slice(0, n) },
+        };
+      },
+    };
+    const first = halves(await page(busy));
+    expect(asked.pop()).toBe(Math.max(ECHOES_SHOWN.boxes, ECHOES_SHOWN.rows));
+    expect(boxHrefs(first.boxes)).toEqual(single.slice(0, ECHOES_SHOWN.boxes).map((e) => e.url));
+    expect(first.boxes).not.toContain("<details");
+    const nextBoxes = ECHOES_SHOWN.boxes + ECHOES_MORE.boxes;
+    expect(first.boxes).toContain(
+      `<a class="Button" href="/echoes?boxes=${nextBoxes}#classifieds">Show ${ECHOES_MORE.boxes} more</a>`,
+    );
+    expect(rowHrefs(first.rows)).toHaveLength(ECHOES_SHOWN.rows);
+    const nextRows = ECHOES_SHOWN.rows + ECHOES_MORE.rows;
+    expect(first.rows).toContain(
+      `<a class="Button" href="/echoes?rows=${nextRows}#in-wave">Show ${ECHOES_MORE.rows} more</a>`,
+    );
+
+    // The next batch of boxes; the rows' link keeps it.
+    const second = halves(await page(busy, `/echoes?boxes=${nextBoxes}`));
+    expect(asked.pop()).toBe(nextBoxes);
+    expect(boxHrefs(second.boxes)).toEqual(single.slice(0, nextBoxes).map((e) => e.url));
+    expect(second.boxes).toContain(
+      `href="/echoes?boxes=${nextBoxes + ECHOES_MORE.boxes}#classifieds">Show ${40 - nextBoxes} more</a>`,
+    );
+    expect(second.rows).toContain(`href="/echoes?boxes=${nextBoxes}&amp;rows=${nextRows}#in-wave"`);
+
+    // Every row: no link; the Chinese page keeps its prefix.
+    const all = halves(await page(busy, `/zh/echoes?rows=${nextRows + ECHOES_MORE.rows}`));
+    expect(rowHrefs(all.rows)).toHaveLength(30);
+    expect(all.rows).not.toContain("WaveEchoes-more");
+    expect(all.boxes).toContain(`href="/zh/echoes?rows=${nextRows + ECHOES_MORE.rows}&amp;boxes=`);
+
+    // A filter reads the whole day, since the query layer cannot pick by kind.
+    await page(busy, "/echoes?source=forum");
+    expect(asked.pop()).toBeUndefined();
+  });
+
+  test("a shown count is the first screen plus whole batches; anything else is the first screen", () => {
+    expect(shownCount(null, 11, 24)).toBe(11);
+    expect(shownCount("", 11, 24)).toBe(11);
+    expect(shownCount("abc", 11, 24)).toBe(11);
+    expect(shownCount("-5", 11, 24)).toBe(11);
+    expect(shownCount("11", 11, 24)).toBe(11);
+    expect(shownCount("12.5", 11, 24)).toBe(11);
+    expect(shownCount("12", 11, 24)).toBe(35);
+    expect(shownCount("35", 11, 24)).toBe(35);
+    expect(shownCount("36", 11, 24)).toBe(59);
+    // At most a hundred batches, whatever the URL says.
+    expect(shownCount("999999999", 11, 24)).toBe(11 + 100 * 24);
   });
 
   test("/echoes/ is not the page", async () => {
