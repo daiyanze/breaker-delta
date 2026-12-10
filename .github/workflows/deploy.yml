@@ -1,17 +1,17 @@
 name: deploy
 
-# Deploys run only after merge to develop (the default branch), in the protected `production`
+# Deploys run only after merge to main (the default branch), in the protected `production`
 # environment (set required reviewers on it in repository settings).
 # Claude jobs never have access to this environment's secrets.
 #
 # The `production` environment must require the owner's review and allow only
-# `develop`. This job applies every pending migration, and a migration cannot
+# `main`. This job applies every pending migration, and a migration cannot
 # be undone: the owner approves the deployment only after reading the
 # migrations in the merged diff.
 
 on:
   push:
-    branches: [develop]
+    branches: [main]
 
 permissions:
   contents: read

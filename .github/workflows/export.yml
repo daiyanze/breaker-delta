@@ -10,7 +10,7 @@ name: export
 # - repository variable BD_EXPORT_REPO: the data repository's SSH remote
 #   on GitHub, git@github.com:<owner>/<data-repo>.git (the host key below
 #   is GitHub's);
-# - environment `data-export` (allow only `develop`), holding:
+# - environment `data-export` (allow only `main`), holding:
 #   - secret BD_EXPORT_DEPLOY_KEY: a deploy key with write access to that
 #     repository, and to no other;
 #   - secrets CLOUDFLARE_API_TOKEN (D1 Edit only: `d1 export` starts an
