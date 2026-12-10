@@ -91,7 +91,7 @@ describe("visit counters on a public page (issue 155)", () => {
     const analytics = { googleAnalytics: null, umami: null, plausible: null };
     expect(siteAnalytics({ lang: "en" }, { ...META, analytics })).toBeNull();
     const footer = render(
-      siteFooter({ lang: "en" }, { ...META, mail: { enabled: false }, analytics }),
+      siteFooter({ lang: "en" }, { ...META, timeZone: "UTC", mail: { enabled: false }, analytics }),
     );
     expect(footer).not.toContain("#cookie-choice");
   });
@@ -116,7 +116,7 @@ describe("visit counters on a public page (issue 155)", () => {
     expect(html).toContain("hidden");
     expect(html).not.toContain("googletagmanager");
     const footer = render(
-      siteFooter({ lang: "en" }, { ...META, mail: { enabled: false }, analytics }),
+      siteFooter({ lang: "en" }, { ...META, timeZone: "UTC", mail: { enabled: false }, analytics }),
     );
     expect(footer).toContain('href="#cookie-choice"');
     expect(footer).toContain("Cookie choice: not asked");

@@ -19,7 +19,7 @@ const EN: FooterProps = {
     { href: "https://github.com/daiyanze/breaker-delta", label: "GitHub" },
   ],
   art: "A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat",
-  notes: ["Breaker Delta is open source."],
+  notes: ["© 2026 Breaker Delta", "Breaker Delta is open source."],
 };
 
 const { subscribe: _form, ...NO_FORM } = EN;
@@ -80,7 +80,7 @@ export default states(Footer, {
       { href: "https://github.com/daiyanze/breaker-delta", label: "GitHub" },
     ],
     art: "礁石上的灯塔把光束扫过起伏的海浪和一艘小帆船",
-    notes: ["Breaker Delta 是开源项目。"],
+    notes: ["© 2026 Breaker Delta", "Breaker Delta 是开源项目。"],
   },
   ja: {
     subscribe: {
@@ -103,6 +103,6 @@ export default states(Footer, {
       { href: "https://github.com/daiyanze/breaker-delta", label: "GitHub" },
     ],
     art: "岩の上の灯台が、うねる波と小さな帆船の上に光を走らせています",
-    notes: ["Breaker Delta はオープンソースです。"],
+    notes: ["© 2026 Breaker Delta", "Breaker Delta はオープンソースです。"],
   },
 });

@@ -9,9 +9,11 @@
  * the page was rendered (`since`), and links to the privacy policy in the
  * page's language (#87, folded into #81). Three links go to sections of the about
  * page (board 09: `#height`, `#own`, `#open`), the fourth to the source.
- * The bar ends with links to the privacy policy and the terms (#150, board
- * 48), in the page's language, and with Google Analytics on, the "Cookie
- * choice" link (#155).
+ * The bar starts with the copyright line, "© {year} Breaker Delta" (#519,
+ * the year in the site's time zone from the clock at render time, as on the
+ * landing page, #487), then the open-source note, and ends with links to
+ * the privacy policy and the terms (#150, board 48), in the page's
+ * language, and with Google Analytics on, the "Cookie choice" link (#155).
  */
 import type { SiteMeta } from "@bd/contracts";
 import { CHOICE_HREF, Footer, type SubscribeAnswer } from "@bd/ui/patterns";
@@ -33,9 +35,14 @@ export interface FooterAnswer {
   value: string;
 }
 
+/** The year now in the site's time zone, for the copyright line. */
+function yearIn(timeZone: string): string {
+  return new Intl.DateTimeFormat("en", { timeZone, year: "numeric" }).format(Date.now());
+}
+
 export function siteFooter(
   ctx: Pick<RouteContext, "lang"> & { answer?: FooterAnswer },
-  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics">,
+  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone">,
 ): VNode {
   const t = translator(ctx.lang);
   const about = (section: string) => `${pathIn("/about", ctx.lang, meta)}#${section}`;
@@ -70,7 +77,7 @@ export function siteFooter(
         { href: REPOSITORY, label: t("footer.github") },
       ]}
       art={t("footer.art")}
-      notes={[t("footer.open")]}
+      notes={[t("footer.copyright", { year: yearIn(meta.timeZone) }), t("footer.open")]}
       barLinks={[
         { href: pathIn(PRIVACY_PATH, ctx.lang, meta), label: t("footer.privacy") },
         { href: pathIn(TERMS_PATH, ctx.lang, meta), label: t("footer.terms") },
