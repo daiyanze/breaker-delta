@@ -31,21 +31,24 @@ const text = (body: string, status: number) =>
   new Response(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
 export function createLanding(options: LandingOptions): Landing {
-  // `parseBeats` keeps a live beat in every list; the old addresses go to the first.
+  // `parseBeats` keeps a live beat in every list; a list that skipped it
+  // fails here, at start, not as a front page that answers 404. The old
+  // addresses and the first screen's button go to the first live beat.
   const live = liveBeats(options.beats)[0];
+  if (live === undefined) throw new Error("createLanding: no live beat (parseBeats the list)");
   return {
     async fetch(request) {
-      const res = withBaseline(await answer(request, live?.origin ?? null));
+      const res = withBaseline(await answer(request, live));
       // HEAD gets the headers of GET and no body, for every answer.
       return request.method === "HEAD" ? new Response(null, res) : res;
     },
   };
 }
 
-async function answer(request: Request, beatOrigin: string | null): Promise<Response> {
+async function answer(request: Request, beat: Beat): Promise<Response> {
   const url = new URL(request.url);
   if (url.pathname === "/health") return Response.json({ ok: true });
-  const moved = beatOrigin === null ? null : beatRedirect(url, beatOrigin);
+  const moved = beatRedirect(url, beat.origin);
   if (moved !== null) return redirectTo(moved, request.method);
   if (request.method !== "GET" && request.method !== "HEAD")
     return text("method not allowed\n", 405);
@@ -57,7 +60,9 @@ async function answer(request: Request, beatOrigin: string | null): Promise<Resp
   }
   const route = match(at.path);
   const document =
-    route === null ? notFoundPage(at.lang) : route.handle({ lang: at.lang, origin: url.origin });
+    route === null
+      ? notFoundPage(at.lang)
+      : route.handle({ lang: at.lang, origin: url.origin, beat });
   const html = renderDocument(document);
   return new Response(html, {
     status: route === null ? 404 : 200,

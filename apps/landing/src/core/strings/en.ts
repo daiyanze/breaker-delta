@@ -7,6 +7,7 @@ export const en = {
   "skip.main": "Skip to content",
   "notFound.page": "Not found",
   "notFound.home": "Go to the front page",
+  "nav.label": "Main",
   "nav.sections": "Sections",
   "nav.record": "Track record",
   "footer.own.short": "Run your own",
@@ -81,6 +82,7 @@ export const en = {
   "landing.run.text":
     "Breaker Delta runs on your own machine with Bun. No cloud account is needed.",
   "landing.run.link": "Open the GitHub repository",
+  "landing.art.lighthouse": "A lighthouse on a rock sweeps its beam over rolling waves",
   "landing.art.breaker": "Breaker the gull",
   "landing.art.delta": "Delta the cat, napping",
   "landing.art.letter": "Breaker the gull, carrying a letter",
