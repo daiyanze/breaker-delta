@@ -105,6 +105,11 @@ export {
 export { default as Index, type IndexProps } from "./Index/Index.island.tsx";
 export { IndexRow, type IndexRowProps } from "./IndexRow/IndexRow.tsx";
 export {
+  LandingHero,
+  type LandingHeroLink,
+  type LandingHeroProps,
+} from "./LandingHero/LandingHero.tsx";
+export {
   type LanguageLink,
   LanguageMenu,
   type LanguageMenuProps,

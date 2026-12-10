@@ -32,6 +32,7 @@ import {
   ICON,
   ILLUSTRATION,
   INDEX,
+  LANDING_HERO,
   LEDGER,
   LIFE,
   MAIL_ANSWER,
@@ -113,6 +114,7 @@ export {
   ILLUSTRATION,
   INDEX,
   INDEX_PHONE_ROWS,
+  LANDING_HERO,
   LEDGER,
   LEDGER_ROWS,
   LIFE,
@@ -272,6 +274,9 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(FOCUS)) out.push(decl(`focus-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(LANDING_HERO)) {
+    out.push(decl(`landing-hero-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(TOPIC)) out.push(decl(`topic-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LIFE)) out.push(decl(`life-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SUMMARY)) out.push(decl(`summary-${kebab(name)}`, v));
