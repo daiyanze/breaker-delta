@@ -1,0 +1,122 @@
+/*
+ * The about page's comic (#132, boards 09 and 10): three panels, one under
+ * another on phones and three columns from the two-column breakpoint
+ * (`TWO_COLUMNS_FROM`), where the boards' `flex: 1 1 260px` row stands
+ * three across. Each drawing fills its panel's width in a `panelBorder`
+ * `ink` frame on `paper`; its shapes take token colours by class, so they
+ * change with the theme. The panel's heading is the `headline-3` style,
+ * its sentence `body` in `ink-2`. The markup is `AboutComic.tsx`.
+ */
+@layer patterns {
+  .AboutComic {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    margin: 0;
+    padding: var(--space-5) 0 var(--space-7);
+    list-style: none;
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: var(--space-6) 0 var(--space-8);
+    }
+  }
+
+  .AboutComic-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .AboutComic-art {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--about-panel-border) solid var(--ink);
+    background: var(--paper);
+  }
+
+  .AboutComic-title {
+    margin: 0;
+    font-size: var(--type-headline-3-size);
+    line-height: var(--type-headline-3-line);
+    font-weight: var(--type-headline-3-weight);
+    letter-spacing: var(--type-headline-3-tracking);
+  }
+
+  .AboutComic-text {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .AboutComic-faint,
+  .AboutComic-ring,
+  .AboutComic-line,
+  .AboutComic-path,
+  .AboutComic-foam,
+  .AboutComic-ticket,
+  .AboutComic-rule {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .AboutComic-faint {
+    stroke: var(--hair);
+  }
+
+  .AboutComic-ring,
+  .AboutComic-path {
+    stroke: var(--ink-2);
+  }
+
+  .AboutComic-path {
+    stroke-dasharray: 3 6;
+  }
+
+  .AboutComic-line,
+  .AboutComic-ticket {
+    stroke: var(--ink);
+  }
+
+  .AboutComic-ticket {
+    stroke-dasharray: 7 6;
+    stroke-linecap: butt;
+  }
+
+  .AboutComic-rule {
+    stroke: var(--hair);
+  }
+
+  .AboutComic-foam {
+    stroke: var(--sky);
+  }
+
+  .AboutComic-ink {
+    fill: var(--ink);
+  }
+
+  .AboutComic-hollow {
+    fill: var(--paper);
+    stroke: var(--ink);
+  }
+
+  .AboutComic-sea,
+  .AboutComic-blue {
+    fill: var(--blue);
+  }
+
+  .AboutComic-sky {
+    fill: var(--sky);
+  }
+
+  .AboutComic-red {
+    fill: var(--red);
+  }
+
+  .AboutComic-stamp {
+    fill: var(--paper);
+    font-family: var(--font-body);
+    font-weight: var(--type-button-weight);
+  }
+}

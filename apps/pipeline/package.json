@@ -1,0 +1,33 @@
+{
+  "name": "@bd/pipeline",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled",
+    "deploy": "../../scripts/cf.sh deploy",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.cloudflare.json && tsc --noEmit -p tsconfig.bun.json"
+  },
+  "dependencies": {
+    "@bd/contracts": "workspace:*",
+    "@bd/core": "workspace:*",
+    "@bd/db": "workspace:*",
+    "@bd/judge": "workspace:*",
+    "@bd/mail": "workspace:*",
+    "@bd/ports": "workspace:*",
+    "@bd/private-db": "workspace:*",
+    "@bd/queries": "workspace:*",
+    "@bd/ui": "workspace:*",
+    "@resvg/resvg-wasm": "2.6.2",
+    "drizzle-orm": "^0.45.4",
+    "fast-xml-parser": "5.11.2",
+    "satori": "0.32.0",
+    "uqr": "0.1.3"
+  },
+  "exports": {
+    "./local": "./src/local/index.ts"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0"
+  }
+}

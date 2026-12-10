@@ -1,0 +1,153 @@
+/*
+ * A settings row of the desk's Settings tab (#140, board 24,
+ * `design/system/components/DeskTabs`): the name on the left, in bold; the
+ * controls and the unit on the right, pushed to the line's end. The line's
+ * content is `control-min-height` (the README's 44px). When there is no
+ * room the right part wraps under the name and never widens the row. The
+ * help follows in `type-small`, `ink-2`; a `hair` line under the row. The
+ * fields are DeskSetting's: thin `ink` outline, `paper` behind, `ink` text,
+ * `type-small` at `DESK.controlWeight`, 44px high. The switch is the
+ * system's checkbox in `ink` (`accent-color`), in a label 44px high so the
+ * whole height takes the click; it may carry a word beside it ("On"). A
+ * text field (an ID, #155) has its label before it in `type-small`,
+ * `ink-2`, and the fields' outline, `rail` wide at most. The markup is
+ * `DeskRow.tsx`.
+ */
+@layer patterns {
+  .DeskRow {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+    border-bottom: var(--rule-thin) solid var(--hair);
+  }
+
+  .DeskRow-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    min-height: var(--control-min-height);
+  }
+
+  .DeskRow-name {
+    flex: 1 1 var(--rail);
+    min-width: 0;
+    font-weight: bold;
+  }
+
+  .DeskRow-end {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    min-width: 0;
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+
+  .DeskRow-fixed,
+  .DeskRow-unit {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+
+  .DeskRow-number {
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--type-small-size);
+    font-weight: var(--desk-control-weight);
+    inline-size: var(--desk-number);
+  }
+
+  .DeskRow-select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--type-small-size);
+    font-weight: var(--desk-control-weight);
+  }
+
+  .DeskRow-text {
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--type-small-size);
+    font-weight: var(--desk-control-weight);
+    inline-size: var(--rail);
+  }
+
+  .DeskRow-field {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    max-width: 100%;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+
+  .DeskRow-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-min-height);
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
+  .DeskRow-switch::after {
+    content: "";
+    position: absolute;
+    inset: var(--control-hit-inset);
+  }
+
+  .DeskRow-switch input,
+  .DeskRow-check input {
+    inline-size: var(--space-5);
+    block-size: var(--space-5);
+    margin: 0;
+    accent-color: var(--ink);
+  }
+
+  .DeskRow-checks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    min-height: var(--control-min-height);
+  }
+
+  .DeskRow-check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-min-height);
+  }
+
+  .DeskRow-help {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+}

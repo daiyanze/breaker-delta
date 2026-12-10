@@ -1,0 +1,149 @@
+import { describe, expect, mock, test } from "bun:test";
+
+// `cloudflare:workers` exists only in the Workers runtime. Bun gets a
+// stand-in base class with the runtime's constructor shape (ctx, env), so the
+// adapter's own code runs here; the import is dynamic so the stand-in is in
+// place first.
+mock.module("cloudflare:workers", () => ({
+  WorkerEntrypoint: class {
+    constructor(
+      readonly ctx: unknown,
+      readonly env: unknown,
+    ) {}
+  },
+}));
+const { default: worker, SiteCacheEntrypoint } = await import("./worker.ts");
+
+const get = (path: string, env: Record<string, unknown> = {}) =>
+  worker.fetch(new Request(`https://bd.test${path}`), env as never);
+
+/**
+ * A D1 binding that records every statement sent to it and answers each
+ * as an empty table would, or rejects every call (`fail`).
+ */
+function fakeD1(fail = false) {
+  const sent: string[] = [];
+  const answer = <T>(value: T) =>
+    fail ? Promise.reject(new Error("the binding is down")) : Promise.resolve(value);
+  const statement = (sql: string) => {
+    const s = {
+      bind: () => s,
+      all: () => answer({ results: [], success: true, meta: {} }),
+      raw: () => answer([]),
+      first: () => answer(null),
+      run: () => answer({ results: [], success: true, meta: { changes: 0 } }),
+    };
+    sent.push(sql);
+    return s;
+  };
+  const DB = {
+    prepare: statement,
+    batch: () => answer([]),
+    exec: (sql: string) => {
+      sent.push(sql);
+      return answer({ count: 0, duration: 0 });
+    },
+  };
+  return { DB, sent };
+}
+
+describe("bd-web", () => {
+  test("serves the placeholder unless fixtures are switched on", async () => {
+    const res = await get("/");
+    expect(await res.text()).toContain("2.0 scaffold");
+  });
+
+  test("renders the front page from fixtures, with no database", async () => {
+    const body = await (await get("/", { READ_SOURCE: "fixtures" })).text();
+    expect(body).toContain("The 14:00 edition");
+    expect(body).toContain("Chipmaker board rules out bringing back its founder CEO");
+    expect(body).toContain("Fixture data.");
+  });
+
+  test("serves the language of the path and falls back to the source headline", async () => {
+    const body = await (await get("/ja/", { READ_SOURCE: "fixtures" })).text();
+    expect(body).toContain('<html lang="ja">');
+    expect(body).toContain("半導体大手の取締役会");
+    // No model headline yet for this wave: the source's own headline shows.
+    expect(body).toContain("Open-weights model released with pricing at 25% of flagship");
+  });
+
+  test("renders a fresh install", async () => {
+    const body = await (await get("/?set=fresh", { READ_SOURCE: "fixtures" })).text();
+    expect(body).toContain("No waves yet.");
+  });
+
+  test("has no component catalog: /_catalog is a local route only (issue 258)", async () => {
+    for (const env of [{}, { READ_SOURCE: "fixtures" }]) {
+      for (const path of ["/_catalog", "/_catalog?theme=dark&lang=ja"]) {
+        const res = await get(path, env);
+        expect(res.status).toBe(404);
+        expect(await res.text()).not.toContain("data-shot");
+      }
+    }
+  });
+
+  test("rejects an unknown fixture set", async () => {
+    const res = await get("/?set=nope", { READ_SOURCE: "fixtures" });
+    expect(res.status).toBe(404);
+  });
+});
+
+describe("bd-web reads the database bound as DB (ADR 0021)", () => {
+  test("the database: the page is made from statements sent to it, each one a SELECT", async () => {
+    const { DB, sent } = fakeD1();
+    const res = await get("/", { DB });
+    expect(res.status).toBe(200);
+    const body = await res.text();
+    expect(body).toContain("No waves yet.");
+    expect(body).not.toContain("2.0 scaffold");
+    expect(body).not.toContain("Fixture data.");
+    expect(sent.length).toBeGreaterThan(0);
+    for (const sql of sent) expect(sql).toMatch(/^\s*select\b/i);
+  });
+
+  test("the database: without DB, the placeholder; with READ_SOURCE=fixtures, none is sent", async () => {
+    expect(await (await get("/")).text()).toContain("2.0 scaffold");
+    const { DB, sent } = fakeD1();
+    const body = await (await get("/", { DB, READ_SOURCE: "fixtures" })).text();
+    expect(body).toContain("Fixture data.");
+    expect(sent).toEqual([]);
+  });
+
+  test("cannot be read: a DB whose every call rejects is a plain 500 and one line, Error no code", async () => {
+    const { DB } = fakeD1(true);
+    const lines: string[] = [];
+    const error = console.error;
+    console.error = (line: string) => lines.push(line);
+    try {
+      const res = await get("/", { DB });
+      expect(res.status).toBe(500);
+      expect(res.headers.get("content-type")).toStartWith("text/plain");
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      const body = await res.text();
+      expect(body.toLowerCase()).not.toContain("select");
+      expect(body).not.toMatch(/\n\s+at /);
+      expect(lines).toEqual(["[site] cannot read the database: Error no code"]);
+      expect((await get("/health", { DB })).status).toBe(200);
+      expect((await get("/nope", { DB })).status).toBe(404);
+    } finally {
+      console.error = error;
+    }
+  });
+});
+
+describe("the SiteCache entrypoint (#35)", () => {
+  test("receives the publish step's purge and empties the page cache (#70)", async () => {
+    await get("/", { READ_SOURCE: "fixtures" });
+    const entry = new SiteCacheEntrypoint({} as ExecutionContext, {});
+    const request = { slot: "20261119T0500", topicIds: ["t1", "t2"] };
+    expect((await entry.purge(request)).purged).toBeGreaterThanOrEqual(1);
+    expect(await entry.purge(request)).toEqual({ purged: 0 });
+  });
+
+  test("is not a route: the public URL has no purge", async () => {
+    for (const path of ["/purge", "/__purge"]) {
+      expect((await get(path)).status).toBe(404);
+    }
+  });
+});

@@ -1,0 +1,53 @@
+/*
+ * A landing page section's body with one action (#486, `design/landing/`):
+ * the statement large and balanced, the sentence at the measure, the command
+ * in an `ink` frame (a named region that takes focus, since it scrolls) in
+ * the browser's code face (the tokens name no
+ * monospace family; `RunYourOwn` does the same), the button outlined. The
+ * markup is `LandingCall.tsx`.
+ */
+@layer patterns {
+  .LandingCall {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-inline-size: 0;
+  }
+
+  .LandingCall-statement {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(
+      var(--landing-sections-statement-min),
+      var(--landing-sections-statement-fluid),
+      var(--landing-sections-statement-max)
+    );
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--landing-sections-statement-line);
+    letter-spacing: var(--type-headline-lead-tracking);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .LandingCall-text {
+    margin: 0;
+    max-inline-size: var(--landing-sections-measure);
+  }
+
+  .LandingCall-command {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    overflow-x: auto;
+    border: var(--control-outline) solid var(--ink);
+  }
+
+  /* The browser's code face, at the body size (a generic monospace face is otherwise drawn smaller). */
+  .LandingCall-code {
+    margin: 0;
+    font-size: var(--type-body-size);
+    line-height: var(--landing-sections-command-line);
+  }
+}

@@ -1,0 +1,18 @@
+/*
+ * The landing page's beat directory (#485, `design/landing/`): the big card,
+ * then the small cards three across where they fit and fewer where they do
+ * not, down to one, as the boards' row. The markup is `BeatDirectory.tsx`.
+ */
+@layer patterns {
+  .BeatDirectory {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .BeatDirectory-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--beat-card-tile-min)), 1fr));
+    gap: var(--space-6);
+  }
+}

@@ -1,0 +1,52 @@
+name: deploy
+
+# Deploys run only after merge to main (the default branch), in the protected `production`
+# environment (set required reviewers on it in repository settings).
+# Claude jobs never have access to this environment's secrets.
+#
+# The `production` environment must require the owner's review and allow only
+# `main`. This job applies every pending migration, and a migration cannot
+# be undone: the owner approves the deployment only after reading the
+# migrations in the merged diff.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      # `--bun` runs wrangler on Bun instead of the `node` in its shebang (ADR 0018).
+      - name: Apply migrations
+        working-directory: apps/pipeline
+        run: bun x --bun wrangler d1 migrations apply bd-content --remote
+      # Contract changes: pipeline first, then web.
+      - name: Deploy pipeline
+        working-directory: apps/pipeline
+        run: bun x --bun wrangler deploy
+      - name: Deploy web
+        working-directory: apps/web
+        run: bun x --bun wrangler deploy
+      # The landing page (ADR 0026, #492) binds bd-web and bd-pipeline, so it
+      # goes last. Its wrangler.jsonc has no route and no custom domain: this
+      # puts it on its workers.dev address only; the owner binds domains
+      # (docs/deploy-cloudflare.md, the cutover).
+      - name: Deploy landing
+        working-directory: apps/landing
+        run: bun x --bun wrangler deploy

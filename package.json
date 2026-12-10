@@ -1,20 +1,43 @@
 {
-  "engines": {
-    "bun": ">=1.2.0"
-  },
   "name": "breaker-delta",
   "private": true,
-  "scripts": {
-    "release": "bun scripts/release.mjs",
-    "bump": "bun scripts/bump.mjs",
-    "build": "bun run --filter @breaker-delta/core build && bun run --filter @breaker-delta/config build && bun run --filter @breaker-delta/i18n build && bun run --filter @breaker-delta/stores build && bun run --filter @breaker-delta/fetchers build && bun run --filter @breaker-delta/publisher build && bun run --filter @breaker-delta/plugin-host build && bun run --filter @breaker-delta/services build && bun run --filter @breaker-delta/cli build && bun run --filter @breaker-delta/extension build",
-    "bundle": "bun run build && bun run --filter @breaker-delta/cli bundle",
-    "test": "bun run --filter @breaker-delta/core test && bun run --filter @breaker-delta/config test && bun run --filter @breaker-delta/i18n test && bun run --filter @breaker-delta/stores test && bun run --filter @breaker-delta/fetchers test && bun run --filter @breaker-delta/publisher test && bun run --filter @breaker-delta/plugin-host test && bun run --filter @breaker-delta/services test && bun run --filter @breaker-delta/cli test && bun run --filter @breaker-delta/extension test"
-  },
   "type": "module",
-  "version": "0.22.0",
   "workspaces": [
     "packages/*",
     "apps/*"
-  ]
+  ],
+  "scripts": {
+    "check": "bun run typecheck && bun run lint && bun run test && bun run check:deps && bun run check:ui",
+    "typecheck": "bun --filter '*' typecheck && tsc --noEmit -p scripts",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "bun test",
+    "check:deps": "bun scripts/check-deps.ts",
+    "check:ui": "bun scripts/check-ui.ts",
+    "probe": "bun scripts/probe-sources.ts",
+    "record-fixture": "bun scripts/record-fixture.ts",
+    "height-trial": "bun scripts/height-trial.ts",
+    "rebuild": "bun scripts/rebuild.ts",
+    "export": "bun scripts/export.ts",
+    "restore": "bun scripts/restore.ts",
+    "local": "bun apps/local/start.ts",
+    "landing": "bun apps/landing/src/local/start.ts",
+    "jobs": "bun apps/local/jobs.ts",
+    "drill": "bun apps/web/scripts/drill.ts",
+    "icons": "bun scripts/build-icons.ts",
+    "ui:screens": "bun apps/web/scripts/screens.ts",
+    "ui:browser": "cd apps/web && bun x --bun playwright-core install chromium-headless-shell",
+    "build:local": "bun packages/ui/scripts/write-client.ts dist/client && bun build apps/local/start.ts --compile --asset dist/client --outfile dist/breaker-delta"
+  },
+  "devDependencies": {
+    "@bd/mail": "workspace:*",
+    "@biomejs/biome": "2.6.8",
+    "@cloudflare/workers-types": "^5.20261118.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/bun": "^1.4.4",
+    "miniflare": "5.20261117.0-beta",
+    "oxc-parser": "0.162.0",
+    "typescript": "7.0.2",
+    "wrangler": "^4.164.0"
+  }
 }

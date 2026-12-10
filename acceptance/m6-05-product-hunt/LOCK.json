@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "sprint": "m6-05-product-hunt",
+  "request": "[M6-05] Product Hunt assets\n\n## Summary\nTagline, description, screenshots or a short clip, first comment.\n\n## Acceptance criteria\n- [ ] Assets are complete and approved by the owner.\n\n## Depends on\nM3-11\n\n## Updated 2026-12-06\nRelabelled `owner:agent-ok`: the agent drafts the tagline, description, first comment and screenshots or clip from the local site, in one PR. The owner's approval is the review of that PR.",
+  "tests": "bun test",
+  "files": {
+    "1-text-within-limits.mjs": "ae997e00ae89b75d31076d985859c24f10bcc7b214ddc88bf6a3d19a3619b44c",
+    "2-gallery-shows-the-site.mjs": "f0939086ab76974827e9e009b65c4e8170c9a91e95836334d3d0c4020a6f7173",
+    "3-text-names-only-what-exists.mjs": "c4b3ebcbcc80a4f4d20caed16fde63972e5e8be4fba933c37eade065d8cbc7b8",
+    "COVERAGE.md": "bcb00dfca7c92fce6bcb8cd03d84a567df8d93ca57b76524bc7a8f793e015561",
+    "REQUEST.md": "b8e3589e8046c6edacd5f865bd705d6828b74848206710268dde790492c7c8c0",
+    "launch.mjs": "76d75243e15b2c63d5d95795bde84fb2720d48f11e26acc097262a6617298fa5",
+    "site.ts": "d1659a20e9d4e7ff3fc5cdb3b4a16680580ebb27a8df9bd05d2355fb7ae4a9eb"
+  },
+  "checks": [
+    {
+      "file": "1-text-within-limits.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: docs/launch/product-hunt.md does not exist"
+    },
+    {
+      "file": "2-gallery-shows-the-site.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: docs/launch/ holds 0 PNG screenshot(s), wants at least 2"
+    },
+    {
+      "file": "3-text-names-only-what-exists.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: docs/launch/product-hunt.md does not exist"
+    }
+  ],
+  "added": []
+}

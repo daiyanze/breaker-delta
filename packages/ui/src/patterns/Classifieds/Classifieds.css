@@ -1,0 +1,135 @@
+/*
+ * The classifieds (boards 01 and 02, #124): the boxes in columns that fill
+ * from the top, as many as the width holds, at most two below the
+ * two-column breakpoint (`TWO_COLUMNS_FROM`) and three from it
+ * (`design/system/components/ClassifiedAd`, "桌面三列瀑布流，手机两列"). A
+ * box is not split between columns. The bottle rises and falls in 4 seconds
+ * (design system, "图和动效清单") when the reader allows motion.
+ * `--classified-*` is `CLASSIFIED` in `src/tokens/supplement.ts`. The markup
+ * is `Classifieds.tsx`.
+ */
+@layer patterns {
+  .Classifieds-none {
+    margin: 0;
+  }
+
+  .Classifieds-list {
+    --classifieds-gap: var(--space-3);
+
+    columns: 2 var(--classified-phone-column);
+    column-gap: var(--classifieds-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      --classifieds-gap: var(--space-4);
+
+      columns: 3 var(--classified-column);
+    }
+  }
+
+  .Classifieds-item {
+    break-inside: avoid;
+    padding-bottom: var(--classifieds-gap);
+  }
+
+  /*
+   * The Echoes page's later boxes, in columns of their own under the first
+   * ones, and the link to the next batch (#517), a `.Button`.
+   */
+  .Classifieds-rest {
+    margin-top: var(--space-5);
+  }
+
+  .Classifieds-more {
+    margin-top: var(--space-3);
+  }
+
+  .Classifieds-bottle {
+    display: block;
+    width: var(--classified-phone-art);
+    height: auto;
+
+    @media (min-width: 960px) {
+      width: var(--classified-art);
+    }
+  }
+
+  .Classifieds-line,
+  .Classifieds-glass,
+  .Classifieds-paper,
+  .Classifieds-writing,
+  .Classifieds-seal,
+  .Classifieds-shine,
+  .Classifieds-cork,
+  .Classifieds-ripple {
+    stroke: var(--ink);
+    stroke-width: var(--illustration-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .Classifieds-line,
+  .Classifieds-writing,
+  .Classifieds-shine,
+  .Classifieds-ripple {
+    fill: none;
+  }
+
+  .Classifieds-writing {
+    stroke: var(--ink-2);
+  }
+
+  .Classifieds-shine {
+    stroke: var(--paper);
+  }
+
+  .Classifieds-ripple {
+    stroke: var(--sky);
+  }
+
+  .Classifieds-glass {
+    fill: var(--tint);
+  }
+
+  .Classifieds-paper {
+    fill: var(--paper);
+  }
+
+  .Classifieds-seal {
+    fill: var(--red);
+  }
+
+  .Classifieds-cork {
+    fill: var(--sun);
+  }
+
+  .Classifieds-far {
+    fill: var(--sky);
+  }
+
+  .Classifieds-near {
+    fill: var(--blue);
+  }
+
+  .Classifieds-float {
+    transform-box: fill-box;
+    transform-origin: center;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Classifieds-bob var(--classified-bob) ease-in-out infinite;
+    }
+  }
+
+  @keyframes Classifieds-bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(calc(-1 * var(--classified-pitch)));
+    }
+
+    50% {
+      transform: translateY(var(--classified-rise)) rotate(var(--classified-pitch));
+    }
+  }
+}

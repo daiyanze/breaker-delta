@@ -1,17 +1,28 @@
-config.json
-config.yaml
-config.yml
-# …but preset packages are product assets, not instance configs:
-!presets/*/config.yaml
-!presets/*/config.yml
-!presets/*/config.json
-site/
-favicon-cache/
-state/*.tmp
-state/candidates-*.json
-state/vocab.json
-state/sitemap-seen.json
 .DS_Store
 node_modules/
-dist/
-release-dist/
+.bd-data/
+.dev.vars
+.wrangler/
+.wrangler-dist/
+/dist/
+.verify/
+.runs/
+
+# Claude Code agent worktrees: full checkouts, each with its own biome.json
+.claude/worktrees/
+
+# The client files wrangler's build command writes (ADR 0020, section 11)
+apps/web/public/client/
+# Bun 1.4 leaves one of these in the working folder after each `bun build --compile`
+.*.bun-build
+
+# The screenshot check (#258): its output
+.ui-screens/
+
+# Local secrets: Bun loads .env files on its own (security review, #97)
+.env
+.env.*
+!.env.example
+
+# The landing page's assets its build command writes (ADR 0026)
+apps/landing/public/

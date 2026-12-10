@@ -1,0 +1,581 @@
+/*
+ * The desk's Mail tab (#156, board 49, `design/boards/DeskMail2.dc.html`):
+ * six blocks a column apart, each a `headline-3` title (phones
+ * `phone-section-size`) with its sentence in `ink-2` under it. The next
+ * edition sits in a `DESK_MAIL.frame` `ink` frame that turns `sun` with
+ * `on-sun` text while the edition is held. "Write an email" is the form
+ * and, from the two-column width, the preview beside it
+ * (`DESK_MAIL.preview` wide); under it on phones. The four templates are
+ * cards in one row (two on phones); the language tabs and the formatting
+ * bar are buttons at least `control-min-height` high. Fields are the
+ * desk's: a thin `ink` frame on `paper`, `type-small`. Recent sends is a
+ * table from the two-column width and a list of labelled rows under it.
+ * The four counts of Subscribers share a row. Values: `DESK_MAIL` in
+ * `src/tokens/supplement.ts`. The markup is `DeskMail.tsx`,
+ * `MailComposer.island.tsx` and `MailAdd.island.tsx`.
+ */
+@layer patterns {
+  .DeskMail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    min-width: 0;
+  }
+
+  .DeskMail-block,
+  .DeskMail-sub {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .DeskMail-sub {
+    padding-top: var(--space-5);
+    border-top: var(--rule-thin) solid var(--ink);
+  }
+
+  .DeskMail-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .DeskMail-title {
+    margin: 0;
+    font-size: var(--phone-section-size);
+    line-height: var(--type-headline-3-line);
+    font-weight: var(--type-headline-3-weight);
+    font-style: var(--type-headline-3-style);
+    letter-spacing: var(--type-headline-3-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--type-headline-3-size);
+    }
+  }
+
+  .DeskMail-subtitle {
+    margin: 0;
+    font-size: var(--type-body-size);
+    font-weight: bold;
+  }
+
+  .DeskMail-note,
+  .DeskMail-small {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+
+  .DeskMail-label {
+    margin: 0;
+    padding: 0;
+    font-weight: bold;
+  }
+
+  .DeskMail-notice {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-inline-start: var(--rule-heavy) solid var(--ink);
+    overflow-wrap: anywhere;
+
+    &[data-alert="true"] {
+      border-inline-start-color: var(--red);
+    }
+  }
+
+  .DeskMail-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3) var(--space-4);
+    min-width: 0;
+  }
+
+  .DeskMail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .DeskMail-cancel {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    color: inherit;
+  }
+
+  /* A field: its name above, the control across. */
+  .DeskMail-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  /* Side by side only in a row; in a column a field is as tall as it is. */
+  .DeskMail-row > .DeskMail-field,
+  .DeskMail-fields > .DeskMail-field {
+    flex: 1 1 var(--desk-mail-field);
+  }
+
+  .DeskMail-fields > .DeskMail-wide {
+    flex-basis: 100%;
+  }
+
+  .DeskMail-grow {
+    flex: 1 1 var(--desk-mail-field);
+  }
+
+  .DeskMail-control {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-width: 0;
+    min-height: var(--control-min-height);
+    padding: var(--space-2) var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--type-small-size);
+    font-weight: var(--desk-control-weight);
+  }
+
+  textarea.DeskMail-control {
+    resize: vertical;
+  }
+
+  .DeskMail-set {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .DeskMail-option {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    min-height: var(--control-min-height);
+  }
+
+  .DeskMail-option input,
+  .DeskMail-cardHead input {
+    flex: none;
+    inline-size: var(--space-5);
+    block-size: var(--space-5);
+    margin: 0;
+    accent-color: var(--ink);
+  }
+
+  .DeskMail-danger {
+    border-color: var(--red);
+  }
+
+  /* ------------------------------------------------ The next edition */
+
+  .DeskMail-next {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: var(--desk-mail-frame) solid var(--ink);
+
+    &[data-held="true"] {
+      border-color: var(--on-sun);
+      background: var(--sun);
+      color: var(--on-sun);
+
+      & .Button {
+        border-color: var(--on-sun);
+        color: var(--on-sun);
+
+        &:hover {
+          background: var(--on-sun);
+          color: var(--sun);
+        }
+      }
+
+      & .DeskMail-control {
+        border-color: var(--on-sun);
+      }
+
+      & .DeskMail-notice {
+        border-inline-start-color: var(--on-sun);
+      }
+    }
+  }
+
+  .DeskMail-when {
+    margin: 0;
+    font-size: var(--type-clip-headline-size);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+  }
+
+  .DeskMail-to {
+    margin: 0;
+  }
+
+  .DeskMail-ask {
+    padding-top: var(--space-3);
+    border-top: var(--rule-thin) solid currentcolor;
+  }
+
+  /* ------------------------------------------------ Write an email */
+
+  .DeskMail-compose {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) var(--desk-mail-preview);
+    }
+  }
+
+  .DeskMail-form,
+  .DeskMail-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .DeskMail-form {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .DeskMail-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .DeskMail-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-2);
+    border: var(--rule-thin) solid var(--ink);
+    overflow-wrap: break-word;
+
+    & strong {
+      min-width: 0;
+      font-size: var(--type-small-size);
+    }
+
+    &[data-on="true"] {
+      outline: var(--rule-thin) solid var(--ink);
+      outline-offset: calc(var(--rule-thin) * -2);
+      background: var(--tint);
+    }
+  }
+
+  /* A long name goes under its button rather than break inside a word. */
+  .DeskMail-cardHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-min-height);
+    cursor: pointer;
+  }
+
+  .DeskMail-langs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: var(--rule-thin) solid var(--ink);
+  }
+
+  .DeskMail-lang {
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--type-small-size);
+    cursor: pointer;
+
+    &[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+
+  .DeskMail-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .DeskMail-tool {
+    min-width: var(--control-min-height);
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--type-small-size);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+
+  .DeskMail-bold {
+    font-weight: bold;
+  }
+
+  .DeskMail-link {
+    text-decoration: underline;
+  }
+
+  /* The email as it arrives: light whatever the desk's theme. */
+  .DeskMail-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .DeskMail-frame {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-height: var(--desk-mail-preview);
+    border: var(--rule-thin) solid var(--ink);
+    background: var(--paper);
+    color-scheme: light;
+  }
+
+  /* ------------------------------------------------ Delivery */
+
+  .DeskMail-delivery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .DeskMail-delivery > .DeskMail-field {
+    max-inline-size: var(--desk-mail-form);
+  }
+
+  .DeskMail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--desk-mail-field)), 1fr));
+    gap: var(--space-4);
+  }
+
+  /* SMTP's values from the configuration: shown while SMTP is picked. */
+  .DeskMail-smtp {
+    display: none;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+  }
+
+  .DeskMail-delivery:has(option[value="smtp"]:checked) .DeskMail-smtp {
+    display: flex;
+  }
+
+  .DeskMail-lines {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+  }
+
+  .DeskMail-line {
+    display: flex;
+    gap: var(--space-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    & dt {
+      font-weight: bold;
+    }
+
+    & dd {
+      margin: 0;
+    }
+  }
+
+  .DeskMail-domain {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .DeskMail-checks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .DeskMail-check {
+    overflow-wrap: anywhere;
+
+    &[data-ok="false"] {
+      color: var(--red);
+    }
+
+    &[data-ok="unknown"] {
+      color: var(--ink-2);
+    }
+  }
+
+  /* ------------------------------------------------ Recent sends */
+
+  .DeskMail-sends {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: var(--type-small-size);
+
+    & thead {
+      display: none;
+    }
+
+    & tbody,
+    & tr,
+    & td {
+      display: block;
+    }
+
+    & tr {
+      padding-block: var(--space-2);
+      border-bottom: var(--rule-thin) solid var(--hair);
+    }
+
+    & td {
+      overflow-wrap: anywhere;
+    }
+
+    & td[data-label]::before {
+      content: attr(data-label) " ";
+      font-weight: bold;
+    }
+
+    & th {
+      padding: var(--space-2);
+      border-bottom: var(--rule-thin) solid var(--ink);
+      text-align: start;
+    }
+
+    @media (min-width: 960px) {
+      & thead {
+        display: table-header-group;
+      }
+
+      & tbody {
+        display: table-row-group;
+      }
+
+      & tr {
+        display: table-row;
+      }
+
+      & td {
+        display: table-cell;
+        padding: var(--space-2);
+        border-bottom: var(--rule-thin) solid var(--hair);
+      }
+
+      & td[data-label]::before {
+        content: none;
+      }
+    }
+  }
+
+  /* ------------------------------------------------ Subscribers */
+
+  .DeskMail-counts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .DeskMail-count {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .DeskMail-number {
+    font-size: var(--desk-mail-count);
+    line-height: var(--type-headline-3-line);
+    font-weight: var(--type-headline-3-weight);
+  }
+
+  .DeskMail-find {
+    max-inline-size: var(--desk-mail-form);
+  }
+
+  .DeskMail-person {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: var(--rule-thin) solid var(--ink);
+
+    & p {
+      margin: 0;
+    }
+  }
+
+  .DeskMail-email {
+    font-weight: bold;
+    overflow-wrap: anywhere;
+  }
+
+  .DeskMail-list {
+    margin: 0;
+    padding-inline-start: var(--space-5);
+    overflow-wrap: anywhere;
+  }
+
+  .DeskMail-add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .DeskMail-top {
+    align-items: stretch;
+  }
+
+  .DeskMail-stack {
+    display: flex;
+    flex: 1 1 var(--desk-mail-field);
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+}

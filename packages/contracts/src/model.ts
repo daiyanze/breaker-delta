@@ -1,0 +1,523 @@
+/** Model contracts: what a tool-less model call must return (ADR 0003). */
+import { z } from "zod";
+import { EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
+
+/**
+ * The base URL of Workers AI reached through the pipeline Worker's `AI`
+ * binding (#447), not over HTTP: no key and no account id. Only the
+ * Cloudflare adapter can answer it; where no binding is given (local mode,
+ * the eval) a provider with this URL is left out of its chain.
+ */
+export const WORKERS_AI_BINDING_URL = "workers-ai://binding";
+
+/**
+ * The summarize job queue (ADR 0025, #457): not a model endpoint but the
+ * marker that turns the queue on. Allowed only as the first entry of
+ * `summarizeProviders`, once, with no key; the summarize step answers it
+ * itself, before the chain, and the chain is built from the other entries.
+ */
+export const QUEUE_URL = "queue://local";
+
+/** Any `queue:` URL, the reserved one or not. */
+const QUEUE_SCHEME = /^queue:/i;
+
+/** A chain with no `queue:` provider at all (assign, review). */
+const noQueue = (providers: readonly { baseUrl: string }[], ctx: z.RefinementCtx) => {
+  providers.forEach((p, i) => {
+    if (QUEUE_SCHEME.test(p.baseUrl))
+      ctx.addIssue({
+        code: "custom",
+        path: [i, "baseUrl"],
+        message: "the job queue is allowed only first in summarizeProviders (ADR 0025)",
+      });
+  });
+};
+
+/** The summarize chain: the queue only as its first entry, exactly `QUEUE_URL`, with no key. */
+const queueFirstOnly = (
+  providers: readonly { baseUrl: string; apiKeyRef?: string | undefined }[],
+  ctx: z.RefinementCtx,
+) => {
+  providers.forEach((p, i) => {
+    if (!QUEUE_SCHEME.test(p.baseUrl)) return;
+    const message =
+      i !== 0
+        ? "the job queue is allowed only as the first entry (ADR 0025)"
+        : p.baseUrl !== QUEUE_URL
+          ? `the job queue's base URL is ${QUEUE_URL}`
+          : p.apiKeyRef !== undefined
+            ? "the job queue takes no key"
+            : null;
+    if (message) ctx.addIssue({ code: "custom", path: [i, "baseUrl"], message });
+  });
+};
+
+/**
+ * An address another beat's site, or the beats' directory, is served at
+ * (ADR 0026, section 11; #491): https, or http on this machine for local
+ * mode. Never a script or data URL, since it becomes a link on every page.
+ */
+const httpsOrLocal = (value: string): boolean => {
+  const url = URL.parse(value);
+  if (url === null || url.username !== "" || url.password !== "") return false;
+  if (url.protocol === "https:") return true;
+  return url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+};
+
+/** A beat's name or line in each language it has one in, each language once (#491). */
+const beatText = (max: number) =>
+  z
+    .array(z.object({ lang: LanguageSchema, text: z.string().trim().min(1).max(max) }))
+    .min(1)
+    .refine(
+      (texts) => new Set(texts.map((t) => t.lang)).size === texts.length,
+      "each language once",
+    );
+
+/**
+ * A sister beat (ADR 0026, section 11; #491): another site of the same
+ * project, by its origin, with its name and one line on what it watches.
+ * The list may hold this site's own entry: the site marks it by its origin.
+ */
+export const SisterBeatSchema = z.strictObject({
+  origin: z
+    .string()
+    .max(200)
+    .refine(httpsOrLocal, "https, or http on localhost, with no user or password")
+    .refine(
+      (v) => URL.parse(v)?.origin === v,
+      "an origin as the browser writes it: lower case, punycode, no path, query or trailing slash",
+    ),
+  name: beatText(40),
+  line: beatText(120),
+});
+export type SisterBeat = z.infer<typeof SisterBeatSchema>;
+
+/** Where "All beats" links to (#491): empty, or an address as `httpsOrLocal` allows. */
+export const BeatsDirectorySchema = z.union([
+  z.literal(""),
+  z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
+]);
+
+/**
+ * The site's canonical origin (#338): empty, or an http or https origin as
+ * the browser writes it, with no path, user, password, query or fragment.
+ */
+export const CanonicalOriginSchema = z.union([
+  z.literal(""),
+  z
+    .string()
+    .max(200)
+    .refine((v) => {
+      const url = URL.parse(v);
+      return url !== null && (url.protocol === "https:" || url.protocol === "http:");
+    }, "http or https")
+    .refine(
+      (v) => URL.parse(v)?.origin === v,
+      "an origin as the browser writes it: no path, user, password, query, fragment or trailing slash",
+    ),
+]);
+
+/** One model endpoint. Protocol: OpenAI-compatible chat completions. */
+export const ProviderSchema = z.object({
+  name: z.string().min(1),
+  baseUrl: z.string().url(),
+  /** Name of the secret/env var holding the key. The key itself is never stored. */
+  apiKeyRef: z.string().min(1).optional(),
+  model: z.string().min(1),
+  /**
+   * `off`: ask the provider to answer without a reasoning pass first
+   * (DeepSeek's `thinking: { type: "disabled" }`, #447). Absent: the
+   * provider's own default; nothing extra is sent.
+   */
+  thinking: z.literal("off").optional(),
+});
+export type Provider = z.infer<typeof ProviderSchema>;
+
+const WORKERS_AI_GPT_OSS: Provider = {
+  name: "workers-ai",
+  baseUrl: WORKERS_AI_BINDING_URL,
+  model: "@cf/openai/gpt-oss-120b",
+};
+const DEEPSEEK_FLASH: Provider = {
+  name: "deepseek",
+  baseUrl: "https://api.deepseek.com",
+  apiKeyRef: "DEEPSEEK_API_KEY",
+  model: "deepseek-flash",
+  thinking: "off",
+};
+
+const GROQ_GPT_OSS: Provider = {
+  name: "groq",
+  baseUrl: "https://api.groq.com/openai/v1",
+  apiKeyRef: "GROQ_API_KEY",
+  model: "openai/gpt-oss-120b",
+};
+const GEMINI_FLASH_LITE: Provider = {
+  name: "gemini",
+  baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+  apiKeyRef: "GEMINI_API_KEY",
+  model: "gemini-flash-lite-latest",
+};
+
+/**
+ * The default chains (ADR 0023, #52, #447). Each provider names its key by
+ * `apiKeyRef` only; a provider whose key is not set is left out when a run
+ * builds its model, and so is Workers AI where the adapter has no `AI`
+ * binding, so a local installation without keys calls nothing.
+ */
+export const DEFAULT_ASSIGN_PROVIDERS: readonly Provider[] = [
+  WORKERS_AI_GPT_OSS,
+  GROQ_GPT_OSS,
+  DEEPSEEK_FLASH,
+];
+export const DEFAULT_SUMMARIZE_PROVIDERS: readonly Provider[] = [
+  GEMINI_FLASH_LITE,
+  DEEPSEEK_FLASH,
+  GROQ_GPT_OSS,
+];
+
+/** "HH:MM", 24-hour clock. */
+const ClockTimeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+
+/**
+ * An IANA time zone name the runtime knows, e.g. "Asia/Tokyo" or "UTC".
+ * Runtimes differ in what else they accept ("JST", "+09:00", "asia/tokyo"),
+ * so the name's shape is checked first: a value saved on one runtime must
+ * load on the other. (Comparing with `resolvedOptions().timeZone` would not
+ * help: V8 rewrites some valid names, Bun does not.)
+ */
+const TimeZoneSchema = z.string().refine(
+  (tz) => {
+    if (tz !== "UTC" && !/^[A-Z][A-Za-z_]*(\/[A-Z][A-Za-z0-9_+-]*)+$/.test(tz)) return false;
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: tz });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  { message: "not an IANA time zone name" },
+);
+
+/**
+ * Everything a user can tune without touching code. docs/settings.md says
+ * why each default was chosen and who decided it: the owner, the agent's
+ * proposal, or inherited and unreviewed.
+ */
+export const SettingsSchema = z.object({
+  runIntervalMinutes: z.number().int().min(15).default(60),
+  waveThreshold: z.number().int().min(2).default(3),
+  halfLifeHours: z.number().positive().default(24),
+  /** Wave height: multiplies the whole height (#28). */
+  heightScale: z.number().positive().max(1000).default(10),
+  /** Wave height: extra weight per independent source after the first (#28). */
+  sourceBonus: z.number().min(0).max(10).default(0.5),
+  /** Wave height: echo scores counted per fetch group, highest first. 0: all (#28). */
+  maxEchoesPerGroup: z.number().int().min(0).max(100).default(0),
+  /** Wave height: "group" divides heat by the group's reference heat (#28). */
+  heatNormalisation: z.enum(["none", "group"]).default("none"),
+  /** Wave height: the percentile of a group's recent heat used as its reference under "group" (#28). */
+  heatReferencePercentile: z.number().int().min(50).max(100).default(90),
+  calmAfterDays: z.number().int().positive().default(7),
+  risingPercent24h: z.number().positive().default(50),
+  rewriteAfterNewEchoes: z.number().int().positive().default(5),
+  summariesPerRun: z.number().int().min(0).default(3),
+  /** Days from a wave forming to its test coming due; the site states it in "Were we right?" (#303). */
+  reviewWindowDays: z.number().int().positive().default(14),
+  /** The front page's tide table band is left out with fewer waves formed today than this (#121, #303). */
+  tideMinWaves: z.number().int().min(1).default(2),
+  /** Requests one client may make to the public API (`/api/v1`) per minute; past it, a 429 (#68). */
+  apiRateLimit: z.number().int().min(1).default(60),
+  /**
+   * Posts of the subscribe form one client may make per hour, counted in
+   * fixed windows; past it, nothing is stored and the form says it could
+   * not save (#81).
+   */
+  subscribeLimitPerHour: z.number().int().min(1).max(1000).default(10),
+  /**
+   * The subscribe form's time check (#81): a post sent sooner than this many
+   * seconds after its page was rendered is taken for a bot's and not stored.
+   * 0 turns the check off.
+   */
+  subscribeMinFillSeconds: z.number().int().min(0).max(60).default(2),
+  /**
+   * Calendar days in `timeZone`, today included, whose editions the site
+   * offers; none older is shown, the latest included (ADR 0015). A limit on
+   * what is shown. Runs are kept at least this long, plus the days
+   * `trendRuns` reaches back, by the retention step (`runLogRetentionDays`).
+   */
+  editionDays: z.number().int().min(1).max(EDITION_DAYS_MAX).default(7),
+  /**
+   * Seconds a page the site cached stays served without a purge (#70). The
+   * pipeline purges after compute and after commit; this bounds what a purge
+   * cannot reach (another Worker isolate). 0: the site caches nothing.
+   */
+  siteCacheSeconds: z.number().int().min(0).max(60).default(60),
+  /** The site's name: page titles and the masthead. */
+  siteName: z.string().trim().min(1).max(60).default("Breaker Delta"),
+  /** Heights in a ranking row's `trend`: the last this many finished runs. */
+  trendRuns: z.number().int().min(1).max(168).default(8),
+  /** Waves in a topic page's related list. */
+  relatedWaves: z.number().int().min(0).max(20).default(3),
+  /** Echoes in an edition's classifieds. */
+  classifiedsShown: z.number().int().min(1).max(100).default(11),
+  /** Scans in a source's detail. */
+  recentScans: z.number().int().min(1).max(500).default(48),
+  /** Scans missed in a row from which a source is failing; with fewer it is late. */
+  failingAfterMissed: z.number().int().min(1).max(100).default(3),
+  /** Days around an edition in which a test coming due, or a verdict confirmed, has a stub. */
+  stubDays: z.number().int().min(1).max(90).default(8),
+  /** Days past its due date from which a test with no confirmed verdict is overdue (board 07). */
+  overdueGraceDays: z.number().int().min(0).max(90).default(3),
+  languages: z.array(LanguageSchema).min(1).default(["en", "zh", "ja"]),
+  keywordsInclude: z.array(z.string()).default([]),
+  keywordsExclude: z.array(z.string()).default([]),
+  assignProviders: z
+    .array(ProviderSchema)
+    .superRefine(noQueue)
+    .default(() => DEFAULT_ASSIGN_PROVIDERS.map((p) => ProviderSchema.parse(p))),
+  summarizeProviders: z
+    .array(ProviderSchema)
+    .superRefine(queueFirstOnly)
+    .default(() => DEFAULT_SUMMARIZE_PROVIDERS.map((p) => ProviderSchema.parse(p))),
+  /**
+   * The summarize job queue (ADR 0025, #457): a job not answered within this
+   * many minutes goes to the rest of the chain, and the queue counts as on
+   * only while the runner has made a valid poll within it. Owner, 2026-12-08:
+   * 30 minutes.
+   */
+  queueFallbackMinutes: z.number().int().min(10).max(720).default(30),
+  feedLimit: z.number().int().positive().default(100),
+  /** The site's time zone: day boundaries, labels and the mail send time. */
+  timeZone: TimeZoneSchema.default("Asia/Tokyo"),
+  /** When the edition mail goes out, in `timeZone`; everyone at the same moment. */
+  mailSendTime: ClockTimeSchema.default("08:00"),
+  /**
+   * How mail is delivered (ADR 0012, #157): generic SMTP, Cloudflare Email
+   * Sending, or off. Off, or a method whose credentials are not set, turns
+   * the whole mail feature off: no email, no new address stored. Off also
+   * hides the subscribe form. Credentials are secrets (`SMTP_HOST`,
+   * `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`), never settings.
+   */
+  mailDelivery: z.enum(["off", "smtp", "cloudflare"]).default("off"),
+  /** The sender's address on every email. Empty: the method is not configured. */
+  mailFromAddress: z.union([z.literal(""), z.string().trim().email().max(254)]).default(""),
+  /** The sender's name. Empty: `siteName`. */
+  mailFromName: z.string().trim().max(60).default(""),
+  /** Messages sent over one connection before the queue opens the next (#157). */
+  mailBatchSize: z.number().int().min(1).max(500).default(50),
+  /** Tries per message before it is left failed; a temporary refusal is tried again next run. */
+  mailMaxAttempts: z.number().int().min(1).max(10).default(3),
+  /**
+   * How long a message claimed by a drain stays its own while it is sent
+   * (#156): another drain leaves it alone until then, and takes it as a
+   * failed try after, when the first drain stopped mid-send.
+   */
+  mailSendingLeaseMinutes: z.number().int().min(1).max(120).default(15),
+  /** Bounces in a row after which an address gets no more mail (ADR 0012: three). */
+  mailBouncesToStop: z.number().int().min(1).max(10).default(3),
+  /** Hours after it was added that an address never confirmed is deleted (#150; the privacy page says 48). */
+  pendingDeleteHours: z.number().int().min(1).max(720).default(48),
+  /** Days after unsubscribing that an address is deleted (#150; the privacy page says within 30). */
+  unsubscribedDeleteDays: z.number().int().min(1).max(365).default(30),
+  /** The weekday the weekly edition goes out, in `timeZone`: 0 Sunday, 1 Monday (#156). */
+  mailWeeklyDay: z.number().int().min(0).max(6).default(1),
+  /** Where replies go (a Reply-To header). Empty: replies go to the sender (#156). */
+  mailReplyTo: z.union([z.literal(""), z.string().trim().email().max(254)]).default(""),
+  /** The most addresses one "Add people by hand" takes (#156). */
+  mailAddLimit: z.number().int().min(1).max(1000).default(200),
+  /** Attempts per pipeline step before the run is marked failed. */
+  stepMaxAttempts: z.number().int().min(1).max(10).default(3),
+  /** How long a runner holds a run; it renews after each step. Longer than the slowest step. */
+  runLeaseMinutes: z.number().int().min(1).default(30),
+  /** Per attempt to fetch one source URL in the scan step, or one page in enrich, reading the body included. */
+  fetchTimeoutSeconds: z.number().int().min(1).max(120).default(20),
+  /** Attempts after the first for a source URL that may answer next time (network error, 429, 5xx). */
+  fetchRetries: z.number().int().min(0).max(5).default(2),
+  /** Wait before a source URL's first retry; doubled before each next one. */
+  fetchRetryDelaySeconds: z.number().min(0).max(60).default(2),
+  /** New echoes per assign model call. */
+  assignBatchSize: z.number().int().min(1).max(100).default(20),
+  /** Most existing topics offered to the assign model per call. 0: every echo starts a new topic. */
+  assignShortlistSize: z.number().int().min(0).max(200).default(30),
+  /** A topic can be shortlisted while its latest activity (the later of its latest echo and its creation) is at most this old. */
+  assignActivityDays: z.number().int().min(1).default(7),
+  /** Days after it was last seen that an echo of a topic that never became a wave is removed. */
+  echoRetentionDays: z.number().int().min(1).default(30),
+  /** Days after its slot that a scan's raw responses are removed from blob storage. */
+  rawRetentionDays: z.number().int().min(1).default(30),
+  /**
+   * Days after its slot that a run's log rows (`runs`, `run_steps`,
+   * `scan_results`, `model_calls`) are removed, keeping what readers still
+   * need (#459). Never fewer than `reportWindowDays` or `editionDays`: the
+   * step uses the largest, since the run report and editions read `runs`.
+   */
+  runLogRetentionDays: z.number().int().min(1).default(90),
+  /** The most topics one desk deletion takes (#460); a filter that matches more leaves the rest for the next. */
+  deskDeleteTopicsMax: z.number().int().min(1).max(5000).default(500),
+  /** The most slot retries the desk starts in any hour (#453), so a retry cannot hammer sources or model quotas. */
+  deskSlotRetriesPerHour: z.number().int().min(1).max(20).default(3),
+  /** Days the run report (`/__report`, #53) covers: the current UTC day and the ones before it. */
+  reportWindowDays: z.number().int().min(1).max(90).default(7),
+  /** Alerts (#84): no run started for more than this many run intervals raises an alert. */
+  alertMissedRuns: z.number().int().min(1).max(48).default(2),
+  /** Alerts (#84): a proposed verdict the desk has not ruled on for more than this many days raises an alert. */
+  alertVerdictWaitDays: z.number().int().min(1).max(30).default(3),
+  /** Enrich: evidence pages fetched per selected wave at most. 0: none (#45). */
+  enrichPagesPerTopic: z.number().int().min(0).max(10).default(3),
+  /** Enrich: evidence pages fetched per run at most, over every selected wave (#45). */
+  enrichPagesPerRun: z.number().int().min(0).max(100).default(9),
+  /** Enrich: characters of text kept per page (#45). */
+  enrichPageMaxChars: z.number().int().min(200).max(20000).default(4000),
+  /** Enrich: kilobytes of a page's body read at most; the rest is not downloaded (#45). */
+  enrichPageMaxKB: z.number().int().min(16).max(10240).default(1024),
+  /**
+   * Fact gate: first-hand sources a high-risk summary needs among its
+   * evidence; with fewer it is published as "unverified" (ADR 0006, #47).
+   */
+  factGateFirstHandSources: z.number().int().min(1).max(10).default(2),
+  /** Review (#79): the chain that proposes verdicts, its own as assign's and summarize's are (ADR 0005). */
+  reviewProviders: z.array(ProviderSchema).superRefine(noQueue).default([]),
+  /** Review: due predictions reviewed per run at most, oldest due first (#79). 0: none. */
+  reviewsPerRun: z.number().int().min(0).max(50).default(3),
+  /**
+   * Review: outside evidence items a verdict needs. With fewer offered, or
+   * fewer cited, the verdict is undetermined, whatever the model said (#79).
+   */
+  reviewMinEvidence: z.number().int().min(1).max(20).default(1),
+  /** Review: evidence items kept per verification source and prediction at most (#79). */
+  reviewEvidencePerSource: z.number().int().min(1).max(50).default(10),
+  /** Desk password: wrong tries within `deskSignInPauseMinutes` that pause sign-in (ADR 0011, #74). */
+  deskSignInTries: z.number().int().min(1).max(100).default(5),
+  /** Desk password: how long the pause lasts, and the window the wrong tries are counted in (ADR 0011, #74). */
+  deskSignInPauseMinutes: z.number().int().min(1).max(1440).default(15),
+  /** Desk password: how long a sign-in lasts before the editor signs in again (#74). */
+  deskSessionHours: z.number().int().min(1).max(720).default(12),
+  /**
+   * Visit counters (#155, board 48). Each has a switch and an ID, and is off
+   * by default; it counts only when on with an ID. Umami and Plausible set no
+   * cookies; Google Analytics does, so the public site asks first. An empty
+   * ID is allowed (not filled in yet); anything else must look like the
+   * tool's own, so no markup reaches a page.
+   */
+  umamiEnabled: z.boolean().default(false),
+  /** Umami's website ID, a UUID (#155). */
+  umamiWebsiteId: z.union([z.literal(""), z.string().uuid()]).default(""),
+  plausibleEnabled: z.boolean().default(false),
+  /** The domain the site is registered under at Plausible (#155). */
+  plausibleDomain: z
+    .union([
+      z.literal(""),
+      z
+        .string()
+        .max(253)
+        .regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/),
+    ])
+    .default(""),
+  googleAnalyticsEnabled: z.boolean().default(false),
+  /** Google Analytics' measurement ID, `G-` and letters or digits (#155). */
+  googleAnalyticsId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]{4,20}$/)]).default(""),
+  /**
+   * The project's other beats (ADR 0026, section 11; #491): the masthead's
+   * beat menu and the footer's "Sister beats" list. Empty by default, so a
+   * self-hosted instance shows neither. Each origin once.
+   */
+  sisterBeats: z
+    .array(SisterBeatSchema)
+    .max(8)
+    .refine(
+      (beats) => new Set(beats.map((b) => b.origin)).size === beats.length,
+      "each origin once",
+    )
+    .default([]),
+  /**
+   * The page that lists every beat, for the "All beats" links beside the
+   * sister beats (#491, owner 2026-12-10). Empty: no such link.
+   */
+  beatsDirectory: BeatsDirectorySchema.default(""),
+  /**
+   * The site's canonical origin (#338, ADR 0022): when set, a share card's
+   * QR code and a page's `og:image` use it whatever address the visitor
+   * used, so two origins for one site draw and store one card. Empty: the
+   * request's origin, as before.
+   */
+  canonicalOrigin: CanonicalOriginSchema.default(""),
+});
+export type Settings = z.infer<typeof SettingsSchema>;
+
+/** A fetched item before it is stored. Produced by source adapters. */
+export const EchoInputSchema = z.object({
+  url: z.string().url(),
+  groupId: z.string().min(1),
+  title: z.string().min(1).max(500),
+  summary: z.string().max(2000).optional(),
+  heat: z.number().min(0).default(0),
+  publishedAt: z.string().datetime().optional(),
+});
+export type EchoInput = z.infer<typeof EchoInputSchema>;
+
+/*
+ * The model result schemas below are strict (#46): an object with a key the
+ * contract does not name is refused as a whole, not stripped, so an answer
+ * that tries to carry a URL, a source name, a height or any other field
+ * outside the contract fails it (and the chain asks once for a repair). The
+ * `max` lengths bound every model-written text.
+ */
+
+/** assign: each new echo goes to one shortlisted topic or a new topic. */
+export const AssignResultSchema = z
+  .object({
+    assignments: z.array(
+      z.union([
+        z.object({ echoId: z.string(), topicId: z.string() }).strict(),
+        z
+          .object({
+            echoId: z.string(),
+            newTopic: z.object({ name: z.string().min(1).max(120) }).strict(),
+          })
+          .strict(),
+      ]),
+    ),
+  })
+  .strict();
+export type AssignResult = z.infer<typeof AssignResultSchema>;
+
+export const RiskFlagSchema = z.enum([
+  "named_person",
+  "named_company",
+  "appointment_or_dismissal",
+  "lawsuit",
+  "accident_or_casualty",
+]);
+export type RiskFlag = z.infer<typeof RiskFlagSchema>;
+
+/** summarize: per-language text that cites echoes by id only. */
+export const SummarizeResultSchema = z
+  .object({
+    texts: z.array(
+      z
+        .object({
+          lang: LanguageSchema,
+          title: z.string().min(1).max(160),
+          body: z.string().min(1).max(1200),
+        })
+        .strict(),
+    ),
+    evidenceEchoIds: z.array(z.string()).min(1),
+    riskFlags: z.array(RiskFlagSchema).default([]),
+    /** Only on the first summary of a topic, when it becomes a wave. */
+    criterion: z.string().min(1).max(600).optional(),
+  })
+  .strict();
+export type SummarizeResult = z.infer<typeof SummarizeResultSchema>;
+
+/** verdict: outcome of the 14-day review, citing evidence by id only. */
+export const VerdictResultSchema = z
+  .object({
+    result: z.enum(["hit", "partial", "miss", "undetermined"]),
+    evidenceIds: z.array(z.string()),
+    reason: z.string().min(1).max(600),
+  })
+  .strict();
+export type VerdictResult = z.infer<typeof VerdictResultSchema>;

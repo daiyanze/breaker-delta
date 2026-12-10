@@ -1,0 +1,19 @@
+{
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!design",
+      "!packages/fixtures/sets",
+      "!acceptance/m2-11-model-selection",
+      "!acceptance/m6-02-security",
+      "!acceptance/m6-03-traffic-drill",
+      "!acceptance/m6-07-launch-plan",
+      "!acceptance/export-workflow",
+      "!acceptance/model-chains"
+    ]
+  },
+  "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "linter": { "enabled": true, "rules": { "preset": "recommended" } }
+}

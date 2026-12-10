@@ -1,0 +1,7 @@
+# Blocked: check 2 on /ja/ and /zh/
+
+criterion: A first-time visitor can tell what this is from the first screen of the front page without scrolling (check 2-first-screen-says-what-this-is.mjs, for /ja/ and /zh/).
+
+missing: Check 2 requires one line common to the masthead in every fixture set (busy, fresh, quiet). The `quiet` set's site offers English only (`packages/fixtures/sets/quiet/site-meta.json`, `languages: ["en"]`). There, `/ja/?set=quiet` and `/zh/?set=quiet` answer 302 to `/?set=quiet`, and the browser follows the redirect to the English front page. So the Japanese line can never be on that page, and the intersection for /ja/ and /zh/ is always empty, whatever the masthead says. On `/` (English) the check passes. The check should skip a set that does not offer the language: a redirect away from the language's path, or an `<html lang>` other than the language. Locked checks cannot be edited, so the work cannot make this criterion pass.
+
+tried: Added the line under the wordmark in all three languages (`masthead.tagline`; `Masthead` prop `tagline`, set by the front page). Ran check 2. `/` passes. On `/ja/` and `/zh/`, the busy and fresh sets show the line ("複数の独立したソースが取り上げたニュースを、後日公開の場で検証します。" and "多个独立来源都在报道的新闻，之后公开检验对错。"), visible, uncovered and at least 12 px on both screens. The quiet set serves English because of the redirect. Confirmed the redirect with a direct request: `GET /ja/?set=quiet` gives 302 to `/?set=quiet`, and `GET /ja/?set=busy` gives 200 with `lang="ja"`.

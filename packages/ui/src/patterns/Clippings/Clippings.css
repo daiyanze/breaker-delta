@@ -1,0 +1,104 @@
+/*
+ * The clippings (#128, boards 03 and 04): as many newspaper columns as fit,
+ * two at most, each at least `--clippings-column` wide, so phones have one.
+ * Odd clippings lean one way and even ones the other, as if pinned up. The
+ * rest is a `<details>` whose button is the site's button, as wide as the
+ * page on phones; it names what a click does, open or closed. The markup is
+ * `Clippings.tsx`.
+ */
+@layer patterns {
+  .Clippings-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      flex-direction: column;
+    }
+  }
+
+  .Clippings-key {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .Clippings-tile {
+    flex: none;
+    inline-size: var(--clippings-legend);
+    block-size: var(--clippings-legend);
+    border: var(--source-tile-border) solid var(--ink);
+    border-radius: var(--radius-tile);
+
+    &[data-fill="solid"] {
+      background: var(--ink);
+      forced-color-adjust: none;
+    }
+  }
+
+  .Clippings-list {
+    columns: 2 var(--clippings-column);
+    column-gap: var(--space-5);
+    margin: 0;
+    padding: var(--space-2) var(--space-1) 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      padding-inline: var(--space-2);
+    }
+  }
+
+  .Clippings-item {
+    break-inside: avoid;
+    padding-bottom: var(--space-4);
+
+    @media (min-width: 960px) {
+      padding-bottom: var(--space-5);
+    }
+
+    &:nth-child(odd) > .Clipping {
+      rotate: var(--clippings-odd);
+    }
+
+    &:nth-child(even) > .Clipping {
+      rotate: var(--clippings-even);
+    }
+  }
+
+  .Clippings-rest {
+    margin-top: var(--space-2);
+
+    & > .Clippings-list {
+      margin-top: var(--space-5);
+    }
+  }
+
+  .Clippings-all {
+    inline-size: 100%;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    @media (min-width: 960px) {
+      inline-size: auto;
+    }
+  }
+
+  .Clippings-fewer {
+    display: none;
+  }
+
+  .Clippings-rest[open] .Clippings-more {
+    display: none;
+  }
+
+  .Clippings-rest[open] .Clippings-fewer {
+    display: inline;
+  }
+}

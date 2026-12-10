@@ -1,0 +1,91 @@
+/*
+ * The desk's tabs (#139, `design/system/components/DeskTabs`, board 24): a
+ * row of tabs that wraps, under a `rule-heavy` `ink` line; the open tab
+ * `ink` with `paper` text, the others `ink-2`, each 52px high. Each panel at most
+ * `DESK.measure` wide, its title in the `section` style (the board's
+ * `.sec`; phones `phone-section-size`) with its sentence beside it,
+ * baselines level, the two stacking when there is no room. The values
+ * are `DESK` in `src/tokens/supplement.ts`. The markup is `DeskTabs.tsx`
+ * and `DeskTabs.island.tsx`.
+ */
+@layer patterns {
+  /* Board 24's `main`: 28px above (`space-6`) and 72px below (`space-8`). */
+  .DeskTabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding-block: var(--space-6) var(--space-8);
+  }
+
+  .DeskTabs-list {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: var(--rule-heavy) solid var(--ink);
+  }
+
+  .DeskTabs-tab {
+    display: flex;
+    align-items: center;
+    /* The board's 52px: the control height and a little above and below. */
+    min-height: var(--control-min-height);
+    padding-block: var(--space-1);
+    padding-inline: var(--control-padding);
+    color: var(--ink-2);
+    font-weight: var(--type-button-weight);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &[aria-selected="true"] {
+      background: var(--ink);
+      color: var(--paper);
+    }
+  }
+
+  .DeskTabs-panel {
+    max-width: var(--desk-measure);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  /* The Mail tab (#156, board 49): the form and its preview side by side. */
+  .DeskTabs-wide {
+    max-width: var(--desk-mail-measure);
+  }
+
+  .DeskTabs-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .DeskTabs-title {
+    min-width: 0;
+    margin: 0;
+    margin-inline-end: auto;
+    font-size: var(--phone-section-size);
+    line-height: var(--type-section-line);
+    font-weight: var(--type-section-weight);
+    font-style: var(--type-section-style);
+    letter-spacing: var(--type-section-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--type-section-size);
+    }
+  }
+
+  .DeskTabs-note {
+    min-width: 0;
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+  }
+}

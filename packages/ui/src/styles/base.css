@@ -1,0 +1,191 @@
+/*
+ * Page defaults (issue #104, ADR 0015). Every value comes from the tokens
+ * layer's variables. Numbers use tabular figures everywhere (inherited);
+ * form controls inherit the page font instead of the browser's.
+ */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    font-variant-numeric: tabular-nums;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /*
+   * An island's element (ADR 0020, section 2) does not change the layout
+   * around it: its box is its component's.
+   */
+  bd-island {
+    display: contents;
+  }
+
+  /*
+   * Chinese and Japanese pages (#147, design system README "中文和日文页面",
+   * board 35), keyed on `<html lang>`: an echo title in its own language on
+   * another page keeps that page's rules. Body 16px at 1.75; headlines at
+   * their own sizes from the breakpoint (`--cjk-*-base`, `--cjk-*-span`),
+   * weight 900, lines of 1.16 to 1.3 and no tracking; weight 500 where
+   * English is italic. Strict line breaking keeps punctuation off the start
+   * of a line. The families are the tokens layer's (`tokensCss`).
+   */
+  :root:lang(zh),
+  :root:lang(ja) {
+    --type-body-size: var(--cjk-body-size);
+    --type-body-line: var(--cjk-body-line);
+    --type-headline-lead-line: var(--cjk-lead-line);
+    --type-headline-lead-weight: var(--cjk-headline-weight);
+    --type-headline-lead-tracking: var(--cjk-title-tracking);
+    --type-headline-2-line: var(--cjk-second-line);
+    --type-headline-2-weight: var(--cjk-headline-weight);
+    --type-headline-2-tracking: var(--cjk-title-tracking);
+    --type-headline-3-line: var(--cjk-third-line);
+    --type-headline-3-weight: var(--cjk-headline-weight);
+    --type-headline-3-tracking: var(--cjk-title-tracking);
+    --type-section-line: var(--cjk-section-line);
+    --type-section-weight: var(--cjk-emphasis-weight);
+    --type-section-style: normal;
+    --type-section-tracking: var(--cjk-title-tracking);
+    --type-kicker-weight: var(--cjk-emphasis-weight);
+    --type-kicker-style: normal;
+    --type-kicker-tracking: var(--cjk-title-tracking);
+    --type-clip-headline-tracking: var(--cjk-title-tracking);
+    --headline-lead-base: var(--cjk-lead-base);
+    --headline-lead-span: var(--cjk-lead-span);
+    --headline-second-base: var(--cjk-second-base);
+    --headline-second-span: var(--cjk-second-span);
+    --headline-third-base: var(--cjk-third-base);
+    --headline-third-span: var(--cjk-third-span);
+
+    line-break: strict;
+  }
+
+  /*
+   * The page ends at the footer's bar (#518): on a page shorter than the
+   * window, the body is at least the window's height and the main column
+   * takes the rest, so no paper shows below the bar. A flex item with auto
+   * side margins is only as wide as its content, so a `.page` child of the
+   * body is given the width a block would have: the window less the
+   * gutters, at most `content`.
+   */
+  body {
+    margin: 0;
+    overflow-wrap: break-word;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  body > main {
+    flex-grow: 1;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+
+  a {
+    color: var(--blue);
+  }
+
+  /*
+   * The keyboard focus ring, one for every control on every page (#112):
+   * the boards' `.tp :focus-visible`, a `blue` outline clear of the
+   * control's edge. Only for the keyboard: a click shows none.
+   */
+  :focus-visible {
+    outline: var(--focus-width) solid var(--blue);
+    outline-offset: var(--focus-offset);
+  }
+
+  /*
+   * A form control without a component of its own (the desk's settings
+   * history and verdicts pages, #75) is as tall as a control. A checkbox
+   * or a radio takes its click from its label.
+   */
+  input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+  select {
+    min-height: var(--control-min-height);
+  }
+
+  /*
+   * The skip link (#377): the first stop for Tab on every page, off the
+   * screen and transparent until it has focus, so nothing reads it as text
+   * on the page (#152's sign-in page is one sentence). Focused, it floats at the top left as a small
+   * paper label with ink text and the page's focus ring, over the masthead,
+   * so nothing moves. Its target, `<main id="main" tabindex="-1">`, takes
+   * focus without a ring: the reader asked to go there, and a ring round the
+   * whole page says nothing.
+   */
+  .skip-link {
+    position: absolute;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: 2;
+    padding: var(--space-1) var(--space-3);
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-body);
+    white-space: nowrap;
+    translate: 0 -200vh;
+    opacity: 0;
+
+    &:focus {
+      translate: none;
+      opacity: 1;
+    }
+  }
+
+  main[tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  /*
+   * The page width (design system "版式"): at most `content` wide, the side
+   * margins outside it. Phone gutter first; from the two-column breakpoint
+   * (`TWO_COLUMNS_FROM`) the desktop one. Nothing here is wider than the
+   * viewport, so no page scrolls sideways.
+   */
+  :root {
+    --page-gutter: var(--phone-gutter);
+
+    @media (min-width: 960px) {
+      --page-gutter: var(--space-6);
+    }
+  }
+
+  .page {
+    box-sizing: content-box;
+    max-width: var(--content);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  body > .page {
+    width: min(var(--content), 100% - 2 * var(--page-gutter));
+  }
+}

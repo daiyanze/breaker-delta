@@ -1,0 +1,363 @@
+/*
+ * The footer (boards 01 and 02, #111). Above, inside the page width under a
+ * `rule-heavy` rule: the subscribe form and the links, one column on phones
+ * and two from the two-column breakpoint (`TWO_COLUMNS_FROM`). Then the
+ * lighthouse illustration at the page's full width, then the solid bar.
+ *
+ * Motion (design system "图和动效清单", 页尾): the three wave layers drift
+ * one period of their sine (240 of the view box's 1440 units) and start
+ * again, so they loop without a seam; the middle one runs the other way.
+ * The beam sweeps there and back; the boat bobs. Every timing, angle and
+ * the boat's rise are `--footer-*` (`FOOTER` in `src/tokens/supplement.ts`,
+ * with the text each comes from). Each animation sits under
+ * `prefers-reduced-motion: no-preference`, so at rest nothing moves.
+ *
+ * The drawing's own geometry (the drift of one sine period, the beam's
+ * pivot at the lamp) is written as shares of the view box (1440 × 510).
+ * On phones only the drawing's right half shows (board 02's view box,
+ * x 700 to 1440): the drawing is 1440 / 740 of the page wide and moved left
+ * by 700 / 740 of it, inside a box that clips it. The markup is `Footer.tsx`.
+ */
+@layer patterns {
+  /*
+   * "Sister beats" (`design/landing/BeatSite.dc.html`, #491): inside the
+   * page width, above the form; the heading in the section style, then the
+   * beats in columns (one on phones, three from the two-column breakpoint),
+   * each under a `rule-heavy` rule, its name in the display face over its
+   * line.
+   */
+  .Footer-beats {
+    box-sizing: content-box;
+    max-width: var(--content);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+    padding-block: var(--space-6);
+  }
+
+  .Footer-beats-title {
+    margin: 0 0 var(--space-5);
+    font-family: var(--font-display);
+    font-size: var(--type-section-size);
+    font-style: var(--type-section-style);
+    font-weight: var(--type-section-weight);
+    line-height: var(--type-section-line);
+    letter-spacing: var(--type-section-tracking);
+  }
+
+  .Footer-beats-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+  }
+
+  .Footer-beat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-top: var(--space-3);
+    border-top: var(--rule-heavy) solid var(--ink);
+  }
+
+  .Footer-beat-name {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    font-family: var(--font-display);
+    font-size: var(--beat-card-tile-name-size);
+    font-weight: var(--type-headline-2-weight);
+    line-height: var(--beat-card-tile-name-line);
+    color: var(--ink);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .Footer-beat-line {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .Footer-top {
+    box-sizing: content-box;
+    max-width: var(--content);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+    border-top: var(--rule-heavy) solid var(--ink);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-6) var(--space-8);
+      align-items: start;
+    }
+  }
+
+  .Footer-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .Footer-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-height);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: var(--footer-link-weight);
+
+    &:hover {
+      color: var(--blue);
+    }
+
+    @media (min-width: 960px) {
+      padding-inline: var(--space-4);
+    }
+  }
+
+  .Footer-long {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: inline;
+    }
+  }
+
+  .Footer-short {
+    @media (min-width: 960px) {
+      display: none;
+    }
+  }
+
+  .Footer-art {
+    overflow: hidden;
+  }
+
+  .Footer-svg {
+    display: block;
+    max-width: none;
+    width: calc(1440 / 740 * 100%);
+    height: auto;
+    margin-inline-start: calc(-700 / 740 * 100%);
+
+    @media (min-width: 960px) {
+      width: 100%;
+      margin-inline-start: 0;
+    }
+  }
+
+  /* The beam's 55% yellow is the one translucent colour the design allows (README, 颜色). */
+  .Footer-beam {
+    fill: var(--sun);
+    opacity: var(--footer-beam-opacity);
+    transform-box: view-box;
+    transform-origin: calc(1132 / 1440 * 100%) calc(92 / 510 * 100%);
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-sweep var(--footer-beam-sweep) ease-in-out infinite;
+    }
+  }
+
+  .Footer-gulls,
+  .Footer-hatch {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .Footer-gulls {
+    stroke: var(--ink);
+  }
+
+  /* Ripples on the front wave: `sky` at full strength (board 01: 40%). */
+  .Footer-hatch {
+    stroke: var(--sky);
+  }
+
+  .Footer-solid {
+    fill: var(--solid);
+  }
+
+  .Footer-edge,
+  .Footer-tower,
+  .Footer-lamp,
+  .Footer-mast,
+  .Footer-jib {
+    stroke: var(--ink);
+    stroke-linejoin: round;
+  }
+
+  .Footer-tower,
+  .Footer-jib {
+    fill: var(--paper);
+  }
+
+  .Footer-red {
+    fill: var(--red);
+  }
+
+  .Footer-lamp {
+    fill: var(--sun);
+  }
+
+  .Footer-sky {
+    fill: var(--sky);
+  }
+
+  .Footer-blue {
+    fill: var(--blue);
+  }
+
+  .Footer-drift {
+    transform-box: view-box;
+  }
+
+  .Footer-drift-back {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-drift var(--footer-wave-back) linear infinite;
+    }
+  }
+
+  .Footer-drift-mid {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-drift var(--footer-wave-mid) linear infinite reverse;
+    }
+  }
+
+  .Footer-drift-front {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-drift var(--footer-wave-front) linear infinite;
+    }
+  }
+
+  .Footer-boat {
+    transform-box: fill-box;
+    transform-origin: center;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-bob var(--footer-boat-bob) ease-in-out infinite;
+    }
+  }
+
+  /*
+   * The bar continues the front wave's `solid`. Its text is the light
+   * `paper` in both themes (board 01's #F2EFE4): the notes take the light
+   * scheme, so `--paper` resolves to its light value there, while the bar
+   * keeps the page's `solid`. Contrast: `contrast.test.ts`, "the footer".
+ * The bar's links (`Footer-bar-link`) take the same colour.
+   */
+  .Footer-bar {
+    /* Over the drawing's last line, so a fractional edge leaves no seam. */
+    position: relative;
+    margin-top: calc(-1 * var(--rule-thin));
+    background: var(--solid);
+  }
+
+  .Footer-notes {
+    color-scheme: light;
+    color: var(--paper);
+    box-sizing: content-box;
+    max-width: var(--content);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+    /*
+     * As low as board 01's bar (6px over a line, 22px under it): a link is
+     * as tall as a control and centres its line, so the bar's own padding
+     * is only what is left under it (#518).
+     */
+    padding-block: 0 var(--space-2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--space-5);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  /*
+   * The first note at the start, the rest at the end (board 01). On a phone
+   * each note takes a line of its own, and the links share the last line
+   * side by side, as board 48 draws them (#518); before, each link took a
+   * line of its own too.
+   */
+  .Footer-note:not(.Footer-bar-link) {
+    flex-basis: 100%;
+
+    @media (min-width: 960px) {
+      flex-basis: auto;
+    }
+  }
+
+  .Footer-note:first-child {
+    margin-inline-end: auto;
+    padding-block-start: var(--space-3);
+
+    @media (min-width: 960px) {
+      padding-block-start: 0;
+    }
+  }
+
+  /*
+   * A link in the bar (board 48: Privacy, Terms): the notes' light `paper`,
+   * underlined so it reads as a link among them, as tall as a control so a
+   * finger can hit it.
+   */
+  .Footer-bar-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    color: inherit;
+    text-underline-offset: var(--space-1);
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
+  .Footer-bar-link::after {
+    content: "";
+    position: absolute;
+    inset: var(--control-hit-inset);
+  }
+
+  @keyframes Footer-drift {
+    to {
+      transform: translateX(calc(-240 / 1440 * 100%));
+    }
+  }
+
+  @keyframes Footer-sweep {
+    0%,
+    100% {
+      transform: rotate(var(--footer-beam-from));
+    }
+
+    50% {
+      transform: rotate(var(--footer-beam-to));
+    }
+  }
+
+  @keyframes Footer-bob {
+    0%,
+    100% {
+      transform: translateY(0) rotate(calc(-1 * var(--footer-boat-pitch)));
+    }
+
+    50% {
+      transform: translateY(var(--footer-boat-rise)) rotate(var(--footer-boat-pitch));
+    }
+  }
+}

@@ -1,0 +1,167 @@
+/*
+ * The desk's top bar (#139, board 24): `solid` across the page, its text
+ * the light `paper` in both themes (the board's #F2EFE4). As in the
+ * footer's bar, the band keeps the page's `solid` and the header inside it
+ * takes the light scheme, so `--paper` resolves to its light value there
+ * (and the language list, opened, is light paper with `ink`). Contrast:
+ * `contrast.test.ts`, "the footer", the same pair. The parts wrap, the
+ * name first; "the desk" pushes the rest to the end of the row. The values
+ * are `DESK` in `src/tokens/supplement.ts`. The markup is `DeskBar.tsx`.
+ */
+@layer patterns {
+  .DeskBar {
+    background: var(--solid);
+  }
+
+  .DeskBar-bar {
+    color-scheme: light;
+    color: var(--paper);
+  }
+
+  .DeskBar-wrap {
+    box-sizing: content-box;
+    max-width: var(--content);
+    min-height: var(--desk-bar-height);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+  }
+
+  .DeskBar-name,
+  .DeskBar-sub {
+    font-family: var(--font-display);
+  }
+
+  .DeskBar-name {
+    font-size: var(--desk-wordmark-size);
+    font-weight: var(--desk-wordmark-weight);
+    letter-spacing: var(--desk-wordmark-tracking);
+  }
+
+  /* Without "the desk" (the sign-in page, board 45) the name itself pushes the rest. */
+  .DeskBar-sub,
+  .DeskBar-name:not(:has(~ .DeskBar-sub)) {
+    margin-inline-end: auto;
+  }
+
+  .DeskBar-sub {
+    font-size: var(--desk-sub-size);
+    font-style: italic;
+
+    /* Han and kana are not slanted: weight 500 where English is italic (#147). */
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+    }
+  }
+
+  .DeskBar-signed {
+    min-width: 0;
+    font-size: var(--type-small-size);
+  }
+
+  .DeskBar-language {
+    position: relative;
+  }
+
+  .DeskBar-button {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-3);
+    border: var(--rule-thin) solid currentcolor;
+    font-weight: var(--type-button-weight);
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .DeskBar-icon {
+    flex: none;
+    width: var(--icon-size);
+    height: var(--icon-size);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: var(--icon-stroke);
+  }
+
+  .DeskBar-languages {
+    position: absolute;
+    inset-inline-end: 0;
+    top: calc(100% + var(--space-2));
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    /* Board 24's 170px, as the public language menu: half the rail. */
+    min-width: calc(var(--rail) / 2);
+    margin: 0;
+    background: var(--paper);
+    border: var(--rule-thin) solid var(--ink);
+  }
+
+  .DeskBar-pick {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    padding-inline: var(--space-4);
+    border: 0;
+    background: none;
+    color: var(--ink);
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--tint);
+    }
+
+    &[aria-pressed="true"] {
+      font-weight: bold;
+      box-shadow: inset var(--rule-heavy) 0 0 var(--red);
+    }
+  }
+
+  /*
+   * The theme switch (#454) in the bar's light outline, as the language
+   * button: `currentcolor` (the light `paper`) for its ring and icon
+   * instead of `ink`, which would vanish on `solid`; on hover inverted, as
+   * every button, light `paper` behind an `ink` icon.
+   */
+  .DeskBar-theme {
+    display: flex;
+
+    & .ThemeSwitch {
+      border-color: currentcolor;
+      color: inherit;
+
+      &:hover {
+        background: var(--paper);
+        color: var(--ink);
+      }
+    }
+  }
+
+  .DeskBar-out {
+    display: contents;
+  }
+
+  .DeskBar-link {
+    display: flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+    cursor: pointer;
+  }
+}

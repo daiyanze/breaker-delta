@@ -1,0 +1,156 @@
+/*
+ * The top of a source group's page (#136, boards 22 and 23): the
+ * breadcrumb, then the title and the sentence as the list pages' header
+ * sets them (`PageHero.css`, the same `PAGE_HERO` values: side by side,
+ * stacked when the row has no room for both columns), then the figures in
+ * a grid between a heavy rule and a thin one, as many columns as fit at
+ * `sources-figure-column` (`sources-figure-phone-column` on phones). The
+ * title holds the large `SourceTile`. The markup is `SourceHeader.tsx`.
+ */
+@layer patterns {
+  .SourceHeader {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-5);
+
+    @media (min-width: 960px) {
+      gap: var(--space-6);
+      padding-top: var(--space-6);
+    }
+  }
+
+  .SourceHeader-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+    min-width: 0;
+    color: var(--ink-2);
+  }
+
+  .SourceHeader-home {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    text-underline-offset: var(--space-1);
+
+    &:hover {
+      color: var(--red);
+    }
+  }
+
+  /* The hit area, at least `control-min-height` each way (#141, `CONTROL.hitInset`). */
+  .SourceHeader-home::after {
+    content: "";
+    position: absolute;
+    inset: var(--control-hit-inset);
+  }
+
+  .SourceHeader-here {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .SourceHeader-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4) var(--space-8);
+  }
+
+  .SourceHeader-title {
+    flex: 1 1 var(--page-hero-title-column);
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    font-size: var(--page-hero-title-phone);
+    line-height: var(--page-hero-title-line);
+    font-weight: var(--page-hero-title-weight);
+    letter-spacing: var(--page-hero-title-tracking);
+    overflow-wrap: anywhere;
+
+    &:lang(zh),
+    &:lang(ja) {
+      line-height: var(--page-hero-cjk-title-line);
+      letter-spacing: var(--page-hero-cjk-title-tracking);
+    }
+
+    & .SourceTile {
+      flex-wrap: wrap;
+    }
+
+    @media (min-width: 960px) {
+      font-size: clamp(
+        var(--page-hero-title-min),
+        var(--page-hero-title-fluid),
+        var(--page-hero-title-max)
+      );
+    }
+  }
+
+  .SourceHeader-text {
+    flex: 1 1 var(--page-hero-text-column);
+    min-width: 0;
+    max-width: var(--page-hero-measure);
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--page-hero-text-phone);
+    line-height: var(--page-hero-text-line);
+
+    @media (min-width: 960px) {
+      font-size: var(--page-hero-text-size);
+    }
+  }
+
+  .SourceHeader-figures {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(100%, var(--sources-figure-phone-column)), 1fr)
+      );
+    gap: var(--space-4) var(--space-6);
+    margin: 0;
+    padding: var(--space-4) 0;
+    list-style: none;
+    border-top: var(--rule-heavy) solid var(--ink);
+    border-bottom: var(--rule-thin) solid var(--ink);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(auto-fit, minmax(var(--sources-figure-column), 1fr));
+    }
+  }
+
+  .SourceHeader-figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .SourceHeader-value {
+    font-family: var(--font-display);
+    font-size: var(--sources-figure);
+    font-weight: var(--sources-figure-weight);
+    line-height: var(--sources-figure-line);
+
+    /*
+     * A figure breaks between its words ("108 件のエコー" before 件), not
+     * inside one, where Japanese would leave "ー" alone on a line; a word
+     * too long for the column still breaks.
+     */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+
+    &[data-problem] {
+      color: var(--red);
+    }
+  }
+
+  .SourceHeader-label {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+}

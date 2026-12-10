@@ -1,0 +1,15 @@
+{
+  "name": "@bd/local",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun start.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@bd/judge": "workspace:*",
+    "@bd/pipeline": "workspace:*",
+    "@bd/web": "workspace:*"
+  }
+}

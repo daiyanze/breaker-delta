@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "sprint": "error-states",
+  "request": "## Summary\nWhat readers see when something fails.\n\n## What to build\nPartial failure: only the section whose data is missing is replaced by an explanation; the rest renders. Whole-page failure: keep the masthead, one paragraph and a retry button. 404: a lifebuoy illustration and two ways out (front page, search).\n\n## Design\n- Boards: 20, 21. Files in [`design/boards/`](https://github.com/daiyanze/breaker-delta/tree/develop/design/boards): `Errors2.dc.html`, `NotFound2.dc.html`. The index is in [`design/README.md`](https://github.com/daiyanze/breaker-delta/tree/develop/design/README.md).\n- Components: `design/system/components/EmptyState/`.\n- Live copies, owner only: [canvas](https://claude.ai/artifact/JgaVWBaLnLKMfiibiMgrgB), [design system](https://claude.ai/artifact/JQu8jRY2BDFFYU5F1zLfXf).\n- Take colour, type size and spacing from the design system's tokens; do not hard-code values.\n- The boards were never rendered and checked. Where a board and the design system's written description disagree, follow the design system and note it here. Data on the boards is sample data. Read `design/README.md` first.\n\n## Acceptance criteria\n- [ ] Every error message says what happened and what to do; the wording comes from the table on board 20.\n- [ ] An unknown URL returns status 404.\n- [ ] Board 20 itself is not built as a page.\n- [ ] Matches the boards at desktop and phone widths.\n- [ ] Correct in light and dark themes.\n- [ ] No horizontal scrollbar.\n\n## Depends on\n- UI-07 (#110)\n- UI-34 (#137)\n- #162 for its data: build against the read contracts and fixtures. It does not need the pipeline or the database.\n\n## Definition of done\n- [ ] Acceptance criteria met\n- [ ] `bun run check` passes\n- [ ] Rule changes are tested\n- [ ] No invariant in `CLAUDE.md` is broken",
+  "tests": "bun run check",
+  "files": {
+    "1-messages.sh": "1c65f43a582afa4102f05da7e0794dd9f4f40d3208c6ec3a2c663c0747db31fe",
+    "2-unknown-404.sh": "c6f4bcea057aa007db8c94a7c19a8deffe880f2672294ec2b426065da6edb4d4",
+    "3-no-reference-page.sh": "1c40f144c674962dd30a2429f94324b36c3a3221314d0570b0b2b4cffe8da7dc",
+    "4-desktop-phone.sh": "bd446b3c2a1d819a40018307081f75ece2d511679cec1e6651720ed91a73b1a8",
+    "5-themes.sh": "af8094f2689fe51b67b5f26444785150c5c8481567cac78cafe4f7ba65c1b9c9",
+    "6-no-sideways-scroll.sh": "922868f7ce8fa5b9ee5cc503274b9dcdb3633a383c2752fcf448724ac1bafbce",
+    "7-partial-failure.sh": "6c481dd4771346e93b329a7173d0f32155bf2df32942525bac994cef396d8e78",
+    "8-whole-page-failure.sh": "5e8d3326e1fc8cede74548dac863c3d1768bd006a85a8862f8e9b1e2f610561c",
+    "9-not-found-page.sh": "785b7aac10029b94eab825cde83363b02473a8badac486bf343091475fa41645",
+    "COVERAGE.md": "a2f9c5ecb5db4068437f8a3b3aa2ff78ac7c837d9d1237623d98068c96f4fb91",
+    "REQUEST.md": "9a6c437170e287e33b915e460f83d17d2b0b6e7a4baaa616deedf405df029609",
+    "harness.ts": "17f602144ec0c0b9c5d33939b499064b3f5603973a2bc15f0653123c29f3e93a",
+    "layout.ts": "68f8b380919ded9eb9550d3bb212fc33271d5233c4885d15564a18d9ff666197",
+    "messages.ts": "e489dcdcb2c390e172d3ed538ae6a353e9f0accec1e3784c4db70334bb3dfb29",
+    "notfound.ts": "747caa14b9be6f6e373db64c7bf02531d5f02b6cf556a01a7fa4b7f59aeaf2e8",
+    "partial.ts": "eaca8bc50aa13047787c47f8f56d60f4dad66ae17486d74a5cecd0a0ad24b910",
+    "reference.ts": "ed22f2ae0ec7a4061b3765829755212f7c34f89adb1dd82372795527cd090b41",
+    "scroll.ts": "f80a57bb57e87923f65de4a9310ec474fe8d07be7df39a80af803ce49227e588",
+    "themes.ts": "8377ee107700d8733a125283b1f7485bcbf2348fd467d6cf6c95072e79545b7d",
+    "unknown.ts": "ad10b2fdd7d36ce8a3c66207eaf14c1217d0874605cb6da8700e9a448b5983ac",
+    "whole.ts": "5376932cd98e8836601224d0a8f65b71e54c5cf7a1daca6ef8179af04d669f80"
+  },
+  "checks": [
+    {
+      "file": "1-messages.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: /?fail=edition: no page content, the reader sees only \"unhandled: read failed: edition\""
+    },
+    {
+      "file": "2-unknown-404.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: /no-such-page: 404 is \"text/plain;charset=utf-8\", not an HTML page"
+    },
+    {
+      "file": "3-no-reference-page.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: /?fail=edition: the failure message is not shown in place"
+    },
+    {
+      "file": "4-desktop-phone.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: desktop: the not-found page has no content"
+    },
+    {
+      "file": "5-themes.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: light /no-such-page: no page content"
+    },
+    {
+      "file": "6-no-sideways-scroll.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: /no-such-page: not an error page, no content (status 404)"
+    },
+    {
+      "file": "7-partial-failure.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: /?fail=echoes: status 500, the page did not render"
+    },
+    {
+      "file": "8-whole-page-failure.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: /?fail=edition: 0 content areas, the page did not render"
+    },
+    {
+      "file": "9-not-found-page.sh",
+      "failExit": 1,
+      "failOutput": "FAIL: /no-such-page: no page content, just \"not found\""
+    }
+  ],
+  "added": []
+}

@@ -1,0 +1,143 @@
+/*
+ * Delta the cat on the newsstand's roof (#118, boards 01 and 02). The box
+ * is the roof's height and the drawing's width; it cuts off what lies below
+ * the roof line and leaves the roof's height above it for the jump. The
+ * three poses lie on top of each other, one shown at a time. Every movement
+ * is inside `prefers-reduced-motion: no-preference`; without it the
+ * sleeping cat lies still, whatever its state. Values: `--newsstand-cat-*`
+ * (`NEWSSTAND_CAT` in `supplement.ts`); the keyframes' stops are the
+ * boards'. The markup is `NewsstandCat.island.tsx`.
+ */
+@layer patterns {
+  .NewsstandCat {
+    position: relative;
+    display: block;
+    flex: none;
+    inline-size: var(--newsstand-cat-width);
+    block-size: var(--newsstand-roof);
+    clip-path: inset(calc(-1 * var(--newsstand-roof)) 0 0 0);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+
+  .NewsstandCat-body {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Each pose's roof line on the box's bottom edge. */
+  .NewsstandCat-pose {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(-1 * var(--newsstand-cat-sink-lying));
+
+    & .Mascot {
+      inline-size: 100%;
+    }
+  }
+
+  .NewsstandCat-standing {
+    bottom: calc(-1 * var(--newsstand-cat-sink-standing));
+  }
+
+  .NewsstandCat-awake,
+  .NewsstandCat-standing {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The tail is the first shape of the lying poses (the Mascot's `Lying`). */
+    .NewsstandCat-asleep .Mascot > path:first-child {
+      transform-box: view-box;
+      transform-origin: var(--newsstand-cat-flick-origin);
+      animation: NewsstandCat-flick var(--newsstand-cat-flick) ease-in-out infinite;
+    }
+
+    .NewsstandCat-awake .Mascot > path:first-child {
+      transform-box: view-box;
+      transform-origin: var(--newsstand-cat-wag-origin);
+      animation: NewsstandCat-wag var(--newsstand-cat-wag) ease-in-out infinite alternate;
+    }
+
+    .NewsstandCat:is([data-state="awake"], [data-state="away"], [data-state="back"])
+      .NewsstandCat-asleep {
+      display: none;
+    }
+
+    .NewsstandCat[data-state="awake"] .NewsstandCat-awake,
+    .NewsstandCat:is([data-state="away"], [data-state="back"]) .NewsstandCat-standing {
+      display: block;
+    }
+
+    .NewsstandCat:is([data-state="away"], [data-state="back"]) {
+      pointer-events: none;
+    }
+
+    .NewsstandCat[data-state="away"] .NewsstandCat-body {
+      animation: NewsstandCat-away var(--newsstand-cat-away) ease-in forwards;
+    }
+
+    .NewsstandCat[data-state="back"] .NewsstandCat-body {
+      animation: NewsstandCat-back var(--newsstand-cat-back) ease-out;
+    }
+  }
+
+  @keyframes NewsstandCat-flick {
+    0%,
+    62%,
+    100% {
+      transform: rotate(0);
+    }
+
+    72% {
+      transform: rotate(var(--newsstand-cat-flick-back));
+    }
+
+    84% {
+      transform: rotate(var(--newsstand-cat-flick-forth));
+    }
+  }
+
+  @keyframes NewsstandCat-wag {
+    from {
+      transform: rotate(var(--newsstand-cat-wag-from));
+    }
+
+    to {
+      transform: rotate(var(--newsstand-cat-wag-to));
+    }
+  }
+
+  /* Up, then down behind the awning, below the roof line: gone. */
+  @keyframes NewsstandCat-away {
+    0%,
+    22% {
+      transform: translateY(0);
+    }
+
+    58% {
+      transform: translateY(var(--newsstand-cat-hop-up));
+    }
+
+    100% {
+      transform: translateY(var(--newsstand-cat-hop-down));
+      visibility: hidden;
+    }
+  }
+
+  @keyframes NewsstandCat-back {
+    0% {
+      transform: translateY(var(--newsstand-cat-hop-down));
+    }
+
+    40% {
+      transform: translateY(var(--newsstand-cat-hop-back-up));
+    }
+
+    62%,
+    100% {
+      transform: translateY(0);
+    }
+  }
+}

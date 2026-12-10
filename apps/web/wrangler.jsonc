@@ -1,0 +1,82 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "bd-web",
+  "main": "src/cloudflare/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true,
+  // A page sends 20 to 50 statements to D1 one after another, each a round
+  // trip to the database's region (#514). Smart Placement runs the Worker
+  // near the database once it has seen enough requests, so those trips are
+  // short; the reader's one trip to the Worker stays the long one.
+  "placement": { "mode": "smart" },
+  // Fonts (issue #104). Files here are served before the Worker runs; the
+  // local adapter serves the same files from src/local/fonts.ts.
+  "assets": { "directory": "./public" },
+  // The client files (ADR 0020, section 11): `ui.css` into public/client
+  // (git-ignored) before every build, deploy and preview. The local adapter
+  // builds the same files in memory (src/local/client.ts).
+  "build": {
+    "command": "bun ../../packages/ui/scripts/write-client.ts public/client",
+    "watch_dir": "../../packages/ui/src"
+  },
+
+  // Share cards (#129, ADR 0022): RPC to a named entrypoint of bd-pipeline,
+  // which draws and stores them. This Worker binds no R2 bucket: a bucket
+  // binding cannot be read-only. Previews do not bind it (no preview of
+  // bd-pipeline to point at), so they have no cards.
+  // The desk (#74, ADR 0010): every desk write, audited, by bd-pipeline's
+  // DeskEntrypoint. Sign-in is DESK_SIGN_IN and its vars and secrets
+  // (src/core/desk/config.ts); unset, "this machine only" lets nobody in here.
+  "services": [
+    { "binding": "CARDS", "service": "bd-pipeline", "entrypoint": "ShareCardsEntrypoint" },
+    { "binding": "DESK", "service": "bd-pipeline", "entrypoint": "DeskEntrypoint" },
+    // The mailing list (#81, #82): the subscribe form and the readers' links,
+    // by bd-pipeline's SubscriptionsEntrypoint. This Worker never binds the
+    // private database.
+    {
+      "binding": "SUBSCRIPTIONS",
+      "service": "bd-pipeline",
+      "entrypoint": "SubscriptionsEntrypoint"
+    }
+  ],
+
+  // The edge's rate limit for /api/v1 and /search (#410), counted across
+  // isolates per client (CF-Connecting-IP), each path its own budget. Fixed
+  // here, not in settings: a ceiling over the whole edge, with the
+  // apiRateLimit setting counted on top in each isolate (src/core/api.ts).
+  // Previews do not bind it; their limit is per isolate.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "4101", "simple": { "limit": 120, "period": 60 } }
+  ],
+
+  // The content database bd-pipeline writes (ADR 0021, section 7). D1 has no
+  // read-only binding (ADR 0021, P4): `readOnly` in packages/queries/src/context.ts
+  // refuses writes. No migrations from here: bd-pipeline applies them.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bd-content",
+      "database_id": "808d9065-90f1-4f41-8552-856b0235110f"
+    }
+  ],
+
+  // Per-PR previews (#11). Bindings are not inherited from the top level; any
+  // binding added here must name a preview resource
+  // (scripts/wrangler-previews.test.ts). A preview reads the preview content
+  // database, which the preview workflow seeds (#248); `readOnly` refuses
+  // writes, as on the top level.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "bd-content-preview",
+        "database_id": "93f7fee4-8087-4b5b-b4d8-4d4c9387af4a"
+      }
+    ]
+  }
+
+  // The web Worker never binds the private database. bd-pipeline binds this
+  // Worker's SiteCacheEntrypoint (src/cloudflare/worker.ts) for cache purges.
+}

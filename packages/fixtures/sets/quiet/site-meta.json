@@ -1,0 +1,32 @@
+{
+  "siteName": "Breaker Delta",
+  "languages": [
+    "en"
+  ],
+  "defaultLanguage": "en",
+  "timeZone": "Asia/Tokyo",
+  "lastRunAt": "2026-11-19T14:02:00+09:00",
+  "lastSlot": "20261119T0500",
+  "nextRunAt": "2026-11-19T14:30:00+09:00",
+  "runIntervalMinutes": 30,
+  "reviewWindowDays": 14,
+  "unsubscribedDeleteDays": 30,
+  "pendingDeleteHours": 48,
+  "privacyChangedAt": null,
+  "mailBouncesToStop": 3,
+  "tideMinWaves": 2,
+  "siteCacheSeconds": 60,
+  "apiRateLimit": 60,
+  "summariesEnabled": true,
+  "mail": {
+    "enabled": false
+  },
+  "sisterBeats": [],
+  "beatsDirectory": "",
+  "canonicalOrigin": "",
+  "analytics": {
+    "googleAnalytics": null,
+    "umami": null,
+    "plausible": null
+  }
+}

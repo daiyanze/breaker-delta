@@ -1,0 +1,206 @@
+/*
+ * The band (issue #106, design system "版式"): a narrow left rail with the
+ * italic section name, and a right column with the content. Phones get one
+ * column, the rail as a heading above the content; from the two-column
+ * breakpoint (`TWO_COLUMNS_FROM`) two columns and a sticky rail. The markup
+ * is `Band.tsx`.
+ *
+ * A band with a link (`data-link`, #123) ends with it: after the content on
+ * phones (board 02), under the note on desktop (board 01), where the content
+ * spans both rows. Its rail is not sticky there, so it never slides over
+ * the link. A highlighted name sits on `sun`, the design system's
+ * "栏目名高亮".
+ *
+ * A rail with a drawing (`data-art`, #130): at the heading's right on phones
+ * ("小插画缩小后放在标题右侧"), under it on desktop. The drawing's own styles
+ * are its component's. With a link as well (#124), on desktop the rail's two
+ * parts are laid out with the band's others: heading, link, drawing, as on
+ * board 01.
+ */
+@layer patterns {
+  :root {
+    --band-space: var(--space-7);
+    --band-name-size: var(--phone-section-size);
+
+    @media (min-width: 960px) {
+      --band-space: var(--space-8);
+      --band-name-size: var(--type-section-size);
+    }
+  }
+
+  .Band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-5);
+    padding-block: var(--band-space);
+    border-top: var(--rule-thin) solid var(--ink);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
+      column-gap: var(--space-8);
+    }
+  }
+
+  .Band-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      position: sticky;
+      top: var(--space-5);
+      align-self: start;
+    }
+  }
+
+  .Band-rail[data-art] {
+    flex-direction: row;
+    align-items: flex-end;
+
+    @media (min-width: 960px) {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+
+  .Band-heading {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex: none;
+    }
+  }
+
+  .Band-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--band-name-size);
+    line-height: var(--type-section-line);
+    font-weight: var(--type-section-weight);
+    font-style: var(--type-section-style);
+    letter-spacing: var(--type-section-tracking);
+  }
+
+  .Band-note {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .Band-mark {
+    background: var(--sun);
+    color: var(--on-sun);
+    box-shadow: 0 0 0 var(--space-1) var(--sun);
+    box-decoration-break: clone;
+  }
+
+  .Band-link {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: var(--control-min-height);
+
+    @media (min-width: 960px) {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: start;
+    }
+  }
+
+  .Band-body {
+    min-width: 0;
+
+    /* The content's first line lines up with the section name. */
+    & > :first-child {
+      margin-top: 0;
+    }
+  }
+
+  /*
+   * The front page's band (#120, "头版区例外：内容在左，索引在右"): the
+   * content on the left, the aside (the index) in a right rail at most
+   * `rail` wide and as tall as the content, not sticky. On phones the aside
+   * comes under the content. The name is read out, not shown: it covers the
+   * band and is clipped to nothing, as boards 01 and 02 show no name.
+   */
+  .Band[data-variant="front"] {
+    position: relative;
+    row-gap: var(--space-6);
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, var(--rail));
+    }
+
+    & > .Band-rail {
+      position: absolute;
+      inset: 0;
+      align-self: stretch;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .Band-aside {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .Band[data-link] {
+    @media (min-width: 960px) {
+      grid-template-rows: auto 1fr;
+      row-gap: var(--space-3);
+    }
+
+    & > .Band-rail {
+      @media (min-width: 960px) {
+        position: static;
+      }
+    }
+
+    & > .Band-body {
+      @media (min-width: 960px) {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+      }
+    }
+  }
+
+  .Band[data-link] > .Band-rail[data-art] {
+    @media (min-width: 960px) {
+      display: contents;
+    }
+
+    & > .Band-heading {
+      @media (min-width: 960px) {
+        grid-column: 1;
+        grid-row: 1;
+      }
+    }
+
+    & > :not(.Band-heading) {
+      @media (min-width: 960px) {
+        grid-column: 1;
+        grid-row: 3;
+        align-self: start;
+      }
+    }
+  }
+
+  .Band[data-link]:has(> .Band-rail[data-art]) {
+    @media (min-width: 960px) {
+      grid-template-rows: auto auto 1fr;
+    }
+
+    & > .Band-body {
+      @media (min-width: 960px) {
+        grid-row: 1 / span 3;
+      }
+    }
+  }
+}

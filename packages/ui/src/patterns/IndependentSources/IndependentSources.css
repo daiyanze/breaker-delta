@@ -1,0 +1,47 @@
+/*
+ * "What counts as independent?" (#132, boards 09 and 10): two paragraphs at
+ * most a measure wide with the two roles between them, each role a square
+ * (`ABOUT.swatch`, a `ABOUT.swatchBorder` `ink` outline, `radius-tile`, the
+ * source tile's corner) and its sentence. Origin's square is filled with
+ * `ink`, pickup's is not, as the source tile draws first-hand and relaying
+ * groups. The markup is `IndependentSources.tsx`.
+ */
+@layer patterns {
+  .IndependentSources {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .IndependentSources-text {
+    max-width: var(--page-hero-measure);
+    margin: 0;
+  }
+
+  .IndependentSources-roles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .IndependentSources-role {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .IndependentSources-swatch {
+    flex: none;
+    width: var(--about-swatch);
+    height: var(--about-swatch);
+    border: var(--about-swatch-border) solid var(--ink);
+    border-radius: var(--radius-tile);
+
+    &[data-kind="origin"] {
+      background: var(--ink);
+    }
+  }
+}

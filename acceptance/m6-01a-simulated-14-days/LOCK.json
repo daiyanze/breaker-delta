@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "sprint": "m6-01a-simulated-14-days",
+  "request": "# [M6-01a] Simulated 14-day run\n\n## Summary\nProve the 14-day behaviour quickly instead of waiting 14 real days. Drive the pipeline's `tick()` with a fake clock (time is already a parameter in the core) through 14 days of slots at the default interval, against a fresh local database, with recorded fixture sources and the fake model from M1. Nothing is fetched and no hosted model is called.\n\n## Acceptance criteria\n- [ ] Every slot of the 14 simulated days has a finished run; a run stopped midway resumes from `run_steps`.\n- [ ] At least one topic becomes a wave and registers a prediction with its hash, in the same transaction.\n- [ ] The prediction's 14-day review comes due inside the simulation, a verdict is confirmed through the desk action, and it shows on the track record page.\n- [ ] Waves decay and at least one goes flat; the changes list shows the seven change types that the fixtures can produce.\n- [ ] The simulation runs in `bun test` (or one script) in under five minutes and leaves no file behind.\n\n## Depends on\nNone (#54 is not needed: this runs locally).\n\nSize: M (rough estimate). Owner: Can be implemented by Claude; the owner reviews and merges.\n\nOwner's decision (2026-12-06): the launch gate's \"14 consecutive days on schedule\" is verified by this simulation; the real 14-day observation on the official instance is deferred until after M6.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+  "tests": "bun test",
+  "files": {
+    "1-every-slot-finished-and-resumes.mjs": "980257b303c440c5d8d3c74e4aead275c447df448d0eb46a456c89715d23694f",
+    "2-wave-registers-prediction.mjs": "6c13b09bc07b0b9f9c506dadbcee377ee9c350f2daa910ffbd77c11b11c6f13b",
+    "3-verdict-confirmed-on-record.mjs": "6381b9dc94e4d915190b350d7cfba8d0c75e91b1db9a935f4fb3adf72e24c53c",
+    "4-decay-flat-seven-changes.mjs": "f284dd207b1cd5f865c298786373c3e67d63818427fd423fe026c9f5c0c80e1e",
+    "5-one-script-fast-no-files.mjs": "af94d504cd4a86208e39f8cd8f39132acd5d01630f98a416d008291b06a02eb2",
+    "COVERAGE.md": "fa49f6edb0cd554f6bbb14c5bd21fae38820b50db30c6c0634c35792da22c926",
+    "REQUEST.md": "9d93553e893c3a5768ef29d5ee752e80a966119fd4fc8309a143389c81352d86",
+    "sim.mjs": "2d3edc726f4aaa41d0771e314e7081542749cb96ca072cedbbe6c67bad53fc97"
+  },
+  "checks": [
+    {
+      "file": "1-every-slot-finished-and-resumes.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the simulation's entry point scripts/simulate.ts does not exist"
+    },
+    {
+      "file": "2-wave-registers-prediction.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the simulation's entry point scripts/simulate.ts does not exist"
+    },
+    {
+      "file": "3-verdict-confirmed-on-record.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the simulation's entry point scripts/simulate.ts does not exist"
+    },
+    {
+      "file": "4-decay-flat-seven-changes.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the simulation's entry point scripts/simulate.ts does not exist"
+    },
+    {
+      "file": "5-one-script-fast-no-files.mjs",
+      "failExit": 1,
+      "failOutput": "FAIL: the simulation's entry point scripts/simulate.ts does not exist"
+    }
+  ],
+  "added": []
+}

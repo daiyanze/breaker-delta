@@ -1,0 +1,66 @@
+/**
+ * Baseline security headers (security review, #97): every answer of the
+ * site, page, API, file, desk or 404, says nosniff, a referrer policy and
+ * that no other site may frame it. The desk keeps its own `DENY`.
+ */
+import { describe, expect, test } from "bun:test";
+import { createFixtureReadQueries } from "@bd/fixtures";
+import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
+import { PLAUSIBLE_SCRIPT, UMAMI_SCRIPT } from "../src/core/pages/analytics.tsx";
+import { BASELINE_HEADERS, createSite } from "../src/core/site.ts";
+
+const BASE = "https://bd.test";
+const site = createSite(() => createFixtureReadQueries());
+const get = (path: string) => site.fetch(new Request(BASE + path));
+
+describe("baseline security headers", () => {
+  for (const path of ["/", "/about", "/api/v1/board", "/robots.txt", "/no-such-page", "/health"]) {
+    test(path, async () => {
+      const res = await get(path);
+      expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+      expect(res.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
+      expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+    });
+  }
+
+  test("the desk keeps DENY", async () => {
+    const res = await get("/admin");
+    expect(res.headers.get("x-frame-options")).toBe("DENY");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+  });
+});
+
+describe("the CSP lets the visit counters work (#411)", () => {
+  const policy = Object.fromEntries(
+    (BASELINE_HEADERS["content-security-policy"] ?? "").split(";").map((part) => {
+      const [name = "", ...sources] = part.trim().split(/\s+/);
+      return [name, sources];
+    }),
+  );
+
+  test("each counter's script host may run scripts", () => {
+    for (const src of [
+      UMAMI_SCRIPT,
+      PLAUSIBLE_SCRIPT,
+      "https://www.googletagmanager.com/gtag/js",
+    ]) {
+      expect(policy["script-src"]).toContain(new URL(src).origin);
+    }
+  });
+
+  test("each counter's endpoint may be sent to", () => {
+    for (const host of [
+      "https://gateway.umami.is",
+      "https://plausible.io",
+      "https://*.google-analytics.com",
+    ]) {
+      expect(policy["connect-src"]).toContain(host);
+    }
+  });
+
+  test("scripts run only from this origin, the counters and the theme script's hash", () => {
+    expect(policy["script-src"]).not.toContain("'unsafe-inline'");
+    expect(policy["script-src"]).toContain(THEME_SCRIPT_HASH);
+    expect(policy["script-src-attr"]).toEqual(["'none'"]);
+  });
+});

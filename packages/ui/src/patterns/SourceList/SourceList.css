@@ -1,0 +1,21 @@
+/*
+ * One group of the sources page (#136, boards 15 and 16): the rows under one
+ * another, each on a `hair` rule, the first closer to the band's top. The
+ * rows are `SourceRow`; the markup is `SourceList.tsx`.
+ */
+@layer patterns {
+  .SourceList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .SourceList-item {
+    padding-block: var(--space-5);
+    border-bottom: var(--rule-thin) solid var(--hair);
+
+    &:first-child {
+      padding-top: var(--space-1);
+    }
+  }
+}

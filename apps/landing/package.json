@@ -1,0 +1,23 @@
+{
+  "name": "@bd/landing",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8790",
+    "deploy": "../../scripts/cf.sh deploy",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.cloudflare.json && tsc --noEmit -p tsconfig.bun.json"
+  },
+  "dependencies": {
+    "@bd/contracts": "workspace:*",
+    "@bd/ui": "workspace:*",
+    "preact": "^11.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@bd/fixtures": "workspace:*"
+  },
+  "exports": {
+    "./local": "./src/local/index.ts"
+  }
+}

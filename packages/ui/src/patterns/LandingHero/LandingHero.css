@@ -1,0 +1,205 @@
+/*
+ * The landing page's first screen (#484, `design/landing/LandingEn.dc.html`).
+ * Sizes are `--landing-hero-*` (`src/tokens/supplement.ts`), spacing the
+ * spacing tokens. The picture's colours are the theme's (ADR 0026, section
+ * 7), and as on the footer's lighthouse its outlines are `ink`, so the
+ * tower keeps its shape against the dark sky; `solid` (rock, near sea) and
+ * `sun` (beam, lamp) are the same in both themes.
+ */
+@layer patterns {
+  /* The masthead above plus this make one window, at most the maximum. */
+  .LandingHero {
+    box-sizing: border-box;
+    min-block-size: calc(
+      min(100svh, var(--landing-hero-first-screen-max)) -
+      var(--landing-hero-masthead-phone)
+    );
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6) var(--space-8);
+    padding-block: var(--space-6) var(--space-7);
+
+    @media (min-width: 960px) {
+      min-block-size: calc(
+        min(100svh, var(--landing-hero-first-screen-max)) -
+        var(--landing-hero-masthead)
+      );
+    }
+  }
+
+  .LandingHero-copy {
+    flex: 999 1 var(--landing-hero-copy-column);
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .LandingHero-tagline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--landing-hero-kicker-size);
+    font-style: italic;
+    font-weight: 400;
+    line-height: var(--landing-hero-kicker-line);
+    color: var(--red);
+
+    /* Chinese and Japanese have no italic: upright, at the CJK emphasis weight. */
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+    }
+  }
+
+  .LandingHero-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(
+      var(--landing-hero-title-min),
+      var(--landing-hero-title-fluid),
+      var(--landing-hero-title-max)
+    );
+    font-weight: 900;
+    line-height: var(--landing-hero-title-line);
+    letter-spacing: var(--landing-hero-title-tracking);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+
+    /* The Chinese and Japanese boards' title. */
+    &:lang(zh),
+    &:lang(ja) {
+      font-size: clamp(
+        var(--landing-hero-cjk-title-min),
+        var(--landing-hero-cjk-title-fluid),
+        var(--landing-hero-cjk-title-max)
+      );
+      line-height: var(--landing-hero-cjk-title-line);
+      letter-spacing: var(--cjk-title-tracking);
+    }
+  }
+
+  .LandingHero-intro {
+    margin: 0;
+    max-inline-size: var(--landing-hero-intro-measure);
+    font-size: var(--landing-hero-intro-size);
+    line-height: var(--landing-hero-intro-line);
+
+    &:lang(zh),
+    &:lang(ja) {
+      font-size: var(--landing-hero-cjk-intro-size);
+      line-height: var(--landing-hero-cjk-intro-line);
+    }
+  }
+
+  .LandingHero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-block-start: var(--space-2);
+  }
+
+  .LandingHero-art {
+    position: relative;
+    flex: 0 1 var(--landing-hero-art-column);
+    min-inline-size: var(--landing-hero-art-min);
+    margin-block-start: var(--landing-hero-art-top);
+  }
+
+  /* Breaker stands on the picture's top edge, toward its left. */
+  .LandingHero-gull {
+    position: absolute;
+    inset-inline-start: var(--landing-hero-gull-left);
+    inset-block-start: calc(-1 * var(--landing-hero-gull-rise));
+    inline-size: var(--landing-hero-gull-width);
+
+    & .Mascot {
+      inline-size: 100%;
+    }
+  }
+
+  .LandingHero-picture {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 1 / 1;
+    border: var(--control-outline) solid var(--ink);
+    box-shadow: var(--shadow-clip);
+  }
+
+  .LandingHero-sky {
+    fill: var(--tint);
+  }
+
+  .LandingHero-beam,
+  .LandingHero-lamp {
+    fill: var(--sun);
+  }
+
+  .LandingHero-solid,
+  .LandingHero-near {
+    fill: var(--solid);
+  }
+
+  .LandingHero-tower {
+    fill: var(--paper);
+  }
+
+  .LandingHero-red {
+    fill: var(--red);
+  }
+
+  .LandingHero-far {
+    fill: var(--sky);
+  }
+
+  .LandingHero-mid {
+    fill: var(--blue);
+  }
+
+  .LandingHero-delta,
+  .LandingHero-foam {
+    fill: none;
+    stroke: var(--paper);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .LandingHero-delta {
+    stroke-width: 8;
+  }
+
+  .LandingHero-foam {
+    stroke-width: 12;
+  }
+
+  .LandingHero-edge {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+
+  .LandingHero-lamp {
+    stroke: var(--ink);
+    stroke-width: 8;
+  }
+
+  .LandingHero-mullion {
+    stroke: var(--ink);
+    stroke-width: 7;
+  }
+
+  .LandingHero-rail {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .LandingHero-mast {
+    stroke: var(--ink);
+    stroke-width: 9;
+    stroke-linecap: round;
+  }
+}

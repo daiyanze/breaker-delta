@@ -1,0 +1,50 @@
+/*
+ * A small card in the landing page's beat directory (#485, `design/landing/`):
+ * a live beat in the `ink` frame, the "your own beat" card in a dashed one
+ * (`data-own`). The markup is `BeatTile.tsx`.
+ */
+@layer patterns {
+  .BeatTile {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border: var(--control-outline) solid var(--ink);
+  }
+
+  .BeatTile[data-own] {
+    border-style: dashed;
+  }
+
+  .BeatTile-live {
+    padding: var(--space-1) var(--space-3);
+    background: var(--sun);
+    color: var(--solid);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+  }
+
+  .BeatTile-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--beat-card-tile-name-size);
+    font-weight: var(--type-headline-2-weight);
+    line-height: var(--beat-card-tile-name-line);
+    overflow-wrap: break-word;
+  }
+
+  .BeatTile-line {
+    margin: 0;
+  }
+
+  .BeatTile-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    margin-block-start: auto;
+    font-weight: var(--type-label-weight);
+  }
+}

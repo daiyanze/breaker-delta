@@ -1,0 +1,111 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "bd-pipeline",
+  "main": "src/cloudflare/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true,
+
+  // The timer only decides whether a run is due. The interval is a setting.
+  // Previews (`wrangler preview`) never get cron triggers.
+  "triggers": { "crons": ["*/15 * * * *"] },
+
+  // Subrequests per invocation (#452, owner's decision 2026-12-08). One run
+  // fetches every due source URL, calls the models and reads and writes D1
+  // and R2, and each counts. Workers Free allows 50 external subrequests, which
+  // a run passes during the scan; Workers Paid defaults to 10,000. Stated here
+  // so the run does not depend on a default. The hosted instance needs
+  // Workers Paid.
+  "limits": { "subrequests": 10000 },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bd-content",
+      // Created in #10. Local mode does not use it.
+      "database_id": "808d9065-90f1-4f41-8552-856b0235110f",
+      "migrations_dir": "../../packages/db/migrations"
+    },
+    // The private database (ADR 0012, #82): subscribers, sends, deliveries,
+    // alert mails. Only this Worker binds it; bd-web reaches the mailing
+    // list through SubscriptionsEntrypoint. Its migrations are applied with
+    // `wrangler d1 migrations apply bd-private --remote`.
+    {
+      "binding": "PRIVATE_DB",
+      "database_name": "bd-private",
+      "database_id": "db065d82-ae28-4c3b-b2fc-9fe1c55364f0",
+      "migrations_dir": "../../packages/private-db/migrations"
+    }
+  ],
+
+  // The subscribe form's limit per client across isolates (#82): a burst
+  // ceiling over subscribeLimitPerHour, which is counted per isolate.
+  "ratelimits": [
+    {
+      "name": "SUBSCRIBE_LIMITER",
+      "namespace_id": "4102",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ],
+
+  // Where the emails' links go (#82). Change it with the site's domain.
+  "vars": { "SITE_ORIGIN": "https://bd-web.ginoalex8964.workers.dev" },
+  "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "bd-blobs" }],
+
+  // Workers AI (#447): the default assign chain's first provider is answered
+  // through this binding (src/core/workers-ai.ts), with no token and no
+  // account id. Previews do not bind it, so a preview spends no allowance.
+  "ai": { "binding": "AI" },
+
+  // The share cards' fonts and icon (#129, src/cloudflare/cards.ts). `.wasm`
+  // files are compiled modules by default.
+  "rules": [
+    { "type": "Data", "globs": ["**/*.ttf"], "fallthrough": true },
+    { "type": "Text", "globs": ["**/*.svg"], "fallthrough": true }
+  ],
+
+  // React Email (#273) imports Prettier only to pretty-print, which the
+  // emails never do: a stub keeps it out of the bundle (src/cloudflare/no-prettier.ts).
+  // Its edge build calls only React's stream renderer; React's own
+  // `server.edge` entry also loads the legacy string renderer (about 47 kB
+  // compressed), so the alias points at the stream renderer's file alone.
+  "alias": {
+    "react-dom/server.edge": "../../packages/mail/node_modules/react-dom/cjs/react-dom-server.edge.production.js",
+    "react-dom/server": "../../packages/mail/node_modules/react-dom/cjs/react-dom-server.edge.production.js",
+    "prettier/standalone": "./src/cloudflare/no-prettier.ts",
+    "prettier/plugins/html": "./src/cloudflare/no-prettier.ts"
+  },
+
+  // The publish step's cache purge (#35): RPC to a named entrypoint of
+  // bd-web, so the site's public URL has no purge route. Previews do not bind
+  // it (no preview of bd-web to point at).
+  "services": [{ "binding": "SITE", "service": "bd-web", "entrypoint": "SiteCacheEntrypoint" }],
+
+  // The run interval and the other behaviour settings are read from the
+  // settings table at each tick (#19), not from vars.
+
+  // Per-PR previews (#11). Bindings here are not inherited from the top level:
+  // previews bind only the preview database and bucket, never production.
+  // scripts/wrangler-previews.test.ts checks it. No secrets: without
+  // PROBE_TOKEN or REPORT_TOKEN, /__probe, /__tick and /__report do not
+  // exist in a preview.
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "bd-content-preview",
+        // Created in #10. Migrations: wrangler.preview-db.jsonc.
+        "database_id": "93f7fee4-8087-4b5b-b4d8-4d4c9387af4a"
+      }
+    ],
+    "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "bd-blobs-preview" }]
+  }
+
+  // Secrets (wrangler secret put / .dev.vars): PROBE_TOKEN, REPORT_TOKEN (/__report, #53),
+  // SUBSCRIBE_SECRET (signs confirm links and subscriber tokens, #81) and
+  // ALERT_EMAIL (the owner's address for alerts, #84).
+  // The send_email binding (EMAIL) is added by the owner once the sending
+  // domain is verified: docs/deploy-cloudflare.md, "Email". Previews bind no
+  // private database, so mail is off there.
+}

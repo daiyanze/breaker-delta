@@ -1,0 +1,119 @@
+/*
+ * The Echoes page's rows of echoes already in a wave (#135, boards 13 and
+ * 14). A row is one link with three parts that wrap: the source (its tile,
+ * name and time), the title in `clip-headline`, and the wave it is part of
+ * with the height in `display` at the `wave-number` weight. On phones the
+ * source and the wave each take the row's whole width, as on board 14;
+ * from the two-column breakpoint (`TWO_COLUMNS_FROM`) they take board 13's
+ * widths, and wrap only where the column is too narrow for all three. Rows
+ * are parted by a `hair` line. `--echoes-*` is `ECHOES` in
+ * `src/tokens/supplement.ts`. The markup is `WaveEchoes.tsx`.
+ */
+@layer patterns {
+  .WaveEchoes-empty {
+    margin: 0;
+  }
+
+  .WaveEchoes-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .WaveEchoes-item {
+    border-bottom: var(--rule-thin) solid var(--hair);
+  }
+
+  .WaveEchoes-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-2) var(--space-5);
+    min-height: var(--control-min-height);
+    padding-block: var(--space-5);
+    color: var(--ink);
+    text-decoration: none;
+    /* A long word breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .WaveEchoes-list:first-child > .WaveEchoes-item:first-child > .WaveEchoes-row {
+    padding-top: var(--space-1);
+  }
+
+  .WaveEchoes-source {
+    flex: 0 0 100%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      flex-basis: var(--echoes-source);
+    }
+  }
+
+  /* The time stays whole beside a long name, which wraps instead. */
+  .WaveEchoes-time {
+    flex: none;
+    white-space: nowrap;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .WaveEchoes-title {
+    flex: 1 1 var(--echoes-title);
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: var(--echoes-phone-title);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+    text-wrap: pretty;
+
+    @media (min-width: 960px) {
+      font-size: var(--type-clip-headline-size);
+    }
+  }
+
+  /* The height keeps its place at the end; a long wave name wraps beside it. */
+  .WaveEchoes-wave {
+    flex: 0 0 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: var(--space-3);
+    min-width: 0;
+
+    /* It grows, so on a line of its own the height still ends the row. */
+    @media (min-width: 960px) {
+      flex: 1 0 var(--echoes-wave);
+      justify-content: flex-end;
+      text-align: end;
+    }
+  }
+
+  .WaveEchoes-part {
+    flex: 0 1 auto;
+    min-width: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .WaveEchoes-height {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: var(--echoes-height);
+    font-weight: var(--type-wave-number-weight);
+  }
+
+  /* The link to the next batch (#517), a `.Button`. */
+  .WaveEchoes-more {
+    margin-top: var(--space-5);
+  }
+}

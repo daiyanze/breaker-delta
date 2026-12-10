@@ -1,0 +1,25 @@
+name: screens-nightly
+
+# What a change's own run (screens.yml) leaves out: that the components not in
+# LANGUAGE_DEPENDENT (apps/web/scripts/sheets.ts) look the same in every
+# language (and, reported only, that each listed one does differ: #526), and
+# that the check still sees a UI broken on purpose.
+on:
+  schedule:
+    - cron: "23 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    # About 25 minutes since #527 takes every component in every language.
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: ./.github/actions/screens-setup
+      - run: bun run ui:screens --languages
+      - run: bun apps/web/scripts/screens-selftest.ts

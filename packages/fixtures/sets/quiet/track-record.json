@@ -1,0 +1,93 @@
+{
+  "score": {
+    "rate": null,
+    "confirmed": 0,
+    "hit": 0,
+    "partial": 0,
+    "miss": 0,
+    "undetermined": 0
+  },
+  "registered": 2,
+  "marks": [
+    {
+      "predictionId": "q001",
+      "slug": "super-agent-flash-model",
+      "mark": "waiting",
+      "revised": false
+    },
+    {
+      "predictionId": "q002",
+      "slug": "open-weights-quarter-price",
+      "mark": "waiting",
+      "revised": false
+    }
+  ],
+  "ledger": [
+    {
+      "slug": "super-agent-flash-model",
+      "headlines": [
+        {
+          "lang": "en",
+          "text": "Lab releases a super-agent and a faster flash model"
+        }
+      ],
+      "shortTitles": [
+        {
+          "lang": "en",
+          "text": "Super-agent release"
+        }
+      ],
+      "sourceHeadline": {
+        "lang": "en",
+        "text": "Lab releases a super-agent and a faster flash model"
+      },
+      "prediction": {
+        "id": "q001",
+        "criterion": {
+          "lang": "en",
+          "text": "At least two independent evaluations of the flash model appear."
+        },
+        "hash": "91cd1cebb8bc913bd58cda2c1360231b3825276cd2a88f6b0f14209af0cd3131",
+        "registeredAt": "2026-11-12T18:00:00+09:00",
+        "dueAt": "2026-11-26T18:00:00+09:00",
+        "verdicts": []
+      },
+      "formedAt": "2026-11-12T18:00:00+09:00"
+    },
+    {
+      "slug": "open-weights-quarter-price",
+      "headlines": [],
+      "shortTitles": [
+        {
+          "lang": "en",
+          "text": "Open-weights model"
+        }
+      ],
+      "sourceHeadline": {
+        "lang": "en",
+        "text": "Open-weights model released with pricing at 25% of flagship"
+      },
+      "prediction": {
+        "id": "q002",
+        "criterion": {
+          "lang": "en",
+          "text": "Independent outlets report a concrete follow-up to: open-weights model."
+        },
+        "hash": "ed0999760dd07a6a26821ebfcda1286b0b20f069a9c16e4f9572398aa21380c5",
+        "registeredAt": "2026-11-19T14:00:00+09:00",
+        "dueAt": "2026-12-03T14:00:00+09:00",
+        "verdicts": []
+      },
+      "formedAt": "2026-11-19T14:00:00+09:00"
+    }
+  ],
+  "overdue": [],
+  "byWriter": [
+    {
+      "writer": "free-primary",
+      "summaries": 1,
+      "rate": null
+    }
+  ],
+  "firstDueAt": "2026-11-26T18:00:00+09:00"
+}

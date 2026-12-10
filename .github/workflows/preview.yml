@@ -1,0 +1,175 @@
+name: preview
+
+# Per-PR previews of the three Workers (#11, #492), with `wrangler preview`.
+#
+# - Bindings: a Preview gets only the bindings in each wrangler.jsonc's
+#   `previews` block: bd-content-preview and bd-blobs-preview, never
+#   production (checked by scripts/wrangler-previews.test.ts in `check`).
+#   The landing page's block is empty: its preview reaches no beat, so it
+#   shows no live figures and its form saves nothing (#492). Its first
+#   preview creates the `bd-landing` Worker in the account if the deploy job
+#   has not yet; that Worker has no deployment until the owner approves one.
+# - Timer: Previews never get cron triggers; the pipeline's cron runs only on
+#   the production deployment. No secrets are uploaded, so /__probe and
+#   /__tick do not exist in a preview.
+# - Open: preview URLs are public, with no Cloudflare Access (owner's
+#   decision, 2026-12-06; ADR 0019 amendment). A preview has nothing to
+#   protect: no secrets (so no /__probe or /__tick), the desk's writes go
+#   over a service binding, never a route, and the preview database holds
+#   only the seeded fixture data.
+# - Credentials: the `preview` environment holds a token separate from the
+#   deploy job's and the local agent's (ADR 0019). Only same-repository PRs
+#   opened by the owner run this job; forks never get the secrets (ADR 0007).
+# - The preview database is shared by every open PR. Migrations only add, so a
+#   PR that adds one leaves the others' previews working. D1 records applied
+#   migrations by file name: a migration edited after its first push is not
+#   re-applied, so the preview runs the old schema until the file is renamed.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'daiyanze'
+    runs-on: ubuntu-latest
+    environment: preview
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NAME: pr-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      # `--bun` runs wrangler on Bun instead of the `node` in its shebang (ADR 0018).
+      - name: Apply migrations to the preview database
+        working-directory: apps/pipeline
+        run: bun x --bun wrangler d1 migrations apply bd-content-preview --remote -c wrangler.preview-db.jsonc
+      # Seed data (#41): fixture sources and the fake model, no fetched content.
+      # It inserts only while the database has no run. Its runs end in the last
+      # hour, and when the newest run is more than 3 days old the seed first
+      # empties the content (settings kept), so the preview's edition stays
+      # inside `editionDays` (#248).
+      - name: Seed the preview database
+        working-directory: apps/pipeline
+        run: |
+          bun ../../scripts/seed-preview.ts --replace-older-than-days 3 ../../seed.sql
+          bun x --bun wrangler d1 execute bd-content-preview --remote -c wrangler.preview-db.jsonc --file ../../seed.sql --yes
+      # --ignore-base-config: no bindings from the dashboard's Preview base config.
+      - name: Preview pipeline
+        working-directory: apps/pipeline
+        run: bun x --bun wrangler preview --name "$NAME" --ignore-base-config --json > ../../pipeline.json
+      - name: Preview web
+        working-directory: apps/web
+        run: bun x --bun wrangler preview --name "$NAME" --ignore-base-config --json > ../../web.json
+      # A failed landing preview does not stop the others' URLs, comment and
+      # smoke test; the last step fails the job for it.
+      - name: Preview landing
+        id: landing
+        continue-on-error: true
+        working-directory: apps/landing
+        run: bun x --bun wrangler preview --name "$NAME" --ignore-base-config --json > ../../landing.json
+      - name: Preview URLs
+        id: urls
+        env:
+          LANDING_OUTCOME: ${{ steps.landing.outcome }}
+        run: |
+          for app in pipeline web landing; do
+            if [ "$app" = landing ] && [ "$LANDING_OUTCOME" != success ]; then continue; fi
+            # The JSON is the last thing wrangler prints; skip any log line before it.
+            url="$(sed -n '/^{/,$p' "$app.json" | jq -r '(.preview.urls // [])[0] // (.deployment.urls // [])[0] // empty')"
+            if [ -z "$url" ]; then echo "no preview URL for $app"; exit 1; fi
+            echo "$app=$url" >> "$GITHUB_OUTPUT"
+          done
+      - name: Comment the URLs on the PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          PIPELINE: ${{ steps.urls.outputs.pipeline }}
+          WEB: ${{ steps.urls.outputs.web }}
+          LANDING: ${{ steps.urls.outputs.landing || 'failed, see the preview job' }}
+        run: |
+          printf '%s\n' "<!-- bd-preview -->" "Preview for ${SHA::7}:" "" \
+            "- web: $WEB" "- pipeline: $PIPELINE" "- landing: $LANDING" "" \
+            "Bound to bd-content-preview and bd-blobs-preview. No cron." \
+            "The landing preview binds nothing: no live figures, and its form saves nothing." > comment.md
+          # Update this job's own comment (found by its marker), not just the
+          # bot's last one, which may be another workflow's.
+          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- bd-preview -->"))) | .id' | tail -n 1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@comment.md >/dev/null
+          else
+            gh pr comment "$PR" --body-file comment.md
+          fi
+      # Smoke tests (#73): walk the key pages of the web preview in headless
+      # Chromium (apps/web/scripts/preview-smoke.ts). After the comment, so the
+      # URLs are posted even when a page fails. The browser is pinned by
+      # playwright-core's exact version and cached like the screenshot job's; the
+      # runner image already has its system libraries.
+      - name: Browser from the cache
+        id: browser
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: preview-smoke-v1-${{ runner.os }}-${{ hashFiles('apps/web/package.json') }}
+      - name: Download the browser
+        if: steps.browser.outputs.cache-hit != 'true'
+        working-directory: apps/web
+        run: bun x --bun playwright-core install chromium-headless-shell
+      - name: Smoke tests on the web preview
+        env:
+          WEB: ${{ steps.urls.outputs.web }}
+        run: bun apps/web/scripts/preview-smoke.ts "$WEB"
+      # The landing preview over plain HTTP (#492): three languages, its own
+      # files, the 404 and the old paths' redirects. No browser. Runs even
+      # when the web smoke test failed, so each failure is reported.
+      - name: Smoke test on the landing preview
+        if: ${{ !cancelled() && steps.urls.outputs.landing != '' }}
+        env:
+          LANDING: ${{ steps.urls.outputs.landing }}
+        run: bun apps/landing/scripts/preview-smoke.ts "$LANDING"
+      - name: Fail when the landing preview failed
+        if: ${{ !cancelled() && steps.landing.outcome == 'failure' }}
+        run: |
+          echo "::error::the landing preview failed (step 'Preview landing'): is bd-landing in the preview token's scope? docs/development.md, Previews"
+          exit 1
+
+  # A closed PR's previews are deleted. The preview database is shared and kept.
+  cleanup:
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == 'daiyanze'
+    runs-on: ubuntu-latest
+    environment: preview
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NAME: pr-${{ github.event.pull_request.number }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - name: Delete previews
+        run: |
+          for app in pipeline web; do
+            (cd "apps/$app" && bun x --bun wrangler preview delete --name "$NAME" --skip-confirmation)
+          done
+          # A PR opened before #492, or whose landing preview failed, has none to delete.
+          (cd apps/landing && bun x --bun wrangler preview delete --name "$NAME" --skip-confirmation) \
+            || echo "::warning::no landing preview deleted for $NAME"

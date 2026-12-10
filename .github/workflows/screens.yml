@@ -1,0 +1,83 @@
+name: screens
+
+# The screenshot check (#258, ADR 0020 section 12): every state in the
+# catalog, compared with the base commit's on one machine. No picture is
+# committed. A push to develop stores its pictures' hashes; a pull request
+# takes its own, and takes the base's again only where a hash differs, or
+# when there are none. One OS, pinned: text renders differently on each.
+# Kept out of `check`, so `check` downloads no browser.
+on:
+  push:
+    branches: [develop]
+  # `labeled`, for `ui-change-ok`: the owner's word that a change to components
+  # the pull request does not touch is meant.
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  screenshots:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # Two commits, so the base is here; files of the older one come when asked for.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+          filter: blob:none
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      # A pull request's HEAD is its merge commit: its first parent is the
+      # base. With the same inputs, it has the same pictures.
+      - name: What are the pictures made from?
+        id: inputs
+        run: |
+          head="$(bun apps/web/scripts/screens-key.ts HEAD)"
+          base="$(bun apps/web/scripts/screens-key.ts HEAD^1)"
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            echo "key=$base" >> "$GITHUB_OUTPUT"
+            if [ "$head" = "$base" ]; then echo "this change cannot change a picture"; else echo "run=true" >> "$GITHUB_OUTPUT"; fi
+          else
+            echo "key=$head" >> "$GITHUB_OUTPUT"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "image=$ImageVersion" >> "$GITHUB_OUTPUT"
+      - name: The base's hashes
+        id: hashes
+        if: steps.inputs.outputs.run == 'true'
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: screens-hashes.json
+          key: screens-hashes-v1-${{ steps.inputs.outputs.image }}-${{ steps.inputs.outputs.key }}
+          lookup-only: ${{ github.event_name == 'push' }}
+      - if: steps.inputs.outputs.run == 'true' && (github.event_name == 'pull_request' || steps.hashes.outputs.cache-hit != 'true')
+        uses: ./.github/actions/screens-setup
+      - name: Compare with the base
+        if: github.event_name == 'pull_request' && steps.inputs.outputs.run == 'true'
+        env:
+          ALLOW: ${{ contains(github.event.pull_request.labels.*.name, 'ui-change-ok') && '--allow-surprises' || '' }}
+        run: bun run ui:screens --base=HEAD^1 --hashes=screens-hashes.json $ALLOW
+      - name: Take the hashes
+        if: github.event_name == 'push' && steps.hashes.outputs.cache-hit != 'true'
+        run: bun run ui:screens --write=screens-hashes.json
+      - name: Store the hashes
+        if: github.event_name == 'push' && steps.hashes.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: screens-hashes.json
+          key: screens-hashes-v1-${{ steps.inputs.outputs.image }}-${{ steps.inputs.outputs.key }}
+      # Before, after and a diff of each state that differs, and the new ones.
+      - name: Upload the pictures
+        if: always() && hashFiles('.ui-screens/**') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ui-screens
+          path: .ui-screens/
+          include-hidden-files: true
+          retention-days: 14

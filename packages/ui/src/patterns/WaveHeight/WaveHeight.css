@@ -1,0 +1,109 @@
+/*
+ * "How tall is a wave?" (#132, boards 09 and 10): the parts of the height
+ * as rows, each a name in a fixed column (`ABOUT.partName`,
+ * `partNamePhone` on phones) and its sentence beside it, over a `hair`
+ * rule; then the decay chart, at most `ABOUT.chart` wide, and a small line.
+ * A part's name is the `clip-headline` style ("潮汐表对照行里的标题", the
+ * title of a comparison row). The chart's shapes take token colours by
+ * class: the area `tint`, the curve `blue`, the axis `ink`, the guides
+ * `ink-2`, the start `red`. The markup is `WaveHeight.tsx`.
+ */
+@layer patterns {
+  .WaveHeight {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .WaveHeight-parts {
+    margin: 0;
+  }
+
+  .WaveHeight-part {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-bottom: var(--rule-thin) solid var(--hair);
+
+    &:first-child {
+      padding-top: var(--space-1);
+    }
+  }
+
+  .WaveHeight-name {
+    flex: 0 0 var(--about-part-name-phone);
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-clip-headline-size);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      flex-basis: var(--about-part-name);
+    }
+  }
+
+  .WaveHeight-text {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .WaveHeight-chart {
+    display: block;
+    width: 100%;
+    max-width: var(--about-chart);
+    height: auto;
+  }
+
+  .WaveHeight-area {
+    fill: var(--tint);
+  }
+
+  .WaveHeight-curve,
+  .WaveHeight-axis,
+  .WaveHeight-guide {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  .WaveHeight-curve {
+    stroke: var(--blue);
+  }
+
+  .WaveHeight-axis {
+    stroke: var(--ink);
+  }
+
+  .WaveHeight-guide {
+    stroke: var(--ink-2);
+    stroke-dasharray: 3 6;
+  }
+
+  .WaveHeight-start {
+    fill: var(--red);
+  }
+
+  .WaveHeight-mark {
+    fill: var(--ink);
+  }
+
+  .WaveHeight-height {
+    fill: var(--ink);
+    font-family: var(--font-display);
+  }
+
+  .WaveHeight-time {
+    fill: var(--ink-2);
+    font-family: var(--font-body);
+  }
+
+  .WaveHeight-caption {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+}

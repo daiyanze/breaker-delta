@@ -1,0 +1,75 @@
+/// <reference path="./sql.d.ts" />
+/**
+ * The migrations, embedded in the build: the content database's, and the
+ * private database's (#81, `PRIVATE_MIGRATIONS`, bd-private). `bun build --compile` bundles text
+ * imports, so the local executable needs no `packages/db/migrations` folder.
+ * Add a line here with every new migration; a test fails if one is missing.
+ */
+import m0000 from "../../../../packages/db/migrations/0000_init.sql" with { type: "text" };
+import m0001 from "../../../../packages/db/migrations/0001_run_steps.sql" with { type: "text" };
+import m0002 from "../../../../packages/db/migrations/0002_content.sql" with { type: "text" };
+import m0003 from "../../../../packages/db/migrations/0003_model_usage.sql" with { type: "text" };
+import m0004 from "../../../../packages/db/migrations/0004_scan_results_group_ok.sql" with {
+  type: "text",
+};
+import m0005 from "../../../../packages/db/migrations/0005_source_facts.sql" with { type: "text" };
+import m0006 from "../../../../packages/db/migrations/0006_evidence.sql" with { type: "text" };
+import m0007 from "../../../../packages/db/migrations/0007_desk_audit.sql" with { type: "text" };
+import m0008 from "../../../../packages/db/migrations/0008_review_attempts.sql" with {
+  type: "text",
+};
+import m0009 from "../../../../packages/db/migrations/0009_setup_steps.sql" with { type: "text" };
+import m0010 from "../../../../packages/db/migrations/0010_rows_written.sql" with { type: "text" };
+import m0011 from "../../../../packages/db/migrations/0011_run_rows_written.sql" with {
+  type: "text",
+};
+import m0012 from "../../../../packages/db/migrations/0012_model_jobs.sql" with { type: "text" };
+import m0013 from "../../../../packages/db/migrations/0013_model_jobs_created.sql" with {
+  type: "text",
+};
+import m0014 from "../../../../packages/db/migrations/0014_without_rowid.sql" with { type: "text" };
+import m0015 from "../../../../packages/db/migrations/0015_run_retries.sql" with { type: "text" };
+import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
+  type: "text",
+};
+import p0001 from "../../../../packages/private-db/migrations/0001_subscriber_token_key.sql" with {
+  type: "text",
+};
+import p0002 from "../../../../packages/private-db/migrations/0002_alert_mails.sql" with {
+  type: "text",
+};
+import p0003 from "../../../../packages/private-db/migrations/0003_send_content.sql" with {
+  type: "text",
+};
+
+export interface Migration {
+  name: string;
+  sql: string;
+}
+
+export const MIGRATIONS: readonly Migration[] = [
+  { name: "0000_init.sql", sql: m0000 },
+  { name: "0001_run_steps.sql", sql: m0001 },
+  { name: "0002_content.sql", sql: m0002 },
+  { name: "0003_model_usage.sql", sql: m0003 },
+  { name: "0004_scan_results_group_ok.sql", sql: m0004 },
+  { name: "0005_source_facts.sql", sql: m0005 },
+  { name: "0006_evidence.sql", sql: m0006 },
+  { name: "0007_desk_audit.sql", sql: m0007 },
+  { name: "0008_review_attempts.sql", sql: m0008 },
+  { name: "0009_setup_steps.sql", sql: m0009 },
+  { name: "0010_rows_written.sql", sql: m0010 },
+  { name: "0011_run_rows_written.sql", sql: m0011 },
+  { name: "0012_model_jobs.sql", sql: m0012 },
+  { name: "0013_model_jobs_created.sql", sql: m0013 },
+  { name: "0014_without_rowid.sql", sql: m0014 },
+  { name: "0015_run_retries.sql", sql: m0015 },
+];
+
+/** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */
+export const PRIVATE_MIGRATIONS: readonly Migration[] = [
+  { name: "0000_subscribers.sql", sql: p0000 },
+  { name: "0001_subscriber_token_key.sql", sql: p0001 },
+  { name: "0002_alert_mails.sql", sql: p0002 },
+  { name: "0003_send_content.sql", sql: p0003 },
+];
