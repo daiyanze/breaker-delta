@@ -90,5 +90,6 @@ export const en = {
   "landing.art.breaker": "Breaker the gull",
   "landing.art.delta": "Delta the cat, napping",
   "landing.art.letter": "Breaker the gull, carrying a letter",
+  "landing.subscribe.beat": "Beat",
   "landing.copyright": "© {year} Breaker Delta",
 } as const;

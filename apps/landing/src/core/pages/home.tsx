@@ -6,8 +6,9 @@
  * then the beat directory (#485): each live beat, the first with its live
  * figures and top waves from its board, or without them when the board did
  * not answer (ADR 0026, section 4); then how a wave forms, the track record
- * and running your own (#486), each a band at the masthead's anchor. The
- * footer comes with #487.
+ * and running your own (#486), each a band at the masthead's anchor; then
+ * the footer (#487), with the subscribe form's answer when the page answers
+ * a post of it.
  */
 import type { Edition, Language, RankRow } from "@bd/contracts";
 import {
@@ -36,6 +37,8 @@ import {
   type Translate,
   translator,
 } from "../strings/index.ts";
+import type { SignupResult } from "../subscribe.ts";
+import { landingFooter } from "./footer.tsx";
 import { landingHead } from "./head.tsx";
 
 /** The product's name, the wordmark, in every language. */
@@ -57,6 +60,12 @@ export interface HomeContext {
   beat: Beat;
   /** Every live beat with its board, in the list's order; the first is `beat`. */
   live: readonly LiveBeat[];
+  /** Every beat in the list, for the footer's form. */
+  beats: readonly Beat[];
+  /** The answer to the footer form's post this page answers. */
+  result?: SignupResult;
+  /** Now (epoch ms). */
+  now: number;
 }
 
 export function homePage(ctx: HomeContext): VNode {
@@ -163,6 +172,13 @@ export function homePage(ctx: HomeContext): VNode {
           />
         </Band>
       </main>
+      {landingFooter({
+        lang,
+        beat,
+        beats: ctx.beats,
+        now: ctx.now,
+        ...(ctx.result === undefined ? {} : { result: ctx.result }),
+      })}
     </Document>
   );
 }

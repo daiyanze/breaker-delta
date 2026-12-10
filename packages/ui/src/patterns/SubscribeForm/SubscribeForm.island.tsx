@@ -12,7 +12,9 @@
  * it cannot be pressed twice. The server's answer (#81) is a new page that
  * passes `answer`. Messages are in a `role="status"` region that is always
  * there, so a change to it is read out; the field points at it with
- * `aria-describedby`. Errors have an icon and words, not only red.
+ * `aria-describedby`. Errors have an icon and words, not only red. With
+ * `choice`, a select of what to subscribe to comes before the field; it is
+ * never disabled, since a disabled field is not posted.
  *
  * A server's answer comes on a new page with its message already there,
  * which a live region does not read out; so the field has `autofocus`
@@ -30,6 +32,7 @@ import type { VNode } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { island } from "../../runtime/island.ts";
+import { Mascot } from "../Mascot/Mascot.tsx";
 import { onSubmit, type SubscribeFieldProps } from "./form.ts";
 
 type Phase = "resting" | "sending" | "invalid" | "already" | "failed";
@@ -106,9 +109,32 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
         noValidate={scripted}
         onSubmit={submit}
       >
-        <label class="SubscribeForm-label" for={props.id}>
-          {props.label}
-        </label>
+        {props.art === undefined ? (
+          <label class="SubscribeForm-label" for={props.id}>
+            {props.label}
+          </label>
+        ) : (
+          <div class="SubscribeForm-heading">
+            <label class="SubscribeForm-label" for={props.id}>
+              {props.label}
+            </label>
+            <Mascot mascot="breaker" pose="letter" label={props.art} />
+          </div>
+        )}
+        {props.choice === undefined ? null : (
+          <>
+            <label class="SubscribeForm-choice-label" for={`${props.id}-choice`}>
+              {props.choice.label}
+            </label>
+            <select class="SubscribeForm-choice" id={`${props.id}-choice`} name={props.choice.name}>
+              {props.choice.options.map((o) => (
+                <option key={o.value} value={o.value} selected={o.value === props.choice?.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <input
           class="SubscribeForm-field"
           id={props.id}

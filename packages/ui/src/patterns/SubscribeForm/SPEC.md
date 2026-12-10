@@ -76,6 +76,18 @@ posted by the browser as the form would be without scripts.
   field does not. Left out, no field.
 - `privacy`: a short text link to the privacy policy, `href` and `text`,
   on its own row inside the form (#81, from #87). Left out, no link.
+- `art`: Breaker carrying a letter at the end of the heading line, the
+  landing page's (ADR 0026, section 12; `design/landing/`, 104px wide,
+  `SUBSCRIBE.letterGull`): what the drawing is, read out in its place. The
+  `sent` state shows the flying gull instead, so the form has one mascot at
+  a time. Left out (the site's footer), no drawing.
+- `choice`: what to subscribe to, when there is more than one (the landing
+  page with two or more live beats, ADR 0026 section 5): a `label` on its
+  own row (`small`, `ink-2`), then a select posted as `name` on its own row
+  too, so the field keeps its width beside the button on a phone, the
+  field's height and frame, with `options` and the chosen `value` (the first when
+  left out). It is never disabled while sending, since a disabled field is
+  not posted. Left out, no select.
 
 All text is finished text in the page's language.
 
@@ -94,6 +106,10 @@ All text is finished text in the page's language.
   with the most text.
 - `page`, `page-ja`: the form as the footer renders it (#81): the privacy
   link under the field, and the bot check's two fields, which do not show.
+- `landing`: the landing page's form, with Breaker carrying a letter.
+- `choice`, `choice-zh`, `choice-ja`: the landing page's form with two live
+  beats, a sample, since there is one today; Chinese with the second
+  chosen.
 
 A server's answer arrives on a new page with its message already in the
 status region, which a screen reader does not read out by itself. So with

@@ -20,7 +20,19 @@
   },
   // The beats are listed in src/core/beats.ts (ADR 0026, section 3). Each
   // live beat's site is reached over the service binding its entry names,
-  // for its live figures (#481); its subscriptions binding comes with #487.
-  // A preview binds the production site too: it only reads its public API.
-  "services": [{ "binding": "AI_TECH_SITE", "service": "bd-web" }]
+  // for its live figures (#481), and its pipeline's SubscriptionsEntrypoint
+  // over another, for the footer's form (#487, ADR 0026 section 5). There
+  // is no `previews` block yet: when #492 adds landing previews, it must
+  // deploy them as preview.yml does pipeline and web, with
+  // `--ignore-base-config`, so a preview gets only that block's bindings and
+  // subscribes no one to the production list. Without the binding the form
+  // answers "could not save" (src/cloudflare/subscribe.ts).
+  "services": [
+    { "binding": "AI_TECH_SITE", "service": "bd-web" },
+    {
+      "binding": "AI_TECH_SUBSCRIPTIONS",
+      "service": "bd-pipeline",
+      "entrypoint": "SubscriptionsEntrypoint"
+    }
+  ]
 }

@@ -38,6 +38,26 @@
     letter-spacing: var(--type-headline-3-tracking);
   }
 
+  /* The heading line with Breaker carrying a letter at its end (the landing page, ADR 0026 section 12). */
+  .SubscribeForm-heading {
+    flex-basis: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-width: 0;
+
+    & .SubscribeForm-label {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    & .Mascot {
+      flex: none;
+      inline-size: var(--subscribe-letter-gull);
+    }
+  }
+
   .SubscribeForm-field {
     flex: 1 1 0;
     min-width: 0;
@@ -55,6 +75,25 @@
       border-color: var(--red);
       box-shadow: inset 0 calc(-1 * var(--subscribe-invalid-rule)) 0 var(--red);
     }
+  }
+
+  /* What to subscribe to (ADR 0026, section 5): its label on its own row, then the select, the field's height and frame. */
+  .SubscribeForm-choice-label {
+    flex-basis: 100%;
+    font-size: var(--type-small-size);
+    color: var(--ink-2);
+  }
+
+  /* On its own row, so the field keeps its width beside the button on a phone. */
+  .SubscribeForm-choice {
+    flex: 0 1 100%;
+    max-width: 100%;
+    min-height: var(--control-height);
+    padding-inline: var(--space-3);
+    border: var(--control-outline) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
   }
 
   /* The solid button (Button README: ink ground, paper text, only for subscribing). */

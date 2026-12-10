@@ -1108,13 +1108,16 @@ export const CJK = {
  * the "sent" message (`width: 96px`); `invalidRule` the line under a field
  * whose address is not complete (`box-shadow: inset 0 -3px 0 var(--red)`);
  * `messageWeight` the weight of an error message (`font-weight: 600`).
- * Taken as drawn (agent's choice, #145). `tokens.test.ts` checks that the
- * board still says so.
+ * Taken as drawn (agent's choice, #145). `letterGull` is Breaker carrying a
+ * letter beside the landing page's form (`design/landing/LandingEn.dc.html`,
+ * `width: 104px`; ADR 0026, section 12; #487). `tokens.test.ts` checks that
+ * the boards still say so.
  */
 export const SUBSCRIBE = {
   gull: "96px",
   invalidRule: "3px",
   messageWeight: "600",
+  letterGull: "104px",
 } as const;
 
 /**

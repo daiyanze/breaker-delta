@@ -90,5 +90,6 @@ export const ja = {
   "landing.art.breaker": "カモメのBreaker",
   "landing.art.delta": "昼寝中の猫のDelta",
   "landing.art.letter": "手紙をくわえたカモメのBreaker",
+  "landing.subscribe.beat": "版",
   "landing.copyright": "© {year} Breaker Delta",
 } as const satisfies Table;
