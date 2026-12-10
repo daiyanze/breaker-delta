@@ -687,3 +687,27 @@ describe("matching", () => {
     expect(narrowBy("éé")).toBe("");
   });
 });
+
+describe("siteMeta (#514)", () => {
+  test("is read once per layer, however often a request asks for it", async () => {
+    const { sqlite } = await seedRun();
+    const base = sqliteDatabase(sqlite);
+    let statements = 0;
+    const counted: Database = {
+      ...base,
+      all: (s, ...p) => (statements++, base.all(s, ...p)),
+      values: (s, ...p) => (statements++, base.values(s, ...p)),
+      first: (s, ...p) => (statements++, base.first(s, ...p)),
+    };
+    const q = createDatabaseReadQueries({
+      db: counted,
+      clock: { now: () => SEED_START + 2 * 60 * 60_000 },
+      writerOutsideSettings: true,
+    });
+    const first = await q.siteMeta();
+    const once = statements;
+    expect(once).toBeGreaterThan(0);
+    expect(await q.siteMeta()).toBe(first);
+    expect(statements).toBe(once);
+  });
+});

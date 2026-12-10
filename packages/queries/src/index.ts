@@ -37,8 +37,14 @@ export function createDatabaseLayer(deps: QueryDeps): {
 }
 
 function readQueriesOver(ctx: QueryContext): ReadQueries {
+  // Read once per context, as its settings and board are: the site asks for
+  // it before the page, and most pages ask again (#514).
+  let meta: ReturnType<typeof siteMeta> | undefined;
   return {
-    siteMeta: () => siteMeta(ctx),
+    siteMeta: () => {
+      meta ??= siteMeta(ctx);
+      return meta;
+    },
     edition: (opts) => edition(ctx, opts),
     editionList: (opts) => editionList(ctx, opts),
     changes: (opts) => changes(ctx, opts),

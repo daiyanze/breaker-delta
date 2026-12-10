@@ -382,16 +382,18 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         : t("meta.edition", { site: meta.siteName, label: edition.label, day }),
     ...(slot === undefined ? {} : { node: { "@type": "CollectionPage" } }),
   });
-  const verdicts =
+  // The three sections read apart from each other, so their reads go out
+  // together: on D1 each statement is a round trip (#514).
+  const verdictsRead =
     edition === null
       ? null
-      : await section("verdicts", t, () =>
+      : section("verdicts", t, () =>
           verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord()),
         );
-  const classifieds =
+  const classifiedsRead =
     edition === null
       ? null
-      : await section("classifieds", t, () =>
+      : section("classifieds", t, () =>
           classifiedsBand(
             edition,
             meta,
@@ -412,15 +414,20 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     timeZone: meta.timeZone,
     href,
   });
-  const stand =
+  const standRead =
     edition === null
       ? null
-      : await section("newsstand", t, () =>
+      : section("newsstand", t, () =>
           newsstand(edition, meta, ctx.lang, t, ctx.queries, {
             path: slot === undefined ? "/" : editionPath(slot),
             day: ctx.url.searchParams.get("day"),
           }),
         );
+  const [verdicts, classifieds, stand] = await Promise.all([
+    verdictsRead,
+    classifiedsRead,
+    standRead,
+  ]);
   const tide =
     edition === null
       ? null
