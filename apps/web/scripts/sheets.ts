@@ -25,12 +25,17 @@ export interface Sheet {
 
 export const sheetKey = (s: Sheet): string => `${s.component}.${s.theme}.${s.lang}.${s.width}`;
 
+/** One picture's key: its sheet and its pose. `screens.ts` writes hashes under it. */
+export const pictureKey = (s: Sheet, pose: Pose): string => `${sheetKey(s)}.${pose}`;
+
 /**
  * The components whose pictures depend on the page's language (their CSS
  * asks `:lang()`, or a fallback font is picked by it). They are taken in
  * every language; the others, the same in each, in English. The nightly run
- * (`--languages`) takes those too and fails when one differs from English:
- * the component then belongs here. Since #147 a Chinese or Japanese page has
+ * (`--languages`) takes every component in every language: it fails when one
+ * not listed differs from English (the component then belongs here), and
+ * reports one listed that never differs (a candidate for `LANGUAGE_FREE`,
+ * #526). Since #147 a Chinese or Japanese page has
  * type rules and fonts of its own (body size and line, the Noto families), so
  * almost every component is here; the ones left out looked the same in every
  * language in a `--languages` run on #147's branch, and are `LANGUAGE_FREE`.
@@ -272,4 +277,39 @@ export function inputsOf(tree: string): string {
  */
 export function fontsSwap(css: string): string {
   return css.replace(/font-display\s*:\s*[a-z-]+/gi, "font-display:swap");
+}
+
+/**
+ * What a `--languages` run found (#521, #526), from every sheet in every
+ * language and each picture's hash, keyed `${sheetKey}.${pose}`:
+ * - `free`: components not in `LANGUAGE_DEPENDENT` whose pictures differ from
+ *   English in some language, which fails the run;
+ * - `dependent`: components in `LANGUAGE_DEPENDENT` whose pictures equal
+ *   English in every language, sheet and pose: candidates for
+ *   `LANGUAGE_FREE`, reported but not failed, since a wrong entry only costs
+ *   time.
+ */
+export function languageFindings(
+  sheets: readonly Sheet[],
+  taken: Readonly<Record<string, string>>,
+): { free: string[]; dependent: string[] } {
+  const differs = new Set<string>();
+  const hash = (key: string) => {
+    const value = taken[key];
+    // Two missing pictures must not count as the same.
+    if (value === undefined) throw new Error(`no picture taken for ${key}`);
+    return value;
+  };
+  for (const sheet of sheets) {
+    if (sheet.lang === BASE_LANGUAGE) continue;
+    for (const pose of POSES) {
+      const english = hash(pictureKey({ ...sheet, lang: BASE_LANGUAGE }, pose));
+      if (hash(pictureKey(sheet, pose)) !== english) differs.add(sheet.component);
+    }
+  }
+  const components = [...new Set(sheets.map((s) => s.component))].sort();
+  return {
+    free: components.filter((c) => !LANGUAGE_DEPENDENT.has(c) && differs.has(c)),
+    dependent: components.filter((c) => LANGUAGE_DEPENDENT.has(c) && !differs.has(c)),
+  };
 }
