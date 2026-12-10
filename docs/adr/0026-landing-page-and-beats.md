@@ -31,6 +31,7 @@ Marked per lesson L16.
 | `bun run landing`, a command of its own, not part of `bun run local` (section 13) | agent's amendment, #479; the owner merged it, 2026-12-09 |
 | On a phone too narrow for both, the tools go under the wordmark (section 8) | owner, 2026-12-10 (#510: "都同意") |
 | A non-GET to an old path answers 308 (section 10) | owner, 2026-12-10 (#507: "308可以") |
+| In the dark theme the first screen's lighthouse follows the theme, a night scene (section 7) | owner, 2026-12-10 (#512: "a 变成夜景") |
 | Everything else below | agent's proposal, not reviewed |
 
 ## Decision
@@ -102,7 +103,9 @@ Marked per lesson L16.
 
 7. **Dark mode** uses the dark values of `tokens.json` and behaves as the
    site's: it follows the system, remembers a choice, and does not flash.
-   The boards draw light only.
+   The boards draw light only. The first screen's lighthouse takes the
+   theme's colours too, so in dark it is a night scene, not a fixed day
+   picture (owner, 2026-12-10, #512).
 
 8. **Narrow screens.** The four section links fold into one menu button; the
    language and theme buttons stay to the right of the wordmark where they
