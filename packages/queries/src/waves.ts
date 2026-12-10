@@ -17,6 +17,7 @@ import {
 } from "@bd/db";
 import { and, asc, eq, isNotNull, sql } from "drizzle-orm";
 import { among, DAY_MS, inSite, type QueryContext } from "./context.ts";
+import { headlineText } from "./headline.ts";
 
 /** A topic's names. Short titles have no column yet (#44), so there are none. */
 export interface Names {
@@ -67,11 +68,18 @@ export const latestVersion = (slot: string) => sql`summaries.status = 'published
  * an edit moved out of it, else by the first its summaries cite. A split
  * moves them out of the topic it leaves in place (`topic_id`); a merge or a
  * reassignment, out of the other one (`docs/schema.md`).
+ *
+ * Within each of those, a title with a link in it comes last: it is mostly
+ * a social post with its link pasted in, and another source's headline names
+ * the same thing better. The title shown is `headlineText`'s: links out,
+ * at most `HEADLINE_MAX` characters.
  */
 async function sourceHeadlines(ctx: QueryContext, slot: string, ids: readonly string[]) {
   const rows = await ctx.db.values<[string, string, string]>(sql`
     SELECT topic_id, lang, title FROM (
-      SELECT *, row_number() OVER (PARTITION BY topic_id ORDER BY pick, seen, id) AS n FROM (
+      SELECT *, row_number() OVER (PARTITION BY topic_id ORDER BY pick, linked, seen, id) AS n FROM (
+        SELECT *, (instr(lower(title), 'http://') > 0 OR instr(lower(title), 'https://') > 0
+          OR instr(lower(title), 'www.') > 0) AS linked FROM (
         SELECT e.topic_id, 0 AS pick, e.first_seen_at AS seen, e.id, e.lang, e.title
           FROM echoes e WHERE e.topic_id IN ${among(ids)} AND e.first_slot <= ${slot}
         UNION ALL
@@ -84,9 +92,14 @@ async function sourceHeadlines(ctx: QueryContext, slot: string, ids: readonly st
           FROM summaries s JOIN summary_evidence v ON v.summary_id = s.id
           JOIN echoes e ON e.id = v.echo_id
           WHERE s.topic_id IN ${among(ids)} AND s.slot <= ${slot}
-      ) WHERE title <> ''
+      )) WHERE title <> ''
     ) WHERE n = 1`);
-  return new Map(rows.map(([id, lang, text]): [string, OriginalText] => [id, { lang, text }]));
+  return new Map(
+    rows.map(([id, lang, text]): [string, OriginalText] => [
+      id,
+      { lang, text: headlineText(text) },
+    ]),
+  );
 }
 
 /** The latest version's titles per topic; none when that version is withheld (#311, #312). */
