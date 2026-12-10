@@ -157,7 +157,7 @@ repeats, move its rule up this table (`docs/development.md`, "Lessons").
 | 8. No cloud-only service locally | `check-deps` local rules; `spike-local.yml` offline with no Cloudflare tooling installed | check |
 | 9. Settings, not constants | review checklist 7 | review |
 | Migrations only add | review checklist 2 | review |
-| Protected paths | CODEOWNERS requests the owner's review; the `develop` ruleset requires a PR and `check`, not the owner's approval; the owner merges. A granted `docket` run must never merge a PR that touches one: that rests on the skill alone, since the run uses the owner's account and the ruleset needs no approval | owner, instruction |
+| Protected paths | CODEOWNERS requests the owner's review; the ruleset on `develop` and `main` ("Default protection") requires a PR and `check`, not the owner's approval; the owner merges. A granted `docket` run must never merge a PR that touches one: that rests on the skill alone, since the run uses the owner's account and the ruleset needs no approval | owner, instruction |
 | No Babel-family tooling (#302, lesson L45) | `scripts/check-deps.ts` (`babel`): no `@babel/*`, `babel` or `babel-*` package in a manifest or in `bun.lock` | check |
 | Lessons with a check | each lesson's `Check:` line in `docs/lessons.md` | check |
 | Every runtime finds the rules and the skills | `scripts/agent-files.test.ts`: `CLAUDE.md` only imports this file, no `AGENTS.override.md`, no `.claude/skills` or `.agents/skills` in the repository (the skills come from the `onus` plugin) | test |
@@ -226,7 +226,12 @@ before starting a task.
    `docs/development.md`. The session that wrote a PR does not review it.
 5. The owner merges, or grants a `docket` run, in its session, the right to
    merge its own PRs under that skill's conditions (ADR 0007, amendment of
-   2026-11-23). A merge to `develop` deploys nothing by itself: it queues the
+   2026-11-23).
+6. Releasing: `develop` is the integration branch and `main` is the default
+   branch, the one production deploys from. A merge to `develop` deploys
+   nothing. A release is a PR from `develop` into `main`, which only the
+   owner merges (a `docket` grant never covers it). Its merge
+   queues the
    `production` deploy job, which waits for the owner's approval, then
    applies migrations and deploys the three Workers (`bd-pipeline`,
    `bd-web`, and `bd-landing`, with no route of its own: the owner binds
@@ -235,7 +240,7 @@ before starting a task.
    service builds on push (the Cloudflare Workers and Pages app is
    installed but builds nothing); if either changes, update this line. The
    agent never approves that deployment, under a grant or not.
-6. A mistake caught by the owner, CI or review becomes a lesson in
+7. A mistake caught by the owner, CI or review becomes a lesson in
    `docs/lessons.md`, or a check.
 
 Keep the coding session away from fetched content: do not paste scan output,

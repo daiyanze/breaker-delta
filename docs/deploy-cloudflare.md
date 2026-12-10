@@ -297,7 +297,8 @@ is recorded on the delivery.
 ## Deploying on every merge
 
 `.github/workflows/deploy.yml` does steps 4 and 5 (without the stand-in)
-on every push to `develop`, in a GitHub environment named `production`. In
+on every push to `main` (a release: the owner merges `develop` into
+`main`), in a GitHub environment named `production`. In
 your fork, create that environment, add the secrets
 `CLOUDFLARE_API_TOKEN` (a token with Workers Scripts Edit, D1 Edit and
 Account Settings Read on your account) and `CLOUDFLARE_ACCOUNT_ID`, and add
@@ -321,7 +322,7 @@ does nothing until you set it up:
    to that repository as a deploy key **with write access**. Use it for
    nothing else.
 3. Create a GitHub environment named `data-export` in this repository
-   (Deployment branches: `develop` only). Give it the secrets
+   (Deployment branches: `main` only). Give it the secrets
    `BD_EXPORT_DEPLOY_KEY` (the private key's text), `CLOUDFLARE_API_TOKEN`
    (a token with **D1 Edit**, and nothing else) and
    `CLOUDFLARE_ACCOUNT_ID`. D1 Read is not enough: `wrangler d1 export`
@@ -340,7 +341,7 @@ Each run writes `manifest.json` and `tables/*.jsonl` on `main` and pushes
 only when something changed. `bd-private` is never read by the workflow,
 but a D1 Edit token can read and change every D1 database on the account
 (Cloudflare has no per-database D1 permission), so it is given to the
-export step only, in an environment only `develop` can use. While D1 exports, other requests to
+export step only, in an environment only `main` can use. While D1 exports, other requests to
 `bd-content` wait, so the site's reads are slower for that minute; the
 run is at a quiet hour for that reason. To rebuild a
 content database from it, see `docs/local-mode.md`, "Public data export".
@@ -475,10 +476,10 @@ between keep their links; `bd-web` still answers on both addresses.
    included, has deployed it (the `deploy` workflow's last step). Check
    that it is there (Workers & Pages lists `bd-landing`); otherwise, or
    if that step failed because the token cannot create it yet, deploy it
-   by hand from an up-to-date `develop`, signed in to Cloudflare as
+   by hand from an up-to-date `main`, signed in to Cloudflare as
    yourself:
    ```sh
-   git switch develop && git pull
+   git switch main && git pull
    cd apps/landing && bun x --bun wrangler deploy
    ```
    Its build step writes the client files, fonts and icons into
