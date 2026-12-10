@@ -6,6 +6,7 @@
 import type { Beat } from "../core/beats.ts";
 import { withBaseline } from "../core/headers.ts";
 import { createLanding } from "../core/landing.ts";
+import { type BoardReader, createBoardReader, memoryBoardCache } from "../core/live.ts";
 import { type Files, localFiles } from "./files.ts";
 
 export interface LocalLandingOptions {
@@ -16,6 +17,8 @@ export interface LocalLandingOptions {
   /** The beats, with origins this machine reaches (`withOrigins`): the local site for the live one. */
   beats: readonly Beat[];
   files?: Files;
+  /** Each beat's board; by default read over HTTP at its origin, kept in memory. */
+  boards?: BoardReader;
 }
 
 export interface LocalLanding {
@@ -24,7 +27,10 @@ export interface LocalLanding {
 }
 
 export function startLanding(options: LocalLandingOptions): LocalLanding {
-  const landing = createLanding({ beats: options.beats });
+  const landing = createLanding({
+    beats: options.beats,
+    boards: options.boards ?? localBoards(),
+  });
   const files = options.files ?? localFiles();
   const server = Bun.serve({
     port: options.port,
@@ -39,4 +45,13 @@ export function startLanding(options: LocalLandingOptions): LocalLanding {
     url: `http://${server.hostname}:${server.port}`,
     stop: () => server.stop(true),
   };
+}
+
+/** The live figures locally: each beat at its origin over HTTP (the local site for the live one). */
+export function localBoards(): BoardReader {
+  return createBoardReader({
+    reach: () => (request) => fetch(request),
+    cache: memoryBoardCache(),
+    log: (line) => console.log(line),
+  });
 }

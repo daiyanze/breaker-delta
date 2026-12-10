@@ -128,7 +128,7 @@ describe("masthead", () => {
     expect(html).toContain(">&lt;u></a>");
   });
 
-  test("its states: default, current, tagline, open, tools, long, name, zh, ja", () => {
+  test("its states: default, current, tagline, open, tools, long, name, zh, ja, and the compact ones", () => {
     expect(Object.keys(mastheadStates.states)).toEqual([
       "default",
       "current",
@@ -139,10 +139,16 @@ describe("masthead", () => {
       "name",
       "zh",
       "ja",
+      "compact",
+      "compactOpen",
+      "compactZh",
+      "compactJa",
     ]);
     for (const name of Object.keys(mastheadStates.states)) {
       const props = state(name);
-      expect(props.links.filter((l) => l.current === true)).toHaveLength(1);
+      // The landing page's sections are anchors on one page: none is current.
+      const current = props.compact === true ? 0 : 1;
+      expect(props.links.filter((l) => l.current === true)).toHaveLength(current);
     }
   });
 });

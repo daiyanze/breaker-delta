@@ -16,6 +16,25 @@ const JA = ["一面", "変更", "エコー", "的中記録", "ソース", "概�
 
 const en = { home: "/", name: "Breaker Delta", navLabel: "Main", sectionsLabel: "Sections" };
 
+// The landing page's compact masthead (`design/landing/`, #483): its four
+// in-page sections and the tools in the same row.
+const LANDING = ["Beats", "How it works", "Track record", "Run your own"];
+const landing = (labels: readonly string[]): MastheadLink[] =>
+  labels.map((label, i) => ({ href: ["#beats", "#how", "#record", "#run"][i] ?? "#", label }));
+const landingTools = (lang: "en" | "zh" | "ja", label: string, toDark: string, toLight: string) => (
+  <>
+    <LanguageMenu
+      label={label}
+      links={[
+        { href: "/", lang: "en", name: "English", current: lang === "en" },
+        { href: "/zh/", lang: "zh", name: "中文", current: lang === "zh" },
+        { href: "/ja/", lang: "ja", name: "日本語", current: lang === "ja" },
+      ]}
+    />
+    <ThemeSwitch toDark={toDark} toLight={toLight} />
+  </>
+);
+
 // The navigation's width depends on its text, so a long state and a state
 // per language (ADR 0020, section 12). The phone disclosure opens by a
 // click, so its open state is a starting prop; the long one is open too, so
@@ -86,5 +105,46 @@ export default states(Masthead, {
     sectionsLabel: "セクション",
     localName: { text: "波頭", reading: "なみがしら" },
     links: nav(JA),
+  },
+  compact: {
+    ...en,
+    navLabel: "Sections",
+    links: landing(LANDING),
+    compact: true,
+    tools: landingTools("en", "Language: English", "Switch to dark mode", "Switch to light mode"),
+  },
+  compactOpen: {
+    ...en,
+    navLabel: "Sections",
+    links: landing(LANDING),
+    compact: true,
+    open: true,
+    tools: landingTools("en", "Language: English", "Switch to dark mode", "Switch to light mode"),
+  },
+  compactZh: {
+    home: "/zh/",
+    name: "Breaker Delta",
+    navLabel: "栏目",
+    sectionsLabel: "栏目",
+    localName: { text: "浪尖" },
+    links: landing(["版面", "原理", "战绩", "自己架一台"]),
+    compact: true,
+    tools: landingTools("zh", "语言：中文", "切换到深色模式", "切换到浅色模式"),
+  },
+  // The Japanese word for a beat is open (#482); the board's draft is used here.
+  compactJa: {
+    home: "/ja/",
+    name: "Breaker Delta",
+    navLabel: "セクション",
+    sectionsLabel: "セクション",
+    localName: { text: "波頭", reading: "なみがしら" },
+    links: landing(["エディション", "しくみ", "的中記録", "自分で動かす"]),
+    compact: true,
+    tools: landingTools(
+      "ja",
+      "言語：日本語",
+      "ダークモードに切り替える",
+      "ライトモードに切り替える",
+    ),
   },
 });

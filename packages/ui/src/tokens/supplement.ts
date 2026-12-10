@@ -151,6 +151,13 @@ export const MASTHEAD = {
   boatBeat: "2.5s",
   sailPhone: "30s",
   sailDesktop: "87.5s",
+  /**
+   * The compact masthead of the landing page (`design/landing/`, #483):
+   * `font-size: clamp(34px, 4.6vw, 60px)` on the boards, against the site's
+   * 104px. Below the two-column breakpoint it is the phone wordmark.
+   */
+  compactFluid: "4.6vw",
+  compactMax: "60px",
 } as const;
 
 /**

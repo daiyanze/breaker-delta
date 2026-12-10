@@ -379,4 +379,70 @@
       transform: rotate(var(--masthead-boat-pitch));
     }
   }
+
+  /*
+   * The compact masthead (`design/landing/`, ADR 0026, #483): one row. The
+   * wordmark scales to `--masthead-compact-max`; then one box holding the
+   * navigation, a thin rule and the tools, `space-5` apart as on the boards,
+   * so the three wrap together under the wordmark when they do not fit
+   * beside it. On phones the navigation is in the disclosure, and the box
+   * holds only the tools, beside the wordmark or under it, before the
+   * disclosure's button.
+   */
+  .Masthead[data-compact] {
+    & .Masthead-row {
+      align-items: center;
+
+      @media (min-width: 960px) {
+        padding-top: var(--space-3);
+        padding-bottom: 0;
+      }
+    }
+
+    & .Masthead-home {
+      @media (min-width: 960px) {
+        font-size: clamp(
+          var(--masthead-wordmark-phone),
+          var(--masthead-compact-fluid),
+          var(--masthead-compact-max)
+        );
+        line-height: 1;
+      }
+    }
+
+    & .Masthead-end {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-inline-start: auto;
+
+      @media (min-width: 960px) {
+        gap: var(--space-5);
+      }
+    }
+
+    & .Masthead-nav {
+      margin-inline-start: 0;
+    }
+
+    & .Masthead-tools {
+      min-height: 0;
+    }
+
+    & .Masthead-sections {
+      margin-inline-start: 0;
+    }
+
+    /* The boards' 24px rule: half a control. */
+    & .Masthead-divider {
+      display: none;
+
+      @media (min-width: 960px) {
+        display: block;
+        inline-size: var(--rule-thin);
+        block-size: calc(var(--control-height) / 2);
+        background: var(--ink);
+      }
+    }
+  }
 }
