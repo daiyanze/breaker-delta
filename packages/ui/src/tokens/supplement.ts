@@ -432,7 +432,8 @@ export const LANDING_HERO = {
  * edge (the card leaves `catRise` above its frame, so the drawing stays in
  * the component's box), the beat's name, its line, the three figures, the
  * tallest wave and the next two with their heights, and the small cards'
- * names. The kicker is the design system's `kicker` (L33). Chinese and
+ * names. The kicker takes the boards' 18px, not the `kicker` style's 22px
+ * (owner, 2026-12-10, #528). Chinese and
  * Japanese take their boards' lead (26px, line 1.3). The values copy the
  * board, not the type styles, on purpose: a later change to those styles
  * does not reach this component.
@@ -452,6 +453,7 @@ export const BEAT_CARD = {
   figureSize: "56px",
   figureLine: "0.8",
   figureTracking: "-0.04em",
+  kickerSize: "18px",
   leadSize: "30px",
   leadLine: "1.05",
   leadTracking: "-0.03em",

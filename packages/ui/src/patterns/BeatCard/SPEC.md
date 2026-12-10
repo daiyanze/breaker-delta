@@ -24,9 +24,9 @@ Only `apps/landing` uses it, inside a `Band`.
 - The frame sits `catRise` (62px) down, so Delta stays inside the
   component's box; the boards leave 40px and let the cat reach 22px into
   the section's padding.
-- The kicker ("Tallest wave right now") is the design system's `kicker`
-  (22px, italic, `red`), which `tokens.json` gives that line; the boards
-  draw it at 18px (L33; a question for the owner, #528).
+- The kicker ("Tallest wave right now") is the boards' 18px, line 1.3,
+  italic and `red`, not the `kicker` style's 22px that `tokens.json` gives
+  the line above the lead headline (owner, 2026-12-10, #528).
 - The tallest wave's height among the figures is `red`, as the boards
   draw it and as the design system gives wave numbers (`accent`).
 - Tokens: `control-outline` in `ink` with `shadow-clip` for the frame;

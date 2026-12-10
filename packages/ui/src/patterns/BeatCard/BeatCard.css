@@ -133,10 +133,10 @@
   .BeatCard-kicker {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--type-kicker-size);
+    font-size: var(--beat-card-kicker-size);
     font-style: var(--type-kicker-style);
     font-weight: var(--type-kicker-weight);
-    line-height: var(--type-kicker-line);
+    line-height: var(--type-label-line);
     color: var(--red);
 
     &:lang(zh),
