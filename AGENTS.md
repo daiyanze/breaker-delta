@@ -158,6 +158,7 @@ repeats, move its rule up this table (`docs/development.md`, "Lessons").
 | 9. Settings, not constants | review checklist 7 | review |
 | Migrations only add | review checklist 2 | review |
 | Protected paths | CODEOWNERS requests the owner's review; the ruleset on `develop` and `main` ("Default protection") requires a PR and `check`, not the owner's approval; the owner merges. A granted `docket` run must never merge a PR that touches one: that rests on the skill alone, since the run uses the owner's account and the ruleset needs no approval | owner, instruction |
+| No Babel-family tooling (#302, lesson L45) | `scripts/check-deps.ts` (`babel`): no `@babel/*`, `babel` or `babel-*` package in a manifest or in `bun.lock` | check |
 | Lessons with a check | each lesson's `Check:` line in `docs/lessons.md` | check |
 | Every runtime finds the rules and the skills | `scripts/agent-files.test.ts`: `CLAUDE.md` only imports this file, no `AGENTS.override.md`, no `.claude/skills` or `.agents/skills` in the repository (the skills come from the `onus` plugin) | test |
 
@@ -184,7 +185,7 @@ It reads package imports with a pattern (import statements,
 template with no `${`). Neither sees paths built at run time. It does not
 look at globals (`fetch`, `Date.now`, `Bun`); `packages/core` typechecks
 with Bun's types.
-`check-ui` parses code with `@babel/parser` (#285) and matches patterns
+`check-ui` parses code with `oxc-parser` (#285, #302) and matches patterns
 on each string, template literal and JSX attribute string, line by line:
 in code, a size, a class rule or a `font` shorthand counts only there (JSX
 text, regular expressions and comments are not strings), and a
