@@ -509,6 +509,8 @@ export const ja: Table = {
   "summary.none": "要約はまだありません。",
   "summary.none.formed": "{when} に波になりました。",
   "summary.none.next": "{formed} に波になりました。要約は次の実行で書かれます（{when} ごろ）。",
+  "summary.none.queued":
+    "{formed} に波になりました。要約を待つ波が先にあり、この要約は {when} ごろに書かれます。",
   "summary.noWriter": "このサイトは要約を書きません。",
   "summary.noWriter.text": "以下は情報源自身の見出しです。",
   "clippings.name": "切り抜き",

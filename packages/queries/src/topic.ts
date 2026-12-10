@@ -1,7 +1,7 @@
 /** One topic's page, as of the board. */
 import type { TopicLookup, TopicPage } from "@bd/contracts";
 import { slotStart } from "@bd/core";
-import { events, topicEdits, topics, wavePoints } from "@bd/db";
+import { events, runSteps, topicEdits, topics, wavePoints } from "@bd/db";
 import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { echoItems, echoRows } from "./echoes.ts";
@@ -84,8 +84,43 @@ async function mergesInto(ctx: QueryContext, board: string, id: string) {
   return { ids, merged, slugOf };
 }
 
+/**
+ * When a wave with no summary yet should get one (#513). The board's run's
+ * select step left the waves over its budget `waiting`, in order, and each
+ * next run takes `summariesPerRun` of them first (`apps/pipeline`'s
+ * select.ts). A wave at place `i` in that list is written `i /
+ * summariesPerRun` runs after the next one; a wave not in it (it became due
+ * after that step, or the step kept no output) on the next run. Null when
+ * no summary is written at all (`summariesPerRun` 0).
+ */
+async function expectedSummaryAt(
+  ctx: QueryContext,
+  board: string,
+  topicId: string,
+  runIntervalMinutes: number,
+  summariesPerRun: number,
+): Promise<string | null> {
+  if (summariesPerRun <= 0) return null;
+  const { timeZone } = await ctx.settings();
+  const row = await ctx.db
+    .select({ output: runSteps.output })
+    .from(runSteps)
+    .where(and(eq(runSteps.slot, board), eq(runSteps.step, "select"), eq(runSteps.status, "done")))
+    .get();
+  let waiting: unknown = [];
+  try {
+    waiting = (JSON.parse(row?.output ?? "null") as { waiting?: unknown } | null)?.waiting ?? [];
+  } catch {
+    waiting = [];
+  }
+  const place = Array.isArray(waiting) ? waiting.indexOf(topicId) : -1;
+  const runsAfterNext = place < 0 ? 0 : Math.floor(place / summariesPerRun);
+  const next = nextSlotStart(ctx.now, runIntervalMinutes);
+  return instant(next + runsAfterNext * runIntervalMinutes * 60_000, timeZone);
+}
+
 async function page(ctx: QueryContext, board: string, wave: Wave): Promise<TopicPage> {
-  const { timeZone, runIntervalMinutes, relatedWaves } = await ctx.settings();
+  const { timeZone, runIntervalMinutes, relatedWaves, summariesPerRun } = await ctx.settings();
   const time = (ms: number) => instant(ms, timeZone);
   const { ids: mergedIds, merged, slugOf } = await mergesInto(ctx, board, wave.id);
 
@@ -120,7 +155,10 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
   const history = await summaryHistory(ctx, board, wave.id, {
     clippings: new Set(clippings.map((c) => c.id)),
     // Select only takes waves that are up.
-    expectedAt: wave.state === "up" ? time(nextSlotStart(ctx.now, runIntervalMinutes)) : null,
+    expectedAt:
+      wave.state === "up"
+        ? await expectedSummaryAt(ctx, board, wave.id, runIntervalMinutes, summariesPerRun)
+        : null,
   });
   const moments: { at: number; kind: (typeof history.moments)[number]["kind"] }[] = [
     { at: wave.formedAt, kind: "formed" },

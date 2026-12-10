@@ -135,10 +135,13 @@ export function whatHappened(
       };
     }
     const formed = when(topic.formedAt);
+    // Later than the next run: the wave waits behind others for a summary (#513).
     const text =
       summary.expectedAt === null
         ? t("summary.none.formed", { when: formed })
-        : t("summary.none.next", { formed, when: when(summary.expectedAt) });
+        : Date.parse(summary.expectedAt) > Date.parse(meta.nextRunAt)
+          ? t("summary.none.queued", { formed, when: when(summary.expectedAt) })
+          : t("summary.none.next", { formed, when: when(summary.expectedAt) });
     return { ...base, summary: { kind: "none", lead: t("summary.none"), text: { lang, text } } };
   }
 
