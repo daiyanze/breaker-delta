@@ -81,6 +81,7 @@
     "assignBatchSize": 20,
     "assignShortlistSize": 30,
     "beatsDirectory": "",
+    "canonicalOrigin": "",
     "assignActivityDays": 7,
     "echoRetentionDays": 30,
     "queueFallbackMinutes": 30,

@@ -99,6 +99,25 @@ export const BeatsDirectorySchema = z.union([
   z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
 ]);
 
+/**
+ * The site's canonical origin (#338): empty, or an http or https origin as
+ * the browser writes it, with no path, user, password, query or fragment.
+ */
+export const CanonicalOriginSchema = z.union([
+  z.literal(""),
+  z
+    .string()
+    .max(200)
+    .refine((v) => {
+      const url = URL.parse(v);
+      return url !== null && (url.protocol === "https:" || url.protocol === "http:");
+    }, "http or https")
+    .refine(
+      (v) => URL.parse(v)?.origin === v,
+      "an origin as the browser writes it: no path, user, password, query, fragment or trailing slash",
+    ),
+]);
+
 /** One model endpoint. Protocol: OpenAI-compatible chat completions. */
 export const ProviderSchema = z.object({
   name: z.string().min(1),
@@ -417,6 +436,13 @@ export const SettingsSchema = z.object({
    * sister beats (#491, owner 2026-12-10). Empty: no such link.
    */
   beatsDirectory: BeatsDirectorySchema.default(""),
+  /**
+   * The site's canonical origin (#338, ADR 0022): when set, a share card's
+   * QR code and a page's `og:image` use it whatever address the visitor
+   * used, so two origins for one site draw and store one card. Empty: the
+   * request's origin, as before.
+   */
+  canonicalOrigin: CanonicalOriginSchema.default(""),
 });
 export type Settings = z.infer<typeof SettingsSchema>;
 

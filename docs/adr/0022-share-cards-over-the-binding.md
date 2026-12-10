@@ -147,6 +147,13 @@ such texts out in a process of its own.
   request with two alternating `Host` headers, against 0.001 s for a stored
   read. Not changed here (#338).
 
+  Amended 2026-12-10 (#338): the `canonicalOrigin` setting, empty by
+  default. When it is set, the site puts it, not the request's origin, in
+  the card request's URL (so in the QR code and the stamp) and in each
+  page's `og:image`; two origins then make the same request, which the
+  pipeline draws once and reads from storage after. When it is empty,
+  nothing changes. The owner sets it to the site's public origin.
+
 ## The owner's answers, 2026-12-02
 
 1. The account is on the free plan. Its documented limit, read again on

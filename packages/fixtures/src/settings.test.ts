@@ -188,3 +188,29 @@ describe("sisterBeats and beatsDirectory (ADR 0026, section 11; issue 491)", () 
     }
   });
 });
+
+describe("canonicalOrigin (issue 338)", () => {
+  test("empty by default: cards use the request's origin", () => {
+    expect(SettingsSchema.parse({}).canonicalOrigin).toBe("");
+  });
+
+  test("an http or https origin only, as the browser writes it", () => {
+    for (const ok of ["", "https://ai-tech.breakerdelta.com", "http://localhost:8788"]) {
+      expect(SettingsSchema.parse({ canonicalOrigin: ok }).canonicalOrigin).toBe(ok);
+    }
+    for (const bad of [
+      "ai-tech.breakerdelta.com",
+      "https://ai-tech.breakerdelta.com/",
+      "https://ai-tech.breakerdelta.com/topic",
+      "https://user:pw@ai-tech.breakerdelta.com",
+      "https://ai-tech.breakerdelta.com?x=1",
+      "https://ai-tech.breakerdelta.com#top",
+      "https://AI-TECH.breakerdelta.com",
+      "ftp://ai-tech.breakerdelta.com",
+      "javascript:alert(1)",
+      `https://${"a".repeat(200)}.com`,
+    ]) {
+      expect(SettingsSchema.safeParse({ canonicalOrigin: bad }).success).toBe(false);
+    }
+  });
+});
