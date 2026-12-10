@@ -69,9 +69,24 @@
     line-break: strict;
   }
 
+  /*
+   * The page ends at the footer's bar (#518): on a page shorter than the
+   * window, the body is at least the window's height and the main column
+   * takes the rest, so no paper shows below the bar. A flex item with auto
+   * side margins is only as wide as its content, so a `.page` child of the
+   * body is given the width a block would have: the window less the
+   * gutters, at most `content`.
+   */
   body {
     margin: 0;
     overflow-wrap: break-word;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+
+  body > main {
+    flex-grow: 1;
   }
 
   button,
@@ -168,5 +183,9 @@
     max-width: var(--content);
     margin-inline: auto;
     padding-inline: var(--page-gutter);
+  }
+
+  body > .page {
+    width: min(var(--content), 100% - 2 * var(--page-gutter));
   }
 }
