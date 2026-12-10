@@ -478,6 +478,7 @@ export const zh: Table = {
   "summary.none": "还没有摘要。",
   "summary.none.formed": "{when} 成浪。",
   "summary.none.next": "{formed} 成浪。摘要将在下一次运行时写成，约在 {when}。",
+  "summary.none.queued": "{formed} 成浪。前面还有别的浪在等摘要，这篇约在 {when} 写成。",
   "summary.noWriter": "本站不写摘要。",
   "summary.noWriter.text": "以下是各来源自己的标题。",
   "clippings.name": "剪报",

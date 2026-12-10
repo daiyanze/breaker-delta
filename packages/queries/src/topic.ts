@@ -1,7 +1,7 @@
 /** One topic's page, as of the board. */
 import type { TopicLookup, TopicPage } from "@bd/contracts";
 import { slotStart } from "@bd/core";
-import { events, topicEdits, topics, wavePoints } from "@bd/db";
+import { events, runSteps, topicEdits, topics, wavePoints } from "@bd/db";
 import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { echoItems, echoRows } from "./echoes.ts";
@@ -84,14 +84,50 @@ async function mergesInto(ctx: QueryContext, board: string, id: string) {
   return { ids, merged, slugOf };
 }
 
+/**
+ * When a wave with no summary yet should get one (#513). The board's run's
+ * select step left the waves over its budget `waiting`, in order, and each
+ * next run takes `summariesPerRun` of them first (`apps/pipeline`'s
+ * select.ts). A wave at place `i` in that list is written `i /
+ * summariesPerRun` runs after the next one; a wave not in it (it became due
+ * after that step, or the step kept no output) on the next run. Null when
+ * no summary is written at all (`summariesPerRun` 0).
+ */
+async function expectedSummaryAt(
+  ctx: QueryContext,
+  board: string,
+  topicId: string,
+  runIntervalMinutes: number,
+  summariesPerRun: number,
+): Promise<string | null> {
+  if (summariesPerRun <= 0) return null;
+  const { timeZone } = await ctx.settings();
+  const row = await ctx.db
+    .select({ output: runSteps.output })
+    .from(runSteps)
+    .where(and(eq(runSteps.slot, board), eq(runSteps.step, "select"), eq(runSteps.status, "done")))
+    .get();
+  let waiting: unknown = [];
+  try {
+    waiting = (JSON.parse(row?.output ?? "null") as { waiting?: unknown } | null)?.waiting ?? [];
+  } catch {
+    waiting = [];
+  }
+  const place = Array.isArray(waiting) ? waiting.indexOf(topicId) : -1;
+  const runsAfterNext = place < 0 ? 0 : Math.floor(place / summariesPerRun);
+  const next = nextSlotStart(ctx.now, runIntervalMinutes);
+  return instant(next + runsAfterNext * runIntervalMinutes * 60_000, timeZone);
+}
+
 async function page(ctx: QueryContext, board: string, wave: Wave): Promise<TopicPage> {
   // The page's reads go out together where one does not need another's rows
   // (#514): on Cloudflare each statement is a round trip to D1.
-  const [{ timeZone, runIntervalMinutes, relatedWaves }, mergedInto, echoed] = await Promise.all([
-    ctx.settings(),
-    mergesInto(ctx, board, wave.id),
-    echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`),
-  ]);
+  const [{ timeZone, runIntervalMinutes, relatedWaves, summariesPerRun }, mergedInto, echoed] =
+    await Promise.all([
+      ctx.settings(),
+      mergesInto(ctx, board, wave.id),
+      echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`),
+    ]);
   const time = (ms: number) => instant(ms, timeZone);
   const { ids: mergedIds, merged, slugOf } = mergedInto;
   const rest = Promise.all([
@@ -121,8 +157,14 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     // Merged since the run: its slug now leads to another page, maybe this one.
     survivors(ctx),
   ]);
+  // Select only takes waves that are up; read beside the echoes (#513, #514).
+  const expectedAt =
+    wave.state === "up"
+      ? expectedSummaryAt(ctx, board, wave.id, runIntervalMinutes, summariesPerRun)
+      : Promise.resolve(null);
   // Unhandled while the echoes are read; awaited below.
   rest.catch(() => {});
+  expectedAt.catch(() => {});
 
   const items = await echoItems(ctx, board, echoed.rows.reverse());
   const origin = items[0]?.groupId;
@@ -133,8 +175,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
   }));
   const history = await summaryHistory(ctx, board, wave.id, {
     clippings: new Set(clippings.map((c) => c.id)),
-    // Select only takes waves that are up.
-    expectedAt: wave.state === "up" ? time(nextSlotStart(ctx.now, runIntervalMinutes)) : null,
+    expectedAt: await expectedAt,
   });
   const [points, peaks, flat, [test], up, away] = await rest;
   const peak = peaks.get(wave.id) ?? {

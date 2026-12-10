@@ -521,6 +521,8 @@ export const en = {
   "summary.none.formed": "This became a wave on {when}.",
   "summary.none.next":
     "This became a wave on {formed}. The summary is written on the next run, about {when}.",
+  "summary.none.queued":
+    "This became a wave on {formed}. Other waves are ahead of it for a summary; this one is written about {when}.",
   "summary.noWriter": "This site does not write summaries.",
   "summary.noWriter.text": "What follows are the sources' own headlines.",
   "clippings.name": "The clippings",
