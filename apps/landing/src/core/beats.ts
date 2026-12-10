@@ -42,6 +42,13 @@ export const BeatSchema = z.object({
    */
   bindings: z.object({ site: BindingSchema, subscriptions: BindingSchema }),
   live: z.boolean(),
+  /**
+   * Whether the beat sends email (its `mail.enabled`), set here by the
+   * owner (2026-12-10, #487): the footer's form shows only for a live beat
+   * with mail on. If the beat turns mail off, its pipeline refuses a post
+   * ("try again later") until this is set to false too.
+   */
+  mail: z.boolean(),
 });
 export type Beat = z.infer<typeof BeatSchema>;
 
@@ -103,5 +110,7 @@ export const BEATS: readonly Beat[] = parseBeats([
     origin: "https://ai-tech.breakerdelta.com",
     bindings: { site: "AI_TECH_SITE", subscriptions: "AI_TECH_SUBSCRIPTIONS" },
     live: true,
+    // Off until the owner turns it on (#487).
+    mail: false,
   },
 ]);

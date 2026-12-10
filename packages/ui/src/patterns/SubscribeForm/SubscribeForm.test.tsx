@@ -202,6 +202,24 @@ describe("the six states", () => {
     }
   });
 
+  test("with a choice, a labelled select of what to subscribe to before the field, the chosen option selected (ADR 0026)", () => {
+    const html = body(state("choice-zh"));
+    const select = html.indexOf(
+      '<select class="SubscribeForm-choice" id="subscribe-choice-zh-choice" name="beat">',
+    );
+    expect(select).toBeGreaterThan(-1);
+    expect(html).toContain(
+      '<label class="SubscribeForm-choice-label" for="subscribe-choice-zh-choice">版面</label>',
+    );
+    expect(select).toBeLessThan(html.indexOf('class="SubscribeForm-field"'));
+    expect(html).toContain('<option value="climate" selected>');
+    expect(html).not.toContain("disabled");
+  });
+
+  test("without a choice, no select", () => {
+    expect(body(state("page"))).not.toContain("<select");
+  });
+
   test("every state but sent is the island; text is text", () => {
     for (const [name, props] of Object.entries(subscribeStates.states)) {
       const island = renderDocument(<SubscribeForm {...props} />).includes(

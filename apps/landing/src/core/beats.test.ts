@@ -8,6 +8,7 @@ const beat = (over: Partial<Beat> = {}): Beat => ({
   origin: "https://ai-tech.example.org",
   bindings: { site: "AI_TECH_SITE", subscriptions: "AI_TECH_SUBSCRIPTIONS" },
   live: true,
+  mail: true,
   ...over,
 });
 const other = (over: Partial<Beat> = {}) =>

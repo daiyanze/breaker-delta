@@ -102,4 +102,31 @@ export default states(SubscribeForm, {
     trap: "この欄は空のままにしてください",
     privacy: { href: "/ja/privacy", text: "アドレスの扱いについて" },
   }),
+  // The landing page with two or more live beats (ADR 0026, section 5): what
+  // to subscribe to, before the field. One live beat today, so a sample.
+  choice: at("choice", {
+    ...EN,
+    action: "/signup",
+    choice: {
+      label: "Beat",
+      name: "beat",
+      options: [
+        { value: "ai-tech", label: "AI and tech" },
+        { value: "climate", label: "Climate and energy" },
+      ],
+    },
+  }),
+  "choice-zh": at("choice-zh", {
+    ...ZH,
+    action: "/zh/signup",
+    choice: {
+      label: "版面",
+      name: "beat",
+      options: [
+        { value: "ai-tech", label: "AI 与科技" },
+        { value: "climate", label: "气候与能源" },
+      ],
+      value: "climate",
+    },
+  }),
 });

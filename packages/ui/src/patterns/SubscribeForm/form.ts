@@ -73,6 +73,21 @@ export interface SubscribeFormProps {
   trap?: string;
   /** A short link to the privacy policy, inside the form (#81, from #87). */
   privacy?: { href: string; text: string };
+  /**
+   * What to subscribe to, when there is more than one (the landing page with
+   * two or more live beats, ADR 0026 section 5): a select posted as `name`,
+   * before the field. Left out, no select: the form subscribes to the one
+   * there is.
+   */
+  choice?: {
+    /** The select's label: "Beat". */
+    label: string;
+    /** The field's name in the post: "beat". */
+    name: string;
+    options: readonly { value: string; label: string }[];
+    /** The option chosen; the first when left out. */
+    value?: string;
+  };
   /** The server's answer to the last post; left out on a page that answers none. */
   answer?: SubscribeAnswer;
   /**

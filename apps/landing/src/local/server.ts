@@ -7,7 +7,9 @@ import type { Beat } from "../core/beats.ts";
 import { withBaseline } from "../core/headers.ts";
 import { createLanding } from "../core/landing.ts";
 import { type BoardReader, createBoardReader, memoryBoardCache } from "../core/live.ts";
+import type { Subscribe } from "../core/subscribe.ts";
 import { type Files, localFiles } from "./files.ts";
+import { localSubscribe } from "./subscribe.ts";
 
 export interface LocalLandingOptions {
   /** 0 picks a free port. */
@@ -19,6 +21,8 @@ export interface LocalLandingOptions {
   files?: Files;
   /** Each beat's board; by default read over HTTP at its origin, kept in memory. */
   boards?: BoardReader;
+  /** How the footer's form reaches a beat; by default its site's `/subscribe` (`subscribe.ts`). */
+  subscribe?: Subscribe;
 }
 
 export interface LocalLanding {
@@ -30,6 +34,7 @@ export function startLanding(options: LocalLandingOptions): LocalLanding {
   const landing = createLanding({
     beats: options.beats,
     boards: options.boards ?? localBoards(),
+    subscribe: options.subscribe ?? localSubscribe(),
   });
   const files = options.files ?? localFiles();
   const server = Bun.serve({

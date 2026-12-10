@@ -57,6 +57,24 @@
     }
   }
 
+  /* What to subscribe to (ADR 0026, section 5): its label on its own row, then the select, the field's height and frame. */
+  .SubscribeForm-choice-label {
+    flex-basis: 100%;
+    font-size: var(--type-small-size);
+    color: var(--ink-2);
+  }
+
+  .SubscribeForm-choice {
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-height: var(--control-height);
+    padding-inline: var(--space-3);
+    border: var(--control-outline) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
+  }
+
   /* The solid button (Button README: ink ground, paper text, only for subscribing). */
   .SubscribeForm-submit {
     flex: none;

@@ -12,7 +12,9 @@
  * it cannot be pressed twice. The server's answer (#81) is a new page that
  * passes `answer`. Messages are in a `role="status"` region that is always
  * there, so a change to it is read out; the field points at it with
- * `aria-describedby`. Errors have an icon and words, not only red.
+ * `aria-describedby`. Errors have an icon and words, not only red. With
+ * `choice`, a select of what to subscribe to comes before the field; it is
+ * never disabled, since a disabled field is not posted.
  *
  * A server's answer comes on a new page with its message already there,
  * which a live region does not read out; so the field has `autofocus`
@@ -109,6 +111,20 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
         <label class="SubscribeForm-label" for={props.id}>
           {props.label}
         </label>
+        {props.choice === undefined ? null : (
+          <>
+            <label class="SubscribeForm-choice-label" for={`${props.id}-choice`}>
+              {props.choice.label}
+            </label>
+            <select class="SubscribeForm-choice" id={`${props.id}-choice`} name={props.choice.name}>
+              {props.choice.options.map((o) => (
+                <option key={o.value} value={o.value} selected={o.value === props.choice?.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
         <input
           class="SubscribeForm-field"
           id={props.id}

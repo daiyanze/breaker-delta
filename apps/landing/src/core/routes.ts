@@ -7,6 +7,7 @@ import type { Edition, Language } from "@bd/contracts";
 import type { VNode } from "preact";
 import type { Beat } from "./beats.ts";
 import { homePage } from "./pages/home.tsx";
+import type { SignupResult } from "./subscribe.ts";
 
 export interface RouteContext {
   lang: Language;
@@ -16,6 +17,12 @@ export interface RouteContext {
   beat: Beat;
   /** Every live beat, in the list's order, with its board (`null` when it did not answer). */
   live: readonly LiveBeat[];
+  /** Every beat in the list, for the footer's form (`mailBeats`). */
+  beats: readonly Beat[];
+  /** The answer to the footer form's post this page answers. */
+  result?: SignupResult;
+  /** Now (epoch ms): the copyright year and the form's render time. */
+  now: number;
 }
 
 export interface LiveBeat {
