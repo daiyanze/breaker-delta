@@ -77,6 +77,9 @@ export const zh = {
   "landing.record.kicker": "每次判断，十四天后复核。",
   "landing.record.text":
     "命中还是落空，结论都记入该版面公开的战绩。已确认的结论不会被改写，改判是新增一条记录。",
+  "landing.record.link": "打开战绩页",
+  "landing.run.title": "自己跑一个",
+  "landing.run.command": "运行命令",
   "landing.run.lede": "开源，Apache-2.0。",
   "landing.run.text": "浪尖用 Bun 在你自己的机器上运行，不需要云账号。",
   "landing.run.link": "打开 GitHub 仓库",

@@ -5,9 +5,9 @@
  * it, then the first screen (`LandingHero`) as the first thing in `<main>`,
  * then the beat directory (#485): each live beat, the first with its live
  * figures and top waves from its board, or without them when the board did
- * not answer (ADR 0026, section 4). The sections after it come with #486
- * and #487; until then the masthead's other links point at the anchors
- * they will have.
+ * not answer (ADR 0026, section 4); then how a wave forms, the track record
+ * and running your own (#486), each a band at the masthead's anchor. The
+ * footer comes with #487.
  */
 import type { Edition, Language, RankRow } from "@bd/contracts";
 import {
@@ -16,16 +16,18 @@ import {
   type BeatCardWave,
   BeatDirectory,
   type BeatTileProps,
+  LandingCall,
   LandingHero,
   LanguageMenu,
   Masthead,
+  WaveSteps,
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import type { Beat } from "../beats.ts";
 import { LANGUAGES, pathIn } from "../languages.ts";
-import { beatFront, REPOSITORY } from "../links.ts";
+import { beatFront, beatPath, RECORD_PATH, REPOSITORY, RUN_COMMAND } from "../links.ts";
 import type { LiveBeat } from "../routes.ts";
 import {
   LANGUAGE_NAMES,
@@ -124,6 +126,40 @@ export function homePage(ctx: HomeContext): VNode {
                 own: true,
               },
             ]}
+          />
+        </Band>
+        <Band id="how" anchor="how" name={t("landing.cta.how")} note={t("landing.how.lede")}>
+          <WaveSteps
+            steps={[
+              { title: t("landing.how.echo"), text: t("landing.how.echo.text") },
+              { title: t("landing.how.wave"), text: t("landing.how.wave.text") },
+              { title: t("landing.how.verdict"), text: t("landing.how.verdict.text") },
+            ]}
+            held={t("landing.how.held")}
+            missed={t("landing.how.missed")}
+          />
+        </Band>
+        <Band
+          id="record"
+          anchor="record"
+          name={t("landing.record.title")}
+          note={t("landing.record.lede")}
+        >
+          <LandingCall
+            statement={t("landing.record.kicker")}
+            text={t("landing.record.text")}
+            link={{
+              href: beatPath(beat.origin, RECORD_PATH, lang),
+              label: t("landing.record.link"),
+            }}
+          />
+        </Band>
+        <Band id="run" anchor="run" name={t("landing.run.title")} note={t("landing.run.lede")}>
+          <LandingCall
+            text={t("landing.run.text")}
+            command={RUN_COMMAND}
+            commandLabel={t("landing.run.command")}
+            link={{ href: REPOSITORY, label: t("landing.run.link") }}
           />
         </Band>
       </main>

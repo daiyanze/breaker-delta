@@ -78,6 +78,9 @@ export const en = {
   "landing.record.kicker": "Every call is checked fourteen days later.",
   "landing.record.text":
     "Hit or miss, the verdict goes on the beat's public track record. A confirmed verdict is never rewritten; a revision is added as a new entry.",
+  "landing.record.link": "Open the track record",
+  "landing.run.title": "Run your own",
+  "landing.run.command": "Command to run",
   "landing.run.lede": "Open source, Apache-2.0.",
   "landing.run.text":
     "Breaker Delta runs on your own machine with Bun. No cloud account is needed.",

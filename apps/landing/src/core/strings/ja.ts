@@ -79,6 +79,9 @@ export const ja = {
   "landing.record.kicker": "すべての判断を、14日後に検証します。",
   "landing.record.text":
     "当たりも外れも、判定はその版の公開の的中記録に残ります。確定した判定を書き換えることはなく、見直しは新しい記録として追加します。",
+  "landing.record.link": "的中記録を開く",
+  "landing.run.title": "自分で動かす",
+  "landing.run.command": "実行するコマンド",
   "landing.run.lede": "オープンソース、Apache-2.0。",
   "landing.run.text": "波頭はBunがあれば自分のマシンで動きます。クラウドのアカウントは不要です。",
   "landing.run.link": "GitHubリポジトリを開く",

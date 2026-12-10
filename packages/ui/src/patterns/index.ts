@@ -113,6 +113,7 @@ export {
 } from "./IndependentSources/IndependentSources.tsx";
 export { default as Index, type IndexProps } from "./Index/Index.island.tsx";
 export { IndexRow, type IndexRowProps } from "./IndexRow/IndexRow.tsx";
+export { LandingCall, type LandingCallProps } from "./LandingCall/LandingCall.tsx";
 export {
   LandingHero,
   type LandingHeroLink,
@@ -248,6 +249,7 @@ export {
   WaveLife,
   type WaveLifeProps,
 } from "./WaveLife/WaveLife.tsx";
+export { type WaveStep, WaveSteps, type WaveStepsProps } from "./WaveSteps/WaveSteps.tsx";
 export {
   type PublishedSummary,
   type SummaryLabel,
