@@ -104,9 +104,20 @@ export default states(SubscribeForm, {
   }),
   // The landing page with two or more live beats (ADR 0026, section 5): what
   // to subscribe to, before the field. One live beat today, so a sample.
+  // The landing page's form (ADR 0026, section 12): Breaker carrying a letter
+  // at the end of the heading line, with the page's bot check and privacy link.
+  landing: at("landing", {
+    ...EN,
+    action: "/signup",
+    art: "Breaker the gull, carrying a letter",
+    since: "1795000000000",
+    trap: "Leave this field empty",
+    privacy: { href: "https://ai-tech.example.org/privacy", text: "How we use your address" },
+  }),
   choice: at("choice", {
     ...EN,
     action: "/signup",
+    art: "Breaker the gull, carrying a letter",
     choice: {
       label: "Beat",
       name: "beat",
@@ -119,6 +130,7 @@ export default states(SubscribeForm, {
   "choice-zh": at("choice-zh", {
     ...ZH,
     action: "/zh/signup",
+    art: "叼着信的海鸥 Breaker",
     choice: {
       label: "版面",
       name: "beat",
@@ -127,6 +139,19 @@ export default states(SubscribeForm, {
         { value: "climate", label: "气候与能源" },
       ],
       value: "climate",
+    },
+  }),
+  "choice-ja": at("choice-ja", {
+    ...JA,
+    action: "/ja/signup",
+    art: "手紙をくわえたカモメのBreaker",
+    choice: {
+      label: "版",
+      name: "beat",
+      options: [
+        { value: "ai-tech", label: "AI・テック" },
+        { value: "climate", label: "気候とエネルギー" },
+      ],
     },
   }),
 });

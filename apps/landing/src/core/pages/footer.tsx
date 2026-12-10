@@ -81,6 +81,8 @@ function form(ctx: FooterContext): FooterSubscribe | null {
     // The bot check (#81): when the page was made, and a field a person leaves empty.
     since: String(ctx.now),
     trap: t("footer.trap"),
+    // One mascot per illustration (ADR 0026, section 12): Breaker beside the form.
+    art: t("landing.art.letter"),
     privacy: {
       href: beatPath(first.origin, PRIVACY_PATH, lang),
       text: t("footer.privacy.link"),

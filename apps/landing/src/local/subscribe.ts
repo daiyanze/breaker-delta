@@ -7,6 +7,14 @@
  * anything else, or no answer within the time, could not be reached. The
  * request carries no `Origin`, so the site does not take it for a form of
  * another site; the site counts it against its own socket's client.
+ * Redirects are not followed: the site answers a language prefix it does
+ * not serve with a redirect, and a followed redirect is a GET that would
+ * read as "could not save" after all; any 3xx is "could not be reached".
+ *
+ * Only a beat on this machine (`localhost`, `127.0.0.1`, `[::1]`) is asked:
+ * `bun run landing` points the first live beat at the local site and keeps
+ * the others' public origins, and a post from local mode must never put an
+ * address on a production list (review on #532).
  */
 import type { Beat } from "../core/beats.ts";
 import { pathIn } from "../core/languages.ts";
@@ -21,12 +29,14 @@ export function localSubscribe(
   timeoutMs = SUBSCRIBE_TIMEOUT_MS,
 ): Subscribe {
   return async (beat: Beat, ask) => {
+    if (!isLocal(beat.origin)) return null;
     const body = new URLSearchParams({ email: ask.email, website: ask.trap });
     if (ask.since !== null) body.set("since", String(ask.since));
     const res = await send(
       new Request(beat.origin + pathIn(SITE_SUBSCRIBE_PATH, ask.lang), {
         method: "POST",
         body,
+        redirect: "manual",
         signal: AbortSignal.timeout(timeoutMs),
       }),
     ).catch(() => null);
@@ -43,3 +53,8 @@ export function outcomeOf(status: number): SubscribeOutcome {
   if (status === 429) return "refused";
   return null;
 }
+
+const LOCAL_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** Whether `origin` is on this machine. */
+export const isLocal = (origin: string): boolean => LOCAL_HOSTS.has(new URL(origin).hostname);

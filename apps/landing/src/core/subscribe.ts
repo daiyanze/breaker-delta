@@ -98,7 +98,13 @@ export async function signup(
           client: clientOf(request),
           trap: field(form, "website"),
           since: Number.isFinite(since) ? since : null,
-        }).catch(() => null);
+        }).catch((err: unknown) => {
+          // The error's kind, never the address (as `live.ts` logs a board).
+          console.warn(
+            `[landing] ${beat.slug} subscribe: error ${(err as Error)?.name ?? "unknown"}`,
+          );
+          return null;
+        });
   if (outcome === "sent") return { outcome, value: email.trim(), beat: beat.slug, status: 200 };
   if (outcome === "invalid") return { outcome, value: email, beat: beat.slug, status: 400 };
   return { outcome: "failed", value: email, beat: beat.slug, status: outcome === null ? 503 : 429 };

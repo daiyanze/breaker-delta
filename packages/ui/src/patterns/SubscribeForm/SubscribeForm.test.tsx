@@ -216,6 +216,21 @@ describe("the six states", () => {
     expect(html).not.toContain("disabled");
   });
 
+  test("with art, Breaker carrying a letter at the end of the heading line; the sent state keeps one gull", () => {
+    const html = body(state("landing"));
+    expect(html).toContain('<div class="SubscribeForm-heading"><label class="SubscribeForm-label"');
+    expect(html).toContain(
+      'data-pose="letter" role="img" aria-label="Breaker the gull, carrying a letter"',
+    );
+    const sent = body({
+      ...state("landing"),
+      answer: { kind: "sent", title: "T", text: "x", again: { href: "/", text: "a" } },
+    });
+    expect(sent).not.toContain('data-pose="letter"');
+    expect(sent.match(/class="Mascot"/g)?.length).toBe(1);
+    expect(body(state("page"))).not.toContain("Mascot");
+  });
+
   test("without a choice, no select", () => {
     expect(body(state("page"))).not.toContain("<select");
   });

@@ -85,6 +85,7 @@ describe("the landing page's footer (issue 487)", () => {
     expect(html).toContain('name="website"');
     expect(html).toContain(`name="since" value="${NOW}"`);
     expect(html).toContain(`href="${first.origin}/ja/privacy"`);
+    expect(html).toContain(`aria-label="${STRINGS.ja["landing.art.letter"]}"`);
   });
 
   test("the beat choice shows only with two or more live beats with mail on", async () => {
@@ -152,12 +153,13 @@ describe("the subscribe form's post (issue 487)", () => {
   }
 
   test("with two beats, the chosen one gets the post, and it stays chosen", async () => {
-    const { landing, asked } = landingWith(two);
+    // An answer that keeps the form (a sent answer replaces it).
+    const { landing, asked } = landingWith(two, "invalid");
     const res = await landing.fetch(
       post({ email: "a@example.com", website: "", since: "1", beat: "climate" }),
     );
     expect(asked.map((a) => a.beat)).toEqual(["climate"]);
-    expect(await res.text()).toContain("AI and tech");
+    expect(await res.text()).toContain('<option value="climate" selected>');
   });
 
   test("a beat the form never offered is refused, and nothing is passed on", async () => {

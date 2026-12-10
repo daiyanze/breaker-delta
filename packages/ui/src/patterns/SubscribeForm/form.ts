@@ -74,6 +74,13 @@ export interface SubscribeFormProps {
   /** A short link to the privacy policy, inside the form (#81, from #87). */
   privacy?: { href: string; text: string };
   /**
+   * Breaker carrying a letter at the end of the heading line (the landing
+   * page, ADR 0026 section 12): what the drawing is, read out in its place
+   * ("Breaker the gull, carrying a letter"). Left out, no drawing. In the
+   * `sent` state the flying gull takes its place: one mascot at a time.
+   */
+  art?: string;
+  /**
    * What to subscribe to, when there is more than one (the landing page with
    * two or more live beats, ADR 0026 section 5): a select posted as `name`,
    * before the field. Left out, no select: the form subscribes to the one

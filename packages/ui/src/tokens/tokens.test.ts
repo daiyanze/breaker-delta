@@ -537,6 +537,10 @@ describe("supplement: values the design states only in prose", () => {
     );
     expect(forms).toContain(`box-shadow: inset 0 -${SUBSCRIBE.invalidRule} 0 var(--red)`);
     expect(forms).toContain(`color: var(--red); font-weight: ${SUBSCRIBE.messageWeight}`);
+    const landing = await Bun.file(`${boards}/../landing/LandingEn.dc.html`).text();
+    expect(landing).toContain(
+      `aria-label="Breaker the gull, carrying a letter" style="width: ${SUBSCRIBE.letterGull};`,
+    );
     const desktop = await Bun.file(`${boards}/Unsub2.dc.html`).text();
     const phone = await Bun.file(`${boards}/Unsub2Mobile.dc.html`).text();
     expect(desktop).toContain(

@@ -32,6 +32,7 @@ import type { VNode } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import { Button } from "../../primitives/Button/Button.tsx";
 import { island } from "../../runtime/island.ts";
+import { Mascot } from "../Mascot/Mascot.tsx";
 import { onSubmit, type SubscribeFieldProps } from "./form.ts";
 
 type Phase = "resting" | "sending" | "invalid" | "already" | "failed";
@@ -108,9 +109,18 @@ function SubscribeForm(props: SubscribeFieldProps): VNode {
         noValidate={scripted}
         onSubmit={submit}
       >
-        <label class="SubscribeForm-label" for={props.id}>
-          {props.label}
-        </label>
+        {props.art === undefined ? (
+          <label class="SubscribeForm-label" for={props.id}>
+            {props.label}
+          </label>
+        ) : (
+          <div class="SubscribeForm-heading">
+            <label class="SubscribeForm-label" for={props.id}>
+              {props.label}
+            </label>
+            <Mascot mascot="breaker" pose="letter" label={props.art} />
+          </div>
+        )}
         {props.choice === undefined ? null : (
           <>
             <label class="SubscribeForm-choice-label" for={`${props.id}-choice`}>
