@@ -227,7 +227,9 @@ before starting a task.
    merge its own PRs under that skill's conditions (ADR 0007, amendment of
    2026-11-23). A merge to `develop` deploys nothing by itself: it queues the
    `production` deploy job, which waits for the owner's approval, then
-   applies migrations and deploys both Workers. This holds only while the
+   applies migrations and deploys the three Workers (`bd-pipeline`,
+   `bd-web`, and `bd-landing` on its `workers.dev` address only). This
+   holds only while the
    `production` environment requires the owner's review and no hosting
    service builds on push (the Cloudflare Workers and Pages app is
    installed but builds nothing); if either changes, update this line. The

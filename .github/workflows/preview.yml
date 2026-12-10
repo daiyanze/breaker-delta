@@ -1,10 +1,14 @@
 name: preview
 
-# Per-PR previews of both Workers (#11), with `wrangler preview`.
+# Per-PR previews of the three Workers (#11, #492), with `wrangler preview`.
 #
 # - Bindings: a Preview gets only the bindings in each wrangler.jsonc's
 #   `previews` block: bd-content-preview and bd-blobs-preview, never
 #   production (checked by scripts/wrangler-previews.test.ts in `check`).
+#   The landing page's block is empty: its preview reaches no beat, so it
+#   shows no live figures and its form saves nothing (#492). Its first
+#   preview creates the `bd-landing` Worker in the account if the deploy job
+#   has not yet; that Worker has no deployment until the owner approves one.
 # - Timer: Previews never get cron triggers; the pipeline's cron runs only on
 #   the production deployment. No secrets are uploaded, so /__probe and
 #   /__tick do not exist in a preview.
@@ -71,10 +75,13 @@ jobs:
       - name: Preview web
         working-directory: apps/web
         run: bun x --bun wrangler preview --name "$NAME" --ignore-base-config --json > ../../web.json
+      - name: Preview landing
+        working-directory: apps/landing
+        run: bun x --bun wrangler preview --name "$NAME" --ignore-base-config --json > ../../landing.json
       - name: Preview URLs
         id: urls
         run: |
-          for app in pipeline web; do
+          for app in pipeline web landing; do
             # The JSON is the last thing wrangler prints; skip any log line before it.
             url="$(sed -n '/^{/,$p' "$app.json" | jq -r '(.preview.urls // [])[0] // (.deployment.urls // [])[0] // empty')"
             if [ -z "$url" ]; then echo "no preview URL for $app"; exit 1; fi
@@ -87,10 +94,12 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           PIPELINE: ${{ steps.urls.outputs.pipeline }}
           WEB: ${{ steps.urls.outputs.web }}
+          LANDING: ${{ steps.urls.outputs.landing }}
         run: |
           printf '%s\n' "<!-- bd-preview -->" "Preview for ${SHA::7}:" "" \
-            "- web: $WEB" "- pipeline: $PIPELINE" "" \
-            "Bound to bd-content-preview and bd-blobs-preview. No cron." > comment.md
+            "- web: $WEB" "- pipeline: $PIPELINE" "- landing: $LANDING" "" \
+            "Bound to bd-content-preview and bd-blobs-preview. No cron." \
+            "The landing preview binds nothing: no live figures, and its form saves nothing." > comment.md
           # Update this job's own comment (found by its marker), not just the
           # bot's last one, which may be another workflow's.
           id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
@@ -119,6 +128,14 @@ jobs:
         env:
           WEB: ${{ steps.urls.outputs.web }}
         run: bun apps/web/scripts/preview-smoke.ts "$WEB"
+      # The landing preview over plain HTTP (#492): three languages, its own
+      # files, the 404 and the old paths' redirects. No browser. Runs even
+      # when the web smoke test failed, so each failure is reported.
+      - name: Smoke test on the landing preview
+        if: ${{ !cancelled() && steps.urls.outcome == 'success' }}
+        env:
+          LANDING: ${{ steps.urls.outputs.landing }}
+        run: bun apps/landing/scripts/preview-smoke.ts "$LANDING"
 
   # A closed PR's previews are deleted. The preview database is shared and kept.
   cleanup:
@@ -138,6 +155,6 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Delete previews
         run: |
-          for app in pipeline web; do
+          for app in pipeline web landing; do
             (cd "apps/$app" && bun x --bun wrangler preview delete --name "$NAME" --skip-confirmation)
           done

@@ -130,6 +130,10 @@ once per account: after that both Workers exist and either can be deployed
 on its own. Deploy `bd-pipeline` before `bd-web` when a change touches
 both, as `deploy.yml` does.
 
+`deploy.yml` then deploys a third Worker, the official landing page
+(`bd-landing`, ADR 0026), which binds the other two; a self-hosted instance
+does not need it, and can drop that step from its copy of the workflow.
+
 Each deploy prints the Worker's URL. `bd-pipeline` has a cron trigger every
 15 minutes; it only checks whether a run is due, and the first run starts
 within 15 minutes. Its interval is the `runIntervalMinutes` setting (60 by
@@ -387,8 +391,9 @@ Before you start:
   the 404 page #535, the local verification #536) on `develop`, and read
   `evidence/landing-page.md` (#493), the local check of all three
   languages, both themes and the bd-web-down case.
-- Decide whether the landing page's deploy waits for #492 (CI, previews
-  and deploy for `bd-landing`). Until then, step 4 deploys it by hand.
+- `deploy.yml` deploys `bd-landing` with the other two Workers (#492),
+  on its `workers.dev` address only: approving a production deployment
+  after #492 put it there. Step 4 checks it.
 - Note the time: the redirects of step 5 are permanent (301), and a
   browser keeps a 301 it has seen. Check each step's redirects with `curl`,
   not a browser, before you move on.
@@ -459,14 +464,14 @@ between keep their links; `bd-web` still answers on both addresses.
 
 ### 4. Deploy `bd-landing` and check it on `workers.dev`
 
-1. Deploy it by hand, from an up-to-date `develop`, signed in to Cloudflare
-   as yourself (until #492 adds it to `deploy.yml`):
+1. Approve the waiting `production` deployment in the repository's
+   Actions (the `deploy` workflow); since #492 its last step deploys
+   `bd-landing`. If none is waiting, deploy it by hand from an up-to-date
+   `develop`, signed in to Cloudflare as yourself:
    ```sh
    git switch develop && git pull
    cd apps/landing && bun x --bun wrangler deploy
    ```
-   Do not create `bd-landing` previews before #492: there is no `previews`
-   block for it yet.
    Its build step writes the client files, fonts and icons into
    `apps/landing/public`. It binds `bd-web` (the live figures) and
    `bd-pipeline`'s `SubscriptionsEntrypoint` (the footer's form), which
@@ -486,8 +491,9 @@ between keep their links; `bd-web` still answers on both addresses.
    subscribe a test address from its footer: the confirmation email comes
    from the beat, with the beat's links.
 
-Back: `bun x --bun wrangler delete` in `apps/landing`, or leave it: nothing
-points at it yet.
+Back: leave it: nothing points at it yet. Deleting it
+(`bun x --bun wrangler delete` in `apps/landing`) lasts only until the next
+production deployment, which deploys it again.
 
 ### 5. Move `breakerdelta.com` to `bd-landing`
 

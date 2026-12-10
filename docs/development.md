@@ -121,11 +121,13 @@ Rules:
 
 ## Previews
 
-Every PR the owner opens gets a preview of both Workers
-(`.github/workflows/preview.yml`, #11). A preview is a `wrangler preview`
+Every PR the owner opens gets a preview of the three Workers
+(`.github/workflows/preview.yml`, #11, #492). A preview is a `wrangler preview`
 named `pr-<number>`; its URLs are posted as a PR comment. It binds
 `bd-content-preview` and `bd-blobs-preview` only (the `previews` block in
-each `wrangler.jsonc`, checked by `scripts/wrangler-previews.test.ts`), has
+each `wrangler.jsonc`, checked by `scripts/wrangler-previews.test.ts`); the
+landing page's binds nothing, so it shows no live figures and its form
+saves nothing (`apps/landing/scripts/preview-smoke.ts` checks it). It has
 no cron and no secrets, and is deleted when the PR closes. Preview
 migrations are applied to the shared preview database with
 `apps/pipeline/wrangler.preview-db.jsonc`.
