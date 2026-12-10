@@ -51,14 +51,13 @@ Landing page（breakerdelta.com）" (#477).
 - **Dark mode and narrow screens** are not drawn; they follow ADR 0026,
   sections 7 and 8.
 
-## Open
+## Open, and settled since
 
 - **The Chinese and Japanese texts are unreviewed drafts** written with the
   boards. Where the site's string tables already have a text, the site's is
   used (#482).
-- **The Japanese word for a beat.** The Japanese board says エディション,
-  which collides with the newsstand's edition as "edition" did in English.
-  It is left as drawn until the owner settles the word in the strings review
-  (#482).
+- **The Japanese word for a beat is 版** (owner, 2026-12-10, #482). The
+  Japanese board still says エディション, as drawn; the page uses 版, as the
+  board's own hero button 「AI・テック版を開く」 does.
 - **Layout mistakes** are fixed in code as each section is built and listed
   in that section's issue; none were changed in the boards themselves.

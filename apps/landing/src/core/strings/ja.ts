@@ -2,7 +2,7 @@
  * The landing page's strings in Japanese (ADR 0026, section 6; #482). Keys without
  * `landing.` are the site's own (`apps/web/src/core/strings/ja.ts`), word for word;
  * `test/strings.test.ts` keeps them so. The `landing.` texts are drafts until the owner
- * reviews them (#482).
+ * reviews them (#482). A beat is 版 (owner, 2026-12-10).
  */
 import type { Table } from "./index.ts";
 
@@ -50,18 +50,17 @@ export const ja = {
     "波頭は、互いに独立した多くのソースを1時間ごとに読みます。ひとつのソースはエコー、ふたつ以上で波。14日後、その判断が正しかったかを確かめます。",
   "landing.cta.beat": "{beat}版を開く",
   "landing.cta.how": "波ができるまで",
-  "landing.nav.beats": "エディション",
+  "landing.nav.beats": "版",
   "landing.nav.how": "しくみ",
-  "landing.beats.title": "エディション",
-  "landing.beats.text":
-    "エディションはそれぞれ独立したサイトで、独自のソース、一面、的中記録を持ちます。",
+  "landing.beats.title": "版",
+  "landing.beats.text": "それぞれの版は独立したサイトで、独自のソース、一面、的中記録を持ちます。",
   "landing.beat.live": "稼働中",
   "landing.beat.waves": "波の数",
   "landing.beat.formed": "きょう新たに",
   "landing.beat.tallest": "最も高い波",
-  "landing.beat.open": "このエディションを開く",
+  "landing.beat.open": "この版を開く",
   "landing.beat.front": "一面をすべて読む",
-  "landing.own.title": "あなたのエディション",
+  "landing.own.title": "あなたの版",
   "landing.own.text":
     "Breaker Deltaはオープンソースです。自分のソースをつなぎ、自分のマシンで動かせます。",
   "landing.own.link": "GitHubで手順を見る",
@@ -78,7 +77,7 @@ export const ja = {
   "landing.record.lede": "的中記録は初日から公開します。",
   "landing.record.kicker": "すべての判断を、14日後に検証します。",
   "landing.record.text":
-    "当たりも外れも、判定はそのエディションの公開の的中記録に残ります。確定した判定を書き換えることはなく、見直しは新しい記録として追加します。",
+    "当たりも外れも、判定はその版の公開の的中記録に残ります。確定した判定を書き換えることはなく、見直しは新しい記録として追加します。",
   "landing.run.lede": "オープンソース、Apache-2.0。",
   "landing.run.text": "波頭はBunがあれば自分のマシンで動きます。クラウドのアカウントは不要です。",
   "landing.run.link": "GitHubリポジトリを開く",
