@@ -14,12 +14,21 @@ Only `apps/landing` uses it, inside a `Band`.
   `LandingJa.dc.html`: the big card in the "Beats" section.
 - `BEAT_CARD` in `src/tokens/supplement.ts` (`--beat-card-*`): the two
   columns (300px and 320px bases), Delta's place (150px wide, 36px from
-  the right, 62px above the frame, which sits 40px down), the name's
-  clamp (36px, 4vw, 52px; line 1.1; -0.03em), the line (19px), the
-  figures (56px, line 0.8, -0.04em), the kicker (18px), the tallest wave
-  (30px, line 1.05, -0.03em; Chinese and Japanese 26px, line 1.3), the
-  next two (20px, line 1.3; 900 in Chinese and Japanese) and their heights
-  (30px). The values copy the boards, not the type styles.
+  the right, 62px above the frame), the name's clamp (36px, 4vw, 52px;
+  line 1.1; -0.03em), the line (19px), the figures (56px, line 0.8,
+  -0.04em), the tallest wave (30px, line 1.05, -0.03em; Chinese and
+  Japanese 26px, line 1.3), the next two (20px, line 1.3, weight 700; the
+  type styles' heaviest weight in Chinese and Japanese) and their heights
+  (30px). Sizes copy the boards; weights are the type styles' tokens
+  (900 `headline-lead`, 600 `label`), but 700, which none has.
+- The frame sits `catRise` (62px) down, so Delta stays inside the
+  component's box; the boards leave 40px and let the cat reach 22px into
+  the section's padding.
+- The kicker ("Tallest wave right now") is the design system's `kicker`
+  (22px, italic, `red`), which `tokens.json` gives that line; the boards
+  draw it at 18px (L33; a question for the owner, #528).
+- The tallest wave's height among the figures is `red`, as the boards
+  draw it and as the design system gives wave numbers (`accent`).
 - Tokens: `control-outline` in `ink` with `shadow-clip` for the frame;
   `sun` behind the "Live" mark; `ink-2` for the figures' labels and the
   host; `red` for the kicker; `rule-thin` between the waves; `label` and
@@ -43,7 +52,8 @@ Finished strings in the page's language, numbers formatted by the page.
 - `href`, `open`, `host`: where the button goes, its label, and the host
   shown beside it.
 - `figures`: the live figures in the board's order (waves up, new today,
-  tallest wave); absent or empty, none are drawn.
+  tallest wave); absent or empty, none are drawn. `accent` marks a wave
+  height, drawn in `red`.
 - `board`: `kicker`, `waves` (one to three, tallest first; a headline may
   carry its own `lang`, for a source's own headline) and `front` (the
   link to the whole front page). Absent, or with no waves, the right
@@ -59,6 +69,8 @@ Finished strings in the page's language, numbers formatted by the page.
 - `long`: a long name, line, host and headline, and a headline in another
   language than the page's, for wrapping.
 - `zh`, `ja`: the boards' Chinese and Japanese, whose lead and rows differ.
+- `noBoardZh`, `noBoardJa`: the card without figures or waves in Chinese
+  and Japanese.
 
 ## Do not
 

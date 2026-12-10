@@ -13,7 +13,8 @@ Server-rendered. Only `apps/landing` uses it.
   `LandingJa.dc.html`: the row of small cards in the "Beats" section. The
   boards' "In preparation" cards are not drawn: there is no card for a
   beat that is not live (owner, 2026-12-09).
-- `BEAT_CARD` in `src/tokens/supplement.ts`: the name (28px, line 1.2).
+- `BEAT_CARD` in `src/tokens/supplement.ts`: the name (28px, line 1.2),
+  at the `headline-2` weight; the link at the `label` weight.
 - Tokens: `control-outline` in `ink` for the frame, dashed for the "your
   own beat" card as on the boards; `sun` behind the "Live" mark; `label`
   type for it; `space-5` padding (the board's 24px).

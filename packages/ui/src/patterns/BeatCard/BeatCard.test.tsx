@@ -66,6 +66,13 @@ describe("the landing page's beat card (issue 485)", () => {
     expect(html).toContain('<span class="BeatCard-headline" lang="fr">Troisième</span>');
   });
 
+  test("a figure marked accent is drawn as a wave number", () => {
+    const html = body(
+      <BeatCard {...props} figures={[{ value: "142", label: "tallest wave", accent: true }]} />,
+    );
+    expect(html).toContain('<div class="BeatCard-figure" data-accent>');
+  });
+
   test("the figures are a list of terms, each label with its number", () => {
     const html = body(<BeatCard {...props} />);
     expect(html).toContain(
@@ -101,6 +108,8 @@ describe("the landing page's beat card (issue 485)", () => {
       "long",
       "zh",
       "ja",
+      "noBoardZh",
+      "noBoardJa",
     ]);
   });
 });

@@ -25,6 +25,7 @@ import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import type { Beat } from "../beats.ts";
 import { LANGUAGES, pathIn } from "../languages.ts";
+import { beatFront, REPOSITORY } from "../links.ts";
 import type { LiveBeat } from "../routes.ts";
 import {
   LANGUAGE_NAMES,
@@ -55,9 +56,6 @@ export interface HomeContext {
   /** Every live beat with its board, in the list's order; the first is `beat`. */
   live: readonly LiveBeat[];
 }
-
-/** The repository the "your own beat" card points to. */
-export const REPOSITORY = "https://github.com/daiyanze/breaker-delta";
 
 export function homePage(ctx: HomeContext): VNode {
   const { lang, beat } = ctx;
@@ -101,7 +99,10 @@ export function homePage(ctx: HomeContext): VNode {
           tagline={t("landing.tagline")}
           title={t("landing.headline")}
           intro={t("landing.intro")}
-          primary={{ href: beat.origin, label: t("landing.cta.beat", { beat: beat.name[lang] }) }}
+          primary={{
+            href: beatFront(beat.origin, lang),
+            label: t("landing.cta.beat", { beat: beat.name[lang] }),
+          }}
           secondary={{ href: "#how", label: t("landing.cta.how") }}
           pictureLabel={t("landing.art.lighthouse")}
           gullLabel={t("landing.art.breaker")}
@@ -142,7 +143,8 @@ function waveHeadline(row: RankRow, lang: Language): BeatCardWave {
 
 /**
  * The first live beat's big card. Its figures (waves up, new today, the
- * tallest wave's height, shown whole as on the site's ranking) and its top
+ * tallest wave's height, shown whole and ungrouped as on the site's
+ * ranking) and its top
  * three waves come from the board; with no board, neither is drawn, and
  * with no wave up, the tallest figure and the waves are left out.
  */
@@ -152,7 +154,7 @@ export function beatCard(live: LiveBeat, lang: Language, t: Translate): BeatCard
     name: beat.name[lang],
     line: beat.line[lang],
     live: t("landing.beat.live"),
-    href: beat.origin,
+    href: beatFront(beat.origin, lang),
     open: t("landing.beat.open"),
     host: new URL(beat.origin).host,
     catLabel: t("landing.art.delta"),
@@ -167,6 +169,8 @@ function fromBoard(
   t: Translate,
 ): Pick<BeatCardProps, "figures"> & Partial<Pick<BeatCardProps, "board">> {
   const number = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
+  // Heights whole and ungrouped, as the site's ranking shows them.
+  const height = (h: number) => String(Math.round(h));
   const figures = [
     { value: number.format(board.waveCount), label: t("landing.beat.waves") },
     { value: number.format(board.formedToday), label: t("landing.beat.formed") },
@@ -177,16 +181,16 @@ function fromBoard(
   return {
     figures: [
       ...figures,
-      { value: number.format(tallest.height), label: t("landing.beat.tallest") },
+      { value: height(tallest.height), label: t("landing.beat.tallest"), accent: true },
     ],
     board: {
       kicker: t("headline.kicker.tallest"),
       waves: top.map((row, i) =>
         i === 0
           ? waveHeadline(row, lang)
-          : { ...waveHeadline(row, lang), height: number.format(row.height) },
+          : { ...waveHeadline(row, lang), height: height(row.height) },
       ),
-      front: { href: beat.origin, label: t("landing.beat.front") },
+      front: { href: beatFront(beat.origin, lang), label: t("landing.beat.front") },
     },
   };
 }
@@ -197,6 +201,6 @@ function beatTile(beat: Beat, lang: Language, t: Translate): BeatTileProps {
     name: beat.name[lang],
     line: beat.line[lang],
     live: t("landing.beat.live"),
-    link: { href: beat.origin, label: t("landing.beat.open") },
+    link: { href: beatFront(beat.origin, lang), label: t("landing.beat.open") },
   };
 }

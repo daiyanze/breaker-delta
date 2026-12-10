@@ -46,7 +46,8 @@ describe("the front page: masthead and first screen (issue 484)", () => {
   }
 
   test("the first button opens the live beat, named in the page's language", async () => {
-    expect(await page("/")).toContain(`href="${beat?.origin}"`);
+    expect(await page("/")).toContain(`href="${beat?.origin}/"`);
+    expect(await page("/zh/")).toContain(`href="${beat?.origin}/zh/"`);
     expect(await page("/ja/")).toContain(`${beat?.name.ja}版を開く`);
   });
 

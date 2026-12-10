@@ -7,7 +7,7 @@
 @layer patterns {
   .BeatCard {
     position: relative;
-    margin-block-start: var(--beat-card-cat-top);
+    margin-block-start: var(--beat-card-cat-rise);
   }
 
   .BeatCard-cat {
@@ -56,7 +56,7 @@
       var(--beat-card-name-fluid),
       var(--beat-card-name-max)
     );
-    font-weight: 900;
+    font-weight: var(--type-headline-lead-weight);
     line-height: var(--beat-card-name-line);
     letter-spacing: var(--beat-card-name-tracking);
     overflow-wrap: break-word;
@@ -91,10 +91,15 @@
     margin: 0;
     font-family: var(--font-display);
     font-size: var(--beat-card-figure-size);
-    font-weight: 900;
+    font-weight: var(--type-headline-lead-weight);
     line-height: var(--beat-card-figure-line);
     letter-spacing: var(--beat-card-figure-tracking);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* The tallest wave's height: a wave number, so `red` (design system, `wave-number`; the boards). */
+  .BeatCard-figure[data-accent] .BeatCard-value {
+    color: var(--red);
   }
 
   .BeatCard-label {
@@ -128,10 +133,10 @@
   .BeatCard-kicker {
     margin: 0;
     font-family: var(--font-display);
-    font-size: var(--beat-card-kicker-size);
-    font-style: italic;
-    font-weight: 400;
-    line-height: var(--type-label-line);
+    font-size: var(--type-kicker-size);
+    font-style: var(--type-kicker-style);
+    font-weight: var(--type-kicker-weight);
+    line-height: var(--type-kicker-line);
     color: var(--red);
 
     &:lang(zh),
@@ -153,7 +158,7 @@
   .BeatCard-lead {
     font-family: var(--font-display);
     font-size: var(--beat-card-lead-size);
-    font-weight: 900;
+    font-weight: var(--type-headline-lead-weight);
     line-height: var(--beat-card-lead-line);
     letter-spacing: var(--beat-card-lead-tracking);
     text-wrap: balance;
@@ -180,21 +185,21 @@
     min-inline-size: 0;
     font-family: var(--font-display);
     font-size: var(--beat-card-row-size);
-    font-weight: 700;
+    font-weight: var(--beat-card-row-weight);
     line-height: var(--beat-card-row-line);
     overflow-wrap: break-word;
 
     &:lang(zh),
     &:lang(ja) {
-      font-weight: 900;
+      font-weight: var(--type-headline-lead-weight);
     }
   }
 
   .BeatCard-height {
     font-family: var(--font-display);
     font-size: var(--beat-card-height-size);
-    font-weight: 900;
-    line-height: 1;
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--beat-card-height-line);
     letter-spacing: var(--beat-card-lead-tracking);
     font-variant-numeric: tabular-nums;
   }
@@ -204,6 +209,6 @@
     align-items: center;
     align-self: flex-start;
     min-height: var(--control-min-height);
-    font-weight: 600;
+    font-weight: var(--type-label-weight);
   }
 }

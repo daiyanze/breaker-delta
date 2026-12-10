@@ -18,6 +18,8 @@ export interface BeatCardFigure {
   /** The number, formatted for the page's language. */
   value: string;
   label: string;
+  /** A wave height, drawn in `red` as the design system's wave numbers are. */
+  accent?: boolean;
 }
 
 export interface BeatCardWave {
@@ -74,7 +76,11 @@ export function BeatCard(props: BeatCardProps): VNode {
           {figures.length === 0 ? null : (
             <dl class="BeatCard-figures">
               {figures.map((f) => (
-                <div key={f.label} class="BeatCard-figure">
+                <div
+                  key={f.label}
+                  class="BeatCard-figure"
+                  data-accent={f.accent === true ? "" : undefined}
+                >
                   <dt class="BeatCard-label">{f.label}</dt>
                   <dd class="BeatCard-value">{f.value}</dd>
                 </div>
@@ -95,8 +101,8 @@ export function BeatCard(props: BeatCardProps): VNode {
               <li class="BeatCard-lead" lang={lead.lang}>
                 {lead.headline}
               </li>
-              {rest.map((w) => (
-                <li key={w.headline} class="BeatCard-wave">
+              {rest.map((w, i) => (
+                <li key={i} class="BeatCard-wave">
                   <span class="BeatCard-headline" lang={w.lang}>
                     {w.headline}
                   </span>

@@ -68,7 +68,8 @@ describe("the beat directory (issue 485)", () => {
     const html = between(await page("/", async () => FULL));
     expect(html).toContain('<dd class="BeatCard-value">4</dd>');
     expect(html).toContain('<dd class="BeatCard-value">2</dd>');
-    expect(html).toContain('<dd class="BeatCard-value">1,235</dd>');
+    expect(html).toContain('<div class="BeatCard-figure" data-accent><dt class="BeatCard-label">');
+    expect(html).toContain('<dd class="BeatCard-value">1235</dd>'); // whole and ungrouped, as the site's
     expect(html).toContain('<li class="BeatCard-lead">Alpha wave</li>');
     expect(html).toContain('<span class="BeatCard-height">88</span>');
     expect(html).toContain('<span class="BeatCard-headline" lang="fr">Vague gamma</span>');
@@ -80,7 +81,17 @@ describe("the beat directory (issue 485)", () => {
     const html = between(await page("/ja/", async () => FULL));
     expect(html).toContain(STRINGS.ja["landing.beat.waves"]);
     expect(html).toContain(beat.name.ja);
-    expect(html).toContain('<dd class="BeatCard-value">1,235</dd>');
+    expect(html).toContain('<dd class="BeatCard-value">1235</dd>');
+    expect(html).toContain(`href="${beat.origin}/ja/"`); // the beat's front page in Japanese
+  });
+
+  test("a source's own headline as the tallest wave keeps its language", async () => {
+    const lead = board([
+      row(1, 50, "x", { lang: "de", text: "Eine Welle" }),
+      row(2, 40, "Beta wave"),
+    ]);
+    const html = between(await page("/", async () => lead));
+    expect(html).toContain('<li class="BeatCard-lead" lang="de">Eine Welle</li>');
   });
 
   test("without a board, the card has no figures and no waves, and the page still renders", async () => {
@@ -92,7 +103,7 @@ describe("the beat directory (issue 485)", () => {
     expect(html).toContain('class="BeatCard"');
     expect(html).not.toContain("BeatCard-figures");
     expect(html).not.toContain("BeatCard-board");
-    expect(html).toContain(`href="${beat.origin}"`);
+    expect(html).toContain(`href="${beat.origin}/zh/"`);
   });
 
   test("with no wave up, two figures and no waves", async () => {
@@ -140,15 +151,17 @@ describe("the beat directory (issue 485)", () => {
     expect(asked).toEqual([beat.slug]);
   });
 
-  test("the cache write goes to the background when the adapter gives one", async () => {
+  test("the cache write goes to the background when the adapter gives one, and the answer does not wait for it", async () => {
     const work: Promise<unknown>[] = [];
-    const { createBoardReader, memoryBoardCache } = await import("./live.ts");
+    const { createBoardReader } = await import("./live.ts");
     const read = createBoardReader({
       reach: () => async () => Response.json(FULL),
-      cache: memoryBoardCache(),
+      // A write that never ends: awaited, the answer would never come.
+      cache: { get: async () => undefined, put: () => new Promise<void>(() => {}) },
     });
     const landing = createLanding({ beats: BEATS, boards: read });
-    await landing.fetch(new Request("https://example.org/"), (p) => work.push(p));
+    const res = await landing.fetch(new Request("https://example.org/"), (p) => work.push(p));
+    expect(res.status).toBe(200);
     expect(work.length).toBe(1);
   });
 });
