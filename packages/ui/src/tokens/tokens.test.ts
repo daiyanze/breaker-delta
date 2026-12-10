@@ -29,6 +29,7 @@ import {
   ILLUSTRATION,
   INDEX,
   INDEX_PHONE_ROWS,
+  LANDING_HERO,
   LEDGER,
   LEDGER_ROWS,
   LIFE,
@@ -1385,6 +1386,13 @@ describe("supplement: values the design states only in prose", () => {
       `line-height:${h.titleLine.slice(1)};font-weight:${h.titleWeight};letter-spacing:${h.titleTracking.replace("0.", ".")}`,
     );
     expect(preview).toContain(`line-height:${h.textLine};color:var(--ink-2)`);
+  });
+
+  test("the landing page's first screen's values are variables for its CSS (#484)", () => {
+    for (const [name, v] of Object.entries(LANDING_HERO)) {
+      const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+      expect(root).toContain(`--landing-hero-${kebab}:${v};`);
+    }
   });
 
   test("the page header's values are variables for its CSS", () => {
