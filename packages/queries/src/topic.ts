@@ -1,7 +1,7 @@
 /** One topic's page, as of the board. */
 import type { TopicLookup, TopicPage } from "@bd/contracts";
 import { slotStart } from "@bd/core";
-import { events, topicEdits, topics, wavePoints } from "@bd/db";
+import { events, runSteps, topicEdits, topics, wavePoints } from "@bd/db";
 import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { echoItems, echoRows } from "./echoes.ts";
@@ -84,44 +84,104 @@ async function mergesInto(ctx: QueryContext, board: string, id: string) {
   return { ids, merged, slugOf };
 }
 
-async function page(ctx: QueryContext, board: string, wave: Wave): Promise<TopicPage> {
-  const { timeZone, runIntervalMinutes, relatedWaves } = await ctx.settings();
-  const time = (ms: number) => instant(ms, timeZone);
-  const { ids: mergedIds, merged, slugOf } = await mergesInto(ctx, board, wave.id);
+/**
+ * When a wave with no summary yet should get one (#513). The board's run's
+ * select step left the waves over its budget `waiting`, in order, and each
+ * next run takes `summariesPerRun` of them first (`apps/pipeline`'s
+ * select.ts). A wave at place `i` in that list is written `i /
+ * summariesPerRun` runs after the next one; a wave not in it (it became due
+ * after that step, or the step kept no output) on the next run. Null when
+ * no summary is written at all (`summariesPerRun` 0).
+ */
+async function expectedSummaryAt(
+  ctx: QueryContext,
+  board: string,
+  topicId: string,
+  runIntervalMinutes: number,
+  summariesPerRun: number,
+): Promise<string | null> {
+  if (summariesPerRun <= 0) return null;
+  const { timeZone } = await ctx.settings();
+  const row = await ctx.db
+    .select({ output: runSteps.output })
+    .from(runSteps)
+    .where(and(eq(runSteps.slot, board), eq(runSteps.step, "select"), eq(runSteps.status, "done")))
+    .get();
+  let waiting: unknown = [];
+  try {
+    waiting = (JSON.parse(row?.output ?? "null") as { waiting?: unknown } | null)?.waiting ?? [];
+  } catch {
+    waiting = [];
+  }
+  const place = Array.isArray(waiting) ? waiting.indexOf(topicId) : -1;
+  const runsAfterNext = place < 0 ? 0 : Math.floor(place / summariesPerRun);
+  const next = nextSlotStart(ctx.now, runIntervalMinutes);
+  return instant(next + runsAfterNext * runIntervalMinutes * 60_000, timeZone);
+}
 
-  const { rows } = await echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`);
-  const items = await echoItems(ctx, board, rows.reverse());
+async function page(ctx: QueryContext, board: string, wave: Wave): Promise<TopicPage> {
+  // The page's reads go out together where one does not need another's rows
+  // (#514): on Cloudflare each statement is a round trip to D1.
+  const [{ timeZone, runIntervalMinutes, relatedWaves, summariesPerRun }, mergedInto, echoed] =
+    await Promise.all([
+      ctx.settings(),
+      mergesInto(ctx, board, wave.id),
+      echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`),
+    ]);
+  const time = (ms: number) => instant(ms, timeZone);
+  const { ids: mergedIds, merged, slugOf } = mergedInto;
+  const rest = Promise.all([
+    ctx.db
+      .select({ slot: wavePoints.slot, height: wavePoints.height })
+      .from(wavePoints)
+      .where(
+        and(
+          eq(wavePoints.topicId, wave.id),
+          lte(wavePoints.slot, board),
+          sql`${wavePoints.state} <> 'echo'`,
+        ),
+      )
+      .orderBy(asc(wavePoints.slot)),
+    peaksOf(ctx, board, [wave.id]),
+    ctx.db
+      .select({ at: events.at })
+      .from(events)
+      .where(
+        and(eq(events.topicId, wave.id), eq(events.type, "went_flat"), lte(events.slot, board)),
+      ),
+    // A merge keeps the earlier prediction (#77, owner's rule of 2026-11-20):
+    // the earliest registered among this topic's and those merged into it.
+    // Predictions are never edited (invariant 5), so none is moved.
+    testsAt(ctx, board, { topicIds: [wave.id, ...mergedIds] }),
+    wavesAt(ctx, board, "up"),
+    // Merged since the run: its slug now leads to another page, maybe this one.
+    survivors(ctx),
+  ]);
+  // Select only takes waves that are up; read beside the echoes (#513, #514).
+  const expectedAt =
+    wave.state === "up"
+      ? expectedSummaryAt(ctx, board, wave.id, runIntervalMinutes, summariesPerRun)
+      : Promise.resolve(null);
+  // Unhandled while the echoes are read; awaited below.
+  rest.catch(() => {});
+  expectedAt.catch(() => {});
+
+  const items = await echoItems(ctx, board, echoed.rows.reverse());
   const origin = items[0]?.groupId;
   const clippings = items.map((item) => ({
     ...item,
     role: item.groupId === origin ? ("origin" as const) : ("pickup" as const),
     mergedFrom: slugOf.get(item.id) ?? null,
   }));
-
-  const points = await ctx.db
-    .select({ slot: wavePoints.slot, height: wavePoints.height })
-    .from(wavePoints)
-    .where(
-      and(
-        eq(wavePoints.topicId, wave.id),
-        lte(wavePoints.slot, board),
-        sql`${wavePoints.state} <> 'echo'`,
-      ),
-    )
-    .orderBy(asc(wavePoints.slot));
-  const peak = (await peaksOf(ctx, board, [wave.id])).get(wave.id) ?? {
+  const history = await summaryHistory(ctx, board, wave.id, {
+    clippings: new Set(clippings.map((c) => c.id)),
+    expectedAt: await expectedAt,
+  });
+  const [points, peaks, flat, [test], up, away] = await rest;
+  const peak = peaks.get(wave.id) ?? {
     height: wave.height,
     at: wave.formedAt,
   };
-  const flat = await ctx.db
-    .select({ at: events.at })
-    .from(events)
-    .where(and(eq(events.topicId, wave.id), eq(events.type, "went_flat"), lte(events.slot, board)));
-  const history = await summaryHistory(ctx, board, wave.id, {
-    clippings: new Set(clippings.map((c) => c.id)),
-    // Select only takes waves that are up.
-    expectedAt: wave.state === "up" ? time(nextSlotStart(ctx.now, runIntervalMinutes)) : null,
-  });
   const moments: { at: number; kind: (typeof history.moments)[number]["kind"] }[] = [
     { at: wave.formedAt, kind: "formed" },
     ...history.moments,
@@ -132,13 +192,6 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
   if (last !== undefined && peak.at !== slotStart(last.slot)) {
     moments.push({ at: peak.at, kind: "peak" });
   }
-  // A merge keeps the earlier prediction (#77, owner's rule of 2026-11-20):
-  // the earliest registered among this topic's and those merged into it.
-  // Predictions are never edited (invariant 5), so none is moved.
-  const [test] = await testsAt(ctx, board, { topicIds: [wave.id, ...mergedIds] });
-  const up = await wavesAt(ctx, board, "up");
-  // Merged since the run: its slug now leads to another page, maybe this one.
-  const away = await survivors(ctx);
 
   return {
     id: wave.id,

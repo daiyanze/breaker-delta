@@ -115,25 +115,33 @@ export async function edition(
 ): Promise<Edition | null> {
   const slot = opts.slot ?? (await ctx.board());
   if (slot === null) return null;
-  const run = await ctx.db
-    .select({ slot: runs.slot })
-    .from(runs)
-    .where(and(eq(runs.slot, slot), eq(runs.status, "done")))
-    .get();
+  // Statements that do not need each other's rows go out together (#514): on
+  // Cloudflare each one is a round trip to D1, so a page's time is the
+  // length of its longest chain of statements, not their number.
+  const [run, { timeZone }, offered] = await Promise.all([
+    ctx.db
+      .select({ slot: runs.slot })
+      .from(runs)
+      .where(and(eq(runs.slot, slot), eq(runs.status, "done")))
+      .get(),
+    ctx.settings(),
+    offeredDays(ctx),
+  ]);
   if (run === undefined) return null;
 
-  const { timeZone } = await ctx.settings();
   const at = slotStart(slot);
   const today = dayOf(at, timeZone);
-  const offered = await offeredDays(ctx);
   // A run dated ahead of the site's today is on no offered day, but not older.
   const older = offered.every((day) => today < day);
   if (older || (opts.slot !== undefined && !offered.includes(today))) return null;
   const time = (ms: number) => instant(ms, timeZone);
+  // The parts that do not depend on the waves start now, beside them.
+  const flat24h = wentFlat24h(ctx, slot);
+  const verdicts = supersededAt(ctx, slot).then((until) => stubs(ctx, slot, until));
+  const ads = classifieds(ctx, slot, at);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
-  const trend = await trends(ctx, slot, ids);
-  const peaks = await peaksOf(ctx, slot, ids);
+  const [trend, peaks] = await Promise.all([trends(ctx, slot, ids), peaksOf(ctx, slot, ids)]);
   const named = (w: Wave) => ({
     slug: w.slug,
     headlines: w.headlines,
@@ -180,10 +188,10 @@ export async function edition(
           change24h: w.change24h,
         };
       }),
-      wentFlat24h: await wentFlat24h(ctx, slot),
+      wentFlat24h: await flat24h,
     },
-    verdicts: await stubs(ctx, slot, await supersededAt(ctx, slot)),
-    classifieds: await classifieds(ctx, slot, at),
+    verdicts: await verdicts,
+    classifieds: await ads,
   };
 }
 
@@ -269,29 +277,32 @@ export async function editionList(
   if (!days.includes(day)) return null;
 
   const { from } = dayRange(days.at(-1) ?? today, timeZone);
-  const stored = await runsIn(ctx, from, dayRange(today, timeZone).to);
+  const nowSlot = slotId(ctx.now, runIntervalMinutes);
+  const range = dayRange(day, timeZone);
+  // None of these needs another's rows, so they are read together (#514).
+  const [stored, first, failed, daySlots] = await Promise.all([
+    runsIn(ctx, from, dayRange(today, timeZone).to),
+    ctx.db
+      .select({ slot: sql<string | null>`min(${runs.slot})` })
+      .from(runs)
+      .get(),
+    ctx.db
+      .select({ slot: runs.slot })
+      .from(runs)
+      .where(and(eq(runs.slot, nowSlot), eq(runs.status, "failed")))
+      .get(),
+    slotsIn(ctx, range.from, range.to),
+  ]);
   const done = stored.filter((r) => r.status === "done").map((r) => r.slot);
   const exists = new Set(done.map((s) => dayOf(slotStart(s), timeZone)));
-
-  const first = await ctx.db
-    .select({ slot: sql<string | null>`min(${runs.slot})` })
-    .from(runs)
-    .get();
-  const nowSlot = slotId(ctx.now, runIntervalMinutes);
   const oldest = first?.slot ?? nowSlot;
-  const failed = await ctx.db
-    .select({ slot: runs.slot })
-    .from(runs)
-    .where(and(eq(runs.slot, nowSlot), eq(runs.status, "failed")))
-    .get();
 
   // Every slot of the day, and every run in it on none of them, from the
   // site's first run on.
-  const range = dayRange(day, timeZone);
   const slots = new Set(
     stored.map((r) => r.slot).filter((s) => dayOf(slotStart(s), timeZone) === day),
   );
-  for (const slot of await slotsIn(ctx, range.from, range.to)) {
+  for (const slot of daySlots) {
     if (slot >= oldest) slots.add(slot);
   }
   const printed = new Set(done);
@@ -362,16 +373,18 @@ async function privacyChangedAt(ctx: QueryContext, timeZone: string): Promise<st
 }
 
 export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
-  const s = await ctx.settings();
-  const slot = await ctx.board();
-  const run =
+  // Together, as in `edition` (#514).
+  const [s, slot, summariesEnabled] = await Promise.all([
+    ctx.settings(),
+    ctx.board(),
+    ctx.summaryWriter(),
+  ]);
+  const [run, privacyAt] = await Promise.all([
     slot === null
       ? undefined
-      : await ctx.db
-          .select({ finishedAt: runs.finishedAt })
-          .from(runs)
-          .where(eq(runs.slot, slot))
-          .get();
+      : ctx.db.select({ finishedAt: runs.finishedAt }).from(runs).where(eq(runs.slot, slot)).get(),
+    privacyChangedAt(ctx, s.timeZone),
+  ]);
   const [defaultLanguage] = s.languages;
   if (defaultLanguage === undefined) throw new Error("settings name no language");
   return {
@@ -387,15 +400,17 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     unsubscribedDeleteDays: s.unsubscribedDeleteDays,
     pendingDeleteHours: s.pendingDeleteHours,
     mailBouncesToStop: s.mailBouncesToStop,
-    privacyChangedAt: await privacyChangedAt(ctx, s.timeZone),
+    privacyChangedAt: privacyAt,
     tideMinWaves: s.tideMinWaves,
     siteCacheSeconds: s.siteCacheSeconds,
     apiRateLimit: s.apiRateLimit,
-    summariesEnabled: await ctx.summaryWriter(),
+    summariesEnabled,
     // On once the editor chooses a delivery method and a sender (#157). The
     // site cannot see the method's credentials; without them the pipeline
     // sends nothing and stores no new address while the method is off.
     mail: { enabled: s.mailDelivery !== "off" && s.mailFromAddress !== "" },
+    sisterBeats: s.sisterBeats,
+    beatsDirectory: s.beatsDirectory,
     analytics: {
       googleAnalytics: counting(s.googleAnalyticsEnabled, s.googleAnalyticsId),
       umami: counting(s.umamiEnabled, s.umamiWebsiteId),

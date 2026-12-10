@@ -23,6 +23,8 @@
   "mail": {
     "enabled": false
   },
+  "sisterBeats": [],
+  "beatsDirectory": "",
   "analytics": {
     "googleAnalytics": null,
     "umami": null,

@@ -21,6 +21,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
+import { type Beats, footerBeats } from "./beats.ts";
 
 /** Where Breaker Delta's source is; a copy run by someone else is still this project. */
 export const REPOSITORY = "https://github.com/daiyanze/breaker-delta";
@@ -41,10 +42,13 @@ function yearIn(timeZone: string): string {
 }
 
 export function siteFooter(
-  ctx: Pick<RouteContext, "lang"> & { answer?: FooterAnswer },
-  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone">,
+  ctx: Pick<RouteContext, "lang"> & { answer?: FooterAnswer; url?: URL },
+  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone"> &
+    Partial<Beats>,
 ): VNode {
   const t = translator(ctx.lang);
+  // The project's other beats (#491), this site's own left out by its origin.
+  const beats = footerBeats(ctx.lang, meta, ctx.url?.origin);
   const about = (section: string) => `${pathIn("/about", ctx.lang, meta)}#${section}`;
   return (
     <Footer
@@ -87,6 +91,7 @@ export function siteFooter(
           ? []
           : [{ href: CHOICE_HREF, label: t("consent.link.ask") }]),
       ]}
+      {...(beats === undefined ? {} : { beats })}
     />
   );
 }

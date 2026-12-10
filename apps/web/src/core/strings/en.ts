@@ -521,6 +521,8 @@ export const en = {
   "summary.none.formed": "This became a wave on {when}.",
   "summary.none.next":
     "This became a wave on {formed}. The summary is written on the next run, about {when}.",
+  "summary.none.queued":
+    "This became a wave on {formed}. Other waves are ahead of it for a summary; this one is written about {when}.",
   "summary.noWriter": "This site does not write summaries.",
   "summary.noWriter.text": "What follows are the sources' own headlines.",
   "clippings.name": "The clippings",
@@ -675,6 +677,14 @@ export const en = {
   "about.open.mail.text": "One message with the new waves.",
   "footer.copyright": "© {year} Breaker Delta",
   "footer.open": "Breaker Delta is open source.",
+  // The beat menu and "Sister beats" (#491, ADR 0026 section 11).
+  "beats.heading": "Beats",
+  "beats.label": "Beat: {beat}",
+  "beats.here": "You are here",
+  "beats.all": "All beats at {host}",
+  "beats.sisters": "Sister beats",
+  "beats.directory": "All beats",
+  "beats.directory.line": "Every Breaker Delta beat, on one page, at {host}.",
   "confirm.home": "Go to the front page",
   "confirm.done.title": "You are in.",
   "confirm.done.today": "The first edition arrives today at {time}.",

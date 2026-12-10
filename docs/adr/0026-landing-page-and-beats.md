@@ -27,8 +27,11 @@ Marked per lesson L16.
 | No placeholder card for a beat not yet live | owner, 2026-12-09 (answer 2) |
 | The subscribe form subscribes to the only beat; with two or more, the reader chooses | owner, 2026-12-09 (answer 3) |
 | Old paths on the root domain are redirected to the beat | owner, 2026-12-09 (answer 4) |
-| The Japanese word for a beat | open: settled in the strings review (section 6) |
-| `bun run landing`, a command of its own, not part of `bun run local` (section 13) | agent's amendment, #479, awaiting the owner |
+| A beat is 版 in Japanese; the zh/ja landing strings as drafted | owner, 2026-12-10 (#509: "都同意") |
+| `bun run landing`, a command of its own, not part of `bun run local` (section 13) | agent's amendment, #479; the owner merged it, 2026-12-09 |
+| On a phone too narrow for both, the tools go under the wordmark (section 8) | owner, 2026-12-10 (#510: "都同意") |
+| A non-GET to an old path answers 308 (section 10) | owner, 2026-12-10 (#507: "308可以") |
+| In the dark theme the first screen's lighthouse follows the theme, a night scene (section 7) | owner, 2026-12-10 (#512: "a 变成夜景") |
 | Everything else below | agent's proposal, not reviewed |
 
 ## Decision
@@ -49,7 +52,8 @@ Marked per lesson L16.
    concern, and `bd-web` keys its cache, hreflang and share cards by origin,
    so a second host inside it would touch all three.
    - `check-deps` gets rules for `apps/landing`: it may import
-     `@bd/contracts` (the read schemas, to parse what the API returns) and
+     `@bd/contracts` (the read schemas, to parse what the API returns),
+     `zod` (the beat list is checked when it loads, #480), Preact and
      `@bd/ui` (`runtime`, `primitives`, `patterns`, `styles`, `build`); never
      `@bd/db`, `@bd/queries`, `@bd/judge`, `@bd/mail` or another app.
    - `check-ui` reads `apps/landing/src` as it reads `apps/web/src`.
@@ -99,10 +103,14 @@ Marked per lesson L16.
 
 7. **Dark mode** uses the dark values of `tokens.json` and behaves as the
    site's: it follows the system, remembers a choice, and does not flash.
-   The boards draw light only.
+   The boards draw light only. The first screen's lighthouse takes the
+   theme's colours too, so in dark it is a night scene, not a fixed day
+   picture (owner, 2026-12-10, #512).
 
 8. **Narrow screens.** The four section links fold into one menu button; the
-   language and theme buttons stay to the right of the wordmark. The boards
+   language and theme buttons stay to the right of the wordmark where they
+   fit, and on a phone too narrow for both (390px) go to the line under it,
+   at the end, before the menu button (owner, 2026-12-10, #510). The boards
    do not draw this.
 
 9. **The footer matches the site's footer** (`apps/web/src/core/pages/footer.tsx`):
@@ -120,7 +128,9 @@ Marked per lesson L16.
     example `/topic/…`, `/edition/…`, `/record`, `/about`, `/api/v1/…`,
     `/og/…`, `/unsubscribe`, `/feed.xml`), with or without a language
     prefix, answer 301 to the same path and query on the live beat (one
-    beat today). Any other path that is not the landing page's answers 404
+    beat today); a request other than GET or HEAD answers 308, so a mail
+    program's one-click unsubscribe keeps its method (owner, 2026-12-10,
+    #507). Any other path that is not the landing page's answers 404
     with a link to `/`. A test keeps this list in step with `bd-web`'s
     routes.
 
@@ -130,6 +140,13 @@ Marked per lesson L16.
     (a list of names and origins), empty by default, so a self-hosted
     instance shows neither. It is a contract change (`@bd/contracts`) in an
     issue of its own.
+    Amended in #491: a second setting, `beatsDirectory` (empty by
+    default), is where the "All beats" links go; empty, there is none, so
+    a self-hosted instance never links to `breakerdelta.com` (owner,
+    2026-12-10). The list may hold the site's own entry: the site marks
+    the one whose origin is the request's ("You are here") and leaves it
+    out of the footer, so no setting names "this beat" (the agent's
+    proposal in the plan the owner approved, 2026-12-10).
 
 12. **Mascots.** At most one mascot per illustration, by
     `design/system/components/Mascot/README.md`: Breaker on the first
@@ -156,7 +173,9 @@ Marked per lesson L16.
 vertical is a beat; code, issues and English UI text say "beat". The boards
 in `design/landing/` were drawn calling a beat an "edition" ("Sister
 editions", `EditionSite.dc.html`); they are committed with the beat words
-(`BeatSite.dc.html`), and the README there notes it.
+(`BeatSite.dc.html`), and the README there notes it. In Japanese a beat is
+版 (owner, 2026-12-10), as in the board's 「AI・テック版を開く」; the
+Japanese board's エディション is not used.
 
 ## Consequences
 

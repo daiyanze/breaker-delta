@@ -176,10 +176,18 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       apiRateLimit: 60,
       summariesEnabled: true,
       mail: { enabled: false },
+      sisterBeats: [],
+      beatsDirectory: "",
       analytics: { googleAnalytics: null, umami: null, plausible: null },
     });
   });
 
+  // A sister beat (#491), as the desk stores one.
+  const SISTER = {
+    origin: "https://sea.example.org",
+    name: [{ lang: "en" as const, text: "The sea" }],
+    line: [{ lang: "en" as const, text: "Tides and ships." }],
+  };
   check("siteMeta: stored settings decide, and an empty database has the defaults", async () => {
     const db = await open();
     const before = await layer(db).siteMeta();
@@ -192,9 +200,12 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         timeZone: "UTC",
         tideMinWaves: 5,
         summarizeProviders: [],
+        sisterBeats: [SISTER],
+        beatsDirectory: "https://example.org/beats",
       },
     });
     const meta = await layer(db).siteMeta();
+    equal([meta.sisterBeats, meta.beatsDirectory], [[SISTER], "https://example.org/beats"]);
     equal(meta.nextRunAt, "2026-11-19T06:30:00+00:00");
     equal([meta.languages, meta.defaultLanguage, meta.tideMinWaves], [["ja"], "ja", 5]);
     equal(meta.summariesEnabled, false);
@@ -1318,6 +1329,38 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     await writeWorld(db, { settings: { timeZone: "Asia/Tokyo", summarizeProviders: [] } });
     const none = await topicOf(layer(db), "today-slug");
     equal(none.summary, { status: "none", reason: "no_writer", expectedAt: null });
+  });
+
+  check("topic: a wave over the summary budget expects its summary on a later run", async () => {
+    // The board's select step left four waves waiting; two a run (#513).
+    const waitingAt = (place: number) => {
+      const waiting = ["w1", "w2", "w3"];
+      waiting.splice(place, 0, "today");
+      const output = JSON.stringify({ selected: [], waiting });
+      return changed(
+        (db) =>
+          db
+            .insert(runSteps)
+            .values({
+              slot: BOARD,
+              step: "select",
+              status: "done",
+              attempts: 1,
+              output,
+              finishedAt: at(19, 5, 1),
+            })
+            .onConflictDoUpdate({ target: [runSteps.slot, runSteps.step], set: { output } }),
+        { timeZone: "Asia/Tokyo", summariesPerRun: 2 },
+      );
+    };
+    const expected = async (place: number) => {
+      const page = await topicOf(await waitingAt(place), "today-slug");
+      return page.summary.status === "none" ? page.summary.expectedAt : "summary";
+    };
+    // Places 0 and 1 go on the next run, 2 and 3 on the one after.
+    equal(await expected(1), "2026-11-19T16:00:00+09:00");
+    equal(await expected(2), "2026-11-19T17:00:00+09:00");
+    equal(await expected(3), "2026-11-19T17:00:00+09:00");
   });
 
   check("a withdrawn summary's words are nowhere", async () => {

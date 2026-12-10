@@ -298,6 +298,7 @@ export async function echoesPage(ctx: RouteContext): Promise<{ document: VNode }
         {pageMasthead({
           lang: ctx.lang,
           site: meta,
+          here: ctx.url.origin,
           current: "echoes",
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),

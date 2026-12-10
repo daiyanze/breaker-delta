@@ -6,6 +6,11 @@
   "observability": { "enabled": true },
   "workers_dev": true,
   "preview_urls": true,
+  // A page sends 20 to 50 statements to D1 one after another, each a round
+  // trip to the database's region (#514). Smart Placement runs the Worker
+  // near the database once it has seen enough requests, so those trips are
+  // short; the reader's one trip to the Worker stays the long one.
+  "placement": { "mode": "smart" },
   // Fonts (issue #104). Files here are served before the Worker runs; the
   // local adapter serves the same files from src/local/fonts.ts.
   "assets": { "directory": "./public" },

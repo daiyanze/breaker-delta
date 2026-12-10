@@ -53,9 +53,9 @@ Landing page（breakerdelta.com）" (#477).
 
 ## Open, and settled since
 
-- **The Chinese and Japanese texts are unreviewed drafts** written with the
-  boards. Where the site's string tables already have a text, the site's is
-  used (#482).
+- **The Chinese and Japanese texts were drafts** written with the boards;
+  the owner approved them as drafted (2026-12-10, #509). Where the site's
+  string tables already have a text, the site's is used (#482).
 - **The Japanese word for a beat is 版** (owner, 2026-12-10, #482). The
   Japanese board still says エディション, as drawn; the page uses 版, as the
   board's own hero button 「AI・テック版を開く」 does.

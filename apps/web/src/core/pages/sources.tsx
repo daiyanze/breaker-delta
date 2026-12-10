@@ -158,6 +158,7 @@ function shell(
       {pageMasthead({
         lang: ctx.lang,
         site: meta,
+        here: ctx.url.origin,
         current: "sources",
         name: meta.siteName,
         strip: pageStrip(ctx, meta, edition, languages.menu),
@@ -171,9 +172,11 @@ function shell(
 }
 
 export async function sourcesPage(ctx: RouteContext): Promise<{ document: VNode }> {
-  const meta = await ctx.queries.siteMeta();
-  const edition = await ctx.queries.edition();
-  const list = await ctx.queries.sources();
+  const [meta, edition, list] = await Promise.all([
+    ctx.queries.siteMeta(),
+    ctx.queries.edition(),
+    ctx.queries.sources(),
+  ]);
   const t = translator(ctx.lang);
   const rows = (role: SourceGroup["role"]) =>
     list.groups.filter((g) => g.role === role).map((g) => row(g, meta, ctx.lang, t));
@@ -289,10 +292,12 @@ function scanBand(detail: SourceDetail, t: Translate): VNode {
 
 export async function sourcePage(ctx: RouteContext): Promise<RouteResult> {
   const id = ctx.params.group ?? "";
-  const detail = await ctx.queries.source(id);
+  const [detail, meta, edition] = await Promise.all([
+    ctx.queries.source(id),
+    ctx.queries.siteMeta(),
+    ctx.queries.edition(),
+  ]);
   if (detail === null) return new Response("not found", { status: 404 });
-  const meta = await ctx.queries.siteMeta();
-  const edition = await ctx.queries.edition();
   const t = translator(ctx.lang);
   const lang = ctx.lang;
   const { group } = detail;

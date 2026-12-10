@@ -43,3 +43,10 @@ jobs:
       - name: Deploy web
         working-directory: apps/web
         run: bun x --bun wrangler deploy
+      # The landing page (ADR 0026, #492) binds bd-web and bd-pipeline, so it
+      # goes last. Its wrangler.jsonc has no route and no custom domain: this
+      # puts it on its workers.dev address only; the owner binds domains
+      # (docs/deploy-cloudflare.md, the cutover).
+      - name: Deploy landing
+        working-directory: apps/landing
+        run: bun x --bun wrangler deploy
