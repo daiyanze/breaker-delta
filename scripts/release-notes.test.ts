@@ -7,6 +7,7 @@ import {
   notes,
   type Pr,
   parseVersion,
+  pendingReleases,
 } from "./release-notes.ts";
 
 const pr = (number: number, labels: string[] = [], title = `Change ${number}`): Pr => ({
@@ -132,5 +133,16 @@ describe("notes", () => {
 
   test("says how to run the local mode download", () => {
     expect(notes({ ...base, prs: [] })).toContain("## Local mode");
+  });
+});
+
+describe("pending releases", () => {
+  test("every release commit when none is tagged", () => {
+    expect(pendingReleases(["a", "b", "c"], new Set())).toEqual(["a", "b", "c"]);
+  });
+
+  test("only those after the newest tagged one", () => {
+    expect(pendingReleases(["a", "b", "c", "d"], new Set(["b"]))).toEqual(["c", "d"]);
+    expect(pendingReleases(["a", "b"], new Set(["a", "b"]))).toEqual([]);
   });
 });
