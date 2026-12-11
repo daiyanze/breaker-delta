@@ -3348,6 +3348,18 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "): days a proposed verdict may wait for the desk before there is an alert.",
               ],
+              [
+                {
+                  text: "alertQueueMissMin",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "4",
+                  code: true,
+                },
+                "): with the job queue first in the summary chain, the fewest jobs ended in a day before more than half of them missing raises an alert.",
+              ],
             ],
           },
         ],
@@ -6856,6 +6868,18 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "）：提出的判定等 desk 处理超过多少天时发出告警。",
               ],
+              [
+                {
+                  text: "alertQueueMissMin",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "4",
+                  code: true,
+                },
+                "）：任务队列排在摘要链第一位时，一天内结束的任务至少有这么多个、且超过一半没完成，才发告警。",
+              ],
             ],
           },
         ],
@@ -10360,6 +10384,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：提案された判定がデスクで何日待たされたらアラートを出すか。",
+              ],
+              [
+                {
+                  text: "alertQueueMissMin",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "4",
+                  code: true,
+                },
+                "）：ジョブキューが要約チェーンの先頭にあるとき、1 日に終わったジョブがこの数以上あり、その半分を超えて失敗したら警告を出します。",
               ],
             ],
           },

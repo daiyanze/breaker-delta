@@ -402,6 +402,12 @@ export const SettingsSchema = z.object({
   alertMissedRuns: z.number().int().min(1).max(48).default(2),
   /** Alerts (#84): a proposed verdict the desk has not ruled on for more than this many days raises an alert. */
   alertVerdictWaitDays: z.number().int().min(1).max(30).default(3),
+  /**
+   * Alerts (#457): the fewest jobs of the summarize queue ended in a day
+   * before more than half of them missing raises an alert, so two misses
+   * out of three do not mail the owner.
+   */
+  alertQueueMissMin: z.number().int().min(1).max(100).default(4),
   /** Enrich: evidence pages fetched per selected wave at most. 0: none (#45). */
   enrichPagesPerTopic: z.number().int().min(0).max(10).default(3),
   /** Enrich: evidence pages fetched per run at most, over every selected wave (#45). */

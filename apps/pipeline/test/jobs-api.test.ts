@@ -354,6 +354,25 @@ describe("queue alerts", () => {
     t.sqlite.run("UPDATE model_jobs SET status = 'used' WHERE id = ?1", [again]);
     expect(await alerts(t.orm, NOW + MINUTE, on, input)).toEqual([]);
   });
+
+  test("alertQueueMissMin sets how many ended jobs a day needs before queue-misses", async () => {
+    const t = setup();
+    await t.poll();
+    const input = { blobs: t.blobs, promptVersion: t.version };
+    for (const [i, status] of ["expired", "failed", "rejected", "used"].entries()) {
+      const id = await t.job(`t${i}`);
+      t.sqlite.run("UPDATE model_jobs SET status = ?2 WHERE id = ?1", [id, status]);
+    }
+    const raised = (alertQueueMissMin: number) =>
+      alerts(
+        t.orm,
+        NOW + MINUTE,
+        { ...base, summarizeProviders: queueFirst, alertQueueMissMin },
+        input,
+      );
+    expect(await raised(5)).toEqual([]);
+    expect((await raised(2)).map((a) => a.kind)).toEqual(["queue-misses"]);
+  });
 });
 
 test("the queue-misses query reads by an index, not the whole table", () => {
