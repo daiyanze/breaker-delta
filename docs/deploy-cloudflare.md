@@ -309,6 +309,13 @@ cutover's step 4).
 The job applies pending migrations, which cannot be undone: read them in
 the merged diff before you approve.
 
+Once the deployment succeeds, its `release` job (`release-record.yml`)
+tags the commit with the next version and creates a GitHub Release that
+lists the PRs it shipped and the migrations it applied, then attaches local
+mode's executables. A rejected or failed deployment records nothing. To
+record a release for an earlier commit on `main`, run `release-record` by
+hand from the Actions tab.
+
 ## Public data export
 
 `.github/workflows/export.yml` (#85) exports `bd-content` once a day

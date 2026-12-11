@@ -50,3 +50,14 @@ jobs:
       - name: Deploy landing
         working-directory: apps/landing
         run: bun x --bun wrangler deploy
+
+  # The release record (#557): a tag and a GitHub Release with the PRs this
+  # release shipped, only once the deployment above succeeded.
+  release:
+    needs: deploy
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: ./.github/workflows/release-record.yml
+    with:
+      sha: ${{ github.sha }}
