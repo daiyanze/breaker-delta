@@ -312,9 +312,9 @@ the merged diff before you approve.
 Once the deployment succeeds, its `release` job (`release-record.yml`)
 tags the commit with the next version and creates a GitHub Release that
 lists the PRs it shipped and the migrations it applied, then attaches local
-mode's executables. A rejected or failed deployment records nothing. To
-record a release for an earlier commit on `main`, run `release-record` by
-hand from the Actions tab.
+mode's executables. A rejected or failed deployment records nothing; the
+next run records every release commit on `main` that has no tag yet,
+oldest first, so nothing is run by hand.
 
 ## Public data export
 

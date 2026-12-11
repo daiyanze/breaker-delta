@@ -6,8 +6,12 @@ name: release-record
 #
 # deploy.yml calls it after the production deployment succeeded, so a
 # rejected or failed deployment records nothing and the next release covers
-# both. By hand (Actions -> release-record -> Run workflow) it records a
-# release for a given commit on main, for a backfill (#559).
+# both. Nothing is done by hand (the owner's ask, 2026-12-11): each run
+# records every release commit on main up to the deployed one that has no
+# tag yet, oldest first, so the first run also records #549 and #552
+# (#559), and a record that failed is made by the next run. Local mode's
+# executables are attached to the newest release only. Run by hand
+# (Actions -> release-record) it does the same up to the commit given.
 #
 # Versions are SemVer from v1.0.0 (the owner's choice, 2026-12-11): a PR
 # labelled release:major makes a major bump, PRs that are all fixes,
@@ -24,12 +28,8 @@ on:
   workflow_dispatch:
     inputs:
       sha:
-        description: A commit on main to record as a release
+        description: A commit on main; records the untagged releases up to it
         required: true
-        type: string
-      since:
-        description: First release only, with no release tag before it - the commit its notes start after
-        required: false
         type: string
 
 permissions:
@@ -67,36 +67,49 @@ jobs:
             exit 1
           fi
           echo "sha=$full" >> "$GITHUB_OUTPUT"
-      - name: Write the notes
+      # For each release commit with no tag yet, oldest first: write its
+      # notes, create its tag and Release, and tag it locally so the next
+      # one's notes start there. make_latest=legacy marks a Release latest
+      # only when it is the newest by date and version (the API's default
+      # would mark every one). The deploy run is linked from the deployed
+      # commit's Release only.
+      - name: Record the releases
         id: notes
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SHA: ${{ steps.commit.outputs.sha }}
-          SINCE: ${{ inputs.since }}
-          DEPLOY_RUN_ID: ${{ github.event_name == 'push' && github.run_id || '' }}
-        run: |
-          tag=$(bun scripts/release-notes.ts "$SHA" "$RUNNER_TEMP/notes.md" "$SINCE")
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          cat "$RUNNER_TEMP/notes.md"
-      # Creates the tag on the commit. make_latest=legacy marks it latest
-      # only when it is the newest by date and version, so a backfill never
-      # hides a newer release (the API's default would mark it).
-      - name: Create the release
-        env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.commit.outputs.sha }}
-          TAG: ${{ steps.notes.outputs.tag }}
+          RUN_ID: ${{ github.event_name == 'push' && github.run_id || '' }}
         run: |
-          gh api "repos/$GITHUB_REPOSITORY/releases" \
-            -f tag_name="$TAG" \
-            -f target_commitish="$SHA" \
-            -f name="$TAG" \
-            -F body=@"$RUNNER_TEMP/notes.md" \
-            -f make_latest=legacy \
-            --jq .html_url
+          # An assignment, so a failure of the command ends the step (L10).
+          pending=$(bun scripts/release-notes.ts pending "$SHA")
+          tag=""
+          for commit in $pending; do
+            run=""
+            if [ "$commit" = "$SHA" ]; then
+              run="$RUN_ID"
+            fi
+            tag=$(DEPLOY_RUN_ID="$run" bun scripts/release-notes.ts notes "$commit" "$RUNNER_TEMP/notes.md")
+            echo "::group::$tag on $commit"
+            cat "$RUNNER_TEMP/notes.md"
+            echo "::endgroup::"
+            gh api "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name="$tag" \
+              -f target_commitish="$commit" \
+              -f name="$tag" \
+              -F body=@"$RUNNER_TEMP/notes.md" \
+              -f make_latest=legacy \
+              --jq .html_url
+            git tag "$tag" "$commit"
+            if [ "$commit" != "$SHA" ]; then
+              tag=""
+            fi
+          done
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
   executables:
     needs: record
+    if: needs.record.outputs.tag != ''
     permissions:
       contents: write
     uses: ./.github/workflows/release.yml

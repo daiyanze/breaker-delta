@@ -1,14 +1,21 @@
 /**
  * The release record (#557): the next version and the notes of the GitHub
- * Release for one deployed commit. `.github/workflows/release-record.yml`
+ * Release for each release commit. `.github/workflows/release-record.yml`
  * runs it after the production deployment succeeds, then creates the tag
- * and the Release.
+ * and the Release, with no step by hand (the owner's ask, 2026-12-11).
  *
- *   bun scripts/release-notes.ts <sha> <notes file> [<since ref>]
+ *   bun scripts/release-notes.ts pending <sha>
+ *   bun scripts/release-notes.ts notes <sha> <notes file>
  *
- * Prints the tag (`v1.2.0`) and writes the notes. The range is the previous
- * release tag reachable from `<sha>` up to `<sha>`. With no such tag (the
- * first release) the range starts at `<since ref>`, which is then required.
+ * `pending` prints the release commits up to `<sha>` that have no release
+ * tag yet, oldest first: the commits on `main`'s first-parent line from the
+ * first release (#549) on, after the newest one already tagged. So the
+ * first run records #549 and #552 too (#559), and a release whose record
+ * failed is recorded by the next run.
+ *
+ * `notes` prints the tag (`v1.2.0`) and writes the notes. The range is the
+ * previous release tag reachable from `<sha>` up to `<sha>`; for the first
+ * release, from the commit that joined the old `main` (FIRST_SINCE).
  *
  * Versions are SemVer from `v1.0.0` (the owner's choice, 2026-12-11, in the
  * project thread for #557). The old project's `v0.x` tags are ignored. A PR
@@ -17,6 +24,24 @@
  * names a candidate, and an issue or an unmerged PR is dropped.
  */
 import { writeFileSync } from "node:fs";
+
+/** #549's merge commit: the first release of the 2.0 code from `main` (v1.0.0). */
+export const FIRST_RELEASE = "bfeee66bfb8709c96428386dd394bd0056922f6d";
+/**
+ * Where the first release's notes start: the commit that joined the old
+ * `main`'s history into `develop` (#547), so the notes list the PRs merged
+ * since then, not the whole rewrite or the old project.
+ */
+export const FIRST_SINCE = "1215dac09f69f1b93f3541dbd6293a8f873fe9ec";
+
+/** The release commits after the newest tagged one, oldest first. */
+export function pendingReleases(commits: string[], tagged: Set<string>): string[] {
+  let last = -1;
+  commits.forEach((c, i) => {
+    if (tagged.has(c)) last = i;
+  });
+  return commits.slice(last + 1);
+}
 
 export interface Pr {
   number: number;
@@ -197,21 +222,30 @@ async function readPr(
 }
 
 async function main(): Promise<void> {
-  const [sha, out, since] = process.argv.slice(2);
+  const [command, sha, out] = process.argv.slice(2);
   const repo = process.env.GITHUB_REPOSITORY;
   const token = process.env.GITHUB_TOKEN;
-  if (!sha || !out || !repo || !token) {
-    throw new Error(
-      "usage: bun scripts/release-notes.ts <sha> <notes file> [<since ref>], with GITHUB_REPOSITORY and GITHUB_TOKEN set",
-    );
+  if (!sha || (command !== "pending" && command !== "notes") || (command === "notes" && !out)) {
+    throw new Error("usage: bun scripts/release-notes.ts pending <sha> | notes <sha> <notes file>");
   }
   const head = git("rev-parse", `${sha}^{commit}`).trim();
-  if (latestTag(lines(git("tag", "--points-at", head))))
-    throw new Error(`${head} already has a release tag`);
+  const isTagged = (c: string) => latestTag(lines(git("tag", "--points-at", c))) !== null;
+
+  if (command === "pending") {
+    const commits = lines(
+      git("rev-list", "--first-parent", "--reverse", `${FIRST_RELEASE}^..${head}`),
+    );
+    if (commits[0] !== FIRST_RELEASE)
+      throw new Error(`${head} is not on main after the first release`);
+    for (const c of pendingReleases(commits, new Set(commits.filter(isTagged)))) console.log(c);
+    return;
+  }
+
+  if (!out || !repo || !token)
+    throw new Error("notes needs GITHUB_REPOSITORY and GITHUB_TOKEN set");
+  if (isTagged(head)) throw new Error(`${head} already has a release tag`);
   const previous = latestTag(lines(git("tag", "--merged", head)));
-  const start = previous ?? since;
-  if (!start)
-    throw new Error("no release tag before this commit: pass the first release's <since ref>");
+  const start = previous ?? FIRST_SINCE;
 
   const range = new Set(lines(git("rev-list", `${start}..${head}`)));
   const prs: Pr[] = [];
