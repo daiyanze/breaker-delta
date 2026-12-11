@@ -4,23 +4,34 @@
  * header (`PageHero`: a large title and a one-sentence summary beside it),
  * a line with the date the text was last updated, then one `Band` per
  * section, the small heading in the rail and the text beside it, stacked on
- * phones. The text is paragraphs and lists, each line at most
- * `--text-page-measure` long; a part of a line may be a link or bold. The
- * page passes finished text; nothing here runs a script. Styles:
+ * phones. The text is paragraphs, lists (bulleted or numbered) and code
+ * blocks, each line at most `--text-page-measure` long; a part of a line
+ * may be a link, bold or code (#563: the docs site's commands). The page
+ * passes finished text; nothing here runs a script. Styles:
  * `TextPage.css`.
  */
 import type { VNode } from "preact";
 import { Band } from "../Band/Band.tsx";
 import { PageHero } from "../PageHero/PageHero.tsx";
 
-/** A part of a line: plain text, a link, or bold text (the lead of a list item). */
-export type TextPart = string | { text: string; href: string } | { text: string; strong: true };
+/** A part of a line: plain text, a link, bold text (the lead of a list item), or code. */
+export type TextPart =
+  | string
+  | { text: string; href: string }
+  | { text: string; strong: true }
+  | { text: string; code: true };
 
 /** One paragraph or list item: plain text, or parts in order. */
 export type TextLine = string | readonly TextPart[];
 
-/** A paragraph, or a list of items. */
-export type TextBlock = TextLine | { list: readonly TextLine[] };
+/**
+ * A paragraph, a list of items (numbered when `ordered`), or a code block:
+ * lines kept as written, in the browser's code face.
+ */
+export type TextBlock =
+  | TextLine
+  | { list: readonly TextLine[]; ordered?: boolean }
+  | { code: string };
 
 export interface TextSection {
   /** Unique on the page; the heading's id is `band-<id>` (`Band`). */
@@ -53,6 +64,12 @@ function part(p: TextPart, i: number): VNode | string {
         {p.text}
       </a>
     );
+  if ("code" in p)
+    return (
+      <code key={i} class="TextPage-code">
+        {p.text}
+      </code>
+    );
   return <strong key={i}>{p.text}</strong>;
 }
 
@@ -60,17 +77,32 @@ function line(l: TextLine): VNode | string | (VNode | string)[] {
   return typeof l === "string" ? l : l.map(part);
 }
 
-const isList = (b: TextBlock): b is { list: readonly TextLine[] } =>
+const isList = (b: TextBlock): b is { list: readonly TextLine[]; ordered?: boolean } =>
   typeof b === "object" && !Array.isArray(b) && "list" in b;
 
+const isCode = (b: TextBlock): b is { code: string } =>
+  typeof b === "object" && !Array.isArray(b) && "code" in b;
+
 function block(b: TextBlock, i: number): VNode {
-  if (isList(b))
-    return (
+  if (isList(b)) {
+    const items = b.list.map((item, j) => <li key={j}>{line(item)}</li>);
+    return b.ordered === true ? (
+      <ol key={i} class="TextPage-list">
+        {items}
+      </ol>
+    ) : (
       <ul key={i} class="TextPage-list">
-        {b.list.map((item, j) => (
-          <li key={j}>{line(item)}</li>
-        ))}
+        {items}
       </ul>
+    );
+  }
+  // A code block scrolls sideways rather than wrap a command, so it takes
+  // focus to be scrolled from the keyboard.
+  if (isCode(b))
+    return (
+      <pre key={i} class="TextPage-pre" tabindex={0}>
+        <code>{b.code}</code>
+      </pre>
     );
   return (
     <p key={i} class="TextPage-text">

@@ -81,10 +81,13 @@ function inLang(part: TextPart, lang: Language): TextPart {
 const lineIn = (l: TextLine, lang: Language): TextLine =>
   typeof l === "string" ? l : l.map((p) => inLang(p, lang));
 
-const blockIn = (b: TextBlock, lang: Language): TextBlock =>
-  typeof b === "object" && !Array.isArray(b) && "list" in b
-    ? { list: b.list.map((l) => lineIn(l, lang)) }
-    : lineIn(b as TextLine, lang);
+function blockIn(b: TextBlock, lang: Language): TextBlock {
+  if (typeof b === "object" && !Array.isArray(b)) {
+    if ("list" in b) return { ...b, list: b.list.map((l) => lineIn(l, lang)) };
+    if ("code" in b) return b;
+  }
+  return lineIn(b as TextLine, lang);
+}
 
 /** The page's sections with its links to other pages in the reader's language. */
 export function sectionsIn(sections: readonly TextSection[], lang: Language): TextSection[] {

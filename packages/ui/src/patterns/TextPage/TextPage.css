@@ -8,6 +8,9 @@
  * list inset by `--text-page-indent`; both are `TEXT_PAGE` in
  * `src/tokens/supplement.ts`. The boards' 14px between blocks and 6px
  * between items take the nearest spacing tokens, `space-3` and `space-2`.
+ * Code (#563), inline or a block, is in the browser's code face (the tokens
+ * name no monospace family, as in `LandingCall`) at the text's own size; a
+ * block sits in a `rule-thin` frame and scrolls sideways rather than wrap.
  * The markup is `TextPage.tsx`.
  */
 @layer patterns {
@@ -38,6 +41,22 @@
   .TextPage-list {
     margin: 0;
     max-width: var(--text-page-measure);
+  }
+
+  .TextPage-code {
+    font-size: var(--type-body-size);
+    overflow-wrap: anywhere;
+  }
+
+  .TextPage-pre {
+    box-sizing: border-box;
+    max-width: 100%;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    overflow-x: auto;
+    border: var(--rule-thin) solid var(--ink);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
   }
 
   .TextPage-list {
