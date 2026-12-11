@@ -93,6 +93,19 @@ export const SisterBeatSchema = z.strictObject({
 });
 export type SisterBeat = z.infer<typeof SisterBeatSchema>;
 
+/** The hosted counters' scripts: Umami Cloud's and plausible.io's (#155). */
+export const UMAMI_CLOUD_SCRIPT = "https://cloud.umami.is/script.js";
+export const PLAUSIBLE_CLOUD_SCRIPT = "https://plausible.io/js/script.js";
+
+/**
+ * A visit counter's script address: empty (the hosted service's), or the
+ * script of a counter the operator runs, as `httpsOrLocal` allows.
+ */
+export const CounterScriptSchema = z.union([
+  z.literal(""),
+  z.string().max(300).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
+]);
+
 /** Where "All beats" links to (#491): empty, or an address as `httpsOrLocal` allows. */
 export const BeatsDirectorySchema = z.union([
   z.literal(""),
@@ -427,6 +440,11 @@ export const SettingsSchema = z.object({
   umamiEnabled: z.boolean().default(false),
   /** Umami's website ID, a UUID (#155). */
   umamiWebsiteId: z.union([z.literal(""), z.string().uuid()]).default(""),
+  /**
+   * Umami's script, for an Umami the operator runs: its `script.js`. Empty:
+   * Umami Cloud's. Its origin is allowed by the pages' CSP while Umami counts.
+   */
+  umamiScriptUrl: CounterScriptSchema.default(""),
   plausibleEnabled: z.boolean().default(false),
   /** The domain the site is registered under at Plausible (#155). */
   plausibleDomain: z
@@ -438,6 +456,11 @@ export const SettingsSchema = z.object({
         .regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/),
     ])
     .default(""),
+  /**
+   * Plausible's script, for a Plausible the operator runs. Empty:
+   * plausible.io's. Its origin is allowed by the pages' CSP while Plausible counts.
+   */
+  plausibleScriptUrl: CounterScriptSchema.default(""),
   googleAnalyticsEnabled: z.boolean().default(false),
   /** Google Analytics' measurement ID, `G-` and letters or digits (#155). */
   googleAnalyticsId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]{4,20}$/)]).default(""),

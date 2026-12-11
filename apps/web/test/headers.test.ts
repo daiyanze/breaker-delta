@@ -7,7 +7,7 @@ import { describe, expect, test } from "bun:test";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
 import { PLAUSIBLE_SCRIPT, UMAMI_SCRIPT } from "../src/core/pages/analytics.tsx";
-import { BASELINE_HEADERS, createSite } from "../src/core/site.ts";
+import { BASELINE_HEADERS, counterPolicy, createSite } from "../src/core/site.ts";
 
 const BASE = "https://bd.test";
 const site = createSite(() => createFixtureReadQueries());
@@ -62,5 +62,42 @@ describe("the CSP lets the visit counters work (#411)", () => {
     expect(policy["script-src"]).not.toContain("'unsafe-inline'");
     expect(policy["script-src"]).toContain(THEME_SCRIPT_HASH);
     expect(policy["script-src-attr"]).toEqual(["'none'"]);
+  });
+});
+
+describe("a counter the operator runs gets its origin in the page's CSP", () => {
+  const hosted = { umami: UMAMI_SCRIPT, plausible: PLAUSIBLE_SCRIPT };
+  const off = { googleAnalytics: null, umami: null, plausible: null };
+  const directives = (policy: string | null) =>
+    Object.fromEntries(
+      (policy ?? "").split(";").map((part) => {
+        const [name = "", ...sources] = part.trim().split(/\s+/);
+        return [name, sources];
+      }),
+    );
+
+  test("hosted counters, or none on: the baseline stands", () => {
+    expect(counterPolicy({ analytics: off, counterScripts: hosted })).toBeNull();
+    const on = { googleAnalytics: null, umami: "u-1", plausible: "example.org" };
+    expect(counterPolicy({ analytics: on, counterScripts: hosted })).toBeNull();
+  });
+
+  test("a set script whose counter is off adds nothing", () => {
+    const own = { umami: "https://stats.example.org/script.js", plausible: PLAUSIBLE_SCRIPT };
+    expect(counterPolicy({ analytics: off, counterScripts: own })).toBeNull();
+  });
+
+  test("an own Umami or Plausible may serve its script and take its counts", () => {
+    const own = {
+      umami: "https://stats.example.org/script.js",
+      plausible: "https://plausible.example.net/js/script.js",
+    };
+    const on = { googleAnalytics: null, umami: "u-1", plausible: "example.org" };
+    const policy = directives(counterPolicy({ analytics: on, counterScripts: own }));
+    for (const origin of ["https://stats.example.org", "https://plausible.example.net"]) {
+      expect(policy["script-src"]).toContain(origin);
+      expect(policy["connect-src"]).toContain(origin);
+    }
+    expect(policy["object-src"]).toEqual(["'none'"]);
   });
 });

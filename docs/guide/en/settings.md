@@ -202,8 +202,13 @@ Analytics does, so the site asks readers first.
 
 - `umamiEnabled` (default `false`): counts visits with Umami.
 - `umamiWebsiteId` (default empty): the Umami website ID.
+- `umamiScriptUrl` (default empty): the `script.js` of an Umami you run
+  yourself. Empty, Umami Cloud's. The pages allow its address while Umami
+  counts.
 - `plausibleEnabled` (default `false`): counts visits with Plausible.
 - `plausibleDomain` (default empty): the domain registered at Plausible.
+- `plausibleScriptUrl` (default empty): the script of a Plausible you run
+  yourself. Empty, plausible.io's.
 - `googleAnalyticsEnabled` (default `false`): counts visits with Google
   Analytics.
 - `googleAnalyticsId` (default empty): the measurement ID, `G-` and

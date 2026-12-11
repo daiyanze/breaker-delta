@@ -125,7 +125,9 @@ order: 22
 
 - `umamiEnabled`（默认 `false`）：用 Umami 统计访问。
 - `umamiWebsiteId`（默认为空）：Umami 的网站 ID。
+- `umamiScriptUrl`（默认为空）：你自己部署的 Umami 的 `script.js` 地址。为空时用 Umami Cloud 的。Umami 开启时页面会放行这个地址。
 - `plausibleEnabled`（默认 `false`）：用 Plausible 统计访问。
 - `plausibleDomain`（默认为空）：在 Plausible 登记的域名。
+- `plausibleScriptUrl`（默认为空）：你自己部署的 Plausible 的脚本地址。为空时用 plausible.io 的。
 - `googleAnalyticsEnabled`（默认 `false`）：用 Google Analytics 统计访问。
 - `googleAnalyticsId`（默认为空）：衡量 ID，`G-` 加字母或数字。

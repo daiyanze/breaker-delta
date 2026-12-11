@@ -125,7 +125,9 @@ order: 22
 
 - `umamiEnabled`（既定 `false`）：Umami で訪問を数えます。
 - `umamiWebsiteId`（既定は空）：Umami のウェブサイト ID。
+- `umamiScriptUrl`（既定は空）：自分で動かす Umami の `script.js` のアドレス。空なら Umami Cloud のもの。Umami が有効なあいだ、ページはこのアドレスを許可します。
 - `plausibleEnabled`（既定 `false`）：Plausible で訪問を数えます。
 - `plausibleDomain`（既定は空）：Plausible に登録したドメイン。
+- `plausibleScriptUrl`（既定は空）：自分で動かす Plausible のスクリプトのアドレス。空なら plausible.io のもの。
 - `googleAnalyticsEnabled`（既定 `false`）：Google Analytics で訪問を数えます。
 - `googleAnalyticsId`（既定は空）：測定 ID。`G-` に英字か数字が続きます。
