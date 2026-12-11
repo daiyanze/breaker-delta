@@ -39,25 +39,33 @@ with Workers Admin, D1 Edit, Workers R2 Storage Edit and Account Settings
 Read, and set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` instead
 of `login`.
 
-## 2. Create the database and the bucket
+## 2. Create the databases and the bucket
 
 ```sh
 bun x --bun wrangler d1 create bd-content
+bun x --bun wrangler d1 create bd-private
 bun x --bun wrangler r2 bucket create bd-blobs
 bun x --bun wrangler d1 list --json | bun scripts/use-database.ts
 ```
 
-If `d1 create` offers to add the database to a configuration file, answer
-no: the last line writes your database's ID into both Workers'
-`wrangler.jsonc`. Keep that change in your own fork.
+`bd-content` holds what the site shows; `bd-private` holds the mailing
+list, which the site never reads. If `d1 create` offers to add a database
+to a configuration file, answer no: the last line writes both IDs into
+the Workers' `wrangler.jsonc`. Keep that change in your own fork.
 
 ## 3. Create the tables
 
 ```sh
 (cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)
+(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)
 ```
 
 ## 4. Deploy the two Workers
+
+First set `SITE_ORIGIN` in `apps/pipeline/wrangler.jsonc` to your site's
+address, `https://bd-web.<subdomain>.workers.dev` until you have a domain
+of your own. The links in the emails use it; the one checked in is this
+project's own site.
 
 The Workers bind each other, and Cloudflare refuses a binding to a Worker
 that does not exist yet, so the first deploy puts a stand-in site in place
@@ -116,15 +124,8 @@ Set them with `bun x --bun wrangler secret put <name>` from
 Until these steps are done, nothing is mailed and the subscribe form is
 refused. Run the commands from `apps/pipeline`.
 
-First, create the private database for the mailing list, put its ID in
-`apps/pipeline/wrangler.jsonc` under `PRIVATE_DB`, and create its tables:
-
-```sh
-bun x --bun wrangler d1 create bd-private
-bun x --bun wrangler d1 migrations apply bd-private --remote
-```
-
-Then set the secret that signs the subscription links, once (a new one
+The mailing list's database, `bd-private`, was made in steps 2 and 3.
+Set the secret that signs the subscription links, once (a new one
 breaks every link already sent), and your address for alerts:
 
 ```sh
@@ -134,9 +135,9 @@ bun x --bun wrangler secret put ALERT_EMAIL
 
 Then:
 
-1. Verify a sending domain in Cloudflare's Email Sending, add
-   `"send_email": [{ "name": "EMAIL" }]` to `apps/pipeline/wrangler.jsonc`,
-   and set `SITE_ORIGIN` there to the site's public address.
+1. Verify a sending domain in Cloudflare's Email Sending. The pipeline
+   already binds it as `EMAIL` in `apps/pipeline/wrangler.jsonc`; check
+   that `SITE_ORIGIN` there is the site's public address.
 2. Deploy the pipeline again. In the desk's Settings, set `mailDelivery`
    to `cloudflare` and `mailFromAddress` to an address at the verified
    domain.
@@ -148,6 +149,7 @@ Then:
 git pull
 bun install
 (cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)
+(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)
 (cd apps/pipeline && bun x --bun wrangler deploy)
 (cd apps/web && bun x --bun wrangler deploy)
 ```
@@ -155,6 +157,23 @@ bun install
 Migrations only add tables, columns and indexes, so applying them before
 deploying the new code leaves the running Workers working. If `git pull`
 reports a conflict in a `wrangler.jsonc`, keep your database's ID.
+
+## Deploying from GitHub Actions
+
+In a fork, `.github/workflows/deploy.yml` does the same on every push to
+`main`: it runs the checks, applies `bd-content`'s migrations and deploys
+the Workers. To use it:
+
+1. Create an API token as in step 1, and in the fork's settings an
+   environment named `production` with two secrets,
+   `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+2. Commit the `wrangler.jsonc` changes of steps 2 and 4 to `main`.
+3. Delete the "Deploy landing" and "Deploy docs" steps: they deploy this
+   project's own landing page and docs, which an instance does not need.
+
+The workflow does not apply `bd-private`'s migrations. After each
+upgrade, run that line of "Updating" by hand; when nothing is new it
+changes nothing.
 
 ## Your own domain
 
@@ -170,6 +189,8 @@ deploy `bd-pipeline`, so the emails' links use it.
   deploy the stand-in, the first line of step 4.
 - **`database ... could not be found`**: the configurations still name
   another account's database. Run the last line of step 2.
+- **`this account has no database named bd-private`** from that line:
+  create it, the second line of step 2.
 - **The site answers 503 "bd-web is being set up"**: the stand-in is still
   in place. Deploy `apps/web`.
 - **No waves and no `lastRun` in `/health`**: no run has finished yet.

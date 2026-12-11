@@ -34,19 +34,23 @@ bun x --bun wrangler whoami
 
 ```sh
 bun x --bun wrangler d1 create bd-content
+bun x --bun wrangler d1 create bd-private
 bun x --bun wrangler r2 bucket create bd-blobs
 bun x --bun wrangler d1 list --json | bun scripts/use-database.ts
 ```
 
-如果 `d1 create` 问要不要把数据库加进配置文件，回答 no：最后一行会把你的数据库 ID 写进两个 Worker 的 `wrangler.jsonc`。这个改动只留在你自己的 fork 里。
+`bd-content` 存站点显示的内容；`bd-private` 存邮件订阅名单，站点从不读它。如果 `d1 create` 问要不要把数据库加进配置文件，回答 no：最后一行会把两个数据库的 ID 写进 Worker 的 `wrangler.jsonc`。这个改动只留在你自己的 fork 里。
 
 ## 3. 创建数据表
 
 ```sh
 (cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)
+(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)
 ```
 
 ## 4. 部署两个 Worker
+
+先把 `apps/pipeline/wrangler.jsonc` 里的 `SITE_ORIGIN` 设为你的站点地址，在有自己的域名之前就是 `https://bd-web.<subdomain>.workers.dev`。邮件里的链接用它；仓库里写的是本项目自己的站点。
 
 两个 Worker 互相绑定，而 Cloudflare 拒绝绑定一个还不存在的 Worker，所以第一次部署先放一个占位站点：
 
@@ -92,14 +96,7 @@ bun x --bun wrangler deploy scripts/deploy/web-placeholder.js --name bd-web --co
 
 完成下面的步骤之前，不会发任何邮件，订阅表单也会被拒绝。命令在 `apps/pipeline` 下运行。
 
-先创建邮件订阅名单用的私有数据库，把它的 ID 写进 `apps/pipeline/wrangler.jsonc` 的 `PRIVATE_DB`，并创建数据表：
-
-```sh
-bun x --bun wrangler d1 create bd-private
-bun x --bun wrangler d1 migrations apply bd-private --remote
-```
-
-然后设置签名订阅链接的 secret，只设一次（换新的会让已经发出的所有链接失效），以及接收告警的地址：
+邮件订阅名单的数据库 `bd-private` 已经在第 2、3 步建好。设置签名订阅链接的 secret，只设一次（换新的会让已经发出的所有链接失效），以及接收告警的地址：
 
 ```sh
 openssl rand -base64 32 | bun x --bun wrangler secret put SUBSCRIBE_SECRET
@@ -108,7 +105,7 @@ bun x --bun wrangler secret put ALERT_EMAIL
 
 然后：
 
-1. 在 Cloudflare 的 Email Sending 里验证一个发信域名，把 `"send_email": [{ "name": "EMAIL" }]` 加进 `apps/pipeline/wrangler.jsonc`，并把那里的 `SITE_ORIGIN` 设为站点的公开地址。
+1. 在 Cloudflare 的 Email Sending 里验证一个发信域名。流水线已经在 `apps/pipeline/wrangler.jsonc` 里以 `EMAIL` 绑定它；确认那里的 `SITE_ORIGIN` 是站点的公开地址。
 2. 再部署一次流水线。在 desk 的设置里把 `mailDelivery` 设为 `cloudflare`，`mailFromAddress` 设为已验证域名下的地址。
 3. 用你自己的地址订阅，确认邮件能收到。
 
@@ -118,11 +115,22 @@ bun x --bun wrangler secret put ALERT_EMAIL
 git pull
 bun install
 (cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)
+(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)
 (cd apps/pipeline && bun x --bun wrangler deploy)
 (cd apps/web && bun x --bun wrangler deploy)
 ```
 
 迁移只会添加表、列和索引，所以在部署新代码之前先应用迁移，正在运行的 Worker 照常工作。如果 `git pull` 在 `wrangler.jsonc` 里报冲突，保留你的数据库 ID。
+
+## 用 GitHub Actions 部署
+
+在 fork 里，`.github/workflows/deploy.yml` 会在每次推送到 `main` 时做同样的事：运行检查、应用 `bd-content` 的迁移、部署 Worker。要用它：
+
+1. 按第 1 步创建一个 API token，并在 fork 的设置里建一个名为 `production` 的 environment，放两个 secret：`CLOUDFLARE_API_TOKEN` 和 `CLOUDFLARE_ACCOUNT_ID`。
+2. 把第 2 步和第 4 步对 `wrangler.jsonc` 的改动提交到 `main`。
+3. 删掉 “Deploy landing” 和 “Deploy docs” 两步：它们部署的是本项目自己的落地页和文档，一个实例用不到。
+
+这个 workflow 不应用 `bd-private` 的迁移。每次升级后，手动运行“更新”里的那一行；没有新迁移时它什么也不改。
 
 ## 你自己的域名
 
@@ -132,6 +140,7 @@ bun install
 
 - **第一次部署流水线时出现 `Worker bd-web does not exist`**：先部署占位站点，即第 4 步的第一行。
 - **`database ... could not be found`**：配置里还是别的账号的数据库。运行第 2 步的最后一行。
+- **那一行报 `this account has no database named bd-private`**：创建它，即第 2 步的第二行。
 - **站点返回 503 “bd-web is being set up”**：占位站点还在。部署 `apps/web`。
 - **没有浪，`/health` 里也没有 `lastRun`**：还没有运行结束。等到下一个整刻钟，或者设置 `PROBE_TOKEN` 并调用 `/__tick`。
 - **`stored settings are invalid`**：某个设置超出了范围。在 desk 里改回原来的值。
