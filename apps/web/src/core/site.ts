@@ -128,6 +128,61 @@ export interface SiteOptions {
    * a settings change is seen on the next request. Asked after `siteMeta`.
    */
   cacheScope?: () => Promise<string>;
+  /**
+   * The shared cache in front of the site (ADR 0027), on the public side:
+   * a page request (a GET with no query string) that needs no redirect is
+   * answered by the cached entrypoint, given the request's URL, instead of
+   * being rendered here. Its `Cache-Control` is dropped, so a browser keeps
+   * nothing; if it fails, the page is rendered here.
+   */
+  forward?: (url: URL) => Promise<Response>;
+  /**
+   * The shared cache's side (ADR 0027): a page says how long the cache may
+   * keep it (`siteSharedCacheSeconds`); any other answer, that it may not.
+   */
+  shared?: boolean;
+}
+
+/** `Cache-Control` for the shared cache (ADR 0027): a 200 page for `seconds`, else nothing kept. */
+function sharedFor(res: Response, seconds: number): Response {
+  const headers = new Headers(res.headers);
+  headers.set(
+    "cache-control",
+    res.status === 200 && seconds > 0 ? `public, max-age=${seconds}` : "no-store",
+  );
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+/**
+ * The subscribe form's bot-check time (#81), as `SubscribeForm` renders it:
+ * the hidden field `since`. `test/shared-cache.test.ts` renders the real
+ * footer, so a change to that markup fails there (`SubscribeForm.test.tsx`
+ * pins the same string).
+ */
+const SINCE_FIELD = /(<input type="hidden" name="since" value=")\d+(")/g;
+
+/**
+ * A page from a cache with the form's `since` set to now (#554): the check
+ * measures from when the reader got the page, not from when it was
+ * rendered, which on a cached page can be an hour earlier.
+ */
+async function restamped(res: Response, now: number): Promise<Response> {
+  if (res.status !== 200 || !isHtml(res)) return res;
+  const text = await res.text();
+  const headers = new Headers(res.headers);
+  headers.delete("content-length");
+  return new Response(text.replace(SINCE_FIELD, `$1${now}$2`), {
+    status: res.status,
+    statusText: res.statusText,
+    headers,
+  });
+}
+
+/** A forwarded page as the public side sends it: the browser keeps nothing (ADR 0027). */
+function unshared(res: Response): Response {
+  const headers = new Headers(res.headers);
+  headers.delete("cache-control");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 /**
@@ -225,6 +280,8 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
   const api = options.api ?? { limiter: createRateLimiter(() => Date.now()) };
   const cache = options.cache ?? null;
   const cacheScope = options.cacheScope ?? (() => Promise.resolve(""));
+  const forward = options.forward ?? null;
+  const shared = options.shared === true;
   return {
     async fetch(request, connection = { address: null }) {
       const url = new URL(request.url);
@@ -298,7 +355,9 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       const varies = !at.prefixed && meta.languages.length > 1;
       // Search reads the database on every request (#410). Past its limit a
       // reader gets a page in their language, not the API's JSON (#419).
-      if (target.pathname === SEARCH_PATH) {
+      // The shared side's request comes from the public side, which counted
+      // the reader already (ADR 0027).
+      if (target.pathname === SEARCH_PATH && !shared) {
         const over = await overLimit(request, "search", meta.apiRateLimit, api);
         if (over !== null) {
           const lang =
@@ -328,12 +387,31 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       // never another's, and the scope changes with the settings. The privacy
       // page's date follows the settings' history too (#467), which a return
       // to earlier settings does not change.
+      const cacheable = request.method === "GET" && url.search === "";
+      let res: Response | null = null;
+      // A page from either cache was rendered earlier (#554).
+      let cached = false;
+      // At 0 the shared cache is off: the page is rendered here, as before.
+      if (forward !== null && cacheable && meta.siteSharedCacheSeconds > 0) {
+        try {
+          res = unshared(await forward(url));
+          cached = true;
+        } catch (error) {
+          // Its kind only; the page is rendered here instead.
+          console.error(
+            `[site] shared cache failed: ${error instanceof Error ? error.name : "error"}`,
+          );
+        }
+      }
       const key =
-        cache !== null && request.method === "GET" && url.search === ""
+        res === null && cache !== null && cacheable
           ? `${await cacheScope()} ${meta.privacyChangedAt ?? "-"} ${url.origin} ${at.lang} ${at.path}`
           : null;
       const maxAgeMs = meta.siteCacheSeconds * 1000;
-      let res = key === null ? null : (cache?.get(key, maxAgeMs) ?? null);
+      if (key !== null) {
+        res = cache?.get(key, maxAgeMs) ?? null;
+        cached = res !== null;
+      }
       if (res === null) {
         try {
           res = respond(tagged(await found.route.handle(ctx)));
@@ -348,6 +426,11 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
         // Only a 200 is kept (`cache.ts`).
         if (key !== null && cache !== null) res = await cache.put(key, res, maxAgeMs);
       }
+      if (shared) res = sharedFor(res, cacheable ? meta.siteSharedCacheSeconds : 0);
+      // The shared side stores the page; the public side hands it out. The
+      // mail gate only saves reading pages that have no form; a page kept
+      // from before mail went off has a form the pipeline refuses anyway.
+      else if (cached && meta.mail.enabled) res = await restamped(res, Date.now());
       if (!varies) return res;
       const headers = new Headers(res.headers);
       headers.set("vary", VARY);

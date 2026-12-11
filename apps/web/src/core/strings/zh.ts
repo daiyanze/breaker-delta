@@ -524,6 +524,7 @@ export const zh: Table = {
   "footer.data": "Atom 订阅源、API 和开放数据",
   "footer.data.short": "订阅源、API、数据",
   "footer.github": "GitHub",
+  "footer.docs": "文档",
   "footer.art": "礁石上的灯塔把光束扫过起伏的海浪和一艘小帆船",
   "changes.title": "有什么变化？",
   "changes.text":
@@ -1093,6 +1094,12 @@ export const zh: Table = {
   "desktab.rnRunning": "进行中",
   "desktab.rnLine": "扫描 {groups} 个来源组，新增 {echoes} 条回波，写了 {summaries} 篇摘要。",
   "desktab.rnMissed": "没有响应：{groups}。",
+  "desktab.rnModels":
+    "{task}：成功 {ok} 次，答案未通过检查 {invalid} 次，没有答案 {error} 次，其中 {fallbacks} 次用了备用模型。",
+  "desktab.rnTaskAssign": "模型调用（分组）",
+  "desktab.rnTaskSummarize": "模型调用（摘要）",
+  "desktab.rnLeft":
+    "没写成的摘要：调用失败 {failed} 个浪，等你本机处理 {queued} 个，没有可用模型 {noChain} 个。",
   "desktab.rnNone": "还没有扫描。",
   "desktab.rnN": "时间为 UTC，最新的扫描在最上面。",
   "desktab.rtN":

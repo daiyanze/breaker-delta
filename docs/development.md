@@ -301,12 +301,19 @@ exit condition holds, without stopping to ask for "continue". The rules:
     `scripts/agent-files.*`, or a new config file of the same kind. Test
     files are not the gate; the review reads them.
   - **Deploys.** A merge to `develop` deploys nothing; a release, the owner's PR from
-    `develop` into `main`, queues the `production` deploy,
-    which waits for the owner's approval (`AGENTS.md`). The agent never
-    approves it.
+    `develop` into `main`, deploys production at once, with no approval
+    step (`AGENTS.md`); the owner reads its migrations before merging, and
+    the agent never merges into `main`. Once it succeeds, `release-record.yml` records the
+    release on GitHub Releases: a SemVer tag, the PRs by label and the
+    migrations (#557). A PR labelled `release:major` makes a major bump;
+    PRs that are all `bug`, `dependencies` or `documentation` (or
+    `release:patch`) a patch; anything else a minor bump. `pr-labels.yml`
+    gives a PR into `develop` its kind label from the issue it closes or
+    its title's prefix (`fix(`, `feat(`, `perf(`, `docs(`,
+    `chore(deps)`, `[ui]`) when it has none (#558).
   - **CI after a merge.** The CI to wait for on the merge commit is
-    `ci.yml`'s `check` job. The `deploy` check on that commit waits for the
-    owner and is not part of it.
+    `ci.yml`'s `check` job. The `deploy` check runs on `main` only and
+    is not part of it.
   - **A grant can lapse.** It needs the owner's words in front of the agent
     word for word, so it ends when the session's context is compacted.
     The run then carries on without merging until the owner grants it

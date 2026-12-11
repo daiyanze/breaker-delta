@@ -65,7 +65,8 @@ posted by the browser as the form would be without scripts.
 - `start`: `"sending"` for the catalog's state that a press reaches;
   pages leave it out.
 - `since`: the bot check's time (#81), when the page was rendered (epoch
-  ms as text), posted as the hidden field `since`; the backend refuses a
+  ms as text; a page from a cache gets the time the site hands it out,
+  #554), posted as the hidden field `since`; the backend refuses a
   post sent too soon after it (`subscribeMinFillSeconds`). It is not
   signed, so it stops only naive bots that post the form as served at
   once. Left out, no field.

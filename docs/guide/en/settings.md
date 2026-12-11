@@ -1,0 +1,202 @@
+---
+title: Settings.
+summary: Every setting an instance has, its default, and what it changes.
+updated: 2026-12-11
+order: 22
+---
+
+## How settings work
+
+Settings are changed in the desk's Settings tab and apply from the next
+run; every change is kept in the history. Each has a range, and the desk
+refuses a value outside it. A new installation starts with the defaults
+below. Upgrading never changes a value already stored, even when a new
+version ships a different default.
+
+Keys, passwords and the desk's sign-in method are not settings: they are
+set where the instance runs, so that no desk editor can change them. See
+[Running](running.md) and [Deploying to Cloudflare](cloudflare.md).
+
+## Runs
+
+- `runIntervalMinutes` (default `60`): minutes between runs, at least 15.
+- `stepMaxAttempts` (default `3`): tries of a step before the run is left
+  failed.
+- `runLeaseMinutes` (default `30`): how long a run cut short holds its slot
+  before another may carry it on.
+- `fetchTimeoutSeconds` (default `20`): the time allowed for one source
+  address, or one page in the enrich step.
+- `fetchRetries` (default `2`): retries after a network error, a 429 or a
+  5xx.
+- `fetchRetryDelaySeconds` (default `2`): the wait before the first retry,
+  doubled before each next one.
+- `keywordsInclude` (default empty): when set, only echoes whose titles
+  match one of these words are kept.
+- `keywordsExclude` (default empty): echoes whose titles match one of these
+  words are dropped.
+
+## Waves and height
+
+- `waveThreshold` (default `3`): independent sources a topic needs to
+  become a wave.
+- `halfLifeHours` (default `24`): hours for an echo's weight to halve.
+- `heightScale` (default `10`): multiplies every height.
+- `sourceBonus` (default `0.5`): extra weight per independent source after
+  the first.
+- `maxEchoesPerGroup` (default `0`): per source group, only this many of
+  its highest echo scores count; 0 counts all.
+- `heatNormalisation` (default `none`): `group` divides each echo's
+  attention by what is usual in its group, so a busy source does not
+  outweigh a quiet one.
+- `heatReferencePercentile` (default `90`): under `group`, the percentile
+  of a group's recent attention taken as usual.
+- `calmAfterDays` (default `7`): days without a new echo after which a wave
+  goes flat.
+- `risingPercent24h` (default `50`): the rise over 24 hours, in percent,
+  that makes a wave rising fast.
+
+## Grouping and summaries
+
+- `assignProviders` (default: the default chains): the model chain that
+  groups echoes into topics. See [Models](models.md).
+- `summarizeProviders` (default: the default chains): the model chain that
+  writes summaries and tests.
+- `queueFallbackMinutes` (default `30`): with the job queue first in the
+  summary chain, a job not answered in this time goes to the rest of the
+  chain.
+- `assignBatchSize` (default `20`): new echoes per grouping call.
+- `assignShortlistSize` (default `30`): existing topics offered per
+  grouping call.
+- `assignActivityDays` (default `7`): a topic quiet for longer is not
+  offered, and a returning story starts a new topic.
+- `summariesPerRun` (default `3`): summaries written per run at most.
+- `rewriteAfterNewEchoes` (default `5`): new echoes after which a wave's
+  summary is written again.
+- `enrichPagesPerTopic` (default `3`): source pages read for one summary;
+  0 reads none and writes from titles only.
+- `enrichPagesPerRun` (default `9`): source pages read per run at most.
+- `enrichPageMaxChars` (default `4000`): characters of a page's text
+  passed to the model.
+- `enrichPageMaxKB` (default `1024`): kilobytes of a page downloaded at
+  most.
+- `factGateFirstHandSources` (default `2`): first-hand sources a high-risk
+  summary needs not to be labelled unverified.
+- `languages` (default `en, zh, ja`): the site's languages, and the
+  languages summaries are written in.
+
+## The track record
+
+- `reviewWindowDays` (default `14`): days from a wave forming to its test
+  coming due.
+- `reviewProviders` (default empty): the model chain that proposes
+  verdicts.
+- `reviewsPerRun` (default `3`): due tests reviewed per run at most.
+- `reviewMinEvidence` (default `1`): outside evidence a verdict needs; with
+  less, it is undecided.
+- `reviewEvidencePerSource` (default `10`): evidence kept per source and
+  test at most.
+- `overdueGraceDays` (default `3`): days past its due date after which a
+  test with no confirmed verdict is overdue.
+- `stubDays` (default `8`): days around an edition in which a test coming
+  due, or a verdict just confirmed, is shown on the front page.
+
+## The site
+
+- `siteName` (default `Breaker Delta`): the name in page titles and the
+  masthead.
+- `timeZone` (default `Asia/Tokyo`): day boundaries, times on the site and
+  the mail's send time.
+- `editionDays` (default `7`): days of editions the site offers, today
+  included.
+- `tideMinWaves` (default `2`): new waves in a day below which the tide
+  table is left out.
+- `trendRuns` (default `8`): runs shown in a wave's trend line.
+- `relatedWaves` (default `3`): waves in a topic page's "Also up right
+  now".
+- `classifiedsShown` (default `11`): echoes in the front page's
+  classifieds.
+- `feedLimit` (default `100`): items per page of search results and of the
+  list of changes.
+- `recentScans` (default `48`): scans shown on a source's page.
+- `failingAfterMissed` (default `3`): missed scans in a row after which a
+  source shows as failing; fewer show it as late.
+- `apiRateLimit` (default `60`): requests one client may make to
+  `/api/v1` a minute; search has its own budget of the same size.
+- `siteCacheSeconds` (default `60`): seconds a page stays cached in the
+  site between purges; 0 caches nothing.
+- `siteSharedCacheSeconds` (default `3600`): on Cloudflare, seconds a page
+  may stay in the shared cache in front of the site; each run purges it.
+- `canonicalOrigin` (default empty): the site's one public address, used
+  for share cards when it can be reached at more than one.
+- `sisterBeats` (default empty): other Breaker Delta sites to list in the
+  masthead and footer.
+- `beatsDirectory` (default empty): a page that lists every beat, linked
+  beside them.
+- `docsUrl` (default empty): the docs the footer links to. Empty, the
+  footer has no docs link.
+
+## Mail
+
+- `mailDelivery` (default `off`): `smtp`, `cloudflare` or `off`. Off, or a
+  method whose credentials are missing, sends nothing and stores no new
+  address.
+- `mailFromAddress` (default empty): the sender's address. Empty, the
+  subscribe form stays hidden.
+- `mailFromName` (default empty): the sender's name; empty uses
+  `siteName`.
+- `mailReplyTo` (default empty): where replies go; empty, to the sender.
+- `mailSendTime` (default `08:00`): when the morning edition goes out, in
+  `timeZone`.
+- `mailWeeklyDay` (default `1`): the weekday of the weekly edition, 0
+  Sunday to 6 Saturday.
+- `mailBatchSize` (default `50`): messages sent over one connection.
+- `mailMaxAttempts` (default `3`): tries per message.
+- `mailSendingLeaseMinutes` (default `15`): how long a message being sent
+  is left alone by another send.
+- `mailBouncesToStop` (default `3`): bounces in a row after which an
+  address gets no more mail.
+- `mailAddLimit` (default `200`): addresses one "Add people by hand"
+  takes.
+- `subscribeLimitPerHour` (default `10`): subscribe posts one client may
+  make an hour.
+- `subscribeMinFillSeconds` (default `2`): a subscribe post sent sooner
+  after its page loaded is taken for a bot's; 0 turns the check off.
+- `pendingDeleteHours` (default `48`): hours after which an address never
+  confirmed is deleted.
+- `unsubscribedDeleteDays` (default `30`): days after unsubscribing that an
+  address is deleted.
+
+## Data kept
+
+- `echoRetentionDays` (default `30`): days after its last sighting that an
+  echo of a topic that never became a wave is removed.
+- `rawRetentionDays` (default `30`): days a scan's raw responses are kept.
+- `runLogRetentionDays` (default `90`): days run logs are kept.
+
+## The desk and alerts
+
+- `deskSignInTries` (default `5`): wrong passwords that pause password
+  sign-in.
+- `deskSignInPauseMinutes` (default `15`): how long the pause lasts.
+- `deskSessionHours` (default `12`): how long a sign-in lasts.
+- `deskDeleteTopicsMax` (default `500`): topics one desk deletion takes.
+- `deskSlotRetriesPerHour` (default `3`): "Retry this slot" uses an hour.
+- `reportWindowDays` (default `7`): days the run report covers.
+- `alertMissedRuns` (default `2`): run intervals with no run after which
+  there is an alert.
+- `alertVerdictWaitDays` (default `3`): days a proposed verdict may wait
+  for the desk before there is an alert.
+
+## Visit counters
+
+All are off by default. Umami and Plausible set no cookies; Google
+Analytics does, so the site asks readers first.
+
+- `umamiEnabled` (default `false`): counts visits with Umami.
+- `umamiWebsiteId` (default empty): the Umami website ID.
+- `plausibleEnabled` (default `false`): counts visits with Plausible.
+- `plausibleDomain` (default empty): the domain registered at Plausible.
+- `googleAnalyticsEnabled` (default `false`): counts visits with Google
+  Analytics.
+- `googleAnalyticsId` (default empty): the measurement ID, `G-` and
+  letters or digits.

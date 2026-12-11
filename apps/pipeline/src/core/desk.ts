@@ -22,6 +22,13 @@
  * The Verdicts tab (#80) is `desk-verdicts.ts`: every ruling adds a verdict
  * row, never edits one (ADR 0013).
  *
+ * Every other desk write a page can show (`PAGE_WRITES`: settings, source
+ * groups, topic corrections, verdict rulings, setup's choices) purges the
+ * site's pages after it too, whatever it answered (ADR 0027): the shared
+ * cache on Cloudflare keeps a page for `siteSharedCacheSeconds`, so without
+ * a purge a change would wait that long to show. A purge that fails is
+ * dropped; the pages then age out.
+ *
  * Withdrawing and correcting a summary (#78) is `summary-corrections.ts`:
  * each adds a `corrections` row, then purges the site's cached pages
  * through `site` (the publish step's `SiteCache`; `NO_SITE` where none).
@@ -133,6 +140,45 @@ WHERE method = 'password' AND action = 'sign_in_failed' AND at > ?1 - ?2
 const PAUSED_UNTIL = `SELECT MAX(json_extract(detail, '$.until')) AS until FROM desk_audit
 WHERE method = 'password' AND action = 'sign_in_paused' AND json_extract(detail, '$.until') > ?1`;
 
+/**
+ * The desk writes a page can show, which purge the site's pages after them
+ * (ADR 0027). Withdrawing or correcting a summary and deleting topics purge
+ * on their own; mail purges after a delivery change (`mail/desk.ts`); a
+ * retried slot is a run, whose publish steps purge.
+ */
+export const PAGE_WRITES = [
+  "setSourceGroup",
+  "changeSettings",
+  "mergeTopics",
+  "splitTopic",
+  "renameTopic",
+  "reassignEcho",
+  "ruleVerdict",
+  "setupSummaries",
+  "useDefaultChains",
+  "setupSources",
+] as const satisfies readonly (keyof DeskActions)[];
+
+/** `actions` with each of `PAGE_WRITES` followed by a purge of every page. */
+function purgingAfterWrites(
+  actions: DeskActions,
+  site: SiteCache,
+  slot: () => string,
+): DeskActions {
+  const out: Record<string, unknown> = { ...actions };
+  for (const name of PAGE_WRITES) {
+    const write = actions[name] as (...args: unknown[]) => Promise<unknown>;
+    out[name] = async (...args: unknown[]) => {
+      try {
+        return await write(...args);
+      } finally {
+        await site.purge({ slot: slot(), topicIds: [] }).catch(() => undefined);
+      }
+    };
+  }
+  return out as unknown as DeskActions;
+}
+
 export function createDeskActions(
   database: Database,
   clock: Clock,
@@ -141,7 +187,7 @@ export function createDeskActions(
   retry: RetryPorts = NO_RETRY,
 ): DeskActions {
   const db = drizzleOver(database);
-  return {
+  const actions: DeskActions = {
     async signIn(attempt: DeskSignInAttempt): Promise<DeskSignInResult> {
       const now = clock.now();
       const settings = await peekSettings(db);
@@ -243,4 +289,5 @@ export function createDeskActions(
     ...createSetup(database, db, clock, setup),
     ...createDeskDelete(db, clock, site),
   };
+  return purgingAfterWrites(actions, site, () => `desk ${new Date(clock.now()).toISOString()}`);
 }

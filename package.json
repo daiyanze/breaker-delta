@@ -22,6 +22,7 @@
     "restore": "bun scripts/restore.ts",
     "local": "bun apps/local/start.ts",
     "landing": "bun apps/landing/src/local/start.ts",
+    "docs": "bun apps/docs/scripts/generate-content.ts && bun apps/docs/src/local/start.ts",
     "jobs": "bun apps/local/jobs.ts",
     "drill": "bun apps/web/scripts/drill.ts",
     "icons": "bun scripts/build-icons.ts",
@@ -31,13 +32,13 @@
   },
   "devDependencies": {
     "@bd/mail": "workspace:*",
-    "@biomejs/biome": "2.6.8",
-    "@cloudflare/workers-types": "^5.20261118.1",
+    "@biomejs/biome": "2.6.10",
+    "@cloudflare/workers-types": "^5.20261209.1",
     "@resvg/resvg-js": "^2.6.2",
-    "@types/bun": "^1.4.4",
-    "miniflare": "5.20261117.0-beta",
+    "@types/bun": "^1.4.5",
+    "miniflare": "5.20261208.1",
     "oxc-parser": "0.162.0",
     "typescript": "7.0.2",
-    "wrangler": "^4.164.0"
+    "wrangler": "^4.173.1"
   }
 }

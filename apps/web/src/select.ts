@@ -117,6 +117,15 @@ export interface Pipeline {
 }
 
 /**
+ * The shared cache in front of the site on Cloudflare (ADR 0027): `forward`
+ * on the public entrypoint, `shared` on the cached one. Absent locally.
+ */
+export interface SharedCache {
+  forward?: (url: URL) => Promise<Response>;
+  shared?: boolean;
+}
+
+/**
  * `connection` is what the adapter saw on the socket, for the desk's "this
  * machine only" (#74); no address on Cloudflare.
  */
@@ -127,6 +136,7 @@ export async function handle(
   pipeline: Pipeline = { cards: null, desk: null },
   cache: PageCache | null = null,
   connection: Connection = { address: null },
+  sharedCache: SharedCache = {},
 ): Promise<Response> {
   const { cards } = pipeline;
   const subscriptions = pipeline.subscriptions ?? null;
@@ -145,6 +155,7 @@ export async function handle(
       api,
       cache,
       cacheScope: () => Promise.resolve(`fixtures ${name}`),
+      ...sharedCache,
     }).fetch(request, connection);
   }
   if (data === undefined) {
@@ -182,6 +193,7 @@ export async function handle(
       api,
       cache,
       cacheScope,
+      ...sharedCache,
     }).fetch(request, connection);
   } catch (err) {
     if (!(err instanceof ReadFailure)) throw err;

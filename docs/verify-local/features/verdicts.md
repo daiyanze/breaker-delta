@@ -21,8 +21,8 @@ null. The same batch writes a `verdict` event (the change feed) and a
 On the site, a test stays "Under review" until it is confirmed. A revised
 verdict's stamp says so ("Partial, revised"; "部分命中 · 已改判";
 "部分的中・改訂"), and the earlier ruling stays in `<s>` on the track record
-and the topic page. A cached page shows the change within
-`siteCacheSeconds`: the desk does not purge the page cache.
+and the topic page. A ruling purges the site's pages
+(ADR 0027), so the next request shows it.
 
 **How to reach it.** `bun scripts/verify-local.ts get /admin/verdicts`
 asks from this machine, which the default desk method lets in. On a fresh

@@ -56,12 +56,13 @@ function post(
 }
 
 describe("the landing page's footer (issue 487)", () => {
-  test("links on the first live beat in the page's language, the repository, Privacy and Terms", async () => {
+  test("links on the first live beat in the page's language, the docs site, the repository, Privacy and Terms", async () => {
     const html = await get(BEATS, "/zh/");
     for (const section of ["height", "own", "open"]) {
       expect(html).toContain(`href="${first.origin}/zh/about#${section}"`);
     }
     expect(html).toContain(`href="${REPOSITORY}"`);
+    expect(html).toContain(`href="https://doc.breakerdelta.com/zh/"`);
     expect(html).toContain(`href="${first.origin}/zh/privacy"`);
     expect(html).toContain(`href="${first.origin}/zh/terms"`);
   });

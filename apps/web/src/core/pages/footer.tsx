@@ -8,7 +8,8 @@
  * check's two fields (#81): a trap field a person never sees and the time
  * the page was rendered (`since`), and links to the privacy policy in the
  * page's language (#87, folded into #81). Three links go to sections of the about
- * page (board 09: `#height`, `#own`, `#open`), the fourth to the source.
+ * page (board 09: `#height`, `#own`, `#open`), then the docs when the
+ * `docsUrl` setting names them (#564), and last the source.
  * The bar starts with the copyright line, "© {year} Breaker Delta" (#519,
  * the year in the site's time zone from the clock at render time, as on the
  * landing page, #487), then the open-source note, and ends with links to
@@ -44,7 +45,8 @@ function yearIn(timeZone: string): string {
 export function siteFooter(
   ctx: Pick<RouteContext, "lang"> & { answer?: FooterAnswer; url?: URL },
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone"> &
-    Partial<Beats>,
+    Partial<Beats> &
+    Partial<Pick<SiteMeta, "docsUrl">>,
 ): VNode {
   const t = translator(ctx.lang);
   // The project's other beats (#491), this site's own left out by its origin.
@@ -62,7 +64,8 @@ export function siteFooter(
               sending: t("footer.sending"),
               invalid: t("footer.invalid"),
               // The bot check (#81): when the page was made (unsigned, so it stops
-              // only naive bots), and a field a person leaves empty.
+              // only naive bots; set to now on a page from a cache, #554), and a
+              // field a person leaves empty.
               since: String(Date.now()),
               trap: t("footer.trap"),
               privacy: {
@@ -78,6 +81,10 @@ export function siteFooter(
         { href: about("height"), label: t("footer.scoring"), short: t("footer.scoring.short") },
         { href: about("own"), label: t("footer.own"), short: t("footer.own.short") },
         { href: about("open"), label: t("footer.data"), short: t("footer.data.short") },
+        // The docs, where the `docsUrl` setting names them (ADR 0028, section 8; #564).
+        ...(meta.docsUrl === undefined || meta.docsUrl === ""
+          ? []
+          : [{ href: meta.docsUrl, label: t("footer.docs") }]),
         { href: REPOSITORY, label: t("footer.github") },
       ]}
       art={t("footer.art")}

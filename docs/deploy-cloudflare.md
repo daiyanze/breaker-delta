@@ -1,5 +1,9 @@
 # Deploy to Cloudflare
 
+> Running an instance is explained in the guide,
+> [cloudflare.md](guide/en/cloudflare.md). This page keeps what contributors need:
+> the reasons behind each choice, and the details the guide leaves out.
+
 How to run your own Breaker Delta on your own Cloudflare account: the
 pipeline (`bd-pipeline`) and the site (`bd-web`) as two Workers, a D1
 database and an R2 bucket. Local mode needs none of this
@@ -301,13 +305,68 @@ on every push to `main` (a release: the owner merges `develop` into
 `main`), in a GitHub environment named `production`. In
 your fork, create that environment, add the secrets
 `CLOUDFLARE_API_TOKEN` (a token with Workers Scripts Edit, D1 Edit and
-Account Settings Read on your account) and `CLOUDFLARE_ACCOUNT_ID`, and add
-yourself as a required reviewer so nothing deploys before you approve it.
+Account Settings Read on your account) and `CLOUDFLARE_ACCOUNT_ID`, and let
+it deploy from `main` only. The official instance deploys on merge with no
+approval step; add yourself as a required reviewer if you want one.
 Workers Scripts Edit changes only Workers that exist, so the first deploy
 of each Worker is yours by hand (steps 4 and 5; for `bd-landing`, the
 cutover's step 4).
 The job applies pending migrations, which cannot be undone: read them in
-the merged diff before you approve.
+the release PR before you merge it (or, with a reviewer set, before you
+approve the deployment).
+
+Once the deployment succeeds, its `release` job (`release-record.yml`)
+tags the commit with the next version and creates a GitHub Release that
+lists the PRs it shipped and the migrations it applied, then attaches local
+mode's executables. A rejected or failed deployment records nothing; the
+next run records every release commit on `main` that has no tag yet,
+oldest first, so nothing is run by hand.
+
+## The docs site
+
+`bd-docs` (ADR 0028) serves the docs from `apps/docs`: no database, no
+binding, and no route in its configuration. `deploy.yml` deploys it with
+each release; `docs.yml` deploys it from `develop` when a push changes
+only the docs' text (`docs/guide`) and no unreleased change touches the
+docs together with code. Set it up once, as the owner:
+
+1. Deploy it the first time by hand (the token edits only Workers that
+   exist): `cd apps/docs && bun x --bun wrangler deploy`.
+2. Create a GitHub environment `docs` with the same two secrets as
+   `production` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`), and
+   let it deploy from `develop` only. No reviewer: a docs fix ships on
+   merge.
+3. Bind the domain: **Workers & Pages → bd-docs → Settings → Domains &
+   Routes → Add → Custom domain**, `doc.breakerdelta.com`. Check
+   `https://doc.breakerdelta.com/health` answers `{"ok":true}`.
+
+Locally, `bun run docs` writes the pages from `docs/guide` and serves them
+on port 8791 (`BD_DOCS_PORT`).
+
+### Retiring the old docs site (#564)
+
+The old `docs.breakerdelta.com` is the Cloudflare Pages project
+`breaker-delta-docs`, still showing the old project's content. Once
+`doc.breakerdelta.com` answers, the owner moves readers over:
+
+1. Stop the old project building: **Workers & Pages →
+   breaker-delta-docs → Settings → Build → Branch control**, turn off
+   automatic deployments for `main` and for previews (or delete the
+   project once step 2 is in place).
+2. Redirect the old address: remove `docs.breakerdelta.com` from that
+   project's **Custom domains**, then in the `breakerdelta.com` zone add
+   a proxied DNS record for `docs` (for example `AAAA` to `100::`) and a
+   **Rules → Redirect Rules** rule: hostname equals
+   `docs.breakerdelta.com`, static redirect to
+   `https://doc.breakerdelta.com/`, 301 (ADR 0028, section 7). The old
+   pages describe a product that is gone, so every path goes to the new
+   home page.
+3. Link the instance to the docs: in the desk, set **docsUrl** to
+   `https://doc.breakerdelta.com` on each official beat. The site's footer
+   then shows "Docs". The landing page links there already.
+
+Check: `curl -sI https://docs.breakerdelta.com/anything` answers 301 with
+`location: https://doc.breakerdelta.com/`.
 
 ## Public data export
 
@@ -398,7 +457,7 @@ Before you start:
   `evidence/landing-page.md` (#493), the local check of all three
   languages, both themes and the bd-web-down case.
 - `deploy.yml` deploys `bd-landing` with the other two Workers (#492),
-  with no route of its own: any production deployment approved after
+  with no route of its own: any production deployment after
   #492 puts it on its `workers.dev` address, where it is public. Until
   step 2, its links and redirects to `ai-tech.breakerdelta.com` go
   nowhere, and its form writes to the real list. Step 4 checks it.
@@ -439,7 +498,7 @@ Write what you found in #494.
 
 1. Prefer the configuration: merge a pull request (an agent may open it)
    that adds `"routes": [{ "pattern": "ai-tech.breakerdelta.com", "custom_domain": true }]`
-   to `apps/web/wrangler.jsonc`, and approve its `production` deployment;
+   to `apps/web/wrangler.jsonc`, and release it (its merge into `main` deploys it);
    the binding then lives in the repository and survives the next deploy.
    (The dashboard works too: **Workers & Pages → bd-web → Settings →
    Domains & Routes → Add → Custom domain**; a later deploy from a config
@@ -461,18 +520,18 @@ Back: remove the custom domain from `bd-web`. Nothing else uses it yet.
 
 1. Merge a pull request that sets `SITE_ORIGIN` in
    `apps/pipeline/wrangler.jsonc` (`vars`) to
-   `https://ai-tech.breakerdelta.com` (an agent may open it), and approve
-   its `production` deployment.
+   `https://ai-tech.breakerdelta.com` (an agent may open it), and release
+   it (its merge into `main` deploys it).
 2. Check: subscribe a test address on `https://ai-tech.breakerdelta.com/`;
    the confirmation email's links and the host its footer names are
    `ai-tech.breakerdelta.com`. Open the confirm link: it confirms.
 
-Back: revert the pull request and approve that deployment. Emails sent in
+Back: revert the pull request and release the revert. Emails sent in
 between keep their links; `bd-web` still answers on both addresses.
 
 ### 4. Deploy `bd-landing` and check it on `workers.dev`
 
-1. Any production deployment approved since #492, steps 2 and 3's
+1. Any production deployment since #492, steps 2 and 3's
    included, has deployed it (the `deploy` workflow's last step). Check
    that it is there (Workers & Pages lists `bd-landing`); otherwise, or
    if that step failed because the token cannot create it yet, deploy it

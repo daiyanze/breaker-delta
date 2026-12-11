@@ -403,6 +403,7 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     privacyChangedAt: privacyAt,
     tideMinWaves: s.tideMinWaves,
     siteCacheSeconds: s.siteCacheSeconds,
+    siteSharedCacheSeconds: s.siteSharedCacheSeconds,
     apiRateLimit: s.apiRateLimit,
     summariesEnabled,
     // On once the editor chooses a delivery method and a sender (#157). The
@@ -411,6 +412,7 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     mail: { enabled: s.mailDelivery !== "off" && s.mailFromAddress !== "" },
     sisterBeats: s.sisterBeats,
     beatsDirectory: s.beatsDirectory,
+    docsUrl: s.docsUrl,
     canonicalOrigin: s.canonicalOrigin,
     analytics: {
       googleAnalytics: counting(s.googleAnalyticsEnabled, s.googleAnalyticsId),

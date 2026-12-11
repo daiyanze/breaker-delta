@@ -1,5 +1,9 @@
 # Model providers
 
+> Running an instance is explained in the guide,
+> [models.md](guide/en/models.md). This page keeps what contributors need:
+> the reasons behind each choice, and the details the guide leaves out.
+
 Which model endpoints Breaker Delta uses, and why (#15). ADR 0005 sets the
 mechanism: an ordered chain of OpenAI-compatible endpoints per task, held
 in settings. No provider is built into the code; the chains below are what

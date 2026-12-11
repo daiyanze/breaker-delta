@@ -1,0 +1,40 @@
+name: pr-labels
+
+# Labels a PR into develop by kind (#558): bug, enhancement, documentation,
+# ui or dependencies, from the issues it closes and its title's conventional
+# prefix (scripts/pr-labels.ts). The release notes group PRs by these
+# labels and the version bump reads them (#557). It only adds labels, and
+# none once the PR has a kind label.
+#
+# Only PRs from this repository's branches: a fork's PR gets a read-only
+# token, and its code is not run with this one.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened]
+    branches: [develop]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: read
+
+concurrency:
+  group: pr-labels-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  label:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Label the PR
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: bun scripts/pr-labels.ts "$PR"

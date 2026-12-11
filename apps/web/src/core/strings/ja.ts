@@ -558,6 +558,7 @@ export const ja: Table = {
   "footer.data": "Atom フィード、API、オープンデータ",
   "footer.data.short": "フィード・API・データ",
   "footer.github": "GitHub",
+  "footer.docs": "ドキュメント",
   "footer.art": "岩の上の灯台が、うねる波と小さな帆船の上に光を走らせています",
   "changes.title": "何が変わった？",
   "changes.text":
@@ -1167,6 +1168,12 @@ export const ja: Table = {
   "desktab.rnRunning": "実行中",
   "desktab.rnLine": "{groups} グループをスキャン、新しいエコー {echoes} 件、要約 {summaries} 件。",
   "desktab.rnMissed": "応答なし：{groups}。",
+  "desktab.rnModels":
+    "{task}：成功 {ok} 回、検査で不合格 {invalid} 回、応答なし {error} 回、うち予備のプロバイダ {fallbacks} 回。",
+  "desktab.rnTaskAssign": "モデル呼び出し（グループ分け）",
+  "desktab.rnTaskSummarize": "モデル呼び出し（要約）",
+  "desktab.rnLeft":
+    "書けなかった要約：失敗 {failed} 件、あなたのマシン待ち {queued} 件、モデルなし {noChain} 件。",
   "desktab.rnNone": "まだスキャンしていません。",
   "desktab.rnN": "時刻は UTC です。新しいスキャンが上です。",
   "desktab.rtN":

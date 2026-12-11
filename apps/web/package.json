@@ -17,7 +17,7 @@
     "@bd/queries": "workspace:*",
     "@bd/ui": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "preact": "^11.2.0"
+    "preact": "^11.3.0"
   },
   "devDependencies": {
     "playwright-core": "1.65.1"

@@ -1,13 +1,14 @@
 name: deploy
 
-# Deploys run only after merge to main (the default branch), in the protected `production`
-# environment (set required reviewers on it in repository settings).
+# Deploys run only after merge to main (the default branch), in the `production`
+# environment, which allows only `main`.
 # Claude jobs never have access to this environment's secrets.
 #
-# The `production` environment must require the owner's review and allow only
-# `main`. This job applies every pending migration, and a migration cannot
-# be undone: the owner approves the deployment only after reading the
-# migrations in the merged diff.
+# No approval: a merge into main deploys at once and then records the
+# release (the owner's choice, 2026-12-11, in the project thread for #559).
+# This job applies every pending migration, and a migration cannot be
+# undone: the owner reads the migrations in the release PR before merging
+# it, and only the owner merges into main.
 
 on:
   push:
@@ -50,3 +51,20 @@ jobs:
       - name: Deploy landing
         working-directory: apps/landing
         run: bun x --bun wrangler deploy
+      # The docs (ADR 0028, section 6): no binding and no route of its own;
+      # the owner binds doc.breakerdelta.com. Docs fixes between releases
+      # are deployed by docs.yml.
+      - name: Deploy docs
+        working-directory: apps/docs
+        run: bun x --bun wrangler deploy
+
+  # The release record (#557): a tag and a GitHub Release with the PRs this
+  # release shipped, only once the deployment above succeeded.
+  release:
+    needs: deploy
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: ./.github/workflows/release-record.yml
+    with:
+      sha: ${{ github.sha }}
