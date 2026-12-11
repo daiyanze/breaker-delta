@@ -156,7 +156,8 @@ function sharedFor(res: Response, seconds: number): Response {
 /**
  * The subscribe form's bot-check time (#81), as `SubscribeForm` renders it:
  * the hidden field `since`. `test/shared-cache.test.ts` renders the real
- * footer, so a change to that markup fails there.
+ * footer, so a change to that markup fails there (`SubscribeForm.test.tsx`
+ * pins the same string).
  */
 const SINCE_FIELD = /(<input type="hidden" name="since" value=")\d+(")/g;
 
@@ -426,7 +427,9 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
         if (key !== null && cache !== null) res = await cache.put(key, res, maxAgeMs);
       }
       if (shared) res = sharedFor(res, cacheable ? meta.siteSharedCacheSeconds : 0);
-      // The shared side stores the page; the public side hands it out.
+      // The shared side stores the page; the public side hands it out. The
+      // mail gate only saves reading pages that have no form; a page kept
+      // from before mail went off has a form the pipeline refuses anyway.
       else if (cached && meta.mail.enabled) res = await restamped(res, Date.now());
       if (!varies) return res;
       const headers = new Headers(res.headers);

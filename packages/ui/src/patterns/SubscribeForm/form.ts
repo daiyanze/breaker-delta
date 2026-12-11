@@ -62,8 +62,9 @@ export interface SubscribeFormProps {
   /**
    * The bot check's time (#81): when the page was rendered, epoch ms as
    * text, posted back as the hidden field `since`. The site sets it to now
-   * on a page from a cache (#554), matching this field's markup. Unsigned, so it stops
-   * only naive bots that post the form as served at once. Left out, no field.
+   * on a page from a cache (#554), matching this field's markup. Unsigned,
+   * so it stops only naive bots that post the form as served at once. Left
+   * out, no field.
    */
   since?: string;
   /**
