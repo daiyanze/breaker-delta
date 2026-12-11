@@ -410,7 +410,7 @@ describe("imported topics (ADR 0029)", () => {
   test("merge refuses an imported topic on either side, and writes nothing", async () => {
     const { w, rows } = imported();
     const before = rows();
-    const invalid = { kind: "invalid" };
+    const invalid = { kind: "invalid" } as const;
     expect(await w.desk.mergeTopics(who, { from: "live", into: "old" })).toEqual(invalid);
     expect(await w.desk.mergeTopics(who, { from: "old", into: "live" })).toEqual(invalid);
     expect(rows()).toEqual(before);
@@ -428,7 +428,7 @@ describe("imported topics (ADR 0029)", () => {
   test("reassign refuses an echo into or out of an imported topic, and writes nothing", async () => {
     const { w, rows } = imported();
     const before = rows();
-    const invalid = { kind: "invalid" };
+    const invalid = { kind: "invalid" } as const;
     expect(await w.desk.reassignEcho(who, { echoId: "l1", topicId: "old" })).toEqual(invalid);
     expect(await w.desk.reassignEcho(who, { echoId: "o1", topicId: "live" })).toEqual(invalid);
     expect(rows()).toEqual(before);
