@@ -73,6 +73,8 @@
     "assignShortlistSize": 30,
     "beatsDirectory": "",
     "docsUrl": "",
+    "privacyEmail": "",
+    "correctionsEmail": "",
     "canonicalOrigin": "",
     "assignActivityDays": 7,
     "echoRetentionDays": 30,

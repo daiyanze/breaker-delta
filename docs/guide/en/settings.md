@@ -134,6 +134,10 @@ set where the instance runs, so that no desk editor can change them. See
   beside them.
 - `docsUrl` (default empty): the docs the footer links to. Empty, the
   footer has no docs link.
+- `privacyEmail` (default empty): the address the privacy page gives for
+  deleting or copying a reader's data. Empty, the page names no address.
+- `correctionsEmail` (default empty): the address the terms page gives for
+  reporting a wrong summary. Empty, the page names no address.
 
 ## Mail
 

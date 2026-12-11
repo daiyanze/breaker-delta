@@ -80,6 +80,8 @@ order: 22
 - `sisterBeats`（默认为空）：在报头和页脚列出的其他 Breaker Delta 站点。
 - `beatsDirectory`（默认为空）：列出所有 beat 的页面，链接放在它们旁边。
 - `docsUrl`（默认为空）：页脚链接到的文档。为空时页脚没有文档链接。
+- `privacyEmail`（默认为空）：隐私页上供读者申请删除或索取个人数据的邮箱。为空时页面不写任何地址。
+- `correctionsEmail`（默认为空）：条款页上报告摘要错误的邮箱。为空时页面不写任何地址。
 
 ## 邮件
 

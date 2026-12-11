@@ -105,6 +105,9 @@ export const DocsUrlSchema = z.union([
   z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
 ]);
 
+/** An address the site's text pages name for readers to write to: empty, or an email address. */
+export const ContactEmailSchema = z.union([z.literal(""), z.string().trim().email().max(254)]);
+
 /**
  * The site's canonical origin (#338): empty, or an http or https origin as
  * the browser writes it, with no path, user, password, query or fragment.
@@ -455,6 +458,17 @@ export const SettingsSchema = z.object({
    * sets one; the official beats set https://doc.breakerdelta.com.
    */
   docsUrl: DocsUrlSchema.default(""),
+  /**
+   * Where the privacy page tells readers to write to have their data
+   * deleted or copied. Empty by default, so a self-hosted instance never
+   * names another operator's mailbox; empty, the page names no address.
+   */
+  privacyEmail: ContactEmailSchema.default(""),
+  /**
+   * Where the terms page tells readers and publishers to write about a
+   * wrong summary. Empty: the page names no address.
+   */
+  correctionsEmail: ContactEmailSchema.default(""),
   /**
    * The site's canonical origin (#338, ADR 0022): when set, a share card's
    * QR code and a page's `og:image` use it whatever address the visitor

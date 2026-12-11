@@ -2958,6 +2958,20 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default empty): the docs the footer links to. Empty, the footer has no docs link.",
               ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                " (default empty): the address the privacy page gives for deleting or copying a reader's data. Empty, the page names no address.",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                " (default empty): the address the terms page gives for reporting a wrong summary. Empty, the page names no address.",
+              ],
             ],
           },
         ],
@@ -6409,6 +6423,20 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认为空）：页脚链接到的文档。为空时页脚没有文档链接。",
               ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                "（默认为空）：隐私页上供读者申请删除或索取个人数据的邮箱。为空时页面不写任何地址。",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "（默认为空）：条款页上报告摘要错误的邮箱。为空时页面不写任何地址。",
+              ],
             ],
           },
         ],
@@ -9856,6 +9884,20 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（既定は空）：フッターからリンクするドキュメント。空ならフッターにドキュメントへのリンクは出ません。",
+              ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                "（既定は空）：プライバシーページで、読者が自分のデータの削除や写しを頼む宛先。空ならアドレスは出ません。",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "（既定は空）：規約ページで、要約のまちがいを知らせる宛先。空ならアドレスは出ません。",
               ],
             ],
           },
