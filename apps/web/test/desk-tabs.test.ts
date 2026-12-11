@@ -195,6 +195,8 @@ function fakeActions() {
         failed: ["X accounts"],
         newEchoes: 64,
         summaries: 2,
+        models: [{ task: "summarize", ok: 2, invalid: 1, error: 3, fallbacks: 1 }],
+        summarize: { failed: 4, queued: 5, noChain: 0 },
       },
     ],
   };
@@ -236,6 +238,12 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain("14:00");
     expect(html).toContain("24 groups scanned, 64 new echoes, 2 summaries written.");
     expect(html).toContain("Did not answer: X accounts.");
+    expect(html).toContain(
+      "Model calls, summaries: 2 answered, 1 failed the checks, 3 got no answer, 1 on a fallback provider.",
+    );
+    expect(html).toContain(
+      "Summaries not written: 4 failed, 5 waiting for your machine, 0 with no model.",
+    );
   });
 
   test("saving settings sends only what changed, then each group that changed", async () => {

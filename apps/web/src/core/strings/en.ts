@@ -1183,6 +1183,12 @@ export const en = {
   "desktab.rnRunning": "Running",
   "desktab.rnLine": "{groups} groups scanned, {echoes} new echoes, {summaries} summaries written.",
   "desktab.rnMissed": "Did not answer: {groups}.",
+  "desktab.rnModels":
+    "{task}: {ok} answered, {invalid} failed the checks, {error} got no answer, {fallbacks} on a fallback provider.",
+  "desktab.rnTaskAssign": "Model calls, grouping",
+  "desktab.rnTaskSummarize": "Model calls, summaries",
+  "desktab.rnLeft":
+    "Summaries not written: {failed} failed, {queued} waiting for your machine, {noChain} with no model.",
   "desktab.rnNone": "No scan yet.",
   "desktab.rnN": "Times are UTC. The newest scan is first.",
   "desktab.rtN":

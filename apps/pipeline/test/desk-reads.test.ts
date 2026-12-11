@@ -62,6 +62,27 @@ function setup() {
   run(
     "INSERT INTO scan_results (slot, group_id, ok, item_count) VALUES ('s1', 'hn', 1, 4), ('s1', 'x', 0, 0)",
   );
+  for (const [task, outcome, fallback] of [
+    ["assign", "ok", 0],
+    ["summarize", "ok", 0],
+    ["summarize", "ok", 1],
+    ["summarize", "invalid", 0],
+    ["summarize", "error", 0],
+    ["summarize", "error", 0],
+  ] as const) {
+    run(
+      "INSERT INTO model_calls (slot, task, provider, model, outcome, fallback, at) VALUES ('s1', ?, 'p', 'm', ?, ?, ?)",
+      task,
+      outcome,
+      fallback,
+      NOW - 9 * HOUR,
+    );
+  }
+  run(
+    "INSERT INTO run_steps (slot, step, status, attempts, output, finished_at) VALUES ('s1', 'summarize', 'done', 1, ?, ?)",
+    JSON.stringify({ drafted: [], failed: ["t1", "t2"], queued: ["t3"] }),
+    NOW - 9 * HOUR,
+  );
   const audits = () =>
     (sqlite.query("SELECT COUNT(*) AS n FROM desk_audit").get() as { n: number }).n;
   return { desk, run, audits };
@@ -116,7 +137,7 @@ describe("the desk tabs' reads (#140)", () => {
     expect((await desk.summaries())[0]?.withdrawn).toBe(true);
   });
 
-  test("scans are the latest runs, newest first, with what each scanned and wrote", async () => {
+  test("scans are the latest runs, newest first, with what each scanned, called and wrote", async () => {
     const { desk } = setup();
     expect(await desk.scans()).toEqual([
       {
@@ -134,6 +155,8 @@ describe("the desk tabs' reads (#140)", () => {
         failed: [],
         newEchoes: 0,
         summaries: 0,
+        models: [],
+        summarize: null,
       },
       {
         slot: "s1",
@@ -150,6 +173,11 @@ describe("the desk tabs' reads (#140)", () => {
         failed: ["X accounts"],
         newEchoes: 2,
         summaries: 2,
+        models: [
+          { task: "assign", ok: 1, invalid: 0, error: 0, fallbacks: 0 },
+          { task: "summarize", ok: 2, invalid: 1, error: 2, fallbacks: 1 },
+        ],
+        summarize: { failed: 2, queued: 1, noChain: 0 },
       },
     ]);
   });
