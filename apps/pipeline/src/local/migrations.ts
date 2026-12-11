@@ -32,9 +32,7 @@ import m0015 from "../../../../packages/db/migrations/0015_run_retries.sql" with
 import m0016 from "../../../../packages/db/migrations/0016_imported_topics.sql" with {
   type: "text",
 };
-import m0017 from "../../../../packages/db/migrations/0017_legacy_slugs.sql" with {
-  type: "text",
-};
+import m0017 from "../../../../packages/db/migrations/0017_legacy_slugs.sql" with { type: "text" };
 import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
   type: "text",
 };
