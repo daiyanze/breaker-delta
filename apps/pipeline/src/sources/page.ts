@@ -387,6 +387,50 @@ function errorName(err: unknown): string {
 }
 
 export async function fetchPage(url: string, opts: PageOptions): Promise<PageResult> {
+  const got = await fetchBody(url, opts);
+  if (!got.ok) return got;
+  const text = pageText(got.body, got.contentType, opts.maxChars);
+  return text === null ? { ok: false, error: "no text" } : { ok: true, text };
+}
+
+/**
+ * The text of an HTML document's first `<title>`, decoded and on one line,
+ * at most `maxChars`; null when there is none. Used by the pre-1.0 import
+ * (ADR 0029, decision 4) for an echo's title, which is data like any
+ * fetched title (invariant 6).
+ */
+export function htmlTitle(html: string, maxChars: number): string | null {
+  const open = /<title(?=[\s>])[^>]*>/i.exec(html);
+  if (!open) return null;
+  const from = open.index + open[0].length;
+  const close = closingTag(html, "title", from);
+  if (close === -1) return null;
+  const title = cut(
+    decode(html.slice(from, close))
+      .replace(/[\s\u00a0]+/g, " ")
+      .trim(),
+    maxChars,
+  ).trim();
+  return title === "" ? null : title;
+}
+
+/**
+ * One page's title (`htmlTitle`), fetched as `fetchPage` fetches: public
+ * hosts only, each redirect hop checked, one timeout, at most `maxBytes`
+ * read; `maxChars` caps the title.
+ */
+export async function fetchPageTitle(url: string, opts: PageOptions): Promise<PageResult> {
+  const got = await fetchBody(url, opts);
+  if (!got.ok) return got;
+  if (!isHtml(mediaType(got.contentType))) return { ok: false, error: "no title" };
+  const title = htmlTitle(got.body, opts.maxChars);
+  return title === null ? { ok: false, error: "no title" } : { ok: true, text: title };
+}
+
+async function fetchBody(
+  url: string,
+  opts: PageOptions,
+): Promise<{ ok: true; body: string; contentType: string | null } | { ok: false; error: string }> {
   const doFetch = opts.fetch ?? fetch;
   // One timeout for the whole chain of hops, the body included.
   const signal = AbortSignal.timeout(opts.timeoutMs);
@@ -425,8 +469,7 @@ export async function fetchPage(url: string, opts: PageOptions): Promise<PageRes
       return { ok: false, error: res.ok ? `no text (${type ?? "other"})` : `HTTP ${res.status}` };
     }
     const body = decoder(contentType).decode(await readCapped(res, opts.maxBytes));
-    const text = pageText(body, contentType, opts.maxChars);
-    return text === null ? { ok: false, error: "no text" } : { ok: true, text };
+    return { ok: true, body, contentType };
   } catch (err) {
     return { ok: false, error: errorName(err) };
   }
