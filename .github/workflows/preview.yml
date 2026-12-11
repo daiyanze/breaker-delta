@@ -91,7 +91,13 @@ jobs:
             if [ "$app" = landing ] && [ "$LANDING_OUTCOME" != success ]; then continue; fi
             # The JSON is the last thing wrangler prints; skip any log line before it.
             url="$(sed -n '/^{/,$p' "$app.json" | jq -r '(.preview.urls // [])[0] // (.deployment.urls // [])[0] // empty')"
-            if [ -z "$url" ]; then echo "no preview URL for $app"; exit 1; fi
+            if [ -z "$url" ]; then
+              # What wrangler said, so the log shows why (its summary names
+              # the setting when the Worker's preview URLs are off).
+              echo "no preview URL for $app; wrangler printed:"
+              cat "$app.json"
+              exit 1
+            fi
             echo "$app=$url" >> "$GITHUB_OUTPUT"
           done
       - name: Comment the URLs on the PR
