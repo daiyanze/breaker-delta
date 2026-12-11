@@ -480,7 +480,6 @@ export const TopicPageSchema = z.object({
 });
 export type TopicPage = z.infer<typeof TopicPageSchema>;
 
-/** A slug either names a topic or forwards permanently to the topic it was merged into. */
 /**
  * A topic imported from the program before 1.0 (ADR 0029): its old texts
  * and the sources that still answered, with no measurement. It has no
@@ -516,6 +515,11 @@ export const ImportedTopicPageSchema = z.object({
 });
 export type ImportedTopicPage = z.infer<typeof ImportedTopicPageSchema>;
 
+/**
+ * A slug names a topic, names a topic imported from before 1.0 (ADR 0029),
+ * or forwards permanently: to the topic it was merged into, or from an
+ * imported topic's old slug to its own.
+ */
 export const TopicLookupSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("topic"), topic: TopicPageSchema }),
   z.object({ kind: z.literal("imported"), topic: ImportedTopicPageSchema }),

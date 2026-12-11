@@ -507,12 +507,18 @@ export const en = {
     "A model wrote this summary. Code decided that this was a wave and computed its height.",
   "imported.lede":
     "Imported from Breaker Delta before 1.0. It appeared in {count} editions from {first} to {last}. The current rules never measured it as a wave, so it has no height, rank or test.",
+  "imported.lede.day":
+    "Imported from Breaker Delta before 1.0. It appeared in {count} editions on {first}. The current rules never measured it as a wave, so it has no height, rank or test.",
   "imported.lede.one":
     "Imported from Breaker Delta before 1.0. It appeared in one edition, on {first}. The current rules never measured it as a wave, so it has no height, rank or test.",
   "imported.reason.first": "Its first appearance in an edition before 1.0.",
   "imported.reason.later": "A later appearance in an edition before 1.0.",
   "imported.model":
     "The program Breaker Delta ran before 1.0 wrote this text with a model. It was imported unchanged and not checked again.",
+  "imported.clippings":
+    "{count} pages the old texts linked to that still answered when they were imported. Nothing here was measured.",
+  "imported.clippings.one":
+    "One page the old texts linked to that still answered when it was imported. Nothing here was measured.",
   "imported.meta": "Imported from Breaker Delta before 1.0: {headline}",
   "summary.model.link": "How Breaker Delta works",
   "summary.unread.label": "Source text not read",

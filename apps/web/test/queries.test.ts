@@ -19,6 +19,7 @@ import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { LAUNCH_GROUPS, type ListedGroup } from "../../pipeline/src/sources/launch-groups.ts";
 import { d1Limited, memoryBlobs } from "../../pipeline/test/helpers.ts";
 import { createSite } from "../src/core/site.ts";
+import { en } from "../src/core/strings/en.ts";
 import { queryChecks } from "./checks.ts";
 import { BOARD, DAY, NOW, writeRuns, writeWorld } from "./world.ts";
 
@@ -782,6 +783,43 @@ describe("an imported topic (ADR 0029)", () => {
     expect(page.clippings.map((c) => [c.url, c.groupName, c.title.text])).toEqual([
       ["https://a.example.test/1", "Breaker Delta before 1.0", "Page title"],
     ]);
+  });
+
+  test("evidence of a discarded summary is never a clipping", async () => {
+    const { q, sqlite } = await imported();
+    const topic = sqlite.query("SELECT id FROM topics").values()[0]?.[0];
+    sqlite.run(
+      `INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot, topic_id)
+       VALUES ('eX', 'https://x.example.test/', 'pre-1.0', 'Hidden', 0, 's', 'tOther')`,
+    );
+    sqlite.run(
+      `INSERT INTO summaries (id, topic_id, version, status, reason, writer, slot, created_at)
+       VALUES ('sX', ?, NULL, 'discarded', 'formed', 'pre-1.0', 's', 0)`,
+      [String(topic)],
+    );
+    sqlite.run("INSERT INTO summary_evidence (summary_id, echo_id) VALUES ('sX', 'eX')");
+    const lookup = await q.topic("old-topic-one");
+    if (lookup?.kind !== "imported") throw new Error("no imported page");
+    expect(lookup.topic.clippings.map((c) => c.id)).not.toContain("eX");
+  });
+
+  test("the site serves its page with nothing measured, and 301s its old address", async () => {
+    const { q } = await imported();
+    const site = createSite(() => q);
+    const get = (path: string) =>
+      site.fetch(new Request(`https://bd.test${path}`, { redirect: "manual" }));
+    const page = await get("/topic/old-topic-one");
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain("Imported from Breaker Delta before 1.0");
+    expect(html).toContain("It appeared in 2 editions on Nov 12.");
+    expect(html).toContain("One page the old texts linked to");
+    // No source count, no started-or-later roles (ADR 0029, decision 8).
+    expect(html).not.toContain("independent source");
+    expect(html).not.toContain(en["source.started"]);
+    expect(html).not.toContain(en["source.later"]);
+    const old = await get(`/topic/${encodeURIComponent("old-旧话题")}`);
+    expect([old.status, old.headers.get("location")]).toEqual([301, "/topic/old-topic-one"]);
   });
 
   test("its old slug, percent-encoded or not, redirects to its own", async () => {

@@ -32,13 +32,13 @@ export function importedLede(
 ): string {
   const date = (instant: string) => stampDate(instant, lang, timeZone);
   const count = topic.appearances.length;
-  return count === 1
-    ? t("imported.lede.one", { first: date(topic.firstSeenAt) })
-    : t("imported.lede", {
-        count,
-        first: date(topic.firstSeenAt),
-        last: date(topic.lastSeenAt),
-      });
+  const first = date(topic.firstSeenAt);
+  const last = date(topic.lastSeenAt);
+  if (count === 1) return t("imported.lede.one", { first });
+  // Two editions of one day (morning and evening) name the day once.
+  return first === last
+    ? t("imported.lede.day", { count, first })
+    : t("imported.lede", { count, first, last });
 }
 
 /** "What happened" for an imported topic: its latest old text, with no label or correction. */
@@ -118,12 +118,13 @@ export async function importedTopicPage(
       publisher: { "@type": "Organization", name: meta.siteName },
     },
   });
-  const origin = topic.clippings[0]?.groupId;
+  // No role is measured for an old link: the band shows none (`plain`).
   const clippings = topic.clippings.map((c) => ({
     ...c,
-    role: c.groupId === origin ? ("origin" as const) : ("pickup" as const),
+    role: "pickup" as const,
     mergedFrom: null,
   }));
+  const linked = topic.clippings.length;
   return {
     document: (
       <Document
@@ -144,7 +145,11 @@ export async function importedTopicPage(
         <main class="page" id={MAIN_ID} tabIndex={-1}>
           <PageHero title={heading.text} text={importedLede(topic, ctx.lang, meta.timeZone, t)} />
           <WhatHappened {...importedSummary(topic, meta, ctx.lang, t)} />
-          {clippingsBand({ clippings }, groups, time, t)}
+          {clippingsBand({ clippings }, groups, time, t, {
+            note: t(linked === 1 ? "imported.clippings.one" : "imported.clippings", {
+              count: linked,
+            }),
+          })}
         </main>
         {siteFooter(ctx, meta)}
       </Document>
