@@ -301,13 +301,15 @@ on every push to `main` (a release: the owner merges `develop` into
 `main`), in a GitHub environment named `production`. In
 your fork, create that environment, add the secrets
 `CLOUDFLARE_API_TOKEN` (a token with Workers Scripts Edit, D1 Edit and
-Account Settings Read on your account) and `CLOUDFLARE_ACCOUNT_ID`, and add
-yourself as a required reviewer so nothing deploys before you approve it.
+Account Settings Read on your account) and `CLOUDFLARE_ACCOUNT_ID`, and let
+it deploy from `main` only. The official instance deploys on merge with no
+approval step; add yourself as a required reviewer if you want one.
 Workers Scripts Edit changes only Workers that exist, so the first deploy
 of each Worker is yours by hand (steps 4 and 5; for `bd-landing`, the
 cutover's step 4).
 The job applies pending migrations, which cannot be undone: read them in
-the merged diff before you approve.
+the release PR before you merge it (or, with a reviewer set, before you
+approve the deployment).
 
 Once the deployment succeeds, its `release` job (`release-record.yml`)
 tags the commit with the next version and creates a GitHub Release that
@@ -405,7 +407,7 @@ Before you start:
   `evidence/landing-page.md` (#493), the local check of all three
   languages, both themes and the bd-web-down case.
 - `deploy.yml` deploys `bd-landing` with the other two Workers (#492),
-  with no route of its own: any production deployment approved after
+  with no route of its own: any production deployment after
   #492 puts it on its `workers.dev` address, where it is public. Until
   step 2, its links and redirects to `ai-tech.breakerdelta.com` go
   nowhere, and its form writes to the real list. Step 4 checks it.
@@ -446,7 +448,7 @@ Write what you found in #494.
 
 1. Prefer the configuration: merge a pull request (an agent may open it)
    that adds `"routes": [{ "pattern": "ai-tech.breakerdelta.com", "custom_domain": true }]`
-   to `apps/web/wrangler.jsonc`, and approve its `production` deployment;
+   to `apps/web/wrangler.jsonc`, and release it (its merge into `main` deploys it);
    the binding then lives in the repository and survives the next deploy.
    (The dashboard works too: **Workers & Pages → bd-web → Settings →
    Domains & Routes → Add → Custom domain**; a later deploy from a config
@@ -468,18 +470,18 @@ Back: remove the custom domain from `bd-web`. Nothing else uses it yet.
 
 1. Merge a pull request that sets `SITE_ORIGIN` in
    `apps/pipeline/wrangler.jsonc` (`vars`) to
-   `https://ai-tech.breakerdelta.com` (an agent may open it), and approve
-   its `production` deployment.
+   `https://ai-tech.breakerdelta.com` (an agent may open it), and release
+   it (its merge into `main` deploys it).
 2. Check: subscribe a test address on `https://ai-tech.breakerdelta.com/`;
    the confirmation email's links and the host its footer names are
    `ai-tech.breakerdelta.com`. Open the confirm link: it confirms.
 
-Back: revert the pull request and approve that deployment. Emails sent in
+Back: revert the pull request and release the revert. Emails sent in
 between keep their links; `bd-web` still answers on both addresses.
 
 ### 4. Deploy `bd-landing` and check it on `workers.dev`
 
-1. Any production deployment approved since #492, steps 2 and 3's
+1. Any production deployment since #492, steps 2 and 3's
    included, has deployed it (the `deploy` workflow's last step). Check
    that it is there (Workers & Pages lists `bd-landing`); otherwise, or
    if that step failed because the token cannot create it yet, deploy it

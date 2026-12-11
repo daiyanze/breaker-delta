@@ -230,18 +230,18 @@ before starting a task.
 6. Releasing: `develop` is the integration branch and `main` is the default
    branch, the one production deploys from. A merge to `develop` deploys
    nothing. A release is a PR from `develop` into `main`, which only the
-   owner merges (a `docket` grant never covers it). Its merge
-   queues the
-   `production` deploy job, which waits for the owner's approval, then
+   owner merges (a `docket` grant never covers it), after reading its
+   migrations. Its merge starts the `production` deploy job at once, with
+   no approval step (owner, 2026-12-11), which
    applies migrations and deploys the three Workers (`bd-pipeline`,
    `bd-web`, and `bd-landing`, with no route of its own: the owner binds
    its domains). Once the deployment succeeds, `release-record.yml`
    tags the commit with the next SemVer version and creates its GitHub
-   Release, with the PRs it shipped and its migrations (#557). This holds only while the
-   `production` environment requires the owner's review and no hosting
+   Release, with the PRs it shipped and its migrations, and attaches local
+   mode's executables (#557, #559). This holds only while no hosting
    service builds on push (the Cloudflare Workers and Pages app is
-   installed but builds nothing); if either changes, update this line. The
-   agent never approves that deployment, under a grant or not.
+   installed but builds nothing); if that changes, update this line. The
+   agent never merges into `main`, under a grant or not.
 7. A mistake caught by the owner, CI or review becomes a lesson in
    `docs/lessons.md`, or a check.
 
