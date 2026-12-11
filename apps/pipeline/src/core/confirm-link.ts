@@ -1,6 +1,7 @@
 /**
- * The confirmation link's token (#143): a confirm email's link works for 48
- * hours from when it was made, as the email says. The token holds the
+ * The confirmation link's token (#143): a confirm email's link works for
+ * `pendingDeleteHours` hours from when it was made, as the email says: as
+ * long as the unconfirmed address is kept, and no longer. The token holds the
  * subscriber's id and when it was made, signed with HMAC-SHA-256 under a
  * secret only the pipeline holds, so it needs no stored row to check. The
  * subscribe flow (#81) makes one per request and checks it when the link is
@@ -17,9 +18,6 @@
  * token names the id, so the pipeline can read the row's key before it
  * checks the signature.
  */
-
-/** How long a confirmation link works: 48 hours. */
-export const CONFIRM_LINK_TTL_MS = 48 * 60 * 60 * 1000;
 
 export type ConfirmCheck =
   | { ok: true; subscriberId: string }
@@ -62,11 +60,16 @@ export async function makeConfirmToken(
   return `${payload}.${await sign(secret, payload)}`;
 }
 
-/** Whether a confirmation link's token is genuine and less than 48 hours old at `now`. */
+/**
+ * Whether a confirmation link's token is genuine and less than `hours` old
+ * at `now`. `hours` is the `pendingDeleteHours` setting: the link works as
+ * long as the address it confirms is kept.
+ */
 export async function checkConfirmToken(
   secret: string,
   token: string,
   now: number,
+  hours: number,
 ): Promise<ConfirmCheck> {
   const parts = token.split(".");
   if (parts.length !== 3) return { ok: false, reason: "invalid" };
@@ -74,7 +77,7 @@ export async function checkConfirmToken(
   if (!same(mac, await sign(secret, `${id}.${made}`))) return { ok: false, reason: "invalid" };
   const madeAt = Number.parseInt(made, 36);
   if (!Number.isFinite(madeAt) || madeAt > now) return { ok: false, reason: "invalid" };
-  if (now - madeAt >= CONFIRM_LINK_TTL_MS) return { ok: false, reason: "expired" };
+  if (now - madeAt >= hours * 3_600_000) return { ok: false, reason: "expired" };
   const subscriberId = new TextDecoder().decode(
     Uint8Array.from(atob(id.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)),
   );

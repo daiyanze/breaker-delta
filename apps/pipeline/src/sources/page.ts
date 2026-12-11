@@ -38,6 +38,8 @@ export interface PageOptions {
   maxBytes: number;
   /** Characters of text kept at most. */
   maxChars: number;
+  /** The user agent sent (`userAgent`, `http.ts`); left out, `USER_AGENT`. */
+  userAgent?: string;
   fetch?: typeof fetch;
 }
 
@@ -395,7 +397,10 @@ export async function fetchPage(url: string, opts: PageOptions): Promise<PageRes
       const refused = refusal(current);
       if (refused) return { ok: false, error: refused };
       const answer = await doFetch(current, {
-        headers: { "user-agent": USER_AGENT, accept: "text/html, text/plain;q=0.9" },
+        headers: {
+          "user-agent": opts.userAgent ?? USER_AGENT,
+          accept: "text/html, text/plain;q=0.9",
+        },
         signal,
         redirect: "manual",
       });

@@ -14,10 +14,12 @@
  *   or Global Privacy Control. The footer then has a "Cookie choice" link
  *   (`footer.tsx`).
  *
- * The scripts are the hosted ones: Umami Cloud and plausible.io. A
- * self-hosted counter's address is not a setting yet (agent's choice, #155).
+ * The scripts are the hosted ones, Umami Cloud and plausible.io, unless the
+ * operator runs their own counter and sets its script (`umamiScriptUrl`,
+ * `plausibleScriptUrl`, read through `SiteMeta.counterScripts`). The site
+ * then allows that origin in the page's CSP (`counterPolicy`, `site.ts`).
  */
-import type { SiteMeta } from "@bd/contracts";
+import { PLAUSIBLE_CLOUD_SCRIPT, type SiteMeta, UMAMI_CLOUD_SCRIPT } from "@bd/contracts";
 import { ConsentBar } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
@@ -25,14 +27,16 @@ import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
 import { PRIVACY_PATH } from "./footer.tsx";
 
-export const UMAMI_SCRIPT = "https://cloud.umami.is/script.js";
-export const PLAUSIBLE_SCRIPT = "https://plausible.io/js/script.js";
+export const UMAMI_SCRIPT = UMAMI_CLOUD_SCRIPT;
+export const PLAUSIBLE_SCRIPT = PLAUSIBLE_CLOUD_SCRIPT;
 
 export function siteAnalytics(
   ctx: Pick<RouteContext, "lang">,
-  meta: Pick<SiteMeta, "analytics" | "languages" | "defaultLanguage">,
+  meta: Pick<SiteMeta, "analytics" | "languages" | "defaultLanguage"> &
+    Partial<Pick<SiteMeta, "counterScripts">>,
 ): VNode | null {
   const { umami, plausible, googleAnalytics } = meta.analytics;
+  const scripts = meta.counterScripts ?? { umami: UMAMI_SCRIPT, plausible: PLAUSIBLE_SCRIPT };
   if (umami === null && plausible === null && googleAnalytics === null) return null;
   const t = translator(ctx.lang);
   // The bar names only the other counters that run (#155 review).
@@ -47,8 +51,8 @@ export function siteAnalytics(
         : t("consent.why.none");
   return (
     <>
-      {umami === null ? null : <script defer src={UMAMI_SCRIPT} data-website-id={umami} />}
-      {plausible === null ? null : <script defer src={PLAUSIBLE_SCRIPT} data-domain={plausible} />}
+      {umami === null ? null : <script defer src={scripts.umami} data-website-id={umami} />}
+      {plausible === null ? null : <script defer src={scripts.plausible} data-domain={plausible} />}
       {googleAnalytics === null ? null : (
         <ConsentBar
           label={t("consent.label")}

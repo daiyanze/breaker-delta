@@ -150,6 +150,12 @@
     }
   }
 
+  /* "+3": the other waves behind a shared dot. */
+  .TideTable-more {
+    fill: var(--ink-2);
+    font-weight: normal;
+  }
+
   .TideTable-hour {
     fill: var(--ink-2);
     font-size: var(--tide-table-hour);

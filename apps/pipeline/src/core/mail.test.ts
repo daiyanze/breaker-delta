@@ -156,6 +156,19 @@ describe("the weekly edition (issue 143)", () => {
     expect(text).toContain("Peaked Monday. Went flat.");
   });
 
+  test("lists as many of the tallest as weeklyMailWaves says", async () => {
+    const { text } = await weeklyEmail({
+      ...BASE,
+      queries: fake(week),
+      now: MONDAY,
+      dailyHref: "https://bd.test/d",
+      waves: 2,
+    });
+    expect(text).toContain("Source headline of a");
+    expect(text).toContain("Source headline of c");
+    expect(text).not.toContain("Source headline of b");
+  });
+
   test("counts only verdicts confirmed on the week's own days, in the site's time zone", async () => {
     const stub = (id: string, confirmedAt: string) => ({
       ...row(id, 10),

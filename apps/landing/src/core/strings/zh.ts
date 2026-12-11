@@ -26,7 +26,7 @@ export const zh = {
   "footer.invalid": "这不是完整的邮箱地址。请检查 @ 后面的部分。",
   "footer.sent.title": "请查收邮件。",
   "footer.sent.text":
-    "我们已向 {address} 发送了一个链接。请在 48 小时内打开，第一期晨间版会在第二天早上送到。",
+    "我们已向 {address} 发送了一个链接。请在 {hours} 小时内打开，第一期晨间版会在第二天早上送到。",
   "footer.again": "换一个地址",
   "footer.failed": "没能保存你的地址。它还在输入框里。请稍后再试。",
   "footer.retry": "再试一次",

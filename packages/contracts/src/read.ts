@@ -14,6 +14,7 @@ import { z } from "zod";
 import {
   BeatsDirectorySchema,
   CanonicalOriginSchema,
+  ContactEmailSchema,
   DocsUrlSchema,
   SisterBeatSchema,
   SourceRepositorySchema,
@@ -141,6 +142,10 @@ export const SiteMetaSchema = z.object({
   docsUrl: DocsUrlSchema,
   /** The `sourceRepository` setting: where the footer's "GitHub" link goes; empty, no such link. */
   sourceRepository: SourceRepositorySchema,
+  /** The `privacyEmail` setting: the address the privacy page names; empty, none. */
+  privacyEmail: ContactEmailSchema,
+  /** The `correctionsEmail` setting: the address the terms page names; empty, none. */
+  correctionsEmail: ContactEmailSchema,
   /** The `canonicalOrigin` setting (#338): the origin share cards and `og:image` use; empty, the request's. */
   canonicalOrigin: CanonicalOriginSchema,
   /**
@@ -153,6 +158,12 @@ export const SiteMetaSchema = z.object({
     umami: z.string().min(1).nullable(),
     plausible: z.string().min(1).nullable(),
   }),
+  /**
+   * The counters' scripts: the `umamiScriptUrl` and `plausibleScriptUrl`
+   * settings, or the hosted services' when they are empty. Used only while
+   * the counter is on (`analytics`).
+   */
+  counterScripts: z.object({ umami: z.string().url(), plausible: z.string().url() }),
 });
 export type SiteMeta = z.infer<typeof SiteMetaSchema>;
 
