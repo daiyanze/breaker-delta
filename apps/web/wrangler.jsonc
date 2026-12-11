@@ -11,6 +11,20 @@
   // near the database once it has seen enough requests, so those trips are
   // short; the reader's one trip to the Worker stays the long one.
   "placement": { "mode": "smart" },
+  // The shared cache in front of the site (ADR 0027, #545): Workers Cache on
+  // PagesEntrypoint only, which the public entrypoint reaches over
+  // `ctx.exports` (the flag below) with a page request. The default
+  // entrypoint stays uncached: it decides the language redirect, and serves
+  // the desk, the API, the forms and the cards. The pipeline purges by tag
+  // through SiteCacheEntrypoint; `siteSharedCacheSeconds` bounds the rest.
+  // Not shared across versions, so a deploy starts with an empty cache.
+  "compatibility_flags": ["enable_ctx_exports"],
+  // Only PagesEntrypoint is listed, with no top-level `cache`: the others
+  // inherit "off". Listing SiteCacheEntrypoint made the preview upload fail
+  // ("Cache options reference an unknown entrypoint", code 10375).
+  "exports": {
+    "PagesEntrypoint": { "type": "worker", "cache": { "enabled": true } }
+  },
   // Fonts (issue #104). Files here are served before the Worker runs; the
   // local adapter serves the same files from src/local/fonts.ts.
   "assets": { "directory": "./public" },

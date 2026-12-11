@@ -222,6 +222,22 @@ export function createPipeline(
     });
   }
 
+  /**
+   * Purges every page once a run is marked done (ADR 0027): pages read the
+   * latest done run, and the publish step purges while the run is still
+   * running, so a page rendered in between shows the previous edition and
+   * the shared cache would keep it. Never fails the tick.
+   */
+  async function purgeDone(slot: string): Promise<void> {
+    try {
+      await (ports.site ?? NO_SITE).purge({ slot: `${slot} done`, topicIds: [] });
+    } catch (error) {
+      console.warn(
+        `[tick] purge after done failed: ${error instanceof Error ? error.name : "error"}`,
+      );
+    }
+  }
+
   async function tick(): Promise<TickResult> {
     const now = () => ports.clock.now();
     const { settings } = await readSettings(db, now());
@@ -251,6 +267,7 @@ export function createPipeline(
       if (retry.status === "refused") {
         return { slot: retrying, started: false, reason: "a retry of this slot is running" };
       }
+      if (retry.status === "done") await purgeDone(retrying);
       return {
         slot: retrying,
         started: true,
@@ -268,6 +285,7 @@ export function createPipeline(
     };
     const before = await alerts(db, now(), settings, queueAlerts);
     const outcome = await runSlot(db, now, slot, stepsFor(settings, setup.titlesOnly), options);
+    if (outcome.status === "done") await purgeDone(slot);
     await mailOwner([...before, ...(await alerts(db, now(), settings, queueAlerts))]);
     switch (outcome.status) {
       case "finished":

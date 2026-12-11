@@ -12,7 +12,7 @@ mock.module("cloudflare:workers", () => ({
     ) {}
   },
 }));
-const { default: worker, SiteCacheEntrypoint } = await import("./worker.ts");
+const { default: worker, PagesEntrypoint, SiteCacheEntrypoint } = await import("./worker.ts");
 
 const get = (path: string, env: Record<string, unknown> = {}) =>
   worker.fetch(new Request(`https://bd.test${path}`), env as never);
@@ -145,5 +145,151 @@ describe("the SiteCache entrypoint (#35)", () => {
     for (const path of ["/purge", "/__purge"]) {
       expect((await get(path)).status).toBe(404);
     }
+  });
+});
+
+// ADR 0027 (#545): the shared cache in front of the site. Workers Cache is
+// the runtime's; here `ctx.exports` and `ctx.cache` are stand-ins that run
+// the adapter's own PagesEntrypoint.
+describe("the shared cache (ADR 0027)", () => {
+  const FIXTURES = { READ_SOURCE: "fixtures" };
+
+  function world() {
+    const forwarded: { url: string; origin: string; headers: [string, string][] }[] = [];
+    const purged: unknown[] = [];
+    const pagesCtx = {
+      cache: { purge: async (o: unknown) => (purged.push(o), { success: true }) },
+    };
+    const pages = new PagesEntrypoint(pagesCtx as never, FIXTURES as never);
+    const loopback = Object.assign(
+      (options: { props: { origin: string } }) => ({
+        fetch: (request: Request) => {
+          forwarded.push({
+            url: request.url,
+            origin: options.props.origin,
+            headers: [...request.headers.entries()],
+          });
+          return pages.fetch(request);
+        },
+      }),
+      { purge: (request: never) => pages.purge(request) },
+    );
+    const ctx = { exports: { PagesEntrypoint: loopback } } as unknown as ExecutionContext;
+    const fetchAs = (path: string, init: RequestInit = {}) =>
+      worker.fetch(new Request(`https://bd.test${path}`, init), FIXTURES as never, ctx);
+    return { forwarded, purged, ctx, pages, fetchAs };
+  }
+
+  test("a page goes to the cached entrypoint without the reader's headers, and comes back for no browser to keep", async () => {
+    const { forwarded, fetchAs } = world();
+    const res = await fetchAs("/zh/changes", {
+      headers: { cookie: "bd_desk=secret", "accept-language": "ja", "sec-fetch-site": "none" },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("<html");
+    expect(res.headers.get("cache-control")).toBeNull();
+    expect(forwarded).toEqual([
+      {
+        url: "https://bd.test/zh/changes",
+        origin: "https://bd.test",
+        headers: [["sec-fetch-site", "same-origin"]],
+      },
+    ]);
+  });
+
+  test("the cached entrypoint lets a page be kept for siteSharedCacheSeconds, a missing page never", async () => {
+    const { pages } = world();
+    const page = await pages.fetch(new Request("https://bd.test/changes"));
+    expect(page.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(page.headers.get("cache-tag")).toStartWith("board");
+    const missing = await pages.fetch(new Request("https://bd.test/topic/nope"));
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get("cache-control")).toBe("no-store");
+  });
+
+  test("an arrival that the reader's language sends elsewhere is redirected here, before anything is cached", async () => {
+    const { forwarded, fetchAs } = world();
+    const res = await fetchAs("/changes", {
+      headers: { "accept-language": "zh", "sec-fetch-site": "none" },
+    });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/zh/changes");
+    expect(forwarded).toEqual([]);
+  });
+
+  test("a query string, the API, the cards, a feed and the desk are never forwarded", async () => {
+    const { forwarded, fetchAs } = world();
+    for (const path of [
+      "/search?q=chip",
+      "/api/v1/board",
+      "/og/site/front/en.png",
+      "/feed.xml",
+      "/admin",
+    ]) {
+      await fetchAs(path);
+    }
+    expect(forwarded).toEqual([]);
+  });
+
+  test("without the loopback the page is rendered on the public side, with nothing logged", async () => {
+    const error = console.error;
+    const lines: unknown[] = [];
+    console.error = (line: unknown) => lines.push(line);
+    try {
+      const res = await worker.fetch(
+        new Request("https://bd.test/changes"),
+        FIXTURES as never,
+        {
+          exports: {},
+        } as unknown as ExecutionContext,
+      );
+      expect(res.status).toBe(200);
+      expect(res.headers.get("cache-control")).toBeNull();
+      expect(lines).toEqual([]);
+    } finally {
+      console.error = error;
+    }
+  });
+
+  test("a purge drops the board and the run's topics from the shared cache too", async () => {
+    const { ctx, purged } = world();
+    const entry = new SiteCacheEntrypoint(ctx, {});
+    await entry.purge({ slot: "20261119T0500", topicIds: ["t1"] });
+    expect(purged).toEqual([{ tags: ["board", "topic-t1"] }]);
+  });
+
+  test("a shared purge that fails empties the isolate's cache, logs, and fails the purge", async () => {
+    const error = console.error;
+    const lines: string[] = [];
+    console.error = (line: string) => lines.push(line);
+    try {
+      await get("/", { READ_SOURCE: "fixtures" });
+      const ctx = {
+        exports: { PagesEntrypoint: { purge: () => Promise.reject(new TypeError("down")) } },
+      } as unknown as ExecutionContext;
+      const entry = new SiteCacheEntrypoint(ctx, {});
+      const request = { slot: "s", topicIds: [] };
+      await expect(entry.purge(request)).rejects.toThrow("down");
+      expect(lines).toEqual(["[site] shared cache purge failed: TypeError"]);
+      // The isolate's cache was emptied before the shared purge failed.
+      const plain = new SiteCacheEntrypoint({} as ExecutionContext, {});
+      expect(await plain.purge(request)).toEqual({ purged: 0 });
+    } finally {
+      console.error = error;
+    }
+  });
+
+  test("a purge Cloudflare refuses fails loudly; with no cache there is nothing to drop", async () => {
+    const refused = new PagesEntrypoint(
+      {
+        cache: { purge: async () => ({ success: false, errors: [{ code: 1015, message: "x" }] }) },
+      } as never,
+      FIXTURES as never,
+    );
+    await expect(refused.purge({ slot: "s", topicIds: [] })).rejects.toThrow(
+      "Workers Cache refused the purge (1015)",
+    );
+    const none = new PagesEntrypoint({} as never, FIXTURES as never);
+    await expect(none.purge({ slot: "s", topicIds: [] })).resolves.toBeUndefined();
   });
 });

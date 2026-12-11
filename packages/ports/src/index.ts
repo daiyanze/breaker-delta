@@ -755,7 +755,7 @@ export interface SummaryFix {
  * - ok: written; `correctionId` names the `corrections` row. `purged` is
  *   false when the site's cache could not be reached: the change is saved,
  *   and the site serves a page cached before it for `siteCacheSeconds` at
- *   most.
+ *   most (`siteSharedCacheSeconds` in the shared cache on Cloudflare, ADR 0027).
  * - unknown: no published summary with that id (or not of `topicId`).
  * - invalid: a language the site does not know, a language twice, an empty
  *   note, or a correction with no note.
