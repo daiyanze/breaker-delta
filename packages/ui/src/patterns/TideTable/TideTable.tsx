@@ -2,7 +2,9 @@
 /**
  * The tide table (#121, boards 01 and 02): a picture of the day, when waves
  * formed, hour by hour. A 24-hour chart whose sea surface swells at each
- * wave's formation hour (`surface.ts`), a red dot per wave with its height,
+ * wave's formation hour (`surface.ts`), a red dot per wave with its height
+ * (waves formed within half an hour share one dot, labelled with the highest
+ * height and how many more, "71 +3"),
  * high water marked, and under it a list of the same waves as links, which
  * is what a screen reader reads: the chart is one image with a summary.
  *
@@ -22,6 +24,7 @@ import {
   HOURS,
   highWater,
   labelOffsets,
+  marks,
   PER_HOUR,
   seaY,
   surfacePath,
@@ -84,7 +87,12 @@ export function TideTable(props: TideTableProps): VNode {
   const high = highWater(waves, now);
   const surface = surfacePath(waves, high.level, now);
   const highY = seaY(waves, high.level, high.hour);
-  const dots = waves.map((w) => ({ hour: w.hour, y: seaY(waves, high.level, w.hour) }));
+  const marked = marks(waves);
+  const dots = marked.map((m) => ({
+    hour: m.hour,
+    y: seaY(waves, high.level, m.hour),
+    count: m.waves.length,
+  }));
   const offsets = labelOffsets(dots);
   return (
     <div class="TideTable">
@@ -117,13 +125,15 @@ export function TideTable(props: TideTableProps): VNode {
               </text>
             </g>
           )}
-          {waves.map((w, i) => {
+          {marked.map((m, i) => {
             const y = dots[i]?.y ?? 0;
+            const more = m.waves.length - 1;
             return (
-              <g key={w.href}>
-                <circle class="TideTable-dot" cx={across(w.hour)} cy={y} />
-                <text class="TideTable-height" x={across(w.hour)} y={y + (offsets[i] ?? 0)}>
-                  {Math.round(w.height)}
+              <g key={m.waves[0]?.href}>
+                <circle class="TideTable-dot" cx={across(m.hour)} cy={y} />
+                <text class="TideTable-height" x={across(m.hour)} y={y + (offsets[i] ?? 0)}>
+                  {Math.round(m.height)}
+                  {more > 0 ? <tspan class="TideTable-more">{` +${more}`}</tspan> : null}
                 </text>
               </g>
             );

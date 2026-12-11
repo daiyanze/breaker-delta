@@ -11,6 +11,8 @@ import {
   HEIGHT,
   highWater,
   labelOffsets,
+  MARK_HOURS,
+  marks,
   PER_HOUR,
   seaY,
   surfacePath,
@@ -163,6 +165,51 @@ describe("where each height goes", () => {
   });
 });
 
+describe("waves that share a mark", () => {
+  test("waves within half an hour of a mark's first wave join it", () => {
+    const w = (hour: number, height: number) => ({ hour, height });
+    const got = marks([w(2, 59), w(4, 40), w(4.05, 71), w(4.1, 10), w(4.15, 50), w(5, 44)]);
+    expect(got.map((m) => m.waves.length)).toEqual([1, 4, 1]);
+    expect(got[1]?.height).toBe(71);
+    expect(got[1]?.hour).toBeCloseTo(4.075);
+  });
+
+  test("a wave at MARK_HOURS or more from the first starts a new mark", () => {
+    const got = marks([
+      { hour: 4, height: 1 },
+      { hour: 4 + MARK_HOURS * 0.9, height: 1 },
+      { hour: 4 + MARK_HOURS, height: 1 },
+    ]);
+    expect(got.map((m) => m.waves.length)).toEqual([2, 1]);
+  });
+
+  test("a merged mark's wider label keeps neighbours' labels off it", () => {
+    // 1.8 hours on, 38 higher: below it is where the first label sits. A
+    // single height there is clear of it; a "71 +3" is not.
+    expect(
+      labelOffsets([
+        { hour: 4, y: 100 },
+        { hour: 5.8, y: 62 },
+      ]),
+    ).toEqual([ABOVE, BELOW]);
+    expect(
+      labelOffsets([
+        { hour: 4, y: 100, count: 4 },
+        { hour: 5.8, y: 62 },
+      ]),
+    ).toEqual([ABOVE, ABOVE]);
+  });
+
+  test("the chart draws one dot and one label for waves formed together", () => {
+    const html = body(<TideTable {...state("crowded")} />);
+    expect(html.match(/<circle class="TideTable-dot"/g)?.length).toBe(3);
+    expect(html.match(/<text class="TideTable-height"/g)?.length).toBe(3);
+    expect(html).toContain('71<tspan class="TideTable-more"> +3</tspan></text>');
+    // The list still holds every wave.
+    expect(html.match(/<a class="TideTable-link"/g)?.length).toBe(6);
+  });
+});
+
 describe("tide table", () => {
   test("one image with a summary, a dot and a height per wave, high water and now", () => {
     const html = body(<TideTable {...state("default")} />);
@@ -250,8 +297,16 @@ describe("tide table", () => {
     expect(html).toContain('<circle class="TideTable-dot" cx="37.5%"');
   });
 
-  test("its states: default, two, late, long, zh, ja", () => {
-    expect(Object.keys(tideStates.states)).toEqual(["default", "two", "late", "long", "zh", "ja"]);
+  test("its states: default, two, late, long, crowded, zh, ja", () => {
+    expect(Object.keys(tideStates.states)).toEqual([
+      "default",
+      "two",
+      "late",
+      "long",
+      "crowded",
+      "zh",
+      "ja",
+    ]);
   });
 
   test("the surface rises once over 1.2 seconds, and stands still with reduced motion", async () => {
