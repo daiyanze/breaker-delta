@@ -323,6 +323,26 @@ export const RULES: Rule[] = [
     reach: ["apps/landing/src/core"],
     why: "the Cloudflare landing adapter serves the core; its files are static assets (ADR 0026)",
   },
+  // ADR 0028 (#561): the docs. Not part of an instance: no database, no
+  // query layer, no judge, no mail, no other app. Its pages are data
+  // (`content.gen.ts`), parsed from Markdown by a script, not at run time.
+  {
+    dir: "apps/docs/src/core",
+    allow: [/^@bd\/contracts$/, UI_SITE, PREACT, /^bun:test$/],
+    why: "the docs core renders its pages from data: no database, no other app (ADR 0028)",
+  },
+  {
+    dir: "apps/docs/src/local",
+    allow: [UI_SITE, UI_CLIENT, /^bun:/, /^node:/],
+    reach: ["apps/docs/src/core"],
+    why: "the local docs adapter runs on Bun, never on Cloudflare APIs (ADR 0018, ADR 0028)",
+  },
+  {
+    dir: "apps/docs/src/cloudflare",
+    allow: [UI_SITE, /^cloudflare:/, /^bun:test$/],
+    reach: ["apps/docs/src/core"],
+    why: "the Cloudflare docs adapter serves the core; its files are static assets (ADR 0028)",
+  },
 ];
 
 /**

@@ -1,0 +1,20 @@
+{
+  "name": "@bd/docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8791",
+    "deploy": "../../scripts/cf.sh deploy",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.cloudflare.json && tsc --noEmit -p tsconfig.bun.json"
+  },
+  "dependencies": {
+    "@bd/contracts": "workspace:*",
+    "@bd/ui": "workspace:*",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "mdast-util-from-markdown": "^2.1.0"
+  }
+}
