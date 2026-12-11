@@ -13,7 +13,8 @@
  * - **Topics**: find a topic, then merge, split, rename it or move one echo
  *   (#77).
  * - **Corrections**: correct or retract a summary version (#78).
- * - **Scans**: the scan log, and "Retry this slot" for the latest run
+ * - **Scans**: the scan log, with each run's model calls and the summaries it
+ *   left unwritten, and "Retry this slot" for the latest run
  *   (#453): fetch again the groups it missed and run its later steps now.
  *
  * Every action goes to the pipeline (`DeskActions`), which audits it. An
@@ -1335,6 +1336,24 @@ export function scansTab(t: Translate, data: DeskData, state: TabState = {}): VN
             ...(scan.failed.length === 0
               ? []
               : [t("desktab.rnMissed", { groups: scan.failed.join(", ") })]),
+            ...scan.models.map((m) =>
+              t("desktab.rnModels", {
+                task:
+                  m.task === "assign"
+                    ? t("desktab.rnTaskAssign")
+                    : m.task === "summarize"
+                      ? t("desktab.rnTaskSummarize")
+                      : m.task,
+                ok: m.ok,
+                invalid: m.invalid,
+                error: m.error,
+                fallbacks: m.fallbacks,
+              }),
+            ),
+            ...(scan.summarize === null ||
+            scan.summarize.failed + scan.summarize.queued + scan.summarize.noChain === 0
+              ? []
+              : [t("desktab.rnLeft", scan.summarize)]),
             ...(scan.retries === 0 || scan.retriedAt === null
               ? []
               : [

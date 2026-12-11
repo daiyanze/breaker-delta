@@ -716,6 +716,28 @@ export interface DeskScan {
   newEchoes: number;
   /** Summary versions published in this run. */
   summaries: number;
+  /**
+   * The model calls this run made, per task that made any (`model_calls`,
+   * #48): valid answers, answers that failed the checks, calls that got no
+   * answer, and calls made after an earlier provider of the chain failed.
+   */
+  models: DeskScanModels[];
+  /**
+   * What the run's summarize step left undone, counted from its output:
+   * waves whose call failed, waves whose job waits for the owner's machine
+   * (ADR 0025), and waves that needed the chain when there was none. Null
+   * while the step has not finished.
+   */
+  summarize: { failed: number; queued: number; noChain: number } | null;
+}
+
+/** One task's model calls in one run, as the Scans tab shows them. */
+export interface DeskScanModels {
+  task: string;
+  ok: number;
+  invalid: number;
+  error: number;
+  fallbacks: number;
 }
 
 /**

@@ -228,6 +228,22 @@ export async function readDeskScans(database: Database, now: number): Promise<De
       "SELECT COUNT(*) AS n FROM summaries WHERE slot = ? AND status = 'published'",
       run.slot,
     );
+    const models = await database.all<{
+      task: string;
+      ok: number;
+      invalid: number;
+      error: number;
+      fallbacks: number;
+    }>(
+      `SELECT task, SUM(outcome = 'ok') AS ok, SUM(outcome = 'invalid') AS invalid,
+         SUM(outcome = 'error') AS error, SUM(fallback) AS fallbacks
+       FROM model_calls WHERE slot = ? GROUP BY task ORDER BY task`,
+      run.slot,
+    );
+    const summarize = await database.first<{ output: string | null }>(
+      "SELECT output FROM run_steps WHERE slot = ? AND step = 'summarize' AND status = 'done'",
+      run.slot,
+    );
     out.push({
       slot: run.slot,
       status: run.status,
@@ -246,7 +262,33 @@ export async function readDeskScans(database: Database, now: number): Promise<De
       failed: groups.filter((g) => Number(g.ok) !== 1).map((g) => g.name),
       newEchoes: Number(echoes?.n ?? 0),
       summaries: Number(written?.n ?? 0),
+      models: models.map((m) => ({
+        task: m.task,
+        ok: Number(m.ok ?? 0),
+        invalid: Number(m.invalid ?? 0),
+        error: Number(m.error ?? 0),
+        fallbacks: Number(m.fallbacks ?? 0),
+      })),
+      summarize: summarizeLeft(summarize?.output ?? null),
     });
   }
   return out;
+}
+
+/**
+ * The counts of the summarize step's lists of wave ids (`SummarizeOutput`).
+ * Only the lists' lengths are read; an output that is not JSON reads as none.
+ */
+function summarizeLeft(output: string | null): DeskScan["summarize"] {
+  if (output === null) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(output);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== "object") return null;
+  const o = parsed as Record<string, unknown>;
+  const count = (key: string) => (Array.isArray(o[key]) ? o[key].length : 0);
+  return { failed: count("failed"), queued: count("queued"), noChain: count("noChain") };
 }
