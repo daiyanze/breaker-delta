@@ -29,6 +29,10 @@ import m0013 from "../../../../packages/db/migrations/0013_model_jobs_created.sq
 };
 import m0014 from "../../../../packages/db/migrations/0014_without_rowid.sql" with { type: "text" };
 import m0015 from "../../../../packages/db/migrations/0015_run_retries.sql" with { type: "text" };
+import m0016 from "../../../../packages/db/migrations/0016_imported_topics.sql" with {
+  type: "text",
+};
+import m0017 from "../../../../packages/db/migrations/0017_legacy_slugs.sql" with { type: "text" };
 import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
   type: "text",
 };
@@ -64,6 +68,8 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0013_model_jobs_created.sql", sql: m0013 },
   { name: "0014_without_rowid.sql", sql: m0014 },
   { name: "0015_run_retries.sql", sql: m0015 },
+  { name: "0016_imported_topics.sql", sql: m0016 },
+  { name: "0017_legacy_slugs.sql", sql: m0017 },
 ];
 
 /** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */

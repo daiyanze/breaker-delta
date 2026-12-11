@@ -212,8 +212,25 @@ export const topics = sqliteTable(
     /** Set when this topic was merged into another; its slug then redirects. */
     mergedInto: text("merged_into"),
     mergedAt: integer("merged_at"),
+    /**
+     * Where an imported topic came from (ADR 0029): "pre-1.0" for the old
+     * program's topics, null for every topic a run made. An imported topic
+     * is frozen: assign, compute and rebuild leave it alone, and the desk
+     * refuses merge, split and reassign on it.
+     */
+    importedFrom: text("imported_from"),
+    /**
+     * The slug an imported topic had on the old site (ADR 0029, decision 1),
+     * often with CJK characters; `/topic/<legacy_slug>` answers 301 to
+     * `slug`. Null for every topic a run made.
+     */
+    legacySlug: text("legacy_slug"),
   },
-  (t) => [index("topics_state").on(t.state), check("topics_state", oneOf("state", TOPIC_STATES))],
+  (t) => [
+    index("topics_state").on(t.state),
+    uniqueIndex("topics_legacy_slug").on(t.legacySlug),
+    check("topics_state", oneOf("state", TOPIC_STATES)),
+  ],
 );
 
 /** Other names a topic is known by, for the assign shortlist. */

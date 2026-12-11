@@ -78,6 +78,11 @@ interface LiveTopic {
   state: "echo" | "up" | "flat";
   formedAt: number | null;
   wentFlatAt: number | null;
+  /**
+   * Set on a topic imported from before 1.0 (ADR 0029). Merge, split and
+   * reassign refuse it: its echoes and state come from the import.
+   */
+  imported: boolean;
 }
 
 /** The topic, when it exists and was not merged away. */
@@ -91,13 +96,14 @@ async function liveTopic(db: Db, id: string): Promise<LiveTopic | null> {
       formedAt: topics.formedAt,
       wentFlatAt: topics.wentFlatAt,
       mergedInto: topics.mergedInto,
+      importedFrom: topics.importedFrom,
     })
     .from(topics)
     .where(eq(topics.id, id))
     .get();
   if (!row || row.mergedInto !== null) return null;
-  const { mergedInto: _, ...topic } = row;
-  return topic;
+  const { mergedInto: _, importedFrom, ...topic } = row;
+  return { ...topic, imported: importedFrom !== null };
 }
 
 function auditRow(
@@ -181,6 +187,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
         liveTopic(db, change.into),
       ]);
       if (!from || !into) return UNKNOWN;
+      if (from.imported || into.imported) return INVALID;
       const at = clock.now();
       const run = await latestComputed(db);
       const status = mergedTopicStatus(into, from);
@@ -231,6 +238,7 @@ export function createTopicCorrections(db: Db, clock: Clock) {
       if (change.name !== undefined && typeof change.name !== "string") return INVALID;
       const topic = await liveTopic(db, change.topicId);
       if (!topic) return UNKNOWN;
+      if (topic.imported) return INVALID;
       const held = await db
         .select({ id: echoes.id, title: echoes.title, seen: echoes.firstSeenAt })
         .from(echoes)
@@ -294,6 +302,15 @@ export function createTopicCorrections(db: Db, clock: Clock) {
       ]);
       if (!echo || !topic) return UNKNOWN;
       if (echo.topicId === topic.id) return INVALID;
+      if (topic.imported) return INVALID;
+      if (echo.topicId !== null) {
+        const current = await db
+          .select({ importedFrom: topics.importedFrom })
+          .from(topics)
+          .where(eq(topics.id, echo.topicId))
+          .get();
+        if (current?.importedFrom != null) return INVALID;
+      }
       const at = clock.now();
       const run = await latestComputed(db);
       await send(db, [
