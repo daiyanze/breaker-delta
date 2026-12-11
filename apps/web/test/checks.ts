@@ -180,6 +180,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       sisterBeats: [],
       beatsDirectory: "",
       docsUrl: "",
+      sourceRepository: "https://github.com/daiyanze/breaker-delta",
       canonicalOrigin: "",
       analytics: { googleAnalytics: null, umami: null, plausible: null },
     });

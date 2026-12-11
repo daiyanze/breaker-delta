@@ -16,6 +16,7 @@ import {
   CanonicalOriginSchema,
   DocsUrlSchema,
   SisterBeatSchema,
+  SourceRepositorySchema,
 } from "./model.ts";
 import { type ChangeType, ChangeTypeSchema, EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 
@@ -138,6 +139,8 @@ export const SiteMetaSchema = z.object({
   beatsDirectory: BeatsDirectorySchema,
   /** The `docsUrl` setting (#564): where the footer's "Docs" link goes; empty, no such link. */
   docsUrl: DocsUrlSchema,
+  /** The `sourceRepository` setting: where the footer's "GitHub" link goes; empty, no such link. */
+  sourceRepository: SourceRepositorySchema,
   /** The `canonicalOrigin` setting (#338): the origin share cards and `og:image` use; empty, the request's. */
   canonicalOrigin: CanonicalOriginSchema,
   /**

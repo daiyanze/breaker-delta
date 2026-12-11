@@ -16,7 +16,7 @@
  * the privacy policy and the terms (#150, board 48), in the page's
  * language, and with Google Analytics on, the "Cookie choice" link (#155).
  */
-import type { SiteMeta } from "@bd/contracts";
+import { type SiteMeta, UPSTREAM_REPOSITORY } from "@bd/contracts";
 import { CHOICE_HREF, Footer, type SubscribeAnswer } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
@@ -24,8 +24,13 @@ import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
 import { type Beats, footerBeats } from "./beats.ts";
 
-/** Where Breaker Delta's source is; a copy run by someone else is still this project. */
-export const REPOSITORY = "https://github.com/daiyanze/breaker-delta";
+/**
+ * Where Breaker Delta's source is: the project's own repository. The about
+ * page's guide and issue links name it; the footer's "GitHub" link follows
+ * the `sourceRepository` setting, so a copy that runs changed code can point
+ * at its fork.
+ */
+export const REPOSITORY = UPSTREAM_REPOSITORY;
 
 /** The text pages the footer's bar links to (`text.tsx`, #150). */
 export const PRIVACY_PATH = "/privacy";
@@ -46,7 +51,7 @@ export function siteFooter(
   ctx: Pick<RouteContext, "lang"> & { answer?: FooterAnswer; url?: URL },
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone"> &
     Partial<Beats> &
-    Partial<Pick<SiteMeta, "docsUrl">>,
+    Partial<Pick<SiteMeta, "docsUrl" | "sourceRepository">>,
 ): VNode {
   const t = translator(ctx.lang);
   // The project's other beats (#491), this site's own left out by its origin.
@@ -85,7 +90,10 @@ export function siteFooter(
         ...(meta.docsUrl === undefined || meta.docsUrl === ""
           ? []
           : [{ href: meta.docsUrl, label: t("footer.docs") }]),
-        { href: REPOSITORY, label: t("footer.github") },
+        // The source, where `sourceRepository` names it; left out, the project's own.
+        ...(meta.sourceRepository === ""
+          ? []
+          : [{ href: meta.sourceRepository ?? REPOSITORY, label: t("footer.github") }]),
       ]}
       art={t("footer.art")}
       notes={[t("footer.copyright", { year: yearIn(meta.timeZone) }), t("footer.open")]}

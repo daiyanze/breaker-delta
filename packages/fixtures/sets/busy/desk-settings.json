@@ -83,6 +83,7 @@
     "assignShortlistSize": 30,
     "beatsDirectory": "",
     "docsUrl": "",
+    "sourceRepository": "https://github.com/daiyanze/breaker-delta",
     "canonicalOrigin": "",
     "assignActivityDays": 7,
     "echoRetentionDays": 30,

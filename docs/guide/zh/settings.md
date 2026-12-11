@@ -80,6 +80,7 @@ order: 22
 - `sisterBeats`（默认为空）：在报头和页脚列出的其他 Breaker Delta 站点。
 - `beatsDirectory`（默认为空）：列出所有 beat 的页面，链接放在它们旁边。
 - `docsUrl`（默认为空）：页脚链接到的文档。为空时页脚没有文档链接。
+- `sourceRepository`（默认 `https://github.com/daiyanze/breaker-delta`，即项目自己的仓库）：页脚“GitHub”链接指向哪里。如果你运行的是改过的代码，可以指向你的 fork。为空时页脚没有这个链接。
 
 ## 邮件
 

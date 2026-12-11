@@ -105,6 +105,15 @@ export const DocsUrlSchema = z.union([
   z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
 ]);
 
+/** The project's source repository, the `sourceRepository` setting's default. */
+export const UPSTREAM_REPOSITORY = "https://github.com/daiyanze/breaker-delta";
+
+/** Where the footer's source link goes: empty (no link), or an address as `httpsOrLocal` allows. */
+export const SourceRepositorySchema = z.union([
+  z.literal(""),
+  z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
+]);
+
 /**
  * The site's canonical origin (#338): empty, or an http or https origin as
  * the browser writes it, with no path, user, password, query or fragment.
@@ -455,6 +464,12 @@ export const SettingsSchema = z.object({
    * sets one; the official beats set https://doc.breakerdelta.com.
    */
   docsUrl: DocsUrlSchema.default(""),
+  /**
+   * The source code the footer's "GitHub" link goes to. The project's own
+   * repository by default; an operator who runs changed code can point it
+   * at their fork. Empty: no such link.
+   */
+  sourceRepository: SourceRepositorySchema.default(UPSTREAM_REPOSITORY),
   /**
    * The site's canonical origin (#338, ADR 0022): when set, a share card's
    * QR code and a page's `og:image` use it whatever address the visitor

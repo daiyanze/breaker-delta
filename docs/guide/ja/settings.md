@@ -80,6 +80,7 @@ order: 22
 - `sisterBeats`（既定は空）：題字とフッターに並べるほかの Breaker Delta サイト。
 - `beatsDirectory`（既定は空）：すべての beat を並べたページ。その横にリンクを置きます。
 - `docsUrl`（既定は空）：フッターからリンクするドキュメント。空ならフッターにドキュメントへのリンクは出ません。
+- `sourceRepository`（既定 `https://github.com/daiyanze/breaker-delta`、プロジェクトのリポジトリ）：フッターの「GitHub」リンクの行き先。手を加えたコードを動かしているなら、自分の fork を指せます。空ならこのリンクは出ません。
 
 ## メール
 

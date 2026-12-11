@@ -134,6 +134,9 @@ set where the instance runs, so that no desk editor can change them. See
   beside them.
 - `docsUrl` (default empty): the docs the footer links to. Empty, the
   footer has no docs link.
+- `sourceRepository` (default `https://github.com/daiyanze/breaker-delta`): where the
+  footer's "GitHub" link goes. If you run changed code, point it at your
+  fork. Empty, the footer has no such link.
 
 ## Mail
 
