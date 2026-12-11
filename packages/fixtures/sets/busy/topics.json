@@ -8628,5 +8628,88 @@
       "related": [],
       "mergedFrom": []
     }
+  },
+  "pre-1-0-chip-export-rules": {
+    "kind": "imported",
+    "topic": {
+      "id": "tpre0a1b2c3d4e5f60718293a4b",
+      "slug": "pre-1-0-chip-export-rules",
+      "headlines": [
+        {
+          "lang": "en",
+          "text": "New chip export rules take effect"
+        },
+        {
+          "lang": "zh",
+          "text": "芯片出口新规生效"
+        },
+        {
+          "lang": "ja",
+          "text": "半導体輸出の新規則が発効"
+        }
+      ],
+      "shortTitles": [],
+      "sourceHeadline": {
+        "lang": "en",
+        "text": "Chip export rules start today"
+      },
+      "importedFrom": "pre-1.0",
+      "firstSeenAt": "2026-11-12T06:00:00+09:00",
+      "lastSeenAt": "2026-11-13T18:00:00+09:00",
+      "appearances": [
+        {
+          "at": "2026-11-12T06:00:00+09:00",
+          "version": 1
+        },
+        {
+          "at": "2026-11-13T18:00:00+09:00",
+          "version": 2
+        }
+      ],
+      "summary": {
+        "version": 2,
+        "publishedAt": "2026-11-13T18:00:00+09:00",
+        "texts": [
+          {
+            "lang": "en",
+            "title": "New chip export rules take effect",
+            "body": "The rules announced last week took effect; two vendors said shipments would pause."
+          },
+          {
+            "lang": "zh",
+            "title": "芯片出口新规生效",
+            "body": "上周公布的规则开始生效，两家厂商表示将暂停发货。"
+          },
+          {
+            "lang": "ja",
+            "title": "半導体輸出の新規則が発効",
+            "body": "先週発表された規則が発効し、2 社が出荷を一時停止すると述べた。"
+          }
+        ],
+        "evidenceEchoIds": [
+          "epre000000000000000000001"
+        ]
+      },
+      "earlierVersions": [
+        {
+          "version": 1,
+          "publishedAt": "2026-11-12T06:00:00+09:00"
+        }
+      ],
+      "clippings": [
+        {
+          "id": "epre000000000000000000001",
+          "groupId": "pre-1.0",
+          "groupName": "Breaker Delta before 1.0",
+          "url": "https://news.example/chip-export-rules",
+          "title": {
+            "lang": "en",
+            "text": "Chip export rules start today"
+          },
+          "firstSeenAt": "2026-11-12T06:00:00+09:00",
+          "wave": null
+        }
+      ]
+    }
   }
 }

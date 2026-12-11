@@ -68,7 +68,7 @@ export const echoCountText = (count: number, t: Translate) =>
 
 /** The band; null for a topic with no echo to show. `time` writes an instant in the site's time zone. */
 export function clippingsBand(
-  topic: TopicPage,
+  topic: Pick<TopicPage, "clippings">,
   groups: readonly SourceGroup[],
   time: (at: string) => string,
   t: Translate,

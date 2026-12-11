@@ -494,6 +494,15 @@ export const ja: Table = {
     "この要約はモデルが書きました。波であるかどうか、波高、順位はコードが決めています。",
   "summary.model.flat":
     "この要約はモデルが書きました。波だったかどうかと波高はコードが決めています。",
+  "imported.lede":
+    "1.0 以前の波頭から取り込んだ話題です。{first} から {last} までの {count} 号に載りました。現行のルールでは波として測っていないため、波高・順位・検証はありません。",
+  "imported.lede.one":
+    "1.0 以前の波頭から取り込んだ話題です。{first} の 1 号にだけ載りました。現行のルールでは波として測っていないため、波高・順位・検証はありません。",
+  "imported.reason.first": "1.0 以前の号での最初の掲載。",
+  "imported.reason.later": "1.0 以前の号での後の掲載。",
+  "imported.model":
+    "この文章は 1.0 以前の波頭のプログラムがモデルで書いたもので、そのまま取り込み、改めて確認していません。",
+  "imported.meta": "1.0 以前の波頭から取り込み：{headline}",
   "summary.model.link": "Breaker Delta の仕組み",
   "summary.unread.label": "原文未読",
   "summary.unread":

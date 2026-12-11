@@ -6,22 +6,42 @@ import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { echoItems, echoRows } from "./echoes.ts";
 import { nextSlotStart } from "./editions.ts";
+import { importedPage } from "./imported.ts";
 import { predictionOf, testsAt } from "./record.ts";
 import { summaryHistory } from "./summaries.ts";
 import { instant } from "./time.ts";
 import { namesOf, peaksOf, survivors, topicRef, type Wave, wavesAt } from "./waves.ts";
 
 /**
- * A merged topic forwards to the one it was merged into. Null for a slug
- * that names no topic, or one that is not a wave on the board.
+ * A merged topic forwards to the one it was merged into, and an imported
+ * topic's old slug to its own. An imported topic has its own page shape
+ * (`importedPage`). Null for a slug that names no topic, or one that is not
+ * a wave on the board.
  */
 export async function topic(ctx: QueryContext, slug: string): Promise<TopicLookup | null> {
   const row = await ctx.db
-    .select({ id: topics.id, mergedInto: topics.mergedInto })
+    .select({
+      id: topics.id,
+      slug: topics.slug,
+      mergedInto: topics.mergedInto,
+      importedFrom: topics.importedFrom,
+    })
     .from(topics)
     .where(eq(topics.slug, slug))
     .get();
-  if (row === undefined) return null;
+  if (row === undefined) {
+    // An imported topic's old slug (ADR 0029, decision 1) moves to its own.
+    const old = await ctx.db
+      .select({ slug: topics.slug })
+      .from(topics)
+      .where(eq(topics.legacySlug, decoded(slug)))
+      .get();
+    return old === undefined || old.slug === slug ? null : { kind: "redirect", to: old.slug };
+  }
+  if (row.importedFrom !== null) {
+    const page = await importedPage(ctx, row);
+    return page === null ? null : { kind: "imported", topic: page };
+  }
   if (row.mergedInto !== null) {
     const into = (await survivors(ctx)).get(row.id) ?? row.mergedInto;
     const target = await ctx.db
@@ -37,6 +57,15 @@ export async function topic(ctx: QueryContext, slug: string): Promise<TopicLooku
   if (board === null) return null;
   const [wave] = await wavesAt(ctx, board, [row.id]);
   return wave === undefined ? null : { kind: "topic", topic: await page(ctx, board, wave) };
+}
+
+/** `slug` with its percent escapes decoded (an old slug's CJK arrives so), or as given. */
+function decoded(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
 }
 
 /** The topics merged into `id`, directly or through another, with their edits' echoes. */
