@@ -464,6 +464,18 @@ export const zh: Table = {
   "summary.version.later": "第 {version} 版，更新于 {when}。",
   "summary.model.up": "这段摘要由模型撰写。是否成浪、浪高和名次由代码判定。",
   "summary.model.flat": "这段摘要由模型撰写。当时是否成浪、浪高多少由代码判定。",
+  "imported.lede":
+    "从 1.0 之前的浪尖导入。它在 {first} 到 {last} 之间出现在 {count} 期里。现行规则没有把它算作浪，所以没有浪高、排名和检验。",
+  "imported.lede.day":
+    "从 1.0 之前的浪尖导入。它在 {first} 当天出现在 {count} 期里。现行规则没有把它算作浪，所以没有浪高、排名和检验。",
+  "imported.lede.one":
+    "从 1.0 之前的浪尖导入。它只出现在 {first} 的一期里。现行规则没有把它算作浪，所以没有浪高、排名和检验。",
+  "imported.reason.first": "它在 1.0 之前某一期里的第一次出现。",
+  "imported.reason.later": "它在 1.0 之前某一期里的后续出现。",
+  "imported.model": "这段文字由 1.0 之前的浪尖程序用模型撰写，原样导入，没有重新核对。",
+  "imported.clippings": "旧文本链接过、导入时仍能打开的页面 {count} 个。这里的内容没有经过测量。",
+  "imported.clippings.one": "旧文本链接过、导入时仍能打开的页面 1 个。这里的内容没有经过测量。",
+  "imported.meta": "从 1.0 之前的浪尖导入：{headline}",
   "summary.model.link": "Breaker Delta 如何运作",
   "summary.unread.label": "未读原文",
   "summary.unread": "这段摘要只依据来源自己的标题和简介写成，没有读原文。",

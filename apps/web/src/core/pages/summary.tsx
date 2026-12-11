@@ -23,13 +23,13 @@ import { LANGUAGE_NAMES, type Translate } from "../strings/index.ts";
 import { localTime } from "./strip.tsx";
 
 /** The about page's "Who does what?" (board 09's `#who`). */
-const WHO_DOES_WHAT = "/about";
-const WHO_SECTION = "#who";
+export const WHO_DOES_WHAT = "/about";
+export const WHO_SECTION = "#who";
 
 type Published = Extract<TopicPage["summary"], { status: "published" }>;
 
 /** The text in `lang`, else in the site's default language, else the first there is. */
-function inLanguage<T extends { lang: Language }>(
+export function inLanguage<T extends { lang: Language }>(
   texts: readonly T[],
   lang: Language,
   fallback: Language,
@@ -42,7 +42,7 @@ function inLanguage<T extends { lang: Language }>(
 }
 
 /** An instant in the site's time zone, as a sentence has it: "Nov 18 at 09:30". */
-function at(instant: string, timeZone: string, t: Translate): string {
+export function at(instant: string, timeZone: string, t: Translate): string {
   const local = localTime(new Date(instant), timeZone);
   const pad = (n: number) => String(n).padStart(2, "0");
   return t("summary.when", {

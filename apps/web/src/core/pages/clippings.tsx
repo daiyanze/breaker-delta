@@ -68,10 +68,17 @@ export const echoCountText = (count: number, t: Translate) =>
 
 /** The band; null for a topic with no echo to show. `time` writes an instant in the site's time zone. */
 export function clippingsBand(
-  topic: TopicPage,
+  topic: Pick<TopicPage, "clippings">,
   groups: readonly SourceGroup[],
   time: (at: string) => string,
   t: Translate,
+  /**
+   * An imported topic's band (ADR 0029, decision 8): its clippings are the
+   * pages its old texts linked to, nothing measured. No started and later
+   * roles, no legend, no counts per source; `note` in place of the
+   * independent-source note.
+   */
+  plain?: { note: string },
 ): VNode | null {
   const { clippings } = topic;
   if (clippings.length === 0) return null;
@@ -89,11 +96,15 @@ export function clippingsBand(
       source: {
         name: e.groupName,
         kind: sourceKind(e.groupId, groups),
-        ...(e.role === "origin"
-          ? { fill: "solid", label: t("source.started") }
-          : { fill: "outline", label: t("source.later") }),
+        ...(plain !== undefined
+          ? { fill: "outline" }
+          : e.role === "origin"
+            ? { fill: "solid", label: t("source.started") }
+            : { fill: "outline", label: t("source.later") }),
       },
-      ...(first.has(e.id) ? { count: echoCountText(counts.get(e.groupId) ?? 0, t) } : {}),
+      ...(plain === undefined && first.has(e.id)
+        ? { count: echoCountText(counts.get(e.groupId) ?? 0, t) }
+        : {}),
       title: e.title,
       seen: { at: e.firstSeenAt, text: t("clippings.seen", { time: time(e.firstSeenAt) }) },
     };
@@ -103,14 +114,21 @@ export function clippingsBand(
     <Clippings
       id="clippings"
       name={t("clippings.name")}
-      note={t(sources === 1 ? "clippings.note.one" : "clippings.note.other", {
-        echoes: echoCountText(clippings.length, t),
-        count: sources,
-      })}
-      legend={{
-        ...(has("origin") ? { solid: t("clippings.started") } : {}),
-        ...(has("pickup") ? { outline: t("clippings.later") } : {}),
-      }}
+      note={
+        plain?.note ??
+        t(sources === 1 ? "clippings.note.one" : "clippings.note.other", {
+          echoes: echoCountText(clippings.length, t),
+          count: sources,
+        })
+      }
+      legend={
+        plain !== undefined
+          ? {}
+          : {
+              ...(has("origin") ? { solid: t("clippings.started") } : {}),
+              ...(has("pickup") ? { outline: t("clippings.later") } : {}),
+            }
+      }
       items={shown.map(item)}
       {...(rest.length === 0
         ? {}

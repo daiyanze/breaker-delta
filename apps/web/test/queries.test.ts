@@ -1,6 +1,6 @@
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { SourceDetailSchema, SourceListSchema } from "@bd/contracts";
+import { SourceDetailSchema, SourceListSchema, TopicLookupSchema } from "@bd/contracts";
 import { slotId } from "@bd/core";
 import { drizzleOver } from "@bd/db";
 import { sqliteDatabase } from "@bd/db/bun";
@@ -12,12 +12,14 @@ import { seaState } from "../../../packages/queries/src/editions.ts";
 import { createDatabaseReadQueries } from "../../../packages/queries/src/index.ts";
 import { narrowBy, rangesIn } from "../../../packages/queries/src/search.ts";
 import { say, WORD_KEYS } from "../../../packages/queries/src/words.ts";
+import { LEGACY_KEY, legacyImportStep } from "../../pipeline/src/core/legacy-import.ts";
 import { syncSources } from "../../pipeline/src/core/sources.ts";
 import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { LAUNCH_GROUPS, type ListedGroup } from "../../pipeline/src/sources/launch-groups.ts";
-import { d1Limited } from "../../pipeline/test/helpers.ts";
+import { d1Limited, memoryBlobs } from "../../pipeline/test/helpers.ts";
 import { createSite } from "../src/core/site.ts";
+import { en } from "../src/core/strings/en.ts";
 import { queryChecks } from "./checks.ts";
 import { BOARD, DAY, NOW, writeRuns, writeWorld } from "./world.ts";
 
@@ -716,5 +718,115 @@ describe("siteMeta (#514)", () => {
     expect(once).toBeGreaterThan(0);
     expect(await q.siteMeta()).toBe(first);
     expect(statements).toBe(once);
+  });
+});
+
+describe("an imported topic (ADR 0029)", () => {
+  async function imported() {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    const { blobs, store } = memoryBlobs();
+    const E1 = { id: "2026-11-12-morning", slot: "20261111T2100", at: Date.UTC(2026, 10, 11, 21) };
+    const E2 = { id: "2026-11-12-evening", slot: "20261112T0900", at: Date.UTC(2026, 10, 12, 9) };
+    const texts = (n: string) => [
+      { lang: "zh", title: `旧话题 ${n}`, body: `正文 ${n}` },
+      { lang: "en", title: `Old topic ${n}`, body: `Body ${n}` },
+    ];
+    store.set(
+      LEGACY_KEY,
+      JSON.stringify({
+        source: "pre-1.0",
+        editions: [E1, E2],
+        topics: [
+          {
+            key: "own:old",
+            slug: "old-旧话题",
+            appearances: [
+              { edition: E1.id, texts: texts("one"), links: ["https://a.example.test/1"] },
+              { edition: E2.id, texts: texts("two"), links: ["https://down.example.test/2"] },
+            ],
+          },
+        ],
+      }),
+    );
+    await legacyImportStep({
+      blobs,
+      fetch,
+      fetchTitle: async (url) =>
+        url.includes("down.") ? { ok: false, error: "HTTP 404" } : { ok: true, text: "Page title" },
+    }).run({ slot: "20261119T0500", db: drizzleOver(db), now: () => NOW, outputs: new Map() });
+    const q = createDatabaseReadQueries({
+      db,
+      clock: { now: () => NOW },
+      writerOutsideSettings: false,
+    });
+    return { q, sqlite };
+  }
+
+  test("its page has its latest old text, its earlier ones and the echoes they cite", async () => {
+    const { q } = await imported();
+    const lookup = TopicLookupSchema.parse(await q.topic("old-topic-one"));
+    expect(lookup.kind).toBe("imported");
+    if (lookup.kind !== "imported") return;
+    const page = lookup.topic;
+    expect(page.importedFrom).toBe("pre-1.0");
+    expect(page.headlines).toEqual([
+      { lang: "en", text: "Old topic two" },
+      { lang: "zh", text: "旧话题 two" },
+    ]);
+    expect(page.summary.version).toBe(2);
+    // The second appearance's only link did not answer: it cites nothing.
+    expect(page.summary.evidenceEchoIds).toEqual([]);
+    expect(page.earlierVersions.map((v) => v.version)).toEqual([1]);
+    expect(page.appearances.map((a) => a.version)).toEqual([1, 2]);
+    expect(page.clippings.map((c) => [c.url, c.groupName, c.title.text])).toEqual([
+      ["https://a.example.test/1", "Breaker Delta before 1.0", "Page title"],
+    ]);
+  });
+
+  test("evidence of a discarded summary is never a clipping", async () => {
+    const { q, sqlite } = await imported();
+    const topic = sqlite.query("SELECT id FROM topics").values()[0]?.[0];
+    sqlite.run(
+      `INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot, topic_id)
+       VALUES ('eX', 'https://x.example.test/', 'pre-1.0', 'Hidden', 0, 's', 'tOther')`,
+    );
+    sqlite.run(
+      `INSERT INTO summaries (id, topic_id, version, status, reason, writer, slot, created_at)
+       VALUES ('sX', ?, NULL, 'discarded', 'formed', 'pre-1.0', 's', 0)`,
+      [String(topic)],
+    );
+    sqlite.run("INSERT INTO summary_evidence (summary_id, echo_id) VALUES ('sX', 'eX')");
+    const lookup = await q.topic("old-topic-one");
+    if (lookup?.kind !== "imported") throw new Error("no imported page");
+    expect(lookup.topic.clippings.map((c) => c.id)).not.toContain("eX");
+  });
+
+  test("the site serves its page with nothing measured, and 301s its old address", async () => {
+    const { q } = await imported();
+    const site = createSite(() => q);
+    const get = (path: string) =>
+      site.fetch(new Request(`https://bd.test${path}`, { redirect: "manual" }));
+    const page = await get("/topic/old-topic-one");
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain("Imported from Breaker Delta before 1.0");
+    expect(html).toContain("It appeared in 2 editions on Nov 12.");
+    expect(html).toContain("One page the old texts linked to");
+    // No source count, no started-or-later roles (ADR 0029, decision 8).
+    expect(html).not.toContain("independent source");
+    expect(html).not.toContain(en["source.started"]);
+    expect(html).not.toContain(en["source.later"]);
+    const old = await get(`/topic/${encodeURIComponent("old-旧话题")}`);
+    expect([old.status, old.headers.get("location")]).toEqual([301, "/topic/old-topic-one"]);
+  });
+
+  test("its old slug, percent-encoded or not, redirects to its own", async () => {
+    const { q } = await imported();
+    const to = { kind: "redirect", to: "old-topic-one" } as const;
+    expect(await q.topic("old-旧话题")).toEqual(to);
+    expect(await q.topic(encodeURIComponent("old-旧话题"))).toEqual(to);
+    expect(await q.topic("no-such-slug")).toBeNull();
   });
 });
