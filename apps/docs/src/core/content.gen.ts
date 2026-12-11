@@ -2972,6 +2972,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "https://github.com/daiyanze/breaker-delta",
+                  code: true,
+                },
+                '): where the footer\'s "GitHub" link goes. If you run changed code, point it at your fork. Empty, the footer has no such link.',
+              ],
+              [
+                {
                   text: "privacyEmail",
                   code: true,
                 },
@@ -6492,6 +6504,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "https://github.com/daiyanze/breaker-delta",
+                  code: true,
+                },
+                "，即项目自己的仓库）：页脚“GitHub”链接指向哪里。如果你运行的是改过的代码，可以指向你的 fork。为空时页脚没有这个链接。",
+              ],
+              [
+                {
                   text: "privacyEmail",
                   code: true,
                 },
@@ -10006,6 +10030,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（既定は空）：フッターからリンクするドキュメント。空ならフッターにドキュメントへのリンクは出ません。",
+              ],
+              [
+                {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "https://github.com/daiyanze/breaker-delta",
+                  code: true,
+                },
+                "、プロジェクトのリポジトリ）：フッターの「GitHub」リンクの行き先。手を加えたコードを動かしているなら、自分の fork を指せます。空ならこのリンクは出ません。",
               ],
               [
                 {

@@ -17,6 +17,7 @@ import {
   ContactEmailSchema,
   DocsUrlSchema,
   SisterBeatSchema,
+  SourceRepositorySchema,
 } from "./model.ts";
 import { type ChangeType, ChangeTypeSchema, EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 
@@ -139,6 +140,8 @@ export const SiteMetaSchema = z.object({
   beatsDirectory: BeatsDirectorySchema,
   /** The `docsUrl` setting (#564): where the footer's "Docs" link goes; empty, no such link. */
   docsUrl: DocsUrlSchema,
+  /** The `sourceRepository` setting: where the footer's "GitHub" link goes; empty, no such link. */
+  sourceRepository: SourceRepositorySchema,
   /** The `privacyEmail` setting: the address the privacy page names; empty, none. */
   privacyEmail: ContactEmailSchema,
   /** The `correctionsEmail` setting: the address the terms page names; empty, none. */

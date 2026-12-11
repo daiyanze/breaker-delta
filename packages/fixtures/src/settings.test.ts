@@ -209,6 +209,23 @@ describe("docsUrl (issue 564)", () => {
   });
 });
 
+describe("sourceRepository", () => {
+  test("the project's own repository by default", () => {
+    expect(SettingsSchema.parse({}).sourceRepository).toBe(
+      "https://github.com/daiyanze/breaker-delta",
+    );
+  });
+
+  test("an https address, http on this machine, or empty; nothing else", () => {
+    for (const ok of ["", "https://github.com/someone/fork", "http://localhost:3000/repo"]) {
+      expect(SettingsSchema.parse({ sourceRepository: ok }).sourceRepository).toBe(ok);
+    }
+    for (const bad of ["github.com/someone/fork", "http://github.com/x", "javascript:alert(1)"]) {
+      expect(SettingsSchema.safeParse({ sourceRepository: bad }).success).toBe(false);
+    }
+  });
+});
+
 describe("umamiScriptUrl and plausibleScriptUrl", () => {
   test("empty by default: the hosted services' scripts", () => {
     const s = SettingsSchema.parse({});
