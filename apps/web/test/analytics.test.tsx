@@ -109,6 +109,27 @@ describe("visit counters on a public page (issue 155)", () => {
     expect(html).not.toContain("ConsentBar");
   });
 
+  test("an operator's own Umami and Plausible load from their set scripts", () => {
+    const html = render(
+      siteAnalytics(
+        { lang: "en" },
+        {
+          ...META,
+          analytics: { googleAnalytics: null, umami: "u-1", plausible: "example.com" },
+          counterScripts: {
+            umami: "https://stats.example.org/script.js",
+            plausible: "https://plausible.example.net/js/script.js",
+          },
+        },
+      ),
+    );
+    expect(html).toContain('src="https://stats.example.org/script.js" data-website-id="u-1"');
+    expect(html).toContain(
+      'src="https://plausible.example.net/js/script.js" data-domain="example.com"',
+    );
+    expect(html).not.toContain("cloud.umami.is");
+  });
+
   test("Google Analytics gets the bar, hidden until the browser decides, and no script", () => {
     const analytics = { googleAnalytics: "G-ABC123", umami: null, plausible: null };
     const html = render(siteAnalytics({ lang: "en" }, { ...META, analytics }));

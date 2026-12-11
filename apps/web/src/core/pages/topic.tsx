@@ -38,6 +38,7 @@ import { allLinked, clippingsBand } from "./clippings.tsx";
 import { siteFooter } from "./footer.tsx";
 import { change, dayBefore, dayIn, headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
+import { importedTopicPage } from "./imported.tsx";
 import { waveLife } from "./life.ts";
 import { pageMasthead } from "./masthead.tsx";
 import { relatedBand } from "./related.tsx";
@@ -260,6 +261,12 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   if (lookup.kind === "redirect") {
     const location = pathIn(topicPath(lookup.to), ctx.lang, meta) + ctx.url.search;
     return new Response(null, { status: 301, headers: { location } });
+  }
+  if (lookup.kind === "imported") {
+    const t = translator(ctx.lang);
+    return importedTopicPage(ctx, lookup.topic, meta, edition, (at) =>
+      stripTime(at, meta.timeZone, t),
+    );
   }
   const { topic } = lookup;
   const t = translator(ctx.lang);

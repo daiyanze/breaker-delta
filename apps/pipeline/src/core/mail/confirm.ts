@@ -6,7 +6,7 @@
  * (#157); a send that fails is not retried, and the reader can ask again.
  *
  * The message: `confirmEmail` (`mail.ts`, #143) in the reader's language,
- * with the 48-hour link `/confirm?token=` and the unsubscribe link.
+ * with the link `/confirm?token=`, good for `pendingDeleteHours`, and the unsubscribe link.
  */
 import type { Language, Settings } from "@bd/contracts";
 import type { MailOutcome, MailTransport } from "@bd/ports";
@@ -49,6 +49,7 @@ export async function sendConfirmMail(
     origin: deps.origin,
     unsubscribeHref,
     href: `${deps.origin}/confirm?token=${encodeURIComponent(confirm)}`,
+    hours: settings.pendingDeleteHours,
   });
   try {
     return await transport.send({

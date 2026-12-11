@@ -14,8 +14,10 @@ import { z } from "zod";
 import {
   BeatsDirectorySchema,
   CanonicalOriginSchema,
+  ContactEmailSchema,
   DocsUrlSchema,
   SisterBeatSchema,
+  SourceRepositorySchema,
 } from "./model.ts";
 import { type ChangeType, ChangeTypeSchema, EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 
@@ -138,6 +140,12 @@ export const SiteMetaSchema = z.object({
   beatsDirectory: BeatsDirectorySchema,
   /** The `docsUrl` setting (#564): where the footer's "Docs" link goes; empty, no such link. */
   docsUrl: DocsUrlSchema,
+  /** The `sourceRepository` setting: where the footer's "GitHub" link goes; empty, no such link. */
+  sourceRepository: SourceRepositorySchema,
+  /** The `privacyEmail` setting: the address the privacy page names; empty, none. */
+  privacyEmail: ContactEmailSchema,
+  /** The `correctionsEmail` setting: the address the terms page names; empty, none. */
+  correctionsEmail: ContactEmailSchema,
   /** The `canonicalOrigin` setting (#338): the origin share cards and `og:image` use; empty, the request's. */
   canonicalOrigin: CanonicalOriginSchema,
   /**
@@ -150,6 +158,12 @@ export const SiteMetaSchema = z.object({
     umami: z.string().min(1).nullable(),
     plausible: z.string().min(1).nullable(),
   }),
+  /**
+   * The counters' scripts: the `umamiScriptUrl` and `plausibleScriptUrl`
+   * settings, or the hosted services' when they are empty. Used only while
+   * the counter is on (`analytics`).
+   */
+  counterScripts: z.object({ umami: z.string().url(), plausible: z.string().url() }),
 });
 export type SiteMeta = z.infer<typeof SiteMetaSchema>;
 
@@ -466,9 +480,49 @@ export const TopicPageSchema = z.object({
 });
 export type TopicPage = z.infer<typeof TopicPageSchema>;
 
-/** A slug either names a topic or forwards permanently to the topic it was merged into. */
+/**
+ * A topic imported from the program before 1.0 (ADR 0029): its old texts
+ * and the sources that still answered, with no measurement. It has no
+ * height, rank, source count, history or test: the current rules never
+ * measured it as a wave, so the page says it was imported instead.
+ */
+export const ImportedTopicPageSchema = z.object({
+  id: IdSchema,
+  ...TopicNameFields,
+  /** Where it came from; "pre-1.0" is the only one. */
+  importedFrom: z.literal("pre-1.0"),
+  /** When it first and last appeared in an old edition. */
+  firstSeenAt: InstantSchema,
+  lastSeenAt: InstantSchema,
+  /** Each old edition it appeared in, oldest first. */
+  appearances: z
+    .array(z.object({ at: InstantSchema, version: z.number().int().positive() }))
+    .min(1),
+  /** Its latest old text. */
+  summary: z.object({
+    version: z.number().int().positive(),
+    publishedAt: InstantSchema,
+    texts: z.array(SummaryTextSchema).min(1),
+    /** The clippings this text cites; empty when none of its old links still answered. */
+    evidenceEchoIds: z.array(IdSchema),
+  }),
+  /** Earlier old texts, newest first. */
+  earlierVersions: z.array(
+    z.object({ version: z.number().int().positive(), publishedAt: InstantSchema }),
+  ),
+  /** The echoes its texts cite and its own, oldest first. */
+  clippings: z.array(EchoItemSchema),
+});
+export type ImportedTopicPage = z.infer<typeof ImportedTopicPageSchema>;
+
+/**
+ * A slug names a topic, names a topic imported from before 1.0 (ADR 0029),
+ * or forwards permanently: to the topic it was merged into, or from an
+ * imported topic's old slug to its own.
+ */
 export const TopicLookupSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("topic"), topic: TopicPageSchema }),
+  z.object({ kind: z.literal("imported"), topic: ImportedTopicPageSchema }),
   z.object({ kind: z.literal("redirect"), to: SlugSchema }),
 ]);
 export type TopicLookup = z.infer<typeof TopicLookupSchema>;

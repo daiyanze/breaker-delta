@@ -25,6 +25,11 @@ CSS. The page puts it in a `Band` named "Tide table".
   `label`, `clip-headline`. Lines `rule-thin`, `rule-dashed`. From
   `src/tokens/supplement.ts`: the chart's height, the surface's stroke and
   the dot's radius (`TIDE`, `--tide-*`).
+- Waves formed within half an hour of each other (`MARK_HOURS`; one
+  run's waves form minutes apart) share one dot, at the mean of their
+  hours, with one label: the highest height and how many more ("71 +3").
+  Otherwise their dots sit on each other and their heights print over one
+  another. The list still holds every wave.
 - Where the boards and the design system differ: board 01 puts the chart
   in a box that scrolls sideways under 620px; the chart here fits any
   width instead, its sea stretched across and its type kept at size.
@@ -47,6 +52,8 @@ CSS. The page puts it in a `Band` named "Tide table".
 - `two`: the fewest the page shows, two waves at 09:00.
 - `late`: at 23:00, too late in the day for "still to come".
 - `long`: titles that wrap in the list.
+- `crowded`: four waves within minutes of 04:00 (one run's), which share
+  one dot labelled "71 +3", between two single waves.
 - `zh`, `ja`: titles and labels in each language; CJK labels lose the
   italic (board 35).
 

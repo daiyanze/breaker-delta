@@ -28,10 +28,6 @@ export { PRIVACY_PATH, TERMS_PATH } from "./footer.tsx";
 /** The day both texts were last changed (agent's choice for #150: the day they were written). */
 export const UPDATED = "2026-12-06";
 
-/** Where to ask about the data we hold, and where to send a correction (issue #150). */
-export const PRIVACY_EMAIL = "privacy@breakerdelta.com";
-export const CORRECTIONS_EMAIL = "corrections@breakerdelta.com";
-
 /**
  * The retention periods and the bounce limit the page states when it is drawn without the
  * settings (tests): `SettingsSchema`'s defaults. The page itself states the
@@ -41,6 +37,7 @@ const KEEP_DEFAULTS = {
   unsubscribedDeleteDays: SettingsSchema.shape.unsubscribedDeleteDays.parse(undefined),
   pendingDeleteHours: SettingsSchema.shape.pendingDeleteHours.parse(undefined),
   mailBouncesToStop: SettingsSchema.shape.mailBouncesToStop.parse(undefined),
+  privacyEmail: "",
 };
 
 /** A day (`YYYY-MM-DD`) as the page's language writes a date in full: "December 5, 2026". */
@@ -82,7 +79,7 @@ export function privacySections(
   analytics: SiteMeta["analytics"] = { googleAnalytics: null, umami: null, plausible: null },
   keep: Pick<
     SiteMeta,
-    "unsubscribedDeleteDays" | "pendingDeleteHours" | "mailBouncesToStop"
+    "unsubscribedDeleteDays" | "pendingDeleteHours" | "mailBouncesToStop" | "privacyEmail"
   > = KEEP_DEFAULTS,
 ): TextSection[] {
   const ga = analytics.googleAnalytics !== null;
@@ -129,7 +126,9 @@ export function privacySections(
       }),
     ]),
     section("choices", t("privacy.choices.heading"), [
-      mailLine(t("privacy.choices.text", { email: PRIVACY_EMAIL }), PRIVACY_EMAIL),
+      keep.privacyEmail === ""
+        ? t("privacy.choices.noEmail")
+        : mailLine(t("privacy.choices.text", { email: keep.privacyEmail }), keep.privacyEmail),
     ]),
     section("others", t("privacy.others.heading"), [t("privacy.others.text")]),
     section("copies", t("privacy.copies.heading"), [t("privacy.copies.text", { host })]),
@@ -137,14 +136,20 @@ export function privacySections(
   ];
 }
 
-export function termsSections(t: Translate): TextSection[] {
+/**
+ * The terms page's sections. `correctionsEmail` is the setting: empty, the
+ * corrections section names no address.
+ */
+export function termsSections(t: Translate, correctionsEmail = ""): TextSection[] {
   return [
     section("what", t("terms.what.heading"), [t("terms.what.text")]),
     section("links", t("terms.links.heading"), [t("terms.links.text")]),
     section("accuracy", t("terms.accuracy.heading"), [t("terms.accuracy.text")]),
     section("data", t("terms.data.heading"), [t("terms.data.text")]),
     section("corrections", t("terms.corrections.heading"), [
-      mailLine(t("terms.corrections.text", { email: CORRECTIONS_EMAIL }), CORRECTIONS_EMAIL),
+      correctionsEmail === ""
+        ? t("terms.corrections.noEmail")
+        : mailLine(t("terms.corrections.text", { email: correctionsEmail }), correctionsEmail),
     ]),
     section("changes", t("terms.changes.heading"), [t("terms.changes.text")]),
   ];
@@ -232,7 +237,7 @@ export async function termsPage(ctx: RouteContext): Promise<{ document: VNode }>
       name: t("terms.name"),
       title: t("terms.title"),
       summary: t("terms.summary"),
-      sections: termsSections(t),
+      sections: termsSections(t, meta.correctionsEmail),
     },
     meta,
   );

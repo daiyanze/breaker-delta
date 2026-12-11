@@ -39,6 +39,7 @@ order: 22
 - `assignProviders`（既定：既定のチェーン）：エコーを話題にまとめるモデルチェーン。[モデル](models.md)を参照してください。
 - `summarizeProviders`（既定：既定のチェーン）：要約と検証を書くモデルチェーン。
 - `queueFallbackMinutes`（既定 `30`）：ジョブキューが要約チェーンの先頭にあるとき、この時間内に答えのないジョブはチェーンの残りに回します。
+- `modelTimeoutSeconds`（既定 `60`）：モデル呼び出し 1 回を待つ秒数。超えるとチェーンの次の提供元に移ります。遅いローカルモデルなら大きくします。10 から 300。
 - `assignBatchSize`（既定 `20`）：まとめの呼び出し一回で扱う新しいエコーの数。
 - `assignShortlistSize`（既定 `30`）：まとめの呼び出し一回で示す既存の話題の数。
 - `assignActivityDays`（既定 `7`）：これより長く静かな話題は示さず、戻ってきた話は新しい話題になります。
@@ -76,10 +77,13 @@ order: 22
 - `apiRateLimit`（既定 `60`）：一つのクライアントが `/api/v1` に一分間に送れるリクエスト数。検索にも同じ大きさの別枠があります。
 - `siteCacheSeconds`（既定 `60`）：パージとパージの間にサイトがページをキャッシュする秒数。0 ならキャッシュしません。
 - `siteSharedCacheSeconds`（既定 `3600`）：Cloudflare で、サイトの前の共有キャッシュにページを置いておける秒数。実行のたびにパージされます。
-- `canonicalOrigin`（既定は空）：サイトの公開アドレス。複数のアドレスで届くとき、共有カードに使います。
+- `canonicalOrigin`（既定は空）：サイトの公開アドレス。複数のアドレスで届くとき、共有カードに使います。ソースを取得するときの User-Agent に書く連絡先もこれで、空ならプロジェクトのリポジトリです。
 - `sisterBeats`（既定は空）：題字とフッターに並べるほかの Breaker Delta サイト。
 - `beatsDirectory`（既定は空）：すべての beat を並べたページ。その横にリンクを置きます。
 - `docsUrl`（既定は空）：フッターからリンクするドキュメント。空ならフッターにドキュメントへのリンクは出ません。
+- `sourceRepository`（既定 `https://github.com/daiyanze/breaker-delta`、プロジェクトのリポジトリ）：フッターの「GitHub」リンクの行き先。手を加えたコードを動かしているなら、自分の fork を指せます。空ならこのリンクは出ません。
+- `privacyEmail`（既定は空）：プライバシーページで、読者が自分のデータの削除や写しを頼む宛先。空ならアドレスは出ません。
+- `correctionsEmail`（既定は空）：規約ページで、要約のまちがいを知らせる宛先。空ならアドレスは出ません。
 
 ## メール
 
@@ -89,6 +93,7 @@ order: 22
 - `mailReplyTo`（既定は空）：返信の宛先。空なら送信元に届きます。
 - `mailSendTime`（既定 `08:00`）：朝の版を送る時刻（`timeZone` で）。
 - `mailWeeklyDay`（既定 `1`）：週の版を送る曜日。0 が日曜、6 が土曜。
+- `weeklyMailWaves`（既定 `7`）：週の版に載せる、その週いちばん高かった波の数。1 から 20。
 - `mailBatchSize`（既定 `50`）：一回の接続で送るメールの数。
 - `mailMaxAttempts`（既定 `3`）：メール一通あたりの試行回数。
 - `mailSendingLeaseMinutes`（既定 `15`）：送信中のメールをほかの送信処理が触らずにおく時間。
@@ -96,7 +101,7 @@ order: 22
 - `mailAddLimit`（既定 `200`）：一回の「手で追加」で受け付けるアドレス数。
 - `subscribeLimitPerHour`（既定 `10`）：一つのクライアントが一時間に送れる購読フォームの数。
 - `subscribeMinFillSeconds`（既定 `2`）：ページを開いてからこれより早く送られた購読はボットのものとみなします。0 でこの確認を切ります。
-- `pendingDeleteHours`（既定 `48`）：確認されなかったアドレスを何時間後に消すか。
+- `pendingDeleteHours`（既定 `48`）：確認されなかったアドレスを何時間後に消すか。確認リンクの有効期限も同じ時間数で、メールとサイトのページにもその値が出る。
 - `unsubscribedDeleteDays`（既定 `30`）：購読をやめて何日後にアドレスを消すか。
 
 ## 残すデータ
@@ -115,6 +120,7 @@ order: 22
 - `reportWindowDays`（既定 `7`）：実行レポートが対象とする日数。
 - `alertMissedRuns`（既定 `2`）：実行間隔いくつ分実行がなければアラートを出すか。
 - `alertVerdictWaitDays`（既定 `3`）：提案された判定がデスクで何日待たされたらアラートを出すか。
+- `alertQueueMissMin`（既定 `4`）：ジョブキューが要約チェーンの先頭にあるとき、1 日に終わったジョブがこの数以上あり、その半分を超えて失敗したら警告を出します。
 
 ## アクセス計測
 
@@ -122,7 +128,9 @@ order: 22
 
 - `umamiEnabled`（既定 `false`）：Umami で訪問を数えます。
 - `umamiWebsiteId`（既定は空）：Umami のウェブサイト ID。
+- `umamiScriptUrl`（既定は空）：自分で動かす Umami の `script.js` のアドレス。空なら Umami Cloud のもの。Umami が有効なあいだ、ページはこのアドレスを許可します。
 - `plausibleEnabled`（既定 `false`）：Plausible で訪問を数えます。
 - `plausibleDomain`（既定は空）：Plausible に登録したドメイン。
+- `plausibleScriptUrl`（既定は空）：自分で動かす Plausible のスクリプトのアドレス。空なら plausible.io のもの。
 - `googleAnalyticsEnabled`（既定 `false`）：Google Analytics で訪問を数えます。
 - `googleAnalyticsId`（既定は空）：測定 ID。`G-` に英字か数字が続きます。

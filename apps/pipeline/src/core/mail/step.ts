@@ -85,7 +85,13 @@ async function renderEdition(
     ...(input.addedBy ? { addedBy: input.addedBy } : {}),
   };
   return kind === "weekly"
-    ? weeklyEmail({ ...base, queries, now, dailyHref: await links("/subscription/daily") })
+    ? weeklyEmail({
+        ...base,
+        queries,
+        now,
+        dailyHref: await links("/subscription/daily"),
+        waves: settings.weeklyMailWaves,
+      })
     : morningEmail({
         ...base,
         queries,

@@ -43,7 +43,7 @@
  */
 import { slotStart } from "@bd/core";
 import { type Db, runSteps, settingsHistory, topics, wavePoints } from "@bd/db";
-import { and, asc, desc, eq, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, lte, sql } from "drizzle-orm";
 import { computeStep } from "./compute.ts";
 
 /** One field of one stored row that the replay computed differently. */
@@ -112,6 +112,8 @@ const readTopics = (db: Db): Promise<TopicRow[]> =>
       went_flat_at: topics.wentFlatAt,
     })
     .from(topics)
+    // An imported topic's state comes from the import, not compute (ADR 0029).
+    .where(isNull(topics.importedFrom))
     .orderBy(asc(topics.id));
 
 /** Each slot compute ran in, with the time its settings are read at. */
@@ -197,7 +199,10 @@ export async function rebuild(stored: Db, scratch: Db): Promise<RebuildResult> {
 
   await scratch.batch([
     scratch.run(sql`DELETE FROM wave_points`),
-    scratch.run(sql`UPDATE topics SET state = 'echo', formed_at = NULL, went_flat_at = NULL`),
+    scratch.run(
+      sql`UPDATE topics SET state = 'echo', formed_at = NULL, went_flat_at = NULL
+        WHERE imported_from IS NULL`,
+    ),
   ]);
   const step = computeStep();
   for (const { slot, at } of slots) {

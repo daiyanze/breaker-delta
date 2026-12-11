@@ -93,6 +93,19 @@ export const SisterBeatSchema = z.strictObject({
 });
 export type SisterBeat = z.infer<typeof SisterBeatSchema>;
 
+/** The hosted counters' scripts: Umami Cloud's and plausible.io's (#155). */
+export const UMAMI_CLOUD_SCRIPT = "https://cloud.umami.is/script.js";
+export const PLAUSIBLE_CLOUD_SCRIPT = "https://plausible.io/js/script.js";
+
+/**
+ * A visit counter's script address: empty (the hosted service's), or the
+ * script of a counter the operator runs, as `httpsOrLocal` allows.
+ */
+export const CounterScriptSchema = z.union([
+  z.literal(""),
+  z.string().max(300).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
+]);
+
 /** Where "All beats" links to (#491): empty, or an address as `httpsOrLocal` allows. */
 export const BeatsDirectorySchema = z.union([
   z.literal(""),
@@ -104,6 +117,17 @@ export const DocsUrlSchema = z.union([
   z.literal(""),
   z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
 ]);
+
+/** The project's source repository, the `sourceRepository` setting's default. */
+export const UPSTREAM_REPOSITORY = "https://github.com/daiyanze/breaker-delta";
+
+/** Where the footer's source link goes: empty (no link), or an address as `httpsOrLocal` allows. */
+export const SourceRepositorySchema = z.union([
+  z.literal(""),
+  z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
+]);
+/** An address the site's text pages name for readers to write to: empty, or an email address. */
+export const ContactEmailSchema = z.union([z.literal(""), z.string().trim().email().max(254)]);
 
 /**
  * The site's canonical origin (#338): empty, or an http or https origin as
@@ -301,6 +325,13 @@ export const SettingsSchema = z.object({
    * 30 minutes.
    */
   queueFallbackMinutes: z.number().int().min(10).max(720).default(30),
+  /**
+   * Seconds one model call may take, answer included, before the chain
+   * gives up on that provider and moves on (assign, summarize and review).
+   * A slow local model may need more than the default. At most 300, so a
+   * step stays well inside `runLeaseMinutes`.
+   */
+  modelTimeoutSeconds: z.number().int().min(10).max(300).default(60),
   feedLimit: z.number().int().positive().default(100),
   /** The site's time zone: day boundaries, labels and the mail send time. */
   timeZone: TimeZoneSchema.default("Asia/Tokyo"),
@@ -336,6 +367,8 @@ export const SettingsSchema = z.object({
   unsubscribedDeleteDays: z.number().int().min(1).max(365).default(30),
   /** The weekday the weekly edition goes out, in `timeZone`: 0 Sunday, 1 Monday (#156). */
   mailWeeklyDay: z.number().int().min(0).max(6).default(1),
+  /** Waves the weekly edition lists under "the week's tallest", by their peak. */
+  weeklyMailWaves: z.number().int().min(1).max(20).default(7),
   /** Where replies go (a Reply-To header). Empty: replies go to the sender (#156). */
   mailReplyTo: z.union([z.literal(""), z.string().trim().email().max(254)]).default(""),
   /** The most addresses one "Add people by hand" takes (#156). */
@@ -377,6 +410,12 @@ export const SettingsSchema = z.object({
   alertMissedRuns: z.number().int().min(1).max(48).default(2),
   /** Alerts (#84): a proposed verdict the desk has not ruled on for more than this many days raises an alert. */
   alertVerdictWaitDays: z.number().int().min(1).max(30).default(3),
+  /**
+   * Alerts (#457): the fewest jobs of the summarize queue ended in a day
+   * before more than half of them missing raises an alert, so two misses
+   * out of three do not mail the owner.
+   */
+  alertQueueMissMin: z.number().int().min(1).max(100).default(4),
   /** Enrich: evidence pages fetched per selected wave at most. 0: none (#45). */
   enrichPagesPerTopic: z.number().int().min(0).max(10).default(3),
   /** Enrich: evidence pages fetched per run at most, over every selected wave (#45). */
@@ -417,6 +456,11 @@ export const SettingsSchema = z.object({
   umamiEnabled: z.boolean().default(false),
   /** Umami's website ID, a UUID (#155). */
   umamiWebsiteId: z.union([z.literal(""), z.string().uuid()]).default(""),
+  /**
+   * Umami's script, for an Umami the operator runs: its `script.js`. Empty:
+   * Umami Cloud's. Its origin is allowed by the pages' CSP while Umami counts.
+   */
+  umamiScriptUrl: CounterScriptSchema.default(""),
   plausibleEnabled: z.boolean().default(false),
   /** The domain the site is registered under at Plausible (#155). */
   plausibleDomain: z
@@ -428,6 +472,11 @@ export const SettingsSchema = z.object({
         .regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/),
     ])
     .default(""),
+  /**
+   * Plausible's script, for a Plausible the operator runs. Empty:
+   * plausible.io's. Its origin is allowed by the pages' CSP while Plausible counts.
+   */
+  plausibleScriptUrl: CounterScriptSchema.default(""),
   googleAnalyticsEnabled: z.boolean().default(false),
   /** Google Analytics' measurement ID, `G-` and letters or digits (#155). */
   googleAnalyticsId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]{4,20}$/)]).default(""),
@@ -455,6 +504,23 @@ export const SettingsSchema = z.object({
    * sets one; the official beats set https://doc.breakerdelta.com.
    */
   docsUrl: DocsUrlSchema.default(""),
+  /**
+   * The source code the footer's "GitHub" link goes to. The project's own
+   * repository by default; an operator who runs changed code can point it
+   * at their fork. Empty: no such link.
+   */
+  sourceRepository: SourceRepositorySchema.default(UPSTREAM_REPOSITORY),
+  /**
+   * Where the privacy page tells readers to write to have their data
+   * deleted or copied. Empty by default, so a self-hosted instance never
+   * names another operator's mailbox; empty, the page names no address.
+   */
+  privacyEmail: ContactEmailSchema.default(""),
+  /**
+   * Where the terms page tells readers and publishers to write about a
+   * wrong summary. Empty: the page names no address.
+   */
+  correctionsEmail: ContactEmailSchema.default(""),
   /**
    * The site's canonical origin (#338, ADR 0022): when set, a share card's
    * QR code and a page's `og:image` use it whatever address the visitor

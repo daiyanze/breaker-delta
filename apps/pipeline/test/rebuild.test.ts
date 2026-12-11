@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { slotId, slotStart } from "@bd/core";
 import { drizzleOver } from "@bd/db";
 import { sqliteDatabase } from "@bd/db/bun";
+import { sql } from "drizzle-orm";
 import { main } from "../../../scripts/rebuild.ts";
 import { changesStep } from "../src/core/changes.ts";
 import { computeStep } from "../src/core/compute.ts";
@@ -207,6 +208,25 @@ describe("rebuild", () => {
         rebuilt: null,
       },
     ]);
+  });
+
+  test("an imported topic is neither reset nor recomputed nor compared (ADR 0029)", async () => {
+    const h = await history();
+    h.sqlite.run(
+      `INSERT INTO topics (id, slug, name, state, created_at, formed_at, went_flat_at, imported_from)
+       VALUES ('old', 'old', 'old', 'flat', ?1, ?1, ?2, 'pre-1.0')`,
+      [T0 - 10 * DAY, T0 - DAY],
+    );
+    echo(h.sqlite, "o1", "old", "hn", T0 + 60_000);
+    echo(h.sqlite, "o2", "old", "lobsters", T0 + 60_000);
+    echo(h.sqlite, "o3", "old", "github", T0 + 60_000);
+    const scratch = h.scratch();
+    const result = await rebuild(h.orm, scratch);
+    expect(result.differences).toEqual([]);
+    expect(result.topics).toBe(2);
+    expect(
+      await scratch.values(sql`SELECT state, formed_at, went_flat_at FROM topics WHERE id = 'old'`),
+    ).toEqual([["flat", T0 - 10 * DAY, T0 - DAY]]);
   });
 
   test("never writes the stored database", async () => {

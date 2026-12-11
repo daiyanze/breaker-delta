@@ -1,6 +1,13 @@
 /** Reading one evidence page for the enrich step (#45): fetch with caps, extract its text. */
 import { describe, expect, test } from "bun:test";
-import { fetchPage, htmlText, isPublicHost, pageText } from "../src/sources/page.ts";
+import {
+  fetchPage,
+  fetchPageTitle,
+  htmlText,
+  htmlTitle,
+  isPublicHost,
+  pageText,
+} from "../src/sources/page.ts";
 
 /** Hand-written markup in the shapes real pages use; no fetched text (invariant 6). */
 const ARTICLE = `<!doctype html>
@@ -343,6 +350,61 @@ describe("fetchPage", () => {
     expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: unknown.fetch })).toEqual({
       ok: true,
       text: "café",
+    });
+  });
+});
+
+describe("htmlTitle (ADR 0029)", () => {
+  test("the first title, decoded, on one line, cut to the limit", () => {
+    expect(htmlTitle("<html><head><title lang=en>\n A &amp; B\n</title><title>2</title>", 50)).toBe(
+      "A & B",
+    );
+    expect(htmlTitle("<title>abcdef</title>", 3)).toBe("abc");
+  });
+
+  test("none, empty or unclosed is null; a titlebar element is not a title", () => {
+    expect(htmlTitle("<p>no title</p>", 50)).toBeNull();
+    expect(htmlTitle("<title>  </title>", 50)).toBeNull();
+    expect(htmlTitle("<title>open", 50)).toBeNull();
+    expect(htmlTitle("<titlebar>x</titlebar>", 50)).toBeNull();
+  });
+});
+
+describe("fetchPageTitle (ADR 0029)", () => {
+  const answer = (body: string, type = "text/html; charset=utf-8", status = 200) =>
+    (async () =>
+      new Response(body, { status, headers: { "content-type": type } })) as unknown as typeof fetch;
+  const opts = (f: typeof fetch) => ({ timeoutMs: 1000, maxBytes: 4096, maxChars: 100, fetch: f });
+
+  test("answers the page's title", async () => {
+    expect(
+      await fetchPageTitle("https://a.example.org/", opts(answer("<title>T</title>"))),
+    ).toEqual({
+      ok: true,
+      text: "T",
+    });
+  });
+
+  test("refuses a private host, an error status, a non-HTML type and a page with no title", async () => {
+    expect(await fetchPageTitle("http://localhost/", opts(answer("<title>T</title>")))).toEqual({
+      ok: false,
+      error: "not a public host",
+    });
+    expect(
+      await fetchPageTitle(
+        "https://a.example.org/",
+        opts(answer("<title>T</title>", "text/html", 404)),
+      ),
+    ).toEqual({ ok: false, error: "HTTP 404" });
+    expect(await fetchPageTitle("https://a.example.org/", opts(answer("T", "text/plain")))).toEqual(
+      {
+        ok: false,
+        error: "no title",
+      },
+    );
+    expect(await fetchPageTitle("https://a.example.org/", opts(answer("<p>x</p>")))).toEqual({
+      ok: false,
+      error: "no title",
     });
   });
 });

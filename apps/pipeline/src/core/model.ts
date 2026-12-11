@@ -229,7 +229,7 @@ export function resolveProviders(
 export function runModel(
   name: ModelDriverName | null,
   settings: Pick<Settings, "assignProviders" | "summarizeProviders"> &
-    Partial<Pick<Settings, "reviewProviders">>,
+    Partial<Pick<Settings, "reviewProviders" | "modelTimeoutSeconds">>,
   secret: SecretReader,
   fetch: typeof globalThis.fetch,
   prompts: DriverPrompts | null = null,
@@ -244,10 +244,15 @@ export function runModel(
     prompts !== null && prompted && providers.length > 0;
   const bound = workersAi !== null;
   const modelFetch = workersAi ? withWorkersAi(fetch, workersAi) : fetch;
+  // Absent (tests): the chain's own default.
+  const timeoutMs =
+    settings.modelTimeoutSeconds === undefined ? undefined : settings.modelTimeoutSeconds * 1000;
+  const options =
+    timeoutMs === undefined ? { fetch: modelFetch } : { fetch: modelFetch, timeoutMs };
   const chain = (providers: readonly Provider[], prompted: boolean) => {
     if (prompts === null || !usable(providers, prompted)) return null;
     const resolved = resolveProviders(providers, secret, providerKeyHosts, bound);
-    return resolved.length > 0 ? chainDriver(resolved, prompts, { fetch: modelFetch }) : null;
+    return resolved.length > 0 ? chainDriver(resolved, prompts, options) : null;
   };
   const reviewProviders = settings.reviewProviders ?? [];
   const head = settings.summarizeProviders[0];
@@ -264,7 +269,7 @@ export function runModel(
         ? chainVerdictDriver(
             resolveProviders(reviewProviders, secret, providerKeyHosts, bound),
             prompts,
-            { fetch: modelFetch },
+            options,
           )
         : null,
   };

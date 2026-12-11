@@ -47,6 +47,8 @@ interface Base {
 export interface ConfirmInput extends Base {
   /** The confirmation link. */
   href: string;
+  /** The `pendingDeleteHours` setting: the hours the link works, as the note says. */
+  hours: number;
   /** For an address an editor added by hand (#156): who added it, at the top. */
   addedBy?: AddedBy;
 }
@@ -89,6 +91,9 @@ export interface MorningInput extends Base {
 /** The `risingPercent24h` default, from the settings schema. */
 const RISING_DEFAULT = SettingsSchema.parse({}).risingPercent24h;
 
+/** The `weeklyMailWaves` default, from the settings schema. */
+const WEEKLY_WAVES_DEFAULT = SettingsSchema.parse({}).weeklyMailWaves;
+
 export interface WeeklyInput extends Base {
   queries: ReadQueries;
   /** A hand-added reader's first email says who added them (#156). */
@@ -97,6 +102,8 @@ export interface WeeklyInput extends Base {
   now: number;
   /** The link that switches this subscriber to the daily edition. */
   dailyHref: string;
+  /** The `weeklyMailWaves` setting: the tallest waves listed. Left out, the setting's default. */
+  waves?: number;
 }
 
 const DAY = 86_400_000;
@@ -124,6 +131,7 @@ export function confirmEmail(input: ConfirmInput): Promise<Rendered> {
   return renderConfirm({
     ...s,
     ...(top ? { top } : {}),
+    note: fill(s.note, { hours: input.hours }),
     lang: input.lang,
     siteName: input.siteName,
     href: input.href,
@@ -327,7 +335,9 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
   const latest = [...editions].reverse().find((e) => e !== null) ?? null;
   const up = latest ? latest.ranking.length : 0;
   const tallest: WaveLine[] = [];
-  for (const w of [...waves.values()].sort((a, b) => b.peak - a.peak).slice(0, 7)) {
+  for (const w of [...waves.values()]
+    .sort((a, b) => b.peak - a.peak)
+    .slice(0, input.waves ?? WEEKLY_WAVES_DEFAULT)) {
     const day = weekday(days[w.at] as number, lang, tz, "long");
     tallest.push({
       height: whole(w.peak, lang),

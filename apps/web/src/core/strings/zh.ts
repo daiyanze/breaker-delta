@@ -464,6 +464,18 @@ export const zh: Table = {
   "summary.version.later": "第 {version} 版，更新于 {when}。",
   "summary.model.up": "这段摘要由模型撰写。是否成浪、浪高和名次由代码判定。",
   "summary.model.flat": "这段摘要由模型撰写。当时是否成浪、浪高多少由代码判定。",
+  "imported.lede":
+    "从 1.0 之前的浪尖导入。它在 {first} 到 {last} 之间出现在 {count} 期里。现行规则没有把它算作浪，所以没有浪高、排名和检验。",
+  "imported.lede.day":
+    "从 1.0 之前的浪尖导入。它在 {first} 当天出现在 {count} 期里。现行规则没有把它算作浪，所以没有浪高、排名和检验。",
+  "imported.lede.one":
+    "从 1.0 之前的浪尖导入。它只出现在 {first} 的一期里。现行规则没有把它算作浪，所以没有浪高、排名和检验。",
+  "imported.reason.first": "它在 1.0 之前某一期里的第一次出现。",
+  "imported.reason.later": "它在 1.0 之前某一期里的后续出现。",
+  "imported.model": "这段文字由 1.0 之前的浪尖程序用模型撰写，原样导入，没有重新核对。",
+  "imported.clippings": "旧文本链接过、导入时仍能打开的页面 {count} 个。这里的内容没有经过测量。",
+  "imported.clippings.one": "旧文本链接过、导入时仍能打开的页面 1 个。这里的内容没有经过测量。",
+  "imported.meta": "从 1.0 之前的浪尖导入：{headline}",
   "summary.model.link": "Breaker Delta 如何运作",
   "summary.unread.label": "未读原文",
   "summary.unread": "这段摘要只依据来源自己的标题和简介写成，没有读原文。",
@@ -510,7 +522,7 @@ export const zh: Table = {
   "footer.invalid": "这不是完整的邮箱地址。请检查 @ 后面的部分。",
   "footer.sent.title": "请查收邮件。",
   "footer.sent.text":
-    "我们已向 {address} 发送了一个链接。请在 48 小时内打开，第一期晨间版会在第二天早上送到。",
+    "我们已向 {address} 发送了一个链接。请在 {hours} 小时内打开，第一期晨间版会在第二天早上送到。",
   "footer.again": "换一个地址",
   "footer.failed": "没能保存你的地址。它还在输入框里。请稍后再试。",
   "footer.retry": "再试一次",
@@ -642,9 +654,9 @@ export const zh: Table = {
   "confirm.done.weekly": "改为每周一封",
   "confirm.done.art": "海鸥 Breaker，正面",
   "confirm.expired.title": "这个链接已过期。",
-  "confirm.expired.heading": "确认链接的有效期是 48 小时。",
+  "confirm.expired.heading": "确认链接的有效期是 {hours} 小时。",
   "confirm.expired.lead":
-    "没有订阅任何内容，我们也没有把这个地址留在任何名单上。请索取新链接，并在 48 小时内打开。",
+    "没有订阅任何内容，我们也没有把这个地址留在任何名单上。请索取新链接，并在 {hours} 小时内打开。",
   "confirm.expired.note": "新链接会发到 {address}。想换一个地址，请从任意页面底部的表单重新开始。",
   "confirm.expired.note.unknown":
     "新链接会发到你填写的地址。想换一个地址，请从任意页面底部的表单重新开始。",
@@ -652,9 +664,10 @@ export const zh: Table = {
   "confirm.expired.art": "海鸥 Breaker，站在木桩上",
   "confirm.sent.title": "已发送。",
   "confirm.sent.heading": "新链接正在路上。",
-  "confirm.sent.lead": "它会发到 {address}。请在 48 小时内打开，第一期晨间版会在第二天早上送到。",
+  "confirm.sent.lead":
+    "它会发到 {address}。请在 {hours} 小时内打开，第一期晨间版会在第二天早上送到。",
   "confirm.sent.lead.unknown":
-    "它会发到你填写的地址。请在 48 小时内打开，第一期晨间版会在第二天早上送到。",
+    "它会发到你填写的地址。请在 {hours} 小时内打开，第一期晨间版会在第二天早上送到。",
   "confirm.sent.note": "还没收到？看看垃圾邮件，或者从任意页面底部的表单重新开始。",
   "confirm.sent.art": "海鸥 Breaker，叼着信飞",
   "unsub.title": "你已退订。",
@@ -724,6 +737,8 @@ export const zh: Table = {
   "privacy.time.text":
     "你的邮箱地址一直保存到你退订，退订后 {days} 天内删除。从未确认的地址在 {hours} 小时后删除。服务器日志保存 14 天后删除。",
   "privacy.choices.heading": "你的选择",
+  "privacy.choices.noEmail":
+    "每封邮件里都有退订链接。如果想删除本站保存的关于你的数据，或者要一份副本，请联系本站的运营者。",
   "privacy.choices.text":
     "每封邮件里都有退订链接。你也可以要求我们删除关于你的数据，或者把一份副本发给你：请写信到 {email}。",
   "privacy.others.heading": "还有谁经手",
@@ -750,6 +765,8 @@ export const zh: Table = {
   "terms.data.text":
     "订阅源、API 和开放数据可以免费使用，请注明来自 Breaker Delta。自动请求请控制在每个地址每分钟大约一次。代码按仓库中的许可证开源。",
   "terms.corrections.heading": "更正",
+  "terms.corrections.noEmail":
+    "更正会显示在话题页和变化列表里。如果发现摘要有误，请联系本站的运营者。",
   "terms.corrections.text":
     "如果某条摘要有误，或者你是某个来源的发布者，希望换一种方式处理，请写信到 {email}。更正会显示在话题页和变化列表里。",
   "terms.changes.heading": "条款变更",

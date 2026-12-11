@@ -42,7 +42,7 @@
 import { AssignResultSchema } from "@bd/contracts";
 import { type Db, echoes, topicAliases, topics } from "@bd/db";
 import { callsOf, type DriverEcho, type DriverTopic, type ModelDriver, words } from "@bd/judge";
-import { asc, eq, isNull, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { Step, StepContext } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 import { recordCalls } from "./usage.ts";
@@ -276,7 +276,8 @@ async function loadPool(db: Db, since: number): Promise<PoolTopic[]> {
     .select({ id: topics.id, name: topics.name, lastActive })
     .from(topics)
     .leftJoin(echoes, eq(echoes.topicId, topics.id))
-    .where(isNull(topics.mergedInto))
+    // An imported topic (ADR 0029) is frozen: no echo joins it.
+    .where(and(isNull(topics.mergedInto), isNull(topics.importedFrom)))
     .groupBy(topics.id)
     .having(sql`${lastActive} >= ${since}`);
   if (rows.length === 0) return [];

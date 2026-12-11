@@ -10,7 +10,12 @@
  * Each enabled language has its own pages (#107): `languages.ts` reads the
  * language from the path and sends a visitor by their browser's language.
  */
-import type { ReadQueries } from "@bd/contracts";
+import {
+  PLAUSIBLE_CLOUD_SCRIPT,
+  type ReadQueries,
+  type SiteMeta,
+  UMAMI_CLOUD_SCRIPT,
+} from "@bd/contracts";
 import type { ShareCards, Subscriptions } from "@bd/ports";
 import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
 import { type ApiOptions, createRateLimiter, isApiPath, overLimit, serveApi } from "./api.ts";
@@ -27,6 +32,7 @@ import {
   preferredLanguage,
   VARY,
 } from "./languages.ts";
+import { oldAddress } from "./old-addresses.ts";
 import {
   type FailedContext,
   failedPage,
@@ -223,9 +229,11 @@ export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
  * (`THEME_SCRIPT_HASH`), and no inline event handler runs. The page's
  * JSON-LD is a data block, which a CSP does not govern. The visit counters
  * (#155, `pages/analytics.tsx`) are hosted elsewhere, so their hosts are
- * listed; a counter that is off loads nothing from its host.
+ * listed; a counter that is off loads nothing from its host. `extra` adds
+ * the origin of a counter the operator runs (`counterPolicy`): it may serve
+ * its script and take its counts.
  */
-function contentSecurityPolicy(): string {
+function contentSecurityPolicy(extra: readonly string[] = []): string {
   // Umami Cloud's script sends to gateway.umami.is (older builds to
   // api-gateway.umami.dev).
   const umami = [
@@ -241,17 +249,48 @@ function contentSecurityPolicy(): string {
   ];
   return [
     "default-src 'self'",
-    `script-src 'self' ${THEME_SCRIPT_HASH} ${[umami[0], ...plausible, google[0]].join(" ")}`,
+    `script-src 'self' ${THEME_SCRIPT_HASH} ${[umami[0], ...plausible, google[0], ...extra].join(" ")}`,
     "script-src-attr 'none'",
     "style-src 'self'",
     `img-src 'self' data: ${google.join(" ")}`,
     "font-src 'self'",
-    `connect-src 'self' ${[...umami, ...plausible, ...google].join(" ")}`,
+    `connect-src 'self' ${[...umami, ...plausible, ...google, ...extra].join(" ")}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'self'",
   ].join("; ");
+}
+
+/**
+ * A page's CSP when a counter that is on loads its script from an origin
+ * the baseline does not list (`umamiScriptUrl`, `plausibleScriptUrl`), else
+ * null: the baseline's policy stands.
+ */
+export function counterPolicy(meta: Pick<SiteMeta, "analytics" | "counterScripts">): string | null {
+  const listed = new Set([
+    new URL(UMAMI_CLOUD_SCRIPT).origin,
+    new URL(PLAUSIBLE_CLOUD_SCRIPT).origin,
+  ]);
+  const extra = new Set<string>();
+  const on = [
+    [meta.analytics.umami, meta.counterScripts.umami],
+    [meta.analytics.plausible, meta.counterScripts.plausible],
+  ] as const;
+  for (const [id, script] of on) {
+    const origin = new URL(script).origin;
+    if (id !== null && !listed.has(origin)) extra.add(origin);
+  }
+  return extra.size === 0 ? null : contentSecurityPolicy([...extra]);
+}
+
+/** `res` with the page's own CSP when its counters need one (`counterPolicy`). */
+function withCounters(res: Response, meta: Pick<SiteMeta, "analytics" | "counterScripts">) {
+  const policy = counterPolicy(meta);
+  if (policy === null || !isHtml(res)) return res;
+  const headers = new Headers(res.headers);
+  headers.set("content-security-policy", policy);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 export function withBaseline(res: Response): Response {
@@ -297,6 +336,16 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
           }
         };
         return serveDesk(request, desk, connection, timeZone);
+      }
+      // The site's addresses before 1.0 (ADR 0029, item 7), before the API
+      // and the 404 for paths no route has: no database is opened for them.
+      const old = oldAddress(url.pathname, request.method);
+      if (old?.kind === "gone") return new Response("gone", { status: 410 });
+      if (old?.kind === "moved" && isSitePath(old.location)) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: old.location + url.search },
+        });
       }
       // The API (#68) has no language and no page route: served before the 404 for such paths.
       if (isApiPath(url.pathname)) return serveApi(request, url, queries(request), api);
@@ -350,7 +399,7 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
         }
       }
       const found = match(ROUTES, target);
-      if (found === null) return missing(failed, q);
+      if (found === null) return withCounters(await missing(failed, q), meta);
       // Only a page without a prefix depends on the browser's language.
       const varies = !at.prefixed && meta.languages.length > 1;
       // Search reads the database on every request (#410). Past its limit a
@@ -431,6 +480,7 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       // mail gate only saves reading pages that have no form; a page kept
       // from before mail went off has a form the pipeline refuses anyway.
       else if (cached && meta.mail.enabled) res = await restamped(res, Date.now());
+      res = withCounters(res, meta);
       if (!varies) return res;
       const headers = new Headers(res.headers);
       headers.set("vary", VARY);

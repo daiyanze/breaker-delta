@@ -523,6 +523,33 @@ describe("domain check (#156)", () => {
   });
 });
 
+describe("domain check on Cloudflare Email Sending (#520)", () => {
+  test("looks for SPF and DKIM on the cf-bounce subdomain Cloudflare adds", async () => {
+    content
+      .query("UPDATE settings SET json = ? WHERE id = 1")
+      .run(JSON.stringify({ mailDelivery: "cloudflare", mailFromAddress: "news@example.org" }));
+    const failing = await desk.mailCheckDomain(editor);
+    if (failing.kind !== "checked") throw new Error(failing.kind);
+    expect(failing.lines.find((l) => l.record === "spf")).toMatchObject({
+      ok: false,
+      name: "cf-bounce.example.org",
+      add: "v=spf1 include:_spf.mx.cloudflare.net ~all",
+    });
+    expect(failing.lines.find((l) => l.record === "dkim")).toMatchObject({
+      ok: false,
+      name: "cf-bounce._domainkey.example.org",
+    });
+    dns = {
+      "cf-bounce.example.org": ["v=spf1 include:_spf.mx.cloudflare.net ~all"],
+      "cf-bounce._domainkey.example.org": ["v=DKIM1; h=sha256; k=rsa; p=abc"],
+      "_dmarc.example.org": ["v=DMARC1; p=reject;"],
+    };
+    const passing = await desk.mailCheckDomain(editor);
+    if (passing.kind !== "checked") throw new Error(passing.kind);
+    expect(passing.lines.every((l) => l.ok === true)).toBe(true);
+  });
+});
+
 describe("without a private database (#156)", () => {
   test("the view says unavailable and the actions do nothing", async () => {
     const none = make(false);

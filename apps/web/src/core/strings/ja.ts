@@ -494,6 +494,21 @@ export const ja: Table = {
     "この要約はモデルが書きました。波であるかどうか、波高、順位はコードが決めています。",
   "summary.model.flat":
     "この要約はモデルが書きました。波だったかどうかと波高はコードが決めています。",
+  "imported.lede":
+    "1.0 以前の波頭から取り込んだ話題です。{first} から {last} までの {count} 号に載りました。現行のルールでは波として測っていないため、波高・順位・検証はありません。",
+  "imported.lede.day":
+    "1.0 以前の波頭から取り込んだ話題です。{first} の {count} 号に載りました。現行のルールでは波として測っていないため、波高・順位・検証はありません。",
+  "imported.lede.one":
+    "1.0 以前の波頭から取り込んだ話題です。{first} の 1 号にだけ載りました。現行のルールでは波として測っていないため、波高・順位・検証はありません。",
+  "imported.reason.first": "1.0 以前の号での最初の掲載。",
+  "imported.reason.later": "1.0 以前の号での後の掲載。",
+  "imported.model":
+    "この文章は 1.0 以前の波頭のプログラムがモデルで書いたもので、そのまま取り込み、改めて確認していません。",
+  "imported.clippings":
+    "旧テキストがリンクし、取り込み時にまだ開けたページ {count} 件。ここでは何も測っていません。",
+  "imported.clippings.one":
+    "旧テキストがリンクし、取り込み時にまだ開けたページ 1 件。ここでは何も測っていません。",
+  "imported.meta": "1.0 以前の波頭から取り込み：{headline}",
   "summary.model.link": "Breaker Delta の仕組み",
   "summary.unread.label": "原文未読",
   "summary.unread":
@@ -543,7 +558,7 @@ export const ja: Table = {
   "footer.invalid": "メールアドレスが最後までありません。@ のあとを確かめてください。",
   "footer.sent.title": "受信箱を確かめてください。",
   "footer.sent.text":
-    "{address} にリンクを送りました。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+    "{address} にリンクを送りました。{hours} 時間以内に開くと、翌朝に最初の朝刊が届きます。",
   "footer.again": "別のアドレスを使う",
   "footer.failed":
     "アドレスを保存できませんでした。入力欄にはそのまま残っています。しばらくしてからもう一度お試しください。",
@@ -684,9 +699,9 @@ export const ja: Table = {
   "confirm.done.weekly": "週刊に切り替える",
   "confirm.done.art": "カモメの Breaker、正面から",
   "confirm.expired.title": "このリンクは期限切れです。",
-  "confirm.expired.heading": "確認リンクの有効期限は 48 時間です。",
+  "confirm.expired.heading": "確認リンクの有効期限は {hours} 時間です。",
   "confirm.expired.lead":
-    "購読は成立しておらず、アドレスはどの名簿にも残していません。新しいリンクを受け取り、48 時間以内に開いてください。",
+    "購読は成立しておらず、アドレスはどの名簿にも残していません。新しいリンクを受け取り、{hours} 時間以内に開いてください。",
   "confirm.expired.note":
     "新しいリンクは {address} に届きます。別のアドレスを使うときは、どのページの下にもあるフォームからやり直してください。",
   "confirm.expired.note.unknown":
@@ -695,9 +710,10 @@ export const ja: Table = {
   "confirm.expired.art": "カモメの Breaker、杭の上に",
   "confirm.sent.title": "送信しました。",
   "confirm.sent.heading": "新しいリンクがそちらへ向かっています。",
-  "confirm.sent.lead": "{address} に届きます。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+  "confirm.sent.lead":
+    "{address} に届きます。{hours} 時間以内に開くと、翌朝に最初の朝刊が届きます。",
   "confirm.sent.lead.unknown":
-    "お知らせいただいたアドレスに届きます。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+    "お知らせいただいたアドレスに届きます。{hours} 時間以内に開くと、翌朝に最初の朝刊が届きます。",
   "confirm.sent.note":
     "届かないときは、迷惑メールのフォルダを確かめるか、どのページの下にもあるフォームからやり直してください。",
   "confirm.sent.art": "カモメの Breaker、手紙をくわえて",
@@ -774,6 +790,8 @@ export const ja: Table = {
   "privacy.time.text":
     "メールアドレスは購読をやめるまで保存し、やめてから {days} 日以内に削除します。確認されなかったアドレスは {hours} 時間後に削除します。サーバーログは 14 日後に削除します。",
   "privacy.choices.heading": "あなたの選択",
+  "privacy.choices.noEmail":
+    "どのメールにも購読をやめるリンクがあります。このサイトが預かっている情報の削除や写しの送付は、サイトの運営者にお問い合わせください。",
   "privacy.choices.text":
     "どのメールにも購読をやめるリンクがあります。預かっている情報の削除や、その写しの送付も頼めます。{email} までご連絡ください。",
   "privacy.others.heading": "ほかに扱う者",
@@ -801,6 +819,8 @@ export const ja: Table = {
   "terms.data.text":
     "フィード、API、オープンデータは、Breaker Delta の名前を出せば自由に使えます。自動のリクエストは、一つのアドレスから一分に一回ほどにしてください。コードはリポジトリーにあるライセンスのもとでオープンソースです。",
   "terms.corrections.heading": "訂正",
+  "terms.corrections.noEmail":
+    "訂正は話題ページと変更の一覧に表示します。要約のまちがいは、このサイトの運営者にお知らせください。",
   "terms.corrections.text":
     "要約がまちがっているとき、またはソースの発行元として扱いを変えてほしいときは、{email} までご連絡ください。訂正は話題ページと変更の一覧に表示します。",
   "terms.changes.heading": "規約の変更",

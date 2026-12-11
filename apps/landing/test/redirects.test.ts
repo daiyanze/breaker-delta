@@ -57,6 +57,13 @@ describe("the site's old addresses on the root domain go to the beat (ADR 0026 s
       "/ja/record",
       "/en/topic/x",
       "/search?q=gpu&page=2",
+      // Before 1.0 (ADR 0029): the beat moves each to its v1 page.
+      "/track-record",
+      "/en/category/ai-models",
+      "/source-hn",
+      "/data/2026-11-20-morning.json",
+      "/edition/2026-11-20-morning",
+      "/atom.xml",
     ]) {
       const res = await call(path);
       expect({ path, status: res.status, location: res.headers.get("location") }).toEqual({
@@ -83,6 +90,8 @@ describe("the site's old addresses on the root domain go to the beat (ADR 0026 s
       "/topical",
       "/recordings",
       "/zh/nowhere",
+      "/source-",
+      "/sourcery",
     ]) {
       const res = await call(path);
       expect({

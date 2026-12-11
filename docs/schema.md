@@ -164,6 +164,15 @@ latest echo is inside `calmAfterDays` again (a newer echo, or a longer
 `calmAfterDays`), which clears `went_flat_at`. A merged topic keeps
 its row with `merged_into` and `merged_at`, so its slug redirects (#77).
 
+`imported_from` is `pre-1.0` for a topic imported from the program before
+1.0 (ADR 0029) and null for every topic a run made. An imported topic's
+state and dates come from the import: assign never shortlists it,
+compute and rebuild leave it alone, and the desk refuses to merge, split
+or reassign echoes into or out of it (a rename is allowed: the name is
+not shown). `legacy_slug` is the slug the topic had on the old site, often
+with CJK characters, which a v1 slug never has (unique when set);
+`/topic/<legacy_slug>` answers 301 to the topic's own `slug`.
+
 ## topic_aliases
 
 Other names a topic is known by, for the assign shortlist (#32).

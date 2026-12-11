@@ -83,6 +83,10 @@ export const DELIVERY_KEYS = [
 
 /** Where the domain check asks when `MAIL_DNS_URL` is not set. */
 export const DNS_URL = "https://cloudflare-dns.com/dns-query";
+/** Cloudflare Email Sending's bounce subdomain and DKIM selector (its docs, "Domains"). */
+const CF_BOUNCE = "cf-bounce";
+/** The SPF record Cloudflare Email Sending adds at cf-bounce.<domain>. */
+const CF_SPF = "v=spf1 include:_spf.mx.cloudflare.net ~all";
 
 /** Recent sends: the newest this many. */
 const RECENT = 20;
@@ -669,6 +673,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
                 origin: mail.origin,
                 unsubscribeHref,
                 href: `${mail.origin}/confirm?token=${encodeURIComponent(token)}`,
+                hours: settings.pendingDeleteHours,
                 addedBy: { operator: editor.id, at, timeZone: settings.timeZone },
               });
               await sendNow(
@@ -708,23 +713,28 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         return { kind: "no_domain" };
       }
       const base = deps.secret("MAIL_DNS_URL")?.trim() || DNS_URL;
+      // Cloudflare Email Sending puts SPF and DKIM on its bounce subdomain, not
+      // on the domain itself: SPF on cf-bounce.<domain>, DKIM under the selector
+      // cf-bounce. DMARC's relaxed alignment accepts the subdomain.
+      const onCloudflare = settings.mailDelivery === "cloudflare";
+      const spfName = onCloudflare ? `${CF_BOUNCE}.${domain}` : domain;
       const [root, dmarc] = await Promise.all([
-        txt(deps.fetch, base, domain),
+        txt(deps.fetch, base, spfName),
         txt(deps.fetch, base, `_dmarc.${domain}`),
       ]);
       if (root === null || dmarc === null) {
         await audit(db, editor, "mail_domain_check", at, { domain, result: "failed" });
         return { kind: "failed", at };
       }
-      const selector = deps.secret("MAIL_DKIM_SELECTOR")?.trim() ?? "";
+      const selector = deps.secret("MAIL_DKIM_SELECTOR")?.trim() || (onCloudflare ? CF_BOUNCE : "");
       const dkim =
         selector === "" ? null : await txt(deps.fetch, base, `${selector}._domainkey.${domain}`);
       const lines: DeskDomainLine[] = [
         {
           record: "spf",
           ok: root.some((t) => /^v=spf1(\s|$)/i.test(t)),
-          name: domain,
-          add: "v=spf1 include:{service} ~all",
+          name: spfName,
+          add: onCloudflare ? CF_SPF : "v=spf1 include:{service} ~all",
         },
         {
           record: "dkim",

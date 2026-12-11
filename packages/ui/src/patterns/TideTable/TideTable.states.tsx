@@ -93,6 +93,32 @@ export default states(TideTable, {
     ),
     now: 14,
   },
+  // One run's waves form minutes apart: four at 04:00 share one dot, "71 +3".
+  crowded: {
+    ...en,
+    summary: "6 stories became waves today, between 02:00 and 05:00.",
+    waves: waves(EN, "en")
+      .concat(
+        waves(EN, "en")
+          .slice(0, 1)
+          .map((w) => ({ ...w, href: `${w.href}-2` })),
+      )
+      .map((w, i) => {
+        const [hour, height] = (
+          [
+            [2, 59],
+            [4, 40],
+            [4.05, 71],
+            [4.1, 10],
+            [5, 44],
+            [4.15, 50],
+          ] as const
+        )[i] ?? [0, 0];
+        const at = `0${Math.floor(hour)}:${String(Math.round((hour % 1) * 60)).padStart(2, "0")}`;
+        return { ...w, hour, at, height };
+      }),
+    now: 11,
+  },
   zh: {
     summary: "今天有 5 个故事成了浪，时间在 08:00 到 14:00 之间。",
     nowLabel: "现在",

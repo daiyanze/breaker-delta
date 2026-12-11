@@ -2540,6 +2540,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "): seconds one model call may take before the chain moves on to its next provider. Raise it for a slow local model. 10 to 300.",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -2935,7 +2947,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                " (default empty): the site's one public address, used for share cards when it can be reached at more than one.",
+                " (default empty): the site's one public address, used for share cards when it can be reached at more than one. It is also the contact address in the user agent sent to sources; empty, the project's repository.",
               ],
               [
                 {
@@ -2957,6 +2969,32 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " (default empty): the docs the footer links to. Empty, the footer has no docs link.",
+              ],
+              [
+                {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "https://github.com/daiyanze/breaker-delta",
+                  code: true,
+                },
+                '): where the footer\'s "GitHub" link goes. If you run changed code, point it at your fork. Empty, the footer has no such link.',
+              ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                " (default empty): the address the privacy page gives for deleting or copying a reader's data. Empty, the page names no address.",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                " (default empty): the address the terms page gives for reporting a wrong summary. Empty, the page names no address.",
               ],
             ],
           },
@@ -3052,6 +3090,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "weeklyMailWaves",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "): how many of the week's tallest waves the weekly edition lists. 1 to 20.",
+              ],
+              [
+                {
                   text: "mailBatchSize",
                   code: true,
                 },
@@ -3144,7 +3194,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "): hours after which an address never confirmed is deleted.",
+                "): hours after which an address never confirmed is deleted. The confirmation link works for the same hours, and the email and the site's pages say so.",
               ],
               [
                 {
@@ -3310,6 +3360,18 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "): days a proposed verdict may wait for the desk before there is an alert.",
               ],
+              [
+                {
+                  text: "alertQueueMissMin",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "4",
+                  code: true,
+                },
+                "): with the job queue first in the summary chain, the fewest jobs ended in a day before more than half of them missing raises an alert.",
+              ],
             ],
           },
         ],
@@ -3342,6 +3404,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "umamiScriptUrl",
+                  code: true,
+                },
+                " (default empty): the ",
+                {
+                  text: "script.js",
+                  code: true,
+                },
+                " of an Umami you run yourself. Empty, Umami Cloud's. The pages allow its address while Umami counts.",
+              ],
+              [
+                {
                   text: "plausibleEnabled",
                   code: true,
                 },
@@ -3358,6 +3432,13 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " (default empty): the domain registered at Plausible.",
+              ],
+              [
+                {
+                  text: "plausibleScriptUrl",
+                  code: true,
+                },
+                " (default empty): the script of a Plausible you run yourself. Empty, plausible.io's.",
               ],
               [
                 {
@@ -5991,6 +6072,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：一次模型调用最多等多少秒，超时就换链上的下一个提供方。本地模型较慢时可以调大。范围 10 到 300。",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -6386,7 +6479,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                "（默认为空）：站点唯一的公开地址，站点能通过多个地址访问时用于分享卡片。",
+                "（默认为空）：站点唯一的公开地址，站点能通过多个地址访问时用于分享卡片。抓取来源时 User-Agent 里留的联系地址也是它；为空时是项目的仓库地址。",
               ],
               [
                 {
@@ -6408,6 +6501,32 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（默认为空）：页脚链接到的文档。为空时页脚没有文档链接。",
+              ],
+              [
+                {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "https://github.com/daiyanze/breaker-delta",
+                  code: true,
+                },
+                "，即项目自己的仓库）：页脚“GitHub”链接指向哪里。如果你运行的是改过的代码，可以指向你的 fork。为空时页脚没有这个链接。",
+              ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                "（默认为空）：隐私页上供读者申请删除或索取个人数据的邮箱。为空时页面不写任何地址。",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "（默认为空）：条款页上报告摘要错误的邮箱。为空时页面不写任何地址。",
               ],
             ],
           },
@@ -6503,6 +6622,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "weeklyMailWaves",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "）：周报列出本周最高的几道浪。范围 1 到 20。",
+              ],
+              [
+                {
                   text: "mailBatchSize",
                   code: true,
                 },
@@ -6595,7 +6726,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "）：一直没确认的地址在多少小时后删除。",
+                "）：一直没确认的地址在多少小时后删除。确认链接的有效期也是这个小时数，邮件和网站页面上写的就是它。",
               ],
               [
                 {
@@ -6761,6 +6892,18 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "）：提出的判定等 desk 处理超过多少天时发出告警。",
               ],
+              [
+                {
+                  text: "alertQueueMissMin",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "4",
+                  code: true,
+                },
+                "）：任务队列排在摘要链第一位时，一天内结束的任务至少有这么多个、且超过一半没完成，才发告警。",
+              ],
             ],
           },
         ],
@@ -6793,6 +6936,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "umamiScriptUrl",
+                  code: true,
+                },
+                "（默认为空）：你自己部署的 Umami 的 ",
+                {
+                  text: "script.js",
+                  code: true,
+                },
+                " 地址。为空时用 Umami Cloud 的。Umami 开启时页面会放行这个地址。",
+              ],
+              [
+                {
                   text: "plausibleEnabled",
                   code: true,
                 },
@@ -6809,6 +6964,13 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（默认为空）：在 Plausible 登记的域名。",
+              ],
+              [
+                {
+                  text: "plausibleScriptUrl",
+                  code: true,
+                },
+                "（默认为空）：你自己部署的 Plausible 的脚本地址。为空时用 plausible.io 的。",
               ],
               [
                 {
@@ -9439,6 +9601,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：モデル呼び出し 1 回を待つ秒数。超えるとチェーンの次の提供元に移ります。遅いローカルモデルなら大きくします。10 から 300。",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -9834,7 +10008,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                "（既定は空）：サイトの公開アドレス。複数のアドレスで届くとき、共有カードに使います。",
+                "（既定は空）：サイトの公開アドレス。複数のアドレスで届くとき、共有カードに使います。ソースを取得するときの User-Agent に書く連絡先もこれで、空ならプロジェクトのリポジトリです。",
               ],
               [
                 {
@@ -9856,6 +10030,32 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（既定は空）：フッターからリンクするドキュメント。空ならフッターにドキュメントへのリンクは出ません。",
+              ],
+              [
+                {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "https://github.com/daiyanze/breaker-delta",
+                  code: true,
+                },
+                "、プロジェクトのリポジトリ）：フッターの「GitHub」リンクの行き先。手を加えたコードを動かしているなら、自分の fork を指せます。空ならこのリンクは出ません。",
+              ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                "（既定は空）：プライバシーページで、読者が自分のデータの削除や写しを頼む宛先。空ならアドレスは出ません。",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "（既定は空）：規約ページで、要約のまちがいを知らせる宛先。空ならアドレスは出ません。",
               ],
             ],
           },
@@ -9951,6 +10151,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "weeklyMailWaves",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "）：週の版に載せる、その週いちばん高かった波の数。1 から 20。",
+              ],
+              [
+                {
                   text: "mailBatchSize",
                   code: true,
                 },
@@ -10043,7 +10255,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "）：確認されなかったアドレスを何時間後に消すか。",
+                "）：確認されなかったアドレスを何時間後に消すか。確認リンクの有効期限も同じ時間数で、メールとサイトのページにもその値が出る。",
               ],
               [
                 {
@@ -10209,6 +10421,18 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "）：提案された判定がデスクで何日待たされたらアラートを出すか。",
               ],
+              [
+                {
+                  text: "alertQueueMissMin",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "4",
+                  code: true,
+                },
+                "）：ジョブキューが要約チェーンの先頭にあるとき、1 日に終わったジョブがこの数以上あり、その半分を超えて失敗したら警告を出します。",
+              ],
             ],
           },
         ],
@@ -10241,6 +10465,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "umamiScriptUrl",
+                  code: true,
+                },
+                "（既定は空）：自分で動かす Umami の ",
+                {
+                  text: "script.js",
+                  code: true,
+                },
+                " のアドレス。空なら Umami Cloud のもの。Umami が有効なあいだ、ページはこのアドレスを許可します。",
+              ],
+              [
+                {
                   text: "plausibleEnabled",
                   code: true,
                 },
@@ -10257,6 +10493,13 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（既定は空）：Plausible に登録したドメイン。",
+              ],
+              [
+                {
+                  text: "plausibleScriptUrl",
+                  code: true,
+                },
+                "（既定は空）：自分で動かす Plausible のスクリプトのアドレス。空なら plausible.io のもの。",
               ],
               [
                 {

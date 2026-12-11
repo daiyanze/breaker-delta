@@ -1,7 +1,9 @@
 /**
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
  * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
- * validate -> commit -> review -> publish -> mail -> forget -> retention. Mail (#157)
+ * validate -> commit -> review -> publish -> mail -> forget -> retention -> legacy-import.
+ * Legacy-import (ADR 0029) imports the pre-1.0 export while it is in the blob
+ * store, a batch a run, and reads one key otherwise (`legacy-import.ts`). Mail (#157)
  * queues and sends the day's editions once mail is on (`mail/step.ts`). Sources (ADR 0021,
  * #325) writes the source list into the database first; a write it cannot
  * make fails the run before scan. Both publish steps purge the site's cached
@@ -33,6 +35,7 @@ import { commitStep } from "./commit.ts";
 import { computeStep } from "./compute.ts";
 import { enrichStep } from "./enrich.ts";
 import { ingestStep } from "./ingest.ts";
+import { legacyImportStep } from "./legacy-import.ts";
 import { type MailDeps, mailStep } from "./mail/step.ts";
 import type { RunModel } from "./model.ts";
 import { boardPublishStep, publishStep } from "./publish.ts";
@@ -65,6 +68,7 @@ export const STEP_NAMES = [
   "mail",
   "forget",
   "retention",
+  "legacy-import",
 ] as const;
 
 /** What the steps need from outside: ports, the model and the source list. */
@@ -110,5 +114,6 @@ export function buildSteps(deps: StepDeps): Step[] {
     mailStep(deps.mail),
     forgetStep(deps.privateDb ?? null),
     retentionStep({ blobs }),
+    legacyImportStep({ blobs, fetch: deps.fetch }),
   ];
 }

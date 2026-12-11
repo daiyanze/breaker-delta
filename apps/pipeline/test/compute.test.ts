@@ -228,6 +228,18 @@ describe("inputs", () => {
     expect(t.points()).toMatchObject([{ topic_id: "t1", source_count: 2, echo_count: 2 }]);
   });
 
+  test("an imported topic is left alone, even with recent echoes from three groups (ADR 0029)", async () => {
+    const t = setup();
+    t.topic("old", { state: "flat", formedAt: T - 10 * DAY, wentFlatAt: T - DAY });
+    t.sqlite.run("UPDATE topics SET imported_from = 'pre-1.0' WHERE id = 'old'");
+    threeSources(t, "old");
+    expect(await t.run()).toEqual({ topics: 0, up: 0, formed: [], wentFlat: [] });
+    expect(t.points()).toEqual([]);
+    expect(t.topicRows()).toEqual([
+      { id: "old", state: "flat", formed_at: T - 10 * DAY, went_flat_at: T - DAY },
+    ]);
+  });
+
   test("height uses each echo's latest heat from this slot or earlier, at the slot's start", async () => {
     const t = setup();
     t.topic("t1");

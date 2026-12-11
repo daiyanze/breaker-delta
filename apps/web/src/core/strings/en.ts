@@ -505,6 +505,21 @@ export const en = {
     "A model wrote this summary. Code decided that this is a wave and computed its height and rank.",
   "summary.model.flat":
     "A model wrote this summary. Code decided that this was a wave and computed its height.",
+  "imported.lede":
+    "Imported from Breaker Delta before 1.0. It appeared in {count} editions from {first} to {last}. The current rules never measured it as a wave, so it has no height, rank or test.",
+  "imported.lede.day":
+    "Imported from Breaker Delta before 1.0. It appeared in {count} editions on {first}. The current rules never measured it as a wave, so it has no height, rank or test.",
+  "imported.lede.one":
+    "Imported from Breaker Delta before 1.0. It appeared in one edition, on {first}. The current rules never measured it as a wave, so it has no height, rank or test.",
+  "imported.reason.first": "Its first appearance in an edition before 1.0.",
+  "imported.reason.later": "A later appearance in an edition before 1.0.",
+  "imported.model":
+    "The program Breaker Delta ran before 1.0 wrote this text with a model. It was imported unchanged and not checked again.",
+  "imported.clippings":
+    "{count} pages the old texts linked to that still answered when they were imported. Nothing here was measured.",
+  "imported.clippings.one":
+    "One page the old texts linked to that still answered when it was imported. Nothing here was measured.",
+  "imported.meta": "Imported from Breaker Delta before 1.0: {headline}",
   "summary.model.link": "How Breaker Delta works",
   "summary.unread.label": "Source text not read",
   "summary.unread":
@@ -555,7 +570,7 @@ export const en = {
   "footer.invalid": "That is not a complete email address. Check the part after the @.",
   "footer.sent.title": "Check your inbox.",
   "footer.sent.text":
-    "We sent a link to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+    "We sent a link to {address}. Open it within {hours} hours and the first edition arrives the next morning.",
   "footer.again": "Use a different address",
   "footer.failed": "We could not save your address. It is still in the box. Try again later.",
   "footer.retry": "Try again",
@@ -697,9 +712,9 @@ export const en = {
   "confirm.done.weekly": "Switch to weekly",
   "confirm.done.art": "Breaker the gull, seen from the front",
   "confirm.expired.title": "That link has expired.",
-  "confirm.expired.heading": "Confirmation links last 48 hours.",
+  "confirm.expired.heading": "Confirmation links last {hours} hours.",
   "confirm.expired.lead":
-    "Nothing was subscribed, and we have not kept the address on any list. Ask for a new link and open it within 48 hours.",
+    "Nothing was subscribed, and we have not kept the address on any list. Ask for a new link and open it within {hours} hours.",
   "confirm.expired.note":
     "The new link goes to {address}. To use another address, start again from the form at the bottom of any page.",
   "confirm.expired.note.unknown":
@@ -709,9 +724,9 @@ export const en = {
   "confirm.sent.title": "Sent.",
   "confirm.sent.heading": "A new link is on its way.",
   "confirm.sent.lead":
-    "It goes to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+    "It goes to {address}. Open it within {hours} hours and the first edition arrives the next morning.",
   "confirm.sent.lead.unknown":
-    "It goes to the address you gave. Open it within 48 hours and the first edition arrives the next morning.",
+    "It goes to the address you gave. Open it within {hours} hours and the first edition arrives the next morning.",
   "confirm.sent.note":
     "Nothing yet? Look in the spam folder, or start again from the form at the bottom of any page.",
   "confirm.sent.art": "Breaker the gull, flying with a letter",
@@ -790,6 +805,8 @@ export const en = {
   "privacy.time.text":
     "Your email address stays until you unsubscribe. After that it is deleted within {days} days. An address that was never confirmed is deleted after {hours} hours. Server logs are deleted after 14 days.",
   "privacy.choices.heading": "Your choices",
+  "privacy.choices.noEmail":
+    "Every email has a link to unsubscribe. To have what this site holds about you deleted, or a copy sent to you, ask the people who run it.",
   "privacy.choices.text":
     "Every email has a link to unsubscribe. You can also ask us to delete what we hold about you, or to send you a copy: write to {email}.",
   "privacy.others.heading": "Who else handles it",
@@ -817,6 +834,8 @@ export const en = {
   "terms.data.text":
     "The feed, the API and the open data are free to use with credit to Breaker Delta. Please keep automated requests to about one a minute from each address. The code is open source under the licence in its repository.",
   "terms.corrections.heading": "Corrections",
+  "terms.corrections.noEmail":
+    "Corrections are shown on the topic page and in the list of changes. To report a wrong summary, ask the people who run this site.",
   "terms.corrections.text":
     "If a summary is wrong, or you publish a source and want it handled differently, write to {email}. Corrections are shown on the topic page and in the list of changes.",
   "terms.changes.heading": "Changes to these terms",

@@ -1,16 +1,16 @@
 import { describe, expect, test } from "bun:test";
 import { translator } from "../strings/index.ts";
-import {
-  CORRECTIONS_EMAIL,
-  longDate,
-  PRIVACY_EMAIL,
-  privacySections,
-  termsSections,
-  UPDATED,
-  updatedDay,
-} from "./text.tsx";
+import { longDate, privacySections, termsSections, UPDATED, updatedDay } from "./text.tsx";
 
 const HOST = "site.example.org";
+const PRIVACY_EMAIL = "privacy@site.example.org";
+const CORRECTIONS_EMAIL = "corrections@site.example.org";
+const KEEP = {
+  unsubscribedDeleteDays: 30,
+  pendingDeleteHours: 48,
+  mailBouncesToStop: 3,
+  privacyEmail: PRIVACY_EMAIL,
+};
 
 describe("the text pages (issue 150)", () => {
   test("the date updated is written in full in each language", () => {
@@ -30,8 +30,8 @@ describe("the text pages (issue 150)", () => {
     for (const lang of ["en", "zh", "ja"] as const) {
       const t = translator(lang);
       for (const [sections, email] of [
-        [privacySections(t, HOST), PRIVACY_EMAIL],
-        [termsSections(t), CORRECTIONS_EMAIL],
+        [privacySections(t, HOST, undefined, KEEP), PRIVACY_EMAIL],
+        [termsSections(t, CORRECTIONS_EMAIL), CORRECTIONS_EMAIL],
       ] as const) {
         const links = sections
           .flatMap((s) => s.body)
@@ -45,6 +45,20 @@ describe("the text pages (issue 150)", () => {
     }
   });
 
+  test("with no address set, neither page names one: never another operator's mailbox", () => {
+    for (const lang of ["en", "zh", "ja"] as const) {
+      const t = translator(lang);
+      for (const sections of [privacySections(t, HOST), termsSections(t)]) {
+        const text = JSON.stringify(sections);
+        expect({ lang, mailto: text.includes("mailto:"), at: /\S@\S/.test(text) }).toEqual({
+          lang,
+          mailto: false,
+          at: false,
+        });
+      }
+    }
+  });
+
   test("the privacy page states the real retention periods", () => {
     const text = JSON.stringify(privacySections(translator("en"), HOST));
     for (const period of ["within 30 days", "after 48 hours", "after 14 days"]) {
@@ -53,7 +67,12 @@ describe("the text pages (issue 150)", () => {
   });
 
   test("the privacy page states the settings' periods and bounce limit, not fixed ones (issue 467)", () => {
-    const keep = { unsubscribedDeleteDays: 7, pendingDeleteHours: 24, mailBouncesToStop: 5 };
+    const keep = {
+      unsubscribedDeleteDays: 7,
+      pendingDeleteHours: 24,
+      mailBouncesToStop: 5,
+      privacyEmail: "",
+    };
     for (const [lang, expected] of [
       ["en", ["within 7 days", "after 24 hours", "after 5 in a row"]],
       ["zh", ["退订后 7 天内删除", "在 24 小时后删除", "连续退回 5 次后"]],

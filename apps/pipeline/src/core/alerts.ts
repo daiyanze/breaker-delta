@@ -24,9 +24,9 @@
  *   the last valid poll, if any, and the current prompt version, so a new
  *   version that the runner has not caught up with is mailed again.
  * - `queue-misses`: of the jobs made in the last day that have ended, at
- *   least `QUEUE_MISS_MIN` and more than half ended failed, rejected or
+ *   least `alertQueueMissMin` and more than half ended failed, rejected or
  *   expired (an expiry for a changed reason counts too). One entry per UTC
- *   day. `QUEUE_MISS_MIN` is the agent's proposal, not in ADR 0025.
+ *   day.
  *
  * Nothing is stored: an alert exists while its condition holds, so reading
  * the report twice gives the same list, and nothing has to be cleared by
@@ -35,7 +35,7 @@
  * Only slots, step names, ids and times are read, never `run_steps.error`,
  * `verdicts.reason` or other text (invariant 6).
  */
-import { QUEUE_URL, type Settings } from "@bd/contracts";
+import { QUEUE_URL, type Settings, SettingsSchema } from "@bd/contracts";
 import { type Db, modelJobs, runs, verdicts } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
@@ -56,16 +56,16 @@ export type Alert =
   | { kind: "queue-misses"; day: string; missed: number; ended: number; since: number };
 
 /**
- * The fewest ended jobs in a day before `queue-misses` can be raised, so two
- * misses out of three do not mail the owner. Agent's proposal (#457).
+ * The `alertQueueMissMin` default: the fewest ended jobs in a day before
+ * `queue-misses` can be raised, when the settings leave it out.
  */
-export const QUEUE_MISS_MIN = 4;
+export const QUEUE_MISS_MIN = SettingsSchema.parse({}).alertQueueMissMin;
 
 type AlertSettings = Pick<
   Settings,
   "runIntervalMinutes" | "alertMissedRuns" | "alertVerdictWaitDays"
 > &
-  Partial<Pick<Settings, "summarizeProviders" | "queueFallbackMinutes">>;
+  Partial<Pick<Settings, "summarizeProviders" | "queueFallbackMinutes" | "alertQueueMissMin">>;
 
 /** What the queue alerts read besides the database; absent: no queue alerts. */
 export interface QueueAlertInput {
@@ -159,7 +159,15 @@ export async function alerts(
   }
 
   if (queue && settings.summarizeProviders?.[0]?.baseUrl === QUEUE_URL) {
-    out.push(...(await queueAlerts(db, nowMs, settings.queueFallbackMinutes ?? 30, queue)));
+    out.push(
+      ...(await queueAlerts(
+        db,
+        nowMs,
+        settings.queueFallbackMinutes ?? 30,
+        settings.alertQueueMissMin ?? QUEUE_MISS_MIN,
+        queue,
+      )),
+    );
   }
 
   return out;
@@ -169,6 +177,7 @@ async function queueAlerts(
   db: Db,
   nowMs: number,
   fallbackMinutes: number,
+  missMin: number,
   queue: QueueAlertInput,
 ): Promise<Alert[]> {
   const out: Alert[] = [];
@@ -209,7 +218,7 @@ async function queueAlerts(
     .get();
   const total = Number(ended?.ended ?? 0);
   const missed = Number(ended?.missed ?? 0);
-  if (total >= QUEUE_MISS_MIN && missed * 2 > total) {
+  if (total >= missMin && missed * 2 > total) {
     const day = new Date(nowMs).toISOString().slice(0, 10).replaceAll("-", "");
     out.push({ kind: "queue-misses", day, missed, ended: total, since: nowMs });
   }

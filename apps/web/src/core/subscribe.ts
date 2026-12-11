@@ -245,7 +245,10 @@ async function answerForm(
       answer: {
         kind: "sent",
         title: t("footer.sent.title"),
-        text: t("footer.sent.text", { address: email.trim() }),
+        text: t("footer.sent.text", {
+          address: email.trim(),
+          hours: String(meta.pendingDeleteHours),
+        }),
         again: { href: front, text: t("footer.again") },
       },
     };

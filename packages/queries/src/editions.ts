@@ -5,9 +5,11 @@
 import {
   type Edition,
   type EditionList,
+  PLAUSIBLE_CLOUD_SCRIPT,
   type RankRow,
   SettingsSchema,
   type SiteMeta,
+  UMAMI_CLOUD_SCRIPT,
 } from "@bd/contracts";
 import { slotId, slotStart } from "@bd/core";
 import { events, runs, settingsHistory, wavePoints } from "@bd/db";
@@ -413,11 +415,18 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     sisterBeats: s.sisterBeats,
     beatsDirectory: s.beatsDirectory,
     docsUrl: s.docsUrl,
+    sourceRepository: s.sourceRepository,
+    privacyEmail: s.privacyEmail,
+    correctionsEmail: s.correctionsEmail,
     canonicalOrigin: s.canonicalOrigin,
     analytics: {
       googleAnalytics: counting(s.googleAnalyticsEnabled, s.googleAnalyticsId),
       umami: counting(s.umamiEnabled, s.umamiWebsiteId),
       plausible: counting(s.plausibleEnabled, s.plausibleDomain),
+    },
+    counterScripts: {
+      umami: s.umamiScriptUrl || UMAMI_CLOUD_SCRIPT,
+      plausible: s.plausibleScriptUrl || PLAUSIBLE_CLOUD_SCRIPT,
     },
   };
 }
