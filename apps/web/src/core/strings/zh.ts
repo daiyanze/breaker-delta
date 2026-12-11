@@ -510,7 +510,7 @@ export const zh: Table = {
   "footer.invalid": "这不是完整的邮箱地址。请检查 @ 后面的部分。",
   "footer.sent.title": "请查收邮件。",
   "footer.sent.text":
-    "我们已向 {address} 发送了一个链接。请在 48 小时内打开，第一期晨间版会在第二天早上送到。",
+    "我们已向 {address} 发送了一个链接。请在 {hours} 小时内打开，第一期晨间版会在第二天早上送到。",
   "footer.again": "换一个地址",
   "footer.failed": "没能保存你的地址。它还在输入框里。请稍后再试。",
   "footer.retry": "再试一次",
@@ -642,9 +642,9 @@ export const zh: Table = {
   "confirm.done.weekly": "改为每周一封",
   "confirm.done.art": "海鸥 Breaker，正面",
   "confirm.expired.title": "这个链接已过期。",
-  "confirm.expired.heading": "确认链接的有效期是 48 小时。",
+  "confirm.expired.heading": "确认链接的有效期是 {hours} 小时。",
   "confirm.expired.lead":
-    "没有订阅任何内容，我们也没有把这个地址留在任何名单上。请索取新链接，并在 48 小时内打开。",
+    "没有订阅任何内容，我们也没有把这个地址留在任何名单上。请索取新链接，并在 {hours} 小时内打开。",
   "confirm.expired.note": "新链接会发到 {address}。想换一个地址，请从任意页面底部的表单重新开始。",
   "confirm.expired.note.unknown":
     "新链接会发到你填写的地址。想换一个地址，请从任意页面底部的表单重新开始。",
@@ -652,9 +652,10 @@ export const zh: Table = {
   "confirm.expired.art": "海鸥 Breaker，站在木桩上",
   "confirm.sent.title": "已发送。",
   "confirm.sent.heading": "新链接正在路上。",
-  "confirm.sent.lead": "它会发到 {address}。请在 48 小时内打开，第一期晨间版会在第二天早上送到。",
+  "confirm.sent.lead":
+    "它会发到 {address}。请在 {hours} 小时内打开，第一期晨间版会在第二天早上送到。",
   "confirm.sent.lead.unknown":
-    "它会发到你填写的地址。请在 48 小时内打开，第一期晨间版会在第二天早上送到。",
+    "它会发到你填写的地址。请在 {hours} 小时内打开，第一期晨间版会在第二天早上送到。",
   "confirm.sent.note": "还没收到？看看垃圾邮件，或者从任意页面底部的表单重新开始。",
   "confirm.sent.art": "海鸥 Breaker，叼着信飞",
   "unsub.title": "你已退订。",

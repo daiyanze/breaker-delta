@@ -96,7 +96,7 @@ order: 22
 - `mailAddLimit`（默认 `200`）：一次“手动添加”最多接受的地址数。
 - `subscribeLimitPerHour`（默认 `10`）：一个客户端每小时提交订阅表单的上限。
 - `subscribeMinFillSeconds`（默认 `2`）：页面加载后比这更快提交的订阅会被当作机器人；0 关闭这项检查。
-- `pendingDeleteHours`（默认 `48`）：一直没确认的地址在多少小时后删除。
+- `pendingDeleteHours`（默认 `48`）：一直没确认的地址在多少小时后删除。确认链接的有效期也是这个小时数，邮件和网站页面上写的就是它。
 - `unsubscribedDeleteDays`（默认 `30`）：退订多少天后删除地址。
 
 ## 保留的数据

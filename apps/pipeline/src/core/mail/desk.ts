@@ -669,6 +669,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
                 origin: mail.origin,
                 unsubscribeHref,
                 href: `${mail.origin}/confirm?token=${encodeURIComponent(token)}`,
+                hours: settings.pendingDeleteHours,
                 addedBy: { operator: editor.id, at, timeZone: settings.timeZone },
               });
               await sendNow(

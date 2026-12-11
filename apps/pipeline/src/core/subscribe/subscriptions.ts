@@ -78,6 +78,7 @@ export type SubscribeSettings = Pick<
   | "mailWeeklyDay"
   | "mailDelivery"
   | "mailFromAddress"
+  | "pendingDeleteHours"
 >;
 
 export interface SubscriptionsDeps {
@@ -361,12 +362,12 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
 
     async confirm(token): Promise<ConfirmResult> {
       const t = now();
-      const check = await checkConfirmToken(deps.secret, token, t);
+      const s = await deps.settings();
+      const check = await checkConfirmToken(deps.secret, token, t, s.pendingDeleteHours);
       if (!check.ok && check.reason === "invalid") return { kind: "invalid" };
       const id = check.ok ? check.subscriberId : await expiredId(deps.secret, token, t);
       const row = id === null ? null : await byId(id);
       if (row === null || row.status === "unsubscribed") return { kind: "invalid" };
-      const s = await deps.settings();
       const day = nextEdition("daily", t, s) === "today" ? "today" : "tomorrow";
       let confirmed = row;
       if (row.status === "pending") {
@@ -387,7 +388,8 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
 
     async confirmAgain(token) {
       const t = now();
-      const check = await checkConfirmToken(deps.secret, token, t);
+      const { pendingDeleteHours } = await deps.settings();
+      const check = await checkConfirmToken(deps.secret, token, t, pendingDeleteHours);
       const id = check.ok ? check.subscriberId : await expiredId(deps.secret, token, t);
       const row = id === null ? null : await byId(id);
       if (row === null || row.status !== "pending") return { kind: "invalid" };
@@ -476,6 +478,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
 async function expiredId(secret: string, token: string, now: number): Promise<string | null> {
   const made = Number.parseInt(token.split(".")[1] ?? "", 36);
   if (!Number.isFinite(made) || made > now) return null;
-  const check = await checkConfirmToken(secret, token, made);
+  // Any life will do: the token is read at the instant it was made.
+  const check = await checkConfirmToken(secret, token, made, 1);
   return check.ok ? check.subscriberId : null;
 }

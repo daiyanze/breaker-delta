@@ -555,7 +555,7 @@ export const en = {
   "footer.invalid": "That is not a complete email address. Check the part after the @.",
   "footer.sent.title": "Check your inbox.",
   "footer.sent.text":
-    "We sent a link to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+    "We sent a link to {address}. Open it within {hours} hours and the first edition arrives the next morning.",
   "footer.again": "Use a different address",
   "footer.failed": "We could not save your address. It is still in the box. Try again later.",
   "footer.retry": "Try again",
@@ -697,9 +697,9 @@ export const en = {
   "confirm.done.weekly": "Switch to weekly",
   "confirm.done.art": "Breaker the gull, seen from the front",
   "confirm.expired.title": "That link has expired.",
-  "confirm.expired.heading": "Confirmation links last 48 hours.",
+  "confirm.expired.heading": "Confirmation links last {hours} hours.",
   "confirm.expired.lead":
-    "Nothing was subscribed, and we have not kept the address on any list. Ask for a new link and open it within 48 hours.",
+    "Nothing was subscribed, and we have not kept the address on any list. Ask for a new link and open it within {hours} hours.",
   "confirm.expired.note":
     "The new link goes to {address}. To use another address, start again from the form at the bottom of any page.",
   "confirm.expired.note.unknown":
@@ -709,9 +709,9 @@ export const en = {
   "confirm.sent.title": "Sent.",
   "confirm.sent.heading": "A new link is on its way.",
   "confirm.sent.lead":
-    "It goes to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+    "It goes to {address}. Open it within {hours} hours and the first edition arrives the next morning.",
   "confirm.sent.lead.unknown":
-    "It goes to the address you gave. Open it within 48 hours and the first edition arrives the next morning.",
+    "It goes to the address you gave. Open it within {hours} hours and the first edition arrives the next morning.",
   "confirm.sent.note":
     "Nothing yet? Look in the spam folder, or start again from the form at the bottom of any page.",
   "confirm.sent.art": "Breaker the gull, flying with a letter",

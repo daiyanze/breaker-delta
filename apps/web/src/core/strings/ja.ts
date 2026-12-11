@@ -543,7 +543,7 @@ export const ja: Table = {
   "footer.invalid": "メールアドレスが最後までありません。@ のあとを確かめてください。",
   "footer.sent.title": "受信箱を確かめてください。",
   "footer.sent.text":
-    "{address} にリンクを送りました。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+    "{address} にリンクを送りました。{hours} 時間以内に開くと、翌朝に最初の朝刊が届きます。",
   "footer.again": "別のアドレスを使う",
   "footer.failed":
     "アドレスを保存できませんでした。入力欄にはそのまま残っています。しばらくしてからもう一度お試しください。",
@@ -684,9 +684,9 @@ export const ja: Table = {
   "confirm.done.weekly": "週刊に切り替える",
   "confirm.done.art": "カモメの Breaker、正面から",
   "confirm.expired.title": "このリンクは期限切れです。",
-  "confirm.expired.heading": "確認リンクの有効期限は 48 時間です。",
+  "confirm.expired.heading": "確認リンクの有効期限は {hours} 時間です。",
   "confirm.expired.lead":
-    "購読は成立しておらず、アドレスはどの名簿にも残していません。新しいリンクを受け取り、48 時間以内に開いてください。",
+    "購読は成立しておらず、アドレスはどの名簿にも残していません。新しいリンクを受け取り、{hours} 時間以内に開いてください。",
   "confirm.expired.note":
     "新しいリンクは {address} に届きます。別のアドレスを使うときは、どのページの下にもあるフォームからやり直してください。",
   "confirm.expired.note.unknown":
@@ -695,9 +695,10 @@ export const ja: Table = {
   "confirm.expired.art": "カモメの Breaker、杭の上に",
   "confirm.sent.title": "送信しました。",
   "confirm.sent.heading": "新しいリンクがそちらへ向かっています。",
-  "confirm.sent.lead": "{address} に届きます。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+  "confirm.sent.lead":
+    "{address} に届きます。{hours} 時間以内に開くと、翌朝に最初の朝刊が届きます。",
   "confirm.sent.lead.unknown":
-    "お知らせいただいたアドレスに届きます。48 時間以内に開くと、翌朝に最初の朝刊が届きます。",
+    "お知らせいただいたアドレスに届きます。{hours} 時間以内に開くと、翌朝に最初の朝刊が届きます。",
   "confirm.sent.note":
     "届かないときは、迷惑メールのフォルダを確かめるか、どのページの下にもあるフォームからやり直してください。",
   "confirm.sent.art": "カモメの Breaker、手紙をくわえて",
