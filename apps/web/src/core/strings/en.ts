@@ -569,6 +569,7 @@ export const en = {
   "footer.data": "Atom feed, API and open data",
   "footer.data.short": "Feed, API, data",
   "footer.github": "GitHub",
+  "footer.docs": "Docs",
   "footer.art": "A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat",
   "changes.title": "What changed?",
   "changes.text":

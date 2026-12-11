@@ -132,6 +132,8 @@ set where the instance runs, so that no desk editor can change them. See
   masthead and footer.
 - `beatsDirectory` (default empty): a page that lists every beat, linked
   beside them.
+- `docsUrl` (default empty): the docs the footer links to. Empty, the
+  footer has no docs link.
 
 ## Mail
 

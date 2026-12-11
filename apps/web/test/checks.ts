@@ -179,6 +179,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       mail: { enabled: false },
       sisterBeats: [],
       beatsDirectory: "",
+      docsUrl: "",
       canonicalOrigin: "",
       analytics: { googleAnalytics: null, umami: null, plausible: null },
     });

@@ -524,6 +524,7 @@ export const zh: Table = {
   "footer.data": "Atom 订阅源、API 和开放数据",
   "footer.data.short": "订阅源、API、数据",
   "footer.github": "GitHub",
+  "footer.docs": "文档",
   "footer.art": "礁石上的灯塔把光束扫过起伏的海浪和一艘小帆船",
   "changes.title": "有什么变化？",
   "changes.text":

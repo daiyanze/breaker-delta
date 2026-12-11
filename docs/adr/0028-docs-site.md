@@ -106,6 +106,11 @@ Marked per lesson L16.
    docs unless its operator sets one (invariant 9, as `beatsDirectory`
    in 0026, section 11). It is a contract change in its own issue (#564).
 
+   Amendment (#564, 2026-12-11): the landing page has no settings table
+   (0026), so it links to `https://doc.breakerdelta.com` from a constant
+   in `apps/landing/src/core/links.ts`, as it does the repository. Only
+   an instance's footer reads `docsUrl`.
+
 ## Consequences
 
 - `AGENTS.md`'s architecture map gets `apps/docs`, and its Commands

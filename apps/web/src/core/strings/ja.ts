@@ -558,6 +558,7 @@ export const ja: Table = {
   "footer.data": "Atom フィード、API、オープンデータ",
   "footer.data.short": "フィード・API・データ",
   "footer.github": "GitHub",
+  "footer.docs": "ドキュメント",
   "footer.art": "岩の上の灯台が、うねる波と小さな帆船の上に光を走らせています",
   "changes.title": "何が変わった？",
   "changes.text":

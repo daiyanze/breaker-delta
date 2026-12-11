@@ -17,7 +17,7 @@ import { Footer, type FooterSubscribe } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import type { Beat } from "../beats.ts";
 import { pathIn } from "../languages.ts";
-import { beatPath, REPOSITORY } from "../links.ts";
+import { beatPath, docsIn, REPOSITORY } from "../links.ts";
 import { translator } from "../strings/index.ts";
 import { mailBeats, SIGNUP_PATH, type SignupResult } from "../subscribe.ts";
 
@@ -53,6 +53,7 @@ export function landingFooter(ctx: FooterContext): VNode {
         { href: about("height"), label: t("footer.scoring"), short: t("footer.scoring.short") },
         { href: about("own"), label: t("footer.own"), short: t("footer.own.short") },
         { href: about("open"), label: t("footer.data"), short: t("footer.data.short") },
+        { href: docsIn(lang), label: t("footer.docs") },
         { href: REPOSITORY, label: t("footer.github") },
       ]}
       art={t("footer.art")}

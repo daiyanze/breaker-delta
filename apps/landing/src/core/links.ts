@@ -14,6 +14,16 @@ export const REPOSITORY = "https://github.com/daiyanze/breaker-delta";
 export const beatPath = (origin: string, path: string, lang: Language): string =>
   origin + pathIn(path, lang);
 
+/**
+ * The docs site (ADR 0028; #564), the footer's "Docs" link. The landing page
+ * is the official root domain's, not an instance, so it has no settings
+ * table; a beat links to the docs through its `docsUrl` setting.
+ */
+export const DOCS = "https://doc.breakerdelta.com";
+
+/** The docs' first page in `lang`: the docs use the same language paths as this page. */
+export const docsIn = (lang: Language): string => DOCS + pathIn("/", lang);
+
 /** The beat's front page in `lang`. */
 export const beatFront = (origin: string, lang: Language): string => beatPath(origin, "/", lang);
 

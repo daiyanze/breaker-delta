@@ -343,6 +343,31 @@ docs together with code. Set it up once, as the owner:
 Locally, `bun run docs` writes the pages from `docs/guide` and serves them
 on port 8791 (`BD_DOCS_PORT`).
 
+### Retiring the old docs site (#564)
+
+The old `docs.breakerdelta.com` is the Cloudflare Pages project
+`breaker-delta-docs`, still showing the old project's content. Once
+`doc.breakerdelta.com` answers, the owner moves readers over:
+
+1. Stop the old project building: **Workers & Pages →
+   breaker-delta-docs → Settings → Build → Branch control**, turn off
+   automatic deployments for `main` and for previews (or delete the
+   project once step 2 is in place).
+2. Redirect the old address: remove `docs.breakerdelta.com` from that
+   project's **Custom domains**, then in the `breakerdelta.com` zone add
+   a proxied DNS record for `docs` (for example `AAAA` to `100::`) and a
+   **Rules → Redirect Rules** rule: hostname equals
+   `docs.breakerdelta.com`, static redirect to
+   `https://doc.breakerdelta.com/`, 301 (ADR 0028, section 7). The old
+   pages describe a product that is gone, so every path goes to the new
+   home page.
+3. Link the instance to the docs: in the desk, set **docsUrl** to
+   `https://doc.breakerdelta.com` on each official beat. The site's footer
+   then shows "Docs". The landing page links there already.
+
+Check: `curl -sI https://docs.breakerdelta.com/anything` answers 301 with
+`location: https://doc.breakerdelta.com/`.
+
 ## Public data export
 
 `.github/workflows/export.yml` (#85) exports `bd-content` once a day

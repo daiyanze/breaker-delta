@@ -99,6 +99,12 @@ export const BeatsDirectorySchema = z.union([
   z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
 ]);
 
+/** Where the footer's "Docs" link goes (ADR 0028, section 8; #564): empty, or an address as `httpsOrLocal` allows. */
+export const DocsUrlSchema = z.union([
+  z.literal(""),
+  z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
+]);
+
 /**
  * The site's canonical origin (#338): empty, or an http or https origin as
  * the browser writes it, with no path, user, password, query or fragment.
@@ -443,6 +449,12 @@ export const SettingsSchema = z.object({
    * sister beats (#491, owner 2026-12-10). Empty: no such link.
    */
   beatsDirectory: BeatsDirectorySchema.default(""),
+  /**
+   * The docs the footer links to (ADR 0028, section 8; #564). Empty by
+   * default, so a self-hosted instance shows no link unless its operator
+   * sets one; the official beats set https://doc.breakerdelta.com.
+   */
+  docsUrl: DocsUrlSchema.default(""),
   /**
    * The site's canonical origin (#338, ADR 0022): when set, a share card's
    * QR code and a page's `og:image` use it whatever address the visitor
