@@ -8,7 +8,8 @@ name: docs
 # every unreleased commit that changes docs/guide (or the file generated
 # from it) changes nothing else (apps/docs/scripts/docs-only.ts). A feature
 # whose PR documents it holds the docs back until its release, so the docs
-# never show what production does not run yet.
+# never show what production does not run yet. Run by hand
+# (workflow_dispatch, from develop), it goes through the same check.
 #
 # The `docs` environment holds CLOUDFLARE_API_TOKEN and
 # CLOUDFLARE_ACCOUNT_ID, and allows `develop` only. Claude jobs never have
@@ -20,6 +21,7 @@ on:
     paths:
       - "docs/guide/**"
       - "apps/docs/src/core/content.gen.ts"
+  workflow_dispatch:
 
 permissions:
   contents: read
