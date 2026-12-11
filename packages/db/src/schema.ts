@@ -219,8 +219,18 @@ export const topics = sqliteTable(
      * refuses merge, split and reassign on it.
      */
     importedFrom: text("imported_from"),
+    /**
+     * The slug an imported topic had on the old site (ADR 0029, decision 1),
+     * often with CJK characters; `/topic/<legacy_slug>` answers 301 to
+     * `slug`. Null for every topic a run made.
+     */
+    legacySlug: text("legacy_slug"),
   },
-  (t) => [index("topics_state").on(t.state), check("topics_state", oneOf("state", TOPIC_STATES))],
+  (t) => [
+    index("topics_state").on(t.state),
+    uniqueIndex("topics_legacy_slug").on(t.legacySlug),
+    check("topics_state", oneOf("state", TOPIC_STATES)),
+  ],
 );
 
 /** Other names a topic is known by, for the assign shortlist. */

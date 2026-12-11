@@ -25,6 +25,7 @@ Marked per lesson L16.
 | Import the old content into v1 | owner, 2026-12-11, in the project thread |
 | Import it as v1 data (topics, summaries, echoes), not as a separate read-only archive and not redirects alone | owner, 2026-12-11, on the agent's plan with options A, B, C (chose C; the agent had recommended A) |
 | Old topics are waves by import, labelled as imported, not recomputed by the v1 rules | owner, 2026-12-11, on the agent's finding that only 99 of 460 old items reach `waveThreshold` (chose "旧话题按导入直接算浪，标注来源", the agent's recommendation) |
+| Imported topics get v1 slugs; the old slug is kept beside it and its address answers 301 (decision 1, amended) | owner, 2026-12-11, in the project thread ("新英文 slug，旧网址 301 过去", the agent's recommendation), after the agent found that 357 of the 364 old slugs hold CJK characters, which the read contracts' `SlugSchema` refuses |
 | Everything else below | agent's proposal, not reviewed |
 
 ## The old data
@@ -58,16 +59,22 @@ they first appeared.
 ## Decision
 
 1. **One old topic is one v1 topic.** The import groups the old items with
-   the old `buildTopics` (ported as is into the import script, not into
+   the old `buildTopics` (ported as is into the export script, not into
    `packages/core`: it is a one-off reader of a frozen format), over every
-   edition from the first, so the slugs come out exactly as the old site
-   made them. The v1 topic takes the old slug as its `slug`, so
-   `/topic/<old slug>` serves it with no redirect. An old slug that is
-   already a v1 slug is left to the v1 topic and its old topic gets the
-   next free suffix plus a redirect (decision 7); the import reports each.
+   edition from the first, so the old slugs come out exactly as the old
+   site made them. The v1 topic gets a v1 slug, made as assign makes one
+   (`slugBase`, `freeSlug`) from the English title of its first appearance,
+   and keeps the old slug in a new column, `topics.legacy_slug` (unique
+   when set; migration, additive). `/topic/<old slug>` answers 301 to
+   `/topic/<slug>` (decision 7).
+
+   Amended 2026-12-11 (owner): the old slug was to be the v1 slug itself,
+   but 357 of the 364 old slugs hold CJK characters, which `SlugSchema` in
+   the read contracts refuses (`^[a-z0-9]+(?:-[a-z0-9]+)*$`). A 301 passes
+   the old address's standing in search on to the new one.
 
 2. **Imported topics are marked and frozen.** A new nullable column,
-   `topics.imported_from` (migration, additive), holds `"pre-1.0"` for an
+   `topics.imported_from` (the same migration), holds `"pre-1.0"` for an
    imported topic and null for every other. An imported topic:
 
    - gets `state = "flat"`, `created_at` and `formed_at` at its first old
@@ -128,7 +135,7 @@ they first appeared.
 
    | Old path (any of `/`, `/en/`, `/ja/` in front) | Goes to |
    | --- | --- |
-   | `/topic/<old slug>` | served directly; a renamed one (decision 1) redirects to its topic |
+   | `/topic/<old slug>` (percent-encoded or not) | `/topic/<slug>` of the topic whose `legacy_slug` it is (decision 1) |
    | `/edition/<date>-<morning\|evening\|None\|pilot>` | `/` (v1 has no page for an old edition; its topics are reached by search) |
    | `/track-record` | `/record` |
    | `/rising`, `/archive`, `/categories`, `/category/…`, `/level/…`, `/landing` | `/` |
@@ -180,8 +187,8 @@ they first appeared.
 One concern per PR, into `develop`:
 
 1. This ADR.
-2. Migration (`topics.imported_from`), the `pre-1.0` source group, the
-   assign and compute filters, retention test.
+2. Migration (`topics.imported_from`, `topics.legacy_slug`), the assign,
+   compute and rebuild filters, the desk's refusals, retention test.
 3. The export script and the import job (desk action, batches, fetch, rows).
 4. Topic page and read contract (`importedFrom`, the notice, the life strip).
 5. Old-address redirects on `bd-web` and the landing page.

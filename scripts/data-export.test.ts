@@ -84,6 +84,7 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "merged_into",
     "merged_at",
     "imported_from",
+    "legacy_slug",
   ],
   topic_aliases: ["topic_id", "alias", "created_at"],
   topic_edits: ["id", "kind", "topic_id", "other_topic_id", "echo_id", "detail", "editor", "at"],
