@@ -37,7 +37,7 @@ Each rule applies only within its scope.
   waits 20 ms and time a page (numbers in #514's pull request).
 - **Evidence:** #514; production timings of 2026-12-10.
 
-## L43 A migration a preview applied keeps its name, even before develop has it
+## L43 A migration a preview applied keeps its name and text, even before develop has it
 
 - **Date:** 2026-12-09. **Status:** active.
 - **What happened:** #502 (issue #453) pushed `0014_run_retries.sql`, and
@@ -56,7 +56,13 @@ Each rule applies only within its scope.
 - **Scope:** `packages/db/migrations` in a PR whose preview has run.
 - **Check:** none. The `preview` job fails on the PR that renumbers, which
   is how it was caught.
-- **Evidence:** the `preview` job on 2a7094c (#502).
+- **Again (2026-12-11):** PR #585 added `legacy_slug` to its own
+  `0016_imported_topics.sql` after an earlier push's preview had applied
+  0016, and the next preview failed with "table topics has no column named
+  legacy_slug". The text of a migration a preview applied is fixed too: a
+  change on the same branch is a new file (0017 there), as L36 says for
+  `develop`.
+- **Evidence:** the `preview` job on 2a7094c (#502) and on cbbae2f (#585).
 
 ## L42 A changed default does not reach a stored settings key
 
