@@ -32,6 +32,7 @@ import {
   preferredLanguage,
   VARY,
 } from "./languages.ts";
+import { oldAddress } from "./old-addresses.ts";
 import {
   type FailedContext,
   failedPage,
@@ -335,6 +336,16 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
           }
         };
         return serveDesk(request, desk, connection, timeZone);
+      }
+      // The site's addresses before 1.0 (ADR 0029, item 7), before the API
+      // and the 404 for paths no route has: no database is opened for them.
+      const old = oldAddress(url.pathname, request.method);
+      if (old?.kind === "gone") return new Response("gone", { status: 410 });
+      if (old?.kind === "moved" && isSitePath(old.location)) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: old.location + url.search },
+        });
       }
       // The API (#68) has no language and no page route: served before the 404 for such paths.
       if (isApiPath(url.pathname)) return serveApi(request, url, queries(request), api);

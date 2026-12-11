@@ -11,6 +11,11 @@
  * the API, share cards and its files). `test/redirects.test.ts` reads every
  * path literal in the site's source and fails when one names a section
  * this list lacks.
+ *
+ * The site's addresses before 1.0 (ADR 0029, item 7) are sections too: the
+ * beat moves each to its v1 page (`apps/web/src/core/old-addresses.ts`).
+ * `data` and the `source-` prefix are matched by patterns there, which the
+ * test's scan does not read, so they are listed by hand.
  */
 import { LanguageSchema } from "@bd/contracts";
 
@@ -34,7 +39,21 @@ export const BEAT_SECTIONS: readonly string[] = [
   "admin",
   "feed.xml",
   "llms.txt",
+  // Before 1.0 (ADR 0029).
+  "track-record",
+  "rising",
+  "archive",
+  "categories",
+  "category",
+  "level",
+  "landing",
+  "submit",
+  "atom.xml",
+  "data",
 ];
+
+/** First segments that are a section by their start: `/source-<key>` (ADR 0029). */
+export const BEAT_SECTION_PREFIXES: readonly string[] = ["source-"];
 
 const SECTION = new RegExp(`^/(?:(?:${LanguageSchema.options.join("|")})/)?([^/]+)(?:/|$)`);
 
@@ -45,7 +64,11 @@ const SECTION = new RegExp(`^/(?:(?:${LanguageSchema.options.join("|")})/)?([^/]
  */
 export function beatRedirect(url: URL, beatOrigin: string): string | null {
   const section = SECTION.exec(url.pathname)?.[1];
-  if (section === undefined || !BEAT_SECTIONS.includes(section)) return null;
+  if (section === undefined) return null;
+  const known =
+    BEAT_SECTIONS.includes(section) ||
+    BEAT_SECTION_PREFIXES.some((p) => section.startsWith(p) && section.length > p.length);
+  if (!known) return null;
   return beatOrigin + url.pathname + url.search;
 }
 
