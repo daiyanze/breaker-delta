@@ -235,7 +235,9 @@ before starting a task.
    `production` deploy job, which waits for the owner's approval, then
    applies migrations and deploys the three Workers (`bd-pipeline`,
    `bd-web`, and `bd-landing`, with no route of its own: the owner binds
-   its domains). This holds only while the
+   its domains). Once the deployment succeeds, `release-record.yml`
+   tags the commit with the next SemVer version and creates its GitHub
+   Release, with the PRs it shipped and its migrations (#557). This holds only while the
    `production` environment requires the owner's review and no hosting
    service builds on push (the Cloudflare Workers and Pages app is
    installed but builds nothing); if either changes, update this line. The

@@ -3,20 +3,28 @@ name: release
 # Publishes local mode's single-file executable (ADR 0018, #89) so a user
 # starts Breaker Delta with one command and no clone: download the file for
 # their OS from the GitHub release, unpack it and run `./breaker-delta`.
-# Runs only when the owner pushes a version tag (`v*`); nothing else
-# publishes. Each OS builds and smoke-tests its own file first, the same
-# build `spike-local.yml` proves on every pull request.
+# release-record.yml calls it after it records a release (#557), with the
+# tag it created: a tag made with the workflow token starts no workflow.
+# A version tag (`v*`) the owner pushes by hand still runs it. Each OS
+# builds and smoke-tests its own file first, the same build
+# `spike-local.yml` proves on every pull request.
 
 on:
   push:
     tags:
       - "v*"
+  workflow_call:
+    inputs:
+      tag:
+        description: The release's tag, already created
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -29,6 +37,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
       - name: Build the executable
@@ -66,13 +76,19 @@ jobs:
           pattern: release-*
           merge-multiple: true
           path: files
+      # release-record.yml made the Release with its notes: add the files.
+      # A tag pushed by hand has none yet: make one with the download note.
       - name: Publish to the GitHub release for this tag
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           ls -l files
-          gh release create "$TAG" files/*.tar.gz \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "$TAG" \
-            --notes "Download the file for your OS, unpack it and run ./breaker-delta (breaker-delta.exe on Windows). Data is kept in your user data folder; set BD_DATA_DIR to move it. The macOS file is not signed: if macOS refuses to open it after a browser download, run xattr -d com.apple.quarantine ./breaker-delta once."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" files/*.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" files/*.tar.gz \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$TAG" \
+              --notes "Download the file for your OS, unpack it and run ./breaker-delta (breaker-delta.exe on Windows). Data is kept in your user data folder; set BD_DATA_DIR to move it. The macOS file is not signed: if macOS refuses to open it after a browser download, run xattr -d com.apple.quarantine ./breaker-delta once."
+          fi

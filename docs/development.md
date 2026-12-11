@@ -303,7 +303,11 @@ exit condition holds, without stopping to ask for "continue". The rules:
   - **Deploys.** A merge to `develop` deploys nothing; a release, the owner's PR from
     `develop` into `main`, queues the `production` deploy,
     which waits for the owner's approval (`AGENTS.md`). The agent never
-    approves it.
+    approves it. Once it succeeds, `release-record.yml` records the
+    release on GitHub Releases: a SemVer tag, the PRs by label and the
+    migrations (#557). A PR labelled `release:major` makes a major bump;
+    PRs that are all `bug`, `dependencies` or `documentation` (or
+    `release:patch`) a patch; anything else a minor bump.
   - **CI after a merge.** The CI to wait for on the merge commit is
     `ci.yml`'s `check` job. The `deploy` check on that commit waits for the
     owner and is not part of it.
