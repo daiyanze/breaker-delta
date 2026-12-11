@@ -5,6 +5,347 @@ import type { DocPage } from "./content.ts";
 export const PAGES: readonly DocPage[] = [
   {
     lang: "en",
+    path: "/following",
+    title: "Following along.",
+    summary: "Editions, search, the feed, the API and the email.",
+    updated: "2026-12-11",
+    order: 13,
+    sections: [
+      {
+        id: "editions",
+        heading: "Editions",
+        body: [
+          "Each run makes an edition: the front page as it stood at that run. With the default schedule that is one edition an hour (setting runIntervalMinutes).",
+          "The newsstand at the top of the front page lists the latest editions, and its back issues show every edition of a day, each with its three tallest waves. An empty place is a run that did not finish. The site offers the editions of the last 7 days, today included, by default (setting editionDays). Every edition has its own address, /edition/ followed by its time slot.",
+        ],
+      },
+      {
+        id: "search",
+        heading: "Search",
+        body: [
+          "Search looks in three places at once:",
+          {
+            list: [
+              "waves, by their headlines and summaries;",
+              "echoes from the last 14 days, by their sources' own headlines, exactly as published;",
+              "sources, by name and description.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "the-feed-and-the-api",
+        heading: "The feed and the API",
+        body: [
+          "The site publishes an Atom feed of new waves at /feed.xml, with one feed per language (/zh/feed.xml, /ja/feed.xml).",
+          "The public API at /api/v1 serves the same data the pages show: the board, the changes, each topic and the track record, as JSON. One client may make 60 requests a minute by default (setting apiRateLimit); past that it gets a 429.",
+        ],
+      },
+      {
+        id: "the-email",
+        heading: "The email",
+        body: [
+          "Where a site sends email, the form in its footer subscribes you. You get a link by email first; the subscription starts only when you open it, within 48 hours by default (setting pendingDeleteHours).",
+          {
+            list: [
+              [
+                {
+                  text: "Daily",
+                  strong: true,
+                },
+                ": one email each morning with the new waves, at 08:00 in the site's time zone by default (settings mailSendTime and timeZone).",
+              ],
+              [
+                {
+                  text: "Weekly",
+                  strong: true,
+                },
+                ": one email a week instead, on Mondays by default (setting mailWeeklyDay).",
+              ],
+            ],
+          },
+          "Every email links to unsubscribe, and to switch to the other kind.",
+        ],
+      },
+      {
+        id: "languages",
+        heading: "Languages",
+        body: [
+          "The site is in English, Chinese and Japanese by default (setting languages). The language menu at the top of every page switches between them; summaries are translated, and echo headlines stay as their sources published them.",
+        ],
+      },
+    ],
+  },
+  {
+    lang: "en",
+    path: "/front-page",
+    title: "The front page and a topic page.",
+    summary: "Wave height, rising waves, waves going flat, and every kind of change.",
+    updated: "2026-12-11",
+    order: 11,
+    sections: [
+      {
+        id: "the-front-page",
+        heading: "The front page",
+        body: [
+          "The front page is the latest edition: what the site saw at its last run. Its line under the masthead gives the edition, the sea state, how many waves are up and how many formed today.",
+          {
+            list: [
+              [
+                {
+                  text: "The headlines",
+                  strong: true,
+                },
+                " are the tallest waves, in three sizes. The index beside them lists every wave up now, by height.",
+              ],
+              [
+                {
+                  text: "The tide table",
+                  strong: true,
+                },
+                " shows what became a wave today, at the hour it formed. It is left out on a day with fewer than 2 new waves (setting tideMinWaves).",
+              ],
+              [
+                {
+                  text: "Fading notices",
+                  strong: true,
+                },
+                " list waves that are losing height.",
+              ],
+              [
+                {
+                  text: "Were we right?",
+                  strong: true,
+                },
+                " shows tests coming due and verdicts just in. See ",
+                {
+                  text: "the track record",
+                  href: "/track-record",
+                },
+                ".",
+              ],
+              [
+                {
+                  text: "The classifieds",
+                  strong: true,
+                },
+                " are echoes that have only one source so far, each waiting for a second.",
+              ],
+            ],
+          },
+          "The sea state is calm with fewer than 2 waves formed today, moderate with 2 or 3, and choppy with 4 or more. It is a fixed rule of the design, not a setting.",
+        ],
+      },
+      {
+        id: "wave-height",
+        heading: "Wave height",
+        body: [
+          "The number beside every headline is the wave's height. It has no unit: it only means something next to other waves. Code computes it at every run from four things:",
+          {
+            list: [
+              [
+                {
+                  text: "Echoes",
+                  strong: true,
+                },
+                ": how many items mention the story.",
+              ],
+              [
+                {
+                  text: "Sources",
+                  strong: true,
+                },
+                ": how many independent sources they come from. Each source after the first adds half again to the height by default (setting sourceBonus).",
+              ],
+              [
+                {
+                  text: "Attention",
+                  strong: true,
+                },
+                ": points, stars and replies, where the source reports them. Attention counts on a log scale, so one very popular item cannot carry a wave alone.",
+              ],
+              [
+                {
+                  text: "Freshness",
+                  strong: true,
+                },
+                ": each echo counts half as much every 24 hours by default (setting halfLifeHours).",
+              ],
+            ],
+          },
+          "So with nothing new, a wave's height only goes down. Adding an echo from a new independent source never lowers it.",
+        ],
+      },
+      {
+        id: "rising-and-going-flat",
+        heading: "Rising and going flat",
+        body: [
+          [
+            "A wave is ",
+            {
+              text: "rising fast",
+              strong: true,
+            },
+            " when its height is at least 50% above its height 24 hours earlier, by default (setting risingPercent24h). It is counted once when it crosses that line, not again at every run while it stays above it.",
+          ],
+          [
+            "A wave ",
+            {
+              text: "goes flat",
+              strong: true,
+            },
+            " after 7 days with no new echo, by default (setting calmAfterDays). It leaves the front page, and its page stays. A new echo brings it back up.",
+          ],
+        ],
+      },
+      {
+        id: "a-topic-page",
+        heading: "A topic page",
+        body: [
+          "Each wave has its own page.",
+          {
+            list: [
+              [
+                {
+                  text: "The header",
+                  strong: true,
+                },
+                " gives its height and rank, or its peak once it has gone flat.",
+              ],
+              [
+                {
+                  text: "The life of a wave",
+                  strong: true,
+                },
+                " charts its height at each run, and marks when it formed, peaked, got a new or corrected summary, and went flat.",
+              ],
+              [
+                {
+                  text: "What happened",
+                  strong: true,
+                },
+                " is the summary, in the reader's language.",
+              ],
+              [
+                {
+                  text: "The clippings",
+                  strong: true,
+                },
+                " are its echoes: every one links to the item the site actually fetched, with the source's own headline. The first marks where the story started.",
+              ],
+              [
+                {
+                  text: "Will we be right?",
+                  strong: true,
+                },
+                " is its test. See ",
+                {
+                  text: "the track record",
+                  href: "/track-record",
+                },
+                ".",
+              ],
+              [
+                {
+                  text: "Also up right now",
+                  strong: true,
+                },
+                " lists 3 other waves by default (setting relatedWaves).",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "summaries-and-their-labels",
+        heading: "Summaries and their labels",
+        body: [
+          "A summary is written when a topic becomes a wave, and written again once 5 new echoes have come in by default (setting rewriteAfterNewEchoes). At most 3 summaries are written per run by default (setting summariesPerRun), so a new wave may wait a run or two for its summary.",
+          "A published summary is never edited. A new version, a correction or a withdrawal is a new record, and the topic page and the list of changes show it. A summary can carry two labels, which code adds, never the model:",
+          {
+            list: [
+              [
+                {
+                  text: "Unverified",
+                  strong: true,
+                },
+                ": the summary names a person or a company in connection with an appointment or dismissal, a lawsuit, or an accident or casualty, and fewer than 2 first-hand sources back it, by default (setting factGateFirstHandSources).",
+              ],
+              [
+                {
+                  text: "Source text not read",
+                  strong: true,
+                },
+                ": the summary rests on the sources' titles and descriptions only.",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "what-changed",
+        heading: "What changed",
+        body: [
+          "The list of changes shows what each edition did differently from the one before. There are seven kinds:",
+          {
+            list: [
+              [
+                {
+                  text: "New wave",
+                  strong: true,
+                },
+                ": a topic became a wave.",
+              ],
+              [
+                {
+                  text: "Rising fast",
+                  strong: true,
+                },
+                ": a wave crossed the rising line.",
+              ],
+              [
+                {
+                  text: "Summary updated",
+                  strong: true,
+                },
+                ": a new version of a summary.",
+              ],
+              [
+                {
+                  text: "Correction",
+                  strong: true,
+                },
+                ": a summary was corrected.",
+              ],
+              [
+                {
+                  text: "Withdrawn",
+                  strong: true,
+                },
+                ": a summary was withdrawn.",
+              ],
+              [
+                {
+                  text: "Verdict in",
+                  strong: true,
+                },
+                ": a wave's test was judged.",
+              ],
+              [
+                {
+                  text: "Went flat",
+                  strong: true,
+                },
+                ": a wave went flat.",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "en",
     path: "/",
     title: "Breaker Delta docs.",
     summary: "How to read Breaker Delta, and how to run your own.",
@@ -15,7 +356,7 @@ export const PAGES: readonly DocPage[] = [
         id: "what-is-here",
         heading: "What is here",
         body: [
-          "These pages explain how to use Breaker Delta. They are being written: this first page and the two sections below are placeholders.",
+          "These pages explain how to use Breaker Delta. The section on running your own is still being written.",
           {
             list: [
               [
@@ -23,7 +364,28 @@ export const PAGES: readonly DocPage[] = [
                   text: "Reading",
                   href: "/reading",
                 },
-                ": echoes, waves, wave height and the track record.",
+                ": echoes, topics, waves and independent sources.",
+              ],
+              [
+                {
+                  text: "The front page and a topic page",
+                  href: "/front-page",
+                },
+                ": wave height, rising, going flat and every kind of change.",
+              ],
+              [
+                {
+                  text: "The track record",
+                  href: "/track-record",
+                },
+                ": the test each wave gets and its verdict.",
+              ],
+              [
+                {
+                  text: "Following along",
+                  href: "/following",
+                },
+                ": editions, search, the feed and the email.",
               ],
               [
                 {
@@ -56,16 +418,96 @@ export const PAGES: readonly DocPage[] = [
     lang: "en",
     path: "/reading",
     title: "Reading.",
-    summary: "What the front page, a topic page and the track record tell you.",
+    summary: "What Breaker Delta collects, and when a story counts as a wave.",
     updated: "2026-12-11",
     nav: "Reading",
     order: 10,
     sections: [
       {
-        id: "coming-soon",
-        heading: "Coming soon",
+        id: "what-breaker-delta-is",
+        heading: "What Breaker Delta is",
         body: [
-          "This section is being written. It will explain echoes, waves, wave height, the changes a wave goes through and the track record.",
+          "Breaker Delta reads the places where news tends to start, on a schedule, and keeps only the stories that several independent sources agree on. It then checks, in public, whether what it said about each story held up.",
+          "The numbers on these pages are an instance's defaults. Whoever runs a site can change them, so each one names the setting it comes from. A site's own About page states the main values it uses.",
+        ],
+      },
+      {
+        id: "echoes",
+        heading: "Echoes",
+        body: [
+          "An echo is one item on one source: a forum post, a repository, a lab's blog post, a news article. It is identified by its URL and shown with the source's own headline, never rewritten.",
+          "The site reads its sources once a run. A run starts every 60 minutes by default (setting runIntervalMinutes).",
+        ],
+      },
+      {
+        id: "topics",
+        heading: "Topics",
+        body: [
+          "A topic is a set of echoes about the same thing. A model proposes which topic each new echo belongs to; code checks the answer and stores only the IDs of echoes it was given. A model never writes a link or a source name that the site shows.",
+        ],
+      },
+      {
+        id: "waves",
+        heading: "Waves",
+        body: [
+          "A topic becomes a wave when its echoes come from enough independent sources: 3 by default (setting waveThreshold). Code decides this, never the model.",
+          "Sources are read in fetch groups, and a whole group counts as one source, however many outlets or accounts it holds. Ten outlets repeating one wire story are one voice, not ten. The site's Sources page lists every group it reads.",
+          "Once a topic is a wave it stays one. If a later split leaves it fewer sources, its summary and its test stay.",
+        ],
+      },
+      {
+        id: "what-a-model-does-and-what-code-does",
+        heading: "What a model does, and what code does",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "A model writes",
+                  strong: true,
+                },
+                " the topic's name, the summary and its translations, and the wording of the wave's test.",
+              ],
+              [
+                {
+                  text: "Code decides",
+                  strong: true,
+                },
+                " whether a topic is a wave, its height and its rank, when the test is locked and when it is due, and whether a summary carries a warning label.",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "read-on",
+        heading: "Read on",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "The front page and a topic page",
+                  href: "/front-page",
+                },
+                ": wave height, rising, going flat and the seven kinds of change.",
+              ],
+              [
+                {
+                  text: "The track record",
+                  href: "/track-record",
+                },
+                ": the test each wave gets and how it is judged.",
+              ],
+              [
+                {
+                  text: "Following along",
+                  href: "/following",
+                },
+                ": editions, search, the feed and the email.",
+              ],
+            ],
+          },
         ],
       },
     ],
@@ -96,6 +538,393 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    lang: "en",
+    path: "/track-record",
+    title: "The track record.",
+    summary: "The test each wave gets when it forms, and how its verdict is made.",
+    updated: "2026-12-11",
+    order: 12,
+    sections: [
+      {
+        id: "one-test-per-wave",
+        heading: "One test per wave",
+        body: [
+          "The hour a topic becomes a wave, the site locks one test that can fail: a statement that outside reporting can later confirm or refute. A model writes its wording; code registers it in the same step that records the wave forming, with a hash of its text, and the topic page shows that hash.",
+          "The test never changes after that. Rewriting, correcting or withdrawing the summary leaves it as it was.",
+        ],
+      },
+      {
+        id: "when-it-comes-due",
+        heading: "When it comes due",
+        body: [
+          "A test comes due 14 days after its wave formed, by default (setting reviewWindowDays). A test with no confirmed verdict 3 days after its due date is shown as overdue, by default (setting overdueGraceDays).",
+        ],
+      },
+      {
+        id: "how-a-verdict-is-made",
+        heading: "How a verdict is made",
+        body: [
+          {
+            list: [
+              "On the due date, code gathers outside evidence, such as independent news reporting. Echoes the site collected itself never count, matched by their URL and by their headline.",
+              "A model compares the evidence with the test and proposes one of four outcomes: hit, partial, miss or undecided. It may cite only the evidence it was given. When fewer items were found or cited than the minimum, 1 by default (setting reviewMinEvidence), the outcome is undecided, whatever the model said.",
+              "A person confirms or overrules the proposal, and writes down why when overruling. Until then the test shows as under review.",
+            ],
+          },
+          "A confirmed verdict is never edited. If it is revised, the revision is a new record and the earlier verdict stays visible.",
+        ],
+      },
+      {
+        id: "the-hit-rate",
+        heading: "The hit rate",
+        body: [
+          "The track record page shows every wave so far, oldest first, one mark each, and the share of confirmed verdicts that held up.",
+          {
+            list: [
+              "A hit counts as one and a partial as half.",
+              "Undecided verdicts are left out of the rate, and the page says how many.",
+              "Misses stay on the record. Withdrawing a summary does not remove its test, so the record cannot be improved by deleting things.",
+            ],
+          },
+          "Every summary records which model wrote it, so the page can also show a hit rate per writer.",
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh",
+    path: "/following",
+    title: "持续关注。",
+    summary: "期次、搜索、订阅源、API 和邮件。",
+    updated: "2026-12-11",
+    order: 13,
+    sections: [
+      {
+        id: "s1",
+        heading: "期次",
+        body: [
+          "每次运行产生一期：那次运行时的头版。按默认节奏就是每小时一期（设置 runIntervalMinutes）。",
+          "头版顶部的报摊列出最近几期，往期里能看到一天中的每一期，各附最高的三个浪。空位表示那次运行没有完成。默认站点提供最近 7 天（含今天）的期次（设置 editionDays）。每一期都有自己的地址：/edition/ 后面跟它的时间段。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "搜索",
+        body: [
+          "搜索同时查三个地方：",
+          {
+            list: [
+              "浪，按标题和摘要；",
+              "最近 14 天的回波，按来源自己的标题，和发布时完全一致；",
+              "来源，按名称和简介。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "api",
+        heading: "订阅源和 API",
+        body: [
+          "站点在 /feed.xml 发布新浪的 Atom 订阅源，每种语言一个（/zh/feed.xml、/ja/feed.xml）。",
+          "公开 API 在 /api/v1，以 JSON 提供页面上的同一份数据：头版、变化、各个话题和战绩。默认一个客户端每分钟最多请求 60 次（设置 apiRateLimit），超过会得到 429。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "邮件",
+        body: [
+          "如果站点会发邮件，页脚的表单就能订阅。你会先收到一封带链接的邮件，打开链接后订阅才开始，默认链接 48 小时内有效（设置 pendingDeleteHours）。",
+          {
+            list: [
+              [
+                {
+                  text: "每日",
+                  strong: true,
+                },
+                "：每天早上一封，写新形成的浪，默认在站点时区的 08:00 发出（设置 mailSendTime 和 timeZone）。",
+              ],
+              [
+                {
+                  text: "每周",
+                  strong: true,
+                },
+                "：改为每周一封，默认在周一（设置 mailWeeklyDay）。",
+              ],
+            ],
+          },
+          "每封邮件都有退订链接，以及切换到另一种的链接。",
+        ],
+      },
+      {
+        id: "s5",
+        heading: "语言",
+        body: [
+          "站点默认有英文、中文和日文（设置 languages）。每页顶部的语言菜单可以切换；摘要会翻译，回波标题保持来源发布时的原样。",
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh",
+    path: "/front-page",
+    title: "头版和话题页。",
+    summary: "浪高、快速上升的浪、平息的浪，以及每一种变化。",
+    updated: "2026-12-11",
+    order: 11,
+    sections: [
+      {
+        id: "s1",
+        heading: "头版",
+        body: [
+          "头版是最新一期：站点上一次运行时看到的内容。报头下面的一行写出这一期、海况、现在有多少个浪，以及今天新形成了多少个。",
+          {
+            list: [
+              [
+                {
+                  text: "头条",
+                  strong: true,
+                },
+                "是最高的几个浪，分三种大小。旁边的索引按浪高列出现在所有的浪。",
+              ],
+              [
+                {
+                  text: "潮汐表",
+                  strong: true,
+                },
+                "显示今天形成的浪，以及各自形成的时刻。当天新浪少于 2 个时不显示（设置 tideMinWaves）。",
+              ],
+              [
+                {
+                  text: "退潮启事",
+                  strong: true,
+                },
+                "列出正在变矮的浪。",
+              ],
+              [
+                "**我们说对了吗？**显示即将到期的检验和刚出炉的判定。见",
+                {
+                  text: "战绩",
+                  href: "/track-record",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "分类广告",
+                  strong: true,
+                },
+                "是目前只有一个来源的回波，每条都在等第二个来源。",
+              ],
+            ],
+          },
+          "今天形成的浪少于 2 个时海况为“平静”，2 或 3 个为“微浪”，4 个及以上为“有浪”。这是设计里的固定规则，不是设置。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "浪高",
+        body: [
+          "每个标题旁的数字是浪高。它没有单位，只在和其他浪比较时才有意义。代码在每次运行时根据四个因素计算它：",
+          {
+            list: [
+              [
+                {
+                  text: "回波",
+                  strong: true,
+                },
+                "：有多少个条目提到这个故事。",
+              ],
+              [
+                {
+                  text: "来源",
+                  strong: true,
+                },
+                "：它们来自多少个独立来源。默认每多一个来源，浪高再加一半（设置 sourceBonus）。",
+              ],
+              [
+                {
+                  text: "关注度",
+                  strong: true,
+                },
+                "：来源报告的点数、星标和回复。关注度按对数计算，所以一个特别火的条目撑不起一个浪。",
+              ],
+              [
+                {
+                  text: "新鲜度",
+                  strong: true,
+                },
+                "：默认每过 24 小时，每条回波的分量减半（设置 halfLifeHours）。",
+              ],
+            ],
+          },
+          "所以没有新内容时，浪高只会下降。加入一个来自新独立来源的回波，从不会让浪高降低。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "上升和平息",
+        body: [
+          [
+            "默认当一个浪的浪高比 24 小时前高出至少 50% 时，它就是",
+            {
+              text: "快速上升",
+              strong: true,
+            },
+            "（设置 risingPercent24h）。它在越过这条线时记一次，之后只要还在线上，就不会每次运行都再记。",
+          ],
+          [
+            "默认一个浪连续 7 天没有新回波就会",
+            {
+              text: "平息",
+              strong: true,
+            },
+            "（设置 calmAfterDays）。它离开头版，页面保留。来一条新回波，它就会重新涨起来。",
+          ],
+        ],
+      },
+      {
+        id: "s4",
+        heading: "话题页",
+        body: [
+          "每个浪都有自己的页面。",
+          {
+            list: [
+              [
+                {
+                  text: "页头",
+                  strong: true,
+                },
+                "显示它的浪高和排名，平息后显示它的峰值。",
+              ],
+              [
+                {
+                  text: "一个浪的一生",
+                  strong: true,
+                },
+                "画出它每次运行时的浪高，并标出它何时形成、何时达到峰值、何时有了新摘要或更正，以及何时平息。",
+              ],
+              [
+                {
+                  text: "发生了什么",
+                  strong: true,
+                },
+                "是摘要，用读者的语言显示。",
+              ],
+              [
+                {
+                  text: "剪报",
+                  strong: true,
+                },
+                "是它的回波：每一条都链接到站点实际抓取的条目，显示来源自己的标题。第一条标出故事从哪里开始。",
+              ],
+              [
+                "**我们会说对吗？**是它的检验。见",
+                {
+                  text: "战绩",
+                  href: "/track-record",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "此刻还有这些浪",
+                  strong: true,
+                },
+                "默认列出另外 3 个浪（设置 relatedWaves）。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s5",
+        heading: "摘要和标签",
+        body: [
+          "一个话题成为浪时会写摘要，默认之后每新来 5 条回波再写一次（设置 rewriteAfterNewEchoes）。默认每次运行最多写 3 篇摘要（设置 summariesPerRun），所以新浪可能要等一两次运行才有摘要。",
+          "已发布的摘要从不修改。新版本、更正和撤回都是新记录，话题页和变化列表都会显示。摘要可能带两种标签，都由代码加上，从来不由模型加：",
+          {
+            list: [
+              [
+                {
+                  text: "未经证实",
+                  strong: true,
+                },
+                "：摘要点名了某个人或公司，涉及任免、诉讼或事故伤亡，而支持它的第一手来源默认少于 2 个（设置 factGateFirstHandSources）。",
+              ],
+              [
+                {
+                  text: "未读原文",
+                  strong: true,
+                },
+                "：摘要只依据来源的标题和简介写成。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s6",
+        heading: "有什么变化",
+        body: [
+          "变化列表显示每一期和上一期相比有什么不同。共有七种：",
+          {
+            list: [
+              [
+                {
+                  text: "新浪",
+                  strong: true,
+                },
+                "：一个话题成为浪。",
+              ],
+              [
+                {
+                  text: "快速上升",
+                  strong: true,
+                },
+                "：一个浪越过了上升线。",
+              ],
+              [
+                {
+                  text: "摘要更新",
+                  strong: true,
+                },
+                "：摘要有了新版本。",
+              ],
+              [
+                {
+                  text: "更正",
+                  strong: true,
+                },
+                "：摘要被更正。",
+              ],
+              [
+                {
+                  text: "撤回",
+                  strong: true,
+                },
+                "：摘要被撤回。",
+              ],
+              [
+                {
+                  text: "判定出炉",
+                  strong: true,
+                },
+                "：一个浪的检验有了判定。",
+              ],
+              [
+                {
+                  text: "已平息",
+                  strong: true,
+                },
+                "：一个浪平息了。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     lang: "zh",
     path: "/",
     title: "Breaker Delta 文档。",
@@ -107,7 +936,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "这里有什么",
         body: [
-          "这些页面说明 Breaker Delta 的用法，目前还在编写中：这一页和下面两部分都是占位。",
+          "这些页面说明 Breaker Delta 的用法。运行你自己的一份那部分还在编写中。",
           {
             list: [
               [
@@ -115,7 +944,28 @@ export const PAGES: readonly DocPage[] = [
                   text: "阅读",
                   href: "/reading",
                 },
-                "：回波、浪、浪高和战绩。",
+                "：回波、话题、浪和独立来源。",
+              ],
+              [
+                {
+                  text: "头版和话题页",
+                  href: "/front-page",
+                },
+                "：浪高、上升、平息和每一种变化。",
+              ],
+              [
+                {
+                  text: "战绩",
+                  href: "/track-record",
+                },
+                "：每个浪得到的检验和它的判定。",
+              ],
+              [
+                {
+                  text: "持续关注",
+                  href: "/following",
+                },
+                "：期次、搜索、订阅源和邮件。",
               ],
               [
                 {
@@ -145,6 +995,491 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    lang: "zh",
+    path: "/reading",
+    title: "阅读。",
+    summary: "Breaker Delta 收集什么，以及一个故事什么时候算作浪。",
+    updated: "2026-12-11",
+    nav: "阅读",
+    order: 10,
+    sections: [
+      {
+        id: "breaker-delta",
+        heading: "Breaker Delta 是什么",
+        body: [
+          "Breaker Delta 按固定节奏读取新闻通常最先出现的地方，只留下多个独立来源都在报道的故事。之后，它会公开检验自己对每个故事的说法是否站得住。",
+          "这些页面里的数字是一个站点的默认值。运营站点的人可以修改它们，所以每个数字都注明了它来自哪个设置。站点自己的“关于”页面会写出它使用的主要数值。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "回波",
+        body: [
+          "一条回波是一个来源上的一个条目：一个论坛帖子、一个代码仓库、一篇实验室博客、一篇新闻报道。它以 URL 区分，显示来源自己的标题，从不改写。",
+          "站点每次运行读取一遍来源。默认每 60 分钟运行一次（设置 runIntervalMinutes）。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "话题",
+        body: [
+          "一个话题是关于同一件事的一组回波。模型提出每条新回波属于哪个话题，代码检查它的回答，只保存交给它的回波 ID。站点显示的链接和来源名称从来不是模型写的。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "浪",
+        body: [
+          "当一个话题的回波来自足够多的独立来源时，它就成为浪：默认 3 个（设置 waveThreshold）。这由代码判定，从来不由模型判定。",
+          "来源按抓取组读取，一整个组只算一个来源，不论里面有多少家媒体或账号。十家媒体转载同一条通稿是一个声音，不是十个。站点的“来源”页面列出它读取的每一个组。",
+          "一个话题一旦成为浪就一直是浪。即使后来拆分让它的来源变少，它的摘要和检验也会保留。",
+        ],
+      },
+      {
+        id: "s5",
+        heading: "模型做什么，代码做什么",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "模型写的",
+                  strong: true,
+                },
+                "：话题名称、摘要及其翻译，以及浪的检验的措辞。",
+              ],
+              [
+                {
+                  text: "代码决定的",
+                  strong: true,
+                },
+                "：一个话题是不是浪、它的浪高和排名、检验何时锁定、何时到期，以及摘要是否带警示标签。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s6",
+        heading: "继续阅读",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "头版和话题页",
+                  href: "/front-page",
+                },
+                "：浪高、上升、平息，以及七种变化。",
+              ],
+              [
+                {
+                  text: "战绩",
+                  href: "/track-record",
+                },
+                "：每个浪得到的检验，以及它怎样被判定。",
+              ],
+              [
+                {
+                  text: "持续关注",
+                  href: "/following",
+                },
+                "：期次、搜索、订阅源和邮件。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh",
+    path: "/track-record",
+    title: "战绩。",
+    summary: "每个浪形成时得到的检验，以及它的判定怎样做出。",
+    updated: "2026-12-11",
+    order: 12,
+    sections: [
+      {
+        id: "s1",
+        heading: "每个浪一个检验",
+        body: [
+          "一个话题成为浪的那一刻，站点会锁定一个可能失败的检验：一句之后可以由外部报道证实或推翻的话。措辞由模型写；代码在记录浪形成的同一步里登记它，连同其文本的哈希，话题页会显示这个哈希。",
+          "此后检验不再改变。改写、更正或撤回摘要都不会动它。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "何时到期",
+        body: [
+          "默认检验在浪形成 14 天后到期（设置 reviewWindowDays）。默认到期 3 天后仍没有确认判定的检验显示为逾期（设置 overdueGraceDays）。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "判定怎样做出",
+        body: [
+          {
+            list: [
+              "到期那天，代码收集外部证据，例如独立的新闻报道。站点自己收集的回波从不算数，按 URL 和标题排除。",
+              "模型把证据和检验对比，提出四种结果之一：命中、部分命中、未命中或无法判定。它只能引用交给它的证据。找到或引用的证据少于最低数量时（默认 1 条，设置 reviewMinEvidence），不管模型怎么说，结果都是无法判定。",
+              "由人确认或推翻这个提议，推翻时要写下理由。在此之前，检验显示为复核中。",
+            ],
+          },
+          "确认的判定从不修改。如果改判，改判是一条新记录，之前的判定仍然可见。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "命中率",
+        body: [
+          "战绩页按时间从早到晚列出至今的每一个浪，每个一个标记，并显示确认的判定中站得住的比例。",
+          {
+            list: [
+              "命中算一个，部分命中算半个。",
+              "无法判定的不计入命中率，页面会写出有多少个。",
+              "未命中一直留在记录里。撤回摘要不会删除它的检验，所以删东西不能让记录变好看。",
+            ],
+          },
+          "每篇摘要都记下是哪个模型写的，所以战绩页也能按写作者显示命中率。",
+        ],
+      },
+    ],
+  },
+  {
+    lang: "ja",
+    path: "/following",
+    title: "追いかける。",
+    summary: "版、検索、フィード、API、メール。",
+    updated: "2026-12-11",
+    order: 13,
+    sections: [
+      {
+        id: "s1",
+        heading: "版",
+        body: [
+          "実行ごとに一つの版ができます。その実行のときの一面です。既定の間隔なら一時間に一版です（設定 runIntervalMinutes）。",
+          "一面の上にある新聞スタンドには最新の版が並び、バックナンバーではその日のすべての版を、それぞれ高い三つの波とともに見られます。空いている場所は、終わらなかった実行です。既定では、きょうを含む直近 7 日の版を見られます（設定 editionDays）。各版には、/edition/ のあとにその時間枠が続く、専用のアドレスがあります。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "検索",
+        body: [
+          "検索は三か所を同時に探します。",
+          {
+            list: [
+              "波：見出しと要約から。",
+              "直近 14 日のエコー：ソース自身の見出しから。公開されたとおりの文字で探します。",
+              "ソース：名前と説明から。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "api",
+        heading: "フィードと API",
+        body: [
+          "サイトは新しい波の Atom フィードを /feed.xml で公開しています。言語ごとに一つずつあります（/zh/feed.xml、/ja/feed.xml）。",
+          "公開 API は /api/v1 にあり、ページと同じデータを JSON で返します。一面、変化、各話題、的中記録です。既定では一つのクライアントは一分に 60 回までリクエストでき（設定 apiRateLimit）、それを超えると 429 が返ります。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "メール",
+        body: [
+          "メールを送るサイトなら、フッターのフォームから購読できます。まずリンク付きのメールが届き、そのリンクを開いたときに購読が始まります。リンクは既定で 48 時間有効です（設定 pendingDeleteHours）。",
+          {
+            list: [
+              [
+                {
+                  text: "毎日",
+                  strong: true,
+                },
+                "：毎朝一通、新しい波をお知らせします。既定ではサイトのタイムゾーンで 08:00 に送ります（設定 mailSendTime と timeZone）。",
+              ],
+              [
+                {
+                  text: "毎週",
+                  strong: true,
+                },
+                "：かわりに週に一通。既定では月曜日です（設定 mailWeeklyDay）。",
+              ],
+            ],
+          },
+          "どのメールにも、購読をやめるリンクと、もう一方に切り替えるリンクがあります。",
+        ],
+      },
+      {
+        id: "s5",
+        heading: "言語",
+        body: [
+          "サイトは既定で英語、中国語、日本語です（設定 languages）。各ページ上部の言語メニューで切り替えられます。要約は翻訳され、エコーの見出しはソースが公開したままです。",
+        ],
+      },
+    ],
+  },
+  {
+    lang: "ja",
+    path: "/front-page",
+    title: "一面と話題のページ。",
+    summary: "波高、急上昇する波、凪になる波、そしてすべての変化。",
+    updated: "2026-12-11",
+    order: 11,
+    sections: [
+      {
+        id: "s1",
+        heading: "一面",
+        body: [
+          "一面は最新の版です。サイトが前回の実行で見たものです。題字の下の一行に、版、海の状態、いま立っている波の数、きょうできた波の数が書かれています。",
+          {
+            list: [
+              [
+                {
+                  text: "見出し",
+                  strong: true,
+                },
+                "は高い波から順に、三段階の大きさで並びます。横の索引には、いま立っているすべての波が波高順に載っています。",
+              ],
+              [
+                {
+                  text: "潮汐表",
+                  strong: true,
+                },
+                "は、きょう波になったものを、できた時刻とともに示します。その日の新しい波が 2 つ未満なら表示しません（設定 tideMinWaves）。",
+              ],
+              [
+                {
+                  text: "引き潮のお知らせ",
+                  strong: true,
+                },
+                "には、高さを失いつつある波が載ります。",
+              ],
+              [
+                "**当たったか？**には、期限が近い検証と出たばかりの判定が載ります。",
+                {
+                  text: "的中記録",
+                  href: "/track-record",
+                },
+                "を参照してください。",
+              ],
+              [
+                {
+                  text: "案内広告",
+                  strong: true,
+                },
+                "は、まだソースがひとつしかないエコーです。それぞれ二つ目のソースを待っています。",
+              ],
+            ],
+          },
+          "海の状態は、きょうできた波が 2 つ未満なら「穏やか」、2 つか 3 つなら「やや波あり」、4 つ以上なら「波あり」です。これはデザインの固定の決まりで、設定ではありません。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "波高",
+        body: [
+          "見出しの横の数字が波高です。単位はなく、ほかの波と比べたときにだけ意味を持ちます。コードは実行のたびに、次の四つから計算します。",
+          {
+            list: [
+              [
+                {
+                  text: "エコー",
+                  strong: true,
+                },
+                "：その話題に触れている項目の数。",
+              ],
+              [
+                {
+                  text: "ソース",
+                  strong: true,
+                },
+                "：それらが来ている独立したソースの数。既定では、ソースが一つ増えるごとに高さが半分ずつ上乗せされます（設定 sourceBonus）。",
+              ],
+              [
+                {
+                  text: "注目度",
+                  strong: true,
+                },
+                "：ソースが報告しているポイント、スター、返信。対数で数えるので、とても人気のある項目ひとつだけでは波を支えられません。",
+              ],
+              [
+                {
+                  text: "鮮度",
+                  strong: true,
+                },
+                "：既定では、各エコーの重みは 24 時間ごとに半分になります（設定 halfLifeHours）。",
+              ],
+            ],
+          },
+          "そのため、新しいものがなければ波高は下がる一方です。新しい独立したソースのエコーが加わって波高が下がることはありません。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "急上昇と凪",
+        body: [
+          [
+            "既定では、波高が 24 時間前より 50% 以上高いとき、その波は",
+            {
+              text: "急上昇",
+              strong: true,
+            },
+            "です（設定 risingPercent24h）。この線を越えたときに一度だけ数え、線の上にいるあいだ実行のたびに数え直すことはありません。",
+          ],
+          [
+            "既定では、新しいエコーが 7 日間来ない波は",
+            {
+              text: "凪",
+              strong: true,
+            },
+            "になります（設定 calmAfterDays）。一面からは外れますが、ページは残ります。新しいエコーが来れば、また立ち上がります。",
+          ],
+        ],
+      },
+      {
+        id: "s4",
+        heading: "話題のページ",
+        body: [
+          "波にはそれぞれのページがあります。",
+          {
+            list: [
+              [
+                {
+                  text: "ヘッダー",
+                  strong: true,
+                },
+                "には波高と順位、凪になったあとはピークが表示されます。",
+              ],
+              [
+                {
+                  text: "波の一生",
+                  strong: true,
+                },
+                "は、実行ごとの波高をグラフにし、波になったとき、ピーク、新しい要約や訂正、凪になったときを示します。",
+              ],
+              [
+                {
+                  text: "何があったか",
+                  strong: true,
+                },
+                "は、読者の言語での要約です。",
+              ],
+              [
+                {
+                  text: "切り抜き",
+                  strong: true,
+                },
+                "はそのエコーです。どれもサイトが実際に取得した項目へのリンクで、ソース自身の見出しが付いています。最初のものが、話の始まった場所です。",
+              ],
+              [
+                "**当たるか？**はその波の検証です。",
+                {
+                  text: "的中記録",
+                  href: "/track-record",
+                },
+                "を参照してください。",
+              ],
+              [
+                {
+                  text: "いま立っているほかの波",
+                  strong: true,
+                },
+                "には、既定でほかの波が 3 つ載ります（設定 relatedWaves）。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s5",
+        heading: "要約とラベル",
+        body: [
+          "要約は話題が波になったときに書かれ、既定では新しいエコーが 5 つ来るたびに書き直されます（設定 rewriteAfterNewEchoes）。既定では一回の実行で書く要約は最大 3 つなので（設定 summariesPerRun）、新しい波は要約が付くまで一、二回の実行を待つことがあります。",
+          "公開した要約は書き換えません。新しい版、訂正、撤回はどれも新しい記録で、話題のページと変化の一覧に表示されます。要約には二種類のラベルが付くことがあり、付けるのはコードで、モデルではありません。",
+          {
+            list: [
+              [
+                {
+                  text: "未確認",
+                  strong: true,
+                },
+                "：要約が人物や会社の名前を挙げ、任免、訴訟、事故や死傷にかかわる内容なのに、それを支える一次情報源が既定で 2 つ未満のとき（設定 factGateFirstHandSources）。",
+              ],
+              [
+                {
+                  text: "原文未読",
+                  strong: true,
+                },
+                "：要約がソースの見出しと説明だけをもとに書かれているとき。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s6",
+        heading: "何が変わった？",
+        body: [
+          "変化の一覧は、各版が前の版と比べて何が違うかを示します。七種類あります。",
+          {
+            list: [
+              [
+                {
+                  text: "新しい波",
+                  strong: true,
+                },
+                "：話題が波になった。",
+              ],
+              [
+                {
+                  text: "急上昇",
+                  strong: true,
+                },
+                "：波が上昇の線を越えた。",
+              ],
+              [
+                {
+                  text: "要約の更新",
+                  strong: true,
+                },
+                "：要約の新しい版。",
+              ],
+              [
+                {
+                  text: "訂正",
+                  strong: true,
+                },
+                "：要約が訂正された。",
+              ],
+              [
+                {
+                  text: "撤回",
+                  strong: true,
+                },
+                "：要約が撤回された。",
+              ],
+              [
+                {
+                  text: "判定",
+                  strong: true,
+                },
+                "：波の検証に判定が出た。",
+              ],
+              [
+                {
+                  text: "凪になる",
+                  strong: true,
+                },
+                "：波が凪になった。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
     lang: "ja",
     path: "/",
     title: "Breaker Delta ドキュメント。",
@@ -156,7 +1491,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "ここにあるもの",
         body: [
-          "Breaker Delta の使い方を説明するページです。いまは執筆中で、このページと下の二つはプレースホルダーです。",
+          "Breaker Delta の使い方を説明するページです。自分で動かす方法の部分はまだ執筆中です。",
           {
             list: [
               [
@@ -164,7 +1499,28 @@ export const PAGES: readonly DocPage[] = [
                   text: "読む",
                   href: "/reading",
                 },
-                "：エコー、波、波高、的中記録。",
+                "：エコー、話題、波、独立したソース。",
+              ],
+              [
+                {
+                  text: "一面と話題のページ",
+                  href: "/front-page",
+                },
+                "：波高、急上昇、凪、すべての変化。",
+              ],
+              [
+                {
+                  text: "的中記録",
+                  href: "/track-record",
+                },
+                "：波ごとの検証とその判定。",
+              ],
+              [
+                {
+                  text: "追いかける",
+                  href: "/following",
+                },
+                "：版、検索、フィード、メール。",
               ],
               [
                 {
@@ -189,6 +1545,158 @@ export const PAGES: readonly DocPage[] = [
             },
             " にあります。",
           ],
+        ],
+      },
+    ],
+  },
+  {
+    lang: "ja",
+    path: "/reading",
+    title: "読む。",
+    summary: "Breaker Delta が集めるもの、そして話題が波になるとき。",
+    updated: "2026-12-11",
+    nav: "読む",
+    order: 10,
+    sections: [
+      {
+        id: "breaker-delta",
+        heading: "Breaker Delta とは",
+        body: [
+          "Breaker Delta は、ニュースが最初に現れやすい場所を決まった間隔で読み、複数の独立したソースが取り上げた話題だけを残します。そのうえで、それぞれの話題について自分の見立てが当たったかを公開の場で検証します。",
+          "このページの数字はサイトの既定値です。サイトを運営する人は変更できるので、数字ごとにどの設定から来ているかを書いています。サイト自身の「概要」ページに、そのサイトが使っている主な値が書かれています。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "エコー",
+        body: [
+          "エコーは、ひとつのソースにあるひとつの項目です。掲示板の投稿、リポジトリ、研究所のブログ記事、ニュース記事などです。URL で区別され、ソース自身の見出しのまま、書き換えずに表示されます。",
+          "サイトは実行のたびにソースを読みます。既定では 60 分ごとに実行します（設定 runIntervalMinutes）。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "話題",
+        body: [
+          "話題は、同じことについてのエコーの集まりです。新しいエコーがどの話題に入るかはモデルが提案し、コードがその答えを確かめ、渡したエコーの ID だけを保存します。サイトに表示されるリンクやソース名を、モデルが書くことはありません。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "波",
+        body: [
+          "話題のエコーが十分な数の独立したソースから来ると、その話題は波になります。既定では 3 つです（設定 waveThreshold）。これを決めるのはコードで、モデルではありません。",
+          "ソースは取得グループ単位で読まれ、グループ全体でひとつのソースと数えます。中に媒体やアカウントがいくつあっても同じです。同じ配信記事を十の媒体が載せても、声はひとつであり十ではありません。サイトの「ソース」ページに、読んでいるすべてのグループが載っています。",
+          "一度波になった話題は、ずっと波のままです。あとで分割されてソースが減っても、要約と検証は残ります。",
+        ],
+      },
+      {
+        id: "s5",
+        heading: "モデルがすること、コードがすること",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "モデルが書くもの",
+                  strong: true,
+                },
+                "：話題の名前、要約とその翻訳、波の検証の文言。",
+              ],
+              [
+                {
+                  text: "コードが決めるもの",
+                  strong: true,
+                },
+                "：話題が波かどうか、波高と順位、検証を固定する時刻と期限、要約に注意ラベルを付けるかどうか。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s6",
+        heading: "続きを読む",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "一面と話題のページ",
+                  href: "/front-page",
+                },
+                "：波高、急上昇、凪、七種類の変化。",
+              ],
+              [
+                {
+                  text: "的中記録",
+                  href: "/track-record",
+                },
+                "：波ごとの検証と、その判定のしかた。",
+              ],
+              [
+                {
+                  text: "追いかける",
+                  href: "/following",
+                },
+                "：版、検索、フィード、メール。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "ja",
+    path: "/track-record",
+    title: "的中記録。",
+    summary: "波ができたときに固定される検証と、その判定のしかた。",
+    updated: "2026-12-11",
+    order: 12,
+    sections: [
+      {
+        id: "s1",
+        heading: "波ごとにひとつの検証",
+        body: [
+          "話題が波になったその時刻に、サイトは外れうる検証をひとつ固定します。あとで外部の報道によって確かめたり否定したりできる一文です。文言はモデルが書き、コードが波の成立を記録するのと同じ手順で、本文のハッシュとともに登録します。話題のページにはそのハッシュが表示されます。",
+          "検証はそのあと変わりません。要約を書き直しても、訂正しても、撤回しても、そのままです。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "期限",
+        body: [
+          "既定では、検証は波ができてから 14 日後に期限を迎えます（設定 reviewWindowDays）。既定では、期限から 3 日たっても判定が確定していない検証は期限切れと表示されます（設定 overdueGraceDays）。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "判定のしかた",
+        body: [
+          {
+            list: [
+              "期限の日に、コードが外部の証拠を集めます。たとえば独立したニュース報道です。サイトが自分で集めたエコーは、URL と見出しで照合して、決して数えません。",
+              "モデルが証拠と検証を比べ、的中、部分的中、外れ、判定不能の四つから一つを提案します。引用できるのは渡された証拠だけです。見つかった、または引用された証拠が最低数（既定で 1 件、設定 reviewMinEvidence）に届かなければ、モデルが何と言っても判定不能になります。",
+              "人がその提案を確定するか覆し、覆すときは理由を書き残します。それまで検証は検証中と表示されます。",
+            ],
+          },
+          "確定した判定は書き換えません。改めるときは新しい記録になり、前の判定も見えるまま残ります。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "的中率",
+        body: [
+          "的中記録のページには、これまでのすべての波が古い順に、一つにつき一つの印で並び、確定した判定のうち当たった割合が表示されます。",
+          {
+            list: [
+              "的中は一、部分的中は半分と数えます。",
+              "判定不能は的中率から除き、その数をページに書きます。",
+              "外れも記録に残ります。要約を撤回してもその検証は消えないので、削除によって記録をよく見せることはできません。",
+            ],
+          },
+          "要約にはどのモデルが書いたかが記録されるので、書き手ごとの的中率も表示できます。",
         ],
       },
     ],
