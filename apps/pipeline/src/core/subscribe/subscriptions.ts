@@ -16,7 +16,8 @@
  *   aligned to the clock's hour, counted in memory here and never stored.
  *   Over it, nothing is stored and the answer is `refused`.
  * - Bot check: a post with the hidden trap field filled in, or sent less
- *   than `subscribeMinFillSeconds` after its page was rendered, is answered
+ *   than `subscribeMinFillSeconds` after its page was rendered (or handed
+ *   out from a cache, #554), is answered
  *   `sent` like any other, so a bot learns nothing, and stores nothing.
  *   `since` is the form's own unsigned field: the time check stops only
  *   naive bots that post the form as served at once, not one that writes
