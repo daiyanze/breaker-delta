@@ -19,11 +19,11 @@
   // through SiteCacheEntrypoint; `siteSharedCacheSeconds` bounds the rest.
   // Not shared across versions, so a deploy starts with an empty cache.
   "compatibility_flags": ["enable_ctx_exports"],
-  "cache": { "enabled": true },
+  // Only PagesEntrypoint is listed, with no top-level `cache`: the others
+  // inherit "off". Listing SiteCacheEntrypoint made the preview upload fail
+  // ("Cache options reference an unknown entrypoint", code 10375).
   "exports": {
-    "default": { "type": "worker", "cache": { "enabled": false } },
-    "PagesEntrypoint": { "type": "worker", "cache": { "enabled": true } },
-    "SiteCacheEntrypoint": { "type": "worker", "cache": { "enabled": false } }
+    "PagesEntrypoint": { "type": "worker", "cache": { "enabled": true } }
   },
   // Fonts (issue #104). Files here are served before the Worker runs; the
   // local adapter serves the same files from src/local/fonts.ts.
