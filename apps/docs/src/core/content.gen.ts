@@ -107,19 +107,28 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "2-create-the-database-and-the-bucket",
-        heading: "2. Create the database and the bucket",
+        id: "2-create-the-databases-and-the-bucket",
+        heading: "2. Create the databases and the bucket",
         body: [
           {
-            code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
+            code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler d1 create bd-private\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
           },
           [
-            "If ",
+            {
+              text: "bd-content",
+              code: true,
+            },
+            " holds what the site shows; ",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            " holds the mailing list, which the site never reads. If ",
             {
               text: "d1 create",
               code: true,
             },
-            " offers to add the database to a configuration file, answer no: the last line writes your database's ID into both Workers' ",
+            " offers to add a database to a configuration file, answer no: the last line writes both IDs into the Workers' ",
             {
               text: "wrangler.jsonc",
               code: true,
@@ -133,7 +142,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "3. Create the tables",
         body: [
           {
-            code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)",
+            code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)",
           },
         ],
       },
@@ -141,6 +150,24 @@ export const PAGES: readonly DocPage[] = [
         id: "4-deploy-the-two-workers",
         heading: "4. Deploy the two Workers",
         body: [
+          [
+            "First set ",
+            {
+              text: "SITE_ORIGIN",
+              code: true,
+            },
+            " in ",
+            {
+              text: "apps/pipeline/wrangler.jsonc",
+              code: true,
+            },
+            " to your site's address, ",
+            {
+              text: "https://bd-web.<subdomain>.workers.dev",
+              code: true,
+            },
+            " until you have a domain of your own. The links in the emails use it; the one checked in is this project's own site.",
+          ],
           "The Workers bind each other, and Cloudflare refuses a binding to a Worker that does not exist yet, so the first deploy puts a stand-in site in place first:",
           {
             code: "bun x --bun wrangler deploy scripts/deploy/web-placeholder.js --name bd-web --compatibility-date 2026-11-01\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
@@ -278,22 +305,13 @@ export const PAGES: readonly DocPage[] = [
             ".",
           ],
           [
-            "First, create the private database for the mailing list, put its ID in ",
+            "The mailing list's database, ",
             {
-              text: "apps/pipeline/wrangler.jsonc",
+              text: "bd-private",
               code: true,
             },
-            " under ",
-            {
-              text: "PRIVATE_DB",
-              code: true,
-            },
-            ", and create its tables:",
+            ", was made in steps 2 and 3. Set the secret that signs the subscription links, once (a new one breaks every link already sent), and your address for alerts:",
           ],
-          {
-            code: "bun x --bun wrangler d1 create bd-private\nbun x --bun wrangler d1 migrations apply bd-private --remote",
-          },
-          "Then set the secret that signs the subscription links, once (a new one breaks every link already sent), and your address for alerts:",
           {
             code: "openssl rand -base64 32 | bun x --bun wrangler secret put SUBSCRIBE_SECRET\nbun x --bun wrangler secret put ALERT_EMAIL",
           },
@@ -302,22 +320,22 @@ export const PAGES: readonly DocPage[] = [
             ordered: true,
             list: [
               [
-                "Verify a sending domain in Cloudflare's Email Sending, add ",
+                "Verify a sending domain in Cloudflare's Email Sending. The pipeline already binds it as ",
                 {
-                  text: '"send_email": [{ "name": "EMAIL" }]',
+                  text: "EMAIL",
                   code: true,
                 },
-                " to ",
+                " in ",
                 {
                   text: "apps/pipeline/wrangler.jsonc",
                   code: true,
                 },
-                ", and set ",
+                "; check that ",
                 {
                   text: "SITE_ORIGIN",
                   code: true,
                 },
-                " there to the site's public address.",
+                " there is the site's public address.",
               ],
               [
                 "Deploy the pipeline again. In the desk's Settings, set ",
@@ -347,7 +365,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "Updating",
         body: [
           {
-            code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
           },
           [
             "Migrations only add tables, columns and indexes, so applying them before deploying the new code leaves the running Workers working. If ",
@@ -361,6 +379,75 @@ export const PAGES: readonly DocPage[] = [
               code: true,
             },
             ", keep your database's ID.",
+          ],
+        ],
+      },
+      {
+        id: "deploying-from-github-actions",
+        heading: "Deploying from GitHub Actions",
+        body: [
+          [
+            "In a fork, ",
+            {
+              text: ".github/workflows/deploy.yml",
+              code: true,
+            },
+            " does the same on every push to ",
+            {
+              text: "main",
+              code: true,
+            },
+            ": it runs the checks, applies ",
+            {
+              text: "bd-content",
+              code: true,
+            },
+            "'s migrations and deploys the Workers. To use it:",
+          ],
+          {
+            ordered: true,
+            list: [
+              [
+                "Create an API token as in step 1, and in the fork's settings an environment named ",
+                {
+                  text: "production",
+                  code: true,
+                },
+                " with two secrets, ",
+                {
+                  text: "CLOUDFLARE_API_TOKEN",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "CLOUDFLARE_ACCOUNT_ID",
+                  code: true,
+                },
+                ".",
+              ],
+              [
+                "Commit the ",
+                {
+                  text: "wrangler.jsonc",
+                  code: true,
+                },
+                " changes of steps 2 and 4 to ",
+                {
+                  text: "main",
+                  code: true,
+                },
+                ".",
+              ],
+              'Delete the "Deploy landing" and "Deploy docs" steps: they deploy this project\'s own landing page and docs, which an instance does not need.',
+            ],
+          },
+          [
+            "The workflow does not apply ",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            '\'s migrations. After each upgrade, run that line of "Updating" by hand; when nothing is new it changes nothing.',
           ],
         ],
       },
@@ -422,6 +509,13 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 ": the configurations still name another account's database. Run the last line of step 2.",
+              ],
+              [
+                {
+                  text: "this account has no database named bd-private",
+                  strong: true,
+                },
+                " from that line: create it, the second line of step 2.",
               ],
               [
                 {
@@ -1257,10 +1351,17 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "Self-hosting",
+                  href: "/self-hosting",
+                },
+                ": run your own, from choosing where it runs to keeping it running.",
+              ],
+              [
+                {
                   text: "Running",
                   href: "/running",
                 },
-                ": download it and run it on your machine.",
+                ": download it and run it on your machine, or a server.",
               ],
               [
                 {
@@ -1756,6 +1857,14 @@ export const PAGES: readonly DocPage[] = [
             ],
           },
           [
+            "To run it on a server that others can reach, and for the whole path from first start to upgrades, see ",
+            {
+              text: "Self-hosting",
+              href: "/self-hosting",
+            },
+            ".",
+          ],
+          [
             "Once it runs, ",
             {
               text: "the desk",
@@ -2242,6 +2351,485 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " A setting is out of its range. Put the old value back in the desk's Settings tab.",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "en",
+    path: "/self-hosting",
+    title: "Self-hosting.",
+    summary: "Run your own Breaker Delta, from choosing where it runs to keeping it running.",
+    updated: "2026-12-11",
+    nav: "Self-hosting",
+    order: 19,
+    sections: [
+      {
+        id: "what-you-run",
+        heading: "What you run",
+        body: [
+          "An instance of Breaker Delta is two parts that share one database:",
+          {
+            list: [
+              [
+                {
+                  text: "The pipeline",
+                  strong: true,
+                },
+                ": every hour by default it scans the sources, groups echoes into topics, decides which topics are waves, writes summaries and sends the email. It is the only part that writes.",
+              ],
+              [
+                {
+                  text: "The site",
+                  strong: true,
+                },
+                ": the front page, topic pages, the feed, the read API at ",
+                {
+                  text: "/api/v1",
+                  code: true,
+                },
+                ", and the desk at ",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                ", where you set the instance up.",
+              ],
+            ],
+          },
+          "Everything an instance does is decided by its settings, which you change on the desk. Nothing needs a code change unless you want to add a source group.",
+        ],
+      },
+      {
+        id: "choose-where-it-runs",
+        heading: "Choose where it runs",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "On your own computer",
+                  strong: true,
+                },
+                ": download one file and start it. No account, nothing to pay. It runs while the computer is on, and the site is for you alone. See ",
+                {
+                  text: "Running",
+                  href: "/running",
+                },
+                ".",
+              ],
+              [
+                {
+                  text: "On a server you keep",
+                  strong: true,
+                },
+                ': the same file on a machine that stays on, with a web server in front of it so others can read the site. See "On a server" below.',
+              ],
+              [
+                {
+                  text: "On Cloudflare",
+                  strong: true,
+                },
+                ": two Workers, a D1 database and an R2 bucket on your own account, on the Workers Paid plan. Nothing to keep running, and the site is public from the start. See ",
+                {
+                  text: "Deploying to Cloudflare",
+                  href: "/cloudflare",
+                },
+                ".",
+              ],
+            ],
+          },
+          "All three run the same code and the same desk. You can start on your computer and move later: the settings are kept per instance, so set them again on the new one.",
+        ],
+      },
+      {
+        id: "the-steps-in-order",
+        heading: "The steps, in order",
+        body: [
+          {
+            ordered: true,
+            list: [
+              [
+                "Start the instance: ",
+                {
+                  text: "Running",
+                  href: "/running",
+                },
+                " or ",
+                {
+                  text: "Deploying to Cloudflare",
+                  href: "/cloudflare",
+                },
+                ".",
+              ],
+              [
+                "Open the desk at ",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " and finish first-run setup: who can open the desk, who writes the summaries, which sources to read, then the first scan. See ",
+                {
+                  text: "the desk",
+                  href: "/desk",
+                },
+                ".",
+              ],
+              [
+                "Give it a model for summaries, or run on headlines only. Grouping needs a model too; on Cloudflare it uses Workers AI with no key. See ",
+                {
+                  text: "Models",
+                  href: "/models",
+                },
+                ".",
+              ],
+              "Make it yours: the settings in the next section.",
+              'Turn on email, if you want readers to subscribe. See "Email" below.',
+              "Keep it running: upgrades, backups and alerts, at the end of this page.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "make-it-yours",
+        heading: "Make it yours",
+        body: [
+          [
+            "Open Settings on the desk and look at these first. Each is described on ",
+            {
+              text: "Settings",
+              href: "/settings",
+            },
+            ".",
+          ],
+          {
+            list: [
+              [
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                ": the name in page titles, the masthead and the email.",
+              ],
+              [
+                {
+                  text: "timeZone",
+                  code: true,
+                },
+                ": where your day starts and ends, and when the email goes out.",
+              ],
+              [
+                {
+                  text: "languages",
+                  code: true,
+                },
+                ": the site's languages, and the languages summaries are written in. Fewer languages means fewer model calls.",
+              ],
+              [
+                {
+                  text: "canonicalOrigin",
+                  code: true,
+                },
+                ": your site's public address, for example ",
+                {
+                  text: "https://news.example.com",
+                  code: true,
+                },
+                ". Share cards use it, and sources see it as your contact address.",
+              ],
+              [
+                {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                ": where the footer's GitHub link goes. If you run changed code, point it at your fork; empty removes the link.",
+              ],
+              [
+                {
+                  text: "docsUrl",
+                  code: true,
+                },
+                ": docs for your readers, linked from the footer; empty removes the link.",
+              ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                ": the addresses the privacy and terms pages give readers. With email on, set both.",
+              ],
+              [
+                {
+                  text: "keywordsInclude",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "keywordsExclude",
+                  code: true,
+                },
+                ": narrow the echoes to your subject.",
+              ],
+              [
+                {
+                  text: "waveThreshold",
+                  code: true,
+                },
+                ": how many independent sources must agree before a topic is a wave.",
+              ],
+              "The source groups, below the settings: switch off the ones you do not want.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "email",
+        heading: "Email",
+        body: [
+          "Readers can subscribe to a morning and a weekly edition. Mail is off until you turn it on:",
+          {
+            list: [
+              [
+                {
+                  text: "On your computer or a server",
+                  strong: true,
+                },
+                ": set ",
+                {
+                  text: "SMTP_HOST",
+                  code: true,
+                },
+                ", ",
+                {
+                  text: "SMTP_PORT",
+                  code: true,
+                },
+                ", ",
+                {
+                  text: "SMTP_USER",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "SMTP_PASSWORD",
+                  code: true,
+                },
+                " (see ",
+                {
+                  text: "Running",
+                  href: "/running",
+                },
+                "), then on the desk set ",
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " to ",
+                {
+                  text: "smtp",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                ".",
+              ],
+              [
+                {
+                  text: "On Cloudflare",
+                  strong: true,
+                },
+                ": Cloudflare's Email Sending, set up in ",
+                {
+                  text: "Deploying to Cloudflare",
+                  href: "/cloudflare",
+                },
+                ', "Email", then ',
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " to ",
+                {
+                  text: "cloudflare",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                ".",
+              ],
+            ],
+          },
+          [
+            "The desk's Mail tab then sends a test and shows the next edition. Set ",
+            {
+              text: "privacyEmail",
+              code: true,
+            },
+            " too: the privacy page tells subscribers where to ask for their data.",
+          ],
+        ],
+      },
+      {
+        id: "on-a-server",
+        heading: "On a server",
+        body: [
+          "The downloaded program listens on 127.0.0.1 only. To let others read the site, run it on the server and put a web server in front of the site's port, 8788. Do not expose the pipeline's port, 8787. With Caddy, which also gets the certificate:",
+          {
+            code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+          },
+          [
+            "The desk's default sign-in, this machine only, refuses requests that come through the web server. Set a password before you start it: ",
+            {
+              text: "DESK_SIGN_IN=password",
+              code: true,
+            },
+            " and ",
+            {
+              text: "DESK_PASSWORD",
+              code: true,
+            },
+            " (see ",
+            {
+              text: "the desk",
+              href: "/desk",
+            },
+            ").",
+          ],
+          [
+            "To keep it running, let the system start it. A systemd unit, with the program in ",
+            {
+              text: "/opt/breaker-delta",
+              code: true,
+            },
+            " and its data in ",
+            {
+              text: "/var/lib/breaker-delta",
+              code: true,
+            },
+            ":",
+          ],
+          {
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+          },
+          [
+            "Put ",
+            {
+              text: "DESK_PASSWORD",
+              code: true,
+            },
+            " and the model keys in ",
+            {
+              text: "/etc/breaker-delta.env",
+              code: true,
+            },
+            ", readable by root only. Stopping the service is like Ctrl+C: a run in progress may finish first, for up to ",
+            {
+              text: "TimeoutStopSec",
+              code: true,
+            },
+            ". Then set ",
+            {
+              text: "canonicalOrigin",
+              code: true,
+            },
+            " to the public address.",
+          ],
+        ],
+      },
+      {
+        id: "keep-it-running",
+        heading: "Keep it running",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "Upgrades.",
+                  strong: true,
+                },
+                " A new release is on the ",
+                {
+                  text: "Releases page",
+                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                },
+                '. On your computer or a server, follow "Upgrading" in ',
+                {
+                  text: "Running",
+                  href: "/running",
+                },
+                '; on Cloudflare, "Updating" in ',
+                {
+                  text: "Deploying to Cloudflare",
+                  href: "/cloudflare",
+                },
+                ". Upgrades only add to the database, and settings you changed are kept.",
+              ],
+              [
+                {
+                  text: "Backups.",
+                  strong: true,
+                },
+                " On your computer or a server, copy the data folder while the program is stopped. On Cloudflare, D1 keeps 30 days of history for restoring (",
+                {
+                  text: "wrangler d1 time-travel",
+                  code: true,
+                },
+                "), and ",
+                {
+                  text: "bun x --bun wrangler d1 export bd-content --remote --output backup.sql",
+                  code: true,
+                },
+                " takes a copy you keep.",
+              ],
+              [
+                {
+                  text: "Is it running?",
+                  strong: true,
+                },
+                " The pipeline's ",
+                {
+                  text: "/health",
+                  code: true,
+                },
+                " gives the last run. The desk's Scans tab has every run and what went wrong in it.",
+              ],
+              [
+                {
+                  text: "Alerts.",
+                  strong: true,
+                },
+                " With email on, set ",
+                {
+                  text: "ALERT_EMAIL",
+                  code: true,
+                },
+                " and you are mailed when runs stop (setting ",
+                {
+                  text: "alertMissedRuns",
+                  code: true,
+                },
+                ") or a verdict waits too long for you.",
+              ],
+              [
+                {
+                  text: "Verdicts.",
+                  strong: true,
+                },
+                " Fourteen days after a wave forms, its test comes due and the model proposes a verdict. It is published only when you confirm it on the desk.",
               ],
             ],
           },
@@ -3652,15 +4240,24 @@ export const PAGES: readonly DocPage[] = [
         heading: "2. 创建数据库和存储桶",
         body: [
           {
-            code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
+            code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler d1 create bd-private\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
           },
           [
-            "如果 ",
+            {
+              text: "bd-content",
+              code: true,
+            },
+            " 存站点显示的内容；",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            " 存邮件订阅名单，站点从不读它。如果 ",
             {
               text: "d1 create",
               code: true,
             },
-            " 问要不要把数据库加进配置文件，回答 no：最后一行会把你的数据库 ID 写进两个 Worker 的 ",
+            " 问要不要把数据库加进配置文件，回答 no：最后一行会把两个数据库的 ID 写进 Worker 的 ",
             {
               text: "wrangler.jsonc",
               code: true,
@@ -3674,7 +4271,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "3. 创建数据表",
         body: [
           {
-            code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)",
+            code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)",
           },
         ],
       },
@@ -3682,6 +4279,24 @@ export const PAGES: readonly DocPage[] = [
         id: "4-worker",
         heading: "4. 部署两个 Worker",
         body: [
+          [
+            "先把 ",
+            {
+              text: "apps/pipeline/wrangler.jsonc",
+              code: true,
+            },
+            " 里的 ",
+            {
+              text: "SITE_ORIGIN",
+              code: true,
+            },
+            " 设为你的站点地址，在有自己的域名之前就是 ",
+            {
+              text: "https://bd-web.<subdomain>.workers.dev",
+              code: true,
+            },
+            "。邮件里的链接用它；仓库里写的是本项目自己的站点。",
+          ],
           "两个 Worker 互相绑定，而 Cloudflare 拒绝绑定一个还不存在的 Worker，所以第一次部署先放一个占位站点：",
           {
             code: "bun x --bun wrangler deploy scripts/deploy/web-placeholder.js --name bd-web --compatibility-date 2026-11-01\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
@@ -3819,22 +4434,13 @@ export const PAGES: readonly DocPage[] = [
             " 下运行。",
           ],
           [
-            "先创建邮件订阅名单用的私有数据库，把它的 ID 写进 ",
+            "邮件订阅名单的数据库 ",
             {
-              text: "apps/pipeline/wrangler.jsonc",
+              text: "bd-private",
               code: true,
             },
-            " 的 ",
-            {
-              text: "PRIVATE_DB",
-              code: true,
-            },
-            "，并创建数据表：",
+            " 已经在第 2、3 步建好。设置签名订阅链接的 secret，只设一次（换新的会让已经发出的所有链接失效），以及接收告警的地址：",
           ],
-          {
-            code: "bun x --bun wrangler d1 create bd-private\nbun x --bun wrangler d1 migrations apply bd-private --remote",
-          },
-          "然后设置签名订阅链接的 secret，只设一次（换新的会让已经发出的所有链接失效），以及接收告警的地址：",
           {
             code: "openssl rand -base64 32 | bun x --bun wrangler secret put SUBSCRIBE_SECRET\nbun x --bun wrangler secret put ALERT_EMAIL",
           },
@@ -3843,22 +4449,22 @@ export const PAGES: readonly DocPage[] = [
             ordered: true,
             list: [
               [
-                "在 Cloudflare 的 Email Sending 里验证一个发信域名，把 ",
-                {
-                  text: '"send_email": [{ "name": "EMAIL" }]',
-                  code: true,
-                },
-                " 加进 ",
+                "在 Cloudflare 的 Email Sending 里验证一个发信域名。流水线已经在 ",
                 {
                   text: "apps/pipeline/wrangler.jsonc",
                   code: true,
                 },
-                "，并把那里的 ",
+                " 里以 ",
+                {
+                  text: "EMAIL",
+                  code: true,
+                },
+                " 绑定它；确认那里的 ",
                 {
                   text: "SITE_ORIGIN",
                   code: true,
                 },
-                " 设为站点的公开地址。",
+                " 是站点的公开地址。",
               ],
               [
                 "再部署一次流水线。在 desk 的设置里把 ",
@@ -3888,7 +4494,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "更新",
         body: [
           {
-            code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
           },
           [
             "迁移只会添加表、列和索引，所以在部署新代码之前先应用迁移，正在运行的 Worker 照常工作。如果 ",
@@ -3906,7 +4512,76 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s12",
+        id: "github-actions",
+        heading: "用 GitHub Actions 部署",
+        body: [
+          [
+            "在 fork 里，",
+            {
+              text: ".github/workflows/deploy.yml",
+              code: true,
+            },
+            " 会在每次推送到 ",
+            {
+              text: "main",
+              code: true,
+            },
+            " 时做同样的事：运行检查、应用 ",
+            {
+              text: "bd-content",
+              code: true,
+            },
+            " 的迁移、部署 Worker。要用它：",
+          ],
+          {
+            ordered: true,
+            list: [
+              [
+                "按第 1 步创建一个 API token，并在 fork 的设置里建一个名为 ",
+                {
+                  text: "production",
+                  code: true,
+                },
+                " 的 environment，放两个 secret：",
+                {
+                  text: "CLOUDFLARE_API_TOKEN",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "CLOUDFLARE_ACCOUNT_ID",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                "把第 2 步和第 4 步对 ",
+                {
+                  text: "wrangler.jsonc",
+                  code: true,
+                },
+                " 的改动提交到 ",
+                {
+                  text: "main",
+                  code: true,
+                },
+                "。",
+              ],
+              "删掉 “Deploy landing” 和 “Deploy docs” 两步：它们部署的是本项目自己的落地页和文档，一个实例用不到。",
+            ],
+          },
+          [
+            "这个 workflow 不应用 ",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            " 的迁移。每次升级后，手动运行“更新”里的那一行；没有新迁移时它什么也不改。",
+          ],
+        ],
+      },
+      {
+        id: "s13",
         heading: "你自己的域名",
         body: [
           [
@@ -3945,7 +4620,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s13",
+        id: "s14",
         heading: "出问题时",
         body: [
           {
@@ -3963,6 +4638,13 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：配置里还是别的账号的数据库。运行第 2 步的最后一行。",
+              ],
+              [
+                {
+                  text: "那一行报 this account has no database named bd-private",
+                  strong: true,
+                },
+                "：创建它，即第 2 步的第二行。",
               ],
               [
                 {
@@ -4790,10 +5472,17 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "自部署",
+                  href: "/self-hosting",
+                },
+                "：运行你自己的一份，从选在哪里运行到长期维护。",
+              ],
+              [
+                {
                   text: "运行",
                   href: "/running",
                 },
-                "：下载后在你的电脑上运行。",
+                "：下载后在你的电脑或服务器上运行。",
               ],
               [
                 {
@@ -5289,6 +5978,14 @@ export const PAGES: readonly DocPage[] = [
             ],
           },
           [
+            "想在别人也能访问的服务器上运行，以及从第一次启动到升级的完整流程，见",
+            {
+              text: "自部署",
+              href: "/self-hosting",
+            },
+            "。",
+          ],
+          [
             "跑起来之后，在 ",
             {
               text: "desk",
@@ -5774,6 +6471,485 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 某个设置超出了范围。在 desk 的“设置”标签页里改回原来的值。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh",
+    path: "/self-hosting",
+    title: "自部署。",
+    summary: "运行你自己的 Breaker Delta，从选在哪里运行到长期维护。",
+    updated: "2026-12-11",
+    nav: "自部署",
+    order: 19,
+    sections: [
+      {
+        id: "s1",
+        heading: "你运行的是什么",
+        body: [
+          "一个 Breaker Delta 实例由共用一个数据库的两部分组成：",
+          {
+            list: [
+              [
+                {
+                  text: "流水线",
+                  strong: true,
+                },
+                "：默认每小时扫描一次来源，把回波归组成话题，判定哪些话题是浪，写摘要并发送邮件。只有它会写入数据。",
+              ],
+              [
+                {
+                  text: "站点",
+                  strong: true,
+                },
+                "：头版、话题页、订阅源、",
+                {
+                  text: "/api/v1",
+                  code: true,
+                },
+                " 的只读 API，以及 ",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " 的 desk，你在 desk 里设置实例。",
+              ],
+            ],
+          },
+          "实例的一切行为都由设置决定，在 desk 里修改。除非你想新增一个来源组，否则不需要改代码。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "选在哪里运行",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "在你自己的电脑上",
+                  strong: true,
+                },
+                "：下载一个文件并启动。不需要账号，也不用付费。电脑开着它就在运行，站点只给你自己看。见",
+                {
+                  text: "运行",
+                  href: "/running",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "在你自己维护的服务器上",
+                  strong: true,
+                },
+                "：同一个文件放到一台一直开着的机器上，前面加一个 Web 服务器，让别人也能看站点。见下面的“在服务器上”。",
+              ],
+              [
+                {
+                  text: "在 Cloudflare 上",
+                  strong: true,
+                },
+                "：在你自己的账号里跑两个 Worker、一个 D1 数据库和一个 R2 存储桶，需要 Workers Paid 方案。不用自己维护运行，站点一开始就是公开的。见",
+                {
+                  text: "部署到 Cloudflare",
+                  href: "/cloudflare",
+                },
+                "。",
+              ],
+            ],
+          },
+          "三种方式运行同一份代码和同一个 desk。可以先在电脑上跑，以后再迁移：设置是每个实例各自保存的，在新实例上重新设置一遍即可。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "按顺序的步骤",
+        body: [
+          {
+            ordered: true,
+            list: [
+              [
+                "启动实例：",
+                {
+                  text: "运行",
+                  href: "/running",
+                },
+                "或",
+                {
+                  text: "部署到 Cloudflare",
+                  href: "/cloudflare",
+                },
+                "。",
+              ],
+              [
+                "打开 ",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " 的 desk，完成首次设置：谁能打开 desk、谁来写摘要、读哪些来源，然后是第一次扫描。见 ",
+                {
+                  text: "desk",
+                  href: "/desk",
+                },
+                "。",
+              ],
+              [
+                "给它配一个写摘要的模型，或者只用标题运行。归组也需要模型；在 Cloudflare 上它用 Workers AI，不需要 key。见",
+                {
+                  text: "模型",
+                  href: "/models",
+                },
+                "。",
+              ],
+              "改成你自己的：见下一节的设置。",
+              "想让读者订阅，就打开邮件。见下面的“邮件”。",
+              "长期维护：升级、备份和告警，在本页最后。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "s4",
+        heading: "改成你自己的",
+        body: [
+          [
+            "在 desk 的设置里先看这几项。每一项的说明都在",
+            {
+              text: "设置",
+              href: "/settings",
+            },
+            "里。",
+          ],
+          {
+            list: [
+              [
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                "：页面标题、刊头和邮件里的名字。",
+              ],
+              [
+                {
+                  text: "timeZone",
+                  code: true,
+                },
+                "：一天从哪里开始、到哪里结束，以及邮件什么时候发出。",
+              ],
+              [
+                {
+                  text: "languages",
+                  code: true,
+                },
+                "：站点的语言，也是摘要用的语言。语言越少，模型调用越少。",
+              ],
+              [
+                {
+                  text: "canonicalOrigin",
+                  code: true,
+                },
+                "：站点的公开地址，例如 ",
+                {
+                  text: "https://news.example.com",
+                  code: true,
+                },
+                "。分享卡片用它，来源也会把它看作你的联系地址。",
+              ],
+              [
+                {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                "：页脚 GitHub 链接指向哪里。如果你运行的是改过的代码，指向你的 fork；留空则不显示这个链接。",
+              ],
+              [
+                {
+                  text: "docsUrl",
+                  code: true,
+                },
+                "：给读者的文档，在页脚链接；留空则不显示。",
+              ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "：隐私页和条款页给读者的地址。打开邮件时两个都要设。",
+              ],
+              [
+                {
+                  text: "keywordsInclude",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "keywordsExclude",
+                  code: true,
+                },
+                "：把回波收窄到你关心的主题。",
+              ],
+              [
+                {
+                  text: "waveThreshold",
+                  code: true,
+                },
+                "：一个话题要有多少个独立来源一致才算浪。",
+              ],
+              "设置下方的来源组：关掉你不需要的。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "s5",
+        heading: "邮件",
+        body: [
+          "读者可以订阅早间版和周刊。邮件默认关闭，要你自己打开：",
+          {
+            list: [
+              [
+                {
+                  text: "在电脑或服务器上",
+                  strong: true,
+                },
+                "：设置 ",
+                {
+                  text: "SMTP_HOST",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_PORT",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_USER",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "SMTP_PASSWORD",
+                  code: true,
+                },
+                "（见",
+                {
+                  text: "运行",
+                  href: "/running",
+                },
+                "），然后在 desk 里把 ",
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " 设为 ",
+                {
+                  text: "smtp",
+                  code: true,
+                },
+                "，并设置 ",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "在 Cloudflare 上",
+                  strong: true,
+                },
+                "：用 Cloudflare 的 Email Sending，按",
+                {
+                  text: "部署到 Cloudflare",
+                  href: "/cloudflare",
+                },
+                "的“邮件”一节设置，然后把 ",
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " 设为 ",
+                {
+                  text: "cloudflare",
+                  code: true,
+                },
+                "，并设置 ",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                "。",
+              ],
+            ],
+          },
+          [
+            "之后 desk 的邮件标签页可以发测试邮件、预览下一期。也请设置 ",
+            {
+              text: "privacyEmail",
+              code: true,
+            },
+            "：隐私页会告诉订阅者去哪里要回自己的数据。",
+          ],
+        ],
+      },
+      {
+        id: "s6",
+        heading: "在服务器上",
+        body: [
+          "下载的程序只监听 127.0.0.1。要让别人看到站点，就在服务器上运行它，并在站点端口 8788 前面放一个 Web 服务器。不要暴露流水线的端口 8787。用 Caddy 的话，它还会自动申请证书：",
+          {
+            code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+          },
+          [
+            "desk 的默认登录方式“仅本机”会拒绝经过 Web 服务器来的请求。启动之前先设密码：",
+            {
+              text: "DESK_SIGN_IN=password",
+              code: true,
+            },
+            " 和 ",
+            {
+              text: "DESK_PASSWORD",
+              code: true,
+            },
+            "（见 ",
+            {
+              text: "desk",
+              href: "/desk",
+            },
+            "）。",
+          ],
+          [
+            "要让它一直运行，交给系统来启动。下面是一个 systemd unit，程序放在 ",
+            {
+              text: "/opt/breaker-delta",
+              code: true,
+            },
+            "，数据放在 ",
+            {
+              text: "/var/lib/breaker-delta",
+              code: true,
+            },
+            "：",
+          ],
+          {
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+          },
+          [
+            "把 ",
+            {
+              text: "DESK_PASSWORD",
+              code: true,
+            },
+            " 和模型的 key 写进 ",
+            {
+              text: "/etc/breaker-delta.env",
+              code: true,
+            },
+            "，只让 root 可读。停止服务和按 Ctrl+C 一样：正在进行的运行可以先跑完，最多等 ",
+            {
+              text: "TimeoutStopSec",
+              code: true,
+            },
+            "。然后把 ",
+            {
+              text: "canonicalOrigin",
+              code: true,
+            },
+            " 设为公开地址。",
+          ],
+        ],
+      },
+      {
+        id: "s7",
+        heading: "长期维护",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "升级。",
+                  strong: true,
+                },
+                " 新版本在 ",
+                {
+                  text: "Releases 页面",
+                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                },
+                "上。在电脑或服务器上，按",
+                {
+                  text: "运行",
+                  href: "/running",
+                },
+                "里的“升级”做；在 Cloudflare 上，按",
+                {
+                  text: "部署到 Cloudflare",
+                  href: "/cloudflare",
+                },
+                "里的“更新”做。升级只会往数据库里添加东西，你改过的设置会保留。",
+              ],
+              [
+                {
+                  text: "备份。",
+                  strong: true,
+                },
+                " 在电脑或服务器上，停掉程序后复制数据文件夹。在 Cloudflare 上，D1 保留 30 天的历史可以恢复（",
+                {
+                  text: "wrangler d1 time-travel",
+                  code: true,
+                },
+                "），",
+                {
+                  text: "bun x --bun wrangler d1 export bd-content --remote --output backup.sql",
+                  code: true,
+                },
+                " 可以导出一份自己保存。",
+              ],
+              [
+                {
+                  text: "它在运行吗？",
+                  strong: true,
+                },
+                " 流水线的 ",
+                {
+                  text: "/health",
+                  code: true,
+                },
+                " 给出最近一次运行。desk 的扫描标签页有每次运行和其中出了什么问题。",
+              ],
+              [
+                {
+                  text: "告警。",
+                  strong: true,
+                },
+                " 打开邮件后设置 ",
+                {
+                  text: "ALERT_EMAIL",
+                  code: true,
+                },
+                "，运行停下来（设置 ",
+                {
+                  text: "alertMissedRuns",
+                  code: true,
+                },
+                "）或者判定等你太久时，会给你发邮件。",
+              ],
+              [
+                {
+                  text: "判定。",
+                  strong: true,
+                },
+                " 浪形成 14 天后，它的检验到期，模型提出一个判定。只有你在 desk 里确认后才会发布。",
               ],
             ],
           },
@@ -7184,19 +8360,34 @@ export const PAGES: readonly DocPage[] = [
         heading: "2. データベースとバケットを作る",
         body: [
           {
-            code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
+            code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler d1 create bd-private\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
           },
           [
+            {
+              text: "bd-content",
+              code: true,
+            },
+            " にはサイトに出す内容が、",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            " には購読者名簿が入ります。サイトは ",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            " を読みません。",
             {
               text: "d1 create",
               code: true,
             },
-            " が設定ファイルにデータベースを足すか尋ねたら、no と答えます。最後の行が、両方の Worker の ",
+            " が設定ファイルにデータベースを足すか尋ねたら、no と答えます。最後の行が、Worker の ",
             {
               text: "wrangler.jsonc",
               code: true,
             },
-            " にデータベースの ID を書き込みます。この変更は自分のフォークにだけ残します。",
+            " に二つのデータベースの ID を書き込みます。この変更は自分のフォークにだけ残します。",
           ],
         ],
       },
@@ -7205,7 +8396,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "3. テーブルを作る",
         body: [
           {
-            code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)",
+            code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)",
           },
         ],
       },
@@ -7213,6 +8404,24 @@ export const PAGES: readonly DocPage[] = [
         id: "4-worker",
         heading: "4. 二つの Worker をデプロイする",
         body: [
+          [
+            "まず ",
+            {
+              text: "apps/pipeline/wrangler.jsonc",
+              code: true,
+            },
+            " の ",
+            {
+              text: "SITE_ORIGIN",
+              code: true,
+            },
+            " を自分のサイトのアドレスにします。自分のドメインを持つまでは ",
+            {
+              text: "https://bd-web.<subdomain>.workers.dev",
+              code: true,
+            },
+            " です。メールのリンクがこれを使います。リポジトリにあるのはこのプロジェクト自身のサイトです。",
+          ],
           "二つの Worker は互いにバインドしていて、Cloudflare はまだない Worker へのバインドを拒むので、最初のデプロイではまず仮のサイトを置きます。",
           {
             code: "bun x --bun wrangler deploy scripts/deploy/web-placeholder.js --name bd-web --compatibility-date 2026-11-01\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
@@ -7350,22 +8559,13 @@ export const PAGES: readonly DocPage[] = [
             " で実行します。",
           ],
           [
-            "まず、購読者名簿のための非公開データベースを作り、その ID を ",
+            "購読者名簿のデータベース ",
             {
-              text: "apps/pipeline/wrangler.jsonc",
+              text: "bd-private",
               code: true,
             },
-            " の ",
-            {
-              text: "PRIVATE_DB",
-              code: true,
-            },
-            " に書き、テーブルを作ります。",
+            " は手順 2 と 3 で作ってあります。購読リンクに署名するシークレットを一度だけ（新しくすると送信済みのリンクがすべて使えなくなります）、そしてアラートの送り先を設定します。",
           ],
-          {
-            code: "bun x --bun wrangler d1 create bd-private\nbun x --bun wrangler d1 migrations apply bd-private --remote",
-          },
-          "次に、購読リンクに署名するシークレットを一度だけ（新しくすると送信済みのリンクがすべて使えなくなります）、そしてアラートの送り先を設定します。",
           {
             code: "openssl rand -base64 32 | bun x --bun wrangler secret put SUBSCRIBE_SECRET\nbun x --bun wrangler secret put ALERT_EMAIL",
           },
@@ -7374,22 +8574,22 @@ export const PAGES: readonly DocPage[] = [
             ordered: true,
             list: [
               [
-                "Cloudflare の Email Sending で送信ドメインを検証し、",
-                {
-                  text: '"send_email": [{ "name": "EMAIL" }]',
-                  code: true,
-                },
-                " を ",
+                "Cloudflare の Email Sending で送信ドメインを検証します。パイプラインは ",
                 {
                   text: "apps/pipeline/wrangler.jsonc",
                   code: true,
                 },
-                " に足し、そこの ",
+                " ですでに ",
+                {
+                  text: "EMAIL",
+                  code: true,
+                },
+                " としてバインドしています。そこの ",
                 {
                   text: "SITE_ORIGIN",
                   code: true,
                 },
-                " をサイトの公開アドレスにします。",
+                " がサイトの公開アドレスか確かめます。",
               ],
               [
                 "パイプラインをもう一度デプロイします。デスクの設定で ",
@@ -7419,7 +8619,7 @@ export const PAGES: readonly DocPage[] = [
         heading: "更新する",
         body: [
           {
-            code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
           },
           [
             "マイグレーションはテーブル、列、インデックスを足すだけなので、新しいコードをデプロイする前に適用しても、動いている Worker はそのまま働きます。",
@@ -7437,7 +8637,76 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s12",
+        id: "github-actions",
+        heading: "GitHub Actions でデプロイする",
+        body: [
+          [
+            "フォークでは、",
+            {
+              text: ".github/workflows/deploy.yml",
+              code: true,
+            },
+            " が ",
+            {
+              text: "main",
+              code: true,
+            },
+            " へのプッシュのたびに同じことをします。チェックを走らせ、",
+            {
+              text: "bd-content",
+              code: true,
+            },
+            " のマイグレーションを適用し、Worker をデプロイします。使うには：",
+          ],
+          {
+            ordered: true,
+            list: [
+              [
+                "手順 1 のとおり API トークンを作り、フォークの設定で ",
+                {
+                  text: "production",
+                  code: true,
+                },
+                " という名前の environment を作って、二つのシークレット ",
+                {
+                  text: "CLOUDFLARE_API_TOKEN",
+                  code: true,
+                },
+                " と ",
+                {
+                  text: "CLOUDFLARE_ACCOUNT_ID",
+                  code: true,
+                },
+                " を置きます。",
+              ],
+              [
+                "手順 2 と 4 の ",
+                {
+                  text: "wrangler.jsonc",
+                  code: true,
+                },
+                " の変更を ",
+                {
+                  text: "main",
+                  code: true,
+                },
+                " にコミットします。",
+              ],
+              "「Deploy landing」と「Deploy docs」の二つのステップを消します。このプロジェクト自身のランディングページとドキュメントをデプロイするもので、インスタンスには要りません。",
+            ],
+          },
+          [
+            "この workflow は ",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            " のマイグレーションを適用しません。アップグレードのたびに「更新する」のその行を手で実行します。新しいものがなければ何も変わりません。",
+          ],
+        ],
+      },
+      {
+        id: "s13",
         heading: "自分のドメイン",
         body: [
           [
@@ -7476,7 +8745,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s13",
+        id: "s14",
         heading: "うまくいかないとき",
         body: [
           {
@@ -7494,6 +8763,13 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：設定がまだほかのアカウントのデータベースを指しています。手順 2 の最後の行を実行します。",
+              ],
+              [
+                {
+                  text: "その行が this account has no database named bd-private と言う",
+                  strong: true,
+                },
+                "：手順 2 の二行目で作ります。",
               ],
               [
                 {
@@ -8321,10 +9597,17 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "セルフホスト",
+                  href: "/self-hosting",
+                },
+                "：自分で動かす。どこで動かすかから、動かし続けることまで。",
+              ],
+              [
+                {
                   text: "動かす",
                   href: "/running",
                 },
-                "：ダウンロードして自分のパソコンで動かす。",
+                "：ダウンロードして自分のパソコンやサーバーで動かす。",
               ],
               [
                 {
@@ -8820,6 +10103,14 @@ export const PAGES: readonly DocPage[] = [
             ],
           },
           [
+            "ほかの人も読めるサーバーで動かすこと、そして最初の起動からアップグレードまでの流れは、",
+            {
+              text: "セルフホスト",
+              href: "/self-hosting",
+            },
+            "を見てください。",
+          ],
+          [
             "動き出したら、",
             {
               text: "デスク",
@@ -9303,6 +10594,483 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 設定のどれかが範囲外です。デスクの「設定」タブで元の値に戻します。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "ja",
+    path: "/self-hosting",
+    title: "セルフホスト。",
+    summary: "自分の Breaker Delta を動かす。どこで動かすかから、動かし続けることまで。",
+    updated: "2026-12-11",
+    nav: "セルフホスト",
+    order: 19,
+    sections: [
+      {
+        id: "s1",
+        heading: "動かすもの",
+        body: [
+          "Breaker Delta のインスタンスは、一つのデータベースを共有する二つの部分でできています。",
+          {
+            list: [
+              [
+                {
+                  text: "パイプライン",
+                  strong: true,
+                },
+                "：既定では一時間ごとにソースを巡回し、エコーを話題にまとめ、どの話題が波かを決め、要約を書き、メールを送ります。書き込むのはこれだけです。",
+              ],
+              [
+                {
+                  text: "サイト",
+                  strong: true,
+                },
+                "：一面、話題のページ、フィード、",
+                {
+                  text: "/api/v1",
+                  code: true,
+                },
+                " の読み取り API、そして ",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " のデスク。インスタンスの設定はデスクでします。",
+              ],
+            ],
+          },
+          "インスタンスの振る舞いはすべて設定で決まり、デスクで変えられます。ソースのグループを足したいとき以外、コードを変える必要はありません。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "どこで動かすか",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "自分のパソコンで",
+                  strong: true,
+                },
+                "：ファイルを一つダウンロードして起動します。アカウントも支払いも要りません。パソコンが動いている間だけ動き、サイトは自分だけが見ます。",
+                {
+                  text: "動かす",
+                  href: "/running",
+                },
+                "を見てください。",
+              ],
+              [
+                {
+                  text: "自分で管理するサーバーで",
+                  strong: true,
+                },
+                "：同じファイルを常に動いているマシンに置き、前に Web サーバーを立ててほかの人もサイトを読めるようにします。下の「サーバーで」を見てください。",
+              ],
+              [
+                {
+                  text: "Cloudflare で",
+                  strong: true,
+                },
+                "：自分のアカウントに二つの Worker、D1 データベース、R2 バケットを置きます。Workers Paid プランが要ります。動かし続ける手間がなく、サイトは最初から公開されます。",
+                {
+                  text: "Cloudflare へのデプロイ",
+                  href: "/cloudflare",
+                },
+                "を見てください。",
+              ],
+            ],
+          },
+          "三つとも同じコードと同じデスクで動きます。まずパソコンで始めて、あとで移ることもできます。設定はインスタンスごとに保存されるので、新しいほうでもう一度設定します。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "手順",
+        body: [
+          {
+            ordered: true,
+            list: [
+              [
+                "インスタンスを起動します：",
+                {
+                  text: "動かす",
+                  href: "/running",
+                },
+                "か ",
+                {
+                  text: "Cloudflare へのデプロイ",
+                  href: "/cloudflare",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " のデスクを開き、最初の設定を終えます。デスクを開ける人、要約を書くモデル、読むソース、そして最初の巡回です。",
+                {
+                  text: "デスク",
+                  href: "/desk",
+                },
+                "を見てください。",
+              ],
+              [
+                "要約を書くモデルを用意するか、見出しだけで動かします。まとめるのにもモデルが要ります。Cloudflare では Workers AI をキーなしで使います。",
+                {
+                  text: "モデル",
+                  href: "/models",
+                },
+                "を見てください。",
+              ],
+              "自分のものにします：次の節の設定です。",
+              "読者に購読してもらうなら、メールを有効にします。下の「メール」を見てください。",
+              "動かし続けます：アップグレード、バックアップ、アラート。このページの最後にあります。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "s4",
+        heading: "自分のものにする",
+        body: [
+          [
+            "デスクの設定で、まずこれらを見ます。それぞれの説明は",
+            {
+              text: "設定",
+              href: "/settings",
+            },
+            "にあります。",
+          ],
+          {
+            list: [
+              [
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                "：ページのタイトル、題字、メールに出る名前。",
+              ],
+              [
+                {
+                  text: "timeZone",
+                  code: true,
+                },
+                "：一日の始まりと終わり、そしてメールを送る時刻の基準。",
+              ],
+              [
+                {
+                  text: "languages",
+                  code: true,
+                },
+                "：サイトの言語で、要約を書く言語でもあります。言語が少ないほどモデルの呼び出しも減ります。",
+              ],
+              [
+                {
+                  text: "canonicalOrigin",
+                  code: true,
+                },
+                "：サイトの公開アドレス。たとえば ",
+                {
+                  text: "https://news.example.com",
+                  code: true,
+                },
+                "。共有カードが使い、ソースからは連絡先として見えます。",
+              ],
+              [
+                {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                "：フッターの GitHub リンクの行き先。手を入れたコードを動かすなら自分のフォークにします。空ならリンクは出ません。",
+              ],
+              [
+                {
+                  text: "docsUrl",
+                  code: true,
+                },
+                "：読者向けのドキュメント。フッターからリンクします。空ならリンクは出ません。",
+              ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                " と ",
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "：プライバシーと利用規約のページが読者に示すアドレス。メールを有効にするなら両方とも設定します。",
+              ],
+              [
+                {
+                  text: "keywordsInclude",
+                  code: true,
+                },
+                " と ",
+                {
+                  text: "keywordsExclude",
+                  code: true,
+                },
+                "：エコーを自分のテーマに絞ります。",
+              ],
+              [
+                {
+                  text: "waveThreshold",
+                  code: true,
+                },
+                "：話題が波になるのに、いくつの独立したソースが一致する必要があるか。",
+              ],
+              "設定の下にあるソースのグループ：要らないものは切ります。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "s5",
+        heading: "メール",
+        body: [
+          "読者は朝刊と週刊版を購読できます。メールは有効にするまで止まっています。",
+          {
+            list: [
+              [
+                {
+                  text: "パソコンやサーバーで",
+                  strong: true,
+                },
+                "：",
+                {
+                  text: "SMTP_HOST",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_PORT",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_USER",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_PASSWORD",
+                  code: true,
+                },
+                " を設定し（",
+                {
+                  text: "動かす",
+                  href: "/running",
+                },
+                "を参照）、デスクで ",
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " を ",
+                {
+                  text: "smtp",
+                  code: true,
+                },
+                " にして ",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                " を設定します。",
+              ],
+              [
+                {
+                  text: "Cloudflare で",
+                  strong: true,
+                },
+                "：Cloudflare の Email Sending を ",
+                {
+                  text: "Cloudflare へのデプロイ",
+                  href: "/cloudflare",
+                },
+                "の「メール」のとおりに設定し、",
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " を ",
+                {
+                  text: "cloudflare",
+                  code: true,
+                },
+                " にして ",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                " を設定します。",
+              ],
+            ],
+          },
+          [
+            "するとデスクのメールのタブでテスト送信と次の号のプレビューができます。",
+            {
+              text: "privacyEmail",
+              code: true,
+            },
+            " も設定します。プライバシーのページが、購読者が自分のデータを求める先として示します。",
+          ],
+        ],
+      },
+      {
+        id: "s6",
+        heading: "サーバーで",
+        body: [
+          "ダウンロードしたプログラムは 127.0.0.1 でしか待ち受けません。ほかの人にサイトを見せるには、サーバーで動かし、サイトのポート 8788 の前に Web サーバーを置きます。パイプラインのポート 8787 は公開しません。Caddy なら証明書も取ってくれます。",
+          {
+            code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+          },
+          [
+            "デスクの既定のサインイン「このマシンだけ」は、Web サーバーを通ってきたリクエストを断ります。起動する前にパスワードを設定します：",
+            {
+              text: "DESK_SIGN_IN=password",
+              code: true,
+            },
+            " と ",
+            {
+              text: "DESK_PASSWORD",
+              code: true,
+            },
+            "（",
+            {
+              text: "デスク",
+              href: "/desk",
+            },
+            "を参照）。",
+          ],
+          [
+            "動かし続けるには、システムに起動させます。プログラムを ",
+            {
+              text: "/opt/breaker-delta",
+              code: true,
+            },
+            " に、データを ",
+            {
+              text: "/var/lib/breaker-delta",
+              code: true,
+            },
+            " に置く systemd の unit です。",
+          ],
+          {
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+          },
+          [
+            {
+              text: "DESK_PASSWORD",
+              code: true,
+            },
+            " とモデルのキーは ",
+            {
+              text: "/etc/breaker-delta.env",
+              code: true,
+            },
+            " に書き、root だけが読めるようにします。サービスを止めるのは Ctrl+C と同じで、進行中の実行は ",
+            {
+              text: "TimeoutStopSec",
+              code: true,
+            },
+            " まで終わるのを待てます。それから ",
+            {
+              text: "canonicalOrigin",
+              code: true,
+            },
+            " を公開アドレスにします。",
+          ],
+        ],
+      },
+      {
+        id: "s7",
+        heading: "動かし続ける",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "アップグレード。",
+                  strong: true,
+                },
+                " 新しい版は ",
+                {
+                  text: "Releases ページ",
+                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                },
+                "にあります。パソコンやサーバーでは",
+                {
+                  text: "動かす",
+                  href: "/running",
+                },
+                "の「アップグレード」、Cloudflare では ",
+                {
+                  text: "Cloudflare へのデプロイ",
+                  href: "/cloudflare",
+                },
+                "の「更新する」のとおりにします。アップグレードはデータベースに足すだけで、変えた設定は残ります。",
+              ],
+              [
+                {
+                  text: "バックアップ。",
+                  strong: true,
+                },
+                " パソコンやサーバーでは、プログラムを止めてからデータのフォルダーをコピーします。Cloudflare では D1 が 30 日分の履歴を戻せるように持っていて（",
+                {
+                  text: "wrangler d1 time-travel",
+                  code: true,
+                },
+                "）、",
+                {
+                  text: "bun x --bun wrangler d1 export bd-content --remote --output backup.sql",
+                  code: true,
+                },
+                " で手元に写しを取れます。",
+              ],
+              [
+                {
+                  text: "動いているか。",
+                  strong: true,
+                },
+                " パイプラインの ",
+                {
+                  text: "/health",
+                  code: true,
+                },
+                " が最後の実行を示します。デスクのスキャンのタブには、すべての実行とそこで何が失敗したかがあります。",
+              ],
+              [
+                {
+                  text: "アラート。",
+                  strong: true,
+                },
+                " メールを有効にして ",
+                {
+                  text: "ALERT_EMAIL",
+                  code: true,
+                },
+                " を設定すると、実行が止まったとき（設定 ",
+                {
+                  text: "alertMissedRuns",
+                  code: true,
+                },
+                "）や判定があなたを長く待っているときにメールが届きます。",
+              ],
+              [
+                {
+                  text: "判定。",
+                  strong: true,
+                },
+                " 波ができて 14 日後に検証の期日が来て、モデルが判定を提案します。デスクで確認したときにだけ公開されます。",
               ],
             ],
           },
