@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { fetchSource, USER_AGENT } from "./http.ts";
+import { fetchSource, USER_AGENT, userAgent } from "./http.ts";
 
 /** A fetch that answers from a list, one response (or error) per call, and records each call. */
 function scripted(answers: (Response | Error)[]) {
@@ -24,6 +24,23 @@ const opts = (f: typeof fetch) => ({
   timeoutMs: 1000,
   retries: 2,
   retryDelayMs: 100,
+});
+
+describe("the user agent names this instance, never the official site for a copy", () => {
+  test("its site when canonicalOrigin is set, else the project's repository", () => {
+    expect(userAgent("https://news.example.org")).toBe(
+      "BreakerDelta/0.1 (+https://news.example.org)",
+    );
+    expect(userAgent("")).toBe("BreakerDelta/0.1 (+https://github.com/daiyanze/breaker-delta)");
+    expect(USER_AGENT).toBe(userAgent(""));
+  });
+
+  test("the one given is the one sent", async () => {
+    const { f, calls } = scripted([new Response("ok")]);
+    await fetchSource("https://x.test/", { ...opts(f), userAgent: userAgent("https://a.test") });
+    const headers = calls[0]?.init?.headers as Record<string, string>;
+    expect(headers["user-agent"]).toBe("BreakerDelta/0.1 (+https://a.test)");
+  });
 });
 
 describe("fetchSource", () => {

@@ -8,7 +8,21 @@
  * from settings (invariant 9).
  */
 
-export const USER_AGENT = "BreakerDelta/0.1 (+https://breakerdelta.com)";
+/**
+ * Where a source's operator can find out who is fetching: this instance's
+ * site when its `canonicalOrigin` is set, else the project's repository.
+ * Never the official site's address, which would point a source at the
+ * project for a copy someone else runs.
+ */
+export function userAgent(canonicalOrigin: string): string {
+  return `BreakerDelta/0.1 (+${canonicalOrigin === "" ? PROJECT : canonicalOrigin})`;
+}
+
+/** The project's repository: the user agent's contact when no site is set. */
+const PROJECT = "https://github.com/daiyanze/breaker-delta";
+
+/** The user agent of a fetch that names no site (tests, the probe's callers). */
+export const USER_AGENT = userAgent("");
 
 export interface FetchOptions {
   /** Milliseconds per attempt, including reading the body. */
@@ -17,6 +31,8 @@ export interface FetchOptions {
   retries: number;
   /** Wait before the first retry; doubled before each next one. */
   retryDelayMs: number;
+  /** The user agent sent (`userAgent`); left out, `USER_AGENT`. */
+  userAgent?: string;
   fetch?: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -49,7 +65,7 @@ export async function fetchSource(url: string, opts: FetchOptions): Promise<Fetc
     attempts++;
     try {
       const res = await doFetch(url, {
-        headers: { "user-agent": USER_AGENT, accept: "*/*" },
+        headers: { "user-agent": opts.userAgent ?? USER_AGENT, accept: "*/*" },
         signal: AbortSignal.timeout(opts.timeoutMs),
         redirect: "follow",
       });
