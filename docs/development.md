@@ -307,7 +307,10 @@ exit condition holds, without stopping to ask for "continue". The rules:
     release on GitHub Releases: a SemVer tag, the PRs by label and the
     migrations (#557). A PR labelled `release:major` makes a major bump;
     PRs that are all `bug`, `dependencies` or `documentation` (or
-    `release:patch`) a patch; anything else a minor bump.
+    `release:patch`) a patch; anything else a minor bump. `pr-labels.yml`
+    gives a PR into `develop` its kind label from the issue it closes or
+    its title's prefix (`fix(`, `feat(`, `perf(`, `docs(`,
+    `chore(deps)`, `[ui]`) when it has none (#558).
   - **CI after a merge.** The CI to wait for on the merge commit is
     `ci.yml`'s `check` job. The `deploy` check on that commit waits for the
     owner and is not part of it.
