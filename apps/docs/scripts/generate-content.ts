@@ -5,15 +5,15 @@
  *   bun apps/docs/scripts/generate-content.ts          write it
  *   bun apps/docs/scripts/generate-content.ts --check  fail if it is stale
  *
- * A page is front matter, then `##` sections of paragraphs and lists. The
- * front matter's keys: `title`, `summary`, `updated` (YYYY-MM-DD), `order`
- * (a number) and, for a page the masthead lists, `nav`. In text: plain
- * text, `**bold**`, `*emphasis*` (written plain), `` `code` `` (written
- * plain) and links. A link to another page is relative (`install.md`,
- * `install.md#models`) and must name a page that exists in English. Any
- * other Markdown (HTML, images, code blocks, tables, `###`) fails the
- * build, by file and line, rather than being dropped: the page component
- * has no place for it yet.
+ * A page is front matter, then `##` sections of paragraphs, lists
+ * (bulleted or numbered) and fenced code blocks (#563). The front matter's
+ * keys: `title`, `summary`, `updated` (YYYY-MM-DD), `order` (a number)
+ * and, for a page the masthead lists, `nav`. In text: plain text,
+ * `**bold**`, `*emphasis*` (written plain), `` `code` `` and links. A link
+ * to another page is relative (`install.md`, `install.md#models`) and must
+ * name a page that exists in English. Any other Markdown (HTML, images,
+ * quotes, `###`) fails the build, by file and line, rather than being
+ * dropped: the page component has no place for it yet.
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -78,7 +78,8 @@ function line(p: Paragraph, file: string): TextLine {
     else parts.push(text);
   };
   for (const n of p.children) {
-    if (n.type === "text" || n.type === "inlineCode") push(n.value.replace(/\s*\n\s*/g, " "));
+    if (n.type === "text") push(n.value.replace(/\s*\n\s*/g, " "));
+    else if (n.type === "inlineCode") parts.push({ text: n.value, code: true });
     else if (n.type === "emphasis") push(plain(n.children, file));
     else if (n.type === "break") push(" ");
     else if (n.type === "strong") parts.push({ text: plain(n.children, file), strong: true });
@@ -91,6 +92,7 @@ function line(p: Paragraph, file: string): TextLine {
 
 function list(l: List, file: string): TextBlock {
   return {
+    ...(l.ordered === true ? { ordered: true } : {}),
     list: l.children.map((item) => {
       const [only, ...rest] = item.children;
       if (only?.type !== "paragraph" || rest.length > 0)
@@ -138,6 +140,7 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
     const blocks = section.body as TextBlock[];
     if (n.type === "paragraph") blocks.push(line(n, file));
     else if (n.type === "list") blocks.push(list(n, file));
+    else if (n.type === "code") blocks.push({ code: n.value });
     else
       throw new PageError(
         `${where(file, n)}: ${n.type}${"depth" in n ? ` ${n.depth}` : ""} is not supported in a docs page`,
@@ -158,6 +161,15 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
     order,
     sections,
   };
+}
+
+/** The lines of a block that may hold links: none in a code block. */
+function lines(b: TextBlock): readonly TextLine[] {
+  if (typeof b === "object" && !Array.isArray(b)) {
+    if ("list" in b) return b.list;
+    if ("code" in b) return [];
+  }
+  return [b as TextLine];
 }
 
 /** Every page under `dir`, checked: English has every page; each link names one. */
@@ -186,7 +198,7 @@ export function readGuide(dir: string = GUIDE): DocPage[] {
       throw new PageError(`docs/guide/${p.lang}${p.path}: no English page at this path`);
     for (const s of p.sections)
       for (const b of s.body)
-        for (const l of typeof b === "object" && !Array.isArray(b) && "list" in b ? b.list : [b])
+        for (const l of lines(b))
           for (const part of typeof l === "string" ? [] : l)
             if (typeof part === "object" && "href" in part && part.href.startsWith("/")) {
               const path = part.href.replace(/#.*$/, "");

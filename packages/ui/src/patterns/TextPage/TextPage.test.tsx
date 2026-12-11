@@ -62,7 +62,14 @@ describe("the text page (issue 150)", () => {
   });
 
   test("in every state: one h1, a heading per section, a date, no island, form or script", () => {
-    expect(Object.keys(textPageStates.states)).toEqual(["default", "terms", "long", "zh", "ja"]);
+    expect(Object.keys(textPageStates.states)).toEqual([
+      "default",
+      "terms",
+      "long",
+      "docs",
+      "zh",
+      "ja",
+    ]);
     for (const [state, props] of Object.entries(textPageStates.states)) {
       const html = body(<TextPage {...props} />);
       expect({ state, h1: html.match(/<h1\b/g)?.length }).toEqual({ state, h1: 1 });
@@ -75,6 +82,34 @@ describe("the text page (issue 150)", () => {
         expect({ state, tag, found: html.includes(tag) }).toEqual({ state, tag, found: false });
       }
     }
+  });
+
+  test("code inline and in a block, and a numbered list (issue 563)", () => {
+    const html = body(
+      <TextPage
+        title="Running."
+        summary="Run it."
+        updated={UPDATED}
+        sections={[
+          {
+            id: "run",
+            heading: "Run",
+            body: [
+              ["Set ", { text: "BD_PORT", code: true }, "."],
+              { code: "bun install\nbun run local <&>" },
+              { ordered: true, list: ["One.", "Two."] },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain(
+      '<p class="TextPage-text">Set <code class="TextPage-code">BD_PORT</code>.</p>',
+    );
+    expect(html).toContain(
+      '<pre class="TextPage-pre" tabindex="0"><code>bun install\nbun run local &lt;&amp;></code></pre>',
+    );
+    expect(html).toContain('<ol class="TextPage-list"><li>One.</li><li>Two.</li></ol>');
   });
 
   test("text is at most the measure wide, and the first section sits under the heavy rule", async () => {

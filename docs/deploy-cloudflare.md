@@ -1,5 +1,9 @@
 # Deploy to Cloudflare
 
+> Running an instance is explained in the guide,
+> [cloudflare.md](guide/en/cloudflare.md). This page keeps what contributors need:
+> the reasons behind each choice, and the details the guide leaves out.
+
 How to run your own Breaker Delta on your own Cloudflare account: the
 pipeline (`bd-pipeline`) and the site (`bd-web`) as two Workers, a D1
 database and an R2 bucket. Local mode needs none of this

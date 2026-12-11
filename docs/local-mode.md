@@ -1,5 +1,9 @@
 # Local mode
 
+> Running an instance is explained in the guide,
+> [running.md](guide/en/running.md). This page keeps what contributors need:
+> the reasons behind each choice, and the details the guide leaves out.
+
 Breaker Delta on your own machine: no cloud account, no Cloudflare tooling
 (ADR 0018). One process runs the pipeline, which scans the sources and keeps
 a SQLite database, and the site, which shows what it found. The Quickstart
@@ -105,9 +109,10 @@ tar -xzf breaker-delta-macos-arm64.tar.gz
 
 On Windows the file inside is `breaker-delta.exe`. A macOS download from a
 browser may be blocked as unsigned; `xattr -d com.apple.quarantine
-breaker-delta` lifts that. No release carries these files yet: the releases
-listed on GitHub today come from the earlier version of the project. Until
-one does, build the same file from a clone:
+breaker-delta` lifts that. Every release made by `release-record.yml`
+carries them; v1.0.0 and v1.1.0, recorded after they shipped, and the
+v0.x releases of the earlier project do not. To build the same file from a
+clone:
 
 ```sh
 bun run build:local      # writes dist/breaker-delta
@@ -178,11 +183,12 @@ launcher refuses a `claude` command without those flags, and warns for any
 other CLI, which it cannot check. Why each flag is there:
 `docs/providers.md`, "Local bridge".
 
-**Changing the settings.** There is no settings screen yet (the desk's
-Settings tab, #75 and #140). Until there is, change the settings row in the
-database with `sqlite3`, after the first run has created it, and add the
-same value to the history as the app does. To put the bridge first in both
-chains, from the folder you start the app in:
+**Changing the settings.** The desk's Settings tab
+(http://127.0.0.1:8788/admin?tab=settings) is the way. Without the desk,
+for a script or a test, change the settings row in the database with
+`sqlite3`, after the first run has created it, and add the same value to
+the history as the app does. To put the bridge first in both chains, from
+the folder you start the app in:
 
 ```sh
 sqlite3 .bd-data/content.db "

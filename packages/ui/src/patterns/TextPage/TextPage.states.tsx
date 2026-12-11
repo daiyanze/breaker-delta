@@ -108,6 +108,42 @@ export default states(TextPage, {
       },
     ],
   },
+  docs: {
+    title: "Running.",
+    summary: "Run your own Breaker Delta on your machine, from one downloaded file.",
+    updated: { label: "Last updated", date: "2026-12-11", text: "December 11, 2026" },
+    sections: [
+      {
+        id: "start",
+        heading: "Download and start",
+        body: [
+          ["Unpack the file for your system and start it from a terminal:"],
+          {
+            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta --a-flag-long-enough-to-scroll-the-block-sideways-on-a-phone",
+          },
+          ["Set ", { text: "BD_DATA_DIR", code: true }, " to keep the data in another folder."],
+        ],
+      },
+      {
+        id: "upgrade",
+        heading: "Upgrading",
+        body: [
+          {
+            ordered: true,
+            list: [
+              "Stop the program with Ctrl+C.",
+              "Copy the data folder somewhere safe.",
+              [
+                "Unpack the new release and start it as before. It logs ",
+                { text: "applied migrations", code: true },
+                ".",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
   zh: {
     title: "隐私。",
     summary: "如果你订阅，我们保存你的邮箱地址，除此之外几乎什么都不留。",

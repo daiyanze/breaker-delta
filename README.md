@@ -43,30 +43,37 @@ provider or titles only, the sources, then the first scan.
 The site reads what the pipeline stores: the front page fills in as runs
 find waves (an empty front page before the first run ends is expected).
 Start with `READ_SOURCE=fixtures bun run local` to see the whole site on
-sample data instead. Where the data lives, how to add a model, the
-settings, the download that needs no clone, and what to do when something
-is wrong: [docs/local-mode.md](docs/local-mode.md).
+sample data instead.
+
+With no clone and no Bun, download the file for your system from the newest
+[release](https://github.com/daiyanze/breaker-delta/releases) instead.
+Running your own instance is explained in the guide (the docs site's
+pages, `bun run docs` locally): [running](docs/guide/en/running.md),
+[the desk](docs/guide/en/desk.md), [settings](docs/guide/en/settings.md),
+[models](docs/guide/en/models.md) and
+[Cloudflare](docs/guide/en/cloudflare.md). Contributor detail is in
+[docs/local-mode.md](docs/local-mode.md).
 
 ## Two ways to run
 
 | Mode | Needs | Command |
 | --- | --- | --- |
-| Local, downloaded | one file from a GitHub release, no Bun or clone, once a release carries it; until then, build it with `bun run build:local` | `./breaker-delta` |
+| Local, downloaded | one file from a GitHub release, no Bun or clone | `./breaker-delta` |
 | Local, from source | Bun, no cloud account | `bun install && bun run local` |
-| Cloudflare | Workers Paid account | see [docs/deploy-cloudflare.md](docs/deploy-cloudflare.md) |
+| Cloudflare | Workers Paid account | see [the guide](docs/guide/en/cloudflare.md) |
 
-The downloaded file (`release.yml` will publish one per OS for each `v*` tag)
-starts the pipeline and the site together. No release carries it yet; see
-"Without cloning" in [docs/local-mode.md](docs/local-mode.md) to build the
-same file from a clone. It keeps its data in your user
+The downloaded file (one per OS on each release from now on; v1.0.0 and
+v1.1.0 were recorded after they shipped and carry none) starts the pipeline
+and the site together; `bun run build:local` builds the same file from a
+clone. It keeps its data in your user
 data folder (`~/Library/Application Support/breaker-delta` on macOS,
 `~/.local/share/breaker-delta` on Linux, `%LOCALAPPDATA%\breaker-delta` on
 Windows), so it survives restarts whichever folder you start it from; set
 `BD_DATA_DIR` to put it elsewhere. Run from source, the data stays in
 `.bd-data/`.
 
-The macOS file will not be signed. Once a release carries it, if macOS
-refuses to open it after a browser download, clear the quarantine flag once:
+The macOS file is not signed. If macOS refuses to open it after a browser
+download, clear the quarantine flag once:
 `xattr -d com.apple.quarantine ./breaker-delta`.
 
 Both modes run the same code. Local mode runs on Bun alone; Cloudflare is a

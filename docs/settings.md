@@ -1,5 +1,9 @@
 # Settings defaults
 
+> Running an instance is explained in the guide,
+> [settings.md](guide/en/settings.md). This page keeps what contributors need:
+> the reasons behind each choice, and the details the guide leaves out.
+
 What each setting starts as, and why (#16). The values live in
 `SettingsSchema` in `packages/contracts/src/model.ts` (invariant 9, ADR
 0008). A setting can be changed in the database without a release; this

@@ -32,7 +32,7 @@ describe("a page", () => {
           id: "first-part",
           heading: "First part",
           body: [
-            "Some plain text with code over two lines.",
+            ["Some plain text with ", { text: "code", code: true }, " over two lines."],
             {
               list: [
                 [
@@ -51,14 +51,26 @@ describe("a page", () => {
     });
   });
 
+  test("code blocks and numbered lists (issue 563)", () => {
+    const p = parsePage(
+      "en",
+      "a",
+      page("## A\n\n```sh\nbun install\nbun run local\n```\n\n1. One.\n2. Two."),
+    );
+    expect(p.sections[0]?.body).toEqual([
+      { code: "bun install\nbun run local" },
+      { ordered: true, list: ["One.", "Two."] },
+    ]);
+  });
+
   test("index.md is the first page, at /", () => {
     expect(parsePage("en", "index", page("## A\n\nx")).path).toBe("/");
     expect(target("index.md", "f:1")).toBe("/");
   });
 
   test("what the page component cannot show fails, by file and line", () => {
-    expect(() => parsePage("en", "a", page("## A\n\n```\ncode\n```"))).toThrow(
-      "docs/guide/en/a.md:10: code",
+    expect(() => parsePage("en", "a", page("## A\n\n> quoted"))).toThrow(
+      "docs/guide/en/a.md:10: blockquote",
     );
     expect(() => parsePage("en", "a", page("## A\n\n### Sub"))).toThrow("heading 3");
     expect(() => parsePage("en", "a", page("## A\n\n<b>x</b>"))).toThrow("html");

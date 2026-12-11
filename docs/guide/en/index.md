@@ -7,8 +7,7 @@ order: 0
 
 ## What is here
 
-These pages explain how to use Breaker Delta. The section on running your
-own is still being written.
+These pages explain how to read Breaker Delta, and how to run your own.
 
 - [Reading](reading.md): echoes, topics, waves and independent sources.
 - [The front page and a topic page](front-page.md): wave height, rising,
@@ -17,7 +16,12 @@ own is still being written.
   verdict.
 - [Following along](following.md): editions, search, the feed and the
   email.
-- [Running](running.md): run Breaker Delta on your machine or on Cloudflare.
+- [Running](running.md): download it and run it on your machine.
+- [The desk](desk.md): first-run setup, verdicts, corrections and mail.
+- [Settings](settings.md): every setting, its default and what it changes.
+- [Models](models.md): who groups echoes and writes summaries.
+- [Deploying to Cloudflare](cloudflare.md): run it on your own Cloudflare
+  account.
 
 ## Elsewhere
 
