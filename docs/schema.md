@@ -164,6 +164,11 @@ latest echo is inside `calmAfterDays` again (a newer echo, or a longer
 `calmAfterDays`), which clears `went_flat_at`. A merged topic keeps
 its row with `merged_into` and `merged_at`, so its slug redirects (#77).
 
+`imported_from` is `pre-1.0` for a topic imported from the program before
+1.0 (ADR 0029) and null for every topic a run made. An imported topic's
+state and dates come from the import: assign never shortlists it, and
+compute and rebuild leave it alone.
+
 ## topic_aliases
 
 Other names a topic is known by, for the assign shortlist (#32).

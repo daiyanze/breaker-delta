@@ -445,6 +445,20 @@ describe("assign step", () => {
     ]);
   });
 
+  test("an imported topic is never shortlisted, however recent (ADR 0029)", async () => {
+    const s = setup();
+    s.topic("tOld", "Rust compiler release", { at: NOW - 1000 });
+    s.echo("old", "Rust compiler echo", { at: NOW - 1000, topic: "tOld" });
+    s.sqlite.run("UPDATE topics SET imported_from = 'pre-1.0' WHERE id = 'tOld'");
+    s.topic("tLive", "Rust compiler news", { at: NOW - 1000 });
+    s.echo("e1", "Rust compiler 2.0");
+    const { driver, inputs } = scripted((input) => ({
+      assignments: input.echoes.map((e) => ({ echoId: e.id, newTopic: { name: "x" } })),
+    }));
+    await s.run(driver);
+    expect(inputs[0]?.topics.map((t) => t.id)).toEqual(["tLive"]);
+  });
+
   test("a topic's activity is the later of its latest echo and its creation", async () => {
     const s = setup();
     await changeSettings(s.orm, NOW, { assignActivityDays: 7 });

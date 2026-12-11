@@ -165,6 +165,16 @@ describe("echoes", () => {
     expect(t.ids()).toEqual(["a"]);
   });
 
+  test("an imported topic and its echoes are kept, with no wave point (ADR 0029)", async () => {
+    const t = setup();
+    t.topic("old", "flat", NOW - 60 * DAY);
+    t.sqlite.run("UPDATE topics SET imported_from = 'pre-1.0' WHERE id = 'old'");
+    t.echo("o1", 60, "old");
+    await t.run();
+    expect(t.ids()).toEqual(["o1"]);
+    expect(t.sqlite.query("SELECT id FROM topics").all()).toEqual([{ id: "old" }]);
+  });
+
   test("a topic with a wave point as up or flat counts as a wave", async () => {
     const t = setup();
     t.topic("pointed");

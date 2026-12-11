@@ -123,7 +123,8 @@ async function liveTopics(
     })
     .from(topics)
     .where(
-      sql`${topics.mergedInto} IS NULL AND (${live}
+      // An imported topic (ADR 0029) is frozen: no run computes it.
+      sql`${topics.mergedInto} IS NULL AND ${topics.importedFrom} IS NULL AND (${live}
         OR (${topics.state} = 'echo'
           AND ${topics.id} IN (SELECT value FROM json_each(${JSON.stringify(include)}))))`,
     )

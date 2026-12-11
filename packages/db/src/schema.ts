@@ -212,6 +212,12 @@ export const topics = sqliteTable(
     /** Set when this topic was merged into another; its slug then redirects. */
     mergedInto: text("merged_into"),
     mergedAt: integer("merged_at"),
+    /**
+     * Where an imported topic came from (ADR 0029): "pre-1.0" for the old
+     * program's topics, null for every topic a run made. An imported topic
+     * is frozen: assign, compute and rebuild leave it alone.
+     */
+    importedFrom: text("imported_from"),
   },
   (t) => [index("topics_state").on(t.state), check("topics_state", oneOf("state", TOPIC_STATES))],
 );
