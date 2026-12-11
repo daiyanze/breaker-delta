@@ -98,14 +98,16 @@ export class PagesEntrypoint extends WorkerEntrypoint<Env> {
 
   /**
    * Drops what a run or a desk write changed, in every location (tags only
-   * reach this entrypoint's cache). Fails loudly when there is no cache or
-   * Cloudflare refuses the purge (it answers `success: false`, rate limits
-   * included, rather than throwing): pages would otherwise stay stale with
-   * no sign of it.
+   * reach this entrypoint's cache). Fails loudly when Cloudflare refuses
+   * the purge (it answers `success: false`, rate limits included, rather
+   * than throwing): pages would otherwise stay stale with no sign of it.
+   * With no `ctx.cache` (workerd under `wrangler dev`, the `cloudflare` CI
+   * job) nothing is cached in front of this entrypoint, so there is nothing
+   * to drop.
    */
   async purge(request: PurgeRequest): Promise<void> {
     const shared = this.ctx.cache;
-    if (shared === undefined) throw new Error("no Workers Cache on PagesEntrypoint");
+    if (shared === undefined) return;
     const result = await shared.purge({ tags: tagsOf(request) });
     if (!result.success) {
       const codes = result.errors.map((e) => e.code).join(",");

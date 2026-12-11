@@ -279,7 +279,7 @@ describe("the shared cache (ADR 0027)", () => {
     }
   });
 
-  test("a purge Cloudflare refuses, or no cache at all, fails loudly", async () => {
+  test("a purge Cloudflare refuses fails loudly; with no cache there is nothing to drop", async () => {
     const refused = new PagesEntrypoint(
       {
         cache: { purge: async () => ({ success: false, errors: [{ code: 1015, message: "x" }] }) },
@@ -290,6 +290,6 @@ describe("the shared cache (ADR 0027)", () => {
       "Workers Cache refused the purge (1015)",
     );
     const none = new PagesEntrypoint({} as never, FIXTURES as never);
-    await expect(none.purge({ slot: "s", topicIds: [] })).rejects.toThrow("no Workers Cache");
+    await expect(none.purge({ slot: "s", topicIds: [] })).resolves.toBeUndefined();
   });
 });

@@ -97,8 +97,9 @@ Marked per lesson L16.
    step then fails and is retried like any step (`stepMaxAttempts`); a
    summary correction or a topic delete reports `purged: false`; the purge
    after a desk write, after a mail change and after a run is done is
-   dropped, and those pages age out. A missing `ctx.cache` fails the same
-   way, so a cache that is not there shows.
+   dropped, and those pages age out. With no `ctx.cache` (workerd under
+   `wrangler dev`, the `cloudflare` CI job) nothing is cached in front of
+   the entrypoint, so the purge does nothing.
 
 6. **Failure.** If the loopback fails, the public side renders the page
    itself, through the memory cache, as before.
@@ -134,4 +135,4 @@ Marked per lesson L16.
   compatibility date for it; `bd-web` keeps 2026-11-01. After the deploy,
   check: a second request of a page answers `cf-cache-status: HIT`; a
   desk write then makes the next request a `MISS`; a run's purge does the
-  same. A purge that reaches nothing fails loudly (decision 5).
+  same.
