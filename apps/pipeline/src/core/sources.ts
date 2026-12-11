@@ -3,7 +3,9 @@
  * source list (`launch-groups.ts`) into `source_groups`, `source_facts`,
  * `source_texts` and `source_members`, and is the only writer of those
  * tables, of `source_groups.name` and `.layer`, and of which `source_groups`
- * rows exist.
+ * rows exist, with one exception: the pre-1.0 import adds the disabled
+ * `pre-1.0` group its fetched links belong to (`legacy-import.ts`, ADR
+ * 0029). The list never names it, and nothing here deletes a group.
  *
  * `syncSources` reads the rows, compares them with the list and writes the
  * difference in one batch; with no difference it sends no write at all. Each

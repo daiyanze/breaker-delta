@@ -98,6 +98,13 @@ they first appeared.
    a level is a rank (invariant 1). Summaries are append-only like any other
    (invariant 4): a later fix is a correction, not an edit.
 
+   The old model wrote the titles and bodies, so each passes the checks a
+   v1 summary passes before it is stored (invariant 2): no markup, and no
+   address that the titles of the echoes it cites lack. A text that fails
+   is left out; an appearance with no text left is a discarded summary
+   (never shown) and its links are not stored. The topic's stored name is
+   the first title that passes.
+
 4. **Old links become echoes only through a fetch.** The old links were
    chosen by the old model, so they are not stored as given (invariant 2).
    The import fetches each URL once, as ingest does, and only a URL that
@@ -107,6 +114,10 @@ they first appeared.
    source group, `pre-1.0` (disabled, never scanned), which counts as one
    source; no wave is computed from them (decision 2), so the count does
    not matter. A URL that is already an echo keeps its row and group. The
+   other way round is accepted: a URL the import stored first stays a
+   `pre-1.0` echo in its frozen topic, so a live source that posts it later
+   does not count it toward a v1 wave (ingest keeps the first row of a URL).
+   The
    summary's `summary_evidence` cites the echoes of that appearance's
    links that fetched; a summary none of whose links fetched cites none.
    The old `sources` names are dropped: no model-written source name is
@@ -132,6 +143,14 @@ they first appeared.
    only what is new: new appearances become new summary versions of the
    same topic. Removing the file stops it. The batch size is a constant,
    not a setting (see "Exceptions").
+
+   The step never fails the run: it is the run's last, and a failed run
+   holds the board back. A file that does not parse, an old slug another
+   imported topic holds, and an appearance whose writes fail are counted in
+   the step's output instead; a failed appearance is tried again next run.
+   A run stops starting appearances after five minutes on the import.
+   Export once, after the old program has stopped: a newer export can group
+   old items under other keys, and an item under a new key is a new topic.
 
    Amended 2026-12-11 (owner): the import was to be started by a desk
    action; the file starting it needs no desk interface for a one-off job.

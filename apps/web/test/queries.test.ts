@@ -112,6 +112,13 @@ describe("on a database the pipeline wrote", () => {
     const summaries = ids("SELECT id FROM summaries WHERE status = 'published'");
     const record = await q.trackRecord();
     expect(record.byWriter.reduce((n, w) => n + w.summaries, 0)).toBe(summaries.length);
+    // The pre-1.0 import's summaries are not the record's writers (ADR 0029, decision 2).
+    sqlite.run(
+      `INSERT INTO summaries (id, topic_id, version, status, reason, writer, slot, created_at)
+       VALUES ('spre1', 'tpre1', 1, 'published', 'formed', 'pre-1.0', ?, 0)`,
+      [ticks[0]?.slot ?? ""],
+    );
+    expect((await q.trackRecord()).byWriter.map((w) => w.writer)).not.toContain("pre-1.0");
     expect(probes.groupIds).toHaveLength(20);
     for (const id of probes.groupIds) expect(await q.source(id)).not.toBeNull();
     sqlite.close();

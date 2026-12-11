@@ -14,10 +14,13 @@ import type {
 } from "@bd/contracts";
 import { slotStart } from "@bd/core";
 import { predictions, summaries, topics, verdicts } from "@bd/db";
-import { and, asc, eq, lte, sql } from "drizzle-orm";
+import { and, asc, eq, lte, ne, sql } from "drizzle-orm";
 import { among, DAY_MS, type QueryContext } from "./context.ts";
 import { instant } from "./time.ts";
 import { type Names, namesOf } from "./waves.ts";
+
+/** The writer of the pre-1.0 import's summaries (`LEGACY_SOURCE` in the pipeline, ADR 0029). */
+const LEGACY_WRITER = "pre-1.0";
 
 interface VerdictRow {
   id: string;
@@ -234,7 +237,14 @@ export async function trackRecord(ctx: QueryContext): Promise<TrackRecord> {
       : await ctx.db
           .select({ writer: summaries.writer, summaries: sql<number>`count(*)` })
           .from(summaries)
-          .where(and(eq(summaries.status, "published"), lte(summaries.slot, slot)))
+          // The pre-1.0 import's summaries are not the record's (ADR 0029, decision 2).
+          .where(
+            and(
+              eq(summaries.status, "published"),
+              lte(summaries.slot, slot),
+              ne(summaries.writer, LEGACY_WRITER),
+            ),
+          )
           .groupBy(summaries.writer)
           .orderBy(sql`count(*) DESC`, asc(summaries.writer));
   const firstDue = Math.min(...tests.map((t) => t.dueAt));

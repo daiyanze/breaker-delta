@@ -1,7 +1,7 @@
 /**
  * The pre-1.0 export (ADR 0029, decision 6): reads a checkout of the old
  * program's data repository (`daiyanze/breaker-delta-data`) and writes the
- * one JSON file the pipeline's import reads (`LegacyExportSchema` in
+ * one JSON file the pipeline's import reads (`parseLegacyExport` in
  * `apps/pipeline/src/core/legacy-import.ts`). It reads the old editions and
  * topic ledger only; it fetches nothing.
  *

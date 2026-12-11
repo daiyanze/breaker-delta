@@ -9,10 +9,25 @@
  * imported, oldest topic first, until none is left. With no file the step
  * reads one key and writes nothing.
  *
- * **Safe to run again.** Ids come from the export: a topic's from its old
- * key, a summary's from the key and its edition. An appearance whose summary
- * exists is skipped, so the same or a newer export adds only what is new: a
- * new appearance of a known topic becomes its next summary version.
+ * **Safe to run again, and never fails the run.** Ids come from the
+ * export: a topic's from its old key, a summary's from the key, its edition
+ * and its place among that topic's appearances in the edition (the old site
+ * could show one topic twice in an edition). An appearance whose summary
+ * exists is skipped, so the same export adds only what is new. A file that
+ * does not parse, an old slug another imported topic already holds, and an
+ * appearance whose writes fail are counted in the output and left alone:
+ * the step is the run's last, and a run that fails holds the board back
+ * (it shows the latest done run). Export once, after the old program has
+ * stopped: a newer export can group old items differently, and an item
+ * under a new key is a new topic (one that reuses an imported old slug is
+ * skipped).
+ *
+ * **Invariant 2 for the old text.** The old model wrote the titles and
+ * bodies, so they pass the checks every v1 summary passes: no markup
+ * (`writesNoMarkup`) and no address the cited echoes' titles lack
+ * (`nameCitesNoAddress`). A text that fails is left out; an appearance with
+ * no text left is stored as a discarded summary (never shown, so not tried
+ * again) and its links are not stored.
  *
  * **Rows** (decisions 1 to 5):
  *
@@ -26,7 +41,7 @@
  * - `summaries`: version 1, 2, … in the order the topic appeared,
  *   `writer = 'pre-1.0'`, `unverified`, no model, no source text read, at
  *   the old edition's slot. `summary_texts` in each language the old item
- *   had. `summary_evidence`: the echoes of its links.
+ *   had that passed the checks. `summary_evidence`: the echoes of its links.
  * - `echoes`: each link is normalised (`normaliseUrl`); a URL that is
  *   already an echo is cited as it is, with its own group and topic; any
  *   other is fetched once (`fetchPageTitle`) and, when it answers with a
@@ -46,7 +61,7 @@ import { normaliseUrl } from "@bd/core";
 import type { Blobs } from "@bd/ports";
 import { sql } from "drizzle-orm";
 import { fetchPageTitle, type PageResult } from "../sources/page.ts";
-import { freeSlug } from "./assign.ts";
+import { freeSlug, nameCitesNoAddress, writesNoMarkup } from "./assign.ts";
 import { echoId, MAX_TITLE } from "./ingest.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
@@ -59,6 +74,11 @@ export const LEGACY_GROUP = "pre-1.0";
 export const LEGACY_KEY = "legacy/pre-1.0.json";
 /** Appearances imported per run: about two links each, so about 50 fetches. */
 export const LEGACY_BATCH = 25;
+/**
+ * No appearance is started once this much of the run's time has gone on
+ * the import: the step runs after the whole pipeline, in the same call.
+ */
+export const LEGACY_BUDGET_MS = 300_000;
 
 const DAY = 86_400_000;
 
@@ -122,6 +142,7 @@ export function parseLegacyExport(value: unknown): LegacyExport {
       if (!Array.isArray(a.texts) || a.texts.length === 0 || !Array.isArray(a.links)) {
         return fail(where);
       }
+      const langs = new Set<string>();
       const texts = (a.texts as unknown[]).map((x) => {
         if (
           !isObj(x) ||
@@ -132,6 +153,8 @@ export function parseLegacyExport(value: unknown): LegacyExport {
         ) {
           return fail(`${where} text`);
         }
+        if (langs.has(x.lang)) fail(`${where} language ${x.lang} twice`);
+        langs.add(x.lang);
         return { lang: x.lang, title: x.title, body: x.body } as LegacyText;
       });
       const links = (a.links as unknown[]).filter((l): l is string => isStr(l));
@@ -155,6 +178,16 @@ export interface LegacyImportOutput {
   known: number;
   /** Links that were refused, did not answer or had no title. */
   dropped: number;
+  /** Texts left out by the invariant 2 checks. */
+  refusedTexts: number;
+  /** Appearances with no text left, stored as discarded summaries. */
+  discarded: number;
+  /** Topics left out because another imported topic holds their old slug. */
+  slugTaken: number;
+  /** Appearances whose writes failed this run; tried again next run. */
+  failed: number;
+  /** True when the file did not parse: nothing was imported. */
+  invalid: boolean;
 }
 
 async function hash(text: string): Promise<string> {
@@ -166,8 +199,16 @@ async function hash(text: string): Promise<string> {
 }
 
 export const legacyTopicId = async (key: string) => `tpre${await hash(`topic|${key}`)}`;
-export const legacySummaryId = async (key: string, edition: string) =>
-  `spre${await hash(`summary|${key}|${edition}`)}`;
+/** `n`: the appearance's place among the topic's appearances in that edition, from 0. */
+export const legacySummaryId = async (key: string, edition: string, n: number) =>
+  `spre${await hash(`summary|${key}|${edition}|${n}`)}`;
+
+/** Whether an old text keeps to invariant 2, as a v1 summary must (`validate.ts`). */
+function textPasses(t: LegacyText, reference: string): boolean {
+  return [t.title, t.body].every(
+    (x) => x === "" || (writesNoMarkup(x) && nameCitesNoAddress(x, reference)),
+  );
+}
 
 export interface LegacyImportDeps {
   blobs: Blobs;
@@ -187,10 +228,24 @@ export function legacyImportStep(deps: LegacyImportDeps): Step {
         echoes: 0,
         known: 0,
         dropped: 0,
+        refusedTexts: 0,
+        discarded: 0,
+        slugTaken: 0,
+        failed: 0,
+        invalid: false,
       };
+      const started = ctx.now();
       const raw = await deps.blobs.get(LEGACY_KEY);
       if (raw === null) return { pending: false, ...none };
-      const data = parseLegacyExport(JSON.parse(new TextDecoder().decode(raw)));
+      let data: LegacyExport;
+      try {
+        data = parseLegacyExport(JSON.parse(new TextDecoder().decode(raw)));
+      } catch (error) {
+        // The field it names, never the file's text.
+        const own = error instanceof Error && error.message.startsWith("legacy export:");
+        console.error("legacy-import:", own ? error.message : "the file is not JSON");
+        return { pending: true, ...none, invalid: true };
+      }
       const editions = new Map(data.editions.map((e) => [e.id, e]));
       const { settings } = await readSettings(ctx.db, ctx.now());
       const fetchTitle =
@@ -210,31 +265,110 @@ export function legacyImportStep(deps: LegacyImportDeps): Step {
           )
         ).map(([id]) => id),
       );
+      const holders = new Map(
+        await ctx.db.values<[string, string]>(
+          sql`SELECT legacy_slug, id FROM topics WHERE legacy_slug IS NOT NULL`,
+        ),
+      );
+      const out = { ...none };
       const work: {
         topic: LegacyExport["topics"][number];
         index: number;
         summaryId: string;
       }[] = [];
       for (const topic of data.topics) {
+        const holder = holders.get(topic.slug);
+        if (holder !== undefined && holder !== (await legacyTopicId(topic.key))) {
+          out.slugTaken += 1;
+          continue;
+        }
+        const seen = new Map<string, number>();
         for (const [index, a] of topic.appearances.entries()) {
-          const summaryId = await legacySummaryId(topic.key, a.edition);
+          const n = seen.get(a.edition) ?? 0;
+          seen.set(a.edition, n + 1);
+          const summaryId = await legacySummaryId(topic.key, a.edition, n);
           if (!done.has(summaryId)) work.push({ topic, index, summaryId });
         }
       }
-      if (work.length === 0) return { pending: true, ...none };
+      if (work.length === 0) return { pending: true, ...out };
 
       await ctx.db.run(sql`INSERT INTO source_groups (id, name, layer, enabled)
         VALUES (${LEGACY_GROUP}, 'Breaker Delta before 1.0', 1, 0) ON CONFLICT (id) DO NOTHING`);
 
-      const out = { ...none };
+      let attempted = 0;
       for (const { topic, index, summaryId } of work.slice(0, LEGACY_BATCH)) {
+        if (ctx.now() - started > LEGACY_BUDGET_MS) break;
+        attempted += 1;
+        try {
+          const result = await importAppearance(topic, index, summaryId);
+          if (result === "discarded") out.discarded += 1;
+          else out.imported += 1;
+        } catch (error) {
+          out.failed += 1;
+          const kind = error instanceof Error ? error.name : "error";
+          console.error("legacy-import: an appearance did not import", kind);
+        }
+      }
+      return { pending: true, ...out, remaining: work.length - (attempted - out.failed) };
+
+      async function importAppearance(
+        topic: LegacyExport["topics"][number],
+        index: number,
+        summaryId: string,
+      ): Promise<"imported" | "discarded"> {
         const a = topic.appearances[index];
         const edition = editions.get(a?.edition ?? "");
-        if (!a || !edition) throw new Error(`appearance without its edition: ${a?.edition}`);
+        if (!a || !edition) throw new Error("appearance without its edition");
         const topicId = await legacyTopicId(topic.key);
         const first = editions.get(topic.appearances[0]?.edition ?? "") ?? edition;
         const lastAt = edition.at;
         const writes: Parameters<typeof ctx.db.batch>[0][number][] = [];
+
+        // The links first, side by side: the text checks read the cited echoes' titles.
+        const cited = new Map<string, string>();
+        const fresh: { id: string; url: string; title: string }[] = [];
+        const urls = [
+          ...new Set(
+            a.links.flatMap((link) => {
+              const url = normaliseUrl(link);
+              if (url === null) out.dropped += 1;
+              return url === null ? [] : [url];
+            }),
+          ),
+        ];
+        const looked = await Promise.all(
+          urls.map(async (url) => {
+            const id = await echoId(url);
+            const known = await ctx.db.values<[string]>(
+              sql`SELECT title FROM echoes WHERE url = ${url}`,
+            );
+            if (known[0] !== undefined) return { id, url, known: known[0][0] };
+            return { id, url, got: await fetchTitle(url) };
+          }),
+        );
+        for (const l of looked) {
+          if ("known" in l) {
+            out.known += 1;
+            cited.set(l.id, l.known);
+          } else if (l.got.ok) {
+            fresh.push({ id: l.id, url: l.url, title: l.got.text });
+            cited.set(l.id, l.got.text);
+          } else {
+            out.dropped += 1;
+          }
+        }
+        const reference = [...cited.values()].join("\n");
+        const texts = a.texts.filter((t) => textPasses(t, reference));
+        out.refusedTexts += a.texts.length - texts.length;
+
+        if (texts.length === 0) {
+          await ctx.db.run(sql`INSERT INTO summaries
+            (id, topic_id, version, status, reason, writer, unverified, source_text_read,
+              risk_flags, slot, created_at)
+            VALUES (${summaryId}, ${topicId}, NULL, 'discarded', 'formed', ${LEGACY_SOURCE},
+              1, 0, '[]', ${edition.slot}, ${edition.at})`);
+          return "discarded";
+        }
 
         const existing = await ctx.db.values<[number | null]>(
           sql`SELECT max(version) FROM summaries WHERE topic_id = ${topicId}`,
@@ -243,9 +377,17 @@ export function legacyImportStep(deps: LegacyImportDeps): Step {
           (await ctx.db.values(sql`SELECT 1 FROM topics WHERE id = ${topicId}`)).length > 0;
         const wentFlat = lastAt + settings.calmAfterDays * DAY;
         if (!topicExists) {
-          const firstTexts = topic.appearances[0]?.texts ?? a.texts;
-          const en = firstTexts.find((x) => x.lang === "en")?.title;
-          const name = en ?? firstTexts[0]?.title ?? topicId;
+          // The name is stored too, so it passes the same checks: the first
+          // English title that does, else the first title that does.
+          const passing = topic.appearances.flatMap((x) =>
+            x.texts.filter((t) => writesNoMarkup(t.title) && nameCitesNoAddress(t.title, "")),
+          );
+          const name =
+            passing.find((t) => t.lang === "en")?.title ??
+            texts.find((t) => t.lang === "en")?.title ??
+            passing[0]?.title ??
+            texts[0]?.title ??
+            topicId;
           const slug = await freeSlug(ctx.db, name, topicId, new Set());
           writes.push(
             ctx.db.run(sql`INSERT INTO topics
@@ -261,37 +403,16 @@ export function legacyImportStep(deps: LegacyImportDeps): Step {
               WHERE id = ${topicId} AND imported_from = ${LEGACY_SOURCE}`),
           );
         }
-
-        const cited = new Set<string>();
-        for (const link of a.links) {
-          const url = normaliseUrl(link);
-          if (url === null) {
-            out.dropped += 1;
-            continue;
-          }
-          const id = await echoId(url);
-          if (cited.has(id)) continue;
-          const known = await ctx.db.values(sql`SELECT 1 FROM echoes WHERE url = ${url}`);
-          if (known.length > 0) {
-            out.known += 1;
-            cited.add(id);
-            continue;
-          }
-          const got = await fetchTitle(url);
-          if (!got.ok) {
-            out.dropped += 1;
-            continue;
-          }
+        for (const e of fresh) {
           writes.push(
             ctx.db.run(sql`INSERT INTO echoes
               (id, url, group_id, title, lang, first_seen_at, first_slot, topic_id)
-              VALUES (${id}, ${url}, ${LEGACY_GROUP}, ${got.text}, 'und', ${edition.at},
+              VALUES (${e.id}, ${e.url}, ${LEGACY_GROUP}, ${e.title}, 'und', ${edition.at},
                 ${edition.slot}, ${topicId})
               ON CONFLICT (url) DO NOTHING`),
           );
-          out.echoes += 1;
-          cited.add(id);
         }
+        out.echoes += fresh.length;
 
         const version = (existing[0]?.[0] ?? 0) + 1;
         writes.push(
@@ -301,11 +422,11 @@ export function legacyImportStep(deps: LegacyImportDeps): Step {
             VALUES (${summaryId}, ${topicId}, ${version}, 'published',
               ${version === 1 ? "formed" : "new_echoes"}, ${LEGACY_SOURCE}, 1, 0, '[]',
               ${edition.slot}, ${edition.at})`),
-          ...a.texts.map((t) =>
+          ...texts.map((t) =>
             ctx.db.run(sql`INSERT INTO summary_texts (summary_id, lang, title, body)
               VALUES (${summaryId}, ${t.lang}, ${t.title}, ${t.body})`),
           ),
-          ...[...cited].map((echo) =>
+          ...[...cited.keys()].map((echo) =>
             ctx.db.run(sql`INSERT INTO summary_evidence (summary_id, echo_id)
               VALUES (${summaryId}, ${echo})`),
           ),
@@ -313,9 +434,8 @@ export function legacyImportStep(deps: LegacyImportDeps): Step {
         // One transaction per appearance: a failure leaves it to the next run whole.
         const [head, ...rest] = writes;
         if (head) await ctx.db.batch([head, ...rest]);
-        out.imported += 1;
+        return "imported";
       }
-      return { pending: true, ...out, remaining: work.length - out.imported };
     },
   };
 }

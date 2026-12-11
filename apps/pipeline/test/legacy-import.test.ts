@@ -61,7 +61,10 @@ function exported(): LegacyExport {
   };
 }
 
-function setup(data: LegacyExport | null = exported()) {
+function setup(
+  data: LegacyExport | null = exported(),
+  broken: (url: string) => boolean = () => false,
+) {
   const { db, sqlite } = migratedDatabase();
   const orm = drizzleOver(db);
   const { blobs, store } = memoryBlobs();
@@ -69,6 +72,7 @@ function setup(data: LegacyExport | null = exported()) {
   const fetched: string[] = [];
   const fetchTitle = async (url: string): Promise<PageResult> => {
     fetched.push(url);
+    if (broken(url)) throw new Error("the fetch broke");
     return url.includes("down.")
       ? { ok: false, error: "HTTP 404" }
       : { ok: true, text: `Title of ${url}` };
@@ -91,6 +95,11 @@ describe("legacy import (ADR 0029)", () => {
       echoes: 0,
       known: 0,
       dropped: 0,
+      refusedTexts: 0,
+      discarded: 0,
+      slugTaken: 0,
+      failed: 0,
+      invalid: false,
     });
     expect(t.all("SELECT * FROM topics")).toEqual([]);
     expect(t.all("SELECT * FROM source_groups")).toEqual([]);
@@ -107,6 +116,11 @@ describe("legacy import (ADR 0029)", () => {
       echoes: 2,
       known: 1,
       dropped: 2,
+      refusedTexts: 0,
+      discarded: 0,
+      slugTaken: 0,
+      failed: 0,
+      invalid: false,
     });
     const alpha = await legacyTopicId("arc:alpha");
     const beta = await legacyTopicId("own:Beta");
@@ -150,7 +164,7 @@ describe("legacy import (ADR 0029)", () => {
     ).toEqual([
       { writer: "pre-1.0", status: "published", unverified: 1, source_text_read: 0, model: null },
     ]);
-    const first = await legacySummaryId("arc:alpha", E1.id);
+    const first = await legacySummaryId("arc:alpha", E1.id, 0);
     expect(
       t.all(`SELECT lang, title FROM summary_texts WHERE summary_id = '${first}' ORDER BY lang`),
     ).toEqual([
@@ -269,13 +283,109 @@ describe("legacy import (ADR 0029)", () => {
     expect(await t.run()).toMatchObject({ imported: 3, remaining: 0 });
   });
 
-  test("a malformed export fails the step and writes nothing", async () => {
+  // The step is the run's last: a failure there would fail the run and hold the board back.
+  test("a malformed export is reported and writes nothing; the step does not fail", async () => {
     const t = setup();
     const bad = exported() as unknown as { topics: { appearances: { edition: string }[] }[] };
     (bad.topics[0]?.appearances[0] as { edition: string }).edition = "1999-01-01-morning";
     t.store.set(LEGACY_KEY, JSON.stringify(bad));
-    await expect(t.run()).rejects.toThrow("legacy export: bad topic 0 appearance 0");
+    expect(await t.run()).toMatchObject({ pending: true, invalid: true, imported: 0 });
+    t.store.set(LEGACY_KEY, "not json");
+    expect(await t.run()).toMatchObject({ invalid: true });
     expect(t.all("SELECT * FROM topics")).toEqual([]);
+  });
+
+  test("an appearance that fails is counted, the rest import, and the next run takes it", async () => {
+    let down = true;
+    const t = setup(exported(), (url) => down && url.endsWith("/2"));
+    expect(await t.run()).toMatchObject({ imported: 2, failed: 1, remaining: 1 });
+    // Its writes are one transaction: nothing of it is stored.
+    expect(t.all("SELECT count(*) AS n FROM summaries")).toEqual([{ n: 2 }]);
+    down = false;
+    expect(await t.run()).toMatchObject({ imported: 1, failed: 0, remaining: 0 });
+    const alpha = await legacyTopicId("arc:alpha");
+    expect(
+      t.all(`SELECT version FROM summaries WHERE topic_id = '${alpha}' ORDER BY version`),
+    ).toEqual([{ version: 1 }, { version: 2 }]);
+  });
+
+  test("one topic twice in an edition imports both appearances", async () => {
+    const data = exported();
+    data.topics[1]?.appearances.push({ edition: E2.id, texts: texts("Beta second"), links: [] });
+    const t = setup(data);
+    expect(await t.run()).toMatchObject({ imported: 4, failed: 0, remaining: 0 });
+    const beta = await legacyTopicId("own:Beta");
+    expect(
+      t.all(`SELECT version FROM summaries WHERE topic_id = '${beta}' ORDER BY version`),
+    ).toEqual([{ version: 1 }, { version: 2 }]);
+    expect((await t.run()).imported).toBe(0);
+  });
+
+  test("an old slug another imported topic holds is skipped and counted", async () => {
+    const t = setup();
+    await t.run();
+    const data = exported();
+    data.topics.push({
+      key: "led:Regrouped",
+      slug: "beta",
+      appearances: [{ edition: E1.id, texts: texts("Regrouped"), links: [] }],
+    });
+    t.store.set(LEGACY_KEY, JSON.stringify(data));
+    expect(await t.run()).toMatchObject({ imported: 0, slugTaken: 1, failed: 0, remaining: 0 });
+    expect(t.all("SELECT count(*) AS n FROM topics")).toEqual([{ n: 2 }]);
+  });
+
+  test("old text passes the invariant 2 checks: a failing text is left out", async () => {
+    const data = exported();
+    const a = data.topics[1]?.appearances[0];
+    if (a) {
+      a.texts = [
+        { lang: "zh", title: "Beta zh", body: "详见 [链接](https://evil.example.test)" },
+        { lang: "en", title: "Beta en", body: "More at other.example" },
+        { lang: "ja", title: "Beta ja", body: "a.example.test が報じた" },
+      ];
+    }
+    const t = setup(data);
+    expect(await t.run()).toMatchObject({ imported: 3, refusedTexts: 2 });
+    const beta = await legacyTopicId("own:Beta");
+    // The ja body names a domain the cited echo's title has, so it stays.
+    expect(
+      t.all(
+        `SELECT lang FROM summary_texts JOIN summaries ON summaries.id = summary_id WHERE topic_id = '${beta}'`,
+      ),
+    ).toEqual([{ lang: "ja" }]);
+  });
+
+  test("an appearance with no text left is a discarded summary, its links not stored", async () => {
+    const data = exported();
+    data.topics = [
+      {
+        key: "own:Bad",
+        slug: "bad",
+        appearances: [
+          {
+            edition: E1.id,
+            texts: [{ lang: "en", title: "See <a href=x>this</a>", body: "" }],
+            links: ["https://bad.example.test/1"],
+          },
+        ],
+      },
+    ];
+    const t = setup(data);
+    expect(await t.run()).toMatchObject({ imported: 0, discarded: 1, remaining: 0 });
+    expect(t.all("SELECT status, version FROM summaries")).toEqual([
+      { status: "discarded", version: null },
+    ]);
+    expect(t.all("SELECT * FROM echoes")).toEqual([]);
+    expect(t.all("SELECT * FROM topics")).toEqual([]);
+    expect(await t.run()).toMatchObject({ discarded: 0, remaining: 0 });
+  });
+
+  test("parseLegacyExport refuses a language twice in one appearance", () => {
+    const data = exported();
+    const a = data.topics[0]?.appearances[0];
+    if (a) a.texts = [...texts("x"), { lang: "en", title: "again", body: "" }];
+    expect(() => parseLegacyExport(data)).toThrow("language en twice");
   });
 
   test("parseLegacyExport refuses another source", () => {
