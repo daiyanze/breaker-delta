@@ -183,6 +183,15 @@ they first appeared.
    has no call (no prediction). The API's topic shape gains
    `importedFrom` (nullable), a read contract change.
 
+   Amended 2026-12-11 (implementation): the topic shape is left as it is.
+   It requires a height, a rank and wave points, which an imported topic
+   does not have, and making them nullable would change every reader of
+   it. The topic lookup gains a third kind instead, `imported`, with its
+   own shape (`ImportedTopicPageSchema`: `importedFrom`, the appearances,
+   the latest summary, the earlier versions and the clippings), and the
+   API's `/topics/<slug>` serves it as it is. The page's opening line names
+   the appearances' count and dates in place of a life strip.
+
 ## Exceptions
 
 - **Invariant 1 (code decides).** An imported topic's state and dates are
