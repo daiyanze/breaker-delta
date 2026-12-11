@@ -72,6 +72,7 @@
     "assignBatchSize": 20,
     "assignShortlistSize": 30,
     "beatsDirectory": "",
+    "docsUrl": "",
     "canonicalOrigin": "",
     "assignActivityDays": 7,
     "echoRetentionDays": 30,

@@ -412,6 +412,7 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     mail: { enabled: s.mailDelivery !== "off" && s.mailFromAddress !== "" },
     sisterBeats: s.sisterBeats,
     beatsDirectory: s.beatsDirectory,
+    docsUrl: s.docsUrl,
     canonicalOrigin: s.canonicalOrigin,
     analytics: {
       googleAnalytics: counting(s.googleAnalyticsEnabled, s.googleAnalyticsId),

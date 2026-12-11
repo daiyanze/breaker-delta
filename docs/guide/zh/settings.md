@@ -79,6 +79,7 @@ order: 22
 - `canonicalOrigin`（默认为空）：站点唯一的公开地址，站点能通过多个地址访问时用于分享卡片。
 - `sisterBeats`（默认为空）：在报头和页脚列出的其他 Breaker Delta 站点。
 - `beatsDirectory`（默认为空）：列出所有 beat 的页面，链接放在它们旁边。
+- `docsUrl`（默认为空）：页脚链接到的文档。为空时页脚没有文档链接。
 
 ## 邮件
 

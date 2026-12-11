@@ -11,7 +11,12 @@
  * - Every text field carries the language it is in.
  */
 import { z } from "zod";
-import { BeatsDirectorySchema, CanonicalOriginSchema, SisterBeatSchema } from "./model.ts";
+import {
+  BeatsDirectorySchema,
+  CanonicalOriginSchema,
+  DocsUrlSchema,
+  SisterBeatSchema,
+} from "./model.ts";
 import { type ChangeType, ChangeTypeSchema, EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 
 // ---------------------------------------------------------------- primitives
@@ -131,6 +136,8 @@ export const SiteMetaSchema = z.object({
   sisterBeats: z.array(SisterBeatSchema).max(8),
   /** The `beatsDirectory` setting (#491): where "All beats" links to; empty, no such link. */
   beatsDirectory: BeatsDirectorySchema,
+  /** The `docsUrl` setting (#564): where the footer's "Docs" link goes; empty, no such link. */
+  docsUrl: DocsUrlSchema,
   /** The `canonicalOrigin` setting (#338): the origin share cards and `og:image` use; empty, the request's. */
   canonicalOrigin: CanonicalOriginSchema,
   /**

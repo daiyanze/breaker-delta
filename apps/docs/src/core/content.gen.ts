@@ -2951,6 +2951,13 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default empty): a page that lists every beat, linked beside them.",
               ],
+              [
+                {
+                  text: "docsUrl",
+                  code: true,
+                },
+                " (default empty): the docs the footer links to. Empty, the footer has no docs link.",
+              ],
             ],
           },
         ],
@@ -6395,6 +6402,13 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认为空）：列出所有 beat 的页面，链接放在它们旁边。",
               ],
+              [
+                {
+                  text: "docsUrl",
+                  code: true,
+                },
+                "（默认为空）：页脚链接到的文档。为空时页脚没有文档链接。",
+              ],
             ],
           },
         ],
@@ -9835,6 +9849,13 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（既定は空）：すべての beat を並べたページ。その横にリンクを置きます。",
+              ],
+              [
+                {
+                  text: "docsUrl",
+                  code: true,
+                },
+                "（既定は空）：フッターからリンクするドキュメント。空ならフッターにドキュメントへのリンクは出ません。",
               ],
             ],
           },

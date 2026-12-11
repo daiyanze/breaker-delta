@@ -189,6 +189,26 @@ describe("sisterBeats and beatsDirectory (ADR 0026, section 11; issue 491)", () 
   });
 });
 
+describe("docsUrl (issue 564)", () => {
+  test("empty by default, so a self-hosted instance links to no docs site", () => {
+    expect(SettingsSchema.parse({}).docsUrl).toBe("");
+  });
+
+  test("an https address, or http on this machine", () => {
+    for (const ok of ["", "https://doc.breakerdelta.com", "http://localhost:8791"]) {
+      expect(SettingsSchema.parse({ docsUrl: ok }).docsUrl).toBe(ok);
+    }
+    for (const bad of [
+      "doc.breakerdelta.com",
+      "http://doc.breakerdelta.com",
+      "javascript:alert(1)",
+      `https://doc.breakerdelta.com/${"x".repeat(200)}`,
+    ]) {
+      expect(SettingsSchema.safeParse({ docsUrl: bad }).success).toBe(false);
+    }
+  });
+});
+
 describe("canonicalOrigin (issue 338)", () => {
   test("empty by default: cards use the request's origin", () => {
     expect(SettingsSchema.parse({}).canonicalOrigin).toBe("");
