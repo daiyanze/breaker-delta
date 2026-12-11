@@ -40,6 +40,7 @@
 import { echoes } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, asc, eq, lte } from "drizzle-orm";
+import { userAgent } from "../sources/http.ts";
 import { fetchPage } from "../sources/page.ts";
 import type { Step } from "./runner.ts";
 import type { SelectOutput } from "./select.ts";
@@ -115,6 +116,7 @@ export function enrichStep(deps: EnrichDeps): Step {
       if (deps.skip) return { ...output, skipped: true };
       const options = {
         timeoutMs: settings.fetchTimeoutSeconds * 1000,
+        userAgent: userAgent(settings.canonicalOrigin),
         maxBytes: settings.enrichPageMaxKB * 1024,
         maxChars: settings.enrichPageMaxChars,
         fetch: deps.fetch,

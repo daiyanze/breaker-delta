@@ -40,7 +40,7 @@ import { type Db, scanResults, sourceGroups } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, eq, lt, max } from "drizzle-orm";
 import { type Adapter, ParseError } from "../sources/adapter.ts";
-import { type FetchResult, fetchSource } from "../sources/http.ts";
+import { type FetchResult, fetchSource, userAgent } from "../sources/http.ts";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
@@ -200,6 +200,7 @@ export function scanStep(deps: ScanDeps): Step {
       const fetchOne = (url: string) =>
         fetchSource(url, {
           timeoutMs: settings.fetchTimeoutSeconds * 1000,
+          userAgent: userAgent(settings.canonicalOrigin),
           retries: settings.fetchRetries,
           retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
           fetch: deps.fetch,
@@ -309,6 +310,7 @@ export async function rescanMissing(
   const fetchOne = (url: string) =>
     fetchSource(url, {
       timeoutMs: settings.fetchTimeoutSeconds * 1000,
+      userAgent: userAgent(settings.canonicalOrigin),
       retries: settings.fetchRetries,
       retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
       fetch: deps.fetch,

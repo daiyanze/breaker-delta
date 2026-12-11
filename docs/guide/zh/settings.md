@@ -77,7 +77,7 @@ order: 22
 - `apiRateLimit`（默认 `60`）：一个客户端每分钟对 `/api/v1` 的请求上限；搜索有同样大小的单独额度。
 - `siteCacheSeconds`（默认 `60`）：页面在两次清除之间在站点里缓存的秒数；0 表示不缓存。
 - `siteSharedCacheSeconds`（默认 `3600`）：在 Cloudflare 上，页面在站点前面的共享缓存里最多保留的秒数；每次运行都会清除它。
-- `canonicalOrigin`（默认为空）：站点唯一的公开地址，站点能通过多个地址访问时用于分享卡片。
+- `canonicalOrigin`（默认为空）：站点唯一的公开地址，站点能通过多个地址访问时用于分享卡片。抓取来源时 User-Agent 里留的联系地址也是它；为空时是项目的仓库地址。
 - `sisterBeats`（默认为空）：在报头和页脚列出的其他 Breaker Delta 站点。
 - `beatsDirectory`（默认为空）：列出所有 beat 的页面，链接放在它们旁边。
 - `docsUrl`（默认为空）：页脚链接到的文档。为空时页脚没有文档链接。

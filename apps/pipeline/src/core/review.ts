@@ -59,7 +59,7 @@ import {
 import { echoes, evidence, predictions, reviewAttempts, topics, verdicts } from "@bd/db";
 import type { VerdictDriver, VerdictEvidence } from "@bd/judge";
 import { and, asc, eq, lte, notExists, or, sql } from "drizzle-orm";
-import { fetchSource } from "../sources/http.ts";
+import { fetchSource, userAgent } from "../sources/http.ts";
 import { VERIFICATION_ADAPTERS } from "../sources/verification/index.ts";
 import type { NewsEvidence } from "../sources/verification/news-search.ts";
 import type { PageviewsEvidence } from "../sources/verification/wikipedia-pageviews.ts";
@@ -164,6 +164,7 @@ export function reviewStep(deps: ReviewDeps): Step {
       const min = settings.reviewMinEvidence;
       const fetchOptions = {
         timeoutMs: settings.fetchTimeoutSeconds * 1000,
+        userAgent: userAgent(settings.canonicalOrigin),
         retries: settings.fetchRetries,
         retryDelayMs: settings.fetchRetryDelaySeconds * 1000,
         fetch: deps.fetch,

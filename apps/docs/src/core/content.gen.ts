@@ -2947,7 +2947,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                " (default empty): the site's one public address, used for share cards when it can be reached at more than one.",
+                " (default empty): the site's one public address, used for share cards when it can be reached at more than one. It is also the contact address in the user agent sent to sources; empty, the project's repository.",
               ],
               [
                 {
@@ -6455,7 +6455,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                "（默认为空）：站点唯一的公开地址，站点能通过多个地址访问时用于分享卡片。",
+                "（默认为空）：站点唯一的公开地址，站点能通过多个地址访问时用于分享卡片。抓取来源时 User-Agent 里留的联系地址也是它；为空时是项目的仓库地址。",
               ],
               [
                 {
@@ -9960,7 +9960,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                "（既定は空）：サイトの公開アドレス。複数のアドレスで届くとき、共有カードに使います。",
+                "（既定は空）：サイトの公開アドレス。複数のアドレスで届くとき、共有カードに使います。ソースを取得するときの User-Agent に書く連絡先もこれで、空ならプロジェクトのリポジトリです。",
               ],
               [
                 {
