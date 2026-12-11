@@ -150,6 +150,12 @@ export const SiteMetaSchema = z.object({
     umami: z.string().min(1).nullable(),
     plausible: z.string().min(1).nullable(),
   }),
+  /**
+   * The counters' scripts: the `umamiScriptUrl` and `plausibleScriptUrl`
+   * settings, or the hosted services' when they are empty. Used only while
+   * the counter is on (`analytics`).
+   */
+  counterScripts: z.object({ umami: z.string().url(), plausible: z.string().url() }),
 });
 export type SiteMeta = z.infer<typeof SiteMetaSchema>;
 

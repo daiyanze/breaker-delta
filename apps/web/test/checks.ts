@@ -182,6 +182,10 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       docsUrl: "",
       canonicalOrigin: "",
       analytics: { googleAnalytics: null, umami: null, plausible: null },
+      counterScripts: {
+        umami: "https://cloud.umami.is/script.js",
+        plausible: "https://plausible.io/js/script.js",
+      },
     });
   });
 

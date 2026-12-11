@@ -209,6 +209,34 @@ describe("docsUrl (issue 564)", () => {
   });
 });
 
+describe("umamiScriptUrl and plausibleScriptUrl", () => {
+  test("empty by default: the hosted services' scripts", () => {
+    const s = SettingsSchema.parse({});
+    expect([s.umamiScriptUrl, s.plausibleScriptUrl]).toEqual(["", ""]);
+  });
+
+  test("an https address, or http on this machine; nothing else", () => {
+    for (const ok of [
+      "",
+      "https://stats.example.org/script.js",
+      "http://localhost:3000/script.js",
+    ]) {
+      expect(
+        SettingsSchema.parse({ umamiScriptUrl: ok, plausibleScriptUrl: ok }).umamiScriptUrl,
+      ).toBe(ok);
+    }
+    for (const bad of [
+      "stats.example.org/script.js",
+      "http://stats.example.org/script.js",
+      "javascript:alert(1)",
+      "https://user:pass@stats.example.org/script.js",
+    ]) {
+      expect(SettingsSchema.safeParse({ umamiScriptUrl: bad }).success).toBe(false);
+      expect(SettingsSchema.safeParse({ plausibleScriptUrl: bad }).success).toBe(false);
+    }
+  });
+});
+
 describe("canonicalOrigin (issue 338)", () => {
   test("empty by default: cards use the request's origin", () => {
     expect(SettingsSchema.parse({}).canonicalOrigin).toBe("");

@@ -3342,6 +3342,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "umamiScriptUrl",
+                  code: true,
+                },
+                " (default empty): the ",
+                {
+                  text: "script.js",
+                  code: true,
+                },
+                " of an Umami you run yourself. Empty, Umami Cloud's. The pages allow its address while Umami counts.",
+              ],
+              [
+                {
                   text: "plausibleEnabled",
                   code: true,
                 },
@@ -3358,6 +3370,13 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " (default empty): the domain registered at Plausible.",
+              ],
+              [
+                {
+                  text: "plausibleScriptUrl",
+                  code: true,
+                },
+                " (default empty): the script of a Plausible you run yourself. Empty, plausible.io's.",
               ],
               [
                 {
@@ -6793,6 +6812,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "umamiScriptUrl",
+                  code: true,
+                },
+                "（默认为空）：你自己部署的 Umami 的 ",
+                {
+                  text: "script.js",
+                  code: true,
+                },
+                " 地址。为空时用 Umami Cloud 的。Umami 开启时页面会放行这个地址。",
+              ],
+              [
+                {
                   text: "plausibleEnabled",
                   code: true,
                 },
@@ -6809,6 +6840,13 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（默认为空）：在 Plausible 登记的域名。",
+              ],
+              [
+                {
+                  text: "plausibleScriptUrl",
+                  code: true,
+                },
+                "（默认为空）：你自己部署的 Plausible 的脚本地址。为空时用 plausible.io 的。",
               ],
               [
                 {
@@ -10241,6 +10279,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "umamiScriptUrl",
+                  code: true,
+                },
+                "（既定は空）：自分で動かす Umami の ",
+                {
+                  text: "script.js",
+                  code: true,
+                },
+                " のアドレス。空なら Umami Cloud のもの。Umami が有効なあいだ、ページはこのアドレスを許可します。",
+              ],
+              [
+                {
                   text: "plausibleEnabled",
                   code: true,
                 },
@@ -10257,6 +10307,13 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（既定は空）：Plausible に登録したドメイン。",
+              ],
+              [
+                {
+                  text: "plausibleScriptUrl",
+                  code: true,
+                },
+                "（既定は空）：自分で動かす Plausible のスクリプトのアドレス。空なら plausible.io のもの。",
               ],
               [
                 {
