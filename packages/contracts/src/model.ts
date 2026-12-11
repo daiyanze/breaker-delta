@@ -254,6 +254,13 @@ export const SettingsSchema = z.object({
    * cannot reach (another Worker isolate). 0: the site caches nothing.
    */
   siteCacheSeconds: z.number().int().min(0).max(60).default(60),
+  /**
+   * Seconds a page may stay in the shared cache in front of the site on
+   * Cloudflare (Workers Cache, ADR 0027, #545). The pipeline purges it by
+   * tag after each run's compute and commit and after each desk write, so
+   * this only bounds a page a purge missed. 0: no shared cache.
+   */
+  siteSharedCacheSeconds: z.number().int().min(0).max(86400).default(3600),
   /** The site's name: page titles and the masthead. */
   siteName: z.string().trim().min(1).max(60).default("Breaker Delta"),
   /** Heights in a ranking row's `trend`: the last this many finished runs. */

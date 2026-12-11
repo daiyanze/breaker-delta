@@ -21,7 +21,9 @@
  *   another isolate may hold its own copy, which the age bounds.
  *
  * It holds memory only: the site never writes the content database
- * (invariant 7).
+ * (invariant 7). On Cloudflare a page request is answered by the shared
+ * cache in front of the site instead (ADR 0027), which the same purge
+ * drops by the same tags; this cache then serves only when that fails.
  */
 import type { PurgeRequest } from "@bd/ports";
 

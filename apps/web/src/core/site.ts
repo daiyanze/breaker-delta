@@ -128,6 +128,36 @@ export interface SiteOptions {
    * a settings change is seen on the next request. Asked after `siteMeta`.
    */
   cacheScope?: () => Promise<string>;
+  /**
+   * The shared cache in front of the site (ADR 0027), on the public side:
+   * a page request (a GET with no query string) that needs no redirect is
+   * answered by the cached entrypoint, given the request's URL, instead of
+   * being rendered here. Its `Cache-Control` is dropped, so a browser keeps
+   * nothing; if it fails, the page is rendered here.
+   */
+  forward?: (url: URL) => Promise<Response>;
+  /**
+   * The shared cache's side (ADR 0027): a page says how long the cache may
+   * keep it (`siteSharedCacheSeconds`); any other answer, that it may not.
+   */
+  shared?: boolean;
+}
+
+/** `Cache-Control` for the shared cache (ADR 0027): a 200 page for `seconds`, else nothing kept. */
+function sharedFor(res: Response, seconds: number): Response {
+  const headers = new Headers(res.headers);
+  headers.set(
+    "cache-control",
+    res.status === 200 && seconds > 0 ? `public, max-age=${seconds}` : "no-store",
+  );
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
+/** A forwarded page as the public side sends it: the browser keeps nothing (ADR 0027). */
+function unshared(res: Response): Response {
+  const headers = new Headers(res.headers);
+  headers.delete("cache-control");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
 /**
@@ -225,6 +255,8 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
   const api = options.api ?? { limiter: createRateLimiter(() => Date.now()) };
   const cache = options.cache ?? null;
   const cacheScope = options.cacheScope ?? (() => Promise.resolve(""));
+  const forward = options.forward ?? null;
+  const shared = options.shared === true;
   return {
     async fetch(request, connection = { address: null }) {
       const url = new URL(request.url);
@@ -328,12 +360,24 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       // never another's, and the scope changes with the settings. The privacy
       // page's date follows the settings' history too (#467), which a return
       // to earlier settings does not change.
+      const cacheable = request.method === "GET" && url.search === "";
+      let res: Response | null = null;
+      if (forward !== null && cacheable) {
+        try {
+          res = unshared(await forward(url));
+        } catch (error) {
+          // Its kind only; the page is rendered here instead.
+          console.error(
+            `[site] shared cache failed: ${error instanceof Error ? error.name : "error"}`,
+          );
+        }
+      }
       const key =
-        cache !== null && request.method === "GET" && url.search === ""
+        res === null && cache !== null && cacheable
           ? `${await cacheScope()} ${meta.privacyChangedAt ?? "-"} ${url.origin} ${at.lang} ${at.path}`
           : null;
       const maxAgeMs = meta.siteCacheSeconds * 1000;
-      let res = key === null ? null : (cache?.get(key, maxAgeMs) ?? null);
+      if (key !== null) res = cache?.get(key, maxAgeMs) ?? null;
       if (res === null) {
         try {
           res = respond(tagged(await found.route.handle(ctx)));
@@ -348,6 +392,7 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
         // Only a 200 is kept (`cache.ts`).
         if (key !== null && cache !== null) res = await cache.put(key, res, maxAgeMs);
       }
+      if (shared) res = sharedFor(res, cacheable ? meta.siteSharedCacheSeconds : 0);
       if (!varies) return res;
       const headers = new Headers(res.headers);
       headers.set("vary", VARY);

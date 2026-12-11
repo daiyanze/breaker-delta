@@ -19,6 +19,7 @@
     "subscribeMinFillSeconds": 2,
     "editionDays": 10,
     "siteCacheSeconds": 60,
+    "siteSharedCacheSeconds": 3600,
     "siteName": "Breaker Delta",
     "trendRuns": 8,
     "relatedWaves": 3,

@@ -10,9 +10,9 @@ import type {
   SiteCache,
   Subscriptions,
 } from "@bd/ports";
-import { createPageCache } from "../core/cache.ts";
+import { BOARD_TAG, createPageCache, topicTag } from "../core/cache.ts";
 import { purgeCaches } from "../core/purge.ts";
-import { handle, type SiteVars } from "../select.ts";
+import { handle, type SharedCache, type SiteVars } from "../select.ts";
 
 export interface Env extends SiteVars {
   /**
@@ -44,25 +44,99 @@ export interface Env extends SiteVars {
 /**
  * The page cache (#70), one per isolate. A purge empties the isolate it
  * lands in; in any other, a page is served for `siteCacheSeconds` at most.
+ * Pages the shared cache answers (ADR 0027) skip it.
  */
 const cache = createPageCache();
+
+/** What the public entrypoint and the purge need of the cached one (ADR 0027). */
+interface CachedPages {
+  fetch(request: Request): Promise<Response>;
+  purge(request: PurgeRequest): Promise<void>;
+}
+
+/** The loopback binding to `PagesEntrypoint` (`ctx.exports`, flag `enable_ctx_exports`). */
+function pagesOf(ctx: ExecutionContext | undefined, origin?: string): CachedPages | null {
+  const exports = ctx?.exports as unknown as Record<string, unknown> | undefined;
+  const pages = exports?.PagesEntrypoint as
+    | (CachedPages & ((options: { props: { origin: string } }) => CachedPages))
+    | undefined;
+  if (pages === undefined) return null;
+  return origin === undefined ? pages : pages({ props: { origin } });
+}
+
+/** The tags a purge drops (`purge.ts`, `cache.ts`): every page is tagged `board`. */
+function tagsOf(request: PurgeRequest): string[] {
+  return [BOARD_TAG, ...request.topicIds.map(topicTag)];
+}
+
+/**
+ * The shared cache in front of the site (ADR 0027): Workers Cache, on this
+ * entrypoint only (`exports` in `wrangler.jsonc`). The public entrypoint
+ * forwards a page request here, its headers dropped, once it has decided
+ * that no redirect is due; the page comes back with the `Cache-Control`
+ * `siteSharedCacheSeconds` allows, and the cache keeps it per origin (the
+ * `origin` prop is part of the key) until a purge by tag or that age. It
+ * reads no page cache of its own: a page held in an isolate after a purge
+ * would go back into the shared cache.
+ */
+export class PagesEntrypoint extends WorkerEntrypoint<Env> {
+  override fetch(request: Request): Promise<Response> {
+    const env = this.env;
+    const db = env.DB;
+    const data =
+      db === undefined ? undefined : { db: () => d1Database(db), clock: { now: Date.now } };
+    return handle(
+      request,
+      env,
+      data,
+      { cards: env.CARDS ?? null, desk: null, subscriptions: null },
+      null,
+      { address: null },
+      { shared: true },
+    );
+  }
+
+  /** Drops what a run or a desk write changed, in every location (tags only reach this entrypoint's cache). */
+  async purge(request: PurgeRequest): Promise<void> {
+    await this.ctx.cache?.purge({ tags: tagsOf(request) });
+  }
+}
 
 /**
  * The `SiteCache` port for bd-pipeline's publish step (#35). A named
  * entrypoint, not a route: only a Worker with a service binding to it
  * (`entrypoint: "SiteCacheEntrypoint"`) can call it; the public URL cannot.
+ * It empties this isolate's page cache and purges the shared cache.
  */
 export class SiteCacheEntrypoint extends WorkerEntrypoint<Env> implements SiteCache {
-  purge(request: PurgeRequest): Promise<PurgeResult> {
-    return purgeCaches(cache, request);
+  async purge(request: PurgeRequest): Promise<PurgeResult> {
+    const result = await purgeCaches(cache, request);
+    try {
+      await pagesOf(this.ctx)?.purge(request);
+    } catch (error) {
+      // Its kind only. The pages then age out (`siteSharedCacheSeconds`).
+      console.error(
+        `[site] shared cache purge failed: ${error instanceof Error ? error.name : "error"}`,
+      );
+    }
+    return result;
   }
 }
 
 export default {
-  fetch(request: Request, env: Env): Promise<Response> {
+  fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const db = env.DB;
     const data =
       db === undefined ? undefined : { db: () => d1Database(db), clock: { now: Date.now } };
+    // A page request goes to the shared cache with no header of the reader's:
+    // no cookie, no language, as if followed from the site's own page.
+    const sharedCache: SharedCache = {
+      forward: (url) => {
+        const pages = pagesOf(ctx, url.origin);
+        if (pages === null) return Promise.reject(new Error("no PagesEntrypoint"));
+        return pages.fetch(new Request(url, { headers: { "sec-fetch-site": "same-origin" } }));
+      },
+    };
     // No client address: "this machine only" lets nobody in on Cloudflare.
     return handle(
       request,
@@ -75,6 +149,8 @@ export default {
         subscriptions: env.SUBSCRIPTIONS ?? null,
       },
       cache,
+      { address: null },
+      sharedCache,
     );
   },
 } satisfies ExportedHandler<Env>;
