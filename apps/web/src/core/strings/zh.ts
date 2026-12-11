@@ -725,6 +725,8 @@ export const zh: Table = {
   "privacy.time.text":
     "你的邮箱地址一直保存到你退订，退订后 {days} 天内删除。从未确认的地址在 {hours} 小时后删除。服务器日志保存 14 天后删除。",
   "privacy.choices.heading": "你的选择",
+  "privacy.choices.noEmail":
+    "每封邮件里都有退订链接。如果想删除本站保存的关于你的数据，或者要一份副本，请联系本站的运营者。",
   "privacy.choices.text":
     "每封邮件里都有退订链接。你也可以要求我们删除关于你的数据，或者把一份副本发给你：请写信到 {email}。",
   "privacy.others.heading": "还有谁经手",
@@ -751,6 +753,8 @@ export const zh: Table = {
   "terms.data.text":
     "订阅源、API 和开放数据可以免费使用，请注明来自 Breaker Delta。自动请求请控制在每个地址每分钟大约一次。代码按仓库中的许可证开源。",
   "terms.corrections.heading": "更正",
+  "terms.corrections.noEmail":
+    "更正会显示在话题页和变化列表里。如果发现摘要有误，请联系本站的运营者。",
   "terms.corrections.text":
     "如果某条摘要有误，或者你是某个来源的发布者，希望换一种方式处理，请写信到 {email}。更正会显示在话题页和变化列表里。",
   "terms.changes.heading": "条款变更",

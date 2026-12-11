@@ -775,6 +775,8 @@ export const ja: Table = {
   "privacy.time.text":
     "メールアドレスは購読をやめるまで保存し、やめてから {days} 日以内に削除します。確認されなかったアドレスは {hours} 時間後に削除します。サーバーログは 14 日後に削除します。",
   "privacy.choices.heading": "あなたの選択",
+  "privacy.choices.noEmail":
+    "どのメールにも購読をやめるリンクがあります。このサイトが預かっている情報の削除や写しの送付は、サイトの運営者にお問い合わせください。",
   "privacy.choices.text":
     "どのメールにも購読をやめるリンクがあります。預かっている情報の削除や、その写しの送付も頼めます。{email} までご連絡ください。",
   "privacy.others.heading": "ほかに扱う者",
@@ -802,6 +804,8 @@ export const ja: Table = {
   "terms.data.text":
     "フィード、API、オープンデータは、Breaker Delta の名前を出せば自由に使えます。自動のリクエストは、一つのアドレスから一分に一回ほどにしてください。コードはリポジトリーにあるライセンスのもとでオープンソースです。",
   "terms.corrections.heading": "訂正",
+  "terms.corrections.noEmail":
+    "訂正は話題ページと変更の一覧に表示します。要約のまちがいは、このサイトの運営者にお知らせください。",
   "terms.corrections.text":
     "要約がまちがっているとき、またはソースの発行元として扱いを変えてほしいときは、{email} までご連絡ください。訂正は話題ページと変更の一覧に表示します。",
   "terms.changes.heading": "規約の変更",
