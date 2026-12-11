@@ -44,6 +44,7 @@ beforeEach(() => {
     mailWeeklyDay: d.mailWeeklyDay,
     mailDelivery: "smtp",
     mailFromAddress: "desk@example.org",
+    pendingDeleteHours: d.pendingDeleteHours,
   };
   flow = createSubscriptions({
     db: sqliteDatabase(sqlite),
@@ -241,6 +242,17 @@ describe("confirm (issue 81, 48 hours)", () => {
       address: "d@example.org",
       first: { day: "tomorrow", time: "08:00" },
     });
+  });
+
+  test("the link lives as long as pendingDeleteHours, not a fixed 48 hours", async () => {
+    settings = { ...settings, pendingDeleteHours: 72 };
+    await post("l@example.org");
+    const id = row("l@example.org")?.id as string;
+    expect(await flow.confirm(await makeConfirmToken(SECRET, id, now - 73 * HOUR))).toMatchObject({
+      kind: "expired",
+    });
+    const late = await makeConfirmToken(SECRET, id, now - 71 * HOUR);
+    expect((await flow.confirm(late)).kind).toBe("confirmed");
   });
 
   test("a link signed with another secret, or a subscriber token, changes nothing", async () => {
@@ -479,6 +491,7 @@ describe("sendConfirmMail (issue 81)", () => {
       SECRET,
       decodeURIComponent(link as string),
       now + 47 * HOUR,
+      48,
     );
     expect(read).toEqual({ ok: true, subscriberId: "sub-1" });
     expect(m.headers?.["List-Unsubscribe"]).toStartWith("<https://example.org/unsubscribe?token=");

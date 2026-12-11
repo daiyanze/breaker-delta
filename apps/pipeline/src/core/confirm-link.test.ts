@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import {
-  CONFIRM_LINK_TTL_MS,
   checkConfirmToken,
   checkSubscriberToken,
   makeConfirmToken,
@@ -8,7 +7,7 @@ import {
   subscriberTokenId,
 } from "./confirm-link.ts";
 
-// #143: the confirmation link is valid for 48 hours.
+// #143: the confirmation link is valid for `pendingDeleteHours` (default 48).
 
 const SECRET = "test-secret-not-a-real-one";
 const MADE = Date.parse("2026-11-20T08:00:00Z");
@@ -17,11 +16,11 @@ const HOUR = 3_600_000;
 describe("the confirmation link (issue 143)", () => {
   test("48 hours: the link works just before 48 hours have passed", async () => {
     const token = await makeConfirmToken(SECRET, "sub-1", MADE);
-    expect(await checkConfirmToken(SECRET, token, MADE)).toEqual({
+    expect(await checkConfirmToken(SECRET, token, MADE, 48)).toEqual({
       ok: true,
       subscriberId: "sub-1",
     });
-    expect(await checkConfirmToken(SECRET, token, MADE + 48 * HOUR - 1)).toEqual({
+    expect(await checkConfirmToken(SECRET, token, MADE + 48 * HOUR - 1, 48)).toEqual({
       ok: true,
       subscriberId: "sub-1",
     });
@@ -29,15 +28,30 @@ describe("the confirmation link (issue 143)", () => {
 
   test("48 hours: the link is refused once 48 hours have passed", async () => {
     const token = await makeConfirmToken(SECRET, "sub-1", MADE);
-    expect(await checkConfirmToken(SECRET, token, MADE + 48 * HOUR)).toEqual({
+    expect(await checkConfirmToken(SECRET, token, MADE + 48 * HOUR, 48)).toEqual({
       ok: false,
       reason: "expired",
     });
-    expect(await checkConfirmToken(SECRET, token, MADE + 72 * HOUR)).toEqual({
+    expect(await checkConfirmToken(SECRET, token, MADE + 72 * HOUR, 48)).toEqual({
       ok: false,
       reason: "expired",
     });
-    expect(CONFIRM_LINK_TTL_MS).toBe(48 * HOUR);
+  });
+
+  test("the link's life is the hours it is given: pendingDeleteHours", async () => {
+    const token = await makeConfirmToken(SECRET, "sub-1", MADE);
+    expect(await checkConfirmToken(SECRET, token, MADE + 71 * HOUR, 72)).toEqual({
+      ok: true,
+      subscriberId: "sub-1",
+    });
+    expect(await checkConfirmToken(SECRET, token, MADE + 72 * HOUR, 72)).toEqual({
+      ok: false,
+      reason: "expired",
+    });
+    expect(await checkConfirmToken(SECRET, token, MADE + 24 * HOUR, 24)).toEqual({
+      ok: false,
+      reason: "expired",
+    });
   });
 
   test("a token changed in any part, or signed with another secret, is refused", async () => {
@@ -51,7 +65,7 @@ describe("the confirmation link (issue 143)", () => {
       await makeConfirmToken("another-secret", "sub-1", MADE),
       "not-a-token",
     ]) {
-      expect(await checkConfirmToken(SECRET, forged, MADE + HOUR)).toEqual({
+      expect(await checkConfirmToken(SECRET, forged, MADE + HOUR, 48)).toEqual({
         ok: false,
         reason: "invalid",
       });
@@ -60,7 +74,10 @@ describe("the confirmation link (issue 143)", () => {
 
   test("a token made in the future is refused", async () => {
     const token = await makeConfirmToken(SECRET, "sub-1", MADE + HOUR);
-    expect(await checkConfirmToken(SECRET, token, MADE)).toEqual({ ok: false, reason: "invalid" });
+    expect(await checkConfirmToken(SECRET, token, MADE, 48)).toEqual({
+      ok: false,
+      reason: "invalid",
+    });
   });
 });
 
@@ -103,7 +120,7 @@ describe("the subscriber's token (issue 81)", () => {
     const manage = await makeSubscriberToken(SECRET, "sub-1", KEY);
     expect(subscriberTokenId(confirm)).toBeNull();
     expect(await checkSubscriberToken(SECRET, confirm, KEY)).toBe(false);
-    expect(await checkConfirmToken(SECRET, manage, MADE + HOUR)).toEqual({
+    expect(await checkConfirmToken(SECRET, manage, MADE + HOUR, 48)).toEqual({
       ok: false,
       reason: "invalid",
     });

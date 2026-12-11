@@ -162,7 +162,8 @@ set where the instance runs, so that no desk editor can change them. See
 - `subscribeMinFillSeconds` (default `2`): a subscribe post sent sooner
   after its page loaded is taken for a bot's; 0 turns the check off.
 - `pendingDeleteHours` (default `48`): hours after which an address never
-  confirmed is deleted.
+  confirmed is deleted. The confirmation link works for the same hours,
+  and the email and the site's pages say so.
 - `unsubscribedDeleteDays` (default `30`): days after unsubscribing that an
   address is deleted.
 

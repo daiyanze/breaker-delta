@@ -94,7 +94,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
     title: "One click and the morning edition is yours.",
     text: "You asked to get the morning edition by email. Confirm, and the first one arrives with the next edition.",
     button: "Confirm my subscription",
-    note: "This link works for 48 hours. If you did not ask for this, do nothing and we will not write again.",
+    note: "This link works for {hours} hours. If you did not ask for this, do nothing and we will not write again.",
     footer: "Breaker Delta measures news as waves.",
     morning: {
       subject: "{n} waves up: {title}",
@@ -169,7 +169,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
     title: "点一下，晨间版就是你的了。",
     text: "你申请通过邮件接收晨间版。确认后，下一期出版时第一封就会送到。",
     button: "确认订阅",
-    note: "这个链接 48 小时内有效。如果不是你申请的，什么都不用做，我们不会再来信。",
+    note: "这个链接 {hours} 小时内有效。如果不是你申请的，什么都不用做，我们不会再来信。",
     footer: "浪尖把新闻当作浪来测量。",
     morning: {
       subject: "{n} 道浪正在涌起：{title}",
@@ -243,7 +243,7 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
     title: "ワンクリックで、朝刊はあなたのものです。",
     text: "朝刊をメールで受け取るお申し込みがありました。確認すると、次の版から最初の一通が届きます。",
     button: "購読を確認する",
-    note: "このリンクは 48 時間有効です。お申し込みに覚えがなければ、何もしなくてかまいません。こちらから再びご連絡することはありません。",
+    note: "このリンクは {hours} 時間有効です。お申し込みに覚えがなければ、何もしなくてかまいません。こちらから再びご連絡することはありません。",
     footer: "波頭はニュースを波として測ります。",
     morning: {
       subject: "立っている波は {n} 本：{title}",

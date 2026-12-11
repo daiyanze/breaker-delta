@@ -47,6 +47,8 @@ interface Base {
 export interface ConfirmInput extends Base {
   /** The confirmation link. */
   href: string;
+  /** The `pendingDeleteHours` setting: the hours the link works, as the note says. */
+  hours: number;
   /** For an address an editor added by hand (#156): who added it, at the top. */
   addedBy?: AddedBy;
 }
@@ -124,6 +126,7 @@ export function confirmEmail(input: ConfirmInput): Promise<Rendered> {
   return renderConfirm({
     ...s,
     ...(top ? { top } : {}),
+    note: fill(s.note, { hours: input.hours }),
     lang: input.lang,
     siteName: input.siteName,
     href: input.href,

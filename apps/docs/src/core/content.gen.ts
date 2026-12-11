@@ -3144,7 +3144,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "): hours after which an address never confirmed is deleted.",
+                "): hours after which an address never confirmed is deleted. The confirmation link works for the same hours, and the email and the site's pages say so.",
               ],
               [
                 {
@@ -6595,7 +6595,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "）：一直没确认的地址在多少小时后删除。",
+                "）：一直没确认的地址在多少小时后删除。确认链接的有效期也是这个小时数，邮件和网站页面上写的就是它。",
               ],
               [
                 {
@@ -10043,7 +10043,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "）：確認されなかったアドレスを何時間後に消すか。",
+                "）：確認されなかったアドレスを何時間後に消すか。確認リンクの有効期限も同じ時間数で、メールとサイトのページにもその値が出る。",
               ],
               [
                 {
