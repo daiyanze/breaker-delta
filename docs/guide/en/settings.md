@@ -186,6 +186,9 @@ set where the instance runs, so that no desk editor can change them. See
   there is an alert.
 - `alertVerdictWaitDays` (default `3`): days a proposed verdict may wait
   for the desk before there is an alert.
+- `alertQueueMissMin` (default `4`): with the job queue first in the
+  summary chain, the fewest jobs ended in a day before more than half of
+  them missing raises an alert.
 
 ## Visit counters
 

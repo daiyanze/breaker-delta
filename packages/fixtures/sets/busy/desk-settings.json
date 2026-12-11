@@ -91,6 +91,7 @@
     "reportWindowDays": 7,
     "alertMissedRuns": 2,
     "alertVerdictWaitDays": 3,
+    "alertQueueMissMin": 4,
     "enrichPagesPerTopic": 3,
     "enrichPagesPerRun": 9,
     "enrichPageMaxChars": 4000,

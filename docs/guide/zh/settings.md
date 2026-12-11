@@ -115,6 +115,7 @@ order: 22
 - `reportWindowDays`（默认 `7`）：运行报告覆盖的天数。
 - `alertMissedRuns`（默认 `2`）：多少个运行间隔没有运行时发出告警。
 - `alertVerdictWaitDays`（默认 `3`）：提出的判定等 desk 处理超过多少天时发出告警。
+- `alertQueueMissMin`（默认 `4`）：任务队列排在摘要链第一位时，一天内结束的任务至少有这么多个、且超过一半没完成，才发告警。
 
 ## 访问统计
 
