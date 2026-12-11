@@ -26,6 +26,7 @@ Marked per lesson L16.
 | Import it as v1 data (topics, summaries, echoes), not as a separate read-only archive and not redirects alone | owner, 2026-12-11, on the agent's plan with options A, B, C (chose C; the agent had recommended A) |
 | Old topics are waves by import, labelled as imported, not recomputed by the v1 rules | owner, 2026-12-11, on the agent's finding that only 99 of 460 old items reach `waveThreshold` (chose "旧话题按导入直接算浪，标注来源", the agent's recommendation) |
 | Imported topics get v1 slugs; the old slug is kept beside it and its address answers 301 (decision 1, amended) | owner, 2026-12-11, in the project thread ("新英文 slug，旧网址 301 过去", the agent's recommendation), after the agent found that 357 of the 364 old slugs hold CJK characters, which the read contracts' `SlugSchema` refuses |
+| The import starts when the export is in the blob store, not from a desk action (decision 6, amended) | owner, 2026-12-11, in the project thread ("上传文件后自动开始", the agent's recommendation) |
 | Everything else below | agent's proposal, not reviewed |
 
 ## The old data
@@ -116,18 +117,24 @@ they first appeared.
    its date, in `SlotSchema` form. No `runs` row is written for these
    slots: no run happened.
 
-6. **The import is a pipeline job, run again safely.** Only `apps/pipeline`
-   writes (invariant 7). A script (`apps/pipeline/scripts/legacy-export.ts`)
-   reads a checkout of the data repository and writes one JSON file:
-   topics, appearances, texts and link URLs, no fetched text. The file goes
-   to the pipeline's blob store (R2 on Cloudflare, a file locally), and a
-   desk action starts the import, which the pipeline works through in
-   batches across ticks (fetching 700 links does not fit in one Worker
-   invocation), recording progress per old topic. Everything is keyed by
-   the old topic's key and the appearance's edition, so running the same
-   or a newer file again adds only what is new: new appearances become new
-   summary versions of the same topic. The batch size is an argument of
-   the desk action, not a setting (see "Exceptions").
+6. **The import is a pipeline step, run again safely.** Only
+   `apps/pipeline` writes (invariant 7). A script
+   (`scripts/legacy-export.ts`) reads a checkout of the data repository and
+   writes one JSON file: topics, appearances, texts and link URLs, no
+   fetched text. The owner puts the file in the pipeline's blob store at
+   `legacy/pre-1.0.json` (R2 bucket `bd-blobs` on Cloudflare, the data
+   directory's `blobs/` locally). While it is there, the last step of each
+   run, `legacy-import`, imports the next 25 appearances not yet imported
+   (fetching 700 links does not fit in one Worker invocation), so the
+   import ends after about 19 runs; with no file the step reads one key and
+   writes nothing. Everything is keyed by the old topic's key and the
+   appearance's edition, so running the same or a newer file again adds
+   only what is new: new appearances become new summary versions of the
+   same topic. Removing the file stops it. The batch size is a constant,
+   not a setting (see "Exceptions").
+
+   Amended 2026-12-11 (owner): the import was to be started by a desk
+   action; the file starting it needs no desk interface for a one-off job.
 
 7. **Old addresses.** On `bd-web` (the beat) and the landing page (ADR
    0026, section 10, extended with these sections), a GET or HEAD answers
@@ -165,7 +172,7 @@ they first appeared.
   is shown as a measurement. The exception covers rows with
   `imported_from` set and nothing else.
 - **Invariant 9 (settings).** The import's batch size and the slot times of
-  decision 5 are arguments and constants of a one-off job, not settings.
+  decision 5 are constants of a one-off job, not settings.
   They are removed with the job once the old program is stopped and the
   last import has run.
 - **Invariant 2** is kept, not excepted: links are stored only as fetched
@@ -189,8 +196,10 @@ One concern per PR, into `develop`:
 1. This ADR.
 2. Migration (`topics.imported_from`, `topics.legacy_slug`), the assign,
    compute and rebuild filters, the desk's refusals, retention test.
-3. The export script and the import job (desk action, batches, fetch, rows).
+3. The `pre-1.0` source group, the export script and the import step
+   (batches, fetch, rows).
 4. Topic page and read contract (`importedFrom`, the notice, the life strip).
 5. Old-address redirects on `bd-web` and the landing page.
-6. Owner: stop the old program, release, upload the export, start the
-   import on the desk; the agent checks the old addresses after.
+6. Owner: stop the old program, release, run the export and put the file
+   in `bd-blobs` at `legacy/pre-1.0.json`; the agent checks the old
+   addresses after.
