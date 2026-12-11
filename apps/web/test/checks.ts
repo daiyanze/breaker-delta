@@ -1178,6 +1178,23 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
 
   // ----------------------------------------------------------------- topics
 
+  check(
+    "topic: a source's headline is named without its link, by a title with none first",
+    async () => {
+      const post = "An older story, as a post https://press.example/older-story?utm_source=feed";
+      const linked = await changed((db) =>
+        db.update(echoes).set({ title: post }).where(eq(echoes.id, "o1")),
+      );
+      equal((await topicOf(linked, "rise-slug")).sourceHeadline.text, "Another older story");
+      const all = await changed(async (db) => {
+        for (const id of ["o1", "o2", "r1", "r2", "r3"]) {
+          await db.update(echoes).set({ title: post }).where(eq(echoes.id, id));
+        }
+      });
+      equal((await topicOf(all, "rise-slug")).sourceHeadline.text, "An older story, as a post");
+    },
+  );
+
   check("topic: the page of a wave that is up", async () => {
     const t = await topicOf(await read(), "rise-slug");
     equal([t.state, t.height, t.rank, t.sourceCount], ["up", 100, 1, 3]);
