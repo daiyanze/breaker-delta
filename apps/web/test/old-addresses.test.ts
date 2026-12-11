@@ -17,21 +17,24 @@ describe("the site's addresses before 1.0 (ADR 0029)", () => {
   test("each old page answers 301 to its v1 page, for the old root, /en/ and /ja/", async () => {
     const cases: [string, string][] = [
       ["/track-record", "/record"],
-      ["/en/track-record", "/record"],
+      ["/en/track-record", "/en/record"],
       ["/ja/track-record", "/ja/record"],
       ["/rising", "/"],
       ["/archive/", "/"],
       ["/categories", "/"],
       ["/category/ai-models", "/"],
-      ["/en/level/must", "/"],
+      ["/en/level/must", "/en/"],
+      ["/category", "/"],
+      ["/level/", "/"],
+      ["/source-hn/", "/sources"],
       ["/landing", "/"],
       ["/ja/source-hn", "/ja/sources"],
       ["/source-hn", "/sources"],
       ["/submit", "/about"],
       ["/atom.xml", "/feed.xml"],
-      ["/en/atom.xml", "/feed.xml"],
+      ["/en/atom.xml", "/en/feed.xml"],
       ["/edition/2026-11-20-morning", "/"],
-      ["/en/edition/2026-11-11-pilot", "/"],
+      ["/en/edition/2026-11-11-pilot", "/en/"],
       ["/ja/edition/2026-11-21-evening", "/ja/"],
       ["/edition/2026-11-18-None", "/"],
       ["/track-record?ref=x", "/record?ref=x"],
@@ -48,16 +51,35 @@ describe("the site's addresses before 1.0 (ADR 0029)", () => {
   });
 
   test("the old data files and API answer 410, whatever the method", async () => {
-    for (const path of ["/data/2026-11-20-morning.json", "/api/editions", "/en/api/record"]) {
+    for (const path of [
+      "/data/2026-11-20-morning.json",
+      "/ja/data/x.json",
+      "/api/editions",
+      "/en/api/record",
+    ]) {
       expect([path, (await call(path)).status]).toEqual([path, 410]);
     }
     expect((await call("/api/editions", "POST")).status).toBe(410);
+    expect((await call("/data/x.json", "POST")).status).toBe(410);
   });
 
-  test("/en/topic/<old slug> goes straight to the bare path, which the topic lookup moves on", async () => {
-    const res = await call(`/en/topic/${encodeURIComponent("旧话题")}`);
-    expect(res.status).toBe(301);
-    expect(res.headers.get("location")).toBe(`/topic/${encodeURIComponent("旧话题")}`);
+  test("the prefix is kept, and the site moves it on by its own languages", async () => {
+    // English is the default here: /en/ goes on to the bare path (302), as for any page.
+    const first = await call("/en/track-record");
+    expect([first.status, first.headers.get("location")]).toEqual([301, "/en/record"]);
+    const then = await call("/en/record");
+    expect([then.status, then.headers.get("location")]).toEqual([302, "/record"]);
+    // An old topic under /en/ takes the same way, then its lookup's 301.
+    const old = `/topic/${encodeURIComponent("旧话题")}`;
+    const topic = await call(`/en${old}`);
+    expect([topic.status, topic.headers.get("location")]).toEqual([302, old]);
+  });
+
+  test("no old address leaves the site", async () => {
+    for (const path of ["/en/topic/%2F%2Fevil.example", "//track-record", "/ja//track-record"]) {
+      const location = (await call(path)).headers.get("location");
+      expect([path, location === null || /^\/(?![/\\])/.test(location)]).toEqual([path, true]);
+    }
   });
 
   test("v1's own addresses are left alone", async () => {

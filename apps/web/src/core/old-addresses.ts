@@ -6,9 +6,14 @@
  * own address, `/topic/<old slug>`, is the topic route's to answer: its
  * lookup finds the slug in `legacy_slug` (`@bd/queries`, `topic.ts`).
  *
- * The language prefix: `/en/…` goes to the bare path (English is v1's
- * default), any other prefix stays, and the old Chinese root path goes to
- * the bare path, because the same path is a v1 English page.
+ * The language prefix is kept, and the old Chinese root path goes to the
+ * bare path, because the same path is a v1 page in the default language.
+ * The prefix is then the site's to read (`languages.ts`, `locate`): a
+ * prefix naming the default language, or one not enabled, goes on to the
+ * bare path with a temporary redirect. So `/en/track-record` reaches
+ * `/record` on a site whose default is English, and stays English on one
+ * whose default is not: a permanent redirect must not depend on a setting.
+ * `/zh/…` never existed on the old site; it is read like the others.
  *
  * Every path literal here is a first segment the landing page sends to the
  * beat too (`apps/landing/src/core/redirects.ts`, whose test reads this
@@ -25,9 +30,6 @@ const PREFIX = new RegExp(`^/(${LanguageSchema.options.join("|")})(?=/)`);
 /** An old edition: its date and its slot (`/edition/2026-11-20-morning`). */
 const OLD_EDITION = /^\/edition\/\d{4}-\d{2}-\d{2}-(?:morning|evening|None|pilot)$/;
 
-/** A v1 slug (`SlugSchema`); an old one with CJK characters is not. */
-const V1_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-
 /** The old pages whose content is a v1 page of another name. */
 const MOVED: Readonly<Record<string, string>> = {
   "/track-record": TRACK_RECORD_PATH,
@@ -39,7 +41,7 @@ const MOVED: Readonly<Record<string, string>> = {
   "/atom.xml": "/feed.xml",
 };
 
-/** The old sections whose every page moved to one v1 page. */
+/** The old sections whose every page, and the section itself, moved to one v1 page. */
 const MOVED_SECTIONS: readonly (readonly [string, string])[] = [
   ["/category/", "/"],
   ["/level/", "/"],
@@ -54,7 +56,9 @@ function moved(path: string): string | null | "gone" {
   if (GONE.has(path) || GONE_DATA.test(path)) return "gone";
   const own = MOVED[path];
   if (own !== undefined) return own;
-  for (const [section, to] of MOVED_SECTIONS) if (path.startsWith(section)) return to;
+  for (const [section, to] of MOVED_SECTIONS) {
+    if (path.startsWith(section) || path === section.slice(0, -1)) return to;
+  }
   if (OLD_EDITION.test(path)) return "/";
   if (/^\/source-[^/]+$/.test(path)) return "/sources";
   return null;
@@ -71,16 +75,7 @@ export function oldAddress(pathname: string, method: string): OldAddress | null 
   const path = rest.length > 1 && rest.endsWith("/") ? rest.slice(0, -1) : rest;
   const to = moved(path);
   if (to === "gone") return { kind: "gone" };
-  if (method !== "GET" && method !== "HEAD") return null;
-  // `/en/topic/<old slug>`: straight to the bare path, whose lookup moves it
-  // on, instead of the prefix's temporary redirect first.
-  if (to === null && prefix === "en" && path.startsWith("/topic/")) {
-    const slug = path.slice("/topic/".length);
-    if (slug !== "" && !slug.includes("/") && !V1_SLUG.test(slug)) {
-      return { kind: "moved", location: path };
-    }
-  }
-  if (to === null) return null;
-  const location = prefix === undefined || prefix === "en" ? to : `/${prefix}${to}`;
+  if (to === null || (method !== "GET" && method !== "HEAD")) return null;
+  const location = prefix === undefined ? to : `/${prefix}${to}`;
   return { kind: "moved", location };
 }
