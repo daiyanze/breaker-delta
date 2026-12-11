@@ -23,7 +23,7 @@ export const en = {
   "footer.invalid": "That is not a complete email address. Check the part after the @.",
   "footer.sent.title": "Check your inbox.",
   "footer.sent.text":
-    "We sent a link to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+    "We sent a link to {address}. Open it within {hours} hours and the first edition arrives the next morning.",
   "footer.again": "Use a different address",
   "footer.failed": "We could not save your address. It is still in the box. Try again later.",
   "footer.retry": "Try again",

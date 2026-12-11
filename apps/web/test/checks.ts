@@ -180,6 +180,8 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       sisterBeats: [],
       beatsDirectory: "",
       docsUrl: "",
+      privacyEmail: "",
+      correctionsEmail: "",
       canonicalOrigin: "",
       analytics: { googleAnalytics: null, umami: null, plausible: null },
       counterScripts: {

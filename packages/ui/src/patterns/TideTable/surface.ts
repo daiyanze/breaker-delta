@@ -116,6 +116,8 @@ export const ABOVE = -13;
 export const BELOW = 25;
 /** A height label's size in chart terms: hours across (enough at 20px an hour), pixels up. */
 const LABEL_HOURS = 1.5;
+/** A merged mark's label ("71 +3") is wider: hours across. */
+const MARK_LABEL_HOURS = 2.5;
 const LABEL_HEIGHT = 17;
 /** A dot's radius and its outline, with a pixel to spare. */
 const DOT_REACH = 7;
@@ -126,11 +128,16 @@ const DOT_REACH = 7;
  * spot overlaps a label already placed or another wave's dot and the other
  * side is clear; then the other side.
  */
-export function labelOffsets(dots: readonly { hour: number; y: number }[]): number[] {
-  const placed: { hour: number; y: number }[] = [];
-  const clear = (dot: { hour: number }, self: number, y: number) =>
+export function labelOffsets(
+  dots: readonly { hour: number; y: number; count?: number }[],
+): number[] {
+  const placed: { hour: number; y: number; wide: number }[] = [];
+  const wide = (dot: { count?: number }) => ((dot.count ?? 1) > 1 ? MARK_LABEL_HOURS : LABEL_HOURS);
+  const clear = (dot: { hour: number; count?: number }, self: number, y: number) =>
     placed.every(
-      (p) => Math.abs(p.hour - dot.hour) >= LABEL_HOURS || Math.abs(p.y - y) >= LABEL_HEIGHT,
+      (p) =>
+        Math.abs(p.hour - dot.hour) >= (p.wide + wide(dot)) / 2 ||
+        Math.abs(p.y - y) >= LABEL_HEIGHT,
     ) &&
     dots.every(
       (d, j) =>
@@ -142,7 +149,41 @@ export function labelOffsets(dots: readonly { hour: number; y: number }[]): numb
   return dots.map((dot, i) => {
     const [first, second] = i % 2 === 0 ? [ABOVE, BELOW] : [BELOW, ABOVE];
     const offset = !clear(dot, i, dot.y + first) && clear(dot, i, dot.y + second) ? second : first;
-    placed.push({ hour: dot.hour, y: dot.y + offset });
+    placed.push({ hour: dot.hour, y: dot.y + offset, wide: wide(dot) });
     return offset;
   });
+}
+
+/** Waves closer than this, in hours, share one mark: their dots would cover each other. */
+export const MARK_HOURS = 0.5;
+
+/** One mark on the chart: a wave, or several that formed within `MARK_HOURS` of each other. */
+export interface Mark<W> {
+  /** The waves it stands for, in the order they formed. */
+  waves: W[];
+  /** Where it sits: the mean of their hours. */
+  hour: number;
+  /** The highest of their heights, the one its label shows. */
+  height: number;
+}
+
+/**
+ * The chart's marks: waves sorted by hour, each joined to the mark before
+ * it when it formed within `MARK_HOURS` of that mark's first wave. Waves
+ * from one run form minutes apart, so without this their dots sit on top
+ * of each other and their heights print over one another.
+ */
+export function marks<W extends Swell>(sorted: readonly W[]): Mark<W>[] {
+  const out: Mark<W>[] = [];
+  for (const w of sorted) {
+    const last = out.at(-1);
+    const first = last?.waves[0];
+    if (last && first && w.hour - first.hour < MARK_HOURS) last.waves.push(w);
+    else out.push({ waves: [w], hour: w.hour, height: w.height });
+  }
+  for (const m of out) {
+    m.hour = m.waves.reduce((sum, w) => sum + w.hour, 0) / m.waves.length;
+    m.height = Math.max(...m.waves.map((w) => w.height));
+  }
+  return out;
 }

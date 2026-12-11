@@ -39,6 +39,7 @@ order: 22
 - `assignProviders`（默认：默认模型链）：把回波归入话题的模型链。见[模型](models.md)。
 - `summarizeProviders`（默认：默认模型链）：写摘要和检验的模型链。
 - `queueFallbackMinutes`（默认 `30`）：任务队列排在摘要链第一位时，超过这个时间没人回答的任务交给链上后面的提供方。
+- `modelTimeoutSeconds`（默认 `60`）：一次模型调用最多等多少秒，超时就换链上的下一个提供方。本地模型较慢时可以调大。范围 10 到 300。
 - `assignBatchSize`（默认 `20`）：每次归组调用处理的新回波数。
 - `assignShortlistSize`（默认 `30`）：每次归组调用提供的已有话题数。
 - `assignActivityDays`（默认 `7`）：安静超过这么多天的话题不再提供，回来的故事会开新话题。
@@ -80,6 +81,8 @@ order: 22
 - `sisterBeats`（默认为空）：在报头和页脚列出的其他 Breaker Delta 站点。
 - `beatsDirectory`（默认为空）：列出所有 beat 的页面，链接放在它们旁边。
 - `docsUrl`（默认为空）：页脚链接到的文档。为空时页脚没有文档链接。
+- `privacyEmail`（默认为空）：隐私页上供读者申请删除或索取个人数据的邮箱。为空时页面不写任何地址。
+- `correctionsEmail`（默认为空）：条款页上报告摘要错误的邮箱。为空时页面不写任何地址。
 
 ## 邮件
 
@@ -96,7 +99,7 @@ order: 22
 - `mailAddLimit`（默认 `200`）：一次“手动添加”最多接受的地址数。
 - `subscribeLimitPerHour`（默认 `10`）：一个客户端每小时提交订阅表单的上限。
 - `subscribeMinFillSeconds`（默认 `2`）：页面加载后比这更快提交的订阅会被当作机器人；0 关闭这项检查。
-- `pendingDeleteHours`（默认 `48`）：一直没确认的地址在多少小时后删除。
+- `pendingDeleteHours`（默认 `48`）：一直没确认的地址在多少小时后删除。确认链接的有效期也是这个小时数，邮件和网站页面上写的就是它。
 - `unsubscribedDeleteDays`（默认 `30`）：退订多少天后删除地址。
 
 ## 保留的数据

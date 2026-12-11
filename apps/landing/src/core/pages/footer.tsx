@@ -12,7 +12,7 @@
  * field and the render time); with two or more such beats it carries a
  * beat choice. Its privacy link is the first such beat's privacy page.
  */
-import type { Language } from "@bd/contracts";
+import { type Language, SettingsSchema } from "@bd/contracts";
 import { Footer, type FooterSubscribe } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import type { Beat } from "../beats.ts";
@@ -102,13 +102,20 @@ function form(ctx: FooterContext): FooterSubscribe | null {
   };
 }
 
+/**
+ * The hours a confirmation link works: a beat's `pendingDeleteHours`. The
+ * landing page cannot read a beat's settings, so it states the default,
+ * which the official beats keep.
+ */
+const LINK_HOURS = String(SettingsSchema.shape.pendingDeleteHours.parse(undefined));
+
 function answerOf(result: SignupResult, lang: Language): NonNullable<FooterSubscribe["answer"]> {
   const t = translator(lang);
   if (result.outcome === "sent") {
     return {
       kind: "sent",
       title: t("footer.sent.title"),
-      text: t("footer.sent.text", { address: result.value }),
+      text: t("footer.sent.text", { address: result.value, hours: LINK_HOURS }),
       again: { href: pathIn("/", lang), text: t("footer.again") },
     };
   }

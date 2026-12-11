@@ -156,8 +156,8 @@ export function expiredPage(ctx: RouteContext, expired: Expired) {
     answer: {
       id: "expired",
       title: t("confirm.expired.title"),
-      heading: t("confirm.expired.heading"),
-      lead: t("confirm.expired.lead"),
+      heading: t("confirm.expired.heading", { hours: String(meta.pendingDeleteHours) }),
+      lead: t("confirm.expired.lead", { hours: String(meta.pendingDeleteHours) }),
       note:
         expired.address === undefined
           ? t("confirm.expired.note.unknown")
@@ -177,7 +177,7 @@ export function expiredPage(ctx: RouteContext, expired: Expired) {
 
 /** "Sent.": the expired page after its button. No board draws it. */
 export function sentPage(ctx: RouteContext, sent: Sent) {
-  return landing(ctx, (_meta, t) => ({
+  return landing(ctx, (meta, t) => ({
     title: t("confirm.sent.title"),
     answer: {
       id: "sent",
@@ -185,8 +185,11 @@ export function sentPage(ctx: RouteContext, sent: Sent) {
       heading: t("confirm.sent.heading"),
       lead:
         sent.address === undefined
-          ? t("confirm.sent.lead.unknown")
-          : t("confirm.sent.lead", { address: sent.address }),
+          ? t("confirm.sent.lead.unknown", { hours: String(meta.pendingDeleteHours) })
+          : t("confirm.sent.lead", {
+              address: sent.address,
+              hours: String(meta.pendingDeleteHours),
+            }),
       note: t("confirm.sent.note"),
       mascot: { mascot: "breaker", pose: "letter", label: t("confirm.sent.art") },
     },
