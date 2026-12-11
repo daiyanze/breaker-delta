@@ -92,6 +92,7 @@ order: 22
 - `mailReplyTo`（既定は空）：返信の宛先。空なら送信元に届きます。
 - `mailSendTime`（既定 `08:00`）：朝の版を送る時刻（`timeZone` で）。
 - `mailWeeklyDay`（既定 `1`）：週の版を送る曜日。0 が日曜、6 が土曜。
+- `weeklyMailWaves`（既定 `7`）：週の版に載せる、その週いちばん高かった波の数。1 から 20。
 - `mailBatchSize`（既定 `50`）：一回の接続で送るメールの数。
 - `mailMaxAttempts`（既定 `3`）：メール一通あたりの試行回数。
 - `mailSendingLeaseMinutes`（既定 `15`）：送信中のメールをほかの送信処理が触らずにおく時間。
