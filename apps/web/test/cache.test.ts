@@ -41,12 +41,14 @@ async function firstTopicSlug(): Promise<string> {
 describe("page cache", () => {
   test("a second visit is served from the cache, with the same page", async () => {
     const t = setup();
+    // The subscribe form's time is set when the page is handed out (#554).
+    const timeless = (html: string) => html.replace(/name="since" value="\d+"/g, "");
     const first = await t.get("/");
     const body = await first.text();
     const reads = t.reads();
     const second = await t.get("/");
     expect(second.status).toBe(200);
-    expect(await second.text()).toBe(body);
+    expect(timeless(await second.text())).toBe(timeless(body));
     expect(t.reads()).toBe(reads);
   });
 
