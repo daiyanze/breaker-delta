@@ -13,7 +13,7 @@
  * that answers with the fake driver's output. Assertions compare ids,
  * counts and hosts only, never fetched text (invariant 6).
  */
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Provider } from "@bd/contracts";
@@ -476,5 +476,39 @@ describe("a run with chains from settings", () => {
     expect(
       t.count("SELECT count(*) AS n FROM run_steps WHERE slot = ? AND status = 'done'", SLOT),
     ).toBe(STEP_NAMES.length);
+  });
+});
+
+describe("modelTimeoutSeconds: how long one model call may take", () => {
+  const timeouts = async (modelTimeoutSeconds?: number) => {
+    const spy = spyOn(AbortSignal, "timeout");
+    try {
+      const m = runModel(
+        null,
+        {
+          assignProviders: [provider("ok", "OK")],
+          summarizeProviders: [],
+          ...(modelTimeoutSeconds === undefined ? {} : { modelTimeoutSeconds }),
+        },
+        stringVars({ OK: "test-key-ok" }),
+        (async () => Response.json({})) as unknown as typeof fetch,
+        PROMPTS,
+        HOSTS,
+      );
+      await m.assign?.assign({ echoes: [], topics: [] }).catch(() => null);
+      return spy.mock.calls.map((c) => c[0]);
+    } finally {
+      spy.mockRestore();
+    }
+  };
+
+  test("each call to a provider is given the setting's seconds", async () => {
+    const ms = await timeouts(180);
+    expect(ms.length).toBeGreaterThan(0);
+    expect(new Set(ms)).toEqual(new Set([180_000]));
+  });
+
+  test("left out, the chain's own 60 seconds, the setting's default", async () => {
+    expect(new Set(await timeouts())).toEqual(new Set([60_000]));
   });
 });

@@ -64,6 +64,9 @@ set where the instance runs, so that no desk editor can change them. See
 - `queueFallbackMinutes` (default `30`): with the job queue first in the
   summary chain, a job not answered in this time goes to the rest of the
   chain.
+- `modelTimeoutSeconds` (default `60`): seconds one model call may take
+  before the chain moves on to its next provider. Raise it for a slow
+  local model. 10 to 300.
 - `assignBatchSize` (default `20`): new echoes per grouping call.
 - `assignShortlistSize` (default `30`): existing topics offered per
   grouping call.

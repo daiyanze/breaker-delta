@@ -2540,6 +2540,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "): seconds one model call may take before the chain moves on to its next provider. Raise it for a slow local model. 10 to 300.",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -6005,6 +6017,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：一次模型调用最多等多少秒，超时就换链上的下一个提供方。本地模型较慢时可以调大。范围 10 到 300。",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -9464,6 +9488,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：ジョブキューが要約チェーンの先頭にあるとき、この時間内に答えのないジョブはチェーンの残りに回します。",
+              ],
+              [
+                {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：モデル呼び出し 1 回を待つ秒数。超えるとチェーンの次の提供元に移ります。遅いローカルモデルなら大きくします。10 から 300。",
               ],
               [
                 {

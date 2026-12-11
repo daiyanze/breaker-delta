@@ -304,6 +304,13 @@ export const SettingsSchema = z.object({
    * 30 minutes.
    */
   queueFallbackMinutes: z.number().int().min(10).max(720).default(30),
+  /**
+   * Seconds one model call may take, answer included, before the chain
+   * gives up on that provider and moves on (assign, summarize and review).
+   * A slow local model may need more than the default. At most 300, so a
+   * step stays well inside `runLeaseMinutes`.
+   */
+  modelTimeoutSeconds: z.number().int().min(10).max(300).default(60),
   feedLimit: z.number().int().positive().default(100),
   /** The site's time zone: day boundaries, labels and the mail send time. */
   timeZone: TimeZoneSchema.default("Asia/Tokyo"),
