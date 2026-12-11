@@ -37,6 +37,27 @@ describe("the landing Worker binds no database, bucket or route (ADR 0026, secti
   });
 });
 
+describe("the docs Worker binds nothing and has no route (ADR 0028, section 2; #561)", () => {
+  test("apps/docs/wrangler.jsonc has no D1, R2, KV, service, routes or custom domain, in production or previews", async () => {
+    const docs = Bun.JSONC.parse(
+      await Bun.file(join(root, "apps/docs/wrangler.jsonc")).text(),
+    ) as Record<string, unknown> & { previews?: Record<string, unknown> };
+    expect(docs.name).toBe("bd-docs");
+    for (const config of [docs, docs.previews ?? {}]) {
+      for (const key of [
+        "d1_databases",
+        "r2_buckets",
+        "kv_namespaces",
+        "services",
+        "routes",
+        "route",
+      ]) {
+        expect({ key, value: config[key] }).toEqual({ key, value: undefined });
+      }
+    }
+  });
+});
+
 describe("every live beat's site is bound in the landing Worker (ADR 0026 section 4, #481)", () => {
   test("each live beat's bindings.site is a service binding to bd-web", async () => {
     const { BEATS, liveBeats } = await import("../apps/landing/src/core/beats.ts");

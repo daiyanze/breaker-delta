@@ -26,3 +26,5 @@ apps/web/public/client/
 
 # The landing page's assets its build command writes (ADR 0026)
 apps/landing/public/
+# The docs' assets its build command writes (ADR 0028)
+apps/docs/public/

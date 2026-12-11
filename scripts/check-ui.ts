@@ -2,7 +2,7 @@
  * Pages are built from Tide Paper, not next to it (issue #259, ADR 0020
  * section 12). Fails on:
  *
- * - `colour`: a literal colour in `apps/web/src`, `apps/landing/src` or in `packages/ui/src`
+ * - `colour`: a literal colour in `apps/web/src`, `apps/landing/src`, `apps/docs/src` or in `packages/ui/src`
  *   outside `tokens`, read by `scripts/check-colors.ts`;
  * - `size`: a `px` or `rem` length in the same folders, in a `.css` file or
  *   a string in code (`readSource` takes them from the parsed file). A
@@ -109,10 +109,10 @@ export const BREAKPOINTS: readonly string[] = [TWO_COLUMNS_FROM];
 export const SPEC_HEADINGS = ["Purpose", "Design", "Props", "States", "Do not"] as const;
 
 /**
- * Where UI code lives: the site's source, the landing page's (ADR 0026),
+ * Where UI code lives: the site's source, the landing page's (ADR 0026), the docs' (ADR 0028),
  * and `@bd/ui` outside `tokens`.
  */
-const UI = [/^apps\/(web|landing)\/src\//, /^packages\/ui\/src\/(?!tokens\/)/];
+const UI = [/^apps\/(web|landing|docs)\/src\//, /^packages\/ui\/src\/(?!tokens\/)/];
 const APP_SRC = /^apps\/[^/]+\/src\//;
 const TEST = /\.test\.tsx?$/;
 const CODE = /\.(ts|tsx)$/;

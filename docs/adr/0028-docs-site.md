@@ -18,6 +18,9 @@ Marked per lesson L16.
 | Value | Decided by |
 | --- | --- |
 | A docs site explaining how to use Breaker Delta, at `doc.breakerdelta.com` | owner, 2026-12-11 (project thread, #560) |
+| The docs ship with each release, and a docs fix can ship alone, without a release (section 6, amended) | owner, 2026-12-11 (project thread, answer on #568) |
+| All three languages, English the source (section 4) | owner, 2026-12-11 (project thread, answer on #568) |
+| Pages parsed from Markdown by a script into data the app renders, not at run time (section 3, amended) | agent, #561 |
 | Everything else below | agent's proposal, not reviewed |
 
 ## Decision
@@ -45,11 +48,16 @@ Marked per lesson L16.
 
 3. **Content is Markdown in the repository, rendered without raw HTML.**
    Pages live in `docs/guide/<lang>/<slug>.md` with a short front matter
-   (title, section, order). They are bundled into the app as text when it
+   (title, summary, updated, order, and `nav` for a page the masthead lists). They are bundled into the app as text when it
    is built, so the Worker reads no file and binds no bucket. A page is
    parsed to a syntax tree (mdast, with GFM tables) and each node rendered
    as a Preact element, so text is escaped by the renderer and HTML written
-   in a page is not rendered: `dangerouslySetInnerHTML` stays in `Document`
+   in a page is not rendered. Amended in #561: the parse runs in a script,
+   `apps/docs/scripts/generate-content.ts`, which writes the pages as data
+   into `apps/docs/src/core/content.gen.ts` (a test fails when it is
+   stale), so the Worker runs no Markdown parser and the app imports no
+   parser; Markdown the page component cannot show yet fails the script by
+   file and line instead of being dropped. Either way, `dangerouslySetInnerHTML` stays in `Document`
    only, and `check-ui` needs no exception. Links between pages are
    relative (`[height](height.md)`) and checked by a test; a link to an
    instance's page names the official beat's address.
@@ -74,8 +82,15 @@ Marked per lesson L16.
    production runs. Its `wrangler.jsonc` has no route and no custom
    domain; the owner binds `doc.breakerdelta.com` (0026, section 14:
    the agent changes no setting of a live domain). Pages are cached at the
-   edge for an hour. A docs-only deploy between releases is not provided:
-   a docs fix waits for the next release, or the owner runs a release.
+   edge for an hour.
+   Amended in #561 (owner, 2026-12-11: "跟着 release 一起上线。同时如果文档有问题，
+   我们也可以单独只发文档"): `docs.yml` also deploys `bd-docs` from
+   `develop` when a push changes the docs' text, but only while every
+   unreleased commit that changes it changes nothing else
+   (`apps/docs/scripts/docs-only.ts`). A docs fix then ships at once; a
+   feature documented in its own PR holds the docs back until its
+   release, so the docs never describe what production does not run. It
+   runs in a GitHub environment `docs` that allows `develop` only.
 
 7. **The old site.** `docs.breakerdelta.com` is the Cloudflare Pages
    project `breaker-delta-docs`, which Cloudflare builds from this

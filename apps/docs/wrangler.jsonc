@@ -1,0 +1,21 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // The docs (ADR 0028). Not part of an instance; it binds nothing: no
+  // database, no bucket, no service. No `routes` and no custom domain
+  // here: the owner binds doc.breakerdelta.com (ADR 0028, section 6).
+  "name": "bd-docs",
+  "main": "src/cloudflare/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": true,
+  // The client files and the site's fonts and icons, written into
+  // public/ (git-ignored) before every build and deploy; the local adapter
+  // serves the same files (src/local/files.ts).
+  "assets": { "directory": "./public" },
+  "build": {
+    "command": "bun scripts/write-assets.ts public",
+    "watch_dir": "../../packages/ui/src"
+  },
+  "previews": {}
+}

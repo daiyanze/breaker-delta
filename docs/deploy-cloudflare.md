@@ -318,6 +318,27 @@ mode's executables. A rejected or failed deployment records nothing; the
 next run records every release commit on `main` that has no tag yet,
 oldest first, so nothing is run by hand.
 
+## The docs site
+
+`bd-docs` (ADR 0028) serves the docs from `apps/docs`: no database, no
+binding, and no route in its configuration. `deploy.yml` deploys it with
+each release; `docs.yml` deploys it from `develop` when a push changes
+only the docs' text (`docs/guide`) and no unreleased change touches the
+docs together with code. Set it up once, as the owner:
+
+1. Deploy it the first time by hand (the token edits only Workers that
+   exist): `cd apps/docs && bun x --bun wrangler deploy`.
+2. Create a GitHub environment `docs` with the same two secrets as
+   `production` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`), and
+   let it deploy from `develop` only. No reviewer: a docs fix ships on
+   merge.
+3. Bind the domain: **Workers & Pages → bd-docs → Settings → Domains &
+   Routes → Add → Custom domain**, `doc.breakerdelta.com`. Check
+   `https://doc.breakerdelta.com/health` answers `{"ok":true}`.
+
+Locally, `bun run docs` writes the pages from `docs/guide` and serves them
+on port 8791 (`BD_DOCS_PORT`).
+
 ## Public data export
 
 `.github/workflows/export.yml` (#85) exports `bd-content` once a day

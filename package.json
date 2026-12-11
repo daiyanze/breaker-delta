@@ -22,6 +22,7 @@
     "restore": "bun scripts/restore.ts",
     "local": "bun apps/local/start.ts",
     "landing": "bun apps/landing/src/local/start.ts",
+    "docs": "bun apps/docs/scripts/generate-content.ts && bun apps/docs/src/local/start.ts",
     "jobs": "bun apps/local/jobs.ts",
     "drill": "bun apps/web/scripts/drill.ts",
     "icons": "bun scripts/build-icons.ts",

@@ -1,0 +1,92 @@
+import { describe, expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { OUT, parsePage, readGuide, render, sectionId, target } from "./generate-content.ts";
+
+const page = (body: string, meta = "title: T.\nsummary: S.\nupdated: 2026-12-11\norder: 1") =>
+  `---\n${meta}\n---\n\n${body}`;
+
+test("content.gen.ts is up to date with docs/guide (run bun apps/docs/scripts/generate-content.ts)", () => {
+  expect(readFileSync(OUT, "utf8")).toBe(render(readGuide()));
+});
+
+describe("a page", () => {
+  test("front matter, sections, paragraphs, lists, bold and links", () => {
+    const p = parsePage(
+      "en",
+      "intro",
+      page(
+        "## First part\n\nSome *plain* text with `code`\nover two lines.\n\n- **Bold** lead, [a page](other.md#x).\n- [Out](https://example.com)\n\n## 第二",
+        "title: T.\nsummary: S.\nupdated: 2026-12-11\norder: 5\nnav: Intro",
+      ),
+    );
+    expect(p).toEqual({
+      lang: "en",
+      path: "/intro",
+      title: "T.",
+      summary: "S.",
+      updated: "2026-12-11",
+      nav: "Intro",
+      order: 5,
+      sections: [
+        {
+          id: "first-part",
+          heading: "First part",
+          body: [
+            "Some plain text with code over two lines.",
+            {
+              list: [
+                [
+                  { text: "Bold", strong: true },
+                  " lead, ",
+                  { text: "a page", href: "/other#x" },
+                  ".",
+                ],
+                [{ text: "Out", href: "https://example.com" }],
+              ],
+            },
+          ],
+        },
+        { id: "s2", heading: "第二", body: [] },
+      ],
+    });
+  });
+
+  test("index.md is the first page, at /", () => {
+    expect(parsePage("en", "index", page("## A\n\nx")).path).toBe("/");
+    expect(target("index.md", "f:1")).toBe("/");
+  });
+
+  test("what the page component cannot show fails, by file and line", () => {
+    expect(() => parsePage("en", "a", page("## A\n\n```\ncode\n```"))).toThrow(
+      "docs/guide/en/a.md:10: code",
+    );
+    expect(() => parsePage("en", "a", page("## A\n\n### Sub"))).toThrow("heading 3");
+    expect(() => parsePage("en", "a", page("## A\n\n<b>x</b>"))).toThrow("html");
+    expect(() => parsePage("en", "a", page("## A\n\n![i](x.png)"))).toThrow("image");
+    expect(() => parsePage("en", "a", page("Before.\n\n## A"))).toThrow(
+      "before the first ## heading",
+    );
+    expect(() => parsePage("en", "a", page("## A\n\n- one\n\n  two"))).toThrow("one paragraph");
+  });
+
+  test("front matter and links are checked", () => {
+    expect(() => parsePage("en", "a", "## A")).toThrow("no front matter");
+    expect(() => parsePage("en", "a", page("## A", "title: T.\nsummary: S.\norder: 1"))).toThrow(
+      "needs updated",
+    );
+    expect(() =>
+      parsePage("en", "a", page("## A", "title: T.\nsummary: S.\nupdated: 11 Dec\norder: 1")),
+    ).toThrow("YYYY-MM-DD");
+    expect(() => parsePage("en", "a", page("## A\n\n[x](../README.md)"))).toThrow(
+      "neither absolute nor another page",
+    );
+    expect(() => parsePage("en", "a", page("## A\n\nx\n\n## A"))).toThrow(
+      "two sections have the id a",
+    );
+  });
+
+  test("a section id is ASCII words, or its place", () => {
+    expect(sectionId("Run it on Cloudflare!", 0)).toBe("run-it-on-cloudflare");
+    expect(sectionId("模型", 2)).toBe("s3");
+  });
+});

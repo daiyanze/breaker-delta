@@ -51,10 +51,11 @@ jobs:
           ! command -v node
       - run: bun install --frozen-lockfile
       # `--bun` runs wrangler on Bun instead of the `node` in its shebang.
-      - name: Build the three Workers (dry run)
+      - name: Build the four Workers (dry run)
         run: |
           (cd apps/pipeline && bun x --bun wrangler deploy --dry-run --outdir ../../.wrangler-dist/pipeline)
           (cd apps/web && bun x --bun wrangler deploy --dry-run --outdir ../../.wrangler-dist/web)
           (cd apps/landing && bun x --bun wrangler deploy --dry-run --outdir ../../.wrangler-dist/landing)
+          (cd apps/docs && bun x --bun wrangler deploy --dry-run --outdir ../../.wrangler-dist/docs)
       - name: Run the built pipeline in the Workers runtime
         run: bun scripts/cloudflare-smoke.ts .wrangler-dist/pipeline

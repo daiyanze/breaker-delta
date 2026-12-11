@@ -35,6 +35,7 @@ bun run format       # apply formatting
 bun run probe        # source reachability from this network
 bun run local        # run locally, no cloud account
 bun run landing      # the official landing page, locally (ADR 0026)
+bun run docs         # the docs site, locally (ADR 0028)
 ```
 
 ## Architecture map
@@ -81,6 +82,12 @@ bun run landing      # the official landing page, locally (ADR 0026)
 - `apps/landing` - the official root domain's landing page (ADR 0026), not
   part of an instance: no database; it reads a beat's public read API only.
   `bun run landing` runs it locally on port 8790; `bun run local` does not.
+- `apps/docs` - the docs site (ADR 0028), not part of an instance: no
+  database, no binding. Its pages are `docs/guide/<lang>/*.md`, parsed by
+  `apps/docs/scripts/generate-content.ts` into `src/core/content.gen.ts`
+  (run it after editing the Markdown; a test fails when it is stale).
+  `bun run docs` serves it on port 8791. A docs-only change on `develop`
+  is deployed by `docs.yml` between releases.
 - `apps/local` - launcher and model bridge for local mode, and `bun run jobs`,
   the runner that answers the hosted pipeline's summarize jobs with the
   judge over the bridge (ADR 0025).
@@ -233,9 +240,9 @@ before starting a task.
    owner merges (a `docket` grant never covers it), after reading its
    migrations. Its merge starts the `production` deploy job at once, with
    no approval step (owner, 2026-12-11), which
-   applies migrations and deploys the three Workers (`bd-pipeline`,
-   `bd-web`, and `bd-landing`, with no route of its own: the owner binds
-   its domains). Once the deployment succeeds, `release-record.yml`
+   applies migrations and deploys the four Workers (`bd-pipeline`,
+   `bd-web`, and `bd-landing` and `bd-docs`, with no route of their own:
+   the owner binds their domains). Once the deployment succeeds, `release-record.yml`
    tags the commit with the next SemVer version and creates its GitHub
    Release, with the PRs it shipped and its migrations, and attaches local
    mode's executables (#557, #559). This holds only while no hosting

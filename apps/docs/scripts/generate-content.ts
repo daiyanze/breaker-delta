@@ -1,0 +1,234 @@
+/**
+ * Parse the docs' Markdown (`docs/guide/<lang>/*.md`) into
+ * `src/core/content.gen.ts` (ADR 0028, section 3):
+ *
+ *   bun apps/docs/scripts/generate-content.ts          write it
+ *   bun apps/docs/scripts/generate-content.ts --check  fail if it is stale
+ *
+ * A page is front matter, then `##` sections of paragraphs and lists. The
+ * front matter's keys: `title`, `summary`, `updated` (YYYY-MM-DD), `order`
+ * (a number) and, for a page the masthead lists, `nav`. In text: plain
+ * text, `**bold**`, `*emphasis*` (written plain), `` `code` `` (written
+ * plain) and links. A link to another page is relative (`install.md`,
+ * `install.md#models`) and must name a page that exists in English. Any
+ * other Markdown (HTML, images, code blocks, tables, `###`) fails the
+ * build, by file and line, rather than being dropped: the page component
+ * has no place for it yet.
+ */
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { type Language, LanguageSchema } from "@bd/contracts";
+import type { TextBlock, TextLine, TextPart, TextSection } from "@bd/ui/patterns";
+import type { List, Paragraph, PhrasingContent, RootContent } from "mdast";
+import { fromMarkdown } from "mdast-util-from-markdown";
+import type { DocPage } from "../src/core/content.ts";
+
+const ROOT = resolve(import.meta.dir, "../../..");
+export const GUIDE = join(ROOT, "docs/guide");
+export const OUT = join(ROOT, "apps/docs/src/core/content.gen.ts");
+
+class PageError extends Error {}
+
+/** Front matter between `---` lines: `key: value`, one per line. */
+export function frontMatter(
+  source: string,
+  file: string,
+): { meta: Map<string, string>; body: string } {
+  const m = /^---\n([\s\S]*?)\n---\n/.exec(source);
+  if (m === null) throw new PageError(`${file}: no front matter`);
+  const meta = new Map<string, string>();
+  for (const line of (m[1] ?? "").split("\n")) {
+    const kv = /^(\w+):\s*(.*)$/.exec(line);
+    if (kv === null) throw new PageError(`${file}: front matter line "${line}"`);
+    meta.set(kv[1] ?? "", (kv[2] ?? "").trim());
+  }
+  return { meta, body: source.slice(m[0].length) };
+}
+
+const where = (file: string, node: { position?: { start: { line: number } } | undefined }) =>
+  `${file}:${node.position?.start.line ?? "?"}`;
+
+/** Plain text of inline nodes, for bold and link text. */
+function plain(nodes: readonly PhrasingContent[], file: string): string {
+  return nodes
+    .map((n) => {
+      if (n.type === "text" || n.type === "inlineCode") return n.value;
+      if (n.type === "emphasis" || n.type === "strong") return plain(n.children, file);
+      if (n.type === "break") return " ";
+      throw new PageError(`${where(file, n)}: ${n.type} inside bold or a link`);
+    })
+    .join("");
+}
+
+/** A link's target: another page's path without a language, or an absolute address. */
+export function target(url: string, line: string): string {
+  if (/^(https?:|mailto:)/.test(url)) return url;
+  const m = /^([a-z0-9-]+)\.md(#[a-z0-9-]+)?$/.exec(url);
+  if (m === null)
+    throw new PageError(`${line}: link "${url}" is neither absolute nor another page (name.md)`);
+  const path = m[1] === "index" ? "/" : `/${m[1]}`;
+  return path + (m[2] ?? "");
+}
+
+function line(p: Paragraph, file: string): TextLine {
+  const parts: TextPart[] = [];
+  const push = (text: string) => {
+    const last = parts.at(-1);
+    if (typeof last === "string") parts[parts.length - 1] = last + text;
+    else parts.push(text);
+  };
+  for (const n of p.children) {
+    if (n.type === "text" || n.type === "inlineCode") push(n.value.replace(/\s*\n\s*/g, " "));
+    else if (n.type === "emphasis") push(plain(n.children, file));
+    else if (n.type === "break") push(" ");
+    else if (n.type === "strong") parts.push({ text: plain(n.children, file), strong: true });
+    else if (n.type === "link")
+      parts.push({ text: plain(n.children, file), href: target(n.url, where(file, n)) });
+    else throw new PageError(`${where(file, n)}: ${n.type} is not supported in a docs page`);
+  }
+  return parts.length === 1 && typeof parts[0] === "string" ? parts[0] : parts;
+}
+
+function list(l: List, file: string): TextBlock {
+  return {
+    list: l.children.map((item) => {
+      const [only, ...rest] = item.children;
+      if (only?.type !== "paragraph" || rest.length > 0)
+        throw new PageError(`${where(file, item)}: a list item is one paragraph`);
+      return line(only, file);
+    }),
+  };
+}
+
+/** A section's id: the heading in lowercase ASCII words, or its place on the page. */
+export function sectionId(heading: string, index: number): string {
+  const id = heading
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+  return id === "" ? `s${index + 1}` : id;
+}
+
+export function parsePage(lang: Language, name: string, source: string): DocPage {
+  const file = `docs/guide/${lang}/${name}.md`;
+  const { meta, body } = frontMatter(source, file);
+  const need = (key: string) => {
+    const v = meta.get(key);
+    if (v === undefined || v === "") throw new PageError(`${file}: front matter needs ${key}`);
+    return v;
+  };
+  const updated = need("updated");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(updated)) throw new PageError(`${file}: updated is YYYY-MM-DD`);
+  const order = Number(need("order"));
+  if (!Number.isFinite(order)) throw new PageError(`${file}: order is a number`);
+  const sections: TextSection[] = [];
+  // Blank lines in the front matter's place, so a node's line is the file's.
+  const offset = source.length - body.length;
+  const lead = "\n".repeat(source.slice(0, offset).split("\n").length - 1);
+  const nodes: RootContent[] = fromMarkdown(lead + body).children;
+  for (const n of nodes) {
+    if (n.type === "heading" && n.depth === 2) {
+      const heading = plain(n.children, file);
+      sections.push({ id: sectionId(heading, sections.length), heading, body: [] });
+      continue;
+    }
+    const section = sections.at(-1);
+    if (section === undefined)
+      throw new PageError(`${where(file, n)}: text before the first ## heading`);
+    const blocks = section.body as TextBlock[];
+    if (n.type === "paragraph") blocks.push(line(n, file));
+    else if (n.type === "list") blocks.push(list(n, file));
+    else
+      throw new PageError(
+        `${where(file, n)}: ${n.type}${"depth" in n ? ` ${n.depth}` : ""} is not supported in a docs page`,
+      );
+  }
+  if (sections.length === 0) throw new PageError(`${file}: no ## section`);
+  const ids = sections.map((s) => s.id);
+  const dup = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (dup !== undefined) throw new PageError(`${file}: two sections have the id ${dup}`);
+  const nav = meta.get("nav");
+  return {
+    lang,
+    path: name === "index" ? "/" : `/${name}`,
+    title: need("title"),
+    summary: need("summary"),
+    updated,
+    ...(nav === undefined || nav === "" ? {} : { nav }),
+    order,
+    sections,
+  };
+}
+
+/** Every page under `dir`, checked: English has every page; each link names one. */
+export function readGuide(dir: string = GUIDE): DocPage[] {
+  const pages: DocPage[] = [];
+  for (const lang of LanguageSchema.options) {
+    let names: string[];
+    try {
+      names = readdirSync(join(dir, lang))
+        .filter((f) => f.endsWith(".md"))
+        .sort();
+    } catch {
+      names = [];
+    }
+    for (const f of names) {
+      const name = f.slice(0, -".md".length);
+      if (!/^[a-z0-9-]+$/.test(name))
+        throw new PageError(`docs/guide/${lang}/${f}: a page's name is a-z, 0-9 and -`);
+      pages.push(parsePage(lang, name, readFileSync(join(dir, lang, f), "utf8")));
+    }
+  }
+  const english = new Set(pages.filter((p) => p.lang === "en").map((p) => p.path));
+  if (!english.has("/")) throw new PageError("docs/guide/en/index.md is missing");
+  for (const p of pages) {
+    if (!english.has(p.path))
+      throw new PageError(`docs/guide/${p.lang}${p.path}: no English page at this path`);
+    for (const s of p.sections)
+      for (const b of s.body)
+        for (const l of typeof b === "object" && !Array.isArray(b) && "list" in b ? b.list : [b])
+          for (const part of typeof l === "string" ? [] : l)
+            if (typeof part === "object" && "href" in part && part.href.startsWith("/")) {
+              const path = part.href.replace(/#.*$/, "");
+              if (!english.has(path))
+                throw new PageError(
+                  `docs/guide/${p.lang}${p.path}: link to ${part.href}, which is no page`,
+                );
+            }
+  }
+  return pages;
+}
+
+const BIOME = join(ROOT, "node_modules/.bin/biome");
+
+/** The file's text, formatted as `bun run format` would leave it. */
+export function render(pages: readonly DocPage[]): string {
+  const text = [
+    "// Generated by apps/docs/scripts/generate-content.ts from docs/guide. Do not edit:",
+    "// edit the Markdown and run `bun apps/docs/scripts/generate-content.ts`.",
+    'import type { DocPage } from "./content.ts";',
+    "",
+    `export const PAGES: readonly DocPage[] = ${JSON.stringify(pages, null, 2)};`,
+    "",
+  ].join("\n");
+  const run = Bun.spawnSync([BIOME, "format", `--stdin-file-path=${OUT}`], {
+    stdin: new TextEncoder().encode(text),
+  });
+  if (run.exitCode !== 0) throw new Error(`biome format failed: ${run.stderr.toString()}`);
+  return run.stdout.toString();
+}
+
+if (import.meta.main) {
+  const text = render(readGuide());
+  if (process.argv.includes("--check")) {
+    if (readFileSync(OUT, "utf8") !== text) {
+      console.error(
+        "apps/docs/src/core/content.gen.ts is stale: run bun apps/docs/scripts/generate-content.ts",
+      );
+      process.exit(1);
+    }
+  } else {
+    writeFileSync(OUT, text);
+    console.log(`[docs] wrote ${OUT}`);
+  }
+}
