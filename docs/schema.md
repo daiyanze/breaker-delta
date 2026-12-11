@@ -166,8 +166,10 @@ its row with `merged_into` and `merged_at`, so its slug redirects (#77).
 
 `imported_from` is `pre-1.0` for a topic imported from the program before
 1.0 (ADR 0029) and null for every topic a run made. An imported topic's
-state and dates come from the import: assign never shortlists it, and
-compute and rebuild leave it alone.
+state and dates come from the import: assign never shortlists it,
+compute and rebuild leave it alone, and the desk refuses to merge, split
+or reassign echoes into or out of it (a rename is allowed: the name is
+not shown).
 
 ## topic_aliases
 

@@ -215,7 +215,8 @@ export const topics = sqliteTable(
     /**
      * Where an imported topic came from (ADR 0029): "pre-1.0" for the old
      * program's topics, null for every topic a run made. An imported topic
-     * is frozen: assign, compute and rebuild leave it alone.
+     * is frozen: assign, compute and rebuild leave it alone, and the desk
+     * refuses merge, split and reassign on it.
      */
     importedFrom: text("imported_from"),
   },

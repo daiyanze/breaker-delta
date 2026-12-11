@@ -387,3 +387,50 @@ describe("reassign (#77)", () => {
     expect(w.counts()).toEqual({ edits: 0, audit: 0 });
   });
 });
+
+describe("imported topics (ADR 0029)", () => {
+  /** `old` is imported and flat with one echo; `live` is a run's topic with one echo. */
+  function imported() {
+    const w = setup();
+    w.topic("old", { state: "flat", formedAt: T - 10 * DAY, wentFlatAt: T - DAY });
+    w.sqlite.run("UPDATE topics SET imported_from = 'pre-1.0' WHERE id = 'old'");
+    w.echo("o1", "old", "g1");
+    w.echo("o2", "old", "g2");
+    w.topic("live");
+    w.echo("l1", "live", "g1");
+    w.computed();
+    const rows = () => [
+      w.all("SELECT id, state, formed_at, went_flat_at, merged_into FROM topics ORDER BY id"),
+      w.all("SELECT id, topic_id FROM echoes ORDER BY id"),
+      w.counts(),
+    ];
+    return { w, rows };
+  }
+
+  test("merge refuses an imported topic on either side, and writes nothing", async () => {
+    const { w, rows } = imported();
+    const before = rows();
+    const invalid = { kind: "invalid" };
+    expect(await w.desk.mergeTopics(who, { from: "live", into: "old" })).toEqual(invalid);
+    expect(await w.desk.mergeTopics(who, { from: "old", into: "live" })).toEqual(invalid);
+    expect(rows()).toEqual(before);
+  });
+
+  test("split refuses an imported topic, and writes nothing", async () => {
+    const { w, rows } = imported();
+    const before = rows();
+    expect(await w.desk.splitTopic(who, { topicId: "old", echoIds: ["o1"] })).toEqual({
+      kind: "invalid",
+    });
+    expect(rows()).toEqual(before);
+  });
+
+  test("reassign refuses an echo into or out of an imported topic, and writes nothing", async () => {
+    const { w, rows } = imported();
+    const before = rows();
+    const invalid = { kind: "invalid" };
+    expect(await w.desk.reassignEcho(who, { echoId: "l1", topicId: "old" })).toEqual(invalid);
+    expect(await w.desk.reassignEcho(who, { echoId: "o1", topicId: "live" })).toEqual(invalid);
+    expect(rows()).toEqual(before);
+  });
+});
