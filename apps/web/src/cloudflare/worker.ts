@@ -96,9 +96,21 @@ export class PagesEntrypoint extends WorkerEntrypoint<Env> {
     );
   }
 
-  /** Drops what a run or a desk write changed, in every location (tags only reach this entrypoint's cache). */
+  /**
+   * Drops what a run or a desk write changed, in every location (tags only
+   * reach this entrypoint's cache). Fails loudly when there is no cache or
+   * Cloudflare refuses the purge (it answers `success: false`, rate limits
+   * included, rather than throwing): pages would otherwise stay stale with
+   * no sign of it.
+   */
   async purge(request: PurgeRequest): Promise<void> {
-    await this.ctx.cache?.purge({ tags: tagsOf(request) });
+    const shared = this.ctx.cache;
+    if (shared === undefined) throw new Error("no Workers Cache on PagesEntrypoint");
+    const result = await shared.purge({ tags: tagsOf(request) });
+    if (!result.success) {
+      const codes = result.errors.map((e) => e.code).join(",");
+      throw new Error(`Workers Cache refused the purge${codes === "" ? "" : ` (${codes})`}`);
+    }
   }
 }
 
@@ -106,7 +118,10 @@ export class PagesEntrypoint extends WorkerEntrypoint<Env> {
  * The `SiteCache` port for bd-pipeline's publish step (#35). A named
  * entrypoint, not a route: only a Worker with a service binding to it
  * (`entrypoint: "SiteCacheEntrypoint"`) can call it; the public URL cannot.
- * It empties this isolate's page cache and purges the shared cache.
+ * It empties this isolate's page cache and purges the shared cache. A
+ * shared purge that fails is logged and rethrown, after the isolate's cache
+ * is emptied, so the caller sees it: the publish step fails the run (and
+ * retries it), a correction reports `purged: false` (ADR 0027).
  */
 export class SiteCacheEntrypoint extends WorkerEntrypoint<Env> implements SiteCache {
   async purge(request: PurgeRequest): Promise<PurgeResult> {
@@ -114,10 +129,11 @@ export class SiteCacheEntrypoint extends WorkerEntrypoint<Env> implements SiteCa
     try {
       await pagesOf(this.ctx)?.purge(request);
     } catch (error) {
-      // Its kind only. The pages then age out (`siteSharedCacheSeconds`).
+      // Its kind only. Unpurged pages age out (`siteSharedCacheSeconds`).
       console.error(
         `[site] shared cache purge failed: ${error instanceof Error ? error.name : "error"}`,
       );
+      throw error;
     }
     return result;
   }
@@ -130,13 +146,20 @@ export default {
       db === undefined ? undefined : { db: () => d1Database(db), clock: { now: Date.now } };
     // A page request goes to the shared cache with no header of the reader's:
     // no cookie, no language, as if followed from the site's own page.
-    const sharedCache: SharedCache = {
-      forward: (url) => {
-        const pages = pagesOf(ctx, url.origin);
-        if (pages === null) return Promise.reject(new Error("no PagesEntrypoint"));
-        return pages.fetch(new Request(url, { headers: { "sec-fetch-site": "same-origin" } }));
-      },
-    };
+    // With no loopback (a test, a runtime without ctx.exports) there is no
+    // shared cache and every page is rendered here.
+    const sharedCache: SharedCache =
+      pagesOf(ctx) === null
+        ? {}
+        : {
+            forward: (url) => {
+              const pages = pagesOf(ctx, url.origin);
+              if (pages === null) return Promise.reject(new Error("no PagesEntrypoint"));
+              return pages.fetch(
+                new Request(url, { headers: { "sec-fetch-site": "same-origin" } }),
+              );
+            },
+          };
     // No client address: "this machine only" lets nobody in on Cloudflare.
     return handle(
       request,

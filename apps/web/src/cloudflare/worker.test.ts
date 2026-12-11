@@ -231,9 +231,10 @@ describe("the shared cache (ADR 0027)", () => {
     expect(forwarded).toEqual([]);
   });
 
-  test("without the loopback the page is rendered on the public side", async () => {
+  test("without the loopback the page is rendered on the public side, with nothing logged", async () => {
     const error = console.error;
-    console.error = () => {};
+    const lines: unknown[] = [];
+    console.error = (line: unknown) => lines.push(line);
     try {
       const res = await worker.fetch(
         new Request("https://bd.test/changes"),
@@ -244,6 +245,7 @@ describe("the shared cache (ADR 0027)", () => {
       );
       expect(res.status).toBe(200);
       expect(res.headers.get("cache-control")).toBeNull();
+      expect(lines).toEqual([]);
     } finally {
       console.error = error;
     }
@@ -256,19 +258,38 @@ describe("the shared cache (ADR 0027)", () => {
     expect(purged).toEqual([{ tags: ["board", "topic-t1"] }]);
   });
 
-  test("a shared purge that fails still empties the isolate's cache", async () => {
+  test("a shared purge that fails empties the isolate's cache, logs, and fails the purge", async () => {
     const error = console.error;
     const lines: string[] = [];
     console.error = (line: string) => lines.push(line);
     try {
+      await get("/", { READ_SOURCE: "fixtures" });
       const ctx = {
         exports: { PagesEntrypoint: { purge: () => Promise.reject(new TypeError("down")) } },
       } as unknown as ExecutionContext;
-      const result = await new SiteCacheEntrypoint(ctx, {}).purge({ slot: "s", topicIds: [] });
-      expect(result.purged).toBeGreaterThanOrEqual(0);
+      const entry = new SiteCacheEntrypoint(ctx, {});
+      const request = { slot: "s", topicIds: [] };
+      await expect(entry.purge(request)).rejects.toThrow("down");
       expect(lines).toEqual(["[site] shared cache purge failed: TypeError"]);
+      // The isolate's cache was emptied before the shared purge failed.
+      const plain = new SiteCacheEntrypoint({} as ExecutionContext, {});
+      expect(await plain.purge(request)).toEqual({ purged: 0 });
     } finally {
       console.error = error;
     }
+  });
+
+  test("a purge Cloudflare refuses, or no cache at all, fails loudly", async () => {
+    const refused = new PagesEntrypoint(
+      {
+        cache: { purge: async () => ({ success: false, errors: [{ code: 1015, message: "x" }] }) },
+      } as never,
+      FIXTURES as never,
+    );
+    await expect(refused.purge({ slot: "s", topicIds: [] })).rejects.toThrow(
+      "Workers Cache refused the purge (1015)",
+    );
+    const none = new PagesEntrypoint({} as never, FIXTURES as never);
+    await expect(none.purge({ slot: "s", topicIds: [] })).rejects.toThrow("no Workers Cache");
   });
 });

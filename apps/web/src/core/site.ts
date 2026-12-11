@@ -330,7 +330,9 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       const varies = !at.prefixed && meta.languages.length > 1;
       // Search reads the database on every request (#410). Past its limit a
       // reader gets a page in their language, not the API's JSON (#419).
-      if (target.pathname === SEARCH_PATH) {
+      // The shared side's request comes from the public side, which counted
+      // the reader already (ADR 0027).
+      if (target.pathname === SEARCH_PATH && !shared) {
         const over = await overLimit(request, "search", meta.apiRateLimit, api);
         if (over !== null) {
           const lang =
@@ -362,7 +364,8 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       // to earlier settings does not change.
       const cacheable = request.method === "GET" && url.search === "";
       let res: Response | null = null;
-      if (forward !== null && cacheable) {
+      // At 0 the shared cache is off: the page is rendered here, as before.
+      if (forward !== null && cacheable && meta.siteSharedCacheSeconds > 0) {
         try {
           res = unshared(await forward(url));
         } catch (error) {

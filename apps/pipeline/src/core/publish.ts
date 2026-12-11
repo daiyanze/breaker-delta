@@ -46,8 +46,10 @@ export interface PublishOutput {
  *
  * A site that cannot be reached does not fail it: the run goes on to write
  * the summaries, the site's own `siteCacheSeconds` (and on Cloudflare
- * `siteSharedCacheSeconds`, ADR 0027) bounds how long it serves the old board, and `publish` purges again after commit (and fails the run
- * if the site is still down).
+ * `siteSharedCacheSeconds`, ADR 0027) bounds how long it serves the old
+ * board, and `publish` purges again after commit (and fails the run if the
+ * site is still down, or its shared purge fails). The tick purges once
+ * more after the run is marked done (`app.ts`).
  */
 export function boardPublishStep(deps: PublishDeps): Step {
   return {

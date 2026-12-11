@@ -2,7 +2,8 @@
 
 Date: 2026-12-11. Status: proposed (agent); the owner accepts it by merging.
 Extends the page cache of #70 (`apps/web/src/core/cache.ts`) on Cloudflare
-only. Local mode is unchanged.
+only. In local mode only one thing changes: desk writes a page can show now
+purge the memory cache too (decision 5).
 
 ## Goal
 
@@ -27,8 +28,8 @@ Marked per lesson L16.
 
 | Value | Decided by |
 | --- | --- |
-| A cache shared beyond one isolate, purged by the pipeline | owner, 2026-12-11 (#545: "加 Cache API") |
-| Workers Cache, not the Cache API (`caches.default`) | owner, 2026-12-11 (#545: "按 Workers Cache 做"), on the agent's comparison (section 2) |
+| A cache shared beyond one isolate, purged by the pipeline | owner, 2026-12-11, in the project thread on #545 ("加 Cache API", a choice offered by the agent) |
+| Workers Cache, not the Cache API (`caches.default`) | owner, 2026-12-11, in the same thread ("按 Workers Cache 做"), on the agent's comparison (section 2) |
 | Everything else below, including `siteSharedCacheSeconds` and its default | agent's proposal, not reviewed |
 
 ## Decision
@@ -84,8 +85,20 @@ Marked per lesson L16.
    now after every other desk write a page can show (`PAGE_WRITES` in
    `apps/pipeline/src/core/desk.ts`: settings, source groups, topic
    corrections, verdict rulings, setup's choices), whatever the write
-   answered. A purge that fails is logged by kind and dropped; the pages
-   then age out.
+   answered. Pages read the latest run marked done, and the publish steps
+   purge while the run is still running, so the tick purges every page once
+   more after it marks a run (or a desk-asked retry) done; otherwise a page
+   rendered in between would keep the previous edition for
+   `siteSharedCacheSeconds`.
+
+   A shared purge that fails, or that Workers Cache refuses (it answers
+   `success: false`, a rate limit included, rather than throwing), throws
+   after the memory cache is emptied, and is logged by kind. The publish
+   step then fails and is retried like any step (`stepMaxAttempts`); a
+   summary correction or a topic delete reports `purged: false`; the purge
+   after a desk write, after a mail change and after a run is done is
+   dropped, and those pages age out. A missing `ctx.cache` fails the same
+   way, so a cache that is not there shows.
 
 6. **Failure.** If the loopback fails, the public side renders the page
    itself, through the memory cache, as before.
@@ -104,10 +117,21 @@ Marked per lesson L16.
 - The subscribe form's time check (`subscribeMinFillSeconds`) reads the
   render time from the page (`since`); a page served from the cache was
   rendered earlier, so the check lets more posts through. The trap field
-  still works. A follow-up can set `since` in the form's island.
+  still works. Whether to set `since` in the form's island in this change
+  or a follow-up is for the owner to decide.
+- Pages that show the time they were rendered go stale with them, up to
+  the next purge (at least every run): the next run's time (`nextRunAt`),
+  "today" and the day boundaries, a missed or upcoming slot, the grace
+  before a verdict counts as overdue, and the footer's year.
+- Workers Cache purges always use the Free plan's rate limits. Two purges
+  per run plus the one after it is done, and one per desk write, are far
+  below them; a burst of desk writes over the limit leaves pages to age out.
 - The public side still reads `siteMeta` before it forwards (a few
   statements, near the database under Smart Placement), so a hit is about
   today's second-visit time, not an edge-only answer.
 - Workers Cache does not run under `wrangler dev` or in Bun tests: the tests
-  stand in for `ctx.exports` and `ctx.cache`. Check a deploy with
-  `cf-cache-status: HIT` on a second request.
+  stand in for `ctx.exports` and `ctx.cache`. The docs name no minimum
+  compatibility date for it; `bd-web` keeps 2026-11-01. After the deploy,
+  check: a second request of a page answers `cf-cache-status: HIT`; a
+  desk write then makes the next request a `MISS`; a run's purge does the
+  same. A purge that reaches nothing fails loudly (decision 5).

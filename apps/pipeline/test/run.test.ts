@@ -104,7 +104,7 @@ function setup() {
   });
   let now = NOW;
   const pipeline = createPipeline(
-    { db, clock: { now: () => now }, blobs },
+    { db, clock: { now: () => now }, blobs, site },
     pipelineConfig({}),
     steps,
   );
@@ -183,10 +183,12 @@ describe("the wired run", () => {
     expect(t.output<{ published: string[] }>(SLOT, "commit").published).toEqual([
       point?.topic_id ?? "",
     ]);
-    // After compute (the wave formed) and after commit (its summary, #70).
+    // After compute (the wave formed) and after commit (its summary, #70),
+    // then every page once the run is done (ADR 0027).
     expect(t.purges).toEqual([
       { slot: SLOT, topicIds: [point?.topic_id ?? ""] },
       { slot: SLOT, topicIds: [point?.topic_id ?? ""] },
+      { slot: `${SLOT} done`, topicIds: [] },
     ]);
   });
 });
@@ -224,6 +226,7 @@ describe("a model failure (acceptance 1)", () => {
     expect(t.purges).toEqual([
       { slot: SLOT, topicIds: [topicId] },
       { slot: SLOT, topicIds: [] },
+      { slot: `${SLOT} done`, topicIds: [] },
     ]);
 
     // Next run, model back: the wave is still due and gets its first summary.
@@ -288,7 +291,7 @@ describe("a slot never runs twice (acceptance 2)", () => {
     const before = snapshot();
     expect(await t.tick()).toEqual({ slot: SLOT, started: false, reason: "slot already ran" });
     expect(t.fetches()).toBe(fetched);
-    expect(t.purges).toHaveLength(2);
+    expect(t.purges).toHaveLength(3);
     expect(t.model.summarizeCalls).toBe(1);
     expect(snapshot()).toBe(before);
   });
@@ -326,8 +329,50 @@ describe("a slot never runs twice (acceptance 2)", () => {
     expect(await t.tick()).toMatchObject({ slot: SLOT, status: "done", resumed: true });
     expect(t.fetches()).toBe(fetched);
     expect(t.model.summarizeCalls).toBe(summarized);
-    expect(t.purges).toHaveLength(1);
+    // publish's, then the one after the run is done (ADR 0027).
+    expect(t.purges).toEqual([
+      { slot: SLOT, topicIds: expect.any(Array) },
+      { slot: `${SLOT} done`, topicIds: [] },
+    ]);
     expect(t.q("SELECT COUNT(*) AS n FROM summaries")).toEqual([{ n: 1 }]);
+  });
+});
+
+describe("the purge after a run is done (ADR 0027)", () => {
+  test("comes after the run is marked done, so no page cached before it shows the old board", async () => {
+    const t = setup();
+    const statuses: string[] = [];
+    const recorded = t.purges.push.bind(t.purges);
+    t.purges.push = (...items) => {
+      for (const _ of items) {
+        const [run] = t.q<{ status: string }>("SELECT status FROM runs WHERE slot = ?", SLOT);
+        statuses.push(run?.status ?? "none");
+      }
+      return recorded(...items);
+    };
+    expect(await t.tick()).toMatchObject({ slot: SLOT, status: "done" });
+    expect(statuses).toEqual(["running", "running", "done"]);
+  });
+
+  test("a failed purge after done keeps the run done", async () => {
+    const t = setup();
+    let calls = 0;
+    const push = t.purges.push.bind(t.purges);
+    t.purges.push = (...items) => {
+      calls += items.length;
+      if (calls === 3) t.siteState.failing = true;
+      return push(...items);
+    };
+    expect(await t.tick()).toMatchObject({ slot: SLOT, status: "done" });
+    expect(t.q("SELECT status FROM runs WHERE slot = ?", SLOT)).toEqual([{ status: "done" }]);
+  });
+
+  test("a failed run purges nothing after it", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { stepMaxAttempts: 1 });
+    t.siteState.failing = true;
+    expect(await t.tick()).toMatchObject({ status: "failed" });
+    expect(t.purges.map((p) => p.slot)).not.toContain(`${SLOT} done`);
   });
 });
 
