@@ -39,6 +39,7 @@ order: 22
 - `assignProviders`（默认：默认模型链）：把回波归入话题的模型链。见[模型](models.md)。
 - `summarizeProviders`（默认：默认模型链）：写摘要和检验的模型链。
 - `queueFallbackMinutes`（默认 `30`）：任务队列排在摘要链第一位时，超过这个时间没人回答的任务交给链上后面的提供方。
+- `modelTimeoutSeconds`（默认 `60`）：一次模型调用最多等多少秒，超时就换链上的下一个提供方。本地模型较慢时可以调大。范围 10 到 300。
 - `assignBatchSize`（默认 `20`）：每次归组调用处理的新回波数。
 - `assignShortlistSize`（默认 `30`）：每次归组调用提供的已有话题数。
 - `assignActivityDays`（默认 `7`）：安静超过这么多天的话题不再提供，回来的故事会开新话题。
