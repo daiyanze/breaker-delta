@@ -49,8 +49,15 @@
     }
   ],
 
-  // Where the emails' links go (#82). Change it with the site's domain.
-  "vars": { "SITE_ORIGIN": "https://bd-web.ginoalex8964.workers.dev" },
+  // Where the emails' links go (#82): the beat's public address (ADR 0026,
+  // the cutover runbook's step 3 in docs/deploy-cloudflare.md).
+  "vars": { "SITE_ORIGIN": "https://ai-tech.breakerdelta.com" },
+
+  // Cloudflare Email Sending (#520): the sending domain breakerdelta.com is
+  // onboarded (owner, 2026-12-11). Mail goes out only once the desk sets
+  // mailDelivery to "cloudflare" and a mailFromAddress at that domain.
+  // Previews do not bind it, so a preview sends nothing.
+  "send_email": [{ "name": "EMAIL" }],
   "r2_buckets": [{ "binding": "BLOBS", "bucket_name": "bd-blobs" }],
 
   // Workers AI (#447): the default assign chain's first provider is answered
@@ -105,7 +112,6 @@
   // Secrets (wrangler secret put / .dev.vars): PROBE_TOKEN, REPORT_TOKEN (/__report, #53),
   // SUBSCRIBE_SECRET (signs confirm links and subscriber tokens, #81) and
   // ALERT_EMAIL (the owner's address for alerts, #84).
-  // The send_email binding (EMAIL) is added by the owner once the sending
-  // domain is verified: docs/deploy-cloudflare.md, "Email". Previews bind no
-  // private database, so mail is off there.
+  // Previews bind no private database and no send_email, so mail is off
+  // there (docs/deploy-cloudflare.md, "Email").
 }
