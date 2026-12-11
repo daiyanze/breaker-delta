@@ -555,7 +555,7 @@ export const en = {
   "footer.invalid": "That is not a complete email address. Check the part after the @.",
   "footer.sent.title": "Check your inbox.",
   "footer.sent.text":
-    "We sent a link to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+    "We sent a link to {address}. Open it within {hours} hours and the first edition arrives the next morning.",
   "footer.again": "Use a different address",
   "footer.failed": "We could not save your address. It is still in the box. Try again later.",
   "footer.retry": "Try again",
@@ -697,9 +697,9 @@ export const en = {
   "confirm.done.weekly": "Switch to weekly",
   "confirm.done.art": "Breaker the gull, seen from the front",
   "confirm.expired.title": "That link has expired.",
-  "confirm.expired.heading": "Confirmation links last 48 hours.",
+  "confirm.expired.heading": "Confirmation links last {hours} hours.",
   "confirm.expired.lead":
-    "Nothing was subscribed, and we have not kept the address on any list. Ask for a new link and open it within 48 hours.",
+    "Nothing was subscribed, and we have not kept the address on any list. Ask for a new link and open it within {hours} hours.",
   "confirm.expired.note":
     "The new link goes to {address}. To use another address, start again from the form at the bottom of any page.",
   "confirm.expired.note.unknown":
@@ -709,9 +709,9 @@ export const en = {
   "confirm.sent.title": "Sent.",
   "confirm.sent.heading": "A new link is on its way.",
   "confirm.sent.lead":
-    "It goes to {address}. Open it within 48 hours and the first edition arrives the next morning.",
+    "It goes to {address}. Open it within {hours} hours and the first edition arrives the next morning.",
   "confirm.sent.lead.unknown":
-    "It goes to the address you gave. Open it within 48 hours and the first edition arrives the next morning.",
+    "It goes to the address you gave. Open it within {hours} hours and the first edition arrives the next morning.",
   "confirm.sent.note":
     "Nothing yet? Look in the spam folder, or start again from the form at the bottom of any page.",
   "confirm.sent.art": "Breaker the gull, flying with a letter",
@@ -790,6 +790,8 @@ export const en = {
   "privacy.time.text":
     "Your email address stays until you unsubscribe. After that it is deleted within {days} days. An address that was never confirmed is deleted after {hours} hours. Server logs are deleted after 14 days.",
   "privacy.choices.heading": "Your choices",
+  "privacy.choices.noEmail":
+    "Every email has a link to unsubscribe. To have what this site holds about you deleted, or a copy sent to you, ask the people who run it.",
   "privacy.choices.text":
     "Every email has a link to unsubscribe. You can also ask us to delete what we hold about you, or to send you a copy: write to {email}.",
   "privacy.others.heading": "Who else handles it",
@@ -817,6 +819,8 @@ export const en = {
   "terms.data.text":
     "The feed, the API and the open data are free to use with credit to Breaker Delta. Please keep automated requests to about one a minute from each address. The code is open source under the licence in its repository.",
   "terms.corrections.heading": "Corrections",
+  "terms.corrections.noEmail":
+    "Corrections are shown on the topic page and in the list of changes. To report a wrong summary, ask the people who run this site.",
   "terms.corrections.text":
     "If a summary is wrong, or you publish a source and want it handled differently, write to {email}. Corrections are shown on the topic page and in the list of changes.",
   "terms.changes.heading": "Changes to these terms",

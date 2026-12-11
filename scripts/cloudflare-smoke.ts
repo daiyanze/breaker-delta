@@ -497,6 +497,7 @@ async function mailSmoke() {
         origin: "https://bd.test",
         href: "https://bd.test/subscribe/confirm?t=smoke",
         unsubscribeHref: "https://bd.test/subscribe/stop?t=smoke",
+        hours: 48,
       };
       const res = await worker.fetch("http://mail.test/", {
         method: "POST",

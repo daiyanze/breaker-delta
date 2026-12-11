@@ -64,12 +64,16 @@ describe("the emails' string table (issues 273 and 143)", () => {
         origin: "https://breakerdelta.example",
         href: "https://breakerdelta.example/confirm?t=abc",
         unsubscribeHref: "https://breakerdelta.example/stop?t=abc",
+        hours: 72,
       });
       const entry = MAIL_STRINGS[lang];
       expect(html).toContain(`<html lang="${lang}"`);
-      for (const key of ["title", "text", "button", "note", "footer"] as const) {
+      for (const key of ["title", "text", "button", "footer"] as const) {
         expect(text).toContain(entry[key]);
       }
+      // The note states the link's life: the pendingDeleteHours setting.
+      expect(entry.note).toContain("{hours}");
+      expect(text).toContain(fill(entry.note, { hours: 72 }));
       expect(text).toContain(entry.unsubscribe);
       expect(html).toContain(entry.preview);
       expect(html).toContain("https://breakerdelta.example/confirm?t=abc");

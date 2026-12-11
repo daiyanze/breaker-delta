@@ -209,6 +209,25 @@ describe("docsUrl (issue 564)", () => {
   });
 });
 
+describe("privacyEmail and correctionsEmail", () => {
+  test("empty by default, so a self-hosted instance names no other operator's mailbox", () => {
+    const s = SettingsSchema.parse({});
+    expect([s.privacyEmail, s.correctionsEmail]).toEqual(["", ""]);
+  });
+
+  test("an email address, or empty; nothing else", () => {
+    for (const ok of ["", "privacy@example.org"]) {
+      expect(SettingsSchema.parse({ privacyEmail: ok, correctionsEmail: ok }).privacyEmail).toBe(
+        ok,
+      );
+    }
+    for (const bad of ["example.org", "mailto:a@example.org", "<a@example.org>"]) {
+      expect(SettingsSchema.safeParse({ privacyEmail: bad }).success).toBe(false);
+      expect(SettingsSchema.safeParse({ correctionsEmail: bad }).success).toBe(false);
+    }
+  });
+});
+
 describe("canonicalOrigin (issue 338)", () => {
   test("empty by default: cards use the request's origin", () => {
     expect(SettingsSchema.parse({}).canonicalOrigin).toBe("");

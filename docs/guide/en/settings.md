@@ -64,6 +64,9 @@ set where the instance runs, so that no desk editor can change them. See
 - `queueFallbackMinutes` (default `30`): with the job queue first in the
   summary chain, a job not answered in this time goes to the rest of the
   chain.
+- `modelTimeoutSeconds` (default `60`): seconds one model call may take
+  before the chain moves on to its next provider. Raise it for a slow
+  local model. 10 to 300.
 - `assignBatchSize` (default `20`): new echoes per grouping call.
 - `assignShortlistSize` (default `30`): existing topics offered per
   grouping call.
@@ -136,6 +139,10 @@ set where the instance runs, so that no desk editor can change them. See
   beside them.
 - `docsUrl` (default empty): the docs the footer links to. Empty, the
   footer has no docs link.
+- `privacyEmail` (default empty): the address the privacy page gives for
+  deleting or copying a reader's data. Empty, the page names no address.
+- `correctionsEmail` (default empty): the address the terms page gives for
+  reporting a wrong summary. Empty, the page names no address.
 
 ## Mail
 
@@ -164,7 +171,8 @@ set where the instance runs, so that no desk editor can change them. See
 - `subscribeMinFillSeconds` (default `2`): a subscribe post sent sooner
   after its page loaded is taken for a bot's; 0 turns the check off.
 - `pendingDeleteHours` (default `48`): hours after which an address never
-  confirmed is deleted.
+  confirmed is deleted. The confirmation link works for the same hours,
+  and the email and the site's pages say so.
 - `unsubscribedDeleteDays` (default `30`): days after unsubscribing that an
   address is deleted.
 

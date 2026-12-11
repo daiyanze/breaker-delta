@@ -2540,6 +2540,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "): seconds one model call may take before the chain moves on to its next provider. Raise it for a slow local model. 10 to 300.",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -2958,6 +2970,20 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default empty): the docs the footer links to. Empty, the footer has no docs link.",
               ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                " (default empty): the address the privacy page gives for deleting or copying a reader's data. Empty, the page names no address.",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                " (default empty): the address the terms page gives for reporting a wrong summary. Empty, the page names no address.",
+              ],
             ],
           },
         ],
@@ -3144,7 +3170,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "): hours after which an address never confirmed is deleted.",
+                "): hours after which an address never confirmed is deleted. The confirmation link works for the same hours, and the email and the site's pages say so.",
               ],
               [
                 {
@@ -5991,6 +6017,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：一次模型调用最多等多少秒，超时就换链上的下一个提供方。本地模型较慢时可以调大。范围 10 到 300。",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -6409,6 +6447,20 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认为空）：页脚链接到的文档。为空时页脚没有文档链接。",
               ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                "（默认为空）：隐私页上供读者申请删除或索取个人数据的邮箱。为空时页面不写任何地址。",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "（默认为空）：条款页上报告摘要错误的邮箱。为空时页面不写任何地址。",
+              ],
             ],
           },
         ],
@@ -6595,7 +6647,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "）：一直没确认的地址在多少小时后删除。",
+                "）：一直没确认的地址在多少小时后删除。确认链接的有效期也是这个小时数，邮件和网站页面上写的就是它。",
               ],
               [
                 {
@@ -9439,6 +9491,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：モデル呼び出し 1 回を待つ秒数。超えるとチェーンの次の提供元に移ります。遅いローカルモデルなら大きくします。10 から 300。",
+              ],
+              [
+                {
                   text: "assignBatchSize",
                   code: true,
                 },
@@ -9857,6 +9921,20 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（既定は空）：フッターからリンクするドキュメント。空ならフッターにドキュメントへのリンクは出ません。",
               ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                "（既定は空）：プライバシーページで、読者が自分のデータの削除や写しを頼む宛先。空ならアドレスは出ません。",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "（既定は空）：規約ページで、要約のまちがいを知らせる宛先。空ならアドレスは出ません。",
+              ],
             ],
           },
         ],
@@ -10043,7 +10121,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "48",
                   code: true,
                 },
-                "）：確認されなかったアドレスを何時間後に消すか。",
+                "）：確認されなかったアドレスを何時間後に消すか。確認リンクの有効期限も同じ時間数で、メールとサイトのページにもその値が出る。",
               ],
               [
                 {

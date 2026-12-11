@@ -14,6 +14,7 @@ import { z } from "zod";
 import {
   BeatsDirectorySchema,
   CanonicalOriginSchema,
+  ContactEmailSchema,
   DocsUrlSchema,
   SisterBeatSchema,
 } from "./model.ts";
@@ -138,6 +139,10 @@ export const SiteMetaSchema = z.object({
   beatsDirectory: BeatsDirectorySchema,
   /** The `docsUrl` setting (#564): where the footer's "Docs" link goes; empty, no such link. */
   docsUrl: DocsUrlSchema,
+  /** The `privacyEmail` setting: the address the privacy page names; empty, none. */
+  privacyEmail: ContactEmailSchema,
+  /** The `correctionsEmail` setting: the address the terms page names; empty, none. */
+  correctionsEmail: ContactEmailSchema,
   /** The `canonicalOrigin` setting (#338): the origin share cards and `og:image` use; empty, the request's. */
   canonicalOrigin: CanonicalOriginSchema,
   /**
