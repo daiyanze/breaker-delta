@@ -89,6 +89,7 @@ order: 22
 - `mailReplyTo`（默认为空）：回复发到哪里；为空时发给发件人。
 - `mailSendTime`（默认 `08:00`）：早报发出的时间，按 `timeZone`。
 - `mailWeeklyDay`（默认 `1`）：周报在星期几发出，0 是星期日，6 是星期六。
+- `weeklyMailWaves`（默认 `7`）：周报列出本周最高的几道浪。范围 1 到 20。
 - `mailBatchSize`（默认 `50`）：一次连接发送的邮件数。
 - `mailMaxAttempts`（默认 `3`）：每封邮件的尝试次数。
 - `mailSendingLeaseMinutes`（默认 `15`）：正在发送的邮件被其他发送流程搁置多久。

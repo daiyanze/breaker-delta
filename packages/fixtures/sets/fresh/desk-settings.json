@@ -88,6 +88,7 @@
     "mailAddLimit": 200,
     "mailReplyTo": "",
     "mailWeeklyDay": 1,
+    "weeklyMailWaves": 7,
     "mailBouncesToStop": 3,
     "stepMaxAttempts": 3,
     "runLeaseMinutes": 30,

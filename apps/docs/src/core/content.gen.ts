@@ -3052,6 +3052,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "weeklyMailWaves",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "): how many of the week's tallest waves the weekly edition lists. 1 to 20.",
+              ],
+              [
+                {
                   text: "mailBatchSize",
                   code: true,
                 },
@@ -6503,6 +6515,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "weeklyMailWaves",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "）：周报列出本周最高的几道浪。范围 1 到 20。",
+              ],
+              [
+                {
                   text: "mailBatchSize",
                   code: true,
                 },
@@ -9948,6 +9972,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：週の版を送る曜日。0 が日曜、6 が土曜。",
+              ],
+              [
+                {
+                  text: "weeklyMailWaves",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "）：週の版に載せる、その週いちばん高かった波の数。1 から 20。",
               ],
               [
                 {

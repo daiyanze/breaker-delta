@@ -336,6 +336,8 @@ export const SettingsSchema = z.object({
   unsubscribedDeleteDays: z.number().int().min(1).max(365).default(30),
   /** The weekday the weekly edition goes out, in `timeZone`: 0 Sunday, 1 Monday (#156). */
   mailWeeklyDay: z.number().int().min(0).max(6).default(1),
+  /** Waves the weekly edition lists under "the week's tallest", by their peak. */
+  weeklyMailWaves: z.number().int().min(1).max(20).default(7),
   /** Where replies go (a Reply-To header). Empty: replies go to the sender (#156). */
   mailReplyTo: z.union([z.literal(""), z.string().trim().email().max(254)]).default(""),
   /** The most addresses one "Add people by hand" takes (#156). */

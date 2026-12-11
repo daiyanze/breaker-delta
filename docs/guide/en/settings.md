@@ -149,6 +149,8 @@ set where the instance runs, so that no desk editor can change them. See
   `timeZone`.
 - `mailWeeklyDay` (default `1`): the weekday of the weekly edition, 0
   Sunday to 6 Saturday.
+- `weeklyMailWaves` (default `7`): how many of the week's tallest waves
+  the weekly edition lists. 1 to 20.
 - `mailBatchSize` (default `50`): messages sent over one connection.
 - `mailMaxAttempts` (default `3`): tries per message.
 - `mailSendingLeaseMinutes` (default `15`): how long a message being sent
