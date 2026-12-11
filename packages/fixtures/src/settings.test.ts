@@ -233,6 +233,9 @@ describe("umamiScriptUrl and plausibleScriptUrl", () => {
     ]) {
       expect(SettingsSchema.safeParse({ umamiScriptUrl: bad }).success).toBe(false);
       expect(SettingsSchema.safeParse({ plausibleScriptUrl: bad }).success).toBe(false);
+    }
+  });
+});
 
 describe("privacyEmail and correctionsEmail", () => {
   test("empty by default, so a self-hosted instance names no other operator's mailbox", () => {
