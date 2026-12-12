@@ -47,6 +47,12 @@ export interface FooterAnswer {
   value: string;
 }
 
+/**
+ * The id of the footer's block with the subscribe form: where the masthead's
+ * subscribe link jumps to (`masthead.tsx`).
+ */
+export const SUBSCRIBE_ANCHOR = "subscribe";
+
 /** The year now in the site's time zone, for the copyright line. */
 function yearIn(timeZone: string): string {
   return new Intl.DateTimeFormat("en", { timeZone, year: "numeric" }).format(Date.now());
@@ -97,7 +103,10 @@ export function siteFooter(
     <Footer
       {...(form === undefined
         ? {}
-        : { subscribe: { ...form, ...(ctx.answer === undefined ? {} : ctx.answer) } })}
+        : {
+            anchor: SUBSCRIBE_ANCHOR,
+            subscribe: { ...form, ...(ctx.answer === undefined ? {} : ctx.answer) },
+          })}
       navLabel={t("footer.nav")}
       links={[
         { href: about("height"), label: t("footer.scoring"), short: t("footer.scoring.short") },

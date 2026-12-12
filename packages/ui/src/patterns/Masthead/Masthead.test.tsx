@@ -128,7 +128,7 @@ describe("masthead", () => {
     expect(html).toContain(">&lt;u></a>");
   });
 
-  test("its states: default, current, tagline, open, tools, long, name, zh, ja, and the compact ones, and the beat menu's", () => {
+  test("its states: default, current, tagline, open, tools, long, name, zh, ja, the compact ones, the one-row ones, and the beat menu's", () => {
     expect(Object.keys(mastheadStates.states)).toEqual([
       "default",
       "current",
@@ -143,6 +143,12 @@ describe("masthead", () => {
       "compactOpen",
       "compactZh",
       "compactJa",
+      "bar",
+      "barTagline",
+      "barLong",
+      "barZh",
+      "barJa",
+      "barBeats",
       "beats",
       "beatsOpen",
       "beatsLong",
@@ -159,6 +165,56 @@ describe("masthead", () => {
   });
 });
 // Its stylesheet's rules: `src/styles/masthead.test.ts`.
+
+describe("the one-row masthead of the site's pages (front page redesign, 2026-12)", () => {
+  test("one box after the wordmark holds the navigation and the action; no disclosure, no wave band", () => {
+    const html = body(<Masthead {...state("bar")} />);
+    expect(html).toStartWith(
+      '<div class="Masthead" data-compact data-bar><div class="Masthead-row">',
+    );
+    expect(html).toContain(
+      '<div class="Masthead-end"><nav class="Masthead-nav" aria-label="Main"><a class="Masthead-link" href="/" aria-current="page">Front page</a>',
+    );
+    expect(html).toContain(
+      '</nav><a class="Masthead-action" href="#subscribe">Subscribe</a></div></div></div>',
+    );
+    expect(html.match(/<nav /g)?.length).toBe(1);
+    expect(html).not.toContain("Masthead-sections");
+    expect(html).not.toContain("Masthead-wave");
+    expect(html).not.toContain("<details");
+  });
+
+  test("the front page's: the wordmark is the heading and its line stays under the row", () => {
+    const html = body(<Masthead {...state("barTagline")} />);
+    expect(html).toContain('<h1 class="Masthead-title">');
+    expect(html).toEndWith(
+      '<p class="Masthead-tagline">News that independent sources agree on, checked again later in public.</p></div>',
+    );
+  });
+
+  test("with tools, they come between the navigation and the action", () => {
+    const html = body(<Masthead {...state("bar")} tools={<span>T</span>} />);
+    expect(html).toContain(
+      '</nav><span class="Masthead-divider" aria-hidden="true"></span><div class="Masthead-tools"><span>T</span></div><a class="Masthead-action"',
+    );
+  });
+
+  test("without an action, none is drawn; the compact masthead takes one too", () => {
+    const { action: _, ...rest } = state("bar");
+    expect(body(<Masthead {...rest} />)).not.toContain("Masthead-action");
+    const compact = body(<Masthead {...state("compact")} action={{ href: "/x", label: "Go" }} />);
+    expect(compact).toContain('<a class="Masthead-action" href="/x">Go</a></div>');
+    expect(compact).toContain("Masthead-sections");
+    expect(compact).toContain("Masthead-wave");
+  });
+
+  test("the beat menu sits between the wordmark and the box", () => {
+    const html = body(<Masthead {...state("barBeats")} />);
+    expect(html.indexOf('<details class="Masthead-beats"')).toBeLessThan(
+      html.indexOf('<div class="Masthead-end">'),
+    );
+  });
+});
 
 describe("the beat menu (issue 491)", () => {
   test("left out, nothing of it is drawn", () => {
