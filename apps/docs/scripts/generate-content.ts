@@ -6,11 +6,13 @@
  *   bun apps/docs/scripts/generate-content.ts --check  fail if it is stale
  *
  * A page is front matter, then `##` sections of paragraphs, lists
- * (bulleted or numbered) and fenced code blocks (#563). The front matter's
- * keys: `title`, `summary`, `updated` (YYYY-MM-DD), `group` (one of
- * `GROUPS`, the group it is listed in), `order` (a number, its place in the
- * group) and `nav`, its name in the list of pages when that is not its
- * title. In text: plain text,
+ * (bulleted or numbered), fenced code blocks (#563) and tables (GFM, the
+ * first row the headings). The front matter's keys: `title`, `summary`,
+ * `updated` (YYYY-MM-DD), `group` (one of `GROUPS`, the group it is listed
+ * in), `order` (a number, its place in the group), `nav` (its name in the
+ * list of pages when that is not its title) and `cards` (the names of the
+ * pages the first page offers as ways in: `cards: reading running`). In
+ * text: plain text,
  * `**bold**`, `*emphasis*` (written plain), `` `code` `` and links. A link
  * to another page is relative (`install.md`, `install.md#models`) and must
  * name a page that exists in English. Any other Markdown (HTML, images,
@@ -21,8 +23,10 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { type Language, LanguageSchema } from "@bd/contracts";
 import type { TextBlock, TextLine, TextPart, TextSection } from "@bd/ui/patterns";
-import type { List, Paragraph, PhrasingContent, RootContent } from "mdast";
+import type { List, Paragraph, PhrasingContent, RootContent, Table } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
+import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
+import { gfmTable } from "micromark-extension-gfm-table";
 import type { DocPage } from "../src/core/content.ts";
 import { GROUPS, type Group } from "../src/core/groups.ts";
 
@@ -75,7 +79,7 @@ export function target(url: string, line: string): string {
   return path + (m[2] ?? "");
 }
 
-function line(p: Paragraph, file: string): TextLine {
+function line(p: Pick<Paragraph, "children">, file: string): TextLine {
   const parts: TextPart[] = [];
   const push = (text: string) => {
     const last = parts.at(-1);
@@ -92,7 +96,16 @@ function line(p: Paragraph, file: string): TextLine {
       parts.push({ text: plain(n.children, file), href: target(n.url, where(file, n)) });
     else throw new PageError(`${where(file, n)}: ${n.type} is not supported in a docs page`);
   }
+  if (parts.length === 0) return "";
   return parts.length === 1 && typeof parts[0] === "string" ? parts[0] : parts;
+}
+
+/** A GFM table: its first row the headings, every row as many cells. */
+function table(t: Table, file: string): TextBlock {
+  const [head, ...rows] = t.children.map((r) => r.children.map((c) => line(c, file)));
+  if (head === undefined || rows.length === 0)
+    throw new PageError(`${where(file, t)}: a table needs a heading row and a row`);
+  return { table: { head, rows } };
 }
 
 function list(l: List, file: string): TextBlock {
@@ -135,7 +148,10 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
   // Blank lines in the front matter's place, so a node's line is the file's.
   const offset = source.length - body.length;
   const lead = "\n".repeat(source.slice(0, offset).split("\n").length - 1);
-  const nodes: RootContent[] = fromMarkdown(lead + body).children;
+  const nodes: RootContent[] = fromMarkdown(lead + body, {
+    extensions: [gfmTable()],
+    mdastExtensions: [gfmTableFromMarkdown()],
+  }).children;
   for (const n of nodes) {
     if (n.type === "heading" && n.depth === 2) {
       const heading = plain(n.children, file);
@@ -149,6 +165,7 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
     if (n.type === "paragraph") blocks.push(line(n, file));
     else if (n.type === "list") blocks.push(list(n, file));
     else if (n.type === "code") blocks.push({ code: n.value });
+    else if (n.type === "table") blocks.push(table(n, file));
     else
       throw new PageError(
         `${where(file, n)}: ${n.type}${"depth" in n ? ` ${n.depth}` : ""} is not supported in a docs page`,
@@ -159,6 +176,7 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
   const dup = ids.find((id, i) => ids.indexOf(id) !== i);
   if (dup !== undefined) throw new PageError(`${file}: two sections have the id ${dup}`);
   const nav = meta.get("nav");
+  const cards = (meta.get("cards") ?? "").split(/\s+/).filter((c) => c !== "");
   return {
     lang,
     path: name === "index" ? "/" : `/${name}`,
@@ -168,15 +186,17 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
     ...(nav === undefined || nav === "" ? {} : { nav }),
     group,
     order,
+    ...(cards.length === 0 ? {} : { cards: cards.map((c) => target(`${c}.md`, `${file}: cards`)) }),
     sections,
   };
 }
 
-/** The lines of a block that may hold links: none in a code block. */
+/** The lines of a block that may hold links: none in a code block; a table's cells. */
 function lines(b: TextBlock): readonly TextLine[] {
   if (typeof b === "object" && !Array.isArray(b)) {
     if ("list" in b) return b.list;
     if ("code" in b) return [];
+    if ("table" in b) return [...b.table.head, ...b.table.rows.flat()];
   }
   return [b as TextLine];
 }
@@ -205,6 +225,9 @@ export function readGuide(dir: string = GUIDE): DocPage[] {
   for (const p of pages) {
     if (!english.has(p.path))
       throw new PageError(`docs/guide/${p.lang}${p.path}: no English page at this path`);
+    for (const c of p.cards ?? [])
+      if (!english.has(c))
+        throw new PageError(`docs/guide/${p.lang}${p.path}: card for ${c}, which is no page`);
     for (const s of p.sections)
       for (const b of s.body)
         for (const l of lines(b))

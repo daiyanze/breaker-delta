@@ -1315,90 +1315,132 @@ export const PAGES: readonly DocPage[] = [
     path: "/",
     title: "Breaker Delta docs.",
     summary: "How to read Breaker Delta, and how to run your own.",
-    updated: "2026-12-11",
+    updated: "2026-12-13",
     nav: "Introduction",
     group: "start",
     order: 0,
+    cards: ["/reading", "/running", "/self-hosting", "/desk"],
     sections: [
       {
         id: "what-is-here",
         heading: "What is here",
         body: [
-          "These pages explain how to read Breaker Delta, and how to run your own.",
+          "Breaker Delta collects echoes from many sources, groups them into topics, and calls a topic a wave when enough independent sources carry it. These pages explain how to read it and how to run your own. Every page is in the list beside this one.",
+        ],
+      },
+      {
+        id: "where-it-runs",
+        heading: "Where it runs",
+        body: [
+          "All three run the same code and the same desk.",
           {
+            table: {
+              head: ["", "Your computer", "A server you keep", "Cloudflare"],
+              rows: [
+                ["What it costs", "Nothing", "The server", "The Workers Paid plan"],
+                ["Who can read the site", "Only you", "Anyone", "Anyone"],
+                [
+                  "What you need",
+                  "One downloaded file",
+                  "The same file, a machine that stays on and a web server in front of it",
+                  "A Cloudflare account, git and Bun",
+                ],
+                [
+                  "Read",
+                  [
+                    {
+                      text: "Running",
+                      href: "/running",
+                    },
+                  ],
+                  [
+                    {
+                      text: "Self-hosting",
+                      href: "/self-hosting",
+                    },
+                  ],
+                  [
+                    {
+                      text: "Deploying to Cloudflare",
+                      href: "/cloudflare",
+                    },
+                  ],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: "how-it-fits-together",
+        heading: "How it fits together",
+        body: [
+          {
+            ordered: true,
             list: [
               [
                 {
-                  text: "Reading",
-                  href: "/reading",
+                  text: "Sources",
+                  strong: true,
                 },
-                ": echoes, topics, waves and independent sources.",
+                ": feeds and sites, in fetch groups. A group of many sites, such as official blogs, counts as one source.",
               ],
               [
                 {
-                  text: "The front page and a topic page",
-                  href: "/front-page",
+                  text: "The pipeline",
+                  strong: true,
                 },
-                ": wave height, rising, going flat and every kind of change.",
+                " (",
+                {
+                  text: "bd-pipeline",
+                  code: true,
+                },
+                "): every hour by default it fetches the sources, groups echoes into topics, decides which topics are waves and how high, writes summaries and sends the email. It is the only part that writes.",
               ],
               [
                 {
-                  text: "The track record",
-                  href: "/track-record",
+                  text: "The databases",
+                  strong: true,
                 },
-                ": the test each wave gets and its verdict.",
+                ": the content the site shows, and a private one with the mailing list. D1 on Cloudflare, SQLite files on your machine.",
               ],
               [
                 {
-                  text: "Following along",
-                  href: "/following",
+                  text: "The site",
+                  strong: true,
                 },
-                ": editions, search, the feed and the email.",
-              ],
-              [
+                " (",
                 {
-                  text: "Self-hosting",
-                  href: "/self-hosting",
+                  text: "bd-web",
+                  code: true,
                 },
-                ": run your own, from choosing where it runs to keeping it running.",
-              ],
-              [
+                "): the front page, topic pages, the feed, the read API at ",
                 {
-                  text: "Running",
-                  href: "/running",
+                  text: "/api/v1",
+                  code: true,
                 },
-                ": download it and run it on your machine, or a server.",
-              ],
-              [
+                " and the desk at ",
                 {
-                  text: "The desk",
-                  href: "/desk",
+                  text: "/admin",
+                  code: true,
                 },
-                ": first-run setup, verdicts, corrections and mail.",
-              ],
-              [
-                {
-                  text: "Settings",
-                  href: "/settings",
-                },
-                ": every setting, its default and what it changes.",
-              ],
-              [
-                {
-                  text: "Models",
-                  href: "/models",
-                },
-                ": who groups echoes and writes summaries.",
-              ],
-              [
-                {
-                  text: "Deploying to Cloudflare",
-                  href: "/cloudflare",
-                },
-                ": run it on your own Cloudflare account.",
+                ". It only reads.",
               ],
             ],
           },
+          [
+            "A model proposes how echoes group and writes the summaries. Whether a topic is a wave, its height and its rank are decided by code. See ",
+            {
+              text: "Reading",
+              href: "/reading",
+            },
+            " and ",
+            {
+              text: "Models",
+              href: "/models",
+            },
+            ".",
+          ],
         ],
       },
       {
@@ -5489,94 +5531,136 @@ export const PAGES: readonly DocPage[] = [
     path: "/",
     title: "Breaker Delta 文档。",
     summary: "怎么看 Breaker Delta，以及怎么运行你自己的一份。",
-    updated: "2026-12-11",
+    updated: "2026-12-13",
     nav: "简介",
     group: "start",
     order: 0,
+    cards: ["/reading", "/running", "/self-hosting", "/desk"],
     sections: [
       {
         id: "s1",
         heading: "这里有什么",
         body: [
-          "这些页面说明怎么看 Breaker Delta，以及怎么运行你自己的一份。",
-          {
-            list: [
-              [
-                {
-                  text: "阅读",
-                  href: "/reading",
-                },
-                "：回波、话题、浪和独立来源。",
-              ],
-              [
-                {
-                  text: "头版和话题页",
-                  href: "/front-page",
-                },
-                "：浪高、上升、平息和每一种变化。",
-              ],
-              [
-                {
-                  text: "战绩",
-                  href: "/track-record",
-                },
-                "：每个浪得到的检验和它的判定。",
-              ],
-              [
-                {
-                  text: "持续关注",
-                  href: "/following",
-                },
-                "：期次、搜索、订阅源和邮件。",
-              ],
-              [
-                {
-                  text: "自部署",
-                  href: "/self-hosting",
-                },
-                "：运行你自己的一份，从选在哪里运行到长期维护。",
-              ],
-              [
-                {
-                  text: "运行",
-                  href: "/running",
-                },
-                "：下载后在你的电脑或服务器上运行。",
-              ],
-              [
-                {
-                  text: "desk",
-                  href: "/desk",
-                },
-                "：首次设置、判定、更正和邮件。",
-              ],
-              [
-                {
-                  text: "设置",
-                  href: "/settings",
-                },
-                "：每一项设置、默认值和它改变什么。",
-              ],
-              [
-                {
-                  text: "模型",
-                  href: "/models",
-                },
-                "：谁来归组回波、写摘要。",
-              ],
-              [
-                {
-                  text: "部署到 Cloudflare",
-                  href: "/cloudflare",
-                },
-                "：在你自己的 Cloudflare 账号上运行。",
-              ],
-            ],
-          },
+          "Breaker Delta 从很多来源收集回声，把它们归成话题，当足够多的独立来源都在报道一个话题时，就把它标成浪。这些页面说明怎么看它，以及怎么运行你自己的一份。全部页面都列在旁边。",
         ],
       },
       {
         id: "s2",
+        heading: "在哪里运行",
+        body: [
+          "三种方式运行的是同一套代码和同一个 desk。",
+          {
+            table: {
+              head: ["", "你的电脑", "你自己的服务器", "Cloudflare"],
+              rows: [
+                ["花费", "不用花钱", "服务器的费用", "Workers Paid 方案"],
+                ["谁能看站点", "只有你", "任何人", "任何人"],
+                [
+                  "需要什么",
+                  "一个下载的文件",
+                  "同一个文件、一台一直开着的机器，前面放一个 web 服务器",
+                  "一个 Cloudflare 账号、git 和 Bun",
+                ],
+                [
+                  "去读",
+                  [
+                    {
+                      text: "运行",
+                      href: "/running",
+                    },
+                  ],
+                  [
+                    {
+                      text: "自部署",
+                      href: "/self-hosting",
+                    },
+                  ],
+                  [
+                    {
+                      text: "部署到 Cloudflare",
+                      href: "/cloudflare",
+                    },
+                  ],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: "s3",
+        heading: "各部分怎么连起来",
+        body: [
+          {
+            ordered: true,
+            list: [
+              [
+                {
+                  text: "来源",
+                  strong: true,
+                },
+                "：订阅源和网站，按抓取组分组。一个包含很多网站的组（比如各家官方博客）只算一个来源。",
+              ],
+              [
+                {
+                  text: "流水线",
+                  strong: true,
+                },
+                "（",
+                {
+                  text: "bd-pipeline",
+                  code: true,
+                },
+                "）：默认每小时抓取来源，把回声归成话题，判定哪些话题是浪、浪有多高，写摘要并发送邮件。只有它会写入数据。",
+              ],
+              [
+                {
+                  text: "数据库",
+                  strong: true,
+                },
+                "：一个存站点显示的内容，一个私有的存邮件订阅名单。在 Cloudflare 上是 D1，在你电脑上是 SQLite 文件。",
+              ],
+              [
+                {
+                  text: "站点",
+                  strong: true,
+                },
+                "（",
+                {
+                  text: "bd-web",
+                  code: true,
+                },
+                "）：头版、话题页、订阅源、",
+                {
+                  text: "/api/v1",
+                  code: true,
+                },
+                " 的只读 API，以及 ",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " 的 desk。它只读不写。",
+              ],
+            ],
+          },
+          [
+            "模型负责提议回声怎么归组，并写摘要。一个话题是不是浪、浪多高、排第几，都由代码决定。见",
+            {
+              text: "阅读",
+              href: "/reading",
+            },
+            "和",
+            {
+              text: "模型",
+              href: "/models",
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "s4",
         heading: "其他地方",
         body: [
           [
@@ -9667,94 +9751,136 @@ export const PAGES: readonly DocPage[] = [
     path: "/",
     title: "Breaker Delta ドキュメント。",
     summary: "Breaker Delta の読み方と、自分で動かす方法。",
-    updated: "2026-12-11",
+    updated: "2026-12-13",
     nav: "概要",
     group: "start",
     order: 0,
+    cards: ["/reading", "/running", "/self-hosting", "/desk"],
     sections: [
       {
         id: "s1",
         heading: "ここにあるもの",
         body: [
-          "Breaker Delta の読み方と、自分で動かす方法を説明するページです。",
-          {
-            list: [
-              [
-                {
-                  text: "読む",
-                  href: "/reading",
-                },
-                "：エコー、話題、波、独立したソース。",
-              ],
-              [
-                {
-                  text: "一面と話題のページ",
-                  href: "/front-page",
-                },
-                "：波高、急上昇、凪、すべての変化。",
-              ],
-              [
-                {
-                  text: "的中記録",
-                  href: "/track-record",
-                },
-                "：波ごとの検証とその判定。",
-              ],
-              [
-                {
-                  text: "追いかける",
-                  href: "/following",
-                },
-                "：版、検索、フィード、メール。",
-              ],
-              [
-                {
-                  text: "セルフホスト",
-                  href: "/self-hosting",
-                },
-                "：自分で動かす。どこで動かすかから、動かし続けることまで。",
-              ],
-              [
-                {
-                  text: "動かす",
-                  href: "/running",
-                },
-                "：ダウンロードして自分のパソコンやサーバーで動かす。",
-              ],
-              [
-                {
-                  text: "デスク",
-                  href: "/desk",
-                },
-                "：最初の設定、判定、訂正、メール。",
-              ],
-              [
-                {
-                  text: "設定",
-                  href: "/settings",
-                },
-                "：すべての設定と、その既定値と働き。",
-              ],
-              [
-                {
-                  text: "モデル",
-                  href: "/models",
-                },
-                "：エコーをまとめ、要約を書くのは誰か。",
-              ],
-              [
-                {
-                  text: "Cloudflare へのデプロイ",
-                  href: "/cloudflare",
-                },
-                "：自分の Cloudflare アカウントで動かす。",
-              ],
-            ],
-          },
+          "Breaker Delta は多くのソースからエコーを集めて話題にまとめ、十分な数の独立したソースが伝えている話題を波と呼びます。ここでは、その読み方と自分で動かす方法を説明します。すべてのページは横の一覧にあります。",
         ],
       },
       {
         id: "s2",
+        heading: "どこで動かすか",
+        body: [
+          "三つとも同じコードと同じデスクで動きます。",
+          {
+            table: {
+              head: ["", "自分のパソコン", "自分で管理するサーバー", "Cloudflare"],
+              rows: [
+                ["費用", "かからない", "サーバーの費用", "Workers Paid プラン"],
+                ["サイトを読めるのは", "自分だけ", "誰でも", "誰でも"],
+                [
+                  "必要なもの",
+                  "ダウンロードしたファイル一つ",
+                  "同じファイル、常に動いているマシン、その前に置く Web サーバー",
+                  "Cloudflare アカウント、git、Bun",
+                ],
+                [
+                  "読む",
+                  [
+                    {
+                      text: "動かす",
+                      href: "/running",
+                    },
+                  ],
+                  [
+                    {
+                      text: "セルフホスト",
+                      href: "/self-hosting",
+                    },
+                  ],
+                  [
+                    {
+                      text: "Cloudflare へのデプロイ",
+                      href: "/cloudflare",
+                    },
+                  ],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: "s3",
+        heading: "全体のつながり",
+        body: [
+          {
+            ordered: true,
+            list: [
+              [
+                {
+                  text: "ソース",
+                  strong: true,
+                },
+                "：フィードとサイト。取得グループごとにまとめます。多くのサイトをまとめたグループ（各社の公式ブログなど）は一つのソースと数えます。",
+              ],
+              [
+                {
+                  text: "パイプライン",
+                  strong: true,
+                },
+                "（",
+                {
+                  text: "bd-pipeline",
+                  code: true,
+                },
+                "）：既定では一時間ごとにソースを取得し、エコーを話題にまとめ、どの話題が波か、その高さを決め、要約を書いてメールを送ります。書き込むのはこれだけです。",
+              ],
+              [
+                {
+                  text: "データベース",
+                  strong: true,
+                },
+                "：サイトに表示する内容と、メールの購読者名簿を入れる非公開のもの。Cloudflare では D1、自分のパソコンでは SQLite のファイルです。",
+              ],
+              [
+                {
+                  text: "サイト",
+                  strong: true,
+                },
+                "（",
+                {
+                  text: "bd-web",
+                  code: true,
+                },
+                "）：一面、話題のページ、フィード、",
+                {
+                  text: "/api/v1",
+                  code: true,
+                },
+                " の読み取り API、",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " のデスク。読むだけです。",
+              ],
+            ],
+          },
+          [
+            "エコーのまとめ方を提案し、要約を書くのはモデルです。話題が波かどうか、その高さと順位はコードが決めます。",
+            {
+              text: "読む",
+              href: "/reading",
+            },
+            "と",
+            {
+              text: "モデル",
+              href: "/models",
+            },
+            "を見てください。",
+          ],
+        ],
+      },
+      {
+        id: "s4",
         heading: "そのほか",
         body: [
           [

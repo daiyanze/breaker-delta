@@ -11,6 +11,9 @@
  * Code (#563), inline or a block, is in the browser's code face (the tokens
  * name no monospace family, as in `LandingCall`) at the text's own size; a
  * block sits in a `rule-thin` frame and scrolls sideways rather than wrap.
+ * A table (the docs' comparisons) has `rule-thin` `hair` lines between
+ * rows, headings in `ink-2` at `small` size, the first cell of a row in
+ * bold; its frame scrolls sideways on a narrow screen.
  * The markup is `TextPage.tsx`.
  */
 @layer patterns {
@@ -64,5 +67,31 @@
     flex-direction: column;
     gap: var(--space-2);
     padding-inline-start: var(--text-page-indent);
+  }
+
+  .TextPage-tableFrame {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .TextPage-table {
+    border-collapse: collapse;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+  }
+
+  .TextPage-table th,
+  .TextPage-table td {
+    padding: var(--space-2) var(--space-4) var(--space-2) 0;
+    border-bottom: var(--rule-thin) solid var(--hair);
+    text-align: start;
+    vertical-align: top;
+  }
+
+  .TextPage-table thead th {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    border-bottom-color: var(--ink);
   }
 }

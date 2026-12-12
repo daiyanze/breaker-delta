@@ -27,6 +27,8 @@ export interface DocPage {
   group: Group;
   /** Its place in its group, lowest first. */
   order: number;
+  /** The pages it offers as ways in, as cards under its header (the first page's), by path. */
+  cards?: readonly string[];
   /**
    * The text. A link to another page of the docs is its path without a
    * language (`/install`), put in the reader's language when it is rendered;

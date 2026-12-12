@@ -24,14 +24,22 @@ export type TextPart =
 /** One paragraph or list item: plain text, or parts in order. */
 export type TextLine = string | readonly TextPart[];
 
+/** A table: a row of column headings, then rows of cells, as many cells as headings. */
+export interface TextTable {
+  head: readonly TextLine[];
+  rows: readonly (readonly TextLine[])[];
+}
+
 /**
- * A paragraph, a list of items (numbered when `ordered`), or a code block:
- * lines kept as written, in the browser's code face.
+ * A paragraph, a list of items (numbered when `ordered`), a code block
+ * (lines kept as written, in the browser's code face), or a table (the docs
+ * site's comparisons).
  */
 export type TextBlock =
   | TextLine
   | { list: readonly TextLine[]; ordered?: boolean }
-  | { code: string };
+  | { code: string }
+  | { table: TextTable };
 
 export interface TextSection {
   /** Unique on the page; the heading's id is `band-<id>` (`Band`). */
@@ -83,6 +91,9 @@ const isList = (b: TextBlock): b is { list: readonly TextLine[]; ordered?: boole
 const isCode = (b: TextBlock): b is { code: string } =>
   typeof b === "object" && !Array.isArray(b) && "code" in b;
 
+const isTable = (b: TextBlock): b is { table: TextTable } =>
+  typeof b === "object" && !Array.isArray(b) && "table" in b;
+
 /**
  * One block of text as `TextPage` draws it: a paragraph, a list or a code
  * block. `DocsPage` draws its sections' text with it, so the two pages set
@@ -101,6 +112,40 @@ export function textBlock(b: TextBlock, i: number): VNode {
       </ul>
     );
   }
+  // A table scrolls sideways on a narrow screen rather than squeeze its
+  // columns, so its frame takes focus to be scrolled from the keyboard. The
+  // first cell of each row names the row.
+  if (isTable(b))
+    return (
+      <div key={i} class="TextPage-tableFrame" tabindex={0}>
+        <table class="TextPage-table">
+          <thead>
+            <tr>
+              {b.table.head.map((h, j) => (
+                <th key={j} scope="col">
+                  {line(h)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {b.table.rows.map((r, j) => (
+              <tr key={j}>
+                {r.map((c, k) =>
+                  k === 0 ? (
+                    <th key={k} scope="row">
+                      {line(c)}
+                    </th>
+                  ) : (
+                    <td key={k}>{line(c)}</td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
   // A code block scrolls sideways rather than wrap a command, so it takes
   // focus to be scrolled from the keyboard.
   if (isCode(b))

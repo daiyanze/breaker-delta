@@ -66,6 +66,34 @@ describe("a page", () => {
     ]);
   });
 
+  test("a table: the heading row, then rows of cells with links", () => {
+    const p = parsePage(
+      "en",
+      "a",
+      page("## A\n\n| | One | Two |\n| --- | --- | --- |\n| Cost | Free | [See](b.md) |"),
+    );
+    expect(p.sections[0]?.body).toEqual([
+      {
+        table: {
+          head: ["", "One", "Two"],
+          rows: [["Cost", "Free", [{ text: "See", href: "/b" }]]],
+        },
+      },
+    ]);
+  });
+
+  test("cards name pages, as paths", () => {
+    const p = parsePage(
+      "en",
+      "index",
+      page(
+        "## A",
+        "title: T.\nsummary: S.\nupdated: 2026-12-11\ngroup: start\norder: 0\ncards: reading desk",
+      ),
+    );
+    expect(p.cards).toEqual(["/reading", "/desk"]);
+  });
+
   test("index.md is the first page, at /", () => {
     expect(parsePage("en", "index", page("## A\n\nx")).path).toBe("/");
     expect(target("index.md", "f:1")).toBe("/");

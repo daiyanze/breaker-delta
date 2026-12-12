@@ -136,9 +136,13 @@ recommendation: the standard three columns, in Tide Paper.
   its place in the group (`order`). `nav` is now the page's name in the
   list when that is not its title. Section 3's "`nav` for a page the
   masthead lists" no longer holds.
-- Later, each in its own change: a first page with entry points, copy
-  buttons and notes in the text, search, the contents following the
-  scroll, and the pages the list does not have yet (a reference group).
+- The first page leads with cards, one per page to start from, named by
+  the English page's front matter (`cards: reading running ...`), each the
+  page's title and summary. A page may hold tables (GFM), so it can compare
+  where an instance runs (#606's follow-up).
+- Later, each in its own change: copy buttons and notes in the text,
+  search, the contents following the scroll, and the pages the list does
+  not have yet (a reference group).
 
 ## Consequences
 

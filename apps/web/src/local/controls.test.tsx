@@ -74,6 +74,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "DeskSetting-select",
       "DeskSignIn-field",
       "DeskTabs-tab",
+      "DocsPage-card",
       "DocsPage-entry",
       "DocsPage-link",
       "DocsPage-step",
