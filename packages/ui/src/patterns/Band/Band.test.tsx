@@ -150,6 +150,21 @@ describe("band markup", () => {
     );
   });
 
+  test("a wide band says so; with an aside it is the front band all the same", () => {
+    const wide = renderToString(
+      <Band id="x" name="X" wide>
+        <p>x</p>
+      </Band>,
+    );
+    expect(wide).toStartWith('<section class="Band" data-variant="wide" aria-labelledby="band-x">');
+    const front = renderToString(
+      <Band id="x" name="X" wide aside={<aside>index</aside>}>
+        <p>x</p>
+      </Band>,
+    );
+    expect(front).toContain('data-variant="front"');
+  });
+
   test("a start without an aside is not rendered: it belongs to the front band", () => {
     const html = renderToString(
       <Band id="x" name="X" start={<aside>index</aside>}>
