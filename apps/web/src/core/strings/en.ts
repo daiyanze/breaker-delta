@@ -742,6 +742,11 @@ export const en = {
   "confirm.sent.note":
     "Nothing yet? Look in the spam folder, or start again from the form at the bottom of any page.",
   "confirm.sent.art": "Breaker the gull, flying with a letter",
+  "unsub.none.title": "This link is incomplete.",
+  "unsub.none.heading": "Nothing was changed.",
+  "unsub.none.lead":
+    "An unsubscribe link carries your subscription in it. This one does not: it comes from a test or preview email, or it was cut short.",
+  "unsub.none.note": "To unsubscribe, use the link at the foot of an edition you received.",
   "unsub.title": "You are unsubscribed.",
   "unsub.heading": "Breaker the gull has stopped delivering.",
   "unsub.lead":

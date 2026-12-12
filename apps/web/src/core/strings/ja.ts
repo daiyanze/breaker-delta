@@ -729,6 +729,11 @@ export const ja: Table = {
   "confirm.sent.note":
     "届かないときは、迷惑メールのフォルダを確かめるか、どのページの下にもあるフォームからやり直してください。",
   "confirm.sent.art": "カモメの Breaker、手紙をくわえて",
+  "unsub.none.title": "このリンクは不完全です。",
+  "unsub.none.heading": "何も変更していません。",
+  "unsub.none.lead":
+    "配信停止のリンクには購読の情報が入っています。このリンクにはありません。テストやプレビューのメールのものか、途中で切れています。",
+  "unsub.none.note": "配信を停止するには、届いたメールの末尾にあるリンクを使ってください。",
   "unsub.title": "購読を解除しました。",
   "unsub.heading": "カモメの Breaker は配達をやめました。",
   "unsub.lead": "{address} には、今からどの版も届きません。確認の操作は要りません。",

@@ -682,6 +682,11 @@ export const zh: Table = {
     "它会发到你填写的地址。请在 {hours} 小时内打开，第一期晨间版会在第二天早上送到。",
   "confirm.sent.note": "还没收到？看看垃圾邮件，或者从任意页面底部的表单重新开始。",
   "confirm.sent.art": "海鸥 Breaker，叼着信飞",
+  "unsub.none.title": "这个链接不完整。",
+  "unsub.none.heading": "什么都没有改变。",
+  "unsub.none.lead":
+    "退订链接里带着你的订阅信息，这个链接没有：它来自测试或预览邮件，或者被截断了。",
+  "unsub.none.note": "要退订，请点你收到的任意一期邮件底部的链接。",
   "unsub.title": "你已退订。",
   "unsub.heading": "海鸥 Breaker 不再送信了。",
   "unsub.lead": "从现在起，{address} 不会再收到任何一版。不需要再确认什么。",
