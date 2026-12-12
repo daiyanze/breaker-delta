@@ -303,6 +303,8 @@ export const SettingsSchema = z.object({
   indexShown: z.number().int().min(1).max(100).default(10),
   /** Notices in the latest front page's "Fading notices"; the waves page lists them all. */
   ebbShown: z.number().int().min(1).max(100).default(6),
+  /** Changes in the latest front page's "Just changed" list; 0 leaves the list out. */
+  latestChangesShown: z.number().int().min(0).max(20).default(5),
   /** Scans in a source's detail. */
   recentScans: z.number().int().min(1).max(500).default(48),
   /** Scans missed in a row from which a source is failing; with fewer it is late. */

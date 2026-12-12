@@ -3443,6 +3443,23 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "latestChangesShown",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                '): changes in the front page\'s "Just changed" list; ',
+                {
+                  text: "0",
+                  code: true,
+                },
+                " leaves the list out.",
+              ],
+              [
+                {
                   text: "trendRuns",
                   code: true,
                 },
@@ -7584,6 +7601,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：头版“退潮启事”显示的条数；全部在“全部的浪”页面。",
+              ],
+              [
+                {
+                  text: "latestChangesShown",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：头版“刚刚变化”显示的条数；",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 表示不显示这一栏。",
               ],
               [
                 {
@@ -11729,6 +11763,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一面の「引き潮のお知らせ」に出す数。全部は「波の一覧」ページにあります。",
+              ],
+              [
+                {
+                  text: "latestChangesShown",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：一面の「いま変わったこと」に出す数。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で欄ごと出しません。",
               ],
               [
                 {

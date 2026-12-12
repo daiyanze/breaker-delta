@@ -136,6 +136,28 @@ describe("band markup", () => {
         '<div class="Band-aside"><aside>index</aside></div></section>',
     );
   });
+
+  test("with an aside and a start, the start comes last in the markup, so last on phones", () => {
+    const html = renderToString(
+      <Band id="front" name="Front page" aside={<aside>box</aside>} start={<aside>index</aside>}>
+        <p>x</p>
+      </Band>,
+    );
+    expect(html).toEndWith(
+      '<div class="Band-body"><p>x</p></div>' +
+        '<div class="Band-aside"><aside>box</aside></div>' +
+        '<div class="Band-start"><aside>index</aside></div></section>',
+    );
+  });
+
+  test("a start without an aside is not rendered: it belongs to the front band", () => {
+    const html = renderToString(
+      <Band id="x" name="X" start={<aside>index</aside>}>
+        <p>x</p>
+      </Band>,
+    );
+    expect(html).not.toContain("Band-start");
+  });
 });
 
 describe("band states", () => {

@@ -46,6 +46,7 @@ import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import landingCall from "../patterns/LandingCall/LandingCall.css" with { type: "text" };
 import landingHero from "../patterns/LandingHero/LandingHero.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
+import latestChanges from "../patterns/LatestChanges/LatestChanges.css" with { type: "text" };
 import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
@@ -165,6 +166,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
   // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
   { path: "patterns/NewsBox/NewsBox.css", layer: "patterns", text: newsBox },
+  // After the change row's: in the rail its rows are laid out as on phones.
+  { path: "patterns/LatestChanges/LatestChanges.css", layer: "patterns", text: latestChanges },
   { path: "patterns/NotFound/NotFound.css", layer: "patterns", text: notFound },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   // After the page header and the band: the text page sets its first band's rule.

@@ -421,6 +421,8 @@ export const ja: Table = {
   "index.down": "−{percent}%",
   "index.showAll": "{count} の波をすべて表示",
   "index.showFewer": "上位 {count} だけ表示",
+  "latest.name": "いま変わったこと",
+  "latest.all": "すべての変化を見る",
   "newsbox.name": "新聞の自動販売箱",
   "newsbox.sign": "ご自由にお取りください",
   "newsbox.facts": "海況：{sea}。波は{waves}、きょう新たに{formed}。",

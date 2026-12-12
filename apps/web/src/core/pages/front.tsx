@@ -58,6 +58,7 @@ import { classifiedsBand } from "./classifieds.tsx";
 import { sectionFailed } from "./failed.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
+import { latestChanges } from "./latest-changes.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { newsBox } from "./news-box.tsx";
 import { editionDay, editionPath, newsstand, readOnce } from "./newsstand.tsx";
@@ -250,6 +251,7 @@ function headlines(tiers: Tiers): VNode | null {
       second={ranking.slice(SECOND_FROM, THIRD_FROM).map((r) => story(r, tiers))}
       third={ranking.slice(THIRD_FROM, TIERS_TO).map((r) => story(r, tiers))}
       note={tiers.t("headline.key")}
+      column
     />
   );
 }
@@ -429,9 +431,9 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const lists = readOnce(ctx.queries);
   const top = edition?.ranking[0];
   // The sections each read on their own, so they read together (#514).
-  const [verdicts, classifieds, stand, box] =
+  const [verdicts, classifieds, stand, box, latest] =
     edition === null
-      ? [null, null, null, null]
+      ? [null, null, null, null, null]
       : await Promise.all([
           section("verdicts", t, () =>
             verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord()),
@@ -466,6 +468,15 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
                   return null;
                 },
               ),
+          // "Just changed", under the box: the latest front page only, and
+          // only in the front band. Left out when its read fails: the
+          // Changes page is a link away in the masthead.
+          slot !== undefined || top === undefined
+            ? null
+            : latestChanges(meta, ctx.lang, t, ctx.queries).catch((error: unknown) => {
+                console.error("the front page's latest changes did not load", error);
+                return null;
+              }),
         ]);
   // The box shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;
@@ -495,15 +506,16 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             aside={
               <>
                 {box}
-                {index(
-                  tiers(edition),
-                  // An older edition lists every wave: the waves page shows the latest only.
-                  slot === undefined
-                    ? { shown: meta.indexShown, href: pathIn(WAVES_PATH, ctx.lang, meta) }
-                    : undefined,
-                )}
+                {latest}
               </>
             }
+            start={index(
+              tiers(edition),
+              // An older edition lists every wave: the waves page shows the latest only.
+              slot === undefined
+                ? { shown: meta.indexShown, href: pathIn(WAVES_PATH, ctx.lang, meta) }
+                : undefined,
+            )}
           >
             <p>
               {t("front.edition", {

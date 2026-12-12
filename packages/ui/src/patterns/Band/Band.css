@@ -151,6 +151,67 @@
     min-width: 0;
   }
 
+  /*
+   * The front band's third part (front page redesign, 2026-12): the index.
+   * On phones it comes last. From 960px it is under the aside in the right
+   * rail, the content beside both. From 1200px the band is three columns:
+   * this one on the left at 4/5 of `rail`, the content in the middle, the
+   * aside on the right, with `space-7` between them.
+   */
+  .Band-start {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    @media (min-width: 960px) {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    @media (min-width: 1200px) {
+      grid-column: 1;
+      grid-row: 1;
+    }
+  }
+
+  .Band[data-variant="front"]:has(> .Band-start) {
+    @media (min-width: 960px) {
+      grid-template-rows: auto 1fr;
+    }
+
+    @media (min-width: 1200px) {
+      grid-template-columns:
+        minmax(0, calc(var(--rail) * 4 / 5))
+        minmax(0, 1fr)
+        minmax(0, var(--rail));
+      grid-template-rows: auto;
+      column-gap: var(--space-7);
+    }
+
+    & > .Band-body {
+      @media (min-width: 960px) {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+      }
+
+      @media (min-width: 1200px) {
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+
+    & > .Band-aside {
+      @media (min-width: 960px) {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      @media (min-width: 1200px) {
+        grid-column: 3;
+      }
+    }
+  }
+
   .Band[data-link] {
     @media (min-width: 960px) {
       grid-template-rows: auto 1fr;
