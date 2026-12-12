@@ -23,6 +23,7 @@ import {
   DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
+  DOCS_PAGE,
   ECHO_STACK,
   ECHOES,
   EDITION_PAPER,
@@ -105,6 +106,7 @@ export {
   DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
+  DOCS_PAGE,
   ECHO_STACK,
   ECHOES,
   ECHOES_MORE,
@@ -261,6 +263,7 @@ function staticVars(): string {
     out.push(decl(`subscription-prefs-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(TEXT_PAGE)) out.push(decl(`text-page-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(DOCS_PAGE)) out.push(decl(`docs-page-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SOURCE_TILE)) {
     out.push(decl(`source-tile-${kebab(name)}`, v));
   }

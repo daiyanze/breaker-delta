@@ -3,6 +3,7 @@ title: 動かす。
 summary: ダウンロードしたファイル一つで、自分のパソコンで Breaker Delta を動かす。
 updated: 2026-12-11
 nav: 動かす
+group: self-hosting
 order: 20
 ---
 

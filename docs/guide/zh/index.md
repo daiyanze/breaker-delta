@@ -2,6 +2,8 @@
 title: Breaker Delta 文档。
 summary: 怎么看 Breaker Delta，以及怎么运行你自己的一份。
 updated: 2026-12-11
+nav: 简介
+group: start
 order: 0
 ---
 

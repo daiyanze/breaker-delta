@@ -91,6 +91,20 @@ const landingTools = (lang: "en" | "zh" | "ja", label: string, toDark: string, t
 // click, so its open state is a starting prop; the long one is open too, so
 // its list is in the phone shot. `tools` shows the row above the wordmark
 // as the pages fill it.
+const TOOLS = (
+  <>
+    <LanguageMenu
+      label="Language: English"
+      links={[
+        { href: "/", lang: "en", name: "English", current: true },
+        { href: "/zh/", lang: "zh", name: "中文", current: false },
+        { href: "/ja/", lang: "ja", name: "日本語", current: false },
+      ]}
+    />
+    <ThemeSwitch toDark="Switch to dark mode" toLight="Switch to light mode" />
+  </>
+);
+
 export default states(Masthead, {
   default: { ...en, links: nav(EN) },
   current: { ...en, links: nav(EN, 3) },
@@ -105,19 +119,7 @@ export default states(Masthead, {
   tools: {
     ...en,
     links: nav(EN),
-    tools: (
-      <>
-        <LanguageMenu
-          label="Language: English"
-          links={[
-            { href: "/", lang: "en", name: "English", current: true },
-            { href: "/zh/", lang: "zh", name: "中文", current: false },
-            { href: "/ja/", lang: "ja", name: "日本語", current: false },
-          ]}
-        />
-        <ThemeSwitch toDark="Switch to dark mode" toLight="Switch to light mode" />
-      </>
-    ),
+    tools: TOOLS,
   },
   long: {
     ...en,
@@ -202,6 +204,9 @@ export default states(Masthead, {
   // subscribe action, as the front page's heading with its line, with long
   // labels, in Chinese and Japanese, and with the beat menu.
   bar: { ...en, links: nav(EN), bar: true, action: { href: "#subscribe", label: "Subscribe" } },
+  // The docs site's masthead (ADR 0028, amendment of 2026-12-13): the
+  // pages are listed beside the text, so the row has no navigation.
+  barNoLinks: { ...en, links: [], bar: true, tools: TOOLS },
   barTagline: {
     ...en,
     links: nav(EN),

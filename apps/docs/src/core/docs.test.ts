@@ -9,6 +9,7 @@ const page = (lang: DocPage["lang"], path: string, title: string): DocPage => ({
   title,
   summary: `${title} summary`,
   updated: "2026-12-11",
+  group: "start",
   order: 0,
   sections: [
     {
@@ -53,7 +54,7 @@ describe("pages", () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain("这一页还没有翻译");
-    expect(html).toContain('<div lang="en">');
+    expect(html).toContain('<article class="DocsPage-article" lang="en">');
     expect(html).toContain("Other summary");
     // Its links stay in the reader's language.
     expect(html).toContain('href="/zh/other#part"');
@@ -77,6 +78,20 @@ describe("pages", () => {
     expect(head.status).toBe(200);
     expect(await head.text()).toBe("");
     expect((await get("/", "POST")).status).toBe(405);
+  });
+});
+
+describe("the layout (ADR 0028, amendment of 2026-12-13)", () => {
+  test("every page in the list, the current one marked, and the next page linked", async () => {
+    const html = await (await get("/zh/")).text();
+    expect(html).toContain('<a class="DocsPage-link" href="/zh/" aria-current="page">首页</a>');
+    expect(html).toContain('<a class="DocsPage-link" href="/zh/other">Other</a>');
+    expect(html).toContain('<p class="DocsPage-groupName">开始</p>');
+    expect(html).toContain(
+      'href="/zh/other" rel="next"><span class="DocsPage-stepKicker">下一页</span>Other</a>',
+    );
+    expect(html).not.toContain('rel="prev"');
+    expect(html).toContain('<a class="DocsPage-entry" href="#one">One</a>');
   });
 });
 

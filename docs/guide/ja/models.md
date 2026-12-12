@@ -2,6 +2,7 @@
 title: モデル。
 summary: エコーをまとめ、要約を書くのは誰か。サイトにモデルを用意する方法。
 updated: 2026-12-11
+group: self-hosting
 order: 23
 ---
 

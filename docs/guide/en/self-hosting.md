@@ -2,7 +2,8 @@
 title: Self-hosting.
 summary: Run your own Breaker Delta, from choosing where it runs to keeping it running.
 updated: 2026-12-11
-nav: Self-hosting
+nav: Overview
+group: self-hosting
 order: 19
 ---
 

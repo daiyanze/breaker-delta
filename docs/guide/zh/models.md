@@ -2,6 +2,7 @@
 title: 模型。
 summary: 谁来归组回波、写摘要，以及怎样给站点配一个模型。
 updated: 2026-12-11
+group: self-hosting
 order: 23
 ---
 

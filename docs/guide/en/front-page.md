@@ -2,6 +2,7 @@
 title: The front page and a topic page.
 summary: Wave height, rising waves, waves going flat, and every kind of change.
 updated: 2026-12-11
+group: reading
 order: 11
 ---
 

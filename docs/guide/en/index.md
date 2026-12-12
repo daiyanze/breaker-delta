@@ -2,6 +2,8 @@
 title: Breaker Delta docs.
 summary: How to read Breaker Delta, and how to run your own.
 updated: 2026-12-11
+nav: Introduction
+group: start
 order: 0
 ---
 
