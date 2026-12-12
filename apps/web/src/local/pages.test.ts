@@ -691,7 +691,7 @@ describe("model text renders as text", () => {
     // track record (#123), the echoes and the site's own ad (#124), and the
     // newsstand's editions (#116) and the Back issues drawer's days (#117).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/record"|\/echoes"|\/waves"|\/about#own")/,
+      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/record"|\/echoes"|\/waves"|\/privacy"|#newsstand"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");
@@ -911,7 +911,13 @@ describe("the index, issue 120", () => {
     expect(en).toContain(
       '<section class="Band" data-variant="front" aria-labelledby="band-front">',
     );
-    expect(en).toContain('<div class="Band-aside"><bd-island name="Index" props="');
+    // The newspaper box stands above the index in the rail.
+    expect(en).toContain(
+      '<div class="Band-aside"><section class="NewsBox" aria-label="Newspaper box">',
+    );
+    expect(en.indexOf('<bd-island name="Index" props="')).toBeGreaterThan(
+      en.indexOf('<section class="NewsBox"'),
+    );
     const rows = rowsOf(en);
     const top = edition.ranking.slice(0, 10);
     expect(edition.ranking).toHaveLength(16);

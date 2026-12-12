@@ -17,7 +17,12 @@
  * language, and with Google Analytics on, the "Cookie choice" link (#155).
  */
 import { type SiteMeta, UPSTREAM_REPOSITORY } from "@bd/contracts";
-import { CHOICE_HREF, Footer, type SubscribeAnswer } from "@bd/ui/patterns";
+import {
+  CHOICE_HREF,
+  Footer,
+  type SubscribeAnswer,
+  type SubscribeFormProps,
+} from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -47,6 +52,36 @@ function yearIn(timeZone: string): string {
   return new Intl.DateTimeFormat("en", { timeZone, year: "numeric" }).format(Date.now());
 }
 
+/**
+ * The subscribe form's texts and fields, for the footer and for the front
+ * page's newspaper box (`news-box.tsx`); undefined when the site sends no
+ * email. The caller adds the answer, where the form shows one.
+ */
+export function subscribeForm(
+  lang: RouteContext["lang"],
+  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail">,
+): Omit<SubscribeFormProps, "id"> | undefined {
+  if (!meta.mail.enabled) return undefined;
+  const t = translator(lang);
+  return {
+    action: pathIn("/subscribe", lang, meta),
+    label: t("footer.subscribe"),
+    placeholder: t("footer.email"),
+    button: t("footer.submit"),
+    sending: t("footer.sending"),
+    invalid: t("footer.invalid"),
+    // The bot check (#81): when the page was made (unsigned, so it stops
+    // only naive bots; set to now on a page from a cache, #554), and a
+    // field a person leaves empty.
+    since: String(Date.now()),
+    trap: t("footer.trap"),
+    privacy: {
+      href: pathIn(PRIVACY_PATH, lang, meta),
+      text: t("footer.privacy.link"),
+    },
+  };
+}
+
 export function siteFooter(
   ctx: Pick<RouteContext, "lang"> & { answer?: FooterAnswer; url?: URL },
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone"> &
@@ -57,30 +92,12 @@ export function siteFooter(
   // The project's other beats (#491), this site's own left out by its origin.
   const beats = footerBeats(ctx.lang, meta, ctx.url?.origin);
   const about = (section: string) => `${pathIn("/about", ctx.lang, meta)}#${section}`;
+  const form = subscribeForm(ctx.lang, meta);
   return (
     <Footer
-      {...(meta.mail.enabled
-        ? {
-            subscribe: {
-              action: pathIn("/subscribe", ctx.lang, meta),
-              label: t("footer.subscribe"),
-              placeholder: t("footer.email"),
-              button: t("footer.submit"),
-              sending: t("footer.sending"),
-              invalid: t("footer.invalid"),
-              // The bot check (#81): when the page was made (unsigned, so it stops
-              // only naive bots; set to now on a page from a cache, #554), and a
-              // field a person leaves empty.
-              since: String(Date.now()),
-              trap: t("footer.trap"),
-              privacy: {
-                href: pathIn(PRIVACY_PATH, ctx.lang, meta),
-                text: t("footer.privacy.link"),
-              },
-              ...(ctx.answer === undefined ? {} : ctx.answer),
-            },
-          }
-        : {})}
+      {...(form === undefined
+        ? {}
+        : { subscribe: { ...form, ...(ctx.answer === undefined ? {} : ctx.answer) } })}
       navLabel={t("footer.nav")}
       links={[
         { href: about("height"), label: t("footer.scoring"), short: t("footer.scoring.short") },
