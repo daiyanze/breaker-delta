@@ -61,6 +61,34 @@ describe("the masthead's stylesheet", () => {
     expect(decls(".Masthead-name")).toEqual({ "min-width": "0", "overflow-wrap": "anywhere" });
   });
 
+  test("the one-row masthead: phones get the navigation as a row that scrolls sideways, the breakpoint puts it in the box", () => {
+    const nav = ".Masthead[data-bar] .Masthead-nav";
+    expect(decls(nav)).toMatchObject({
+      display: "flex",
+      order: "1",
+      flex: "1 0 60%",
+      "flex-wrap": "nowrap",
+      "overflow-x": "auto",
+    });
+    expect(decls(nav, WIDE)).toMatchObject({ order: "0", "overflow-x": "visible" });
+    // The action follows the navigation on its line, a touch target there.
+    expect(decls(".Masthead[data-bar] .Masthead-action")).toEqual({
+      order: "2",
+      "min-height": "var(--control-min-height)",
+    });
+    expect(decls(".Masthead[data-bar] .Masthead-action", WIDE).order).toBe("0");
+    expect(decls(".Masthead[data-bar] .Masthead-end").display).toBe("contents");
+    expect(decls(".Masthead[data-bar] .Masthead-end", WIDE).display).toBe("flex");
+    // A link keeps its width in the row, and a phone's is a touch target.
+    expect(decls(".Masthead[data-bar] .Masthead-link")).toEqual({
+      flex: "none",
+      "min-height": "var(--control-min-height)",
+    });
+    expect(decls(".Masthead[data-bar]")["border-bottom"]).toBe(
+      normalize("var(--control-outline) solid var(--ink)"),
+    );
+  });
+
   test("the wave band clips what moves in it, so nothing scrolls sideways", () => {
     expect(decls(".Masthead-wave").overflow).toBe("hidden");
   });
