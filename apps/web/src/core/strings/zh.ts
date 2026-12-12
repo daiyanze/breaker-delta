@@ -576,6 +576,7 @@ export const zh: Table = {
   "changes.none.kind": "这几版里没有这一类变化。",
   "changes.none.earlier": "没有更早的变化了。",
   "masthead.tagline": "多个独立来源都在报道的新闻，之后公开检验对错。",
+  "masthead.subscribe": "订阅",
   "about.title": "新闻，用浪来衡量。",
   "about.text":
     "{name} {every}读一遍新闻开始的地方。同一件事被 {count} 个独立来源报道，就成了浪。{days} 天后，我们公开检验自己对不对。",

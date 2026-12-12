@@ -54,6 +54,9 @@ lands. Not an island: the motion is CSS only.
   `placeholder`, the `button`, `sending` and `invalid` texts, and the
   server's `answer` with the typed `value` (#145). Left out, no form: the
   site hides it when it sends no email (#81).
+- `anchor`: an id for the block that holds the form, so the masthead's
+  subscribe link can jump to it. A page has one footer; the catalog, which
+  shows several, leaves it out.
 - `navLabel`: the links' landmark name ("Footer").
 - `links`: each `href`, `label` and an optional `short` label for phones,
   where two links share a row.

@@ -63,6 +63,13 @@ describe("footer markup", () => {
     expect(html).toContain('<nav class="Footer-nav"');
   });
 
+  test("an anchor is the id of the block with the form; left out, the block has none", () => {
+    expect(body(<Footer {...state("default")} anchor="subscribe" />)).toContain(
+      '<div class="Footer-top" id="subscribe">',
+    );
+    expect(body(<Footer {...state("default")} />)).toContain('<div class="Footer-top">');
+  });
+
   test("links in the bar come after the notes, each a link with its label (issue 150)", () => {
     const html = body(<Footer {...state("links")} />);
     expect(html).toContain(
