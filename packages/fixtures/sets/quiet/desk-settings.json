@@ -24,6 +24,8 @@
     "trendRuns": 8,
     "relatedWaves": 3,
     "classifiedsShown": 11,
+    "indexShown": 10,
+    "ebbShown": 6,
     "recentScans": 48,
     "failingAfterMissed": 3,
     "stubDays": 8,

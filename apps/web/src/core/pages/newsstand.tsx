@@ -30,6 +30,7 @@ import {
   type BackIssuesProps,
   type EditionPaperProps,
   Newsstand,
+  type NextEditionProps,
 } from "@bd/ui/patterns";
 import { NEWSSTAND_PAPERS } from "@bd/ui/tokens";
 import type { VNode } from "preact";
@@ -37,7 +38,7 @@ import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { type LocalTime, localTime } from "./strip.tsx";
 
-type Run = EditionList["slots"][number];
+export type Run = EditionList["slots"][number];
 
 /** The front page of one run. */
 export const editionPath = (slot: string) => `/edition/${slot}`;
@@ -113,6 +114,57 @@ export interface StandPage {
   day: string | null;
 }
 
+/** The stand's id: where the newspaper box's "Earlier editions" lands. */
+export const NEWSSTAND_ANCHOR = "newsstand";
+
+/**
+ * One run as a small paper. `newest` is the newest run on show: a time
+ * alone is that run's day, and an earlier day is named. `current` is the
+ * slot of the edition the page shows.
+ */
+export function paperOf(
+  run: Run,
+  newest: Run,
+  current: string,
+  meta: SiteMeta,
+  lang: Language,
+  t: Translate,
+): EditionPaperProps {
+  const day = (r: Run) => editionDay(r.startsAt, meta.timeZone, t);
+  // A run with no wave says so in words, not a 0 (#137).
+  const up =
+    run.waveCount === 0 ? t("newsstand.up.none") : t("newsstand.up", { count: run.waveCount });
+  const label = run.label;
+  return {
+    href: pathIn(editionPath(run.slot), lang, meta),
+    label:
+      day(run) === day(newest)
+        ? t("newsstand.open", { label, up })
+        : t("newsstand.open.day", { label, up, day: day(run) }),
+    time: label,
+    heights: run.top.map((wave) => wave.height),
+    formed: run.top[0]?.formedToday === true,
+    up,
+    current: run.slot === current,
+  };
+}
+
+/** The next run's time and the countdown's words; the island counts on the reader's clock. */
+export function nextEdition(meta: SiteMeta, t: Translate): NextEditionProps {
+  const at = localTime(new Date(meta.nextRunAt), meta.timeZone);
+  // The island fills these in: the reader's clock is the browser's.
+  const left = { hours: "{hours}", minutes: "{minutes}" };
+  return {
+    name: t("newsstand.next"),
+    at: meta.nextRunAt,
+    time: `${pad(at.hour)}:${pad(at.minute)}`,
+    inMinutes: t("newsstand.in.minutes", left),
+    inHours: t("newsstand.in.hours", left),
+    inHoursMinutes: t("newsstand.in.hoursMinutes", left),
+    due: t("newsstand.due"),
+  };
+}
+
 /** The newsstand with `edition` selected; null when no run has a paper. */
 export async function newsstand(
   edition: Pick<Edition, "slot" | "label" | "startsAt">,
@@ -127,31 +179,8 @@ export async function newsstand(
   const newest = runs.at(-1);
   const latest = await lists.editionList();
   if (newest === undefined || latest === null) return null;
-  const day = (run: Run) => editionDay(run.startsAt, meta.timeZone, t);
-  const today = day(newest);
-  const paper = (run: Run): EditionPaperProps => {
-    // A run with no wave says so in words, not a 0 (#137).
-    const up =
-      run.waveCount === 0 ? t("newsstand.up.none") : t("newsstand.up", { count: run.waveCount });
-    const label = run.label;
-    return {
-      href: pathIn(editionPath(run.slot), lang, meta),
-      // A time alone is the newest paper's day; an earlier day is named.
-      label:
-        day(run) === today
-          ? t("newsstand.open", { label, up })
-          : t("newsstand.open.day", { label, up, day: day(run) }),
-      time: label,
-      heights: run.top.map((wave) => wave.height),
-      formed: run.top[0]?.formedToday === true,
-      up,
-      current: run.slot === edition.slot,
-    };
-  };
+  const paper = (run: Run) => paperOf(run, newest, edition.slot, meta, lang, t);
   const earlier = await backIssues({ edition, latest, lists, meta, lang, t, page, paper, runs });
-  const at = localTime(new Date(meta.nextRunAt), meta.timeZone);
-  // The island fills these in: the reader's clock is the browser's.
-  const left = { hours: "{hours}", minutes: "{minutes}" };
   return (
     <Newsstand
       name={t("newsstand.name")}
@@ -167,15 +196,8 @@ export async function newsstand(
           })}
       papersLabel={t("newsstand.papers")}
       papers={runs.reverse().map(paper)}
-      next={{
-        name: t("newsstand.next"),
-        at: meta.nextRunAt,
-        time: `${pad(at.hour)}:${pad(at.minute)}`,
-        inMinutes: t("newsstand.in.minutes", left),
-        inHours: t("newsstand.in.hours", left),
-        inHoursMinutes: t("newsstand.in.hoursMinutes", left),
-        due: t("newsstand.due"),
-      }}
+      next={nextEdition(meta, t)}
+      anchor={NEWSSTAND_ANCHOR}
       earlier={earlier}
     />
   );
