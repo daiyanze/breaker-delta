@@ -225,6 +225,10 @@ turning it on (ADR 0005).
 | OpenRouter `:free` models | 20 requests a minute; 50 a day, or 1,000 a day after $10 of lifetime credit. | Free models come and go without notice. | Not chosen; a candidate if the chosen quotas run short |
 | Cerebras | No renewing free tier since 2026; new accounts get a one-time trial credit. | Not free over time. | Not used |
 | GitHub Models | Free and rate-limited. | GitHub says the free use is not designed for production. A public service would break that. | Not used |
+| Workers AI, smaller models (read 2026-12-12) | Same 10,000 Neurons a day. `@cf/zai-org/glm-4.7-flash`: 5,500 Neurons per million input tokens, 36,400 per million output; `@cf/google/gemma-4-26b-a4b-it`: 9,091 and 27,273. Past the allowance, $0.011 per 1,000 Neurons on Workers Paid. | Same binding as gpt-oss-120b, no key. Roughly a third of gpt-oss-120b's Neurons per summary (agent's estimate). | Eval candidates (agent's proposal, 2026-12-12) |
+| NVIDIA build.nvidia.com | Free, about 40 requests a minute (forum reports, not NVIDIA's documentation). | Users describe it as for development, not production. | Not used |
+| Zhipu BigModel `glm-4.7-flash` | Free Flash models; low concurrency (about one request at a time). | Mainland China platform; sign-up needs a phone number. | Not used; a candidate for zh |
+| Mistral | API calls need prepaid credits since the free mode covers no API use (Mistral's tier page, read 2026-12-12). | Not free. | Not used |
 
 ## Budget
 
@@ -332,3 +336,6 @@ Notes from the run:
 - Workers AI gpt-oss-120b: https://developers.cloudflare.com/workers-ai/models/gpt-oss-120b/
 - Cerebras rate limits: https://inference-docs.cerebras.ai/support/rate-limits
 - GitHub Models, responsible use: https://docs.github.com/en/github-models/responsible-use-of-github-models
+- Workers AI GLM-4.7 Flash: https://developers.cloudflare.com/ai/models/@cf/zai-org/glm-4.7-flash/
+- Workers AI Gemma 4 26B A4B: https://developers.cloudflare.com/ai/models/@cf/google/gemma-4-26b-a4b-it/
+- Mistral tiers: https://docs.mistral.ai/deployment/ai-studio/tier
