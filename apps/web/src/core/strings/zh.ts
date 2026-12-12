@@ -397,6 +397,8 @@ export const zh: Table = {
   "index.down": "−{percent}%",
   "index.showAll": "显示全部 {count} 个浪",
   "index.showFewer": "只显示前 {count} 个",
+  "latest.name": "刚刚变化",
+  "latest.all": "查看全部变化",
   "newsbox.name": "自助售报箱",
   "newsbox.sign": "自助取报",
   "newsbox.facts": "海况：{sea}。{waves} 个浪，今天新成 {formed} 个。",

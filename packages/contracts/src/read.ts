@@ -129,6 +129,8 @@ export const SiteMetaSchema = z.object({
   indexShown: z.number().int().min(1).max(100),
   /** The `ebbShown` setting: notices in the latest front page's "Fading notices". */
   ebbShown: z.number().int().min(1).max(100),
+  /** The `latestChangesShown` setting: changes in the latest front page's "Just changed"; 0, none. */
+  latestChangesShown: z.number().int().min(0).max(20),
   /** The `siteCacheSeconds` setting: how long the site serves a cached page without a purge (#70). */
   siteCacheSeconds: z.number().int().min(0).max(60),
   /** The `siteSharedCacheSeconds` setting (ADR 0027): a page's age bound in the shared cache on Cloudflare; 0, none. */

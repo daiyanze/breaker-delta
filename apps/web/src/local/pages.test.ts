@@ -530,7 +530,10 @@ describe("the three tiers of headlines, issue 119", () => {
     // "Were we right?" (#123), all outside this band: the slice
     // ends where the next band starts.
     const start = en.indexOf('aria-labelledby="band-front"');
-    const band = en.slice(start, en.indexOf('<section class="Band"', start));
+    // "Just changed" in the rail links topics of its own: left out of the count.
+    const band = en
+      .slice(start, en.indexOf('<section class="Band"', start))
+      .replace(/<section class="LatestChanges"[\s\S]*?<\/section>/, "");
     slugs.forEach((s, k) => {
       expect([s, band.split(`href="${s}"`).length - 1]).toEqual([s, k < 6 ? 2 : k < 10 ? 1 : 0]);
     });
@@ -691,7 +694,7 @@ describe("model text renders as text", () => {
     // track record (#123), the echoes and the site's own ad (#124), and the
     // newsstand's editions (#116) and the Back issues drawer's days (#117).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/record"|\/echoes"|\/waves"|\/privacy"|#newsstand"|\/about#own")/,
+      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/waves"|\/privacy"|#newsstand"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");

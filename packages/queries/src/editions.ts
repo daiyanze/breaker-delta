@@ -406,6 +406,7 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     tideMinWaves: s.tideMinWaves,
     indexShown: s.indexShown,
     ebbShown: s.ebbShown,
+    latestChangesShown: s.latestChangesShown,
     siteCacheSeconds: s.siteCacheSeconds,
     siteSharedCacheSeconds: s.siteSharedCacheSeconds,
     apiRateLimit: s.apiRateLimit,

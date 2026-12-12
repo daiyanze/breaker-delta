@@ -126,6 +126,7 @@ export {
   LanguageMenu,
   type LanguageMenuProps,
 } from "./LanguageMenu/LanguageMenu.tsx";
+export { LatestChanges, type LatestChangesProps } from "./LatestChanges/LatestChanges.tsx";
 export { Ledger, type LedgerProps, type LedgerRowProps } from "./Ledger/Ledger.tsx";
 export {
   MailAnswer,

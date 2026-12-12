@@ -432,6 +432,8 @@ export const en = {
   "index.down": "−{percent}%",
   "index.showAll": "Show all {count} waves",
   "index.showFewer": "Show the top {count}",
+  "latest.name": "Just changed",
+  "latest.all": "See every change",
   "newsbox.name": "Newspaper box",
   "newsbox.sign": "Self-service papers",
   "newsbox.facts": "Sea state: {sea}. {waves} waves up, {formed} new today.",
