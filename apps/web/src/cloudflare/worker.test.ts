@@ -157,6 +157,7 @@ describe("the shared cache (ADR 0027)", () => {
   function world() {
     const forwarded: { url: string; origin: string; headers: [string, string][] }[] = [];
     const purged: unknown[] = [];
+    const modes: RequestRedirect[] = [];
     const pagesCtx = {
       cache: { purge: async (o: unknown) => (purged.push(o), { success: true }) },
     };
@@ -164,6 +165,7 @@ describe("the shared cache (ADR 0027)", () => {
     const loopback = Object.assign(
       (options: { props: { origin: string } }) => ({
         fetch: (request: Request) => {
+          modes.push(request.redirect);
           forwarded.push({
             url: request.url,
             origin: options.props.origin,
@@ -177,7 +179,7 @@ describe("the shared cache (ADR 0027)", () => {
     const ctx = { exports: { PagesEntrypoint: loopback } } as unknown as ExecutionContext;
     const fetchAs = (path: string, init: RequestInit = {}) =>
       worker.fetch(new Request(`https://bd.test${path}`, init), FIXTURES as never, ctx);
-    return { forwarded, purged, ctx, pages, fetchAs };
+    return { forwarded, modes, purged, ctx, pages, fetchAs };
   }
 
   test("a page goes to the cached entrypoint without the reader's headers, and comes back for no browser to keep", async () => {
@@ -205,6 +207,12 @@ describe("the shared cache (ADR 0027)", () => {
     const missing = await pages.fetch(new Request("https://bd.test/topic/nope"));
     expect(missing.status).toBe(404);
     expect(missing.headers.get("cache-control")).toBe("no-store");
+  });
+
+  test("a page's own redirect is forwarded as it is, not followed", async () => {
+    const { modes, fetchAs } = world();
+    await fetchAs("/changes");
+    expect(modes).toEqual(["manual"]);
   });
 
   test("an arrival that the reader's language sends elsewhere is redirected here, before anything is cached", async () => {
