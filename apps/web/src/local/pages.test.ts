@@ -40,7 +40,7 @@ describe("every page uses the band", () => {
       const outside = body
         .replace(SKIP_LINK, "")
         .replace(
-          /^<header class="page">(?:<div class="DateStrip">[\s\S]*?<\/a><\/span><\/div><\/div>)?<div class="Masthead">[\s\S]*?<\/header>/,
+          /^<header class="page">(?:<div class="DateStrip">[\s\S]*?<\/a><\/span><\/div><\/div>)?<div class="Masthead" data-compact data-bar>[\s\S]*?<\/header>/,
           "",
         )
         .replace(
@@ -176,7 +176,7 @@ describe("the date strip", () => {
     expect(controls).toContain('</bd-island><span class="SearchEntry"><a class="Button');
     expect(controls).toContain('href="/ja/search"');
     expect(controls).toContain(
-      '<span class="SearchEntry-label">検索</span></a></span></div></div><div class="Masthead">',
+      '<span class="SearchEntry-label">検索</span></a></span></div></div><div class="Masthead" data-compact data-bar>',
     );
   });
 });
@@ -185,7 +185,7 @@ describe("the date strip", () => {
 describe("every page has the masthead", () => {
   const masthead = (html: string) => {
     // In the page's header, after the skip link (#377) and the date strip where the page has one (#109).
-    const at = html.indexOf('<div class="Masthead">');
+    const at = html.indexOf('<div class="Masthead" data-compact data-bar>');
     const body = html.slice(html.indexOf("<body>") + 6).replace(SKIP_LINK, "");
     return body.startsWith('<header class="page">') && at !== -1
       ? html.slice(at, html.indexOf("</header>", at))
@@ -205,8 +205,11 @@ describe("every page has the masthead", () => {
       expect(m).toContain('<nav class="Masthead-nav" aria-label="Main">');
       expect(m).toContain('<a class="Masthead-link" href="/" aria-current="page">Front page</a>');
       expect(m).toContain('<a class="Masthead-link" href="/record">Track record</a>');
-      expect(m).toContain('<summary class="Masthead-button">Sections<svg');
-      expect(m.match(/aria-current="page"/g)?.length).toBe(2);
+      // The one-row masthead: one navigation, no "Sections" disclosure, no wave band.
+      expect(m).toContain('<div class="Masthead" data-compact data-bar>');
+      expect(m).not.toContain("Masthead-sections");
+      expect(m).not.toContain("Masthead-wave");
+      expect(m.match(/aria-current="page"/g)?.length).toBe(1);
       expect(html.match(/class="Masthead"/g)?.length).toBe(1);
     }
   });
@@ -217,7 +220,6 @@ describe("every page has the masthead", () => {
     expect(zh).toContain('<nav class="Masthead-nav" aria-label="主导航">');
     expect(zh).toContain('<a class="Masthead-link" href="/zh/" aria-current="page">头版</a>');
     expect(zh).toContain('<a class="Masthead-link" href="/zh/record">战绩</a>');
-    expect(zh).toContain('<summary class="Masthead-button">栏目<svg');
     expect(zh).toContain('<span class="Masthead-name">Breaker Delta</span>');
     const ja = masthead(await front(createFixtureReadQueries("busy"), "ja"));
     expect(ja).toContain('<a class="Masthead-link" href="/ja/changes">変更</a>');
@@ -242,7 +244,7 @@ describe("the footer", () => {
   test("the busy set sends email, so its footer has the form; fresh and quiet do not", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '</main><footer class="Footer"><div class="Footer-top"><bd-island name="SubscribeForm"',
+      '</main><footer class="Footer"><div class="Footer-top" id="subscribe"><bd-island name="SubscribeForm"',
     );
     expect(busy).toContain('<form class="SubscribeForm-form" method="post" action="/subscribe">');
     expect(busy).toContain(">One email a day, with the new waves.</label>");
