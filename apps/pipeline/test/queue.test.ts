@@ -513,8 +513,11 @@ describe("settings for the queue", () => {
     expect(parse({ summarizeProviders: [{ ...queue, baseUrl: "queue://other" }] })).toBe(false);
   });
 
-  test("the queue is refused in assignProviders and reviewProviders", () => {
-    expect(parse({ assignProviders: [queue] })).toBe(false);
+  test("the queue is accepted first in assignProviders (ADR 0030), refused in reviewProviders", () => {
+    expect(parse({ assignProviders: [queue] })).toBe(true);
+    expect(parse({ assignProviders: [queue, hosted] })).toBe(true);
+    expect(parse({ assignProviders: [hosted, queue] })).toBe(false);
+    expect(parse({ assignProviders: [{ ...queue, apiKeyRef: "GROQ_API_KEY" }] })).toBe(false);
     expect(parse({ reviewProviders: [queue] })).toBe(false);
   });
 

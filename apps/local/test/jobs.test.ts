@@ -154,6 +154,56 @@ describe("pollOnce", () => {
     expect(lines.join("\n")).not.toContain("headline");
   });
 
+  test("with an assign driver it asks for assign jobs too and answers them (ADR 0030)", async () => {
+    const A1 = `a${"1".repeat(24)}`;
+    const assignRequest = { echoes: [{ id: "e1", title: "A headline" }], topics: [] };
+    const p = pipeline([
+      { id: A1, task: "assign", promptVersion: "assign-v1", request: assignRequest },
+      { id: J1, task: "summarize", promptVersion: "summarize-v2", request },
+    ]);
+    const lines: string[] = [];
+    const result = await pollOnce({
+      config,
+      driver: {
+        ...answering,
+        assign: async () => ({
+          value: { assignments: [{ echoId: "e1", newTopic: { name: "A topic" } }] },
+          provider: "bridge",
+          model: "claude-code",
+          promptVersion: "assign-v1",
+          repaired: false,
+          calls: [],
+        }),
+      },
+      promptVersion: "summarize-v2",
+      assignPromptVersion: "assign-v1",
+      fetch: p.fetchFn,
+      log: (l) => lines.push(l),
+    });
+    expect(result).toEqual({ reached: true, answered: 2, failed: 0, refused: 0 });
+    expect(p.seen[0]?.url).toBe("https://bd.test/__jobs?prompt=summarize-v2&assign=assign-v1");
+    expect(p.seen[1]?.url).toBe(`https://bd.test/__jobs/${A1}`);
+    expect(JSON.parse(p.seen[1]?.body ?? "").answer.assignments).toHaveLength(1);
+    expect(lines.join("\n")).not.toContain("headline");
+  });
+
+  test("without an assign driver it leaves assign jobs alone", async () => {
+    const A1 = `a${"1".repeat(24)}`;
+    const p = pipeline([
+      { id: A1, task: "assign", promptVersion: "assign-v1", request: { echoes: [], topics: [] } },
+    ]);
+    const result = await pollOnce({
+      config,
+      driver: answering,
+      promptVersion: "summarize-v2",
+      assignPromptVersion: "assign-v1",
+      fetch: p.fetchFn,
+      log: () => {},
+    });
+    expect(result).toEqual({ reached: true, answered: 0, failed: 0, refused: 0 });
+    expect(p.seen[0]?.url).toBe("https://bd.test/__jobs?prompt=summarize-v2");
+  });
+
   test("a failed call posts a failure code", async () => {
     const p = pipeline([{ id: J1, task: "summarize", promptVersion: "summarize-v2", request }]);
     const result = await pollOnce({

@@ -23,13 +23,20 @@
  *   named by the row. Nothing posted is trusted until the summarize step
  *   checks it (`checkAnswer`).
  *
+ * Assign jobs (ADR 0030, #603) come through the same routes: a runner that
+ * also answers them adds `&assign=<assign prompt version>` to its poll, and
+ * the poll then records that version too and hands out pending assign jobs
+ * of it, from `assign_jobs`, with the summarize jobs, oldest first. Their ids
+ * start with `a`, so a post finds its table from the id.
+ *
  * Responses and errors hold ids, codes and counts only, never the posted
  * text (invariant 6).
  */
 import type { Settings } from "@bd/contracts";
-import { type Db, modelJobs } from "@bd/db";
+import { assignJobs, type Db, modelJobs } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, asc, eq, gt } from "drizzle-orm";
+import { ASSIGN_JOB_ID, readAssignRequest } from "./assign-queue.ts";
 import {
   jobAnswerKey,
   LAST_POLL_KEY,
@@ -49,7 +56,7 @@ export const MAX_POST_BYTES = 64 * 1024;
 export const FAILURE_CODES = ["timeout", "cli-exit", "invalid"] as const;
 export type FailureCode = (typeof FAILURE_CODES)[number];
 
-/** A job id as `createJob` makes it. */
+/** A job id as `createJob` or `createAssignJob` makes it. */
 const JOB_ID = /^j[0-9a-f]{24}$/;
 
 export interface JobsApiDeps {
@@ -60,6 +67,8 @@ export interface JobsApiDeps {
   settings: Pick<Settings, "queueFallbackMinutes">;
   /** The summarize prompt's version; null: no summarize prompt ships. */
   promptVersion: string | null;
+  /** The assign prompt's version (ADR 0030); null or left out: no assign jobs. */
+  assignPromptVersion?: string | null;
 }
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
@@ -73,7 +82,10 @@ export async function jobsApi(request: Request, deps: JobsApiDeps): Promise<Resp
   const url = new URL(request.url);
   if (url.pathname === "/__jobs" && request.method === "GET") return poll(url, deps);
   const id = url.pathname.startsWith("/__jobs/") ? url.pathname.slice("/__jobs/".length) : null;
-  if (id !== null && JOB_ID.test(id) && request.method === "POST") return post(id, request, deps);
+  if (id !== null && request.method === "POST") {
+    if (JOB_ID.test(id)) return post(id, request, deps);
+    if (ASSIGN_JOB_ID.test(id)) return postAssign(id, request, deps);
+  }
   return new Response("Not found", { status: 404 });
 }
 
@@ -85,7 +97,15 @@ async function poll(url: URL, deps: JobsApiDeps): Promise<Response> {
     // An old checkout: no jobs, no poll recorded. The runner says so.
     return json({ promptVersion: deps.promptVersion, jobs: [] });
   }
-  const poll: LastPoll = { at: now, promptVersion: deps.promptVersion };
+  const assignAsked = url.searchParams.get("assign");
+  const assignVersion = deps.assignPromptVersion ?? null;
+  const assignCurrent =
+    assignAsked !== null && assignVersion !== null && assignAsked === assignVersion;
+  const poll: LastPoll = {
+    at: now,
+    promptVersion: deps.promptVersion,
+    ...(assignCurrent ? { assignPromptVersion: assignVersion } : {}),
+  };
   await deps.blobs.put(LAST_POLL_KEY, JSON.stringify(poll), "application/json");
   const cutoff = now - deps.settings.queueFallbackMinutes * 60_000;
   const fallbackMs = deps.settings.queueFallbackMinutes * 60_000;
@@ -102,7 +122,13 @@ async function poll(url: URL, deps: JobsApiDeps): Promise<Response> {
     )
     .orderBy(asc(modelJobs.createdAt))
     .limit(JOBS_PER_POLL);
-  const jobs = [];
+  const jobs: {
+    id: string;
+    task: string;
+    promptVersion: string | null;
+    expiresAt: number;
+    request: unknown;
+  }[] = [];
   for (const job of rows) {
     const request = await readRequest(deps.blobs, job);
     // A job whose request retention removed cannot be answered usefully.
@@ -115,7 +141,39 @@ async function poll(url: URL, deps: JobsApiDeps): Promise<Response> {
       request,
     });
   }
-  return json({ promptVersion: deps.promptVersion, jobs });
+  if (assignCurrent) {
+    const assignRows = await deps.db
+      .select()
+      .from(assignJobs)
+      .where(
+        and(
+          eq(assignJobs.status, "pending"),
+          gt(assignJobs.createdAt, cutoff),
+          eq(assignJobs.promptVersion, assignVersion),
+        ),
+      )
+      .orderBy(asc(assignJobs.createdAt))
+      .limit(JOBS_PER_POLL);
+    for (const job of assignRows) {
+      const request = await readAssignRequest(deps.blobs, job);
+      if (request === null) continue;
+      jobs.push({
+        id: job.id,
+        task: "assign" as const,
+        promptVersion: job.promptVersion,
+        expiresAt: job.createdAt + fallbackMs,
+        request,
+      });
+    }
+    // Oldest first across both tasks, at most one poll's worth.
+    jobs.sort((a, b) => a.expiresAt - b.expiresAt);
+    jobs.splice(JOBS_PER_POLL);
+  }
+  return json({
+    promptVersion: deps.promptVersion,
+    ...(assignVersion !== null ? { assignPromptVersion: assignVersion } : {}),
+    jobs,
+  });
 }
 
 type Posted =
@@ -207,5 +265,44 @@ async function post(id: string, request: Request, deps: JobsApiDeps): Promise<Re
     .set({ status: "answered", answeredAt: now, model, answerId })
     .where(guard)
     .returning({ id: modelJobs.id });
+  return moved.length === 1 ? json({ ok: true }) : error(409, "not-pending");
+}
+
+/** `post` for an assign job (ADR 0030): the same checks, on `assign_jobs`. */
+async function postAssign(id: string, request: Request, deps: JobsApiDeps): Promise<Response> {
+  const text = await readCapped(request);
+  if (text === null) return error(413, "too-large");
+  const posted = parsePosted(text);
+  if (posted === null) return error(400, "bad-body");
+  const job = await deps.db.select().from(assignJobs).where(eq(assignJobs.id, id)).get();
+  if (!job) return error(404, "no-job");
+  const now = deps.now();
+  const cutoff = now - deps.settings.queueFallbackMinutes * 60_000;
+  if (job.status !== "pending" || job.createdAt <= cutoff) return error(409, "not-pending");
+  const guard = and(
+    eq(assignJobs.id, id),
+    eq(assignJobs.status, "pending"),
+    gt(assignJobs.createdAt, cutoff),
+  );
+  if (posted.kind === "failed") {
+    const moved = await deps.db
+      .update(assignJobs)
+      .set({ status: "failed", answeredAt: now })
+      .where(guard)
+      .returning({ id: assignJobs.id });
+    return moved.length === 1 ? json({ ok: true }) : error(409, "not-pending");
+  }
+  const answerId = crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+  const model = reportedModel(posted.model);
+  await deps.blobs.put(
+    jobAnswerKey(job.createdSlot, id, answerId),
+    JSON.stringify({ answer: posted.answer, model }),
+    "application/json",
+  );
+  const moved = await deps.db
+    .update(assignJobs)
+    .set({ status: "answered", answeredAt: now, model, answerId })
+    .where(guard)
+    .returning({ id: assignJobs.id });
   return moved.length === 1 ? json({ ok: true }) : error(409, "not-pending");
 }

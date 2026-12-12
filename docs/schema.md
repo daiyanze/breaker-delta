@@ -447,6 +447,23 @@ the runner's poll and `model_jobs_created` (0013) the `queue-misses` alert. The 
 (`rawRetentionDays`). Nothing removes these rows yet. Left out of the data
 export.
 
+## assign_jobs
+
+One job the assign step handed to the owner's machine (ADR 0030, #603): a
+batch of echoes without a topic and its shortlist. `id` (`a` and 24 random
+hex digits), `created_slot`, `prompt_version`, `status`, `created_at`,
+`answered_at`, `model`, `answer_id` and `used_slot`, as in `model_jobs`,
+with the same statuses and the same conditional updates
+(`apps/pipeline/src/core/assign-queue.ts`). It has no echo or topic
+column: which echoes a job holds is in its request blob, which the step
+reads for the few open jobs. Its own table, migration 0018, because
+`model_jobs` checks `task` against `summarize` alone and a migration only
+adds. `assign_jobs_open` serves the step's and the poll's reads of open
+jobs, `assign_jobs_created` the `queue-misses` alert. The row holds no
+text: the request and the answer are blobs under
+`raw/<created_slot>/jobs/<id>/`, removed with the raw responses. Nothing
+removes these rows yet. Left out of the data export.
+
 ## Not in this schema
 
 - Model-written short titles (`shortTitles` in the read contracts): the

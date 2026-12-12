@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  The job runner (`bun run jobs`, ADR 0025 and 0030) as a LaunchAgent: it
+  starts at login and is started again if it stops. install.sh fills in
+  __REPO__ (the checkout) and __HOME__, and copies this file to
+  ~/Library/LaunchAgents. See README.md beside it.
+
+  The secrets are not in this file: the command sources
+  ~/.config/bd/jobs.env, outside the repository. A login shell (zsh -l)
+  gives the agent the PATH you have in a terminal, where bun and claude are.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.breakerdelta.jobs</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-lc</string>
+    <string>set -a; . "$HOME/.config/bd/jobs.env"; set +a; cd "__REPO__" &amp;&amp; exec bun run jobs</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <!-- A runner that exits at once (exit 2, bad configuration) is retried every five minutes, not in a loop. -->
+  <key>ThrottleInterval</key>
+  <integer>300</integer>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/bd-jobs.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/bd-jobs.log</string>
+</dict>
+</plist>
