@@ -52,5 +52,5 @@ function answer(request: Request, pages: readonly DocPage[]): Response {
   }
   const found = findPage(at.lang, at.path, pages);
   if (found === null) return html(notFoundPage(at.lang), 404, "no-cache");
-  return html(docPage(found.page, at.lang, found.translated, url.origin), 200, PAGE_CACHE);
+  return html(docPage(found.page, at.lang, found.translated, url.origin, pages), 200, PAGE_CACHE);
 }

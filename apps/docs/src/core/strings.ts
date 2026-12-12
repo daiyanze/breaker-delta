@@ -17,6 +17,16 @@ const en = {
   "docs.title": "Breaker Delta docs",
   "docs.updated": "Last updated",
   "docs.untranslated": "This page is not translated yet. It is shown in English.",
+  "pages.label": "Pages",
+  "pages.menu": "All pages",
+  "docs.contents": "On this page",
+  "pager.label": "Previous and next page",
+  "pager.prev": "Previous",
+  "pager.next": "Next",
+  "group.start": "Getting started",
+  "group.reading": "Reading",
+  "group.self-hosting": "Self-hosting",
+  "group.operating": "Running an instance",
 } as const;
 
 export type StringKey = keyof typeof en;
@@ -34,6 +44,16 @@ const zh: Table = {
   "docs.title": "Breaker Delta 文档",
   "docs.updated": "最后更新",
   "docs.untranslated": "这一页还没有翻译，下面显示的是英文原文。",
+  "pages.label": "全部页面",
+  "pages.menu": "全部页面",
+  "docs.contents": "本页内容",
+  "pager.label": "上一页和下一页",
+  "pager.prev": "上一页",
+  "pager.next": "下一页",
+  "group.start": "开始",
+  "group.reading": "读者指南",
+  "group.self-hosting": "自部署",
+  "group.operating": "运营",
 };
 
 const ja: Table = {
@@ -48,6 +68,16 @@ const ja: Table = {
   "docs.title": "Breaker Delta ドキュメント",
   "docs.updated": "最終更新",
   "docs.untranslated": "このページはまだ翻訳されていません。英語で表示しています。",
+  "pages.label": "すべてのページ",
+  "pages.menu": "すべてのページ",
+  "docs.contents": "このページの内容",
+  "pager.label": "前のページと次のページ",
+  "pager.prev": "前へ",
+  "pager.next": "次へ",
+  "group.start": "はじめに",
+  "group.reading": "読む",
+  "group.self-hosting": "セルフホスト",
+  "group.operating": "運用",
 };
 
 export const STRINGS: { readonly [L in Language]: Table } = { en, zh, ja };

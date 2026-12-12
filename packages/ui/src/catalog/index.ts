@@ -36,6 +36,7 @@ import deskSettingStates from "../patterns/DeskSetting/DeskSetting.states.tsx";
 import deskSetupStates from "../patterns/DeskSetup/DeskSetup.states.tsx";
 import deskSignInStates from "../patterns/DeskSignIn/DeskSignIn.states.tsx";
 import deskTabsStates from "../patterns/DeskTabs/DeskTabs.states.tsx";
+import docsPageStates from "../patterns/DocsPage/DocsPage.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
 import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
@@ -174,6 +175,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("NotFound", "patterns", notFoundStates),
   entry("PageHero", "patterns", pageHeroStates),
   entry("TextPage", "patterns", textPageStates),
+  entry("DocsPage", "patterns", docsPageStates),
   entry("RecordHero", "patterns", recordHeroStates),
   entry("RelatedWaves", "patterns", relatedWavesStates),
   entry("SearchBox", "patterns", searchBoxStates),

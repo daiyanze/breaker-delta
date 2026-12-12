@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { INDEX_PHONE_ROWS, TWO_COLUMNS_FROM } from "../tokens/index.ts";
+import { INDEX_PHONE_ROWS, THREE_COLUMNS_FROM, TWO_COLUMNS_FROM } from "../tokens/index.ts";
 import { COLORS, SHADOWS, TYPE_STYLES } from "../tokens/tokens.gen.ts";
 import { bandColumns, fontLoading, smallType, tabularFigures } from "./checks.ts";
 import { cssRules, cssValue, normalize, parseCss } from "./css.ts";
@@ -251,18 +251,26 @@ describe("the band: one column on phones, two from the breakpoint", () => {
 
 // Review of #278: the media queries hold the breakpoint as a literal (a
 // query cannot use a variable), so each one is tied to the supplement here.
+// The docs page's third column is the one other width (ADR 0028, amendment
+// of 2026-12-13), and only the docs page names it.
+const THIRD_COLUMN_FILES = ["patterns/DocsPage/DocsPage.css"];
+
 describe("every width query in every file is TWO_COLUMNS_FROM", () => {
   const widthQueries = (text: string) =>
     cssRules(parseCss(text)).flatMap((r) => r.media.filter((m) => m.includes("width")));
 
   test("each .css file switches at the same width", () => {
     const want = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
+    const third = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
     for (const f of CSS_FILES) {
-      const other = widthQueries(f.text).filter((m) => m !== want);
+      const allowed = THIRD_COLUMN_FILES.includes(f.path) ? [want, third] : [want];
+      const other = widthQueries(f.text).filter((m) => !allowed.includes(m));
       expect({ file: f.path, other }).toEqual({ file: f.path, other: [] });
     }
     const menu = CSS_FILES.find((f) => f.path === "patterns/LanguageMenu/LanguageMenu.css");
     expect(widthQueries(menu?.text ?? "").length).toBeGreaterThan(0);
+    const docs = CSS_FILES.find((f) => f.path === THIRD_COLUMN_FILES[0]);
+    expect(widthQueries(docs?.text ?? "")).toContain(third);
   });
 
   test("a file with another width is reported", () => {

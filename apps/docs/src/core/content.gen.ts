@@ -9,6 +9,7 @@ export const PAGES: readonly DocPage[] = [
     title: "Deploying to Cloudflare.",
     summary: "Run your own Breaker Delta as two Workers on your own Cloudflare account.",
     updated: "2026-12-11",
+    group: "self-hosting",
     order: 24,
     sections: [
       {
@@ -565,6 +566,7 @@ export const PAGES: readonly DocPage[] = [
     title: "The desk.",
     summary: "Where you set up an instance, confirm verdicts and correct summaries.",
     updated: "2026-12-11",
+    group: "operating",
     order: 21,
     sections: [
       {
@@ -847,6 +849,7 @@ export const PAGES: readonly DocPage[] = [
     title: "Following along.",
     summary: "Editions, search, the feed, the API and the email.",
     updated: "2026-12-11",
+    group: "reading",
     order: 13,
     sections: [
       {
@@ -997,6 +1000,7 @@ export const PAGES: readonly DocPage[] = [
     title: "The front page and a topic page.",
     summary: "Wave height, rising waves, waves going flat, and every kind of change.",
     updated: "2026-12-11",
+    group: "reading",
     order: 11,
     sections: [
       {
@@ -1312,6 +1316,8 @@ export const PAGES: readonly DocPage[] = [
     title: "Breaker Delta docs.",
     summary: "How to read Breaker Delta, and how to run your own.",
     updated: "2026-12-11",
+    nav: "Introduction",
+    group: "start",
     order: 0,
     sections: [
       {
@@ -1417,6 +1423,7 @@ export const PAGES: readonly DocPage[] = [
     title: "Models.",
     summary: "Who groups echoes and writes summaries, and how to give an instance a model.",
     updated: "2026-12-11",
+    group: "self-hosting",
     order: 23,
     sections: [
       {
@@ -1714,6 +1721,7 @@ export const PAGES: readonly DocPage[] = [
     summary: "What Breaker Delta collects, and when a story counts as a wave.",
     updated: "2026-12-11",
     nav: "Reading",
+    group: "reading",
     order: 10,
     sections: [
       {
@@ -1826,6 +1834,7 @@ export const PAGES: readonly DocPage[] = [
     summary: "Run your own Breaker Delta on your machine, from one downloaded file.",
     updated: "2026-12-11",
     nav: "Running",
+    group: "self-hosting",
     order: 20,
     sections: [
       {
@@ -2364,7 +2373,8 @@ export const PAGES: readonly DocPage[] = [
     title: "Self-hosting.",
     summary: "Run your own Breaker Delta, from choosing where it runs to keeping it running.",
     updated: "2026-12-11",
-    nav: "Self-hosting",
+    nav: "Overview",
+    group: "self-hosting",
     order: 19,
     sections: [
       {
@@ -2843,6 +2853,7 @@ export const PAGES: readonly DocPage[] = [
     title: "Settings.",
     summary: "Every setting an instance has, its default, and what it changes.",
     updated: "2026-12-11",
+    group: "operating",
     order: 22,
     sections: [
       {
@@ -4064,6 +4075,7 @@ export const PAGES: readonly DocPage[] = [
     title: "The track record.",
     summary: "The test each wave gets when it forms, and how its verdict is made.",
     updated: "2026-12-11",
+    group: "reading",
     order: 12,
     sections: [
       {
@@ -4138,6 +4150,7 @@ export const PAGES: readonly DocPage[] = [
     title: "部署到 Cloudflare。",
     summary: "在你自己的 Cloudflare 账号上，用两个 Worker 运行你自己的 Breaker Delta。",
     updated: "2026-12-11",
+    group: "self-hosting",
     order: 24,
     sections: [
       {
@@ -4694,6 +4707,7 @@ export const PAGES: readonly DocPage[] = [
     title: "desk。",
     summary: "在这里完成站点设置、确认判定、更正摘要。",
     updated: "2026-12-11",
+    group: "operating",
     order: 21,
     sections: [
       {
@@ -4976,6 +4990,7 @@ export const PAGES: readonly DocPage[] = [
     title: "持续关注。",
     summary: "期次、搜索、订阅源、API 和邮件。",
     updated: "2026-12-11",
+    group: "reading",
     order: 13,
     sections: [
       {
@@ -5126,6 +5141,7 @@ export const PAGES: readonly DocPage[] = [
     title: "头版和话题页。",
     summary: "浪高、快速上升的浪、平息的浪，以及每一种变化。",
     updated: "2026-12-11",
+    group: "reading",
     order: 11,
     sections: [
       {
@@ -5433,6 +5449,8 @@ export const PAGES: readonly DocPage[] = [
     title: "Breaker Delta 文档。",
     summary: "怎么看 Breaker Delta，以及怎么运行你自己的一份。",
     updated: "2026-12-11",
+    nav: "简介",
+    group: "start",
     order: 0,
     sections: [
       {
@@ -5538,6 +5556,7 @@ export const PAGES: readonly DocPage[] = [
     title: "模型。",
     summary: "谁来归组回波、写摘要，以及怎样给站点配一个模型。",
     updated: "2026-12-11",
+    group: "self-hosting",
     order: 23,
     sections: [
       {
@@ -5835,6 +5854,7 @@ export const PAGES: readonly DocPage[] = [
     summary: "Breaker Delta 收集什么，以及一个故事什么时候算作浪。",
     updated: "2026-12-11",
     nav: "阅读",
+    group: "reading",
     order: 10,
     sections: [
       {
@@ -5947,6 +5967,7 @@ export const PAGES: readonly DocPage[] = [
     summary: "用一个下载的文件，在你的电脑上运行你自己的 Breaker Delta。",
     updated: "2026-12-11",
     nav: "运行",
+    group: "self-hosting",
     order: 20,
     sections: [
       {
@@ -6484,7 +6505,8 @@ export const PAGES: readonly DocPage[] = [
     title: "自部署。",
     summary: "运行你自己的 Breaker Delta，从选在哪里运行到长期维护。",
     updated: "2026-12-11",
-    nav: "自部署",
+    nav: "总览",
+    group: "self-hosting",
     order: 19,
     sections: [
       {
@@ -6963,6 +6985,7 @@ export const PAGES: readonly DocPage[] = [
     title: "设置。",
     summary: "一个站点的每一项设置、默认值和它改变什么。",
     updated: "2026-12-11",
+    group: "operating",
     order: 22,
     sections: [
       {
@@ -8184,6 +8207,7 @@ export const PAGES: readonly DocPage[] = [
     title: "战绩。",
     summary: "每个浪形成时得到的检验，以及它的判定怎样做出。",
     updated: "2026-12-11",
+    group: "reading",
     order: 12,
     sections: [
       {
@@ -8258,6 +8282,7 @@ export const PAGES: readonly DocPage[] = [
     title: "Cloudflare へのデプロイ。",
     summary: "自分の Cloudflare アカウントで、二つの Worker として Breaker Delta を動かす。",
     updated: "2026-12-11",
+    group: "self-hosting",
     order: 24,
     sections: [
       {
@@ -8819,6 +8844,7 @@ export const PAGES: readonly DocPage[] = [
     title: "デスク。",
     summary: "サイトの設定、判定の確定、要約の訂正をする場所。",
     updated: "2026-12-11",
+    group: "operating",
     order: 21,
     sections: [
       {
@@ -9101,6 +9127,7 @@ export const PAGES: readonly DocPage[] = [
     title: "追いかける。",
     summary: "版、検索、フィード、API、メール。",
     updated: "2026-12-11",
+    group: "reading",
     order: 13,
     sections: [
       {
@@ -9251,6 +9278,7 @@ export const PAGES: readonly DocPage[] = [
     title: "一面と話題のページ。",
     summary: "波高、急上昇する波、凪になる波、そしてすべての変化。",
     updated: "2026-12-11",
+    group: "reading",
     order: 11,
     sections: [
       {
@@ -9558,6 +9586,8 @@ export const PAGES: readonly DocPage[] = [
     title: "Breaker Delta ドキュメント。",
     summary: "Breaker Delta の読み方と、自分で動かす方法。",
     updated: "2026-12-11",
+    nav: "概要",
+    group: "start",
     order: 0,
     sections: [
       {
@@ -9663,6 +9693,7 @@ export const PAGES: readonly DocPage[] = [
     title: "モデル。",
     summary: "エコーをまとめ、要約を書くのは誰か。サイトにモデルを用意する方法。",
     updated: "2026-12-11",
+    group: "self-hosting",
     order: 23,
     sections: [
       {
@@ -9960,6 +9991,7 @@ export const PAGES: readonly DocPage[] = [
     summary: "Breaker Delta が集めるもの、そして話題が波になるとき。",
     updated: "2026-12-11",
     nav: "読む",
+    group: "reading",
     order: 10,
     sections: [
       {
@@ -10072,6 +10104,7 @@ export const PAGES: readonly DocPage[] = [
     summary: "ダウンロードしたファイル一つで、自分のパソコンで Breaker Delta を動かす。",
     updated: "2026-12-11",
     nav: "動かす",
+    group: "self-hosting",
     order: 20,
     sections: [
       {
@@ -10607,7 +10640,8 @@ export const PAGES: readonly DocPage[] = [
     title: "セルフホスト。",
     summary: "自分の Breaker Delta を動かす。どこで動かすかから、動かし続けることまで。",
     updated: "2026-12-11",
-    nav: "セルフホスト",
+    nav: "全体像",
+    group: "self-hosting",
     order: 19,
     sections: [
       {
@@ -11084,6 +11118,7 @@ export const PAGES: readonly DocPage[] = [
     title: "設定。",
     summary: "サイトのすべての設定と、その既定値と、何が変わるか。",
     updated: "2026-12-11",
+    group: "operating",
     order: 22,
     sections: [
       {
@@ -12305,6 +12340,7 @@ export const PAGES: readonly DocPage[] = [
     title: "的中記録。",
     summary: "波ができたときに固定される検証と、その判定のしかた。",
     updated: "2026-12-11",
+    group: "reading",
     order: 12,
     sections: [
       {

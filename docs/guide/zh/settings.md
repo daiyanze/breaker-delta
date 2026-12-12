@@ -2,6 +2,7 @@
 title: 设置。
 summary: 一个站点的每一项设置、默认值和它改变什么。
 updated: 2026-12-11
+group: operating
 order: 22
 ---
 

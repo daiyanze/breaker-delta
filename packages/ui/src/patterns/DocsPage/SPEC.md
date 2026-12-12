@@ -1,0 +1,63 @@
+# DocsPage
+
+## Purpose
+
+A page of the docs site (`apps/docs`, ADR 0028 and its amendment of
+2026-12-13): the three-column layout of open-source docs sites. The list
+of every page in groups on the left, the page in the middle (its group,
+title, summary, date, sections and links to the previous and next page),
+the page's own contents on the right. Server-rendered, not an island: on
+narrow screens the side columns fold into disclosures that open without
+JavaScript.
+
+## Design
+
+- `design/system/components/DocsPage/README.md`, with the owner's chosen
+  mockups `mockup-desktop.png` and `mockup-phone.png` (2026-12-13). No
+  board draws it.
+- Widths: `DOCS_PAGE` in `src/tokens/supplement.ts` (`--docs-page-nav`,
+  `--docs-page-toc`); the right column from `THREE_COLUMNS_FROM`, the left
+  from `TWO_COLUMNS_FROM`.
+- Type: the title `headline-2` (`headline-3` on phones), a section heading
+  `clip-headline`, the summary `lead-body` in `ink-2`, the group above the
+  title and the group names in the left column `label` (the first in
+  `red`, the others in `ink-2`), the lists and the date `small`. The text
+  is `TextPage`'s (`textBlock`), at most `--text-page-measure` wide.
+- Colours: the current page on `tint` with a `rule-heavy` line in `blue`;
+  the contents' entries in `ink-2`; rules in `hair`; the previous and next
+  links in a `rule-thin` `ink` frame. Spacing from `space-1` to `space-7`.
+
+## Props
+
+- `title`, `summary`: the page's one `h1` and the sentence under it.
+- `group`: the name of the page's group, shown above the title.
+- `updated`: `{ label, date, text }`, as `TextPage`'s.
+- `sections`: `TextSection`s, as `TextPage`'s; a section's `id` is its
+  heading's `id`, so `#<id>` links to it.
+- `textLang`, `notice`: for an untranslated page, the text's language and
+  one line above it saying so.
+- `nav`: `{ label, menu, groups }`: the list's accessible name, the phone
+  disclosure's button text, and the groups, each `{ label, links }`, a
+  link `{ href, label, current? }`.
+- `contents`: the contents' heading and accessible name ("On this page").
+- `pager`: `{ label, prev?, next? }`, each `{ href, label, kicker }`, the
+  kicker the word above the page's name ("Previous", "Next").
+
+All text is finished text in the page's language.
+
+## States
+
+- `default`: the Cloudflare page in English: four groups, four sections,
+  both neighbours.
+- `first`: the docs' first page: one section, no previous page.
+- `untranslated`: an English page on the Chinese site, with the notice and
+  the text marked `lang="en"`.
+- `zh`, `ja`: each language's own text, where the headings' and the text's
+  sizes are the language's own; the Japanese page has no next page.
+
+## Do not
+
+- Pass raw HTML in the text, or headings inside a section: a section has
+  one heading.
+- Put the site's masthead or footer inside it: the page puts them around it.
+- Add a fourth column, or a list of pages that is not the docs' own.

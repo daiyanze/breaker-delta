@@ -4,7 +4,12 @@
  * tests run them on `uiCss()` (and the site's page head) and plant one
  * violation each to show they report it.
  */
-import { FONT_FILES, preloadedFonts, TWO_COLUMNS_FROM } from "../tokens/index.ts";
+import {
+  FONT_FILES,
+  preloadedFonts,
+  THREE_COLUMNS_FROM,
+  TWO_COLUMNS_FROM,
+} from "../tokens/index.ts";
 import { type CssRule, cssRules, cssValue, normalize, parseCss } from "./css.ts";
 
 const rulesOf = (css: string) => cssRules(parseCss(css));
@@ -85,6 +90,8 @@ export function fontLoading(
 }
 
 const WIDE = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
+/** The docs page's third column, the one other width (ADR 0028, amendment of 2026-12-13). */
+const THIRD = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
 
 /**
  * The band: one column on phones with a static rail; two columns, the
@@ -118,7 +125,8 @@ export function bandColumns(css: string): string[] {
     problems.push(".Band-rail is sticky on phones");
   }
   for (const r of rules) {
-    if (r.media.some((m) => m.includes("width") && m !== WIDE)) {
+    const allowed = r.selector.startsWith(".DocsPage") ? [WIDE, THIRD] : [WIDE];
+    if (r.media.some((m) => m.includes("width") && !allowed.includes(m))) {
       problems.push(`${r.selector} sits in @media ${r.media.join(" and ")}, not ${WIDE}`);
     }
   }

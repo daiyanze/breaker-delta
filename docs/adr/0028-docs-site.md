@@ -21,6 +21,7 @@ Marked per lesson L16.
 | The docs ship with each release, and a docs fix can ship alone, without a release (section 6, amended) | owner, 2026-12-11 (project thread, answer on #568) |
 | All three languages, English the source (section 4) | owner, 2026-12-11 (project thread, answer on #568) |
 | Pages parsed from Markdown by a script into data the app renders, not at run time (section 3, amended) | agent, #561 |
+| The three-column layout of open-source docs sites (amendment of 2026-12-13) | owner, 2026-12-13 (project thread: "方案可行 继续", on the agent's recommended mix of the mockups) |
 | Everything else below | agent's proposal, not reviewed |
 
 ## Decision
@@ -110,6 +111,34 @@ Marked per lesson L16.
    (0026), so it links to `https://doc.breakerdelta.com` from a constant
    in `apps/landing/src/core/links.ts`, as it does the repository. Only
    an instance's footer reads `docsUrl`.
+
+## Amendment of 2026-12-13: three columns
+
+The owner found the docs hard to use (2026-12-12): the masthead listed
+three pages, so the others were reachable only from links; the title filled
+the first screen; a long page (Cloudflare, about 6,000 px) had no way to
+jump to a step. He asked for the layout of open-source docs sites. From
+mockups after Starlight, Docusaurus, VitePress, Stripe and Cloudflare's
+docs (`design/system/components/DocsPage`), he took the agent's
+recommendation: the standard three columns, in Tide Paper.
+
+- A page is a `DocsPage` (`packages/ui`): every page in groups on the left,
+  the page in the middle (its group, title, summary, date, sections each
+  under its own heading, links to the previous and next page), its own
+  contents on the right. The side columns stay in view while the text
+  scrolls. Below 1200px (`THREE_COLUMNS_FROM`, a second breakpoint, used
+  by this page only) the contents fold above the text; below 960px the
+  list of pages does too. No script.
+- The masthead is the site's one-row `bar`, with no navigation: the pages
+  are listed beside the text.
+- Every page names its group in its front matter (`group`: `start`,
+  `reading`, `self-hosting`, `operating`; the English page's counts) and
+  its place in the group (`order`). `nav` is now the page's name in the
+  list when that is not its title. Section 3's "`nav` for a page the
+  masthead lists" no longer holds.
+- Later, each in its own change: a first page with entry points, copy
+  buttons and notes in the text, search, the contents following the
+  scroll, and the pages the list does not have yet (a reference group).
 
 ## Consequences
 

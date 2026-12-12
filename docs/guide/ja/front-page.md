@@ -2,6 +2,7 @@
 title: 一面と話題のページ。
 summary: 波高、急上昇する波、凪になる波、そしてすべての変化。
 updated: 2026-12-11
+group: reading
 order: 11
 ---
 

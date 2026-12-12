@@ -2,6 +2,7 @@
 title: Settings.
 summary: Every setting an instance has, its default, and what it changes.
 updated: 2026-12-11
+group: operating
 order: 22
 ---
 

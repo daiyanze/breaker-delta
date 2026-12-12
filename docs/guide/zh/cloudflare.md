@@ -2,6 +2,7 @@
 title: 部署到 Cloudflare。
 summary: 在你自己的 Cloudflare 账号上，用两个 Worker 运行你自己的 Breaker Delta。
 updated: 2026-12-11
+group: self-hosting
 order: 24
 ---
 

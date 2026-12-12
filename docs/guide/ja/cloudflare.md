@@ -2,6 +2,7 @@
 title: Cloudflare へのデプロイ。
 summary: 自分の Cloudflare アカウントで、二つの Worker として Breaker Delta を動かす。
 updated: 2026-12-11
+group: self-hosting
 order: 24
 ---
 

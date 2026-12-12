@@ -693,6 +693,16 @@ export const NOT_FOUND = {
 export const TWO_COLUMNS_FROM = "960px";
 
 /**
+ * From this width the docs page (`DocsPage`, ADR 0028 amendment of
+ * 2026-12-13) shows its third column, the page's own contents, beside the
+ * list of pages and the text. Below it that list folds above the text. The
+ * agent's choice: the narrowest width where `DOCS_PAGE.nav`, a text column
+ * of about 36em of body text, `DOCS_PAGE.toc` and two `space-7` gaps fit
+ * inside the page's gutters. The only other width a query may name.
+ */
+export const THREE_COLUMNS_FROM = "1200px";
+
+/**
  * The ebb notice's ripple: design system README, "数据驱动的规则",
  * "启事波纹振幅 | 浪高 ÷ 200 × 16，最小 2" (amplitude = height ÷ 200 × 16, at
  * least 2), and "图和动效清单", "退潮启事 | 波纹缓慢流动；左栏有落日插画 |
@@ -1131,6 +1141,19 @@ export const SUBSCRIBE = {
 export const TEXT_PAGE = {
   measure: "36em",
   indent: "1.2em",
+} as const;
+
+/**
+ * The docs page (`DocsPage`, ADR 0028 amendment of 2026-12-13), after the
+ * three-column layout of open-source docs sites (Starlight, Docusaurus,
+ * VitePress); no board draws it and no token's usage names these. `nav` is
+ * the width of the list of pages on the left, `toc` the width of the page's
+ * own contents on the right (from `THREE_COLUMNS_FROM`). Agent's choice,
+ * chosen by the owner from the mockups (`design/system/components/DocsPage`).
+ */
+export const DOCS_PAGE = {
+  nav: "256px",
+  toc: "224px",
 } as const;
 
 /**

@@ -83,7 +83,12 @@ const isList = (b: TextBlock): b is { list: readonly TextLine[]; ordered?: boole
 const isCode = (b: TextBlock): b is { code: string } =>
   typeof b === "object" && !Array.isArray(b) && "code" in b;
 
-function block(b: TextBlock, i: number): VNode {
+/**
+ * One block of text as `TextPage` draws it: a paragraph, a list or a code
+ * block. `DocsPage` draws its sections' text with it, so the two pages set
+ * text the same way.
+ */
+export function textBlock(b: TextBlock, i: number): VNode {
   if (isList(b)) {
     const items = b.list.map((item, j) => <li key={j}>{line(item)}</li>);
     return b.ordered === true ? (
@@ -122,7 +127,7 @@ export function TextPage(props: TextPageProps): VNode {
       <div class="TextPage-sections">
         {props.sections.map((s) => (
           <Band key={s.id} id={s.id} name={s.heading}>
-            <div class="TextPage-body">{s.body.map(block)}</div>
+            <div class="TextPage-body">{s.body.map(textBlock)}</div>
           </Band>
         ))}
       </div>

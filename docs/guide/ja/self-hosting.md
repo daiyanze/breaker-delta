@@ -2,7 +2,8 @@
 title: セルフホスト。
 summary: 自分の Breaker Delta を動かす。どこで動かすかから、動かし続けることまで。
 updated: 2026-12-11
-nav: セルフホスト
+nav: 全体像
+group: self-hosting
 order: 19
 ---
 
