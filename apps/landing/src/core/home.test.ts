@@ -62,9 +62,9 @@ describe("the front page: masthead and first screen (issue 484)", () => {
 
   test("after the sections, the masthead links to the docs site in the page's language (owner, 2026-12-13)", async () => {
     for (const [path, href, label] of [
-      ["/", "https://doc.breakerdelta.com/", "Docs"],
-      ["/zh/", "https://doc.breakerdelta.com/zh/", "文档"],
-      ["/ja/", "https://doc.breakerdelta.com/ja/", "ドキュメント"],
+      ["/", "https://docs.breakerdelta.com/", "Docs"],
+      ["/zh/", "https://docs.breakerdelta.com/zh/", "文档"],
+      ["/ja/", "https://docs.breakerdelta.com/ja/", "ドキュメント"],
     ] as const) {
       const html = await page(path);
       const run = html.indexOf('<a class="Masthead-link" href="#run">');

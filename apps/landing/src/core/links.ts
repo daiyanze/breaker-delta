@@ -17,9 +17,12 @@ export const beatPath = (origin: string, path: string, lang: Language): string =
 /**
  * The docs site (ADR 0028; #564), the footer's "Docs" link. The landing page
  * is the official root domain's, not an instance, so it has no settings
- * table; a beat links to the docs through its `docsUrl` setting.
+ * table; a beat links to the docs through its `docsUrl` setting. The address
+ * is `docs.breakerdelta.com` (owner, 2026-12-13); ADR 0028 names
+ * `doc.breakerdelta.com` and treats `docs.` as the old site that redirects
+ * to it.
  */
-export const DOCS = "https://doc.breakerdelta.com";
+export const DOCS = "https://docs.breakerdelta.com";
 
 /** The docs' first page in `lang`: the docs use the same language paths as this page. */
 export const docsIn = (lang: Language): string => DOCS + pathIn("/", lang);
