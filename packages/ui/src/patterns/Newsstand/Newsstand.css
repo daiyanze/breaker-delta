@@ -6,7 +6,13 @@
  * markup is `Newsstand.tsx`.
  */
 @layer patterns {
+  /*
+   * Its own stacking context: the papers' z-index orders them inside the
+   * stand only, so a menu that drops from the header (the phone's sections
+   * menu) is drawn over the stand, not under its papers.
+   */
   .Newsstand {
+    isolation: isolate;
     padding-block: var(--space-5);
   }
 
