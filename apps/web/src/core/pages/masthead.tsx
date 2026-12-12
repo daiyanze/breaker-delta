@@ -6,6 +6,11 @@
  * linked already, at the paths their issues will serve them on. A page with
  * the date strip (#109) puts it first in the same header. Before it come the
  * visit counters switched on, and the cookie choice bar (#155).
+ *
+ * It is the one-row masthead (`bar`; front page redesign, 2026-12): the
+ * navigation and a subscribe link sit in the wordmark's row. The link jumps
+ * to the footer's form on the same page, so it shows only where the site
+ * sends email, as the form does.
  */
 import type { Language, SiteMeta } from "@bd/contracts";
 import { Masthead } from "@bd/ui/patterns";
@@ -14,6 +19,7 @@ import { type Languages, pathIn } from "../languages.ts";
 import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
 import { type Beats, beatMenu } from "./beats.ts";
+import { SUBSCRIBE_ANCHOR } from "./footer.tsx";
 
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
@@ -34,7 +40,8 @@ export interface MastheadOptions {
    * none. With its visit counters (#155), they come first, right after the
    * skip link (`analytics.tsx`).
    */
-  site?: Languages & { analytics?: SiteMeta["analytics"] } & Partial<Beats>;
+  site?: Languages & { analytics?: SiteMeta["analytics"] } & Partial<Beats> &
+    Partial<Pick<SiteMeta, "mail">>;
   /**
    * This site's origin, the request's: it marks this site's own beat in the
    * beat menu (#491). The menu shows when `site` lists another beat.
@@ -84,6 +91,10 @@ export function pageMasthead(o: MastheadOptions): VNode {
           heading={o.heading === true}
           {...(o.heading === true ? { tagline: t("masthead.tagline") } : {})}
           tools={o.tools}
+          bar
+          {...(o.site?.mail?.enabled === true
+            ? { action: { href: `#${SUBSCRIBE_ANCHOR}`, label: t("masthead.subscribe") } }
+            : {})}
           {...(menu === undefined ? {} : { beats: menu })}
         />
       </header>
