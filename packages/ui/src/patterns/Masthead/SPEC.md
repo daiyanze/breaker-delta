@@ -8,6 +8,10 @@ mark and the wordmark as one link to the front page, the navigation with
 the current page marked, and a wave line with a sailboat riding it. Not an
 island: the wave and the boat move by CSS alone. The desk does not use it.
 
+The site's pages use its one-row form (`bar`): the wordmark, the navigation
+and a subscribe link in one row, with no wave band, so the page's content
+starts higher (front page redesign, owner, 2026-12-12).
+
 ## Design
 
 - `design/system/components/Masthead/README.md`: the mark left of the
@@ -97,6 +101,24 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
   wordmark's foot, as on the board; on phones it wraps under the wordmark
   with the row (not drawn).
 
+- `bar`: the site's one-row masthead (front page redesign, 2026-12). Not on
+  the design boards: the owner approved it on 2026-12-12 from the mockups in
+  the front page proposal, after finding the masthead took too much of the
+  first screen. The `compact` row with the wordmark at
+  `--masthead-wordmark-phone` on every width, a `control-outline` ink rule
+  under it and no wave band. From the two-column breakpoint the box (the
+  navigation, `tools` if any, `action`) sits at the row's end and wraps
+  whole under the wordmark where it does not fit. Below it there is no
+  "Sections" disclosure: the tools stay after the wordmark, and the
+  navigation is a row on the next line that scrolls sideways when its
+  labels do not fit (items at `control-min-height`, no scrollbar drawn),
+  with `action` after it on the same line. `sectionsLabel` and `open` are
+  unused. `tagline` stays under the row.
+- `action`: one link at the end of a `bar` or `compact` masthead's box,
+  after the tools: `href` and `label` ("Subscribe"). `paper` text on `red`
+  in a `control-outline` frame, `ink` on hover. The site points it at the
+  footer's subscribe form and leaves it out when it sends no email.
+
 ## States
 
 - `default`: English, the front page current.
@@ -115,6 +137,10 @@ island: the wave and the boat move by CSS alone. The desk does not use it.
 - `compact`, `compactOpen`, `compactZh`, `compactJa`: the landing page's
   masthead in English (closed and with the phone disclosure open), and in
   Chinese and Japanese with the local name, the tools in the row.
+- `bar`, `barTagline`, `barLong`, `barZh`, `barJa`, `barBeats`: the one-row
+  masthead with the subscribe action, as the front page's heading with its
+  line, with long labels (the navigation's wrapping on wide screens and its
+  scrolling on phones), in Chinese and Japanese, and with the beat menu.
 - `beats`, `beatsOpen`, `beatsLong`, `beatsNoneHere`, `beatsZh`, `beatsJa`:
   the beat menu closed, open with this site's beat marked and one other
   and "All beats", with a long name and line, with no beat marked (the
