@@ -464,6 +464,18 @@ export const zh: Table = {
   "summary.version.later": "第 {version} 版，更新于 {when}。",
   "summary.model.up": "这段摘要由模型撰写。是否成浪、浪高和名次由代码判定。",
   "summary.model.flat": "这段摘要由模型撰写。当时是否成浪、浪高多少由代码判定。",
+  "archive.title": "1.0 之前",
+  "archive.text":
+    "浪尖 1.0 之前出过的期号，{first} 到 {last}，按原样导入。每个话题都链接到它自己的页面。现行规则没有把它们算作浪。",
+  "archive.days": "日期",
+  "archive.day": "{day} · {count}",
+  "archive.count.one": "这一期 1 个话题",
+  "archive.count.other": "这一期 {count} 个话题",
+  "archive.tag.first": "首次出现",
+  "archive.tag.again": "再次出现",
+  "archive.none": "这一天没有 1.0 之前的期号。",
+  "archive.meta": "{day} 的期号，来自 1.0 之前的浪尖。",
+  "imported.editions": "出现在这些期号里",
   "imported.lede":
     "从 1.0 之前的浪尖导入。它在 {first} 到 {last} 之间出现在 {count} 期里。现行规则没有把它算作浪，所以没有浪高、排名和检验。",
   "imported.lede.day":

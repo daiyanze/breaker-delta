@@ -8,6 +8,7 @@ import type { Language, ReadQueries } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { ABOUT_PATH, aboutPage } from "./pages/about.tsx";
+import { ARCHIVE_PATH, archivePage } from "./pages/archive.tsx";
 import { CHANGES_PATH, changesPage } from "./pages/changes.tsx";
 import { ECHOES_PATH } from "./pages/classifieds.tsx";
 import { echoesPage } from "./pages/echoes.tsx";
@@ -58,6 +59,8 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: ABOUT_PATH }), handle: aboutPage },
   { pattern: new URLPattern({ pathname: PRIVACY_PATH }), handle: privacyPage },
   { pattern: new URLPattern({ pathname: TERMS_PATH }), handle: termsPage },
+  { pattern: new URLPattern({ pathname: ARCHIVE_PATH }), handle: archivePage },
+  { pattern: new URLPattern({ pathname: `${ARCHIVE_PATH}/:day` }), handle: archivePage },
 ];
 
 /** The first route whose pattern matches the request, with its path parameters. */

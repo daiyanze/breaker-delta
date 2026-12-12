@@ -1,6 +1,11 @@
 import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import { SourceDetailSchema, SourceListSchema, TopicLookupSchema } from "@bd/contracts";
+import {
+  ArchiveSchema,
+  SourceDetailSchema,
+  SourceListSchema,
+  TopicLookupSchema,
+} from "@bd/contracts";
 import { slotId } from "@bd/core";
 import { drizzleOver } from "@bd/db";
 import { sqliteDatabase } from "@bd/db/bun";
@@ -18,6 +23,7 @@ import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { LAUNCH_GROUPS, type ListedGroup } from "../../pipeline/src/sources/launch-groups.ts";
 import { d1Limited, memoryBlobs } from "../../pipeline/test/helpers.ts";
+import { nearestDay } from "../src/core/pages/archive.tsx";
 import { createSite } from "../src/core/site.ts";
 import { en } from "../src/core/strings/en.ts";
 import { queryChecks } from "./checks.ts";
@@ -820,6 +826,77 @@ describe("an imported topic (ADR 0029)", () => {
     expect(html).not.toContain(en["source.later"]);
     const old = await get(`/topic/${encodeURIComponent("old-旧话题")}`);
     expect([old.status, old.headers.get("location")]).toEqual([301, "/topic/old-topic-one"]);
+  });
+
+  test("the archive lists its old editions by day (ADR 0029, item 9)", async () => {
+    const { q } = await imported();
+    const archive = ArchiveSchema.parse(await q.archive());
+    expect(archive.days).toEqual([{ day: "2026-11-12", appearances: 2 }]);
+    expect(archive.day).toBe("2026-11-12");
+    expect(
+      archive.editions.map((e) => [e.slot, e.entries.map((x) => [x.slug, x.version])]),
+    ).toEqual([
+      ["20261111T2100", [["old-topic-one", 1]]],
+      ["20261112T0900", [["old-topic-one", 2]]],
+    ]);
+    // Each entry is titled as it was in that edition.
+    expect(archive.editions[0]?.entries[0]?.headlines).toContainEqual({
+      lang: "en",
+      text: "Old topic one",
+    });
+    expect(await q.archive({ day: "2026-11-12" })).toEqual(archive);
+    expect(await q.archive({ day: "2026-11-13" })).toBeNull();
+  });
+
+  test("with nothing imported there is no archive", async () => {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const q = createDatabaseReadQueries({
+      db: sqliteDatabase(sqlite),
+      clock: { now: () => NOW },
+      writerOutsideSettings: false,
+    });
+    expect(await q.archive()).toBeNull();
+  });
+
+  test("the site serves the archive, and an old edition's address moves to its day", async () => {
+    const { q } = await imported();
+    const site = createSite(() => q);
+    const get = (path: string) =>
+      site.fetch(new Request(`https://bd.test${path}`, { redirect: "manual" }));
+    for (const path of ["/archive", "/archive/2026-11-12", "/zh/archive/2026-11-12"]) {
+      const res = await get(path);
+      expect([path, res.status]).toEqual([path, 200]);
+      const html = await res.text();
+      expect(html).toContain('href="');
+      expect(html).toMatch(/topic\/old-topic-one/);
+    }
+    const en = await (await get("/archive/2026-11-12")).text();
+    expect(en).toContain("Old topic one");
+    expect(en).toContain("Old topic two");
+    expect(en).toContain("First seen");
+    for (const path of ["/archive/2026-11-13", "/archive/not-a-day"]) {
+      expect([path, (await get(path)).status]).toEqual([path, 404]);
+    }
+    const old = await get("/edition/2026-11-12-morning");
+    expect([old.status, old.headers.get("location")]).toEqual([301, "/archive/2026-11-12"]);
+    // The topic page links to the archive's days it appeared on.
+    expect(await (await get("/topic/old-topic-one")).text()).toContain(
+      'href="/archive/2026-11-12"',
+    );
+  });
+
+  test("a missing day inside the archive's span goes on to the nearest one with an edition", () => {
+    const days = [
+      { day: "2026-11-14", appearances: 1 },
+      { day: "2026-11-12", appearances: 2 },
+      { day: "2026-11-10", appearances: 1 },
+    ];
+    // An evening edition published after midnight is filed under the next day.
+    expect(nearestDay(days, "2026-11-11")).toBe("2026-11-12");
+    expect(nearestDay(days, "2026-11-13")).toBe("2026-11-14");
+    expect(nearestDay(days, "2026-11-09")).toBeUndefined();
+    expect(nearestDay(days, "2026-11-15")).toBeUndefined();
   });
 
   test("its old slug, percent-encoded or not, redirects to its own", async () => {

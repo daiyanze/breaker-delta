@@ -20,6 +20,7 @@
  * file).
  */
 import { LanguageSchema } from "@bd/contracts";
+import { ARCHIVE_PATH, archiveDayPath } from "./pages/archive-path.ts";
 import { TRACK_RECORD_PATH } from "./pages/verdicts.tsx";
 
 /** What an old address answers: a v1 path to move to, or gone. */
@@ -27,14 +28,18 @@ export type OldAddress = { kind: "moved"; location: string } | { kind: "gone" };
 
 const PREFIX = new RegExp(`^/(${LanguageSchema.options.join("|")})(?=/)`);
 
-/** An old edition: its date and its slot (`/edition/2026-11-20-morning`). */
-const OLD_EDITION = /^\/edition\/\d{4}-\d{2}-\d{2}-(?:morning|evening|None|pilot)$/;
+/**
+ * An old edition: its date and its slot (`/edition/2026-11-20-morning`).
+ * It moves to the archive's page of that date (ADR 0029, item 9), which
+ * names the day in the site's time zone; the old site dated its editions
+ * in Asia/Tokyo, the official instance's zone.
+ */
+const OLD_EDITION = /^\/edition\/(\d{4}-\d{2}-\d{2})-(?:morning|evening|None|pilot)$/;
 
 /** The old pages whose content is a v1 page of another name. */
 const MOVED: Readonly<Record<string, string>> = {
   "/track-record": TRACK_RECORD_PATH,
   "/rising": "/",
-  "/archive": "/",
   "/categories": "/",
   "/landing": "/",
   "/submit": "/about",
@@ -59,7 +64,8 @@ function moved(path: string): string | null | "gone" {
   for (const [section, to] of MOVED_SECTIONS) {
     if (path.startsWith(section) || path === section.slice(0, -1)) return to;
   }
-  if (OLD_EDITION.test(path)) return "/";
+  const edition = OLD_EDITION.exec(path)?.[1];
+  if (edition !== undefined) return archiveDayPath(edition);
   if (/^\/source-[^/]+$/.test(path)) return "/sources";
   return null;
 }
@@ -72,6 +78,15 @@ function moved(path: string): string | null | "gone" {
 export function oldAddress(pathname: string, method: string): OldAddress | null {
   const prefix = PREFIX.exec(pathname)?.[1];
   const rest = prefix === undefined ? pathname : pathname.slice(prefix.length + 1);
+  // The old archive's own address had a slash at its end; v1's has none.
+  // Read before the slash is dropped, or `/archive` would move to itself.
+  if (rest === `${ARCHIVE_PATH}/`) {
+    if (method !== "GET" && method !== "HEAD") return null;
+    return {
+      kind: "moved",
+      location: prefix === undefined ? ARCHIVE_PATH : `/${prefix}${ARCHIVE_PATH}`,
+    };
+  }
   const path = rest.length > 1 && rest.endsWith("/") ? rest.slice(0, -1) : rest;
   const to = moved(path);
   if (to === "gone") return { kind: "gone" };
