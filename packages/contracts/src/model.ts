@@ -299,6 +299,10 @@ export const SettingsSchema = z.object({
   relatedWaves: z.number().int().min(0).max(20).default(3),
   /** Echoes in an edition's classifieds. */
   classifiedsShown: z.number().int().min(1).max(100).default(11),
+  /** Rows in the latest front page's index; the waves page lists the whole ranking. */
+  indexShown: z.number().int().min(1).max(100).default(10),
+  /** Notices in the latest front page's "Fading notices"; the waves page lists them all. */
+  ebbShown: z.number().int().min(1).max(100).default(6),
   /** Scans in a source's detail. */
   recentScans: z.number().int().min(1).max(500).default(48),
   /** Scans missed in a row from which a source is failing; with fewer it is late. */

@@ -8,8 +8,12 @@
  * (#105), so the masthead has no row of tools of its own. First on the
  * page is the newsstand (#116, `newsstand.tsx`). The six tallest
  * waves are the headlines in three tiers (#119, boards 01 and 02), the lead
- * with the echo stack (#114). Beside them, the index (#120) lists every
- * wave, the six included, in the front band's right rail. The tide table
+ * with the echo stack (#114). Beside them, the index (#120) lists the
+ * tallest waves, the six included, in the front band's right rail: the
+ * first `indexShown` on the latest front page, with a link to the waves
+ * page (`waves.tsx`) for the whole ranking, and every wave on an older
+ * edition's page, which that page does not cover. The fading notices are
+ * cut the same way (`ebbShown`). The tide table
  * (#121) follows the front band, before the fading notices, then "Were we
  * right?" (#123, `verdicts.tsx`) and the classifieds (#124,
  * `classifieds.tsx`; boards 01 and 02).
@@ -53,6 +57,7 @@ import { editionDay, editionPath, newsstand } from "./newsstand.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
 import { stampDate, TRACK_RECORD_PATH, verdictsBand } from "./verdicts.tsx";
+import { WAVES_PATH } from "./waves-path.ts";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
 export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
@@ -65,12 +70,15 @@ export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lan
  * data's. Heights are shown whole, as on the ranking; the day a wave formed
  * is the site's calendar day.
  */
-function fadingNotices(
+export function fadingNotices(
   ebb: Edition["ebb"],
   meta: SiteMeta,
   lang: Language,
   t: Translate,
+  /** Show only the first this many, with a link to the waves page for the rest. */
+  shown?: number,
 ): FadingNoticesProps {
+  const cut = shown !== undefined && ebb.notices.length > shown;
   const day = new Intl.DateTimeFormat(lang, {
     month: "short",
     day: "numeric",
@@ -89,7 +97,15 @@ function fadingNotices(
             text: t("ebb.wentFlat", { count: ebb.wentFlat24h }),
           },
         }),
-    notices: ebb.notices.map((n) => {
+    ...(cut
+      ? {
+          all: {
+            href: `${pathIn(WAVES_PATH, lang, meta)}#band-fading`,
+            text: t("ebb.all", { count: ebb.notices.length }),
+          },
+        }
+      : {}),
+    notices: (cut ? ebb.notices.slice(0, shown) : ebb.notices).map((n) => {
       const h = headline(n, lang);
       const height = Math.round(n.height);
       const drop = n.change24h === null ? 0 : Math.round(-n.change24h);
@@ -125,7 +141,7 @@ const SECOND_FROM = 1;
 const THIRD_FROM = 3;
 const TIERS_TO = 6;
 
-interface Tiers {
+export interface Tiers {
   edition: Edition;
   t: Translate;
   lang: Language;
@@ -238,7 +254,7 @@ function headlines(tiers: Tiers): VNode | null {
  * wave that formed earlier (yesterday, or back after going flat), which the
  * row has no room to tell apart.
  */
-function indexRow(row: RankRow, tiers: Tiers): IndexRowProps {
+export function indexRow(row: RankRow, tiers: Tiers): IndexRowProps {
   const { t, lang, edition, timeZone } = tiers;
   const formedToday = dayIn(row.formedAt, timeZone) === dayIn(edition.startsAt, timeZone);
   const percent = row.change24h === null ? null : Math.round(row.change24h);
@@ -262,17 +278,26 @@ function indexRow(row: RankRow, tiers: Tiers): IndexRowProps {
   };
 }
 
-function index(tiers: Tiers): VNode {
+/**
+ * The index. With `all`, the first `all.shown` rows and, when the ranking
+ * is longer, the link to the waves page; without, every row.
+ */
+function index(tiers: Tiers, all?: { shown: number; href: string }): VNode {
   const { t, edition } = tiers;
+  const cut = all !== undefined && edition.ranking.length > all.shown;
+  const rows = cut ? edition.ranking.slice(0, all.shown) : edition.ranking;
   return (
     <Index
       id="index"
       name={t("index.name")}
       order={t("index.order")}
-      rows={edition.ranking.map((r) => indexRow(r, tiers))}
+      rows={rows.map((r) => indexRow(r, tiers))}
       note={t("index.key")}
       showAll={t("index.showAll", { count: edition.ranking.length })}
       showFewer={t("index.showFewer", { count: INDEX_PHONE_ROWS })}
+      {...(cut
+        ? { all: { href: all.href, text: t("index.all", { count: edition.ranking.length }) } }
+        : {})}
     />
   );
 }
@@ -289,7 +314,7 @@ const clock = (instant: string, meta: Pick<SiteMeta, "timeZone">) =>
  * (`lastRunAt`) and points to the track record, which still reads. Never a
  * first scan to come once one has run.
  */
-function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
+export function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
   if (meta.lastRunAt === null) {
     return (
       <EmptyState
@@ -440,7 +465,17 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             text={t("empty.none", { label: edition.label, time: clock(meta.nextRunAt, meta) })}
           />
         ) : (
-          <Band id="front" name={t("front.name")} aside={index(tiers(edition))}>
+          <Band
+            id="front"
+            name={t("front.name")}
+            aside={index(
+              tiers(edition),
+              // An older edition lists every wave: the waves page shows the latest only.
+              slot === undefined
+                ? { shown: meta.indexShown, href: pathIn(WAVES_PATH, ctx.lang, meta) }
+                : undefined,
+            )}
+          >
             <p>
               {t("front.edition", {
                 label: edition.label,
@@ -454,7 +489,15 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         )}
         {noWriterBand(meta, t)}
         {tide ?? quietBand(edition, meta, t)}
-        <FadingNotices {...fadingNotices(edition.ebb, meta, ctx.lang, t)} />
+        <FadingNotices
+          {...fadingNotices(
+            edition.ebb,
+            meta,
+            ctx.lang,
+            t,
+            slot === undefined ? meta.ebbShown : undefined,
+          )}
+        />
         {verdicts}
         {classifieds}
       </>
