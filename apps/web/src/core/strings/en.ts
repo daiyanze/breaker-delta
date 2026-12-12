@@ -238,6 +238,17 @@ export const en = {
   "tide.now": "now",
   "tide.later": "still to come",
   "tide.high": "high water, {time}",
+  "tide.filter": "Time range",
+  "tide.range.today": "Today",
+  "tide.range.24h": "24 hours",
+  "tide.range.7d": "7 days",
+  "tide.note.24h":
+    "Waves still up that formed in the last 24 hours, each drawn at the time it formed.",
+  "tide.note.7d":
+    "Waves still up that formed in the last 7 days, each drawn at the day and time it formed.",
+  "tide.summary.24h": "Waves still up that formed in the last 24 hours: {count}.",
+  "tide.summary.7d": "Waves still up that formed in the last 7 days: {count}.",
+  "tide.none": "No wave that is still up formed in this range.",
   "fixture.note": "Fixture data.",
   "sea.flat": "flat",
   "sea.calm": "calm",

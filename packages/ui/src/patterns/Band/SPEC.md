@@ -53,8 +53,9 @@ sections with `Band` and nothing of its own.
   `TWO_COLUMNS_FROM`; last on phones.
 - `wide`: no rail (front page redesign 2026-12, the tide table): the name
   and the note are a heading above the content, on one line from
-  `TWO_COLUMNS_FROM`, and the content takes the whole width. Not with
-  `aside`, `art` or `link`.
+  `TWO_COLUMNS_FROM`, and the content takes the whole width. `rail`
+  follows the note on that line and keeps its width (the tide table's
+  range links). Not with `aside`, `art` or `link`.
 - `aside`: the front page's right rail (the index, #120). With it the
   band is the front band, the one exception of "版式" ("头版区例外：内容在左，
   索引在右"): the content on the left, the aside in a right rail at most

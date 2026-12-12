@@ -147,8 +147,9 @@
 
   /*
    * A wide band (front page redesign, 2026-12): one column at every width.
-   * The rail is a heading above the content, the name and the note on one
-   * line from 960px, and it does not stick.
+   * The rail is a heading above the content, the name, the note and what
+   * the page adds after it (`rail`: the tide table's ranges) on one line
+   * from 960px, and it does not stick.
    */
   .Band[data-variant="wide"] {
     @media (min-width: 960px) {
@@ -162,6 +163,13 @@
         flex-direction: row;
         gap: var(--space-5);
         align-items: baseline;
+      }
+    }
+
+    /* On that line only the note gives way: the name and what follows the note keep their width. */
+    & > .Band-rail > :not(.Band-note) {
+      @media (min-width: 960px) {
+        flex: none;
       }
     }
   }

@@ -484,7 +484,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const tide =
     edition === null
       ? null
-      : tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang));
+      : tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang), ctx.url);
   const bands =
     edition === null ? (
       <>
