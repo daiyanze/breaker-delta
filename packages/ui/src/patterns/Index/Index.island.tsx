@@ -8,6 +8,12 @@
  * That button is why this is an island; everything else is the server's
  * markup. Styles: `Index.css`.
  *
+ * Two forms have no button (front page redesign, 2026-12). With `all`, the
+ * rows are the top few of a longer ranking and a link under them leads to
+ * the page that lists it whole; phones still show the first
+ * `INDEX_PHONE_ROWS`. With `whole`, this is that page's list: every row
+ * shows at every width.
+ *
  * It imports `island.ts` and the supplement directly, not the runtime's or
  * the tokens' index, so the renderer never reaches its browser bundle.
  */
@@ -33,15 +39,20 @@ export interface IndexProps {
   showFewer: string;
   /** Start with every row showing on phones (the catalog's `open` state); pages leave it out. */
   open?: boolean;
+  /** The link to the whole ranking, "All 73 waves", when `rows` is its top few; it replaces the button. */
+  all?: { href: string; text: string };
+  /** The whole ranking on a page of its own: every row at every width, and no button. */
+  whole?: boolean;
 }
 
 function Index(props: IndexProps) {
-  const [open, setOpen] = useState(props.open === true);
+  const whole = props.whole === true;
+  const [open, setOpen] = useState(props.open === true || whole);
   const listId = `${props.id}-list`;
   const nameId = `${props.id}-name`;
-  const more = props.rows.length > INDEX_PHONE_ROWS;
+  const more = !whole && props.all === undefined && props.rows.length > INDEX_PHONE_ROWS;
   return (
-    <aside class="Index" aria-labelledby={nameId}>
+    <aside class="Index" aria-labelledby={nameId} data-whole={whole ? "" : undefined}>
       <div class="Index-head">
         <h2 id={nameId} class="Index-name">
           {props.name}
@@ -56,6 +67,11 @@ function Index(props: IndexProps) {
         ))}
       </ol>
       <p class="Index-note">{props.note}</p>
+      {props.all === undefined ? null : (
+        <a class="Index-all" href={props.all.href}>
+          {props.all.text}
+        </a>
+      )}
       {more ? (
         <button
           type="button"

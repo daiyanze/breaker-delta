@@ -404,6 +404,8 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     mailBouncesToStop: s.mailBouncesToStop,
     privacyChangedAt: privacyAt,
     tideMinWaves: s.tideMinWaves,
+    indexShown: s.indexShown,
+    ebbShown: s.ebbShown,
     siteCacheSeconds: s.siteCacheSeconds,
     siteSharedCacheSeconds: s.siteSharedCacheSeconds,
     apiRateLimit: s.apiRateLimit,
