@@ -52,6 +52,13 @@ export default states(FadingNotices, {
     wentFlat: { href: "/changes?type=went_flat", text: "Read the 12 that went flat" },
     notices: NOTICES,
   },
+  // The latest front page with more waves going out than it shows.
+  more: {
+    ...RAIL,
+    wentFlat: { href: "/changes?type=went_flat", text: "Read the 12 that went flat" },
+    all: { href: "/waves#band-fading", text: "All 59 waves going out" },
+    notices: NOTICES,
+  },
   one: { ...RAIL, notices: NOTICES.slice(3) },
   none: { ...RAIL, notices: [] },
   long: {

@@ -195,7 +195,8 @@ describe("an edition has its own URL", () => {
     const index = (p: string) =>
       [...p.matchAll(/<a class="IndexRow" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
     expect(index(page)).toEqual(then);
-    expect(index(await html(busy))).toEqual(now);
+    // The latest front page lists the first ten (`indexShown`); an older edition's lists them all.
+    expect(index(await html(busy))).toEqual(now.slice(0, 10));
     expect(then).not.toEqual(now);
   });
 

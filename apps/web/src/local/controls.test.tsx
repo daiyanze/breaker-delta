@@ -80,6 +80,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "Footer-bar-link",
       "Footer-beat-name",
       "Footer-link",
+      "Index-all",
       "Index-more",
       "IndexRow",
       "LanguageMenu-button",

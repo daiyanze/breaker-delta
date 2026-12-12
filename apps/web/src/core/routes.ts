@@ -21,6 +21,8 @@ import { SOURCES_PATH, sourcePage, sourcesPage } from "./pages/sources.tsx";
 import { PRIVACY_PATH, privacyPage, TERMS_PATH, termsPage } from "./pages/text.tsx";
 import { topicPage } from "./pages/topic.tsx";
 import { TRACK_RECORD_PATH } from "./pages/verdicts.tsx";
+import { wavesPage } from "./pages/waves.tsx";
+import { WAVES_PATH } from "./pages/waves-path.ts";
 
 export interface RouteContext {
   request: Request;
@@ -55,6 +57,7 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesPage },
   { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
   { pattern: new URLPattern({ pathname: ECHOES_PATH }), handle: echoesPage },
+  { pattern: new URLPattern({ pathname: WAVES_PATH }), handle: wavesPage },
   { pattern: new URLPattern({ pathname: CHANGES_PATH }), handle: changesPage },
   { pattern: new URLPattern({ pathname: ABOUT_PATH }), handle: aboutPage },
   { pattern: new URLPattern({ pathname: PRIVACY_PATH }), handle: privacyPage },

@@ -172,6 +172,8 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       privacyChangedAt: null,
       mailBouncesToStop: 3,
       tideMinWaves: 2,
+      indexShown: 10,
+      ebbShown: 6,
       siteCacheSeconds: 60,
       siteSharedCacheSeconds: 3600,
       apiRateLimit: 60,
