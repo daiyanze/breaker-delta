@@ -55,7 +55,7 @@ export function tideBand(
   if (waves.length < meta.tideMinWaves) return null;
   const times = waves.map((w) => w.at).sort();
   return (
-    <Band id="tide" name={t("tide.name")} note={t("tide.note")}>
+    <Band id="tide" name={t("tide.name")} note={t("tide.note")} wide>
       <TideTable
         waves={waves}
         now={hourOf(edition.label)}

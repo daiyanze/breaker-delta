@@ -42,6 +42,12 @@ button that shows the rest. An island for that button:
 - `showAll`, `showFewer`: the phone button's text before and after it is
   pressed ("Show all 16 waves", "Show the top 8").
 - `open`: start with every row showing on phones; for the catalog.
+- `all`: the `href` and text of the link to the whole ranking ("All 73
+  waves"), when `rows` is its top few. The link stands under the rows at
+  every width and replaces the phone button; phones still show the first
+  `INDEX_PHONE_ROWS` rows.
+- `whole`: the whole ranking on a page of its own (the waves page): every
+  row at every width, no button.
 
 ## States
 
@@ -50,10 +56,15 @@ button that shows the rest. An island for that button:
 - `quiet`: two waves, no button.
 - `long`: titles long enough to wrap and a wide change.
 - `zh`, `ja`: each language's own text.
+- `top`, `topZh`: the latest front page since the front page redesign
+  (owner, 2026-12-12): ten rows and the link to the whole ranking. Not on
+  the boards.
+- `whole`: the waves page's list. Not on the boards.
 
 ## Do not
 
-- Put it anywhere but the front band's `aside`: it fills that rail.
+- Put it anywhere but the front band's `aside`, which it fills, except
+  with `whole`, on the waves page.
 - Leave a wave out: the index is the whole ranking, the headlines' six
   included.
 - Show the button on desktop, or hide rows there.

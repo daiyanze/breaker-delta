@@ -8,6 +8,10 @@
  * in the right rail, and the section's name is read out but not shown, as
  * on boards 01 and 02.
  *
+ * A `wide` band (the tide table, front page redesign 2026-12) has no rail:
+ * the name and the note are a heading above, and the content takes the
+ * page's whole width.
+ *
  * A band may mark its name with `sun` ("栏目名高亮", #123) and end with one
  * link to more, under the note on desktop and after the content on phones
  * (boards 01 and 02). Its rail may hold the section's one illustration
@@ -37,8 +41,19 @@ export interface BandProps {
    * phones (design system "版式", boards 02 and 08).
    */
   art?: ComponentChildren;
-  /** The front page's right rail (the index); the name is then not shown. */
+  /** The front page's right rail (the newspaper box); the name is then not shown. */
   aside?: ComponentChildren;
+  /**
+   * With `aside`, the front page's third part (the index): under the aside
+   * in the right rail from `TWO_COLUMNS_FROM`, and a column of its own on
+   * the left from `THREE_COLUMNS_FROM`. On phones it comes last.
+   */
+  start?: ComponentChildren;
+  /**
+   * No rail: the name and note above, the content across the whole width.
+   * Not with `aside`, `art` or `link`, which are laid out for a rail.
+   */
+  wide?: boolean;
   /**
    * The name on a `sun` highlight: "look here" (design system, colours).
    * One band on a page at most.
@@ -70,7 +85,7 @@ export function Band(props: BandProps): VNode {
     <section
       class="Band"
       id={props.anchor}
-      data-variant={front ? "front" : undefined}
+      data-variant={front ? "front" : props.wide === true ? "wide" : undefined}
       aria-labelledby={headingId}
       {...(link === undefined ? {} : { "data-link": "" })}
     >
@@ -84,6 +99,7 @@ export function Band(props: BandProps): VNode {
       )}
       <div class="Band-body">{props.children}</div>
       {front ? <div class="Band-aside">{props.aside}</div> : null}
+      {front && props.start !== undefined ? <div class="Band-start">{props.start}</div> : null}
       {link === undefined ? null : (
         <a class="Band-link" href={link.href}>
           {link.text}

@@ -126,6 +126,7 @@ export {
   LanguageMenu,
   type LanguageMenuProps,
 } from "./LanguageMenu/LanguageMenu.tsx";
+export { LatestChanges, type LatestChangesProps } from "./LatestChanges/LatestChanges.tsx";
 export { Ledger, type LedgerProps, type LedgerRowProps } from "./Ledger/Ledger.tsx";
 export {
   MailAnswer,
@@ -147,6 +148,7 @@ export {
   type MastheadLink,
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";
+export { NewsBox, type NewsBoxProps } from "./NewsBox/NewsBox.tsx";
 export { Newsstand, type NewsstandProps } from "./Newsstand/Newsstand.tsx";
 export {
   default as NextEdition,

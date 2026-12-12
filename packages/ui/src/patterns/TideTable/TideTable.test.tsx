@@ -21,6 +21,7 @@ import {
 } from "./surface.ts";
 import tideStates from "./TideTable.states.tsx";
 import { TideTable, type TideTableProps } from "./TideTable.tsx";
+import { sideAt } from "./TideTip.island.tsx";
 
 function body(node: VNode): string {
   const html = renderDocument(
@@ -230,6 +231,34 @@ describe("tide table", () => {
     expect(html.match(/class="TideTable-tick"/g)?.length).toBe(25);
     expect(html).not.toContain("style=");
     expect(html).not.toContain("<script");
+  });
+
+  test("each dot and its waves in the list carry the same mark, for the pointer link", () => {
+    const html = body(<TideTable {...state("crowded")} />);
+    const dots = [...html.matchAll(/<g class="TideTable-mark" data-mark="(\d+)">/g)];
+    expect(dots.map((m) => m[1])).toEqual(["0", "1", "2"]);
+    const items = [...html.matchAll(/<li class="TideTable-item" data-mark="(\d+)">/g)];
+    // Latest first: one wave, the four formed together, one wave.
+    expect(items.map((m) => m[1])).toEqual(["2", "1", "1", "1", "1", "0"]);
+    // Around each dot a larger part to point at, drawn before the dot.
+    expect(html.match(/<circle class="TideTable-hit"/g)?.length).toBe(3);
+  });
+
+  test("the note is an island with no props, empty and hidden until a dot is pointed at", () => {
+    const html = body(<TideTable {...state("default")} />);
+    expect(html).toContain(
+      '<bd-island name="TideTip" props="{}"><div class="TideTable-tip" hidden aria-hidden="true"></div></bd-island>',
+    );
+    // Over the chart, not inside the image.
+    expect(html.indexOf("</svg><bd-island")).toBeGreaterThan(0);
+  });
+
+  test("the note opens inward in the first and last quarter of the day", () => {
+    expect(sideAt("0%")).toBe("start");
+    expect(sideAt("24.9%")).toBe("start");
+    expect(sideAt("25%")).toBe("middle");
+    expect(sideAt("75%")).toBe("middle");
+    expect(sideAt("95.833%")).toBe("end");
   });
 
   test("each height is drawn where labelOffsets puts it, in the order the waves formed", () => {
