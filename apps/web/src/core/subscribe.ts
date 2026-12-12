@@ -41,6 +41,7 @@ import {
   confirmedPage,
   DAILY_PATH,
   expiredPage,
+  noTokenPage,
   sentPage,
   unsubscribedPage,
   WEEKLY_PATH,
@@ -142,6 +143,11 @@ async function route({
   const token =
     (posting ? field(form, "token") : "") ||
     (!posting || path === UNSUBSCRIBE_PATH ? (url.searchParams.get("token") ?? "") : "");
+  // An unsubscribe link with no token (a desk test or preview email, or a
+  // link cut short) says so, rather than the bare not-found page.
+  if (token === "" && !posting && path === UNSUBSCRIBE_PATH) {
+    return respond({ ...(await noTokenPage(ctx)), status: 404 });
+  }
   if (subscriptions === null || token === "") return missing();
 
   const page = async (result: SubscriptionResult): Promise<Response> => {

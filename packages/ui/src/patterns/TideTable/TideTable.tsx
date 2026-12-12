@@ -8,6 +8,10 @@
  * high water marked, and under it a list of the same waves as links, which
  * is what a screen reader reads: the chart is one image with a summary.
  *
+ * Each dot's group and each list item carry `data-mark`, the dot's number,
+ * so `TideTip.island.tsx` can show which waves a dot stands for (pointer
+ * and focus only; without it nothing is missing).
+ *
  * Two SVGs, one inside the other. The inner one holds the sea in hours
  * across and pixels down, stretched to the width (`preserveAspectRatio`
  * none, strokes that do not scale); the outer one holds everything with
@@ -30,6 +34,7 @@ import {
   surfacePath,
   WATERLINE,
 } from "./surface.ts";
+import TideTip from "./TideTip.island.tsx";
 
 /** One wave formed today, as the page has resolved it. */
 export interface TideWave {
@@ -94,91 +99,97 @@ export function TideTable(props: TideTableProps): VNode {
     count: m.waves.length,
   }));
   const offsets = labelOffsets(dots);
+  /** Each wave's dot, by its link. */
+  const markOf = new Map(marked.flatMap((m, i) => m.waves.map((w) => [w.href, i] as const)));
   return (
     <div class="TideTable">
       <div class="TideTable-chart">
-        <svg class="TideTable-svg" role="img" aria-label={props.summary}>
-          <svg
-            class="TideTable-sea"
-            viewBox={`0 0 ${HOURS * PER_HOUR} ${HEIGHT}`}
-            preserveAspectRatio="none"
-            width="100%"
-            height="100%"
-            aria-hidden="true"
-          >
-            <g class="TideTable-crest">
-              <path class="TideTable-area" d={areaPath(surface, now)} />
-              <path class="TideTable-surface" d={surface} />
-            </g>
-          </svg>
-          {waves.length === 0 ? null : (
-            <g>
-              <line
-                class="TideTable-high"
-                x1="0"
-                x2={across(Math.max(high.hour - HIGH_LINE_SHORT, 0))}
-                y1={highY + HIGH_LINE}
-                y2={highY + HIGH_LINE}
-              />
-              <text class="TideTable-highLabel" x="0" y={highY + HIGH_LABEL}>
-                {props.highWaterLabel(clock(high.hour))}
-              </text>
-            </g>
-          )}
-          {marked.map((m, i) => {
-            const y = dots[i]?.y ?? 0;
-            const more = m.waves.length - 1;
-            return (
-              <g key={m.waves[0]?.href}>
-                <circle class="TideTable-dot" cx={across(m.hour)} cy={y} />
-                <text class="TideTable-height" x={across(m.hour)} y={y + (offsets[i] ?? 0)}>
-                  {Math.round(m.height)}
-                  {more > 0 ? <tspan class="TideTable-more">{` +${more}`}</tspan> : null}
+        <div class="TideTable-plot">
+          <svg class="TideTable-svg" role="img" aria-label={props.summary}>
+            <svg
+              class="TideTable-sea"
+              viewBox={`0 0 ${HOURS * PER_HOUR} ${HEIGHT}`}
+              preserveAspectRatio="none"
+              width="100%"
+              height="100%"
+              aria-hidden="true"
+            >
+              <g class="TideTable-crest">
+                <path class="TideTable-area" d={areaPath(surface, now)} />
+                <path class="TideTable-surface" d={surface} />
+              </g>
+            </svg>
+            {waves.length === 0 ? null : (
+              <g>
+                <line
+                  class="TideTable-high"
+                  x1="0"
+                  x2={across(Math.max(high.hour - HIGH_LINE_SHORT, 0))}
+                  y1={highY + HIGH_LINE}
+                  y2={highY + HIGH_LINE}
+                />
+                <text class="TideTable-highLabel" x="0" y={highY + HIGH_LABEL}>
+                  {props.highWaterLabel(clock(high.hour))}
                 </text>
               </g>
-            );
-          })}
-          {HOUR_MARKS.map((h) => (
+            )}
+            {marked.map((m, i) => {
+              const y = dots[i]?.y ?? 0;
+              const more = m.waves.length - 1;
+              return (
+                <g key={m.waves[0]?.href} class="TideTable-mark" data-mark={i}>
+                  <circle class="TideTable-hit" cx={across(m.hour)} cy={y} />
+                  <circle class="TideTable-dot" cx={across(m.hour)} cy={y} />
+                  <text class="TideTable-height" x={across(m.hour)} y={y + (offsets[i] ?? 0)}>
+                    {Math.round(m.height)}
+                    {more > 0 ? <tspan class="TideTable-more">{` +${more}`}</tspan> : null}
+                  </text>
+                </g>
+              );
+            })}
+            {HOUR_MARKS.map((h) => (
+              <line
+                key={h}
+                class="TideTable-tick"
+                x1={across(h)}
+                x2={across(h)}
+                y1={WATERLINE}
+                y2={WATERLINE + (h % 3 === 0 ? MAJOR_TICK : TICK)}
+              />
+            ))}
+            <line class="TideTable-waterline" x1="0" x2="100%" y1={WATERLINE} y2={WATERLINE} />
             <line
-              key={h}
-              class="TideTable-tick"
-              x1={across(h)}
-              x2={across(h)}
-              y1={WATERLINE}
-              y2={WATERLINE + (h % 3 === 0 ? MAJOR_TICK : TICK)}
+              class="TideTable-now"
+              x1={across(now)}
+              x2={across(now)}
+              y1={NOW_LINE_TOP}
+              y2={WATERLINE}
             />
-          ))}
-          <line class="TideTable-waterline" x1="0" x2="100%" y1={WATERLINE} y2={WATERLINE} />
-          <line
-            class="TideTable-now"
-            x1={across(now)}
-            x2={across(now)}
-            y1={NOW_LINE_TOP}
-            y2={WATERLINE}
-          />
-          <text class="TideTable-nowLabel" x={across(now)} y={NOW_LABEL_Y}>
-            {props.nowLabel}
-          </text>
-          {HOURS - now < LATER_MIN_HOURS ? null : (
-            <text class="TideTable-later" x={across((now + HOURS) / 2)} y={LATER_LABEL_Y}>
-              {props.laterLabel}
+            <text class="TideTable-nowLabel" x={across(now)} y={NOW_LABEL_Y}>
+              {props.nowLabel}
             </text>
-          )}
-          {HOUR_LABELS.map((h) => (
-            <text
-              key={h}
-              class={h % 6 === 0 ? "TideTable-hour" : "TideTable-hour TideTable-hour-odd"}
-              x={across(h)}
-              y={HOUR_LABEL_Y}
-            >
-              {clock(h)}
-            </text>
-          ))}
-        </svg>
+            {HOURS - now < LATER_MIN_HOURS ? null : (
+              <text class="TideTable-later" x={across((now + HOURS) / 2)} y={LATER_LABEL_Y}>
+                {props.laterLabel}
+              </text>
+            )}
+            {HOUR_LABELS.map((h) => (
+              <text
+                key={h}
+                class={h % 6 === 0 ? "TideTable-hour" : "TideTable-hour TideTable-hour-odd"}
+                x={across(h)}
+                y={HOUR_LABEL_Y}
+              >
+                {clock(h)}
+              </text>
+            ))}
+          </svg>
+          <TideTip />
+        </div>
       </div>
       <ol class="TideTable-list">
         {[...waves].reverse().map((w) => (
-          <li key={w.href} class="TideTable-item">
+          <li key={w.href} class="TideTable-item" data-mark={markOf.get(w.href)}>
             <a class="TideTable-link" href={w.href}>
               <span class="TideTable-at">{w.at}</span>
               <span class="TideTable-title" lang={w.lang}>

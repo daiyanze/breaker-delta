@@ -432,6 +432,23 @@ export const en = {
   "index.down": "−{percent}%",
   "index.showAll": "Show all {count} waves",
   "index.showFewer": "Show the top {count}",
+  "latest.name": "Just changed",
+  "latest.all": "See every change",
+  "newsbox.name": "Newspaper box",
+  "newsbox.sign": "Self-service papers",
+  "newsbox.facts": "Sea state: {sea}. {waves} waves up, {formed} new today.",
+  "newsbox.button": "Take a paper (subscribe)",
+  "newsbox.art": "Breaker the gull, carrying a letter",
+  "newsbox.earlier": "Earlier editions",
+  "index.all": "All {count} waves",
+  "ebb.all": "All {count} waves going out",
+  "waves.name": "All waves",
+  "waves.title": "Every wave.",
+  "waves.text":
+    "The {count} waves up on the {label} run, tallest first. Below them, the ones going out.",
+  "waves.one": "The one wave up on the {label} run. Below it, the ones going out.",
+  "waves.ranking": "The ranking",
+  "meta.waves": "Every wave up on {site} right now, ranked by height, and the ones going out.",
   "topic.breadcrumb": "Breadcrumb",
   "topic.copy": "Copy link",
   "topic.copied": "Copied",
@@ -505,6 +522,18 @@ export const en = {
     "A model wrote this summary. Code decided that this is a wave and computed its height and rank.",
   "summary.model.flat":
     "A model wrote this summary. Code decided that this was a wave and computed its height.",
+  "archive.title": "Before 1.0",
+  "archive.text":
+    "The editions Breaker Delta printed before 1.0, from {first} to {last}, imported as they were. Each topic links to its page. The current rules never measured them as waves.",
+  "archive.days": "Days",
+  "archive.day": "{day} · {count}",
+  "archive.count.one": "1 topic in this edition",
+  "archive.count.other": "{count} topics in this edition",
+  "archive.tag.first": "First seen",
+  "archive.tag.again": "Again",
+  "archive.none": "No edition before 1.0 on this day.",
+  "archive.meta": "The editions of {day}, from Breaker Delta before 1.0.",
+  "imported.editions": "In the editions of",
   "imported.lede":
     "Imported from Breaker Delta before 1.0. It appeared in {count} editions from {first} to {last}. The current rules never measured it as a wave, so it has no height, rank or test.",
   "imported.lede.day":
@@ -612,6 +641,7 @@ export const en = {
   "changes.none.kind": "No change of this kind in these editions.",
   "changes.none.earlier": "There are no earlier changes.",
   "masthead.tagline": "News that independent sources agree on, checked again later in public.",
+  "masthead.subscribe": "Subscribe",
   "about.title": "News, measured as waves.",
   "about.text":
     "{name} reads the places where news starts, {every}. When {count} independent sources pick up the same story, it becomes a wave. {days} days later we check whether we were right, in public.",
@@ -730,6 +760,11 @@ export const en = {
   "confirm.sent.note":
     "Nothing yet? Look in the spam folder, or start again from the form at the bottom of any page.",
   "confirm.sent.art": "Breaker the gull, flying with a letter",
+  "unsub.none.title": "This link is incomplete.",
+  "unsub.none.heading": "Nothing was changed.",
+  "unsub.none.lead":
+    "An unsubscribe link carries your subscription in it. This one does not: it comes from a test or preview email, or it was cut short.",
+  "unsub.none.note": "To unsubscribe, use the link at the foot of an edition you received.",
   "unsub.title": "You are unsubscribed.",
   "unsub.heading": "Breaker the gull has stopped delivering.",
   "unsub.lead":

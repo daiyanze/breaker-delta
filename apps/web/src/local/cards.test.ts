@@ -322,6 +322,8 @@ describe("the site's own cards", () => {
       slug: SLUG,
       slot: "20261119T0500",
       group: "google_news",
+      // A day of the busy set's imported topic (ADR 0029, item 9).
+      day: "2026-11-12",
     };
     const { get } = site();
     for (const route of ROUTES) {

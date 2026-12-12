@@ -421,6 +421,23 @@ export const ja: Table = {
   "index.down": "−{percent}%",
   "index.showAll": "{count} の波をすべて表示",
   "index.showFewer": "上位 {count} だけ表示",
+  "latest.name": "いま変わったこと",
+  "latest.all": "すべての変化を見る",
+  "newsbox.name": "新聞の自動販売箱",
+  "newsbox.sign": "ご自由にお取りください",
+  "newsbox.facts": "海況：{sea}。波は{waves}、きょう新たに{formed}。",
+  "newsbox.button": "受け取る（購読）",
+  "newsbox.art": "手紙をくわえたカモメの Breaker",
+  "newsbox.earlier": "これまでの版",
+  "index.all": "{count} の波をすべて見る",
+  "ebb.all": "引いていく波 {count} 件をすべて見る",
+  "waves.name": "波の一覧",
+  "waves.title": "すべての波。",
+  "waves.text":
+    "{label} 版で立っている {count} の波を、波高順に並べています。その下は引いていく波です。",
+  "waves.one": "{label} 版で立っている波は 1 つです。その下は引いていく波です。",
+  "waves.ranking": "順位",
+  "meta.waves": "{site} でいま立っているすべての波を波高順に。引いていく波も載せています。",
   "topic.breadcrumb": "現在の位置",
   "topic.copy": "リンクをコピー",
   "topic.copied": "コピー済み",
@@ -494,6 +511,18 @@ export const ja: Table = {
     "この要約はモデルが書きました。波であるかどうか、波高、順位はコードが決めています。",
   "summary.model.flat":
     "この要約はモデルが書きました。波だったかどうかと波高はコードが決めています。",
+  "archive.title": "1.0 以前",
+  "archive.text":
+    "波頭が 1.0 以前に出した号です。{first} から {last} まで、そのまま取り込みました。各話題はそれぞれのページにつながります。現行のルールでは波として測っていません。",
+  "archive.days": "日付",
+  "archive.day": "{day} · {count}",
+  "archive.count.one": "この号の話題 1 件",
+  "archive.count.other": "この号の話題 {count} 件",
+  "archive.tag.first": "初出",
+  "archive.tag.again": "再掲",
+  "archive.none": "この日には 1.0 以前の号はありません。",
+  "archive.meta": "{day} の号、1.0 以前の波頭から。",
+  "imported.editions": "掲載された号",
   "imported.lede":
     "1.0 以前の波頭から取り込んだ話題です。{first} から {last} までの {count} 号に載りました。現行のルールでは波として測っていないため、波高・順位・検証はありません。",
   "imported.lede.day":
@@ -601,6 +630,7 @@ export const ja: Table = {
   "changes.none.kind": "これらの版にこの種類の変化はありません。",
   "changes.none.earlier": "これより前の変化はありません。",
   "masthead.tagline": "複数の独立したソースが取り上げたニュースを、後日公開の場で検証します。",
+  "masthead.subscribe": "購読する",
   "about.title": "ニュースを、波で測る。",
   "about.text":
     "{name} はニュースが始まる場所を、{every}読んでいます。同じ話を {count} つの独立したソースが取り上げると、それは波になります。{days} 日後、当たっていたかを公開の場で確かめます。",
@@ -717,6 +747,11 @@ export const ja: Table = {
   "confirm.sent.note":
     "届かないときは、迷惑メールのフォルダを確かめるか、どのページの下にもあるフォームからやり直してください。",
   "confirm.sent.art": "カモメの Breaker、手紙をくわえて",
+  "unsub.none.title": "このリンクは不完全です。",
+  "unsub.none.heading": "何も変更していません。",
+  "unsub.none.lead":
+    "配信停止のリンクには購読の情報が入っています。このリンクにはありません。テストやプレビューのメールのものか、途中で切れています。",
+  "unsub.none.note": "配信を停止するには、届いたメールの末尾にあるリンクを使ってください。",
   "unsub.title": "購読を解除しました。",
   "unsub.heading": "カモメの Breaker は配達をやめました。",
   "unsub.lead": "{address} には、今からどの版も届きません。確認の操作は要りません。",

@@ -3,6 +3,7 @@
  * same waves. Phones first; from the two-column breakpoint
  * (`TWO_COLUMNS_FROM`) the desktop board's type, hour labels every three
  * hours, each wave's height on the chart and a list in two columns. The
+ * list takes a third column where the band is wide enough for it. The
  * surface rises from the waterline once, over 1.2 seconds (design system
  * "图和动效清单"), and stands still with reduced motion. The markup is
  * `TideTable.tsx`.
@@ -26,6 +27,11 @@
   /* Room at each end for the labels centred on midnight, "now" and 24:00. */
   .TideTable-chart {
     padding-inline: var(--space-5);
+  }
+
+  /* The chart and, over it, the note of the dot pointed at (`TideTip.island.tsx`). */
+  .TideTable-plot {
+    position: relative;
   }
 
   .TideTable-svg {
@@ -107,6 +113,90 @@
     stroke-width: var(--rule-dashed);
   }
 
+  /* Around each dot, a larger part to point at: the dot is small. */
+  .TideTable-hit {
+    r: var(--space-4);
+    fill: transparent;
+  }
+
+  .TideTable-mark {
+    cursor: pointer;
+  }
+
+  /* The dot pointed at, or whose wave in the list is pointed at or focused. */
+  .TideTable-mark[data-on] > .TideTable-dot {
+    r: calc(var(--tide-dot) * 1.5);
+    stroke: var(--ink);
+  }
+
+  /* The note says the height, so the dot's own label makes room for it. */
+  .TideTable-mark[data-on] > .TideTable-height {
+    visibility: hidden;
+  }
+
+  /*
+   * The note over the dot: its waves as the list has them, above the dot.
+   * On phones it is as wide as the chart. From 960px it is centred on the
+   * dot, and opens inward near either end of the day so it never leaves
+   * the chart. It takes no pointer, so the dot under it stays pointed at.
+   */
+  .TideTable-tip {
+    position: absolute;
+    inset-block-end: calc(100% - var(--tide-tip-y, 0) + var(--space-4));
+    inset-inline: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: var(--type-small-size);
+    pointer-events: none;
+
+    @media (min-width: 960px) {
+      inset-inline: var(--tide-tip-x, 0) auto;
+      width: max-content;
+      max-width: var(--rail);
+      transform: translateX(-50%);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+
+    &[data-side="start"] {
+      @media (min-width: 960px) {
+        transform: none;
+      }
+    }
+
+    &[data-side="end"] {
+      @media (min-width: 960px) {
+        transform: translateX(-100%);
+      }
+    }
+  }
+
+  .TideTable-tipLine {
+    display: flex;
+    gap: var(--space-2);
+    align-items: baseline;
+    margin: 0;
+  }
+
+  .TideTable-tipTitle {
+    flex: 1 1 0;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-weight: var(--type-clip-headline-weight);
+  }
+
+  .TideTable-tipMore {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
   .TideTable-nowLabel,
   .TideTable-later,
   .TideTable-highLabel {
@@ -177,7 +267,7 @@
     list-style: none;
 
     @media (min-width: 960px) {
-      columns: var(--rail) 2;
+      columns: var(--rail) 3;
       column-gap: var(--space-7);
     }
   }
@@ -208,6 +298,15 @@
     &:hover .TideTable-title {
       text-decoration: underline;
     }
+  }
+
+  /* The waves of the dot pointed at. */
+  .TideTable-item[data-on] .TideTable-title {
+    text-decoration: underline;
+  }
+
+  .TideTable-item[data-on] .TideTable-wave {
+    color: var(--red);
   }
 
   .TideTable-at {

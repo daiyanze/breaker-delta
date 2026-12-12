@@ -9,6 +9,11 @@
  * (`MENU_ATTRIBUTE`, #112), so Esc or a click outside closes it once the
  * loader runs. Not an island: the wave and the boat move by CSS alone, and
  * only when motion is allowed. Styles: `Masthead.css`.
+ *
+ * The site's pages use the `bar` masthead (front page redesign, 2026-12):
+ * one row with the wordmark, the navigation, the tools and one action (the
+ * subscribe link), an ink rule under it and no wave band. On phones its
+ * navigation is a row that scrolls sideways, not a disclosure.
  */
 import type { ComponentChildren, VNode } from "preact";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
@@ -100,6 +105,19 @@ export interface MastheadProps {
    * `sisterBeats` setting names other beats. Left out, nothing is drawn.
    */
   beats?: MastheadBeats;
+  /**
+   * The site's one-row masthead: the `compact` row at the phone wordmark's
+   * size on every width, an ink rule under it in place of the wave band,
+   * and on phones the navigation as a row that scrolls sideways under the
+   * wordmark, with no "Sections" disclosure (`sectionsLabel` and `open` are
+   * then unused).
+   */
+  bar?: boolean;
+  /**
+   * The one thing the masthead asks for, at the row's end after the tools:
+   * the subscribe link. Drawn in a `compact` or `bar` masthead.
+   */
+  action?: { href: string; label: string };
   /**
    * Starts the phone disclosure open. It opens by a click, so the catalog
    * gives its open state as this prop (ADR 0020, section 12); pages leave it out.
@@ -266,10 +284,21 @@ function BeatMenu(props: MastheadBeats): VNode {
 
 export function Masthead(props: MastheadProps): VNode {
   const Title = props.heading === true ? "h1" : "div";
-  const compact = props.compact === true;
+  const bar = props.bar === true;
+  const compact = bar || props.compact === true;
   const tools = props.tools === undefined ? null : <div class="Masthead-tools">{props.tools}</div>;
+  const action =
+    props.action === undefined ? null : (
+      <a class="Masthead-action" href={props.action.href}>
+        {props.action.label}
+      </a>
+    );
   return (
-    <div class="Masthead" {...(compact ? { "data-compact": "" } : {})}>
+    <div
+      class="Masthead"
+      {...(compact ? { "data-compact": "" } : {})}
+      {...(bar ? { "data-bar": "" } : {})}
+    >
       {compact ? null : tools}
       <div class="Masthead-row">
         <Title class="Masthead-title">
@@ -303,38 +332,47 @@ export function Masthead(props: MastheadProps): VNode {
                 {tools}
               </>
             )}
+            {action}
           </div>
         ) : (
           <nav class="Masthead-nav" aria-label={props.navLabel}>
             {links(props.links, "Masthead-link")}
           </nav>
         )}
-        <details class="Masthead-sections" {...{ [MENU_ATTRIBUTE]: "" }} open={props.open === true}>
-          <summary class="Masthead-button">
-            {props.sectionsLabel}
-            <svg class="Masthead-chevron" viewBox="0 0 12 8" aria-hidden="true">
-              <path d="M1 1 L6 6 L11 1" />
-            </svg>
-          </summary>
-          <nav class="Masthead-list" aria-label={props.navLabel}>
-            {links(props.links, "Masthead-item")}
-          </nav>
-        </details>
+        {bar ? null : (
+          <details
+            class="Masthead-sections"
+            {...{ [MENU_ATTRIBUTE]: "" }}
+            open={props.open === true}
+          >
+            <summary class="Masthead-button">
+              {props.sectionsLabel}
+              <svg class="Masthead-chevron" viewBox="0 0 12 8" aria-hidden="true">
+                <path d="M1 1 L6 6 L11 1" />
+              </svg>
+            </summary>
+            <nav class="Masthead-list" aria-label={props.navLabel}>
+              {links(props.links, "Masthead-item")}
+            </nav>
+          </details>
+        )}
       </div>
       {props.tagline === undefined ? null : <p class="Masthead-tagline">{props.tagline}</p>}
-      <div class="Masthead-wave" aria-hidden="true">
-        <svg
-          class="Masthead-sea"
-          viewBox="0 0 1280 44"
-          preserveAspectRatio="xMinYMid slice"
-          aria-hidden="true"
-        >
-          <path class="Masthead-swell" d={WAVE} />
-        </svg>
-        <div class="Masthead-voyage">
-          <Boat />
+      {bar ? null : (
+        <div class="Masthead-wave" aria-hidden="true">
+          <svg
+            class="Masthead-sea"
+            viewBox="0 0 1280 44"
+            preserveAspectRatio="xMinYMid slice"
+            aria-hidden="true"
+          >
+            <path class="Masthead-swell" d={WAVE} />
+          </svg>
+          <div class="Masthead-voyage">
+            <Boat />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

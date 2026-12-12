@@ -157,8 +157,15 @@ export default {
             forward: (url) => {
               const pages = pagesOf(ctx, url.origin);
               if (pages === null) return Promise.reject(new Error("no PagesEntrypoint"));
+              // `manual`: a page's own redirect (an old or merged topic's
+              // slug, 301) goes back to the reader as it is. A binding's
+              // fetch follows it by default, which served the page under
+              // the old address with 200.
               return pages.fetch(
-                new Request(url, { headers: { "sec-fetch-site": "same-origin" } }),
+                new Request(url, {
+                  headers: { "sec-fetch-site": "same-origin" },
+                  redirect: "manual",
+                }),
               );
             },
           };

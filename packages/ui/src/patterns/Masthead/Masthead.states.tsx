@@ -198,6 +198,61 @@ export default states(Masthead, {
       "ライトモードに切り替える",
     ),
   },
+  // The site's one-row masthead (front page redesign, 2026-12): with the
+  // subscribe action, as the front page's heading with its line, with long
+  // labels, in Chinese and Japanese, and with the beat menu.
+  bar: { ...en, links: nav(EN), bar: true, action: { href: "#subscribe", label: "Subscribe" } },
+  barTagline: {
+    ...en,
+    links: nav(EN),
+    bar: true,
+    heading: true,
+    tagline: "News that independent sources agree on, checked again later in public.",
+    action: { href: "#subscribe", label: "Subscribe" },
+  },
+  barLong: {
+    ...en,
+    links: nav(
+      [
+        "Front page of this hour",
+        "Everything that changed",
+        "Echoes from every source",
+        "Our track record so far",
+        "Sources we read",
+        "About this site",
+      ],
+      3,
+    ),
+    bar: true,
+    action: { href: "#subscribe", label: "Subscribe to the daily letter" },
+  },
+  barZh: {
+    home: "/zh/",
+    name: "Breaker Delta",
+    navLabel: "主导航",
+    sectionsLabel: "栏目",
+    localName: { text: "浪尖" },
+    links: nav(ZH),
+    bar: true,
+    action: { href: "#subscribe", label: "订阅" },
+  },
+  barJa: {
+    home: "/ja/",
+    name: "Breaker Delta",
+    navLabel: "メイン",
+    sectionsLabel: "セクション",
+    localName: { text: "波頭", reading: "なみがしら" },
+    links: nav(JA),
+    bar: true,
+    action: { href: "#subscribe", label: "購読する" },
+  },
+  barBeats: {
+    ...en,
+    links: nav(EN),
+    bar: true,
+    beats: beatMenu("en"),
+    action: { href: "#subscribe", label: "Subscribe" },
+  },
   // The beat menu (#491, `design/landing/BeatSite.dc.html`): closed, open
   // with this site's beat marked and two others, a long name and line, and
   // each language's text. With no beat marked the button says "Beats".

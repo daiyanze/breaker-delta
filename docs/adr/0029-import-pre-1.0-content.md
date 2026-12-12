@@ -24,6 +24,7 @@ Marked per lesson L16.
 | --- | --- |
 | Import the old content into v1 | owner, 2026-12-11, in the project thread |
 | Import it as v1 data (topics, summaries, echoes), not as a separate read-only archive and not redirects alone | owner, 2026-12-11, on the agent's plan with options A, B, C (chose C; the agent had recommended A) |
+| The old editions get pages: an archive by day of the imported data, and an old edition's address moves to its day (item 9) | owner, 2026-12-12, in the project thread ("加旧期号归档页", the agent's recommendation), after noting that old editions had no page and that data from months ago could not be browsed |
 | Old topics are waves by import, labelled as imported, not recomputed by the v1 rules | owner, 2026-12-11, on the agent's finding that only 99 of 460 old items reach `waveThreshold` (chose "旧话题按导入直接算浪，标注来源", the agent's recommendation) |
 | Imported topics get v1 slugs; the old slug is kept beside it and its address answers 301 (decision 1, amended) | owner, 2026-12-11, in the project thread ("新英文 slug，旧网址 301 过去", the agent's recommendation), after the agent found that 357 of the 364 old slugs hold CJK characters, which the read contracts' `SlugSchema` refuses |
 | The import starts when the export is in the blob store, not from a desk action (decision 6, amended) | owner, 2026-12-11, in the project thread ("上传文件后自动开始", the agent's recommendation) |
@@ -162,9 +163,10 @@ they first appeared.
    | Old path (any of `/`, `/en/`, `/ja/` in front) | Goes to |
    | --- | --- |
    | `/topic/<old slug>` (percent-encoded or not) | `/topic/<slug>` of the topic whose `legacy_slug` it is (decision 1) |
-   | `/edition/<date>-<morning\|evening\|None\|pilot>` | `/` (v1 has no page for an old edition; its topics are reached by search) |
+   | `/edition/<date>-<morning\|evening\|None\|pilot>` | `/archive/<date>`, the archive's page of that day (item 9, amended 2026-12-12; was `/`) |
    | `/track-record` | `/record` |
-   | `/rising`, `/archive`, `/categories`, `/category/…`, `/level/…`, `/landing` | `/` |
+   | `/rising`, `/categories`, `/category/…`, `/level/…`, `/landing` | `/` |
+   | `/archive` | the v1 archive page itself (item 9); `/archive/` moves to it |
    | `/source-<key>` | `/sources` |
    | `/submit` | `/about` |
    | `/atom.xml` | `/feed.xml` |
@@ -191,6 +193,25 @@ they first appeared.
    the latest summary, the earlier versions and the clippings), and the
    API's `/topics/<slug>` serves it as it is. The page's opening line names
    the appearances' count and dates in place of a life strip.
+
+9. **The archive before 1.0** (added 2026-12-12, owner). `/archive`
+   shows the newest day with an old edition and `/archive/<YYYY-MM-DD>`
+   a given one, in the site's time zone (the old site dated its editions
+   in Asia/Tokyo, the official instance's zone, so an old address lands on
+   its own day there). An edition published after midnight is filed under
+   the next day, so a day inside the archive's span with no old edition
+   answers 302 to the nearest later day that has one (else the nearest
+   earlier one); a day outside the span is not found. Its header has a filter per day; under it a band
+   per old edition of the day, each row an imported topic titled as it was
+   in that edition and linked to its page. An old edition is a slot of the
+   import's published summaries, so nothing new is stored. Nothing
+   measured is shown. The read contracts gain `ArchiveSchema` and
+   `ReadQueries.archive({ day? })`, null when nothing was imported or for
+   a day with no old edition; the fixture layer derives it from a set's
+   imported topics. An imported topic's page links to the archive days it
+   appeared on. The site's masthead and footer do not link it yet: an
+   instance with no import would link to a page that is not found. For
+   the same reason the sitemap does not list it yet.
 
 ## Exceptions
 

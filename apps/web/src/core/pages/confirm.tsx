@@ -230,3 +230,23 @@ export function unsubscribedPage(ctx: RouteContext, subscriber: SubscriberView) 
     };
   });
 }
+
+/**
+ * "This link is incomplete.": the unsubscribe link with no token. The
+ * desk's test and preview emails carry it, since no subscriber gets them;
+ * a mail client that cut the query off sends it too. Nothing changed, and
+ * the page says where the working link is. No board draws it.
+ */
+export function noTokenPage(ctx: RouteContext) {
+  return landing(ctx, (_meta, t) => ({
+    title: t("unsub.none.title"),
+    answer: {
+      id: "no-token",
+      title: t("unsub.none.title"),
+      heading: t("unsub.none.heading"),
+      lead: t("unsub.none.lead"),
+      note: t("unsub.none.note"),
+      mascot: { mascot: "breaker", pose: "letter", label: t("confirm.sent.art") },
+    },
+  }));
+}

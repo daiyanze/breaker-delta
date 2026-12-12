@@ -7,6 +7,7 @@
  * so every part of a page is as of the same run.
  */
 import type { ReadQueries, Settings } from "@bd/contracts";
+import { archive } from "./archive.ts";
 import { shareCard } from "./cards.ts";
 import { changes } from "./changes.ts";
 import { type QueryContext, type QueryDeps, queryContext } from "./context.ts";
@@ -64,5 +65,6 @@ function readQueriesOver(ctx: QueryContext): ReadQueries {
     source: (groupId) => source(ctx, groupId),
     search: (query) => search(ctx, query),
     shareCard: (key) => shareCard(ctx, key),
+    archive: (opts) => archive(ctx, opts),
   };
 }

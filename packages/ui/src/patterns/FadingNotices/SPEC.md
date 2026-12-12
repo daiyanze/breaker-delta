@@ -40,12 +40,17 @@ going out, the section is its name and one sentence. Not an island.
 - `name`, `note`: the section's name and the rail's note, finished text.
 - `sunset`: the sunset's accessible name.
 - `wentFlat`: the link's `href` and text; left out when no wave went flat.
+- `all`: the `href` and text of a link to every wave going out, when
+  `notices` is only the first few (the latest front page, front page
+  redesign, owner 2026-12-12); in the rail after `wentFlat`.
 - `notices`: one `Notice`'s props per wave going out.
 - `none`: the one sentence the section is when `notices` is empty.
 
 ## States
 
 - `default`: four notices, a row and a bit, with the link.
+- `more`: the default with the link to every wave going out. Not on the
+  boards.
 - `one`: a single notice and no link (the `quiet` fixture set).
 - `none`: no wave going out: the name and one sentence.
 - `long`: a long name, note, link and title.

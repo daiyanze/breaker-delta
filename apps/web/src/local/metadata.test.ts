@@ -12,7 +12,13 @@ import { translator } from "../core/strings/index.ts";
 
 const ORIGIN = "https://news.example";
 const SLUG = "chipmaker-board-founder-ceo";
-const VALUES: Record<string, string> = { slug: SLUG, slot: "20261119T0500", group: "google_news" };
+const VALUES: Record<string, string> = {
+  slug: SLUG,
+  slot: "20261119T0500",
+  group: "google_news",
+  // A day of the busy set's imported topic (ADR 0029, item 9).
+  day: "2026-11-12",
+};
 const LANGS = ["en", "zh", "ja"] as const;
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
 

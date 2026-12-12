@@ -219,3 +219,10 @@ describe("the cat on the roof (issue 118)", () => {
     expect(papersCss()).toStartWith(catCss());
   });
 });
+
+test("the stand is its own stacking context, so its papers stay under a menu from the header", () => {
+  // The papers' z-index is 1, as the sections menu's is, and the stand comes
+  // later in the page: without the stand's own context they covered the menu.
+  expect(decl(standCss, ".Newsstand-papers")["z-index"]).toBe("1");
+  expect(decl(standCss, ".Newsstand").isolation).toBe("isolate");
+});

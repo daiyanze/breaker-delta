@@ -15,6 +15,7 @@ import { topicTag } from "../cache.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { archiveDayPath } from "./archive-path.ts";
 import { clippingsBand } from "./clippings.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
@@ -143,7 +144,19 @@ export async function importedTopicPage(
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
         <main class="page" id={MAIN_ID} tabIndex={-1}>
-          <PageHero title={heading.text} text={importedLede(topic, ctx.lang, meta.timeZone, t)} />
+          <PageHero
+            title={heading.text}
+            text={importedLede(topic, ctx.lang, meta.timeZone, t)}
+            filters={{
+              label: t("imported.editions"),
+              // The archive's day of each appearance (ADR 0029, item 9), once each.
+              items: [...new Set(topic.appearances.map((a) => a.at.slice(0, 10)))].map((day) => ({
+                href: pathIn(archiveDayPath(day), ctx.lang, meta),
+                label: stampDate(`${day}T12:00:00Z`, ctx.lang, "UTC"),
+                current: false,
+              })),
+            }}
+          />
           <WhatHappened {...importedSummary(topic, meta, ctx.lang, t)} />
           {clippingsBand({ clippings }, groups, time, t, {
             note: t(linked === 1 ? "imported.clippings.one" : "imported.clippings", {

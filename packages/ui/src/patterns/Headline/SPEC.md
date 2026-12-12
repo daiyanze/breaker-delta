@@ -55,11 +55,19 @@ an island; the trend line's motion is CSS alone. Used on the front page.
   lead's. The third tier does not show `meta`; the second shows it on
   desktop only, as on the boards.
 - `note`: the one-line key under the tiers, finished text.
+- `column`: the headlines stand in a column narrower than the page's
+  content (the front band's middle column, front page redesign, owner
+  2026-12-12; not on the boards). From the breakpoint the lead's and the
+  second tier's titles are sized halfway between the phone's values and
+  the desktop's, the trend takes its own row, and the third tier is a list
+  with the number at the left, as on phones.
 
 ## States
 
 - `default`: board 01's front page, a lead that is rising, two new waves in
   the second tier, a wave going out in the third.
+- `column`: the default with `column`; the catalog draws it at the page's
+  width, the front page at 430 to 570px.
 - `formed`: the tallest wave formed today (the other kicker, a trend of
   one run, a level line); no other tier.
 - `fading`: the tallest wave going out, and one story under it.
