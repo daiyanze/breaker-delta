@@ -8,7 +8,7 @@
 import type { Archive, LocalizedText } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
-import { instant } from "./time.ts";
+import { dayOf, instant } from "./time.ts";
 
 /** The writer of the import's summaries (`LEGACY_SOURCE` in the pipeline). */
 const LEGACY_WRITER = "pre-1.0";
@@ -25,19 +25,23 @@ export async function archive(
       JOIN topics t ON t.id = s.topic_id
       WHERE s.writer = ${LEGACY_WRITER} AND s.status = 'published'
         AND t.imported_from IS NOT NULL AND t.merged_into IS NULL
+        AND EXISTS (SELECT 1 FROM summary_texts x WHERE x.summary_id = s.id
+          AND x.lang IN ('en', 'zh', 'ja') AND trim(x.title) <> '')
       ORDER BY s.created_at, t.slug`),
   ]);
   if (rows.length === 0) return null;
-  const dayOf = (ms: number) => instant(ms, timeZone).slice(0, 10);
   const counts = new Map<string, number>();
-  for (const [, , , at] of rows) counts.set(dayOf(at), (counts.get(dayOf(at)) ?? 0) + 1);
+  for (const [, , , at] of rows) {
+    const day = dayOf(at, timeZone);
+    counts.set(day, (counts.get(day) ?? 0) + 1);
+  }
   const days = [...counts]
     .sort(([a], [b]) => (a < b ? 1 : -1))
     .map(([day, appearances]) => ({ day, appearances }));
   const day = opts.day ?? days[0]?.day;
   if (day === undefined || !counts.has(day)) return null;
 
-  const shown = rows.filter(([, , , at]) => dayOf(at) === day);
+  const shown = rows.filter(([, , , at]) => dayOf(at, timeZone) === day);
   const texts = await ctx.db.values<[string, string, string]>(sql`
     SELECT summary_id, lang, title FROM summary_texts
     WHERE summary_id IN ${among(shown.map(([id]) => id))} ORDER BY summary_id, lang`);

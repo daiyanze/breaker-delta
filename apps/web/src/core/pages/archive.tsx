@@ -34,6 +34,20 @@ function dayLabel(day: string, lang: Language): string {
   );
 }
 
+/**
+ * The day to send a missing day to: the first later day with an old
+ * edition, else the last earlier one, but only inside the archive's span.
+ * `days` is newest first.
+ */
+export function nearestDay(days: Archive["days"], day: string): string | undefined {
+  const oldest = days.at(-1)?.day;
+  const newest = days[0]?.day;
+  if (oldest === undefined || newest === undefined || day < oldest || day > newest) {
+    return undefined;
+  }
+  return [...days].reverse().find((d) => d.day > day)?.day ?? days.find((d) => d.day < day)?.day;
+}
+
 /** A text in the page's language, else the first one there is. */
 function textIn<T extends { lang: string; text: string }>(texts: readonly T[], lang: Language): T {
   return texts.find((t) => t.lang === lang) ?? (texts[0] as T);
@@ -82,7 +96,16 @@ export async function archivePage(ctx: RouteContext): Promise<RouteResult> {
     ctx.queries.edition(),
     ctx.queries.archive(asked === undefined ? {} : { day: asked }),
   ]);
-  if (archive === null) return new Response("not found", { status: 404 });
+  if (archive === null) {
+    // A day inside the archive's span with no old edition: an old edition
+    // published after midnight is filed under the next day, so its old
+    // address (dated by its file) goes on to the nearest day that has one.
+    const all = asked === undefined ? null : await ctx.queries.archive();
+    const near = all === null ? undefined : nearestDay(all.days, asked as string);
+    if (near === undefined) return new Response("not found", { status: 404 });
+    const location = pathIn(archiveDayPath(near), ctx.lang, meta);
+    return new Response(null, { status: 302, headers: { location } });
+  }
   const t = translator(ctx.lang);
   const day = dayLabel(archive.day, ctx.lang);
   const days = archive.days;

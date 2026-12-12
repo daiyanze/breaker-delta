@@ -20,7 +20,7 @@
  * file).
  */
 import { LanguageSchema } from "@bd/contracts";
-import { archiveDayPath } from "./pages/archive-path.ts";
+import { ARCHIVE_PATH, archiveDayPath } from "./pages/archive-path.ts";
 import { TRACK_RECORD_PATH } from "./pages/verdicts.tsx";
 
 /** What an old address answers: a v1 path to move to, or gone. */
@@ -78,6 +78,15 @@ function moved(path: string): string | null | "gone" {
 export function oldAddress(pathname: string, method: string): OldAddress | null {
   const prefix = PREFIX.exec(pathname)?.[1];
   const rest = prefix === undefined ? pathname : pathname.slice(prefix.length + 1);
+  // The old archive's own address had a slash at its end; v1's has none.
+  // Read before the slash is dropped, or `/archive` would move to itself.
+  if (rest === `${ARCHIVE_PATH}/`) {
+    if (method !== "GET" && method !== "HEAD") return null;
+    return {
+      kind: "moved",
+      location: prefix === undefined ? ARCHIVE_PATH : `/${prefix}${ARCHIVE_PATH}`,
+    };
+  }
   const path = rest.length > 1 && rest.endsWith("/") ? rest.slice(0, -1) : rest;
   const to = moved(path);
   if (to === "gone") return { kind: "gone" };

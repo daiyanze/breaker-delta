@@ -166,7 +166,7 @@ they first appeared.
    | `/edition/<date>-<morning\|evening\|None\|pilot>` | `/archive/<date>`, the archive's page of that day (item 9, amended 2026-12-12; was `/`) |
    | `/track-record` | `/record` |
    | `/rising`, `/categories`, `/category/…`, `/level/…`, `/landing` | `/` |
-   | `/archive` | the v1 archive page itself (item 9) |
+   | `/archive` | the v1 archive page itself (item 9); `/archive/` moves to it |
    | `/source-<key>` | `/sources` |
    | `/submit` | `/about` |
    | `/atom.xml` | `/feed.xml` |
@@ -198,7 +198,10 @@ they first appeared.
    shows the newest day with an old edition and `/archive/<YYYY-MM-DD>`
    a given one, in the site's time zone (the old site dated its editions
    in Asia/Tokyo, the official instance's zone, so an old address lands on
-   its own day there). Its header has a filter per day; under it a band
+   its own day there). An edition published after midnight is filed under
+   the next day, so a day inside the archive's span with no old edition
+   answers 302 to the nearest later day that has one (else the nearest
+   earlier one); a day outside the span is not found. Its header has a filter per day; under it a band
    per old edition of the day, each row an imported topic titled as it was
    in that edition and linked to its page. An old edition is a slot of the
    import's published summaries, so nothing new is stored. Nothing
@@ -207,7 +210,8 @@ they first appeared.
    a day with no old edition; the fixture layer derives it from a set's
    imported topics. An imported topic's page links to the archive days it
    appeared on. The site's masthead and footer do not link it yet: an
-   instance with no import would link to a page that is not found.
+   instance with no import would link to a page that is not found. For
+   the same reason the sitemap does not list it yet.
 
 ## Exceptions
 

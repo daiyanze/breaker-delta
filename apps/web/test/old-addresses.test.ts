@@ -27,6 +27,8 @@ describe("the site's addresses before 1.0 (ADR 0029)", () => {
       ["/level/", "/"],
       ["/source-hn/", "/sources"],
       ["/landing", "/"],
+      ["/archive/", "/archive"],
+      ["/en/archive/", "/en/archive"],
       ["/ja/source-hn", "/ja/sources"],
       ["/source-hn", "/sources"],
       ["/submit", "/about"],

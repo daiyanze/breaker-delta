@@ -23,6 +23,7 @@ import { migrate } from "../../pipeline/src/local/migrate.ts";
 import { SEED_START, seedRun } from "../../pipeline/src/local/seed.ts";
 import { LAUNCH_GROUPS, type ListedGroup } from "../../pipeline/src/sources/launch-groups.ts";
 import { d1Limited, memoryBlobs } from "../../pipeline/test/helpers.ts";
+import { nearestDay } from "../src/core/pages/archive.tsx";
 import { createSite } from "../src/core/site.ts";
 import { en } from "../src/core/strings/en.ts";
 import { queryChecks } from "./checks.ts";
@@ -883,6 +884,19 @@ describe("an imported topic (ADR 0029)", () => {
     expect(await (await get("/topic/old-topic-one")).text()).toContain(
       'href="/archive/2026-11-12"',
     );
+  });
+
+  test("a missing day inside the archive's span goes on to the nearest one with an edition", () => {
+    const days = [
+      { day: "2026-11-14", appearances: 1 },
+      { day: "2026-11-12", appearances: 2 },
+      { day: "2026-11-10", appearances: 1 },
+    ];
+    // An evening edition published after midnight is filed under the next day.
+    expect(nearestDay(days, "2026-11-11")).toBe("2026-11-12");
+    expect(nearestDay(days, "2026-11-13")).toBe("2026-11-14");
+    expect(nearestDay(days, "2026-11-09")).toBeUndefined();
+    expect(nearestDay(days, "2026-11-15")).toBeUndefined();
   });
 
   test("its old slug, percent-encoded or not, redirects to its own", async () => {
