@@ -16,7 +16,10 @@ These pages explain how to read Breaker Delta, and how to run your own.
   verdict.
 - [Following along](following.md): editions, search, the feed and the
   email.
-- [Running](running.md): download it and run it on your machine.
+- [Self-hosting](self-hosting.md): run your own, from choosing where it
+  runs to keeping it running.
+- [Running](running.md): download it and run it on your machine, or a
+  server.
 - [The desk](desk.md): first-run setup, verdicts, corrections and mail.
 - [Settings](settings.md): every setting, its default and what it changes.
 - [Models](models.md): who groups echoes and writes summaries.

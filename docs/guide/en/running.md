@@ -16,6 +16,9 @@ Breaker Delta runs the same code in two places:
 - **On Cloudflare**: two Workers, a D1 database and an R2 bucket on your
   own account. See [Deploying to Cloudflare](cloudflare.md).
 
+To run it on a server that others can reach, and for the whole path from
+first start to upgrades, see [Self-hosting](self-hosting.md).
+
 Once it runs, [the desk](desk.md) is where you set it up,
 [Settings](settings.md) lists what you can change, and
 [Models](models.md) explains who writes the summaries.

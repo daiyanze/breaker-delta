@@ -1,9 +1,18 @@
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
-import { CONFIGS, databaseId, databaseName, useDatabase, withDatabaseId } from "./use-database.ts";
+import {
+  CONFIGS,
+  databaseId,
+  databaseName,
+  PRIVATE_BINDING,
+  useDatabase,
+  withDatabaseId,
+} from "./use-database.ts";
 
 const root = join(import.meta.dir, "..");
 const NEW_ID = "0f1e2d3c-4b5a-4968-8776-655443322110";
+const PRIVATE_ID = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+const PRIVATE = { uuid: PRIVATE_ID, name: "bd-private" };
 
 const list = (entries: unknown[]) => JSON.stringify(entries);
 const real = async () =>
@@ -61,13 +70,33 @@ describe("useDatabase", () => {
   test("both real configs end up on the account's bd-content", async () => {
     const { name, id, texts } = useDatabase(
       await real(),
-      list([{ uuid: NEW_ID, name: "bd-content" }]),
+      list([{ uuid: NEW_ID, name: "bd-content" }, PRIVATE]),
     );
     expect([name, id]).toEqual(["bd-content", NEW_ID]);
     for (const text of Object.values(texts)) {
       expect(databaseName(text)).toBe("bd-content");
       expect(text).toContain(`"${NEW_ID}"`);
     }
+  });
+
+  test("the pipeline's private database gets the account's bd-private", async () => {
+    const result = useDatabase(await real(), list([{ uuid: NEW_ID, name: "bd-content" }, PRIVATE]));
+    expect(result.private).toEqual([{ name: "bd-private", id: PRIVATE_ID }]);
+    const pipeline = result.texts["apps/pipeline/wrangler.jsonc"] ?? "";
+    const config = Bun.JSONC.parse(pipeline) as {
+      d1_databases: { binding: string; database_id: string }[];
+    };
+    expect(config.d1_databases.find((d) => d.binding === PRIVATE_BINDING)?.database_id).toBe(
+      PRIVATE_ID,
+    );
+    expect(result.texts["apps/web/wrangler.jsonc"]).not.toContain(PRIVATE_ID);
+  });
+
+  test("says to create bd-private when the account has only bd-content", async () => {
+    const configs = await real();
+    expect(() => useDatabase(configs, list([{ uuid: NEW_ID, name: "bd-content" }]))).toThrow(
+      "wrangler d1 create bd-private",
+    );
   });
 
   test("a renamed database is looked up by its new name", async () => {
@@ -80,6 +109,7 @@ describe("useDatabase", () => {
     const out = list([
       { uuid: "11111111-2222-4333-8444-555555555555", name: "bd-content" },
       { uuid: NEW_ID, name: "my-news" },
+      PRIVATE,
     ]);
     const { name, id, texts } = useDatabase(renamed, out);
     expect([name, id]).toEqual(["my-news", NEW_ID]);
