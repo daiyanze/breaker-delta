@@ -8,6 +8,10 @@
  * in the right rail, and the section's name is read out but not shown, as
  * on boards 01 and 02.
  *
+ * A `wide` band (the tide table, front page redesign 2026-12) has no rail:
+ * the name and the note are a heading above, and the content takes the
+ * page's whole width.
+ *
  * A band may mark its name with `sun` ("栏目名高亮", #123) and end with one
  * link to more, under the note on desktop and after the content on phones
  * (boards 01 and 02). Its rail may hold the section's one illustration
@@ -46,6 +50,11 @@ export interface BandProps {
    */
   start?: ComponentChildren;
   /**
+   * No rail: the name and note above, the content across the whole width.
+   * Not with `aside`, `art` or `link`, which are laid out for a rail.
+   */
+  wide?: boolean;
+  /**
    * The name on a `sun` highlight: "look here" (design system, colours).
    * One band on a page at most.
    */
@@ -76,7 +85,7 @@ export function Band(props: BandProps): VNode {
     <section
       class="Band"
       id={props.anchor}
-      data-variant={front ? "front" : undefined}
+      data-variant={front ? "front" : props.wide === true ? "wide" : undefined}
       aria-labelledby={headingId}
       {...(link === undefined ? {} : { "data-link": "" })}
     >

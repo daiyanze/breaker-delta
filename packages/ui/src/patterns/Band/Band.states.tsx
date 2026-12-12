@@ -79,6 +79,14 @@ export default states(Band, {
     ),
     children: <p>The headlines, on the left. The section's name is read out, not shown.</p>,
   },
+  // No rail: the heading above, the content across the width (the tide table).
+  wide: {
+    id: "wide",
+    name: "Tide table",
+    note: "When today's waves formed, hour by hour.",
+    wide: true,
+    children: <p>The chart, across the whole width.</p>,
+  },
   // The front band since the front page redesign (2026-12): three parts.
   frontThree: {
     id: "front-three",

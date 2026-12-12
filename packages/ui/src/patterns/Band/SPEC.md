@@ -51,6 +51,10 @@ sections with `Band` and nothing of its own.
   `THREE_COLUMNS_FROM` (1200px), 4/5 of `rail` wide, with `space-7`
   between the three columns; under the aside in the right rail from
   `TWO_COLUMNS_FROM`; last on phones.
+- `wide`: no rail (front page redesign 2026-12, the tide table): the name
+  and the note are a heading above the content, on one line from
+  `TWO_COLUMNS_FROM`, and the content takes the whole width. Not with
+  `aside`, `art` or `link`.
 - `aside`: the front page's right rail (the index, #120). With it the
   band is the front band, the one exception of "版式" ("头版区例外：内容在左，
   索引在右"): the content on the left, the aside in a right rail at most
@@ -74,6 +78,8 @@ sections with `Band` and nothing of its own.
 - `frontThree`: with an `aside` and a `start`, the front band since the
   front page redesign (owner, 2026-12-12; not on the boards): three
   columns from `THREE_COLUMNS_FROM`.
+- `wide`: no rail, the heading above and the content across the width
+  (owner, 2026-12-12; not on the boards).
 
 ## Do not
 
