@@ -18,6 +18,8 @@ export interface FadingNoticesProps {
   sunset: string;
   /** The link to the waves that went flat; left out when none did. */
   wentFlat?: { href: string; text: string };
+  /** The link to every wave going out, when `notices` is only the first few; left out otherwise. */
+  all?: { href: string; text: string };
   /** One notice per wave going out, in the order the edition lists them. */
   notices: readonly NoticeProps[];
   /** The one sentence the section is when `notices` is empty. */
@@ -55,6 +57,11 @@ export function FadingNotices(props: FadingNoticesProps): VNode {
           {props.wentFlat === undefined ? null : (
             <a class="FadingNotices-flat" href={props.wentFlat.href}>
               {props.wentFlat.text}
+            </a>
+          )}
+          {props.all === undefined ? null : (
+            <a class="FadingNotices-flat" href={props.all.href}>
+              {props.all.text}
             </a>
           )}
           <Sunset label={props.sunset} />

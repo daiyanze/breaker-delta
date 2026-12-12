@@ -65,6 +65,23 @@ describe("the index", () => {
     expect(out).toContain('aria-expanded="true">Show the top 8</button>');
   });
 
+  test("all: the rows are the top few, and a link under them leads to the whole ranking", () => {
+    const out = html(props(10, { all: { href: "/waves", text: "All 73 waves" } }));
+    expect(out).not.toContain("<button");
+    expect(out).toContain(
+      '<p class="Index-note">Red numbers formed today.</p><a class="Index-all" href="/waves">All 73 waves</a></aside>',
+    );
+    expect(out).toContain('<ol id="index-list" class="Index-list">');
+  });
+
+  test("whole: every row shows at every width, with no button and no link", () => {
+    const out = html(props(16, { whole: true }));
+    expect(out).toContain('<ol id="index-list" class="Index-list Index-open">');
+    expect(out).not.toContain("<button");
+    expect(out).not.toContain("Index-all");
+    expect(out.match(/<li /g)).toHaveLength(16);
+  });
+
   test("the catalog states", () => {
     expect(Object.keys(indexStates.states)).toEqual([
       "default",
@@ -73,6 +90,9 @@ describe("the index", () => {
       "long",
       "zh",
       "ja",
+      "top",
+      "topZh",
+      "whole",
     ]);
     for (const p of Object.values(indexStates.states)) {
       expect(html(p).match(/<li /g)).toHaveLength(p.rows.length);

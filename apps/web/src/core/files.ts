@@ -19,6 +19,7 @@ import { SEARCH_PATH } from "./pages/search.tsx";
 import { SOURCES_PATH, sourcePath } from "./pages/sources.tsx";
 import { topicPath } from "./pages/topic.tsx";
 import { TRACK_RECORD_PATH } from "./pages/verdicts.tsx";
+import { WAVES_PATH } from "./pages/waves-path.ts";
 import { translator } from "./strings/index.ts";
 
 export const FEED_PATH = "/feed.xml";
@@ -37,7 +38,7 @@ export const isRootFile = (path: string) =>
 export const FEED_ENTRIES = 100;
 
 /** Sections every language has, listed in the sitemap. */
-const SECTIONS = ["/", TRACK_RECORD_PATH, CHANGES_PATH, ECHOES_PATH, SOURCES_PATH];
+const SECTIONS = ["/", WAVES_PATH, TRACK_RECORD_PATH, CHANGES_PATH, ECHOES_PATH, SOURCES_PATH];
 
 /**
  * Text for XML content and attribute values. Characters outside XML 1.0's
@@ -219,7 +220,8 @@ export function serveLlms(url: URL, meta: SiteMeta): Response {
     "",
     "## Pages",
     "",
-    `- [Front page](${at("/")}): the waves up now, tallest first`,
+    `- [Front page](${at("/")}): the tallest waves up now`,
+    `- [All waves](${at(WAVES_PATH)}): every wave up now, ranked by height`,
     `- [Changes](${at(CHANGES_PATH)}): every change, by run: waves formed, rising, summaries, corrections, withdrawals, verdicts, waves gone flat`,
     `- [Track record](${at(TRACK_RECORD_PATH)}): the predictions registered when waves formed, and their verdicts`,
     `- [Echoes](${at(ECHOES_PATH)}): today's items not in a wave`,

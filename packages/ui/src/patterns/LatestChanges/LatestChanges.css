@@ -1,0 +1,68 @@
+/*
+ * "Just changed" (front page redesign, 2026-12;
+ * `design/system/components/LatestChanges`): the heading in the section
+ * style over a `rule-heavy` rule, as the index's; one `ChangeRow` per
+ * change with a `hair` rule between them; then the link. As wide as the
+ * rail it stands in, so the rows wrap as on phones. The markup is
+ * `LatestChanges.tsx`.
+ */
+@layer patterns {
+  .LatestChanges {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    max-width: var(--rail);
+  }
+
+  .LatestChanges-name {
+    margin: 0;
+    padding-bottom: var(--space-2);
+    border-bottom: var(--rule-heavy) solid var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--phone-section-size);
+    line-height: var(--type-section-line);
+    font-weight: var(--type-section-weight);
+    font-style: var(--type-section-style);
+    letter-spacing: var(--type-section-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--type-section-size);
+    }
+  }
+
+  .LatestChanges-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .LatestChanges-item {
+    padding-block: var(--space-3);
+    border-bottom: var(--rule-thin) solid var(--hair);
+  }
+
+  /* In the rail a row is the phone's: the tag on a line, then the title with its time. */
+  .LatestChanges-item .ChangeRow-kind,
+  .LatestChanges-item .ChangeRow-body {
+    flex-basis: 100%;
+  }
+
+  /* The rail is narrow and the list is a digest: titles at the body size, in the display face. */
+  .LatestChanges-item .ChangeRow-title {
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+  }
+
+  /* A digest: the line of detail is on the Changes page, a link away. */
+  .LatestChanges-item .ChangeRow-detail {
+    display: none;
+  }
+
+  .LatestChanges-all {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: var(--control-min-height);
+  }
+}

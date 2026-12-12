@@ -40,7 +40,7 @@ describe("every page uses the band", () => {
       const outside = body
         .replace(SKIP_LINK, "")
         .replace(
-          /^<header class="page">(?:<div class="DateStrip">[\s\S]*?<\/a><\/span><\/div><\/div>)?<div class="Masthead">[\s\S]*?<\/header>/,
+          /^<header class="page">(?:<div class="DateStrip">[\s\S]*?<\/a><\/span><\/div><\/div>)?<div class="Masthead" data-compact data-bar>[\s\S]*?<\/header>/,
           "",
         )
         .replace(
@@ -176,7 +176,7 @@ describe("the date strip", () => {
     expect(controls).toContain('</bd-island><span class="SearchEntry"><a class="Button');
     expect(controls).toContain('href="/ja/search"');
     expect(controls).toContain(
-      '<span class="SearchEntry-label">検索</span></a></span></div></div><div class="Masthead">',
+      '<span class="SearchEntry-label">検索</span></a></span></div></div><div class="Masthead" data-compact data-bar>',
     );
   });
 });
@@ -185,7 +185,7 @@ describe("the date strip", () => {
 describe("every page has the masthead", () => {
   const masthead = (html: string) => {
     // In the page's header, after the skip link (#377) and the date strip where the page has one (#109).
-    const at = html.indexOf('<div class="Masthead">');
+    const at = html.indexOf('<div class="Masthead" data-compact data-bar>');
     const body = html.slice(html.indexOf("<body>") + 6).replace(SKIP_LINK, "");
     return body.startsWith('<header class="page">') && at !== -1
       ? html.slice(at, html.indexOf("</header>", at))
@@ -205,8 +205,11 @@ describe("every page has the masthead", () => {
       expect(m).toContain('<nav class="Masthead-nav" aria-label="Main">');
       expect(m).toContain('<a class="Masthead-link" href="/" aria-current="page">Front page</a>');
       expect(m).toContain('<a class="Masthead-link" href="/record">Track record</a>');
-      expect(m).toContain('<summary class="Masthead-button">Sections<svg');
-      expect(m.match(/aria-current="page"/g)?.length).toBe(2);
+      // The one-row masthead: one navigation, no "Sections" disclosure, no wave band.
+      expect(m).toContain('<div class="Masthead" data-compact data-bar>');
+      expect(m).not.toContain("Masthead-sections");
+      expect(m).not.toContain("Masthead-wave");
+      expect(m.match(/aria-current="page"/g)?.length).toBe(1);
       expect(html.match(/class="Masthead"/g)?.length).toBe(1);
     }
   });
@@ -217,7 +220,6 @@ describe("every page has the masthead", () => {
     expect(zh).toContain('<nav class="Masthead-nav" aria-label="主导航">');
     expect(zh).toContain('<a class="Masthead-link" href="/zh/" aria-current="page">头版</a>');
     expect(zh).toContain('<a class="Masthead-link" href="/zh/record">战绩</a>');
-    expect(zh).toContain('<summary class="Masthead-button">栏目<svg');
     expect(zh).toContain('<span class="Masthead-name">Breaker Delta</span>');
     const ja = masthead(await front(createFixtureReadQueries("busy"), "ja"));
     expect(ja).toContain('<a class="Masthead-link" href="/ja/changes">変更</a>');
@@ -242,7 +244,7 @@ describe("the footer", () => {
   test("the busy set sends email, so its footer has the form; fresh and quiet do not", async () => {
     const busy = await front(createFixtureReadQueries("busy"));
     expect(busy).toContain(
-      '</main><footer class="Footer"><div class="Footer-top"><bd-island name="SubscribeForm"',
+      '</main><footer class="Footer"><div class="Footer-top" id="subscribe"><bd-island name="SubscribeForm"',
     );
     expect(busy).toContain('<form class="SubscribeForm-form" method="post" action="/subscribe">');
     expect(busy).toContain(">One email a day, with the new waves.</label>");
@@ -524,15 +526,18 @@ describe("the three tiers of headlines, issue 119", () => {
     expect(titles(en, "third")).toEqual([at(3), at(4), at(5)]);
     expect(en).not.toContain("<ol start=");
     // In the front band, a headline links each of the six tallest waves and
-    // the index (#120) links every wave once. A falling wave is linked again
+    // the index (#120) links the first ten (`indexShown`) once. A falling wave is linked again
     // from its fading notice further down (issue 122), and a wave formed
     // today from the tide table (#121), and some from their ticket stubs in
     // "Were we right?" (#123), all outside this band: the slice
     // ends where the next band starts.
     const start = en.indexOf('aria-labelledby="band-front"');
-    const band = en.slice(start, en.indexOf('<section class="Band"', start));
+    // "Just changed" in the rail links topics of its own: left out of the count.
+    const band = en
+      .slice(start, en.indexOf('<section class="Band"', start))
+      .replace(/<section class="LatestChanges"[\s\S]*?<\/section>/, "");
     slugs.forEach((s, k) => {
-      expect([s, band.split(`href="${s}"`).length - 1]).toEqual([s, k < 6 ? 2 : 1]);
+      expect([s, band.split(`href="${s}"`).length - 1]).toEqual([s, k < 6 ? 2 : k < 10 ? 1 : 0]);
     });
   });
 
@@ -691,7 +696,7 @@ describe("model text renders as text", () => {
     // track record (#123), the echoes and the site's own ad (#124), and the
     // newsstand's editions (#116) and the Back issues drawer's days (#117).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/record"|\/echoes"|\/about#own")/,
+      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/waves"|\/privacy"|#newsstand"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");
@@ -903,7 +908,7 @@ describe("the index, issue 120", () => {
       number: Number(m[9]),
     }));
 
-  test("every wave, tallest first, each linking to its topic page, in the front band's right rail", async () => {
+  test("the first indexShown waves, tallest first, each linking to its topic page, in the front band's right rail", async () => {
     const q = createFixtureReadQueries("busy");
     const edition = await q.edition();
     if (edition === null) throw new Error("busy has an edition");
@@ -911,12 +916,20 @@ describe("the index, issue 120", () => {
     expect(en).toContain(
       '<section class="Band" data-variant="front" aria-labelledby="band-front">',
     );
-    expect(en).toContain('<div class="Band-aside"><bd-island name="Index" props="');
+    // The newspaper box stands above the index in the rail.
+    expect(en).toContain(
+      '<div class="Band-aside"><section class="NewsBox" aria-label="Newspaper box">',
+    );
+    expect(en.indexOf('<bd-island name="Index" props="')).toBeGreaterThan(
+      en.indexOf('<section class="NewsBox"'),
+    );
     const rows = rowsOf(en);
-    expect(rows).toHaveLength(16);
-    expect(rows.map((r) => r.href)).toEqual(edition.ranking.map((r) => `/topic/${r.slug}`));
-    expect(rows.map((r) => r.rank)).toEqual(edition.ranking.map((r) => r.rank));
-    expect(rows.map((r) => r.number)).toEqual(edition.ranking.map((r) => Math.round(r.height)));
+    const top = edition.ranking.slice(0, 10);
+    expect(edition.ranking).toHaveLength(16);
+    expect(rows).toHaveLength(10);
+    expect(rows.map((r) => r.href)).toEqual(top.map((r) => `/topic/${r.slug}`));
+    expect(rows.map((r) => r.rank)).toEqual(top.map((r) => r.rank));
+    expect(rows.map((r) => r.number)).toEqual(top.map((r) => Math.round(r.height)));
     // The short title, not the headline.
     expect(rows[0]?.title).toBe("Founder CEO ousted");
     // The index comes after the headlines in the band, so under them on phones.
@@ -930,7 +943,6 @@ describe("the index, issue 120", () => {
     expect(at(2)).toMatchObject({ change: "new", red: true });
     expect(at(5)).toMatchObject({ change: "−18%", red: false });
     expect(at(7)).toMatchObject({ change: "new", red: true });
-    expect(at(16)).toMatchObject({ change: "", red: false });
     expect(en.filter((r) => r.red).map((r) => r.rank)).toEqual([2, 3, 4, 6, 7]);
   });
 
@@ -965,13 +977,12 @@ describe("the index, issue 120", () => {
     expect([0, 4, 7, 8].map((i) => rows[i]?.change)).toEqual(["+13%", "−13%", "", ""]);
   });
 
-  test("the phone button shows all sixteen; the text follows the page's language, the titles keep theirs", async () => {
+  test("a link leads to all sixteen; the text follows the page's language, the titles keep theirs", async () => {
     const q = createFixtureReadQueries("busy");
     const en = indexOf(await front(q));
     expect(en).toContain('<h2 id="index-name" class="Index-name">The index</h2>');
-    expect(en).toContain(
-      '<button type="button" class="Index-more" aria-controls="index-list" aria-expanded="false">Show all 16 waves</button>',
-    );
+    expect(en).toContain('<a class="Index-all" href="/waves">All 16 waves</a>');
+    expect(en).not.toContain("<button");
     expect(en).toContain(
       '<p class="Index-note">Red numbers formed today. The change is over 24 hours.</p>',
     );
@@ -981,8 +992,10 @@ describe("the index, issue 120", () => {
     expect(zh[1]).toMatchObject({ change: "新", red: true });
     // Rank 7 has no Chinese short title or headline: its title keeps its own language.
     expect(zh[6]?.lang).not.toBe("zh");
-    expect(indexOf(zhHtml)).toContain(">显示全部 16 个浪</button>");
-    expect(indexOf(await front(q, "ja"))).toContain(">16 の波をすべて表示</button>");
+    expect(indexOf(zhHtml)).toContain('<a class="Index-all" href="/zh/waves">查看全部 16 个浪</a>');
+    expect(indexOf(await front(q, "ja"))).toContain(
+      '<a class="Index-all" href="/ja/waves">16 の波をすべて見る</a>',
+    );
   });
 
   test("a quiet sea's two waves: no button; a flat sea: no index", async () => {

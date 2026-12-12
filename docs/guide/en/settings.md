@@ -113,6 +113,12 @@ set where the instance runs, so that no desk editor can change them. See
   included.
 - `tideMinWaves` (default `2`): new waves in a day below which the tide
   table is left out.
+- `indexShown` (default `10`): rows in the front page's index; the
+  waves page lists the whole ranking.
+- `ebbShown` (default `6`): notices in the front page's "Fading
+  notices"; the waves page lists them all.
+- `latestChangesShown` (default `5`): changes in the front page's "Just
+  changed" list; `0` leaves the list out.
 - `trendRuns` (default `8`): runs shown in a wave's trend line.
 - `relatedWaves` (default `3`): waves in a topic page's "Also up right
   now".

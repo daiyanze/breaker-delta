@@ -54,6 +54,12 @@ export interface FooterBeats {
 export interface FooterProps {
   /** The subscribe form; left out when the site sends no email. */
   subscribe?: FooterSubscribe;
+  /**
+   * An id for the block that holds the form, so a link elsewhere on the page
+   * (the masthead's subscribe action) can jump to it. A page has one footer;
+   * the catalog, which shows several, leaves it out.
+   */
+  anchor?: string;
   /** The links' landmark name: "Footer". */
   navLabel: string;
   links: readonly FooterLink[];
@@ -187,7 +193,11 @@ export function Footer(props: FooterProps): VNode {
   return (
     <footer class="Footer">
       {props.beats === undefined ? null : <SisterBeats id={beatsId} {...props.beats} />}
-      <div class="Footer-top" data-rule={props.rule === false ? "none" : undefined}>
+      <div
+        class="Footer-top"
+        data-rule={props.rule === false ? "none" : undefined}
+        {...(props.anchor === undefined ? {} : { id: props.anchor })}
+      >
         {form === undefined ? null : <SubscribeForm id={fieldId} {...form} />}
         <nav class="Footer-nav" aria-label={props.navLabel}>
           {props.links.map((l) => (

@@ -127,4 +127,17 @@ export default states(Index, {
   }),
   zh: index("zh"),
   ja: index("ja"),
+  // The latest front page: the top ten of a longer ranking, and the link to it.
+  top: index("en", {
+    id: "index-top",
+    rows: rows("en", 10),
+    all: { href: "/waves", text: "All 73 waves" },
+  }),
+  topZh: index("zh", {
+    id: "index-top-zh",
+    rows: rows("zh", 10),
+    all: { href: "/zh/waves", text: "查看全部 73 个浪" },
+  }),
+  // The waves page: the whole ranking at every width.
+  whole: index("en", { id: "index-whole", whole: true }),
 });

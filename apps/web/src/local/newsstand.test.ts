@@ -106,12 +106,15 @@ async function every(interval: number, count: number, last: string): Promise<Rea
   };
 }
 
-describe("the newsstand is the first thing on the front page", () => {
-  test("it opens the page's content, with the latest edition on its sign", async () => {
+describe("the newsstand closes the front page (front page redesign, 2026-12)", () => {
+  test("it is the last thing in the page's content, where the box's link lands, with the latest edition on its sign", async () => {
     const page = await html(busy);
-    expect(page).toContain(
-      '<main class="page" id="main" tabindex="-1"><section class="Newsstand" aria-label="Newsstand">',
+    expect(page).toContain('<section class="Newsstand" id="newsstand" aria-label="Newsstand">');
+    const main = page.slice(page.indexOf("<main"), page.indexOf("</main>"));
+    expect(main.lastIndexOf('<section class="Band"')).toBeLessThan(
+      main.indexOf('<section class="Newsstand"'),
     );
+    expect(main).toContain('<a class="NewsBox-earlier" href="#newsstand">Earlier editions</a>');
     expect(stand(page).sign).toBe("The 14:00 edition");
   });
 
@@ -195,7 +198,8 @@ describe("an edition has its own URL", () => {
     const index = (p: string) =>
       [...p.matchAll(/<a class="IndexRow" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
     expect(index(page)).toEqual(then);
-    expect(index(await html(busy))).toEqual(now);
+    // The latest front page lists the first ten (`indexShown`); an older edition's lists them all.
+    expect(index(await html(busy))).toEqual(now.slice(0, 10));
     expect(then).not.toEqual(now);
   });
 

@@ -552,4 +552,98 @@
       }
     }
   }
+
+  /* The one action, after the tools: the subscribe link, on `red`. */
+  .Masthead-action {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-height);
+    padding-inline: var(--space-4);
+    border: var(--control-outline) solid var(--red);
+    background: var(--red);
+    color: var(--paper);
+    font-weight: var(--type-button-weight);
+    text-decoration: none;
+
+    &:hover {
+      border-color: var(--ink);
+      background: var(--ink);
+    }
+  }
+
+  /*
+   * The site's one-row masthead (front page redesign, 2026-12): the compact
+   * row with the wordmark at the phone's size on every width, and an ink
+   * rule under it where the wave band was. Below the two-column breakpoint
+   * the box's parts lie in the row itself: the tools after the wordmark, at
+   * the end, then on a line of their own the navigation, a row that scrolls
+   * sideways when the labels do not fit (its scrollbar is not drawn; the
+   * items keep their size), and the action after it. The navigation asks
+   * for more than half the row, so it never shares the wordmark's line.
+   */
+  .Masthead[data-bar] {
+    padding-bottom: var(--space-2);
+    border-bottom: var(--control-outline) solid var(--ink);
+
+    & .Masthead-home {
+      @media (min-width: 960px) {
+        font-size: var(--masthead-wordmark-phone);
+      }
+    }
+
+    & .Masthead-end {
+      display: contents;
+
+      @media (min-width: 960px) {
+        display: flex;
+      }
+    }
+
+    & .Masthead-tools {
+      margin-inline-start: auto;
+
+      @media (min-width: 960px) {
+        margin-inline-start: 0;
+      }
+    }
+
+    & .Masthead-nav {
+      order: 1;
+      display: flex;
+      flex: 1 0 60%;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+
+      @media (min-width: 960px) {
+        order: 0;
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        overflow-x: visible;
+      }
+    }
+
+    & .Masthead-link {
+      flex: none;
+      min-height: var(--control-min-height);
+
+      @media (min-width: 960px) {
+        min-height: var(--control-height);
+      }
+    }
+
+    & .Masthead-action {
+      order: 2;
+      min-height: var(--control-min-height);
+
+      @media (min-width: 960px) {
+        order: 0;
+        min-height: var(--control-height);
+      }
+    }
+  }
 }
