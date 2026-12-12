@@ -69,6 +69,13 @@
     }
   }
 
+  /* The whole ranking on its own page: rows at their own height, not spread down a rail. */
+  .Index[data-whole] > .Index-list {
+    @media (min-width: 960px) {
+      grid-auto-rows: auto;
+    }
+  }
+
   /* Phones: the first eight rows, until the button shows the rest. */
   .Index-list:not(.Index-open) > .Index-item:nth-child(n + 9) {
     display: none;
@@ -115,6 +122,32 @@
 
     @media (min-width: 960px) {
       display: none;
+    }
+  }
+
+  /*
+   * The link to the whole ranking, under the rows at every width: the
+   * button's outline, as a link.
+   */
+  .Index-all {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    max-width: 100%;
+    min-height: var(--control-height);
+    margin-top: var(--space-2);
+    padding-block: var(--space-1);
+    padding-inline: var(--space-5);
+    border: var(--control-outline) solid var(--ink);
+    color: var(--ink);
+    font-size: var(--type-button-size);
+    font-weight: var(--type-button-weight);
+    line-height: var(--type-button-line);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--ink);
+      color: var(--paper);
     }
   }
 }

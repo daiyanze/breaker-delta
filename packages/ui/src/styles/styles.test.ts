@@ -251,26 +251,25 @@ describe("the band: one column on phones, two from the breakpoint", () => {
 
 // Review of #278: the media queries hold the breakpoint as a literal (a
 // query cannot use a variable), so each one is tied to the supplement here.
-// The docs page's third column is the one other width (ADR 0028, amendment
-// of 2026-12-13), and only the docs page names it.
-const THIRD_COLUMN_FILES = ["patterns/DocsPage/DocsPage.css"];
-
-describe("every width query in every file is TWO_COLUMNS_FROM", () => {
+describe("every width query in every file is TWO_COLUMNS_FROM; the band and the docs page alone also name THREE_COLUMNS_FROM", () => {
   const widthQueries = (text: string) =>
     cssRules(parseCss(text)).flatMap((r) => r.media.filter((m) => m.includes("width")));
 
   test("each .css file switches at the same width", () => {
     const want = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-    const third = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
+    // The front band's three columns (front page redesign, 2026-12) and the
+    // docs page's (ADR 0028, amendment of 2026-12-13): those files only.
+    const three = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
+    const wider = ["patterns/Band/Band.css", "patterns/DocsPage/DocsPage.css"];
     for (const f of CSS_FILES) {
-      const allowed = THIRD_COLUMN_FILES.includes(f.path) ? [want, third] : [want];
-      const other = widthQueries(f.text).filter((m) => !allowed.includes(m));
+      const band = wider.includes(f.path);
+      const other = widthQueries(f.text).filter((m) => m !== want && !(band && m === three));
       expect({ file: f.path, other }).toEqual({ file: f.path, other: [] });
     }
     const menu = CSS_FILES.find((f) => f.path === "patterns/LanguageMenu/LanguageMenu.css");
     expect(widthQueries(menu?.text ?? "").length).toBeGreaterThan(0);
-    const docs = CSS_FILES.find((f) => f.path === THIRD_COLUMN_FILES[0]);
-    expect(widthQueries(docs?.text ?? "")).toContain(third);
+    const docs = CSS_FILES.find((f) => f.path === "patterns/DocsPage/DocsPage.css");
+    expect(widthQueries(docs?.text ?? "")).toContain(three);
   });
 
   test("a file with another width is reported", () => {
@@ -690,6 +689,31 @@ describe("the index and the front band (issue 120)", () => {
     });
     // Without the variant the band keeps its own columns.
     expect(bandColumns(css)).toEqual([]);
+  });
+
+  test("with a start, three columns from THREE_COLUMNS_FROM: the index, the content, the rail (front page redesign, 2026-12)", () => {
+    const wider = [normalize(`(min-width: ${THREE_COLUMNS_FROM})`)];
+    const three = '.Band[data-variant="front"]:has(> .Band-start)';
+    expect(decl(three, wider)).toEqual({
+      "grid-template-columns":
+        "minmax(0,calc(var(--rail) * 4 / 5)) minmax(0,1fr) minmax(0,var(--rail))",
+      "grid-template-rows": "auto",
+      "column-gap": "var(--space-7)",
+    });
+    // From the two-column width the start is under the aside, the content beside both.
+    expect(decl(`${three} > .Band-body`, desktop)).toEqual({
+      "grid-column": "1",
+      "grid-row": "1 / span 2",
+    });
+    expect(decl(`${three} > .Band-body`, wider)).toEqual({ "grid-column": "2", "grid-row": "1" });
+    expect(decl(`${three} > .Band-aside`, wider)).toEqual({ "grid-column": "3" });
+    const start = (media: string[]) =>
+      Object.fromEntries(
+        rules.find((r) => r.selector === ".Band-start" && r.media.join() === media.join())
+          ?.declarations ?? [],
+      );
+    expect(start(desktop)).toEqual({ "grid-column": "2", "grid-row": "2" });
+    expect(start(wider)).toEqual({ "grid-column": "1", "grid-row": "1" });
   });
 
   test("phones show the first INDEX_PHONE_ROWS rows until the button is pressed; desktop shows all, no button", () => {

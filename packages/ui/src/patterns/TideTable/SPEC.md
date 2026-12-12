@@ -6,8 +6,18 @@ The front page's tide table (#121): a picture of the day, when waves
 formed, hour by hour. A 24-hour chart of a sea surface that swells at each
 wave's formation hour, and under it a list of the same waves, each a link
 to its topic page. The chart is one image with a summary for a screen
-reader; the list is the text it reads. Not an island: the one motion is
-CSS. The page puts it in a `Band` named "Tide table".
+reader; the list is the text it reads. The page puts it in a wide `Band`
+named "Tide table".
+
+The table itself is rendered on the server and its one motion is CSS. One
+small island sits in it, `TideTip.island.tsx` (front page redesign,
+2026-12): pointing at a dot, or pointing at or focusing a wave in the
+list, marks that dot and its waves in the list and shows a note over the
+dot with their time, title and height. A click on a dot follows its
+wave's link; with several waves behind the dot it moves focus to the
+first of them in the list. The island reads the table's own markup
+(`data-mark` on each dot's group and each list item) and takes no props.
+With JavaScript off nothing is missing: the list holds every wave.
 
 ## Design
 
@@ -30,6 +40,13 @@ CSS. The page puts it in a `Band` named "Tide table".
   hours, with one label: the highest height and how many more ("71 +3").
   Otherwise their dots sit on each other and their heights print over one
   another. The list still holds every wave.
+- The note over a dot and the marks (owner, 2026-12-12: "the tide table
+  has no pointer interaction"; not on the boards): `paper` with an `ink`
+  hairline, `small` type, above the dot, opening inward in the first and
+  last quarter of the day so it stays inside the chart. The marked dot is
+  half as large again with an `ink` ring; the marked waves' titles are
+  underlined and their heights `red`. The list has up to three columns,
+  each at least `rail` wide, which a wide band has room for.
 - Where the boards and the design system differ: board 01 puts the chart
   in a box that scrolls sideways under 620px; the chart here fits any
   width instead, its sea stretched across and its type kept at size.
@@ -65,5 +82,7 @@ CSS. The page puts it in a `Band` named "Tide table".
   `@bd/core` through the read contracts (invariant 1).
 - Put the chart in a box that scrolls sideways, or scale it so its type
   falls under 13px.
+- Give the island text of its own or props: the note copies the list, so
+  the page sends nothing twice and the two cannot disagree.
 - Make the chart's dots or labels the only way to reach a wave: the list
   holds every one.

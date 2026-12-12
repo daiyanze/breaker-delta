@@ -61,6 +61,14 @@ export interface HeadlineProps {
   third: readonly HeadlineStory[];
   /** The one-line key under the tiers. */
   note?: string;
+  /**
+   * Set in a column narrower than the page's content: the front band's
+   * middle column (front page redesign, 2026-12). From the breakpoint the
+   * lead and the second tier are then sized halfway between the phone's and
+   * the desktop's, the trend takes a row of its own, and the third tier is
+   * a list, as on phones.
+   */
+  column?: boolean;
 }
 
 const px = (value: string) => Number.parseFloat(value);
@@ -160,7 +168,7 @@ function Lead(props: { lead: HeadlineLead }): VNode {
 
 export function Headline(props: HeadlineProps): VNode {
   return (
-    <div class="Headline">
+    <div class="Headline" data-column={props.column === true ? "" : undefined}>
       <Lead lead={props.lead} />
       {props.second.length === 0 ? null : (
         <div class="Headline-columns Headline-columns-second">

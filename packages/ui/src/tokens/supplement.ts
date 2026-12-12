@@ -693,12 +693,15 @@ export const NOT_FOUND = {
 export const TWO_COLUMNS_FROM = "960px";
 
 /**
- * From this width the docs page (`DocsPage`, ADR 0028 amendment of
- * 2026-12-13) shows its third column, the page's own contents, beside the
- * list of pages and the text. Below it that list folds above the text. The
- * agent's choice: the narrowest width where `DOCS_PAGE.nav`, a text column
- * of about 36em of body text, `DOCS_PAGE.toc` and two `space-7` gaps fit
- * inside the page's gutters. The only other width a query may name.
+ * From this width the front page's band is three columns: the index on the
+ * left, the headlines in the middle, the rail on the right (front page
+ * redesign, owner 2026-12-12; the width is the agent's choice from the
+ * proposal). The page is then at least 1136px wide inside its gutters, so
+ * with the index at 4/5 of `rail`, the rail at `rail` and two `space-7`
+ * gaps, the headlines keep about 430px. The docs page (`DocsPage`, ADR 0028
+ * amendment of 2026-12-13) shows its third column, the page's own contents,
+ * from the same width. The only other width a query may name; every other
+ * component keeps to `TWO_COLUMNS_FROM`.
  */
 export const THREE_COLUMNS_FROM = "1200px";
 

@@ -90,8 +90,9 @@ export function fontLoading(
 }
 
 const WIDE = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-/** The docs page's third column, the one other width (ADR 0028, amendment of 2026-12-13). */
-const THIRD = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
+/** The front band's three columns (front page redesign, 2026-12) and the docs page's (ADR 0028, amendment of 2026-12-13): the only other width, in their rules only. */
+const WIDER = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
+const THREE_COLUMN_RULE = /^\.Band-start$|:has\(> \.Band-start\)|^\.DocsPage/;
 
 /**
  * The band: one column on phones with a static rail; two columns, the
@@ -125,8 +126,8 @@ export function bandColumns(css: string): string[] {
     problems.push(".Band-rail is sticky on phones");
   }
   for (const r of rules) {
-    const allowed = r.selector.startsWith(".DocsPage") ? [WIDE, THIRD] : [WIDE];
-    if (r.media.some((m) => m.includes("width") && !allowed.includes(m))) {
+    const three = THREE_COLUMN_RULE.test(r.selector);
+    if (r.media.some((m) => m.includes("width") && m !== WIDE && !(three && m === WIDER))) {
       problems.push(`${r.selector} sits in @media ${r.media.join(" and ")}, not ${WIDE}`);
     }
   }

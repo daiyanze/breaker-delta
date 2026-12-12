@@ -200,7 +200,11 @@ describe("headline states", () => {
   test("every state renders, the lead first", () => {
     for (const props of Object.values(headlineStates.states)) {
       const html = renderToString(<Headline {...props} />);
-      expect(html).toStartWith('<div class="Headline"><article class="Headline-lead">');
+      expect(html).toStartWith(
+        props.column === true
+          ? '<div class="Headline" data-column><article class="Headline-lead">'
+          : '<div class="Headline"><article class="Headline-lead">',
+      );
       expect(html).toContain(`data-height="${heightDigits(props.lead.height)}"`);
     }
   });
