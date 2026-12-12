@@ -326,6 +326,7 @@ export const zh: Table = {
   "nav.label": "主导航",
   "nav.sections": "栏目",
   "nav.front": "头版",
+  "nav.waves": "排名",
   "nav.changes": "变化",
   "nav.echoes": "回波",
   "nav.record": "战绩",
