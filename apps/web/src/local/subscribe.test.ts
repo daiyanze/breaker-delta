@@ -245,7 +245,11 @@ describe("the links in the emails (issue 81)", () => {
     }
     // No token at all asks the pipeline nothing.
     const { port: idle, calls } = fake();
-    expect((await get("/unsubscribe", idle)).res.status).toBe(404);
+    const bare = await get("/unsubscribe", idle);
+    expect(bare.res.status).toBe(404);
+    // A desk test email's link has no token: the page says so (#520).
+    expect(main(bare.text)).toContain('MailAnswer-title">This link is incomplete.');
+    expect(bare.res.headers.get("x-robots-tag")).toBe("noindex");
     // A link checker's HEAD changes nothing either.
     const head = await handle(
       new Request(`${SITE}/unsubscribe?token=manage-1`, { method: "HEAD" }),
