@@ -52,6 +52,7 @@ import ledgerStates from "../patterns/Ledger/Ledger.states.tsx";
 import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
+import newsBoxStates from "../patterns/NewsBox/NewsBox.states.tsx";
 import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
 import newsstandCatStates from "../patterns/NewsstandCat/NewsstandCat.states.tsx";
 import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
@@ -167,6 +168,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Ledger", "patterns", ledgerStates),
   entry("Mascot", "patterns", mascotStates),
   entry("Masthead", "patterns", mastheadStates),
+  entry("NewsBox", "patterns", newsBoxStates),
   entry("Newsstand", "patterns", newsstandStates),
   entry("NewsstandCat", "patterns", newsstandCatStates),
   entry("ConsentBar", "patterns", consentBarStates),

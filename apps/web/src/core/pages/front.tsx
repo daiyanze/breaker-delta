@@ -5,8 +5,7 @@
  * Interface text comes from the string tables in the page's language (#107).
  * The header is the date strip (#109) above the masthead (#110); the strip
  * holds the language menu and the theme switch, the page's one island
- * (#105), so the masthead has no row of tools of its own. First on the
- * page is the newsstand (#116, `newsstand.tsx`). The six tallest
+ * (#105), so the masthead has no row of tools of its own. The six tallest
  * waves are the headlines in three tiers (#119, boards 01 and 02), the lead
  * with the echo stack (#114). Beside them, the index (#120) lists the
  * tallest waves, the six included, in the front band's right rail: the
@@ -17,6 +16,13 @@
  * (#121) follows the front band, before the fading notices, then "Were we
  * right?" (#123, `verdicts.tsx`) and the classifieds (#124,
  * `classifieds.tsx`; boards 01 and 02).
+ *
+ * Since the front page redesign (2026-12) the newsstand (#116,
+ * `newsstand.tsx`) no longer opens the page: the newspaper box
+ * (`news-box.tsx`) stands at the top of the right rail, above the index,
+ * with the edition, the subscribe form and the last few editions, and the
+ * whole newsstand closes the page, where the box's "Earlier editions"
+ * lands.
  *
  * With nothing to show (#137, boards 17 to 19), the page says so with the
  * `EmptyState`: before the first scan (with the sunrise of boards 17 and
@@ -53,7 +59,8 @@ import { sectionFailed } from "./failed.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { editionDay, editionPath, newsstand } from "./newsstand.tsx";
+import { newsBox } from "./news-box.tsx";
+import { editionDay, editionPath, newsstand, readOnce } from "./newsstand.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
 import { stampDate, TRACK_RECORD_PATH, verdictsBand } from "./verdicts.tsx";
@@ -418,10 +425,13 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     timeZone: meta.timeZone,
     href,
   });
-  // The three sections each read on their own, so they read together (#514).
-  const [verdicts, classifieds, stand] =
+  // The box and the stand read the same lists of runs: each list is read once.
+  const lists = readOnce(ctx.queries);
+  const top = edition?.ranking[0];
+  // The sections each read on their own, so they read together (#514).
+  const [verdicts, classifieds, stand, box] =
     edition === null
-      ? [null, null, null]
+      ? [null, null, null, null]
       : await Promise.all([
           section("verdicts", t, () =>
             verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord()),
@@ -440,12 +450,26 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             ),
           ),
           section("newsstand", t, () =>
-            newsstand(edition, meta, ctx.lang, t, ctx.queries, {
+            newsstand(edition, meta, ctx.lang, t, lists, {
               path: slot === undefined ? "/" : editionPath(slot),
               day: ctx.url.searchParams.get("day"),
             }),
           ),
+          // The box stands in the front band, so only with a wave up. When its
+          // read fails it is left out: the newsstand, which shares the read,
+          // says what is missing (#138).
+          top === undefined
+            ? null
+            : newsBox(edition, headline(top, ctx.lang), meta, ctx.lang, t, lists, ctx.answer).catch(
+                (error: unknown) => {
+                  console.error("the front page's newspaper box did not load", error);
+                  return null;
+                },
+              ),
         ]);
+  // The box shows the subscribe form's answer when it is on the page; the footer's form then rests.
+  const { answer: _shown, ...resting } = ctx;
+  const footerCtx = box !== null && meta.mail.enabled ? resting : ctx;
   const tide =
     edition === null
       ? null
@@ -468,13 +492,18 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           <Band
             id="front"
             name={t("front.name")}
-            aside={index(
-              tiers(edition),
-              // An older edition lists every wave: the waves page shows the latest only.
-              slot === undefined
-                ? { shown: meta.indexShown, href: pathIn(WAVES_PATH, ctx.lang, meta) }
-                : undefined,
-            )}
+            aside={
+              <>
+                {box}
+                {index(
+                  tiers(edition),
+                  // An older edition lists every wave: the waves page shows the latest only.
+                  slot === undefined
+                    ? { shown: meta.indexShown, href: pathIn(WAVES_PATH, ctx.lang, meta) }
+                    : undefined,
+                )}
+              </>
+            }
           >
             <p>
               {t("front.edition", {
@@ -500,6 +529,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         />
         {verdicts}
         {classifieds}
+        {stand}
       </>
     );
   return {
@@ -521,10 +551,9 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
         <main class="page" id={MAIN_ID} tabIndex={-1}>
-          {stand}
           {bands}
         </main>
-        {siteFooter(ctx, meta)}
+        {siteFooter(footerCtx, meta)}
       </Document>
     ),
   };

@@ -39,6 +39,8 @@ export interface NewsstandProps {
   next: NextEditionProps;
   /** The Earlier pile and the Back issues drawer. */
   earlier: BackIssuesProps;
+  /** The section's id, for a link that lands on the stand (the newspaper box's "Earlier editions"). */
+  anchor?: string;
 }
 
 /** A stripe's width and the awning's height in its drawing (board 01). */
@@ -72,7 +74,7 @@ function Awning({ stripes, kind }: { stripes: number; kind: string }): VNode {
 export function Newsstand(props: NewsstandProps): VNode {
   const { back } = props;
   return (
-    <section class="Newsstand" aria-label={props.name}>
+    <section class="Newsstand" id={props.anchor} aria-label={props.name}>
       <div class="Newsstand-roof">
         <h2 class="Newsstand-sign">{props.title}</h2>
         {back === undefined ? null : (

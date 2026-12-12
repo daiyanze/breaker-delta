@@ -50,6 +50,7 @@ import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
+import newsBox from "../patterns/NewsBox/NewsBox.css" with { type: "text" };
 import newsstand from "../patterns/Newsstand/Newsstand.css" with { type: "text" };
 import newsstandCat from "../patterns/NewsstandCat/NewsstandCat.css" with { type: "text" };
 import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "text" };
@@ -162,6 +163,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/BackIssues/BackIssues.css", layer: "patterns", text: backIssues },
   { path: "patterns/ConsentBar/ConsentBar.css", layer: "patterns", text: consentBar },
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
+  // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
+  { path: "patterns/NewsBox/NewsBox.css", layer: "patterns", text: newsBox },
   { path: "patterns/NotFound/NotFound.css", layer: "patterns", text: notFound },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   // After the page header and the band: the text page sets its first band's rule.

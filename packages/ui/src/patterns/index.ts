@@ -147,6 +147,7 @@ export {
   type MastheadLink,
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";
+export { NewsBox, type NewsBoxProps } from "./NewsBox/NewsBox.tsx";
 export { Newsstand, type NewsstandProps } from "./Newsstand/Newsstand.tsx";
 export {
   default as NextEdition,
