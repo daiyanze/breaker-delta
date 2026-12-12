@@ -52,9 +52,18 @@ describe("fading notices", () => {
     );
   });
 
-  test("its states: default, one, none, long, zh, ja", () => {
+  test("all: a link in the rail to every wave going out, after the went-flat link", () => {
+    const out = html(<FadingNotices {...state("more")} />);
+    expect(out).toContain(
+      '<a class="FadingNotices-flat" href="/changes?type=went_flat">Read the 12 that went flat</a>' +
+        '<a class="FadingNotices-flat" href="/waves#band-fading">All 59 waves going out</a><svg',
+    );
+  });
+
+  test("its states: default, more, one, none, long, zh, ja", () => {
     expect(Object.keys(fadingStates.states)).toEqual([
       "default",
+      "more",
       "one",
       "none",
       "long",

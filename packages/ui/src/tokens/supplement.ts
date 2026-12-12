@@ -693,6 +693,17 @@ export const NOT_FOUND = {
 export const TWO_COLUMNS_FROM = "960px";
 
 /**
+ * From this width the front page's band is three columns: the index on the
+ * left, the headlines in the middle, the rail on the right (front page
+ * redesign, owner 2026-12-12; the width is the agent's choice from the
+ * proposal). The page is then at least 1136px wide inside its gutters, so
+ * with the index at 4/5 of `rail`, the rail at `rail` and two `space-7`
+ * gaps, the headlines keep about 430px. The only other width a query may
+ * name; every other component keeps to `TWO_COLUMNS_FROM`.
+ */
+export const THREE_COLUMNS_FROM = "1200px";
+
+/**
  * The ebb notice's ripple: design system README, "数据驱动的规则",
  * "启事波纹振幅 | 浪高 ÷ 200 × 16，最小 2" (amplitude = height ÷ 200 × 16, at
  * least 2), and "图和动效清单", "退潮启事 | 波纹缓慢流动；左栏有落日插画 |

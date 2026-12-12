@@ -464,4 +464,74 @@
   .Headline-title[data-height$="9"] {
     --headline-ones: 9;
   }
+
+  /*
+   * In a column (`column`, the front band's middle column from the front
+   * page redesign, 2026-12): about 430 to 570px wide on desktop, between a
+   * phone and the page. From the breakpoint the lead's and the second
+   * tier's titles are sized halfway between the phone's values and the
+   * desktop's, so a long word keeps to its line; the trend takes a row of
+   * its own under the number; the third tier is a list with the number at
+   * the left, as on phones.
+   */
+  .Headline[data-column] {
+    & .Headline-title-lead {
+      @media (min-width: 960px) {
+        --headline-base: calc((var(--headline-lead-phone-base) + var(--headline-lead-base)) / 2);
+        --headline-span: calc((var(--headline-lead-phone-span) + var(--headline-lead-span)) / 2);
+      }
+    }
+
+    & .Headline-title-second {
+      @media (min-width: 960px) {
+        --headline-base: calc(
+          (var(--headline-second-phone-base) + var(--headline-second-base)) /
+          2
+        );
+        --headline-span: calc(
+          (var(--headline-second-phone-span) + var(--headline-second-span)) /
+          2
+        );
+      }
+    }
+
+    & .Headline-trend {
+      @media (min-width: 960px) {
+        flex: 1 1 100%;
+      }
+    }
+
+    & .Headline-columns-second {
+      @media (min-width: 960px) {
+        column-gap: var(--space-6);
+      }
+    }
+
+    & .Headline-columns-third {
+      @media (min-width: 960px) {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--space-5);
+      }
+    }
+
+    & .Headline-third {
+      @media (min-width: 960px) {
+        grid-template-columns: var(--headline-phone-number-column) minmax(0, 1fr);
+        row-gap: var(--space-1);
+      }
+
+      & > .Headline-number {
+        @media (min-width: 960px) {
+          grid-row: 1 / span 2;
+          font-size: var(--headline-third-phone-number);
+        }
+      }
+
+      & > :not(.Headline-number) {
+        @media (min-width: 960px) {
+          grid-column: 2;
+        }
+      }
+    }
+  }
 }

@@ -401,7 +401,11 @@ describe("the newsstand on the database", () => {
       const get = async (path: string) =>
         (await site.fetch(new Request(`http://site.example${path}`))).text();
       const front = await get("/");
-      const onStand = front.slice(0, front.indexOf('<div class="Newsstand-issues">'));
+      // The stand's own papers: the newspaper box before it has a rack too.
+      const onStand = front.slice(
+        front.indexOf('<section class="Newsstand"'),
+        front.indexOf('<div class="Newsstand-issues">'),
+      );
       const papers = [...onStand.matchAll(/<a class="EditionPaper" href="([^"]+)"[\s\S]*?<\/a>/g)];
       expect(papers.map((m) => m[1])).toEqual(
         runs

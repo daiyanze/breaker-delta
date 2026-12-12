@@ -156,6 +156,8 @@ const LONG =
 
 export default states(Headline, {
   default: busy,
+  // In the front band's middle column: the catalog shows it at the page's width.
+  column: { ...busy, column: true },
   // The tallest wave formed today: the other kicker.
   formed: {
     ...busy,

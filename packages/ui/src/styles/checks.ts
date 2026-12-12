@@ -4,7 +4,12 @@
  * tests run them on `uiCss()` (and the site's page head) and plant one
  * violation each to show they report it.
  */
-import { FONT_FILES, preloadedFonts, TWO_COLUMNS_FROM } from "../tokens/index.ts";
+import {
+  FONT_FILES,
+  preloadedFonts,
+  THREE_COLUMNS_FROM,
+  TWO_COLUMNS_FROM,
+} from "../tokens/index.ts";
 import { type CssRule, cssRules, cssValue, normalize, parseCss } from "./css.ts";
 
 const rulesOf = (css: string) => cssRules(parseCss(css));
@@ -85,6 +90,9 @@ export function fontLoading(
 }
 
 const WIDE = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
+/** The front band's three columns (front page redesign, 2026-12): the only other width, in its rules only. */
+const WIDER = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
+const THREE_COLUMN_RULE = /^\.Band-start$|:has\(> \.Band-start\)/;
 
 /**
  * The band: one column on phones with a static rail; two columns, the
@@ -118,7 +126,8 @@ export function bandColumns(css: string): string[] {
     problems.push(".Band-rail is sticky on phones");
   }
   for (const r of rules) {
-    if (r.media.some((m) => m.includes("width") && m !== WIDE)) {
+    const three = THREE_COLUMN_RULE.test(r.selector);
+    if (r.media.some((m) => m.includes("width") && m !== WIDE && !(three && m === WIDER))) {
       problems.push(`${r.selector} sits in @media ${r.media.join(" and ")}, not ${WIDE}`);
     }
   }

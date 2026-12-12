@@ -30,7 +30,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { parseSync } from "oxc-parser";
-import { TWO_COLUMNS_FROM } from "../packages/ui/src/tokens/supplement.ts";
+import { THREE_COLUMNS_FROM, TWO_COLUMNS_FROM } from "../packages/ui/src/tokens/supplement.ts";
 import { hardCodedColors } from "./check-colors.ts";
 import { pragmaProblems } from "./jsx-pragma.ts";
 
@@ -103,7 +103,7 @@ export const EXCEPTIONS: readonly Exception[] = [
 ];
 
 /** Widths a media or container query may name: the breakpoints the tokens list. */
-export const BREAKPOINTS: readonly string[] = [TWO_COLUMNS_FROM];
+export const BREAKPOINTS: readonly string[] = [TWO_COLUMNS_FROM, THREE_COLUMNS_FROM];
 
 /** The headings every `SPEC.md` has, in the order of `packages/ui/SPEC.md`. */
 export const SPEC_HEADINGS = ["Purpose", "Design", "Props", "States", "Do not"] as const;

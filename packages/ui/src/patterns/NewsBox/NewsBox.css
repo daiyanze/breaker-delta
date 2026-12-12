@@ -1,0 +1,129 @@
+/*
+ * The newspaper box (front page redesign, 2026-12;
+ * `design/system/components/NewsBox`): a box in the button's outline with
+ * the small papers' hard shadow, as wide as the rail it stands in. Delta
+ * naps on the lid, at its right end. Inside, top to bottom: the red sign,
+ * the window on `tint`, the slot (the subscribe form) and the rack, each
+ * set off by a thin rule. The markup is `NewsBox.tsx`.
+ */
+@layer patterns {
+  .NewsBox {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    /* A box, not a band: never wider than the rail it is drawn for. */
+    max-width: var(--rail);
+    margin-bottom: var(--space-6);
+  }
+
+  /* The cat lies on the lid, at the Mascot's own size: its drawing ends on the box's top edge. */
+  .NewsBox-cat {
+    align-self: flex-end;
+    max-width: 50%;
+    margin-inline-end: var(--space-4);
+  }
+
+  .NewsBox-box {
+    min-width: 0;
+    border: var(--control-outline) solid var(--ink);
+    background: var(--paper);
+    box-shadow: var(--shadow-paper);
+  }
+
+  .NewsBox-sign {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    background: var(--red);
+    color: var(--paper);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-button-weight);
+    line-height: var(--type-label-line);
+    text-align: center;
+  }
+
+  .NewsBox-window {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--space-4);
+    padding: var(--space-4);
+    border: var(--rule-thin) solid var(--ink);
+    background: var(--tint);
+  }
+
+  .NewsBox-title {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+  }
+
+  .NewsBox-headline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-clip-headline-size);
+    font-weight: var(--type-clip-headline-weight);
+    line-height: var(--type-clip-headline-line);
+    overflow-wrap: anywhere;
+  }
+
+  .NewsBox-facts {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .NewsBox-back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: var(--control-min-height);
+  }
+
+  .NewsBox-slot {
+    min-width: 0;
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  /* The box is narrow: the field and the button each take a row. */
+  .NewsBox-slot .SubscribeForm-field,
+  .NewsBox-slot .SubscribeForm-submit {
+    flex: 1 1 100%;
+  }
+
+  /* In the box the form's heading line is the clip headline's size, not the footer's. */
+  .NewsBox-slot .SubscribeForm-label {
+    font-size: var(--type-clip-headline-size);
+    line-height: var(--type-clip-headline-line);
+    font-weight: var(--type-clip-headline-weight);
+  }
+
+  .NewsBox-rack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-top: var(--rule-thin) solid var(--ink);
+  }
+
+  .NewsBox-papers {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .NewsBox-paper {
+    display: block;
+  }
+
+  .NewsBox-earlier {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-end;
+    min-height: var(--control-min-height);
+  }
+}
