@@ -126,8 +126,8 @@ recommendation: the standard three columns, in Tide Paper.
   the page in the middle (its group, title, summary, date, sections each
   under its own heading, links to the previous and next page), its own
   contents on the right. The side columns stay in view while the text
-  scrolls. Below 1200px (`THREE_COLUMNS_FROM`, a second breakpoint, used
-  by this page only) the contents fold above the text; below 960px the
+  scrolls. Below 1200px (`THREE_COLUMNS_FROM`, the front page's three-column
+  width, which only these two may name) the contents fold above the text; below 960px the
   list of pages does too. No script.
 - The masthead is the site's one-row `bar`, with no navigation: the pages
   are listed beside the text.
