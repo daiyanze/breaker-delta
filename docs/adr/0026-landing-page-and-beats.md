@@ -111,7 +111,8 @@ Marked per lesson L16.
    page's sections are not separated by rules: the sea ends in surf, and
    every other section lies on a strip of `tint` with waves for edges.
 
-8. **Narrow screens.** The four section links fold into one menu button; the
+8. **Narrow screens.** The four section links (and, since 2026-12-13, the
+   link to the docs site after them, owner) fold into one menu button; the
    language and theme buttons stay to the right of the wordmark where they
    fit, and on a phone too narrow for both (390px) go to the line under it,
    at the end, before the menu button (owner, 2026-12-10, #510). The boards

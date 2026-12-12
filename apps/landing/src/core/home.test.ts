@@ -60,7 +60,21 @@ describe("the front page: masthead and first screen (issue 484)", () => {
     expect(html).toContain('<bd-island name="ThemeSwitch"');
   });
 
-  test("the masthead's last link is the boards' word for running your own", async () => {
+  test("after the sections, the masthead links to the docs site in the page's language (owner, 2026-12-13)", async () => {
+    for (const [path, href, label] of [
+      ["/", "https://doc.breakerdelta.com/", "Docs"],
+      ["/zh/", "https://doc.breakerdelta.com/zh/", "文档"],
+      ["/ja/", "https://doc.breakerdelta.com/ja/", "ドキュメント"],
+    ] as const) {
+      const html = await page(path);
+      const run = html.indexOf('<a class="Masthead-link" href="#run">');
+      const docs = html.indexOf(`<a class="Masthead-link" href="${href}">${label}</a>`);
+      expect(run).toBeGreaterThan(-1);
+      expect(docs).toBeGreaterThan(run);
+    }
+  });
+
+  test("the masthead's last section link is the boards' word for running your own", async () => {
     expect(await page("/zh/")).toContain('<a class="Masthead-link" href="#run">自己运行</a>');
     expect(await page("/ja/")).toContain('<a class="Masthead-link" href="#run">自分で動かす</a>');
   });
