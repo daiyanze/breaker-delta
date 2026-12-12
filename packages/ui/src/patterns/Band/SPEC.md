@@ -45,6 +45,14 @@ sections with `Band` and nothing of its own.
   and the rail is not sticky, so the rail never slides over it; on phones
   it comes after the content (board 02). At least `control-min-height`
   tall.
+- `rule`: `false` leaves out the rule on top (the landing page, owner,
+  2026-12-12: its sections are told apart by space and by `tone`).
+- `tone`: `sea` puts the band on a `tint` strip as wide as its parent,
+  with a wave for its top and bottom edge (`WAVE_EDGE` in
+  `src/tokens/supplement.ts`, `--wave-edge-*`) and no rule (the landing
+  page's every other band; `design/landing/README.md`, "Not built as
+  drawn"). The strip then holds the page's column itself (`page`), so the
+  page puts it where it has the window's full width.
 - `children`: the content column.
 - `aside`: the front page's right rail (the index, #120). With it the
   band is the front band, the one exception of "版式" ("头版区例外：内容在左，
@@ -66,6 +74,8 @@ sections with `Band` and nothing of its own.
 - `art-link`: a drawing and a link, as the front page's "Classifieds" band:
   the link between the heading and the drawing on desktop.
 - `front`: with an `aside`, the front band's layout (#120).
+- `plain`: no rule on top (`rule={false}`), as the landing page's bands.
+- `sea`: on the `tint` strip with waves for edges (`tone="sea"`).
 
 ## Do not
 

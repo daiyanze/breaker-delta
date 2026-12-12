@@ -1,7 +1,6 @@
 /*
  * "How a wave forms" (#486, `design/landing/`): three steps three across where
- * they fit and fewer where they do not, each under a heavy rule, with its
- * drawing, its numbered title and a sentence. The drawings' colours are the
+ * they fit and fewer where they do not, each with its drawing, its numbered title and a sentence. The drawings' colours are the
  * tokens by class: `blue` bars, `sky` the pale bars and rings, an `ink`
  * ground line. The markup is `WaveSteps.tsx`.
  */
@@ -22,8 +21,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    padding-block-start: var(--space-4);
-    border-block-start: var(--rule-heavy) solid var(--ink);
   }
 
   .WaveSteps-art {

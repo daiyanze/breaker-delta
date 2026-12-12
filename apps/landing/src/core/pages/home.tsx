@@ -6,7 +6,10 @@
  * then the beat directory (#485): each live beat, the first with its live
  * figures and top waves from its board, or without them when the board did
  * not answer (ADR 0026, section 4); then how a wave forms, the track record
- * and running your own (#486), each a band at the masthead's anchor; then
+ * and running your own (#486), each a band at the masthead's anchor. The
+ * hero and every other band (`tone="sea"`) are as wide as the window; the
+ * bands between keep the page's column and have no rule above them (owner,
+ * 2026-12-12). Then
  * the footer (#487), with the subscribe form's answer when the page answers
  * a post of it.
  */
@@ -60,7 +63,7 @@ export function homePage(ctx: HomeContext): VNode {
       head={landingHead("/", lang, ctx.origin)}
     >
       {landingMasthead(lang, { front: true })}
-      <main class="page" id={MAIN_ID} tabindex={-1}>
+      <main id={MAIN_ID} tabindex={-1}>
         <LandingHero
           tagline={t("landing.tagline")}
           title={t("landing.headline")}
@@ -73,26 +76,35 @@ export function homePage(ctx: HomeContext): VNode {
           pictureLabel={t("landing.art.lighthouse")}
           gullLabel={t("landing.art.breaker")}
         />
+        <div class="page">
+          <Band
+            id="beats"
+            anchor="beats"
+            name={t("landing.beats.title")}
+            note={t("landing.beats.text")}
+            rule={false}
+          >
+            <BeatDirectory
+              card={beatCard(ctx.live[0] ?? { beat, board: null }, lang, t)}
+              tiles={[
+                ...ctx.live.slice(1).map(({ beat: other }) => beatTile(other, lang, t)),
+                {
+                  name: t("landing.own.title"),
+                  line: t("landing.own.text"),
+                  link: { href: REPOSITORY, label: t("landing.own.link") },
+                  own: true,
+                },
+              ]}
+            />
+          </Band>
+        </div>
         <Band
-          id="beats"
-          anchor="beats"
-          name={t("landing.beats.title")}
-          note={t("landing.beats.text")}
+          id="how"
+          anchor="how"
+          name={t("landing.cta.how")}
+          note={t("landing.how.lede")}
+          tone="sea"
         >
-          <BeatDirectory
-            card={beatCard(ctx.live[0] ?? { beat, board: null }, lang, t)}
-            tiles={[
-              ...ctx.live.slice(1).map(({ beat: other }) => beatTile(other, lang, t)),
-              {
-                name: t("landing.own.title"),
-                line: t("landing.own.text"),
-                link: { href: REPOSITORY, label: t("landing.own.link") },
-                own: true,
-              },
-            ]}
-          />
-        </Band>
-        <Band id="how" anchor="how" name={t("landing.cta.how")} note={t("landing.how.lede")}>
           <WaveSteps
             steps={[
               { title: t("landing.how.echo"), text: t("landing.how.echo.text") },
@@ -103,22 +115,31 @@ export function homePage(ctx: HomeContext): VNode {
             missed={t("landing.how.missed")}
           />
         </Band>
+        <div class="page">
+          <Band
+            id="record"
+            anchor="record"
+            name={t("landing.record.title")}
+            note={t("landing.record.lede")}
+            rule={false}
+          >
+            <LandingCall
+              statement={t("landing.record.kicker")}
+              text={t("landing.record.text")}
+              link={{
+                href: beatPath(beat.origin, RECORD_PATH, lang),
+                label: t("landing.record.link"),
+              }}
+            />
+          </Band>
+        </div>
         <Band
-          id="record"
-          anchor="record"
-          name={t("landing.record.title")}
-          note={t("landing.record.lede")}
+          id="run"
+          anchor="run"
+          name={t("landing.run.title")}
+          note={t("landing.run.lede")}
+          tone="sea"
         >
-          <LandingCall
-            statement={t("landing.record.kicker")}
-            text={t("landing.record.text")}
-            link={{
-              href: beatPath(beat.origin, RECORD_PATH, lang),
-              label: t("landing.record.link"),
-            }}
-          />
-        </Band>
-        <Band id="run" anchor="run" name={t("landing.run.title")} note={t("landing.run.lede")}>
           <LandingCall
             text={t("landing.run.text")}
             command={RUN_COMMAND}

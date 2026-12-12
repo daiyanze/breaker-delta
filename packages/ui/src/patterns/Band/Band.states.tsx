@@ -79,4 +79,19 @@ export default states(Band, {
     ),
     children: <p>The headlines, on the left. The section's name is read out, not shown.</p>,
   },
+  // The landing page's bands (owner, 2026-12-12): no rule above; every other one on the sea.
+  plain: {
+    id: "plain",
+    name: "Beats",
+    note: "Each beat is its own site.",
+    rule: false,
+    children: <p>No rule above this band.</p>,
+  },
+  sea: {
+    id: "sea",
+    name: "How a wave forms",
+    note: "Three steps, every story the same way.",
+    tone: "sea",
+    children: <p>A strip of tint as wide as the page, a wave for its top and bottom edge.</p>,
+  },
 });

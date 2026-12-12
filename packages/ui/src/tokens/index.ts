@@ -34,6 +34,7 @@ import {
   ILLUSTRATION,
   INDEX,
   LANDING_HERO,
+  LANDING_SCENE,
   LANDING_SECTIONS,
   LEDGER,
   LIFE,
@@ -61,6 +62,7 @@ import {
   TEXT_PAGE,
   TIDE,
   TOPIC,
+  WAVE_EDGE,
 } from "./supplement.ts";
 import {
   COLORS,
@@ -119,6 +121,7 @@ export {
   INDEX,
   INDEX_PHONE_ROWS,
   LANDING_HERO,
+  LANDING_SCENE,
   LANDING_SECTIONS,
   LEDGER,
   LEDGER_ROWS,
@@ -152,6 +155,7 @@ export {
   TIDE,
   TOPIC,
   TWO_COLUMNS_FROM,
+  WAVE_EDGE,
 } from "./supplement.ts";
 export type {
   ColorToken,
@@ -282,6 +286,10 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(LANDING_HERO)) {
     out.push(decl(`landing-hero-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(LANDING_SCENE)) {
+    out.push(decl(`landing-scene-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(WAVE_EDGE)) out.push(decl(`wave-edge-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(BEAT_CARD)) out.push(decl(`beat-card-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LANDING_SECTIONS)) {
     out.push(decl(`landing-sections-${kebab(name)}`, v));

@@ -136,6 +136,15 @@ function gaps(svg: string, sheet: string): string[] {
   return out;
 }
 
+describe("the footer without its rule (the landing page)", () => {
+  test("`rule={false}` marks the form and links' block; left out, nothing is marked", () => {
+    expect(body(<Footer {...props} rule={false} />)).toContain(
+      '<div class="Footer-top" data-rule="none">',
+    );
+    expect(body(<Footer {...props} />)).not.toContain("data-rule");
+  });
+});
+
 describe("the drawing", () => {
   const svg = body(<Footer {...props} />);
   const paths = [...svg.matchAll(/<path class="Footer-(?:sky|blue|solid|hatch)"[^>]* d="([^"]+)"/g)]

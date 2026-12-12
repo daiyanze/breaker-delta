@@ -41,6 +41,41 @@
     }
   }
 
+  .Band[data-rule="none"] {
+    border-top: 0;
+  }
+
+  /*
+   * A band on the sea (the landing page): a `tint` strip as wide as its
+   * parent, a wave above its top edge in `tint` and one inside its bottom
+   * edge in `paper` (`--wave-edge-*`), with room above and below for both.
+   */
+  .Band-sea {
+    position: relative;
+    margin-block: calc(var(--wave-edge-height) + var(--space-5)) var(--space-5);
+    padding-block-end: var(--wave-edge-height);
+    background: var(--tint);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      block-size: var(--wave-edge-height);
+      mask: var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height);
+    }
+
+    &::before {
+      inset-block-end: 100%;
+      background: var(--tint);
+    }
+
+    &::after {
+      inset-block-end: 0;
+      background: var(--paper);
+    }
+  }
+
   .Band-rail {
     display: flex;
     flex-direction: column;

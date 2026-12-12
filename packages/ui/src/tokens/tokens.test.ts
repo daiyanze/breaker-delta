@@ -31,6 +31,7 @@ import {
   INDEX,
   INDEX_PHONE_ROWS,
   LANDING_HERO,
+  LANDING_SCENE,
   LANDING_SECTIONS,
   LEDGER,
   LEDGER_ROWS,
@@ -65,6 +66,7 @@ import {
   tokensCss,
   typeClassesCss,
   typeStyle,
+  WAVE_EDGE,
 } from "./index.ts";
 import { TYPE_STYLES, type TypeStyle } from "./tokens.gen.ts";
 
@@ -1399,6 +1401,31 @@ describe("supplement: values the design states only in prose", () => {
       const kebab = name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
       expect(root).toContain(`--landing-hero-${kebab}:${v};`);
     }
+  });
+
+  test("the landing page's scene: its values are variables, and the cat's are the newsstand cat's as shares of the island", () => {
+    const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
+    for (const [name, v] of Object.entries(LANDING_SCENE)) {
+      expect(root).toContain(`--landing-scene-${kebab(name)}:${v};`);
+    }
+    for (const [name, v] of Object.entries(WAVE_EDGE)) {
+      expect(root).toContain(`--wave-edge-${kebab(name)}:${v};`);
+    }
+    // The cat is 92 of the scene's 840 units wide; every other size keeps its ratio to the 112px cat.
+    const s = LANDING_SCENE;
+    const cqi = (v: string) => Number.parseFloat(v);
+    const px = (v: string) => Number.parseFloat(v);
+    expect(cqi(s.catWidth)).toBeCloseTo((92 / 840) * 100, 2);
+    const share = cqi(s.catWidth) / px(NEWSSTAND_CAT.width);
+    expect(cqi(s.catSinkLying)).toBeCloseTo(px(NEWSSTAND_CAT.sinkLying) * share, 2);
+    expect(cqi(s.catSinkStanding)).toBeCloseTo(px(NEWSSTAND_CAT.sinkStanding) * share, 2);
+    expect(cqi(s.catHopUp)).toBeCloseTo(px(NEWSSTAND_CAT.hopUp) * share, 2);
+    expect(cqi(s.catHopDown)).toBeCloseTo(px(NEWSSTAND_CAT.hopDown) * share, 2);
+    expect(cqi(s.catHopBackUp)).toBeCloseTo(px(NEWSSTAND_CAT.hopBackUp) * share, 2);
+    // The mask is one period of the wave, and its tile is the period by the height.
+    expect(WAVE_EDGE.mask).toContain(
+      `viewBox='0 0 ${px(WAVE_EDGE.period)} ${px(WAVE_EDGE.height)}'`,
+    );
   });
 
   test("the landing page's beat cards' values are variables for their CSS (#485)", () => {

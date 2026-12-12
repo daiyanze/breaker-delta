@@ -24,13 +24,13 @@ describe("the front page: masthead and first screen (issue 484)", () => {
     test(`${path}: the masthead is a header before <main>, the first screen the first thing in it`, async () => {
       const html = await page(path);
       const header = html.indexOf('<header class="page">');
-      const main = html.indexOf('<main class="page" id="main"');
+      const main = html.indexOf('<main id="main"');
       expect(header).toBeGreaterThan(-1);
       expect(header).toBeLessThan(main);
       expect(html.slice(header, main)).toContain("data-compact");
       expect(html.slice(header, main)).not.toContain("<h1");
       expect(html.slice(main)).toMatch(
-        /^<main class="page" id="main" tabindex="-1"><section class="LandingHero">/,
+        /^<main id="main" tabindex="-1"><section class="LandingHero">/,
       );
       expect(html.match(/<h1/g)?.length).toBe(1);
       const text = STRINGS[lang];

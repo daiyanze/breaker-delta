@@ -68,6 +68,8 @@ export interface FooterProps {
   barLinks?: readonly FooterLink[];
   /** The "Sister beats" list above the form (#491); left out on a site with none. */
   beats?: FooterBeats;
+  /** `false`: no rule above the form and the links (the landing page, owner, 2026-12-12). */
+  rule?: false;
 }
 
 function SisterBeats(props: FooterBeats & { id: string }): VNode {
@@ -185,7 +187,7 @@ export function Footer(props: FooterProps): VNode {
   return (
     <footer class="Footer">
       {props.beats === undefined ? null : <SisterBeats id={beatsId} {...props.beats} />}
-      <div class="Footer-top">
+      <div class="Footer-top" data-rule={props.rule === false ? "none" : undefined}>
         {form === undefined ? null : <SubscribeForm id={fieldId} {...form} />}
         <nav class="Footer-nav" aria-label={props.navLabel}>
           {props.links.map((l) => (

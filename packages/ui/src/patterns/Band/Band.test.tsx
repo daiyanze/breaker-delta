@@ -141,8 +141,33 @@ describe("band markup", () => {
 describe("band states", () => {
   test("every state renders a band", () => {
     for (const props of Object.values(bandStates.states)) {
-      expect(renderToString(<Band {...props} />)).toStartWith('<section class="Band"');
+      expect(renderToString(<Band {...props} />)).toMatch(
+        /^(<div class="Band-sea"><div class="page">)?<section class="Band"/,
+      );
     }
+  });
+
+  test("without its rule, the band says so and is otherwise the same (the landing page)", () => {
+    const html = renderToString(
+      <Band id="beats" anchor="beats" name="Beats" rule={false}>
+        <p>x</p>
+      </Band>,
+    );
+    expect(html).toStartWith(
+      '<section class="Band" id="beats" data-rule="none" aria-labelledby="band-beats">',
+    );
+  });
+
+  test("on the sea, the band is inside its strip and the page's column, and has no rule", () => {
+    const html = renderToString(
+      <Band id="how" anchor="how" name="How" tone="sea">
+        <p>x</p>
+      </Band>,
+    );
+    expect(html).toStartWith(
+      '<div class="Band-sea"><div class="page"><section class="Band" id="how" data-rule="none" aria-labelledby="band-how">',
+    );
+    expect(html).toEndWith("</section></div></div>");
   });
 
   test("a state with a prop the band does not take is a compile error", () => {

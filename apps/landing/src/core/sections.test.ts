@@ -15,8 +15,23 @@ describe("the landing page's middle sections (issue 486)", () => {
     const html = await page("/");
     for (const anchor of ["beats", "how", "record", "run"]) {
       expect(html).toContain(`href="#${anchor}"`);
-      expect(html).toContain(`<section class="Band" id="${anchor}"`);
+      expect(html).toMatch(new RegExp(`<section class="Band" id="${anchor}"`));
     }
+  });
+
+  test("no rule between the sections: every other one lies on the sea, the rest have none above (owner, 2026-12-12)", async () => {
+    const html = await page("/");
+    for (const anchor of ["how", "run"]) {
+      expect(html).toContain(
+        `<div class="Band-sea"><div class="page"><section class="Band" id="${anchor}" data-rule="none"`,
+      );
+    }
+    for (const anchor of ["beats", "record"]) {
+      expect(html).toContain(
+        `<div class="page"><section class="Band" id="${anchor}" data-rule="none"`,
+      );
+    }
+    expect(html).toContain('<div class="Footer-top" data-rule="none">');
   });
 
   test("the sections come in the boards' order, after the beats", async () => {
