@@ -516,6 +516,39 @@ export const ImportedTopicPageSchema = z.object({
 export type ImportedTopicPage = z.infer<typeof ImportedTopicPageSchema>;
 
 /**
+ * The archive of the program before 1.0 (ADR 0029, item 9): its old
+ * editions by day, each with the imported topics that appeared in it.
+ * Nothing in it is measured: no height, rank or count of sources.
+ */
+export const ArchiveSchema = z.object({
+  /** Every day with an old edition, newest first, with its appearances. */
+  days: z.array(z.object({ day: DaySchema, appearances: z.number().int().positive() })).min(1),
+  /** The day shown. */
+  day: DaySchema,
+  /** That day's old editions, oldest first. */
+  editions: z
+    .array(
+      z.object({
+        slot: SlotSchema,
+        at: InstantSchema,
+        /** The imported topics in it, by their title in that edition. */
+        entries: z
+          .array(
+            z.object({
+              slug: SlugSchema,
+              /** The topic's summary version this appearance is: 1 for its first. */
+              version: z.number().int().positive(),
+              headlines: z.array(LocalizedTextSchema).min(1),
+            }),
+          )
+          .min(1),
+      }),
+    )
+    .min(1),
+});
+export type Archive = z.infer<typeof ArchiveSchema>;
+
+/**
  * A slug names a topic, names a topic imported from before 1.0 (ADR 0029),
  * or forwards permanently: to the topic it was merged into, or from an
  * imported topic's old slug to its own.
@@ -755,4 +788,10 @@ export interface ReadQueries {
   source(groupId: string): Promise<SourceDetail | null>;
   search(query: string): Promise<SearchResult>;
   shareCard(key: ShareCardKey): Promise<ShareCardData | null>;
+  /**
+   * The archive before 1.0 (ADR 0029): the newest day when `day` is
+   * omitted. Null when nothing was imported, or for a day with no old
+   * edition.
+   */
+  archive(opts?: { day?: string }): Promise<Archive | null>;
 }

@@ -494,6 +494,18 @@ export const ja: Table = {
     "この要約はモデルが書きました。波であるかどうか、波高、順位はコードが決めています。",
   "summary.model.flat":
     "この要約はモデルが書きました。波だったかどうかと波高はコードが決めています。",
+  "archive.title": "1.0 以前",
+  "archive.text":
+    "波頭が 1.0 以前に出した号です。{first} から {last} まで、そのまま取り込みました。各話題はそれぞれのページにつながります。現行のルールでは波として測っていません。",
+  "archive.days": "日付",
+  "archive.day": "{day} · {count}",
+  "archive.count.one": "この号の話題 1 件",
+  "archive.count.other": "この号の話題 {count} 件",
+  "archive.tag.first": "初出",
+  "archive.tag.again": "再掲",
+  "archive.none": "この日には 1.0 以前の号はありません。",
+  "archive.meta": "{day} の号、1.0 以前の波頭から。",
+  "imported.editions": "掲載された号",
   "imported.lede":
     "1.0 以前の波頭から取り込んだ話題です。{first} から {last} までの {count} 号に載りました。現行のルールでは波として測っていないため、波高・順位・検証はありません。",
   "imported.lede.day":

@@ -4,6 +4,8 @@
  * code exists. Every value is validated against its read contract on read.
  */
 import {
+  type Archive,
+  ArchiveSchema,
   ChangesSchema,
   CorrectionTopicsSchema,
   DeskCorrectionsSchema,
@@ -21,6 +23,7 @@ import {
   SiteMetaSchema,
   SourceDetailSchema,
   SourceListSchema,
+  type TopicLookup,
   TopicLookupSchema,
   TrackRecordSchema,
   VerdictQueueSchema,
@@ -123,7 +126,51 @@ export function createFixtureReadQueries(name: FixtureSetName = DEFAULT_FIXTURE_
       const raw = entry(cards, shareCardKey(key));
       return raw === undefined ? null : ShareCardDataSchema.parse(raw);
     },
+    async archive(opts) {
+      return fixtureArchive(
+        Object.values(topics).map((raw) => TopicLookupSchema.parse(raw)),
+        SiteMetaSchema.parse(set.siteMeta).timeZone,
+        opts?.day,
+      );
+    },
   };
+}
+
+/**
+ * The archive before 1.0 from a set's imported topics (ADR 0029): each
+ * appearance is an entry of the old edition at its instant, titled by the
+ * topic's headlines (a set keeps no text per appearance).
+ */
+function fixtureArchive(
+  lookups: readonly TopicLookup[],
+  timeZone: string,
+  day: string | undefined,
+): Archive | null {
+  const all = lookups.flatMap((l) =>
+    l.kind !== "imported"
+      ? []
+      : l.topic.appearances.map((a) => ({
+          at: a.at,
+          day: new Date(a.at).toLocaleDateString("sv-SE", { timeZone }),
+          slot: new Date(a.at).toISOString().slice(0, 16).replace(/[-:]/g, ""),
+          entry: { slug: l.topic.slug, version: a.version, headlines: l.topic.headlines },
+        })),
+  );
+  if (all.length === 0) return null;
+  const counts = new Map<string, number>();
+  for (const a of all) counts.set(a.day, (counts.get(a.day) ?? 0) + 1);
+  const days = [...counts]
+    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .map(([d, appearances]) => ({ day: d, appearances }));
+  const shown = day ?? days[0]?.day;
+  const editions: Archive["editions"][number][] = [];
+  for (const a of all.filter((x) => x.day === shown).sort((x, y) => (x.at < y.at ? -1 : 1))) {
+    const found = editions.find((e) => e.slot === a.slot);
+    if (found === undefined) editions.push({ slot: a.slot, at: a.at, entries: [a.entry] });
+    else found.entries.push(a.entry);
+  }
+  if (shown === undefined || editions.length === 0) return null;
+  return ArchiveSchema.parse({ days, day: shown, editions });
 }
 
 export function createFixtureDeskQueries(name: FixtureSetName = DEFAULT_FIXTURE_SET): DeskQueries {

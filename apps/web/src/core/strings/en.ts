@@ -505,6 +505,18 @@ export const en = {
     "A model wrote this summary. Code decided that this is a wave and computed its height and rank.",
   "summary.model.flat":
     "A model wrote this summary. Code decided that this was a wave and computed its height.",
+  "archive.title": "Before 1.0",
+  "archive.text":
+    "The editions Breaker Delta printed before 1.0, from {first} to {last}, imported as they were. Each topic links to its page. The current rules never measured them as waves.",
+  "archive.days": "Days",
+  "archive.day": "{day} · {count}",
+  "archive.count.one": "1 topic in this edition",
+  "archive.count.other": "{count} topics in this edition",
+  "archive.tag.first": "First seen",
+  "archive.tag.again": "Again",
+  "archive.none": "No edition before 1.0 on this day.",
+  "archive.meta": "The editions of {day}, from Breaker Delta before 1.0.",
+  "imported.editions": "In the editions of",
   "imported.lede":
     "Imported from Breaker Delta before 1.0. It appeared in {count} editions from {first} to {last}. The current rules never measured it as a wave, so it has no height, rank or test.",
   "imported.lede.day":

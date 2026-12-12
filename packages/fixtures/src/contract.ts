@@ -4,6 +4,7 @@
  * each implementation passes when every check's result parses.
  */
 import {
+  ArchiveSchema,
   ChangesSchema,
   CorrectionTopicsSchema,
   DeskCorrectionsSchema,
@@ -116,6 +117,15 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
     { name: "trackRecord()", schema: TrackRecordSchema, run: () => q.trackRecord() },
     { name: "sources()", schema: SourceListSchema, run: () => q.sources() },
     { name: "search(no match)", schema: SearchResultSchema, run: () => q.search("zzzz-no-match") },
+    { name: "archive()", schema: ArchiveSchema.nullable(), run: () => q.archive() },
+    {
+      name: "archive(each day it lists)",
+      schema: ArchiveSchema.array(),
+      async run() {
+        const latest = await q.archive();
+        return Promise.all((latest?.days ?? []).map((d) => q.archive({ day: d.day })));
+      },
+    },
   ];
   for (const slot of probes.slots) {
     checks.push({
