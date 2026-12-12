@@ -250,6 +250,7 @@ function headlines(tiers: Tiers): VNode | null {
       second={ranking.slice(SECOND_FROM, THIRD_FROM).map((r) => story(r, tiers))}
       third={ranking.slice(THIRD_FROM, TIERS_TO).map((r) => story(r, tiers))}
       note={tiers.t("headline.key")}
+      column
     />
   );
 }
@@ -492,18 +493,14 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           <Band
             id="front"
             name={t("front.name")}
-            aside={
-              <>
-                {box}
-                {index(
-                  tiers(edition),
-                  // An older edition lists every wave: the waves page shows the latest only.
-                  slot === undefined
-                    ? { shown: meta.indexShown, href: pathIn(WAVES_PATH, ctx.lang, meta) }
-                    : undefined,
-                )}
-              </>
-            }
+            aside={box}
+            start={index(
+              tiers(edition),
+              // An older edition lists every wave: the waves page shows the latest only.
+              slot === undefined
+                ? { shown: meta.indexShown, href: pathIn(WAVES_PATH, ctx.lang, meta) }
+                : undefined,
+            )}
           >
             <p>
               {t("front.edition", {

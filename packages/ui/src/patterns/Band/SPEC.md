@@ -46,6 +46,11 @@ sections with `Band` and nothing of its own.
   it comes after the content (board 02). At least `control-min-height`
   tall.
 - `children`: the content column.
+- `start`: with `aside`, the front band's third part (the index, front
+  page redesign 2026-12): a column of its own on the left from
+  `THREE_COLUMNS_FROM` (1200px), 4/5 of `rail` wide, with `space-7`
+  between the three columns; under the aside in the right rail from
+  `TWO_COLUMNS_FROM`; last on phones.
 - `aside`: the front page's right rail (the index, #120). With it the
   band is the front band, the one exception of "版式" ("头版区例外：内容在左，
   索引在右"): the content on the left, the aside in a right rail at most
@@ -66,6 +71,9 @@ sections with `Band` and nothing of its own.
 - `art-link`: a drawing and a link, as the front page's "Classifieds" band:
   the link between the heading and the drawing on desktop.
 - `front`: with an `aside`, the front band's layout (#120).
+- `frontThree`: with an `aside` and a `start`, the front band since the
+  front page redesign (owner, 2026-12-12; not on the boards): three
+  columns from `THREE_COLUMNS_FROM`.
 
 ## Do not
 

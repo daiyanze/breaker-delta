@@ -37,8 +37,14 @@ export interface BandProps {
    * phones (design system "版式", boards 02 and 08).
    */
   art?: ComponentChildren;
-  /** The front page's right rail (the index); the name is then not shown. */
+  /** The front page's right rail (the newspaper box); the name is then not shown. */
   aside?: ComponentChildren;
+  /**
+   * With `aside`, the front page's third part (the index): under the aside
+   * in the right rail from `TWO_COLUMNS_FROM`, and a column of its own on
+   * the left from `THREE_COLUMNS_FROM`. On phones it comes last.
+   */
+  start?: ComponentChildren;
   /**
    * The name on a `sun` highlight: "look here" (design system, colours).
    * One band on a page at most.
@@ -84,6 +90,7 @@ export function Band(props: BandProps): VNode {
       )}
       <div class="Band-body">{props.children}</div>
       {front ? <div class="Band-aside">{props.aside}</div> : null}
+      {front && props.start !== undefined ? <div class="Band-start">{props.start}</div> : null}
       {link === undefined ? null : (
         <a class="Band-link" href={link.href}>
           {link.text}
