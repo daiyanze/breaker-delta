@@ -25,8 +25,9 @@
  * Motion (design system "图和动效清单", 页尾), each under
  * `prefers-reduced-motion: no-preference`: the three waves drift one period
  * of the edge wave and start again, the middle one the other way; the boat
- * bobs; the short beam turns about the lamp there and back. The wedge under
- * the form does not move, so the words stay on it. Every timing and angle
+ * bobs; the short beam turns about the lamp there and back, and the wedge's
+ * far end sways with it (owner, 2026-12-13: both sides move). The form on
+ * the wedge does not move, and stays inside it. Every timing and angle
  * is `--footer-*` (`FOOTER`), every size `--footer-scene-*`
  * (`FOOTER_SCENE` in `src/tokens/supplement.ts`). The markup is
  * `Footer.tsx`.
@@ -175,10 +176,21 @@
         0 var(--footer-scene-beam-bottom)
       );
       mask: none;
+
+      /* The wedge's far end sways with the short beam, as one light through the lamp. */
+      @media (prefers-reduced-motion: no-preference) {
+        animation: Footer-sway var(--footer-beam-sweep) ease-in-out infinite;
+      }
     }
   }
 
-  /* The short beam on the other side, from the two-column breakpoint; it turns about the lamp. */
+  /*
+   * The short beam on the other side, from the two-column breakpoint; it
+   * turns about the lamp. Its box starts at the lamp, so the lamp is its
+   * own left edge: a share of the sky's width in `--footer-lamp-end` is
+   * read against the sky here and never against this wider box, and the
+   * point it turns about is the point it starts from.
+   */
   .Footer-beam-far {
     display: none;
 
@@ -186,16 +198,14 @@
       display: block;
       position: absolute;
       inset-block: 0;
-      inset-inline: 0 calc(-1 * var(--footer-scene-beam-reach));
+      inset-inline: calc(100% - var(--footer-lamp-end)) calc(-1 * var(--footer-scene-beam-reach));
       background: var(--sun);
       clip-path: polygon(
-        calc(100% - var(--footer-scene-beam-reach) - var(--footer-lamp-end))
-          calc(100% - var(--footer-scene-lamp-rise)),
+        0 calc(100% - var(--footer-scene-lamp-rise)),
         100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-far-up)),
         100% calc(100% - var(--footer-scene-lamp-rise) + var(--footer-scene-beam-far-down))
       );
-      transform-origin: calc(100% - var(--footer-scene-beam-reach) - var(--footer-lamp-end))
-        calc(100% - var(--footer-scene-lamp-rise));
+      transform-origin: 0 calc(100% - var(--footer-scene-lamp-rise));
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -553,6 +563,30 @@
 
     50% {
       transform: rotate(var(--footer-beam-to));
+    }
+  }
+
+  /*
+   * The same beat as `Footer-sweep`: while the short beam's end goes down,
+   * the wedge's end goes up, by `beamSway` at the window's edge. The form
+   * stays where it is, inside the wedge at either end of the sway.
+   */
+  @keyframes Footer-sway {
+    0%,
+    100% {
+      clip-path: polygon(
+        calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
+        0 var(--footer-scene-beam-top),
+        0 var(--footer-scene-beam-bottom)
+      );
+    }
+
+    50% {
+      clip-path: polygon(
+        calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
+        0 calc(var(--footer-scene-beam-top) - var(--footer-scene-beam-sway)),
+        0 calc(var(--footer-scene-beam-bottom) - var(--footer-scene-beam-sway))
+      );
     }
   }
 
