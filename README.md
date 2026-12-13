@@ -154,4 +154,6 @@ Issues and pull requests are welcome. Branch from `develop`, run
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE). The name, the logo and the mascots
+are trademarks and are not covered by the licence: see
+[TRADEMARKS.md](TRADEMARKS.md).

@@ -70,5 +70,20 @@ out of the repository.
 
 ## Licence
 
-By contributing you agree that your work is released under the
-[Apache License 2.0](LICENSE), the licence of this repository.
+By contributing you agree that:
+
+1. Your contribution is licensed under the
+   [Apache License 2.0](LICENSE), the licence of this repository.
+2. In addition, you grant Yanze Dai, the project's owner, a perpetual,
+   worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+   licence to reproduce, modify, distribute and sublicense your
+   contribution, and to license it to others under any terms, including
+   other open source licences and commercial licences. The owner may
+   pass this licence on to a company that takes over the project.
+3. You wrote the contribution yourself, or you have the right to submit
+   it under these terms, including from your employer.
+
+You keep the copyright in your contribution.
+
+The name, the logo and the mascots are trademarks and are not covered by
+the licence: see [TRADEMARKS.md](TRADEMARKS.md).
