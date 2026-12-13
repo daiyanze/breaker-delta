@@ -3,8 +3,9 @@
  * its source printed, and a social post's "title" is the whole post: often a
  * sentence or two with the link pasted after it. As a name that reads badly
  * on every page, so the name is the title with its links taken out, cut at a
- * word to at most `HEADLINE_MAX` characters. The echo's stored title, and its
- * clipping on the topic page, are left as the source wrote them.
+ * word to at most `HEADLINE_MAX` characters. The echo's stored title is left
+ * as the source wrote it; the site's pages show it without its links too
+ * (`apps/web/src/core/pages/echo-title.ts`), uncut.
  */
 
 /**

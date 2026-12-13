@@ -46,6 +46,7 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { ECHOES_PATH } from "./classifieds.tsx";
+import { plainTitle } from "./echo-title.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
@@ -183,7 +184,7 @@ function lists(
       name: t("classifieds.source", { source: e.groupName, time: time(e) }),
       kind: kind(e.groupId),
     },
-    title: e.title,
+    title: plainTitle(e.title),
   }));
   // The filters' categories: the echoes read, and, since an unfiltered page
   // reads only what it shows (#517), every group with an echo today.
@@ -249,7 +250,7 @@ function lists(
           href: pathIn(`/topic/${e.wave.slug}`, lang, meta),
           source: { name: e.groupName, kind: kind(e.groupId) },
           time: time(e),
-          title: e.title,
+          title: plainTitle(e.title),
           wave: t("echoes.wave.part"),
           height: e.wave.height,
         }))}

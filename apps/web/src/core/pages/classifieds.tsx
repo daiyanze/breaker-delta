@@ -18,6 +18,7 @@ import { type ClassifiedEcho, Classifieds, kindOf } from "@bd/ui/patterns";
 import type { ComponentChildren, VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
+import { plainTitle } from "./echo-title.ts";
 import { localClock } from "./tide.tsx";
 import { stampDate } from "./verdicts.tsx";
 
@@ -75,7 +76,7 @@ export async function classifiedsBand(
       name: sourceLine(echo, edition.startsAt, lang, meta.timeZone, t),
       kind: kindOf(category.get(echo.groupId) ?? "press"),
     },
-    title: echo.title,
+    title: plainTitle(echo.title),
   }));
   return (
     <Classifieds
