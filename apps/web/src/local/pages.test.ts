@@ -535,7 +535,9 @@ describe("the three tiers of headlines, issue 119", () => {
     // "Just changed" in the rail links topics of its own: left out of the count.
     const band = en
       .slice(start, en.indexOf('<section class="Band"', start))
-      .replace(/<section class="LatestChanges"[\s\S]*?<\/section>/, "");
+      .replace(/<section class="LatestChanges"[\s\S]*?<\/section>/, "")
+      // The index's spare rows (`indexFillRows`) show only where its column has room.
+      .replace(/<li class="Index-item" data-spare>[\s\S]*?<\/li>/g, "");
     slugs.forEach((s, k) => {
       expect([s, band.split(`href="${s}"`).length - 1]).toEqual([s, k < 6 ? 2 : k < 10 ? 1 : 0]);
     });
@@ -923,7 +925,8 @@ describe("the index, issue 120", () => {
     expect(en.indexOf('<bd-island name="Index" props="')).toBeGreaterThan(
       en.indexOf('<section class="NewsBox"'),
     );
-    const rows = rowsOf(en);
+    // Without the spare rows (`indexFillRows`), which show only where the column has room.
+    const rows = rowsOf(en.replace(/<li class="Index-item" data-spare>[\s\S]*?<\/li>/g, ""));
     const top = edition.ranking.slice(0, 10);
     expect(edition.ranking).toHaveLength(16);
     expect(rows).toHaveLength(10);

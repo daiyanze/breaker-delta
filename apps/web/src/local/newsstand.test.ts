@@ -195,8 +195,13 @@ describe("an edition has its own URL", () => {
     // The whole page is that edition's: its waves, not the latest ones.
     const then = (await busy.edition({ slot: OLDER }))?.ranking.map((r) => r.slug) ?? [];
     const now = (await busy.edition())?.ranking.map((r) => r.slug) ?? [];
+    // Not the spare rows (`indexFillRows`), which show only where the column has room.
     const index = (p: string) =>
-      [...p.matchAll(/<a class="IndexRow" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
+      [
+        ...p
+          .replace(/<li class="Index-item" data-spare>[\s\S]*?<\/li>/g, "")
+          .matchAll(/<a class="IndexRow" href="\/topic\/([^"]+)"/g),
+      ].map((m) => m[1]);
     expect(index(page)).toEqual(then);
     // The latest front page lists the first ten (`indexShown`); an older edition's lists them all.
     expect(index(await html(busy))).toEqual(now.slice(0, 10));

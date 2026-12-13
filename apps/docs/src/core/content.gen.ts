@@ -3484,6 +3484,28 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "indexFillRows",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "): the most rows that index shows on a wide screen, where its column has room for more than ",
+                {
+                  text: "indexShown",
+                  code: true,
+                },
+                "; ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " never shows more.",
+              ],
+              [
+                {
                   text: "ebbShown",
                   code: true,
                 },
@@ -7696,6 +7718,28 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：头版索引显示的行数；完整排名在“全部的浪”页面。",
+              ],
+              [
+                {
+                  text: "indexFillRows",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：宽屏下索引一栏还有空位时，最多补到多少行；",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 表示不超过 ",
+                {
+                  text: "indexShown",
+                  code: true,
+                },
+                "。",
               ],
               [
                 {
@@ -11912,6 +11956,28 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一面の索引に出す行の数。全部の順位は「波の一覧」ページにあります。",
+              ],
+              [
+                {
+                  text: "indexFillRows",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：広い画面で索引の欄に余白があるとき、最大で何行まで出すか。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " なら ",
+                {
+                  text: "indexShown",
+                  code: true,
+                },
+                " より増やしません。",
               ],
               [
                 {

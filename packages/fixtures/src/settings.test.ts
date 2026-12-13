@@ -80,6 +80,7 @@ describe("display settings (#322, ADR 0021 section 5)", () => {
     relatedWaves: { default: 3, min: 0, max: 20 },
     classifiedsShown: { default: 11, min: 1, max: 100 },
     indexShown: { default: 10, min: 1, max: 100 },
+    indexFillRows: { default: 30, min: 0, max: 100 },
     ebbShown: { default: 6, min: 1, max: 100 },
     latestChangesShown: { default: 5, min: 0, max: 20 },
     recentScans: { default: 48, min: 1, max: 500 },

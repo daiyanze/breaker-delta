@@ -303,6 +303,8 @@ export const SettingsSchema = z.object({
   classifiedsShown: z.number().int().min(1).max(100).default(11),
   /** Rows in the latest front page's index; the waves page lists the whole ranking. */
   indexShown: z.number().int().min(1).max(100).default(10),
+  /** The most rows that index shows where its column has room for more than `indexShown`; 0, never more. */
+  indexFillRows: z.number().int().min(0).max(100).default(30),
   /** Notices in the latest front page's "Fading notices"; the waves page lists them all. */
   ebbShown: z.number().int().min(1).max(100).default(6),
   /** Changes in the latest front page's "Just changed" list; 0 leaves the list out. */
