@@ -153,6 +153,7 @@ export const PAGE_WRITES = [
   "splitTopic",
   "renameTopic",
   "reassignEcho",
+  "setTopicImage",
   "ruleVerdict",
   "setupName",
   "setupSummaries",

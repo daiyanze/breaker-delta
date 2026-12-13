@@ -1017,6 +1017,7 @@ export const ja: Table = {
   "desk.tp1": "別のトピックに統合",
   "desk.tp2": "エコーを切り出す",
   "desk.tp3": "名前を変更",
+  "desk.tpImg": "ニュース画像",
   "desk.tp4": "エコーを 1 件移動",
   "desk.tpN":
     "操作はすべて監査ログに記録され、再集計が行われます。slug は変わりません。統合後、古い slug は転送されます。",
@@ -1169,6 +1170,10 @@ export const ja: Table = {
   "desktab.tpMeta": "エコー {echoes} 件、独立ソース {sources} 件、slug：{slug}",
   "desktab.newName": "新しい名前（新しいエコーの照合に使い、公開しません）",
   "desktab.renameB": "新しい名前を保存",
+  "desktab.imageI":
+    "このトピックのニュース画像をサイト全体で非表示にするか、再表示します。非表示の間は波の絵を表示します。変更はすべて記録されます。",
+  "desktab.imageHide": "画像を非表示にする",
+  "desktab.imageShow": "画像を再表示する",
   "desktab.intoL": "統合先トピックの slug",
   "desktab.splitL": "切り出すエコー",
   "desktab.splitName": "新しいトピックの名前（任意）",

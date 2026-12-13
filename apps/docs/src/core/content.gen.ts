@@ -1589,7 +1589,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "deskDeleteTopicsMax",
                   code: true,
                 },
-                ").",
+                "). While news images are on (setting ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "), a topic's image can be hidden here, or shown again; the wave's own picture stands in its place.",
               ],
               [
                 {
@@ -7077,7 +7082,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "deskDeleteTopicsMax",
                   code: true,
                 },
-                "）。",
+                "）。新闻图片打开时（设置 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "），也可以在这里隐藏某个话题的图片，或重新显示；隐藏时显示这条浪自己的画。",
               ],
               [
                 {
@@ -12570,7 +12580,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "deskDeleteTopicsMax",
                   code: true,
                 },
-                "）。",
+                "）。ニュース画像がオンのとき（設定 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "）は、話題の画像をここで非表示にしたり、再表示したりできます。非表示の間は波の絵を表示します。",
               ],
               [
                 {
