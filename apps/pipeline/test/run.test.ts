@@ -25,7 +25,7 @@ const GROUPS: ListedGroup[] = GROUP_IDS.map((id) => ({
   name: id,
   tier: "first_hand",
   category: "press",
-  description: { en: id, zh: id, ja: id },
+  description: { en: id, zh: id, "zh-Hant": id, ja: id },
   countsAsOne: false,
   minIntervalMinutes: 0,
   probeUrl: `https://${id}.example.com/feed`,

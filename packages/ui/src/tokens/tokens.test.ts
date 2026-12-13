@@ -71,19 +71,31 @@ import {
 import { TYPE_STYLES, type TypeStyle } from "./tokens.gen.ts";
 
 // Checked against `tokens.json` itself, not against the generated file.
-const [root = "", forcedLight = "", systemDark = "", forcedDark = "", zhPage = "", jaPage = ""] =
-  tokensCss().split("\n");
+const [
+  root = "",
+  forcedLight = "",
+  systemDark = "",
+  forcedDark = "",
+  zhPage = "",
+  hantPage = "",
+  jaPage = "",
+] = tokensCss().split("\n");
 
 // How `uiCss()` holds these, read as rules: `../styles/styles.test.ts`.
 describe("design tokens as CSS", () => {
-  test("six blocks: the root, light by choice, dark from the system, dark by choice, the zh and ja pages", () => {
-    expect(tokensCss().split("\n")).toHaveLength(6);
+  test("seven blocks: the root, light by choice, dark from the system, dark by choice, the zh, zh-Hant and ja pages", () => {
+    expect(tokensCss().split("\n")).toHaveLength(7);
   });
 
   test("a Chinese or Japanese page puts Noto Serif and the system's sans second in its stacks (issues 147, 376)", () => {
     expect(zhPage).toBe(
       ':root:lang(zh){--font-display:"Fraunces", "Noto Serif SC", Georgia, serif;' +
         '--font-body:"Instrument Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, sans-serif;}',
+    );
+    // After Simplified's rule, which `:lang(zh)` also matches on a Traditional page (ADR 0032).
+    expect(hantPage).toBe(
+      ':root:lang(zh-Hant){--font-display:"Fraunces", "Noto Serif TC", Georgia, serif;' +
+        '--font-body:"Instrument Sans", "PingFang TC", "Noto Sans CJK TC", "Source Han Sans TC", "Microsoft JhengHei", system-ui, sans-serif;}',
     );
     expect(jaPage).toBe(
       ':root:lang(ja){--font-display:"Fraunces", "Noto Serif JP", Georgia, serif;' +

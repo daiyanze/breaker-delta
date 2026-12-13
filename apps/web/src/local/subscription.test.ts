@@ -82,7 +82,9 @@ describe("the subscription preferences page, issue 149", () => {
     expect(body).toContain('type="radio" name="edition" value="daily" checked/>');
     expect(body).toContain('action="/zh-hans/subscription/undo"');
     expect(body).toContain('action="/zh-hans/subscription"');
-    expect(body).toContain('<option value="zh" lang="zh" selected>中文</option>');
+    expect(body).toContain('<option value="zh" lang="zh" selected>简体中文</option>');
+    // Traditional Chinese is offered once the site has it (ADR 0032).
+    expect(body).not.toContain('value="zh-Hant"');
     const ja = main((await html(subscriptionPage(ctx("ja"), { ...WEEKLY, next: "today" }))).text);
     expect(ja).toContain("週刊に切り替えました。次の一通は今日 08:00 に届きます。");
   });

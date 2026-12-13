@@ -32,6 +32,7 @@ const SLUG = "chipmaker-board-founder-ceo";
 const HEADLINES: Record<Language, string> = {
   en: "Chipmaker board rules out bringing back its founder CEO",
   zh: "芯片厂董事会排除创始人回归 CEO 的可能",
+  "zh-Hant": "晶片廠董事會排除創始人迴歸 CEO 的可能",
   ja: "半導体大手の取締役会、創業者の CEO 復帰を否定",
 };
 
@@ -284,6 +285,7 @@ describe("long text", () => {
   const unit: Record<Language, string> = {
     en: "The council votes to keep the old Łódź lighthouse burning, and ",
     zh: "港口议会投票决定让灯塔再亮二十五年，渔民称赞这一决定，",
+    "zh-Hant": "港口議會投票決定讓燈塔再亮二十五年，漁民稱讚這一決定，",
     ja: "港湾議会は灯台をさらに二十五年ともすことを決め、漁師たちは",
   };
   const ofLength = (lang: Language, n: number) =>
@@ -479,13 +481,15 @@ describe("storage", () => {
       `og/topic/${SLUG}/en-tall.png`,
       `og/topic/${SLUG}/zh-landscape.png`,
       `og/topic/${SLUG}/zh-tall.png`,
+      `og/topic/${SLUG}/zh-Hant-landscape.png`,
+      `og/topic/${SLUG}/zh-Hant-tall.png`,
       `og/topic/${SLUG}/ja-landscape.png`,
       `og/topic/${SLUG}/ja-tall.png`,
     ]);
     expect(puts.every((p) => p.type === "image/png")).toBe(true);
     expect(await cards.card(request("en", "landscape"))).toEqual(all[0] as Uint8Array);
-    expect(puts).toHaveLength(6);
-    expect(files.size).toBe(6);
+    expect(puts).toHaveLength(8);
+    expect(files.size).toBe(8);
   });
 
   test("a later scan draws again over the same file", async () => {
@@ -864,6 +868,9 @@ describe("the fonts", () => {
     for (const font of displayFonts("zh")) {
       expect(await holds(font, "圳麒灣한Ω🚀")).toBe("圳麒灣한Ω🚀");
     }
+    // Traditional text never takes a Simplified shape: it asks the Traditional files instead (ADR 0032).
+    expect(displayFonts("zh-Hant")).not.toContain("noto-serif-sc-900");
+    expect(displayFonts("zh")).not.toContain("noto-serif-tc-900");
     const a = await pixels(titled("en", "landscape", "x한Ωx"));
     expect(a.width).toBe(1200);
   });

@@ -55,6 +55,7 @@
  *
  * A retried or resumed attempt asks again and replaces the drafts.
  */
+import type { Language, ModelLanguage } from "@bd/contracts";
 import type { SummaryReason } from "@bd/core";
 import { type Db, echoes, topics } from "@bd/db";
 import { callsOf, type DriverEcho, type ModelDriver } from "@bd/judge";
@@ -310,8 +311,9 @@ export function summarizeStep(deps: SummarizeDeps): Step {
           continue;
         }
         const first = reason === "formed";
-        // A language repeated in settings is asked for once.
-        const languages = [...new Set(settings.languages)];
+        // A language repeated in settings is asked for once. The model never
+        // writes Traditional Chinese: it writes `zh`, which code converts (ADR 0032).
+        const languages = modelLanguages(settings.languages);
         const input: JobRequest = { name: topic.name, echoes: cited, languages, first };
 
         if (queue !== null) {
@@ -356,4 +358,12 @@ export function summarizeStep(deps: SummarizeDeps): Step {
       return output;
     },
   };
+}
+
+/**
+ * The languages the model is asked to write for `languages`, each once, in
+ * order: `zh-Hant` is asked for as `zh`, its source (ADR 0032).
+ */
+export function modelLanguages(languages: readonly Language[]): ModelLanguage[] {
+  return [...new Set(languages.map((l) => (l === "zh-Hant" ? "zh" : l)))];
 }

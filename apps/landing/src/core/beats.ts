@@ -101,10 +101,11 @@ export function withOrigins(
 export const BEATS: readonly Beat[] = parseBeats([
   {
     slug: "ai-tech",
-    name: { en: "AI and tech", zh: "AI 与科技", ja: "AI・テック" },
+    name: { en: "AI and tech", zh: "AI 与科技", "zh-Hant": "AI 與科技", ja: "AI・テック" },
     line: {
       en: "Models, chips, agents and the companies behind them.",
       zh: "模型、芯片、智能体，以及它们背后的公司。",
+      "zh-Hant": "模型、晶片、智慧體，以及它們背後的公司。",
       ja: "モデル、半導体、エージェント、そしてそれを作る企業。",
     },
     origin: "https://ai-tech.breakerdelta.com",

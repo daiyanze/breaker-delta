@@ -70,9 +70,21 @@ describe("locate", () => {
     });
   });
 
+  test("Traditional Chinese is at /zh-hant/ once the site has it, and sent home before (ADR 0032)", () => {
+    expect(locate("/zh-hant/", site(all))).toEqual({ kind: "redirect", location: "/" });
+    const both = { ...all, languages: ["en", "zh", "zh-Hant", "ja"] as const };
+    expect(locate("/zh-hant/topic/a", site(both))).toEqual({
+      kind: "page",
+      lang: "zh-Hant",
+      path: "/topic/a",
+      prefixed: true,
+    });
+    expect(pathIn("/topic/a", "zh-Hant", site(both))).toBe("/zh-hant/topic/a");
+  });
+
   test("a word that only starts like a language is a path", () => {
     expect(locate("/zhx", site(all))).toMatchObject({ kind: "page", lang: "en", path: "/zhx" });
-    expect(locate("/zh-hant/", site(all))).toMatchObject({ kind: "page", lang: "en" });
+    expect(locate("/zh-hantx/", site(all))).toMatchObject({ kind: "page", lang: "en" });
     expect(locate("/japan", site(all))).toMatchObject({ kind: "page", path: "/japan" });
     expect(locate("/fr/", site(all))).toMatchObject({ kind: "page", lang: "en", path: "/fr/" });
   });
@@ -119,6 +131,16 @@ describe("preferredLanguage", () => {
     expect(pick("zh-TW")).toBe("zh");
     expect(pick("zh-Hans-CN, en;q=0.5")).toBe("zh");
     expect(pick("fr-FR, de;q=0.9, ja;q=0.3")).toBe("ja");
+  });
+
+  test("Traditional Chinese by script or region, else Simplified on a site without it (ADR 0032)", () => {
+    const both = site({ ...all, languages: ["en", "zh", "zh-Hant", "ja"] as const });
+    for (const tag of ["zh-TW", "zh-HK", "zh-MO", "zh-Hant", "zh-Hant-CN", "ZH-hant-tw"])
+      expect([tag, pick(tag, both)]).toEqual([tag, "zh-Hant"]);
+    for (const tag of ["zh", "zh-CN", "zh-SG", "zh-Hans-TW", "zh-Hans-HK"])
+      expect([tag, pick(tag, both)]).toEqual([tag, "zh"]);
+    expect(pick("zh-TW, ja;q=0.5")).toBe("zh");
+    expect(pick("zh-TW, ja;q=0.5", site({ ...all, languages: ["en", "ja"] as const }))).toBe("ja");
   });
 
   test("q values rank, ties keep their order, q=0 excludes", () => {

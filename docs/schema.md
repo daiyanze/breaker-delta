@@ -499,7 +499,10 @@ review in the PR. The conventions are the content database's.
 ## subscribers
 
 One address on the list; `email` is unique and stored normalised by the
-code that adds it. `lang` is the email language; `edition` is `morning` or
+code that adds it. `lang` is the email language (`en`, `zh` or `ja`, a
+CHECK); `script` is `Hant` for a reader of Traditional Chinese, stored as
+`lang = 'zh'`, and null otherwise (migration 0004, ADR 0032; `readerLanguage`
+and `storedLanguage` in `@bd/private-db` convert). `edition` is `morning` or
 `weekly` (the `MailKind` names). "None" is not an edition: it is
 `status = 'unsubscribed'`. `status` is `pending` until the confirmation link
 is opened. `added_via` is `form` or `desk`; `added_by` names the editor and

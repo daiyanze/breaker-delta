@@ -4,6 +4,7 @@
  * from there word for word. The pages' own text is the Markdown's.
  */
 import type { Language } from "@bd/contracts";
+import { zhHant } from "./strings-zh-hant.gen.ts";
 
 const en = {
   "skip.main": "Skip to content",
@@ -43,9 +44,9 @@ const en = {
 } as const;
 
 export type StringKey = keyof typeof en;
-type Table = { readonly [K in StringKey]: string };
+export type Table = { readonly [K in StringKey]: string };
 
-const zh: Table = {
+export const zh: Table = {
   "skip.main": "跳到正文",
   "notFound.page": "找不到页面",
   "notFound.home": "去文档首页",
@@ -119,12 +120,13 @@ const ja: Table = {
   "group.reference": "リファレンス",
 };
 
-export const STRINGS: { readonly [L in Language]: Table } = { en, zh, ja };
+export const STRINGS: { readonly [L in Language]: Table } = { en, zh, "zh-Hant": zhHant, ja };
 
 /** Each language's name in itself, for the language menu (the landing page's). */
 export const LANGUAGE_NAMES: { readonly [L in Language]: string } = {
   en: "English",
-  zh: "中文",
+  zh: "简体中文",
+  "zh-Hant": "繁體中文",
   ja: "日本語",
 };
 
@@ -133,6 +135,7 @@ export const LOCAL_NAMES: {
   readonly [L in Language]?: { readonly text: string; readonly reading?: string };
 } = {
   zh: { text: "浪尖" },
+  "zh-Hant": { text: "浪尖" },
   ja: { text: "波頭", reading: "なみがしら" },
 };
 

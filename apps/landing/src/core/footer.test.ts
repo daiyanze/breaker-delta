@@ -15,7 +15,7 @@ const two: readonly Beat[] = [
     ...first,
     slug: "climate",
     origin: "https://climate.example.org",
-    name: { en: "Climate", zh: "气候", ja: "気候" },
+    name: { en: "Climate", zh: "气候", "zh-Hant": "氣候", ja: "気候" },
     bindings: { site: "CLIMATE_SITE", subscriptions: "CLIMATE_SUBSCRIPTIONS" },
     mail: true,
   },

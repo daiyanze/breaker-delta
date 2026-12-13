@@ -99,7 +99,7 @@ export function fontFaceCss(base: string): string {
 }
 
 /** The page languages set in Chinese or Japanese type (design system README, "中文和日文页面"). */
-export const CJK_LANGUAGES = ["zh", "ja"] as const;
+export const CJK_LANGUAGES = ["zh", "zh-Hant", "ja"] as const;
 export type CjkLanguage = (typeof CJK_LANGUAGES)[number];
 
 /**
@@ -135,7 +135,7 @@ export function preloadedFonts(lang: string): readonly FontFile[] {
 export interface CjkFontFile {
   /** Under `/fonts/`: `noto/<name>.woff2`. */
   file: string;
-  family: "Noto Serif SC" | "Noto Serif JP";
+  family: "Noto Serif SC" | "Noto Serif TC" | "Noto Serif JP";
   lang: CjkLanguage;
   /** The variable font's weight axis, as `font-weight` takes it. */
   weight: string;
@@ -154,6 +154,12 @@ const CJK: { readonly [L in CjkLanguage]: { display: string; body: string } } = 
   zh: {
     display: '"Noto Serif SC"',
     body: '"PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei"',
+  },
+  // Traditional Chinese (ADR 0032): Taiwan's faces. Its rule comes after
+  // Simplified's in `tokensCss`, since `:lang(zh)` matches it too.
+  "zh-Hant": {
+    display: '"Noto Serif TC"',
+    body: '"PingFang TC", "Noto Sans CJK TC", "Source Han Sans TC", "Microsoft JhengHei"',
   },
   ja: {
     display: '"Noto Serif JP"',

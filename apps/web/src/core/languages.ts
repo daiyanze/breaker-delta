@@ -115,10 +115,31 @@ export function preferredLanguage(header: string | null, site: Languages): Langu
     .sort((a, b) => b.weight - a.weight || a.index - b.index);
   for (const { tag } of ranked) {
     if (tag === "*") return site.defaultLanguage;
-    const found = site.languages.find((l) => l === tag.split("-")[0]);
+    // Traditional Chinese, or the Simplified a site without it has (ADR 0032).
+    const wanted = browserLanguage(tag);
+    const found =
+      site.languages.find((l) => l === wanted) ??
+      (wanted === "zh-Hant" ? site.languages.find((l) => l === "zh") : undefined);
     if (found !== undefined) return found;
   }
   return site.defaultLanguage;
+}
+
+/** Where Chinese is written in Traditional characters: Taiwan, Hong Kong, Macau. */
+const TRADITIONAL_REGIONS = new Set(["tw", "hk", "mo"]);
+
+/**
+ * The language a lower-case browser tag asks for: its first subtag, except
+ * that Chinese in the Traditional script (`zh-Hant`, `zh-Hant-*`) or of a
+ * region that writes it (`zh-TW`, `zh-HK`, `zh-MO`) is `zh-Hant` (ADR 0032).
+ * `zh-Hans-*` and every other Chinese tag is `zh`.
+ */
+export function browserLanguage(tag: string): string {
+  const [primary = "", ...rest] = tag.split("-");
+  if (primary !== "zh") return primary;
+  const script = rest.find((p) => p.length === 4);
+  if (script !== undefined) return script === "hant" ? "zh-Hant" : "zh";
+  return rest.some((p) => TRADITIONAL_REGIONS.has(p)) ? "zh-Hant" : "zh";
 }
 
 /** A request that did not come from a link or a form on this site. */

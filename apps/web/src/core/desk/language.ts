@@ -1,7 +1,7 @@
 /**
- * The desk's language (#139): English, Chinese or Japanese, switched in the
- * page and remembered, unlike the public site's one page per language
- * (DeskTabs README: "管理端在页面内切换英文、中文、日文，记住选择"). The
+ * The desk's language (#139): English, Chinese (Simplified or Traditional,
+ * ADR 0032) or Japanese, switched in the page and remembered, unlike the
+ * public site's one page per language (DeskTabs README: "管理端在页面内切换英文、中文、日文，记住选择"). The
  * choice is a cookie on the desk's paths, set when the top bar's switch
  * posts; without one the browser's languages decide, as before.
  */
@@ -9,8 +9,11 @@ import type { Language } from "@bd/contracts";
 import { type Languages, preferredLanguage } from "../languages.ts";
 import { cookie, deskCookie } from "./session.ts";
 
-/** All three, whichever the site publishes. */
-export const DESK_LANGUAGES: Languages = { languages: ["en", "zh", "ja"], defaultLanguage: "en" };
+/** Every language, whichever the site publishes. */
+export const DESK_LANGUAGES: Languages = {
+  languages: ["en", "zh", "zh-Hant", "ja"],
+  defaultLanguage: "en",
+};
 
 export const LANGUAGE_COOKIE = "bd_desk_lang";
 
