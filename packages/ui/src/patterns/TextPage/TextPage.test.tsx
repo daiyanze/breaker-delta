@@ -122,3 +122,32 @@ describe("the text page (issue 150)", () => {
     );
   });
 });
+
+test("a table: column headings, then rows named by their first cell (the docs' first page)", () => {
+  const html = body(
+    <TextPage
+      title="T."
+      summary="S."
+      updated={UPDATED}
+      sections={[
+        {
+          id: "t",
+          heading: "T",
+          body: [
+            {
+              table: {
+                head: ["", "One"],
+                rows: [["Cost", [{ text: "Free", href: "/free" }]]],
+              },
+            },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(html).toContain(
+    '<div class="TextPage-tableFrame" tabindex="0"><table class="TextPage-table">' +
+      '<thead><tr><th scope="col"></th><th scope="col">One</th></tr></thead>' +
+      '<tbody><tr><th scope="row">Cost</th><td><a href="/free">Free</a></td></tr></tbody></table></div>',
+  );
+});

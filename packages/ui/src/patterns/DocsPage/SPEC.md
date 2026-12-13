@@ -23,6 +23,11 @@ JavaScript.
   title and the group names in the left column `label` (the first in
   `red`, the others in `ink-2`), the lists and the date `small`. The text
   is `TextPage`'s (`textBlock`), at most `--text-page-measure` wide.
+- The first page's cards: one column on phones, two from
+  `TWO_COLUMNS_FROM`, in a `rule-thin` `hair` frame padded `space-4`, the
+  page's name in `blue` and bold over its summary in `small` `ink-2`; under
+  the pointer the frame is `ink` on `tint`. They are what the open-source
+  docs sites' first pages lead with (`mockup-home.png`).
 - Colours: the current page on `tint` with a `rule-heavy` line in `blue`;
   the contents' entries in `ink-2`; rules in `hair`; the previous and next
   links in a `rule-thin` `ink` frame. Spacing from `space-1` to `space-7`.
@@ -39,6 +44,9 @@ JavaScript.
 - `nav`: `{ label, menu, groups }`: the list's accessible name, the phone
   disclosure's button text, and the groups, each `{ label, links }`, a
   link `{ href, label, current? }`.
+- `cards`: `{ label, items }`, the first page's ways in: a heading ("Where
+  to start") and a card per page, `{ href, title, text }`, the page's name
+  and its summary.
 - `contents`: the contents' heading and accessible name ("On this page").
 - `pager`: `{ label, prev?, next? }`, each `{ href, label, kicker }`, the
   kicker the word above the page's name ("Previous", "Next").
@@ -49,7 +57,7 @@ All text is finished text in the page's language.
 
 - `default`: the Cloudflare page in English: four groups, four sections,
   both neighbours.
-- `first`: the docs' first page: one section, no previous page.
+- `first`: the docs' first page: its cards, one section, no previous page.
 - `untranslated`: an English page on the Chinese site, with the notice and
   the text marked `lang="en"`.
 - `zh`, `ja`: each language's own text, where the headings' and the text's

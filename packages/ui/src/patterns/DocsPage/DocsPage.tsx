@@ -5,7 +5,8 @@
  * page, in groups, the current one marked; in the middle the page (the group
  * it is in, its title, its summary, the date it changed, then its sections,
  * each a heading over its text, and links to the previous and next page);
- * on the right the page's own contents, a link per section. The side
+ * on the right the page's own contents, a link per section. The first page
+ * may show cards under its header, one per page to start from. The side
  * columns stay in view while the text scrolls.
  *
  * Below `THREE_COLUMNS_FROM` the contents fold into a disclosure above the
@@ -60,6 +61,11 @@ export interface DocsPageProps {
     menu: string;
     groups: readonly DocsGroup[];
   };
+  /**
+   * The first page's ways in, under its header: a heading ("Where to
+   * start") and a card per page, its name and its summary.
+   */
+  cards?: { label: string; items: readonly { href: string; title: string; text: string }[] };
   /** The contents' heading and accessible name: "On this page". */
   contents: string;
   /** The pages before and after this one in the list, with their words ("Previous", "Next"). */
@@ -127,6 +133,23 @@ export function DocsPage(props: DocsPageProps): VNode {
               {updated.label} <time datetime={updated.date}>{updated.text}</time>
             </p>
           </header>
+          {props.cards === undefined || props.cards.items.length === 0 ? null : (
+            <section class="DocsPage-section" aria-labelledby="docs-cards">
+              <h2 id="docs-cards" class="DocsPage-heading">
+                {props.cards.label}
+              </h2>
+              <ul class="DocsPage-cards">
+                {props.cards.items.map((c) => (
+                  <li key={c.href}>
+                    <a class="DocsPage-card" href={c.href}>
+                      <span class="DocsPage-cardTitle">{c.title}</span>
+                      <span class="DocsPage-cardText">{c.text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {props.sections.length === 0 ? null : (
             <details class="DocsPage-fold DocsPage-tocFold">
               <summary class="DocsPage-summary">{props.contents}</summary>

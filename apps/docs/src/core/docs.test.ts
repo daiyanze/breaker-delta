@@ -95,6 +95,25 @@ describe("the layout (ADR 0028, amendment of 2026-12-13)", () => {
   });
 });
 
+describe("the first page's cards", () => {
+  test("each card is the page in the reader's language: its name and summary", async () => {
+    const withCards = [
+      { ...page("en", "/", "Home"), cards: ["/other"] },
+      page("en", "/other", "Other"),
+      page("zh", "/", "首页"),
+      page("zh", "/other", "另一页"),
+    ];
+    const html = await (
+      await createDocs(withCards).fetch(new Request("https://doc.example/zh/"))
+    ).text();
+    expect(html).toContain(
+      '<a class="DocsPage-card" href="/zh/other"><span class="DocsPage-cardTitle">另一页</span>' +
+        '<span class="DocsPage-cardText">另一页 summary</span></a>',
+    );
+    expect(html).toContain("从哪里开始");
+  });
+});
+
 describe("files", () => {
   test("the sitemap lists every page in every language", async () => {
     const xml = await (await get("/sitemap.xml")).text();

@@ -23,6 +23,11 @@ island.
 - The text: `body`, paragraphs and lists at most 36em of their own size
   wide (the boards and the issue), lists inset 1.2em; both are `TEXT_PAGE`
   in `src/tokens/supplement.ts` (`--text-page-*`).
+- A table (the docs site's first page, not on the boards): rows split by
+  `rule-thin` lines in `hair`, the heading row's in `ink`; headings in
+  `ink-2` at `small`; cells padded `space-2` by `space-4`; the first cell of
+  a row a row heading, in bold. It scrolls sideways in its frame on a
+  narrow screen.
 - Code, inline or a block (#563, not on the boards): the browser's code
   face, since the tokens name no monospace family (as in `LandingCall`), at
   the `body` size. A block sits in a `rule-thin` frame in `ink`, padded
@@ -47,8 +52,10 @@ island.
   written in the page's language.
 - `sections`: each `{ id, heading, body }`. `id` is unique on the page (the
   heading's id is `band-<id>`); `body` is blocks in order: a paragraph,
-  `{ list }` of items (`ordered: true` numbers them), or `{ code }`, a code
-  block whose lines are kept as written. A paragraph or an item is a
+  `{ list }` of items (`ordered: true` numbers them), `{ code }`, a code
+  block whose lines are kept as written, or `{ table: { head, rows } }`, a
+  table whose first cell in each row names the row (the docs site's
+  comparisons). A paragraph or an item is a
   string, or parts in order: a string, `{ text, href }` for a link,
   `{ text, strong: true }` for bold (the lead of a list item), `{ text,
   code: true }` for code (#563, the docs site's commands, settings and
@@ -64,7 +71,8 @@ All text is finished text in the page's language.
 - `long`: a long title, summary, heading and paragraph, and a list with a
   long email address, so the wrapping is in the shot.
 - `docs`: a docs site page (#563): inline code, a code block with a line
-  long enough to scroll sideways on a phone, and a numbered list.
+  long enough to scroll sideways on a phone, a numbered list, and a table
+  of four columns, wider than a phone.
 - `zh`, `ja`: each language's own text, where the text's size and line
   height are the page's own.
 

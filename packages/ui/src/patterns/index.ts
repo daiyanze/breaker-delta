@@ -234,6 +234,7 @@ export {
   type TextPageProps,
   type TextPart,
   type TextSection,
+  type TextTable,
 } from "./TextPage/TextPage.tsx";
 export { type StubText, TicketStub, type TicketStubProps } from "./TicketStub/TicketStub.tsx";
 export { TicketStubs, type TicketStubsProps } from "./TicketStubs/TicketStubs.tsx";

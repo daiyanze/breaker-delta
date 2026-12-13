@@ -153,6 +153,31 @@ export default states(DocsPage, {
       label: "Previous and next page",
       next: { href: "/reading", label: "Reading", kicker: "Next" },
     },
+    cards: {
+      label: "Where to start",
+      items: [
+        {
+          href: "/reading",
+          title: "Reading",
+          text: "What echoes, topics and waves are, and how to read a wave's height.",
+        },
+        {
+          href: "/running",
+          title: "Running",
+          text: "Run your own Breaker Delta on your machine, from one downloaded file.",
+        },
+        {
+          href: "/self-hosting",
+          title: "Self-hosting",
+          text: "Run your own Breaker Delta, from choosing where it runs to keeping it running.",
+        },
+        {
+          href: "/desk",
+          title: "The desk",
+          text: "Set an instance up, record verdicts, correct topics and send the mail.",
+        },
+      ],
+    },
     sections: [
       {
         id: "what-is-here",

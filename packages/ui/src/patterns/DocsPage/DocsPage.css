@@ -9,7 +9,10 @@
  * and the disclosures' buttons are at least a control high (#112). The title
  * is `headline-2` (`headline-3` on phones), a section heading
  * `clip-headline`, the group name over the title `label` in `red` as the
- * site's kickers. The text is `TextPage`'s. The markup is `DocsPage.tsx`.
+ * site's kickers. The first page's cards: one column on phones, two from
+ * `TWO_COLUMNS_FROM`, each in a `rule-thin` `hair` frame (`ink` and `tint`
+ * under the pointer), the page's name in `blue` and bold over its summary
+ * in `ink-2`. The text is `TextPage`'s. The markup is `DocsPage.tsx`.
  */
 @layer patterns {
   .DocsPage {
@@ -260,5 +263,51 @@
     font-size: var(--type-label-size);
     font-weight: 400;
     line-height: var(--type-label-line);
+  }
+
+  .DocsPage-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @media (min-width: 960px) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  .DocsPage-cards > li {
+    display: flex;
+  }
+
+  .DocsPage-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    flex: 1;
+    box-sizing: border-box;
+    min-height: var(--control-height);
+    padding: var(--space-4);
+    border: var(--rule-thin) solid var(--hair);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .DocsPage-card:hover {
+    border-color: var(--ink);
+    background: var(--tint);
+  }
+
+  .DocsPage-cardTitle {
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  .DocsPage-cardText {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
   }
 }

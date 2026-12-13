@@ -21,7 +21,7 @@ import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { PAGES } from "./content.gen.ts";
-import { type DocPage, neighbours, pageGroups, pageLabel } from "./content.ts";
+import { type DocPage, findPage, neighbours, pageGroups, pageLabel } from "./content.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";
 import { LANGUAGE_NAMES, LOCAL_NAMES, t } from "./strings.ts";
 
@@ -84,6 +84,13 @@ function blockIn(b: TextBlock, lang: Language): TextBlock {
   if (typeof b === "object" && !Array.isArray(b)) {
     if ("list" in b) return { ...b, list: b.list.map((l) => lineIn(l, lang)) };
     if ("code" in b) return b;
+    if ("table" in b)
+      return {
+        table: {
+          head: b.table.head.map((l) => lineIn(l, lang)),
+          rows: b.table.rows.map((r) => r.map((l) => lineIn(l, lang))),
+        },
+      };
   }
   return lineIn(b as TextLine, lang);
 }
@@ -114,6 +121,17 @@ export function docPage(
     kicker,
   });
   const groups = pageGroups(lang, pages);
+  // The ways in are the English page's, so a translation cannot change them.
+  const english = pages.find((p) => p.lang === "en" && p.path === page.path);
+  const cards = (english?.cards ?? [])
+    .map((path) => findPage(lang, path, pages)?.page)
+    .filter((p): p is DocPage => p !== undefined)
+    // A card says its page's title: "Overview" in the list is "Self-hosting" here.
+    .map((p) => ({
+      href: pathIn(p.path, lang),
+      title: p.title.replace(/[.。]$/u, ""),
+      text: p.summary,
+    }));
   const group = groups.find((g) => g.pages.some((p) => p.path === page.path))?.group;
   return (
     <Document
@@ -158,6 +176,7 @@ export function docPage(
               })),
             })),
           }}
+          {...(cards.length === 0 ? {} : { cards: { label: t(lang, "docs.start"), items: cards } })}
           contents={t(lang, "docs.contents")}
           pager={{
             label: t(lang, "pager.label"),
