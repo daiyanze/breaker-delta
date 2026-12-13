@@ -184,7 +184,13 @@
     }
   }
 
-  /* The short beam on the other side, from the two-column breakpoint; it turns about the lamp. */
+  /*
+   * The short beam on the other side, from the two-column breakpoint; it
+   * turns about the lamp. Its box starts at the lamp, so the lamp is its
+   * own left edge: a share of the sky's width in `--footer-lamp-end` is
+   * read against the sky here and never against this wider box, and the
+   * point it turns about is the point it starts from.
+   */
   .Footer-beam-far {
     display: none;
 
@@ -192,16 +198,14 @@
       display: block;
       position: absolute;
       inset-block: 0;
-      inset-inline: 0 calc(-1 * var(--footer-scene-beam-reach));
+      inset-inline: calc(100% - var(--footer-lamp-end)) calc(-1 * var(--footer-scene-beam-reach));
       background: var(--sun);
       clip-path: polygon(
-        calc(100% - var(--footer-scene-beam-reach) - var(--footer-lamp-end))
-          calc(100% - var(--footer-scene-lamp-rise)),
+        0 calc(100% - var(--footer-scene-lamp-rise)),
         100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-far-up)),
         100% calc(100% - var(--footer-scene-lamp-rise) + var(--footer-scene-beam-far-down))
       );
-      transform-origin: calc(100% - var(--footer-scene-beam-reach) - var(--footer-lamp-end))
-        calc(100% - var(--footer-scene-lamp-rise));
+      transform-origin: 0 calc(100% - var(--footer-scene-lamp-rise));
     }
 
     @media (prefers-reduced-motion: no-preference) {

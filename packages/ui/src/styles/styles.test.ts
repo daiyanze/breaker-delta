@@ -996,6 +996,22 @@ describe("the footer", () => {
     expect(sweep).toContain("rotate(var(--footer-beam-to))");
   });
 
+  test("the short beam's box starts at the lamp, and it turns about the point it starts from", () => {
+    // A share of the width in `--footer-lamp-end` is read against the sky only in an inset:
+    // in the beam's own clip-path or origin it would be a share of the wider box (v1.7.0).
+    const far = footer(".Footer-beam-far", [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)]);
+    expect(cssValue(far, "inset-inline")).toBe(
+      normalize("calc(100% - var(--footer-lamp-end)) calc(-1 * var(--footer-scene-beam-reach))"),
+    );
+    expect(cssValue(far, "clip-path")).toContain(
+      normalize("polygon(0 calc(100% - var(--footer-scene-lamp-rise)),"),
+    );
+    expect(cssValue(far, "clip-path")).not.toContain("--footer-lamp-end");
+    expect(cssValue(far, "transform-origin")).toBe(
+      normalize("0 calc(100% - var(--footer-scene-lamp-rise))"),
+    );
+  });
+
   test("each wave layer and the boat take their own timing; the middle layer runs the other way", () => {
     const anim = (s: string) => cssValue(footer(s, [MOTION]), "animation");
     expect(anim(".Footer-wave-back")).toBe("Footer-drift var(--footer-wave-back) linear infinite");
