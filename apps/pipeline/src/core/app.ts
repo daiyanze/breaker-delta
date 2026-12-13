@@ -282,6 +282,7 @@ export function createPipeline(
     const queueAlerts = {
       blobs: ports.blobs,
       promptVersion: config.prompts?.versions?.summarize ?? null,
+      assignPromptVersion: config.prompts?.versions?.assign ?? null,
     };
     const before = await alerts(db, now(), settings, queueAlerts);
     const outcome = await runSlot(db, now, slot, stepsFor(settings, setup.titlesOnly), options);
@@ -331,6 +332,7 @@ export function createPipeline(
         now: () => ports.clock.now(),
         settings: await peekSettings(db),
         promptVersion: config.prompts?.versions?.summarize ?? null,
+        assignPromptVersion: config.prompts?.versions?.assign ?? null,
       });
     }
     if (pathname === "/__probe" || pathname === "/__tick") {

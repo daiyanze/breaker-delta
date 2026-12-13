@@ -2,6 +2,7 @@
 title: The track record.
 summary: The test each wave gets when it forms, and how its verdict is made.
 updated: 2026-12-11
+group: reading
 order: 12
 ---
 

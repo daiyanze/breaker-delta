@@ -10,7 +10,8 @@ import { allPaths, type DocPage, findPage } from "./content.ts";
 import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
 import { withBaseline } from "./headers.ts";
 import { locate } from "./languages.ts";
-import { docPage, notFoundPage } from "./pages.tsx";
+import { docPage, notFoundPage, searchPage } from "./pages.tsx";
+import { SEARCH_PATH } from "./search.ts";
 
 export interface Docs {
   fetch(request: Request): Promise<Response>;
@@ -50,7 +51,12 @@ function answer(request: Request, pages: readonly DocPage[]): Response {
   if (at.kind === "redirect") {
     return new Response(null, { status: 301, headers: { location: at.location + url.search } });
   }
+  if (at.path === SEARCH_PATH) {
+    // A query longer than this is no one's search; it is cut, not refused.
+    const query = (url.searchParams.get("q") ?? "").slice(0, 200);
+    return html(searchPage(at.lang, query, url.origin, pages), 200, PAGE_CACHE);
+  }
   const found = findPage(at.lang, at.path, pages);
   if (found === null) return html(notFoundPage(at.lang), 404, "no-cache");
-  return html(docPage(found.page, at.lang, found.translated, url.origin), 200, PAGE_CACHE);
+  return html(docPage(found.page, at.lang, found.translated, url.origin, pages), 200, PAGE_CACHE);
 }

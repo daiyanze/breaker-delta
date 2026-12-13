@@ -183,6 +183,7 @@ describe("markup", () => {
       "copied",
       "failed",
       "long",
+      "code",
       "zh",
       "ja",
     ]);

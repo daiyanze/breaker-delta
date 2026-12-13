@@ -32,6 +32,7 @@ import deskSetting from "../patterns/DeskSetting/DeskSetting.css" with { type: "
 import deskSetup from "../patterns/DeskSetup/DeskSetup.css" with { type: "text" };
 import deskSignIn from "../patterns/DeskSignIn/DeskSignIn.css" with { type: "text" };
 import deskTabs from "../patterns/DeskTabs/DeskTabs.css" with { type: "text" };
+import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
@@ -172,6 +173,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   // After the page header and the band: the text page sets its first band's rule.
   { path: "patterns/TextPage/TextPage.css", layer: "patterns", text: textPage },
+  { path: "patterns/DocsPage/DocsPage.css", layer: "patterns", text: docsPage },
   { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
   { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
   { path: "patterns/SearchBox/SearchBox.css", layer: "patterns", text: searchBox },

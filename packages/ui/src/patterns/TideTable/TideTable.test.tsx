@@ -326,9 +326,29 @@ describe("tide table", () => {
     expect(html).toContain('<circle class="TideTable-dot" cx="37.5%"');
   });
 
-  test("its states: default, two, late, long, crowded, zh, ja", () => {
+  test("with an axis, the ticks, the labels and high water's time are the axis's", () => {
+    const html = body(<TideTable {...state("week")} />);
+    expect(html.match(/class="TideTable-tick"/g)?.length).toBe(7);
+    const labels = [...html.matchAll(/<text class="(TideTable-hour[^"]*)"[^>]*>([^<]+)</g)];
+    expect(labels.map((m) => m[2])).toEqual([
+      "11/13",
+      "11/14",
+      "11/15",
+      "11/16",
+      "11/17",
+      "11/18",
+      "11/19",
+    ]);
+    // Every other date is for wide screens only.
+    expect(labels.filter((m) => m[1]?.includes("TideTable-hour-odd")).length).toBe(3);
+    expect(html).toMatch(/>high water, 11\/\d+ 10:30<\/text>/);
+    expect(html).toContain('<span class="TideTable-at">11/13 08:00</span>');
+  });
+
+  test("its states: default, week, two, late, long, crowded, zh, ja", () => {
     expect(Object.keys(tideStates.states)).toEqual([
       "default",
+      "week",
       "two",
       "late",
       "long",

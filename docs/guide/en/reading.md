@@ -3,6 +3,7 @@ title: Reading.
 summary: What Breaker Delta collects, and when a story counts as a wave.
 updated: 2026-12-11
 nav: Reading
+group: reading
 order: 10
 ---
 

@@ -323,10 +323,14 @@ export function Masthead(props: MastheadProps): VNode {
         {compact ? (
           // One box, as on the boards, so the three wrap together.
           <div class="Masthead-end">
-            <nav class="Masthead-nav" aria-label={props.navLabel}>
-              {links(props.links, "Masthead-link")}
-            </nav>
-            {tools === null ? null : (
+            {props.links.length === 0 ? null : (
+              <nav class="Masthead-nav" aria-label={props.navLabel}>
+                {links(props.links, "Masthead-link")}
+              </nav>
+            )}
+            {tools === null || props.links.length === 0 ? (
+              tools
+            ) : (
               <>
                 <span class="Masthead-divider" aria-hidden="true" />
                 {tools}

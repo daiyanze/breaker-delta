@@ -11,6 +11,7 @@
  * `TextPage.css`.
  */
 import type { VNode } from "preact";
+import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
 import { Band } from "../Band/Band.tsx";
 import { PageHero } from "../PageHero/PageHero.tsx";
 
@@ -24,14 +25,31 @@ export type TextPart =
 /** One paragraph or list item: plain text, or parts in order. */
 export type TextLine = string | readonly TextPart[];
 
+/** A table: a row of column headings, then rows of cells, as many cells as headings. */
+export interface TextTable {
+  head: readonly TextLine[];
+  rows: readonly (readonly TextLine[])[];
+}
+
 /**
- * A paragraph, a list of items (numbered when `ordered`), or a code block:
- * lines kept as written, in the browser's code face.
+ * A paragraph, a list of items (numbered when `ordered`), a code block
+ * (lines kept as written, in the browser's code face), a table (the docs
+ * site's comparisons), or a note set apart from the text: paragraphs, a
+ * `warning` one for what can go wrong.
  */
 export type TextBlock =
   | TextLine
   | { list: readonly TextLine[]; ordered?: boolean }
-  | { code: string };
+  | { code: string }
+  | { table: TextTable }
+  | { note: readonly TextLine[]; tone?: "warning" };
+
+/** The words on a code block's copy button, in the page's language. */
+export interface CopyWords {
+  label: string;
+  copied: string;
+  failed: string;
+}
 
 export interface TextSection {
   /** Unique on the page; the heading's id is `band-<id>` (`Band`). */
@@ -83,7 +101,32 @@ const isList = (b: TextBlock): b is { list: readonly TextLine[]; ordered?: boole
 const isCode = (b: TextBlock): b is { code: string } =>
   typeof b === "object" && !Array.isArray(b) && "code" in b;
 
-function block(b: TextBlock, i: number): VNode {
+const isTable = (b: TextBlock): b is { table: TextTable } =>
+  typeof b === "object" && !Array.isArray(b) && "table" in b;
+
+const isNote = (b: TextBlock): b is { note: readonly TextLine[]; tone?: "warning" } =>
+  typeof b === "object" && !Array.isArray(b) && "note" in b;
+
+/**
+ * One block of text as `TextPage` draws it: a paragraph, a list or a code
+ * block. `DocsPage` draws its sections' text with it, so the two pages set
+ * text the same way.
+ */
+export function textBlock(b: TextBlock, i: number, copy?: CopyWords): VNode {
+  if (isNote(b))
+    return (
+      <aside
+        key={i}
+        class="TextPage-note"
+        {...(b.tone === undefined ? {} : { "data-tone": b.tone })}
+      >
+        {b.note.map((l, j) => (
+          <p key={j} class="TextPage-text">
+            {line(l)}
+          </p>
+        ))}
+      </aside>
+    );
   if (isList(b)) {
     const items = b.list.map((item, j) => <li key={j}>{line(item)}</li>);
     return b.ordered === true ? (
@@ -96,14 +139,60 @@ function block(b: TextBlock, i: number): VNode {
       </ul>
     );
   }
+  // A table scrolls sideways on a narrow screen rather than squeeze its
+  // columns, so its frame takes focus to be scrolled from the keyboard. The
+  // first cell of each row names the row.
+  if (isTable(b))
+    return (
+      <div key={i} class="TextPage-tableFrame" tabindex={0}>
+        <table class="TextPage-table">
+          <thead>
+            <tr>
+              {b.table.head.map((h, j) => (
+                <th key={j} scope="col">
+                  {line(h)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {b.table.rows.map((r, j) => (
+              <tr key={j}>
+                {r.map((c, k) =>
+                  k === 0 ? (
+                    <th key={k} scope="row">
+                      {line(c)}
+                    </th>
+                  ) : (
+                    <td key={k}>{line(c)}</td>
+                  ),
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
   // A code block scrolls sideways rather than wrap a command, so it takes
   // focus to be scrolled from the keyboard.
-  if (isCode(b))
-    return (
+  if (isCode(b)) {
+    const pre = (
       <pre key={i} class="TextPage-pre" tabindex={0}>
         <code>{b.code}</code>
       </pre>
     );
+    // With the words for it, a button over the block copies its text.
+    return copy === undefined ? (
+      pre
+    ) : (
+      <div key={i} class="TextPage-codeBlock">
+        <div class="TextPage-codeBar">
+          <CopyLink text={b.code} {...copy} />
+        </div>
+        {pre}
+      </div>
+    );
+  }
   return (
     <p key={i} class="TextPage-text">
       {line(b)}
@@ -122,7 +211,7 @@ export function TextPage(props: TextPageProps): VNode {
       <div class="TextPage-sections">
         {props.sections.map((s) => (
           <Band key={s.id} id={s.id} name={s.heading}>
-            <div class="TextPage-body">{s.body.map(block)}</div>
+            <div class="TextPage-body">{s.body.map((b, i) => textBlock(b, i))}</div>
           </Band>
         ))}
       </div>

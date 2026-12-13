@@ -57,6 +57,7 @@ export function landingFooter(ctx: FooterContext): VNode {
         { href: REPOSITORY, label: t("footer.github") },
       ]}
       art={t("footer.art")}
+      rule={false}
       notes={[t("landing.copyright", { year }), t("footer.open")]}
       barLinks={[
         { href: on(PRIVACY_PATH), label: t("footer.privacy") },

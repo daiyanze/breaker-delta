@@ -122,6 +122,12 @@ export default states(TextPage, {
             code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta --a-flag-long-enough-to-scroll-the-block-sideways-on-a-phone",
           },
           ["Set ", { text: "BD_DATA_DIR", code: true }, " to keep the data in another folder."],
+          {
+            note: [
+              "The first start downloads nothing: the model runs on your machine only if you give it one.",
+              "Ctrl+C stops it.",
+            ],
+          },
         ],
       },
       {
@@ -139,6 +145,27 @@ export default states(TextPage, {
                 ".",
               ],
             ],
+          },
+        ],
+      },
+      {
+        id: "where",
+        heading: "Where it runs",
+        body: [
+          {
+            table: {
+              head: ["", "Your computer", "A server you keep", "Cloudflare"],
+              rows: [
+                ["Cost", "Free", "The server's", "Workers Paid, from $5 a month"],
+                ["Who can read it", "Only you", "Anyone", "Anyone"],
+                [
+                  "Read",
+                  [{ text: "Running", href: "/running" }],
+                  [{ text: "Self-hosting", href: "/self-hosting" }],
+                  [{ text: "Deploying to Cloudflare", href: "/cloudflare" }],
+                ],
+              ],
+            },
           },
         ],
       },

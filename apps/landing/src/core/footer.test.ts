@@ -62,7 +62,7 @@ describe("the landing page's footer (issue 487)", () => {
       expect(html).toContain(`href="${first.origin}/zh/about#${section}"`);
     }
     expect(html).toContain(`href="${REPOSITORY}"`);
-    expect(html).toContain(`href="https://doc.breakerdelta.com/zh/"`);
+    expect(html).toContain(`href="https://docs.breakerdelta.com/zh/"`);
     expect(html).toContain(`href="${first.origin}/zh/privacy"`);
     expect(html).toContain(`href="${first.origin}/zh/terms"`);
   });

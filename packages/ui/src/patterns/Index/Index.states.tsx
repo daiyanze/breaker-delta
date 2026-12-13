@@ -115,6 +115,13 @@ const LONG_TITLES = [
 
 export default states(Index, {
   default: index("en"),
+  // With spare rows after the first few (`first`): they show only where the
+  // browser finds room in the column, so here the first four show.
+  fill: index("en", {
+    id: "index-fill",
+    first: 4,
+    all: { href: "/waves", text: "All 16 waves" },
+  }),
   open: index("en", { id: "index-open", open: true }),
   quiet: index("en", { id: "index-quiet", rows: rows("en", 2), showAll: "Show all 2 waves" }),
   long: index("en", {

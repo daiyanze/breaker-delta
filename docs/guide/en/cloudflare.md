@@ -1,7 +1,8 @@
 ---
 title: Deploying to Cloudflare.
 summary: Run your own Breaker Delta as two Workers on your own Cloudflare account.
-updated: 2026-12-11
+updated: 2026-12-13
+group: self-hosting
 order: 24
 ---
 
@@ -13,10 +14,13 @@ program on your machine.
 
 ## Before you start
 
-- **A Cloudflare account on the Workers Paid plan.** A full run does not
-  fit the free plan's limits on subrequests, CPU time and database writes,
-  and you find out from a failed run, not from the deploy. To run without
-  paying, use [the program on your machine](running.md).
+> [!WARNING]
+> **This needs the Workers Paid plan.** A full run does not fit the free
+> plan's limits on subrequests, CPU time and database writes, and you find
+> out from a failed run, not from the deploy. To run without paying, use
+> [the program on your machine](running.md).
+
+- **A Cloudflare account on the Workers Paid plan.**
 - **R2 turned on**: open R2 in the dashboard once and accept its plan.
 - **A `workers.dev` subdomain**: open Workers & Pages once and pick one.
 - **git** and [Bun](https://bun.sh).

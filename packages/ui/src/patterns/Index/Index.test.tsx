@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { renderDocument } from "../../runtime/index.ts";
 import { INDEX_PHONE_ROWS } from "../../tokens/index.ts";
 import type { IndexRowProps } from "../IndexRow/IndexRow.tsx";
-import Index, { type IndexProps } from "./Index.island.tsx";
+import Index, { fillRows, type IndexProps } from "./Index.island.tsx";
 import indexStates from "./Index.states.tsx";
 
 // The index's styles and their tests: `packages/ui/src/styles/styles.test.ts`.
@@ -85,6 +85,7 @@ describe("the index", () => {
   test("the catalog states", () => {
     expect(Object.keys(indexStates.states)).toEqual([
       "default",
+      "fill",
       "open",
       "quiet",
       "long",
@@ -97,5 +98,84 @@ describe("the index", () => {
     for (const p of Object.values(indexStates.states)) {
       expect(html(p).match(/<li /g)).toHaveLength(p.rows.length);
     }
+  });
+});
+
+describe("spare rows, shown where the column has room", () => {
+  /** A stand-in row: only the attribute calls `fillRows` makes. */
+  const row = () => {
+    const attrs = new Set<string>();
+    return {
+      attrs,
+      el: {
+        setAttribute: (name: string) => void attrs.add(name),
+        removeAttribute: (name: string) => void attrs.delete(name),
+      } as unknown as Element,
+    };
+  };
+  /** A column `others` tall whose index needs `base` plus `each` per spare row showing. */
+  const column = (others: number, base: number, each: number, rows: { attrs: Set<string> }[]) =>
+    ({
+      getBoundingClientRect: () => ({
+        height: Math.max(
+          others,
+          base + each * rows.filter((r) => r.attrs.has("data-shown")).length,
+        ),
+      }),
+    }) as unknown as Element;
+
+  test("the markup: rows from `first` on are spare, the ones before are not", () => {
+    const out = html(props(6, { first: 4 }));
+    expect(out.match(/<li class="Index-item">/g)?.length).toBe(4);
+    expect(out.match(/<li class="Index-item" data-spare>/g)?.length).toBe(2);
+    expect(html(props(6))).not.toContain("data-spare");
+  });
+
+  test("rows show in order for as long as the column does not grow", () => {
+    const spare = [row(), row(), row(), row(), row()];
+    // 1000 tall beside it; the index takes 700, then 68 a row: four fit (972), the fifth does not.
+    const shown = fillRows(
+      column(1000, 700, 68, spare),
+      spare.map((r) => r.el),
+      true,
+    );
+    expect(shown).toBe(4);
+    expect(spare.map((r) => r.attrs.has("data-shown"))).toEqual([true, true, true, true, false]);
+  });
+
+  test("an index that is already the tallest column gets none", () => {
+    const spare = [row(), row()];
+    expect(
+      fillRows(
+        column(600, 700, 68, spare),
+        spare.map((r) => r.el),
+        true,
+      ),
+    ).toBe(0);
+    expect(spare.some((r) => r.attrs.has("data-shown"))).toBe(false);
+  });
+
+  test("not in a column of its own: every spare row goes back", () => {
+    const spare = [row(), row()];
+    for (const r of spare) r.attrs.add("data-shown");
+    expect(
+      fillRows(
+        column(1000, 700, 68, spare),
+        spare.map((r) => r.el),
+        false,
+      ),
+    ).toBe(0);
+    expect(spare.some((r) => r.attrs.has("data-shown"))).toBe(false);
+  });
+
+  test("all of them when there is room for all", () => {
+    const spare = [row(), row()];
+    expect(
+      fillRows(
+        column(2000, 700, 68, spare),
+        spare.map((r) => r.el),
+        true,
+      ),
+    ).toBe(2);
   });
 });

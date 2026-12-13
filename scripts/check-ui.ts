@@ -7,7 +7,7 @@
  * - `size`: a `px` or `rem` length in the same folders, in a `.css` file or
  *   a string in code (`readSource` takes them from the parsed file). A
  *   width in a `@media` or `@container` query that the
- *   tokens list as a breakpoint (`BREAKPOINTS`) is the one literal allowed;
+ *   tokens list as a breakpoint (`BREAKPOINTS`) is the only literal allowed;
  * - `font`: a `font-family` or `font` shorthand that is not a variable;
  * - `global`: `document` or `window` outside a `*.island.tsx`;
  * - `inner-html`: `dangerouslySetInnerHTML` outside its two uses in

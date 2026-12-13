@@ -127,6 +127,8 @@ export const SiteMetaSchema = z.object({
   tideMinWaves: z.number().int().min(1),
   /** The `indexShown` setting: rows in the latest front page's index. */
   indexShown: z.number().int().min(1).max(100),
+  /** The `indexFillRows` setting: the most rows that index shows where its column has room; 0, never more than `indexShown`. */
+  indexFillRows: z.number().int().min(0).max(100),
   /** The `ebbShown` setting: notices in the latest front page's "Fading notices". */
   ebbShown: z.number().int().min(1).max(100),
   /** The `latestChangesShown` setting: changes in the latest front page's "Just changed"; 0, none. */

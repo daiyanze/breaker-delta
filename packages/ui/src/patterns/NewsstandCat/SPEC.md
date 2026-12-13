@@ -6,7 +6,9 @@ Delta the cat on the newsstand's roof (#118), at the right end of the
 roof's row in `Newsstand`. Lying with its paws tucked in and its eyes shut,
 the tail flicking every 7 seconds; one click and its eyes half open and its
 tail wags; a double click and it stands, jumps behind the stand, and jumps
-back after 5 seconds to lie down again. An island:
+back after 5 seconds to lie down again. The landing page's first screen
+has the same cat on its newspaper box (`LandingHero`, owner, 2026-12-12).
+An island:
 `/client/NewsstandCat.island.js`. Decoration: `aria-hidden`, not focusable,
 nothing a keyboard can reach.
 
@@ -67,4 +69,6 @@ None: it has no text, and every state is reached by clicks.
   decoration, and nothing on the page is reached only through it.
 - Draw the cat here: change the Mascot's poses.
 - Move it outside `prefers-reduced-motion: no-preference`.
-- Put it anywhere but the newsstand's roof.
+- Put it anywhere but a newsstand's roof: the front page's `Newsstand`,
+  and the newspaper box on the landing page's island (`LandingHero`, which
+  gives `--newsstand-cat-*` in shares of the island's width).

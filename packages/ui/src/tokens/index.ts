@@ -23,6 +23,7 @@ import {
   DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
+  DOCS_PAGE,
   ECHO_STACK,
   ECHOES,
   EDITION_PAPER,
@@ -34,6 +35,7 @@ import {
   ILLUSTRATION,
   INDEX,
   LANDING_HERO,
+  LANDING_SCENE,
   LANDING_SECTIONS,
   LEDGER,
   LIFE,
@@ -61,6 +63,7 @@ import {
   TEXT_PAGE,
   TIDE,
   TOPIC,
+  WAVE_EDGE,
 } from "./supplement.ts";
 import {
   COLORS,
@@ -105,6 +108,7 @@ export {
   DESK_MAIL,
   DESK_SETUP,
   DESK_SIGN_IN,
+  DOCS_PAGE,
   ECHO_STACK,
   ECHOES,
   ECHOES_MORE,
@@ -119,6 +123,7 @@ export {
   INDEX,
   INDEX_PHONE_ROWS,
   LANDING_HERO,
+  LANDING_SCENE,
   LANDING_SECTIONS,
   LEDGER,
   LEDGER_ROWS,
@@ -153,6 +158,7 @@ export {
   TIDE,
   TOPIC,
   TWO_COLUMNS_FROM,
+  WAVE_EDGE,
 } from "./supplement.ts";
 export type {
   ColorToken,
@@ -261,6 +267,7 @@ function staticVars(): string {
     out.push(decl(`subscription-prefs-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(TEXT_PAGE)) out.push(decl(`text-page-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(DOCS_PAGE)) out.push(decl(`docs-page-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(SOURCE_TILE)) {
     out.push(decl(`source-tile-${kebab(name)}`, v));
   }
@@ -283,6 +290,10 @@ function staticVars(): string {
   for (const [name, v] of Object.entries(LANDING_HERO)) {
     out.push(decl(`landing-hero-${kebab(name)}`, v));
   }
+  for (const [name, v] of Object.entries(LANDING_SCENE)) {
+    out.push(decl(`landing-scene-${kebab(name)}`, v));
+  }
+  for (const [name, v] of Object.entries(WAVE_EDGE)) out.push(decl(`wave-edge-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(BEAT_CARD)) out.push(decl(`beat-card-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(LANDING_SECTIONS)) {
     out.push(decl(`landing-sections-${kebab(name)}`, v));

@@ -41,6 +41,41 @@
     }
   }
 
+  .Band[data-rule="none"] {
+    border-top: 0;
+  }
+
+  /*
+   * A band on the sea (the landing page): a `tint` strip as wide as its
+   * parent, a wave above its top edge in `tint` and one inside its bottom
+   * edge in `paper` (`--wave-edge-*`), with room above and below for both.
+   */
+  .Band-sea {
+    position: relative;
+    margin-block: calc(var(--wave-edge-height) + var(--space-5)) var(--space-5);
+    padding-block-end: var(--wave-edge-height);
+    background: var(--tint);
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      block-size: var(--wave-edge-height);
+      mask: var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height);
+    }
+
+    &::before {
+      inset-block-end: 100%;
+      background: var(--tint);
+    }
+
+    &::after {
+      inset-block-end: 0;
+      background: var(--paper);
+    }
+  }
+
   .Band-rail {
     display: flex;
     flex-direction: column;
@@ -147,8 +182,9 @@
 
   /*
    * A wide band (front page redesign, 2026-12): one column at every width.
-   * The rail is a heading above the content, the name and the note on one
-   * line from 960px, and it does not stick.
+   * The rail is a heading above the content, the name, the note and what
+   * the page adds after it (`rail`: the tide table's ranges) on one line
+   * from 960px, and it does not stick.
    */
   .Band[data-variant="wide"] {
     @media (min-width: 960px) {
@@ -162,6 +198,13 @@
         flex-direction: row;
         gap: var(--space-5);
         align-items: baseline;
+      }
+    }
+
+    /* On that line only the note gives way: the name and what follows the note keep their width. */
+    & > .Band-rail > :not(.Band-note) {
+      @media (min-width: 960px) {
+        flex: none;
       }
     }
   }

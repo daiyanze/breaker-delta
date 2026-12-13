@@ -18,7 +18,8 @@
  *   (the desk's ruling is a new row, ADR 0013). One entry per
  *   verdict, naming it and its prediction.
  *
- * - `queue-silent` (ADR 0025, #457): the job queue is first in the summarize
+ * - `queue-silent` (ADR 0025, #457; ADR 0030 for assign, one entry per task
+ *   whose chain starts with the queue): the job queue is first in the summarize
  *   chain, but the runner has made no valid poll (one with the current
  *   prompt version) for more than `queueFallbackMinutes`. One entry, naming
  *   the last valid poll, if any, and the current prompt version, so a new
@@ -36,7 +37,7 @@
  * `verdicts.reason` or other text (invariant 6).
  */
 import { QUEUE_URL, type Settings, SettingsSchema } from "@bd/contracts";
-import { type Db, modelJobs, runs, verdicts } from "@bd/db";
+import { assignJobs, type Db, modelJobs, runs, verdicts } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
 import { LAST_POLL_KEY } from "./queue.ts";
@@ -65,13 +66,20 @@ type AlertSettings = Pick<
   Settings,
   "runIntervalMinutes" | "alertMissedRuns" | "alertVerdictWaitDays"
 > &
-  Partial<Pick<Settings, "summarizeProviders" | "queueFallbackMinutes" | "alertQueueMissMin">>;
+  Partial<
+    Pick<
+      Settings,
+      "summarizeProviders" | "assignProviders" | "queueFallbackMinutes" | "alertQueueMissMin"
+    >
+  >;
 
 /** What the queue alerts read besides the database; absent: no queue alerts. */
 export interface QueueAlertInput {
   blobs: Blobs;
   /** The summarize prompt's version: a poll with another counts as none. */
   promptVersion: string | null;
+  /** The assign prompt's version (ADR 0030); left out: no assign queue alerts. */
+  assignPromptVersion?: string | null;
 }
 
 export async function alerts(
@@ -158,7 +166,11 @@ export async function alerts(
     });
   }
 
-  if (queue && settings.summarizeProviders?.[0]?.baseUrl === QUEUE_URL) {
+  const summarizeQueued = settings.summarizeProviders?.[0]?.baseUrl === QUEUE_URL;
+  const assignQueued =
+    settings.assignProviders?.[0]?.baseUrl === QUEUE_URL &&
+    queue?.assignPromptVersion !== undefined;
+  if (queue && (summarizeQueued || assignQueued)) {
     out.push(
       ...(await queueAlerts(
         db,
@@ -166,6 +178,7 @@ export async function alerts(
         settings.queueFallbackMinutes ?? 30,
         settings.alertQueueMissMin ?? QUEUE_MISS_MIN,
         queue,
+        { summarize: summarizeQueued, assign: assignQueued },
       )),
     );
   }
@@ -179,43 +192,55 @@ async function queueAlerts(
   fallbackMinutes: number,
   missMin: number,
   queue: QueueAlertInput,
+  tasks: { summarize: boolean; assign: boolean },
 ): Promise<Alert[]> {
   const out: Alert[] = [];
-  let poll: { at?: unknown; promptVersion?: unknown } | null = null;
+  let poll: { at?: unknown; promptVersion?: unknown; assignPromptVersion?: unknown } | null = null;
   try {
     const bytes = await queue.blobs.get(LAST_POLL_KEY);
     poll = bytes ? JSON.parse(new TextDecoder().decode(bytes)) : null;
   } catch {
     poll = null;
   }
-  const valid =
-    poll !== null &&
-    typeof poll.at === "number" &&
-    (poll.promptVersion ?? null) === queue.promptVersion
-      ? poll.at
-      : null;
   const fallbackMs = fallbackMinutes * 60_000;
-  if (valid === null || nowMs - valid > fallbackMs) {
-    out.push({
-      kind: "queue-silent",
-      lastPollAt: valid,
-      promptVersion: queue.promptVersion,
-      since: valid === null ? nowMs : valid + fallbackMs,
-    });
-  }
-  const ended = await db
-    .select({
-      ended: sql<number>`COUNT(*)`,
-      missed: sql<number>`SUM(CASE WHEN ${modelJobs.status} IN ('failed', 'rejected', 'expired') THEN 1 ELSE 0 END)`,
-    })
-    .from(modelJobs)
-    .where(
-      and(
-        gt(modelJobs.createdAt, nowMs - DAY_MS),
-        sql`${modelJobs.status} IN ('used', 'failed', 'rejected', 'expired')`,
-      ),
-    )
-    .get();
+  /** A silence alert for one task's prompt version, read from the same poll. */
+  const silence = (asked: unknown, version: string | null) => {
+    const valid =
+      poll !== null && typeof poll.at === "number" && (asked ?? null) === version ? poll.at : null;
+    if (valid === null || nowMs - valid > fallbackMs) {
+      out.push({
+        kind: "queue-silent",
+        lastPollAt: valid,
+        promptVersion: version,
+        since: valid === null ? nowMs : valid + fallbackMs,
+      });
+    }
+  };
+  if (tasks.summarize) silence(poll?.promptVersion, queue.promptVersion);
+  // An assign poll records its version only when the runner asked for it.
+  if (tasks.assign) silence(poll?.assignPromptVersion, queue.assignPromptVersion ?? null);
+  const counts = async (table: typeof modelJobs | typeof assignJobs) =>
+    db
+      .select({
+        ended: sql<number>`COUNT(*)`,
+        missed: sql<number>`SUM(CASE WHEN ${table.status} IN ('failed', 'rejected', 'expired') THEN 1 ELSE 0 END)`,
+      })
+      .from(table)
+      .where(
+        and(
+          gt(table.createdAt, nowMs - DAY_MS),
+          sql`${table.status} IN ('used', 'failed', 'rejected', 'expired')`,
+        ),
+      )
+      .get();
+  const parts = [
+    ...(tasks.summarize ? [await counts(modelJobs)] : []),
+    ...(tasks.assign ? [await counts(assignJobs)] : []),
+  ];
+  const ended = {
+    ended: parts.reduce((n, p) => n + Number(p?.ended ?? 0), 0),
+    missed: parts.reduce((n, p) => n + Number(p?.missed ?? 0), 0),
+  };
   const total = Number(ended?.ended ?? 0);
   const missed = Number(ended?.missed ?? 0);
   if (total >= missMin && missed * 2 > total) {

@@ -10,7 +10,8 @@
  * with the echo stack (#114). Beside them, the index (#120) lists the
  * tallest waves, the six included, in the front band's right rail: the
  * first `indexShown` on the latest front page, with a link to the waves
- * page (`waves.tsx`) for the whole ranking, and every wave on an older
+ * page (`waves.tsx`) for the whole ranking (and up to `indexFillRows`
+ * rows where the index's column has room, which the browser finds), and every wave on an older
  * edition's page, which that page does not cover. The fading notices are
  * cut the same way (`ebbShown`). The tide table
  * (#121) follows the front band, before the fading notices, then "Were we
@@ -291,10 +292,12 @@ export function indexRow(row: RankRow, tiers: Tiers): IndexRowProps {
  * The index. With `all`, the first `all.shown` rows and, when the ranking
  * is longer, the link to the waves page; without, every row.
  */
-function index(tiers: Tiers, all?: { shown: number; href: string }): VNode {
+function index(tiers: Tiers, all?: { shown: number; upTo: number; href: string }): VNode {
   const { t, edition } = tiers;
   const cut = all !== undefined && edition.ranking.length > all.shown;
-  const rows = cut ? edition.ranking.slice(0, all.shown) : edition.ranking;
+  // The rows past `shown`, up to `upTo`, are spare: the browser shows them where the column has room.
+  const rows = cut ? edition.ranking.slice(0, Math.max(all.shown, all.upTo)) : edition.ranking;
+  const spare = cut && rows.length > all.shown;
   return (
     <Index
       id="index"
@@ -307,6 +310,7 @@ function index(tiers: Tiers, all?: { shown: number; href: string }): VNode {
       {...(cut
         ? { all: { href: all.href, text: t("index.all", { count: edition.ranking.length }) } }
         : {})}
+      {...(spare ? { first: all.shown } : {})}
     />
   );
 }
@@ -484,7 +488,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const tide =
     edition === null
       ? null
-      : tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang));
+      : tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang), ctx.url);
   const bands =
     edition === null ? (
       <>
@@ -513,7 +517,11 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
               tiers(edition),
               // An older edition lists every wave: the waves page shows the latest only.
               slot === undefined
-                ? { shown: meta.indexShown, href: pathIn(WAVES_PATH, ctx.lang, meta) }
+                ? {
+                    shown: meta.indexShown,
+                    upTo: meta.indexFillRows,
+                    href: pathIn(WAVES_PATH, ctx.lang, meta),
+                  }
                 : undefined,
             )}
           >

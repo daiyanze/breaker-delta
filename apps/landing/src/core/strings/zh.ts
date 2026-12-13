@@ -85,7 +85,7 @@ export const zh = {
   "landing.run.lede": "开源，Apache-2.0。",
   "landing.run.text": "浪尖用 Bun 在你自己的机器上运行，不需要云账号。",
   "landing.run.link": "打开 GitHub 仓库",
-  "landing.art.lighthouse": "礁石上的灯塔，光束扫过起伏的海浪",
+  "landing.art.lighthouse": "小岛上的灯塔，光束扫过海面；旁边是售报箱，猫 Delta 在箱顶打盹",
   "landing.art.breaker": "海鸥 Breaker",
   "landing.art.delta": "打盹的猫 Delta",
   "landing.art.letter": "叼着信的海鸥 Breaker",

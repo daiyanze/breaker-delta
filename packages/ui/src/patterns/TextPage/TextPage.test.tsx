@@ -84,6 +84,29 @@ describe("the text page (issue 150)", () => {
     }
   });
 
+  test("a note is an aside, a warning marked by its tone", () => {
+    const html = body(
+      <TextPage
+        title="Running."
+        summary="Run it."
+        updated={UPDATED}
+        sections={[
+          {
+            id: "run",
+            heading: "Run",
+            body: [{ note: ["One.", "Two."] }, { note: ["Paid."], tone: "warning" }],
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain(
+      '<aside class="TextPage-note"><p class="TextPage-text">One.</p><p class="TextPage-text">Two.</p></aside>',
+    );
+    expect(html).toContain(
+      '<aside class="TextPage-note" data-tone="warning"><p class="TextPage-text">Paid.</p></aside>',
+    );
+  });
+
   test("code inline and in a block, and a numbered list (issue 563)", () => {
     const html = body(
       <TextPage
@@ -121,4 +144,33 @@ describe("the text page (issue 150)", () => {
       /\.TextPage-sections > \.Band:first-child \{\s*border-top-width: var\(--rule-heavy\);/,
     );
   });
+});
+
+test("a table: column headings, then rows named by their first cell (the docs' first page)", () => {
+  const html = body(
+    <TextPage
+      title="T."
+      summary="S."
+      updated={UPDATED}
+      sections={[
+        {
+          id: "t",
+          heading: "T",
+          body: [
+            {
+              table: {
+                head: ["", "One"],
+                rows: [["Cost", [{ text: "Free", href: "/free" }]]],
+              },
+            },
+          ],
+        },
+      ]}
+    />,
+  );
+  expect(html).toContain(
+    '<div class="TextPage-tableFrame" tabindex="0"><table class="TextPage-table">' +
+      '<thead><tr><th scope="col"></th><th scope="col">One</th></tr></thead>' +
+      '<tbody><tr><th scope="row">Cost</th><td><a href="/free">Free</a></td></tr></tbody></table></div>',
+  );
 });

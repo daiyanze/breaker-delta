@@ -104,15 +104,17 @@ const keyRefsOf = (providers: readonly Provider[]): string[] => [
 ];
 
 /**
- * The default chains as a settings patch (#451). A summarize chain that
- * starts with the job queue (ADR 0025) keeps it first: the queue is a
- * switch the editor turned on, not a provider the defaults replace.
+ * The default chains as a settings patch (#451). A summarize or assign
+ * chain that starts with the job queue (ADR 0025, 0030) keeps it first: the
+ * queue is a switch the editor turned on, not a provider the defaults
+ * replace.
  */
-function defaultChainsPatch(current: Pick<Settings, "summarizeProviders">) {
+function defaultChainsPatch(current: Pick<Settings, "summarizeProviders" | "assignProviders">) {
   const { assign, summarize } = defaultChains();
   const queue = current.summarizeProviders[0];
+  const assignQueue = current.assignProviders[0];
   return {
-    assignProviders: assign,
+    assignProviders: assignQueue?.baseUrl === QUEUE_URL ? [assignQueue, ...assign] : assign,
     summarizeProviders: queue?.baseUrl === QUEUE_URL ? [queue, ...summarize] : summarize,
   };
 }
@@ -266,9 +268,9 @@ export function createSetup(
   const resolve = (chain: readonly Provider[]) =>
     resolveProviders(chain, ports.secret, ports.providerKeyHosts ?? {}, ports.workersAi ?? false);
 
-  /** A chain for the desk's warning: the job queue first in summarize counts as callable. */
+  /** A chain for the desk's warning: the job queue first counts as callable. */
   function chainStatus(task: DeskChainStatus["task"], chain: readonly Provider[]): DeskChainStatus {
-    const queue = task === "summarize" && chain[0]?.baseUrl === QUEUE_URL ? 1 : 0;
+    const queue = chain[0]?.baseUrl === QUEUE_URL ? 1 : 0;
     return { task, providers: chain.length, usable: resolve(chain).length + queue };
   }
 
@@ -291,7 +293,7 @@ export function createSetup(
       .onConflictDoUpdate({ target: setupSteps.step, set: { choice, editor: editor.id, at } });
   }
 
-  /** The default chains, with the summarize queue kept when it leads (`defaultChainsPatch`). */
+  /** The default chains, with a queue kept when it leads (`defaultChainsPatch`). */
   async function useDefaults(editor: DeskEditor, version: string) {
     const { current } = await readDeskSettings(db);
     return changeDeskSettings(db, clock.now(), editor, defaultChainsPatch(current), version);

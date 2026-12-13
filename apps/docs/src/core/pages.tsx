@@ -1,25 +1,30 @@
 /** @jsxImportSource preact */
 /**
- * The docs' documents (ADR 0028, section 2): the compact `Masthead` (the
- * wordmark, the pages the masthead lists, the language menu and the theme
- * switch) outside `<main>`, then the page as a `TextPage`. A page not yet
- * translated is the English text under a line saying so, marked `lang="en"`.
+ * The docs' documents (ADR 0028, section 2, and its amendment of
+ * 2026-12-13): the one-row `bar` masthead (the wordmark, the language menu
+ * and the theme switch), then the page as a `DocsPage`: every page in groups
+ * on the left, the text in the middle, its contents on the right. A page
+ * not yet translated is the English text under a line saying so, marked
+ * `lang="en"`.
  */
 import type { Language } from "@bd/contracts";
 import {
+  DocsPage,
+  type DocsPageProps,
   LanguageMenu,
   Masthead,
   type TextBlock,
   type TextLine,
-  TextPage,
   type TextPart,
   type TextSection,
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
-import { type DocPage, navPages } from "./content.ts";
+import { PAGES } from "./content.gen.ts";
+import { type DocPage, findPage, neighbours, pageGroups, pageLabel } from "./content.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";
+import { SEARCH_PATH, searchDocs } from "./search.ts";
 import { LANGUAGE_NAMES, LOCAL_NAMES, t } from "./strings.ts";
 
 /** The product's name, the wordmark, in every language. */
@@ -39,17 +44,13 @@ function masthead(lang: Language, path: string): VNode {
   return (
     <header class="page">
       <Masthead
-        compact
+        bar
         home={pathIn("/", lang)}
         name={NAME}
         {...(local === undefined ? {} : { localName: local })}
         navLabel={t(lang, "nav.label")}
         sectionsLabel={t(lang, "nav.sections")}
-        links={navPages(lang).map((p) => ({
-          href: pathIn(p.path, lang),
-          label: p.nav ?? p.title,
-          current: p.path === path,
-        }))}
+        links={[]}
         tools={
           <>
             <LanguageMenu
@@ -85,6 +86,14 @@ function blockIn(b: TextBlock, lang: Language): TextBlock {
   if (typeof b === "object" && !Array.isArray(b)) {
     if ("list" in b) return { ...b, list: b.list.map((l) => lineIn(l, lang)) };
     if ("code" in b) return b;
+    if ("note" in b) return { ...b, note: b.note.map((l) => lineIn(l, lang)) };
+    if ("table" in b)
+      return {
+        table: {
+          head: b.table.head.map((l) => lineIn(l, lang)),
+          rows: b.table.rows.map((r) => r.map((l) => lineIn(l, lang))),
+        },
+      };
   }
   return lineIn(b as TextLine, lang);
 }
@@ -101,49 +110,159 @@ export function dateIn(day: string, lang: Language): string {
   );
 }
 
-export function docPage(page: DocPage, lang: Language, translated: boolean, origin: string): VNode {
-  const text = (
-    <TextPage
-      title={page.title}
-      summary={page.summary}
-      updated={{
+export function docPage(
+  page: DocPage,
+  lang: Language,
+  translated: boolean,
+  origin: string,
+  pages: readonly DocPage[] = PAGES,
+): VNode {
+  const { prev, next } = neighbours(lang, page.path, pages);
+  const step = (p: DocPage, kicker: string) => ({
+    href: pathIn(p.path, lang),
+    label: pageLabel(p),
+    kicker,
+  });
+  const groups = pageGroups(lang, pages);
+  // The ways in are the English page's, so a translation cannot change them.
+  const english = pages.find((p) => p.lang === "en" && p.path === page.path);
+  const cards = (english?.cards ?? [])
+    .map((path) => findPage(lang, path, pages)?.page)
+    .filter((p): p is DocPage => p !== undefined)
+    // A card says its page's title: "Overview" in the list is "Self-hosting" here.
+    .map((p) => ({
+      href: pathIn(p.path, lang),
+      title: p.title.replace(/[.。]$/u, ""),
+      text: p.summary,
+    }));
+  const group = groups.find((g) => g.pages.some((p) => p.path === page.path))?.group;
+  return frame(
+    lang,
+    page.path,
+    page.path === "/" ? t(lang, "docs.title") : `${page.title} · ${t(lang, "docs.title")}`,
+    origin,
+    pages,
+    {
+      title: page.title,
+      summary: page.summary,
+      ...(group === undefined ? {} : { group: t(lang, `group.${group}`) }),
+      updated: {
         label: t(page.lang, "docs.updated"),
         date: page.updated,
         text: dateIn(page.updated, page.lang),
-      }}
-      sections={sectionsIn(page.sections, lang)}
-    />
+      },
+      sections: sectionsIn(page.sections, lang),
+      ...(translated ? {} : { notice: t(lang, "docs.untranslated"), textLang: page.lang }),
+      ...(cards.length === 0 ? {} : { cards: { label: t(lang, "docs.start"), items: cards } }),
+      pager: {
+        label: t(lang, "pager.label"),
+        ...(prev === undefined ? {} : { prev: step(prev, t(lang, "pager.prev")) }),
+        ...(next === undefined ? {} : { next: step(next, t(lang, "pager.next")) }),
+      },
+    },
   );
+}
+
+/** What every page passes to `DocsPage` beside its own: the list, the search box, the words. */
+type Own = Omit<DocsPageProps, "nav" | "contents" | "copy" | "steps" | "search">;
+
+/** The document around a `DocsPage`: the head, the masthead, the list of pages and the search box. */
+function frame(
+  lang: Language,
+  path: string,
+  title: string,
+  origin: string,
+  pages: readonly DocPage[],
+  own: Own,
+  query?: string,
+): VNode {
+  const groups = pageGroups(lang, pages);
   return (
     <Document
       lang={lang}
-      title={page.path === "/" ? t(lang, "docs.title") : `${page.title} · ${t(lang, "docs.title")}`}
+      title={title}
       skip={t(lang, "skip.main")}
       head={
         <>
           <meta name="robots" content="noindex" />
-          <link rel="canonical" href={origin + pathIn(page.path, lang)} />
+          <link rel="canonical" href={origin + pathIn(path, lang)} />
           {ICON_LINKS.map((link) => (
             <link key={link.href} {...link} />
           ))}
-          {alternates(page.path, origin).map((l) => (
+          {alternates(path, origin).map((l) => (
             <link key={l.hreflang} rel="alternate" hreflang={l.hreflang} href={l.href} />
           ))}
         </>
       }
     >
-      {masthead(lang, page.path)}
-      <main class="page" id={MAIN_ID} tabindex={-1}>
-        {translated ? (
-          text
-        ) : (
-          <>
-            <p>{t(lang, "docs.untranslated")}</p>
-            <div lang={page.lang}>{text}</div>
-          </>
-        )}
-      </main>
+      {masthead(lang, path)}
+      <div class="page">
+        <DocsPage
+          {...own}
+          nav={{
+            label: t(lang, "pages.label"),
+            menu: t(lang, "pages.menu"),
+            groups: groups.map((g) => ({
+              label: t(lang, `group.${g.group}`),
+              links: g.pages.map((p) => ({
+                href: pathIn(p.path, lang),
+                label: pageLabel(p),
+                current: p.path === path,
+              })),
+            })),
+          }}
+          search={{
+            action: pathIn(SEARCH_PATH, lang),
+            label: t(lang, "search.label"),
+            button: t(lang, "search.button"),
+            ...(query === undefined ? {} : { query }),
+          }}
+          copy={{
+            label: t(lang, "copy.label"),
+            copied: t(lang, "copy.copied"),
+            failed: t(lang, "copy.failed"),
+          }}
+          steps={t(lang, "docs.steps")}
+          contents={t(lang, "docs.contents")}
+        />
+      </div>
     </Document>
+  );
+}
+
+/** The search page: the box with the query, then each matching section of a page. */
+export function searchPage(
+  lang: Language,
+  query: string,
+  origin: string,
+  pages: readonly DocPage[] = PAGES,
+): VNode {
+  const found = query.trim() === "" ? [] : searchDocs(lang, query, pages);
+  const summary =
+    query.trim() === ""
+      ? t(lang, "search.prompt")
+      : t(lang, "search.count", { count: String(found.length), query: query.trim() });
+  return frame(
+    lang,
+    SEARCH_PATH,
+    `${t(lang, "search.title")} · ${t(lang, "docs.title")}`,
+    origin,
+    pages,
+    {
+      title: t(lang, "search.title"),
+      summary,
+      sections: [],
+      ...(query.trim() === ""
+        ? {}
+        : {
+            results: {
+              label: t(lang, "search.results"),
+              empty: t(lang, "search.none"),
+              items: found,
+            },
+          }),
+    },
+    query,
   );
 }
 

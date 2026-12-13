@@ -62,10 +62,20 @@ With JavaScript off nothing is missing: the list holds every wave.
 - `nowLabel`, `laterLabel`: the labels over `now` and over the rest of the
   day, in the page's language.
 - `highWaterLabel`: high water's label, given its time (`HH:MM`).
+- `axis`: optional, for a range that is not one day from midnight (the
+  page's "24 hours" and "7 days"; owner, 2026-12-13). The chart is always
+  24 units wide; the page places each wave's `hour` on that scale, and
+  `axis` says what the scale reads as: `ticks` (where, and whether long),
+  `labels` (where and what; a `minor` one shows from `TWO_COLUMNS_FROM`
+  only) and `time` (the time a chart hour stands for, for high water's
+  label). A wave's `at` is then whatever the page writes ("11/13 08:00").
+  Left out: a tick an hour and a clock time every three hours.
 
 ## States
 
 - `default`: five waves, 08:00 to 14:00, at 14:00 (board 01).
+- `week`: with an `axis`, the last 7 days: a date at each midnight, the
+  edition at the right edge.
 - `two`: the fewest the page shows, two waves at 09:00.
 - `late`: at 23:00, too late in the day for "still to come".
 - `long`: titles that wrap in the list.
@@ -76,7 +86,7 @@ With JavaScript off nothing is missing: the list holds every wave.
 
 ## Do not
 
-- Pass a wave the page would not show (one not formed today), or decide
+- Pass a wave the page would not show (one not formed in the range), or decide
   here whether the band appears: the page leaves it out under two waves.
 - Compute a height, a rank or whether a topic is a wave: they come from
   `@bd/core` through the read contracts (invariant 1).

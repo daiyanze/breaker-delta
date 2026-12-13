@@ -11,29 +11,31 @@ import { EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 export const WORKERS_AI_BINDING_URL = "workers-ai://binding";
 
 /**
- * The summarize job queue (ADR 0025, #457): not a model endpoint but the
- * marker that turns the queue on. Allowed only as the first entry of
- * `summarizeProviders`, once, with no key; the summarize step answers it
- * itself, before the chain, and the chain is built from the other entries.
+ * The job queue (ADR 0025, #457; ADR 0030, #603 for assign): not a model
+ * endpoint but the marker that turns the queue on. Allowed only as the first
+ * entry of `summarizeProviders` or `assignProviders`, once, with no key; the
+ * step answers it itself, before the chain, and the chain is built from the
+ * other entries.
  */
 export const QUEUE_URL = "queue://local";
 
 /** Any `queue:` URL, the reserved one or not. */
 const QUEUE_SCHEME = /^queue:/i;
 
-/** A chain with no `queue:` provider at all (assign, review). */
+/** A chain with no `queue:` provider at all (review). */
 const noQueue = (providers: readonly { baseUrl: string }[], ctx: z.RefinementCtx) => {
   providers.forEach((p, i) => {
     if (QUEUE_SCHEME.test(p.baseUrl))
       ctx.addIssue({
         code: "custom",
         path: [i, "baseUrl"],
-        message: "the job queue is allowed only first in summarizeProviders (ADR 0025)",
+        message:
+          "the job queue is allowed only first in summarizeProviders or assignProviders (ADR 0025, 0030)",
       });
   });
 };
 
-/** The summarize chain: the queue only as its first entry, exactly `QUEUE_URL`, with no key. */
+/** The summarize and assign chains: the queue only as the first entry, exactly `QUEUE_URL`, with no key. */
 const queueFirstOnly = (
   providers: readonly { baseUrl: string; apiKeyRef?: string | undefined }[],
   ctx: z.RefinementCtx,
@@ -301,6 +303,8 @@ export const SettingsSchema = z.object({
   classifiedsShown: z.number().int().min(1).max(100).default(11),
   /** Rows in the latest front page's index; the waves page lists the whole ranking. */
   indexShown: z.number().int().min(1).max(100).default(10),
+  /** The most rows that index shows where its column has room for more than `indexShown`; 0, never more. */
+  indexFillRows: z.number().int().min(0).max(100).default(30),
   /** Notices in the latest front page's "Fading notices"; the waves page lists them all. */
   ebbShown: z.number().int().min(1).max(100).default(6),
   /** Changes in the latest front page's "Just changed" list; 0 leaves the list out. */
@@ -318,7 +322,7 @@ export const SettingsSchema = z.object({
   keywordsExclude: z.array(z.string()).default([]),
   assignProviders: z
     .array(ProviderSchema)
-    .superRefine(noQueue)
+    .superRefine(queueFirstOnly)
     .default(() => DEFAULT_ASSIGN_PROVIDERS.map((p) => ProviderSchema.parse(p))),
   summarizeProviders: z
     .array(ProviderSchema)

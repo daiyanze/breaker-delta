@@ -46,6 +46,14 @@ button that shows the rest. An island for that button:
   waves"), when `rows` is its top few. The link stands under the rows at
   every width and replaces the phone button; phones still show the first
   `INDEX_PHONE_ROWS` rows.
+- `first`: how many rows show to begin with, when `rows` holds spare ones
+  after them (owner, 2026-12-13: the index should show as many rows as
+  its column's height has room for). A spare row is in the markup and not
+  shown. Where the index has a column of its own (`THREE_COLUMNS_FROM`),
+  the script shows spare rows in order for as long as the column does not
+  grow, and again when the window changes size. Phones, narrower widths
+  and no JavaScript: the first `first` rows. The page sends at most its
+  `indexFillRows` setting's rows.
 - `whole`: the whole ranking on a page of its own (the waves page): every
   row at every width, no button.
 
@@ -60,6 +68,8 @@ button that shows the rest. An island for that button:
   (owner, 2026-12-12): ten rows and the link to the whole ranking. Not on
   the boards.
 - `whole`: the waves page's list. Not on the boards.
+- `fill`: four rows showing and the rest spare, with the link to the
+  whole ranking. Not on the boards.
 
 ## Do not
 

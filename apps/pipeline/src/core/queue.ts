@@ -29,6 +29,11 @@ export const LAST_POLL_KEY = "jobs/last-poll";
 export interface LastPoll {
   at: number;
   promptVersion: string | null;
+  /**
+   * The assign prompt version the runner asked with (ADR 0030); absent from
+   * a runner that answers summarize jobs only.
+   */
+  assignPromptVersion?: string | null;
 }
 
 export function jobRequestKey(createdSlot: string, id: string): string {
@@ -63,7 +68,7 @@ export function reportedModel(model: unknown): string {
   return typeof model === "string" && REPORTED_MODEL.test(model) ? model : "unknown";
 }
 
-function decodeJson(bytes: Uint8Array | null): unknown {
+export function decodeJson(bytes: Uint8Array | null): unknown {
   if (bytes === null) return null;
   try {
     return JSON.parse(new TextDecoder().decode(bytes));
@@ -88,6 +93,24 @@ export async function queueOn(
   return now - poll.at <= fallbackMinutes * 60_000 && poll.at <= now;
 }
 
+/**
+ * Whether the assign queue is on for a run (ADR 0030): as `queueOn`, with the
+ * assign prompt version the runner asked with. A runner that did not ask for
+ * assign jobs leaves it off.
+ */
+export async function assignQueueOn(
+  blobs: Blobs,
+  now: number,
+  fallbackMinutes: number,
+  promptVersion: string | null,
+): Promise<boolean> {
+  const poll = decodeJson(await blobs.get(LAST_POLL_KEY)) as Partial<LastPoll> | null;
+  if (poll === null || typeof poll.at !== "number") return false;
+  if (poll.assignPromptVersion === undefined) return false;
+  if (poll.assignPromptVersion !== promptVersion) return false;
+  return now - poll.at <= fallbackMinutes * 60_000 && poll.at <= now;
+}
+
 export async function readRequest(blobs: Blobs, job: ModelJob): Promise<JobRequest | null> {
   const raw = decodeJson(await blobs.get(jobRequestKey(job.createdSlot, job.id)));
   if (raw === null || typeof raw !== "object") return null;
@@ -95,7 +118,10 @@ export async function readRequest(blobs: Blobs, job: ModelJob): Promise<JobReque
   return Array.isArray(r.echoes) && Array.isArray(r.languages) ? (r as JobRequest) : null;
 }
 
-export async function readAnswer(blobs: Blobs, job: ModelJob): Promise<JobAnswer | null> {
+export async function readAnswer(
+  blobs: Blobs,
+  job: Pick<ModelJob, "createdSlot" | "id" | "answerId">,
+): Promise<JobAnswer | null> {
   if (job.answerId === null) return null;
   const raw = decodeJson(await blobs.get(jobAnswerKey(job.createdSlot, job.id, job.answerId)));
   return raw !== null && typeof raw === "object" && "answer" in raw ? (raw as JobAnswer) : null;
@@ -209,7 +235,11 @@ export async function createJob(
 }
 
 /** One `model_calls` row for a job that ended (ADR 0025, decision 6). No text. */
-export function jobCall(name: string, job: ModelJob, outcome: ModelCall["outcome"]): ModelCall {
+export function jobCall(
+  name: string,
+  job: Pick<ModelJob, "model" | "promptVersion">,
+  outcome: ModelCall["outcome"],
+): ModelCall {
   return {
     provider: name,
     model: job.model ?? "unknown",

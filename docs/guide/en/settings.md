@@ -2,6 +2,7 @@
 title: Settings.
 summary: Every setting an instance has, its default, and what it changes.
 updated: 2026-12-11
+group: operating
 order: 22
 ---
 
@@ -115,6 +116,9 @@ set where the instance runs, so that no desk editor can change them. See
   table is left out.
 - `indexShown` (default `10`): rows in the front page's index; the
   waves page lists the whole ranking.
+- `indexFillRows` (default `30`): the most rows that index shows on a
+  wide screen, where its column has room for more than `indexShown`;
+  `0` never shows more.
 - `ebbShown` (default `6`): notices in the front page's "Fading
   notices"; the waves page lists them all.
 - `latestChangesShown` (default `5`): changes in the front page's "Just

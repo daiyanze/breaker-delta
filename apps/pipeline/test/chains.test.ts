@@ -212,7 +212,13 @@ describe("runModel", () => {
 
   test("an empty chain gives no model for that task", () => {
     const m = runModel(null, { assignProviders: [], summarizeProviders: [] }, none, fetch, PROMPTS);
-    expect(m).toEqual({ assign: null, summarize: null, summarizeQueue: null, review: null });
+    expect(m).toEqual({
+      assign: null,
+      summarize: null,
+      summarizeQueue: null,
+      assignQueue: null,
+      review: null,
+    });
   });
 
   test("without prompts no chain is used, whatever the chains hold", () => {
@@ -221,6 +227,7 @@ describe("runModel", () => {
       assign: null,
       summarize: null,
       summarizeQueue: null,
+      assignQueue: null,
       review: null,
     });
   });

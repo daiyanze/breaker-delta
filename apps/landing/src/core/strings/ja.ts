@@ -87,7 +87,8 @@ export const ja = {
   "landing.run.lede": "オープンソース、Apache-2.0。",
   "landing.run.text": "波頭はBunがあれば自分のマシンで動きます。クラウドのアカウントは不要です。",
   "landing.run.link": "GitHubリポジトリを開く",
-  "landing.art.lighthouse": "岩の上の灯台が、うねる波の上に光を走らせている",
+  "landing.art.lighthouse":
+    "小さな島の灯台が海に光を走らせている。そばに新聞スタンドがあり、その上で猫のDeltaが昼寝している",
   "landing.art.breaker": "カモメのBreaker",
   "landing.art.delta": "昼寝中の猫のDelta",
   "landing.art.letter": "手紙をくわえたカモメのBreaker",

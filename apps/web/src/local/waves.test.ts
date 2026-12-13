@@ -13,14 +13,19 @@ async function page(q: ReadQueries, path: string): Promise<string> {
   return res.text();
 }
 
+/** A spare index row (`indexFillRows`): in the markup, shown only where the column has room. */
+const SPARE = /<li class="Index-item" data-spare>[\s\S]*?<\/li>/g;
+/** The index's rows that show without script. */
 const rows = (html: string) =>
-  [...html.matchAll(/<a class="IndexRow" href="\/(?:\w\w\/)?topic\/([^"]+)"/g)].map((m) => m[1]);
+  [
+    ...html.replace(SPARE, "").matchAll(/<a class="IndexRow" href="\/(?:\w\w\/)?topic\/([^"]+)"/g),
+  ].map((m) => m[1]);
 const notices = (html: string) => html.match(/<article class="Notice">/g)?.length ?? 0;
 
 /** `q` with other values for the two settings, as `SiteMeta` carries them. */
 const showing = (
   q: ReadQueries,
-  shown: { indexShown?: number; ebbShown?: number },
+  shown: { indexShown?: number; ebbShown?: number; indexFillRows?: number },
 ): ReadQueries => ({
   ...q,
   siteMeta: async () => ({ ...(await q.siteMeta()), ...shown }),
@@ -72,6 +77,30 @@ describe("the latest front page shows the first of each list", () => {
     expect(all).not.toContain("Index-all");
     // With no link, the phone button is back.
     expect(all).toContain(">Show all 16 waves</button>");
+  });
+
+  test("past indexShown, up to indexFillRows rows are sent as spare ones, for a column with room", async () => {
+    const edition = await busy.edition();
+    if (edition === null) throw new Error("busy has an edition");
+    const spare = (html: string) =>
+      (html.match(SPARE) ?? []).map((li) => /href="\/topic\/([^"]+)"/.exec(li)?.[1]);
+    const slugs = edition.ranking.map((r) => r.slug);
+    // The default: 10 show, and the ranking's other 6 are under the limit of 30.
+    const front = await page(busy, "/");
+    expect(rows(front)).toEqual(slugs.slice(0, 10));
+    expect(spare(front)).toEqual(slugs.slice(10));
+    expect(front).toContain("&quot;first&quot;:10");
+    expect(front).toContain('<a class="Index-all" href="/waves">All 16 waves</a>');
+    // The limit cuts them.
+    const twelve = await page(showing(busy, { indexFillRows: 12 }), "/");
+    expect(spare(twelve)).toEqual(slugs.slice(10, 12));
+    // 0, or a limit not above indexShown: none, and the index is not told to fill.
+    for (const indexFillRows of [0, 10]) {
+      const none = await page(showing(busy, { indexFillRows }), "/");
+      expect(rows(none)).toEqual(slugs.slice(0, 10));
+      expect(spare(none)).toEqual([]);
+      expect(none).not.toContain("&quot;first&quot;");
+    }
   });
 
   test("ebbShown notices and a link to the rest; no link when no more are going out", async () => {

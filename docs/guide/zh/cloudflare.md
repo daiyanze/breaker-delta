@@ -1,7 +1,8 @@
 ---
 title: 部署到 Cloudflare。
 summary: 在你自己的 Cloudflare 账号上，用两个 Worker 运行你自己的 Breaker Delta。
-updated: 2026-12-11
+updated: 2026-12-13
+group: self-hosting
 order: 24
 ---
 
@@ -11,7 +12,10 @@ order: 24
 
 ## 开始之前
 
-- **一个 Workers Paid 方案的 Cloudflare 账号。** 一次完整运行超出免费方案在子请求、CPU 时间和数据库写入上的限制，而且你是从一次失败的运行里发现的，不是在部署时。不想付费，就用[你电脑上的程序](running.md)。
+> [!WARNING]
+> **这需要 Workers Paid 方案。** 一次完整运行超出免费方案在子请求、CPU 时间和数据库写入上的限制，而且你是从一次失败的运行里发现的，不是在部署时。不想付费，就用[你电脑上的程序](running.md)。
+
+- **一个 Workers Paid 方案的 Cloudflare 账号。**
 - **开通 R2**：在控制台打开一次 R2 并接受它的方案。
 - **一个 `workers.dev` 子域名**：打开一次 Workers & Pages 并选一个。
 - **git** 和 [Bun](https://bun.sh)。

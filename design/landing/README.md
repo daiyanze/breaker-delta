@@ -35,6 +35,16 @@ Landing page（breakerdelta.com）" (#477).
 
 ## Not built as drawn
 
+- **The first screen's picture and the rules between sections** (owner,
+  2026-12-12). The boards draw a framed square lighthouse beside the copy,
+  with Breaker on its top edge, and a rule above every section. The page
+  has neither: the first screen is an open sea seen from above, behind the
+  masthead and the copy, with an island (the lighthouse, the newspaper box
+  with Delta on top, a pier), Breaker flying across and the beam moving up
+  and down (`packages/ui/src/patterns/LandingHero/SPEC.md`); the sea ends
+  in surf, and "How a wave forms" and "Run your own" lie on `tint` strips
+  with waves for edges (`Band`, `tone="sea"`). The steps and the footer
+  have no rule above them either.
 - **The dashed "[Beat name]" cards** in the directory are placeholders for
   beats not yet live. They are not built: only live beats are shown
   (owner, 2026-12-09; ADR 0026, section 3).

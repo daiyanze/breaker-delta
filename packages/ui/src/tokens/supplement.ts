@@ -381,8 +381,8 @@ export const PAGE_HERO = {
  * ADR 0026, #484): no token's usage names these roles. The first screen is
  * one window high, at most `firstScreenMax` (the brief); the rest are the
  * board's: the italic tagline, the title's clamp (the `headline-lead`
- * style's 96px at most), the introduction, the two columns' widths, and the
- * gull standing on the picture's top edge. The tagline, title and
+ * style's 96px at most), the introduction and the copy's column (the
+ * picture beside it is `LANDING_SCENE`'s). The tagline, title and
  * introduction copy the `kicker`, `headline-lead` and `lead-body` values on
  * purpose, as the board sets them: a later change to those styles does not
  * reach this component. `masthead` and `mastheadPhone` are measurements of
@@ -410,12 +410,6 @@ export const LANDING_HERO = {
   introLine: "1.6",
   introMeasure: "620px",
   copyColumn: "520px",
-  artColumn: "400px",
-  artMin: "240px",
-  artTop: "72px",
-  gullWidth: "120px",
-  gullLeft: "32px",
-  gullRise: "86px",
   /** The Chinese and Japanese boards' title and introduction. */
   cjkTitleMin: "40px",
   cjkTitleFluid: "5.8vw",
@@ -423,6 +417,81 @@ export const LANDING_HERO = {
   cjkTitleLine: "1.2",
   cjkIntroSize: "19px",
   cjkIntroLine: "1.75",
+} as const;
+
+/**
+ * The landing page's scene (owner, 2026-12-12: an open sea seen from above
+ * behind the first screen, an island with the lighthouse, the newspaper
+ * box, Delta and Breaker; the beam moves up and down, Breaker flies across
+ * and back, Delta is the newsstand's cat). No board draws it; the values
+ * are the agent's, from the picture the owner approved, each measured in
+ * Chromium.
+ *
+ * - `seaRise`: how far the sea reaches up from the hero, behind the
+ *   masthead (taller than the masthead at any width; what is above the
+ *   page's top is not drawn).
+ * - `islandWidth`, `islandWidthPhone`, `islandBottom`: the island's box,
+ *   at the window's right on desktop and centred under the copy on phones,
+ *   and its distance from the hero's bottom edge.
+ * - `copyShare`: the most of the column the copy takes beside the island.
+ * - `beamSweep`, `beamFrom`, `beamTo`: the beam turns about the lamp
+ *   between two angles, there and back.
+ * - `gullWidth`, `gullWidthPhone`, `flight`, `flap`, `flapDown`,
+ *   `flapOrigin`, `bob`, `bobRise`, `rest`: Breaker's size, one round trip
+ *   (out with the letter, back without), one wing beat, how far the wings
+ *   come down (a share of their height, turned over at the shoulder,
+ *   `flapOrigin` in the drawing's units), its rise and fall on the way, and
+ *   where it hangs when motion is reduced (a share of the window's width).
+ * - `cat…`: the newsstand cat's own values (`NEWSSTAND_CAT`: 112px wide)
+ *   as shares of the island's box (`cqi`), so the cat keeps its place on
+ *   the box at every width: 92 of the scene's 840 units wide.
+ * - `boatBob`, `boatRise`, `buoyTilt`: the boat and the buoy on the swell.
+ * - `shoreFar`, `shoreMid`, `shoreNear`: the three lines of surf the sea
+ *   ends in, each one's height from the hero's bottom edge.
+ */
+export const LANDING_SCENE = {
+  seaRise: "480px",
+  islandWidth: "min(58vw, 820px)",
+  islandWidthPhone: "min(116vw, 600px)",
+  islandBottom: "40px",
+  copyShare: "46%",
+  beamSweep: "9s",
+  beamFrom: "-2.5deg",
+  beamTo: "3.5deg",
+  gullWidth: "150px",
+  gullWidthPhone: "104px",
+  flight: "32s",
+  flap: "0.5s",
+  flapDown: "-0.5",
+  flapOrigin: "80px 60px",
+  bob: "3.2s",
+  bobRise: "-10px",
+  rest: "54%",
+  catWidth: "10.95cqi",
+  catRoof: "4.7cqi",
+  catSinkLying: "0.29cqi",
+  catSinkStanding: "0.39cqi",
+  catHopUp: "-3.13cqi",
+  catHopDown: "6.26cqi",
+  catHopBackUp: "-2.54cqi",
+  boatBob: "4s",
+  boatRise: "5px",
+  buoyTilt: "5deg",
+  shoreFar: "62px",
+  shoreMid: "44px",
+  shoreNear: "26px",
+} as const;
+
+/**
+ * A wave for an edge (owner, 2026-12-12: no rule between the landing
+ * page's sections): one period of a sine, `period` by `height`, the curve
+ * in the tile's upper half and solid below it, as a mask repeated along
+ * the edge. The element behind the mask gives the colour.
+ */
+export const WAVE_EDGE = {
+  height: "26px",
+  period: "180px",
+  mask: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 26' preserveAspectRatio='none'%3E%3Cpath d='M0 8Q45-4 90 8T180 8V26H0Z'/%3E%3C/svg%3E")`,
 } as const;
 
 /**
@@ -698,8 +767,10 @@ export const TWO_COLUMNS_FROM = "960px";
  * redesign, owner 2026-12-12; the width is the agent's choice from the
  * proposal). The page is then at least 1136px wide inside its gutters, so
  * with the index at 4/5 of `rail`, the rail at `rail` and two `space-7`
- * gaps, the headlines keep about 430px. The only other width a query may
- * name; every other component keeps to `TWO_COLUMNS_FROM`.
+ * gaps, the headlines keep about 430px. The docs page (`DocsPage`, ADR 0028
+ * amendment of 2026-12-13) shows its third column, the page's own contents,
+ * from the same width. The only other width a query may name; every other
+ * component keeps to `TWO_COLUMNS_FROM`.
  */
 export const THREE_COLUMNS_FROM = "1200px";
 
@@ -1142,6 +1213,19 @@ export const SUBSCRIBE = {
 export const TEXT_PAGE = {
   measure: "36em",
   indent: "1.2em",
+} as const;
+
+/**
+ * The docs page (`DocsPage`, ADR 0028 amendment of 2026-12-13), after the
+ * three-column layout of open-source docs sites (Starlight, Docusaurus,
+ * VitePress); no board draws it and no token's usage names these. `nav` is
+ * the width of the list of pages on the left, `toc` the width of the page's
+ * own contents on the right (from `THREE_COLUMNS_FROM`). Agent's choice,
+ * chosen by the owner from the mockups (`design/system/components/DocsPage`).
+ */
+export const DOCS_PAGE = {
+  nav: "256px",
+  toc: "224px",
 } as const;
 
 /**

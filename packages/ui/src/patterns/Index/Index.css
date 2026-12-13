@@ -85,6 +85,15 @@
     }
   }
 
+  /*
+   * A spare row (`first`): not shown at any width until the script finds
+   * room for it in the column and marks it. After the phone rule above, so
+   * at its specificity this one decides.
+   */
+  .Index-list > .Index-item[data-spare]:not([data-shown]) {
+    display: none;
+  }
+
   .Index-note {
     display: none;
     margin: var(--space-1) 0 0;

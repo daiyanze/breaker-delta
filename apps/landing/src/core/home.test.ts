@@ -24,13 +24,13 @@ describe("the front page: masthead and first screen (issue 484)", () => {
     test(`${path}: the masthead is a header before <main>, the first screen the first thing in it`, async () => {
       const html = await page(path);
       const header = html.indexOf('<header class="page">');
-      const main = html.indexOf('<main class="page" id="main"');
+      const main = html.indexOf('<main id="main"');
       expect(header).toBeGreaterThan(-1);
       expect(header).toBeLessThan(main);
       expect(html.slice(header, main)).toContain("data-compact");
       expect(html.slice(header, main)).not.toContain("<h1");
       expect(html.slice(main)).toMatch(
-        /^<main class="page" id="main" tabindex="-1"><section class="LandingHero">/,
+        /^<main id="main" tabindex="-1"><section class="LandingHero">/,
       );
       expect(html.match(/<h1/g)?.length).toBe(1);
       const text = STRINGS[lang];
@@ -60,7 +60,21 @@ describe("the front page: masthead and first screen (issue 484)", () => {
     expect(html).toContain('<bd-island name="ThemeSwitch"');
   });
 
-  test("the masthead's last link is the boards' word for running your own", async () => {
+  test("after the sections, the masthead links to the docs site in the page's language (owner, 2026-12-13)", async () => {
+    for (const [path, href, label] of [
+      ["/", "https://docs.breakerdelta.com/", "Docs"],
+      ["/zh/", "https://docs.breakerdelta.com/zh/", "文档"],
+      ["/ja/", "https://docs.breakerdelta.com/ja/", "ドキュメント"],
+    ] as const) {
+      const html = await page(path);
+      const run = html.indexOf('<a class="Masthead-link" href="#run">');
+      const docs = html.indexOf(`<a class="Masthead-link" href="${href}">${label}</a>`);
+      expect(run).toBeGreaterThan(-1);
+      expect(docs).toBeGreaterThan(run);
+    }
+  });
+
+  test("the masthead's last section link is the boards' word for running your own", async () => {
     expect(await page("/zh/")).toContain('<a class="Masthead-link" href="#run">自己运行</a>');
     expect(await page("/ja/")).toContain('<a class="Masthead-link" href="#run">自分で動かす</a>');
   });
