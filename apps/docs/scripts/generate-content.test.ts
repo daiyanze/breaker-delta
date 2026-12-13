@@ -74,6 +74,17 @@ describe("a page", () => {
     ]);
   });
 
+  test("a JSON block is laid out two spaces deep; JSON that does not parse fails", () => {
+    const body = parsePage("en", "a", page('## A\n\n```json\n[{ "a": 1, "b": null }]\n```'))
+      .sections[0]?.body[0];
+    expect(body !== undefined && typeof body === "object" && "code" in body ? body.code : "").toBe(
+      '[\n  {\n    "a": 1,\n    "b": null\n  }\n]',
+    );
+    expect(() => parsePage("en", "a", page('## A\n\n```json\n{ "a": 1, }\n```'))).toThrow(
+      "not JSON",
+    );
+  });
+
   test("a code block with no language is plain; one in a language it cannot colour fails", () => {
     expect(parsePage("en", "a", page("## A\n\n```\nhost {\n}\n```")).sections[0]?.body).toEqual([
       { code: "host {\n}" },

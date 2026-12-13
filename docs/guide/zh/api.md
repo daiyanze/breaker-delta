@@ -31,7 +31,9 @@ API 没有语言前缀：一条摘要会带上站点所写的每一种语言。�
 错误是只有一个字段 `error` 的 JSON：
 
 ```json
-{ "error": "not found" }
+{
+  "error": "not found"
+}
 ```
 
 - **404**：没有这个路径，或没有这个 slug 的话题。

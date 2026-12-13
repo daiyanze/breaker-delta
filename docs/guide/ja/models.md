@@ -21,7 +21,12 @@ order: 23
 チェーンは順に試すプロバイダーの並びです。一つが失敗するかキーがなければ、次に尋ねます。プロバイダーは OpenAI のチャット API を話すエンドポイントなら何でもかまいません。
 
 ```json
-{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }
+{
+  "name": "groq",
+  "baseUrl": "https://api.groq.com/openai/v1",
+  "model": "openai/gpt-oss-120b",
+  "apiKeyRef": "GROQ_API_KEY"
+}
 ```
 
 - `name`：要約の横にサイトが出す書き手の名前。
@@ -62,7 +67,13 @@ BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--set
 これらのフラグのない `claude` コマンドは拒み、確かめようのないほかのコマンドには警告を出します。ログに `model bridge http://127.0.0.1:8789/v1` と出たら、デスクの「設定」タブで両方のチェーンの先頭にブリッジを置きます。
 
 ```json
-[{ "name": "bridge", "baseUrl": "http://127.0.0.1:8789/v1", "model": "local-agent" }]
+[
+  {
+    "name": "bridge",
+    "baseUrl": "http://127.0.0.1:8789/v1",
+    "model": "local-agent"
+  }
+]
 ```
 
 120 秒を超えたブリッジの呼び出しは止められます（`BD_BRIDGE_TIMEOUT_SECONDS`）。エージェントに見えるのはプログラムが渡す変数だけで、`BD_BRIDGE_ENV` にカンマ区切りで追加できます。

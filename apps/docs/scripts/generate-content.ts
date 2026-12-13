@@ -7,7 +7,8 @@
  *
  * A page is front matter, then `##` sections of paragraphs, lists
  * (bulleted or numbered), fenced code blocks (#563; coloured by their
- * language, `sh`, `json` or `ini`, in `highlight.ts`) and tables (GFM, the
+ * language, `sh`, `json` or `ini`, in `highlight.ts`; JSON laid out two
+ * spaces deep) and tables (GFM, the
  * first row the headings) and notes: a quote whose first line is
  * `[!NOTE]`, `[!TIP]` or `[!WARNING]` (GitHub's alerts), holding
  * paragraphs only; a warning is set apart from the other two. The front
@@ -230,8 +231,24 @@ function code(n: Code, file: string): TextBlock {
     throw new PageError(
       `${where(file, n)}: code in ${lang}; a code block is in ${LANGUAGES.join(", ")} or none`,
     );
-  const parts = highlight(n.value, lang);
-  return parts === undefined ? { code: n.value } : { code: n.value, parts };
+  const text = lang === "json" ? prettyJson(n.value, () => where(file, n)) : n.value;
+  const parts = highlight(text, lang);
+  return parts === undefined ? { code: text } : { code: text, parts };
+}
+
+/**
+ * A JSON block laid out the one way, two spaces deep, whatever the Markdown
+ * wrote: one line is hard to read and scrolls off a phone. JSON that does
+ * not parse fails the build, so a reader never copies a broken example.
+ */
+function prettyJson(text: string, at: () => string): string {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    throw new PageError(`${at()}: a json code block that is not JSON`);
+  }
+  return JSON.stringify(value, null, 2);
 }
 
 /** The lines of a block that may hold links: none in a code block; a table's cells; a note's paragraphs. */

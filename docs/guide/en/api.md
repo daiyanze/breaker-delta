@@ -37,7 +37,9 @@ site writes in. Echo headlines are as their sources published them.
 An error is JSON with one field, `error`:
 
 ```json
-{ "error": "not found" }
+{
+  "error": "not found"
+}
 ```
 
 - **404**: no such path, or no topic with that slug.
