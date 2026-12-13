@@ -38,7 +38,8 @@ JavaScript.
   has `aria-current="location"`, a `rule-heavy` `blue` line, `ink` and
   bold. Without JavaScript no entry is marked.
 - Search: a box over the list of pages (above the list's disclosure on
-  phones), a `rule-thin` `ink` field a control high beside a secondary
+  phones), a `rule-thin` `ink` field a control high, its text at `body`
+  size (16px or more, so iOS Safari does not zoom in on focus), beside a secondary
   `Button`, in a `<search>` landmark; a plain GET, so a search is a page.
   A result is a link a control high between `hair` rules: the page's name
   in bold `blue`, "›" and the section's name in `ink`, over a line of its
