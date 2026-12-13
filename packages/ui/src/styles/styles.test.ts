@@ -525,9 +525,9 @@ describe("the echo stack", () => {
     const animated = rules.filter((r) => r.declarations.some(([p]) => p.startsWith("animation")));
     // Every animated rule in the sheet waits for motion to be allowed.
     for (const r of animated) {
-      expect([r.selector, r.media]).toEqual([
+      expect([r.selector, r.media.includes("(prefers-reduced-motion: no-preference)")]).toEqual([
         r.selector,
-        ["(prefers-reduced-motion: no-preference)"],
+        true,
       ]);
     }
     const moving = own.filter((r) => r.declarations.some(([p]) => p.startsWith("animation")));
@@ -571,7 +571,8 @@ describe("motion", () => {
   test("nothing in the sheet moves unless motion is allowed", () => {
     const moving = rules.filter((r) => r.declarations.some(([p]) => p.startsWith("animation")));
     expect(moving.length).toBeGreaterThan(0);
-    for (const r of moving) expect(r.media).toEqual(["(prefers-reduced-motion: no-preference)"]);
+    // A rule may also wait for a width (the footer's wedge), but never moves without this.
+    for (const r of moving) expect(r.media).toContain("(prefers-reduced-motion: no-preference)");
   });
 });
 
@@ -973,8 +974,20 @@ describe("the footer", () => {
     );
   });
 
-  test("the wedge under the form does not move; the short beam turns between the supplement's angles", () => {
+  test("the wedge's far end sways in time with the short beam, which turns between the supplement's angles", () => {
+    const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
     expect(cssValue(footer(".Footer-beam", [MOTION]), "animation")).toBeUndefined();
+    expect(cssValue(footer(".Footer-beam", [wide, MOTION]), "animation")).toBe(
+      "Footer-sway var(--footer-beam-sweep) ease-in-out infinite",
+    );
+    const sway = normalize(keyframes("Footer-sway"));
+    expect(sway).toContain("0 var(--footer-scene-beam-top)");
+    expect(sway).toContain(
+      normalize("0 calc(var(--footer-scene-beam-top) - var(--footer-scene-beam-sway))"),
+    );
+    expect(sway).toContain(
+      normalize("0 calc(var(--footer-scene-beam-bottom) - var(--footer-scene-beam-sway))"),
+    );
     expect(cssValue(footer(".Footer-beam-far", [MOTION]), "animation")).toBe(
       "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
     );
@@ -1029,15 +1042,16 @@ describe("the footer", () => {
       (r) =>
         r.selector.startsWith(".Footer") && r.declarations.some(([p]) => p.startsWith("animation")),
     );
-    expect(animated.map((r) => [r.selector, r.media])).toEqual(
-      [
+    expect(animated.map((r) => [r.selector, r.media])).toEqual([
+      [".Footer-beam", [normalize(`(min-width: ${TWO_COLUMNS_FROM})`), MOTION]],
+      ...[
         ".Footer-beam-far",
         ".Footer-wave-back",
         ".Footer-wave-mid",
         ".Footer-wave-front",
         ".Footer-bob",
       ].map((s) => [s, [MOTION]]),
-    );
+    ]);
   });
 
   test("the deep water's text is the light paper in both themes, on the page's solid", () => {

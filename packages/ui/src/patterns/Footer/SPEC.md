@@ -34,7 +34,8 @@ motion is CSS only.
   the lamp to the window's left edge with the form on it, in the light
   scheme's colours in both themes (`on-sun` words on `sun`; the privacy
   link and an error take `on-sun` too, as `ink-2` and `red` are too close
-  to `sun`). The wedge does not move; the short beam on the other side
+  to `sun`). The wedge's far end sways with it (`beamSway`), the form on it
+  stays still and inside it; the short beam on the other side
   turns 7 seconds there and back. On phones the beam fills the sky above
   two rays, under a wave for a top edge. The links are a row in the deep
   water (`solid`), in the light `paper` like the notes. Breaker flies over
@@ -109,4 +110,5 @@ not save) are `SubscribeForm`'s states (#145).
 - Animate it from script, or keep it moving under reduced motion.
 - Move the lamp in the lighthouse's drawing without `FOOTER_SCENE`'s
   `lampEnd` and `lampRise`: both beams start there (`Footer.css`).
-- Move the wedge under the form, or put `ink-2` or `red` words on it.
+- Sway the wedge so far that the form leaves it, or put `ink-2` or `red`
+  words on it.
