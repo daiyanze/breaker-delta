@@ -2342,6 +2342,57 @@ export const PAGES: readonly DocPage[] = [
             },
             ") goes to the rest of the chain. Check your agent provider's terms before using a personal subscription this way.",
           ],
+          [
+            "The same queue can also place new echoes in topics. Put the same entry first in ",
+            {
+              text: "assignProviders",
+              code: true,
+            },
+            " too, and ",
+            {
+              text: "bun run jobs",
+              code: true,
+            },
+            " answers both kinds of job. With the queue first in both chains, the hosted instance calls no model API while your machine keeps up. The cost is time: an echo is placed one run later than by a hosted model, so a wave forms one run later.",
+          ],
+          [
+            "On a Mac, ",
+            {
+              text: "sh apps/local/launchd/install.sh",
+              code: true,
+            },
+            " installs ",
+            {
+              text: "bun run jobs",
+              code: true,
+            },
+            " as a LaunchAgent. It starts at login and restarts if it stops. Put the variables in ",
+            {
+              text: "~/.config/bd/jobs.env",
+              code: true,
+            },
+            " (",
+            {
+              text: "chmod 600",
+              code: true,
+            },
+            ", outside the clone) first; the script checks the file, runs one poll, then starts the agent. Its log is ",
+            {
+              text: "~/Library/Logs/bd-jobs.log",
+              code: true,
+            },
+            ", and ",
+            {
+              text: "sh apps/local/launchd/install.sh uninstall",
+              code: true,
+            },
+            " removes it. While the Mac sleeps, jobs go to the rest of the chains after ",
+            {
+              text: "queueFallbackMinutes",
+              code: true,
+            },
+            ".",
+          ],
         ],
       },
     ],
@@ -3767,7 +3818,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "): with the job queue first in the summary chain, a job not answered in this time goes to the rest of the chain.",
+                "): with the job queue first in the summary or assign chain, a job not answered in this time goes to the rest of that chain.",
               ],
               [
                 {
@@ -4664,7 +4715,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "4",
                   code: true,
                 },
-                "): with the job queue first in the summary chain, the fewest jobs ended in a day before more than half of them missing raises an alert.",
+                "): with the job queue first in the summary or assign chain, the fewest jobs ended in a day before more than half of them missing raises an alert.",
               ],
             ],
           },
@@ -7151,6 +7202,57 @@ export const PAGES: readonly DocPage[] = [
             },
             "）。用个人订阅这样做之前，请先查看你的 agent 提供方的条款。",
           ],
+          [
+            "同一个队列也可以把新回波归组到话题。把同一项也放在 ",
+            {
+              text: "assignProviders",
+              code: true,
+            },
+            " 第一位，",
+            {
+              text: "bun run jobs",
+              code: true,
+            },
+            " 就会两种任务都回答。两条链都以队列开头时，只要你的电脑跟得上，托管站点不调用任何模型 API。代价是时间：回波要比托管模型晚一轮才归进话题，浪也晚一轮形成。",
+          ],
+          [
+            "在 Mac 上，",
+            {
+              text: "sh apps/local/launchd/install.sh",
+              code: true,
+            },
+            " 会把 ",
+            {
+              text: "bun run jobs",
+              code: true,
+            },
+            " 装成 LaunchAgent：登录后启动，停了会自动重启。先把上面的变量写进 ",
+            {
+              text: "~/.config/bd/jobs.env",
+              code: true,
+            },
+            "（",
+            {
+              text: "chmod 600",
+              code: true,
+            },
+            "，放在克隆之外）；脚本会检查这个文件、先取一次任务，再启动。日志在 ",
+            {
+              text: "~/Library/Logs/bd-jobs.log",
+              code: true,
+            },
+            "，",
+            {
+              text: "sh apps/local/launchd/install.sh uninstall",
+              code: true,
+            },
+            " 可以移除。Mac 睡眠时，任务过了 ",
+            {
+              text: "queueFallbackMinutes",
+              code: true,
+            },
+            " 会交给链上后面的提供方。",
+          ],
         ],
       },
     ],
@@ -8575,7 +8677,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：任务队列排在摘要链第一位时，超过这个时间没人回答的任务交给链上后面的提供方。",
+                "）：任务队列排在摘要链或归组链第一位时，超过这个时间没人回答的任务交给那条链上后面的提供方。",
               ],
               [
                 {
@@ -9472,7 +9574,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "4",
                   code: true,
                 },
-                "）：任务队列排在摘要链第一位时，一天内结束的任务至少有这么多个、且超过一半没完成，才发告警。",
+                "）：任务队列排在摘要链或归组链第一位时，一天内结束的任务至少有这么多个、且超过一半没完成，才发告警。",
               ],
             ],
           },
@@ -11973,6 +12075,57 @@ export const PAGES: readonly DocPage[] = [
             },
             "）。個人のサブスクリプションをこう使う前に、エージェントの提供元の規約を確かめてください。",
           ],
+          [
+            "同じキューで、新しいエコーの話題へのまとめもできます。同じ項目を ",
+            {
+              text: "assignProviders",
+              code: true,
+            },
+            " の先頭にも置くと、",
+            {
+              text: "bun run jobs",
+              code: true,
+            },
+            " は両方のジョブに答えます。両方のチェーンがキューで始まれば、パソコンが追いついている間、ホストのサイトはモデルの API を呼びません。代わりに時間がかかります。エコーはホストのモデルより 1 回分遅れて話題に入り、波も 1 回分遅れてできます。",
+          ],
+          [
+            "Mac では ",
+            {
+              text: "sh apps/local/launchd/install.sh",
+              code: true,
+            },
+            " で ",
+            {
+              text: "bun run jobs",
+              code: true,
+            },
+            " を LaunchAgent として入れられます。ログイン時に起動し、止まれば起動し直します。先に上の変数を ",
+            {
+              text: "~/.config/bd/jobs.env",
+              code: true,
+            },
+            "（",
+            {
+              text: "chmod 600",
+              code: true,
+            },
+            "、クローンの外）に書いてください。スクリプトはこのファイルを確かめ、一度ジョブを取りに行ってから起動します。ログは ",
+            {
+              text: "~/Library/Logs/bd-jobs.log",
+              code: true,
+            },
+            "、外すときは ",
+            {
+              text: "sh apps/local/launchd/install.sh uninstall",
+              code: true,
+            },
+            " です。Mac がスリープしている間、ジョブは ",
+            {
+              text: "queueFallbackMinutes",
+              code: true,
+            },
+            " を過ぎるとチェーンの残りに回ります。",
+          ],
         ],
       },
     ],
@@ -13393,7 +13546,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：ジョブキューが要約チェーンの先頭にあるとき、この時間内に答えのないジョブはチェーンの残りに回します。",
+                "）：ジョブキューが要約またはまとめのチェーンの先頭にあるとき、この時間内に答えのないジョブはそのチェーンの残りに回します。",
               ],
               [
                 {
@@ -14290,7 +14443,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "4",
                   code: true,
                 },
-                "）：ジョブキューが要約チェーンの先頭にあるとき、1 日に終わったジョブがこの数以上あり、その半分を超えて失敗したら警告を出します。",
+                "）：ジョブキューが要約またはまとめのチェーンの先頭にあるとき、1 日に終わったジョブがこの数以上あり、その半分を超えて失敗したら警告を出します。",
               ],
             ],
           },

@@ -111,3 +111,17 @@ pipeline never calls it. A job nobody answers within 30 minutes by
 default (setting `queueFallbackMinutes`) goes to the rest of the chain.
 Check your agent provider's terms before using a personal subscription
 this way.
+
+The same queue can also place new echoes in topics. Put the same entry
+first in `assignProviders` too, and `bun run jobs` answers both kinds of
+job. With the queue first in both chains, the hosted instance calls no
+model API while your machine keeps up. The cost is time: an echo is placed
+one run later than by a hosted model, so a wave forms one run later.
+
+On a Mac, `sh apps/local/launchd/install.sh` installs `bun run jobs` as a
+LaunchAgent. It starts at login and restarts if it stops. Put the
+variables in `~/.config/bd/jobs.env` (`chmod 600`, outside the clone)
+first; the script checks the file, runs one poll, then starts the agent.
+Its log is `~/Library/Logs/bd-jobs.log`, and
+`sh apps/local/launchd/install.sh uninstall` removes it. While the Mac
+sleeps, jobs go to the rest of the chains after `queueFallbackMinutes`.

@@ -70,3 +70,7 @@ BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--set
 ## 托管站点的任务队列
 
 Cloudflare 上的站点可以把摘要交给你的电脑：任务队列。把 `{ "name": "local-agent", "baseUrl": "queue://local", "model": "local" }` 放在 `summarizeProviders` 第一位，在流水线 Worker 上设置 secret `BD_JOBS_TOKEN`，然后在你电脑上的克隆里运行 `bun run jobs`，它的环境里要有同一个令牌、流水线地址（`BD_JOBS_URL`）、桥接命令，以及流水线在 Access 后面时用的 Cloudflare Access 服务令牌（`BD_JOBS_ACCESS_ID`、`BD_JOBS_ACCESS_SECRET`）。是你的电脑去取任务，托管的流水线从不调用它。默认 30 分钟内没人回答的任务会交给链上后面的提供方（设置 `queueFallbackMinutes`）。用个人订阅这样做之前，请先查看你的 agent 提供方的条款。
+
+同一个队列也可以把新回波归组到话题。把同一项也放在 `assignProviders` 第一位，`bun run jobs` 就会两种任务都回答。两条链都以队列开头时，只要你的电脑跟得上，托管站点不调用任何模型 API。代价是时间：回波要比托管模型晚一轮才归进话题，浪也晚一轮形成。
+
+在 Mac 上，`sh apps/local/launchd/install.sh` 会把 `bun run jobs` 装成 LaunchAgent：登录后启动，停了会自动重启。先把上面的变量写进 `~/.config/bd/jobs.env`（`chmod 600`，放在克隆之外）；脚本会检查这个文件、先取一次任务，再启动。日志在 `~/Library/Logs/bd-jobs.log`，`sh apps/local/launchd/install.sh uninstall` 可以移除。Mac 睡眠时，任务过了 `queueFallbackMinutes` 会交给链上后面的提供方。

@@ -63,8 +63,8 @@ set where the instance runs, so that no desk editor can change them. See
 - `summarizeProviders` (default: the default chains): the model chain that
   writes summaries and tests.
 - `queueFallbackMinutes` (default `30`): with the job queue first in the
-  summary chain, a job not answered in this time goes to the rest of the
-  chain.
+  summary or assign chain, a job not answered in this time goes to the
+  rest of that chain.
 - `modelTimeoutSeconds` (default `60`): seconds one model call may take
   before the chain moves on to its next provider. Raise it for a slow
   local model. 10 to 300.
@@ -212,7 +212,7 @@ set where the instance runs, so that no desk editor can change them. See
 - `alertVerdictWaitDays` (default `3`): days a proposed verdict may wait
   for the desk before there is an alert.
 - `alertQueueMissMin` (default `4`): with the job queue first in the
-  summary chain, the fewest jobs ended in a day before more than half of
+  summary or assign chain, the fewest jobs ended in a day before more than half of
   them missing raises an alert.
 
 ## Visit counters
