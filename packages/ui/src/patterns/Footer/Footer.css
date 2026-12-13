@@ -19,7 +19,7 @@
  * top edge a wave, the form at the top and the lighthouse under it.
  *
  * Day and night: `light-dark()` shows the cloud in the light theme and the
- * moon, the stars, the lit window and the lamp's light on the water in the
+ * moon, the stars and the lamp's light on the water in the
  * dark one.
  *
  * Motion (design system "图和动效清单", 页尾), each under
@@ -110,7 +110,6 @@
     --footer-night-ground: light-dark(transparent, var(--ink));
     --footer-night-dim: light-dark(transparent, var(--ink-2));
     --footer-night-light: light-dark(transparent, var(--sun));
-    --footer-window: light-dark(var(--solid), var(--sun));
 
     position: relative;
     margin-block-start: calc(var(--wave-edge-height) + var(--space-6));
@@ -371,6 +370,12 @@
     stroke-linecap: round;
   }
 
+  /* A shape with no paint class is a line only. */
+  .Footer-light,
+  .Footer-boat {
+    fill: none;
+  }
+
   .Footer-solid {
     fill: var(--solid);
   }
@@ -383,25 +388,34 @@
     fill: var(--red);
   }
 
-  .Footer-line {
-    fill: none;
+  .Footer-stone {
+    fill: var(--ink-2);
+  }
+
+  .Footer-door {
+    fill: var(--ink);
+  }
+
+  .Footer-sun {
+    fill: var(--sun);
+  }
+
+  /* The tower's shadow on the landing page's grass: the footer's rock is dark, so none. */
+  .Footer-shade {
+    display: none;
   }
 
   .Footer-edge,
   .Footer-line,
-  .Footer-lamp {
+  .Footer-delta {
     stroke: var(--ink);
     stroke-linejoin: round;
     stroke-linecap: round;
   }
 
-  .Footer-lamp {
-    fill: var(--sun);
-  }
-
-  /* The hut's window: dark by day, lit at night. */
-  .Footer-window {
-    fill: var(--footer-window);
+  /* The delta on the red band. */
+  .Footer-delta {
+    stroke: var(--paper);
   }
 
   /*

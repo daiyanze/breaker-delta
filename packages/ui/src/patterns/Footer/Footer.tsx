@@ -8,13 +8,14 @@
  * water under the waves lie the links, then the short notes and, after
  * them, links such as the privacy policy and the terms (board 48). The
  * light theme draws the day (a cloud), the dark theme the night (the moon,
- * stars, a lit window, the lamp's light on the water). The form is left
+ * stars, the lamp's light on the water). The form is left
  * out when the page passes none: the site hides it when no delivery method
  * is set up (#81). The form and its answers are `SubscribeForm` (#145), an
  * island; the rest is not, the motion is CSS only. Styles: `Footer.css`.
  */
 import type { VNode } from "preact";
 import { useId } from "preact/hooks";
+import { Lighthouse } from "../LandingHero/scene.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 
@@ -101,11 +102,16 @@ function SisterBeats(props: FooterBeats & { id: string }): VNode {
   );
 }
 
+/** Where the shared lighthouse (`LandingHero/scene.tsx`) stands in the footer's box, and how large. */
+const TOWER = { x: 113.6, y: 231.32, scale: 0.72 } as const;
+
 /**
- * The rock, the lighthouse and the keeper's hut, in a box of 420 × 280
- * units, one unit a pixel (`FOOTER_SCENE.lightWidth`, `lightHeight`). The
- * lamp's centre is at 200,47: 220 from the box's right edge
- * (`FOOTER_SCENE.lampEnd`), where the beams in `Footer.css` start.
+ * The rock and the lighthouse, in a box of 420 × 280 units, one unit a
+ * pixel (`FOOTER_SCENE.lightWidth`, `lightHeight`). The lighthouse is the
+ * landing page's own drawing (owner, 2026-12-13: one lighthouse on the
+ * whole site, and no hut beside it), smaller. Its lamp (`LAMP`) comes to
+ * 200,47: 220 from the box's right edge (`FOOTER_SCENE.lampEnd`), where
+ * the beams in `Footer.css` start.
  */
 function Light(props: { label: string }): VNode {
   return (
@@ -114,62 +120,8 @@ function Light(props: { label: string }): VNode {
         class="Footer-solid"
         d="M-9,282 C35,236 94.4,230 134,225.4 C167,221 244,221 277,230 C332,238 365,246 403.5,282 Z"
       />
-      <polygon class="Footer-paper" points="170.3,232 182.4,67 217.6,67 229.7,232" />
-      <polygon class="Footer-red" points="180,100 220,100 222.2,129.7 177.8,129.7" />
-      <polygon class="Footer-red" points="175.1,166 224.9,166 227,195.7 173,195.7" />
-      <polygon
-        class="Footer-line"
-        stroke-width="3"
-        points="170.3,232 182.4,67 217.6,67 229.7,232"
-      />
-      <path
-        class="Footer-solid Footer-edge"
-        stroke-width="2"
-        d="M192.3,232 v-19.8 a7.7,7.7 0 0 1 15.4,0 v19.8 Z"
-      />
-      <rect class="Footer-solid" x="195.6" y="146.2" width="8.8" height="12.1" rx="4.4" />
-      <rect
-        class="Footer-solid Footer-edge"
-        stroke-width="1.5"
-        x="172.5"
-        y="60.4"
-        width="55"
-        height="8.8"
-      />
-      <path
-        class="Footer-line"
-        stroke-width="1.5"
-        d="M172.5,60.4 v-9.9 M227.5,60.4 v-9.9 M172.5,50.5 h55"
-      />
-      <rect class="Footer-lamp" stroke-width="3" x="187.9" y="34" width="24.2" height="26.4" />
-      <polygon
-        class="Footer-solid Footer-edge"
-        stroke-width="1.5"
-        points="180.2,34 200,9.8 219.8,34"
-      />
-      <path class="Footer-line" stroke-width="2" d="M200,9.8 v-7" />
-      <g transform="translate(281.4 231)">
-        <rect
-          class="Footer-paper Footer-edge"
-          stroke-width="2.5"
-          y="-33"
-          width="48.4"
-          height="33"
-        />
-        <polygon
-          class="Footer-red Footer-edge"
-          stroke-width="2.5"
-          points="-6.6,-33 24.2,-55 55,-33"
-        />
-        <rect
-          class="Footer-window Footer-edge"
-          stroke-width="1.5"
-          x="28.6"
-          y="-24.2"
-          width="11"
-          height="11"
-        />
-        <rect class="Footer-solid" x="8.8" y="-19.8" width="9.9" height="19.8" />
+      <g transform={`translate(${TOWER.x} ${TOWER.y}) scale(${TOWER.scale})`}>
+        <Lighthouse paint="Footer" />
       </g>
     </svg>
   );

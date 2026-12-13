@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { FOOTER_SCENE } from "../../tokens/index.ts";
+import { LAMP } from "../LandingHero/scene.tsx";
 import footerStates from "./Footer.states.tsx";
 import { Footer, type FooterProps } from "./Footer.tsx";
 
@@ -132,13 +133,14 @@ describe("the picture (owner, 2026-12-13)", () => {
   });
 
   test("the lamp in the drawing is where the supplement says the beams start", () => {
-    // The lamp's box in the lighthouse's 420 × 280 units.
-    const lamp =
-      /<rect class="Footer-lamp" stroke-width="3" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/.exec(
-        html,
-      );
-    expect(lamp).not.toBeNull();
-    const [x, y, w, h] = (lamp ?? []).slice(1).map(Number) as [number, number, number, number];
+    // The shared lighthouse, moved and scaled into the footer's 420 × 280 units.
+    const at = /<g transform="translate\(([\d.]+) ([\d.]+)\) scale\(([\d.]+)\)">/.exec(html);
+    expect(at).not.toBeNull();
+    const [tx, ty, scale] = (at ?? []).slice(1).map(Number) as [number, number, number];
+    const x = tx + LAMP.x * scale;
+    const y = ty + LAMP.y * scale;
+    const w = 0;
+    const h = 0;
     expect(html).toContain('<svg class="Footer-light" viewBox="0 0 420 280" role="img"');
     expect(px(FOOTER_SCENE.lightWidth)).toBe(420);
     expect(px(FOOTER_SCENE.lightHeight)).toBe(280);
@@ -163,14 +165,13 @@ describe("the picture (owner, 2026-12-13)", () => {
   });
 
   test("day and night are one drawing: the theme picks the cloud or the moon, the stars and the lights", () => {
-    for (const c of ["Footer-cloud", "Footer-moon", "Footer-star", "Footer-window"]) {
+    for (const c of ["Footer-cloud", "Footer-moon", "Footer-star"]) {
       expect(html).toContain(`class="${c}`);
     }
     for (const pair of [
       "--footer-day-ground: light-dark(var(--paper), transparent);",
       "--footer-night-ground: light-dark(transparent, var(--ink));",
       "--footer-night-light: light-dark(transparent, var(--sun));",
-      "--footer-window: light-dark(var(--solid), var(--sun));",
     ]) {
       expect(css).toContain(pair);
     }

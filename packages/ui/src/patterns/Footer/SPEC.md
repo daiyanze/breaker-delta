@@ -39,8 +39,9 @@ motion is CSS only.
   two rays, under a wave for a top edge. The links are a row in the deep
   water (`solid`), in the light `paper` like the notes. Breaker flies over
   with the letter (`Mascot`, `breaker`, `letter`). The light theme draws
-  the day (a cloud) and the dark theme the night (the moon, stars, a lit
-  window in the keeper's hut, the lamp's light on the water). The waves
+  the day (a cloud) and the dark theme the night (the moon, stars, the
+  lamp's light on the water). The lighthouse is the landing page's own
+  drawing (`LandingHero/scene.tsx`, `Lighthouse`), smaller, with no hut. The waves
   are the edge wave's shape, each a strip that drifts one period.
 - Tokens: `headline-3` for the form's heading line, `small` for the
   notes, `space-*`, `content`; colours `ink`, `paper`, `tint`, `sun`,

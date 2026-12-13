@@ -108,8 +108,8 @@ export const FOOTER = {
  * - `skyBottomPhone`: the room under the form on phones, for the lighthouse.
  * - `form`, `formShare`: the form's greatest width beside the lighthouse,
  *   and the most of the column it takes, so its far end stays in the wedge.
- * - `lightWidth`, `lightHeight`: the box of the rock, the lighthouse and
- *   the keeper's hut (the drawing's 420 × 280 units, one unit a pixel).
+ * - `lightWidth`, `lightHeight`: the box of the rock and the lighthouse
+ *   (the drawing's 420 × 280 units, one unit a pixel).
  * - `lightEndPhone`: how far that box runs past the window's edge on phones.
  * - `lightSink`: how far the box reaches under the first wave.
  * - `lampEnd`, `lampRise`: the lamp's centre from the box's right edge and
