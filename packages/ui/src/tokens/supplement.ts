@@ -138,6 +138,8 @@ export const FOOTER_SCENE = {
   skyBottomPhone: "300px",
   form: "460px",
   formShare: "38%",
+  /** The form's corners toward the lamp are round, so a tall form does not stick out of the narrowing beam. */
+  formCorner: "64px",
   lightWidth: "420px",
   lightHeight: "280px",
   lightEndPhone: "-130px",

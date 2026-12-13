@@ -278,6 +278,8 @@
 
     @media (min-width: 960px) {
       max-inline-size: min(var(--footer-scene-form), var(--footer-scene-form-share));
+      border-start-end-radius: var(--footer-scene-form-corner);
+      border-end-end-radius: var(--footer-scene-form-corner);
     }
 
     & .SubscribeForm-privacy,
