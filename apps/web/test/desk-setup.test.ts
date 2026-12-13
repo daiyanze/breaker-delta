@@ -221,7 +221,9 @@ describe("first-run setup (#153)", () => {
     const res = await go("/admin/setup/name", post({ name: "Breaker Delta" }));
     expect(res.status).toBe(422);
     const html = await res.text();
-    expect(html).toContain("Breaker Delta is the name of the project's own sites. Give yours");
+    expect(html).toContain(
+      "Breaker Delta, 浪尖 and 波頭 are the names of the project's own sites. Give yours",
+    );
     expect(html).toContain('value="Breaker Delta"');
     expect(html).toContain("Step 2 of 5");
   });

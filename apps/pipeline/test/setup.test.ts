@@ -212,6 +212,9 @@ describe("the site's name in setup (#624)", () => {
       " BREAKER-DELTA ",
       "Breaker_Delta",
       "Ｂｒｅａｋｅｒ Ｄｅｌｔａ",
+      "浪尖",
+      " 浪 尖 ",
+      "波頭",
     ]) {
       expect(await desk.setupName(ED, name)).toEqual({ kind: "refused", reason: "reserved" });
     }
@@ -223,6 +226,10 @@ describe("the site's name in setup (#624)", () => {
     expect(isProjectName("Breaker Delta")).toBe(true);
     expect(isProjectName("Breaker Delta Daily")).toBe(false);
     expect(isProjectName("Delta Breaker")).toBe(false);
+    expect(isProjectName("浪尖")).toBe(true);
+    expect(isProjectName("波頭")).toBe(true);
+    expect(isProjectName("浪尖日报")).toBe(false);
+    expect(isProjectName("波頭ニュース")).toBe(false);
   });
 
   test("a blank name and one over the setting's length are refused", async () => {

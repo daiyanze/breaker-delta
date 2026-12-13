@@ -1236,7 +1236,7 @@ export const zh: Table = {
   "setup.fail.name_empty": "请给你的站点填一个名字。",
   "setup.fail.name_long": "这个名字太长了，请不要超过 60 个字符。",
   "setup.fail.name_reserved":
-    "Breaker Delta 是本项目官方站点的名字。请换一个名字，可以注明站点基于 Breaker Delta 运行。",
+    "Breaker Delta、浪尖和波頭是本项目官方站点的名字。请换一个名字，可以注明站点基于 Breaker Delta 运行。",
   "desktab.emptyAssign": "归类链是空的：没有模型把回声归入话题，所以不会形成浪。",
   "desktab.keylessAssign":
     "归类链里没有一个提供方设了密钥：没有模型把回声归入话题，所以不会形成浪。",

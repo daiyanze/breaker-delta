@@ -38,7 +38,8 @@ changed later in Settings.
 2. **What your site is called**: the name in the masthead, page titles,
    share pictures and emails (the `siteName` setting). Breaker Delta is the
    name of the project's own sites, so setup asks for a name of your own
-   and refuses that one. You can say that your site runs on Breaker Delta.
+   and refuses that one, and its Chinese and Japanese names, 浪尖 and
+   波頭. You can say that your site runs on Breaker Delta.
 3. **Who writes the summaries**: the recommended default model chains, one
    provider for every task, a local model, or none (headlines only). A key
    is tested with one call; a failed test says why (wrong key, no credit,

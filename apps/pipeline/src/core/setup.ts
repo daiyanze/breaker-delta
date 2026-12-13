@@ -69,8 +69,12 @@ import { type ProviderKeyHosts, resolveProviders, type SecretReader } from "./mo
 import { peekSettings } from "./settings.ts";
 import { syncSources } from "./sources.ts";
 
-/** The project's name: the `siteName` default, and what the naming step refuses (#624). */
-const PROJECT_NAME = SettingsSchema.parse({}).siteName;
+/**
+ * The project's names, which the naming step refuses (#624): the `siteName`
+ * default, and its Chinese and Japanese names (design system README; the
+ * site's `PROJECT_NAMES` in `apps/web/src/core/strings/index.ts`).
+ */
+const PROJECT_NAMES: readonly string[] = [SettingsSchema.parse({}).siteName, "浪尖", "波頭"];
 
 /** Letters and digits only, lower case, compatibility forms folded: "Breaker-Delta" is "breakerdelta". */
 const bare = (name: string) =>
@@ -79,11 +83,14 @@ const bare = (name: string) =>
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");
 
+const BARE_PROJECT_NAMES = new Set(PROJECT_NAMES.map(bare));
+
 /**
- * Whether a site name is the project's own, however it is spaced, cased or
- * punctuated. Only that exact name: a name that contains it is not refused.
+ * Whether a site name is one of the project's own, however it is spaced,
+ * cased or punctuated. Only those exact names: a name that contains one is
+ * not refused.
  */
-export const isProjectName = (name: string): boolean => bare(name) === bare(PROJECT_NAME);
+export const isProjectName = (name: string): boolean => BARE_PROJECT_NAMES.has(bare(name));
 
 /** What setup needs from the adapter. */
 export interface SetupPorts {

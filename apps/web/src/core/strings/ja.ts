@@ -1324,7 +1324,7 @@ export const ja: Table = {
   "setup.fail.name_empty": "サイトの名前を入力してください。",
   "setup.fail.name_long": "名前が長すぎます。60 文字以内にしてください。",
   "setup.fail.name_reserved":
-    "Breaker Delta はこのプロジェクトの公式サイトの名前です。別の名前を付けてください。Breaker Delta で動いていると書くことはできます。",
+    "Breaker Delta、浪尖、波頭はこのプロジェクトの公式サイトの名前です。別の名前を付けてください。Breaker Delta で動いていると書くことはできます。",
   "desktab.emptyAssign":
     "分類チェーンが空です。エコーをトピックにまとめるモデルがないので、波はできません。",
   "desktab.keylessAssign":

@@ -1340,7 +1340,7 @@ export const en = {
   "setup.fail.name_empty": "Type a name for your site.",
   "setup.fail.name_long": "That name is too long. Use 60 characters or fewer.",
   "setup.fail.name_reserved":
-    "Breaker Delta is the name of the project's own sites. Give yours another name; it can say that it runs on Breaker Delta.",
+    "Breaker Delta, 浪尖 and 波頭 are the names of the project's own sites. Give yours another name; it can say that it runs on Breaker Delta.",
   "desktab.emptyAssign":
     "The grouping chain is empty: no model groups echoes into topics, so no wave can form.",
   "desktab.keylessAssign":

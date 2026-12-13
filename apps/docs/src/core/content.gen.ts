@@ -1504,7 +1504,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "siteName",
                   code: true,
                 },
-                " setting). Breaker Delta is the name of the project's own sites, so setup asks for a name of your own and refuses that one. You can say that your site runs on Breaker Delta.",
+                " setting). Breaker Delta is the name of the project's own sites, so setup asks for a name of your own and refuses that one, and its Chinese and Japanese names, 浪尖 and 波頭. You can say that your site runs on Breaker Delta.",
               ],
               [
                 {
@@ -6956,7 +6956,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "siteName",
                   code: true,
                 },
-                "）。Breaker Delta 是本项目官方站点的名字，所以这一步要你起一个自己的名字，并且不接受这个名字。你可以注明站点基于 Breaker Delta 运行。",
+                "）。Breaker Delta 是本项目官方站点的名字，所以这一步要你起一个自己的名字，并且不接受这个名字，也不接受它的中文名“浪尖”和日文名“波頭”。你可以注明站点基于 Breaker Delta 运行。",
               ],
               [
                 {
@@ -12413,7 +12413,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "siteName",
                   code: true,
                 },
-                "）。Breaker Delta はこのプロジェクトの公式サイトの名前なので、このステップでは独自の名前を求め、その名前は受け付けません。Breaker Delta で動いていると書くことはできます。",
+                "）。Breaker Delta はこのプロジェクトの公式サイトの名前なので、このステップでは独自の名前を求め、その名前と、中国語名の「浪尖」、日本語名の「波頭」は受け付けません。Breaker Delta で動いていると書くことはできます。",
               ],
               [
                 {
