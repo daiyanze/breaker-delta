@@ -10,6 +10,7 @@
 import type { Language } from "@bd/contracts";
 import {
   DocsPage,
+  type DocsPageProps,
   LanguageMenu,
   Masthead,
   type TextBlock,
@@ -23,6 +24,7 @@ import type { VNode } from "preact";
 import { PAGES } from "./content.gen.ts";
 import { type DocPage, findPage, neighbours, pageGroups, pageLabel } from "./content.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";
+import { SEARCH_PATH, searchDocs } from "./search.ts";
 import { LANGUAGE_NAMES, LOCAL_NAMES, t } from "./strings.ts";
 
 /** The product's name, the wordmark, in every language. */
@@ -134,37 +136,69 @@ export function docPage(
       text: p.summary,
     }));
   const group = groups.find((g) => g.pages.some((p) => p.path === page.path))?.group;
+  return frame(
+    lang,
+    page.path,
+    page.path === "/" ? t(lang, "docs.title") : `${page.title} · ${t(lang, "docs.title")}`,
+    origin,
+    pages,
+    {
+      title: page.title,
+      summary: page.summary,
+      ...(group === undefined ? {} : { group: t(lang, `group.${group}`) }),
+      updated: {
+        label: t(page.lang, "docs.updated"),
+        date: page.updated,
+        text: dateIn(page.updated, page.lang),
+      },
+      sections: sectionsIn(page.sections, lang),
+      ...(translated ? {} : { notice: t(lang, "docs.untranslated"), textLang: page.lang }),
+      ...(cards.length === 0 ? {} : { cards: { label: t(lang, "docs.start"), items: cards } }),
+      pager: {
+        label: t(lang, "pager.label"),
+        ...(prev === undefined ? {} : { prev: step(prev, t(lang, "pager.prev")) }),
+        ...(next === undefined ? {} : { next: step(next, t(lang, "pager.next")) }),
+      },
+    },
+  );
+}
+
+/** What every page passes to `DocsPage` beside its own: the list, the search box, the words. */
+type Own = Omit<DocsPageProps, "nav" | "contents" | "copy" | "steps" | "search">;
+
+/** The document around a `DocsPage`: the head, the masthead, the list of pages and the search box. */
+function frame(
+  lang: Language,
+  path: string,
+  title: string,
+  origin: string,
+  pages: readonly DocPage[],
+  own: Own,
+  query?: string,
+): VNode {
+  const groups = pageGroups(lang, pages);
   return (
     <Document
       lang={lang}
-      title={page.path === "/" ? t(lang, "docs.title") : `${page.title} · ${t(lang, "docs.title")}`}
+      title={title}
       skip={t(lang, "skip.main")}
       head={
         <>
           <meta name="robots" content="noindex" />
-          <link rel="canonical" href={origin + pathIn(page.path, lang)} />
+          <link rel="canonical" href={origin + pathIn(path, lang)} />
           {ICON_LINKS.map((link) => (
             <link key={link.href} {...link} />
           ))}
-          {alternates(page.path, origin).map((l) => (
+          {alternates(path, origin).map((l) => (
             <link key={l.hreflang} rel="alternate" hreflang={l.hreflang} href={l.href} />
           ))}
         </>
       }
     >
-      {masthead(lang, page.path)}
+      {masthead(lang, path)}
       <div class="page">
         <DocsPage
-          title={page.title}
-          summary={page.summary}
-          {...(group === undefined ? {} : { group: t(lang, `group.${group}`) })}
-          updated={{
-            label: t(page.lang, "docs.updated"),
-            date: page.updated,
-            text: dateIn(page.updated, page.lang),
-          }}
-          sections={sectionsIn(page.sections, lang)}
-          {...(translated ? {} : { notice: t(lang, "docs.untranslated"), textLang: page.lang })}
+          {...own}
           nav={{
             label: t(lang, "pages.label"),
             menu: t(lang, "pages.menu"),
@@ -173,11 +207,16 @@ export function docPage(
               links: g.pages.map((p) => ({
                 href: pathIn(p.path, lang),
                 label: pageLabel(p),
-                current: p.path === page.path,
+                current: p.path === path,
               })),
             })),
           }}
-          {...(cards.length === 0 ? {} : { cards: { label: t(lang, "docs.start"), items: cards } })}
+          search={{
+            action: pathIn(SEARCH_PATH, lang),
+            label: t(lang, "search.label"),
+            button: t(lang, "search.button"),
+            ...(query === undefined ? {} : { query }),
+          }}
           copy={{
             label: t(lang, "copy.label"),
             copied: t(lang, "copy.copied"),
@@ -185,14 +224,45 @@ export function docPage(
           }}
           steps={t(lang, "docs.steps")}
           contents={t(lang, "docs.contents")}
-          pager={{
-            label: t(lang, "pager.label"),
-            ...(prev === undefined ? {} : { prev: step(prev, t(lang, "pager.prev")) }),
-            ...(next === undefined ? {} : { next: step(next, t(lang, "pager.next")) }),
-          }}
         />
       </div>
     </Document>
+  );
+}
+
+/** The search page: the box with the query, then each matching section of a page. */
+export function searchPage(
+  lang: Language,
+  query: string,
+  origin: string,
+  pages: readonly DocPage[] = PAGES,
+): VNode {
+  const found = query.trim() === "" ? [] : searchDocs(lang, query, pages);
+  const summary =
+    query.trim() === ""
+      ? t(lang, "search.prompt")
+      : t(lang, "search.count", { count: String(found.length), query: query.trim() });
+  return frame(
+    lang,
+    SEARCH_PATH,
+    `${t(lang, "search.title")} · ${t(lang, "docs.title")}`,
+    origin,
+    pages,
+    {
+      title: t(lang, "search.title"),
+      summary,
+      sections: [],
+      ...(query.trim() === ""
+        ? {}
+        : {
+            results: {
+              label: t(lang, "search.results"),
+              empty: t(lang, "search.none"),
+              items: found,
+            },
+          }),
+    },
+    query,
   );
 }
 

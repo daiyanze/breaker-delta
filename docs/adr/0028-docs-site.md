@@ -145,8 +145,15 @@ recommendation: the standard three columns, in Tide Paper.
   set apart (the Cloudflare page's Workers Paid plan). A page whose
   sections are numbered ("1. Get the code") shows its steps as a row of
   links under its header, as Stripe's and Cloudflare's deploy guides do.
-- Later, each in its own change: search, the contents following the
-  scroll, and the pages the list does not have yet (a reference group).
+- Search is a page, `/search?q=` (under the language's prefix), with a
+  box over the list of pages on every page. The Worker already holds the
+  pages, so it searches them on each request: a section matches when it
+  holds every word of the query, case ignored. No index to build, no
+  script, no other service.
+- The contents mark the section being read as the text scrolls (an
+  island; without JavaScript nothing is marked).
+- Later, in its own change: the pages the list does not have yet (a
+  reference group).
 
 ## Consequences
 

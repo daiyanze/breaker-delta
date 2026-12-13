@@ -17,8 +17,10 @@
  * an island. The masthead is the page's, above this. Styles: `DocsPage.css`.
  */
 import type { VNode } from "preact";
+import { Button } from "../../primitives/Button/Button.tsx";
 import { MAIN_ID } from "../../runtime/index.ts";
 import { type CopyWords, type TextSection, textBlock } from "../TextPage/TextPage.tsx";
+import DocsToc from "./DocsToc.island.tsx";
 
 export interface DocsLink {
   href: string;
@@ -45,7 +47,7 @@ export interface DocsPageProps {
    * When the text last changed: the words before the date ("Last updated"),
    * the day as `YYYY-MM-DD` for `<time datetime>`, and the date as written.
    */
-  updated: { label: string; date: string; text: string };
+  updated?: { label: string; date: string; text: string };
   sections: readonly TextSection[];
   /**
    * The text's language when it is not the page's: an untranslated page
@@ -75,6 +77,18 @@ export interface DocsPageProps {
    * under its header, from two numbered sections on.
    */
   steps?: string;
+  /**
+   * The search form at the top of the list of pages: where it goes (the
+   * search page in the page's language), the box's name ("Search the
+   * docs"), the button's text and the query a search page shows.
+   */
+  search?: { action: string; label: string; button: string; query?: string };
+  /**
+   * A search page's results, under its header: a heading, then a link per
+   * matching section, the page's name and the section's over a line of
+   * its text with the matched words marked; `empty` when none matched.
+   */
+  results?: { label: string; empty: string; items: readonly DocsResult[] };
   /** The contents' heading and accessible name: "On this page". */
   contents: string;
   /** The pages before and after this one in the list, with their words ("Previous", "Next"). */
@@ -83,6 +97,69 @@ export interface DocsPageProps {
     prev?: { href: string; label: string; kicker: string };
     next?: { href: string; label: string; kicker: string };
   };
+}
+
+/** One search result: a page, the section that matched in it, and a line of its text. */
+export interface DocsResult {
+  href: string;
+  page: string;
+  section?: string;
+  /** The line, its matched words as `{ mark }`. */
+  text: readonly (string | { mark: string })[];
+}
+
+function searchForm(s: NonNullable<DocsPageProps["search"]>, fold: boolean): VNode {
+  return (
+    <search class={fold ? "DocsPage-search DocsPage-searchFold" : "DocsPage-search"}>
+      <form class="DocsPage-searchForm" action={s.action} method="get">
+        <input
+          class="DocsPage-searchField"
+          type="search"
+          name="q"
+          value={s.query ?? ""}
+          aria-label={s.label}
+          placeholder={s.label}
+          autocomplete="off"
+        />
+        <Button type="submit" variant="secondary">
+          {s.button}
+        </Button>
+      </form>
+    </search>
+  );
+}
+
+function results(r: NonNullable<DocsPageProps["results"]>): VNode {
+  return (
+    <section class="DocsPage-section" aria-labelledby="docs-results">
+      <h2 id="docs-results" class="DocsPage-heading">
+        {r.label}
+      </h2>
+      {r.items.length === 0 ? (
+        <p class="TextPage-text">{r.empty}</p>
+      ) : (
+        <ol class="DocsPage-results">
+          {r.items.map((item) => (
+            <li key={item.href}>
+              <a class="DocsPage-result" href={item.href}>
+                <span class="DocsPage-resultName">
+                  {item.page}
+                  {item.section === undefined ? null : (
+                    <span class="DocsPage-resultSection">{item.section}</span>
+                  )}
+                </span>
+                <span class="DocsPage-resultText">
+                  {item.text.map((part, i) =>
+                    typeof part === "string" ? part : <mark key={i}>{part.mark}</mark>,
+                  )}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
 }
 
 function pageList(groups: readonly DocsGroup[]): VNode[] {
@@ -131,10 +208,12 @@ export function DocsPage(props: DocsPageProps): VNode {
   });
   return (
     <div class="DocsPage">
-      <nav class="DocsPage-nav" aria-label={nav.label}>
-        {pageList(nav.groups)}
-      </nav>
+      <div class="DocsPage-nav">
+        {props.search === undefined ? null : searchForm(props.search, false)}
+        <nav aria-label={nav.label}>{pageList(nav.groups)}</nav>
+      </div>
       <main class="DocsPage-main" id={MAIN_ID} tabindex={-1}>
+        {props.search === undefined ? null : searchForm(props.search, true)}
         <details class="DocsPage-fold DocsPage-navFold">
           <summary class="DocsPage-summary">{nav.menu}</summary>
           <nav aria-label={nav.label}>{pageList(nav.groups)}</nav>
@@ -145,10 +224,13 @@ export function DocsPage(props: DocsPageProps): VNode {
             {props.group === undefined ? null : <p class="DocsPage-kicker">{props.group}</p>}
             <h1 class="DocsPage-title">{props.title}</h1>
             <p class="DocsPage-lead">{props.summary}</p>
-            <p class="DocsPage-updated">
-              {updated.label} <time datetime={updated.date}>{updated.text}</time>
-            </p>
+            {updated === undefined ? null : (
+              <p class="DocsPage-updated">
+                {updated.label} <time datetime={updated.date}>{updated.text}</time>
+              </p>
+            )}
           </header>
+          {props.results === undefined ? null : results(props.results)}
           {props.cards === undefined || props.cards.items.length === 0 ? null : (
             <section class="DocsPage-section" aria-labelledby="docs-cards">
               <h2 id="docs-cards" class="DocsPage-heading">
@@ -218,6 +300,7 @@ export function DocsPage(props: DocsPageProps): VNode {
         <nav class="DocsPage-toc" aria-label={props.contents}>
           <p class="DocsPage-groupName">{props.contents}</p>
           {contents(props.sections)}
+          <DocsToc />
         </nav>
       )}
     </div>

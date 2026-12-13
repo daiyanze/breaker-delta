@@ -77,6 +77,8 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "DocsPage-card",
       "DocsPage-entry",
       "DocsPage-link",
+      "DocsPage-result",
+      "DocsPage-searchField",
       "DocsPage-step",
       "DocsPage-stepLink",
       "DocsPage-summary",
