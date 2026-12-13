@@ -4760,6 +4760,42 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "newsImages",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                "): news images. The publisher's own preview image, loaded from the publisher, on the front page's first three stories, the topic page and its clippings; with none, a picture of the sea. Turning it on is the operator's call: read ADR 0031 first.",
+              ],
+              [
+                {
+                  text: "newsImagesOffGroups",
+                  code: true,
+                },
+                " (default empty): fetch groups whose images are never used.",
+              ],
+              [
+                {
+                  text: "newsImageChecksPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "50",
+                  code: true,
+                },
+                "): image addresses checked per run before they are kept; ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " checks none.",
+              ],
+              [
+                {
                   text: "trendRuns",
                   code: true,
                 },
@@ -10200,6 +10236,42 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " 表示不显示这一栏。",
+              ],
+              [
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                "）：新闻图片。热链原站自己提供的预览图，显示在头版前三条、话题页和剪报上；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。",
+              ],
+              [
+                {
+                  text: "newsImagesOffGroups",
+                  code: true,
+                },
+                "（默认空）：不使用图片的订阅组。",
+              ],
+              [
+                {
+                  text: "newsImageChecksPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "50",
+                  code: true,
+                },
+                "）：每次运行保留图片地址前检查的数量；",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 表示不检查。",
               ],
               [
                 {
@@ -15653,6 +15725,42 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " で欄ごと出しません。",
+              ],
+              [
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                "）：ニュース画像。配信元が用意したプレビュー画像を配信元から直接読み込み、一面の上位三本、話題ページ、切り抜きに出します。画像がないときは海の絵を出します。オンにするかは運営者が決めます。先に ADR 0031 を読んでください。",
+              ],
+              [
+                {
+                  text: "newsImagesOffGroups",
+                  code: true,
+                },
+                "（既定は空）：画像を使わない取得グループ。",
+              ],
+              [
+                {
+                  text: "newsImageChecksPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "50",
+                  code: true,
+                },
+                "）：一回の実行で、保存する前に確かめる画像アドレスの数。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で確かめません。",
               ],
               [
                 {

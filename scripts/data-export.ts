@@ -51,6 +51,7 @@ export const TABLES = [
   "topics",
   "topic_aliases",
   "topic_edits",
+  "image_hides",
   "wave_points",
   "summaries",
   "summary_texts",
@@ -83,6 +84,7 @@ const blank = () => null;
 /** Columns of allowed tables that go out changed. */
 export const REDACT: Readonly<Record<string, Readonly<Record<string, (v: unknown) => unknown>>>> = {
   topic_edits: { editor },
+  image_hides: { editor },
   verdicts: { editor },
   corrections: { editor },
   // The latest retry's editor (#453): who it was stays in desk_audit, which is left out.

@@ -34,6 +34,7 @@ import m0016 from "../../../../packages/db/migrations/0016_imported_topics.sql" 
 };
 import m0017 from "../../../../packages/db/migrations/0017_legacy_slugs.sql" with { type: "text" };
 import m0018 from "../../../../packages/db/migrations/0018_assign_jobs.sql" with { type: "text" };
+import m0019 from "../../../../packages/db/migrations/0019_news_images.sql" with { type: "text" };
 import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
   type: "text",
 };
@@ -72,6 +73,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0016_imported_topics.sql", sql: m0016 },
   { name: "0017_legacy_slugs.sql", sql: m0017 },
   { name: "0018_assign_jobs.sql", sql: m0018 },
+  { name: "0019_news_images.sql", sql: m0019 },
 ];
 
 /** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */
