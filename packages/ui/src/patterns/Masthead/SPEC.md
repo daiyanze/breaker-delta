@@ -57,7 +57,8 @@ starts higher (front page redesign, owner, 2026-12-12).
   the wordmark (the Japanese one on a 390px phone, its reading being wider
   than the name) it goes to the next line whole. English pages leave it out.
 - `links`: each section's `href`, its `label` in the page's language, and
-  `current` on the page's own one.
+  `current` on the page's own one. Empty in a `bar` masthead (the docs
+  site's), it draws no navigation and no divider before the tools.
 - `navLabel`: the navigation's accessible name ("Main"), in the page's
   language.
 - `sectionsLabel`: the phone disclosure's button ("Sections"), in the
@@ -141,6 +142,9 @@ starts higher (front page redesign, owner, 2026-12-12).
   masthead with the subscribe action, as the front page's heading with its
   line, with long labels (the navigation's wrapping on wide screens and its
   scrolling on phones), in Chinese and Japanese, and with the beat menu.
+- `barNoLinks`: the docs site's one-row masthead (ADR 0028, amendment of
+  2026-12-13): no navigation and no divider, only the wordmark and the
+  tools, since the docs list their pages beside the text.
 - `beats`, `beatsOpen`, `beatsLong`, `beatsNoneHere`, `beatsZh`, `beatsJa`:
   the beat menu closed, open with this site's beat marked and one other
   and "All beats", with a long name and line, with no beat marked (the

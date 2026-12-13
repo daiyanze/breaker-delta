@@ -1,10 +1,12 @@
 /**
  * The job runner (ADR 0025, decision 5; #457): `bun run jobs` on the owner's
- * machine answers the hosted pipeline's summarize jobs with his own agent.
+ * machine answers the hosted pipeline's summarize jobs, and its assign jobs
+ * (ADR 0030, #603), with his own agent.
  *
- * Every `BD_JOBS_POLL_SECONDS` it asks `GET /__jobs?prompt=<version>` for
- * jobs of this checkout's summarize prompt version and answers them one at
- * a time: `@bd/judge`'s summarize, with one provider, the model bridge
+ * Every `BD_JOBS_POLL_SECONDS` it asks
+ * `GET /__jobs?prompt=<summarize version>&assign=<assign version>` for jobs
+ * of this checkout's prompt versions and answers them one at a time:
+ * `@bd/judge`'s summarize or assign, with one provider, the model bridge
  * (`bridge.ts`), started here in process on 127.0.0.1. So the prompt, the
  * validation and the one retry are the same code as on Cloudflare, and the
  * agent CLI runs once per call with its tools off, in a new empty folder.
@@ -38,6 +40,7 @@
  *                             refused the token, or runs another prompt version; 2: bad configuration)
  */
 import {
+  type AssignInput,
   type ChainExhaustedError,
   chainDriver,
   driverPrompts,
@@ -61,8 +64,8 @@ export interface RunnerConfig {
 /** How long one request to the pipeline may take. */
 const REQUEST_MS = 30_000;
 
-/** A job id as the pipeline makes it (`createJob`). */
-const JOB_ID = /^j[0-9a-f]{24}$/;
+/** A job id as the pipeline makes it: `createJob` (summarize) or `createAssignJob`. */
+const JOB_ID = /^[ja][0-9a-f]{24}$/;
 
 /**
  * The longest bridge timeout the runner takes: a call and its retry must
@@ -140,7 +143,7 @@ export function runnerBridge(env: Readonly<Record<string, string | undefined>>) 
   return config;
 }
 
-/** The failure code for a summarize call that gave no valid answer. */
+/** The failure code for a summarize or assign call that gave no valid answer. */
 export function failureCode(err: unknown): FailureCode {
   const attempts = (err as Partial<ChainExhaustedError> | null)?.attempts;
   if (!Array.isArray(attempts) || attempts.length === 0) return "cli-exit";
@@ -156,7 +159,7 @@ interface Job {
   promptVersion: string | null;
   /** After this the pipeline refuses an answer. */
   expiresAt?: number;
-  request: SummarizeInput;
+  request: SummarizeInput | AssignInput;
 }
 
 export interface PollResult {
@@ -173,8 +176,10 @@ export interface PollResult {
 
 export interface RunnerDeps {
   config: RunnerConfig;
-  driver: Pick<ModelDriver, "summarize">;
+  driver: Pick<ModelDriver, "summarize"> & Partial<Pick<ModelDriver, "assign">>;
   promptVersion: string | null;
+  /** The assign prompt's version (ADR 0030); null or left out: no assign jobs asked for. */
+  assignPromptVersion?: string | null;
   /** How long one call may take; a job expiring sooner is skipped. Default 0. */
   callMs?: number;
   now?: () => number;
@@ -196,7 +201,11 @@ export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
   let body: { promptVersion?: string | null; jobs?: Job[] };
   try {
     const res = await doFetch(
-      `${config.url}/__jobs?prompt=${encodeURIComponent(deps.promptVersion ?? "")}`,
+      `${config.url}/__jobs?prompt=${encodeURIComponent(deps.promptVersion ?? "")}${
+        deps.assignPromptVersion && deps.driver.assign
+          ? `&assign=${encodeURIComponent(deps.assignPromptVersion)}`
+          : ""
+      }`,
       { headers, redirect: "manual", signal: AbortSignal.timeout(REQUEST_MS) },
     );
     if (res.status !== 200) {
@@ -230,7 +239,14 @@ export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
     // Only well-formed jobs: the id goes into a URL and the log.
     if (job === null || typeof job !== "object" || typeof job.id !== "string") continue;
     if (!JOB_ID.test(job.id) || job.request === null || typeof job.request !== "object") continue;
-    if (job.task !== "summarize" || job.promptVersion !== deps.promptVersion) continue;
+    const assign = deps.driver.assign;
+    const isSummarize = job.task === "summarize" && job.promptVersion === deps.promptVersion;
+    const isAssign =
+      job.task === "assign" &&
+      assign !== undefined &&
+      deps.assignPromptVersion != null &&
+      job.promptVersion === deps.assignPromptVersion;
+    if (!isSummarize && !isAssign) continue;
     if (typeof job.expiresAt === "number" && job.expiresAt - now() < (deps.callMs ?? 0)) {
       result.skipped = (result.skipped ?? 0) + 1;
       log(`[jobs] ${job.id}: skipped, it expires before a call could end`);
@@ -238,7 +254,9 @@ export async function pollOnce(deps: RunnerDeps): Promise<PollResult> {
     }
     let posted: { answer: unknown; model: string } | { failed: FailureCode };
     try {
-      const answer = await deps.driver.summarize(job.request);
+      const answer = isAssign
+        ? await (assign as ModelDriver["assign"])(job.request as AssignInput)
+        : await deps.driver.summarize(job.request as SummarizeInput);
       posted = { answer: answer.value, model: config.model };
     } catch (err) {
       posted = { failed: failureCode(err) };
@@ -298,6 +316,7 @@ async function main() {
     config,
     driver,
     promptVersion: prompts.versions?.summarize ?? null,
+    assignPromptVersion: prompts.versions?.assign ?? null,
     // The chain may ask twice (the retry), each up to the chain's timeout.
     callMs: 2 * (bridgeConf.timeoutMs + 10_000),
   };

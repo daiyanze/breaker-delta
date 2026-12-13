@@ -2,6 +2,7 @@
 title: The desk.
 summary: Where you set up an instance, confirm verdicts and correct summaries.
 updated: 2026-12-11
+group: operating
 order: 21
 ---
 

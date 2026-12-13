@@ -7,8 +7,10 @@
  *
  * A page is front matter, then `##` sections of paragraphs, lists
  * (bulleted or numbered) and fenced code blocks (#563). The front matter's
- * keys: `title`, `summary`, `updated` (YYYY-MM-DD), `order` (a number)
- * and, for a page the masthead lists, `nav`. In text: plain text,
+ * keys: `title`, `summary`, `updated` (YYYY-MM-DD), `group` (one of
+ * `GROUPS`, the group it is listed in), `order` (a number, its place in the
+ * group) and `nav`, its name in the list of pages when that is not its
+ * title. In text: plain text,
  * `**bold**`, `*emphasis*` (written plain), `` `code` `` and links. A link
  * to another page is relative (`install.md`, `install.md#models`) and must
  * name a page that exists in English. Any other Markdown (HTML, images,
@@ -22,6 +24,9 @@ import type { TextBlock, TextLine, TextPart, TextSection } from "@bd/ui/patterns
 import type { List, Paragraph, PhrasingContent, RootContent } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import type { DocPage } from "../src/core/content.ts";
+import { GROUPS, type Group } from "../src/core/groups.ts";
+
+const isGroup = (v: string): v is Group => (GROUPS as readonly string[]).includes(v);
 
 const ROOT = resolve(import.meta.dir, "../../..");
 export const GUIDE = join(ROOT, "docs/guide");
@@ -121,6 +126,9 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
   };
   const updated = need("updated");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(updated)) throw new PageError(`${file}: updated is YYYY-MM-DD`);
+  const group = need("group");
+  if (!isGroup(group))
+    throw new PageError(`${file}: group "${group}" is not one of ${GROUPS.join(", ")}`);
   const order = Number(need("order"));
   if (!Number.isFinite(order)) throw new PageError(`${file}: order is a number`);
   const sections: TextSection[] = [];
@@ -158,6 +166,7 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
     summary: need("summary"),
     updated,
     ...(nav === undefined || nav === "" ? {} : { nav }),
+    group,
     order,
     sections,
   };

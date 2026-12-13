@@ -3,6 +3,7 @@ title: 阅读。
 summary: Breaker Delta 收集什么，以及一个故事什么时候算作浪。
 updated: 2026-12-11
 nav: 阅读
+group: reading
 order: 10
 ---
 

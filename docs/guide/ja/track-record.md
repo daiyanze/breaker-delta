@@ -2,6 +2,7 @@
 title: 的中記録。
 summary: 波ができたときに固定される検証と、その判定のしかた。
 updated: 2026-12-11
+group: reading
 order: 12
 ---
 

@@ -251,21 +251,25 @@ describe("the band: one column on phones, two from the breakpoint", () => {
 
 // Review of #278: the media queries hold the breakpoint as a literal (a
 // query cannot use a variable), so each one is tied to the supplement here.
-describe("every width query in every file is TWO_COLUMNS_FROM; the band alone also names THREE_COLUMNS_FROM", () => {
+describe("every width query in every file is TWO_COLUMNS_FROM; the band and the docs page alone also name THREE_COLUMNS_FROM", () => {
   const widthQueries = (text: string) =>
     cssRules(parseCss(text)).flatMap((r) => r.media.filter((m) => m.includes("width")));
 
   test("each .css file switches at the same width", () => {
     const want = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-    // The front band's three columns (front page redesign, 2026-12): the band's file only.
+    // The front band's three columns (front page redesign, 2026-12) and the
+    // docs page's (ADR 0028, amendment of 2026-12-13): those files only.
     const three = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
+    const wider = ["patterns/Band/Band.css", "patterns/DocsPage/DocsPage.css"];
     for (const f of CSS_FILES) {
-      const band = f.path === "patterns/Band/Band.css";
+      const band = wider.includes(f.path);
       const other = widthQueries(f.text).filter((m) => m !== want && !(band && m === three));
       expect({ file: f.path, other }).toEqual({ file: f.path, other: [] });
     }
     const menu = CSS_FILES.find((f) => f.path === "patterns/LanguageMenu/LanguageMenu.css");
     expect(widthQueries(menu?.text ?? "").length).toBeGreaterThan(0);
+    const docs = CSS_FILES.find((f) => f.path === "patterns/DocsPage/DocsPage.css");
+    expect(widthQueries(docs?.text ?? "")).toContain(three);
   });
 
   test("a file with another width is reported", () => {

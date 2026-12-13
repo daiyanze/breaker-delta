@@ -3,6 +3,7 @@ title: Running.
 summary: Run your own Breaker Delta on your machine, from one downloaded file.
 updated: 2026-12-11
 nav: Running
+group: self-hosting
 order: 20
 ---
 

@@ -82,6 +82,12 @@ export {
 } from "./DeskSignIn/DeskSignIn.tsx";
 export { type DeskTab, DeskTabs, type DeskTabsProps } from "./DeskTabs/DeskTabs.tsx";
 export {
+  type DocsGroup,
+  type DocsLink,
+  DocsPage,
+  type DocsPageProps,
+} from "./DocsPage/DocsPage.tsx";
+export {
   EchoStack,
   type EchoStackProps,
   echoStackLayers,
@@ -231,7 +237,12 @@ export {
 } from "./TextPage/TextPage.tsx";
 export { type StubText, TicketStub, type TicketStubProps } from "./TicketStub/TicketStub.tsx";
 export { TicketStubs, type TicketStubsProps } from "./TicketStubs/TicketStubs.tsx";
-export { TideTable, type TideTableProps, type TideWave } from "./TideTable/TideTable.tsx";
+export {
+  type TideAxis,
+  TideTable,
+  type TideTableProps,
+  type TideWave,
+} from "./TideTable/TideTable.tsx";
 export {
   MAX_DOTS as TOPIC_MAX_DOTS,
   type TopicCell,

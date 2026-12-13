@@ -165,10 +165,10 @@ The judge waits 60 seconds per call (`packages/judge`), less than the
 bridge's default, so a slower agent answer is cut off by the judge first and
 the chain moves on. Measuring how long a real agent takes is for #43 and #44.
 
-## Job queue: the hosted instance's summaries from your machine
+## Job queue: the hosted instance's model work from your machine
 
-ADR 0025 (#457). The hosted pipeline hands summarize work to a runner on the
-owner's machine, which answers it with his own Claude Code through the
+ADR 0025 (#457) for summarize, ADR 0030 (#603) for assign. The hosted
+pipeline hands model work to a runner on the owner's machine, which answers it with his own Claude Code through the
 bridge and sends the answers back. Cloudflare never calls the machine: the
 runner asks.
 
@@ -177,7 +177,10 @@ runner asks.
 2. In the settings, put `{ "name": "local-agent", "baseUrl": "queue://local",
    "model": "local" }` first in `summarizeProviders`; the entries after it
    are the chain a job falls back to. The `name` is what the site shows as
-   the writer.
+   the writer. To have the runner place echoes in topics too (ADR 0030),
+   put the same entry first in `assignProviders`. With both, the hosted
+   instance calls no model API while the runner keeps up. An echo is then
+   placed one run later than by a hosted model.
 3. On the machine, in your own terminal (not inside a coding agent; the
    runner refuses to start where `CLAUDECODE` is set), put the variables in
    the environment the runner starts with, never in the repository folder
@@ -196,6 +199,9 @@ BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--set
 ```sh
 bun run jobs
 ```
+
+On a Mac, `apps/local/launchd/` starts it at login and keeps it running
+(ADR 0030): see its README.
 
 The runner takes only a tool-less `claude` command (the flags above, plus
 `--model <name>` if you want one). Other variables: `BD_JOBS_POLL_SECONDS`
