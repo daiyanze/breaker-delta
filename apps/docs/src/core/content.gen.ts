@@ -106,9 +106,9 @@ export const PAGES: readonly DocPage[] = [
             ":",
           ],
           {
-            code: '{ "error": "not found" }',
+            code: '{\n  "error": "not found"\n}',
             parts: [
-              "{ ",
+              "{\n  ",
               {
                 text: '"error"',
                 kind: "name",
@@ -118,7 +118,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"not found"',
                 kind: "string",
               },
-              " }",
+              "\n}",
             ],
           },
           {
@@ -2474,9 +2474,9 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "A chain is a list of providers, tried in order: when one fails or has no key, the next is asked. Each provider is any endpoint that speaks the OpenAI chat API:",
           {
-            code: '{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }',
+            code: '{\n  "name": "groq",\n  "baseUrl": "https://api.groq.com/openai/v1",\n  "model": "openai/gpt-oss-120b",\n  "apiKeyRef": "GROQ_API_KEY"\n}',
             parts: [
-              "{ ",
+              "{\n  ",
               {
                 text: '"name"',
                 kind: "name",
@@ -2486,7 +2486,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"groq"',
                 kind: "string",
               },
-              ", ",
+              ",\n  ",
               {
                 text: '"baseUrl"',
                 kind: "name",
@@ -2496,7 +2496,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"https://api.groq.com/openai/v1"',
                 kind: "string",
               },
-              ", ",
+              ",\n  ",
               {
                 text: '"model"',
                 kind: "name",
@@ -2506,7 +2506,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"openai/gpt-oss-120b"',
                 kind: "string",
               },
-              ", ",
+              ",\n  ",
               {
                 text: '"apiKeyRef"',
                 kind: "name",
@@ -2516,7 +2516,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"GROQ_API_KEY"',
                 kind: "string",
               },
-              " }",
+              "\n}",
             ],
           },
           {
@@ -2717,9 +2717,9 @@ export const PAGES: readonly DocPage[] = [
             ". Put the bridge first in both chains, in the desk's Settings tab:",
           ],
           {
-            code: '[{ "name": "bridge", "baseUrl": "http://127.0.0.1:8789/v1", "model": "local-agent" }]',
+            code: '[\n  {\n    "name": "bridge",\n    "baseUrl": "http://127.0.0.1:8789/v1",\n    "model": "local-agent"\n  }\n]',
             parts: [
-              "[{ ",
+              "[\n  {\n    ",
               {
                 text: '"name"',
                 kind: "name",
@@ -2729,7 +2729,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"bridge"',
                 kind: "string",
               },
-              ", ",
+              ",\n    ",
               {
                 text: '"baseUrl"',
                 kind: "name",
@@ -2739,7 +2739,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"http://127.0.0.1:8789/v1"',
                 kind: "string",
               },
-              ", ",
+              ",\n    ",
               {
                 text: '"model"',
                 kind: "name",
@@ -2749,7 +2749,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"local-agent"',
                 kind: "string",
               },
-              " }]",
+              "\n  }\n]",
             ],
           },
           [
@@ -5565,9 +5565,9 @@ export const PAGES: readonly DocPage[] = [
             " 的 JSON：",
           ],
           {
-            code: '{ "error": "not found" }',
+            code: '{\n  "error": "not found"\n}',
             parts: [
-              "{ ",
+              "{\n  ",
               {
                 text: '"error"',
                 kind: "name",
@@ -5577,7 +5577,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"not found"',
                 kind: "string",
               },
-              " }",
+              "\n}",
             ],
           },
           {
@@ -7906,9 +7906,9 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "一条链是一组按顺序尝试的提供方：一个失败或没有密钥时，就问下一个。每个提供方可以是任何支持 OpenAI chat API 的端点：",
           {
-            code: '{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }',
+            code: '{\n  "name": "groq",\n  "baseUrl": "https://api.groq.com/openai/v1",\n  "model": "openai/gpt-oss-120b",\n  "apiKeyRef": "GROQ_API_KEY"\n}',
             parts: [
-              "{ ",
+              "{\n  ",
               {
                 text: '"name"',
                 kind: "name",
@@ -7918,7 +7918,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"groq"',
                 kind: "string",
               },
-              ", ",
+              ",\n  ",
               {
                 text: '"baseUrl"',
                 kind: "name",
@@ -7928,7 +7928,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"https://api.groq.com/openai/v1"',
                 kind: "string",
               },
-              ", ",
+              ",\n  ",
               {
                 text: '"model"',
                 kind: "name",
@@ -7938,7 +7938,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"openai/gpt-oss-120b"',
                 kind: "string",
               },
-              ", ",
+              ",\n  ",
               {
                 text: '"apiKeyRef"',
                 kind: "name",
@@ -7948,7 +7948,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"GROQ_API_KEY"',
                 kind: "string",
               },
-              " }",
+              "\n}",
             ],
           },
           {
@@ -8149,9 +8149,9 @@ export const PAGES: readonly DocPage[] = [
             "。在 desk 的“设置”标签页里把桥接放在两条链的第一位：",
           ],
           {
-            code: '[{ "name": "bridge", "baseUrl": "http://127.0.0.1:8789/v1", "model": "local-agent" }]',
+            code: '[\n  {\n    "name": "bridge",\n    "baseUrl": "http://127.0.0.1:8789/v1",\n    "model": "local-agent"\n  }\n]',
             parts: [
-              "[{ ",
+              "[\n  {\n    ",
               {
                 text: '"name"',
                 kind: "name",
@@ -8161,7 +8161,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"bridge"',
                 kind: "string",
               },
-              ", ",
+              ",\n    ",
               {
                 text: '"baseUrl"',
                 kind: "name",
@@ -8171,7 +8171,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"http://127.0.0.1:8789/v1"',
                 kind: "string",
               },
-              ", ",
+              ",\n    ",
               {
                 text: '"model"',
                 kind: "name",
@@ -8181,7 +8181,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"local-agent"',
                 kind: "string",
               },
-              " }]",
+              "\n  }\n]",
             ],
           },
           [
@@ -10996,9 +10996,9 @@ export const PAGES: readonly DocPage[] = [
             " という一つのフィールドを持つ JSON です：",
           ],
           {
-            code: '{ "error": "not found" }',
+            code: '{\n  "error": "not found"\n}',
             parts: [
-              "{ ",
+              "{\n  ",
               {
                 text: '"error"',
                 kind: "name",
@@ -11008,7 +11008,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"not found"',
                 kind: "string",
               },
-              " }",
+              "\n}",
             ],
           },
           {
@@ -13351,9 +13351,9 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "チェーンは順に試すプロバイダーの並びです。一つが失敗するかキーがなければ、次に尋ねます。プロバイダーは OpenAI のチャット API を話すエンドポイントなら何でもかまいません。",
           {
-            code: '{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }',
+            code: '{\n  "name": "groq",\n  "baseUrl": "https://api.groq.com/openai/v1",\n  "model": "openai/gpt-oss-120b",\n  "apiKeyRef": "GROQ_API_KEY"\n}',
             parts: [
-              "{ ",
+              "{\n  ",
               {
                 text: '"name"',
                 kind: "name",
@@ -13363,7 +13363,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"groq"',
                 kind: "string",
               },
-              ", ",
+              ",\n  ",
               {
                 text: '"baseUrl"',
                 kind: "name",
@@ -13373,7 +13373,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"https://api.groq.com/openai/v1"',
                 kind: "string",
               },
-              ", ",
+              ",\n  ",
               {
                 text: '"model"',
                 kind: "name",
@@ -13383,7 +13383,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"openai/gpt-oss-120b"',
                 kind: "string",
               },
-              ", ",
+              ",\n  ",
               {
                 text: '"apiKeyRef"',
                 kind: "name",
@@ -13393,7 +13393,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"GROQ_API_KEY"',
                 kind: "string",
               },
-              " }",
+              "\n}",
             ],
           },
           {
@@ -13594,9 +13594,9 @@ export const PAGES: readonly DocPage[] = [
             " と出たら、デスクの「設定」タブで両方のチェーンの先頭にブリッジを置きます。",
           ],
           {
-            code: '[{ "name": "bridge", "baseUrl": "http://127.0.0.1:8789/v1", "model": "local-agent" }]',
+            code: '[\n  {\n    "name": "bridge",\n    "baseUrl": "http://127.0.0.1:8789/v1",\n    "model": "local-agent"\n  }\n]',
             parts: [
-              "[{ ",
+              "[\n  {\n    ",
               {
                 text: '"name"',
                 kind: "name",
@@ -13606,7 +13606,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"bridge"',
                 kind: "string",
               },
-              ", ",
+              ",\n    ",
               {
                 text: '"baseUrl"',
                 kind: "name",
@@ -13616,7 +13616,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"http://127.0.0.1:8789/v1"',
                 kind: "string",
               },
-              ", ",
+              ",\n    ",
               {
                 text: '"model"',
                 kind: "name",
@@ -13626,7 +13626,7 @@ export const PAGES: readonly DocPage[] = [
                 text: '"local-agent"',
                 kind: "string",
               },
-              " }]",
+              "\n  }\n]",
             ],
           },
           [
