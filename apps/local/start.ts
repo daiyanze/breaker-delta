@@ -126,6 +126,7 @@ const site = startSite({
     scans: () => pipeline.desk.scans(),
     retrySlot: (editor, slot) => pipeline.desk.retrySlot(editor, slot),
     setup: () => pipeline.desk.setup(),
+    setupName: (editor, name) => pipeline.desk.setupName(editor, name),
     setupSummaries: (editor, choice) => pipeline.desk.setupSummaries(editor, choice),
     useDefaultChains: (editor, version) => pipeline.desk.useDefaultChains(editor, version),
     setupSources: (editor, enabled) => pipeline.desk.setupSources(editor, enabled),

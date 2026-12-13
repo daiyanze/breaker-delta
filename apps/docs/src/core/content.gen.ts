@@ -1483,7 +1483,7 @@ export const PAGES: readonly DocPage[] = [
         id: "first-run-setup",
         heading: "First-run setup",
         body: [
-          "Until setup is finished, the desk shows four steps instead of its tabs. Nothing is published before the first scan ends, and every choice can be changed later in Settings.",
+          "Until setup is finished, the desk shows five steps instead of its tabs. Nothing is published before the first scan ends, and every choice can be changed later in Settings.",
           {
             ordered: true,
             list: [
@@ -1493,6 +1493,18 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 ": the sign-in method above.",
+              ],
+              [
+                {
+                  text: "What your site is called",
+                  strong: true,
+                },
+                ": the name in the masthead, page titles, share pictures and emails (the ",
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                " setting). Breaker Delta is the name of the project's own sites, so setup asks for a name of your own and refuses that one. You can say that your site runs on Breaker Delta.",
               ],
               [
                 {
@@ -3165,7 +3177,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "Both listen on 127.0.0.1 only, so other machines on your network cannot reach them. Ctrl+C stops the program; it waits for a run in progress to finish, and a second Ctrl+C stops it at once.",
           [
-            "The first run waits until you finish the setup on the desk: who can open the desk, who writes the summaries, which sources to read, then the first scan. After that a run starts every 60 minutes by default (setting ",
+            "The first run waits until you finish the setup on the desk: who can open the desk, what your site is called, who writes the summaries, which sources to read, then the first scan. After that a run starts every 60 minutes by default (setting ",
             {
               text: "runIntervalMinutes",
               code: true,
@@ -3674,7 +3686,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "/admin",
                   code: true,
                 },
-                " and finish first-run setup: who can open the desk, who writes the summaries, which sources to read, then the first scan. See ",
+                " and finish first-run setup: who can open the desk, what your site is called, who writes the summaries, which sources to read, then the first scan. See ",
                 {
                   text: "the desk",
                   href: "/desk",
@@ -6923,7 +6935,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s2",
         heading: "首次设置",
         body: [
-          "设置完成之前，desk 显示四个步骤而不是各个标签页。第一次扫描结束前什么都不会发布，每个选择之后都能在“设置”里修改。",
+          "设置完成之前，desk 显示五个步骤而不是各个标签页。第一次扫描结束前什么都不会发布，每个选择之后都能在“设置”里修改。",
           {
             ordered: true,
             list: [
@@ -6933,6 +6945,18 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：上面的登录方式。",
+              ],
+              [
+                {
+                  text: "你的站点叫什么",
+                  strong: true,
+                },
+                "：出现在刊头、页面标题、分享图片和邮件里的名字（设置 ",
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                "）。Breaker Delta 是本项目官方站点的名字，所以这一步要你起一个自己的名字，并且不接受这个名字。你可以注明站点基于 Breaker Delta 运行。",
               ],
               [
                 {
@@ -8596,7 +8620,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "两者都只监听 127.0.0.1，局域网里的其他机器访问不到。Ctrl+C 停止程序；它会等正在进行的运行结束，再按一次 Ctrl+C 立即停止。",
           [
-            "第一次运行会等你在 desk 上完成设置：谁能打开 desk、谁来写摘要、读取哪些来源，然后是第一次扫描。之后默认每 60 分钟运行一次（设置 ",
+            "第一次运行会等你在 desk 上完成设置：谁能打开 desk、站点叫什么、谁来写摘要、读取哪些来源，然后是第一次扫描。之后默认每 60 分钟运行一次（设置 ",
             {
               text: "runIntervalMinutes",
               code: true,
@@ -9105,7 +9129,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "/admin",
                   code: true,
                 },
-                " 的 desk，完成首次设置：谁能打开 desk、谁来写摘要、读哪些来源，然后是第一次扫描。见 ",
+                " 的 desk，完成首次设置：谁能打开 desk、站点叫什么、谁来写摘要、读哪些来源，然后是第一次扫描。见 ",
                 {
                   text: "desk",
                   href: "/desk",
@@ -12368,7 +12392,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s2",
         heading: "最初の設定",
         body: [
-          "設定が終わるまで、デスクはタブのかわりに四つのステップを表示します。最初のスキャンが終わるまで何も公開されず、どの選択もあとで「設定」で変えられます。",
+          "設定が終わるまで、デスクはタブのかわりに五つのステップを表示します。最初のスキャンが終わるまで何も公開されず、どの選択もあとで「設定」で変えられます。",
           {
             ordered: true,
             list: [
@@ -12378,6 +12402,18 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：上のサインイン方法。",
+              ],
+              [
+                {
+                  text: "サイトの名前",
+                  strong: true,
+                },
+                "：題字、ページのタイトル、共有画像、メールに出る名前（設定 ",
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                "）。Breaker Delta はこのプロジェクトの公式サイトの名前なので、このステップでは独自の名前を求め、その名前は受け付けません。Breaker Delta で動いていると書くことはできます。",
               ],
               [
                 {
@@ -14041,7 +14077,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "どちらも 127.0.0.1 でだけ待ち受けるので、同じネットワークのほかのマシンからは届きません。Ctrl+C でプログラムが止まります。実行中の処理があれば終わるまで待ち、もう一度 Ctrl+C を押すとすぐに止まります。",
           [
-            "最初の実行は、デスクでの設定が終わるのを待ちます。デスクを開ける人、要約を書くもの、読むソース、そして最初のスキャンです。そのあとは既定で 60 分ごとに実行します（設定 ",
+            "最初の実行は、デスクでの設定が終わるのを待ちます。デスクを開ける人、サイトの名前、要約を書くもの、読むソース、そして最初のスキャンです。そのあとは既定で 60 分ごとに実行します（設定 ",
             {
               text: "runIntervalMinutes",
               code: true,
@@ -14547,7 +14583,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "/admin",
                   code: true,
                 },
-                " のデスクを開き、最初の設定を終えます。デスクを開ける人、要約を書くモデル、読むソース、そして最初の巡回です。",
+                " のデスクを開き、最初の設定を終えます。デスクを開ける人、サイトの名前、要約を書くモデル、読むソース、そして最初の巡回です。",
                 {
                   text: "デスク",
                   href: "/desk",

@@ -24,6 +24,7 @@ import type {
   DeskMailPerson,
   DeskMailResult,
   DeskMailView,
+  DeskNameResult,
   DeskRetryResult,
   DeskScan,
   DeskScanStart,
@@ -290,6 +291,9 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   useDefaultChains(editor: DeskEditor, version: string): Promise<DeskSettingsResult> {
     return this.actions().useDefaultChains(editor, version);
+  }
+  setupName(editor: DeskEditor, name: string): Promise<DeskNameResult> {
+    return this.actions().setupName(editor, name);
   }
   setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }> {
     return this.actions().setupSources(editor, enabled);

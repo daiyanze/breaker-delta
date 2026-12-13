@@ -309,7 +309,14 @@ export interface DeskActions {
   /** First-run setup (#153): where each step stands. A read. */
   setup(): Promise<DeskSetup>;
   /**
-   * Setup's second step: test the preset's key with one call and, when it
+   * Setup's naming step (#624): the site's own name, kept as the `siteName`
+   * setting. Refused, with nothing kept, when it is empty, too long, or the
+   * project's own name: a self-hosted instance is not called Breaker Delta
+   * (`TRADEMARKS.md`). The Settings tab takes any name.
+   */
+  setupName(editor: DeskEditor, name: string): Promise<DeskNameResult>;
+  /**
+   * Setup's summaries step: test the preset's key with one call and, when it
    * works, keep the key in the key store and make the preset every task's
    * provider; or `none`, titles only. A failed test keeps nothing.
    */
@@ -321,9 +328,9 @@ export interface DeskActions {
    * settings change (`changeSettings`); tests no key.
    */
   useDefaultChains(editor: DeskEditor, version: string): Promise<DeskSettingsResult>;
-  /** Setup's third step: these groups on, the rest of the list off. */
+  /** Setup's sources step: these groups on, the rest of the list off. */
   setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }>;
-  /** Setup's fourth step: start a run now, unless one is going or done. */
+  /** Setup's last step: start a run now, unless one is going or done. */
   startScan(editor: DeskEditor): Promise<DeskScanStart>;
   // Deleting topics that were never summarized (#460). Only a deletable
   // topic can go: no summary of any status, no event, no prediction, no
@@ -617,7 +624,12 @@ export interface DeskChainStatus {
 export interface DeskSetup {
   finished: boolean;
   /**
-   * The second step's choice, a preset's id or `none`; `settings` when no
+   * The naming step (#624): the site's name once it is its own; null while
+   * `siteName` is still the project's name.
+   */
+  name: string | null;
+  /**
+   * The summaries step's choice, a preset's id or `none`; `settings` when no
    * choice was made here but the summarize chain can already call a model
    * (#451: set in Settings or by hand), so setup does not offer to replace
    * it; null until one of these.
@@ -625,14 +637,19 @@ export interface DeskSetup {
   summaries: { choice: string } | null;
   /** The assign and summarize chains, for the desk's warning (#451). */
   chains: DeskChainStatus[];
-  /** The third step was confirmed. */
+  /** The sources step was confirmed. */
   sources: boolean;
-  /** The fourth step: no run yet, one going, one done, or only failed ones. */
+  /** The last step: no run yet, one going, one done, or only failed ones. */
   firstScan: "none" | "running" | "done" | "failed";
   keys: KeyStore["kind"];
   presets: DeskSetupPreset[];
   groups: DeskSourceGroup[];
 }
+
+/** Why the naming step refused a name: blank, over the setting's length, or the project's own. */
+export type DeskNameRefusal = "empty" | "long" | "reserved";
+
+export type DeskNameResult = { kind: "ok" } | { kind: "refused"; reason: DeskNameRefusal };
 
 export interface DeskSummariesChoice {
   /** A preset's id, or `none`. */

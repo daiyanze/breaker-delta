@@ -1,15 +1,26 @@
 /** First-run setup on the site (#153): what /admin shows until it is finished, and its forms. */
 import { describe, expect, test } from "bun:test";
-import type { DeskActions, DeskSetup, DeskSummariesChoice, DeskSummariesResult } from "@bd/ports";
+import type {
+  DeskActions,
+  DeskNameResult,
+  DeskSetup,
+  DeskSummariesChoice,
+  DeskSummariesResult,
+} from "@bd/ports";
 import { createSite } from "../src/core/site.ts";
 import { SETUP_DONE } from "./setup-done.ts";
 
 const LOCAL = "http://127.0.0.1:8788";
 
-function fake(state: Partial<DeskSetup>, answer: DeskSummariesResult = { kind: "ok", ms: 2100 }) {
+function fake(
+  state: Partial<DeskSetup>,
+  answer: DeskSummariesResult = { kind: "ok", ms: 2100 },
+  named: DeskNameResult = { kind: "ok" },
+) {
   const calls: { method: string; arg: unknown }[] = [];
   const setup: DeskSetup = {
     finished: false,
+    name: "The Harbour Post",
     summaries: null,
     chains: [],
     sources: false,
@@ -34,6 +45,10 @@ function fake(state: Partial<DeskSetup>, answer: DeskSummariesResult = { kind: "
     signOut: none,
     pausedUntil: async () => null,
     setup: async () => setup,
+    async setupName(_editor: unknown, name: string) {
+      calls.push({ method: "setupName", arg: name });
+      return named;
+    },
     async setupSummaries(_editor: unknown, choice: DeskSummariesChoice) {
       calls.push({ method: "setupSummaries", arg: choice });
       return answer;
@@ -70,7 +85,7 @@ describe("first-run setup (#153)", () => {
     const html = await (await fake({}).go("/admin")).text();
     expect(html).toContain("Set up your own Breaker Delta");
     expect(html).toContain('aria-current="step"');
-    expect(html).toContain("Step 2 of 4");
+    expect(html).toContain("Step 3 of 5");
     expect(html).toContain('name="preset"');
     expect(html).toContain('type="password"');
     expect(html).toContain("A local model");
@@ -91,7 +106,7 @@ describe("first-run setup (#153)", () => {
     const after = fake({ summaries: { choice: "anthropic" } });
     const html = await (await after.go("/admin?done=key&ms=2100")).text();
     expect(html).toContain("The key works. A test summary came back in 2.1 seconds.");
-    expect(html).toContain("Step 3 of 4");
+    expect(html).toContain("Step 4 of 5");
   });
 
   test("a failed key test stays on the step, says why and keeps the key out of the page", async () => {
@@ -103,7 +118,7 @@ describe("first-run setup (#153)", () => {
     expect(res.status).toBe(422);
     const html = await res.text();
     expect(html).toContain("The provider refused the key.");
-    expect(html).toContain("Step 2 of 4");
+    expect(html).toContain("Step 3 of 5");
     expect(html).toContain("Test the key again");
     expect(html).not.toContain("made-up-secret");
   });
@@ -181,7 +196,34 @@ describe("first-run setup (#153)", () => {
     expect(html).toContain("Set in Settings: the summary chain can call a model.");
     expect(html).toContain('href="/admin?tab=settings"');
     expect(html).not.toContain('name="preset"');
-    expect(html).toContain("Step 3 of 4");
+    expect(html).toContain("Step 4 of 5");
+  });
+
+  test("a site not yet named is asked for its name first (#624)", async () => {
+    const html = await (await fake({ name: null }).go("/admin")).text();
+    expect(html).toContain("Step 2 of 5");
+    expect(html).toContain('action="/admin/setup/name"');
+    expect(html).toContain('name="name"');
+    // The steps after it are not open yet.
+    expect(html).not.toContain('action="/admin/setup/summaries"');
+  });
+
+  test("a name of its own goes to the pipeline and back to setup (#624)", async () => {
+    const { go, calls } = fake({ name: null });
+    const res = await go("/admin/setup/name", post({ name: "The Harbour Post" }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("/admin");
+    expect(calls).toEqual([{ method: "setupName", arg: "The Harbour Post" }]);
+  });
+
+  test("a refused name stays on the step, says why and keeps what was typed (#624)", async () => {
+    const { go } = fake({ name: null }, undefined, { kind: "refused", reason: "reserved" });
+    const res = await go("/admin/setup/name", post({ name: "Breaker Delta" }));
+    expect(res.status).toBe(422);
+    const html = await res.text();
+    expect(html).toContain("Breaker Delta is the name of the project's own sites. Give yours");
+    expect(html).toContain('value="Breaker Delta"');
+    expect(html).toContain("Step 2 of 5");
   });
 
   test("the checklist says when a chain calls no model", async () => {
