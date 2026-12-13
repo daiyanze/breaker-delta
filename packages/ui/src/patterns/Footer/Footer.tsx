@@ -15,7 +15,6 @@
  */
 import type { VNode } from "preact";
 import { useId } from "preact/hooks";
-import { Lighthouse } from "../LandingHero/scene.tsx";
 import { Mascot } from "../Mascot/Mascot.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 
@@ -102,16 +101,73 @@ function SisterBeats(props: FooterBeats & { id: string }): VNode {
   );
 }
 
-/** Where the shared lighthouse (`LandingHero/scene.tsx`) stands in the footer's box, and how large. */
+/** Where the lighthouse stands in the footer's box, and how large: the landing page's units, smaller. */
 const TOWER = { x: 113.6, y: 231.32, scale: 0.72 } as const;
 
 /**
+ * The lighthouse, seen level from the sea (owner, 2026-12-13). It is the
+ * landing page's lighthouse (`LandingHero/scene.tsx`) in that drawing's
+ * own units and measures, so the two are one design: the tower 46 a side
+ * at its foot and 28 at the gallery, the red band from 0.2 to 0.68 of its
+ * height with the delta on it, the railed gallery, the lamp at `LAMP` and
+ * the red roof with its ball. The landing page looks down on it, so its
+ * rings are ellipses there; here they are straight.
+ */
+function Lighthouse(): VNode {
+  return (
+    <g transform={`translate(${TOWER.x} ${TOWER.y}) scale(${TOWER.scale})`}>
+      <rect
+        class="Footer-stone Footer-edge"
+        stroke-width="3"
+        x="62"
+        y="-12"
+        width="116"
+        height="12"
+      />
+      <polygon class="Footer-paper" points="74,-12 92,-232 148,-232 166,-12" />
+      <polygon class="Footer-red" points="77.6,-56 86.24,-161.6 153.76,-161.6 162.4,-56" />
+      <path class="Footer-delta" stroke-width="5" d="M120 -138L142 -76H98Z" />
+      <path class="Footer-door" d="M111 -12v-18a9 9 0 0 1 18 0v18z" />
+      <polygon class="Footer-line" stroke-width="3.5" points="74,-12 92,-232 148,-232 166,-12" />
+      <rect
+        class="Footer-sun Footer-edge"
+        stroke-width="3.5"
+        x="98"
+        y="-278"
+        width="44"
+        height="40"
+      />
+      <path class="Footer-line" stroke-width="2.5" d="M112 -278v40M128 -278v40" />
+      <rect
+        class="Footer-solid Footer-edge"
+        stroke-width="2"
+        x="76"
+        y="-238"
+        width="88"
+        height="8"
+      />
+      <path
+        class="Footer-line"
+        stroke-width="2.8"
+        d="M76 -250h88M76 -238v-12M94 -238v-12M111 -238v-12M129 -238v-12M146 -238v-12M164 -238v-12"
+      />
+      <polygon
+        class="Footer-red Footer-edge"
+        stroke-width="3.5"
+        points="89,-278 120,-326 151,-278"
+      />
+      <path class="Footer-line" stroke-width="4" d="M120 -326v-16" />
+      <circle class="Footer-door" cx="120" cy="-344" r="4.5" />
+    </g>
+  );
+}
+
+/**
  * The rock and the lighthouse, in a box of 420 × 280 units, one unit a
- * pixel (`FOOTER_SCENE.lightWidth`, `lightHeight`). The lighthouse is the
- * landing page's own drawing (owner, 2026-12-13: one lighthouse on the
- * whole site, and no hut beside it), smaller. Its lamp (`LAMP`) comes to
- * 200,47: 220 from the box's right edge (`FOOTER_SCENE.lampEnd`), where
- * the beams in `Footer.css` start.
+ * pixel (`FOOTER_SCENE.lightWidth`, `lightHeight`). No hut beside it
+ * (owner, 2026-12-13). The lamp (`LAMP`) comes to 200,47: 220 from the
+ * box's right edge (`FOOTER_SCENE.lampEnd`), where the beams in
+ * `Footer.css` start.
  */
 function Light(props: { label: string }): VNode {
   return (
@@ -120,9 +176,7 @@ function Light(props: { label: string }): VNode {
         class="Footer-solid"
         d="M-9,282 C35,236 94.4,230 134,225.4 C167,221 244,221 277,230 C332,238 365,246 403.5,282 Z"
       />
-      <g transform={`translate(${TOWER.x} ${TOWER.y}) scale(${TOWER.scale})`}>
-        <Lighthouse paint="Footer" />
-      </g>
+      <Lighthouse />
     </svg>
   );
 }

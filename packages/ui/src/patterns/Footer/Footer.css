@@ -400,11 +400,6 @@
     fill: var(--sun);
   }
 
-  /* The tower's shadow on the landing page's grass: the footer's rock is dark, so none. */
-  .Footer-shade {
-    display: none;
-  }
-
   .Footer-edge,
   .Footer-line,
   .Footer-delta {

@@ -254,48 +254,59 @@ function NewspaperBox(): VNode {
   );
 }
 
-/**
- * The lighthouse, its foot's centre at 120,-12 and its lamp at `LAMP`. The
- * one drawing of it: the footer's picture draws this same tower (owner,
- * 2026-12-13), with its own paint classes, so `paint` is the class prefix.
- */
-export function Lighthouse(props: { paint?: string }): VNode {
-  const paint = props.paint ?? "LandingHero";
-  const c = (...names: string[]) => names.map((n) => `${paint}-${n}`).join(" ");
+function Lighthouse(): VNode {
   return (
     <g>
-      <path class={c("shade")} d="M150 14C180 6 212 10 226 18C210 34 180 36 158 30Z" />
-      <path class={c("solid")} d="M56 0A64 25 0 0 0 184 0V-12H56Z" />
-      <ellipse class={c("stone", "line")} stroke-width="3" cx={AXIS} cy="-12" rx="64" ry="25" />
-      <path class={c("paper")} d={TOWER} />
-      <path class={c("red")} d={band(0.2, 0.68)} />
+      <path class="LandingHero-shade" d="M150 14C180 6 212 10 226 18C210 34 180 36 158 30Z" />
+      <path class="LandingHero-solid" d="M56 0A64 25 0 0 0 184 0V-12H56Z" />
+      <ellipse
+        class="LandingHero-stone LandingHero-line"
+        stroke-width="3"
+        cx={AXIS}
+        cy="-12"
+        rx="64"
+        ry="25"
+      />
+      <path class="LandingHero-paper" d={TOWER} />
+      <path class="LandingHero-red" d={band(0.2, 0.68)} />
       <path
-        class={c("delta")}
+        class="LandingHero-delta"
         stroke-width="5"
         d={`M${AXIS} ${level(0.6) + 6}L${AXIS + 22} ${level(0.3) + 2}H${AXIS - 22}Z`}
       />
-      <path class={c("door")} d={`M${AXIS - 9} 4v-22a9 9 0 0 1 18 0v22z`} />
-      <path class={c("line")} stroke-width="3.5" d={TOWER} />
-      <path class={c("solid")} d={`M${AXIS - 44} -238v8a44 17 0 0 0 88 0v-8z`} />
-      <ellipse class={c("paper", "line")} stroke-width="3.5" cx={AXIS} cy="-238" rx="44" ry="17" />
+      <path class="LandingHero-door" d={`M${AXIS - 9} 4v-22a9 9 0 0 1 18 0v22z`} />
+      <path class="LandingHero-line" stroke-width="3.5" d={TOWER} />
+      <path class="LandingHero-solid" d={`M${AXIS - 44} -238v8a44 17 0 0 0 88 0v-8z`} />
+      <ellipse
+        class="LandingHero-paper LandingHero-line"
+        stroke-width="3.5"
+        cx={AXIS}
+        cy="-238"
+        rx="44"
+        ry="17"
+      />
       <path
-        class={c("sun", "line")}
+        class="LandingHero-sun LandingHero-line"
         stroke-width="3.5"
         d={`M${AXIS - 22} -240v-38h44v38a22 8.5 0 0 1-44 0z`}
       />
-      <path class={c("line")} stroke-width="2.5" d={`M${AXIS - 8} -232v-44M${AXIS + 8} -232v-44`} />
       <path
-        class={c("line")}
+        class="LandingHero-line"
+        stroke-width="2.5"
+        d={`M${AXIS - 8} -232v-44M${AXIS + 8} -232v-44`}
+      />
+      <path
+        class="LandingHero-line"
         stroke-width="2.8"
         d={`M${AXIS - 44} -238v-12a44 17 0 0 0 88 0v12M${AXIS - 31} -226v-12M${AXIS - 12} -222v-12M${AXIS + 12} -222v-12M${AXIS + 31} -226v-12`}
       />
       <path
-        class={c("red", "line")}
+        class="LandingHero-red LandingHero-line"
         stroke-width="3.5"
         d={`M${AXIS - 31} -278L${AXIS} -326L${AXIS + 31} -278A31 12 0 0 1 ${AXIS - 31} -278Z`}
       />
-      <path class={c("line")} stroke-width="4" d={`M${AXIS} -326v-16`} />
-      <circle class={c("door")} cx={AXIS} cy="-344" r="4.5" />
+      <path class="LandingHero-line" stroke-width="4" d={`M${AXIS} -326v-16`} />
+      <circle class="LandingHero-door" cx={AXIS} cy="-344" r="4.5" />
     </g>
   );
 }
