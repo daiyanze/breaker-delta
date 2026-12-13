@@ -39,6 +39,7 @@ const en = {
   "group.reading": "Reading",
   "group.self-hosting": "Self-hosting",
   "group.operating": "Running an instance",
+  "group.reference": "Reference",
 } as const;
 
 export type StringKey = keyof typeof en;
@@ -78,6 +79,7 @@ const zh: Table = {
   "group.reading": "读者指南",
   "group.self-hosting": "自部署",
   "group.operating": "运营",
+  "group.reference": "参考",
 };
 
 const ja: Table = {
@@ -114,6 +116,7 @@ const ja: Table = {
   "group.reading": "読む",
   "group.self-hosting": "セルフホスト",
   "group.operating": "運用",
+  "group.reference": "リファレンス",
 };
 
 export const STRINGS: { readonly [L in Language]: Table } = { en, zh, ja };

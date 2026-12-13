@@ -132,7 +132,7 @@ recommendation: the standard three columns, in Tide Paper.
 - The masthead is the site's one-row `bar`, with no navigation: the pages
   are listed beside the text.
 - Every page names its group in its front matter (`group`: `start`,
-  `reading`, `self-hosting`, `operating`; the English page's counts) and
+  `reading`, `self-hosting`, `operating`, `reference`; the English page's counts) and
   its place in the group (`order`). `nav` is now the page's name in the
   list when that is not its title. Section 3's "`nav` for a page the
   masthead lists" no longer holds.
@@ -152,8 +152,8 @@ recommendation: the standard three columns, in Tide Paper.
   script, no other service.
 - The contents mark the section being read as the text scrolls (an
   island; without JavaScript nothing is marked).
-- Later, in its own change: the pages the list does not have yet (a
-  reference group).
+- A fifth group, reference, holds the read API, how a run works and the
+  rules the code keeps, and short answers to common questions.
 
 ## Consequences
 
