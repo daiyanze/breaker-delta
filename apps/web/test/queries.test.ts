@@ -976,6 +976,7 @@ describe("news images (ADR 0031)", () => {
       url: "https://img.example/r2.jpg",
       host: "press-b.example",
       echoId: "r2",
+      echoUrl: "https://press-b.example/r2",
       width: 1200,
       height: 630,
     });
