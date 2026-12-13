@@ -20,10 +20,12 @@ import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
 import { type Beats, beatMenu } from "./beats.ts";
 import { SUBSCRIBE_ANCHOR } from "./footer.tsx";
+import { WAVES_PATH } from "./waves-path.ts";
 
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
   { section: "front", path: "/", label: "nav.front" },
+  { section: "waves", path: WAVES_PATH, label: "nav.waves" },
   { section: "changes", path: "/changes", label: "nav.changes" },
   { section: "echoes", path: "/echoes", label: "nav.echoes" },
   { section: "record", path: "/record", label: "nav.record" },

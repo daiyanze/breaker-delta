@@ -355,6 +355,7 @@ export const en = {
   "nav.label": "Main",
   "nav.sections": "Sections",
   "nav.front": "Front page",
+  "nav.waves": "Ranking",
   "nav.changes": "Changes",
   "nav.echoes": "Echoes",
   "nav.record": "Track record",
