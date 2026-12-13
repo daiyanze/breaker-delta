@@ -237,8 +237,13 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     formedAt: time(wave.formedAt),
     peak: { height: peak.height, at: time(peak.at) },
     wentFlatAt: wave.wentFlatAt === null ? null : time(wave.wentFlatAt),
-    // ADR 0031: chosen by the query layer from the next PR on.
-    image: null,
+    // ADR 0031, section 4: as `waveImages` chooses, from the clippings, which
+    // are oldest first and already carry only images that may be shown.
+    image:
+      [
+        ...clippings.filter((c) => c.role === "origin"),
+        ...clippings.filter((c) => c.role === "pickup"),
+      ].find((c) => c.image !== null)?.image ?? null,
     history: {
       points: points.map((p) => ({
         slot: p.slot,

@@ -16,6 +16,7 @@ import { events, runs, settingsHistory, wavePoints } from "@bd/db";
 import { and, asc, eq, gt, gte, lt, lte, sql } from "drizzle-orm";
 import { among, DAY_MS, type QueryContext } from "./context.ts";
 import { classifieds } from "./echoes.ts";
+import { waveImages } from "./images.ts";
 import { stubs } from "./record.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
 import { hasEchoes, namesOf, peaksOf, type Wave, wavesAt } from "./waves.ts";
@@ -143,7 +144,11 @@ export async function edition(
   const ads = classifieds(ctx, slot, at);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
-  const [trend, peaks] = await Promise.all([trends(ctx, slot, ids), peaksOf(ctx, slot, ids)]);
+  const [trend, peaks, images] = await Promise.all([
+    trends(ctx, slot, ids),
+    peaksOf(ctx, slot, ids),
+    waveImages(ctx, slot, ids),
+  ]);
   const named = (w: Wave) => ({
     slug: w.slug,
     headlines: w.headlines,
@@ -160,8 +165,7 @@ export async function edition(
     state: w.state,
     formedAt: time(w.formedAt),
     trend: trend.get(w.id) ?? [w.height],
-    // ADR 0031: chosen by the query layer from the next PR on.
-    image: null,
+    image: images.get(w.id) ?? null,
   }));
   const formed = waves
     .filter((w) => dayOf(w.formedAt, timeZone) === today)
