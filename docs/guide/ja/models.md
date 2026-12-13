@@ -70,3 +70,7 @@ BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--set
 ## ホスト版のサイトに自分のエージェントを使う
 
 Cloudflare のサイトは、要約をパソコンに任せられます。ジョブキューです。`{ "name": "local-agent", "baseUrl": "queue://local", "model": "local" }` を `summarizeProviders` の先頭に置き、パイプラインの Worker にシークレット `BD_JOBS_TOKEN` を設定し、パソコンのクローンで `bun run jobs` を動かします。その環境には、同じトークン、パイプラインのアドレス（`BD_JOBS_URL`）、ブリッジのコマンド、そしてパイプラインが Access の後ろにあるなら Cloudflare Access のサービストークン（`BD_JOBS_ACCESS_ID`、`BD_JOBS_ACCESS_SECRET`）を置きます。ジョブを取りに行くのはパソコンで、ホストのパイプラインがパソコンを呼ぶことはありません。既定で 30 分以内に誰も答えないジョブはチェーンの残りに回ります（設定 `queueFallbackMinutes`）。個人のサブスクリプションをこう使う前に、エージェントの提供元の規約を確かめてください。
+
+同じキューで、新しいエコーの話題へのまとめもできます。同じ項目を `assignProviders` の先頭にも置くと、`bun run jobs` は両方のジョブに答えます。両方のチェーンがキューで始まれば、パソコンが追いついている間、ホストのサイトはモデルの API を呼びません。代わりに時間がかかります。エコーはホストのモデルより 1 回分遅れて話題に入り、波も 1 回分遅れてできます。
+
+Mac では `sh apps/local/launchd/install.sh` で `bun run jobs` を LaunchAgent として入れられます。ログイン時に起動し、止まれば起動し直します。先に上の変数を `~/.config/bd/jobs.env`（`chmod 600`、クローンの外）に書いてください。スクリプトはこのファイルを確かめ、一度ジョブを取りに行ってから起動します。ログは `~/Library/Logs/bd-jobs.log`、外すときは `sh apps/local/launchd/install.sh uninstall` です。Mac がスリープしている間、ジョブは `queueFallbackMinutes` を過ぎるとチェーンの残りに回ります。
