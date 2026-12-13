@@ -1,39 +1,146 @@
 /*
- * The landing page's first screen (#484, `design/landing/LandingEn.dc.html`).
- * Sizes are `--landing-hero-*` (`src/tokens/supplement.ts`), spacing the
- * spacing tokens. The picture's colours are the theme's (ADR 0026, section
- * 7), and as on the footer's lighthouse its outlines are `ink`, so the
- * tower keeps its shape against the dark sky; `solid` (rock, near sea) and
- * `sun` (beam, lamp) are the same in both themes.
+ * The landing page's first screen (#484; the scene, owner, 2026-12-12).
+ * Sizes are `--landing-hero-*` and `--landing-scene-*`
+ * (`src/tokens/supplement.ts`), spacing the spacing tokens.
+ *
+ * The sea is one layer under the page (`z-index: -1`, the hero itself makes
+ * no stacking context): it reaches up behind the masthead and holds the
+ * water, the island's drawing, the gull and the surf. The cat alone is
+ * above the page, in `LandingHero-perch`, a box of the island's size and
+ * place, so the two are laid out by the same rule. The island's box is at
+ * the window's right on desktop and centred under the copy on phones, where
+ * the hero leaves its height free below the buttons.
+ *
+ * The drawing's own geometry is written as shares of its view box (840 by
+ * 590, from -430, -360): the cat's place on the box's top, and the beams,
+ * which the drawing moves to the lamp so they turn about it.
+ *
+ * Colours are the theme's (ADR 0026, section 7). The beam is `sun`; in the
+ * dark theme it takes the footer beam's 55%, the one translucent colour the
+ * design allows, so the title stays readable where the beam lies under it.
+ * The tagline sits on a `paper` label for the same reason: `red` on `sun`
+ * is too close.
+ *
+ * Motion, all under `prefers-reduced-motion: no-preference`: the beam turns
+ * a few degrees up and down; Breaker crosses the window from the right with
+ * the letter, wings beating, and returns from the left without it; the boat
+ * and the buoy ride the swell; the cat is `NewsstandCat`'s. At rest the
+ * gull hangs between the copy and the island and nothing moves.
  */
 @layer patterns {
-  /* The masthead above plus this make one window, at most the maximum. */
   .LandingHero {
+    --landing-hero-island-width: var(--landing-scene-island-width-phone);
+    --landing-hero-island-height: calc(var(--landing-hero-island-width) * 590 / 840);
+    --landing-hero-island-end: calc((100% - var(--landing-hero-island-width)) / 2);
+    --landing-hero-gull: var(--landing-scene-gull-width-phone);
+
+    position: relative;
     box-sizing: border-box;
+    /* The island's box is wider than a phone; what is past the window is cut, not scrolled to. */
+    overflow-x: clip;
     min-block-size: calc(
       min(100svh, var(--landing-hero-first-screen-max)) -
       var(--landing-hero-masthead-phone)
     );
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-6) var(--space-8);
-    padding-block: var(--space-6) var(--space-7);
+    flex-direction: column;
+    padding-block: var(--space-5)
+      calc(
+        var(--landing-hero-island-height) +
+        var(--landing-scene-island-bottom) +
+        var(--landing-hero-gull)
+      );
 
     @media (min-width: 960px) {
+      --landing-hero-island-width: var(--landing-scene-island-width);
+      --landing-hero-island-end: max(0%, calc((100% - var(--content)) / 2 - var(--space-8)));
+      --landing-hero-gull: var(--landing-scene-gull-width);
+
       min-block-size: calc(
         min(100svh, var(--landing-hero-first-screen-max)) -
         var(--landing-hero-masthead)
       );
+      justify-content: center;
+      padding-block: var(--space-6) calc(var(--landing-scene-shore-far) + var(--space-7));
     }
   }
 
+  .LandingHero-sea {
+    position: absolute;
+    z-index: -1;
+    inset-inline: 0;
+    inset-block: calc(-1 * var(--landing-scene-sea-rise)) 0;
+    overflow: clip;
+    background: var(--tint);
+  }
+
+  .LandingHero-water {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .LandingHero-ripple {
+    fill: none;
+    stroke: var(--sky);
+    stroke-linecap: round;
+  }
+
+  .LandingHero-island,
+  .LandingHero-perch {
+    position: absolute;
+    inset-inline-end: var(--landing-hero-island-end);
+    inset-block-end: var(--landing-scene-island-bottom);
+    inline-size: var(--landing-hero-island-width);
+    aspect-ratio: 840 / 590;
+  }
+
+  .LandingHero-scene {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    fill: none;
+  }
+
+  /* Only the cat takes a click; the box around it lets the page through. */
+  .LandingHero-perch {
+    container-type: inline-size;
+    pointer-events: none;
+  }
+
+  /* The box's top: the cat's left edge 234 units in, its roof line 363 up. */
+  .LandingHero-cat {
+    --newsstand-cat-width: var(--landing-scene-cat-width);
+    --newsstand-roof: var(--landing-scene-cat-roof);
+    --newsstand-cat-sink-lying: var(--landing-scene-cat-sink-lying);
+    --newsstand-cat-sink-standing: var(--landing-scene-cat-sink-standing);
+    --newsstand-cat-hop-up: var(--landing-scene-cat-hop-up);
+    --newsstand-cat-hop-down: var(--landing-scene-cat-hop-down);
+    --newsstand-cat-hop-back-up: var(--landing-scene-cat-hop-back-up);
+
+    position: absolute;
+    inset-inline-start: calc(234 / 840 * 100%);
+    inset-block-end: calc(363 / 590 * 100%);
+    pointer-events: auto;
+  }
+
+  /* A flex item with auto side margins is only as wide as its content: the width a block would have (`base.css`). */
+  .LandingHero-column {
+    inline-size: min(var(--content), 100% - 2 * var(--page-gutter));
+  }
+
+  /* The copy keeps the page's column; beside the island it takes a share of it. */
   .LandingHero-copy {
-    flex: 999 1 var(--landing-hero-copy-column);
     min-inline-size: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
+
+    @media (min-width: 960px) {
+      max-inline-size: min(var(--landing-hero-copy-column), var(--landing-scene-copy-share));
+    }
   }
 
   .LandingHero-tagline {
@@ -100,106 +207,292 @@
     margin-block-start: var(--space-2);
   }
 
-  .LandingHero-art {
-    position: relative;
-    flex: 0 1 var(--landing-hero-art-column);
-    min-inline-size: var(--landing-hero-art-min);
-    margin-block-start: var(--landing-hero-art-top);
+  /* The tagline's label: `paper` under the words, so the beam never lies under `red`. */
+  .LandingHero-tag {
+    padding: var(--space-1) var(--space-3);
+    background: var(--paper);
+    box-decoration-break: clone;
   }
 
-  /* Breaker stands on the picture's top edge, toward its left. */
-  .LandingHero-gull {
-    position: absolute;
-    inset-inline-start: var(--landing-hero-gull-left);
-    inset-block-start: calc(-1 * var(--landing-hero-gull-rise));
-    inline-size: var(--landing-hero-gull-width);
-
-    & .Mascot {
-      inline-size: 100%;
-    }
+  .LandingHero .Button:not([data-variant="solid"]) {
+    background: var(--paper);
   }
 
-  .LandingHero-picture {
-    display: block;
-    inline-size: 100%;
-    aspect-ratio: 1 / 1;
-    border: var(--control-outline) solid var(--ink);
-    box-shadow: var(--shadow-clip);
-  }
-
-  .LandingHero-sky {
-    fill: var(--tint);
-  }
-
-  .LandingHero-beam,
-  .LandingHero-lamp {
-    fill: var(--sun);
-  }
-
-  .LandingHero-solid,
-  .LandingHero-near {
-    fill: var(--solid);
-  }
-
-  .LandingHero-tower {
+  /* The drawing's paints. */
+  .LandingHero-paper {
     fill: var(--paper);
+  }
+
+  .LandingHero-solid {
+    fill: var(--solid);
   }
 
   .LandingHero-red {
     fill: var(--red);
   }
 
-  .LandingHero-far {
+  .LandingHero-sun {
+    fill: var(--sun);
+  }
+
+  .LandingHero-sky {
     fill: var(--sky);
   }
 
-  .LandingHero-mid {
+  .LandingHero-blue {
     fill: var(--blue);
   }
 
+  .LandingHero-tint {
+    fill: var(--tint);
+  }
+
+  .LandingHero-shade {
+    fill: var(--hair);
+  }
+
+  .LandingHero-stone {
+    fill: var(--ink-2);
+  }
+
+  .LandingHero-door {
+    fill: var(--ink);
+  }
+
+  .LandingHero-line,
+  .LandingHero-surf,
+  .LandingHero-stripe,
   .LandingHero-delta,
-  .LandingHero-foam {
+  .LandingHero-rule,
+  .LandingHero-tuft,
+  .LandingHero-way,
+  .LandingHero-way-dots,
+  .LandingHero-on-sun {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .LandingHero-line {
+    stroke: var(--ink);
+  }
+
+  .LandingHero-surf,
+  .LandingHero-stripe,
+  .LandingHero-delta,
+  .LandingHero-way-dots {
     fill: none;
     stroke: var(--paper);
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
 
-  .LandingHero-delta {
-    stroke-width: 8;
-  }
-
-  .LandingHero-foam {
-    stroke-width: 12;
-  }
-
-  .LandingHero-edge {
+  .LandingHero-rule,
+  .LandingHero-way {
     fill: none;
-    stroke: var(--ink);
-    stroke-width: 4;
-    stroke-linejoin: round;
+    stroke: var(--hair);
   }
 
-  .LandingHero-lamp {
-    stroke: var(--ink);
-    stroke-width: 8;
-  }
-
-  .LandingHero-mullion {
-    stroke: var(--ink);
-    stroke-width: 7;
-  }
-
-  .LandingHero-rail {
+  .LandingHero-tuft {
     fill: none;
-    stroke: var(--ink);
-    stroke-width: 6;
-    stroke-linecap: round;
+    stroke: var(--ink-2);
   }
 
-  .LandingHero-mast {
-    stroke: var(--ink);
-    stroke-width: 9;
-    stroke-linecap: round;
+  .LandingHero-on-sun {
+    fill: none;
+    stroke: var(--on-sun);
+  }
+
+  .LandingHero-beam {
+    --landing-hero-beam: light-dark(
+      var(--sun),
+      color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), transparent)
+    );
+
+    fill: var(--landing-hero-beam);
+  }
+
+  /* Breaker's two passes: each a track as wide as the window, the gull at its start. */
+  .LandingHero-flight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .LandingHero-pass {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(
+      var(--landing-scene-island-bottom) +
+      var(--landing-hero-island-height) *
+      0.96
+    );
+
+    & .Mascot {
+      inline-size: var(--landing-hero-gull);
+    }
+  }
+
+  /* At rest: the gull with the letter, between the copy and the island. */
+  .LandingHero-out {
+    transform: translateX(var(--landing-scene-rest));
+  }
+
+  .LandingHero-back {
+    display: none;
+    & .Mascot {
+      scale: -1 1;
+    }
+  }
+
+  /* The surf the sea ends in: three waves, each lower and nearer. */
+  .LandingHero-shore {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    mask:
+      var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height),
+      linear-gradient(var(--ink), var(--ink)) no-repeat bottom / 100%
+      calc(100% - var(--wave-edge-height) * 3 / 4);
+  }
+
+  .LandingHero-shore-far {
+    block-size: var(--landing-scene-shore-far);
+    background: var(--sky);
+  }
+
+  .LandingHero-shore-mid {
+    block-size: var(--landing-scene-shore-mid);
+    background: var(--blue);
+    mask-position:
+      calc(var(--wave-edge-period) / 3) 0,
+      bottom;
+  }
+
+  .LandingHero-shore-near {
+    block-size: var(--landing-scene-shore-near);
+    background: var(--paper);
+    mask-position:
+      calc(var(--wave-edge-period) * 2 / 3) 0,
+      bottom;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .LandingHero-beam {
+      animation: LandingHero-sweep var(--landing-scene-beam-sweep) ease-in-out infinite;
+    }
+
+    .LandingHero-out {
+      animation: LandingHero-out var(--landing-scene-flight) linear infinite;
+    }
+
+    .LandingHero-back {
+      display: block;
+      animation: LandingHero-back var(--landing-scene-flight) linear infinite;
+    }
+
+    .LandingHero-pass .Mascot {
+      animation: LandingHero-bob var(--landing-scene-bob) ease-in-out infinite;
+    }
+
+    /*
+     * The wings are the flying drawing's shapes 1 and 2 (the far wing and
+     * its tip) and 5 to 7 (the near wing, its tip, its feathers): each
+     * comes down about the shoulder and up again, the far one a little late.
+     */
+    .LandingHero-pass
+      .Mascot
+      > path:is(:nth-child(1), :nth-child(2), :nth-child(5), :nth-child(6), :nth-child(7)) {
+      transform-box: view-box;
+      transform-origin: var(--landing-scene-flap-origin);
+      animation: LandingHero-flap var(--landing-scene-flap) ease-in-out infinite alternate;
+    }
+
+    .LandingHero-pass .Mascot > path:is(:nth-child(1), :nth-child(2)) {
+      animation-delay: calc(var(--landing-scene-flap) / -4);
+    }
+
+    .LandingHero-boat {
+      animation: LandingHero-ride var(--landing-scene-boat-bob) ease-in-out infinite;
+    }
+
+    .LandingHero-buoy {
+      animation: LandingHero-tilt var(--landing-scene-boat-bob) ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes LandingHero-sweep {
+    0%,
+    100% {
+      transform: rotate(var(--landing-scene-beam-from));
+    }
+
+    50% {
+      transform: rotate(var(--landing-scene-beam-to));
+    }
+  }
+
+  /* Out: from past the right edge to past the left one, then out of sight until the next round. */
+  @keyframes LandingHero-out {
+    0% {
+      transform: translateX(100%);
+    }
+
+    44%,
+    100% {
+      transform: translateX(calc(-1 * var(--landing-hero-gull)));
+    }
+  }
+
+  /* Back: waits out of sight at the left, then crosses to past the right edge. */
+  @keyframes LandingHero-back {
+    0%,
+    52% {
+      transform: translateX(calc(-1 * var(--landing-hero-gull)));
+    }
+
+    96%,
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes LandingHero-bob {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+
+    50% {
+      translate: 0 var(--landing-scene-bob-rise);
+    }
+  }
+
+  @keyframes LandingHero-flap {
+    from {
+      transform: scaleY(1);
+    }
+
+    to {
+      transform: scaleY(var(--landing-scene-flap-down));
+    }
+  }
+
+  @keyframes LandingHero-ride {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(var(--landing-scene-boat-rise));
+    }
+  }
+
+  @keyframes LandingHero-tilt {
+    from {
+      transform: rotate(calc(-1 * var(--landing-scene-buoy-tilt)));
+    }
+
+    to {
+      transform: rotate(var(--landing-scene-buoy-tilt));
+    }
   }
 }

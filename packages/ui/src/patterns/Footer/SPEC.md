@@ -66,6 +66,8 @@ lands. Not an island: the motion is CSS only.
 - `barLinks`: links in the bar after the notes, each `href` and `label`
   (the privacy policy and the terms, #150); left out, none. In the notes'
   light `paper`.
+- `rule`: `false` leaves out the rule above the form and the links (the
+  landing page, owner, 2026-12-12).
 - `beats`: the "Sister beats" list (`design/landing/BeatSite.dc.html`,
   ADR 0026 section 11, #491), above the form inside the page width: the
   `title` in the section style, then each of `links` (the other beats,

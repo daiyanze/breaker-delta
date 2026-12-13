@@ -106,8 +106,13 @@ Marked per lesson L16.
    The boards draw light only. The first screen's lighthouse takes the
    theme's colours too, so in dark it is a night scene, not a fixed day
    picture (owner, 2026-12-10, #512).
+   Amended on 2026-12-12 (owner): the picture is no longer a framed square
+   beside the copy but the first screen's background (section 12), and the
+   page's sections are not separated by rules: the sea ends in surf, and
+   every other section lies on a strip of `tint` with waves for edges.
 
-8. **Narrow screens.** The four section links fold into one menu button; the
+8. **Narrow screens.** The four section links (and, since 2026-12-13, the
+   link to the docs site after them, owner) fold into one menu button; the
    language and theme buttons stay to the right of the wordmark where they
    fit, and on a phone too narrow for both (390px) go to the line under it,
    at the end, before the menu button (owner, 2026-12-10, #510). The boards
@@ -152,6 +157,13 @@ Marked per lesson L16.
     `design/system/components/Mascot/README.md`: Breaker on the first
     screen's lighthouse and beside the subscribe form, Delta on the big
     card.
+    Amended on 2026-12-12 (owner): the first screen is one scene, an open
+    sea seen from above with an island, the lighthouse, the newsstand,
+    Breaker and Delta, so that one picture holds both mascots. Breaker
+    flies across it and back, Delta is the newsstand's cat (it wags its
+    tail and answers one click and a double click as on the front page),
+    and the beam moves up and down; with motion reduced nothing moves. The
+    rule stands for every other illustration.
 
 13. **Local mode.** `bun run landing` starts the landing page on Bun, at
     `BD_LANDING_PORT` (default 8790; 8789 is the bridge), linking to and

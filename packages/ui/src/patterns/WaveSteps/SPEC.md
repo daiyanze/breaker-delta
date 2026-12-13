@@ -19,7 +19,9 @@ one sentence. Server-rendered. Only `apps/landing` uses it, inside a
   -0.01em; on a Chinese or Japanese page `base.css` gives it 900 and line
   1.3, as their boards' weight), in place of the boards' line 1.2. Its
   number is `red` and hidden from assistive technology: the `<ol>` numbers
-  the steps already. Each step sits under `rule-heavy` in `ink`.
+  the steps already. No rule above a step: the landing page has no rules
+  between or inside its sections (owner, 2026-12-12); the boards draw
+  `rule-heavy` there.
 - The drawings are the boards' shapes, coloured by class: `blue` bars,
   `sky` the pale bars and the rings, an `ink` ground line.
 - The verdict's drawing is the site's `Stamp`, a `hit` and a `miss`, in

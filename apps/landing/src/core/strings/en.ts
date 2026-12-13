@@ -87,7 +87,8 @@ export const en = {
   "landing.run.text":
     "Breaker Delta runs on your own machine with Bun. No cloud account is needed.",
   "landing.run.link": "Open the GitHub repository",
-  "landing.art.lighthouse": "A lighthouse on a rock sweeps its beam over rolling waves",
+  "landing.art.lighthouse":
+    "A lighthouse on a small island sweeps its beam over the sea; beside it a newspaper box, with Delta the cat asleep on top",
   "landing.art.breaker": "Breaker the gull",
   "landing.art.delta": "Delta the cat, napping",
   "landing.art.letter": "Breaker the gull, carrying a letter",
