@@ -33,6 +33,16 @@ JavaScript.
   `paper` on `ink`, then the name in `small`, in a `rule-thin` `hair`
   frame a control high (`ink` on `tint` under the pointer). Stripe's and
   Cloudflare's deploy guides lead with such a row (`mockup-steps.png`).
+- The contents follow the reader (`DocsToc.island.tsx`): the entry of
+  the section being read, the last heading past a quarter of the window,
+  has `aria-current="location"`, a `rule-heavy` `blue` line, `ink` and
+  bold. Without JavaScript no entry is marked.
+- Search: a box over the list of pages (above the list's disclosure on
+  phones), a `rule-thin` `ink` field a control high beside a secondary
+  `Button`, in a `<search>` landmark; a plain GET, so a search is a page.
+  A result is a link a control high between `hair` rules: the page's name
+  in bold `blue`, "›" and the section's name in `ink`, over a line of its
+  text in `small` `ink-2`, the matched words on `sun`.
 - Colours: the current page on `tint` with a `rule-heavy` line in `blue`;
   the contents' entries in `ink-2`; rules in `hair`; the previous and next
   links in a `rule-thin` `ink` frame. Spacing from `space-1` to `space-7`.
@@ -56,6 +66,13 @@ JavaScript.
   button; without them a block has none.
 - `steps`: the row of steps' accessible name ("Steps"); without it, or
   with fewer than two numbered sections, there is no row.
+- `search`: `{ action, label, button, query? }`: where the form goes, the
+  box's accessible name and placeholder, the button's text, and the query
+  a search page shows in the box.
+- `results`: `{ label, empty, items }`, a search page's results: a
+  heading, the line shown when none matched, and each `{ href, page,
+  section?, text }`, `text` parts of plain strings and `{ mark }`.
+- `updated` may be left out (the search page has no date).
 - `contents`: the contents' heading and accessible name ("On this page").
 - `pager`: `{ label, prev?, next? }`, each `{ href, label, kicker }`, the
   kicker the word above the page's name ("Previous", "Next").
@@ -67,6 +84,9 @@ All text is finished text in the page's language.
 - `default`: the Cloudflare page in English: four groups, four sections,
   both neighbours, a warning, two numbered steps in the row and code
   blocks with copy buttons.
+- `search`: a search page with two results, its words marked; no
+  contents, date or neighbours.
+- `searchNone`: a search page where nothing matched.
 - `first`: the docs' first page: its cards, one section, no previous page.
 - `untranslated`: an English page on the Chinese site, with the notice and
   the text marked `lang="en"`.

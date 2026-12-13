@@ -14,6 +14,11 @@
  * under the pointer), the page's name in `blue` and bold over its summary
  * in `ink-2`. A page of numbered sections has a row of step links under
  * its header, each its number on `ink` and its name, in a `hair` frame.
+ * The section being read is marked in the contents with a `rule-heavy`
+ * `blue` line, in `ink` and bold. The search box sits over the list of
+ * pages (above the list's disclosure on phones), a `rule-thin` `ink` box
+ * beside a secondary button; a result is the page's name in `blue` over a
+ * line of its text in `ink-2`, the matched words on `sun`.
  * The text is `TextPage`'s. The markup is `DocsPage.tsx`.
  */
 @layer patterns {
@@ -131,6 +136,105 @@
   .DocsPage-entry:hover {
     color: var(--ink);
     text-decoration: underline;
+  }
+
+  /* The section being read (`DocsToc.island.tsx`). */
+  .DocsPage-entry[aria-current="location"] {
+    margin-inline-start: calc(-1 * var(--rule-thin));
+    border-inline-start: var(--rule-heavy) solid var(--blue);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .DocsPage-search {
+    display: block;
+    margin-bottom: var(--space-5);
+  }
+
+  .DocsPage-searchFold {
+    margin: var(--space-4) 0 0;
+
+    @media (min-width: 960px) {
+      display: none;
+    }
+  }
+
+  .DocsPage-searchForm {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .DocsPage-searchForm > .Button {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .DocsPage-searchField {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: var(--control-min-height);
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 var(--space-3);
+    border: var(--rule-thin) solid var(--ink);
+    border-radius: var(--radius-none);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--type-small-size);
+  }
+
+  .DocsPage-results {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: var(--rule-thin) solid var(--hair);
+  }
+
+  .DocsPage-result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    box-sizing: border-box;
+    min-height: var(--control-min-height);
+    padding: var(--space-3) 0;
+    border-bottom: var(--rule-thin) solid var(--hair);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .DocsPage-result:hover {
+    background: var(--tint);
+  }
+
+  .DocsPage-resultName {
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  .DocsPage-result:hover .DocsPage-resultName {
+    text-decoration: underline;
+  }
+
+  .DocsPage-resultSection::before {
+    content: " › ";
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+
+  .DocsPage-resultSection {
+    color: var(--ink);
+  }
+
+  .DocsPage-resultText {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .DocsPage-resultText mark {
+    background: var(--sun);
+    color: var(--on-sun);
   }
 
   .DocsPage-fold {

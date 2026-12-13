@@ -27,7 +27,7 @@ function without(key: keyof DocsPageProps): string {
 describe("the docs page (ADR 0028, amendment of 2026-12-13)", () => {
   test("the list of pages, the page in main, then its contents, in that order", () => {
     const html = page();
-    const nav = html.indexOf('<nav class="DocsPage-nav" aria-label="Pages">');
+    const nav = html.indexOf('<div class="DocsPage-nav"><search');
     const main = html.indexOf('<main class="DocsPage-main" id="main" tabindex="-1">');
     const toc = html.indexOf('<nav class="DocsPage-toc" aria-label="On this page">');
     expect(nav).toBeGreaterThan(-1);
@@ -104,6 +104,32 @@ describe("the docs page (ADR 0028, amendment of 2026-12-13)", () => {
     expect(html.match(/class="TextPage-codeBlock"/g)?.length).toBe(2);
     expect(html).toContain("&quot;text&quot;:&quot;git clone");
     expect(without("copy")).not.toContain("TextPage-codeBlock");
+  });
+
+  test("the search box over the list, and above the list's disclosure on phones", () => {
+    const html = page();
+    expect(html.match(/<search class="DocsPage-search/g)?.length).toBe(2);
+    expect(html).toContain('<search class="DocsPage-search DocsPage-searchFold">');
+    expect(html).toContain('name="q" value aria-label="Search the docs"');
+    expect(without("search")).not.toContain("<search");
+  });
+
+  test("a search page: its results, matched words marked, or a line saying none", () => {
+    const states = docsPageStates.states;
+    const html = body(<DocsPage {...(states.search as DocsPageProps)} />);
+    expect(html).toContain('value="wrangler d1"');
+    expect(html).toContain(
+      '<span class="DocsPage-resultName">Deploying to Cloudflare<span class="DocsPage-resultSection">3. Create the tables</span></span>',
+    );
+    expect(html).toContain("<mark>wrangler</mark>");
+    expect(html).not.toContain("DocsPage-updated");
+    expect(html).not.toContain("DocsPage-toc");
+    const none = body(<DocsPage {...(states.searchNone as DocsPageProps)} />);
+    expect(none).toContain('<p class="TextPage-text">Nothing matches. Try fewer words.</p>');
+  });
+
+  test("the contents column carries the island that marks the section being read", () => {
+    expect(page()).toContain('<bd-island name="DocsToc"');
   });
 
   test("text is escaped by the renderer", () => {

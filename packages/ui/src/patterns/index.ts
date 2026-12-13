@@ -86,6 +86,7 @@ export {
   type DocsLink,
   DocsPage,
   type DocsPageProps,
+  type DocsResult,
 } from "./DocsPage/DocsPage.tsx";
 export {
   EchoStack,

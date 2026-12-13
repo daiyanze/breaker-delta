@@ -46,6 +46,7 @@ const CLOUDFLARE: DocsPageProps = {
   contents: "On this page",
   copy: { label: "Copy", copied: "Copied", failed: "Not copied" },
   steps: "Steps",
+  search: { action: "/search", label: "Search the docs", button: "Search" },
   pager: {
     label: "Previous and next page",
     prev: { href: "/running", label: "Running", kicker: "Previous" },
@@ -119,6 +120,9 @@ const CLOUDFLARE: DocsPageProps = {
   ],
 };
 
+// The search page has no group, date or neighbours.
+const { group: _group, updated: _updated, pager: _pager, ...SEARCH_BASE } = CLOUDFLARE;
+
 const ZH_GROUPS: DocsPageProps["nav"]["groups"] = [
   { label: "开始", links: [{ href: "/zh/", label: "Breaker Delta 文档" }] },
   {
@@ -150,6 +154,55 @@ const JA_GROUPS: DocsPageProps["nav"]["groups"] = [
 
 export default states(DocsPage, {
   default: CLOUDFLARE,
+  search: {
+    ...SEARCH_BASE,
+    title: "Search",
+    summary: "Sections that match \u201cwrangler d1\u201d: 2.",
+    sections: [],
+    search: { action: "/search", label: "Search the docs", button: "Search", query: "wrangler d1" },
+    results: {
+      label: "Results",
+      empty: "Nothing matches.",
+      items: [
+        {
+          href: "/cloudflare#2-create-the-databases-and-the-bucket",
+          page: "Deploying to Cloudflare",
+          section: "2. Create the databases and the bucket",
+          text: [
+            "bun x --bun ",
+            { mark: "wrangler" },
+            " ",
+            { mark: "d1" },
+            " create bd-content bun x --bun ",
+            { mark: "wrangler" },
+            " ",
+            { mark: "d1" },
+            " create bd-private…",
+          ],
+        },
+        {
+          href: "/cloudflare#3-create-the-tables",
+          page: "Deploying to Cloudflare",
+          section: "3. Create the tables",
+          text: [
+            "bun x --bun ",
+            { mark: "wrangler" },
+            " ",
+            { mark: "d1" },
+            " migrations apply bd-content --remote",
+          ],
+        },
+      ],
+    },
+  },
+  searchNone: {
+    ...SEARCH_BASE,
+    title: "Search",
+    summary: "Sections that match \u201czzz\u201d: 0.",
+    sections: [],
+    search: { action: "/search", label: "Search the docs", button: "Search", query: "zzz" },
+    results: { label: "Results", empty: "Nothing matches. Try fewer words.", items: [] },
+  },
   first: {
     ...CLOUDFLARE,
     title: "Breaker Delta docs.",
