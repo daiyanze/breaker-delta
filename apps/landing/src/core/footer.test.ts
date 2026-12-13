@@ -86,7 +86,9 @@ describe("the landing page's footer (issue 487)", () => {
     expect(html).toContain('name="website"');
     expect(html).toContain(`name="since" value="${NOW}"`);
     expect(html).toContain(`href="${first.origin}/ja/privacy"`);
-    expect(html).toContain(`aria-label="${STRINGS.ja["landing.art.letter"]}"`);
+    // Breaker carries the letter over the footer's sea, not beside the form (one mascot per picture).
+    expect(html).not.toContain("SubscribeForm-heading");
+    expect(html).toContain('<div class="Footer-gull"><svg class="Mascot"');
   });
 
   test("the beat choice shows only with two or more live beats with mail on", async () => {

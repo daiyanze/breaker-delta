@@ -96,6 +96,80 @@ export const FOOTER = {
 } as const;
 
 /**
+ * The footer as one picture (owner, 2026-12-13: an immersive footer, the
+ * content inside the lighthouse scene, no rule and no bar; day in the light
+ * theme and night in the dark one). No board draws it: the values are the
+ * agent's, from the mockups the owner chose ("实心光束"), for the owner to
+ * accept.
+ *
+ * - `skyMin`, `skyTop`, `skyBottom`: the sky's least height, and the room
+ *   above and below the form from the two-column breakpoint, which keep the
+ *   form inside the beam's wedge.
+ * - `skyBottomPhone`: the room under the form on phones, for the lighthouse.
+ * - `form`, `formShare`: the form's greatest width beside the lighthouse,
+ *   and the most of the column it takes, so its far end stays in the wedge.
+ * - `lightWidth`, `lightHeight`: the box of the rock and the lighthouse
+ *   (the drawing's 420 × 280 units, one unit a pixel).
+ * - `lightEndPhone`: how far that box runs past the window's edge on phones.
+ * - `lightSink`: how far the box reaches under the first wave.
+ * - `lampEnd`, `lampRise`: the lamp's centre from the box's right edge and
+ *   from the sky's bottom edge; the beams start there.
+ * - `beamTop`, `beamBottom`: where the wedge's two edges meet the window's
+ *   left edge, as shares of the sky's height.
+ * - `beamFarUp`, `beamFarDown`, `beamReach`: the short beam on the other
+ *   side: how far above and below the lamp it ends, and how far past the
+ *   window's edge it is drawn, so its end never shows while it turns.
+ * - `beamLowLift`, `beamHighLift`: on phones the beam fills the sky above
+ *   two rays; how far above the lamp each meets the window's edge.
+ * - `gull`, `gullPhone`, `gullEnd`, `gullRise`: Breaker with the letter:
+ *   its width, its distance from the window's right edge (a share of the
+ *   width), and on phones its height above the water.
+ * - `decorWidth`: the box of the cloud (day) or the moon and stars (night).
+ * - `waterHeight`, `waveMid`, `waveNear`: the strip the three waves share,
+ *   and where the second and third start below the first.
+ * - `boatWidth`, `boatStart`, `boatStartPhone`, `boatLift`: the sailboat's
+ *   box, its place along the water, and how far it stands above the strip.
+ * - `shimmerWidth`, `shimmerDrop`: the lamp's light on the water at night.
+ */
+export const FOOTER_SCENE = {
+  skyMin: "440px",
+  skyTop: "160px",
+  skyBottom: "140px",
+  skyBottomPhone: "300px",
+  form: "460px",
+  formShare: "38%",
+  /** The form's corners toward the lamp are round, so a tall form does not stick out of the narrowing beam. */
+  formCorner: "64px",
+  lightWidth: "420px",
+  lightHeight: "280px",
+  lightEndPhone: "-130px",
+  lightSink: "24px",
+  lampEnd: "220px",
+  lampRise: "209px",
+  beamTop: "8%",
+  beamBottom: "96%",
+  beamFarUp: "30px",
+  beamFarDown: "22px",
+  beamReach: "240px",
+  beamLowLift: "50px",
+  beamHighLift: "30px",
+  gull: "128px",
+  gullPhone: "96px",
+  gullEnd: "34%",
+  gullRise: "70px",
+  decorWidth: "300px",
+  waterHeight: "88px",
+  waveMid: "24px",
+  waveNear: "50px",
+  boatWidth: "82px",
+  boatStart: "46%",
+  boatStartPhone: "12%",
+  boatLift: "58px",
+  shimmerWidth: "80px",
+  shimmerDrop: "14px",
+} as const;
+
+/**
  * Interface icons: design system README, "图标": "线宽约 1.8px，18px 画板"
  * (a stroke of about 1.8px on an 18px board). The theme switch's icon is
  * the one exception, 20 × 20 inside the square button on boards 01 and 02

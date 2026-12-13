@@ -79,6 +79,8 @@
    */
   body {
     margin: 0;
+    /* A strip of sea is drawn out to the window's edges (`Band.css`); a scrollbar's width past them is cut, not scrolled to. */
+    overflow-x: clip;
     overflow-wrap: break-word;
     display: flex;
     flex-direction: column;

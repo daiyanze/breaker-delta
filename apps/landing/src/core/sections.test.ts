@@ -23,15 +23,15 @@ describe("the landing page's middle sections (issue 486)", () => {
     const html = await page("/");
     for (const anchor of ["how", "run"]) {
       expect(html).toContain(
-        `<div class="Band-sea"><div class="page"><section class="Band" id="${anchor}" data-rule="none"`,
+        `<div class="Band-sea"><div class="page"><section class="Band" id="${anchor}" aria-labelledby`,
       );
     }
     for (const anchor of ["beats", "record"]) {
       expect(html).toContain(
-        `<div class="page"><section class="Band" id="${anchor}" data-rule="none"`,
+        `<div class="page"><section class="Band" id="${anchor}" aria-labelledby`,
       );
     }
-    expect(html).toContain('<div class="Footer-top" data-rule="none">');
+    expect(html).not.toContain("data-rule");
   });
 
   test("the sections come in the boards' order, after the beats", async () => {

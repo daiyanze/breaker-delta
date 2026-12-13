@@ -17,9 +17,11 @@
  * (boards 01 and 02). Its rail may hold the section's one illustration
  * (`art`, #130, #124). A section another page links into by a fixed
  * name (the about page's `#height`, `#who`, #132) gives that name as
- * `anchor`, the section's own id. The landing page's bands have no rule
- * above them, and every other one lies on a strip of `tint` with waves for
- * edges (`rule`, `tone`). Styles: `Band.css`.
+ * `anchor`, the section's own id. No band has a rule above it (owner,
+ * 2026-12-13): sections are told apart by space and by the sea, a strip of
+ * `tint` with waves for edges under every second band of a page column
+ * (`Band.css`), or under the band that asks for it where the page lays its
+ * bands out itself (`tone`, the landing page). Styles: `Band.css`.
  */
 import type { ComponentChildren, VNode } from "preact";
 
@@ -68,13 +70,8 @@ export interface BandProps {
    */
   link?: { href: string; text: string };
   /**
-   * `false`: no rule above the band (the landing page, owner, 2026-12-12:
-   * its sections are told apart by space and by `tone`, not by rules).
-   */
-  rule?: false;
-  /**
    * `sea`: the band on a `tint` strip as wide as the window, with a wave
-   * for its top and bottom edge and no rule (the landing page). The strip
+   * for its top and bottom edge (the landing page). The strip
    * then holds the page's column itself (`page`), so the page gives it the
    * window's full width.
    */
@@ -101,7 +98,6 @@ export function Band(props: BandProps): VNode {
       class="Band"
       id={props.anchor}
       data-variant={front ? "front" : props.wide === true ? "wide" : undefined}
-      data-rule={sea || props.rule === false ? "none" : undefined}
       aria-labelledby={headingId}
       {...(link === undefined ? {} : { "data-link": "" })}
     >

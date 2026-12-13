@@ -82,7 +82,6 @@ export function homePage(ctx: HomeContext): VNode {
             anchor="beats"
             name={t("landing.beats.title")}
             note={t("landing.beats.text")}
-            rule={false}
           >
             <BeatDirectory
               card={beatCard(ctx.live[0] ?? { beat, board: null }, lang, t)}
@@ -121,7 +120,6 @@ export function homePage(ctx: HomeContext): VNode {
             anchor="record"
             name={t("landing.record.title")}
             note={t("landing.record.lede")}
-            rule={false}
           >
             <LandingCall
               statement={t("landing.record.kicker")}

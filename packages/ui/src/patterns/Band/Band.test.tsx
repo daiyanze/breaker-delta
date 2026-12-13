@@ -184,25 +184,26 @@ describe("band states", () => {
     }
   });
 
-  test("without its rule, the band says so and is otherwise the same (the landing page)", () => {
+  test("no band has a rule above it; in a page column every second one lies on the sea", async () => {
     const html = renderToString(
-      <Band id="beats" anchor="beats" name="Beats" rule={false}>
+      <Band id="beats" anchor="beats" name="Beats">
         <p>x</p>
       </Band>,
     );
-    expect(html).toStartWith(
-      '<section class="Band" id="beats" data-rule="none" aria-labelledby="band-beats">',
-    );
+    expect(html).toStartWith('<section class="Band" id="beats" aria-labelledby="band-beats">');
+    const css = await Bun.file(`${import.meta.dir}/Band.css`).text();
+    expect(css).not.toContain("border-top");
+    expect(css).toContain(".page > .Band:nth-child(even of .Band) {");
   });
 
-  test("on the sea, the band is inside its strip and the page's column, and has no rule", () => {
+  test("on the sea by name, the band is inside its strip and the page's column", () => {
     const html = renderToString(
       <Band id="how" anchor="how" name="How" tone="sea">
         <p>x</p>
       </Band>,
     );
     expect(html).toStartWith(
-      '<div class="Band-sea"><div class="page"><section class="Band" id="how" data-rule="none" aria-labelledby="band-how">',
+      '<div class="Band-sea"><div class="page"><section class="Band" id="how" aria-labelledby="band-how">',
     );
     expect(html).toEndWith("</section></div></div>");
   });

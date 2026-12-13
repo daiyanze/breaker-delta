@@ -33,7 +33,6 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: var(--space-5);
     padding-block: var(--band-space);
-    border-top: var(--rule-thin) solid var(--ink);
 
     @media (min-width: 960px) {
       grid-template-columns: minmax(0, var(--rail)) minmax(0, 1fr);
@@ -41,12 +40,47 @@
     }
   }
 
-  .Band[data-rule="none"] {
-    border-top: 0;
+  /*
+   * No rule between a page's sections (owner, 2026-12-13, the whole site):
+   * in a page column every second band lies on the sea, a `tint` strip as
+   * wide as the window with a wave for its top and bottom edge, as
+   * `Band-sea` draws it on the landing page. The band stays in the column;
+   * the strip is drawn behind it, out to the window's edges (the page does
+   * not scroll sideways: `base.css`).
+   */
+  .page > .Band:nth-child(even of .Band) {
+    position: relative;
+    isolation: isolate;
+    margin-block: calc(var(--wave-edge-height) + var(--space-5)) var(--space-5);
+    padding-block-end: calc(var(--band-space) + var(--wave-edge-height));
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset-inline: calc(50% - 50vw);
+    }
+
+    &::before {
+      inset-block: calc(-1 * var(--wave-edge-height)) 0;
+      background: var(--tint);
+      mask:
+        var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height),
+        linear-gradient(var(--ink), var(--ink)) no-repeat bottom / 100%
+        calc(100% - var(--wave-edge-height) * 3 / 4);
+    }
+
+    &::after {
+      inset-block-end: 0;
+      block-size: var(--wave-edge-height);
+      background: var(--paper);
+      mask: var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height);
+    }
   }
 
   /*
-   * A band on the sea (the landing page): a `tint` strip as wide as its
+   * A band on the sea by name (the landing page): a `tint` strip as wide as its
    * parent, a wave above its top edge in `tint` and one inside its bottom
    * edge in `paper` (`--wave-edge-*`), with room above and below for both.
    */

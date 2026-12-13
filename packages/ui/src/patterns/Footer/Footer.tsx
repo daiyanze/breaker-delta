@@ -1,17 +1,21 @@
 /** @jsxImportSource preact */
 /**
- * The footer every public page ends with (boards 01 and 02, #111): the
- * subscribe form and a column of links, then the lighthouse illustration
- * (three layers of waves drifting, a sailboat riding them, the beam
- * sweeping back and forth), then a solid bar of short notes and, after
- * them, links such as the privacy policy and the terms (board 48). The form is
- * left out when the page passes none: the site hides it when no delivery
- * method is set up (#81). The form and its answers are `SubscribeForm`
- * (#145), an island; the rest is not, the motion is CSS only. Styles:
- * `Footer.css`.
+ * The footer every public page ends with (#111), as one picture (owner,
+ * 2026-12-13): a strip of sea that starts with a wave for an edge, no rule.
+ * In its sky the lighthouse throws a solid beam across the window and the
+ * subscribe form is printed on the beam; Breaker flies over with a letter.
+ * Under the sky three waves drift with a sailboat on them, and in the deep
+ * water under the waves lie the links, then the short notes and, after
+ * them, links such as the privacy policy and the terms (board 48). The
+ * light theme draws the day (a cloud), the dark theme the night (the moon,
+ * stars, the lamp's light on the water). The form is left
+ * out when the page passes none: the site hides it when no delivery method
+ * is set up (#81). The form and its answers are `SubscribeForm` (#145), an
+ * island; the rest is not, the motion is CSS only. Styles: `Footer.css`.
  */
 import type { VNode } from "preact";
 import { useId } from "preact/hooks";
+import { Mascot } from "../Mascot/Mascot.tsx";
 import { SubscribeForm, type SubscribeFormProps } from "../SubscribeForm/SubscribeForm.tsx";
 
 export interface FooterLink {
@@ -66,16 +70,14 @@ export interface FooterProps {
   /** The illustration's accessible name. */
   art: string;
   /**
-   * The bar's short lines, the first at the start and the rest after it, by
-   * the links: "© 2026 Breaker Delta", "Breaker Delta is open source." (#519).
+   * The short lines in the deep water, the first at the start and the rest
+   * after it, by the links: "© 2026 Breaker Delta", "Breaker Delta is open source." (#519).
    */
   notes: readonly string[];
-  /** Links in the bar, after the notes: Privacy, Terms (board 48). */
+  /** Links after the notes: Privacy, Terms (board 48). */
   barLinks?: readonly FooterLink[];
-  /** The "Sister beats" list above the form (#491); left out on a site with none. */
+  /** The "Sister beats" list above the picture (#491); left out on a site with none. */
   beats?: FooterBeats;
-  /** `false`: no rule above the form and the links (the landing page, owner, 2026-12-12). */
-  rule?: false;
 }
 
 function SisterBeats(props: FooterBeats & { id: string }): VNode {
@@ -99,88 +101,134 @@ function SisterBeats(props: FooterBeats & { id: string }): VNode {
   );
 }
 
+/** Where the lighthouse stands in the footer's box, and how large: the landing page's units, smaller. */
+const TOWER = { x: 113.6, y: 231.32, scale: 0.72 } as const;
+
 /**
- * One wave layer (board 01's `wave()`): a sine of 12 periods 240 wide from
- * x = -480, so a drift of one period (`Footer.css`) loops without a seam;
- * closed down to the bottom of the view unless it is a line.
+ * The lighthouse, seen level from the sea (owner, 2026-12-13). It is the
+ * landing page's lighthouse (`LandingHero/scene.tsx`) in that drawing's
+ * own units and measures, so the two are one design: the tower 46 a side
+ * at its foot and 28 at the gallery, the red band from 0.2 to 0.68 of its
+ * height with the delta on it, the railed gallery, the lamp at `LAMP` and
+ * the red roof with its ball. The landing page looks down on it, so its
+ * rings are ellipses there; here they are straight.
  */
-function wave(y: number, amp: number, closed: boolean): string {
-  let d = `M-480,${y}`;
-  for (let k = 0; k < 12; k++) d += ` q60,${-amp} 120,0 t120,0`;
-  return closed ? `${d} V380 H-480 Z` : d;
+function Lighthouse(): VNode {
+  return (
+    <g transform={`translate(${TOWER.x} ${TOWER.y}) scale(${TOWER.scale})`}>
+      <rect
+        class="Footer-stone Footer-edge"
+        stroke-width="3"
+        x="62"
+        y="-12"
+        width="116"
+        height="12"
+      />
+      <polygon class="Footer-paper" points="74,-12 92,-232 148,-232 166,-12" />
+      <polygon class="Footer-red" points="77.6,-56 86.24,-161.6 153.76,-161.6 162.4,-56" />
+      <path class="Footer-delta" stroke-width="5" d="M120 -138L142 -76H98Z" />
+      <path class="Footer-door" d="M111 -12v-18a9 9 0 0 1 18 0v18z" />
+      <polygon class="Footer-line" stroke-width="3.5" points="74,-12 92,-232 148,-232 166,-12" />
+      <rect
+        class="Footer-sun Footer-edge"
+        stroke-width="3.5"
+        x="98"
+        y="-278"
+        width="44"
+        height="40"
+      />
+      <path class="Footer-line" stroke-width="2.5" d="M112 -278v40M128 -278v40" />
+      <rect
+        class="Footer-solid Footer-edge"
+        stroke-width="2"
+        x="76"
+        y="-238"
+        width="88"
+        height="8"
+      />
+      <path
+        class="Footer-line"
+        stroke-width="2.8"
+        d="M76 -250h88M76 -238v-12M94 -238v-12M111 -238v-12M129 -238v-12M146 -238v-12M164 -238v-12"
+      />
+      <polygon
+        class="Footer-red Footer-edge"
+        stroke-width="3.5"
+        points="89,-278 120,-326 151,-278"
+      />
+      <path class="Footer-line" stroke-width="4" d="M120 -326v-16" />
+      <circle class="Footer-door" cx="120" cy="-344" r="4.5" />
+    </g>
+  );
 }
 
-const WAVE_BACK = wave(262, 14, true);
-const WAVE_MID = wave(288, 18, true);
-const WAVE_FRONT = wave(320, 16, true);
-const HATCH = wave(352, 7, false);
-
-function Art(props: { label: string }): VNode {
-  // Board 01's drawing, in the view box's units. The right beam runs past
-  // the view's edge (board: to 1440; here to 1520 on the same two lines), so its end never shows in the sweep.
+/**
+ * The rock and the lighthouse, in a box of 420 × 280 units, one unit a
+ * pixel (`FOOTER_SCENE.lightWidth`, `lightHeight`). No hut beside it
+ * (owner, 2026-12-13). The lamp (`LAMP`) comes to 200,47: 220 from the
+ * box's right edge (`FOOTER_SCENE.lampEnd`), where the beams in
+ * `Footer.css` start.
+ */
+function Light(props: { label: string }): VNode {
   return (
-    <div class="Footer-art">
-      <svg class="Footer-svg" viewBox="0 -130 1440 510" role="img" aria-label={props.label}>
-        <g class="Footer-beam">
-          <polygon points="1132,92 300,6 300,168" />
-          <polygon points="1132,92 1520,57 1520,137" />
-        </g>
+    <svg class="Footer-light" viewBox="0 0 420 280" role="img" aria-label={props.label}>
+      <path
+        class="Footer-solid"
+        d="M-9,282 C35,236 94.4,230 134,225.4 C167,221 244,221 277,230 C332,238 365,246 403.5,282 Z"
+      />
+      <Lighthouse />
+    </svg>
+  );
+}
+
+/** The sky's own things: a cloud by day; the moon and a few stars by night (`Footer.css` shows one set). */
+function Decor(): VNode {
+  return (
+    <svg class="Footer-decor" viewBox="0 0 300 120" aria-hidden="true">
+      <path
+        class="Footer-cloud"
+        stroke-width="2.5"
+        d="M150,90 h120 a16,16 0 0 0 -6,-30 a26,26 0 0 0 -48,-10 a20,20 0 0 0 -36,10 a16,16 0 0 0 -30,30 Z"
+      />
+      <path class="Footer-moon" d="M200,30 a26,26 0 1 0 22,40 a20,20 0 1 1 -22,-40 Z" />
+      <path
+        class="Footer-star"
+        d="M60,35 q0.9,4.1 5,5 q-4.1,0.9 -5,5 q-0.9,-4.1 -5,-5 q4.1,-0.9 5,-5 Z M120,92 q0.7,3.3 4,4 q-3.3,0.7 -4,4 q-0.7,-3.3 -4,-4 q3.3,-0.7 4,-4 Z"
+      />
+      <circle class="Footer-star" cx="30" cy="90" r="1.6" />
+      <circle class="Footer-star" cx="150" cy="20" r="1.6" />
+      <circle class="Footer-star" cx="262" cy="106" r="1.4" />
+    </svg>
+  );
+}
+
+/** The sailboat (board 01's drawing), in its own box of 84 × 80 units, the waterline at y 0. */
+function Boat(): VNode {
+  return (
+    <svg class="Footer-boat" viewBox="-42 -62 84 80" aria-hidden="true">
+      <g class="Footer-bob">
+        <path class="Footer-line" stroke-width="3" d="M0,0 L0,-58" />
+        <polygon class="Footer-red" points="5,-54 5,-8 40,-8" />
+        <polygon class="Footer-paper Footer-edge" stroke-width="2.5" points="-5,-44 -5,-8 -28,-8" />
         <path
-          class="Footer-gulls"
-          stroke-width="2.5"
-          d="M560,74 q10,-11 20,0 q10,-11 20,0 M640,112 q8,-9 16,0 q8,-9 16,0 M880,54 q9,-10 18,0 q9,-10 18,0"
-        />
-        <path
-          class="Footer-solid"
-          d="M1000,310 C1034,252 1086,236 1132,236 C1182,236 1236,256 1268,310 Z"
-        />
-        <polygon
-          class="Footer-tower"
-          stroke-width="3"
-          points="1108,236 1118,110 1146,110 1156,236"
-        />
-        <polygon class="Footer-red" points="1114.8,150 1149.2,150 1151.2,176 1112.8,176" />
-        <polygon class="Footer-red" points="1110.7,202 1153.3,202 1155.4,228 1108.6,228" />
-        <rect
           class="Footer-solid Footer-edge"
           stroke-width="1.5"
-          x="1108"
-          y="104"
-          width="48"
-          height="8"
+          d="M-38,-2 L38,-2 L26,14 L-26,14 Z"
         />
-        <rect class="Footer-lamp" stroke-width="3" x="1121" y="80" width="22" height="24" />
-        <polygon
-          class="Footer-solid Footer-edge"
-          stroke-width="1.5"
-          points="1114,80 1132,58 1150,80"
-        />
-        <g class="Footer-drift Footer-drift-back">
-          <path class="Footer-sky" d={WAVE_BACK} />
-        </g>
-        <g transform="translate(430 250)">
-          <g class="Footer-boat">
-            <path class="Footer-mast" stroke-width="3" d="M0,0 L0,-58" />
-            <polygon class="Footer-red" points="5,-54 5,-8 40,-8" />
-            <polygon class="Footer-jib" stroke-width="2.5" points="-5,-44 -5,-8 -28,-8" />
-            <path
-              class="Footer-solid Footer-edge"
-              stroke-width="1.5"
-              d="M-38,-2 L38,-2 L26,14 L-26,14 Z"
-            />
-          </g>
-        </g>
-        <g transform="translate(-90 0)">
-          <g class="Footer-drift Footer-drift-mid">
-            <path class="Footer-blue" d={WAVE_MID} />
-          </g>
-        </g>
-        <g class="Footer-drift Footer-drift-front">
-          <path class="Footer-solid" d={WAVE_FRONT} />
-          <path class="Footer-hatch" stroke-width="1.5" d={HATCH} />
-        </g>
-      </svg>
-    </div>
+      </g>
+    </svg>
+  );
+}
+
+/** The lamp's light on the water, at night only (`Footer.css`). */
+function Shimmer(): VNode {
+  return (
+    <svg class="Footer-shimmer" viewBox="-44 -4 88 72" aria-hidden="true">
+      <path
+        stroke-width="3.5"
+        d="M-34,0 h68 M-22,15 h50 M-40,30 h36 M4,30 h22 M-16,45 h40 M-28,62 h22 M6,62 h12"
+      />
+    </svg>
   );
 }
 
@@ -193,40 +241,57 @@ export function Footer(props: FooterProps): VNode {
   return (
     <footer class="Footer">
       {props.beats === undefined ? null : <SisterBeats id={beatsId} {...props.beats} />}
-      <div
-        class="Footer-top"
-        data-rule={props.rule === false ? "none" : undefined}
-        {...(props.anchor === undefined ? {} : { id: props.anchor })}
-      >
-        {form === undefined ? null : <SubscribeForm id={fieldId} {...form} />}
-        <nav class="Footer-nav" aria-label={props.navLabel}>
-          {props.links.map((l) => (
-            <a key={l.href} class="Footer-link" href={l.href}>
-              {l.short === undefined || l.short === l.label ? (
-                l.label
-              ) : (
-                <>
-                  <span class="Footer-long">{l.label}</span>
-                  <span class="Footer-short">{l.short}</span>
-                </>
-              )}
-            </a>
-          ))}
-        </nav>
-      </div>
-      <Art label={props.art} />
-      <div class="Footer-bar">
-        <div class="Footer-notes">
-          {props.notes.map((n) => (
-            <span key={n} class="Footer-note">
-              {n}
-            </span>
-          ))}
-          {(props.barLinks ?? []).map((l) => (
-            <a key={l.href} class="Footer-bar-link Footer-note" href={l.href}>
-              {l.label}
-            </a>
-          ))}
+      <div class="Footer-sea">
+        <div class="Footer-sky">
+          <div class="Footer-beam" aria-hidden="true" />
+          <div class="Footer-beam-far" aria-hidden="true" />
+          <Decor />
+          <div class="Footer-gull">
+            <Mascot mascot="breaker" pose="letter" />
+          </div>
+          <Light label={props.art} />
+          {form === undefined ? null : (
+            <div class="Footer-column">
+              <div class="Footer-top" {...(props.anchor === undefined ? {} : { id: props.anchor })}>
+                <SubscribeForm id={fieldId} {...form} />
+              </div>
+            </div>
+          )}
+        </div>
+        <div class="Footer-water" aria-hidden="true">
+          <div class="Footer-wave Footer-wave-back" />
+          <Boat />
+          <div class="Footer-wave Footer-wave-mid" />
+          <Shimmer />
+          <div class="Footer-wave Footer-wave-front" />
+        </div>
+        <div class="Footer-bar">
+          <nav class="Footer-nav" aria-label={props.navLabel}>
+            {props.links.map((l) => (
+              <a key={l.href} class="Footer-link" href={l.href}>
+                {l.short === undefined || l.short === l.label ? (
+                  l.label
+                ) : (
+                  <>
+                    <span class="Footer-long">{l.label}</span>
+                    <span class="Footer-short">{l.short}</span>
+                  </>
+                )}
+              </a>
+            ))}
+          </nav>
+          <div class="Footer-notes">
+            {props.notes.map((n) => (
+              <span key={n} class="Footer-note">
+                {n}
+              </span>
+            ))}
+            {(props.barLinks ?? []).map((l) => (
+              <a key={l.href} class="Footer-bar-link Footer-note" href={l.href}>
+                {l.label}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </footer>
