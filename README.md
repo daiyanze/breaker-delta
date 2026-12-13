@@ -39,8 +39,8 @@ powershell -c "irm bun.sh/install.ps1 | iex"    # skip if Bun is installed
 ```
 
 Open http://127.0.0.1:8788. Ctrl+C stops it. The first run waits until you
-finish the setup on the desk (http://127.0.0.1:8788/admin): a summary
-provider or titles only, the sources, then the first scan.
+finish the setup on the desk (http://127.0.0.1:8788/admin): your site's
+name, a summary provider or titles only, the sources, then the first scan.
 
 The site reads what the pipeline stores: the front page fills in as runs
 find waves (an empty front page before the first run ends is expected).
@@ -58,8 +58,9 @@ it up. Everything it does comes from settings you change on the desk.
 
 1. Start it: on your computer, on a server you keep, or on your own
    Cloudflare account (table below).
-2. Finish first-run setup on the desk: who can open it, which model
-   writes the summaries (or headlines only), which sources to read.
+2. Finish first-run setup on the desk: who can open it, what your
+   site is called, which model writes the summaries (or headlines only),
+   which sources to read.
 3. Make it yours: `siteName`, `timeZone`, `languages`, `canonicalOrigin`,
    `sourceRepository` (your fork, if you changed the code),
    `privacyEmail` and `correctionsEmail`.

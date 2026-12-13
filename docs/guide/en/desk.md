@@ -30,18 +30,23 @@ There is no password reset by email: the password is where you set it.
 
 ## First-run setup
 
-Until setup is finished, the desk shows four steps instead of its tabs.
+Until setup is finished, the desk shows five steps instead of its tabs.
 Nothing is published before the first scan ends, and every choice can be
 changed later in Settings.
 
 1. **Who can open the desk**: the sign-in method above.
-2. **Who writes the summaries**: the recommended default model chains, one
+2. **What your site is called**: the name in the masthead, page titles,
+   share pictures and emails (the `siteName` setting). Breaker Delta is the
+   name of the project's own sites, so setup asks for a name of your own
+   and refuses that one, and its Chinese and Japanese names, 浪尖 and
+   波頭. You can say that your site runs on Breaker Delta.
+3. **Who writes the summaries**: the recommended default model chains, one
    provider for every task, a local model, or none (headlines only). A key
    is tested with one call; a failed test says why (wrong key, no credit,
    no answer). See [Models](models.md).
-3. **Which sources to read**: a starter set of source groups, each with a
+4. **Which sources to read**: a starter set of source groups, each with a
    switch.
-4. **Run the first scan**: it takes a few minutes. When it ends, the front
+5. **Run the first scan**: it takes a few minutes. When it ends, the front
    page is live.
 
 ## Settings

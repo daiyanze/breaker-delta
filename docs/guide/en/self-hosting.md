@@ -43,7 +43,7 @@ again on the new one.
 1. Start the instance: [Running](running.md) or
    [Deploying to Cloudflare](cloudflare.md).
 2. Open the desk at `/admin` and finish first-run setup: who can open the
-   desk, who writes the summaries, which sources to read, then the first
+   desk, what your site is called, who writes the summaries, which sources to read, then the first
    scan. See [the desk](desk.md).
 3. Give it a model for summaries, or run on headlines only. Grouping needs
    a model too; on Cloudflare it uses Workers AI with no key. See

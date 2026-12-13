@@ -1180,10 +1180,10 @@ export const zh: Table = {
   "setup.bar": "浪尖 · 编辑台",
   "setup.lang": "编辑台语言",
   "setup.title": "设置你自己的浪尖",
-  "setup.intro": "一共四步。第一次扫描完成之前不会公开任何内容，每一项之后都能在设置里改。",
+  "setup.intro": "一共五步。第一次扫描完成之前不会公开任何内容，每一项之后都能在设置里改。",
   "setup.cat": "设置好之后，黑猫 Delta 会替你看着报摊。大约需要五分钟。",
   "setup.done": "已完成",
-  "setup.now": "第 {n} 步，共 4 步",
+  "setup.now": "第 {n} 步，共 5 步",
   "setup.todo": "未开始",
   "setup.s1": "谁能打开编辑台",
   "setup.pwd": "密码。",
@@ -1228,6 +1228,15 @@ export const zh: Table = {
   "setup.skipNote":
     "跳过摘要会清空全部三条链（归类、摘要、复盘）：在设置里配置之前，不会调用任何模型。",
   "setup.oneT": "所有任务都用同一个提供方",
+  "setup.name": "你的站点叫什么",
+  "setup.nameD":
+    "站名会出现在报头、页面标题、分享图片和邮件里。Breaker Delta 是本项目官方站点的名字，请给你的站点起一个自己的名字。",
+  "setup.nameLabel": "站点名称",
+  "setup.named": "{name}。",
+  "setup.fail.name_empty": "请给你的站点填一个名字。",
+  "setup.fail.name_long": "这个名字太长了，请不要超过 60 个字符。",
+  "setup.fail.name_reserved":
+    "Breaker Delta、浪尖和波頭是本项目官方站点的名字。请换一个名字，可以注明站点基于 Breaker Delta 运行。",
   "desktab.emptyAssign": "归类链是空的：没有模型把回声归入话题，所以不会形成浪。",
   "desktab.keylessAssign":
     "归类链里没有一个提供方设了密钥：没有模型把回声归入话题，所以不会形成浪。",

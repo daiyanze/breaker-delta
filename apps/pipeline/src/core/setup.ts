@@ -1,10 +1,15 @@
 /**
- * First-run setup (#153): the four steps the desk shows the first time it
+ * First-run setup (#153): the five steps the desk shows the first time it
  * is opened after an install.
  *
  * 1. Who can open the desk: the sign-in method is configuration
  *    (`DESK_SIGN_IN`, ADR 0011), so the step is always done; the site shows it.
- * 2. Who writes the summaries: a provider preset and its key, tested with one
+ * 2. What the site is called (#624): the `siteName` setting, which starts as
+ *    the project's name. The step is done once the name is the site's own;
+ *    it refuses the project's name (`isProjectName`), which only the
+ *    Settings tab takes, so the project's own beats can keep it. It leaves
+ *    no `setup_steps` row: the setting is the record.
+ * 3. Who writes the summaries: a provider preset and its key, tested with one
  *    call before anything is kept, or none (titles only). The key never goes
  *    to the settings table: the provider's `apiKeyRef` names it, and the key
  *    goes to the adapter's `KeyStore` (the local key file), or, on
@@ -16,16 +21,17 @@
  *    chain. The step also counts as done, with the choice `settings`, once
  *    the summarize chain can call a model however it was set, so setup
  *    never offers to replace a working chain.
- * 3. Which sources to read: the launch list's groups, each switched on or off.
- * 4. Run the first scan: asks the adapter to start a run now; done once a run
+ * 4. Which sources to read: the launch list's groups, each switched on or off.
+ * 5. Run the first scan: asks the adapter to start a run now; done once a run
  *    is `done`. Where the adapter holds a new install's runs until then
  *    (`PipelineConfig.awaitSetup`), the `scan` row releases them.
  *
  * Summaries set to none make every run titles only (`setupGate`).
  *
- * Steps 2 and 3 leave a `setup_steps` row; a step with no row is not done, so
+ * Steps 3 and 4 leave a `setup_steps` row; a step with no row is not done, so
  * a desk closed midway opens again at the first missing step. Setup is
- * finished when both rows exist and a run is done, or when the `finished`
+ * finished when both rows exist and a run is done (the name is not asked of
+ * an instance that got there before the naming step existed), or when the `finished`
  * row exists (migration 0008 writes it for an instance that ran before
  * setup existed). Each write is audited in `desk_audit`.
  */
@@ -35,6 +41,7 @@ import {
   type Provider,
   QUEUE_URL,
   type Settings,
+  SettingsSchema,
   WORKERS_AI_BINDING_URL,
 } from "@bd/contracts";
 import { type Db, deskAudit, setupSteps, sourceGroups } from "@bd/db";
@@ -44,6 +51,7 @@ import type {
   Database,
   DeskChainStatus,
   DeskEditor,
+  DeskNameResult,
   DeskScanStart,
   DeskSettingsResult,
   DeskSetup,
@@ -60,6 +68,29 @@ import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
 import { type ProviderKeyHosts, resolveProviders, type SecretReader } from "./model.ts";
 import { peekSettings } from "./settings.ts";
 import { syncSources } from "./sources.ts";
+
+/**
+ * The project's names, which the naming step refuses (#624): the `siteName`
+ * default, and its Chinese and Japanese names (design system README; the
+ * site's `PROJECT_NAMES` in `apps/web/src/core/strings/index.ts`).
+ */
+const PROJECT_NAMES: readonly string[] = [SettingsSchema.parse({}).siteName, "浪尖", "波頭"];
+
+/** Letters and digits only, lower case, compatibility forms folded: "Breaker-Delta" is "breakerdelta". */
+const bare = (name: string) =>
+  name
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "");
+
+const BARE_PROJECT_NAMES = new Set(PROJECT_NAMES.map(bare));
+
+/**
+ * Whether a site name is one of the project's own, however it is spaced,
+ * cased or punctuated. Only those exact names: a name that contains one is
+ * not refused.
+ */
+export const isProjectName = (name: string): boolean => BARE_PROJECT_NAMES.has(bare(name));
 
 /** What setup needs from the adapter. */
 export interface SetupPorts {
@@ -257,6 +288,7 @@ export function createSetup(
   ports: SetupPorts,
 ): {
   setup(): Promise<DeskSetup>;
+  setupName(editor: DeskEditor, name: string): Promise<DeskNameResult>;
   setupSummaries(editor: DeskEditor, choice: DeskSummariesChoice): Promise<DeskSummariesResult>;
   useDefaultChains(editor: DeskEditor, version: string): Promise<DeskSettingsResult>;
   setupSources(editor: DeskEditor, enabled: readonly string[]): Promise<{ kind: "ok" }>;
@@ -384,6 +416,7 @@ export function createSetup(
       return {
         finished:
           row("finished") !== null || (summaries !== null && sources !== null && scan === "done"),
+        name: isProjectName(settingsNow.siteName) ? null : settingsNow.siteName,
         summaries,
         chains,
         sources: sources !== null,
@@ -401,6 +434,19 @@ export function createSetup(
             }))
         ).map((g) => (sources !== null ? g : { ...g, enabled: STARTER_GROUPS.includes(g.id) })),
       };
+    },
+
+    async setupName(editor, name): Promise<DeskNameResult> {
+      const siteName = name.trim();
+      if (siteName === "") return { kind: "refused", reason: "empty" };
+      if (isProjectName(siteName)) return { kind: "refused", reason: "reserved" };
+      const { version } = await readDeskSettings(db);
+      const saved = await changeDeskSettings(db, clock.now(), editor, { siteName }, version);
+      // The setting's own rule is the only one left to break: its length.
+      if (saved.kind === "invalid") return { kind: "refused", reason: "long" };
+      if (saved.kind === "conflict") throw new Error("settings changed while setup named the site");
+      await audit(db, editor, "setup_name", clock.now(), { siteName });
+      return { kind: "ok" };
     },
 
     async setupSummaries(editor, choice): Promise<DeskSummariesResult> {

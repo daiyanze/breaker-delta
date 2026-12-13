@@ -1,7 +1,8 @@
 /** @jsxImportSource preact */
 /**
  * The desk's first-run setup (#153, board 46): what `/admin` shows until
- * setup is finished, under the desk's bar. Four steps, each done, in
+ * setup is finished, under the desk's bar. Five steps (the board's four and
+ * the site's name, #624), each done, in
  * progress or not started, from where the pipeline says setup stands
  * (`DeskActions.setup`), so a desk closed midway opens at the step left.
  * The strings are `setup.*`, `design/strings/desk-setup.json`'s; the
@@ -12,7 +13,12 @@
  * opens the Settings tab (`?tab=` shows the tabs while setup is open).
  */
 import type { Language } from "@bd/contracts";
-import type { DeskSetupFailure, DeskSignInMethod, DeskSetup as SetupState } from "@bd/ports";
+import type {
+  DeskNameRefusal,
+  DeskSetupFailure,
+  DeskSignInMethod,
+  DeskSetup as SetupState,
+} from "@bd/ports";
 import { DeskField, DeskSetup, DeskSetupStatus, type DeskSetupStep } from "@bd/ui/patterns";
 import { Button } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
@@ -24,6 +30,7 @@ import {
   chainWarnings,
   presetName,
   SETTINGS_TAB,
+  SETUP_NAME_PATH,
   SETUP_SCAN_PATH,
   SETUP_SOURCES_PATH,
   type SummariesOutcome,
@@ -33,6 +40,7 @@ import {
 
 export {
   SETTINGS_TAB,
+  SETUP_NAME_PATH,
   SETUP_SCAN_PATH,
   SETUP_SOURCES_PATH,
   SETUP_SUMMARIES_PATH,
@@ -52,16 +60,24 @@ export interface SetupView {
   method: DeskSignInMethod;
   setup: SetupState;
   summaries?: SummariesOutcome;
+  /** The naming step refused a name (#624): why, and what was typed. */
+  name?: { reason: DeskNameRefusal; typed: string };
 }
 
 const change = (t: Translate) => <a href={SETTINGS_TAB}>{t("setup.chg")}</a>;
 
-/** The page: the bar, then the four steps; the first not done is in progress. */
+/** The page: the bar, then the five steps; the first not done is in progress. */
 export function deskSetupPage(lang: Language, view: SetupView): VNode {
   const t = translator(lang);
   const { setup } = view;
   const groupsOn = setup.groups.filter((g) => g.enabled).length;
-  const done = [true, setup.summaries !== null, setup.sources, setup.firstScan === "done"];
+  const done = [
+    true,
+    setup.name !== null,
+    setup.summaries !== null,
+    setup.sources,
+    setup.firstScan === "done",
+  ];
   const now = done.indexOf(false);
   const state = (i: number) => (done[i] ? "done" : i === now ? "now" : "todo");
   const status = (i: number) =>
@@ -104,7 +120,7 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
   ));
 
   const scanBody = (() => {
-    if (state(3) !== "now") return <p>{t("setup.s4d")}</p>;
+    if (state(4) !== "now") return <p>{t("setup.s4d")}</p>;
     if (setup.firstScan === "running") {
       return (
         <>
@@ -137,10 +153,47 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
     ),
     step(
       1,
+      t("setup.name"),
+      setup.name !== null ? (
+        <p>
+          {t("setup.named", { name: setup.name })} {change(t)}
+        </p>
+      ) : state(1) === "now" ? (
+        <>
+          <p>{t("setup.nameD")}</p>
+          <form method="post" action={SETUP_NAME_PATH}>
+            <DeskField
+              id="setup-name"
+              label={t("setup.nameLabel")}
+              control={{
+                kind: "text",
+                name: "name",
+                value: view.name?.typed ?? "",
+                required: true,
+              }}
+            />
+            {view.name === undefined ? null : (
+              <DeskSetupStatus ok={false}>
+                {t(`setup.fail.name_${view.name.reason}`)}
+              </DeskSetupStatus>
+            )}
+            <p>
+              <Button type="submit" variant="solid">
+                {t("setup.save")}
+              </Button>
+            </p>
+          </form>
+        </>
+      ) : (
+        <p>{t("setup.nameD")}</p>
+      ),
+    ),
+    step(
+      2,
       t("setup.s2"),
       <>
         {summariesDone ??
-          (state(1) === "now" ? (
+          (state(2) === "now" ? (
             <>
               <p>{t("setup.s2d")}</p>
               {summariesForm(t, setup, view.summaries, "setup")}
@@ -152,13 +205,13 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
       </>,
     ),
     step(
-      2,
+      3,
       t("setup.s3"),
       setup.sources ? (
         <p>
           {t("setup.groupsOn", { on: groupsOn, total: setup.groups.length })} {change(t)}
         </p>
-      ) : state(2) === "now" ? (
+      ) : state(3) === "now" ? (
         <>
           <p>{t("setup.s3d", { count: groupsOn })}</p>
           <form method="post" action={SETUP_SOURCES_PATH}>
@@ -186,7 +239,7 @@ export function deskSetupPage(lang: Language, view: SetupView): VNode {
         <p>{t("setup.s3d", { count: groupsOn })}</p>
       ),
     ),
-    step(3, t("setup.s4"), scanBody),
+    step(4, t("setup.s4"), scanBody),
   ];
 
   return (

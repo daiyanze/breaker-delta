@@ -1263,10 +1263,10 @@ export const ja: Table = {
   "setup.lang": "デスクの表示言語",
   "setup.title": "あなたの波頭をセットアップ",
   "setup.intro":
-    "全部で 4 ステップです。最初のスキャンが終わるまで何も公開されません。どの項目も後から設定で変更できます。",
+    "全部で 5 ステップです。最初のスキャンが終わるまで何も公開されません。どの項目も後から設定で変更できます。",
   "setup.cat": "セットアップが終われば、猫の Delta が店番をします。所要時間は 5 分ほどです。",
   "setup.done": "完了",
-  "setup.now": "ステップ {n}（4 中）",
+  "setup.now": "ステップ {n}（5 中）",
   "setup.todo": "未着手",
   "setup.s1": "デスクを開ける人",
   "setup.pwd": "パスワード。",
@@ -1316,6 +1316,15 @@ export const ja: Table = {
   "setup.skipNote":
     "要約をスキップすると、分類・要約・振り返りの三つのチェーンがすべて空になります。設定でチェーンを決めるまで、モデルは呼ばれません。",
   "setup.oneT": "すべての作業に一つのプロバイダーを使う",
+  "setup.name": "サイトの名前",
+  "setup.nameD":
+    "題字、ページのタイトル、共有画像、メールに表示される名前です。Breaker Delta はこのプロジェクトの公式サイトの名前なので、あなたのサイトには独自の名前を付けてください。",
+  "setup.nameLabel": "サイト名",
+  "setup.named": "{name}。",
+  "setup.fail.name_empty": "サイトの名前を入力してください。",
+  "setup.fail.name_long": "名前が長すぎます。60 文字以内にしてください。",
+  "setup.fail.name_reserved":
+    "Breaker Delta、浪尖、波頭はこのプロジェクトの公式サイトの名前です。別の名前を付けてください。Breaker Delta で動いていると書くことはできます。",
   "desktab.emptyAssign":
     "分類チェーンが空です。エコーをトピックにまとめるモデルがないので、波はできません。",
   "desktab.keylessAssign":

@@ -65,7 +65,7 @@ reach them. Ctrl+C stops the program; it waits for a run in progress to
 finish, and a second Ctrl+C stops it at once.
 
 The first run waits until you finish the setup on the desk: who can open
-the desk, who writes the summaries, which sources to read, then the first
+the desk, what your site is called, who writes the summaries, which sources to read, then the first
 scan. After that a run starts every 60 minutes by default (setting
 `runIntervalMinutes`). The front page fills in as runs find waves; it is
 empty until the first run ends.

@@ -27,7 +27,7 @@ order: 19
 ## 按顺序的步骤
 
 1. 启动实例：[运行](running.md)或[部署到 Cloudflare](cloudflare.md)。
-2. 打开 `/admin` 的 desk，完成首次设置：谁能打开 desk、谁来写摘要、读哪些来源，然后是第一次扫描。见 [desk](desk.md)。
+2. 打开 `/admin` 的 desk，完成首次设置：谁能打开 desk、站点叫什么、谁来写摘要、读哪些来源，然后是第一次扫描。见 [desk](desk.md)。
 3. 给它配一个写摘要的模型，或者只用标题运行。归组也需要模型；在 Cloudflare 上它用 Workers AI，不需要 key。见[模型](models.md)。
 4. 改成你自己的：见下一节的设置。
 5. 想让读者订阅，就打开邮件。见下面的“邮件”。
