@@ -107,6 +107,19 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: '{ "error": "not found" }',
+            parts: [
+              "{ ",
+              {
+                text: '"error"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"not found"',
+                kind: "string",
+              },
+              " }",
+            ],
           },
           {
             list: [
@@ -512,6 +525,43 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " breaker-delta\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler login\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler whoami",
+            ],
           },
           [
             "Fork the repository first if you want to keep your changes or deploy from GitHub Actions. On a machine with no browser, create an account API token with Workers Admin, D1 Edit, Workers R2 Storage Edit and Account Settings Read, and set ",
@@ -539,6 +589,58 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler d1 create bd-private\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
+            parts: [
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 create bd-content\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 create bd-private\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler r2 bucket create bd-blobs\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 list ",
+              {
+                text: "--json",
+                kind: "name",
+              },
+              " | ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " scripts/use-database.ts",
+            ],
           },
           [
             {
@@ -570,6 +672,49 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-content ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-private ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")",
+            ],
           },
         ],
       },
@@ -598,6 +743,58 @@ export const PAGES: readonly DocPage[] = [
           "The Workers bind each other, and Cloudflare refuses a binding to a Worker that does not exist yet, so the first deploy puts a stand-in site in place first:",
           {
             code: "bun x --bun wrangler deploy scripts/deploy/web-placeholder.js --name bd-web --compatibility-date 2026-11-01\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            parts: [
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy scripts/deploy/web-placeholder.js ",
+              {
+                text: "--name",
+                kind: "name",
+              },
+              " bd-web ",
+              {
+                text: "--compatibility-date",
+                kind: "name",
+              },
+              " 2026-11-01\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)",
+            ],
           },
           [
             "The stand-in is needed once per account. The pipeline checks every 15 minutes whether a run is due, so the first run starts within 15 minutes. Check it at ",
@@ -621,6 +818,39 @@ export const PAGES: readonly DocPage[] = [
           "On Cloudflare the desk's default sign-in lets nobody in. The simplest method is a password:",
           {
             code: "(cd apps/web && bun x --bun wrangler secret put DESK_SIGN_IN)\n(cd apps/web && bun x --bun wrangler secret put DESK_PASSWORD)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put DESK_SIGN_IN)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put DESK_PASSWORD)",
+            ],
           },
           [
             "Type ",
@@ -649,6 +879,24 @@ export const PAGES: readonly DocPage[] = [
           "Grouping already runs on Workers AI, on the account's free allowance, with no key. For summaries, set at least one key as a secret of the pipeline:",
           {
             code: "(cd apps/pipeline && bun x --bun wrangler secret put GEMINI_API_KEY)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put GEMINI_API_KEY)",
+            ],
           },
           [
             {
@@ -741,6 +989,38 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "openssl rand -base64 32 | bun x --bun wrangler secret put SUBSCRIBE_SECRET\nbun x --bun wrangler secret put ALERT_EMAIL",
+            parts: [
+              {
+                text: "openssl",
+                kind: "keyword",
+              },
+              " rand ",
+              {
+                text: "-base64",
+                kind: "name",
+              },
+              " 32 | ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put SUBSCRIBE_SECRET\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put ALERT_EMAIL",
+            ],
           },
           "Then:",
           {
@@ -793,6 +1073,88 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " pull\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-content ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-private ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)",
+            ],
           },
           [
             "Migrations only add tables, columns and indexes, so applying them before deploying the new code leaves the running Workers working. If ",
@@ -2113,6 +2475,49 @@ export const PAGES: readonly DocPage[] = [
           "A chain is a list of providers, tried in order: when one fails or has no key, the next is asked. Each provider is any endpoint that speaks the OpenAI chat API:",
           {
             code: '{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }',
+            parts: [
+              "{ ",
+              {
+                text: '"name"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"groq"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"baseUrl"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://api.groq.com/openai/v1"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"model"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"openai/gpt-oss-120b"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"apiKeyRef"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"GROQ_API_KEY"',
+                kind: "string",
+              },
+              " }",
+            ],
           },
           {
             list: [
@@ -2235,6 +2640,24 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "(cd apps/pipeline && bun x --bun wrangler secret put GROQ_API_KEY)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put GROQ_API_KEY)",
+            ],
           },
           [
             "A key goes only to its own provider's address, so a desk editor cannot send it elsewhere by changing a chain. To use a provider other than the four above, set ",
@@ -2263,6 +2686,22 @@ export const PAGES: readonly DocPage[] = [
           "The local program can start a small bridge that answers each model call by running an agent command line once, with its tools turned off. It costs no API quota and needs no key. For Claude Code:",
           {
             code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            parts: [
+              {
+                text: "BD_BRIDGE_COMMAND",
+                kind: "name",
+              },
+              "=",
+              {
+                text: '\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\'',
+                kind: "string",
+              },
+              " ",
+              {
+                text: "./breaker-delta",
+                kind: "keyword",
+              },
+            ],
           },
           [
             "The program refuses a ",
@@ -2279,6 +2718,39 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: '[{ "name": "bridge", "baseUrl": "http://127.0.0.1:8789/v1", "model": "local-agent" }]',
+            parts: [
+              "[{ ",
+              {
+                text: '"name"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"bridge"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"baseUrl"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http://127.0.0.1:8789/v1"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"model"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"local-agent"',
+                kind: "string",
+              },
+              " }]",
+            ],
           },
           [
             "A bridge call running longer than 120 seconds is stopped (",
@@ -2616,6 +3088,22 @@ export const PAGES: readonly DocPage[] = [
           "Each holds a single program that needs nothing else installed. Unpack it and start it from a terminal:",
           {
             code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            parts: [
+              {
+                text: "tar",
+                kind: "keyword",
+              },
+              " ",
+              {
+                text: "-xzf",
+                kind: "name",
+              },
+              " breaker-delta-macos-arm64.tar.gz\n",
+              {
+                text: "./breaker-delta",
+                kind: "keyword",
+              },
+            ],
           },
           [
             "On Windows the program inside is ",
@@ -2787,6 +3275,28 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " breaker-delta\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " run local",
+            ],
           },
           [
             "Run from source, the data stays in ",
@@ -3417,6 +3927,68 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            parts: [
+              {
+                text: "[Unit]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "Description",
+                kind: "name",
+              },
+              "=Breaker Delta\n",
+              {
+                text: "After",
+                kind: "name",
+              },
+              "=network-online.target\n\n",
+              {
+                text: "[Service]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "ExecStart",
+                kind: "name",
+              },
+              "=/opt/breaker-delta/breaker-delta\n",
+              {
+                text: "Environment",
+                kind: "name",
+              },
+              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              {
+                text: "Environment",
+                kind: "name",
+              },
+              "=DESK_SIGN_IN=password\n",
+              {
+                text: "EnvironmentFile",
+                kind: "name",
+              },
+              "=/etc/breaker-delta.env\n",
+              {
+                text: "Restart",
+                kind: "name",
+              },
+              "=on-failure\n",
+              {
+                text: "TimeoutStopSec",
+                kind: "name",
+              },
+              "=600\n\n",
+              {
+                text: "[Install]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "WantedBy",
+                kind: "name",
+              },
+              "=multi-user.target",
+            ],
           },
           [
             "Put ",
@@ -4994,6 +5566,19 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: '{ "error": "not found" }',
+            parts: [
+              "{ ",
+              {
+                text: '"error"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"not found"',
+                kind: "string",
+              },
+              " }",
+            ],
           },
           {
             list: [
@@ -5380,6 +5965,43 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " breaker-delta\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler login\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler whoami",
+            ],
           },
           [
             "如果想保留你的修改或从 GitHub Actions 部署，先 fork 仓库。在没有浏览器的机器上，创建一个有 Workers Admin、D1 Edit、Workers R2 Storage Edit 和 Account Settings Read 权限的账号 API 令牌，设置 ",
@@ -5407,6 +6029,58 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler d1 create bd-private\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
+            parts: [
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 create bd-content\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 create bd-private\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler r2 bucket create bd-blobs\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 list ",
+              {
+                text: "--json",
+                kind: "name",
+              },
+              " | ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " scripts/use-database.ts",
+            ],
           },
           [
             {
@@ -5438,6 +6112,49 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-content ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-private ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")",
+            ],
           },
         ],
       },
@@ -5466,6 +6183,58 @@ export const PAGES: readonly DocPage[] = [
           "两个 Worker 互相绑定，而 Cloudflare 拒绝绑定一个还不存在的 Worker，所以第一次部署先放一个占位站点：",
           {
             code: "bun x --bun wrangler deploy scripts/deploy/web-placeholder.js --name bd-web --compatibility-date 2026-11-01\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            parts: [
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy scripts/deploy/web-placeholder.js ",
+              {
+                text: "--name",
+                kind: "name",
+              },
+              " bd-web ",
+              {
+                text: "--compatibility-date",
+                kind: "name",
+              },
+              " 2026-11-01\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)",
+            ],
           },
           [
             "每个账号只需要放一次占位站点。流水线每 15 分钟检查一次是否该运行，所以第一次运行会在 15 分钟内开始。在 ",
@@ -5489,6 +6258,39 @@ export const PAGES: readonly DocPage[] = [
           "在 Cloudflare 上，desk 的默认登录方式谁都进不去。最简单的是密码：",
           {
             code: "(cd apps/web && bun x --bun wrangler secret put DESK_SIGN_IN)\n(cd apps/web && bun x --bun wrangler secret put DESK_PASSWORD)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put DESK_SIGN_IN)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put DESK_PASSWORD)",
+            ],
           },
           [
             "第一个提示输入 ",
@@ -5517,6 +6319,24 @@ export const PAGES: readonly DocPage[] = [
           "归组已经在 Workers AI 上运行，用账号的免费额度，不需要密钥。摘要至少要给流水线设置一个密钥 secret：",
           {
             code: "(cd apps/pipeline && bun x --bun wrangler secret put GEMINI_API_KEY)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put GEMINI_API_KEY)",
+            ],
           },
           [
             {
@@ -5609,6 +6429,38 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "openssl rand -base64 32 | bun x --bun wrangler secret put SUBSCRIBE_SECRET\nbun x --bun wrangler secret put ALERT_EMAIL",
+            parts: [
+              {
+                text: "openssl",
+                kind: "keyword",
+              },
+              " rand ",
+              {
+                text: "-base64",
+                kind: "name",
+              },
+              " 32 | ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put SUBSCRIBE_SECRET\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put ALERT_EMAIL",
+            ],
           },
           "然后：",
           {
@@ -5661,6 +6513,88 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " pull\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-content ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-private ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)",
+            ],
           },
           [
             "迁移只会添加表、列和索引，所以在部署新代码之前先应用迁移，正在运行的 Worker 照常工作。如果 ",
@@ -6973,6 +7907,49 @@ export const PAGES: readonly DocPage[] = [
           "一条链是一组按顺序尝试的提供方：一个失败或没有密钥时，就问下一个。每个提供方可以是任何支持 OpenAI chat API 的端点：",
           {
             code: '{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }',
+            parts: [
+              "{ ",
+              {
+                text: '"name"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"groq"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"baseUrl"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://api.groq.com/openai/v1"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"model"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"openai/gpt-oss-120b"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"apiKeyRef"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"GROQ_API_KEY"',
+                kind: "string",
+              },
+              " }",
+            ],
           },
           {
             list: [
@@ -7095,6 +8072,24 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "(cd apps/pipeline && bun x --bun wrangler secret put GROQ_API_KEY)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put GROQ_API_KEY)",
+            ],
           },
           [
             "密钥只会发往它自己提供方的地址，所以 desk 的编辑改了模型链也没法把它发到别处。要使用上面四个以外的提供方，在站点运行的地方设置 ",
@@ -7123,6 +8118,22 @@ export const PAGES: readonly DocPage[] = [
           "本地程序可以启动一个小桥接，每次模型调用都运行一次 agent 命令行，并关掉它的工具。不花 API 额度，也不需要密钥。以 Claude Code 为例：",
           {
             code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            parts: [
+              {
+                text: "BD_BRIDGE_COMMAND",
+                kind: "name",
+              },
+              "=",
+              {
+                text: '\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\'',
+                kind: "string",
+              },
+              " ",
+              {
+                text: "./breaker-delta",
+                kind: "keyword",
+              },
+            ],
           },
           [
             "程序会拒绝缺少这些参数的 ",
@@ -7139,6 +8150,39 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: '[{ "name": "bridge", "baseUrl": "http://127.0.0.1:8789/v1", "model": "local-agent" }]',
+            parts: [
+              "[{ ",
+              {
+                text: '"name"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"bridge"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"baseUrl"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http://127.0.0.1:8789/v1"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"model"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"local-agent"',
+                kind: "string",
+              },
+              " }]",
+            ],
           },
           [
             "桥接调用超过 120 秒会被停止（",
@@ -7475,6 +8519,22 @@ export const PAGES: readonly DocPage[] = [
           "每个文件里是一个独立的程序，不需要另外安装任何东西。解压后在终端里启动：",
           {
             code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            parts: [
+              {
+                text: "tar",
+                kind: "keyword",
+              },
+              " ",
+              {
+                text: "-xzf",
+                kind: "name",
+              },
+              " breaker-delta-macos-arm64.tar.gz\n",
+              {
+                text: "./breaker-delta",
+                kind: "keyword",
+              },
+            ],
           },
           [
             "Windows 上的程序是 ",
@@ -7646,6 +8706,28 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " breaker-delta\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " run local",
+            ],
           },
           [
             "从源码运行时，数据存在启动目录下的 ",
@@ -8276,6 +9358,68 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            parts: [
+              {
+                text: "[Unit]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "Description",
+                kind: "name",
+              },
+              "=Breaker Delta\n",
+              {
+                text: "After",
+                kind: "name",
+              },
+              "=network-online.target\n\n",
+              {
+                text: "[Service]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "ExecStart",
+                kind: "name",
+              },
+              "=/opt/breaker-delta/breaker-delta\n",
+              {
+                text: "Environment",
+                kind: "name",
+              },
+              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              {
+                text: "Environment",
+                kind: "name",
+              },
+              "=DESK_SIGN_IN=password\n",
+              {
+                text: "EnvironmentFile",
+                kind: "name",
+              },
+              "=/etc/breaker-delta.env\n",
+              {
+                text: "Restart",
+                kind: "name",
+              },
+              "=on-failure\n",
+              {
+                text: "TimeoutStopSec",
+                kind: "name",
+              },
+              "=600\n\n",
+              {
+                text: "[Install]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "WantedBy",
+                kind: "name",
+              },
+              "=multi-user.target",
+            ],
           },
           [
             "把 ",
@@ -9853,6 +10997,19 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: '{ "error": "not found" }',
+            parts: [
+              "{ ",
+              {
+                text: '"error"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"not found"',
+                kind: "string",
+              },
+              " }",
+            ],
           },
           {
             list: [
@@ -10248,6 +11405,43 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " breaker-delta\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler login\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler whoami",
+            ],
           },
           [
             "変更を残したい、または GitHub Actions からデプロイしたいなら、先にリポジトリをフォークします。ブラウザーのないマシンでは、Workers Admin、D1 Edit、Workers R2 Storage Edit、Account Settings Read の権限を持つアカウント API トークンを作り、",
@@ -10275,6 +11469,58 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler d1 create bd-private\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
+            parts: [
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 create bd-content\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 create bd-private\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler r2 bucket create bd-blobs\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 list ",
+              {
+                text: "--json",
+                kind: "name",
+              },
+              " | ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " scripts/use-database.ts",
+            ],
           },
           [
             {
@@ -10311,6 +11557,49 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-content ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-private ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")",
+            ],
           },
         ],
       },
@@ -10339,6 +11628,58 @@ export const PAGES: readonly DocPage[] = [
           "二つの Worker は互いにバインドしていて、Cloudflare はまだない Worker へのバインドを拒むので、最初のデプロイではまず仮のサイトを置きます。",
           {
             code: "bun x --bun wrangler deploy scripts/deploy/web-placeholder.js --name bd-web --compatibility-date 2026-11-01\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            parts: [
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy scripts/deploy/web-placeholder.js ",
+              {
+                text: "--name",
+                kind: "name",
+              },
+              " bd-web ",
+              {
+                text: "--compatibility-date",
+                kind: "name",
+              },
+              " 2026-11-01\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)",
+            ],
           },
           [
             "仮のサイトはアカウントごとに一度だけ必要です。パイプラインは 15 分ごとに実行の時刻かを確かめるので、最初の実行は 15 分以内に始まります。",
@@ -10362,6 +11703,39 @@ export const PAGES: readonly DocPage[] = [
           "Cloudflare では、デスクの既定のサインインでは誰も入れません。いちばん簡単なのはパスワードです。",
           {
             code: "(cd apps/web && bun x --bun wrangler secret put DESK_SIGN_IN)\n(cd apps/web && bun x --bun wrangler secret put DESK_PASSWORD)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put DESK_SIGN_IN)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put DESK_PASSWORD)",
+            ],
           },
           [
             "最初のプロンプトに ",
@@ -10390,6 +11764,24 @@ export const PAGES: readonly DocPage[] = [
           "まとめは、アカウントの無料枠の Workers AI で、キーなしにすでに動いています。要約には、パイプラインのシークレットとしてキーを少なくとも一つ設定します。",
           {
             code: "(cd apps/pipeline && bun x --bun wrangler secret put GEMINI_API_KEY)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put GEMINI_API_KEY)",
+            ],
           },
           [
             "チェーンとほかのキーは",
@@ -10482,6 +11874,38 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "openssl rand -base64 32 | bun x --bun wrangler secret put SUBSCRIBE_SECRET\nbun x --bun wrangler secret put ALERT_EMAIL",
+            parts: [
+              {
+                text: "openssl",
+                kind: "keyword",
+              },
+              " rand ",
+              {
+                text: "-base64",
+                kind: "name",
+              },
+              " 32 | ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put SUBSCRIBE_SECRET\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put ALERT_EMAIL",
+            ],
           },
           "それから：",
           {
@@ -10534,6 +11958,88 @@ export const PAGES: readonly DocPage[] = [
         body: [
           {
             code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " pull\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-content ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-private ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)",
+            ],
           },
           [
             "マイグレーションはテーブル、列、インデックスを足すだけなので、新しいコードをデプロイする前に適用しても、動いている Worker はそのまま働きます。",
@@ -11846,6 +13352,49 @@ export const PAGES: readonly DocPage[] = [
           "チェーンは順に試すプロバイダーの並びです。一つが失敗するかキーがなければ、次に尋ねます。プロバイダーは OpenAI のチャット API を話すエンドポイントなら何でもかまいません。",
           {
             code: '{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }',
+            parts: [
+              "{ ",
+              {
+                text: '"name"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"groq"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"baseUrl"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://api.groq.com/openai/v1"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"model"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"openai/gpt-oss-120b"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"apiKeyRef"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"GROQ_API_KEY"',
+                kind: "string",
+              },
+              " }",
+            ],
           },
           {
             list: [
@@ -11968,6 +13517,24 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "(cd apps/pipeline && bun x --bun wrangler secret put GROQ_API_KEY)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put GROQ_API_KEY)",
+            ],
           },
           [
             "キーは自分のプロバイダーのアドレスにしか送られないので、デスクの編集者がチェーンを変えてもほかへは送れません。上の四つ以外のプロバイダーを使うには、サイトを動かしている場所で ",
@@ -11996,6 +13563,22 @@ export const PAGES: readonly DocPage[] = [
           "ローカルのプログラムは小さなブリッジを起動でき、モデルの呼び出しごとにエージェントのコマンドを、ツールを切った状態で一度動かします。API の枠を使わず、キーも要りません。Claude Code の場合：",
           {
             code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            parts: [
+              {
+                text: "BD_BRIDGE_COMMAND",
+                kind: "name",
+              },
+              "=",
+              {
+                text: '\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\'',
+                kind: "string",
+              },
+              " ",
+              {
+                text: "./breaker-delta",
+                kind: "keyword",
+              },
+            ],
           },
           [
             "これらのフラグのない ",
@@ -12012,6 +13595,39 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: '[{ "name": "bridge", "baseUrl": "http://127.0.0.1:8789/v1", "model": "local-agent" }]',
+            parts: [
+              "[{ ",
+              {
+                text: '"name"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"bridge"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"baseUrl"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http://127.0.0.1:8789/v1"',
+                kind: "string",
+              },
+              ", ",
+              {
+                text: '"model"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"local-agent"',
+                kind: "string",
+              },
+              " }]",
+            ],
           },
           [
             "120 秒を超えたブリッジの呼び出しは止められます（",
@@ -12348,6 +13964,22 @@ export const PAGES: readonly DocPage[] = [
           "どれも単独で動くプログラムが一つ入っていて、ほかに何もインストールする必要はありません。展開してターミナルから起動します。",
           {
             code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            parts: [
+              {
+                text: "tar",
+                kind: "keyword",
+              },
+              " ",
+              {
+                text: "-xzf",
+                kind: "name",
+              },
+              " breaker-delta-macos-arm64.tar.gz\n",
+              {
+                text: "./breaker-delta",
+                kind: "keyword",
+              },
+            ],
           },
           [
             "Windows では中のプログラムは ",
@@ -12517,6 +14149,28 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " breaker-delta\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " run local",
+            ],
           },
           [
             "ソースから動かすと、データは起動したフォルダーの ",
@@ -13146,6 +14800,68 @@ export const PAGES: readonly DocPage[] = [
           ],
           {
             code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            parts: [
+              {
+                text: "[Unit]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "Description",
+                kind: "name",
+              },
+              "=Breaker Delta\n",
+              {
+                text: "After",
+                kind: "name",
+              },
+              "=network-online.target\n\n",
+              {
+                text: "[Service]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "ExecStart",
+                kind: "name",
+              },
+              "=/opt/breaker-delta/breaker-delta\n",
+              {
+                text: "Environment",
+                kind: "name",
+              },
+              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              {
+                text: "Environment",
+                kind: "name",
+              },
+              "=DESK_SIGN_IN=password\n",
+              {
+                text: "EnvironmentFile",
+                kind: "name",
+              },
+              "=/etc/breaker-delta.env\n",
+              {
+                text: "Restart",
+                kind: "name",
+              },
+              "=on-failure\n",
+              {
+                text: "TimeoutStopSec",
+                kind: "name",
+              },
+              "=600\n\n",
+              {
+                text: "[Install]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "WantedBy",
+                kind: "name",
+              },
+              "=multi-user.target",
+            ],
           },
           [
             {

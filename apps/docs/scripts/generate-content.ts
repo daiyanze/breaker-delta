@@ -6,7 +6,8 @@
  *   bun apps/docs/scripts/generate-content.ts --check  fail if it is stale
  *
  * A page is front matter, then `##` sections of paragraphs, lists
- * (bulleted or numbered), fenced code blocks (#563) and tables (GFM, the
+ * (bulleted or numbered), fenced code blocks (#563; coloured by their
+ * language, `sh`, `json` or `ini`, in `highlight.ts`) and tables (GFM, the
  * first row the headings) and notes: a quote whose first line is
  * `[!NOTE]`, `[!TIP]` or `[!WARNING]` (GitHub's alerts), holding
  * paragraphs only; a warning is set apart from the other two. The front
@@ -26,12 +27,13 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { type Language, LanguageSchema } from "@bd/contracts";
 import type { TextBlock, TextLine, TextPart, TextSection } from "@bd/ui/patterns";
-import type { Blockquote, List, Paragraph, PhrasingContent, RootContent, Table } from "mdast";
+import type { Blockquote, Code, List, Paragraph, PhrasingContent, RootContent, Table } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
 import { gfmTable } from "micromark-extension-gfm-table";
 import type { DocPage } from "../src/core/content.ts";
 import { GROUPS, type Group } from "../src/core/groups.ts";
+import { highlight, isCodeLanguage, LANGUAGES } from "./highlight.ts";
 
 const isGroup = (v: string): v is Group => (GROUPS as readonly string[]).includes(v);
 
@@ -193,7 +195,7 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
     const blocks = section.body as TextBlock[];
     if (n.type === "paragraph") blocks.push(line(n, file));
     else if (n.type === "list") blocks.push(list(n, file));
-    else if (n.type === "code") blocks.push({ code: n.value });
+    else if (n.type === "code") blocks.push(code(n, file));
     else if (n.type === "table") blocks.push(table(n, file));
     else if (n.type === "blockquote") blocks.push(note(n, file));
     else
@@ -219,6 +221,17 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
     ...(cards.length === 0 ? {} : { cards: cards.map((c) => target(`${c}.md`, `${file}: cards`)) }),
     sections,
   };
+}
+
+/** A fenced code block, coloured by its language (`highlight.ts`); a fence with none is plain text. */
+function code(n: Code, file: string): TextBlock {
+  const lang = n.lang ?? "text";
+  if (!isCodeLanguage(lang))
+    throw new PageError(
+      `${where(file, n)}: code in ${lang}; a code block is in ${LANGUAGES.join(", ")} or none`,
+    );
+  const parts = highlight(n.value, lang);
+  return parts === undefined ? { code: n.value } : { code: n.value, parts };
 }
 
 /** The lines of a block that may hold links: none in a code block; a table's cells; a note's paragraphs. */

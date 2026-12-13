@@ -61,9 +61,26 @@ describe("a page", () => {
       page("## A\n\n```sh\nbun install\nbun run local\n```\n\n1. One.\n2. Two."),
     );
     expect(p.sections[0]?.body).toEqual([
-      { code: "bun install\nbun run local" },
+      {
+        code: "bun install\nbun run local",
+        parts: [
+          { text: "bun", kind: "keyword" },
+          " install\n",
+          { text: "bun", kind: "keyword" },
+          " run local",
+        ],
+      },
       { ordered: true, list: ["One.", "Two."] },
     ]);
+  });
+
+  test("a code block with no language is plain; one in a language it cannot colour fails", () => {
+    expect(parsePage("en", "a", page("## A\n\n```\nhost {\n}\n```")).sections[0]?.body).toEqual([
+      { code: "host {\n}" },
+    ]);
+    expect(() => parsePage("en", "a", page("## A\n\n```python\nprint(1)\n```"))).toThrow(
+      "code in python",
+    );
   });
 
   test("a table: the heading row, then rows of cells with links", () => {
