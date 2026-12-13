@@ -67,6 +67,36 @@
     line-height: var(--type-body-line);
   }
 
+  /* A code block's colours (syntax highlighting): Tide Paper's code tokens,
+     links' blue for flags, variables and keys, ink-2 for comments. */
+  .TextPage-keyword {
+    color: var(--code-keyword);
+  }
+
+  .TextPage-string {
+    color: var(--code-string);
+  }
+
+  .TextPage-literal {
+    color: var(--code-literal);
+  }
+
+  .TextPage-name {
+    color: var(--blue);
+  }
+
+  .TextPage-comment {
+    color: var(--ink-2);
+    font-style: italic;
+
+    /* Chinese and Japanese have no italic: a weight instead (`--cjk-emphasis-weight`). */
+    &:lang(zh),
+    &:lang(ja) {
+      font-style: normal;
+      font-weight: var(--cjk-emphasis-weight);
+    }
+  }
+
   .TextPage-list {
     display: flex;
     flex-direction: column;

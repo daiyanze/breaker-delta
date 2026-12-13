@@ -119,7 +119,27 @@ export default states(TextPage, {
         body: [
           ["Unpack the file for your system and start it from a terminal:"],
           {
-            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta --a-flag-long-enough-to-scroll-the-block-sideways-on-a-phone",
+            code: '# unpack, then start\ntar -xzf breaker-delta-macos-arm64.tar.gz\nBD_PORT=8788 ./breaker-delta --name "My beat" --a-flag-long-enough-to-scroll-the-block-sideways-on-a-phone',
+            parts: [
+              { text: "# unpack, then start", kind: "comment" },
+              "\n",
+              { text: "tar", kind: "keyword" },
+              " ",
+              { text: "-xzf", kind: "name" },
+              " breaker-delta-macos-arm64.tar.gz\n",
+              { text: "BD_PORT", kind: "name" },
+              "=8788 ",
+              { text: "./breaker-delta", kind: "keyword" },
+              " ",
+              { text: "--name", kind: "name" },
+              " ",
+              { text: '"My beat"', kind: "string" },
+              " ",
+              {
+                text: "--a-flag-long-enough-to-scroll-the-block-sideways-on-a-phone",
+                kind: "name",
+              },
+            ],
           },
           ["Set ", { text: "BD_DATA_DIR", code: true }, " to keep the data in another folder."],
           {

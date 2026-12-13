@@ -135,6 +135,35 @@ describe("the text page (issue 150)", () => {
     expect(html).toContain('<ol class="TextPage-list"><li>One.</li><li>Two.</li></ol>');
   });
 
+  test("a code block's parts are coloured by kind, and its text is the same", () => {
+    const html = body(
+      <TextPage
+        title="T."
+        summary="S."
+        updated={UPDATED}
+        sections={[
+          {
+            id: "a",
+            heading: "A",
+            body: [
+              {
+                code: "bun run <x> # go",
+                parts: [
+                  { text: "bun", kind: "keyword" },
+                  " run <x> ",
+                  { text: "# go", kind: "comment" },
+                ],
+              },
+            ],
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain(
+      '<pre class="TextPage-pre" tabindex="0"><code><span class="TextPage-keyword">bun</span> run &lt;x> <span class="TextPage-comment"># go</span></code></pre>',
+    );
+  });
+
   test("text is at most the measure wide, and the first section sits under the heavy rule", async () => {
     const css = await Bun.file(`${import.meta.dir}/TextPage.css`).text();
     expect(css).toMatch(

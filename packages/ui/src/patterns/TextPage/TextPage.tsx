@@ -32,15 +32,27 @@ export interface TextTable {
 }
 
 /**
+ * What a part of a code block is, for its colour: a command or a section
+ * (`keyword`), a quoted string, a number or `true` (`literal`), a flag, a
+ * variable or a key (`name`), or a comment.
+ */
+export type CodeKind = "keyword" | "string" | "literal" | "name" | "comment";
+
+/** A part of a code block: plain text, or text of one kind. */
+export type CodePart = string | { text: string; kind: CodeKind };
+
+/**
  * A paragraph, a list of items (numbered when `ordered`), a code block
- * (lines kept as written, in the browser's code face), a table (the docs
+ * (lines kept as written, in the browser's code face; with `parts`, the
+ * same text cut into coloured parts, worked out before the page is made),
+ * a table (the docs
  * site's comparisons), or a note set apart from the text: paragraphs, a
  * `warning` one for what can go wrong.
  */
 export type TextBlock =
   | TextLine
   | { list: readonly TextLine[]; ordered?: boolean }
-  | { code: string }
+  | { code: string; parts?: readonly CodePart[] }
   | { table: TextTable }
   | { note: readonly TextLine[]; tone?: "warning" };
 
@@ -98,7 +110,7 @@ function line(l: TextLine): VNode | string | (VNode | string)[] {
 const isList = (b: TextBlock): b is { list: readonly TextLine[]; ordered?: boolean } =>
   typeof b === "object" && !Array.isArray(b) && "list" in b;
 
-const isCode = (b: TextBlock): b is { code: string } =>
+const isCode = (b: TextBlock): b is { code: string; parts?: readonly CodePart[] } =>
   typeof b === "object" && !Array.isArray(b) && "code" in b;
 
 const isTable = (b: TextBlock): b is { table: TextTable } =>
@@ -178,7 +190,19 @@ export function textBlock(b: TextBlock, i: number, copy?: CopyWords): VNode {
   if (isCode(b)) {
     const pre = (
       <pre key={i} class="TextPage-pre" tabindex={0}>
-        <code>{b.code}</code>
+        <code>
+          {b.parts === undefined
+            ? b.code
+            : b.parts.map((p, j) =>
+                typeof p === "string" ? (
+                  p
+                ) : (
+                  <span key={j} class={`TextPage-${p.kind}`}>
+                    {p.text}
+                  </span>
+                ),
+              )}
+        </code>
       </pre>
     );
     // With the words for it, a button over the block copies its text.

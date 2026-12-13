@@ -71,7 +71,7 @@ news.example.com {
 
 動かし続けるには、システムに起動させます。プログラムを `/opt/breaker-delta` に、データを `/var/lib/breaker-delta` に置く systemd の unit です。
 
-```
+```ini
 [Unit]
 Description=Breaker Delta
 After=network-online.target

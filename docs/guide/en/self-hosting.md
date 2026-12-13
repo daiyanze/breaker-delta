@@ -113,7 +113,7 @@ through the web server. Set a password before you start it:
 To keep it running, let the system start it. A systemd unit, with the
 program in `/opt/breaker-delta` and its data in `/var/lib/breaker-delta`:
 
-```
+```ini
 [Unit]
 Description=Breaker Delta
 After=network-online.target

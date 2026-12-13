@@ -71,7 +71,7 @@ desk 的默认登录方式“仅本机”会拒绝经过 Web 服务器来的请�
 
 要让它一直运行，交给系统来启动。下面是一个 systemd unit，程序放在 `/opt/breaker-delta`，数据放在 `/var/lib/breaker-delta`：
 
-```
+```ini
 [Unit]
 Description=Breaker Delta
 After=network-online.target
