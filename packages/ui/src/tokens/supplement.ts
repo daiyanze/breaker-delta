@@ -116,6 +116,8 @@ export const FOOTER = {
  *   from the sky's bottom edge; the beams start there.
  * - `beamTop`, `beamBottom`: where the wedge's two edges meet the window's
  *   left edge, as shares of the sky's height.
+ * - `beamSway`: how far up the wedge's two edges go at the window's left
+ *   edge, and back, in time with the short beam (a share of the sky's height).
  * - `beamFarUp`, `beamFarDown`, `beamReach`: the short beam on the other
  *   side: how far above and below the lamp it ends, and how far past the
  *   window's edge it is drawn, so its end never shows while it turns.
@@ -148,6 +150,7 @@ export const FOOTER_SCENE = {
   lampRise: "209px",
   beamTop: "8%",
   beamBottom: "96%",
+  beamSway: "6%",
   beamFarUp: "30px",
   beamFarDown: "22px",
   beamReach: "240px",
