@@ -1,7 +1,7 @@
 # 0025 Summaries from the owner's agent through a job queue
 
 Date: 2026-12-08. Status: proposed (agent, #457); the owner accepts it by
-merging.
+merging. Amended by 0030 (2026-12-13): assign goes through the queue too.
 Builds on 0005 (provider chains and the local bridge), 0018 (local-first
 runtime), 0019 (Cloudflare Access on the production Workers) and 0023.
 Depends on #448: for the summarize task this ADR replaces that PR's

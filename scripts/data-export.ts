@@ -68,6 +68,7 @@ export const TABLES = [
 export const LEFT_OUT: Readonly<Record<string, string>> = {
   model_calls: "provider usage and costs, for the owner (ADR 0019)",
   model_jobs: "the job queue's working state, ids and times only (ADR 0025)",
+  assign_jobs: "the assign job queue's working state, ids and times only (ADR 0030)",
   desk_audit: "who did what on the desk, by editor id",
   setup_steps: "this install's first-run setup",
   _migrations: "local bookkeeping; the manifest names the migrations instead",
