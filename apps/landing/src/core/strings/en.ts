@@ -91,7 +91,6 @@ export const en = {
     "A lighthouse on a small island sweeps its beam over the sea; beside it a newspaper box, with Delta the cat asleep on top",
   "landing.art.breaker": "Breaker the gull",
   "landing.art.delta": "Delta the cat, napping",
-  "landing.art.letter": "Breaker the gull, carrying a letter",
   "landing.subscribe.beat": "Beat",
   "landing.copyright": "© {year} Breaker Delta",
 } as const;

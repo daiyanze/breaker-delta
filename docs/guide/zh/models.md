@@ -21,7 +21,12 @@ order: 23
 一条链是一组按顺序尝试的提供方：一个失败或没有密钥时，就问下一个。每个提供方可以是任何支持 OpenAI chat API 的端点：
 
 ```json
-{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }
+{
+  "name": "groq",
+  "baseUrl": "https://api.groq.com/openai/v1",
+  "model": "openai/gpt-oss-120b",
+  "apiKeyRef": "GROQ_API_KEY"
+}
 ```
 
 - `name`：站点在摘要旁显示的写作者名字。
@@ -62,7 +67,13 @@ BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--set
 程序会拒绝缺少这些参数的 `claude` 命令；其他命令它无法检查，会给出警告。日志随后显示 `model bridge http://127.0.0.1:8789/v1`。在 desk 的“设置”标签页里把桥接放在两条链的第一位：
 
 ```json
-[{ "name": "bridge", "baseUrl": "http://127.0.0.1:8789/v1", "model": "local-agent" }]
+[
+  {
+    "name": "bridge",
+    "baseUrl": "http://127.0.0.1:8789/v1",
+    "model": "local-agent"
+  }
+]
 ```
 
 桥接调用超过 120 秒会被停止（`BD_BRIDGE_TIMEOUT_SECONDS`）。agent 只能看到程序传给它的变量；`BD_BRIDGE_ENV` 可以再指定一些，用逗号分隔。

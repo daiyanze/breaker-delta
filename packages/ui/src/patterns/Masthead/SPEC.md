@@ -106,8 +106,8 @@ starts higher (front page redesign, owner, 2026-12-12).
   the design boards: the owner approved it on 2026-12-12 from the mockups in
   the front page proposal, after finding the masthead took too much of the
   first screen. The `compact` row with the wordmark at
-  `--masthead-wordmark-phone` on every width, a `control-outline` ink rule
-  under it and no wave band. From the two-column breakpoint the box (the
+  `--masthead-wordmark-phone` on every width, with no wave band and no
+  rule under it (owner, 2026-12-13: no rule between the site's sections). From the two-column breakpoint the box (the
   navigation, `tools` if any, `action`) sits at the row's end and wraps
   whole under the wordmark where it does not fit. Below it there is no
   "Sections" disclosure: the tools stay after the wordmark, and the

@@ -4,6 +4,8 @@
  * stands; each step's form posts to its path under `/admin/setup/`, and
  * every write goes to the pipeline, which audits it.
  *
+ * - name (#624): the site's own name; a refused one (blank, too long, the
+ *   project's) draws the step again with why (422) and what was typed.
  * - summaries: tests the preset's key with one call and keeps it only when
  *   it works (the key goes to the local key file, never to settings); a
  *   failed test draws the step again with why (422). `skip` is "none":
@@ -18,6 +20,7 @@ import { DESK_PATH } from "../pages/desk.tsx";
 import {
   deskSetupPage,
   SETTINGS_TAB,
+  SETUP_NAME_PATH,
   SETUP_SCAN_PATH,
   SETUP_SOURCES_PATH,
   SETUP_SUMMARIES_PATH,
@@ -50,6 +53,14 @@ const text = (form: FormData, name: string) => {
   const v = form.get(name);
   return typeof v === "string" ? v : "";
 };
+
+async function postName(request: SetupRequest, form: FormData): Promise<Response> {
+  const typed = text(form, "name");
+  const result = await request.actions.setupName(request.editor, typed);
+  if (result.kind === "ok") return request.seeOther(DESK_PATH);
+  const setup = await request.actions.setup();
+  return request.draw({ ...request.shell, setup, name: { reason: result.reason, typed } }, 422);
+}
 
 async function postSummaries(request: SetupRequest, form: FormData): Promise<Response> {
   const back = text(form, "back") === "settings" ? "settings" : "setup";
@@ -91,6 +102,7 @@ export const SETUP_HANDLERS: Record<
   string,
   (request: SetupRequest, form: FormData) => Promise<Response>
 > = {
+  [SETUP_NAME_PATH]: postName,
   [SETUP_SUMMARIES_PATH]: postSummaries,
   [SETUP_SOURCES_PATH]: postSources,
   [SETUP_SCAN_PATH]: (request) => postScan(request),

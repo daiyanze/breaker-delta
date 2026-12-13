@@ -154,6 +154,7 @@ export const PAGE_WRITES = [
   "renameTopic",
   "reassignEcho",
   "ruleVerdict",
+  "setupName",
   "setupSummaries",
   "useDefaultChains",
   "setupSources",

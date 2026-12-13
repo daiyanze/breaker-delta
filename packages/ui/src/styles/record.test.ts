@@ -89,9 +89,9 @@ describe("the track record's header", () => {
 });
 
 describe("every wave so far", () => {
-  test("a heavy rule on top, none at its foot, and the parts wrap", () => {
+  test("no rule on top (owner, 2026-12-13) or at its foot, and the parts wrap", () => {
     const strip = decl(fieldCss, ".WaveField");
-    expect(strip["border-top"]).toBe("var(--rule-heavy) solid var(--ink)");
+    expect(strip["border-top"]).toBeUndefined();
     expect(strip["border-bottom"]).toBeUndefined();
     expect(strip["flex-wrap"]).toBe("wrap");
     expect(decl(fieldCss, ".WaveField-text").flex).toBe("0 1 100%");

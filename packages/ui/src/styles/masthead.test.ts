@@ -84,9 +84,8 @@ describe("the masthead's stylesheet", () => {
       flex: "none",
       "min-height": "var(--control-min-height)",
     });
-    expect(decls(".Masthead[data-bar]")["border-bottom"]).toBe(
-      normalize("var(--control-outline) solid var(--ink)"),
-    );
+    // No rule under the row (owner, 2026-12-13: no rule between the site's sections).
+    expect(decls(".Masthead[data-bar]")["border-bottom"]).toBeUndefined();
   });
 
   test("the wave band clips what moves in it, so nothing scrolls sideways", () => {

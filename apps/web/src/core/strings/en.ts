@@ -1280,10 +1280,10 @@ export const en = {
   "setup.lang": "Language",
   "setup.title": "Set up your own Breaker Delta",
   "setup.intro":
-    "Four steps. Nothing is published until the first scan finishes, and every choice can be changed later in Settings.",
+    "Five steps. Nothing is published until the first scan finishes, and every choice can be changed later in Settings.",
   "setup.cat": "Delta the cat will mind the stand once this is done. It takes about five minutes.",
   "setup.done": "Done",
-  "setup.now": "Step {n} of 4",
+  "setup.now": "Step {n} of 5",
   "setup.todo": "Not yet",
   "setup.s1": "Who can open the desk",
   "setup.pwd": "Password.",
@@ -1332,6 +1332,15 @@ export const en = {
   "setup.skipNote":
     "Skip summaries empties all three chains, for grouping, summaries and reviews: no model is called until a chain is set in Settings.",
   "setup.oneT": "Use one provider for every task",
+  "setup.name": "What your site is called",
+  "setup.nameD":
+    "The name in the masthead, page titles, share pictures and emails. Breaker Delta is the name of the project's own sites, so give yours its own.",
+  "setup.nameLabel": "Site name",
+  "setup.named": "{name}.",
+  "setup.fail.name_empty": "Type a name for your site.",
+  "setup.fail.name_long": "That name is too long. Use 60 characters or fewer.",
+  "setup.fail.name_reserved":
+    "Breaker Delta, 浪尖 and 波頭 are the names of the project's own sites. Give yours another name; it can say that it runs on Breaker Delta.",
   "desktab.emptyAssign":
     "The grouping chain is empty: no model groups echoes into topics, so no wave can form.",
   "desktab.keylessAssign":

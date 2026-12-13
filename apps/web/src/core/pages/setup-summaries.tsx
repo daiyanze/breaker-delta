@@ -11,6 +11,7 @@ import { Button } from "@bd/ui/primitives";
 import type { VNode } from "preact";
 import type { Translate } from "../strings/index.ts";
 
+export const SETUP_NAME_PATH = "/admin/setup/name";
 export const SETUP_SUMMARIES_PATH = "/admin/setup/summaries";
 export const SETUP_SOURCES_PATH = "/admin/setup/sources";
 export const SETUP_SCAN_PATH = "/admin/setup/scan";

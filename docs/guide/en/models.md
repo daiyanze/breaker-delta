@@ -28,7 +28,12 @@ key, the next is asked. Each provider is any endpoint that speaks the
 OpenAI chat API:
 
 ```json
-{ "name": "groq", "baseUrl": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b", "apiKeyRef": "GROQ_API_KEY" }
+{
+  "name": "groq",
+  "baseUrl": "https://api.groq.com/openai/v1",
+  "model": "openai/gpt-oss-120b",
+  "apiKeyRef": "GROQ_API_KEY"
+}
 ```
 
 - `name`: the writer's name the site shows beside a summary.
@@ -90,7 +95,13 @@ any other command, which it cannot check. The log then says
 chains, in the desk's Settings tab:
 
 ```json
-[{ "name": "bridge", "baseUrl": "http://127.0.0.1:8789/v1", "model": "local-agent" }]
+[
+  {
+    "name": "bridge",
+    "baseUrl": "http://127.0.0.1:8789/v1",
+    "model": "local-agent"
+  }
+]
 ```
 
 A bridge call running longer than 120 seconds is stopped

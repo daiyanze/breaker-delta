@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { DEFAULT_ASSIGN_PROVIDERS, DEFAULT_SUMMARIZE_PROVIDERS, QUEUE_URL } from "@bd/contracts";
 import type { DeskEditor } from "@bd/ports";
 import { createDeskActions } from "../src/core/desk.ts";
-import { type SetupPorts, STARTER_GROUPS } from "../src/core/setup.ts";
+import { isProjectName, type SetupPorts, STARTER_GROUPS } from "../src/core/setup.ts";
 import { localKeys } from "../src/local/keys.ts";
 import { migratedDatabase, NOW } from "./helpers.ts";
 
@@ -183,6 +183,70 @@ describe("first-run setup (#153)", () => {
     expect(sqlite.query("SELECT step, editor, at FROM setup_steps").all()).toEqual([
       { step: "finished", editor: "migration", at: 2 },
     ]);
+  });
+});
+
+describe("the site's name in setup (#624)", () => {
+  test("a fresh install is not named yet: the setting is still the project's name", async () => {
+    const { desk } = setup();
+    expect((await desk.setup()).name).toBeNull();
+  });
+
+  test("a name of its own becomes the siteName setting, trimmed, audited, and settles the step", async () => {
+    const { desk, q } = setup();
+    expect(await desk.setupName(ED, "  The Harbour Post ")).toEqual({ kind: "ok" });
+    expect((await desk.setup()).name).toBe("The Harbour Post");
+    const [row] = q<{ json: string }>("SELECT json FROM settings");
+    expect(JSON.parse(row?.json ?? "{}").siteName).toBe("The Harbour Post");
+    const audit = q<{ detail: string }>(
+      "SELECT detail FROM desk_audit WHERE action = 'setup_name'",
+    );
+    expect(audit.map((a) => JSON.parse(a.detail))).toEqual([{ siteName: "The Harbour Post" }]);
+  });
+
+  test("the project's name is refused however it is written, and nothing is kept", async () => {
+    const { desk, q } = setup();
+    for (const name of [
+      "Breaker Delta",
+      "breakerdelta",
+      " BREAKER-DELTA ",
+      "Breaker_Delta",
+      "Ｂｒｅａｋｅｒ Ｄｅｌｔａ",
+      "浪尖",
+      " 浪 尖 ",
+      "波頭",
+    ]) {
+      expect(await desk.setupName(ED, name)).toEqual({ kind: "refused", reason: "reserved" });
+    }
+    expect((await desk.setup()).name).toBeNull();
+    expect(q("SELECT 1 FROM desk_audit WHERE action = 'setup_name'")).toEqual([]);
+  });
+
+  test("only the exact name is the project's: a name that contains it is the site's own", () => {
+    expect(isProjectName("Breaker Delta")).toBe(true);
+    expect(isProjectName("Breaker Delta Daily")).toBe(false);
+    expect(isProjectName("Delta Breaker")).toBe(false);
+    expect(isProjectName("浪尖")).toBe(true);
+    expect(isProjectName("波頭")).toBe(true);
+    expect(isProjectName("浪尖日报")).toBe(false);
+    expect(isProjectName("波頭ニュース")).toBe(false);
+  });
+
+  test("a blank name and one over the setting's length are refused", async () => {
+    const { desk } = setup();
+    expect(await desk.setupName(ED, "   ")).toEqual({ kind: "refused", reason: "empty" });
+    expect(await desk.setupName(ED, "x".repeat(61))).toEqual({ kind: "refused", reason: "long" });
+    expect(await desk.setupName(ED, "x".repeat(60))).toEqual({ kind: "ok" });
+  });
+
+  test("an instance that finished setup before the step existed stays finished under the project's name", async () => {
+    const { desk, sqlite } = setup();
+    await desk.setupSummaries(ED, { preset: "none" });
+    await desk.setupSources(ED, [...STARTER_GROUPS]);
+    sqlite.run("INSERT INTO runs (slot, status, started_at) VALUES ('2026-12-13T00', 'done', 1)");
+    const s = await desk.setup();
+    expect(s.finished).toBe(true);
+    expect(s.name).toBeNull();
   });
 });
 

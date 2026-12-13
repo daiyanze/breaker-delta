@@ -11,15 +11,16 @@ line about it. Used on `/record`. Not an island.
 - `design/boards/Record2.dc.html` (board 06),
   `design/boards/Record2Done.dc.html` (07) and
   `design/boards/Record2Mobile.dc.html` (08): the name and its line beside
-  the marks, above them on phones, under a `rule-heavy` rule.
+  the marks, above them on phones. The boards' `rule-heavy` rule on top
+  is not drawn (owner, 2026-12-13: no rule between the site's sections).
 - `design/system/components/VerdictMark/README.md` for the marks and the
   legend (`VerdictMarks`).
-- Tokens: `ink`, `ink-2`, `rule-heavy`, `space-1`, `space-4`, `space-5`,
+- Tokens: `ink`, `ink-2`, `space-1`, `space-4`, `space-5`,
   `space-7`, the `small` type style. From `src/tokens/supplement.ts`:
   `RECORD` (the name's size, line and weight, the two parts' widths) and
   `CJK`.
-- The boards' thin rule at its foot is the top rule of the `Band` that
-  follows, so a page puts a `Band` after it.
+- The boards' thin rule at its foot is not drawn either; a page puts a
+  `Band` after it.
 - The boards show no page without waves; the sentence for that case is the
   agent's (design system "文字": "没有数据时直说", say plainly that there is
   no data).
@@ -43,4 +44,4 @@ line about it. Used on `/record`. Not an island.
 ## Do not
 
 - Put a hit rate in it: the score is `RecordHero`'s.
-- Draw a bottom rule: the next `Band` has it.
+- Draw a rule above or under it.

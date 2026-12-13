@@ -88,7 +88,6 @@ export const zh = {
   "landing.art.lighthouse": "小岛上的灯塔，光束扫过海面；旁边是售报箱，猫 Delta 在箱顶打盹",
   "landing.art.breaker": "海鸥 Breaker",
   "landing.art.delta": "打盹的猫 Delta",
-  "landing.art.letter": "叼着信的海鸥 Breaker",
   "landing.subscribe.beat": "版面",
   "landing.copyright": "© {year} Breaker Delta",
 } as const satisfies Table;

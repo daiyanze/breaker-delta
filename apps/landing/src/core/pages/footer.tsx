@@ -57,7 +57,6 @@ export function landingFooter(ctx: FooterContext): VNode {
         { href: REPOSITORY, label: t("footer.github") },
       ]}
       art={t("footer.art")}
-      rule={false}
       notes={[t("landing.copyright", { year }), t("footer.open")]}
       barLinks={[
         { href: on(PRIVACY_PATH), label: t("footer.privacy") },
@@ -83,8 +82,6 @@ function form(ctx: FooterContext): FooterSubscribe | null {
     // The bot check (#81): when the page was made, and a field a person leaves empty.
     since: String(ctx.now),
     trap: t("footer.trap"),
-    // One mascot per illustration (ADR 0026, section 12): Breaker beside the form.
-    art: t("landing.art.letter"),
     privacy: {
       href: beatPath(first.origin, PRIVACY_PATH, lang),
       text: t("footer.privacy.link"),
