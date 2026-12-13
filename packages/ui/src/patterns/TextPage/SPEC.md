@@ -32,7 +32,9 @@ island.
   face, since the tokens name no monospace family (as in `LandingCall`), at
   the `body` size. A block sits in a `rule-thin` frame in `ink`, padded
   `space-3` by `space-4`, and scrolls sideways rather than wrap; it takes
-  focus so the keyboard can scroll it. Given copy words (`textBlock`'s
+  focus so the keyboard can scroll it. A swipe that reaches its end, or a
+  table's, stops there (`overscroll-behavior-x: contain`), so the page
+  does not move sideways with it. Given copy words (`textBlock`'s
   third argument, the docs site), a block has a bar above it in the same
   frame, its `CopyLink` copying the block's text at the end.
 - A note (the docs site, not on the boards): its paragraphs on `tint`

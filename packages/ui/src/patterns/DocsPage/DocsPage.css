@@ -181,7 +181,8 @@
     background: var(--paper);
     color: var(--ink);
     font: inherit;
-    font-size: var(--type-small-size);
+    /* At least 16px: iOS Safari zooms the page into a smaller field on focus. */
+    font-size: var(--type-body-size);
   }
 
   .DocsPage-results {

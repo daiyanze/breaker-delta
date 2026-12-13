@@ -60,6 +60,8 @@
     margin: 0;
     padding: var(--space-3) var(--space-4);
     overflow-x: auto;
+    /* A swipe that reaches the block's end stops there; the page does not move. */
+    overscroll-behavior-x: contain;
     border: var(--rule-thin) solid var(--ink);
     font-size: var(--type-body-size);
     line-height: var(--type-body-line);
@@ -75,6 +77,7 @@
   .TextPage-tableFrame {
     max-width: 100%;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
   }
 
   .TextPage-table {
