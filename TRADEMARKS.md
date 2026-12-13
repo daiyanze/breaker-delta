@@ -4,8 +4,8 @@ The code in this repository is licensed under Apache-2.0. The marks are
 not. This page says what you may do with them.
 
 The marks are the name "Breaker Delta" (also written "BreakerDelta" or
-"breakerdelta"), its wordmark and logo, the cat mascots, and the
-breakerdelta.com domain. They belong to Yanze Dai. They are not
+"breakerdelta"), its Chinese name "浪尖" and its Japanese name "波頭", its
+wordmark and logo, the cat mascots, and the breakerdelta.com domain. They belong to Yanze Dai. They are not
 registered; they are claimed as trademarks through use.
 
 ## You may, without asking
