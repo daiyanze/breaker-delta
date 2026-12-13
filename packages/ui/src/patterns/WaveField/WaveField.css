@@ -1,8 +1,8 @@
 /*
- * "Every wave so far" (#130, boards 06 to 08): under a `rule-heavy` rule,
- * the name and its line beside the marks, or above them when both do not
- * fit (the boards' `flex-wrap`). The boards' thin rule at its foot is the
- * next band's top rule, so it is not drawn twice. The markup is
+ * "Every wave so far" (#130, boards 06 to 08): the name and its line
+ * beside the marks, or above them when both do not fit (the boards'
+ * `flex-wrap`). No rule on top or at its foot (owner, 2026-12-13: no rule
+ * between the site's sections). The markup is
  * `WaveField.tsx`.
  */
 @layer patterns {
@@ -12,7 +12,6 @@
     align-items: center;
     gap: var(--space-4) var(--space-7);
     padding-block: var(--space-5);
-    border-top: var(--rule-heavy) solid var(--ink);
   }
 
   .WaveField-text {

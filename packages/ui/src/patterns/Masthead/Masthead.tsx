@@ -12,7 +12,7 @@
  *
  * The site's pages use the `bar` masthead (front page redesign, 2026-12):
  * one row with the wordmark, the navigation, the tools and one action (the
- * subscribe link), an ink rule under it and no wave band. On phones its
+ * subscribe link), and no wave band or rule under it (owner, 2026-12-13). On phones its
  * navigation is a row that scrolls sideways, not a disclosure.
  */
 import type { ComponentChildren, VNode } from "preact";
@@ -107,7 +107,7 @@ export interface MastheadProps {
   beats?: MastheadBeats;
   /**
    * The site's one-row masthead: the `compact` row at the phone wordmark's
-   * size on every width, an ink rule under it in place of the wave band,
+   * size on every width, with no wave band and no rule under it,
    * and on phones the navigation as a row that scrolls sideways under the
    * wordmark, with no "Sections" disclosure (`sectionsLabel` and `open` are
    * then unused).

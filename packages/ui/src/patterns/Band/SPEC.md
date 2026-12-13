@@ -11,8 +11,14 @@ sections with `Band` and nothing of its own.
 
 - `design/system/README.md`, section "版式": the rail at most `rail`
   (340px) wide, sticky while scrolling; block padding `space-8` (`space-7`
-  on phones) and a `rule-thin` rule on top; on phones the rail becomes the
-  section's heading above the content.
+  on phones); on phones the rail becomes the section's heading above the
+  content.
+- Where this differs from the README: no `rule-thin` rule on top (owner,
+  2026-12-13: no rule between sections anywhere on the site). In a page
+  column (`.page`) every second band lies on the sea instead: a `tint`
+  strip as wide as the window, drawn behind the band, with a wave for its
+  top and bottom edge (`WAVE_EDGE`, `--wave-edge-*`), as the landing page's
+  bands (`design/landing/README.md`, "Not built as drawn").
 - `design/boards/Front2.dc.html` and `design/boards/FrontMobile.dc.html`
   (boards 01 and 02).
 - The phone section size (`--phone-section-size`) and the two-column
@@ -45,12 +51,10 @@ sections with `Band` and nothing of its own.
   and the rail is not sticky, so the rail never slides over it; on phones
   it comes after the content (board 02). At least `control-min-height`
   tall.
-- `rule`: `false` leaves out the rule on top (the landing page, owner,
-  2026-12-12: its sections are told apart by space and by `tone`).
 - `tone`: `sea` puts the band on a `tint` strip as wide as its parent,
   with a wave for its top and bottom edge (`WAVE_EDGE` in
-  `src/tokens/supplement.ts`, `--wave-edge-*`) and no rule (the landing
-  page's every other band; `design/landing/README.md`, "Not built as
+  `src/tokens/supplement.ts`, `--wave-edge-*`), by name (the landing
+  page's every other band, which the page lays out itself; `design/landing/README.md`, "Not built as
   drawn"). The strip then holds the page's column itself (`page`), so the
   page puts it where it has the window's full width.
 - `children`: the content column.
@@ -84,7 +88,6 @@ sections with `Band` and nothing of its own.
 - `art-link`: a drawing and a link, as the front page's "Classifieds" band:
   the link between the heading and the drawing on desktop.
 - `front`: with an `aside`, the front band's layout (#120).
-- `plain`: no rule on top (`rule={false}`), as the landing page's bands.
 - `sea`: on the `tint` strip with waves for edges (`tone="sea"`).
 - `frontThree`: with an `aside` and a `start`, the front band since the
   front page redesign (owner, 2026-12-12; not on the boards): three

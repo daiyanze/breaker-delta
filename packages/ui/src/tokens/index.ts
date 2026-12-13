@@ -30,6 +30,7 @@ import {
   EMPTY_STATE,
   FOCUS,
   FOOTER,
+  FOOTER_SCENE,
   HEADLINE,
   ICON,
   ILLUSTRATION,
@@ -117,6 +118,7 @@ export {
   EMPTY_STATE,
   FOCUS,
   FOOTER,
+  FOOTER_SCENE,
   HEADLINE,
   ICON,
   ILLUSTRATION,
@@ -284,6 +286,9 @@ function staticVars(): string {
     out.push(decl(`classified-${kebab(name)}`, v));
   }
   for (const [name, v] of Object.entries(FOOTER)) out.push(decl(`footer-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(FOOTER_SCENE)) {
+    out.push(decl(`footer-scene-${kebab(name)}`, v));
+  }
   for (const [name, v] of Object.entries(FOCUS)) out.push(decl(`focus-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(TIDE)) out.push(decl(`tide-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(PAGE_HERO)) out.push(decl(`page-hero-${kebab(name)}`, v));

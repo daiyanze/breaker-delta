@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
-import { FOOTER } from "../../tokens/index.ts";
+import { FOOTER_SCENE } from "../../tokens/index.ts";
 import footerStates from "./Footer.states.tsx";
 import { Footer, type FooterProps } from "./Footer.tsx";
 
@@ -22,8 +22,8 @@ function state(name: string): FooterProps {
 }
 
 const props = state("default");
-// The footer's CSS (the drift of one period, the beam's pivot and turn, the
-// phone crop, reduced motion) is checked in `styles/styles.test.ts`.
+// The footer's motion (the drift, the short beam's turn, the boat, reduced
+// motion) is checked in `styles/styles.test.ts`.
 
 describe("footer markup", () => {
   test("a footer landmark: the form, the named links, the drawing, the notes", () => {
@@ -31,6 +31,7 @@ describe("footer markup", () => {
     expect(html).toStartWith('<footer class="Footer">');
     // The form is the SubscribeForm island (#145), with the footer's field id.
     expect(html).toContain('<div class="Footer-top"><bd-island name="SubscribeForm"');
+    expect(html).toContain('<div class="Footer-sea"><div class="Footer-sky">');
     expect(html).toContain('<form class="SubscribeForm-form" method="post" action="/subscribe">');
     const id =
       /<label class="SubscribeForm-label" for="(footer-email-[^"]+)">One email a day, with the new waves.<\/label>/.exec(
@@ -109,103 +110,80 @@ describe("footer markup", () => {
 });
 
 const css = await Bun.file(`${import.meta.dir}/Footer.css`).text();
+const px = (v: string) => Number.parseFloat(v);
 
-/**
- * Where a wave layer leaves the view box (x 0 to 1440) bare at either end of
- * its drift, read from the markup (each layer's start, its periods of 240,
- * the offset of the group around it) and from the CSS (the drift).
- */
-function gaps(svg: string, sheet: string): string[] {
-  const drift = /translateX\(calc\((-?\d+) \/ 1440 \* 100%\)\)/.exec(sheet);
-  if (drift === null) return ["no drift in the CSS"];
-  const by = Number(drift[1]);
-  const out: string[] = [];
-  const layers = svg.matchAll(
-    /(?:<g transform="translate\((-?\d+) 0\)">)?<g class="Footer-drift Footer-drift-(\w+)"><path class="[^"]*" d="M(-?\d+),([^"]*)"/g,
-  );
-  let count = 0;
-  for (const m of layers) {
-    count++;
-    const name = m[2] ?? "";
-    const periods = (m[4]?.match(/ t120,0/g) ?? []).length;
-    const start = Number(m[3]) + Number(m[1] ?? 0);
-    const end = start + periods * 240;
-    // The drift runs between 0 and `by`, whichever way the layer goes.
-    for (const shift of [0, by]) {
-      const at = shift === 0 ? "start" : "end";
-      if (start + shift > 0)
-        out.push(`${name}: x 0 to ${start + shift} is bare at the ${at} of its drift`);
-      if (end + shift < 1440)
-        out.push(`${name}: x ${end + shift} to 1440 is bare at the ${at} of its drift`);
-    }
-  }
-  if (count !== 3) out.push(`${count} wave layers, not 3`);
-  return out;
-}
+describe("the picture (owner, 2026-12-13)", () => {
+  const html = body(<Footer {...props} />);
 
-describe("the footer without its rule (the landing page)", () => {
-  test("`rule={false}` marks the form and links' block; left out, nothing is marked", () => {
-    expect(body(<Footer {...props} rule={false} />)).toContain(
-      '<div class="Footer-top" data-rule="none">',
+  test("no rule and no bar of its own: the sky with the form, the water, the deep with links and notes", () => {
+    expect(css.split("  .Footer-sea {")[1]).not.toContain("border-top");
+    expect(html).not.toContain("data-rule");
+    const order = [
+      "Footer-sky",
+      "Footer-top",
+      "Footer-water",
+      "Footer-bar",
+      "Footer-nav",
+      "Footer-notes",
+    ];
+    const at = order.map((c) => html.indexOf(`class="${c}"`));
+    expect(at.every((i) => i > 0)).toBe(true);
+    expect([...at].sort((x, y) => x - y)).toEqual(at);
+  });
+
+  test("the lamp in the drawing is where the supplement says the beams start", () => {
+    // The lamp's box in the lighthouse's 420 × 280 units.
+    const lamp =
+      /<rect class="Footer-lamp" stroke-width="3" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/.exec(
+        html,
+      );
+    expect(lamp).not.toBeNull();
+    const [x, y, w, h] = (lamp ?? []).slice(1).map(Number) as [number, number, number, number];
+    expect(html).toContain('<svg class="Footer-light" viewBox="0 0 420 280" role="img"');
+    expect(px(FOOTER_SCENE.lightWidth)).toBe(420);
+    expect(px(FOOTER_SCENE.lightHeight)).toBe(280);
+    expect(Math.round(420 - (x + w / 2))).toBe(px(FOOTER_SCENE.lampEnd));
+    expect(Math.round(280 - (y + h / 2) - px(FOOTER_SCENE.lightSink))).toBe(
+      px(FOOTER_SCENE.lampRise),
     );
-    expect(body(<Footer {...props} />)).not.toContain("data-rule");
   });
-});
 
-describe("the drawing", () => {
-  const svg = body(<Footer {...props} />);
-  const paths = [...svg.matchAll(/<path class="Footer-(?:sky|blue|solid|hatch)"[^>]* d="([^"]+)"/g)]
-    .map((m) => m[1] ?? "")
-    .filter((d) => d.startsWith("M-480"));
+  test("three waves, each one period wider than the sea, drift one period of the edge wave", () => {
+    expect(html.match(/class="Footer-wave Footer-wave-(back|mid|front)"/g)).toHaveLength(3);
+    expect(css).toContain("inset-inline: calc(-1 * var(--wave-edge-period)) 0;");
+    expect(css.split("@keyframes Footer-drift {")[1]?.split("}")[0]).toContain(
+      "transform: translateX(var(--wave-edge-period));",
+    );
+  });
 
-  test("each wave layer is 12 periods of 240 from x = -480, so one period of drift loops", () => {
-    expect(paths.length).toBe(4);
-    for (const d of paths) {
-      const periods = d.match(/ q60,-?\d+ 120,0 t120,0/g) ?? [];
-      expect(periods.length).toBe(12);
+  test("Breaker carries the letter over the sea, and is not read out", () => {
+    expect(html).toContain(
+      '<div class="Footer-gull"><svg class="Mascot" viewBox="0 0 160 110" data-mascot="breaker" data-pose="letter" aria-hidden="true">',
+    );
+  });
+
+  test("day and night are one drawing: the theme picks the cloud or the moon, the stars and the lights", () => {
+    for (const c of ["Footer-cloud", "Footer-moon", "Footer-star", "Footer-window"]) {
+      expect(html).toContain(`class="${c}`);
+    }
+    for (const pair of [
+      "--footer-day-ground: light-dark(var(--paper), transparent);",
+      "--footer-night-ground: light-dark(transparent, var(--ink));",
+      "--footer-night-light: light-dark(transparent, var(--sun));",
+      "--footer-window: light-dark(var(--solid), var(--sun));",
+    ]) {
+      expect(css).toContain(pair);
     }
   });
 
-  test("every wave layer covers the view box at every point of its drift", () => {
-    expect(svg).toContain('viewBox="0 -130 1440 510"');
-    expect(gaps(svg, css)).toEqual([]);
-  });
-
-  test("the coverage check fails when a layer is moved so the view shows past its end", () => {
-    const moved = svg.replace(
-      '<g transform="translate(-90 0)">',
-      '<g transform="translate(-800 0)">',
+  test("the form lies on the beam in the light scheme, its quiet and its error words `on-sun`", () => {
+    const top = css.split("  .Footer-top {")[1]?.split("\n  }\n")[0] ?? "";
+    expect(top).toContain("color-scheme: light;");
+    expect(top).toContain("color: var(--on-sun);");
+    expect(top).toContain("& .SubscribeForm-message[data-error] {");
+    expect(css.split("  .Footer-beam {")[1]?.split("\n  }\n")[0]).toContain(
+      "background: var(--sun);",
     );
-    expect(moved).not.toBe(svg);
-    expect(gaps(moved, css)).toEqual(["mid: x 1360 to 1440 is bare at the end of its drift"]);
-    const far = css.replace(
-      "translateX(calc(-240 / 1440 * 100%))",
-      "translateX(calc(-1000 / 1440 * 100%))",
-    );
-    expect(gaps(svg, far)).toHaveLength(3);
-  });
-
-  test("the beam's sweep stays inside the view box's top, and its right end outside the view", () => {
-    // Pivot 1132,92; the sweep turns between FOOTER.beamFrom and beamTo.
-    const points = [...svg.matchAll(/<g class="Footer-beam">(.*?)<\/g>/g)][0]?.[1] ?? "";
-    const corners = [...points.matchAll(/(-?[\d.]+),(-?[\d.]+)/g)].map((m) => [
-      Number(m[1]),
-      Number(m[2]),
-    ]);
-    expect(corners.length).toBe(6);
-    for (const deg of [FOOTER.beamFrom, FOOTER.beamTo].map(Number.parseFloat)) {
-      const a = (deg * Math.PI) / 180;
-      for (const [x, y] of corners as [number, number][]) {
-        const dx = x - 1132;
-        const dy = y - 92;
-        const ry = 92 + dx * Math.sin(a) + dy * Math.cos(a);
-        const rx = 1132 + dx * Math.cos(a) - dy * Math.sin(a);
-        expect(ry).toBeGreaterThan(-130);
-        // A corner of the right beam is past the view's right edge, so its
-        // end is never drawn inside the view.
-        if (x > 1132) expect(rx).toBeGreaterThan(1440);
-      }
-    }
   });
 });
 

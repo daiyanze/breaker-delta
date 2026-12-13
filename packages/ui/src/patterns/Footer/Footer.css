@@ -1,22 +1,35 @@
 /*
- * The footer (boards 01 and 02, #111). Above, inside the page width under a
- * `rule-heavy` rule: the subscribe form and the links, one column on phones
- * and two from the two-column breakpoint (`TWO_COLUMNS_FROM`). Then the
- * lighthouse illustration at the page's full width, then the solid bar.
+ * The footer (#111), one picture (owner, 2026-12-13): a strip of sea as wide
+ * as the window. No rule: it starts with a wave for an edge
+ * (`--wave-edge-*`), as the bands on the sea do. The sky is `tint`. The
+ * beam is `sun`, a wedge from the lamp to the window's left edge, and the
+ * subscribe form lies on it in the light scheme's colours (`on-sun` words),
+ * in both themes. Under the sky three waves (`sky`, `blue`, `solid`) and
+ * under them the deep water, `solid`, with the links and the notes in the
+ * light `paper`.
  *
- * Motion (design system "图和动效清单", 页尾): the three wave layers drift
- * one period of their sine (240 of the view box's 1440 units) and start
- * again, so they loop without a seam; the middle one runs the other way.
- * The beam sweeps there and back; the boat bobs. Every timing, angle and
- * the boat's rise are `--footer-*` (`FOOTER` in `src/tokens/supplement.ts`,
- * with the text each comes from). Each animation sits under
- * `prefers-reduced-motion: no-preference`, so at rest nothing moves.
+ * Where things are: the lighthouse's box is a fixed size, its right edge on
+ * the page column's (past the window's edge on phones), its foot under the
+ * first wave. The lamp is `--footer-lamp-end` from the sea's right edge and
+ * `--footer-scene-lamp-rise` above the sky's bottom edge, and both beams
+ * are `clip-path` polygons that start there. From the two-column breakpoint
+ * (`TWO_COLUMNS_FROM`) the wedge runs to the left edge and the form sits
+ * inside it; the room above and below the form and the form's greatest
+ * width keep it there. On phones the beam fills the sky above two rays, its
+ * top edge a wave, the form at the top and the lighthouse under it.
  *
- * The drawing's own geometry (the drift of one sine period, the beam's
- * pivot at the lamp) is written as shares of the view box (1440 × 510).
- * On phones only the drawing's right half shows (board 02's view box,
- * x 700 to 1440): the drawing is 1440 / 740 of the page wide and moved left
- * by 700 / 740 of it, inside a box that clips it. The markup is `Footer.tsx`.
+ * Day and night: `light-dark()` shows the cloud in the light theme and the
+ * moon, the stars, the lit window and the lamp's light on the water in the
+ * dark one.
+ *
+ * Motion (design system "图和动效清单", 页尾), each under
+ * `prefers-reduced-motion: no-preference`: the three waves drift one period
+ * of the edge wave and start again, the middle one the other way; the boat
+ * bobs; the short beam turns about the lamp there and back. The wedge under
+ * the form does not move, so the words stay on it. Every timing and angle
+ * is `--footer-*` (`FOOTER`), every size `--footer-scene-*`
+ * (`FOOTER_SCENE` in `src/tokens/supplement.ts`). The markup is
+ * `Footer.tsx`.
  */
 @layer patterns {
   /*
@@ -88,35 +101,342 @@
     color: var(--ink-2);
   }
 
+  .Footer-sea {
+    --footer-light-end: var(--footer-scene-light-end-phone);
+    --footer-lamp-end: calc(var(--footer-light-end) + var(--footer-scene-lamp-end));
+    /* Day and night: what only one theme draws is transparent in the other. */
+    --footer-day-ground: light-dark(var(--paper), transparent);
+    --footer-day-line: light-dark(var(--ink), transparent);
+    --footer-night-ground: light-dark(transparent, var(--ink));
+    --footer-night-dim: light-dark(transparent, var(--ink-2));
+    --footer-night-light: light-dark(transparent, var(--sun));
+    --footer-window: light-dark(var(--solid), var(--sun));
+
+    position: relative;
+    margin-block-start: calc(var(--wave-edge-height) + var(--space-6));
+    background: var(--tint);
+
+    @media (min-width: 960px) {
+      --footer-light-end: max(var(--page-gutter), calc((100% - var(--content)) / 2));
+    }
+
+    /* The wave the sea starts with, above its top edge. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 100%;
+      block-size: var(--wave-edge-height);
+      background: var(--tint);
+      mask: var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height);
+    }
+  }
+
+  .Footer-sky {
+    position: relative;
+    /* The short beam is drawn past the window's edge; what is past it is cut, not scrolled to. */
+    overflow-x: clip;
+    padding-block: calc(var(--space-5) + var(--wave-edge-height) + var(--space-5))
+      var(--footer-scene-sky-bottom-phone);
+
+    @media (min-width: 960px) {
+      box-sizing: border-box;
+      min-block-size: var(--footer-scene-sky-min);
+      padding-block: var(--footer-scene-sky-top) var(--footer-scene-sky-bottom);
+    }
+  }
+
+  /*
+   * The beam. On phones: everything above two rays from the lamp, one to
+   * each edge of the window, from a wave for a top edge down. From the
+   * two-column breakpoint: the wedge between two rays to the left edge.
+   */
+  .Footer-beam {
+    position: absolute;
+    inset-inline: 0;
+    inset-block: var(--space-5) 0;
+    background: var(--sun);
+    clip-path: polygon(
+      calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
+      0 calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-low-lift)),
+      0 0,
+      100% 0,
+      100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-high-lift))
+    );
+    mask:
+      var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height),
+      linear-gradient(var(--ink), var(--ink)) no-repeat bottom / 100%
+      calc(100% - var(--wave-edge-height) * 3 / 4);
+
+    @media (min-width: 960px) {
+      inset-block-start: 0;
+      clip-path: polygon(
+        calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
+        0 var(--footer-scene-beam-top),
+        0 var(--footer-scene-beam-bottom)
+      );
+      mask: none;
+    }
+  }
+
+  /* The short beam on the other side, from the two-column breakpoint; it turns about the lamp. */
+  .Footer-beam-far {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: block;
+      position: absolute;
+      inset-block: 0;
+      inset-inline: 0 calc(-1 * var(--footer-scene-beam-reach));
+      background: var(--sun);
+      clip-path: polygon(
+        calc(100% - var(--footer-scene-beam-reach) - var(--footer-lamp-end))
+          calc(100% - var(--footer-scene-lamp-rise)),
+        100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-far-up)),
+        100% calc(100% - var(--footer-scene-lamp-rise) + var(--footer-scene-beam-far-down))
+      );
+      transform-origin: calc(100% - var(--footer-scene-beam-reach) - var(--footer-lamp-end))
+        calc(100% - var(--footer-scene-lamp-rise));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-sweep var(--footer-beam-sweep) ease-in-out infinite;
+    }
+  }
+
+  .Footer-light {
+    position: absolute;
+    inset-inline-end: var(--footer-light-end);
+    inset-block-end: calc(-1 * var(--footer-scene-light-sink));
+    inline-size: var(--footer-scene-light-width);
+    block-size: var(--footer-scene-light-height);
+    max-width: none;
+    overflow: visible;
+  }
+
+  /* The cloud, or the moon and the stars: over the lighthouse, from the two-column breakpoint. */
+  .Footer-decor {
+    display: none;
+
+    @media (min-width: 960px) {
+      display: block;
+      position: absolute;
+      inset-inline-end: var(--footer-light-end);
+      inset-block-start: var(--space-5);
+      inline-size: var(--footer-scene-decor-width);
+    }
+  }
+
+  .Footer-cloud {
+    fill: var(--footer-day-ground);
+    stroke: var(--footer-day-line);
+    stroke-linejoin: round;
+  }
+
+  .Footer-moon {
+    fill: var(--footer-night-ground);
+  }
+
+  .Footer-star {
+    fill: var(--footer-night-dim);
+  }
+
+  /* Breaker with the letter: under the beam on phones, over it from the two-column breakpoint. */
+  .Footer-gull {
+    position: absolute;
+    inset-inline-start: var(--page-gutter);
+    inset-block-end: var(--footer-scene-gull-rise);
+    inline-size: var(--footer-scene-gull-phone);
+
+    @media (min-width: 960px) {
+      inset-inline: auto var(--footer-scene-gull-end);
+      inset-block: var(--space-6) auto;
+      inline-size: var(--footer-scene-gull);
+    }
+  }
+
+  /* The page's column, for the form. */
+  .Footer-column {
+    box-sizing: content-box;
+    position: relative;
+    max-width: var(--content);
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+  }
+
+  /*
+   * The form, on the beam: the light scheme's colours in both themes, so
+   * its words are `on-sun` and its field `paper`. Its own ground is `sun`
+   * too, so a form taller than the wedge (a long answer) stays readable.
+   * `ink-2` and `red` words are too close to `sun`: the privacy link and an
+   * error take `on-sun`.
+   */
   .Footer-top {
+    color-scheme: light;
+    color: var(--on-sun);
+    background: var(--sun);
+
+    @media (min-width: 960px) {
+      max-inline-size: min(var(--footer-scene-form), var(--footer-scene-form-share));
+    }
+
+    & .SubscribeForm-privacy,
+    & .SubscribeForm-choice-label,
+    & .SubscribeForm-message[data-error] {
+      color: var(--on-sun);
+    }
+  }
+
+  /* The three waves, each a strip with a wave for its top edge, one period wider than the sea so it can drift. */
+  .Footer-water {
+    position: relative;
+    block-size: var(--footer-scene-water-height);
+    overflow-x: clip;
+  }
+
+  .Footer-wave {
+    position: absolute;
+    inset-inline: calc(-1 * var(--wave-edge-period)) 0;
+    inset-block-end: 0;
+    mask:
+      var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height),
+      linear-gradient(var(--ink), var(--ink)) no-repeat bottom / 100%
+      calc(100% - var(--wave-edge-height) * 3 / 4);
+  }
+
+  .Footer-wave-back {
+    inset-block-start: 0;
+    background: var(--sky);
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-drift var(--footer-wave-back) linear infinite;
+    }
+  }
+
+  .Footer-wave-mid {
+    inset-block-start: var(--footer-scene-wave-mid);
+    background: var(--blue);
+    mask-position:
+      calc(var(--wave-edge-period) / 3) 0,
+      bottom;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-drift var(--footer-wave-mid) linear infinite reverse;
+    }
+  }
+
+  .Footer-wave-front {
+    inset-block-start: var(--footer-scene-wave-near);
+    background: var(--solid);
+    mask-position:
+      calc(var(--wave-edge-period) * 2 / 3) 0,
+      bottom;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-drift var(--footer-wave-front) linear infinite;
+    }
+  }
+
+  .Footer-boat {
+    position: absolute;
+    inset-inline-start: var(--footer-scene-boat-start-phone);
+    inset-block-start: calc(-1 * var(--footer-scene-boat-lift));
+    inline-size: var(--footer-scene-boat-width);
+    overflow: visible;
+
+    @media (min-width: 960px) {
+      inset-inline-start: var(--footer-scene-boat-start);
+    }
+  }
+
+  .Footer-bob {
+    transform-box: fill-box;
+    transform-origin: center;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: Footer-bob var(--footer-boat-bob) ease-in-out infinite;
+    }
+  }
+
+  /* Under the lamp, on the water; drawn at night only. */
+  .Footer-shimmer {
+    position: absolute;
+    inset-inline-end: calc(var(--footer-lamp-end) - var(--footer-scene-shimmer-width) / 2);
+    inset-block-start: var(--footer-scene-shimmer-drop);
+    inline-size: var(--footer-scene-shimmer-width);
+    fill: none;
+    stroke: var(--footer-night-light);
+    stroke-linecap: round;
+  }
+
+  .Footer-solid {
+    fill: var(--solid);
+  }
+
+  .Footer-paper {
+    fill: var(--paper);
+  }
+
+  .Footer-red {
+    fill: var(--red);
+  }
+
+  .Footer-line {
+    fill: none;
+  }
+
+  .Footer-edge,
+  .Footer-line,
+  .Footer-lamp {
+    stroke: var(--ink);
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .Footer-lamp {
+    fill: var(--sun);
+  }
+
+  /* The hut's window: dark by day, lit at night. */
+  .Footer-window {
+    fill: var(--footer-window);
+  }
+
+  /*
+   * The deep water continues the front wave's `solid`. Its text is the
+   * light `paper` in both themes (board 01's #F2EFE4): the block takes the
+   * light scheme, so `--paper` resolves to its light value there, while the
+   * ground keeps the page's `solid`. Contrast: `contrast.test.ts`, "the
+   * footer". The links first, then the notes.
+   */
+  .Footer-bar {
+    /* Over the waves' last line, so a fractional edge leaves no seam. */
+    position: relative;
+    margin-top: calc(-1 * var(--rule-thin));
+    padding-block-start: var(--space-3);
+    background: var(--solid);
+  }
+
+  .Footer-nav,
+  .Footer-notes {
+    color-scheme: light;
+    color: var(--paper);
     box-sizing: content-box;
     max-width: var(--content);
     margin-inline: auto;
     padding-inline: var(--page-gutter);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-5);
-    padding-top: var(--space-6);
-    border-top: var(--rule-heavy) solid var(--ink);
-
-    @media (min-width: 960px) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--space-6) var(--space-8);
-      align-items: start;
-    }
   }
 
-  .Footer-top[data-rule="none"] {
-    border-top: 0;
-  }
-
+  /* Two links to a row on phones, with their short texts; one row from the two-column breakpoint. */
   .Footer-nav {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-width: 0;
+    column-gap: var(--space-4);
 
     @media (min-width: 960px) {
-      grid-template-columns: minmax(0, 1fr);
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--space-7);
     }
   }
 
@@ -124,16 +444,13 @@
     display: flex;
     align-items: center;
     min-height: var(--control-height);
-    color: var(--ink);
+    color: inherit;
     text-decoration: none;
     font-weight: var(--footer-link-weight);
 
     &:hover {
-      color: var(--blue);
-    }
-
-    @media (min-width: 960px) {
-      padding-inline: var(--space-4);
+      text-decoration: underline;
+      text-underline-offset: var(--space-1);
     }
   }
 
@@ -151,137 +468,10 @@
     }
   }
 
-  .Footer-art {
-    overflow: hidden;
-  }
-
-  .Footer-svg {
-    display: block;
-    max-width: none;
-    width: calc(1440 / 740 * 100%);
-    height: auto;
-    margin-inline-start: calc(-700 / 740 * 100%);
-
-    @media (min-width: 960px) {
-      width: 100%;
-      margin-inline-start: 0;
-    }
-  }
-
-  /* The beam's 55% yellow is the one translucent colour the design allows (README, 颜色). */
-  .Footer-beam {
-    fill: var(--sun);
-    opacity: var(--footer-beam-opacity);
-    transform-box: view-box;
-    transform-origin: calc(1132 / 1440 * 100%) calc(92 / 510 * 100%);
-    @media (prefers-reduced-motion: no-preference) {
-      animation: Footer-sweep var(--footer-beam-sweep) ease-in-out infinite;
-    }
-  }
-
-  .Footer-gulls,
-  .Footer-hatch {
-    fill: none;
-    stroke-linecap: round;
-  }
-
-  .Footer-gulls {
-    stroke: var(--ink);
-  }
-
-  /* Ripples on the front wave: `sky` at full strength (board 01: 40%). */
-  .Footer-hatch {
-    stroke: var(--sky);
-  }
-
-  .Footer-solid {
-    fill: var(--solid);
-  }
-
-  .Footer-edge,
-  .Footer-tower,
-  .Footer-lamp,
-  .Footer-mast,
-  .Footer-jib {
-    stroke: var(--ink);
-    stroke-linejoin: round;
-  }
-
-  .Footer-tower,
-  .Footer-jib {
-    fill: var(--paper);
-  }
-
-  .Footer-red {
-    fill: var(--red);
-  }
-
-  .Footer-lamp {
-    fill: var(--sun);
-  }
-
-  .Footer-sky {
-    fill: var(--sky);
-  }
-
-  .Footer-blue {
-    fill: var(--blue);
-  }
-
-  .Footer-drift {
-    transform-box: view-box;
-  }
-
-  .Footer-drift-back {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: Footer-drift var(--footer-wave-back) linear infinite;
-    }
-  }
-
-  .Footer-drift-mid {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: Footer-drift var(--footer-wave-mid) linear infinite reverse;
-    }
-  }
-
-  .Footer-drift-front {
-    @media (prefers-reduced-motion: no-preference) {
-      animation: Footer-drift var(--footer-wave-front) linear infinite;
-    }
-  }
-
-  .Footer-boat {
-    transform-box: fill-box;
-    transform-origin: center;
-    @media (prefers-reduced-motion: no-preference) {
-      animation: Footer-bob var(--footer-boat-bob) ease-in-out infinite;
-    }
-  }
-
-  /*
-   * The bar continues the front wave's `solid`. Its text is the light
-   * `paper` in both themes (board 01's #F2EFE4): the notes take the light
-   * scheme, so `--paper` resolves to its light value there, while the bar
-   * keeps the page's `solid`. Contrast: `contrast.test.ts`, "the footer".
- * The bar's links (`Footer-bar-link`) take the same colour.
-   */
-  .Footer-bar {
-    /* Over the drawing's last line, so a fractional edge leaves no seam. */
-    position: relative;
-    margin-top: calc(-1 * var(--rule-thin));
-    background: var(--solid);
-  }
-
   .Footer-notes {
-    color-scheme: light;
-    color: var(--paper);
-    box-sizing: content-box;
-    max-width: var(--content);
-    margin-inline: auto;
-    padding-inline: var(--page-gutter);
     /*
      * As low as board 01's bar (6px over a line, 22px under it): a link is
-     * as tall as a control and centres its line, so the bar's own padding
+     * as tall as a control and centres its line, so the block's own padding
      * is only what is left under it (#518).
      */
     padding-block: 0 var(--space-2);
@@ -317,9 +507,9 @@
   }
 
   /*
-   * A link in the bar (board 48: Privacy, Terms): the notes' light `paper`,
-   * underlined so it reads as a link among them, as tall as a control so a
-   * finger can hit it.
+   * A link after the notes (board 48: Privacy, Terms): the notes' light
+   * `paper`, underlined so it reads as a link among them, as tall as a
+   * control so a finger can hit it.
    */
   .Footer-bar-link {
     position: relative;
@@ -337,9 +527,10 @@
     inset: var(--control-hit-inset);
   }
 
+  /* One period of the edge wave, so a wave loops without a seam. */
   @keyframes Footer-drift {
     to {
-      transform: translateX(calc(-240 / 1440 * 100%));
+      transform: translateX(var(--wave-edge-period));
     }
   }
 
