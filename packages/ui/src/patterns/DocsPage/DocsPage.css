@@ -1,0 +1,264 @@
+/*
+ * The docs page (ADR 0028, amendment of 2026-12-13). One column on phones:
+ * the list of pages and the page's contents are disclosures above the text.
+ * From `TWO_COLUMNS_FROM` the list of pages is a column on the left
+ * (`--docs-page-nav`), from `THREE_COLUMNS_FROM` the contents a column on
+ * the right (`--docs-page-toc`); both stay in view while the text scrolls,
+ * and scroll on their own when longer than the window. The current page is
+ * on `tint` with a `rule-heavy` line in `blue`, the link colour. Every link
+ * and the disclosures' buttons are at least a control high (#112). The title
+ * is `headline-2` (`headline-3` on phones), a section heading
+ * `clip-headline`, the group name over the title `label` in `red` as the
+ * site's kickers. The text is `TextPage`'s. The markup is `DocsPage.tsx`.
+ */
+@layer patterns {
+  .DocsPage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--space-7);
+    align-items: start;
+
+    @media (min-width: 960px) {
+      grid-template-columns: var(--docs-page-nav) minmax(0, 1fr);
+    }
+
+    @media (min-width: 1200px) {
+      grid-template-columns: var(--docs-page-nav) minmax(0, 1fr) var(--docs-page-toc);
+    }
+  }
+
+  .DocsPage-nav,
+  .DocsPage-toc {
+    display: none;
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding-block: var(--space-5);
+  }
+
+  .DocsPage-nav {
+    @media (min-width: 960px) {
+      display: block;
+      padding-inline-end: var(--space-4);
+      border-inline-end: var(--rule-thin) solid var(--hair);
+    }
+  }
+
+  .DocsPage-toc {
+    @media (min-width: 1200px) {
+      display: block;
+    }
+  }
+
+  .DocsPage-navFold {
+    @media (min-width: 960px) {
+      display: none;
+    }
+  }
+
+  .DocsPage-tocFold {
+    @media (min-width: 1200px) {
+      display: none;
+    }
+  }
+
+  .DocsPage-group + .DocsPage-group {
+    margin-top: var(--space-5);
+  }
+
+  .DocsPage-groupName {
+    margin: 0 0 var(--space-2);
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    font-weight: 700;
+    line-height: var(--type-label-line);
+    letter-spacing: var(--type-label-tracking);
+  }
+
+  .DocsPage-links,
+  .DocsPage-contents {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .DocsPage-link {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: var(--control-min-height);
+    padding: var(--space-1) var(--space-3);
+    border-inline-start: var(--rule-heavy) solid transparent;
+    color: var(--ink);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    text-decoration: none;
+  }
+
+  .DocsPage-link:hover {
+    text-decoration: underline;
+  }
+
+  .DocsPage-link[aria-current="page"] {
+    border-inline-start-color: var(--blue);
+    background: var(--tint);
+    font-weight: 700;
+  }
+
+  .DocsPage-contents {
+    border-inline-start: var(--rule-thin) solid var(--hair);
+  }
+
+  .DocsPage-entry {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: var(--control-min-height);
+    padding: var(--space-1) var(--space-3);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    text-decoration: none;
+  }
+
+  .DocsPage-entry:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .DocsPage-fold {
+    margin-top: var(--space-4);
+    border: var(--rule-thin) solid var(--hair);
+  }
+
+  .DocsPage-fold[open] {
+    padding-bottom: var(--space-3);
+  }
+
+  .DocsPage-summary {
+    /* A list item, so it keeps the disclosure's triangle. */
+    display: list-item;
+    box-sizing: border-box;
+    min-height: var(--control-min-height);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--type-small-size);
+    font-weight: 700;
+    line-height: var(--type-small-line);
+    cursor: pointer;
+  }
+
+  .DocsPage-fold .DocsPage-group,
+  .DocsPage-fold .DocsPage-contents {
+    margin-inline: var(--space-3);
+  }
+
+  .DocsPage-main {
+    min-width: 0;
+    padding-block: var(--space-5) var(--space-7);
+  }
+
+  .DocsPage-notice {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-2) var(--space-3);
+    background: var(--tint);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .DocsPage-head {
+    padding-block: var(--space-4);
+    border-bottom: var(--rule-thin) solid var(--hair);
+  }
+
+  .DocsPage-kicker {
+    margin: 0 0 var(--space-2);
+    color: var(--red);
+    font-size: var(--type-label-size);
+    font-weight: 700;
+    line-height: var(--type-label-line);
+    letter-spacing: var(--type-label-tracking);
+  }
+
+  .DocsPage-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-3-size);
+    font-weight: var(--type-headline-3-weight);
+    line-height: var(--type-headline-3-line);
+    letter-spacing: var(--type-headline-3-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--type-headline-2-size);
+      font-weight: var(--type-headline-2-weight);
+      line-height: var(--type-headline-2-line);
+      letter-spacing: var(--type-headline-2-tracking);
+    }
+  }
+
+  .DocsPage-lead {
+    max-width: var(--text-page-measure);
+    margin: var(--space-3) 0 0;
+    color: var(--ink-2);
+    font-size: var(--type-lead-body-size);
+    line-height: var(--type-lead-body-line);
+  }
+
+  .DocsPage-updated {
+    margin: var(--space-3) 0 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .DocsPage-section {
+    padding-top: var(--space-6);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .DocsPage-heading {
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-display);
+    font-size: var(--type-clip-headline-size);
+    font-weight: var(--type-clip-headline-weight);
+    line-height: var(--type-clip-headline-line);
+    letter-spacing: var(--type-clip-headline-tracking);
+    scroll-margin-top: var(--space-4);
+  }
+
+  .DocsPage-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-7);
+  }
+
+  .DocsPage-step {
+    display: block;
+    box-sizing: border-box;
+    min-height: var(--control-height);
+    padding: var(--space-3) var(--space-4);
+    border: var(--rule-thin) solid var(--ink);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .DocsPage-step:hover {
+    background: var(--tint);
+  }
+
+  .DocsPage-step[data-next] {
+    grid-column: 2;
+    text-align: end;
+  }
+
+  .DocsPage-stepKicker {
+    display: block;
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    font-weight: 400;
+    line-height: var(--type-label-line);
+  }
+}

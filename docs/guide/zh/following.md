@@ -2,6 +2,7 @@
 title: 持续关注。
 summary: 期次、搜索、订阅源、API 和邮件。
 updated: 2026-12-11
+group: reading
 order: 13
 ---
 

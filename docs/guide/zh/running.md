@@ -3,6 +3,7 @@ title: 运行。
 summary: 用一个下载的文件，在你的电脑上运行你自己的 Breaker Delta。
 updated: 2026-12-11
 nav: 运行
+group: self-hosting
 order: 20
 ---
 

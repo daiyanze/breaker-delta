@@ -2,6 +2,7 @@
 title: 战绩。
 summary: 每个浪形成时得到的检验，以及它的判定怎样做出。
 updated: 2026-12-11
+group: reading
 order: 12
 ---
 

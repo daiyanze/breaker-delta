@@ -29,6 +29,22 @@
  * With no assign model (an empty `assignProviders` chain, #42) the step makes
  * no call and marks its output `skipped`; the echoes wait without a topic.
  *
+ * **The job queue** (ADR 0030, #603). With `queue://local` first in the
+ * chain, the step first goes through the open jobs (`assign-queue.ts`):
+ *
+ * - answered: the answer is checked like a chain's (`validateAssignments`,
+ *   against the job's echoes still without a topic and its offered topics
+ *   that still exist unmerged) and written the same way; an answer with
+ *   nothing valid is `rejected`;
+ * - pending, in time, with the queue on and the same prompt: its echoes wait;
+ * - otherwise (too old, the queue off, another prompt, failed): `expired`,
+ *   and its echoes go down the chain this run.
+ *
+ * Then, with the queue on (a valid runner poll for this assign prompt
+ * within `queueFallbackMinutes`), the echoes left are packed into jobs, one
+ * per batch with its shortlist, and no model is called. With it off, they
+ * go down the chain as without a queue.
+ *
  * A retried or resumed attempt starts again from the echoes still without a
  * topic, so it never assigns an echo twice.
  *
@@ -42,14 +58,30 @@
 import { AssignResultSchema } from "@bd/contracts";
 import { type Db, echoes, topicAliases, topics } from "@bd/db";
 import { callsOf, type DriverEcho, type DriverTopic, type ModelDriver, words } from "@bd/judge";
+import type { Blobs } from "@bd/ports";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import {
+  createAssignJob,
+  moveAssignJob,
+  openAssignJobs,
+  readAssignRequest,
+} from "./assign-queue.ts";
+import type { AssignQueue } from "./model.ts";
+import { assignQueueOn, jobCall, readAnswer } from "./queue.ts";
 import type { Step, StepContext } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 import { recordCalls } from "./usage.ts";
 
 export interface AssignDeps {
-  /** Null: no assign model this run (an empty chain, #42); the step is skipped. */
+  /**
+   * The chain (without the queue entry). Null: no chain this run (an empty
+   * chain, #42); with no queue either, the step is skipped.
+   */
   driver: ModelDriver | null;
+  /** The job queue (ADR 0030). Null or left out: none. */
+  queue?: AssignQueue | null;
+  /** Where job requests and answers live; needed with a queue. */
+  blobs?: Blobs | null;
 }
 
 /** What the step returns; the runner stores it in `run_steps.output`. Counts only. */
@@ -68,6 +100,12 @@ export interface AssignOutput {
   unassigned: number;
   /** Set when there was no assign model: no call was made, every echo waits. */
   skipped?: true;
+  /** Jobs made this run for the owner's machine (ADR 0030). */
+  jobs?: number;
+  /** Echoes waiting in a job: made this run or still out in time. */
+  queued?: number;
+  /** Answered jobs whose answer this run used. */
+  answeredJobs?: number;
 }
 
 /** A topic that can be shortlisted. */
@@ -322,7 +360,7 @@ export function assignStep(deps: AssignDeps): Step {
     async run(ctx: StepContext): Promise<AssignOutput> {
       const nowMs = ctx.now();
       const { settings } = await readSettings(ctx.db, nowMs);
-      const pending = await ctx.db
+      const unplaced = await ctx.db
         .select({ id: echoes.id, title: echoes.title, excerpt: echoes.excerpt })
         .from(echoes)
         .where(isNull(echoes.topicId))
@@ -330,61 +368,28 @@ export function assignStep(deps: AssignDeps): Step {
       const pool = await loadPool(ctx.db, nowMs - settings.assignActivityDays * 86_400_000);
       const takenSlugs = new Set<string>();
       const driver = deps.driver;
+      const queue = deps.queue ?? null;
+      const blobs = deps.blobs ?? null;
 
       const output: AssignOutput = {
-        echoes: pending.length,
+        echoes: unplaced.length,
         assigned: 0,
         newTopics: 0,
         rejected: 0,
         failedBatches: 0,
-        unassigned: pending.length,
+        unassigned: unplaced.length,
       };
-      if (driver === null) return { ...output, skipped: true };
+      if (driver === null && (queue === null || blobs === null))
+        return { ...output, skipped: true };
 
-      for (let i = 0; i < pending.length; i += settings.assignBatchSize) {
-        const batch = pending.slice(i, i + settings.assignBatchSize);
-        const offered = shortlist(
-          pool,
-          batch.map((e) => e.title),
-          settings.assignShortlistSize,
-        );
-        const input = {
-          echoes: batch.map(
-            (e): DriverEcho =>
-              e.excerpt
-                ? { id: e.id, title: e.title, summary: e.excerpt }
-                : { id: e.id, title: e.title },
-          ),
-          topics: offered.map(
-            (t): DriverTopic => ({
-              id: t.id,
-              name: t.name,
-              ...(t.aliases.length > 0 ? { aliases: t.aliases } : {}),
-            }),
-          ),
-        };
-        let result: Awaited<ReturnType<ModelDriver["assign"]>>;
-        try {
-          result = await driver.assign(input);
-        } catch (err) {
-          // The error may quote the model's answer: count it and record its
-          // calls (no text in them, #48), keep nothing else.
-          await recordCalls(ctx, "assign", callsOf(err));
-          output.failedBatches++;
-          continue;
-        }
-        // Outside the try: a usage row that cannot be written fails the step
-        // (L6), it is not a failed model call.
-        await recordCalls(ctx, "assign", result.calls);
-        const answer: unknown = result.value;
-        const { placements, rejected } = validateAssignments(
-          batch,
-          offered.map((t) => t.id),
-          answer,
-        );
-        output.rejected += rejected;
-        if (placements.size === 0) continue;
+      /** Echoes given a topic in this attempt. */
+      const placed = new Set<string>();
 
+      /**
+       * Writes one batch's checked placements: the new topics, then the
+       * echoes' topic, only while it is still empty.
+       */
+      const write = async (placements: Map<string, Placement>, offered: readonly PoolTopic[]) => {
         // One topic per distinct new name in the batch.
         const created = new Map<string, { id: string; slug: string; name: string }>();
         const rows: { echoId: string; topicId: string }[] = [];
@@ -422,14 +427,168 @@ export function assignStep(deps: AssignDeps): Step {
         } else {
           await ctx.db.batch([update]);
         }
+        for (const r of rows) placed.add(r.echoId);
         output.assigned += rows.length;
         output.unassigned -= rows.length;
         output.newTopics += newTopics.length;
         for (const t of newTopics) pool.push({ ...t, aliases: [], lastActive: nowMs });
         // An offered topic that got an echo is active now.
         for (const t of offered) if (rows.some((r) => r.topicId === t.id)) t.lastActive = nowMs;
+      };
+
+      /** The batch and shortlist a model is sent, for a chain call or a job. */
+      const inputOf = (batch: typeof unplaced, offered: readonly PoolTopic[]) => ({
+        echoes: batch.map(
+          (e): DriverEcho =>
+            e.excerpt
+              ? { id: e.id, title: e.title, summary: e.excerpt }
+              : { id: e.id, title: e.title },
+        ),
+        topics: offered.map(
+          (t): DriverTopic => ({
+            id: t.id,
+            name: t.name,
+            ...(t.aliases.length > 0 ? { aliases: t.aliases } : {}),
+          }),
+        ),
+      });
+
+      // The job queue (ADR 0030): answers that came back, jobs still out.
+      /** Echoes in a pending job still in time: neither the chain nor a new job takes them. */
+      const taken = new Set<string>();
+      let on = false;
+      if (queue !== null && blobs !== null) {
+        on = await assignQueueOn(blobs, nowMs, settings.queueFallbackMinutes, queue.promptVersion);
+        const fallbackMs = settings.queueFallbackMinutes * 60_000;
+        const waiting = new Map(unplaced.map((e) => [e.id, e]));
+        for (const job of await openAssignJobs(ctx.db)) {
+          /** Ends a job; its usage row only when this writer moved it. */
+          const end = async (to: "expired" | "rejected") => {
+            if (!(await moveAssignJob(ctx.db, job.id, job.status, to))) return false;
+            await recordCalls(ctx, "assign", [
+              jobCall(queue.name, job, to === "rejected" ? "invalid" : "error"),
+            ]);
+            return true;
+          };
+          const request = await readAssignRequest(blobs, job);
+          if (request === null) {
+            await end("expired");
+            continue;
+          }
+          if (job.status === "answered") {
+            const answer = await readAnswer(blobs, job);
+            if (answer === null) {
+              await end("expired");
+              continue;
+            }
+            // The job's echoes still without a topic, with their titles now.
+            const batch = request.echoes.flatMap((e) => waiting.get(e.id) ?? []);
+            // Its offered topics that still exist and were not merged away.
+            const live = await liveTopics(
+              ctx.db,
+              request.topics.map((t) => t.id),
+            );
+            const { placements, rejected } = validateAssignments(batch, live, answer.answer);
+            if (placements.size === 0 && rejected > 0) {
+              await end("rejected");
+              output.rejected += rejected;
+              continue;
+            }
+            if (!(await moveAssignJob(ctx.db, job.id, "answered", "used", { usedSlot: ctx.slot })))
+              continue;
+            await recordCalls(ctx, "assign", [jobCall(queue.name, job, "ok")]);
+            output.rejected += rejected;
+            output.answeredJobs = (output.answeredJobs ?? 0) + 1;
+            if (placements.size > 0)
+              await write(
+                placements,
+                pool.filter((t) => live.includes(t.id)),
+              );
+            continue;
+          }
+          const inTime =
+            job.status === "pending" &&
+            on &&
+            job.promptVersion === queue.promptVersion &&
+            nowMs - job.createdAt < fallbackMs;
+          // Pending too long, with the queue off or for another prompt, or
+          // failed on the runner: its echoes go down the chain. A job
+          // answered in the meantime keeps them for the next run.
+          if (inTime || !(await end("expired"))) for (const e of request.echoes) taken.add(e.id);
+        }
+      }
+
+      const pending = unplaced.filter((e) => !placed.has(e.id) && !taken.has(e.id));
+      if (on && queue !== null && blobs !== null) {
+        for (let i = 0; i < pending.length; i += settings.assignBatchSize) {
+          const batch = pending.slice(i, i + settings.assignBatchSize);
+          const offered = shortlist(
+            pool,
+            batch.map((e) => e.title),
+            settings.assignShortlistSize,
+          );
+          await createAssignJob(
+            ctx.db,
+            blobs,
+            { slot: ctx.slot, promptVersion: queue.promptVersion, now: nowMs },
+            inputOf(batch, offered),
+          );
+          output.jobs = (output.jobs ?? 0) + 1;
+        }
+        output.queued = pending.length + taken.size;
+        return output;
+      }
+      if (taken.size > 0) output.queued = taken.size;
+      if (driver === null) return { ...output, skipped: true };
+
+      for (let i = 0; i < pending.length; i += settings.assignBatchSize) {
+        const batch = pending.slice(i, i + settings.assignBatchSize);
+        const offered = shortlist(
+          pool,
+          batch.map((e) => e.title),
+          settings.assignShortlistSize,
+        );
+        let result: Awaited<ReturnType<ModelDriver["assign"]>>;
+        try {
+          result = await driver.assign(inputOf(batch, offered));
+        } catch (err) {
+          // The error may quote the model's answer: count it and record its
+          // calls (no text in them, #48), keep nothing else.
+          await recordCalls(ctx, "assign", callsOf(err));
+          output.failedBatches++;
+          continue;
+        }
+        // Outside the try: a usage row that cannot be written fails the step
+        // (L6), it is not a failed model call.
+        await recordCalls(ctx, "assign", result.calls);
+        const answer: unknown = result.value;
+        const { placements, rejected } = validateAssignments(
+          batch,
+          offered.map((t) => t.id),
+          answer,
+        );
+        output.rejected += rejected;
+        if (placements.size === 0) continue;
+        await write(placements, offered);
       }
       return output;
     },
   };
+}
+
+/** Of `ids`, the topics that exist, are not merged away and are not imported, in order. */
+async function liveTopics(db: Db, ids: readonly string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const rows = await db
+    .select({ id: topics.id })
+    .from(topics)
+    .where(
+      and(
+        isNull(topics.mergedInto),
+        isNull(topics.importedFrom),
+        sql`${topics.id} IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`,
+      ),
+    );
+  const live = new Set(rows.map((r) => r.id));
+  return ids.filter((id) => live.has(id));
 }

@@ -83,7 +83,7 @@ export async function wavesPage(ctx: RouteContext): Promise<{ document: VNode }>
           lang: ctx.lang,
           site: meta,
           here: ctx.url.origin,
-          current: null,
+          current: "waves",
           name: meta.siteName,
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}

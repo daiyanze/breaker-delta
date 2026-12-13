@@ -2,6 +2,7 @@
 title: Models.
 summary: Who groups echoes and writes summaries, and how to give an instance a model.
 updated: 2026-12-11
+group: self-hosting
 order: 23
 ---
 

@@ -1,24 +1,27 @@
 /** @jsxImportSource preact */
 /**
- * The docs' documents (ADR 0028, section 2): the compact `Masthead` (the
- * wordmark, the pages the masthead lists, the language menu and the theme
- * switch) outside `<main>`, then the page as a `TextPage`. A page not yet
- * translated is the English text under a line saying so, marked `lang="en"`.
+ * The docs' documents (ADR 0028, section 2, and its amendment of
+ * 2026-12-13): the one-row `bar` masthead (the wordmark, the language menu
+ * and the theme switch), then the page as a `DocsPage`: every page in groups
+ * on the left, the text in the middle, its contents on the right. A page
+ * not yet translated is the English text under a line saying so, marked
+ * `lang="en"`.
  */
 import type { Language } from "@bd/contracts";
 import {
+  DocsPage,
   LanguageMenu,
   Masthead,
   type TextBlock,
   type TextLine,
-  TextPage,
   type TextPart,
   type TextSection,
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
-import { type DocPage, navPages } from "./content.ts";
+import { PAGES } from "./content.gen.ts";
+import { type DocPage, neighbours, pageGroups, pageLabel } from "./content.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";
 import { LANGUAGE_NAMES, LOCAL_NAMES, t } from "./strings.ts";
 
@@ -39,17 +42,13 @@ function masthead(lang: Language, path: string): VNode {
   return (
     <header class="page">
       <Masthead
-        compact
+        bar
         home={pathIn("/", lang)}
         name={NAME}
         {...(local === undefined ? {} : { localName: local })}
         navLabel={t(lang, "nav.label")}
         sectionsLabel={t(lang, "nav.sections")}
-        links={navPages(lang).map((p) => ({
-          href: pathIn(p.path, lang),
-          label: p.nav ?? p.title,
-          current: p.path === path,
-        }))}
+        links={[]}
         tools={
           <>
             <LanguageMenu
@@ -101,19 +100,21 @@ export function dateIn(day: string, lang: Language): string {
   );
 }
 
-export function docPage(page: DocPage, lang: Language, translated: boolean, origin: string): VNode {
-  const text = (
-    <TextPage
-      title={page.title}
-      summary={page.summary}
-      updated={{
-        label: t(page.lang, "docs.updated"),
-        date: page.updated,
-        text: dateIn(page.updated, page.lang),
-      }}
-      sections={sectionsIn(page.sections, lang)}
-    />
-  );
+export function docPage(
+  page: DocPage,
+  lang: Language,
+  translated: boolean,
+  origin: string,
+  pages: readonly DocPage[] = PAGES,
+): VNode {
+  const { prev, next } = neighbours(lang, page.path, pages);
+  const step = (p: DocPage, kicker: string) => ({
+    href: pathIn(p.path, lang),
+    label: pageLabel(p),
+    kicker,
+  });
+  const groups = pageGroups(lang, pages);
+  const group = groups.find((g) => g.pages.some((p) => p.path === page.path))?.group;
   return (
     <Document
       lang={lang}
@@ -133,16 +134,38 @@ export function docPage(page: DocPage, lang: Language, translated: boolean, orig
       }
     >
       {masthead(lang, page.path)}
-      <main class="page" id={MAIN_ID} tabindex={-1}>
-        {translated ? (
-          text
-        ) : (
-          <>
-            <p>{t(lang, "docs.untranslated")}</p>
-            <div lang={page.lang}>{text}</div>
-          </>
-        )}
-      </main>
+      <div class="page">
+        <DocsPage
+          title={page.title}
+          summary={page.summary}
+          {...(group === undefined ? {} : { group: t(lang, `group.${group}`) })}
+          updated={{
+            label: t(page.lang, "docs.updated"),
+            date: page.updated,
+            text: dateIn(page.updated, page.lang),
+          }}
+          sections={sectionsIn(page.sections, lang)}
+          {...(translated ? {} : { notice: t(lang, "docs.untranslated"), textLang: page.lang })}
+          nav={{
+            label: t(lang, "pages.label"),
+            menu: t(lang, "pages.menu"),
+            groups: groups.map((g) => ({
+              label: t(lang, `group.${g.group}`),
+              links: g.pages.map((p) => ({
+                href: pathIn(p.path, lang),
+                label: pageLabel(p),
+                current: p.path === page.path,
+              })),
+            })),
+          }}
+          contents={t(lang, "docs.contents")}
+          pager={{
+            label: t(lang, "pager.label"),
+            ...(prev === undefined ? {} : { prev: step(prev, t(lang, "pager.prev")) }),
+            ...(next === undefined ? {} : { next: step(next, t(lang, "pager.next")) }),
+          }}
+        />
+      </div>
     </Document>
   );
 }

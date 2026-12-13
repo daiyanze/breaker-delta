@@ -82,6 +82,12 @@ export {
 } from "./DeskSignIn/DeskSignIn.tsx";
 export { type DeskTab, DeskTabs, type DeskTabsProps } from "./DeskTabs/DeskTabs.tsx";
 export {
+  type DocsGroup,
+  type DocsLink,
+  DocsPage,
+  type DocsPageProps,
+} from "./DocsPage/DocsPage.tsx";
+export {
   EchoStack,
   type EchoStackProps,
   echoStackLayers,

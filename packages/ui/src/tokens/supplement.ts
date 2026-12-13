@@ -698,8 +698,10 @@ export const TWO_COLUMNS_FROM = "960px";
  * redesign, owner 2026-12-12; the width is the agent's choice from the
  * proposal). The page is then at least 1136px wide inside its gutters, so
  * with the index at 4/5 of `rail`, the rail at `rail` and two `space-7`
- * gaps, the headlines keep about 430px. The only other width a query may
- * name; every other component keeps to `TWO_COLUMNS_FROM`.
+ * gaps, the headlines keep about 430px. The docs page (`DocsPage`, ADR 0028
+ * amendment of 2026-12-13) shows its third column, the page's own contents,
+ * from the same width. The only other width a query may name; every other
+ * component keeps to `TWO_COLUMNS_FROM`.
  */
 export const THREE_COLUMNS_FROM = "1200px";
 
@@ -1142,6 +1144,19 @@ export const SUBSCRIBE = {
 export const TEXT_PAGE = {
   measure: "36em",
   indent: "1.2em",
+} as const;
+
+/**
+ * The docs page (`DocsPage`, ADR 0028 amendment of 2026-12-13), after the
+ * three-column layout of open-source docs sites (Starlight, Docusaurus,
+ * VitePress); no board draws it and no token's usage names these. `nav` is
+ * the width of the list of pages on the left, `toc` the width of the page's
+ * own contents on the right (from `THREE_COLUMNS_FROM`). Agent's choice,
+ * chosen by the owner from the mockups (`design/system/components/DocsPage`).
+ */
+export const DOCS_PAGE = {
+  nav: "256px",
+  toc: "224px",
 } as const;
 
 /**

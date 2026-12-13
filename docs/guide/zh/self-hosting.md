@@ -2,7 +2,8 @@
 title: 自部署。
 summary: 运行你自己的 Breaker Delta，从选在哪里运行到长期维护。
 updated: 2026-12-11
-nav: 自部署
+nav: 总览
+group: self-hosting
 order: 19
 ---
 

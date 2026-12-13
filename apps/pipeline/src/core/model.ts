@@ -83,6 +83,11 @@ export interface RunModel {
    */
   summarizeQueue?: SummarizeQueue | null;
   /**
+   * The assign job queue (ADR 0030, #603): set when `assignProviders` starts
+   * with `QUEUE_URL` and the assign prompt ships. Null or left out: none.
+   */
+  assignQueue?: SummarizeQueue | null;
+  /**
    * The review's verdict model (#79): `reviewProviders` with the verdict
    * prompt, or the fake. Null or left out: the review step is skipped. No
    * verdict prompt ships yet, so with chains it is null.
@@ -90,13 +95,16 @@ export interface RunModel {
   review?: VerdictDriver | null;
 }
 
-/** The queue entry of the summarize chain, as the step needs it. */
+/** The queue entry of a chain (summarize or assign), as the step needs it. */
 export interface SummarizeQueue {
   /** The entry's `name`: a queue summary's writer, never a value from the runner. */
   name: string;
-  /** The summarize prompt's version; a job records it and the runner must match it. */
+  /** The task's prompt version; a job records it and the runner must match it. */
   promptVersion: string | null;
 }
+
+/** The queue entry of the assign chain (ADR 0030): the same shape. */
+export type AssignQueue = SummarizeQueue;
 
 /** A driver whose every call fails, for tests of a model that is down. */
 export function noModelDriver(): ModelDriver {
@@ -194,8 +202,8 @@ export function resolveProviders(
       model: p.model,
       ...(p.thinking ? { thinking: p.thinking } : {}),
     };
-    // The job queue (ADR 0025) is answered by the summarize step itself,
-    // never by the chain; any other `queue:` URL is refused by the settings.
+    // The job queue (ADR 0025, 0030) is answered by the summarize or assign
+    // step itself, never by the chain; any other `queue:` URL is refused by the settings.
     if (/^queue:/i.test(p.baseUrl)) continue;
     // Workers AI over the binding (#447): kept only where the adapter has
     // the binding, and never with a key. Any other `workers-ai:` URL is
@@ -238,7 +246,7 @@ export function runModel(
 ): RunModel {
   if (name === "fake") {
     const fake = fakeDriver();
-    return { assign: fake, summarize: fake, review: fake, summarizeQueue: null };
+    return { assign: fake, summarize: fake, review: fake, summarizeQueue: null, assignQueue: null };
   }
   const usable = (providers: readonly Provider[], prompted: boolean) =>
     prompts !== null && prompted && providers.length > 0;
@@ -260,8 +268,14 @@ export function runModel(
     head?.baseUrl === QUEUE_URL && prompts?.summarize !== undefined
       ? { name: head.name, promptVersion: prompts.versions?.summarize ?? null }
       : null;
+  const assignHead = settings.assignProviders[0];
+  const assignQueue: AssignQueue | null =
+    assignHead?.baseUrl === QUEUE_URL && prompts?.assign !== undefined
+      ? { name: assignHead.name, promptVersion: prompts.versions?.assign ?? null }
+      : null;
   return {
     summarizeQueue,
+    assignQueue,
     assign: chain(settings.assignProviders, prompts?.assign !== undefined),
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
     review:

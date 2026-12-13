@@ -92,7 +92,7 @@ export function buildSteps(deps: StepDeps): Step[] {
     sourcesStep({ groups: deps.groups }),
     scanStep({ blobs, fetch: deps.fetch, groups: deps.groups, adapters }),
     ingestStep({ blobs, adapters }),
-    assignStep({ driver: deps.model.assign }),
+    assignStep({ driver: deps.model.assign, queue: deps.model.assignQueue ?? null, blobs }),
     computeStep(),
     boardPublishStep({ site: deps.site }),
     changesStep(),

@@ -2,6 +2,7 @@
 title: desk。
 summary: 在这里完成站点设置、确认判定、更正摘要。
 updated: 2026-12-11
+group: operating
 order: 21
 ---
 

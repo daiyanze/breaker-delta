@@ -3,6 +3,7 @@ title: 読む。
 summary: Breaker Delta が集めるもの、そして話題が波になるとき。
 updated: 2026-12-11
 nav: 読む
+group: reading
 order: 10
 ---
 

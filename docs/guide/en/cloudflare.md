@@ -2,6 +2,7 @@
 title: Deploying to Cloudflare.
 summary: Run your own Breaker Delta as two Workers on your own Cloudflare account.
 updated: 2026-12-11
+group: self-hosting
 order: 24
 ---
 

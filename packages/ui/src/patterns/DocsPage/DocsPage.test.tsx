@@ -1,0 +1,87 @@
+/** @jsxImportSource preact */
+import { describe, expect, test } from "bun:test";
+import type { VNode } from "preact";
+import { Document, renderDocument } from "../../runtime/index.ts";
+import docsPageStates from "./DocsPage.states.tsx";
+import { DocsPage, type DocsPageProps } from "./DocsPage.tsx";
+
+function body(node: VNode): string {
+  const html = renderDocument(
+    <Document lang="en" title="T">
+      {node}
+    </Document>,
+  );
+  return html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
+}
+
+const page = (over: Partial<DocsPageProps> = {}) =>
+  body(<DocsPage {...(docsPageStates.states.default as DocsPageProps)} {...over} />);
+
+describe("the docs page (ADR 0028, amendment of 2026-12-13)", () => {
+  test("the list of pages, the page in main, then its contents, in that order", () => {
+    const html = page();
+    const nav = html.indexOf('<nav class="DocsPage-nav" aria-label="Pages">');
+    const main = html.indexOf('<main class="DocsPage-main" id="main" tabindex="-1">');
+    const toc = html.indexOf('<nav class="DocsPage-toc" aria-label="On this page">');
+    expect(nav).toBeGreaterThan(-1);
+    expect(main).toBeGreaterThan(nav);
+    expect(toc).toBeGreaterThan(main);
+    expect(html.match(/<main/g)?.length).toBe(1);
+    expect(html.match(/<h1/g)?.length).toBe(1);
+  });
+
+  test("the current page is marked, and only it", () => {
+    const html = page();
+    // Drawn twice, the column and the phone disclosure.
+    expect(html.match(/aria-current="page"/g)?.length).toBe(2);
+    expect(html).toContain(
+      '<a class="DocsPage-link" href="/cloudflare" aria-current="page">Deploying to Cloudflare</a>',
+    );
+  });
+
+  test("each section's heading has the id its contents entry links to", () => {
+    const html = page();
+    expect(html).toContain(
+      '<section class="DocsPage-section" aria-labelledby="before-you-start">' +
+        '<h2 id="before-you-start" class="DocsPage-heading">Before you start</h2>',
+    );
+    expect(html).toContain(
+      '<a class="DocsPage-entry" href="#before-you-start">Before you start</a>',
+    );
+  });
+
+  test("the group, the title, the summary and the date head the article", () => {
+    expect(page()).toContain(
+      '<header class="DocsPage-head"><p class="DocsPage-kicker">Self-hosting</p>' +
+        '<h1 class="DocsPage-title">Deploying to Cloudflare.</h1>' +
+        '<p class="DocsPage-lead">Run your own Breaker Delta on your own Cloudflare account, as two Workers.</p>' +
+        '<p class="DocsPage-updated">Last updated <time datetime="2026-12-11">December 11, 2026</time></p></header>',
+    );
+  });
+
+  test("previous and next link with rel, and a missing one is left out", () => {
+    const html = page();
+    expect(html).toContain('href="/running" rel="prev">');
+    expect(html).toContain('href="/models" rel="next">');
+    const first = body(<DocsPage {...(docsPageStates.states.first as DocsPageProps)} />);
+    expect(first).not.toContain('rel="prev"');
+    expect(first).toContain('rel="next"');
+    expect(page({ pager: { label: "P" } })).not.toContain("DocsPage-pager");
+  });
+
+  test("an untranslated page: the notice, and the text marked with its language", () => {
+    const html = body(<DocsPage {...(docsPageStates.states.untranslated as DocsPageProps)} />);
+    expect(html).toContain('<p class="DocsPage-notice">This page is not translated yet.');
+    expect(html).toContain('<article class="DocsPage-article" lang="en">');
+  });
+
+  test("a page with no sections has no contents", () => {
+    const html = page({ sections: [] });
+    expect(html).not.toContain("DocsPage-toc");
+    expect(html).not.toContain("DocsPage-tocFold");
+  });
+
+  test("text is escaped by the renderer", () => {
+    expect(page({ title: "<script>" })).toContain(">&lt;script></h1>");
+  });
+});

@@ -2,6 +2,7 @@
 title: 追いかける。
 summary: 版、検索、フィード、API、メール。
 updated: 2026-12-11
+group: reading
 order: 13
 ---
 

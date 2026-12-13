@@ -2,6 +2,8 @@
 title: Breaker Delta ドキュメント。
 summary: Breaker Delta の読み方と、自分で動かす方法。
 updated: 2026-12-11
+nav: 概要
+group: start
 order: 0
 ---
 

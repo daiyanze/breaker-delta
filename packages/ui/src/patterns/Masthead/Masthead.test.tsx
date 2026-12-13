@@ -128,6 +128,13 @@ describe("masthead", () => {
     expect(html).toContain(">&lt;u></a>");
   });
 
+  test("a one-row masthead with no sections draws no navigation and no divider (docs)", () => {
+    const html = body(<Masthead {...state("barNoLinks")} />);
+    expect(html).not.toContain("Masthead-nav");
+    expect(html).not.toContain("Masthead-divider");
+    expect(html).toContain('<div class="Masthead-end"><div class="Masthead-tools">');
+  });
+
   test("its states: default, current, tagline, open, tools, long, name, zh, ja, the compact ones, the one-row ones, and the beat menu's", () => {
     expect(Object.keys(mastheadStates.states)).toEqual([
       "default",
@@ -144,6 +151,7 @@ describe("masthead", () => {
       "compactZh",
       "compactJa",
       "bar",
+      "barNoLinks",
       "barTagline",
       "barLong",
       "barZh",
@@ -159,7 +167,8 @@ describe("masthead", () => {
     for (const name of Object.keys(mastheadStates.states)) {
       const props = state(name);
       // The landing page's sections are anchors on one page: none is current.
-      const current = props.compact === true ? 0 : 1;
+      // The docs' masthead lists no sections at all.
+      const current = props.compact === true || props.links.length === 0 ? 0 : 1;
       expect(props.links.filter((l) => l.current === true)).toHaveLength(current);
     }
   });

@@ -2,6 +2,7 @@
 title: Following along.
 summary: Editions, search, the feed, the API and the email.
 updated: 2026-12-11
+group: reading
 order: 13
 ---
 

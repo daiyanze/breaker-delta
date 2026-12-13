@@ -2,6 +2,7 @@
 title: 設定。
 summary: サイトのすべての設定と、その既定値と、何が変わるか。
 updated: 2026-12-11
+group: operating
 order: 22
 ---
 

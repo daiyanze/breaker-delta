@@ -356,6 +356,7 @@ export const ja: Table = {
   "nav.label": "メイン",
   "nav.sections": "セクション",
   "nav.front": "一面",
+  "nav.waves": "ランキング",
   "nav.changes": "変更",
   "nav.echoes": "エコー",
   "nav.record": "的中記録",

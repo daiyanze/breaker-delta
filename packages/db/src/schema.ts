@@ -603,6 +603,40 @@ export const modelJobs = sqliteTable(
   ],
 );
 
+/**
+ * One job the assign step handed to the owner's machine (ADR 0030, #603): a
+ * batch of echoes without a topic and its shortlist. Ids, states and times
+ * only: the request (which holds the batch's echo ids) and the answer are
+ * blobs under `raw/<createdSlot>/jobs/<id>/` (invariant 6). Its own table:
+ * `model_jobs` checks `task` against summarize alone, and a migration only
+ * adds.
+ */
+export const assignJobs = sqliteTable(
+  "assign_jobs",
+  {
+    id: text("id").primaryKey(),
+    /** The slot of the run that made it; its blobs live under this slot. */
+    createdSlot: text("created_slot").notNull(),
+    promptVersion: text("prompt_version"),
+    status: text("status", { enum: MODEL_JOB_STATUSES }).notNull(),
+    createdAt: integer("created_at").notNull(),
+    answeredAt: integer("answered_at"),
+    /** The model the runner reported, checked; null until answered. */
+    model: text("model"),
+    /** Which posted answer was accepted, as in `model_jobs`. */
+    answerId: text("answer_id"),
+    /** The slot whose assign step used the answer. */
+    usedSlot: text("used_slot"),
+  },
+  (t) => [
+    index("assign_jobs_open")
+      .on(t.createdAt)
+      .where(sql`status IN ('pending', 'answered', 'failed')`),
+    index("assign_jobs_created").on(t.createdAt),
+    check("assign_jobs_status", oneOf("status", MODEL_JOB_STATUSES)),
+  ],
+);
+
 const DESK_METHODS = ["local", "password", "access", "proxy"] as const;
 
 /**

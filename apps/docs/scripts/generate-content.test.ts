@@ -2,8 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { OUT, parsePage, readGuide, render, sectionId, target } from "./generate-content.ts";
 
-const page = (body: string, meta = "title: T.\nsummary: S.\nupdated: 2026-12-11\norder: 1") =>
-  `---\n${meta}\n---\n\n${body}`;
+const page = (
+  body: string,
+  meta = "title: T.\nsummary: S.\nupdated: 2026-12-11\ngroup: reading\norder: 1",
+) => `---\n${meta}\n---\n\n${body}`;
 
 test("content.gen.ts is up to date with docs/guide (run bun apps/docs/scripts/generate-content.ts)", () => {
   expect(readFileSync(OUT, "utf8")).toBe(render(readGuide()));
@@ -16,7 +18,7 @@ describe("a page", () => {
       "intro",
       page(
         "## First part\n\nSome *plain* text with `code`\nover two lines.\n\n- **Bold** lead, [a page](other.md#x).\n- [Out](https://example.com)\n\n## 第二",
-        "title: T.\nsummary: S.\nupdated: 2026-12-11\norder: 5\nnav: Intro",
+        "title: T.\nsummary: S.\nupdated: 2026-12-11\ngroup: start\norder: 5\nnav: Intro",
       ),
     );
     expect(p).toEqual({
@@ -26,6 +28,7 @@ describe("a page", () => {
       summary: "S.",
       updated: "2026-12-11",
       nav: "Intro",
+      group: "start",
       order: 5,
       sections: [
         {
@@ -70,7 +73,7 @@ describe("a page", () => {
 
   test("what the page component cannot show fails, by file and line", () => {
     expect(() => parsePage("en", "a", page("## A\n\n> quoted"))).toThrow(
-      "docs/guide/en/a.md:10: blockquote",
+      "docs/guide/en/a.md:11: blockquote",
     );
     expect(() => parsePage("en", "a", page("## A\n\n### Sub"))).toThrow("heading 3");
     expect(() => parsePage("en", "a", page("## A\n\n<b>x</b>"))).toThrow("html");
@@ -87,8 +90,22 @@ describe("a page", () => {
       "needs updated",
     );
     expect(() =>
-      parsePage("en", "a", page("## A", "title: T.\nsummary: S.\nupdated: 11 Dec\norder: 1")),
+      parsePage(
+        "en",
+        "a",
+        page("## A", "title: T.\nsummary: S.\nupdated: 11 Dec\ngroup: start\norder: 1"),
+      ),
     ).toThrow("YYYY-MM-DD");
+    expect(() =>
+      parsePage("en", "a", page("## A", "title: T.\nsummary: S.\nupdated: 2026-12-11\norder: 1")),
+    ).toThrow("needs group");
+    expect(() =>
+      parsePage(
+        "en",
+        "a",
+        page("## A", "title: T.\nsummary: S.\nupdated: 2026-12-11\ngroup: misc\norder: 1"),
+      ),
+    ).toThrow('group "misc" is not one of');
     expect(() => parsePage("en", "a", page("## A\n\n[x](../README.md)"))).toThrow(
       "neither absolute nor another page",
     );

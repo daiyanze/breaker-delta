@@ -2,6 +2,7 @@
 title: デスク。
 summary: サイトの設定、判定の確定、要約の訂正をする場所。
 updated: 2026-12-11
+group: operating
 order: 21
 ---
 
