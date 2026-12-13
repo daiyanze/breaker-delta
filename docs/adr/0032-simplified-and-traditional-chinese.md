@@ -3,7 +3,8 @@
 Date: 2026-12-13. Status: proposed (agent); the owner accepts it by
 merging.
 Changes the language list of 0020 (section 6) and the URL shape of the
-language prefixes (#107). Touches invariants 4 and 5 only by adding rows.
+language prefixes (#107). Touches invariants 4 and 5 only by adding
+rows, and the private database by adding one column.
 
 ## Goal
 
@@ -28,14 +29,23 @@ Marked per lesson L16.
 
 1. **Language codes.** `LanguageSchema` in `@bd/contracts` becomes `en`,
    `zh-Hans`, `zh-Hant`, `ja` (BCP 47 script subtags). Parsing still takes
-   the old value `zh` and reads it as `zh-Hans`, so settings, subscriber
-   choices and anything else stored before this change keep working
-   without a migration. Code writes only the new values.
+   the old value `zh` and reads it as `zh-Hans`, so a `languages` setting
+   or a desk form saved before this change keeps working.
 
-2. **Stored rows.** No migration and no update of an existing row. Rows
-   with `lang = 'zh'` (summary texts, corrections, predictions, verdicts,
-   source descriptions, imported pre-1.0 topics) are read by the query
-   layer as `zh-Hans`. New rows are written as `zh-Hans`.
+2. **Stored rows keep `zh` for Simplified.** No migration rewrites a row,
+   and the stored value does not change: Simplified is stored as `zh`, as
+   now, and Traditional as `zh-Hant`. One pair of functions in
+   `@bd/contracts` maps between the stored value and the language, and only
+   the pipeline's writes and the query layer's reads call them. Old and new
+   rows are then the same, so no query has to look for two values.
+   - The content database has no CHECK on `lang`, so `zh-Hant` rows need
+     nothing more.
+   - The private database's `subscribers.lang` has
+     `CHECK (lang IN ('en', 'zh', 'ja'))`, which SQLite cannot widen
+     without copying the table (a two-release change). A Traditional
+     subscriber is stored as `lang = 'zh'` with a new nullable column,
+     `script`, set to `Hant` (an adding migration). Null means Simplified,
+     so every subscriber today stays as they are.
 
 3. **Where Traditional comes from.** Simplified is the only source. A small
    pure package, `@bd/zh-hant`, converts it with
