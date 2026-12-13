@@ -10,6 +10,7 @@ import { Clippings, type ClippingsItem, kindOf, type SourceKind } from "@bd/ui/p
 import { CLIPPINGS_SCREEN } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import type { Translate } from "../strings/index.ts";
+import { plainTitle } from "./echo-title.ts";
 
 type Echo = TopicPage["clippings"][number];
 
@@ -105,7 +106,7 @@ export function clippingsBand(
       ...(plain === undefined && first.has(e.id)
         ? { count: echoCountText(counts.get(e.groupId) ?? 0, t) }
         : {}),
-      title: e.title,
+      title: plainTitle(e.title),
       seen: { at: e.firstSeenAt, text: t("clippings.seen", { time: time(e.firstSeenAt) }) },
     };
   };

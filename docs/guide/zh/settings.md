@@ -39,7 +39,7 @@ order: 22
 
 - `assignProviders`（默认：默认模型链）：把回波归入话题的模型链。见[模型](models.md)。
 - `summarizeProviders`（默认：默认模型链）：写摘要和检验的模型链。
-- `queueFallbackMinutes`（默认 `30`）：任务队列排在摘要链第一位时，超过这个时间没人回答的任务交给链上后面的提供方。
+- `queueFallbackMinutes`（默认 `30`）：任务队列排在摘要链或归组链第一位时，超过这个时间没人回答的任务交给那条链上后面的提供方。
 - `modelTimeoutSeconds`（默认 `60`）：一次模型调用最多等多少秒，超时就换链上的下一个提供方。本地模型较慢时可以调大。范围 10 到 300。
 - `assignBatchSize`（默认 `20`）：每次归组调用处理的新回波数。
 - `assignShortlistSize`（默认 `30`）：每次归组调用提供的已有话题数。
@@ -125,7 +125,7 @@ order: 22
 - `reportWindowDays`（默认 `7`）：运行报告覆盖的天数。
 - `alertMissedRuns`（默认 `2`）：多少个运行间隔没有运行时发出告警。
 - `alertVerdictWaitDays`（默认 `3`）：提出的判定等 desk 处理超过多少天时发出告警。
-- `alertQueueMissMin`（默认 `4`）：任务队列排在摘要链第一位时，一天内结束的任务至少有这么多个、且超过一半没完成，才发告警。
+- `alertQueueMissMin`（默认 `4`）：任务队列排在摘要链或归组链第一位时，一天内结束的任务至少有这么多个、且超过一半没完成，才发告警。
 
 ## 访问统计
 

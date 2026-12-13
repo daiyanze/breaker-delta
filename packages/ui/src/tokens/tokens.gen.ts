@@ -15,7 +15,10 @@ export type ColorToken =
   | "solid"
   | "cat"
   | "gull-line"
-  | "gull-wing";
+  | "gull-wing"
+  | "code-keyword"
+  | "code-string"
+  | "code-literal";
 export type ShadowToken = "shadow-paper" | "shadow-clip" | "shadow-picked";
 export type FontFamily = "display" | "body";
 export type TypeStyle =
@@ -77,6 +80,9 @@ export const COLORS: { readonly [K in ColorToken]: Themed } = {
   cat: { light: "#14263B", dark: "#3A506B" },
   "gull-line": { light: "#14263B", dark: "#14263B" },
   "gull-wing": { light: "#9DB8E8", dark: "#9DB8E8" },
+  "code-keyword": { light: "#0F6E6A", dark: "#6FD3C8" },
+  "code-string": { light: "#8A4B08", dark: "#F0B860" },
+  "code-literal": { light: "#7A3E9D", dark: "#C9A2F0" },
 };
 export const SHADOWS: { readonly [K in ShadowToken]: Themed } = {
   "shadow-paper": { light: "3px 3px 0 #c9c6b8", dark: "3px 3px 0 #2c3d50" },

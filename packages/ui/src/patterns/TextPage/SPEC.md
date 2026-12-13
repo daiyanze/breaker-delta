@@ -32,9 +32,18 @@ island.
   face, since the tokens name no monospace family (as in `LandingCall`), at
   the `body` size. A block sits in a `rule-thin` frame in `ink`, padded
   `space-3` by `space-4`, and scrolls sideways rather than wrap; it takes
-  focus so the keyboard can scroll it. Given copy words (`textBlock`'s
+  focus so the keyboard can scroll it. A swipe that reaches its end, or a
+  table's, stops there (`overscroll-behavior-x: contain`), so the page
+  does not move sideways with it. Given copy words (`textBlock`'s
   third argument, the docs site), a block has a bar above it in the same
   frame, its `CopyLink` copying the block's text at the end.
+- Syntax highlighting (the docs site): a block given `parts` colours them
+  by kind, `keyword` in `code-keyword` (a command, a section), `string` in
+  `code-string`, `literal` in `code-literal` (a number, `true`, `null`),
+  `name` in `blue` (a flag, a variable, a key) and `comment` in `ink-2`,
+  italic; the rest is `ink`. The tokens hold 4.5:1 on `paper` in both
+  themes. The parts are worked out before the page is made (the docs
+  site's generator), so the page runs no script for them.
 - A note (the docs site, not on the boards): its paragraphs on `tint`
   padded `space-3` by `space-4`, behind a `rule-heavy` line in `blue`; a
   warning's line is `sun`, the highlight.
@@ -57,8 +66,9 @@ island.
   written in the page's language.
 - `sections`: each `{ id, heading, body }`. `id` is unique on the page (the
   heading's id is `band-<id>`); `body` is blocks in order: a paragraph,
-  `{ list }` of items (`ordered: true` numbers them), `{ code }`, a code
-  block whose lines are kept as written, or `{ table: { head, rows } }`, a
+  `{ list }` of items (`ordered: true` numbers them), `{ code, parts? }`, a
+  code block whose lines are kept as written (`parts`: the same text in
+  order, each a string or `{ text, kind }`), or `{ table: { head, rows } }`, a
   table whose first cell in each row names the row (the docs site's
   comparisons), or `{ note, tone? }`, paragraphs set apart (`tone:
   "warning"` for what costs money or breaks). A paragraph or an item is a
@@ -76,8 +86,8 @@ All text is finished text in the page's language.
 - `terms`: board 43's terms page, shortened: paragraphs only.
 - `long`: a long title, summary, heading and paragraph, and a list with a
   long email address, so the wrapping is in the shot.
-- `docs`: a docs site page (#563): inline code, a code block with a line
-  long enough to scroll sideways on a phone, a note, a numbered list, and
+- `docs`: a docs site page (#563): inline code, a highlighted code block
+  with a comment and a line long enough to scroll sideways on a phone, a note, a numbered list, and
   a table of four columns, wider than a phone.
 - `zh`, `ja`: each language's own text, where the text's size and line
   height are the page's own.

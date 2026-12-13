@@ -229,6 +229,8 @@ export {
   type SubscriptionPrefsProps,
 } from "./SubscriptionPrefs/SubscriptionPrefs.tsx";
 export {
+  type CodeKind,
+  type CodePart,
   type TextBlock,
   type TextLine,
   TextPage,
