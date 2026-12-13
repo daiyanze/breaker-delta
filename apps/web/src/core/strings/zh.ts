@@ -956,6 +956,7 @@ export const zh: Table = {
   "desk.tp1": "合并到另一个话题",
   "desk.tp2": "拆出部分回波",
   "desk.tp3": "改名",
+  "desk.tpImg": "新闻图片",
   "desk.tp4": "改某条回波的归属",
   "desk.tpN": "每次操作都写入审计记录并触发重算。slug 不变；合并后旧 slug 跳转到新话题。",
   "desk.tpR": "最近的操作",
@@ -1096,6 +1097,10 @@ export const zh: Table = {
   "desktab.tpMeta": "{echoes} 条回波，{sources} 个独立来源，slug：{slug}",
   "desktab.newName": "新名称（用来匹配新回波，不公开显示）",
   "desktab.renameB": "保存新名称",
+  "desktab.imageI":
+    "在全站隐藏这个话题的新闻图片，或者重新显示。隐藏后显示这条浪自己的画。每次改动都会记录。",
+  "desktab.imageHide": "隐藏图片",
+  "desktab.imageShow": "重新显示图片",
   "desktab.intoL": "要并入的话题的 slug",
   "desktab.splitL": "要拆出的回波",
   "desktab.splitName": "新话题的名称（可不填）",

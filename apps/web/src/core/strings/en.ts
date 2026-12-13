@@ -1036,6 +1036,7 @@ export const en = {
   "desk.tp1": "Merge into another topic",
   "desk.tp2": "Split echoes out",
   "desk.tp3": "Rename",
+  "desk.tpImg": "News image",
   "desk.tp4": "Move one echo",
   "desk.tpN":
     "Every action is written to the audit log and triggers a recount. The slug never changes. After a merge the old slug redirects.",
@@ -1188,6 +1189,10 @@ export const en = {
   "desktab.tpMeta": "{echoes} echoes, {sources} independent sources, slug {slug}",
   "desktab.newName": "New name (used to match new echoes; never shown)",
   "desktab.renameB": "Save the new name",
+  "desktab.imageI":
+    "Hide this topic's news image everywhere on the site, or show it again. The wave's own picture stands in its place. Each change is kept.",
+  "desktab.imageHide": "Hide the image",
+  "desktab.imageShow": "Show the image again",
   "desktab.intoL": "Slug of the topic to merge into",
   "desktab.splitL": "Echoes to split out",
   "desktab.splitName": "Name of the new topic (optional)",
