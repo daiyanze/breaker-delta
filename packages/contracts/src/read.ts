@@ -75,6 +75,21 @@ export const TopicRefSchema = z.object({
 });
 export type TopicRef = z.infer<typeof TopicRefSchema>;
 
+/**
+ * A news image (ADR 0031): the preview image the publisher offers, hotlinked.
+ * `url` was found and checked by code, never written by a model; `host` is
+ * taken by code from the echo's URL for the credit line; `echoId` is the echo
+ * it belongs to, which the credit links to. Width and height when known.
+ */
+export const ImageSchema = z.object({
+  url: z.url({ protocol: /^https$/ }),
+  host: z.string().min(1),
+  echoId: IdSchema,
+  width: z.number().int().positive().nullable(),
+  height: z.number().int().positive().nullable(),
+});
+export type Image = z.infer<typeof ImageSchema>;
+
 /** The wave an echo belongs to, as shown next to the echo. */
 export const EchoWaveSchema = z.object({
   slug: SlugSchema,
@@ -92,6 +107,8 @@ export const EchoItemSchema = z.object({
   firstSeenAt: InstantSchema,
   /** The topic the echo belongs to when that topic is a wave; null otherwise. */
   wave: EchoWaveSchema.nullable(),
+  /** The echo's own image (ADR 0031); null when it has none or `newsImages` is off. */
+  image: ImageSchema.nullable(),
 });
 export type EchoItem = z.infer<typeof EchoItemSchema>;
 
@@ -139,6 +156,8 @@ export const SiteMetaSchema = z.object({
   siteSharedCacheSeconds: z.number().int().min(0).max(86400),
   /** The `apiRateLimit` setting: requests one client may make to `/api/v1` per minute (#68). */
   apiRateLimit: z.number().int().min(1),
+  /** The `newsImages` setting (ADR 0031): pages draw image frames, and the site allows images from other hosts. */
+  newsImages: z.boolean(),
   /** False when no summary writer is set up: pages show sources' own headlines only. */
   summariesEnabled: z.boolean(),
   mail: z.object({ enabled: z.boolean() }),
@@ -188,6 +207,8 @@ export const RankRowSchema = z.object({
   formedAt: InstantSchema,
   /** Heights at the last few runs, oldest first, ending at this run. */
   trend: z.array(HeightSchema).min(1),
+  /** The wave's image, chosen by code (ADR 0031, section 4); null when none, hidden, or `newsImages` is off. */
+  image: ImageSchema.nullable(),
 });
 export type RankRow = z.infer<typeof RankRowSchema>;
 
@@ -428,6 +449,8 @@ export const TopicPageSchema = z.object({
   formedAt: InstantSchema,
   peak: z.object({ height: HeightSchema, at: InstantSchema }),
   wentFlatAt: InstantSchema.nullable(),
+  /** The wave's image, chosen as for its ranking row (ADR 0031); null when none, hidden, or `newsImages` is off. */
+  image: ImageSchema.nullable(),
   history: z.object({
     /** One point per run, oldest first. */
     points: z.array(HistoryPointSchema).min(1),

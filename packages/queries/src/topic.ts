@@ -237,6 +237,8 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     formedAt: time(wave.formedAt),
     peak: { height: peak.height, at: time(peak.at) },
     wentFlatAt: wave.wentFlatAt === null ? null : time(wave.wentFlatAt),
+    // ADR 0031: chosen by the query layer from the next PR on.
+    image: null,
     history: {
       points: points.map((p) => ({
         slot: p.slot,

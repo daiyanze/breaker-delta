@@ -160,6 +160,8 @@ export async function edition(
     state: w.state,
     formedAt: time(w.formedAt),
     trend: trend.get(w.id) ?? [w.height],
+    // ADR 0031: chosen by the query layer from the next PR on.
+    image: null,
   }));
   const formed = waves
     .filter((w) => dayOf(w.formedAt, timeZone) === today)
@@ -408,6 +410,7 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     indexFillRows: s.indexFillRows,
     ebbShown: s.ebbShown,
     latestChangesShown: s.latestChangesShown,
+    newsImages: s.newsImages,
     siteCacheSeconds: s.siteCacheSeconds,
     siteSharedCacheSeconds: s.siteSharedCacheSeconds,
     apiRateLimit: s.apiRateLimit,

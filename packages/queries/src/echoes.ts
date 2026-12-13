@@ -99,6 +99,8 @@ export async function echoItems(
         wave === undefined
           ? null
           : { slug: wave.slug, shortTitles: wave.shortTitles, height: wave.height },
+      // ADR 0031: read from the echo from the next PR on.
+      image: null,
     };
   });
 }
