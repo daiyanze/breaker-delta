@@ -172,7 +172,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 ": an Atom feed of new waves, one per language (",
                 {
-                  text: "/zh/feed.xml",
+                  text: "/zh-hans/feed.xml",
                   code: true,
                 },
                 ", ",
@@ -1869,7 +1869,7 @@ export const PAGES: readonly DocPage[] = [
             },
             ", with one feed per language (",
             {
-              text: "/zh/feed.xml",
+              text: "/zh-hans/feed.xml",
               code: true,
             },
             ", ",
@@ -5643,7 +5643,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "：新浪的 Atom 订阅源，每种语言一个（",
                 {
-                  text: "/zh/feed.xml",
+                  text: "/zh-hans/feed.xml",
                   code: true,
                 },
                 "、",
@@ -7321,7 +7321,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 发布新浪的 Atom 订阅源，每种语言一个（",
             {
-              text: "/zh/feed.xml",
+              text: "/zh-hans/feed.xml",
               code: true,
             },
             "、",
@@ -11086,7 +11086,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "：新しい波の Atom フィード。言語ごとに一つ（",
                 {
-                  text: "/zh/feed.xml",
+                  text: "/zh-hans/feed.xml",
                   code: true,
                 },
                 "、",
@@ -12778,7 +12778,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " で公開しています。言語ごとに一つずつあります（",
             {
-              text: "/zh/feed.xml",
+              text: "/zh-hans/feed.xml",
               code: true,
             },
             "、",

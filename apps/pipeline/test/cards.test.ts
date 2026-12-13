@@ -3,7 +3,11 @@ import { afterAll, afterEach, describe, expect, setDefaultTimeout, spyOn, test }
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Language, LanguageSchema } from "@bd/contracts";
+import { LANGUAGE_TAGS, type Language, LanguageSchema } from "@bd/contracts";
+
+/** The site's URL prefix for a language (`prefixOf` in `apps/web`, ADR 0032). */
+const prefixOf = (lang: Language) => (LANGUAGE_TAGS[lang] ?? lang).toLowerCase();
+
 import type { Blobs, CardOrientation, ShareCardRequest } from "@bd/ports";
 import { SHARE_CARD } from "@bd/ui/tokens";
 import { Resvg } from "@resvg/resvg-wasm";
@@ -41,7 +45,7 @@ function request(
   const slug = (change.slug as string | undefined) ?? SLUG;
   return {
     orientation,
-    url: `https://news.example.com${lang === "en" ? "" : `/${lang}`}/topic/${slug}`,
+    url: `https://news.example.com${lang === "en" ? "" : `/${prefixOf(lang)}`}/topic/${slug}`,
     siteName: "Breaker Delta",
     data: {
       card: "topic",
@@ -252,7 +256,7 @@ describe("the QR code", () => {
     const slug = `${"abcde-".repeat(10).slice(0, 59)}x-12`;
     for (const orientation of ORIENTATIONS) {
       const host = `https://${"preview-".repeat(6)}site.example-company.workers.dev`;
-      const r = request("zh", orientation, { slug }, { url: `${host}/zh/topic/${slug}` });
+      const r = request("zh", orientation, { slug }, { url: `${host}/zh-hans/topic/${slug}` });
       expect(read(decodePng(await draw(r)))).toBe(r.url);
     }
   });
@@ -631,7 +635,7 @@ describe("what a request may hold", () => {
     ],
     [
       "another language's URL",
-      { ...request("en", "tall"), url: `https://news.example.com/zh/topic/${SLUG}` },
+      { ...request("en", "tall"), url: `https://news.example.com/zh-hans/topic/${SLUG}` },
     ],
     ["a script URL", { ...request("en", "tall"), url: `javascript:alert(1)/topic/${SLUG}` }],
     [
@@ -665,7 +669,7 @@ describe("what a request may hold", () => {
   test("takes the two URLs a page has: with its language and without", () => {
     for (const url of [
       `https://x.example/topic/${SLUG}`,
-      `http://127.0.0.1:8788/zh/topic/${SLUG}`,
+      `http://127.0.0.1:8788/zh-hans/topic/${SLUG}`,
     ]) {
       expect(parseCard({ ...request("zh", "tall"), url }).url).toBe(url);
     }

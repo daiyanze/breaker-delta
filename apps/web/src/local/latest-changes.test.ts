@@ -52,9 +52,9 @@ describe("just changed, in the front band's rail", () => {
   });
 
   test("in the page's language", async () => {
-    const html = await page(busy, "/zh/");
+    const html = await page(busy, "/zh-hans/");
     expect(html).toContain('class="LatestChanges-name">刚刚变化</h2>');
-    expect(html).toContain('<a class="LatestChanges-all" href="/zh/changes">查看全部变化</a>');
+    expect(html).toContain('<a class="LatestChanges-all" href="/zh-hans/changes">查看全部变化</a>');
   });
 
   test("the setting at 0: no list, and the changes are not read", async () => {

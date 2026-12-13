@@ -50,14 +50,14 @@ describe("the newspaper box on the front page", () => {
   });
 
   test("the slot is the subscribe form with its own field and button; the footer keeps its form", async () => {
-    const html = await page(busy, "/zh/");
+    const html = await page(busy, "/zh-hans/");
     const slot = box(html);
     expect(slot).toContain('<div class="NewsBox-slot"><bd-island name="SubscribeForm"');
-    expect(slot).toContain('action="/zh/subscribe"');
+    expect(slot).toContain('action="/zh-hans/subscribe"');
     expect(slot).toContain('id="news-box-email"');
     expect(slot).toContain(">取报（订阅）</button>");
     expect(slot).toMatch(/<input type="hidden" name="since" value="\d+"\/>/);
-    expect(slot).toContain('<a class="SubscribeForm-privacy" href="/zh/privacy">');
+    expect(slot).toContain('<a class="SubscribeForm-privacy" href="/zh-hans/privacy">');
     expect(html.match(/<form class="SubscribeForm-form"/g)).toHaveLength(2);
   });
 

@@ -343,7 +343,7 @@ describe("the pages of a site whose last run is too old to be an edition (editio
     expect([(await queries.siteMeta()).lastSlot, await queries.edition()]).toEqual([BOARD, null]);
     const site = createSite(() => queries);
     const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
-    for (const lang of ["", "/zh", "/ja"]) {
+    for (const lang of ["", "/zh-hans", "/ja"]) {
       for (const path of ["/", "/record", ...slugs.map((s) => `/topic/${s}-slug`)]) {
         const res = await site.fetch(new Request(`http://site.example${lang}${path}`));
         expect([lang, path, res.status]).toEqual([lang, path, 200]);
@@ -868,7 +868,7 @@ describe("an imported topic (ADR 0029)", () => {
     const site = createSite(() => q);
     const get = (path: string) =>
       site.fetch(new Request(`https://bd.test${path}`, { redirect: "manual" }));
-    for (const path of ["/archive", "/archive/2026-11-12", "/zh/archive/2026-11-12"]) {
+    for (const path of ["/archive", "/archive/2026-11-12", "/zh-hans/archive/2026-11-12"]) {
       const res = await get(path);
       expect([path, res.status]).toEqual([path, 200]);
       const html = await res.text();

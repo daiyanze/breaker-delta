@@ -25,7 +25,7 @@ function broken(path: string, answer: () => Response | Promise<Response>) {
 const noStyles = broken("/client/ui.css", () => new Response("gone", { status: 404 }));
 const noNotFound = broken("/nowhere-smoke", () => new Response("ok"));
 const lostRedirect = broken("/topic/smoke", () => Response.redirect("https://example.org/", 301));
-const englishOnly = broken("/zh/", () => fetch(`${landing.url}/`));
+const englishOnly = broken("/zh-hans/", () => fetch(`${landing.url}/`));
 const noFrontPage = broken("/ja/", () => new Response("down", { status: 500 }));
 // A POST answered as a GET would be: a mail program's one-click unsubscribe is lost.
 const postAsGet = broken("/unsubscribe", async () => {
@@ -52,7 +52,7 @@ describe("the landing preview's smoke test (issue 492)", () => {
   });
 
   test("fails when a page is not in its language, or does not answer 200", async () => {
-    expect(await smoke(englishOnly.url.href)).toEqual(["/zh/: not in zh"]);
+    expect(await smoke(englishOnly.url.href)).toEqual(["/zh-hans/: not in zh-Hans"]);
     expect(await smoke(noFrontPage.url.href)).toEqual(["/ja/: 500, not 200"]);
   });
 

@@ -96,14 +96,14 @@ describe("the beat directory (issue 485)", () => {
 
   test("without a board, the card has no figures and no waves, and the page still renders", async () => {
     const res = await createLanding({ beats: BEATS, boards: async () => null }).fetch(
-      new Request("https://example.org/zh/"),
+      new Request("https://example.org/zh-hans/"),
     );
     expect(res.status).toBe(200);
     const html = between(await res.text());
     expect(html).toContain('class="BeatCard"');
     expect(html).not.toContain("BeatCard-figures");
     expect(html).not.toContain("BeatCard-board");
-    expect(html).toContain(`href="${beat.origin}/zh/"`);
+    expect(html).toContain(`href="${beat.origin}/zh-hans/"`);
   });
 
   test("with no wave up, two figures and no waves", async () => {

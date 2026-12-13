@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Language } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
+import { prefixOf } from "../core/languages.ts";
 import { type Preferences, subscriptionPage } from "../core/pages/subscription.tsx";
 import { type RouteContext, respond } from "../core/routes.ts";
 
@@ -11,7 +12,9 @@ import { type RouteContext, respond } from "../core/routes.ts";
 const queries = createFixtureReadQueries("busy");
 
 function ctx(lang: Language = "en"): RouteContext {
-  const url = new URL(`http://x${lang === "en" ? "" : `/${lang}`}/subscription/weekly?token=t`);
+  const url = new URL(
+    `http://x${lang === "en" ? "" : `/${prefixOf(lang)}`}/subscription/weekly?token=t`,
+  );
   return {
     request: new Request(url),
     url,
@@ -77,8 +80,8 @@ describe("the subscription preferences page, issue 149", () => {
     );
     expect(body).toContain("你现在每天早上收晨间版。下一封明天 08:00 送到。");
     expect(body).toContain('type="radio" name="edition" value="daily" checked/>');
-    expect(body).toContain('action="/zh/subscription/undo"');
-    expect(body).toContain('action="/zh/subscription"');
+    expect(body).toContain('action="/zh-hans/subscription/undo"');
+    expect(body).toContain('action="/zh-hans/subscription"');
     expect(body).toContain('<option value="zh" lang="zh" selected>中文</option>');
     const ja = main((await html(subscriptionPage(ctx("ja"), { ...WEEKLY, next: "today" }))).text);
     expect(ja).toContain("週刊に切り替えました。次の一通は今日 08:00 に届きます。");

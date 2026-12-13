@@ -1,8 +1,23 @@
 /** Enums shared by the model contracts and the read contracts. */
 import { z } from "zod";
 
+/**
+ * The languages the site can be published in. `zh` is Simplified Chinese:
+ * stored rows, settings and the summary prompt say `zh` (ADR 0032).
+ */
 export const LanguageSchema = z.enum(["en", "zh", "ja"]);
 export type Language = z.infer<typeof LanguageSchema>;
+
+/**
+ * Each language's BCP 47 tag, as readers and search engines see it: in
+ * `<html lang>`, `hreflang` and, in lower case, the URL prefix (ADR 0032).
+ * The code `zh` names Simplified Chinese by its script.
+ */
+export const LANGUAGE_TAGS = {
+  en: "en",
+  zh: "zh-Hans",
+  ja: "ja",
+} as const satisfies { readonly [L in Language]: string };
 
 /** The most days `editionDays` can be, and so the most an `EditionList` names. */
 export const EDITION_DAYS_MAX = 30;

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Language, ReadQueries } from "@bd/contracts";
+import { LANGUAGE_TAGS } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { retryHref } from "../core/pages/failed.tsx";
 import { createSite } from "../core/site.ts";
@@ -48,7 +49,7 @@ const quiet = async <T>(run: () => Promise<T>): Promise<T> => {
 describe("an address the site does not have (issue 138)", () => {
   const LANGS: readonly [Language, string][] = [
     ["en", ""],
-    ["zh", "/zh"],
+    ["zh", "/zh-hans"],
     ["ja", "/ja"],
   ];
   for (const [lang, prefix] of LANGS) {
@@ -57,7 +58,7 @@ describe("an address the site does not have (issue 138)", () => {
       expect(res.status).toBe(404);
       expect(res.headers.get("content-type")).toStartWith("text/html");
       const html = await res.text();
-      expect(html).toContain(`<html lang="${lang}"`);
+      expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}"`);
       const m = main(html);
       expect(m).toContain('class="NotFound"');
       expect(m).toContain(`href="${prefix}/"`);
@@ -134,7 +135,7 @@ describe("a page whose own read fails (issue 138)", () => {
   });
 
   test("when the site's settings cannot be read, the same page in English", async () => {
-    const res = await quiet(() => get(failing("siteMeta"), "/zh/"));
+    const res = await quiet(() => get(failing("siteMeta"), "/zh-hans/"));
     expect(res.status).toBe(503);
     const html = await res.text();
     expect(html).toContain('<html lang="en"');

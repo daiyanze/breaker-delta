@@ -34,7 +34,7 @@ describe("locate", () => {
   });
 
   test("an enabled language's prefix is that language; its front page with or without the slash", () => {
-    for (const p of ["/zh", "/zh/"]) {
+    for (const p of ["/zh-hans", "/zh-hans/"]) {
       expect(locate(p, site(all))).toEqual({ kind: "page", lang: "zh", path: "/", prefixed: true });
     }
     expect(locate("/ja/topic/a", site(all))).toEqual({
@@ -51,7 +51,28 @@ describe("locate", () => {
     expect(locate("/ja/", site(jaFirst))).toEqual({ kind: "redirect", location: "/" });
   });
 
+  test("the old Chinese prefix moves for good to zh-hans, whatever is enabled (ADR 0032)", () => {
+    for (const s of [all, one, jaFirst]) {
+      expect(locate("/zh", site(s))).toEqual({
+        kind: "redirect",
+        location: "/zh-hans/",
+        permanent: true,
+      });
+      expect(locate("/zh/topic/a", site(s))).toEqual({
+        kind: "redirect",
+        location: "/zh-hans/topic/a",
+        permanent: true,
+      });
+    }
+    // A move is never to another host.
+    expect(locate("/zh//evil.example", site(all))).toMatchObject({
+      location: "/zh-hans//evil.example",
+    });
+  });
+
   test("a word that only starts like a language is a path", () => {
+    expect(locate("/zhx", site(all))).toMatchObject({ kind: "page", lang: "en", path: "/zhx" });
+    expect(locate("/zh-hant/", site(all))).toMatchObject({ kind: "page", lang: "en" });
     expect(locate("/japan", site(all))).toMatchObject({ kind: "page", path: "/japan" });
     expect(locate("/fr/", site(all))).toMatchObject({ kind: "page", lang: "en", path: "/fr/" });
   });
@@ -60,7 +81,7 @@ describe("locate", () => {
 describe("pathIn and alternates", () => {
   test("the default language has no prefix; every other one has its own", () => {
     expect(pathIn("/", "en", site(all))).toBe("/");
-    expect(pathIn("/", "zh", site(all))).toBe("/zh/");
+    expect(pathIn("/", "zh", site(all))).toBe("/zh-hans/");
     expect(pathIn("/topic/a", "ja", site(all))).toBe("/ja/topic/a");
     expect(pathIn("/", "en", site(jaFirst))).toBe("/en/");
     expect(pathIn("/", "ja", site(jaFirst))).toBe("/");
@@ -69,7 +90,7 @@ describe("pathIn and alternates", () => {
   test("every enabled language, then x-default, as absolute URLs", () => {
     expect(alternates("/topic/a", "https://bd.test", site(all))).toEqual([
       { hreflang: "en", href: "https://bd.test/topic/a" },
-      { hreflang: "zh", href: "https://bd.test/zh/topic/a" },
+      { hreflang: "zh-Hans", href: "https://bd.test/zh-hans/topic/a" },
       { hreflang: "ja", href: "https://bd.test/ja/topic/a" },
       { hreflang: "x-default", href: "https://bd.test/topic/a" },
     ]);
@@ -137,7 +158,7 @@ describe("sitePath and isSitePath (the review of PR 278)", () => {
   });
 
   test("only a single-slash path is a site path", () => {
-    for (const ok of ["/", "/zh/", "/topic/a?x=1", "/%2F%2Fevil"])
+    for (const ok of ["/", "/zh-hans/", "/topic/a?x=1", "/%2F%2Fevil"])
       expect(isSitePath(ok)).toBe(true);
     for (const bad of ["//evil", "/\\evil", "https://evil", "evil", ""]) {
       expect(isSitePath(bad)).toBe(false);
