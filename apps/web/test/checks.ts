@@ -173,6 +173,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       mailBouncesToStop: 3,
       tideMinWaves: 2,
       indexShown: 10,
+      indexFillRows: 30,
       ebbShown: 6,
       latestChangesShown: 5,
       siteCacheSeconds: 60,
