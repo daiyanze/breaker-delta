@@ -28,24 +28,22 @@ Marked per lesson L16.
 ## Decision
 
 1. **Language codes.** `LanguageSchema` in `@bd/contracts` becomes `en`,
-   `zh-Hans`, `zh-Hant`, `ja` (BCP 47 script subtags). Parsing still takes
-   the old value `zh` and reads it as `zh-Hans`, so a `languages` setting
-   or a desk form saved before this change keeps working.
+   `zh`, `zh-Hant`, `ja`: the code `zh` stays and now means Simplified,
+   and `zh-Hant` is added. Every stored row, setting, subscriber, fixture
+   and the summary prompt already say `zh` for the Chinese they hold, which
+   is Simplified, so none of them changes, no row is rewritten and the
+   prompt needs no new eval. What readers and search engines see uses the
+   script subtag: one function in `@bd/contracts` gives `zh-Hans` for `zh`
+   (`<html lang>`, `hreflang`, the URL prefix), and the rest of the code
+   never spells `zh-Hans`.
 
-2. **Stored rows keep `zh` for Simplified.** No migration rewrites a row,
-   and the stored value does not change: Simplified is stored as `zh`, as
-   now, and Traditional as `zh-Hant`. One pair of functions in
-   `@bd/contracts` maps between the stored value and the language, and only
-   the pipeline's writes and the query layer's reads call them. Old and new
-   rows are then the same, so no query has to look for two values.
-   - The content database has no CHECK on `lang`, so `zh-Hant` rows need
-     nothing more.
-   - The private database's `subscribers.lang` has
-     `CHECK (lang IN ('en', 'zh', 'ja'))`, which SQLite cannot widen
-     without copying the table (a two-release change). A Traditional
-     subscriber is stored as `lang = 'zh'` with a new nullable column,
-     `script`, set to `Hant` (an adding migration). Null means Simplified,
-     so every subscriber today stays as they are.
+2. **Stored rows.** The content database has no CHECK on `lang`, so
+   Traditional rows are stored as `zh-Hant` with nothing more. The private
+   database's `subscribers.lang` has `CHECK (lang IN ('en', 'zh', 'ja'))`,
+   which SQLite cannot widen without copying the table (a two-release
+   change). A Traditional subscriber is stored as `lang = 'zh'` with a new
+   nullable column, `script`, set to `Hant` (an adding migration). Null
+   means Simplified, so every subscriber today stays as they are.
 
 3. **Where Traditional comes from.** Simplified is the only source. A small
    pure package, `@bd/zh-hant`, converts it with
@@ -61,7 +59,7 @@ Marked per lesson L16.
    - **Model text** (summaries, corrections, verdict reasons): the model
      keeps writing Simplified only, so no prompt change and no new eval.
      The pipeline adds a `zh-Hant` row, converted, in the same transaction
-     as the `zh-Hans` row. That is a new row, never an edit (invariant 4).
+     as the Simplified row. That is a new row, never an edit (invariant 4).
      A one-time pipeline step adds `zh-Hant` rows for content written
      before this change. An override added later changes only what is
      written after it.
@@ -73,8 +71,8 @@ Marked per lesson L16.
    - The web Worker does not carry the dictionary; only the pipeline and
      the generating scripts import `@bd/zh-hant`.
 
-4. **URLs.** A language prefix is the code in lower case: `/zh-hans/`,
-   `/zh-hant/`. `hreflang` uses the code as it is (`zh-Hans`, `zh-Hant`),
+4. **URLs.** A language prefix is its public tag in lower case:
+   `/zh-hans/`, `/zh-hant/`. `hreflang` uses the tag (`zh-Hans`, `zh-Hant`),
    `og:locale` uses `zh_CN` and `zh_TW`. `/zh` and every `/zh/...` path
    answer 301 with the same path under `/zh-hans/`, query string kept, on
    the site and on the docs site. Pre-1.0 addresses that led to Chinese
@@ -123,7 +121,10 @@ Marked per lesson L16.
   read, and the stored text would no longer be what readers saw.
 - **Region codes (`zh-CN`, `zh-TW`)** in URLs. The split is by script, and
   readers in Hong Kong, Macau or Singapore are not named by them.
-- **Keep `zh` as the code for Simplified.** No alias needed, but `zh` and
-  `zh-Hant` side by side read as one general and one special language.
+- **Rename the code to `zh-Hans`.** Reads more evenly beside `zh-Hant`,
+  but every stored row, the subscribers CHECK, the fixtures and the summary
+  prompt say `zh`: either a mapping at every read and write, which the
+  types cannot check, or a prompt change with an eval, for no change a
+  reader sees.
 - **Hong Kong wording.** Changes characters only; Taiwan wording differs
   more for technology news, where most Traditional readers are.
