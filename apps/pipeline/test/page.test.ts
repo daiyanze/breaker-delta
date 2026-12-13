@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   fetchPage,
   fetchPageTitle,
+  headMeta,
   htmlText,
   htmlTitle,
   isPublicHost,
@@ -198,7 +199,7 @@ describe("fetchPage", () => {
     const f = fakeFetch(
       () => new Response("<p>Hello</p>", { headers: { "content-type": "text/html" } }),
     );
-    expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: f.fetch })).toEqual({
+    expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: f.fetch })).toMatchObject({
       ok: true,
       text: "Hello",
     });
@@ -240,7 +241,7 @@ describe("fetchPage", () => {
     hops["https://y.test/c"] = new Response("<p>Landed</p>", {
       headers: { "content-type": "text/html" },
     });
-    expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: f.fetch })).toEqual({
+    expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: f.fetch })).toMatchObject({
       ok: true,
       text: "Landed",
     });
@@ -328,7 +329,7 @@ describe("fetchPage", () => {
       maxChars: 100_000,
       fetch: f.fetch,
     });
-    expect(result).toEqual({ ok: true, text: "a".repeat(4096) });
+    expect(result).toMatchObject({ ok: true, text: "a".repeat(4096) });
     expect(pulled).toBeLessThan(10);
   });
 
@@ -337,7 +338,7 @@ describe("fetchPage", () => {
     const named = fakeFetch(
       () => new Response(latin1, { headers: { "content-type": "text/plain; charset=iso-8859-1" } }),
     );
-    expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: named.fetch })).toEqual({
+    expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: named.fetch })).toMatchObject({
       ok: true,
       text: "café",
     });
@@ -347,7 +348,7 @@ describe("fetchPage", () => {
           headers: { "content-type": "text/plain; charset=x-made-up" },
         }),
     );
-    expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: unknown.fetch })).toEqual({
+    expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: unknown.fetch })).toMatchObject({
       ok: true,
       text: "café",
     });
@@ -405,6 +406,60 @@ describe("fetchPageTitle (ADR 0029)", () => {
     expect(await fetchPageTitle("https://a.example.org/", opts(answer("<p>x</p>")))).toEqual({
       ok: false,
       error: "no title",
+    });
+  });
+});
+
+describe("headMeta (ADR 0031)", () => {
+  test("og:image with its size, before twitter:image", () => {
+    const html = `<html><head>
+      <meta name="twitter:image" content="https://x.test/t.jpg">
+      <meta property="og:image" content="https://x.test/o.jpg?a=1&amp;b=2">
+      <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+      </head><body><meta property="og:image" content="https://x.test/body.jpg"></body></html>`;
+    expect(headMeta(html)).toEqual({
+      image: "https://x.test/o.jpg?a=1&b=2",
+      width: 1200,
+      height: 630,
+      robots: "",
+    });
+  });
+
+  test("twitter:image when there is no og:image, with no size", () => {
+    const html = `<meta name='twitter:image:src' content='/t.png'><meta property="og:image:width" content="9">`;
+    expect(headMeta(html)).toEqual({ image: "/t.png", width: null, height: null, robots: "" });
+  });
+
+  test("robots and googlebot rules are joined; comments and the body are skipped", () => {
+    const html = `<!-- <meta property="og:image" content="https://x.test/c.jpg"> -->
+      <meta name="robots" content="max-image-preview:none"><meta name="googlebot" content="noimageindex">
+      <body><meta name="robots" content="none">`;
+    expect(headMeta(html)).toEqual({
+      image: null,
+      width: null,
+      height: null,
+      robots: "max-image-preview:none, noimageindex",
+    });
+  });
+
+  test("fetchPage returns the head, with the address after redirects and X-Robots-Tag", async () => {
+    const f = fakeFetch((url) =>
+      url === "https://x.test/a"
+        ? new Response(null, { status: 301, headers: { location: "https://x.test/b" } })
+        : new Response('<head><meta property="og:image" content="i.jpg"></head><p>Hi</p>', {
+            headers: { "content-type": "text/html", "x-robots-tag": "noimageindex" },
+          }),
+    );
+    expect(await fetchPage("https://x.test/a", { ...OPTS, fetch: f.fetch })).toEqual({
+      ok: true,
+      text: "Hi",
+      head: {
+        url: "https://x.test/b",
+        image: "i.jpg",
+        width: null,
+        height: null,
+        robots: "noimageindex",
+      },
     });
   });
 });
