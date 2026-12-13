@@ -44,6 +44,8 @@ const CLOUDFLARE: DocsPageProps = {
   updated: { label: "Last updated", date: "2026-12-11", text: "December 11, 2026" },
   nav: { label: "Pages", menu: "All pages", groups: GROUPS },
   contents: "On this page",
+  copy: { label: "Copy", copied: "Copied", failed: "Not copied" },
+  steps: "Steps",
   pager: {
     label: "Previous and next page",
     prev: { href: "/running", label: "Running", kicker: "Previous" },
@@ -67,6 +69,17 @@ const CLOUDFLARE: DocsPageProps = {
       id: "before-you-start",
       heading: "Before you start",
       body: [
+        {
+          note: [
+            [
+              { text: "This needs the Workers Paid plan.", strong: true },
+              " To run without paying, use ",
+              { text: "the program on your machine", href: "/running" },
+              ".",
+            ],
+          ],
+          tone: "warning",
+        },
         {
           list: [
             [

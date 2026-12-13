@@ -28,6 +28,11 @@ JavaScript.
   page's name in `blue` and bold over its summary in `small` `ink-2`; under
   the pointer the frame is `ink` on `tint`. They are what the open-source
   docs sites' first pages lead with (`mockup-home.png`).
+- A page of numbered sections ("1. Get the code") has its steps as a row
+  of links under its header, from two on: each the number in bold
+  `paper` on `ink`, then the name in `small`, in a `rule-thin` `hair`
+  frame a control high (`ink` on `tint` under the pointer). Stripe's and
+  Cloudflare's deploy guides lead with such a row (`mockup-steps.png`).
 - Colours: the current page on `tint` with a `rule-heavy` line in `blue`;
   the contents' entries in `ink-2`; rules in `hair`; the previous and next
   links in a `rule-thin` `ink` frame. Spacing from `space-1` to `space-7`.
@@ -47,6 +52,10 @@ JavaScript.
 - `cards`: `{ label, items }`, the first page's ways in: a heading ("Where
   to start") and a card per page, `{ href, title, text }`, the page's name
   and its summary.
+- `copy`: `{ label, copied, failed }`, the words of each code block's copy
+  button; without them a block has none.
+- `steps`: the row of steps' accessible name ("Steps"); without it, or
+  with fewer than two numbered sections, there is no row.
 - `contents`: the contents' heading and accessible name ("On this page").
 - `pager`: `{ label, prev?, next? }`, each `{ href, label, kicker }`, the
   kicker the word above the page's name ("Previous", "Next").
@@ -56,7 +65,8 @@ All text is finished text in the page's language.
 ## States
 
 - `default`: the Cloudflare page in English: four groups, four sections,
-  both neighbours.
+  both neighbours, a warning, two numbered steps in the row and code
+  blocks with copy buttons.
 - `first`: the docs' first page: its cards, one section, no previous page.
 - `untranslated`: an English page on the Chinese site, with the notice and
   the text marked `lang="en"`.

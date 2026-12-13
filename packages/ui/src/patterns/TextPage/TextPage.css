@@ -14,6 +14,9 @@
  * A table (the docs' comparisons) has `rule-thin` `hair` lines between
  * rows, headings in `ink-2` at `small` size, the first cell of a row in
  * bold; its frame scrolls sideways on a narrow screen.
+ * A note sits on `tint` behind a `rule-heavy` line in `blue`; a warning's
+ * line is `sun`, the highlight. A code block given copy words has a bar
+ * above it with the copy button at its end.
  * The markup is `TextPage.tsx`.
  */
 @layer patterns {
@@ -93,5 +96,32 @@
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
     border-bottom-color: var(--ink);
+  }
+
+  .TextPage-note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-inline-start: var(--rule-heavy) solid var(--blue);
+    background: var(--tint);
+  }
+
+  .TextPage-note[data-tone="warning"] {
+    border-inline-start-color: var(--sun);
+  }
+
+  .TextPage-codeBlock {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+  }
+
+  .TextPage-codeBar {
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--space-1);
+    border: var(--rule-thin) solid var(--ink);
+    border-bottom: 0;
   }
 }

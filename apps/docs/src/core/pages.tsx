@@ -84,6 +84,7 @@ function blockIn(b: TextBlock, lang: Language): TextBlock {
   if (typeof b === "object" && !Array.isArray(b)) {
     if ("list" in b) return { ...b, list: b.list.map((l) => lineIn(l, lang)) };
     if ("code" in b) return b;
+    if ("note" in b) return { ...b, note: b.note.map((l) => lineIn(l, lang)) };
     if ("table" in b)
       return {
         table: {
@@ -177,6 +178,12 @@ export function docPage(
             })),
           }}
           {...(cards.length === 0 ? {} : { cards: { label: t(lang, "docs.start"), items: cards } })}
+          copy={{
+            label: t(lang, "copy.label"),
+            copied: t(lang, "copy.copied"),
+            failed: t(lang, "copy.failed"),
+          }}
+          steps={t(lang, "docs.steps")}
           contents={t(lang, "docs.contents")}
           pager={{
             label: t(lang, "pager.label"),

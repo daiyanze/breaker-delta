@@ -17,6 +17,13 @@ function body(node: VNode): string {
 const page = (over: Partial<DocsPageProps> = {}) =>
   body(<DocsPage {...(docsPageStates.states.default as DocsPageProps)} {...over} />);
 
+/** The default state without one of its props. */
+function without(key: keyof DocsPageProps): string {
+  const props = { ...(docsPageStates.states.default as DocsPageProps) };
+  delete props[key];
+  return body(<DocsPage {...props} />);
+}
+
 describe("the docs page (ADR 0028, amendment of 2026-12-13)", () => {
   test("the list of pages, the page in main, then its contents, in that order", () => {
     const html = page();
@@ -79,6 +86,24 @@ describe("the docs page (ADR 0028, amendment of 2026-12-13)", () => {
     const html = page({ sections: [] });
     expect(html).not.toContain("DocsPage-toc");
     expect(html).not.toContain("DocsPage-tocFold");
+  });
+
+  test("numbered sections make a row of step links under the header", () => {
+    const html = page();
+    const steps = html.indexOf('<nav class="DocsPage-steps" aria-label="Steps">');
+    expect(steps).toBeGreaterThan(html.indexOf("</header>"));
+    expect(html).toContain(
+      '<a class="DocsPage-stepLink" href="#1-get-the-code-and-sign-in"><span class="DocsPage-stepNumber" aria-hidden="true">1</span>Get the code and sign in</a>',
+    );
+    expect(html.match(/class="DocsPage-stepLink"/g)?.length).toBe(2);
+    expect(without("steps")).not.toContain("DocsPage-steps");
+  });
+
+  test("with copy words, each code block has a copy button holding its text", () => {
+    const html = page();
+    expect(html.match(/class="TextPage-codeBlock"/g)?.length).toBe(2);
+    expect(html).toContain("&quot;text&quot;:&quot;git clone");
+    expect(without("copy")).not.toContain("TextPage-codeBlock");
   });
 
   test("text is escaped by the renderer", () => {

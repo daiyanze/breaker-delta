@@ -27,6 +27,8 @@ address, then reads "Copied". An island for the click:
 ## Props
 
 - `path`: the path to copy ("/topic/x"), built by code from the slug.
+- `text`: text to copy as it is, in place of `path`: a docs code block's
+  commands (ADR 0028, amendment of 2026-12-13). One of the two is given.
 - `label`, `copied`, `failed`: the button's text before a click, after a
   copy, and after a refusal; finished text in the page's language.
 - `state`: what to start as; for the catalog.
@@ -36,6 +38,7 @@ address, then reads "Copied". An island for the click:
 - `default`: "Copy link".
 - `copied`, `failed`: reached only by a click, given as a starting prop.
 - `long`: a long label wraps inside the button.
+- `code`: a code block's button ("Copy"), copying the block's text.
 - `zh`, `ja`: each language's own text.
 
 ## Do not

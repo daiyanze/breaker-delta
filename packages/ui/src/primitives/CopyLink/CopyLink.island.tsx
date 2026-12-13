@@ -2,7 +2,8 @@
 /**
  * The Copy link button (#125; boards 03 and 04, `Button` README: "次要：…话题页的
  * Copy link"): a secondary `Button` that copies a page's address and then
- * reads "Copied". An island for that click. When the browser refuses (no
+ * reads "Copied". Given `text`, it copies that instead: the docs' code
+ * blocks. An island for that click. When the browser refuses (no
  * clipboard on a page that is not https or localhost, or no permission) it
  * says so instead, and another click tries again.
  *
@@ -24,7 +25,12 @@ export type CopyState = "idle" | "copied" | "failed";
 
 export interface CopyLinkProps {
   /** The path to copy, completed with the address the page is open at: "/topic/x". */
-  path: string;
+  path?: string;
+  /**
+   * Text to copy as it is, instead of an address: a code block's commands
+   * (the docs site, ADR 0028 amendment of 2026-12-13).
+   */
+  text?: string;
   /** The button's text before a click, finished: "Copy link". */
   label: string;
   /** Its text after the address was copied: "Copied". */
@@ -58,8 +64,8 @@ function CopyLink(props: CopyLinkProps) {
   const [state, setState] = useState<CopyState>(props.state ?? "idle");
   const texts = { idle: props.label, copied: props.copied, failed: props.failed };
   const copy = async () => {
-    const address = new URL(props.path, location.href).href;
-    setState(await copyText(address, () => navigator.clipboard));
+    const value = props.text ?? new URL(props.path ?? "", location.href).href;
+    setState(await copyText(value, () => navigator.clipboard));
   };
   return (
     <span class="CopyLink">

@@ -6,7 +6,8 @@
  * it is in, its title, its summary, the date it changed, then its sections,
  * each a heading over its text, and links to the previous and next page);
  * on the right the page's own contents, a link per section. The first page
- * may show cards under its header, one per page to start from. The side
+ * may show cards under its header, one per page to start from; a page of
+ * numbered steps shows them as a row of links there. The side
  * columns stay in view while the text scrolls.
  *
  * Below `THREE_COLUMNS_FROM` the contents fold into a disclosure above the
@@ -17,7 +18,7 @@
  */
 import type { VNode } from "preact";
 import { MAIN_ID } from "../../runtime/index.ts";
-import { type TextSection, textBlock } from "../TextPage/TextPage.tsx";
+import { type CopyWords, type TextSection, textBlock } from "../TextPage/TextPage.tsx";
 
 export interface DocsLink {
   href: string;
@@ -66,6 +67,14 @@ export interface DocsPageProps {
    * start") and a card per page, its name and its summary.
    */
   cards?: { label: string; items: readonly { href: string; title: string; text: string }[] };
+  /** The words on each code block's copy button; without them a block has none. */
+  copy?: CopyWords;
+  /**
+   * The accessible name of the row of steps ("Steps"). A page whose
+   * sections are numbered ("1. Get the code") shows them as a row of links
+   * under its header, from two numbered sections on.
+   */
+  steps?: string;
   /** The contents' heading and accessible name: "On this page". */
   contents: string;
   /** The pages before and after this one in the list, with their words ("Previous", "Next"). */
@@ -97,6 +106,9 @@ function pageList(groups: readonly DocsGroup[]): VNode[] {
   ));
 }
 
+/** A numbered section's number and its name: "1. Get the code" is ["1", "Get the code"]. */
+const STEP = /^(\d+)[.．、]\s*(.+)$/u;
+
 function contents(sections: readonly TextSection[]): VNode {
   return (
     <ul class="DocsPage-contents">
@@ -113,6 +125,10 @@ function contents(sections: readonly TextSection[]): VNode {
 
 export function DocsPage(props: DocsPageProps): VNode {
   const { nav, updated, pager } = props;
+  const steps = props.sections.flatMap((s) => {
+    const m = STEP.exec(s.heading);
+    return m === null ? [] : [{ id: s.id, number: m[1] ?? "", name: m[2] ?? "" }];
+  });
   return (
     <div class="DocsPage">
       <nav class="DocsPage-nav" aria-label={nav.label}>
@@ -150,6 +166,22 @@ export function DocsPage(props: DocsPageProps): VNode {
               </ul>
             </section>
           )}
+          {steps.length < 2 || props.steps === undefined ? null : (
+            <nav class="DocsPage-steps" aria-label={props.steps}>
+              <ol class="DocsPage-stepList">
+                {steps.map((st) => (
+                  <li key={st.id}>
+                    <a class="DocsPage-stepLink" href={`#${st.id}`}>
+                      <span class="DocsPage-stepNumber" aria-hidden="true">
+                        {st.number}
+                      </span>
+                      {st.name}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
           {props.sections.length === 0 ? null : (
             <details class="DocsPage-fold DocsPage-tocFold">
               <summary class="DocsPage-summary">{props.contents}</summary>
@@ -161,7 +193,7 @@ export function DocsPage(props: DocsPageProps): VNode {
               <h2 id={s.id} class="DocsPage-heading">
                 {s.heading}
               </h2>
-              <div class="TextPage-body">{s.body.map(textBlock)}</div>
+              <div class="TextPage-body">{s.body.map((b, i) => textBlock(b, i, props.copy))}</div>
             </section>
           ))}
         </article>

@@ -140,9 +140,13 @@ recommendation: the standard three columns, in Tide Paper.
   the English page's front matter (`cards: reading running ...`), each the
   page's title and summary. A page may hold tables (GFM), so it can compare
   where an instance runs (#606's follow-up).
-- Later, each in its own change: copy buttons and notes in the text,
-  search, the contents following the scroll, and the pages the list does
-  not have yet (a reference group).
+- A code block has a copy button. A note is GitHub's alert syntax
+  (`> [!NOTE]`, `> [!TIP]`, `> [!WARNING]`) over paragraphs; a warning is
+  set apart (the Cloudflare page's Workers Paid plan). A page whose
+  sections are numbered ("1. Get the code") shows its steps as a row of
+  links under its header, as Stripe's and Cloudflare's deploy guides do.
+- Later, each in its own change: search, the contents following the
+  scroll, and the pages the list does not have yet (a reference group).
 
 ## Consequences
 

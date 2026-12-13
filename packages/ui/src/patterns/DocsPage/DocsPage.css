@@ -12,7 +12,9 @@
  * site's kickers. The first page's cards: one column on phones, two from
  * `TWO_COLUMNS_FROM`, each in a `rule-thin` `hair` frame (`ink` and `tint`
  * under the pointer), the page's name in `blue` and bold over its summary
- * in `ink-2`. The text is `TextPage`'s. The markup is `DocsPage.tsx`.
+ * in `ink-2`. A page of numbered sections has a row of step links under
+ * its header, each its number on `ink` and its name, in a `hair` frame.
+ * The text is `TextPage`'s. The markup is `DocsPage.tsx`.
  */
 @layer patterns {
   .DocsPage {
@@ -309,5 +311,49 @@
     color: var(--ink-2);
     font-size: var(--type-small-size);
     line-height: var(--type-small-line);
+  }
+
+  .DocsPage-steps {
+    margin-top: var(--space-5);
+  }
+
+  .DocsPage-stepList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .DocsPage-stepLink {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    box-sizing: border-box;
+    min-height: var(--control-min-height);
+    padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+    border: var(--rule-thin) solid var(--hair);
+    color: var(--ink);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    text-decoration: none;
+  }
+
+  .DocsPage-stepLink:hover {
+    border-color: var(--ink);
+    background: var(--tint);
+  }
+
+  .DocsPage-stepNumber {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: var(--space-6);
+    padding-inline: var(--space-1);
+    align-self: stretch;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
   }
 }
