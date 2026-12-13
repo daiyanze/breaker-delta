@@ -43,11 +43,12 @@ export function echoImage(row: ImageRow, settings: ImageSettings): Image | null 
   if (settings.newsImagesOffGroups.includes(row.groupId)) return null;
   if (!row.imageUrl.startsWith("https://")) return null;
   const host = creditHost(row.url);
-  if (host === null) return null;
+  if (host === null || !/^https?:\/\//.test(row.url)) return null;
   return {
     url: row.imageUrl,
     host,
     echoId: row.id,
+    echoUrl: row.url,
     width: positive(row.imageWidth),
     height: positive(row.imageHeight),
   };
