@@ -35,6 +35,10 @@ only when it is given a favicon.
   clipping only.
 - `title`: the source's own words with their language (BCP 47).
 - `seen`: "First seen Nov 12, 16:40", finished text, and its instant.
+- `thumb`: the echo's news image as a small 16:9 thumbnail across the top
+  (ADR 0031), hotlinked with no referrer, lazily; no picture under it, so
+  one that fails to load is a plain `tint` block. The page gives it on the
+  first screen only.
 
 ## States
 
@@ -44,6 +48,7 @@ only when it is given a favicon.
 - `long`: a long source name with an address in it, a four-digit count, a
   title with a word and an address wider than a phone.
 - `zh`, `ja`: a source, a count and a title in each language.
+- `thumb`, `thumb-broken`: a thumbnail, and one that fails to load.
 
 ## Do not
 

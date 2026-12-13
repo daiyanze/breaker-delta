@@ -1,6 +1,8 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
 import { echoStackLayers } from "../EchoStack/EchoStack.tsx";
+import newsImageStates from "../NewsImage/NewsImage.states.tsx";
+import type { NewsImageProps } from "../NewsImage/NewsImage.tsx";
 import {
   Headline,
   type HeadlineLead,
@@ -151,6 +153,13 @@ const busy: HeadlineProps = {
   note: NOTE,
 };
 
+/** A news image from `NewsImage`'s states (drawn for the project, never a real one). */
+function picture(name: string): NewsImageProps {
+  const props = newsImageStates.states[name];
+  if (props === undefined) throw new Error(`no NewsImage state ${name}`);
+  return props;
+}
+
 const LONG =
   "A regional grid operator, three utilities and the national weather service disagree in public about why a heat-wave forecast missed by eleven degrees";
 
@@ -158,6 +167,13 @@ export default states(Headline, {
   default: busy,
   // In the front band's middle column: the catalog shows it at the page's width.
   column: { ...busy, column: true },
+  // News images on (ADR 0031): the lead's own picture, then an image and a picture in the second tier.
+  images: {
+    ...busy,
+    column: true,
+    lead: { ...busy.lead, image: { ...picture("rough"), eager: true } },
+    second: busy.second.map((s, i) => ({ ...s, image: picture(i === 0 ? "default" : "calm") })),
+  },
   // The tallest wave formed today: the other kicker.
   formed: {
     ...busy,

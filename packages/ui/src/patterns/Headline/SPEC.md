@@ -61,6 +61,10 @@ an island; the trend line's motion is CSS alone. Used on the front page.
   second tier's titles are sized halfway between the phone's values and
   the desktop's, the trend takes its own row, and the third tier is a list
   with the number at the left, as on phones.
+- `image` on the lead and a second-tier story: its `NewsImage` (ADR 0031),
+  the lead's between the headline and the figures, a second-tier story's
+  first, above the number; left out while news images are off. The third
+  tier shows none.
 
 ## States
 
@@ -81,6 +85,8 @@ an island; the trend line's motion is CSS alone. Used on the front page.
   upright at weight 500; phones keep the README's phone sizes, since no
   text gives CJK ones. The catalog shows that on its Chinese and Japanese
   pages.
+- `images`: `column` with news images: the lead's own picture, an image
+  and a picture in the second tier.
 
 ## Do not
 

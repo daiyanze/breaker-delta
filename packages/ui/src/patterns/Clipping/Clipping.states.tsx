@@ -1,5 +1,6 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
+import newsImageStates from "../NewsImage/NewsImage.states.tsx";
 import { Clipping, type ClippingProps } from "./Clipping.tsx";
 
 const EN: ClippingProps = {
@@ -18,8 +19,18 @@ const { count: _count, href: _href, ...plain } = EN;
 
 // Board 03's first clipping; a source's later echo, which has no count; one
 // with no address to link to; and the text its height depends on.
+/** A thumbnail from `NewsImage`'s states, never a real news image. */
+function thumbOf(name: string): Pick<ClippingProps, "thumb"> {
+  const image = newsImageStates.states[name]?.image;
+  return image === undefined ? {} : { thumb: image };
+}
+
 export default states(Clipping, {
   default: EN,
+  // News images on (ADR 0031): the echo's own image as a thumbnail (drawn for the project).
+  thumb: { ...EN, ...thumbOf("default") },
+  // A thumbnail that fails to load: a plain block.
+  "thumb-broken": { ...EN, ...thumbOf("broken") },
   later: {
     ...plain,
     href: "https://news.example/item/2",

@@ -342,8 +342,13 @@ export async function editionList(
 /** A visit counter's ID when it is switched on with one (#155), else null. */
 const counting = (on: boolean, id: string): string | null => (on && id !== "" ? id : null);
 
-/** The settings the privacy page states (#467). */
-const PRIVACY_KEYS = ["unsubscribedDeleteDays", "pendingDeleteHours", "mailBouncesToStop"] as const;
+/** The settings the privacy page states (#467); `newsImages` adds its line on images (ADR 0031). */
+const PRIVACY_KEYS = [
+  "unsubscribedDeleteDays",
+  "pendingDeleteHours",
+  "mailBouncesToStop",
+  "newsImages",
+] as const;
 
 /**
  * When a value the privacy page states last changed: the latest history row
@@ -358,6 +363,7 @@ async function privacyChangedAt(ctx: QueryContext, timeZone: string): Promise<st
       days: sql<unknown>`json_extract(${settingsHistory.json}, '$.unsubscribedDeleteDays')`,
       hours: sql<unknown>`json_extract(${settingsHistory.json}, '$.pendingDeleteHours')`,
       bounces: sql<unknown>`json_extract(${settingsHistory.json}, '$.mailBouncesToStop')`,
+      images: sql<unknown>`json_extract(${settingsHistory.json}, '$.newsImages')`,
     })
     .from(settingsHistory)
     .orderBy(asc(settingsHistory.changedAt), asc(settingsHistory.id));
@@ -373,6 +379,7 @@ async function privacyChangedAt(ctx: QueryContext, timeZone: string): Promise<st
       read("unsubscribedDeleteDays", r.days),
       read("pendingDeleteHours", r.hours),
       read("mailBouncesToStop", r.bounces),
+      read("newsImages", r.images === null ? null : r.images === 1 || r.images === true),
     ].join(",");
     if (before !== null && now !== before) changed = r.at;
     before = now;

@@ -9,6 +9,7 @@
 import type { VNode } from "preact";
 import { Notice } from "../../primitives/Notice/Notice.tsx";
 import { Band } from "../Band/Band.tsx";
+import { NewsImage, type NewsImageProps } from "../NewsImage/NewsImage.tsx";
 
 /** A text with its own language. */
 export interface SummaryText {
@@ -70,6 +71,8 @@ export interface WhatHappenedProps {
   /** The line with the links to the other languages, in pieces. */
   also?: readonly (string | SummaryLink)[];
   summary: PublishedSummary | SummaryNotice;
+  /** The news image in the rail, under the heading (ADR 0031, section 4); left out while the site shows none. */
+  image?: NewsImageProps;
 }
 
 /** Between two sentences: a full-width stop brings its own space. */
@@ -131,31 +134,40 @@ function Published(s: PublishedSummary): VNode {
 }
 
 export function WhatHappened(props: WhatHappenedProps): VNode {
-  const { summary, also } = props;
+  const { summary, also, image } = props;
+  const links =
+    also === undefined ? null : (
+      <p class="WhatHappened-also">
+        {also.map((piece) =>
+          typeof piece === "string" ? (
+            piece
+          ) : (
+            <a
+              key={piece.lang}
+              class="WhatHappened-link"
+              href={piece.href}
+              hreflang={piece.lang}
+              lang={piece.lang}
+            >
+              {piece.text}
+            </a>
+          ),
+        )}
+      </p>
+    );
   return (
     <Band
       id={props.id}
       name={props.name}
       {...(props.note === undefined ? {} : { note: props.note })}
       rail={
-        also === undefined ? null : (
-          <p class="WhatHappened-also">
-            {also.map((piece) =>
-              typeof piece === "string" ? (
-                piece
-              ) : (
-                <a
-                  key={piece.lang}
-                  class="WhatHappened-link"
-                  href={piece.href}
-                  hreflang={piece.lang}
-                  lang={piece.lang}
-                >
-                  {piece.text}
-                </a>
-              ),
-            )}
-          </p>
+        image === undefined ? (
+          links
+        ) : (
+          <div class="WhatHappened-rail">
+            <NewsImage {...image} />
+            {links}
+          </div>
         )
       }
     >
