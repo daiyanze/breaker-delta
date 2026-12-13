@@ -444,6 +444,8 @@ export const en = {
   "index.down": "−{percent}%",
   "index.showAll": "Show all {count} waves",
   "index.showFewer": "Show the top {count}",
+  "newsImage.credit": "Image: {host}",
+  "newsImage.ours": "Our own picture, not the source's",
   "latest.name": "Just changed",
   "latest.all": "See every change",
   "newsbox.name": "Newspaper box",
@@ -859,6 +861,8 @@ export const en = {
   "privacy.others.heading": "Who else handles it",
   "privacy.others.text":
     "The site runs on Cloudflare, and emails are sent through an email delivery service. They handle the data above for us, and for no purpose of their own.",
+  "privacy.others.images":
+    "News images are loaded straight from the sites that published them, so a page with one tells that site your IP address. We send it no referrer.",
   "privacy.copies.heading": "Copies run by other people",
   "privacy.copies.text":
     "Breaker Delta is open source, and anyone can run their own copy. This page covers {host} only; a copy at another address is run by someone else, under their own rules.",
@@ -885,6 +889,11 @@ export const en = {
     "Corrections are shown on the topic page and in the list of changes. To report a wrong summary, ask the people who run this site.",
   "terms.corrections.text":
     "If a summary is wrong, or you publish a source and want it handled differently, write to {email}. Corrections are shown on the topic page and in the list of changes.",
+  "terms.images.heading": "News images",
+  "terms.images.text":
+    "Beside some stories we show the preview image the publisher offers for sharing, loaded from the publisher's own site, with its host and a link to the original. We never copy or change it. A publisher who wants an image taken down can write to {email}, and we hide it.",
+  "terms.images.noEmail":
+    "Beside some stories we show the preview image the publisher offers for sharing, loaded from the publisher's own site, with its host and a link to the original. We never copy or change it. A publisher who wants an image taken down can ask whoever runs this site, and we hide it.",
   "terms.changes.heading": "Changes to these terms",
   "terms.changes.text":
     "The date at the top changes when these terms do. Using the site after that means you accept the new version.",

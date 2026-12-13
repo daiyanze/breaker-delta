@@ -231,9 +231,11 @@ export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
  * (#155, `pages/analytics.tsx`) are hosted elsewhere, so their hosts are
  * listed; a counter that is off loads nothing from its host. `extra` adds
  * the origin of a counter the operator runs (`counterPolicy`): it may serve
- * its script and take its counts.
+ * its script and take its counts. `images` lets images load from any
+ * `https:` host: news images are hotlinked from their publishers while
+ * `newsImages` is on (ADR 0031, section 8).
  */
-function contentSecurityPolicy(extra: readonly string[] = []): string {
+function contentSecurityPolicy(extra: readonly string[] = [], images = false): string {
   // Umami Cloud's script sends to gateway.umami.is (older builds to
   // api-gateway.umami.dev).
   const umami = [
@@ -252,7 +254,7 @@ function contentSecurityPolicy(extra: readonly string[] = []): string {
     `script-src 'self' ${THEME_SCRIPT_HASH} ${[umami[0], ...plausible, google[0], ...extra].join(" ")}`,
     "script-src-attr 'none'",
     "style-src 'self'",
-    `img-src 'self' data: ${google.join(" ")}`,
+    images ? "img-src 'self' data: https:" : `img-src 'self' data: ${google.join(" ")}`,
     "font-src 'self'",
     `connect-src 'self' ${[...umami, ...plausible, ...google, ...extra].join(" ")}`,
     "object-src 'none'",
@@ -264,10 +266,13 @@ function contentSecurityPolicy(extra: readonly string[] = []): string {
 
 /**
  * A page's CSP when a counter that is on loads its script from an origin
- * the baseline does not list (`umamiScriptUrl`, `plausibleScriptUrl`), else
- * null: the baseline's policy stands.
+ * the baseline does not list (`umamiScriptUrl`, `plausibleScriptUrl`), or
+ * when news images are on (ADR 0031), else null: the baseline's policy
+ * stands.
  */
-export function counterPolicy(meta: Pick<SiteMeta, "analytics" | "counterScripts">): string | null {
+export function counterPolicy(
+  meta: Pick<SiteMeta, "analytics" | "counterScripts"> & { newsImages?: boolean },
+): string | null {
   const listed = new Set([
     new URL(UMAMI_CLOUD_SCRIPT).origin,
     new URL(PLAUSIBLE_CLOUD_SCRIPT).origin,
@@ -281,11 +286,15 @@ export function counterPolicy(meta: Pick<SiteMeta, "analytics" | "counterScripts
     const origin = new URL(script).origin;
     if (id !== null && !listed.has(origin)) extra.add(origin);
   }
-  return extra.size === 0 ? null : contentSecurityPolicy([...extra]);
+  const images = meta.newsImages === true;
+  return extra.size === 0 && !images ? null : contentSecurityPolicy([...extra], images);
 }
 
-/** `res` with the page's own CSP when its counters need one (`counterPolicy`). */
-function withCounters(res: Response, meta: Pick<SiteMeta, "analytics" | "counterScripts">) {
+/** `res` with the page's own CSP when its counters or news images need one (`counterPolicy`). */
+function withCounters(
+  res: Response,
+  meta: Pick<SiteMeta, "analytics" | "counterScripts" | "newsImages">,
+) {
   const policy = counterPolicy(meta);
   if (policy === null || !isHtml(res)) return res;
   const headers = new Headers(res.headers);

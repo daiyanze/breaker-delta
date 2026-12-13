@@ -81,6 +81,8 @@ export function privacySections(
     SiteMeta,
     "unsubscribedDeleteDays" | "pendingDeleteHours" | "mailBouncesToStop" | "privacyEmail"
   > = KEEP_DEFAULTS,
+  /** News images are on (ADR 0031, section 8): hotlinked images tell their publishers the reader's address. */
+  newsImages = false,
 ): TextSection[] {
   const ga = analytics.googleAnalytics !== null;
   const counters = ga || analytics.umami !== null || analytics.plausible !== null;
@@ -130,7 +132,10 @@ export function privacySections(
         ? t("privacy.choices.noEmail")
         : mailLine(t("privacy.choices.text", { email: keep.privacyEmail }), keep.privacyEmail),
     ]),
-    section("others", t("privacy.others.heading"), [t("privacy.others.text")]),
+    section("others", t("privacy.others.heading"), [
+      t("privacy.others.text"),
+      ...(newsImages ? [t("privacy.others.images")] : []),
+    ]),
     section("copies", t("privacy.copies.heading"), [t("privacy.copies.text", { host })]),
     section("changes", t("privacy.changes.heading"), [t("privacy.changes.text")]),
   ];
@@ -140,10 +145,24 @@ export function privacySections(
  * The terms page's sections. `correctionsEmail` is the setting: empty, the
  * corrections section names no address.
  */
-export function termsSections(t: Translate, correctionsEmail = ""): TextSection[] {
+export function termsSections(
+  t: Translate,
+  correctionsEmail = "",
+  /** News images are on (ADR 0031, section 6): what they are and how a publisher has one taken down. */
+  newsImages = false,
+): TextSection[] {
   return [
     section("what", t("terms.what.heading"), [t("terms.what.text")]),
     section("links", t("terms.links.heading"), [t("terms.links.text")]),
+    ...(newsImages
+      ? [
+          section("images", t("terms.images.heading"), [
+            correctionsEmail === ""
+              ? t("terms.images.noEmail")
+              : mailLine(t("terms.images.text", { email: correctionsEmail }), correctionsEmail),
+          ]),
+        ]
+      : []),
     section("accuracy", t("terms.accuracy.heading"), [t("terms.accuracy.text")]),
     section("data", t("terms.data.heading"), [t("terms.data.text")]),
     section("corrections", t("terms.corrections.heading"), [
@@ -221,7 +240,7 @@ export async function privacyPage(ctx: RouteContext): Promise<{ document: VNode 
       name: t("privacy.name"),
       title: t("privacy.title"),
       summary: t(meta.analytics.googleAnalytics === null ? "privacy.summary" : "privacy.summaryGa"),
-      sections: privacySections(t, ctx.url.host, meta.analytics, meta),
+      sections: privacySections(t, ctx.url.host, meta.analytics, meta, meta.newsImages),
       updated: updatedDay(meta.privacyChangedAt),
     },
     meta,
@@ -237,7 +256,7 @@ export async function termsPage(ctx: RouteContext): Promise<{ document: VNode }>
       name: t("terms.name"),
       title: t("terms.title"),
       summary: t("terms.summary"),
-      sections: termsSections(t, meta.correctionsEmail),
+      sections: termsSections(t, meta.correctionsEmail, meta.newsImages),
     },
     meta,
   );

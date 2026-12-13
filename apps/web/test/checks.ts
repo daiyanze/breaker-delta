@@ -503,6 +503,16 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         })
       ).siteMeta();
       equal(none.privacyChangedAt, null);
+      // Turning news images on adds a line to the page (ADR 0031, section 8).
+      const images = await (
+        await changed(async (db) => {
+          await db.delete(settingsHistory);
+          await row({}, at(17, 1))(db);
+          await row({ newsImages: true }, at(18, 4))(db);
+          await row({ newsImages: true, waveThreshold: 4 }, at(19, 3))(db);
+        })
+      ).siteMeta();
+      equal(images.privacyChangedAt, "2026-11-18T13:00:00+09:00");
     },
   );
 

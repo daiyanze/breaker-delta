@@ -219,3 +219,40 @@ describe("headline states", () => {
     expect(s.ja?.lead.title.lang).toBe("ja");
   });
 });
+
+describe("news images (ADR 0031, section 4)", () => {
+  const image = {
+    art: { seed: "lead", swell: 0.9 },
+    credit: { text: "Image: example.com", href: "https://example.com/a" },
+    image: { src: "https://img.example.com/a.jpg", width: 1200, height: 675 },
+  };
+
+  test("the lead's image stands between its headline and its figures", () => {
+    const html = renderToString(<Headline lead={lead({ image })} second={[]} third={[]} />);
+    const title = html.indexOf('class="Headline-title Headline-title-lead"');
+    const frame = html.indexOf('<figure class="NewsImage">');
+    const figures = html.indexOf('<div class="Headline-figures">');
+    expect(title).toBeGreaterThan(-1);
+    expect(frame).toBeGreaterThan(title);
+    expect(figures).toBeGreaterThan(frame);
+  });
+
+  test("a second-tier story's image comes first, above its number; the third tier shows none", () => {
+    const html = renderToString(
+      <Headline
+        lead={lead()}
+        second={[story({ href: "/topic/b", image })]}
+        third={[story({ href: "/topic/c", image })]}
+      />,
+    );
+    expect(html).toContain(
+      '<article class="Headline-story Headline-second"><figure class="NewsImage">',
+    );
+    expect(html.match(/<figure class="NewsImage">/g)).toHaveLength(1);
+  });
+
+  test("with no image the headlines are as before", () => {
+    const html = renderToString(<Headline lead={lead()} second={[story()]} third={[]} />);
+    expect(html).not.toContain("NewsImage");
+  });
+});
