@@ -1,7 +1,7 @@
 ---
 title: Cloudflare へのデプロイ。
 summary: 自分の Cloudflare アカウントで、二つの Worker として Breaker Delta を動かす。
-updated: 2026-12-11
+updated: 2026-12-13
 group: self-hosting
 order: 24
 ---
@@ -12,7 +12,10 @@ order: 24
 
 ## 始める前に
 
-- **Workers Paid プランの Cloudflare アカウント。** 一回の実行は無料プランのサブリクエスト、CPU 時間、データベース書き込みの上限に収まりません。しかもそれはデプロイのときではなく、失敗した実行でわかります。お金をかけずに動かすなら、[パソコンのプログラム](running.md)を使ってください。
+> [!WARNING]
+> **Workers Paid プランが必要です。** 一回の実行は無料プランのサブリクエスト、CPU 時間、データベース書き込みの上限に収まりません。しかもそれはデプロイのときではなく、失敗した実行でわかります。お金をかけずに動かすなら、[パソコンのプログラム](running.md)を使ってください。
+
+- **Workers Paid プランの Cloudflare アカウント。**
 - **R2 を有効にする**：ダッシュボードで一度 R2 を開き、プランに同意します。
 - **`workers.dev` のサブドメイン**：一度 Workers & Pages を開いて選びます。
 - **git** と [Bun](https://bun.sh)。

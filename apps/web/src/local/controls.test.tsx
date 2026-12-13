@@ -78,6 +78,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "DocsPage-entry",
       "DocsPage-link",
       "DocsPage-step",
+      "DocsPage-stepLink",
       "DocsPage-summary",
       "EditionPaper",
       "FadingNotices-flat",

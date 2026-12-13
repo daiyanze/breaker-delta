@@ -82,6 +82,27 @@ describe("a page", () => {
     ]);
   });
 
+  test("a note: GitHub's alert syntax, a warning keeps its tone", () => {
+    const p = parsePage(
+      "en",
+      "a",
+      page(
+        "## A\n\n> [!NOTE]\n> One, [see](b.md).\n>\n> Two.\n\n> [!WARNING] **Paid** plan.\n\n> [!TIP]\n> Three.",
+      ),
+    );
+    expect(p.sections[0]?.body).toEqual([
+      { note: [["One, ", { text: "see", href: "/b" }, "."], "Two."] },
+      { note: [[{ text: "Paid", strong: true }, " plan."]], tone: "warning" },
+      { note: ["Three."] },
+    ]);
+    expect(() => parsePage("en", "a", page("## A\n\n> [!NOTE]\n> - a list"))).toThrow(
+      "a note holds paragraphs only",
+    );
+    expect(() => parsePage("en", "a", page("## A\n\n> [!NOTE]\n> [x](nowhere)"))).toThrow(
+      "neither absolute nor another page",
+    );
+  });
+
   test("cards name pages, as paths", () => {
     const p = parsePage(
       "en",

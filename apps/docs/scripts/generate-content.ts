@@ -7,7 +7,10 @@
  *
  * A page is front matter, then `##` sections of paragraphs, lists
  * (bulleted or numbered), fenced code blocks (#563) and tables (GFM, the
- * first row the headings). The front matter's keys: `title`, `summary`,
+ * first row the headings) and notes: a quote whose first line is
+ * `[!NOTE]`, `[!TIP]` or `[!WARNING]` (GitHub's alerts), holding
+ * paragraphs only; a warning is set apart from the other two. The front
+ * matter's keys: `title`, `summary`,
  * `updated` (YYYY-MM-DD), `group` (one of `GROUPS`, the group it is listed
  * in), `order` (a number, its place in the group), `nav` (its name in the
  * list of pages when that is not its title) and `cards` (the names of the
@@ -23,7 +26,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { type Language, LanguageSchema } from "@bd/contracts";
 import type { TextBlock, TextLine, TextPart, TextSection } from "@bd/ui/patterns";
-import type { List, Paragraph, PhrasingContent, RootContent, Table } from "mdast";
+import type { Blockquote, List, Paragraph, PhrasingContent, RootContent, Table } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
 import { gfmTable } from "micromark-extension-gfm-table";
@@ -108,6 +111,32 @@ function table(t: Table, file: string): TextBlock {
   return { table: { head, rows } };
 }
 
+/** A GitHub alert (`> [!WARNING]` over paragraphs) as a note; a warning keeps its tone. */
+function note(q: Blockquote, file: string): TextBlock {
+  const [first, ...rest] = q.children;
+  const head = first?.type === "paragraph" ? first.children[0] : undefined;
+  const m = head?.type === "text" ? /^\[!(NOTE|TIP|WARNING)\]\s*/.exec(head.value) : null;
+  if (first?.type !== "paragraph" || head?.type !== "text" || m === null)
+    throw new PageError(
+      `${where(file, q)}: blockquote is a note only, its first line [!NOTE], [!TIP] or [!WARNING]`,
+    );
+  const lead = head.value.slice(m[0].length);
+  const opening =
+    lead === "" ? first.children.slice(1) : [{ ...head, value: lead }, ...first.children.slice(1)];
+  const paragraphs: Pick<Paragraph, "children">[] = [];
+  if (opening.length > 0) paragraphs.push({ children: opening });
+  for (const n of rest) {
+    if (n.type !== "paragraph")
+      throw new PageError(`${where(file, n)}: a note holds paragraphs only, not ${n.type}`);
+    paragraphs.push(n);
+  }
+  if (paragraphs.length === 0) throw new PageError(`${where(file, q)}: an empty note`);
+  return {
+    note: paragraphs.map((p) => line(p, file)),
+    ...(m[1] === "WARNING" ? { tone: "warning" as const } : {}),
+  };
+}
+
 function list(l: List, file: string): TextBlock {
   return {
     ...(l.ordered === true ? { ordered: true } : {}),
@@ -166,6 +195,7 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
     else if (n.type === "list") blocks.push(list(n, file));
     else if (n.type === "code") blocks.push({ code: n.value });
     else if (n.type === "table") blocks.push(table(n, file));
+    else if (n.type === "blockquote") blocks.push(note(n, file));
     else
       throw new PageError(
         `${where(file, n)}: ${n.type}${"depth" in n ? ` ${n.depth}` : ""} is not supported in a docs page`,
@@ -191,11 +221,12 @@ export function parsePage(lang: Language, name: string, source: string): DocPage
   };
 }
 
-/** The lines of a block that may hold links: none in a code block; a table's cells. */
+/** The lines of a block that may hold links: none in a code block; a table's cells; a note's paragraphs. */
 function lines(b: TextBlock): readonly TextLine[] {
   if (typeof b === "object" && !Array.isArray(b)) {
     if ("list" in b) return b.list;
     if ("code" in b) return [];
+    if ("note" in b) return b.note;
     if ("table" in b) return [...b.table.head, ...b.table.rows.flat()];
   }
   return [b as TextLine];

@@ -11,6 +11,7 @@
  * `TextPage.css`.
  */
 import type { VNode } from "preact";
+import CopyLink from "../../primitives/CopyLink/CopyLink.island.tsx";
 import { Band } from "../Band/Band.tsx";
 import { PageHero } from "../PageHero/PageHero.tsx";
 
@@ -32,14 +33,23 @@ export interface TextTable {
 
 /**
  * A paragraph, a list of items (numbered when `ordered`), a code block
- * (lines kept as written, in the browser's code face), or a table (the docs
- * site's comparisons).
+ * (lines kept as written, in the browser's code face), a table (the docs
+ * site's comparisons), or a note set apart from the text: paragraphs, a
+ * `warning` one for what can go wrong.
  */
 export type TextBlock =
   | TextLine
   | { list: readonly TextLine[]; ordered?: boolean }
   | { code: string }
-  | { table: TextTable };
+  | { table: TextTable }
+  | { note: readonly TextLine[]; tone?: "warning" };
+
+/** The words on a code block's copy button, in the page's language. */
+export interface CopyWords {
+  label: string;
+  copied: string;
+  failed: string;
+}
 
 export interface TextSection {
   /** Unique on the page; the heading's id is `band-<id>` (`Band`). */
@@ -94,12 +104,29 @@ const isCode = (b: TextBlock): b is { code: string } =>
 const isTable = (b: TextBlock): b is { table: TextTable } =>
   typeof b === "object" && !Array.isArray(b) && "table" in b;
 
+const isNote = (b: TextBlock): b is { note: readonly TextLine[]; tone?: "warning" } =>
+  typeof b === "object" && !Array.isArray(b) && "note" in b;
+
 /**
  * One block of text as `TextPage` draws it: a paragraph, a list or a code
  * block. `DocsPage` draws its sections' text with it, so the two pages set
  * text the same way.
  */
-export function textBlock(b: TextBlock, i: number): VNode {
+export function textBlock(b: TextBlock, i: number, copy?: CopyWords): VNode {
+  if (isNote(b))
+    return (
+      <aside
+        key={i}
+        class="TextPage-note"
+        {...(b.tone === undefined ? {} : { "data-tone": b.tone })}
+      >
+        {b.note.map((l, j) => (
+          <p key={j} class="TextPage-text">
+            {line(l)}
+          </p>
+        ))}
+      </aside>
+    );
   if (isList(b)) {
     const items = b.list.map((item, j) => <li key={j}>{line(item)}</li>);
     return b.ordered === true ? (
@@ -148,12 +175,24 @@ export function textBlock(b: TextBlock, i: number): VNode {
     );
   // A code block scrolls sideways rather than wrap a command, so it takes
   // focus to be scrolled from the keyboard.
-  if (isCode(b))
-    return (
+  if (isCode(b)) {
+    const pre = (
       <pre key={i} class="TextPage-pre" tabindex={0}>
         <code>{b.code}</code>
       </pre>
     );
+    // With the words for it, a button over the block copies its text.
+    return copy === undefined ? (
+      pre
+    ) : (
+      <div key={i} class="TextPage-codeBlock">
+        <div class="TextPage-codeBar">
+          <CopyLink text={b.code} {...copy} />
+        </div>
+        {pre}
+      </div>
+    );
+  }
   return (
     <p key={i} class="TextPage-text">
       {line(b)}
@@ -172,7 +211,7 @@ export function TextPage(props: TextPageProps): VNode {
       <div class="TextPage-sections">
         {props.sections.map((s) => (
           <Band key={s.id} id={s.id} name={s.heading}>
-            <div class="TextPage-body">{s.body.map(textBlock)}</div>
+            <div class="TextPage-body">{s.body.map((b, i) => textBlock(b, i))}</div>
           </Band>
         ))}
       </div>

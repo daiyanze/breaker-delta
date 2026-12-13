@@ -8,7 +8,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/cloudflare",
     title: "Deploying to Cloudflare.",
     summary: "Run your own Breaker Delta as two Workers on your own Cloudflare account.",
-    updated: "2026-12-11",
+    updated: "2026-12-13",
     group: "self-hosting",
     order: 24,
     sections: [
@@ -36,10 +36,10 @@ export const PAGES: readonly DocPage[] = [
         heading: "Before you start",
         body: [
           {
-            list: [
+            note: [
               [
                 {
-                  text: "A Cloudflare account on the Workers Paid plan.",
+                  text: "This needs the Workers Paid plan.",
                   strong: true,
                 },
                 " A full run does not fit the free plan's limits on subrequests, CPU time and database writes, and you find out from a failed run, not from the deploy. To run without paying, use ",
@@ -48,6 +48,17 @@ export const PAGES: readonly DocPage[] = [
                   href: "/running",
                 },
                 ".",
+              ],
+            ],
+            tone: "warning",
+          },
+          {
+            list: [
+              [
+                {
+                  text: "A Cloudflare account on the Workers Paid plan.",
+                  strong: true,
+                },
               ],
               [
                 {
@@ -4232,7 +4243,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/cloudflare",
     title: "部署到 Cloudflare。",
     summary: "在你自己的 Cloudflare 账号上，用两个 Worker 运行你自己的 Breaker Delta。",
-    updated: "2026-12-11",
+    updated: "2026-12-13",
     group: "self-hosting",
     order: 24,
     sections: [
@@ -4260,10 +4271,10 @@ export const PAGES: readonly DocPage[] = [
         heading: "开始之前",
         body: [
           {
-            list: [
+            note: [
               [
                 {
-                  text: "一个 Workers Paid 方案的 Cloudflare 账号。",
+                  text: "这需要 Workers Paid 方案。",
                   strong: true,
                 },
                 " 一次完整运行超出免费方案在子请求、CPU 时间和数据库写入上的限制，而且你是从一次失败的运行里发现的，不是在部署时。不想付费，就用",
@@ -4272,6 +4283,17 @@ export const PAGES: readonly DocPage[] = [
                   href: "/running",
                 },
                 "。",
+              ],
+            ],
+            tone: "warning",
+          },
+          {
+            list: [
+              [
+                {
+                  text: "一个 Workers Paid 方案的 Cloudflare 账号。",
+                  strong: true,
+                },
               ],
               [
                 {
@@ -8447,7 +8469,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/cloudflare",
     title: "Cloudflare へのデプロイ。",
     summary: "自分の Cloudflare アカウントで、二つの Worker として Breaker Delta を動かす。",
-    updated: "2026-12-11",
+    updated: "2026-12-13",
     group: "self-hosting",
     order: 24,
     sections: [
@@ -8475,10 +8497,10 @@ export const PAGES: readonly DocPage[] = [
         heading: "始める前に",
         body: [
           {
-            list: [
+            note: [
               [
                 {
-                  text: "Workers Paid プランの Cloudflare アカウント。",
+                  text: "Workers Paid プランが必要です。",
                   strong: true,
                 },
                 " 一回の実行は無料プランのサブリクエスト、CPU 時間、データベース書き込みの上限に収まりません。しかもそれはデプロイのときではなく、失敗した実行でわかります。お金をかけずに動かすなら、",
@@ -8487,6 +8509,17 @@ export const PAGES: readonly DocPage[] = [
                   href: "/running",
                 },
                 "を使ってください。",
+              ],
+            ],
+            tone: "warning",
+          },
+          {
+            list: [
+              [
+                {
+                  text: "Workers Paid プランの Cloudflare アカウント。",
+                  strong: true,
+                },
               ],
               [
                 {
