@@ -45,6 +45,7 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { echoCountText, webUrl } from "./clippings.tsx";
+import { plainTitle } from "./echo-title.ts";
 import { siteFooter } from "./footer.tsx";
 import { dayIn, headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
@@ -223,7 +224,7 @@ export function echoRow(echo: EchoItem, meta: SiteMeta, lang: Language, t: Trans
       text: clock(echo.firstSeenAt, lastRunDay(meta), meta.timeZone, t),
       at: echo.firstSeenAt,
     },
-    title: echo.title,
+    title: plainTitle(echo.title),
     note:
       wave === null
         ? t("group.echoes.seeks")
