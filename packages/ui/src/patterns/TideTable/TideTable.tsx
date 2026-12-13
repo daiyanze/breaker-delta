@@ -51,6 +51,21 @@ export interface TideWave {
   height: number;
 }
 
+/**
+ * What the chart's width stands for, when it is not one day from midnight
+ * (the last 24 hours, the last 7 days). The chart is always 24 units wide;
+ * the page places each wave on that scale and says here what the scale
+ * reads as.
+ */
+export interface TideAxis {
+  /** The ticks under the waterline, in chart hours (0 to 24); a `major` one is longer. */
+  ticks: readonly { at: number; major: boolean }[];
+  /** The labels under the ticks; a `minor` one shows from 960px only. */
+  labels: readonly { at: number; text: string; minor?: boolean }[];
+  /** The time a chart hour stands for, as high water's label says it. */
+  time: (hour: number) => string;
+}
+
 export interface TideTableProps {
   /** The waves formed today, in any order. */
   waves: readonly TideWave[];
@@ -62,8 +77,10 @@ export interface TideTableProps {
   nowLabel: string;
   /** The label over the hours after `now`. */
   laterLabel: string;
-  /** High water's label, given its time as `HH:MM`. */
+  /** High water's label, given its time as `HH:MM` (or as `axis.time` says it). */
   highWaterLabel: (time: string) => string;
+  /** Left out, the chart is one day: a tick an hour, a clock time every three. */
+  axis?: TideAxis;
 }
 
 /** Where the text sits, in pixels from the top (board 01). */
@@ -83,9 +100,16 @@ const LATER_MIN_HOURS = 6;
 
 const HOUR_MARKS = Array.from({ length: HOURS + 1 }, (_, h) => h);
 const HOUR_LABELS = HOUR_MARKS.filter((h) => h % 3 === 0);
+/** One day from midnight. */
+const DAY: TideAxis = {
+  ticks: HOUR_MARKS.map((h) => ({ at: h, major: h % 3 === 0 })),
+  labels: HOUR_LABELS.map((h) => ({ at: h, text: clock(h), minor: h % 6 !== 0 })),
+  time: clock,
+};
 
 export function TideTable(props: TideTableProps): VNode {
   const now = Math.min(Math.max(props.now, 0), HOURS);
+  const axis = props.axis ?? DAY;
   const waves = props.waves
     .map((w) => ({ ...w, hour: Math.min(Math.max(w.hour, 0), now) }))
     .sort((a, b) => a.hour - b.hour);
@@ -129,7 +153,7 @@ export function TideTable(props: TideTableProps): VNode {
                   y2={highY + HIGH_LINE}
                 />
                 <text class="TideTable-highLabel" x="0" y={highY + HIGH_LABEL}>
-                  {props.highWaterLabel(clock(high.hour))}
+                  {props.highWaterLabel(axis.time(high.hour))}
                 </text>
               </g>
             )}
@@ -147,14 +171,14 @@ export function TideTable(props: TideTableProps): VNode {
                 </g>
               );
             })}
-            {HOUR_MARKS.map((h) => (
+            {axis.ticks.map((tick) => (
               <line
-                key={h}
+                key={tick.at}
                 class="TideTable-tick"
-                x1={across(h)}
-                x2={across(h)}
+                x1={across(tick.at)}
+                x2={across(tick.at)}
                 y1={WATERLINE}
-                y2={WATERLINE + (h % 3 === 0 ? MAJOR_TICK : TICK)}
+                y2={WATERLINE + (tick.major ? MAJOR_TICK : TICK)}
               />
             ))}
             <line class="TideTable-waterline" x1="0" x2="100%" y1={WATERLINE} y2={WATERLINE} />
@@ -173,14 +197,16 @@ export function TideTable(props: TideTableProps): VNode {
                 {props.laterLabel}
               </text>
             )}
-            {HOUR_LABELS.map((h) => (
+            {axis.labels.map((label) => (
               <text
-                key={h}
-                class={h % 6 === 0 ? "TideTable-hour" : "TideTable-hour TideTable-hour-odd"}
-                x={across(h)}
+                key={label.at}
+                class={
+                  label.minor === true ? "TideTable-hour TideTable-hour-odd" : "TideTable-hour"
+                }
+                x={across(label.at)}
                 y={HOUR_LABEL_Y}
               >
-                {clock(h)}
+                {label.text}
               </text>
             ))}
           </svg>

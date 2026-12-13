@@ -64,6 +64,27 @@ const en: Omit<TideTableProps, "waves" | "now"> = {
 
 export default states(TideTable, {
   default: { ...en, waves: waves(EN, "en"), now: 14 },
+  // Another range than the day (`axis`): the last 7 days, the edition at
+  // the right edge, a date at each midnight, each wave's day in the list.
+  week: {
+    ...en,
+    summary: "Waves still up that formed in the last 7 days: 5.",
+    waves: waves(EN, "en").map((w, i) => ({
+      ...w,
+      hour: [2, 7.5, 13, 20, 23.5][i] ?? 0,
+      at: `${["11/13", "11/15", "11/16", "11/18", "11/19"][i]} ${w.at}`,
+    })),
+    now: 24,
+    axis: {
+      ticks: [1.4, 4.8, 8.3, 11.7, 15.1, 18.6, 22].map((at) => ({ at, major: true })),
+      labels: [1.4, 4.8, 8.3, 11.7, 15.1, 18.6, 22].map((at, i) => ({
+        at,
+        text: `11/${13 + i}`,
+        minor: i % 2 === 1,
+      })),
+      time: (hour) => `11/${13 + Math.floor((hour - 1.4) / 3.43)} 10:30`,
+    },
+  },
   // The fewest the front page shows: two waves (board 19 leaves the band
   // out with one).
   two: {
