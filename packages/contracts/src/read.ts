@@ -79,12 +79,14 @@ export type TopicRef = z.infer<typeof TopicRefSchema>;
  * A news image (ADR 0031): the preview image the publisher offers, hotlinked.
  * `url` was found and checked by code, never written by a model; `host` is
  * taken by code from the echo's URL for the credit line; `echoId` is the echo
- * it belongs to, which the credit links to. Width and height when known.
+ * it belongs to and `echoUrl` that echo's own URL, which the credit links
+ * to. Width and height when known.
  */
 export const ImageSchema = z.object({
   url: z.url({ protocol: /^https$/ }),
   host: z.string().min(1),
   echoId: IdSchema,
+  echoUrl: z.url({ protocol: /^https?$/ }),
   width: z.number().int().positive().nullable(),
   height: z.number().int().positive().nullable(),
 });
