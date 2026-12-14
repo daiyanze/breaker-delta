@@ -1,5 +1,6 @@
 /** @jsxImportSource preact */
 import { states } from "../../runtime/index.ts";
+import newsImageStates from "../NewsImage/NewsImage.states.tsx";
 import { type PublishedSummary, WhatHappened, type WhatHappenedProps } from "./WhatHappened.tsx";
 
 // Board 03's summary, board 51's four other states, and each language with
@@ -79,8 +80,18 @@ const DEFAULT: WhatHappenedProps = {
   summary: BOARD,
 };
 
+/** A news image from `NewsImage`'s states (drawn for the project, never a real one). */
+function imageOf(name: string): Pick<WhatHappenedProps, "image"> {
+  const image = newsImageStates.states[name];
+  return image === undefined ? {} : { image };
+}
+
 export default states(WhatHappened, {
   default: DEFAULT,
+  // News images on (ADR 0031): the publisher's image in the rail, over the links.
+  image: { ...DEFAULT, ...imageOf("default") },
+  // No image for this wave: its own picture.
+  picture: { ...DEFAULT, ...imageOf("art") },
   open: { ...DEFAULT, summary: { ...BOARD, earlier: { ...EARLIER, open: true } } },
   unverified: {
     ...DEFAULT,

@@ -126,4 +126,12 @@
     color: var(--ink-2);
     list-style: none;
   }
+
+  /* The rail with a news image (ADR 0031): the image, then the links to the other languages. */
+  .WhatHappened-rail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
 }

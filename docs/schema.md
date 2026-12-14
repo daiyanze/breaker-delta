@@ -139,6 +139,12 @@ formed with no summary included, goes with its echoes, `echo_metrics`,
 `wave_points`, `topic_aliases`, its `wave_rising` / `went_flat` events and
 its `model_jobs` rows (none of them `used`: a used job means a summary).
 
+Since migration 0019 (ADR 0031) an echo may carry `image_url`,
+`image_width` and `image_height`: the address of the preview image its
+publisher offers (its feed's thumbnail or its page's `og:image`), found and
+checked by code, and its size when known. Never the image itself, which the
+site hotlinks. All null when there is none or `newsImages` is off.
+
 ## echo_metrics
 
 The heat a source reported for an echo at one run; key `(echo_id, slot)`,
@@ -176,6 +182,13 @@ with CJK characters, which a v1 slug never has (unique when set);
 ## topic_aliases
 
 Other names a topic is known by, for the assign shortlist (#32).
+
+## image_hides
+
+The desk's hide and show of a topic's image (ADR 0031, section 6), one row
+per action: `hidden` 1 hides, 0 shows again, `editor` is the desk editor's
+id. Rows are never edited (invariant 4); a topic's latest row decides.
+`image_hides_topic` serves that read. Migration 0019.
 
 ## topic_edits
 

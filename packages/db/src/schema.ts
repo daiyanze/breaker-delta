@@ -169,6 +169,14 @@ export const echoes = sqliteTable(
     firstSlot: text("first_slot").notNull(),
     /** Null until assign places it. */
     topicId: text("topic_id"),
+    /**
+     * The preview image the publisher offers for this echo (ADR 0031): its
+     * feed's thumbnail or its page's `og:image`, checked by code. The
+     * address only, never the image. Null when there is none.
+     */
+    imageUrl: text("image_url"),
+    imageWidth: integer("image_width"),
+    imageHeight: integer("image_height"),
   },
   (t) => [
     index("echoes_topic").on(t.topicId),
@@ -269,6 +277,26 @@ export const topicEdits = sqliteTable(
   (t) => [
     index("topic_edits_topic").on(t.topicId, t.at),
     check("topic_edits_kind", oneOf("kind", TOPIC_EDIT_KINDS)),
+  ],
+);
+
+/**
+ * The desk's hide and show of a topic's image (ADR 0031, section 6), one row
+ * per action, never edited (invariant 4): a topic's latest row decides.
+ */
+export const imageHides = sqliteTable(
+  "image_hides",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    topicId: text("topic_id").notNull(),
+    hidden: integer("hidden", { mode: "boolean" }).notNull(),
+    /** The desk editor's id. */
+    editor: text("editor").notNull(),
+    at: integer("at").notNull(),
+  },
+  (t) => [
+    index("image_hides_topic").on(t.topicId, t.at),
+    check("image_hides_hidden", sql`hidden IN (0, 1)`),
   ],
 );
 

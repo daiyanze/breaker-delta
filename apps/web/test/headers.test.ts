@@ -100,4 +100,15 @@ describe("a counter the operator runs gets its origin in the page's CSP", () => 
     }
     expect(policy["object-src"]).toEqual(["'none'"]);
   });
+
+  test("news images on: images may load from any https: host, and nothing else widens (ADR 0031)", () => {
+    expect(counterPolicy({ analytics: off, counterScripts: hosted, newsImages: false })).toBeNull();
+    const policy = directives(
+      counterPolicy({ analytics: off, counterScripts: hosted, newsImages: true }),
+    );
+    expect(policy["img-src"]).toEqual(["'self'", "data:", "https:"]);
+    expect(policy["script-src"]).not.toContain("https:");
+    expect(policy["connect-src"]).not.toContain("https:");
+    expect(policy["default-src"]).toEqual(["'self'"]);
+  });
 });
