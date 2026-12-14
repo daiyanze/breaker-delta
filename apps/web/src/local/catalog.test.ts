@@ -1,5 +1,7 @@
 import { afterAll, describe, expect, test } from "bun:test";
+import { LANGUAGE_TAGS } from "@bd/contracts";
 import { CATALOG, THEMES } from "@bd/ui/catalog";
+import { HTML_LANG } from "@bd/ui/tokens";
 import { CATALOG_PATH, catalogHref, LANGUAGES } from "./catalog.tsx";
 import { startSite } from "./server.ts";
 
@@ -11,9 +13,13 @@ afterAll(() => site.stop());
 const get = (path: string) => fetch(`${site.url}${path}`);
 
 describe("/_catalog", () => {
-  test("is in every theme and language: light, dark; en, zh, ja", () => {
+  test("is in every theme and language: light, dark; en, zh, zh-Hant, ja", () => {
     expect(THEMES).toEqual(["light", "dark"]);
-    expect(LANGUAGES).toEqual(["en", "zh", "ja"]);
+    expect(LANGUAGES).toEqual(["en", "zh", "zh-Hant", "ja"]);
+  });
+
+  test("the UI's <html lang> tags are the read contracts' (ADR 0032)", () => {
+    for (const lang of LANGUAGES) expect(HTML_LANG[lang] ?? lang).toBe(LANGUAGE_TAGS[lang]);
   });
 
   test("lists every component with every declared state, on each theme and language", async () => {
@@ -22,7 +28,7 @@ describe("/_catalog", () => {
         const res = await get(catalogHref(theme, lang));
         expect(res.status).toBe(200);
         const html = await res.text();
-        expect(html).toContain(`<html lang="${lang}" data-theme="${theme}">`);
+        expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}" data-theme="${theme}">`);
         for (const e of CATALOG) {
           expect(html).toContain(`<h2 id="catalog-${e.name}">${e.name}</h2>`);
           for (const state of e.states) expect(html).toContain(`data-shot="${e.name}/${state}"`);
@@ -65,7 +71,7 @@ describe("/_catalog", () => {
     for (const e of CATALOG) {
       for (const state of e.states) {
         const html = await (await get(catalogHref("dark", "zh", `${e.name}/${state}`))).text();
-        expect(html).toContain('<html lang="zh" data-theme="dark">');
+        expect(html).toContain('<html lang="zh-Hans" data-theme="dark">');
         expect(html.match(/data-shot=/g)).toEqual(["data-shot="]);
         expect(html).toContain(`data-shot="${e.name}/${state}"`);
       }

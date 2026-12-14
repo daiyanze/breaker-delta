@@ -45,6 +45,7 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { type PoolTopic, shortlist } from "../apps/pipeline/src/core/assign.ts";
 import { type Enriched, enrichKey } from "../apps/pipeline/src/core/enrich.ts";
+import { modelLanguages } from "../apps/pipeline/src/core/summarize.ts";
 import { type Settings, SettingsSchema } from "../packages/contracts/src/index.ts";
 import type { DriverEcho } from "../packages/judge/src/index.ts";
 import { type AssignCase, parseCase, type SummarizeCase, type Task } from "./eval-cases.ts";
@@ -149,7 +150,8 @@ export function summarizeCases(
   startedAt: number,
   blobsDir: string,
 ): SummarizeFreeze {
-  const languages = [...new Set(settingsAt(db, startedAt).languages)];
+  // The model writes Simplified only; Traditional is converted from it (ADR 0032).
+  const languages = modelLanguages(settingsAt(db, startedAt).languages);
   const rows = db
     .query(
       `SELECT s.topic_id AS topicId, t.name, max(s.reason = 'formed') AS first,

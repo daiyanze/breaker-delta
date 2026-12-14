@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
 import { ICON_FILES } from "../core/icon.ts";
+import { prefixOf } from "../core/languages.ts";
 import { handle, type SiteVars } from "../select.ts";
 
 // #269: every page and icon file the site renders, byte for byte. Recorded
@@ -10,7 +11,7 @@ import { handle, type SiteVars } from "../select.ts";
 // purpose again: pages are rendered by Preact (no line breaks, `&lt;`-style
 // escapes, the `.Band` classes). #107 changed it on purpose: strings come
 // from the tables, each head has hreflang links, a page with more than one
-// language has the language menu, and a language is a path (`/zh/`), not
+// language has the language menu, and a language is a path (`/zh-hans/`), not
 // `?lang=`; `/en/` redirects to `/`. #272 changed it on purpose: every
 // page's head holds the theme script and the island loader, and the front
 // page's header the theme switch island. #114 and #119 changed it on
@@ -79,9 +80,9 @@ describe("rendered output", () => {
     test(`the ${set} fixture set, in every language`, async () => {
       const vars = { READ_SOURCE: "fixtures", FIXTURE_SET: set };
       const { languages } = await createFixtureReadQueries(set).siteMeta();
-      const paths = ["/", ...languages.map((l) => `/${l}/`), "/nope"];
-      paths.push("/record", ...languages.map((l) => `/${l}/record`));
-      paths.push("/echoes", ...languages.map((l) => `/${l}/echoes`));
+      const paths = ["/", ...languages.map((l) => `/${prefixOf(l)}/`), "/nope"];
+      paths.push("/record", ...languages.map((l) => `/${prefixOf(l)}/record`));
+      paths.push("/echoes", ...languages.map((l) => `/${prefixOf(l)}/echoes`));
       for (const path of paths) {
         expect(await render(path, vars)).toMatchSnapshot(`${set} ${path}`);
       }

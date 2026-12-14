@@ -47,7 +47,7 @@
  *
  * The output holds prediction ids, outcomes and counts, never URLs or text.
  */
-import { LanguageSchema } from "@bd/contracts";
+import { ModelLanguageSchema } from "@bd/contracts";
 import {
   decideVerdict,
   enoughEvidence,
@@ -270,7 +270,7 @@ export function reviewStep(deps: ReviewDeps): Step {
           })),
         );
 
-        const lang = LanguageSchema.safeParse(p.lang).data ?? "en";
+        const lang = ModelLanguageSchema.safeParse(p.lang).data ?? "en";
         let answer: Awaited<ReturnType<VerdictDriver["verdict"]>> | null = null;
         if (enoughEvidence(admitted.length, min)) {
           try {

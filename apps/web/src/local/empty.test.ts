@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Edition, Language, ReadQueries, SiteMeta } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
+import { prefixOf } from "../core/languages.ts";
 import { createSite } from "../core/site.ts";
 
 // #137: what a fresh install shows before and just after the first scan, a
@@ -12,7 +13,7 @@ async function page(q: ReadQueries, path = "/"): Promise<string> {
 }
 
 const LANGS: readonly Language[] = ["en", "zh", "ja"];
-const home = (lang: Language) => (lang === "en" ? "/" : `/${lang}/`);
+const home = (lang: Language) => (lang === "en" ? "/" : `/${prefixOf(lang)}/`);
 
 /** The page's `<main>`. */
 const main = (html: string) =>
@@ -111,7 +112,7 @@ describe("before the first scan (boards 17 and 18)", () => {
         lang,
         buttons: 1,
       });
-      expect(main(html)).toContain(`href="${lang === "en" ? "" : `/${lang}`}/sources"`);
+      expect(main(html)).toContain(`href="${lang === "en" ? "" : `/${prefixOf(lang)}`}/sources"`);
       expect(main(html)).toContain("15:00");
     }
   });

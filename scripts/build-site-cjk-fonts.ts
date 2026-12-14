@@ -5,8 +5,8 @@
  *   bun scripts/build-site-cjk-fonts.ts
  *
  * Design system README, "中文和日文页面", and board 35: the display family
- * pairs Fraunces with Noto Serif SC or JP, and each language page loads only
- * its own Noto family, split by character range. Body text takes the
+ * pairs Fraunces with Noto Serif SC, TC (ADR 0032) or JP, and each language
+ * page loads only its own Noto family, split by character range. Body text takes the
  * system's own Chinese or Japanese sans (#376), so no Noto Sans file is
  * served: running text touched most of its slices, about a third of a first
  * visit's weight. The files are the pinned
@@ -28,12 +28,15 @@ import { join } from "node:path";
 
 const PINNED = [
   "@fontsource-variable/noto-serif-sc@5.3.1",
+  "@fontsource-variable/noto-serif-tc@5.3.1",
   "@fontsource-variable/noto-serif-jp@5.3.1",
 ];
 
 /** Each package, the family name the stacks use, and the page language it is for. */
 const FAMILIES = [
   { pkg: "noto-serif-sc", family: "Noto Serif SC", lang: "zh" },
+  // Traditional Chinese, in its Taiwan shapes (ADR 0032).
+  { pkg: "noto-serif-tc", family: "Noto Serif TC", lang: "zh-Hant" },
   { pkg: "noto-serif-jp", family: "Noto Serif JP", lang: "ja" },
 ] as const;
 
@@ -137,7 +140,7 @@ try {
       "",
     ].join("\n"),
   );
-  const format = Bun.spawnSync(["bun", "x", "biome", "format", "--write", tokensList, localList], {
+  const format = Bun.spawnSync(["bun", "x", "biome", "check", "--write", tokensList, localList], {
     cwd: root,
   });
   if (format.exitCode !== 0) throw new Error(`biome failed: ${format.stderr.toString()}`);

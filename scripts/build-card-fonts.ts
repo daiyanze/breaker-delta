@@ -15,11 +15,18 @@
  *   card's headline; `fraunces-900-large`: the Latin one at the tall card's.
  * - `noto-serif-sc-900`: GB 2312 level 1 (3,755 characters, less the four
  *   the package lacks), CJK punctuation and full-width forms.
+ * - `noto-serif-tc-900`: Big5 level 1 (the 5,401 common Traditional
+ *   characters, less any the package lacks) and the CJK punctuation of the
+ *   package's `chinese-traditional` file, in their Taiwan shapes (ADR 0032);
+ *   `noto-serif-tc-900-forms`: the punctuation and full-width forms that
+ *   file lacks, from the package's other slices.
  * - `noto-serif-jp-900`: kana, punctuation, and of the 2,136 jōyō kanji and
  *   々 (CLDR's main characters for Japanese) the ones `noto-serif-sc-900`
  *   lacks or draws in another shape. A kanji with the same outline in both
  *   is kept once.
  * - the others: the fixed words of a card, and digits (with a percent sign).
+ *   The Traditional ones are put together from the package's slices, since
+ *   its `chinese-traditional` file lacks the full-width comma.
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -34,6 +41,8 @@ const PINNED = [
   "opentype.js@1.3.4",
   "cldr-misc-full@49.0.0",
   "@fontsource/noto-serif-sc@5.3.1",
+  "@fontsource/noto-serif-tc@5.3.1",
+  "@fontsource/noto-sans-tc@5.3.1",
   "@fontsource/noto-serif-jp@5.3.1",
   "@fontsource/noto-sans-sc@5.3.1",
   "@fontsource/noto-sans-jp@5.3.1",
@@ -55,6 +64,24 @@ function gb2312Level1(): string[] {
   return found;
 }
 
+/** Big5 level 1: the 5,401 common Traditional characters, A440 to C67E. */
+function big5Level1(): string[] {
+  const decoder = new TextDecoder("big5");
+  const found: string[] = [];
+  for (let high = 0xa4; high <= 0xc6; high++) {
+    for (const [from, to] of [
+      [0x40, 0x7e],
+      [0xa1, 0xfe],
+    ] as const) {
+      for (let low = from; low <= (high === 0xc6 ? Math.min(to, 0x7e) : to); low++) {
+        const c = decoder.decode(new Uint8Array([high, low]));
+        if (/\p{Script=Han}/u.test(c)) found.push(c);
+      }
+    }
+  }
+  return found;
+}
+
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => String.fromCodePoint(from + i));
 const PUNCTUATION = [...range(0x3001, 0x301f), ...range(0xff01, 0xff5e)];
@@ -68,7 +95,11 @@ interface Parsed {
   charToGlyphIndex(char: string): number;
   charToGlyph(char: string): Glyph;
 }
+/** The glyphs of `text` from any slice of a Fontsource package, as one font. */
+type FromSlices = (family: string, weight: number, text: string) => Promise<Buffer>;
+
 interface Tools {
+  fromSlices: FromSlices;
   subset(font: Buffer, text: string | null, axes?: Record<string, number>): Promise<Buffer>;
   parse(font: Buffer): Promise<Parsed>;
   noto(family: string, subset: string, weight: number): Buffer;
@@ -88,7 +119,71 @@ async function install(dir: string): Promise<Tools> {
     readFileSync(join(dir, "node_modules/cldr-misc-full/main/ja/characters.json"), "utf8"),
   );
   const main: string = cldr.main.ja.characters.exemplarCharacters;
+  const parsed = async (file: string) => {
+    const sfnt: Buffer = await fontverter.convert(readFileSync(file), "sfnt");
+    return opentype.parse(new Uint8Array(sfnt).buffer);
+  };
   return {
+    // Fontsource splits a CJK family into slices by `unicode-range`; its
+    // `chinese-traditional` file is one of them and lacks some punctuation.
+    // A character no slice draws is left out (drawn blank on a card).
+    // The glyphs are copied with opentype.js, which is what satori reads
+    // fonts with; nothing else of the source font is kept.
+    async fromSlices(family, weight, text) {
+      const pkg = join(dir, `node_modules/@fontsource/${family}`);
+      const css = readFileSync(join(pkg, `${weight}.css`), "utf8");
+      const slices: { file: string; has: (c: number) => boolean }[] = [];
+      for (const face of css.split("@font-face").slice(1)) {
+        const file = face.match(/files\/([^)]+\.woff2)\)/)?.[1];
+        const range = face.match(/unicode-range:([^;]+);/)?.[1];
+        if (!file || !range) continue;
+        const spans = range.split(",").map((part) => {
+          const [from = "0", to] = part.trim().slice(2).split("-");
+          return [Number.parseInt(from, 16), Number.parseInt(to ?? from, 16)] as const;
+        });
+        slices.push({ file, has: (c) => spans.some(([a, b]) => c >= a && c <= b) });
+      }
+      const fonts = new Map<string, ReturnType<typeof opentype.parse>>();
+      let source: ReturnType<typeof opentype.parse> | undefined;
+      const glyphs = [];
+      for (const c of new Set([...text].filter((c) => c !== " "))) {
+        const code = c.codePointAt(0) as number;
+        const slice = slices.find((s) => s.has(code));
+        // A character the package lacks is left out, as `has` leaves it out above.
+        if (!slice) continue;
+        let font = fonts.get(slice.file);
+        if (!font) {
+          font = await parsed(join(pkg, "files", slice.file));
+          fonts.set(slice.file, font);
+        }
+        source ??= font;
+        const glyph = font.charToGlyph(c);
+        if (glyph.index === 0) continue;
+        glyphs.push(
+          new opentype.Glyph({
+            name: `uni${code.toString(16).toUpperCase()}`,
+            unicode: code,
+            advanceWidth: glyph.advanceWidth,
+            path: glyph.path,
+          }),
+        );
+      }
+      if (!source) throw new Error(`${family} ${weight}: no text`);
+      const notdef = new opentype.Glyph({
+        name: ".notdef",
+        advanceWidth: source.unitsPerEm,
+        path: new opentype.Path(),
+      });
+      const font = new opentype.Font({
+        familyName: `${source.names.fontFamily?.en ?? family} ${weight}`,
+        styleName: "Regular",
+        unitsPerEm: source.unitsPerEm,
+        ascender: source.ascender,
+        descender: source.descender,
+        glyphs: [notdef, ...glyphs],
+      });
+      return Buffer.from(font.toArrayBuffer());
+    },
     joyo: [...main].filter((c) => /\p{Script=Han}/u.test(c)),
     async subset(font, text, axes) {
       return subsetFont(font, text ?? undefined, {
@@ -113,10 +208,11 @@ async function install(dir: string): Promise<Tools> {
 }
 
 async function build(tools: Tools): Promise<Record<CardFont, Buffer>> {
-  const { subset, noto } = tools;
+  const { subset, noto, fromSlices } = tools;
   const own = (file: string) => readFileSync(join(site, file));
   const en = cardCharacters(CARD_WORDS.en, true);
   const zh = cardCharacters(CARD_WORDS.zh, false);
+  const hant = cardCharacters(CARD_WORDS["zh-Hant"], false);
   const ja = cardCharacters(CARD_WORDS.ja, false);
   const sc = noto("noto-serif-sc", "chinese-simplified", 900);
   const jp = noto("noto-serif-jp", "japanese", 900);
@@ -127,11 +223,17 @@ async function build(tools: Tools): Promise<Record<CardFont, Buffer>> {
     return `${glyph.advanceWidth} ${glyph.getPath(0, 0, 1000).toPathData(0)}`;
   };
   const chinese = [...gb2312Level1(), ...PUNCTUATION].filter((c) => has(scFont, c));
+  const tc = noto("noto-serif-tc", "chinese-traditional", 900);
+  const tcFont = await tools.parse(tc);
+  const traditional = [...new Set([...big5Level1(), ...PUNCTUATION])].filter((c) => has(tcFont, c));
+  const forms = PUNCTUATION.filter((c) => !has(tcFont, c));
   const inChinese = new Set(chinese);
   const japanese = [...tools.joyo, ...KANA, ...PUNCTUATION].filter(
     (c) => has(jpFont, c) && (!inChinese.has(c) || outline(scFont, c) !== outline(jpFont, c)),
   );
-  console.log(`Chinese ${chinese.length}, Japanese ${japanese.length} characters`);
+  console.log(
+    `Chinese ${chinese.length}, Traditional ${traditional.length}, Japanese ${japanese.length} characters`,
+  );
   // The digits of a wave height, and the track record card's rate (#154).
   const digits = "0123456789%";
   const opsz = SHARE_CARD.landscape.headline;
@@ -168,11 +270,14 @@ async function build(tools: Tools): Promise<Record<CardFont, Buffer>> {
       opsz: 144,
     }),
     "noto-serif-sc-900": await subset(sc, chinese.join("")),
+    "noto-serif-tc-900": await subset(tc, traditional.join("")),
+    "noto-serif-tc-900-forms": await fromSlices("noto-serif-tc", 900, forms.join("")),
     "noto-serif-jp-900": await subset(jp, japanese.join("")),
     "noto-serif-sc-500-kicker": await subset(
       noto("noto-serif-sc", "chinese-simplified", 500),
       zh.kicker,
     ),
+    "noto-serif-tc-500-kicker": await fromSlices("noto-serif-tc", 500, hant.kicker),
     "noto-serif-jp-500-kicker": await subset(noto("noto-serif-jp", "japanese", 500), ja.kicker),
     "instrument-sans-600-edition": await subset(own("instrument-sans-latin.woff2"), en.edition, {
       wght: 600,
@@ -188,6 +293,8 @@ async function build(tools: Tools): Promise<Record<CardFont, Buffer>> {
       noto("noto-sans-sc", "chinese-simplified", 700),
       zh.counts,
     ),
+    "noto-sans-tc-600-edition": await fromSlices("noto-sans-tc", 600, hant.edition),
+    "noto-sans-tc-700-counts": await fromSlices("noto-sans-tc", 700, hant.counts),
     "noto-sans-jp-600-edition": await subset(noto("noto-sans-jp", "japanese", 600), ja.edition),
     "noto-sans-jp-700-counts": await subset(noto("noto-sans-jp", "japanese", 700), ja.counts),
   };
@@ -205,7 +312,7 @@ try {
     console.log(`${name}.ttf ${font.length} B, gzip ${gzip} B`);
   }
   console.log(`total gzip ${total} B`);
-  for (const family of ["serif-sc", "serif-jp", "sans-sc", "sans-jp"]) {
+  for (const family of ["serif-sc", "serif-tc", "serif-jp", "sans-sc", "sans-tc", "sans-jp"]) {
     const text = readFileSync(join(dir, `node_modules/@fontsource/noto-${family}/LICENSE`));
     writeFileSync(join(out, `OFL-noto-${family}.txt`), text);
   }

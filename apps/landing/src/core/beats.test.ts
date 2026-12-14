@@ -3,8 +3,8 @@ import { BEATS, type Beat, liveBeats, parseBeats, withOrigins } from "./beats.ts
 
 const beat = (over: Partial<Beat> = {}): Beat => ({
   slug: "ai-tech",
-  name: { en: "A", zh: "甲", ja: "エー" },
-  line: { en: "a", zh: "甲", ja: "え" },
+  name: { en: "A", zh: "甲", "zh-Hant": "甲", ja: "エー" },
+  line: { en: "a", zh: "甲", "zh-Hant": "甲", ja: "え" },
   origin: "https://ai-tech.example.org",
   bindings: { site: "AI_TECH_SITE", subscriptions: "AI_TECH_SUBSCRIPTIONS" },
   live: true,
@@ -45,7 +45,9 @@ describe("the beat list (ADR 0026 section 3, issue 480)", () => {
   test("an invalid list fails loudly, naming the problem", () => {
     expect(() => parseBeats([])).toThrow("invalid beat list");
     expect(() => parseBeats([beat({ live: false })])).toThrow("no live beat");
-    expect(() => parseBeats([beat({ name: { en: "A", zh: "", ja: "エー" } })])).toThrow("name.zh");
+    expect(() =>
+      parseBeats([beat({ name: { en: "A", zh: "", "zh-Hant": "", ja: "エー" } })]),
+    ).toThrow("name.zh");
     expect(() => parseBeats([beat({ origin: "https://a.example.org/path" })])).toThrow("origin");
     expect(() => parseBeats([beat({ origin: "ftp://a.example.org" })])).toThrow("origin");
     expect(() => parseBeats([beat({ slug: "AI Tech" })])).toThrow("slug");

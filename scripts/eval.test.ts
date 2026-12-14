@@ -851,7 +851,7 @@ describe("main", () => {
     expect(code).toBe(1);
     expect(lines.join("\n")).toMatch(/assign: prompt `assign-v1`, \d+ cases, but no provider/);
     expect(lines.join("\n")).toMatch(
-      /summarize: prompt `summarize-v2`, \d+ cases, but no provider/,
+      /summarize: prompt `summarize-v3`, \d+ cases, but no provider/,
     );
   });
 });
@@ -1046,6 +1046,7 @@ describe("model selection (#52)", () => {
       reviewers: [{ name: "r", model: "m-r" }],
       langs: [
         { lang: "zh", readable: { n: 1, of: 2 }, problems: { unnatural: 1 }, unanswered: 0 },
+        { lang: "zh-Hant", readable: { n: 0, of: 0 }, problems: {}, unanswered: 0 },
         { lang: "ja", readable: { n: 1, of: 1 }, problems: {}, unanswered: 1 },
       ],
     });
@@ -1083,6 +1084,7 @@ describe("model selection (#52)", () => {
     if (summarize?.status !== "ran") throw new Error("summarize did not run");
     expect(summarize.metrics.review?.langs).toEqual([
       { lang: "zh", readable: { n: 1, of: 1 }, problems: {}, unanswered: 0 },
+      { lang: "zh-Hant", readable: { n: 0, of: 0 }, problems: {}, unanswered: 0 },
       { lang: "ja", readable: { n: 0, of: 0 }, problems: {}, unanswered: 1 },
     ]);
   });

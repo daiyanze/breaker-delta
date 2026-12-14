@@ -528,7 +528,10 @@ async function mailSmoke() {
   // Each module compressed on its own, as the upload's parts are. The budget
   // was 3,000,000 bytes, from a free-plan limit Cloudflare no longer
   // documents (ADR 0022); React Email's renderer took it past that (#273).
-  const LIMIT = 3_250_000;
+  // Traditional Chinese (ADR 0032) adds the share cards' Noto TC files and
+  // the conversion dictionary, about 2 MB: the budget is 6,000,000, under
+  // the paid plan's 10 MB.
+  const LIMIT = 6_000_000;
   const size = readdirSync(outDir)
     .filter((f) => /\.(js|wasm|ttf|svg)$/.test(f))
     .reduce((sum, f) => sum + Bun.gzipSync(readFileSync(join(outDir, f))).length, 0);

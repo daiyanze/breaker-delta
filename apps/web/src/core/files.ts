@@ -5,12 +5,18 @@
  * `renderDocument`: the feed and the sitemap are XML text, escaped here.
  *
  * The feed is a page of the site, so it has one address per enabled
- * language (`/feed.xml`, `/zh/feed.xml`); the other three are about the
+ * language (`/feed.xml`, `/zh-hans/feed.xml`); the other three are about the
  * whole site and exist only at the root. None of them is sent to another
  * language by the browser's `Accept-Language`: a crawler or a feed reader
  * fetches the address it was given.
  */
-import type { Change, Language, ReadQueries, SiteMeta } from "@bd/contracts";
+import {
+  type Change,
+  LANGUAGE_TAGS,
+  type Language,
+  type ReadQueries,
+  type SiteMeta,
+} from "@bd/contracts";
 import { pathIn } from "./languages.ts";
 import { CHANGES_PATH } from "./pages/changes.tsx";
 import { ECHOES_PATH } from "./pages/classifieds.tsx";
@@ -114,7 +120,7 @@ export async function serveFeed(
   const self = origin + pathIn(FEED_PATH, lang, meta);
   const body = [
     '<?xml version="1.0" encoding="utf-8"?>',
-    `<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${lang}">`,
+    `<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="${LANGUAGE_TAGS[lang]}">`,
     `  <id>${xml(self)}</id>`,
     `  <title>${xml(`${meta.siteName}: ${t("changes.filter.wave_formed")}`)}</title>`,
     `  <updated>${xml(updated ?? "1970-01-01T00:00:00Z")}</updated>`,
@@ -163,7 +169,7 @@ export async function serveSitemap(
   for (const page of await sitemapPages(queries)) {
     const alternates = meta.languages.map(
       (lang) =>
-        `    <xhtml:link rel="alternate" hreflang="${lang}" href="${xml(origin + pathIn(page, lang, meta))}"/>`,
+        `    <xhtml:link rel="alternate" hreflang="${LANGUAGE_TAGS[lang]}" href="${xml(origin + pathIn(page, lang, meta))}"/>`,
     );
     for (const lang of meta.languages) {
       urls.push(

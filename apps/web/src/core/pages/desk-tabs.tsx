@@ -27,7 +27,7 @@
  * Text that comes from the content (topic titles, reasons, notes, echo
  * titles) is shown as stored, in its own language.
  */
-import type { Language } from "@bd/contracts";
+import { type Language, LanguageSchema } from "@bd/contracts";
 import type {
   DeskDeletableList,
   DeskDeleteFilter,
@@ -72,6 +72,8 @@ export const TAB_PATHS = {
 
 const DESK = "/admin";
 const LANGUAGES: readonly Language[] = ["en", "zh", "ja"];
+/** The languages a site can publish, Traditional Chinese included (ADR 0032). */
+const SITE_LANGUAGES: readonly Language[] = LanguageSchema.options;
 const OUTCOMES = ["hit", "partial", "miss", "undetermined"] as const;
 type Outcome = (typeof OUTCOMES)[number];
 
@@ -406,7 +408,7 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
             {
               kind: "checks",
               name: "languages",
-              options: LANGUAGES.filter((l) => l !== "en").map((l) => ({
+              options: SITE_LANGUAGES.filter((l) => l !== "en").map((l) => ({
                 value: l,
                 label: LANGUAGE_NAMES[l],
                 checked: languagesNow.includes(l),

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type ReadQueries, SettingsSchema } from "@bd/contracts";
+import { LANGUAGE_TAGS, type ReadQueries, SettingsSchema } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 
@@ -19,11 +19,11 @@ describe("the about page, issue 132", () => {
     const q = createFixtureReadQueries("busy");
     for (const [path, lang] of [
       ["/about", "en"],
-      ["/zh/about", "zh"],
+      ["/zh-hans/about", "zh"],
       ["/ja/about", "ja"],
     ] as const) {
       const html = await page(q, path);
-      expect(html).toContain(`<html lang="${lang}">`);
+      expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}">`);
       expect(html).toContain(`href="${path}" aria-current="page"`);
       const ids = [...main(html).matchAll(/<section class="Band" id="(\w+)"/g)].map((m) => m[1]);
       expect(ids).toEqual(["height", "who", "own", "open"]);
@@ -69,7 +69,7 @@ describe("the about page, issue 132", () => {
     const q = createFixtureReadQueries("busy");
     for (const [path, feed, planned] of [
       ["/about", "/feed.xml", "Planned:"],
-      ["/zh/about", "/zh/feed.xml", "计划中"],
+      ["/zh-hans/about", "/zh-hans/feed.xml", "计划中"],
       ["/ja/about", "/ja/feed.xml", "準備中"],
     ] as const) {
       const html = main(await page(q, path));

@@ -4,7 +4,7 @@
  * may be a source's own text, so nothing here is trusted: what the contract
  * does not allow is refused, and text is only ever text.
  */
-import { type ShareCardData, ShareCardDataSchema } from "@bd/contracts";
+import { LANGUAGE_TAGS, type ShareCardData, ShareCardDataSchema } from "@bd/contracts";
 import type { CardOrientation, ShareCardRequest } from "@bd/ports";
 
 export interface Card {
@@ -74,7 +74,7 @@ function parseUrl(value: unknown, data: Card["data"]): string {
     throw new CardRequestError("url");
   }
   const path = `/topic/${data.slug}`;
-  const isTopic = url.pathname === path || url.pathname === `/${data.lang}${path}`;
+  const isTopic = url.pathname === path || url.pathname === `/${prefixOf(data.lang)}${path}`;
   const bare = url.username === "" && url.password === "" && url.search === "" && url.hash === "";
   if (!isTopic || !bare) throw new CardRequestError("url");
   return url.href;
@@ -116,13 +116,16 @@ export function parseCard(request: ShareCardRequest): Card {
   };
 }
 
-/** The site's front page in the card's language: `/` or `/zh/` (`pathIn` in `apps/web`). */
-function parseSiteUrl(value: unknown, lang: string): string {
+/** A language's URL prefix on the site: its tag in lower case (`pathIn` in `apps/web`, ADR 0032). */
+const prefixOf = (lang: ShareCardData["lang"]) => LANGUAGE_TAGS[lang].toLowerCase();
+
+/** The site's front page in the card's language: `/` or `/zh-hans/` (`pathIn` in `apps/web`). */
+function parseSiteUrl(value: unknown, lang: ShareCardData["lang"]): string {
   const url = typeof value === "string" ? URL.parse(value) : null;
   if (url === null || (url.protocol !== "https:" && url.protocol !== "http:")) {
     throw new CardRequestError("url");
   }
-  const front = ["/", `/${lang}`, `/${lang}/`].includes(url.pathname);
+  const front = ["/", `/${prefixOf(lang)}`, `/${prefixOf(lang)}/`].includes(url.pathname);
   const bare = url.username === "" && url.password === "" && url.search === "" && url.hash === "";
   if (!front || !bare) throw new CardRequestError("url");
   return url.href;

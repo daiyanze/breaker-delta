@@ -91,6 +91,7 @@ export {
   FONT_FILES,
   type FontFile,
   fontFaceCss,
+  HTML_LANG,
   isCjk,
   preloadedFonts,
 } from "./fonts.ts";

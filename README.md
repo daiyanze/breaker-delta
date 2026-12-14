@@ -22,7 +22,7 @@
   <a href="https://breakerdelta.com">breakerdelta.com</a>
   <br>
   Docs in <a href="https://docs.breakerdelta.com">English</a>,
-  <a href="https://docs.breakerdelta.com/zh/">中文</a> and
+  <a href="https://docs.breakerdelta.com/zh-hans/">中文</a> and
   <a href="https://docs.breakerdelta.com/ja/">日本語</a>
 </p>
 
