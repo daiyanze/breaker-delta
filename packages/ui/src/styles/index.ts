@@ -53,6 +53,7 @@ import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "tex
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
 import newsBox from "../patterns/NewsBox/NewsBox.css" with { type: "text" };
+import newsImage from "../patterns/NewsImage/NewsImage.css" with { type: "text" };
 import newsstand from "../patterns/Newsstand/Newsstand.css" with { type: "text" };
 import newsstandCat from "../patterns/NewsstandCat/NewsstandCat.css" with { type: "text" };
 import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "text" };
@@ -84,6 +85,7 @@ import topicHeader from "../patterns/TopicHeader/TopicHeader.css" with { type: "
 import verdictMark from "../patterns/VerdictMark/VerdictMark.css" with { type: "text" };
 import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type: "text" };
 import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
+import waveArt from "../patterns/WaveArt/WaveArt.css" with { type: "text" };
 import waveEchoes from "../patterns/WaveEchoes/WaveEchoes.css" with { type: "text" };
 import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
 import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
@@ -169,6 +171,8 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/NewsBox/NewsBox.css", layer: "patterns", text: newsBox },
   // After the change row's: in the rail its rows are laid out as on phones.
   { path: "patterns/LatestChanges/LatestChanges.css", layer: "patterns", text: latestChanges },
+  { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },
+  { path: "patterns/WaveArt/WaveArt.css", layer: "patterns", text: waveArt },
   { path: "patterns/NotFound/NotFound.css", layer: "patterns", text: notFound },
   { path: "patterns/PageHero/PageHero.css", layer: "patterns", text: pageHero },
   // After the page header and the band: the text page sets its first band's rule.

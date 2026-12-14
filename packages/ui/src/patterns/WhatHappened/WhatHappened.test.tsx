@@ -16,9 +16,19 @@ function html(state: string): string {
 }
 
 describe("what happened", () => {
+  test("a news image stands in the rail, over the links to the other languages (ADR 0031)", () => {
+    const out = html("image");
+    const rail = out.indexOf('<div class="WhatHappened-rail"><figure class="NewsImage">');
+    expect(rail).toBeGreaterThan(-1);
+    expect(out.indexOf('class="WhatHappened-also"')).toBeGreaterThan(rail);
+    expect(html("default")).not.toContain("NewsImage");
+  });
+
   test("the catalog states", () => {
     expect(Object.keys(all)).toEqual([
       "default",
+      "image",
+      "picture",
       "open",
       "unverified",
       "unread",

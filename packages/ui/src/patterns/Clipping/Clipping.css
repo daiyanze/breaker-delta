@@ -53,4 +53,24 @@
     line-height: var(--type-clip-headline-line);
     font-weight: var(--type-clip-headline-weight);
   }
+
+  /* The echo's news image (ADR 0031): a small 16:9 thumbnail across the top, cropped. */
+  .Clipping-thumb {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--tint);
+    color: transparent;
+  }
+
+  /* One that fails to load: a plain `tint` block in place of the broken-image sign (as `NewsImage`). */
+  .Clipping-thumb::before {
+    content: "";
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    background: var(--tint);
+  }
 }

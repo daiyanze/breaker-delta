@@ -19,6 +19,12 @@ export interface SourceItem {
   publishedAt: number | null;
   /** The source's own popularity count (points, score, stars), or null when it has none. */
   heat: number | null;
+  /**
+   * The preview image the feed offers for the item, as written (ADR 0031):
+   * `media:thumbnail`, an image `media:content`, or an image enclosure.
+   * Ingest checks it with `imageAddress`. Left out by sources with none.
+   */
+  image?: string;
 }
 
 export interface Adapter {

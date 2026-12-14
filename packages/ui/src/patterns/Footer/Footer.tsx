@@ -116,6 +116,20 @@ const TOWER = { x: 113.6, y: 231.32, scale: 0.72 } as const;
 function Lighthouse(): VNode {
   return (
     <g transform={`translate(${TOWER.x} ${TOWER.y}) scale(${TOWER.scale})`}>
+      <LighthouseShape />
+    </g>
+  );
+}
+
+/**
+ * The level lighthouse's shapes, in the landing page's units: its foot at
+ * y 0, its middle at x 120, the ball on its roof at y -348. Its paint is
+ * `Footer.css`'s classes, so another picture that draws it (`WaveArt`, ADR
+ * 0031 section 5) gets the same tower, not a second design.
+ */
+export function LighthouseShape(): VNode {
+  return (
+    <>
       <rect
         class="Footer-stone Footer-edge"
         stroke-width="3"
@@ -158,7 +172,7 @@ function Lighthouse(): VNode {
       />
       <path class="Footer-line" stroke-width="4" d="M120 -326v-16" />
       <circle class="Footer-door" cx="120" cy="-344" r="4.5" />
-    </g>
+    </>
   );
 }
 

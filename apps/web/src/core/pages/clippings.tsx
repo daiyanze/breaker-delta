@@ -89,11 +89,16 @@ export function clippingsBand(
   // Both numbers of the note count what is shown here, so they always agree.
   const sources = counts.size;
   const first = new Set([...firstOfEach([...shown, ...rest]).values()].map((e) => e.id));
-  const item = (e: Echo): ClippingsItem => {
+  // The echo's own news image as a thumbnail (ADR 0031, section 4): on the first screen only,
+  // never under "more". The query layer gives none while news images are off.
+  const item = (e: Echo, thumbs = false): ClippingsItem => {
     const href = webUrl(e.url);
     return {
       id: e.id,
       ...(href === undefined ? {} : { href }),
+      ...(thumbs && e.image !== null
+        ? { thumb: { src: e.image.url, width: e.image.width, height: e.image.height } }
+        : {}),
       source: {
         name: e.groupName,
         kind: sourceKind(e.groupId, groups),
@@ -130,12 +135,12 @@ export function clippingsBand(
               ...(has("pickup") ? { outline: t("clippings.later") } : {}),
             }
       }
-      items={shown.map(item)}
+      items={shown.map((e) => item(e, true))}
       {...(rest.length === 0
         ? {}
         : {
             rest: {
-              items: rest.map(item),
+              items: rest.map((e) => item(e)),
               all: t("clippings.all", { count: clippings.length }),
               fewer: t("clippings.fewer"),
             },

@@ -87,6 +87,7 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "Masthead",
   "LatestChanges",
   "NewsBox",
+  "NewsImage",
   "Newsstand",
   "NextEdition",
   "NotFound",
@@ -140,6 +141,7 @@ export const LANGUAGE_FREE: ReadonlySet<string> = new Set([
   "NewsstandCat",
   "ThemeSwitch",
   "VerdictMark",
+  "WaveArt",
 ]);
 
 /** The language whose pictures stand for the others'. */

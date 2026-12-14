@@ -156,6 +156,11 @@ export {
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";
 export { NewsBox, type NewsBoxProps } from "./NewsBox/NewsBox.tsx";
+export {
+  NewsImage,
+  type NewsImageProps,
+  type NewsImageSource,
+} from "./NewsImage/NewsImage.tsx";
 export { Newsstand, type NewsstandProps } from "./Newsstand/Newsstand.tsx";
 export {
   default as NextEdition,
@@ -263,6 +268,7 @@ export {
 } from "./VerdictMark/VerdictMark.tsx";
 export { VerdictMarks, type VerdictMarksProps } from "./VerdictMarks/VerdictMarks.tsx";
 export { VerdictSteps, type VerdictStepsProps } from "./VerdictSteps/VerdictSteps.tsx";
+export { WaveArt, type WaveArtProps } from "./WaveArt/WaveArt.tsx";
 export { WaveEchoes, type WaveEchoesProps, type WaveEchoRow } from "./WaveEchoes/WaveEchoes.tsx";
 export { WaveField, type WaveFieldProps } from "./WaveField/WaveField.tsx";
 export { WaveHeight, type WaveHeightPart, type WaveHeightProps } from "./WaveHeight/WaveHeight.tsx";
