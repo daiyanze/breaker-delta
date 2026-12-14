@@ -11,7 +11,7 @@ import type { SignupResult } from "./subscribe.ts";
 
 export interface RouteContext {
   lang: Language;
-  /** The request's origin, for canonical and alternate addresses. */
+  /** The request's origin: the page is indexed only at the official one (`LANDING`). */
   origin: string;
   /** The beat the page opens: the first live one. */
   beat: Beat;
