@@ -21,7 +21,8 @@ Marked per lesson L16.
 | --- | --- |
 | Split Chinese into Simplified and Traditional, everywhere Chinese is offered | owner, 2026-12-13 |
 | Traditional uses Taiwan wording (OpenCC `s2twp`), not Hong Kong (`s2hk`) or characters only (`s2t`) | owner, 2026-12-13 |
-| Traditional is converted from Simplified by code, not written separately by the model | owner, 2026-12-13, accepting the agent's proposal |
+| Fixed text (string tables, docs) is converted from Simplified by code | owner, 2026-12-13, accepting the agent's proposal |
+| Summaries: the model writes Traditional itself, in authentic Taiwan wording ("我们需要跟他地道的台湾说法"); this replaces the 2026-12-13 choice of converting them | owner, 2026-12-14 |
 | URLs `/zh-hans/` and `/zh-hant/`; `/zh/` moves permanently to `/zh-hans/` | owner, 2026-12-13, accepting the agent's proposal |
 | Everything else below | agent's proposal |
 
@@ -31,8 +32,8 @@ Marked per lesson L16.
    `zh`, `zh-Hant`, `ja`: the code `zh` stays and now means Simplified,
    and `zh-Hant` is added. Every stored row, setting, subscriber, fixture
    and the summary prompt already say `zh` for the Chinese they hold, which
-   is Simplified, so none of them changes, no row is rewritten and the
-   prompt needs no new eval. What readers and search engines see uses the
+   is Simplified, so none of them changes and no row is rewritten (the
+   prompt gains `zh-Hant`, section 3, without changing what `zh` means). What readers and search engines see uses the
    script subtag: one function in `@bd/contracts` gives `zh-Hans` for `zh`
    (`<html lang>`, `hreflang`, the URL prefix), and the rest of the code
    never spells `zh-Hans`.
@@ -45,7 +46,7 @@ Marked per lesson L16.
    nullable column, `script`, set to `Hant` (an adding migration). Null
    means Simplified, so every subscriber today stays as they are.
 
-3. **Where Traditional comes from.** Simplified is the only source. A small
+3. **Where Traditional comes from.** For fixed text, Simplified is the source. A small
    pure package, `@bd/zh-hant`, converts it with
    [opencc-js](https://www.npmjs.com/package/opencc-js) (the `cn2t` build,
    Taiwan phrases, no runtime dependencies, no Babel-family tooling) and
@@ -56,13 +57,18 @@ Marked per lesson L16.
      mail strings, source descriptions, the docs Markdown): a script writes
      the Traditional tables and pages as generated files, checked in; a
      test fails when one is stale, as for `content.gen.ts`.
-   - **Model text** (summaries, corrections, verdict reasons): the model
-     keeps writing Simplified only, so no prompt change and no new eval.
-     The pipeline adds a `zh-Hant` row, converted, in the same transaction
-     as the Simplified row. That is a new row, never an edit (invariant 4).
-     A one-time pipeline step adds `zh-Hant` rows for content written
-     before this change. An override added later changes only what is
-     written after it.
+   - **Summaries** (owner, 2026-12-14): the model writes `zh-Hant` itself
+     when the languages setting has it, as a Taiwanese news report would
+     (Taiwan vocabulary, full-width punctuation, 「」 quotes), not as
+     converted Simplified. That is a prompt change (`summarize-v3`) with
+     an eval result in its PR, and synthetic cases that ask for `zh-Hant`.
+   - **Fallback conversion.** A summary written without `zh-Hant` (before
+     it is turned on), a correction note the editor wrote only in
+     Simplified, and an imported old summary get a converted `zh-Hant` row
+     in the same write; a pipeline step adds one for rows written before
+     this change, a batch a run. Each is a new row, never an edit
+     (invariant 4). An override added later changes only what is written
+     after it.
    - **Predictions** (invariant 5) are decided separately, when the
      pipeline part is built: a prediction is registered once, in one
      language, with a hash of its text. Showing it on Traditional pages
@@ -99,10 +105,10 @@ Marked per lesson L16.
 
 - Chinese URLs change once. Links already shared keep working through the
   301.
-- Traditional reads as converted Simplified, not as text a writer in
-  Taiwan would have written. If that is not good enough for summaries,
-  the model can be asked to write Traditional itself later, with an eval,
-  without changing the rest.
+- New summaries are written in Traditional by the model: about a third
+  more output tokens per summary while `zh-Hant` is on, and the Simplified
+  and Traditional texts can word the same facts differently. Summaries
+  from before it was turned on read as converted Simplified.
 - A wrong conversion of a proper name in a summary stays in rows already
   written; fixing one goes through a correction, as for any other error.
 - The pipeline Worker and local mode's executables grow by the `cn2t`
@@ -113,9 +119,9 @@ Marked per lesson L16.
 
 ## Shapes considered
 
-- **The model writes Traditional too.** About a third more output tokens
-  per summary, a prompt change and a new eval, and two Chinese texts that
-  can disagree.
+- **Convert summaries from Simplified** (the 2026-12-13 choice). No extra
+  tokens and one wording, but the text reads as converted Simplified, not
+  as Taiwan writes; the owner chose the model's own Traditional instead.
 - **Convert when a page is read.** Keeps the database unchanged, but puts
   the dictionary in the web Worker and the conversion on every uncached
   read, and the stored text would no longer be what readers saw.
