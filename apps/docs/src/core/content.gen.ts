@@ -12566,7 +12566,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "deskDeleteTopicsMax",
                   code: true,
                 },
-                "）。",
+                "）。新聞圖片開啟時（設定 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "），也可以在這裡隱藏某個話題的圖片，或重新顯示；隱藏時顯示這條浪自己的畫。",
               ],
               [
                 {
@@ -15725,6 +15730,42 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " 表示不顯示這一欄。",
+              ],
+              [
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在頭版前三條、話題頁和剪報上；沒有圖時顯示一張海浪插圖。是否開啟由站點運營者決定，請先讀 ADR 0031。",
+              ],
+              [
+                {
+                  text: "newsImagesOffGroups",
+                  code: true,
+                },
+                "（預設空）：不使用圖片的訂閱組。",
+              ],
+              [
+                {
+                  text: "newsImageChecksPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "50",
+                  code: true,
+                },
+                "）：每次執行保留圖片地址前檢查的數量；",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 表示不檢查。",
               ],
               [
                 {
