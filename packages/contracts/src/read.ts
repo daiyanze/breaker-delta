@@ -368,7 +368,7 @@ export const UNVERIFIED_WORDING = {
   },
   "zh-Hant": {
     label: "未經證實",
-    note: "尚未經 {min} 個第一手來源證實。以下文字僅說明報道了什麼、由誰報道。",
+    note: "尚未經 {min} 個第一手來源證實。以下文字僅說明報導了什麼、由誰報導。",
   },
   ja: {
     label: "未確認",

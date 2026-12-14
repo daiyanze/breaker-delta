@@ -8,7 +8,7 @@
  * `design/strings/desk-shell.json`; `signin.*`, the sign-in page's, of
  * `design/strings/desk-signin.json`.
  */
-import type { Language } from "@bd/contracts";
+import { type Language, LanguageSchema } from "@bd/contracts";
 import type { DeskSignInMethod, DeskTopic } from "@bd/ports";
 import {
   DeskBar,
@@ -44,7 +44,8 @@ export const DESK_LANGUAGE_PATH = "/admin/language";
 /** The name in the top bar: board 24 draws the wordmark in every language. */
 const WORDMARK = "Breaker Delta";
 
-const LANGUAGES: readonly Language[] = ["en", "zh", "ja"];
+/** The desk speaks every language, whichever the site publishes. */
+const LANGUAGES: readonly Language[] = LanguageSchema.options;
 
 /** The four sign-in methods, in board 24's order, each with its name and help line. */
 const METHODS = [
