@@ -33,12 +33,12 @@ import type { LiveBeat } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import type { SignupResult } from "../subscribe.ts";
 import { landingFooter } from "./footer.tsx";
-import { landingHead } from "./head.tsx";
+import { landingData, landingHead } from "./head.tsx";
 import { landingMasthead } from "./masthead.tsx";
 
 export interface HomeContext {
   lang: Language;
-  /** The request's origin, for canonical and alternate addresses. */
+  /** The request's origin: the page is indexed only at the official one (`LANDING`). */
   origin: string;
   /** The beat the first screen opens: the first live one (`liveBeats`). */
   beat: Beat;
@@ -55,12 +55,14 @@ export interface HomeContext {
 export function homePage(ctx: HomeContext): VNode {
   const { lang, beat } = ctx;
   const t = translator(lang);
+  const meta = { title: t("landing.title"), description: t("landing.intro") };
   return (
     <Document
       lang={lang}
-      title={t("landing.title")}
+      title={meta.title}
       skip={t("skip.main")}
-      head={landingHead("/", lang, ctx.origin)}
+      head={landingHead("/", lang, ctx.origin, meta)}
+      data={landingData("/", lang, meta)}
     >
       {landingMasthead(lang, { front: true })}
       <main id={MAIN_ID} tabindex={-1}>

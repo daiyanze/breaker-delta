@@ -3758,7 +3758,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "https://news.example.com",
                   code: true,
                 },
-                ". Share cards use it, and sources see it as your contact address.",
+                ". Share cards use it, search engines index the site there only (no page is indexed until it is set), and sources see it as your contact address.",
               ],
               [
                 {
@@ -4917,7 +4917,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                " (default empty): the site's one public address, used for share cards when it can be reached at more than one. It is also the contact address in the user agent sent to sources; empty, the project's repository.",
+                " (default empty): the site's one public address, used for share cards when it can be reached at more than one. Search engines index the site at this address only, and every page names its address here as canonical; empty, no page is indexed. It is also the contact address in the user agent sent to sources; empty, the project's repository.",
               ],
               [
                 {
@@ -9242,7 +9242,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "https://news.example.com",
                   code: true,
                 },
-                "。分享卡片用它，来源也会把它看作你的联系地址。",
+                "。分享卡片用它，搜索引擎只在这个地址收录站点（不设置时不收录任何页面），来源也会把它看作你的联系地址。",
               ],
               [
                 {
@@ -10401,7 +10401,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                "（默认为空）：站点唯一的公开地址，站点能通过多个地址访问时用于分享卡片。抓取来源时 User-Agent 里留的联系地址也是它；为空时是项目的仓库地址。",
+                "（默认为空）：站点唯一的公开地址，站点能通过多个地址访问时用于分享卡片。搜索引擎只在这个地址收录站点，每一页都把这个地址下的自己标为规范地址；为空时不收录任何页面。抓取来源时 User-Agent 里留的联系地址也是它；为空时是项目的仓库地址。",
               ],
               [
                 {
@@ -14726,7 +14726,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "https://news.example.com",
                   code: true,
                 },
-                "。分享卡片用它，來源也會把它看作你的聯絡地址。",
+                "。分享卡片用它，搜尋引擎只在這個地址收錄站點（不設定時不收錄任何頁面），來源也會把它看作你的聯絡地址。",
               ],
               [
                 {
@@ -15885,7 +15885,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                "（預設為空）：站點唯一的公開地址，站點能通過多個地址訪問時用於分享卡片。抓取來源時 User-Agent 裡留的聯絡地址也是它；為空時是專案的倉庫地址。",
+                "（預設為空）：站點唯一的公開地址，站點能通過多個地址訪問時用於分享卡片。搜尋引擎只在這個地址收錄站點，每一頁都把這個地址下的自己標為規範地址；為空時不收錄任何頁面。抓取來源時 User-Agent 裡留的聯絡地址也是它；為空時是專案的倉庫地址。",
               ],
               [
                 {
@@ -20221,7 +20221,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "https://news.example.com",
                   code: true,
                 },
-                "。共有カードが使い、ソースからは連絡先として見えます。",
+                "。共有カードが使い、検索エンジンはこのアドレスでだけサイトをインデックスし（設定するまではどのページもインデックスされません）、ソースからは連絡先として見えます。",
               ],
               [
                 {
@@ -21379,7 +21379,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "canonicalOrigin",
                   code: true,
                 },
-                "（既定は空）：サイトの公開アドレス。複数のアドレスで届くとき、共有カードに使います。ソースを取得するときの User-Agent に書く連絡先もこれで、空ならプロジェクトのリポジトリです。",
+                "（既定は空）：サイトの公開アドレス。複数のアドレスで届くとき、共有カードに使います。検索エンジンはこのアドレスでだけサイトをインデックスし、各ページはこのアドレスでの自分を正規の URL として示します。空ならどのページもインデックスされません。ソースを取得するときの User-Agent に書く連絡先もこれで、空ならプロジェクトのリポジトリです。",
               ],
               [
                 {

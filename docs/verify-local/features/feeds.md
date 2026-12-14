@@ -35,5 +35,6 @@ bun scripts/verify-local.ts down
 ```
 
 **Edges.** With no query layer (the placeholder site) the four files are
-404. Pages still carry `noindex` until launch; robots allows crawling so a
-crawler can read it.
+404. Pages carry `noindex` unless they are served at the `canonicalOrigin`
+setting's origin (#647), so local mode's pages always do; robots allows
+crawling so a crawler can read it.

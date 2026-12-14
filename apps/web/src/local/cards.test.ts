@@ -407,15 +407,13 @@ describe("the canonicalOrigin setting (issue 338)", () => {
     expect(siteB).toEqual(siteA as ShareCardRequest);
   });
 
-  test("set: a page's og:image names the card at the canonical origin, og:url stays the request's", async () => {
+  test("set: a page's og:image and og:url name the page at the canonical origin (issue 647)", async () => {
     const { get } = twoOrigins("https://news.example");
     const html = await (await get(ORIGINS[1] as string, `/topic/${SLUG}`)).text();
     expect(html).toContain(
       `<meta property="og:image" content="https://news.example/og/topic/${SLUG}/en-landscape.png"`,
     );
-    expect(html).toContain(
-      `<meta property="og:url" content="https://bd-web.example.workers.dev/topic/${SLUG}"`,
-    );
+    expect(html).toContain(`<meta property="og:url" content="https://news.example/topic/${SLUG}"`);
   });
 
   test("empty: each address asks with its own origin, as before", async () => {

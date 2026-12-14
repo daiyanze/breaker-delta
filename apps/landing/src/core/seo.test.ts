@@ -8,7 +8,7 @@ const get = (path: string) => landing.fetch(new Request(`https://example.org${pa
 const head = (html: string) => html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
 
 describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
-  test("/, /zh-hans/, /zh-hant/ and /ja/ are pages in their language, each with all alternates, x-default and its canonical", async () => {
+  test("/, /zh-hans/, /zh-hant/ and /ja/ are pages in their language, each with all alternates, x-default and its canonical at the official address (issue 647)", async () => {
     for (const [path, lang] of [
       ["/", "en"],
       ["/zh-hans/", "zh"],
@@ -20,21 +20,43 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
       const html = await res.text();
       expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}"`);
       const h = head(html);
-      expect(h).toContain(`<link rel="canonical" href="https://example.org${path}"/>`);
-      expect(h).toContain('<link rel="alternate" hreflang="en" href="https://example.org/"/>');
+      expect(h).toContain(`<link rel="canonical" href="https://breakerdelta.com${path}"/>`);
+      expect(h).toContain('<link rel="alternate" hreflang="en" href="https://breakerdelta.com/"/>');
       expect(h).toContain(
-        '<link rel="alternate" hreflang="zh-Hans" href="https://example.org/zh-hans/"/>',
+        '<link rel="alternate" hreflang="zh-Hans" href="https://breakerdelta.com/zh-hans/"/>',
       );
       expect(h).toContain(
-        '<link rel="alternate" hreflang="zh-Hant" href="https://example.org/zh-hant/"/>',
+        '<link rel="alternate" hreflang="zh-Hant" href="https://breakerdelta.com/zh-hant/"/>',
       );
-      expect(h).toContain('<link rel="alternate" hreflang="ja" href="https://example.org/ja/"/>');
       expect(h).toContain(
-        '<link rel="alternate" hreflang="x-default" href="https://example.org/"/>',
+        '<link rel="alternate" hreflang="ja" href="https://breakerdelta.com/ja/"/>',
       );
+      expect(h).toContain(
+        '<link rel="alternate" hreflang="x-default" href="https://breakerdelta.com/"/>',
+      );
+      expect(h).toContain(`<meta property="og:url" content="https://breakerdelta.com${path}"/>`);
+      expect(h).toContain('<meta name="description" content="');
+      expect(h).toContain('<meta property="og:description" content="');
+      expect(h).toContain('<script type="application/ld+json">');
+      expect(h).not.toContain("example.org");
+      // Not the official address: never indexed.
       expect(h).toContain('<meta name="robots" content="noindex"/>');
       expect(h).toContain('href="/icons/favicon.svg"');
     }
+  });
+
+  test("at the official address the front page may be indexed (issue 647)", async () => {
+    for (const path of ["/", "/zh-hans/", "/zh-hant/", "/ja/"]) {
+      const res = await landing.fetch(new Request(`https://breakerdelta.com${path}`));
+      const h = head(await res.text());
+      expect({ path, noindex: h.includes('name="robots"') }).toEqual({ path, noindex: false });
+      expect(res.headers.get("x-robots-tag")).toBeNull();
+    }
+  });
+
+  test("the description is the page's introduction, in its language", async () => {
+    const h = head(await (await get("/zh-hans/")).text());
+    expect(h).toContain('<meta name="description" content="浪尖每小时读一遍');
   });
 
   test("the skip link is in the page's language, the site's words", async () => {
