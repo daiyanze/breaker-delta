@@ -108,8 +108,16 @@ export function indexable(
   return page.index !== false && meta.canonicalOrigin !== "" && url.origin === meta.canonicalOrigin;
 }
 
+/** The site's `Organization` node's `@id` at `base`: a page's publisher and author (#647). */
+export const organizationId = (base: string) => `${base}/#organization`;
+
+/** The origin a page's links and structured data use: the canonical one when set (#647). */
+export const siteBase = (url: URL, meta: Pick<SiteMeta, "canonicalOrigin">) =>
+  meta.canonicalOrigin || url.origin;
+
 /**
- * The page's structured data (#71): the site as a `WebSite`, with its search
+ * The page's structured data (#71): the site's publisher as an `Organization`
+ * (#647), the site as a `WebSite`, with its search
  * on the front page, and the page as `page.node` (a `WebPage` by default)
  * with its URL, name, description and language. Pages in other languages
  * are the same site: its `@id` is the site's home in the default language.
@@ -117,7 +125,8 @@ export function indexable(
 function structuredData(
   base: string,
   ctx: Pick<RouteContext, "url" | "lang">,
-  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName">,
+  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName"> &
+    Partial<Pick<SiteMeta, "sourceRepository">>,
   page: PageMeta,
   url: string,
   image: string | null,
@@ -125,12 +134,24 @@ function structuredData(
 ): JsonLd {
   const origin = base;
   const home = origin + pathIn("/", ctx.lang, meta);
+  // The site's publisher (#647): one node every page names, with the
+  // repository the footer links to as `sameAs`, so the name is one entity.
+  const repository = meta.sourceRepository ?? "";
+  const organization: SchemaNode = {
+    "@type": "Organization",
+    "@id": organizationId(origin),
+    name: meta.siteName,
+    url: home,
+    logo: `${origin}/icons/icon-512.png`,
+    ...(repository === "" ? {} : { sameAs: [repository] }),
+  };
   const site: SchemaNode = {
     "@type": "WebSite",
     "@id": `${origin}/#website`,
     name: meta.siteName,
     url: home,
     inLanguage: meta.languages,
+    publisher: { "@id": organizationId(origin) },
     ...(front
       ? {
           potentialAction: {
@@ -152,7 +173,7 @@ function structuredData(
     isPartOf: { "@id": `${origin}/#website` },
     ...(image === null ? {} : { image }),
   };
-  return { "@context": "https://schema.org", "@graph": [site, node] };
+  return { "@context": "https://schema.org", "@graph": [site, node, organization] };
 }
 
 /**
@@ -181,7 +202,8 @@ function structuredData(
  */
 export function pageLanguages(
   ctx: Pick<RouteContext, "url" | "lang"> & Partial<Pick<RouteContext, "cards">>,
-  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName" | "canonicalOrigin">,
+  meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName" | "canonicalOrigin"> &
+    Partial<Pick<SiteMeta, "sourceRepository">>,
   page: PageMeta,
 ): { head: VNode; menu: VNode | null; data: JsonLd } {
   const at = locate(ctx.url.pathname, meta);
@@ -192,7 +214,7 @@ export function pageLanguages(
         (page.card ?? siteCardPath(siteCardOf(at.kind === "page" ? at.path : "/"), ctx.lang))
       : null;
   // The canonical origin when it is set, so every address of the site names one page.
-  const base = meta.canonicalOrigin || ctx.url.origin;
+  const base = siteBase(ctx.url, meta);
   const url = base + ctx.url.pathname;
   const front = at.kind === "page" && at.path === "/";
   const head = (

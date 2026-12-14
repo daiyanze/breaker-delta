@@ -152,10 +152,19 @@ describe("each page type's structured data", () => {
       expect(node).toMatchObject({
         "@type": "NewsArticle",
         headline,
-        publisher: { "@type": "Organization", name: "Breaker Delta" },
+        author: { "@id": `${ORIGIN}/#organization` },
+        publisher: { "@id": `${ORIGIN}/#organization` },
         image: `${ORIGIN}/og/topic/${SLUG}/${lang}-landscape.png`,
       });
       expect(Number.isNaN(Date.parse(String(node?.datePublished)))).toBe(false);
+      // Changed in substance no earlier than it formed (issue 647).
+      expect(Date.parse(String(node?.dateModified))).toBeGreaterThanOrEqual(
+        Date.parse(String(node?.datePublished)),
+      );
+      // The reports it rests on, by URL (issue 647).
+      const based = node?.isBasedOn as unknown as string[];
+      expect(based.length).toBeGreaterThan(0);
+      for (const url of based) expect(url).toStartWith("http");
       expect(metas(head, "description")[0]).toStartWith(headline);
     }
   });
@@ -168,11 +177,50 @@ describe("each page type's structured data", () => {
       ["/sources", "CollectionPage"],
       ["/sources/google_news", "CollectionPage"],
       ["/search?q=chip", "SearchResultsPage"],
-      ["/record", "WebPage"],
+      ["/record", "Dataset"],
     ] as const) {
       const [, node] = graph((await page(path)).head);
       expect([path, node?.["@type"]]).toEqual([path, type]);
     }
+  });
+
+  test("every page names the site's publisher, one Organization with its repository (issue 647)", async () => {
+    for (const path of ["/", "/zh/about", `/ja/topic/${SLUG}`, "/record"]) {
+      const nodes = graph((await page(path)).head);
+      const [site] = nodes;
+      expect([path, site?.publisher]).toEqual([path, { "@id": `${ORIGIN}/#organization` }]);
+      const org = nodes.find((n) => n["@type"] === "Organization");
+      expect([path, org]).toEqual([
+        path,
+        {
+          "@type": "Organization",
+          "@id": `${ORIGIN}/#organization`,
+          name: "Breaker Delta",
+          url: path.startsWith("/zh/")
+            ? `${ORIGIN}/zh/`
+            : path.startsWith("/ja/")
+              ? `${ORIGIN}/ja/`
+              : `${ORIGIN}/`,
+          logo: `${ORIGIN}/icons/icon-512.png`,
+          sameAs: ["https://github.com/daiyanze/breaker-delta"],
+        },
+      ]);
+    }
+  });
+
+  test("the track record is a dataset, downloadable at the read API (issue 647)", async () => {
+    const [, node] = graph((await page("/record")).head);
+    expect(node).toMatchObject({
+      "@type": "Dataset",
+      creator: { "@id": `${ORIGIN}/#organization` },
+      distribution: [
+        {
+          "@type": "DataDownload",
+          encodingFormat: "application/json",
+          contentUrl: `${ORIGIN}/api/v1/record`,
+        },
+      ],
+    });
   });
 
   test("a source page's title and description name its group", async () => {
