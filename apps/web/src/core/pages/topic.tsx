@@ -37,7 +37,7 @@ import { callBand, currentVerdict } from "./call.tsx";
 import { allLinked, clippingsBand } from "./clippings.tsx";
 import { siteFooter } from "./footer.tsx";
 import { change, dayBefore, dayIn, headline } from "./front.tsx";
-import { pageLanguages } from "./head.tsx";
+import { organizationId, pageLanguages, siteBase } from "./head.tsx";
 import { importedTopicPage } from "./imported.tsx";
 import { waveLife } from "./life.ts";
 import { pageMasthead } from "./masthead.tsx";
@@ -251,6 +251,26 @@ export function topicHeader(
   };
 }
 
+/**
+ * Reports a topic page's structured data names as `isBasedOn` (#647): a
+ * bound on the page's size, like a page's length, not a pipeline rule.
+ */
+export const BASED_ON_MAX = 20;
+
+/**
+ * When the page last changed in substance (#647): its newest summary,
+ * withdrawal or correction, else when the wave formed.
+ */
+export function modifiedAt(topic: TopicPage): string {
+  const times = [
+    topic.formedAt,
+    ...topic.corrections.map((c) => c.at),
+    topic.summary.status === "published" ? topic.summary.publishedAt : null,
+    topic.summary.status === "withdrawn" ? topic.summary.withdrawnAt : null,
+  ].filter((at): at is string => at !== null);
+  return times.reduce((latest, at) => (Date.parse(at) > Date.parse(latest) ? at : latest));
+}
+
 export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   // Together: each statement is a round trip to D1 on Cloudflare (#514).
   const [lookup, meta, edition] = await Promise.all([
@@ -294,7 +314,11 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
       "@type": "NewsArticle",
       headline: base.title.text,
       datePublished: topic.formedAt,
-      publisher: { "@type": "Organization", name: meta.siteName },
+      dateModified: modifiedAt(topic),
+      author: { "@id": organizationId(siteBase(ctx.url, meta)) },
+      publisher: { "@id": organizationId(siteBase(ctx.url, meta)) },
+      // The reports it rests on, by the URLs code mapped from echo IDs (invariant 2).
+      isBasedOn: topic.clippings.slice(0, BASED_ON_MAX).map((c) => c.url),
     },
   });
   const header: TopicHeaderProps = {
