@@ -28,7 +28,7 @@ import { nearestDay } from "../src/core/pages/archive.tsx";
 import { createSite } from "../src/core/site.ts";
 import { en } from "../src/core/strings/en.ts";
 import { queryChecks } from "./checks.ts";
-import { BOARD, DAY, NOW, writeRuns, writeWorld } from "./world.ts";
+import { BOARD, DAY, NOW, WORLD_SETTINGS, writeRuns, writeWorld } from "./world.ts";
 
 function open(): Database {
   const sqlite = new SQLite(":memory:");
@@ -912,5 +912,86 @@ describe("an imported topic (ADR 0029)", () => {
     expect(await q.topic("old-旧话题")).toEqual(to);
     expect(await q.topic(encodeURIComponent("old-旧话题"))).toEqual(to);
     expect(await q.topic("no-such-slug")).toBeNull();
+  });
+});
+
+describe("news images (ADR 0031)", () => {
+  async function world(settings: Record<string, unknown>) {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, { settings: { ...WORLD_SETTINGS, ...settings } });
+    const image = (id: string, url: string) =>
+      sqlite.run(
+        "UPDATE echoes SET image_url = ?1, image_width = 1200, image_height = 630 WHERE id = ?2",
+        [url, id],
+      );
+    // rise: its story started in press_b (o1, no image); r1 (forum_a) is
+    // older than r2 (press_b), but the starting group comes first.
+    image("r1", "https://img.example/r1.jpg");
+    image("r2", "https://img.example/r2.jpg");
+    // today: started in press_b with no image; t2's (forum_a) is the one.
+    image("t2", "https://img.example/t2.jpg");
+    // fall: hidden at the desk, then shown, then hidden again.
+    image("f1", "https://img.example/f1.jpg");
+    const hides: [number, number][] = [
+      [1, NOW - 3000],
+      [0, NOW - 2000],
+      [1, NOW - 1000],
+    ];
+    for (const [hidden, at] of hides) {
+      sqlite.run(
+        "INSERT INTO image_hides (topic_id, hidden, editor, at) VALUES ('fall', ?1, 'ed', ?2)",
+        [hidden, at],
+      );
+    }
+    // again: only an image from a group that is off.
+    image("a1", "https://img.example/a1.jpg");
+    const queries = createDatabaseReadQueries({
+      db,
+      clock: { now: () => NOW },
+      writerOutsideSettings: false,
+    });
+    return { queries, sqlite };
+  }
+  const topicOf = async (q: Awaited<ReturnType<typeof world>>["queries"], slug: string) => {
+    const found = await q.topic(slug);
+    if (found?.kind !== "topic") throw new Error(`no topic ${slug}`);
+    return found.topic;
+  };
+
+  test("off: no image anywhere, whatever the rows hold", async () => {
+    const { queries } = await world({});
+    const edition = await queries.edition();
+    expect(edition?.ranking.every((r) => r.image === null)).toBe(true);
+    const rise = await topicOf(queries, "rise-slug");
+    expect(rise.image).toBeNull();
+    expect(rise.clippings.every((c) => c.image === null)).toBe(true);
+    expect((await queries.siteMeta()).newsImages).toBe(false);
+  });
+
+  test("on: the starting group's image first, then any; hidden and off-group ones are not shown", async () => {
+    const { queries } = await world({ newsImages: true, newsImagesOffGroups: ["labs_c"] });
+    expect((await queries.siteMeta()).newsImages).toBe(true);
+    const edition = await queries.edition();
+    const bySlug = new Map(edition?.ranking.map((r) => [r.slug, r.image]));
+    expect(bySlug.get("rise-slug")).toEqual({
+      url: "https://img.example/r2.jpg",
+      host: "press-b.example",
+      echoId: "r2",
+      echoUrl: "https://press-b.example/r2",
+      width: 1200,
+      height: 630,
+    });
+    expect(bySlug.get("today-slug")?.echoId).toBe("t2");
+    expect(bySlug.get("fall-slug")).toBeNull();
+    expect(bySlug.get("again-slug")).toBeNull();
+
+    const rise = await topicOf(queries, "rise-slug");
+    expect(rise.image?.echoId).toBe("r2");
+    expect(rise.clippings.filter((c) => c.image !== null).map((c) => c.id)).toEqual(["r1", "r2"]);
+    const fall = await topicOf(queries, "fall-slug");
+    expect(fall.image).toBeNull();
+    expect(fall.clippings.every((c) => c.image === null)).toBe(true);
   });
 });

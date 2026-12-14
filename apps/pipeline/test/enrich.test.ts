@@ -324,3 +324,81 @@ describe("enrich", () => {
     expect(text.length).toBeLessThanOrEqual(200);
   });
 });
+
+describe("news images from pages (ADR 0031)", () => {
+  /** Hand-written heads: one with og:image, one refusing previews, one with none. */
+  function headFetch() {
+    const log: { url: string; method: string }[] = [];
+    const f = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = input instanceof Request ? input.url : String(input);
+      const method = init?.method ?? "GET";
+      log.push({ url, method });
+      if (method === "HEAD") {
+        return new Response(null, {
+          headers: { "content-type": url.endsWith(".jpg") ? "image/jpeg" : "text/html" },
+        });
+      }
+      const head = url.endsWith("/1")
+        ? '<meta property="og:image" content="/a.jpg"><meta property="og:image:width" content="1200">'
+        : url.endsWith("/2")
+          ? '<meta name="robots" content="max-image-preview:none">'
+          : url.endsWith("/4")
+            ? '<meta property="og:image" content="https://x.test/page.html">'
+            : "";
+      return new Response(`<html><head>${head}</head><body><p>Text of ${url}</p></body></html>`, {
+        headers: { "content-type": "text/html" },
+      });
+    }) as typeof fetch;
+    return { fetch: f, calls: [] as string[], log };
+  }
+
+  test("off: no image is read, no HEAD is sent, the output is as before", async () => {
+    const fetcher = headFetch();
+    const t = setup(fetcher);
+    t.wave("t1");
+    const { enrich } = await t.run();
+    expect(enrich.images).toBeUndefined();
+    expect(fetcher.log.every((c) => c.method === "GET")).toBe(true);
+    expect(t.all("SELECT image_url FROM echoes WHERE image_url IS NOT NULL")).toEqual([]);
+  });
+
+  test("on: og:image is kept with its size, robots clear a feed image, a non-image fails the check", async () => {
+    const fetcher = headFetch();
+    const t = setup(fetcher);
+    await changeSettings(t.orm, NOW, { newsImages: true, enrichPagesPerTopic: 4 });
+    t.wave("t1", 4);
+    t.sqlite.run("UPDATE echoes SET image_url = 'https://x.test/feed.jpg' WHERE id = 'e2'");
+    const { enrich } = await t.run();
+    expect(enrich.images).toEqual({ kept: 1, refused: 1, failedCheck: 1 });
+    expect(
+      t.all("SELECT id, image_url, image_width, image_height FROM echoes ORDER BY id"),
+    ).toEqual([
+      { id: "e1", image_url: "https://x.test/a.jpg", image_width: 1200, image_height: null },
+      { id: "e2", image_url: null, image_width: null, image_height: null },
+      { id: "e3", image_url: null, image_width: null, image_height: null },
+      { id: "e4", image_url: null, image_width: null, image_height: null },
+    ]);
+    expect(fetcher.log.filter((c) => c.method === "HEAD").map((c) => c.url)).toEqual([
+      "https://x.test/a.jpg",
+      "https://x.test/page.html",
+    ]);
+  });
+
+  test("past the check budget an address is kept unchecked; an off group reads none", async () => {
+    const fetcher = headFetch();
+    const t = setup(fetcher);
+    await changeSettings(t.orm, NOW, {
+      newsImages: true,
+      newsImageChecksPerRun: 0,
+      newsImagesOffGroups: ["g3"],
+      enrichPagesPerTopic: 4,
+    });
+    t.wave("t1", 4);
+    const { enrich } = await t.run();
+    expect(enrich.images).toEqual({ kept: 1, refused: 1, failedCheck: 0 });
+    expect(fetcher.log.some((c) => c.method === "HEAD")).toBe(false);
+    expect(t.all("SELECT id, image_url FROM echoes WHERE image_url IS NOT NULL")).toEqual([
+      { id: "e1", image_url: "https://x.test/a.jpg" },
+    ]);
+  });
+});

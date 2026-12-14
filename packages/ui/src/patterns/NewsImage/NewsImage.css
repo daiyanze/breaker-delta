@@ -1,0 +1,70 @@
+/*
+ * A news image in its frame (ADR 0031; `design/system/components/NewsImage`):
+ * the frame is as wide as its column and 16:9, square corners, no border;
+ * the picture fills it and the image lies over the picture, cropped to the
+ * frame (`object-fit: cover`), so nothing moves when it arrives. The credit
+ * is the small type in `ink-2`; its link is the site's link, at least the
+ * control height for a finger. The markup is `NewsImage.tsx`.
+ */
+@layer patterns {
+  .NewsImage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0;
+  }
+
+  .NewsImage-frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-none);
+    background: var(--tint);
+  }
+
+  .NewsImage-frame > .WaveArt,
+  .NewsImage-image {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* No filter, tint or text over the publisher's image (ADR 0031, section 4). */
+  .NewsImage-image {
+    object-fit: cover;
+    color: transparent;
+  }
+
+  /*
+   * An image that fails to load: browsers draw a broken-image sign in a box
+   * of a given size. A loaded image has no `::before`; a broken one does,
+   * and a block filling the box takes the sign's place, so the picture
+   * under it shows clear.
+   */
+  .NewsImage-image::before {
+    content: "";
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .NewsImage-credit {
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    overflow-wrap: anywhere;
+  }
+
+  .NewsImage-source {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-min-height);
+    color: inherit;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+}

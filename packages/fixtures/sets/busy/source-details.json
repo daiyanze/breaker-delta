@@ -252,7 +252,8 @@
           "text": "Notes on giving agents a memory that survives restarts"
         },
         "firstSeenAt": "2026-11-19T13:20:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41099",
@@ -264,7 +265,8 @@
           "text": "A new interpretability result on small models"
         },
         "firstSeenAt": "2026-11-19T12:55:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41100",
@@ -285,7 +287,8 @@
             }
           ],
           "height": 126
-        }
+        },
+        "image": null
       },
       {
         "id": "e41101",
@@ -297,7 +300,8 @@
           "text": "What we learned from a year of agent evaluations"
         },
         "firstSeenAt": "2026-11-19T09:40:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41102",
@@ -318,7 +322,8 @@
             }
           ],
           "height": 68
-        }
+        },
+        "image": null
       }
     ],
     "waves": [
@@ -662,7 +667,8 @@
             }
           ],
           "height": 181
-        }
+        },
+        "image": null
       }
     ],
     "waves": [

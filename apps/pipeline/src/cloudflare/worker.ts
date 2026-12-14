@@ -55,6 +55,7 @@ import type {
   SummaryFix,
   SummaryFixResult,
   TopicEditResult,
+  TopicImage,
   TopicMerge,
   TopicRename,
   TopicSplit,
@@ -249,6 +250,9 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult> {
     return this.actions().reassignEcho(editor, change);
+  }
+  setTopicImage(editor: DeskEditor, change: TopicImage): Promise<TopicEditResult> {
+    return this.actions().setTopicImage(editor, change);
   }
   verdicts(): Promise<DeskVerdictsView> {
     return this.actions().verdicts();

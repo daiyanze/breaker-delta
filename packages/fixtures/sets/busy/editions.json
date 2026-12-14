@@ -57,7 +57,8 @@
           178,
           176,
           175
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "ai-lab-sued-over-agents",
@@ -104,7 +105,8 @@
           120,
           150,
           165
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "frontier-model-backlash",
@@ -156,7 +158,8 @@
           162,
           158,
           154
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "six-banks-offline",
@@ -202,7 +205,8 @@
         "trend": [
           110,
           140
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "ai-hacking-tool-warning",
@@ -250,7 +254,8 @@
           118,
           130,
           140
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "assistant-wallet",
@@ -302,7 +307,8 @@
           142,
           138,
           134
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "airline-bans-booking-agents",
@@ -354,7 +360,8 @@
           114,
           111,
           108
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "decoy-discounts",
@@ -399,7 +406,8 @@
         "formedAt": "2026-11-19T11:00:00+09:00",
         "trend": [
           96
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "super-agent-flash-model",
@@ -451,7 +459,8 @@
           94,
           91,
           88
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "browser-agent-permissions",
@@ -487,7 +496,8 @@
           74,
           74,
           74
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "cloud-outage-postmortem",
@@ -523,7 +533,8 @@
           68,
           68,
           68
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "robotaxi-permit-expands",
@@ -559,7 +570,8 @@
           63,
           63,
           63
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "retailer-extension-recall",
@@ -595,7 +607,8 @@
           57,
           57,
           57
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "context-registry-opens",
@@ -631,7 +644,8 @@
           49,
           49,
           49
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "quantum-error-rate-claim",
@@ -667,7 +681,8 @@
           44,
           44,
           44
-        ]
+        ],
+        "image": null
       }
     ],
     "tideTable": [
@@ -1068,7 +1083,8 @@
             "text": "A spreadsheet engine written in 900 lines"
           },
           "firstSeenAt": "2026-11-19T10:52:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41008",
@@ -1080,7 +1096,8 @@
             "text": "What we learned from a year of agent evaluations"
           },
           "firstSeenAt": "2026-11-19T10:15:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41009",
@@ -1092,7 +1109,8 @@
             "text": "Ask HN: who still self-hosts their email?"
           },
           "firstSeenAt": "2026-11-19T09:38:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41010",
@@ -1104,7 +1122,8 @@
             "text": "Chip export rules, explained in five charts"
           },
           "firstSeenAt": "2026-11-19T08:00:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41011",
@@ -1116,7 +1135,8 @@
             "text": "A keyboard firmware that learns your typos"
           },
           "firstSeenAt": "2026-11-19T07:44:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         }
       ]
     }
@@ -1179,7 +1199,8 @@
           190,
           194,
           196
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "ai-lab-sued-over-agents",
@@ -1229,7 +1250,8 @@
           172,
           178,
           181
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "six-banks-offline",
@@ -1278,7 +1300,8 @@
           160,
           168,
           171
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "ai-hacking-tool-warning",
@@ -1329,7 +1352,8 @@
           145,
           149,
           151
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "frontier-model-backlash",
@@ -1381,7 +1405,8 @@
           150,
           147,
           144
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "decoy-discounts",
@@ -1429,7 +1454,8 @@
           118,
           126,
           131
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "open-weights-quarter-price",
@@ -1453,7 +1479,8 @@
         "formedAt": "2026-11-19T14:00:00+09:00",
         "trend": [
           126
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "assistant-wallet",
@@ -1505,7 +1532,8 @@
           130,
           127,
           124
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "airline-bans-booking-agents",
@@ -1557,7 +1585,8 @@
           105,
           102,
           99
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "super-agent-flash-model",
@@ -1609,7 +1638,8 @@
           85,
           82,
           80
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "browser-agent-permissions",
@@ -1645,7 +1675,8 @@
           74,
           74,
           74
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "cloud-outage-postmortem",
@@ -1681,7 +1712,8 @@
           68,
           68,
           68
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "robotaxi-permit-expands",
@@ -1717,7 +1749,8 @@
           63,
           63,
           63
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "retailer-extension-recall",
@@ -1753,7 +1786,8 @@
           57,
           57,
           57
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "context-registry-opens",
@@ -1789,7 +1823,8 @@
           49,
           49,
           49
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "quantum-error-rate-claim",
@@ -1825,7 +1860,8 @@
           44,
           44,
           44
-        ]
+        ],
+        "image": null
       }
     ],
     "tideTable": [
@@ -2231,7 +2267,8 @@
             "text": "Show HN: a terminal that explains its own error messages"
           },
           "firstSeenAt": "2026-11-19T13:42:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41002",
@@ -2243,7 +2280,8 @@
             "text": "A vector database in a single file passes 4,000 stars in a day"
           },
           "firstSeenAt": "2026-11-19T13:10:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41003",
@@ -2255,7 +2293,8 @@
             "text": "Notes on giving agents a memory that survives restarts"
           },
           "firstSeenAt": "2026-11-19T12:55:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41004",
@@ -2267,7 +2306,8 @@
             "text": "A 4-bit model that runs on a three-year-old phone"
           },
           "firstSeenAt": "2026-11-19T12:31:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41005",
@@ -2279,7 +2319,8 @@
             "text": "The quiet return of RSS, by the numbers"
           },
           "firstSeenAt": "2026-11-19T11:48:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41006",
@@ -2291,7 +2332,8 @@
             "text": "A browser vendor hints at built-in agent permissions"
           },
           "firstSeenAt": "2026-11-19T11:20:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41007",
@@ -2303,7 +2345,8 @@
             "text": "A spreadsheet engine written in 900 lines"
           },
           "firstSeenAt": "2026-11-19T10:52:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41008",
@@ -2315,7 +2358,8 @@
             "text": "What we learned from a year of agent evaluations"
           },
           "firstSeenAt": "2026-11-19T10:15:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41009",
@@ -2327,7 +2371,8 @@
             "text": "Ask HN: who still self-hosts their email?"
           },
           "firstSeenAt": "2026-11-19T09:38:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41010",
@@ -2339,7 +2384,8 @@
             "text": "Chip export rules, explained in five charts"
           },
           "firstSeenAt": "2026-11-19T08:00:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41011",
@@ -2351,7 +2397,8 @@
             "text": "A keyboard firmware that learns your typos"
           },
           "firstSeenAt": "2026-11-19T07:44:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         }
       ]
     }

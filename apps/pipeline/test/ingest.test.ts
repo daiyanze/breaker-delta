@@ -409,3 +409,41 @@ describe("ingest step", () => {
     expect(echoes()).toHaveLength(1);
   });
 });
+
+describe("news images from feeds (ADR 0031)", () => {
+  const withImage = (url: string, image: string): SourceItem => ({
+    ...item(url, `Story ${url}`),
+    image,
+  });
+  const images = (sqlite: ReturnType<typeof setup>["sqlite"]) =>
+    sqlite.query("SELECT url, image_url FROM echoes ORDER BY url").all();
+
+  test("off by default: no image is kept", async () => {
+    const { scanned, run, sqlite } = setup();
+    scanned(SLOT, { a: [[withImage("https://a.test/1", "https://cdn.a.test/1.jpg")]] });
+    await run(SLOT, NOW, ["a"]);
+    expect(images(sqlite)).toEqual([{ url: "https://a.test/1", image_url: null }]);
+  });
+
+  test("on: a valid image is kept, resolved; a bad one and an off group's are not", async () => {
+    const { orm, scanned, run, sqlite } = setup();
+    await changeSettings(orm, NOW, { newsImages: true, newsImagesOffGroups: ["b"] });
+    scanned(SLOT, {
+      a: [
+        [
+          withImage("https://a.test/1", "/img/1.jpg"),
+          withImage("https://a.test/2", "http://cdn.a.test/2.jpg"),
+          item("https://a.test/3", "No image"),
+        ],
+      ],
+      b: [[withImage("https://b.test/1", "https://cdn.b.test/1.jpg")]],
+    });
+    await run(SLOT, NOW, ["a", "b"]);
+    expect(images(sqlite)).toEqual([
+      { url: "https://a.test/1", image_url: "https://a.test/img/1.jpg" },
+      { url: "https://a.test/2", image_url: null },
+      { url: "https://a.test/3", image_url: null },
+      { url: "https://b.test/1", image_url: null },
+    ]);
+  });
+});
