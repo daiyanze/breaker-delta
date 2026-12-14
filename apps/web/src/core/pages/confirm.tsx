@@ -91,6 +91,7 @@ async function landing(
   const languages = pageLanguages(ctx, meta, {
     title: `${title} · ${meta.siteName}`,
     description: t("meta.front"),
+    index: false,
   });
   return {
     document: (

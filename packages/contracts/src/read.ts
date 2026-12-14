@@ -175,7 +175,11 @@ export const SiteMetaSchema = z.object({
   privacyEmail: ContactEmailSchema,
   /** The `correctionsEmail` setting: the address the terms page names; empty, none. */
   correctionsEmail: ContactEmailSchema,
-  /** The `canonicalOrigin` setting (#338): the origin share cards and `og:image` use; empty, the request's. */
+  /**
+   * The `canonicalOrigin` setting (#338): the origin share cards, `og:image`,
+   * the canonical link and `og:url` use, and the only one where pages are
+   * indexed (#647); empty, the request's, and no page is indexed.
+   */
   canonicalOrigin: CanonicalOriginSchema,
   /**
    * The visit counters that count (#155): each one's ID when it is switched

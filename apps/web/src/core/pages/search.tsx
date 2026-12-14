@@ -377,6 +377,7 @@ export async function searchPage(ctx: RouteContext): Promise<{ document: VNode }
     title,
     description: t("meta.search", { site: meta.siteName }),
     node: { "@type": "SearchResultsPage" },
+    index: false,
   });
   return {
     document: (
