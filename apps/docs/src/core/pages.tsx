@@ -195,7 +195,7 @@ function structuredData(lang: Language, url: string, title: string, seo: Seo): J
     "@id": `${DOCS_ORIGIN}/#website`,
     name: t(lang, "docs.title"),
     url: DOCS_ORIGIN + pathIn("/", lang),
-    inLanguage: LANGUAGES,
+    inLanguage: LANGUAGES.map((l) => LANGUAGE_TAGS[l]),
   };
   const page = {
     "@type": seo.index ? "TechArticle" : "SearchResultsPage",
@@ -203,7 +203,7 @@ function structuredData(lang: Language, url: string, title: string, seo: Seo): J
     url,
     ...(seo.index ? { headline: title } : { name: title }),
     description: seo.description,
-    inLanguage: lang,
+    inLanguage: LANGUAGE_TAGS[lang],
     ...(seo.updated === undefined ? {} : { dateModified: seo.updated }),
     isPartOf: { "@id": `${DOCS_ORIGIN}/#website` },
     publisher: { "@type": "Organization", name: NAME },

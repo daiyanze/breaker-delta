@@ -31,12 +31,12 @@ async function head(origin: string, path: string) {
 
 describe("search engines (issue 647)", () => {
   test("at the docs' own address a page may be indexed, with its description and canonical", async () => {
-    const h = await head(DOCS_ORIGIN, "/zh/other");
+    const h = await head(DOCS_ORIGIN, "/zh-hans/other");
     expect(h).not.toContain(NOINDEX);
-    expect(h).toContain(`<link rel="canonical" href="${DOCS_ORIGIN}/zh/other"/>`);
+    expect(h).toContain(`<link rel="canonical" href="${DOCS_ORIGIN}/zh-hans/other"/>`);
     expect(h).toContain('<meta name="description" content="其他 summary"/>');
     expect(h).toContain('<meta property="og:description" content="其他 summary"/>');
-    expect(h).toContain(`<meta property="og:url" content="${DOCS_ORIGIN}/zh/other"/>`);
+    expect(h).toContain(`<meta property="og:url" content="${DOCS_ORIGIN}/zh-hans/other"/>`);
     expect(h).toContain('<meta property="og:type" content="article"/>');
     expect(h).toContain(`<link rel="alternate" hreflang="en" href="${DOCS_ORIGIN}/other"/>`);
     const ld = JSON.parse(
@@ -44,10 +44,10 @@ describe("search engines (issue 647)", () => {
     );
     expect(ld["@graph"][1]).toMatchObject({
       "@type": "TechArticle",
-      url: `${DOCS_ORIGIN}/zh/other`,
+      url: `${DOCS_ORIGIN}/zh-hans/other`,
       description: "其他 summary",
       dateModified: "2026-12-11",
-      inLanguage: "zh",
+      inLanguage: "zh-Hans",
     });
   });
 
