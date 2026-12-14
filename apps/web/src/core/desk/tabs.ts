@@ -158,7 +158,12 @@ const isFailure = (s: string | null): s is DeskSetupFailure | "unknown" =>
   s === "wrong_key" || s === "no_credit" || s === "no_answer" || s === "no_key" || s === "unknown";
 
 const isStep = (s: string | null): s is TopicStep["do"] =>
-  s === "merge" || s === "split" || s === "rename" || s === "move" || s === "delete";
+  s === "merge" ||
+  s === "split" ||
+  s === "rename" ||
+  s === "move" ||
+  s === "delete" ||
+  s === "image";
 
 const text = (form: FormData, name: string): string => {
   const value = form.get(name);
@@ -398,7 +403,7 @@ export async function postTopic(request: TabRequest, form: FormData): Promise<Re
       status,
     );
   if (topic === null) return refuse("desktab.tpUnknown", 404);
-  if (step.do !== "rename" && text(form, "step") !== "send") {
+  if (step.do !== "rename" && step.do !== "image" && text(form, "step") !== "send") {
     if ((step.do === "merge" || step.do === "move") && into === null) {
       return refuse("desktab.tpUnknown", 404);
     }
@@ -412,21 +417,26 @@ export async function postTopic(request: TabRequest, form: FormData): Promise<Re
     );
   }
   const result =
-    step.do === "rename"
-      ? await actions.renameTopic(editor, { topicId: topic.id, name: step.name ?? "" })
-      : step.do === "merge"
-        ? into === null
-          ? { kind: "unknown" as const }
-          : await actions.mergeTopics(editor, { from: topic.id, into: into.id })
-        : step.do === "split"
-          ? await actions.splitTopic(editor, {
-              topicId: topic.id,
-              echoIds: step.echoes ?? [],
-              ...(step.name === undefined || step.name === "" ? {} : { name: step.name }),
-            })
-          : into === null || step.echoes?.[0] === undefined
+    step.do === "image"
+      ? await actions.setTopicImage(editor, {
+          topicId: topic.id,
+          hidden: text(form, "hidden") === "1",
+        })
+      : step.do === "rename"
+        ? await actions.renameTopic(editor, { topicId: topic.id, name: step.name ?? "" })
+        : step.do === "merge"
+          ? into === null
             ? { kind: "unknown" as const }
-            : await actions.reassignEcho(editor, { echoId: step.echoes[0], topicId: into.id });
+            : await actions.mergeTopics(editor, { from: topic.id, into: into.id })
+          : step.do === "split"
+            ? await actions.splitTopic(editor, {
+                topicId: topic.id,
+                echoIds: step.echoes ?? [],
+                ...(step.name === undefined || step.name === "" ? {} : { name: step.name }),
+              })
+            : into === null || step.echoes?.[0] === undefined
+              ? { kind: "unknown" as const }
+              : await actions.reassignEcho(editor, { echoId: step.echoes[0], topicId: into.id });
   if (result.kind === "ok") return request.seeOther(`${topicHref(result.slug)}&done=topic`);
   return result.kind === "unknown"
     ? refuse("desktab.tpUnknown", 404)

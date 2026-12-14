@@ -434,3 +434,38 @@ describe("imported topics (ADR 0029)", () => {
     expect(rows()).toEqual(before);
   });
 });
+
+describe("hide a topic's news image (ADR 0031, section 6)", () => {
+  test("hiding and showing again are new rows, each audited; nothing is edited", async () => {
+    const w = setup();
+    w.topic("a");
+    const ok = { kind: "ok" as const, topicId: "a", slug: "a" };
+    expect(await w.desk.setTopicImage(who, { topicId: "a", hidden: true })).toEqual(ok);
+    w.advance(60_000);
+    expect(await w.desk.setTopicImage(who, { topicId: "a", hidden: false })).toEqual(ok);
+    expect(w.all("SELECT topic_id, hidden, editor, at FROM image_hides ORDER BY id")).toEqual([
+      { topic_id: "a", hidden: 1, editor: who.id, at: NOW },
+      { topic_id: "a", hidden: 0, editor: who.id, at: NOW + 60_000 },
+    ]);
+    expect(w.all("SELECT action FROM desk_audit ORDER BY id")).toEqual([
+      { action: "topic_image_hide" },
+      { action: "topic_image_show" },
+    ]);
+  });
+
+  test("refuses a change to what already holds, an unknown topic, a bad request", async () => {
+    const w = setup();
+    w.topic("a");
+    expect(await w.desk.setTopicImage(who, { topicId: "a", hidden: false })).toEqual({
+      kind: "invalid",
+    });
+    expect(await w.desk.setTopicImage(who, { topicId: "nope", hidden: true })).toEqual({
+      kind: "unknown",
+    });
+    expect(
+      await w.desk.setTopicImage(who, { topicId: "a", hidden: "yes" as unknown as boolean }),
+    ).toEqual({ kind: "invalid" });
+    expect(w.get("SELECT COUNT(*) AS n FROM image_hides")).toEqual({ n: 0 });
+    expect(w.counts()).toEqual({ edits: 0, audit: 0 });
+  });
+});

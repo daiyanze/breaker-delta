@@ -14,7 +14,8 @@
           "text": "Show HN: a terminal that explains its own error messages"
         },
         "firstSeenAt": "2026-11-19T13:42:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41002",
@@ -26,7 +27,8 @@
           "text": "A vector database in a single file passes 4,000 stars in a day"
         },
         "firstSeenAt": "2026-11-19T13:10:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41003",
@@ -38,7 +40,8 @@
           "text": "Notes on giving agents a memory that survives restarts"
         },
         "firstSeenAt": "2026-11-19T12:55:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41004",
@@ -50,7 +53,8 @@
           "text": "A 4-bit model that runs on a three-year-old phone"
         },
         "firstSeenAt": "2026-11-19T12:31:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41005",
@@ -62,7 +66,8 @@
           "text": "The quiet return of RSS, by the numbers"
         },
         "firstSeenAt": "2026-11-19T11:48:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41006",
@@ -74,7 +79,8 @@
           "text": "A browser vendor hints at built-in agent permissions"
         },
         "firstSeenAt": "2026-11-19T11:20:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41007",
@@ -86,7 +92,8 @@
           "text": "A spreadsheet engine written in 900 lines"
         },
         "firstSeenAt": "2026-11-19T10:52:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41008",
@@ -98,7 +105,8 @@
           "text": "What we learned from a year of agent evaluations"
         },
         "firstSeenAt": "2026-11-19T10:15:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41009",
@@ -110,7 +118,8 @@
           "text": "Ask HN: who still self-hosts their email?"
         },
         "firstSeenAt": "2026-11-19T09:38:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41010",
@@ -122,7 +131,8 @@
           "text": "Chip export rules, explained in five charts"
         },
         "firstSeenAt": "2026-11-19T08:00:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       },
       {
         "id": "e41011",
@@ -134,7 +144,8 @@
           "text": "A keyboard firmware that learns your typos"
         },
         "firstSeenAt": "2026-11-19T07:44:00+09:00",
-        "wave": null
+        "wave": null,
+        "image": null
       }
     ]
   },
@@ -168,7 +179,8 @@
             }
           ],
           "height": 196
-        }
+        },
+        "image": null
       },
       {
         "id": "e41095",
@@ -197,7 +209,8 @@
             }
           ],
           "height": 171
-        }
+        },
+        "image": null
       },
       {
         "id": "e41096",
@@ -226,7 +239,8 @@
             }
           ],
           "height": 181
-        }
+        },
+        "image": null
       },
       {
         "id": "e41097",
@@ -247,7 +261,8 @@
             }
           ],
           "height": 126
-        }
+        },
+        "image": null
       }
     ]
   }

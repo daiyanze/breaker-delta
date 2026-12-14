@@ -29,7 +29,8 @@
         "formedAt": "2026-11-19T14:00:00+09:00",
         "trend": [
           126
-        ]
+        ],
+        "image": null
       },
       {
         "slug": "super-agent-flash-model",
@@ -65,7 +66,8 @@
           85,
           82,
           80
-        ]
+        ],
+        "image": null
       }
     ],
     "tideTable": [
@@ -124,7 +126,8 @@
             "text": "Show HN: a terminal that explains its own error messages"
           },
           "firstSeenAt": "2026-11-19T13:42:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41002",
@@ -136,7 +139,8 @@
             "text": "A vector database in a single file passes 4,000 stars in a day"
           },
           "firstSeenAt": "2026-11-19T13:10:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41003",
@@ -148,7 +152,8 @@
             "text": "Notes on giving agents a memory that survives restarts"
           },
           "firstSeenAt": "2026-11-19T12:55:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41004",
@@ -160,7 +165,8 @@
             "text": "A 4-bit model that runs on a three-year-old phone"
           },
           "firstSeenAt": "2026-11-19T12:31:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41005",
@@ -172,7 +178,8 @@
             "text": "The quiet return of RSS, by the numbers"
           },
           "firstSeenAt": "2026-11-19T11:48:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         },
         {
           "id": "e41006",
@@ -184,7 +191,8 @@
             "text": "A browser vendor hints at built-in agent permissions"
           },
           "firstSeenAt": "2026-11-19T11:20:00+09:00",
-          "wave": null
+          "wave": null,
+          "image": null
         }
       ]
     }

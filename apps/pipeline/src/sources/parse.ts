@@ -111,6 +111,41 @@ export interface FeedFields {
   titleFallback?: string;
   /** The element holding the source's own count, as a decimal number (Stack Exchange's `re:rank`). */
   heat?: string;
+  /** False when the feed's images are not news images (an author's avatar): none is read (ADR 0031). */
+  images?: boolean;
+}
+
+/** One element or a list of them, as nodes. */
+function nodes(v: unknown): Node[] {
+  if (Array.isArray(v)) return v.filter(isNode);
+  return isNode(v) ? [v] : [];
+}
+
+const isImageType = (type: unknown) => typeof type === "string" && /^image\//i.test(type.trim());
+
+/**
+ * The preview image a feed item offers (ADR 0031, section 1), as written, or
+ * "": `media:thumbnail`, then `media:content` whose `medium` is image or
+ * whose type is an image (also inside `media:group`), then an `enclosure`
+ * (RSS) or `link rel="enclosure"` (Atom) whose type is an image.
+ */
+export function feedImage(n: Node): string {
+  const groups = nodes(n["media:group"]);
+  const thumbs = [n, ...groups].flatMap((g) => nodes(g["media:thumbnail"]));
+  const contents = [n, ...groups]
+    .flatMap((g) => nodes(g["media:content"]))
+    .filter((c) => c["@_medium"] === "image" || isImageType(c["@_type"]));
+  const enclosures = nodes(n.enclosure).filter((e) => isImageType(e["@_type"]));
+  const links = list(n.link).filter((l) => l["@_rel"] === "enclosure" && isImageType(l["@_type"]));
+  for (const c of thumbs.concat(contents, enclosures)) {
+    const url = cleanText(c["@_url"]);
+    if (url !== "") return url;
+  }
+  for (const l of links) {
+    const href = cleanText(l["@_href"]);
+    if (href !== "") return href;
+  }
+  return "";
 }
 
 function item(n: Node, url: string, date: unknown, fields: FeedFields): SourceItem | null {
@@ -118,7 +153,14 @@ function item(n: Node, url: string, date: unknown, fields: FeedFields): SourceIt
   if (title === "" && fields.titleFallback) title = textOf(n[fields.titleFallback]);
   if (!isWebUrl(url) || title === "") return null;
   const heat = fields.heat ? count(textOf(n[fields.heat])) : null;
-  return { url, title, publishedAt: parseDate(textOf(date)), heat };
+  const image = fields.images === false ? "" : feedImage(n);
+  return {
+    url,
+    title,
+    publishedAt: parseDate(textOf(date)),
+    heat,
+    ...(image === "" ? {} : { image }),
+  };
 }
 
 function rssItem(n: Node, fields: FeedFields): SourceItem | null {

@@ -131,4 +131,26 @@ describe("the text pages (issue 150)", () => {
       expect(copies).not.toContain("{host}");
     }
   });
+
+  test("news images on: the privacy page says publishers see the address, the terms how to take one down (ADR 0031)", () => {
+    for (const lang of ["en", "zh", "ja"] as const) {
+      const t = translator(lang);
+      const others = (images: boolean) =>
+        JSON.stringify(
+          privacySections(t, HOST, undefined, KEEP, images).find((s) => s.id === "others"),
+        );
+      expect(others(true)).toContain(t("privacy.others.images"));
+      expect(others(false)).not.toContain(t("privacy.others.images"));
+      const ids = (images: boolean, email = CORRECTIONS_EMAIL) =>
+        termsSections(t, email, images).map((s) => s.id);
+      expect(ids(true)).toContain("images");
+      expect(ids(false)).not.toContain("images");
+      const on = JSON.stringify(
+        termsSections(t, CORRECTIONS_EMAIL, true).find((s) => s.id === "images"),
+      );
+      expect(on).toContain(`mailto:${CORRECTIONS_EMAIL}`);
+      const none = JSON.stringify(termsSections(t, "", true).find((s) => s.id === "images"));
+      expect(none).not.toContain("mailto:");
+    }
+  });
 });

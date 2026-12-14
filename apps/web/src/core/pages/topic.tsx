@@ -41,6 +41,7 @@ import { pageLanguages } from "./head.tsx";
 import { importedTopicPage } from "./imported.tsx";
 import { waveLife } from "./life.ts";
 import { pageMasthead } from "./masthead.tsx";
+import { newsImage } from "./news-image.ts";
 import { relatedBand } from "./related.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
 import { named, whatHappened } from "./summary.tsx";
@@ -337,7 +338,10 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
               t,
             })}
           />
-          <WhatHappened {...whatHappened(topic, topicPath(topic.slug), meta, ctx.lang, t)} />
+          <WhatHappened
+            {...whatHappened(topic, topicPath(topic.slug), meta, ctx.lang, t)}
+            {...(meta.newsImages ? { image: newsImage(topic, t) } : {})}
+          />
           {clippingsBand(topic, groups, time, t)}
           {callBand(topic, now, meta, ctx.lang, time, t)}
           {relatedBand(topic, edition, formed, meta, ctx.lang, t)}

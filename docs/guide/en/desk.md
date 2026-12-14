@@ -77,7 +77,9 @@ one stays, struck through. See [the track record](track-record.md).
 - **Topics**: find a topic, then merge two, split one, rename it or move an
   echo to another topic. A merged topic's address redirects to the one it
   went into. Old quiet topics can be deleted here too, at most 500 at a
-  time by default (setting `deskDeleteTopicsMax`).
+  time by default (setting `deskDeleteTopicsMax`). While news images are
+  on (setting `newsImages`), a topic's image can be hidden here, or shown
+  again; the wave's own picture stands in its place.
 - **Corrections**: correct or withdraw a published summary. The change is
   a new record; the reader sees the correction on the topic page and in
   the list of changes.

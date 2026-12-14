@@ -117,6 +117,11 @@ function fakeActions() {
       topicId: "t2",
       slug: "banks-later",
     }),
+    setTopicImage: record("setTopicImage", {
+      kind: "ok" as const,
+      topicId: "t1",
+      slug: "banks-offline",
+    }),
     verdicts: async () => ({
       waiting: [
         {
@@ -451,6 +456,35 @@ describe("desk tabs (#140)", () => {
     expect(calls).toHaveLength(1);
     await go("/admin/tab/topic", post({ ...merge, step: "send" }));
     expect(calls[1]).toMatchObject({ method: "mergeTopics", arg: { from: "t1", into: "t2" } });
+  });
+
+  test("news images on: a topic's image is hidden or shown again at once (ADR 0031)", async () => {
+    const { actions, calls } = fakeActions();
+    expect(await (await site(actions)("/admin?tab=topics&q=banks-offline")).text()).not.toContain(
+      "do=image",
+    );
+    const settings = await actions.settings();
+    const on: DeskActions = {
+      ...actions,
+      settings: async () => ({ ...settings, current: { ...settings.current, newsImages: true } }),
+    };
+    const go = site(on);
+    expect(await (await go("/admin?tab=topics&q=banks-offline")).text()).toContain("do=image");
+    const step = await (await go("/admin?tab=topics&q=banks-offline&topic=t1&do=image")).text();
+    expect(step).toContain('name="hidden" value="1"');
+    const hidden = await go(
+      "/admin/tab/topic",
+      post({ q: "banks-offline", topic: "t1", do: "image", hidden: "1", step: "send" }),
+    );
+    expect(hidden.status).toBe(303);
+    await go(
+      "/admin/tab/topic",
+      post({ q: "banks-offline", topic: "t1", do: "image", hidden: "0", step: "send" }),
+    );
+    expect(calls.map((c) => [c.method, c.arg])).toEqual([
+      ["setTopicImage", { topicId: "t1", hidden: true }],
+      ["setTopicImage", { topicId: "t1", hidden: false }],
+    ]);
   });
 
   test("the tabs' forms take POST only, and a post from another origin is refused", async () => {

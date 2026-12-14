@@ -71,6 +71,10 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "first_seen_at",
     "first_slot",
     "topic_id",
+    // ADR 0031: the publisher's preview image address, which the site shows.
+    "image_url",
+    "image_width",
+    "image_height",
   ],
   echo_metrics: ["echo_id", "slot", "heat", "seen_at"],
   topics: [
@@ -88,6 +92,8 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
   ],
   topic_aliases: ["topic_id", "alias", "created_at"],
   topic_edits: ["id", "kind", "topic_id", "other_topic_id", "echo_id", "detail", "editor", "at"],
+  // ADR 0031: a topic's image hidden or shown again; the editor goes out as "desk".
+  image_hides: ["id", "topic_id", "hidden", "editor", "at"],
   wave_points: ["slot", "topic_id", "state", "height", "rank", "source_count", "echo_count"],
   summaries: [
     "id",

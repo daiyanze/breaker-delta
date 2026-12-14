@@ -74,6 +74,26 @@ describe("settings defaults (#16)", () => {
   });
 });
 
+describe("news images (ADR 0031)", () => {
+  test("off by default, no group off, 50 checks a run", () => {
+    expect(SettingsSchema.parse({})).toMatchObject({
+      newsImages: false,
+      newsImagesOffGroups: [],
+      newsImageChecksPerRun: 50,
+    });
+  });
+
+  test("the check budget stays within 0 to 500", () => {
+    expect(SettingsSchema.safeParse({ newsImageChecksPerRun: 0 }).success).toBe(true);
+    expect(SettingsSchema.safeParse({ newsImageChecksPerRun: 501 }).success).toBe(false);
+    expect(SettingsSchema.safeParse({ newsImageChecksPerRun: -1 }).success).toBe(false);
+  });
+
+  test("an off group is named by a non-empty id", () => {
+    expect(SettingsSchema.safeParse({ newsImagesOffGroups: [""] }).success).toBe(false);
+  });
+});
+
 describe("display settings (#322, ADR 0021 section 5)", () => {
   const NUMBERS = {
     trendRuns: { default: 8, min: 1, max: 168 },
