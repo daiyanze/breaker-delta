@@ -61,6 +61,13 @@ export const RULES: Rule[] = [
     allow: [/^@bd\/contracts$/, /^bun:test$/],
     why: "core is pure: no IO",
   },
+  // ADR 0032: Simplified to Traditional Chinese. Pure, and only OpenCC's
+  // dictionaries; the pipeline and the generating scripts import it.
+  {
+    dir: "packages/zh-hant/src",
+    allow: [/^opencc-js\/cn2t$/, /^bun:test$/],
+    why: "the conversion is pure: OpenCC's dictionaries and nothing else",
+  },
   {
     dir: "packages/judge/src",
     allow: [/^@bd\/contracts$/, /^bun:test$/],
