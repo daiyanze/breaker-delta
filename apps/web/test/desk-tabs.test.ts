@@ -275,6 +275,21 @@ describe("desk tabs (#140)", () => {
     });
   });
 
+  test("Traditional Chinese can be turned on in the languages row (ADR 0032)", async () => {
+    const { actions, calls } = fakeActions();
+    const html = await (await site(actions)("/admin")).text();
+    expect(html).toContain('name="languages" value="zh-Hant"');
+    const res = await site(actions)(
+      "/admin/tab/settings",
+      post({ version: "v1", languages: ["zh", "zh-Hant", "ja"] }),
+    );
+    expect(res.status).toBe(303);
+    expect(calls[0]?.arg).toEqual({
+      patch: { languages: ["en", "zh", "zh-Hant", "ja"] },
+      version: "v1",
+    });
+  });
+
   test("the data-kept rows (#459) show the retention settings and save them", async () => {
     const { actions, calls } = fakeActions();
     const html = await (await site(actions)("/admin")).text();

@@ -9,8 +9,8 @@ import { DEFAULT_LANGUAGE } from "./content.ts";
 
 export { DEFAULT_LANGUAGE };
 
-/** Traditional Chinese joins with its pages (ADR 0032, section 6). */
-export const LANGUAGES: readonly Language[] = LanguageSchema.options.filter((l) => l !== "zh-Hant");
+/** Every language, Traditional Chinese included (ADR 0032, section 6). */
+export const LANGUAGES: readonly Language[] = LanguageSchema.options;
 
 export type Located =
   | { kind: "page"; lang: Language; path: string }

@@ -70,9 +70,9 @@ export const zhHant: Table = {
     "當天的每一版，每次掃描一份。三條橫槓是那一版前三名的浪高。空著的位置，是沒有跑完的那一次掃描。",
   "backIssues.close": "關閉",
   "verdicts.name": "我們說對了嗎？",
-  "verdicts.note": "每個浪都有一條複核標準，成浪那一刻鎖定，{days} 天后對照外部報道檢驗。",
+  "verdicts.note": "每個浪都有一條複核標準，成浪那一刻鎖定，{days} 天後對照外部報導檢驗。",
   "verdicts.note.before":
-    "每個浪都有一條複核標準，成浪那一刻鎖定，{days} 天后對照外部報道檢驗。還沒有結論。結論出來後，票根會蓋上章。",
+    "每個浪都有一條複核標準，成浪那一刻鎖定，{days} 天後對照外部報導檢驗。還沒有結論。結論出來後，票根會蓋上章。",
   "verdicts.link": "檢視戰績",
   "verdicts.firstDue": "第一條複核將於{date}到期。",
   "verdicts.noneRegistered": "還沒有成浪，所以還沒有鎖定的複核。",
@@ -88,7 +88,7 @@ export const zhHant: Table = {
   "stub.confirmed": "{date}確認",
   "stub.revised": "{date}修訂",
   "record.note":
-    "每認定一個浪，我們就鎖定一條可能落空的複核標準。{days} 天后對照外部報道檢驗，由人確認結論。沒說中的也留在戰績裡。",
+    "每認定一個浪，我們就鎖定一條可能落空的複核標準。{days} 天後對照外部報導檢驗，由人確認結論。沒說中的也留在戰績裡。",
   "record.none": "還沒有結論。",
   "record.noRate": "還沒有命中率。",
   "record.registered.one": "已登記 {count} 個浪。",
@@ -144,7 +144,7 @@ export const zhHant: Table = {
   "record.steps.name": "結論是怎麼來的",
   "record.steps.art": "印臺旁的一枚橡皮圖章",
   "record.steps.1":
-    "到期那天，程式碼去取外部證據：新聞搜尋裡的獨立報道，以及關注度曲線。我們自己收集的回波不算數。",
+    "到期那天，程式碼去取外部證據：新聞搜尋裡的獨立報導，以及關注度曲線。我們自己收集的回波不算數。",
   "record.steps.2":
     "模型把證據和鎖定的複核標準對照，提出命中、部分命中、未命中；證據太少時提出無法判定。",
   "record.steps.3": "每條結論都由人確認或推翻，推翻時寫明原因。在那之前顯示為複核中。",
@@ -295,7 +295,7 @@ export const zhHant: Table = {
   "search.filter.echoes": "回波，{count}",
   "search.filter.sources": "來源，{count}",
   "search.waves.name": "浪",
-  "search.waves.note": "兩個以上獨立來源報道過的故事。還在漲的浪在前，高的在上；已經平息的在後。",
+  "search.waves.note": "兩個以上獨立來源報導過的故事。還在漲的浪在前，高的在上；已經平息的在後。",
   "search.waves.empty": "沒有浪提到它。",
   "search.echoes.name": "回波",
   "search.echoes.note": "單個來源的單條內容，最新的在前。只搜尋最近 14 天。",
@@ -545,7 +545,7 @@ export const zhHant: Table = {
   "clippings.fewer": "收起回波",
   "call.name": "我們會說對嗎？",
   "call.note":
-    "每個浪都有一條複核標準，{days} 天后對照外部報道檢驗。結論由人確認，這張票根會蓋上章。",
+    "每個浪都有一條複核標準，{days} 天後對照外部報導檢驗。結論由人確認，這張票根會蓋上章。",
   "call.link": "在戰績裡檢視",
   "call.day": "第 {day} 天，共 {days} 天。",
   "call.lock": "成浪那一刻程式碼就鎖定了這條標準。改寫摘要不會改變它。",
@@ -603,11 +603,11 @@ export const zhHant: Table = {
   "changes.none": "還沒有任何變化。每次掃描之後，變化會列在這裡。",
   "changes.none.kind": "這幾版裡沒有這一類變化。",
   "changes.none.earlier": "沒有更早的變化了。",
-  "masthead.tagline": "多個獨立來源都在報道的新聞，之後公開檢驗對錯。",
+  "masthead.tagline": "多個獨立來源都在報導的新聞，之後公開檢驗對錯。",
   "masthead.subscribe": "訂閱",
   "about.title": "新聞，用浪來衡量。",
   "about.text":
-    "{name} {every}讀一遍新聞開始的地方。同一件事被 {count} 個獨立來源報道，就成了浪。{days} 天后，我們公開檢驗自己對不對。",
+    "{name} {every}讀一遍新聞開始的地方。同一件事被 {count} 個獨立來源報導，就成了浪。{days} 天後，我們公開檢驗自己對不對。",
   "about.every.hour": "每小時",
   "about.every.minutes": "每 {minutes} 分鐘",
   "about.echo.title": "1. 一條回波",
@@ -619,7 +619,7 @@ export const zhHant: Table = {
   "about.wave.art": "幾個獨立來源：漣漪相遇，回波疊成一個浪",
   "about.verdict.title": "3. 一個結論",
   "about.verdict.text":
-    "成浪的那個鐘點，我們鎖定一條可能落空的複核標準。{days} 天后對照外部報道檢驗。",
+    "成浪的那個鐘點，我們鎖定一條可能落空的複核標準。{days} 天後對照外部報導檢驗。",
   "about.verdict.art": "第 {days} 天：複核完成，票根蓋上印章",
   "about.height.name": "浪有多高？",
   "about.height.note": "每個標題旁邊的那個數。它沒有單位，只有放在其他浪旁邊才有意義。",
@@ -634,10 +634,10 @@ export const zhHant: Table = {
   "about.height.chart": "一條每 {hours} 小時減半的曲線：200，{hours} 小時後 100，{twice} 小時後 50",
   "about.height.hours": "{hours} 小時",
   "about.height.caption":
-    "只有人們還在談論，一件事才留在頭版。安靜 {days} 天后它會離開，它的頁面還在。",
+    "只有人們還在談論，一件事才留在頭版。安靜 {days} 天後它會離開，它的頁面還在。",
   "about.independent.name": "什麼算獨立？",
   "about.independent.text":
-    "十家媒體轉載同一篇通稿，是一個聲音，不是十個。來源按組抓取，一個組不論有多少家媒體報道這件事，都只算一次。",
+    "十家媒體轉載同一篇通稿，是一個聲音，不是十個。來源按組抓取，一個組不論有多少家媒體報導這件事，都只算一次。",
   "about.independent.origin": "源頭。",
   "about.independent.origin.text":
     "故事通常開始的地方：論壇、程式碼託管平臺、實驗室部落格、關鍵賬號。",
@@ -782,7 +782,7 @@ export const zhHant: Table = {
   "privacy.cookies.text": "本站不設定 Cookie，也不載入訪問統計。如果這一點有變，這一頁會先說明。",
   "privacy.time.heading": "儲存多久",
   "privacy.time.text":
-    "你的郵箱地址一直儲存到你退訂，退訂後 {days} 天內刪除。從未確認的地址在 {hours} 小時後刪除。伺服器日誌儲存 14 天后刪除。",
+    "你的郵箱地址一直儲存到你退訂，退訂後 {days} 天內刪除。從未確認的地址在 {hours} 小時後刪除。伺服器日誌儲存 14 天後刪除。",
   "privacy.choices.heading": "你的選擇",
   "privacy.choices.noEmail":
     "每封郵件裡都有退訂連結。如果想刪除本站儲存的關於你的資料，或者要一份副本，請聯絡本站的運營者。",
@@ -803,7 +803,7 @@ export const zhHant: Table = {
   "terms.summary": "Breaker Delta 是什麼，不是什麼，以及你可以拿它做什麼。",
   "terms.what.heading": "這是什麼",
   "terms.what.text":
-    "Breaker Delta 大約每小時讀一次公開來源，衡量哪些故事有多個獨立來源在報道。它是閱讀輔助工具，不是新聞機構。",
+    "Breaker Delta 大約每小時讀一次公開來源，衡量哪些故事有多個獨立來源在報導。它是閱讀輔助工具，不是新聞機構。",
   "terms.links.heading": "標題和連結",
   "terms.links.text":
     "標題按來源發布時的原樣顯示，並連結回來源，歸各自的發布者所有。話題頁上的摘要由模型撰寫，並會註明。",
@@ -1043,12 +1043,12 @@ export const zhHant: Table = {
   "desk.verdicts.invalid": "沒有儲存：請從列表裡選擇結論和語言。",
   "desk.verdicts.unknown": "沒有儲存：找不到這條結論。",
   "desk.verdicts.stale": "沒有儲存：頁面開啟期間，這條結論已經被裁定過。下面是現在的列表。",
-  "meta.front": "新聞裡的浪：多個獨立來源同時報道的事件，每次執行由程式碼發現並排名。",
+  "meta.front": "新聞裡的浪：多個獨立來源同時報導的事件，每次執行由程式碼發現並排名。",
   "meta.edition": "{site} 在 {day} {label} 版排名的浪。",
   "meta.topic": "{headline}。來源：{sources}。回波：{echoes}。",
   "meta.record": "{site} 在每道浪形成時登記的預測，以及是否應驗。",
   "meta.search": "搜尋 {site} 收集的浪和回波。",
-  "meta.sources": "{site} 關注的每個來源、它們的分組和最近的報道。",
+  "meta.sources": "{site} 關注的每個來源、它們的分組和最近的報導。",
   "meta.source": "{site} 從 {name} 聽到的內容：最近的回波和它參與的浪。",
   "meta.echoes": "{site} 最近收集的每條回波，均為來源的原話。",
   "meta.changes": "{site} 上每道浪的變化：形成、上漲、更新、更正、撤回、裁定、平息。",

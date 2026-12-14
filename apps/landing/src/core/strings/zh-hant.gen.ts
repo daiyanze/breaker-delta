@@ -63,7 +63,7 @@ export const zhHant: Table = {
   "landing.own.link": "到 GitHub 看做法",
   "landing.how.lede": "三步，每條訊息都一樣。",
   "landing.how.echo": "回波",
-  "landing.how.echo.text": "一個來源報道了一件事，這是一條回波。",
+  "landing.how.echo.text": "一個來源報導了一件事，這是一條回波。",
   "landing.how.wave": "浪",
   "landing.how.wave.text": "第二個獨立來源跟進，它就成了浪，並得到一個浪高。",
   "landing.how.verdict": "結論",

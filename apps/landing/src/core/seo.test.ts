@@ -8,10 +8,11 @@ const get = (path: string) => landing.fetch(new Request(`https://example.org${pa
 const head = (html: string) => html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
 
 describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
-  test("/, /zh-hans/ and /ja/ are pages in their language, each with all alternates, x-default and its canonical", async () => {
+  test("/, /zh-hans/, /zh-hant/ and /ja/ are pages in their language, each with all alternates, x-default and its canonical", async () => {
     for (const [path, lang] of [
       ["/", "en"],
       ["/zh-hans/", "zh"],
+      ["/zh-hant/", "zh-Hant"],
       ["/ja/", "ja"],
     ] as const) {
       const res = await get(path);
@@ -24,6 +25,9 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
       expect(h).toContain(
         '<link rel="alternate" hreflang="zh-Hans" href="https://example.org/zh-hans/"/>',
       );
+      expect(h).toContain(
+        '<link rel="alternate" hreflang="zh-Hant" href="https://example.org/zh-hant/"/>',
+      );
       expect(h).toContain('<link rel="alternate" hreflang="ja" href="https://example.org/ja/"/>');
       expect(h).toContain(
         '<link rel="alternate" hreflang="x-default" href="https://example.org/"/>',
@@ -35,6 +39,7 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
 
   test("the skip link is in the page's language, the site's words", async () => {
     expect(await (await get("/zh-hans/")).text()).toContain(">跳到正文</a>");
+    expect(await (await get("/zh-hant/")).text()).toContain(">跳到正文</a>");
     expect(await (await get("/ja/")).text()).toContain(">本文へスキップ</a>");
   });
 
@@ -82,12 +87,14 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
     for (const loc of [
       "https://example.org/",
       "https://example.org/zh-hans/",
+      "https://example.org/zh-hant/",
       "https://example.org/ja/",
     ]) {
       expect(xml).toContain(`<loc>${loc}</loc>`);
     }
-    expect(xml.match(/<url>/g)).toHaveLength(3);
-    expect(xml.match(/hreflang="zh-Hans"/g)).toHaveLength(3);
+    expect(xml.match(/<url>/g)).toHaveLength(4);
+    expect(xml.match(/hreflang="zh-Hans"/g)).toHaveLength(4);
+    expect(xml.match(/hreflang="zh-Hant"/g)).toHaveLength(4);
   });
 
   test("HEAD answers the sitemap and robots with their headers and no body", async () => {

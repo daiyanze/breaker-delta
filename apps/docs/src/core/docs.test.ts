@@ -24,6 +24,7 @@ const PAGES: DocPage[] = [
   page("en", "/", "Home"),
   page("en", "/other", "Other"),
   page("zh", "/", "首页"),
+  page("zh-Hant", "/", "首頁"),
 ];
 const docs = createDocs(PAGES);
 const get = (path: string, method = "GET") =>
@@ -47,6 +48,15 @@ describe("pages", () => {
     expect(html).toContain("首页");
     expect(html).toContain('href="/zh-hans/other#part"');
     expect(html).not.toContain("没有翻译");
+  });
+
+  test("Traditional Chinese is served under /zh-hant/ (ADR 0032, section 6)", async () => {
+    const res = await get("/zh-hant/");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('<html lang="zh-Hant"');
+    expect(html).toContain("首頁");
+    expect(html).toContain('href="/zh-hant/other#part"');
   });
 
   test("an untranslated page is the English text, marked, under a line in the reader's language", async () => {
