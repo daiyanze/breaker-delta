@@ -217,6 +217,7 @@ describe("each page type's structured data", () => {
     expect(node).toMatchObject({
       "@type": "Dataset",
       creator: { "@id": `${ORIGIN}/#organization` },
+      license: "https://www.apache.org/licenses/LICENSE-2.0",
       distribution: [
         {
           "@type": "DataDownload",

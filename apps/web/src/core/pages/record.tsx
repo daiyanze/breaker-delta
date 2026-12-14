@@ -149,6 +149,9 @@ function overview(
   );
 }
 
+/** The track record data's license (owner, 2026-12-14; #647). */
+export const TRACK_RECORD_LICENSE = "https://www.apache.org/licenses/LICENSE-2.0";
+
 export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }> {
   const [meta, edition, record] = await Promise.all([
     ctx.queries.siteMeta(),
@@ -167,6 +170,8 @@ export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }
       "@type": "Dataset",
       creator: { "@id": organizationId(base) },
       isAccessibleForFree: true,
+      // The track record's license (owner, 2026-12-14).
+      license: TRACK_RECORD_LICENSE,
       distribution: [
         {
           "@type": "DataDownload",
