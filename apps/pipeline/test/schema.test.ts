@@ -211,7 +211,8 @@ describe("schema and migrations", () => {
     };
     const columns = `id TEXT PRIMARY KEY, url TEXT NOT NULL UNIQUE, group_id TEXT NOT NULL,
       title TEXT NOT NULL, lang TEXT NOT NULL DEFAULT 'und', excerpt TEXT, published_at INTEGER,
-      first_seen_at INTEGER NOT NULL, first_slot TEXT NOT NULL, topic_id TEXT`;
+      first_seen_at INTEGER NOT NULL, first_slot TEXT NOT NULL, topic_id TEXT,
+      image_url TEXT, image_width INTEGER, image_height INTEGER`;
     const indexes = `CREATE INDEX echoes_topic ON echoes (topic_id);
       CREATE INDEX echoes_group ON echoes (group_id, first_seen_at);
       CREATE INDEX echoes_seen ON echoes (first_seen_at);`;

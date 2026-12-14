@@ -45,6 +45,26 @@ export interface PageOptions {
 
 export type PageResult = { ok: true; text: string } | { ok: false; error: string };
 
+/**
+ * What a page's head offers for news images (ADR 0031): the raw `og:image`
+ * (else `twitter:image`) as written, its declared size, and the robots
+ * rules from its meta tags and its `X-Robots-Tag` header, joined by commas.
+ * `url` is the address the page was read from after redirects, for
+ * resolving a relative image. Raw values: `imageAddress` and
+ * `refusesImages` (`image.ts`) decide.
+ */
+export interface PageHead {
+  url: string;
+  image: string | null;
+  width: number | null;
+  height: number | null;
+  robots: string;
+}
+
+export type PageWithHead =
+  | { ok: true; text: string; head: PageHead }
+  | { ok: false; error: string };
+
 /** Elements whose content is not the page's text. */
 const SKIP = new Set([
   "title",
@@ -386,11 +406,68 @@ function errorName(err: unknown): string {
   return typeof name === "string" && /^[A-Za-z]{1,40}$/.test(name) ? name : "Error";
 }
 
-export async function fetchPage(url: string, opts: PageOptions): Promise<PageResult> {
+export async function fetchPage(url: string, opts: PageOptions): Promise<PageWithHead> {
   const got = await fetchBody(url, opts);
   if (!got.ok) return got;
   const text = pageText(got.body, got.contentType, opts.maxChars);
-  return text === null ? { ok: false, error: "no text" } : { ok: true, text };
+  if (text === null) return { ok: false, error: "no text" };
+  const meta = isHtml(mediaType(got.contentType)) ? headMeta(got.body) : EMPTY_META;
+  const robots = [meta.robots, got.robots].filter((r) => r !== "").join(", ");
+  return { ok: true, text, head: { url: got.url, ...meta, robots } };
+}
+
+const EMPTY_META = { image: null, width: null, height: null, robots: "" };
+
+/** A tag's attributes, names lower-case, values decoded; the first of a name wins. */
+function attributes(tag: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const re = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
+  for (const m of tag.matchAll(re)) {
+    const name = (m[1] ?? "").toLowerCase();
+    if (!out.has(name)) out.set(name, decode(m[2] ?? m[3] ?? m[4] ?? ""));
+  }
+  return out;
+}
+
+function size(value: string | undefined): number | null {
+  const n = Number(value?.trim());
+  return Number.isInteger(n) && n > 0 && n < 100_000 ? n : null;
+}
+
+/**
+ * The news-image fields of a document's `<meta>` tags before its `<body>`
+ * (ADR 0031): `og:image` (or `og:image:secure_url`, `og:image:url`), else
+ * `twitter:image` (or `twitter:image:src`); `og:image:width` and `:height`;
+ * and the `content` of `robots` and `googlebot` meta tags. Comments are
+ * skipped. A scan, not a parser, like `htmlText`: a tag it misreads costs
+ * an image, never more.
+ */
+export function headMeta(html: string): {
+  image: string | null;
+  width: number | null;
+  height: number | null;
+  robots: string;
+} {
+  const bodyAt = html.search(/<body(?=[\s>])/i);
+  const head = (bodyAt === -1 ? html : html.slice(0, bodyAt)).replace(/<!--[\s\S]*?-->/g, "");
+  const found = new Map<string, string>();
+  const robots: string[] = [];
+  for (const m of head.matchAll(/<meta(?=[\s/>])[^>]*>/gi)) {
+    const a = attributes(m[0]);
+    const key = (a.get("property") ?? a.get("name") ?? "").trim().toLowerCase();
+    const content = a.get("content")?.trim() ?? "";
+    if (key === "" || content === "") continue;
+    if (key === "robots" || key === "googlebot") robots.push(content);
+    else if (!found.has(key)) found.set(key, content);
+  }
+  const og = found.get("og:image:secure_url") ?? found.get("og:image") ?? found.get("og:image:url");
+  const twitter = found.get("twitter:image") ?? found.get("twitter:image:src");
+  return {
+    image: og ?? twitter ?? null,
+    width: og === undefined ? null : size(found.get("og:image:width")),
+    height: og === undefined ? null : size(found.get("og:image:height")),
+    robots: robots.join(", "),
+  };
 }
 
 /**
@@ -430,7 +507,10 @@ export async function fetchPageTitle(url: string, opts: PageOptions): Promise<Pa
 async function fetchBody(
   url: string,
   opts: PageOptions,
-): Promise<{ ok: true; body: string; contentType: string | null } | { ok: false; error: string }> {
+): Promise<
+  | { ok: true; body: string; contentType: string | null; url: string; robots: string }
+  | { ok: false; error: string }
+> {
   const doFetch = opts.fetch ?? fetch;
   // One timeout for the whole chain of hops, the body included.
   const signal = AbortSignal.timeout(opts.timeoutMs);
@@ -469,7 +549,8 @@ async function fetchBody(
       return { ok: false, error: res.ok ? `no text (${type ?? "other"})` : `HTTP ${res.status}` };
     }
     const body = decoder(contentType).decode(await readCapped(res, opts.maxBytes));
-    return { ok: true, body, contentType };
+    const robots = res.headers.get("x-robots-tag") ?? "";
+    return { ok: true, body, contentType, url: current, robots };
   } catch (err) {
     return { ok: false, error: errorName(err) };
   }

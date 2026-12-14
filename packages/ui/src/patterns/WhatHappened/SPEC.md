@@ -83,6 +83,8 @@ the line that says a model wrote it, the earlier versions.
 
 All of it is finished text. A text the data holds in one language of its own
 carries it as `lang`.
+- `image`: the news image (`NewsImage`, ADR 0031) in the rail, over the
+  `also` line; left out while news images are off.
 
 ## States
 
@@ -94,6 +96,8 @@ carries it as `lang`.
   `long-word`: the drop cap before a word wider than a phone.
 - `zh`, `ja`: each language's own text, a correction included; the drop cap
   is a Han character.
+- `image`, `picture`: the rail with a publisher's image, and with the
+  wave's own picture.
 
 ## Do not
 

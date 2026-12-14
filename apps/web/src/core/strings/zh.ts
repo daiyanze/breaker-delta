@@ -407,6 +407,8 @@ export const zh: Table = {
   "index.down": "−{percent}%",
   "index.showAll": "显示全部 {count} 个浪",
   "index.showFewer": "只显示前 {count} 个",
+  "newsImage.credit": "图片：{host}",
+  "newsImage.ours": "本站绘制，非来源图片",
   "latest.name": "刚刚变化",
   "latest.all": "查看全部变化",
   "newsbox.name": "自助售报箱",
@@ -788,6 +790,8 @@ export const zh: Table = {
   "privacy.others.heading": "还有谁经手",
   "privacy.others.text":
     "网站运行在 Cloudflare 上，邮件通过一家邮件发送服务寄出。它们只替我们处理上面这些数据，不用于自己的任何目的。",
+  "privacy.others.images":
+    "新闻图片直接从发布它的网站加载，所以打开带图的页面时，那个网站会看到你的 IP 地址。我们不向它发送来源页（referrer）。",
   "privacy.copies.heading": "别人运行的副本",
   "privacy.copies.text":
     "Breaker Delta 是开源项目，任何人都可以运行自己的副本。这一页只适用于 {host}；其他地址上的副本由别人运行，遵守他们自己的规则。",
@@ -813,6 +817,11 @@ export const zh: Table = {
     "更正会显示在话题页和变化列表里。如果发现摘要有误，请联系本站的运营者。",
   "terms.corrections.text":
     "如果某条摘要有误，或者你是某个来源的发布者，希望换一种方式处理，请写信到 {email}。更正会显示在话题页和变化列表里。",
+  "terms.images.heading": "新闻图片",
+  "terms.images.text":
+    "部分新闻旁会显示出版方为分享提供的预览图，图片从出版方自己的网站加载，并注明域名、链接到原文。我们不复制，也不修改它。出版方如希望撤下图片，请写信到 {email}，我们会将其隐藏。",
+  "terms.images.noEmail":
+    "部分新闻旁会显示出版方为分享提供的预览图，图片从出版方自己的网站加载，并注明域名、链接到原文。我们不复制，也不修改它。出版方如希望撤下图片，请联系本站的运营者，我们会将其隐藏。",
   "terms.changes.heading": "条款变更",
   "terms.changes.text": "条款变更时，页首的日期会随之更新。之后继续使用本站，即表示你接受新版本。",
   "scaffold.name": "脚手架",
@@ -947,6 +956,7 @@ export const zh: Table = {
   "desk.tp1": "合并到另一个话题",
   "desk.tp2": "拆出部分回波",
   "desk.tp3": "改名",
+  "desk.tpImg": "新闻图片",
   "desk.tp4": "改某条回波的归属",
   "desk.tpN": "每次操作都写入审计记录并触发重算。slug 不变；合并后旧 slug 跳转到新话题。",
   "desk.tpR": "最近的操作",
@@ -1087,6 +1097,10 @@ export const zh: Table = {
   "desktab.tpMeta": "{echoes} 条回波，{sources} 个独立来源，slug：{slug}",
   "desktab.newName": "新名称（用来匹配新回波，不公开显示）",
   "desktab.renameB": "保存新名称",
+  "desktab.imageI":
+    "在全站隐藏这个话题的新闻图片，或者重新显示。隐藏后显示这条浪自己的画。每次改动都会记录。",
+  "desktab.imageHide": "隐藏图片",
+  "desktab.imageShow": "重新显示图片",
   "desktab.intoL": "要并入的话题的 slug",
   "desktab.splitL": "要拆出的回波",
   "desktab.splitName": "新话题的名称（可不填）",

@@ -19,7 +19,8 @@ export const githubReleases: Adapter = {
   urls: (group) => (group.members ?? []).map((m) => m.url),
   parse(body, url) {
     const repo = FEED.exec(url)?.[1];
-    const items = parseFeed(body);
+    // The feed's thumbnail is the author's avatar, not a news image (ADR 0031).
+    const items = parseFeed(body, { images: false });
     return repo ? items.map((i) => ({ ...i, title: `${repo} ${i.title}` })) : items;
   },
 };

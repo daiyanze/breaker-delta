@@ -42,6 +42,11 @@
  * D1 binds at most 100 values per statement and limits the statements per
  * invocation, and a run can have thousands of items.
  *
+ * News images (ADR 0031): while `newsImages` is on, a new echo keeps its
+ * feed's preview image when `imageAddress` accepts it and its group is not
+ * in `newsImagesOffGroups`. A known echo's image is left as it is; the
+ * enrich step may replace or clear it from the page's head.
+ *
  * Fetched content is data (invariant 6): titles go to the database only. The
  * step's output holds counts and group ids, and its errors hold this file's
  * own messages, never fetched text.
@@ -51,6 +56,7 @@ import { type Db, echoes } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { sql } from "drizzle-orm";
 import { type Adapter, ParseError } from "../sources/adapter.ts";
+import { imageAddress } from "../sources/image.ts";
 import type { Step, StepContext } from "./runner.ts";
 import { type RawScan, rawKey, type ScanOutput } from "./scan.ts";
 import { readSettings } from "./settings.ts";
@@ -122,6 +128,8 @@ interface Kept {
   title: string;
   publishedAt: number | null;
   heat: number;
+  /** The feed's preview image when `newsImages` is on and it passes `imageAddress` (ADR 0031); else null. */
+  image: string | null;
   /** When scan fetched it (`RawScan.fetchedAt`), not when ingest ran. */
   seenAt: number;
 }
@@ -212,6 +220,7 @@ export function ingestStep(deps: IngestDeps): Step {
           continue;
         }
         const { items, fetchedAt } = read;
+        const images = settings.newsImages && !settings.newsImagesOffGroups.includes(groupId);
         output.items += items.length;
         for (const item of items) {
           const url = normaliseUrl(item.url);
@@ -230,6 +239,7 @@ export function ingestStep(deps: IngestDeps): Step {
             title: cut(item.title),
             publishedAt: item.publishedAt,
             heat: item.heat ?? 0,
+            image: images ? imageAddress(item.image, url) : null,
             seenAt: fetchedAt,
           });
           byUrl.set(url, seen);
@@ -281,10 +291,11 @@ export function ingestStep(deps: IngestDeps): Step {
       const writes = [
         ...chunks(created).map((part) =>
           ctx.db.run(sql`INSERT INTO echoes
-              (id, url, group_id, title, published_at, first_seen_at, first_slot)
+              (id, url, group_id, title, published_at, first_seen_at, first_slot, image_url)
             SELECT json_extract(value, '$.id'), json_extract(value, '$.url'),
               json_extract(value, '$.groupId'), json_extract(value, '$.title'),
-              json_extract(value, '$.publishedAt'), json_extract(value, '$.seenAt'), ${ctx.slot}
+              json_extract(value, '$.publishedAt'), json_extract(value, '$.seenAt'), ${ctx.slot},
+              json_extract(value, '$.image')
             FROM json_each(${JSON.stringify(part)}) WHERE true
             ON CONFLICT (url) DO NOTHING`),
         ),

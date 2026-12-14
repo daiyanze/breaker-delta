@@ -269,6 +269,12 @@ export interface DeskActions {
   renameTopic(editor: DeskEditor, change: TopicRename): Promise<TopicEditResult>;
   /** Moves one echo into `topicId`. */
   reassignEcho(editor: DeskEditor, change: EchoReassign): Promise<TopicEditResult>;
+  /**
+   * Hides the topic's news image, or shows it again (ADR 0031, section 6):
+   * a new `image_hides` row, never an edit, audited in the same batch.
+   * `invalid` when the image is already as asked.
+   */
+  setTopicImage(editor: DeskEditor, change: TopicImage): Promise<TopicEditResult>;
   /** The Verdicts tab's view (#80). Reads only. */
   verdicts(): Promise<DeskVerdictsView>;
   /**
@@ -823,6 +829,12 @@ export interface TopicSplit {
 export interface TopicRename {
   topicId: string;
   name: string;
+}
+
+/** Hide (`hidden: true`) or show again the news image of topic `topicId`. */
+export interface TopicImage {
+  topicId: string;
+  hidden: boolean;
 }
 
 /** Move echo `echoId` into topic `topicId`. */

@@ -43,6 +43,7 @@ import {
   type Db,
   deskAudit,
   echoes,
+  imageHides,
   runSteps,
   settingsHistory,
   topicEdits,
@@ -54,6 +55,7 @@ import type {
   DeskEditor,
   EchoReassign,
   TopicEditResult,
+  TopicImage,
   TopicMerge,
   TopicRename,
   TopicSplit,
@@ -286,6 +288,33 @@ export function createTopicCorrections(db: Db, clock: Clock) {
           at,
         }),
         auditRow(db, editor, "topic_rename", at, { topicId: topic.id }),
+      ]);
+      return { kind: "ok", topicId: topic.id, slug: topic.slug };
+    },
+
+    async setTopicImage(editor: DeskEditor, change: TopicImage): Promise<TopicEditResult> {
+      if (!isId(change?.topicId) || typeof change.hidden !== "boolean") return INVALID;
+      const topic = await liveTopic(db, change.topicId);
+      if (!topic) return UNKNOWN;
+      const latest = await db
+        .select({ hidden: imageHides.hidden })
+        .from(imageHides)
+        .where(eq(imageHides.topicId, topic.id))
+        .orderBy(desc(imageHides.at), desc(imageHides.id))
+        .limit(1)
+        .get();
+      if ((latest?.hidden ?? false) === change.hidden) return INVALID;
+      const at = clock.now();
+      await send(db, [
+        db.insert(imageHides).values({
+          topicId: topic.id,
+          hidden: change.hidden,
+          editor: editor.id,
+          at,
+        }),
+        auditRow(db, editor, change.hidden ? "topic_image_hide" : "topic_image_show", at, {
+          topicId: topic.id,
+        }),
       ]);
       return { kind: "ok", topicId: topic.id, slug: topic.slug };
     },

@@ -55,6 +55,7 @@ import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
 import newsBoxStates from "../patterns/NewsBox/NewsBox.states.tsx";
+import newsImageStates from "../patterns/NewsImage/NewsImage.states.tsx";
 import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
 import newsstandCatStates from "../patterns/NewsstandCat/NewsstandCat.states.tsx";
 import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
@@ -84,6 +85,7 @@ import topicHeaderStates from "../patterns/TopicHeader/TopicHeader.states.tsx";
 import verdictMarkStates from "../patterns/VerdictMark/VerdictMark.states.tsx";
 import verdictMarksStates from "../patterns/VerdictMarks/VerdictMarks.states.tsx";
 import verdictStepsStates from "../patterns/VerdictSteps/VerdictSteps.states.tsx";
+import waveArtStates from "../patterns/WaveArt/WaveArt.states.tsx";
 import waveEchoesStates from "../patterns/WaveEchoes/WaveEchoes.states.tsx";
 import waveFieldStates from "../patterns/WaveField/WaveField.states.tsx";
 import waveHeightStates from "../patterns/WaveHeight/WaveHeight.states.tsx";
@@ -171,6 +173,8 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Mascot", "patterns", mascotStates),
   entry("Masthead", "patterns", mastheadStates),
   entry("LatestChanges", "patterns", latestChangesStates),
+  entry("NewsImage", "patterns", newsImageStates),
+  entry("WaveArt", "patterns", waveArtStates),
   entry("NewsBox", "patterns", newsBoxStates),
   entry("Newsstand", "patterns", newsstandStates),
   entry("NewsstandCat", "patterns", newsstandCatStates),

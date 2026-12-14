@@ -38,6 +38,7 @@ function fakeActions(answer: (patch: Record<string, unknown>) => DeskSettingsRes
     splitTopic: async () => ({ kind: "unknown" }),
     renameTopic: async () => ({ kind: "unknown" }),
     reassignEcho: async () => ({ kind: "unknown" }),
+    setTopicImage: async () => ({ kind: "unknown" }),
     withdrawSummary: async () => ({ kind: "unknown" }),
     correctSummary: async () => ({ kind: "unknown" }),
     findDeletable: async () => ({ topics: [], total: 0, echoes: 0 }),

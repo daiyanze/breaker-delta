@@ -21,11 +21,30 @@ export interface ClippingProps {
   title: { text: string; lang: string };
   /** When it was first seen: the text ("First seen Nov 12, 16:40") and the instant. */
   seen: { text: string; at: string };
+  /**
+   * The echo's news image as a small thumbnail at the top (ADR 0031,
+   * section 4), hotlinked with no referrer. No picture under it: one that
+   * fails to load leaves a `tint` block.
+   */
+  thumb?: { src: string; width: number | null; height: number | null };
 }
 
 export function Clipping(props: ClippingProps): VNode {
+  const thumb = props.thumb;
   const inside = (
     <>
+      {thumb === undefined ? null : (
+        <img
+          class="Clipping-thumb"
+          src={thumb.src}
+          alt=""
+          {...(thumb.width === null ? {} : { width: thumb.width })}
+          {...(thumb.height === null ? {} : { height: thumb.height })}
+          loading="lazy"
+          decoding="async"
+          referrerpolicy="no-referrer"
+        />
+      )}
       <span class="Clipping-source">
         <SourceTile {...props.source} />
         {props.count === undefined ? null : <span class="Clipping-count">{props.count}</span>}
