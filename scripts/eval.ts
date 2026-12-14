@@ -135,7 +135,7 @@ export interface Metrics {
    * tried failed, in chain order.
    */
   tried: { case: string; failures: { provider: string; failure: string }[] }[];
-  /** summarize only, when the providers file has a `review` chain: the zh/ja spot-check (#52). */
+  /** summarize only, when the providers file has a `review` chain: the zh, zh-Hant and ja spot-check (#52). */
   review?: ReviewMetrics;
 }
 
@@ -434,7 +434,7 @@ async function evalSummarize(
 }
 
 /**
- * The zh/ja spot-check (#52): each Chinese and Japanese text of each answer
+ * The zh, zh-Hant and ja spot-check (#52): each Chinese and Japanese text of each answer
  * through the tool-less review chain, one at a time. Only verdicts are kept;
  * a chain error may quote the text, so it is dropped.
  */
@@ -753,14 +753,17 @@ export function report(result: EvalResult): string {
 
 /** The spot-check of one summarize run, as one report line: counts and problem kinds only. */
 function spotCheckLine(r: ReviewMetrics): string {
-  const per = r.langs.map((l) => {
-    const problems = Object.entries(l.problems)
-      .map(([kind, n]) => `\`${kind}\` ${n}`)
-      .join(", ");
-    return `${l.lang} ${cell(l.readable)} readable${problems ? ` (${problems})` : ""}${
-      l.unanswered > 0 ? `, ${l.unanswered} with no verdict` : ""
-    }`;
-  });
+  // A language no case asked for has nothing to say.
+  const per = r.langs
+    .filter((l) => l.readable.of > 0 || l.unanswered > 0)
+    .map((l) => {
+      const problems = Object.entries(l.problems)
+        .map(([kind, n]) => `\`${kind}\` ${n}`)
+        .join(", ");
+      return `${l.lang} ${cell(l.readable)} readable${problems ? ` (${problems})` : ""}${
+        l.unanswered > 0 ? `, ${l.unanswered} with no verdict` : ""
+      }`;
+    });
   const by = r.reviewers.map((p) => `${p.name} \`${p.model}\``).join(", ") || "no reviewer";
   return `spot-check (\`${r.prompt}\`, tool-less, by ${by}): ${per.join("; ")}`;
 }
@@ -770,8 +773,8 @@ function candidateLines(candidates: readonly CandidateResult[]): string[] {
   const lines = [
     "#### Candidates, each alone",
     "",
-    "| candidate | model | task | contract | citations | languages | publishable | repaired | zh readable | ja readable |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| candidate | model | task | contract | citations | languages | publishable | repaired | zh readable | zh-Hant readable | ja readable |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
   const notes: string[] = [];
   for (const c of candidates) {
@@ -780,7 +783,7 @@ function candidateLines(candidates: readonly CandidateResult[]): string[] {
         const m = t.metrics;
         const lang = (l: ReviewedLang) => cell(m.review?.langs.find((x) => x.lang === l)?.readable);
         lines.push(
-          `| ${c.name} | \`${c.model}\` | ${t.task} | ${cell(m.contract)} | ${cell(m.citations)} | ${cell(m.languages)} | ${cell(m.publishable)} | ${cell(m.repaired)} | ${lang("zh")} | ${lang("ja")} |`,
+          `| ${c.name} | \`${c.model}\` | ${t.task} | ${cell(m.contract)} | ${cell(m.citations)} | ${cell(m.languages)} | ${cell(m.publishable)} | ${cell(m.repaired)} | ${lang("zh")} | ${lang("zh-Hant")} | ${lang("ja")} |`,
         );
         const kinds = Object.entries(m.unanswered);
         if (kinds.length > 0)

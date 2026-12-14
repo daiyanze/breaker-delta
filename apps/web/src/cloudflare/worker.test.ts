@@ -184,7 +184,7 @@ describe("the shared cache (ADR 0027)", () => {
 
   test("a page goes to the cached entrypoint without the reader's headers, and comes back for no browser to keep", async () => {
     const { forwarded, fetchAs } = world();
-    const res = await fetchAs("/zh/changes", {
+    const res = await fetchAs("/zh-hans/changes", {
       headers: { cookie: "bd_desk=secret", "accept-language": "ja", "sec-fetch-site": "none" },
     });
     expect(res.status).toBe(200);
@@ -192,7 +192,7 @@ describe("the shared cache (ADR 0027)", () => {
     expect(res.headers.get("cache-control")).toBeNull();
     expect(forwarded).toEqual([
       {
-        url: "https://bd.test/zh/changes",
+        url: "https://bd.test/zh-hans/changes",
         origin: "https://bd.test",
         headers: [["sec-fetch-site", "same-origin"]],
       },
@@ -221,7 +221,7 @@ describe("the shared cache (ADR 0027)", () => {
       headers: { "accept-language": "zh", "sec-fetch-site": "none" },
     });
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe("/zh/changes");
+    expect(res.headers.get("location")).toBe("/zh-hans/changes");
     expect(forwarded).toEqual([]);
   });
 

@@ -42,7 +42,7 @@ describe("the landing page's middle sections (issue 486)", () => {
 
   for (const [path, lang, prefix] of [
     ["/", "en", ""],
-    ["/zh/", "zh", "/zh"],
+    ["/zh-hans/", "zh", "/zh-hans"],
     ["/ja/", "ja", "/ja"],
   ] as const) {
     test(`${path}: the track record on the beat in the page's language, the repository, the command`, async () => {

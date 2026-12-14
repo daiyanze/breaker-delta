@@ -97,14 +97,14 @@ describe("the beat directory (issue 485)", () => {
 
   test("without a board, the card has no figures and no waves, and the page still renders", async () => {
     const res = await createLanding({ beats: BEATS, boards: async () => null }).fetch(
-      new Request("https://example.org/zh/"),
+      new Request("https://example.org/zh-hans/"),
     );
     expect(res.status).toBe(200);
     const html = between(await res.text());
     expect(html).toContain('class="BeatCard"');
     expect(html).not.toContain("BeatCard-figures");
     expect(html).not.toContain("BeatCard-board");
-    expect(html).toContain(`href="${beat.origin}/zh/"`);
+    expect(html).toContain(`href="${beat.origin}/zh-hans/"`);
   });
 
   test("with no wave up, two figures and no waves", async () => {
@@ -122,14 +122,14 @@ describe("the beat directory (issue 485)", () => {
         origin: "https://not-live.example.org",
         live: false,
         bindings: { site: "NOT_LIVE_SITE", subscriptions: "NOT_LIVE_SUBS" },
-        name: { en: "Hidden beat", zh: "隐藏", ja: "隠し" },
+        name: { en: "Hidden beat", zh: "隐藏", "zh-Hant": "隱藏", ja: "隠し" },
       },
       {
         ...beat,
         slug: "second",
         origin: "https://second.example.org",
         bindings: { site: "SECOND_SITE", subscriptions: "SECOND_SUBS" },
-        name: { en: "Second beat", zh: "第二", ja: "第二" },
+        name: { en: "Second beat", zh: "第二", "zh-Hant": "第二", ja: "第二" },
       },
     ];
     const landing = createLanding({ beats, boards: async () => null });

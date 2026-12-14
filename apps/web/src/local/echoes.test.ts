@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import type { EchoItem, ReadQueries } from "@bd/contracts";
+import { LANGUAGE_TAGS } from "@bd/contracts";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
 import { ECHOES_MORE, ECHOES_SHOWN } from "@bd/ui/tokens";
+import { prefixOf } from "../core/languages.ts";
 import { shownCount } from "../core/pages/echoes.tsx";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
@@ -47,9 +49,9 @@ describe("the Echoes page, issue 135", () => {
     for (const set of FIXTURE_SET_NAMES) {
       const q = createFixtureReadQueries(set);
       for (const lang of (await q.siteMeta()).languages) {
-        const prefix = lang === "en" ? "" : `/${lang}`;
+        const prefix = lang === "en" ? "" : `/${prefixOf(lang)}`;
         const html = await page(q, `${prefix}/echoes`);
-        expect(html).toContain(`<html lang="${lang}"`);
+        expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}"`);
         expect(html).toMatch(/<a [^>]*href="[^"]*\/echoes" aria-current="page"/);
         expect(html.match(/<h1/g)).toHaveLength(1);
       }
@@ -78,7 +80,7 @@ describe("the Echoes page, issue 135", () => {
   test("an echo in a wave links to that wave's topic page, which the site serves", async () => {
     const q = createFixtureReadQueries("busy");
     const echoes = await q.echoes();
-    for (const prefix of ["", "/zh", "/ja"]) {
+    for (const prefix of ["", "/zh-hans", "/ja"]) {
       const { rows } = halves(await page(q, `${prefix}/echoes`));
       const hrefs = rowHrefs(rows);
       expect(hrefs).toEqual(echoes.inWave.items.map((e) => `${prefix}/topic/${e.wave?.slug}`));
@@ -98,7 +100,7 @@ describe("the Echoes page, issue 135", () => {
       const q = createFixtureReadQueries(set);
       const { inWave } = await q.echoes();
       for (const lang of (await q.siteMeta()).languages) {
-        const prefix = lang === "en" ? "" : `/${lang}`;
+        const prefix = lang === "en" ? "" : `/${prefixOf(lang)}`;
         const { rows } = halves(await page(q, `${prefix}/echoes`));
         const lines = [...rows.matchAll(/<span class="WaveEchoes-part">([^<]*)</g)].map(
           (m) => m[1],
@@ -114,7 +116,7 @@ describe("the Echoes page, issue 135", () => {
   });
 
   test("the Chinese page's rows: the site's own words only", async () => {
-    const { rows } = halves(await page(createFixtureReadQueries("busy"), "/zh/echoes"));
+    const { rows } = halves(await page(createFixtureReadQueries("busy"), "/zh-hans/echoes"));
     expect(rows).toContain('<span class="WaveEchoes-part">属于一个浪</span>');
     expect(rows).not.toContain("创始人 CEO 出局");
   });
@@ -264,10 +266,12 @@ describe("the Echoes page, issue 135", () => {
     expect(second.rows).toContain(`href="/echoes?boxes=${nextBoxes}&amp;rows=${nextRows}#in-wave"`);
 
     // Every row: no link; the Chinese page keeps its prefix.
-    const all = halves(await page(busy, `/zh/echoes?rows=${nextRows + ECHOES_MORE.rows}`));
+    const all = halves(await page(busy, `/zh-hans/echoes?rows=${nextRows + ECHOES_MORE.rows}`));
     expect(rowHrefs(all.rows)).toHaveLength(30);
     expect(all.rows).not.toContain("WaveEchoes-more");
-    expect(all.boxes).toContain(`href="/zh/echoes?rows=${nextRows + ECHOES_MORE.rows}&amp;boxes=`);
+    expect(all.boxes).toContain(
+      `href="/zh-hans/echoes?rows=${nextRows + ECHOES_MORE.rows}&amp;boxes=`,
+    );
 
     // A filter reads the whole day, since the query layer cannot pick by kind.
     await page(busy, "/echoes?source=forum");

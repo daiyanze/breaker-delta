@@ -14,7 +14,7 @@ const get = (path: string) => landing.fetch(new Request(`https://example.org${pa
 // never shows first. The browser side (no flash with a stored choice either
 // way, the system's dark with none) is in the PR's evidence; here, what makes it so.
 describe("the landing page's dark mode (issue 489)", () => {
-  for (const path of ["/", "/zh/", "/ja/", "/nowhere"]) {
+  for (const path of ["/", "/zh-hans/", "/ja/", "/nowhere"]) {
     test(`${path}: the early theme script runs in the head, before the stylesheet and the body, and the policy allows it`, async () => {
       const res = await get(path);
       const html = await res.text();
@@ -34,7 +34,7 @@ describe("the landing page's dark mode (issue 489)", () => {
 
   for (const [path, lang] of [
     ["/", "en"],
-    ["/zh/", "zh"],
+    ["/zh-hans/", "zh"],
     ["/ja/", "ja"],
   ] as const) {
     test(`${path}: the theme switch, the site's island, in the page's language`, async () => {

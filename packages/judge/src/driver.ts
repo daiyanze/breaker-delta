@@ -8,7 +8,13 @@
  * the model contracts from `@bd/contracts`: echoes and topics by ID only
  * (invariant 2), and no wave, height or rank (invariant 1).
  */
-import type { AssignResult, Language, SummarizeResult, VerdictResult } from "@bd/contracts";
+import type {
+  AssignResult,
+  Language,
+  ModelLanguage,
+  SummarizeResult,
+  VerdictResult,
+} from "@bd/contracts";
 import type { ChainResult } from "./index.ts";
 
 /** One echo as a model sees it. */
@@ -43,8 +49,8 @@ export interface SummarizeInput {
   name: string;
   /** The echoes the summary may cite. At least one. */
   echoes: readonly DriverEcho[];
-  /** One text per language, in this order. */
-  languages: readonly Language[];
+  /** One text per language, in this order (ADR 0032: `zh-Hant` in Taiwan's wording). */
+  languages: readonly ModelLanguage[];
   /** True for the first summary of a topic: it proposes the review criterion. */
   first: boolean;
 }
@@ -77,8 +83,8 @@ export interface VerdictEvidence {
 export interface VerdictInput {
   /** The registered review criterion, as it was hashed. */
   criterion: string;
-  /** The language of the criterion; the reason is asked for in it. */
-  lang: Language;
+  /** The language of the criterion, which a model wrote; the reason is asked for in it. */
+  lang: ModelLanguage;
   /** The review window, `YYYY-MM-DD` UTC: registration to due date. */
   from: string;
   to: string;

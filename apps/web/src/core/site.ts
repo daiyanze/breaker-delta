@@ -68,11 +68,11 @@ const notFound = () => new Response("not found", { status: 404 });
  * the request's headers. Anything that is not a same-origin path (`//host`,
  * `/\host`) is a 404, never a `Location`.
  */
-function redirect(location: string, vary: boolean): Response {
+function redirect(location: string, vary: boolean, permanent = false): Response {
   if (!isSitePath(location)) return notFound();
   const headers: Record<string, string> = { location };
   if (vary) headers.vary = VARY;
-  return new Response(null, { status: 302, headers });
+  return new Response(null, { status: permanent ? 301 : 302, headers });
 }
 
 /** Tag a page `board`, with the tags its route gave (#70): every page shows the latest run. */
@@ -374,7 +374,7 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       }
       if (isCardPath(url.pathname)) return serveCard(url, q, meta, cards);
       const at = locate(url.pathname, meta);
-      if (at.kind === "redirect") return redirect(at.location + url.search, false);
+      if (at.kind === "redirect") return redirect(at.location + url.search, false, at.permanent);
       // The feed, the sitemap, robots.txt and llms.txt (#67): never sent to another language.
       const file = serveFile(url, at.path, at.lang, at.prefixed, q, meta);
       if (file !== null) return file;

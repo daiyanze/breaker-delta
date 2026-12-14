@@ -7,7 +7,7 @@
  * binding on Cloudflare; locally, the local beat site's own `/subscribe`
  * (owner, 2026-12-10).
  *
- * `POST /signup` (and `/zh/signup`, `/ja/signup`; `/subscribe` is one of
+ * `POST /signup` (and `/zh-hans/signup`, `/ja/signup`; `/subscribe` is one of
  * the site's old paths, which redirect to the beat): the form's `email`,
  * its trap field `website`, `since`, and with two or more beats `beat`.
  * The answer: `sent` for every valid address (200), `invalid` (400),

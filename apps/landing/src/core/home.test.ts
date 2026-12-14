@@ -18,7 +18,7 @@ const SAMPLE_HEADLINES = [
 describe("the front page: masthead and first screen (issue 484)", () => {
   for (const [path, lang] of [
     ["/", "en"],
-    ["/zh/", "zh"],
+    ["/zh-hans/", "zh"],
     ["/ja/", "ja"],
   ] as const) {
     test(`${path}: the masthead is a header before <main>, the first screen the first thing in it`, async () => {
@@ -47,23 +47,24 @@ describe("the front page: masthead and first screen (issue 484)", () => {
 
   test("the first button opens the live beat, named in the page's language", async () => {
     expect(await page("/")).toContain(`href="${beat?.origin}/"`);
-    expect(await page("/zh/")).toContain(`href="${beat?.origin}/zh/"`);
+    expect(await page("/zh-hans/")).toContain(`href="${beat?.origin}/zh-hans/"`);
     expect(await page("/ja/")).toContain(`${beat?.name.ja}版を開く`);
   });
 
   test("the masthead links to the page's sections and the language menu to each language's front page", async () => {
-    const html = await page("/zh/");
+    const html = await page("/zh-hans/");
     for (const anchor of ["#beats", "#how", "#record", "#run"])
       expect(html).toContain(`href="${anchor}"`);
-    for (const href of ['href="/"', 'href="/zh/"', 'href="/ja/"']) expect(html).toContain(href);
-    expect(html).toContain('class="Masthead-home" href="/zh/"'); // the wordmark, in the page's language
+    for (const href of ['href="/"', 'href="/zh-hans/"', 'href="/ja/"'])
+      expect(html).toContain(href);
+    expect(html).toContain('class="Masthead-home" href="/zh-hans/"'); // the wordmark, in the page's language
     expect(html).toContain('<bd-island name="ThemeSwitch"');
   });
 
   test("after the sections, the masthead links to the docs site in the page's language (owner, 2026-12-13)", async () => {
     for (const [path, href, label] of [
       ["/", "https://docs.breakerdelta.com/", "Docs"],
-      ["/zh/", "https://docs.breakerdelta.com/zh/", "文档"],
+      ["/zh-hans/", "https://docs.breakerdelta.com/zh-hans/", "文档"],
       ["/ja/", "https://docs.breakerdelta.com/ja/", "ドキュメント"],
     ] as const) {
       const html = await page(path);
@@ -75,12 +76,12 @@ describe("the front page: masthead and first screen (issue 484)", () => {
   });
 
   test("the masthead's last section link is the boards' word for running your own", async () => {
-    expect(await page("/zh/")).toContain('<a class="Masthead-link" href="#run">自己运行</a>');
+    expect(await page("/zh-hans/")).toContain('<a class="Masthead-link" href="#run">自己运行</a>');
     expect(await page("/ja/")).toContain('<a class="Masthead-link" href="#run">自分で動かす</a>');
   });
 
   test("no sample figure from the boards is written into the page", async () => {
-    for (const path of ["/", "/zh/", "/ja/"]) {
+    for (const path of ["/", "/zh-hans/", "/ja/"]) {
       const html = (await page(path)).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ");
       for (const sample of ["196", "181", "171"]) expect(html).not.toContain(sample);
       for (const headline of SAMPLE_HEADLINES) expect(html).not.toContain(headline);

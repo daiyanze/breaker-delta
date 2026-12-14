@@ -44,8 +44,10 @@ describe("docs search", () => {
   });
 
   test("Chinese matches as written, and an untranslated page is searched in English", () => {
-    expect(searchDocs("zh", "数据库", PAGES).map((r) => r.href)).toEqual(["/zh/cloudflare#s1"]);
-    expect(searchDocs("zh", "Bun", PAGES).map((r) => r.href)).toEqual(["/zh/running#intro"]);
+    expect(searchDocs("zh", "数据库", PAGES).map((r) => r.href)).toEqual([
+      "/zh-hans/cloudflare#s1",
+    ]);
+    expect(searchDocs("zh", "Bun", PAGES).map((r) => r.href)).toEqual(["/zh-hans/running#intro"]);
   });
 
   test("an empty query finds nothing; words and results are capped", () => {
@@ -83,13 +85,13 @@ describe("the search page", () => {
   const get = (path: string) => docs.fetch(new Request(`https://doc.example${path}`));
 
   test("results in the reader's language, the query kept in the box", async () => {
-    const res = await get("/zh/search?q=%E6%95%B0%E6%8D%AE%E5%BA%93");
+    const res = await get("/zh-hans/search?q=%E6%95%B0%E6%8D%AE%E5%BA%93");
     expect(res.status).toBe(200);
     const html = await res.text();
-    expect(html).toContain('<html lang="zh"');
-    expect(html).toContain('action="/zh/search"');
+    expect(html).toContain('<html lang="zh-Hans"');
+    expect(html).toContain('action="/zh-hans/search"');
     expect(html).toContain('value="数据库"');
-    expect(html).toContain('<a class="DocsPage-result" href="/zh/cloudflare#s1">');
+    expect(html).toContain('<a class="DocsPage-result" href="/zh-hans/cloudflare#s1">');
     expect(html).toContain("<mark>数据库</mark>");
   });
 
@@ -102,7 +104,9 @@ describe("the search page", () => {
   });
 
   test("every page has the search box, going to the search page in its language", async () => {
-    const html = await (await get("/zh/cloudflare")).text();
-    expect(html).toContain('<form class="DocsPage-searchForm" action="/zh/search" method="get">');
+    const html = await (await get("/zh-hans/cloudflare")).text();
+    expect(html).toContain(
+      '<form class="DocsPage-searchForm" action="/zh-hans/search" method="get">',
+    );
   });
 });

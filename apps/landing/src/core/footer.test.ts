@@ -15,7 +15,7 @@ const two: readonly Beat[] = [
     ...first,
     slug: "climate",
     origin: "https://climate.example.org",
-    name: { en: "Climate", zh: "气候", ja: "気候" },
+    name: { en: "Climate", zh: "气候", "zh-Hant": "氣候", ja: "気候" },
     bindings: { site: "CLIMATE_SITE", subscriptions: "CLIMATE_SUBSCRIPTIONS" },
     mail: true,
   },
@@ -57,14 +57,14 @@ function post(
 
 describe("the landing page's footer (issue 487)", () => {
   test("links on the first live beat in the page's language, the docs site, the repository, Privacy and Terms", async () => {
-    const html = await get(BEATS, "/zh/");
+    const html = await get(BEATS, "/zh-hans/");
     for (const section of ["height", "own", "open"]) {
-      expect(html).toContain(`href="${first.origin}/zh/about#${section}"`);
+      expect(html).toContain(`href="${first.origin}/zh-hans/about#${section}"`);
     }
     expect(html).toContain(`href="${REPOSITORY}"`);
-    expect(html).toContain(`href="https://docs.breakerdelta.com/zh/"`);
-    expect(html).toContain(`href="${first.origin}/zh/privacy"`);
-    expect(html).toContain(`href="${first.origin}/zh/terms"`);
+    expect(html).toContain(`href="https://docs.breakerdelta.com/zh-hans/"`);
+    expect(html).toContain(`href="${first.origin}/zh-hans/privacy"`);
+    expect(html).toContain(`href="${first.origin}/zh-hans/terms"`);
   });
 
   test("the bar: the copyright with the year from the clock, then the open-source note", async () => {
@@ -93,7 +93,7 @@ describe("the landing page's footer (issue 487)", () => {
 
   test("the beat choice shows only with two or more live beats with mail on", async () => {
     expect(await get(withMail, "/")).not.toContain("<select");
-    const html = await get(two, "/zh/");
+    const html = await get(two, "/zh-hans/");
     expect(html).toContain('name="beat"');
     expect(html).toContain('<option value="ai-tech"');
     expect(html).toContain('<option value="climate"');
@@ -108,7 +108,7 @@ describe("the subscribe form's post (issue 487)", () => {
       post(
         { email: " reader@example.com ", website: "", since: "123" },
         { "cf-connecting-ip": "203.0.113.9" },
-        "/zh/signup",
+        "/zh-hans/signup",
       ),
     );
     expect(res.status).toBe(200);

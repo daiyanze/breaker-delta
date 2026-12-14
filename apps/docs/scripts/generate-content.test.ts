@@ -196,3 +196,17 @@ describe("a page", () => {
     expect(sectionId("模型", 2)).toBe("s3");
   });
 });
+
+describe("Traditional Chinese (ADR 0032)", () => {
+  const pages = readGuide();
+  const of = (lang: string) => pages.filter((p) => p.lang === lang);
+
+  test("every Simplified page has its Traditional page, converted, at the same path", () => {
+    expect(of("zh-Hant").map((p) => p.path)).toEqual(of("zh").map((p) => p.path));
+    const api = of("zh-Hant").find((p) => p.path === "/api");
+    expect(api?.title).toBe("讀取 API。");
+    // An address on the Simplified site is the Traditional site's.
+    expect(JSON.stringify(of("zh-Hant"))).not.toContain("/zh-hans/");
+    expect(JSON.stringify(of("zh-Hant"))).toContain("/zh-hant/feed.xml");
+  });
+});

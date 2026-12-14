@@ -7,7 +7,7 @@
  * not yet translated is the English text under a line saying so, marked
  * `lang="en"`.
  */
-import type { Language } from "@bd/contracts";
+import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import {
   DocsPage,
   type DocsPageProps,
@@ -75,7 +75,7 @@ function masthead(lang: Language, path: string): VNode {
               label={t(lang, "language.menu", { language: LANGUAGE_NAMES[lang] })}
               links={LANGUAGES.map((l) => ({
                 href: pathIn(path, l),
-                lang: l,
+                lang: LANGUAGE_TAGS[l],
                 name: LANGUAGE_NAMES[l],
                 current: l === lang,
               }))}
