@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import { createFixtureReadQueries, FIXTURE_SET_NAMES } from "@bd/fixtures";
+import { prefixOf } from "../core/languages.ts";
 import { handle } from "../select.ts";
 
 // #107, per-language pages, through the site a visitor reaches: each
@@ -69,10 +71,15 @@ async function everyPage() {
   for (const set of FIXTURE_SET_NAMES) {
     const meta = await createFixtureReadQueries(set).siteMeta();
     for (const lang of meta.languages) {
-      const prefix = lang === meta.defaultLanguage ? "/" : `/${lang}/`;
+      const prefix = lang === meta.defaultLanguage ? "/" : `/${prefixOf(lang)}/`;
       // The front page, the track record page (#130) and the Echoes page (#135).
       for (const page of ["", "record", "echoes"]) {
-        out.push({ path: `${prefix}${page}?set=${set}`, lang, ...meta });
+        out.push({
+          path: `${prefix}${page}?set=${set}`,
+          ...meta,
+          lang: LANGUAGE_TAGS[lang],
+          languages: meta.languages.map((l) => LANGUAGE_TAGS[l]),
+        });
       }
     }
   }
@@ -141,17 +148,17 @@ describe("switching language lands on the same page in the other language", () =
 
   test("links on a page stay in its language", async () => {
     // Every link in the page's content: the topics and the track record (#123).
-    const { topics } = await read(await (await visit("/zh/")).text());
+    const { topics } = await read(await (await visit("/zh-hans/")).text());
     expect(topics.length).toBeGreaterThan(0);
     // Topic pages, the changes that went flat (issue 122), the track record
     // (issue 123), the echoes and the site's own ad (issue 124), and the
     // newsstand's editions (issue 116) and the Back issues drawer's days (#117).
     const page =
       /^\/(?:edition\/\d{8}T\d{4}|\?day=\d{4}-\d{2}-\d{2}#back-issues|topic\/[a-z0-9-]+|changes\?type=went_flat|changes|record|echoes|waves|privacy|(?:\?tide=(?:24h|7d))?#tide|about#own)$/;
-    expect(topics).toContain("/zh/record");
-    expect(topics).toContain("/zh/echoes");
-    for (const href of topics) expect(href.replace(/^\/zh\//, "/")).toMatch(page);
-    for (const href of topics) expect(href).toStartWith("/zh/");
+    expect(topics).toContain("/zh-hans/record");
+    expect(topics).toContain("/zh-hans/echoes");
+    for (const href of topics) expect(href.replace(/^\/zh-hans\//, "/")).toMatch(page);
+    for (const href of topics) expect(href).toStartWith("/zh-hans/");
     const en = await read(await (await visit("/")).text());
     for (const href of en.topics) expect(href).toMatch(page);
   });
@@ -164,11 +171,11 @@ describe("switching language lands on the same page in the other language", () =
 });
 
 describe("a visit without a language in the URL goes by the browser's language", () => {
-  test("arriving at / with Japanese or Chinese first is sent to /ja/ or /zh/", async () => {
+  test("arriving at / with Japanese or Chinese first is sent to /ja/ or /zh-hans/", async () => {
     for (const [accept, to] of [
       ["ja-JP,ja;q=0.9,en;q=0.8", "/ja/"],
-      ["zh-CN,zh;q=0.9", "/zh/"],
-      ["fr, zh-TW;q=0.5", "/zh/"],
+      ["zh-CN,zh;q=0.9", "/zh-hans/"],
+      ["fr, zh-TW;q=0.5", "/zh-hans/"],
     ] as const) {
       const res = await visit("/", { from: "outside", accept });
       expect({ accept, status: res.status, to: res.headers.get("location") }).toEqual({
@@ -198,10 +205,10 @@ describe("a visit without a language in the URL goes by the browser's language",
   });
 
   test("a URL with a language is never redirected by the browser's", async () => {
-    const res = await visit("/zh/", { from: "outside", accept: "ja" });
+    const res = await visit("/zh-hans/", { from: "outside", accept: "ja" });
     expect(res.status).toBe(200);
     expect(res.headers.get("vary")).toBeNull();
-    expect((await read(await res.text())).lang).toBe("zh");
+    expect((await read(await res.text())).lang).toBe("zh-Hans");
   });
 
   test("an install with one language does not redirect", async () => {
@@ -225,8 +232,24 @@ describe("a visit without a language in the URL goes by the browser's language",
     }
   });
 
+  test("the old Chinese address moves for good to zh-hans, the path and query kept (ADR 0032)", async () => {
+    for (const [path, to] of [
+      ["/zh", "/zh-hans/"],
+      ["/zh/", "/zh-hans/"],
+      ["/zh/record?set=fresh", "/zh-hans/record?set=fresh"],
+      ["/zh/topic/a-b", "/zh-hans/topic/a-b"],
+    ] as const) {
+      const res = await visit(path, { from: "outside", accept: "ja" });
+      expect({ path, status: res.status, to: res.headers.get("location") }).toEqual({
+        path,
+        status: 301,
+        to,
+      });
+    }
+  });
+
   test("a path no route has is a 404 in every language, not a redirect", async () => {
-    for (const path of ["/nope", "/zh/nope"]) {
+    for (const path of ["/nope", "/zh-hans/nope"]) {
       expect((await visit(path, { from: "outside", accept: "ja" })).status).toBe(404);
     }
   });
@@ -256,9 +279,9 @@ describe("no redirect leaves the site", () => {
 
   test("after every language prefix, enabled, default or not enabled", async () => {
     const cases = [
-      ...["en", "zh", "ja"].map((l) => ({ prefix: `/${l}`, query: "" })),
+      ...["en", "zh", "ja"].map((l) => ({ prefix: `/${prefixOf(l as Language)}`, query: "" })),
       { prefix: "/ja", query: "?set=quiet" },
-      { prefix: "/zh", query: "?set=quiet" },
+      { prefix: "/zh-hans", query: "?set=quiet" },
     ];
     let redirects = 0;
     for (const { prefix, query } of cases) {
@@ -272,7 +295,7 @@ describe("no redirect leaves the site", () => {
         }
       }
     }
-    // `/en` (the default) and `/ja`, `/zh` on quiet (not enabled) always redirect.
+    // `/en` (the default) and `/ja`, `/zh-hans` on quiet (not enabled) always redirect.
     expect(redirects).toBeGreaterThanOrEqual(HOSTILE.length * 2 * 3);
   });
 

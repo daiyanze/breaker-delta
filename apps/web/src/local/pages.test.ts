@@ -1,7 +1,9 @@
 import { describe, expect, setSystemTime, test } from "bun:test";
+import type { Language } from "@bd/contracts";
 import { type RankRow, RankRowSchema, type ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { echoStackLayers } from "@bd/ui/patterns";
+import { prefixOf } from "../core/languages.ts";
 import { localClock } from "../core/pages/tide.tsx";
 import { createSite } from "../core/site.ts";
 
@@ -18,7 +20,7 @@ const SKIP_LINK = /^<a class="skip-link" href="#main">[^<]+<\/a>/;
  * `select.ts` tells it (ADR 0021).
  */
 async function front(q: ReadQueries | null, lang?: string): Promise<string> {
-  const path = lang === undefined || lang === "en" ? "/" : `/${lang}/`;
+  const path = lang === undefined || lang === "en" ? "/" : `/${prefixOf(lang as Language)}/`;
   return (
     await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${path}`))
   ).text();
@@ -216,10 +218,10 @@ describe("every page has the masthead", () => {
 
   test("its links and labels are in the page's language", async () => {
     const zh = masthead(await front(createFixtureReadQueries("busy"), "zh"));
-    expect(zh).toContain('<a class="Masthead-home" href="/zh/">');
+    expect(zh).toContain('<a class="Masthead-home" href="/zh-hans/">');
     expect(zh).toContain('<nav class="Masthead-nav" aria-label="主导航">');
-    expect(zh).toContain('<a class="Masthead-link" href="/zh/" aria-current="page">头版</a>');
-    expect(zh).toContain('<a class="Masthead-link" href="/zh/record">战绩</a>');
+    expect(zh).toContain('<a class="Masthead-link" href="/zh-hans/" aria-current="page">头版</a>');
+    expect(zh).toContain('<a class="Masthead-link" href="/zh-hans/record">战绩</a>');
     expect(zh).toContain('<span class="Masthead-name">Breaker Delta</span>');
     const ja = masthead(await front(createFixtureReadQueries("busy"), "ja"));
     expect(ja).toContain('<a class="Masthead-link" href="/ja/changes">変更</a>');
@@ -261,18 +263,23 @@ describe("the footer", () => {
 
   test("its text and links follow the page's language", async () => {
     const zh = await front(createFixtureReadQueries("busy"), "zh");
-    expect(zh).toContain('action="/zh/subscribe"');
+    expect(zh).toContain('action="/zh-hans/subscribe"');
     expect(zh).toContain(">每天一封邮件，带来新成的浪。</label>");
     expect(zh).toContain('<nav class="Footer-nav" aria-label="页脚">');
     expect(zh).toContain(
-      '<a class="Footer-link" href="/zh/about#height"><span class="Footer-long">浪高是怎么算的</span><span class="Footer-short">浪高怎么算</span></a>',
+      '<a class="Footer-link" href="/zh-hans/about#height"><span class="Footer-long">浪高是怎么算的</span><span class="Footer-short">浪高怎么算</span></a>',
     );
     expect(zh).toContain('<span class="Footer-note">Breaker Delta 是开源项目。</span>');
     // Every link: the three about sections in the page's language, then the repository.
     const links = (html: string) =>
       [...html.matchAll(/<a class="Footer-link" href="([^"]+)"/g)].map((m) => m[1]);
     const repo = "https://github.com/daiyanze/breaker-delta";
-    expect(links(zh)).toEqual(["/zh/about#height", "/zh/about#own", "/zh/about#open", repo]);
+    expect(links(zh)).toEqual([
+      "/zh-hans/about#height",
+      "/zh-hans/about#own",
+      "/zh-hans/about#open",
+      repo,
+    ]);
     const ja = await front(createFixtureReadQueries("busy"), "ja");
     expect(links(ja)).toEqual(["/ja/about#height", "/ja/about#own", "/ja/about#open", repo]);
     const en = await front(createFixtureReadQueries("busy"));
@@ -376,7 +383,7 @@ describe("were we right?, issue 123", () => {
     const zh = band(await front(q, "zh"));
     expect(zh).toContain('<span class="Band-mark">我们说对了吗？</span>');
     expect(zh).toContain(">11月26日到期<");
-    expect(zh).toContain('<a class="Band-link" href="/zh/record">查看战绩</a>');
+    expect(zh).toContain('<a class="Band-link" href="/zh-hans/record">查看战绩</a>');
     const ja = band(await front(q, "ja"));
     expect(ja).toContain('<span class="Band-mark">当たったか？</span>');
     expect(ja).toContain(">11月26日 期限<");
@@ -578,7 +585,7 @@ describe("the three tiers of headlines, issue 119", () => {
     expect(zh).toContain('<p class="Headline-kicker">此刻最高的浪</p>');
     expect(zh).toContain("<strong>24 小时内上涨 63%。</strong> 6 个独立来源，31 条回波。");
     expect(zh).toMatch(
-      /Headline-title-lead" data-height="196"><a class="Headline-link" href="\/zh\/topic\/[^"]+" lang="zh">/,
+      /Headline-title-lead" data-height="196"><a class="Headline-link" href="\/zh-hans\/topic\/[^"]+" lang="zh">/,
     );
     const ja = await front(q, "ja");
     expect(ja).toContain('<p class="Headline-kicker">いまいちばん高い波</p>');
@@ -761,7 +768,7 @@ describe("the tide table", () => {
     expect(html).toContain('<h2 id="band-tide" class="Band-name">潮汐表</h2>');
     expect(html).toContain('aria-label="今天有 5 个故事成了浪，时间在 08:00 到 14:00 之间。"');
     expect(html).toContain(
-      '<a class="TideTable-link" href="/zh/topic/six-banks-offline"><span class="TideTable-at">10:00</span><span class="TideTable-title" lang="zh">美国六家银行同一个下午相继宕机</span>',
+      '<a class="TideTable-link" href="/zh-hans/topic/six-banks-offline"><span class="TideTable-at">10:00</span><span class="TideTable-title" lang="zh">美国六家银行同一个下午相继宕机</span>',
     );
     expect(html).toContain(">满潮 09:30</text>");
   });
@@ -828,8 +835,8 @@ describe("the fading notices", () => {
     expect(zh).toContain('<h2 id="band-fading" class="Band-name">退潮启事</h2>');
     expect(zh).toContain("11月13日成浪。最高 188。身后留下 22 条回波。");
     expect(zh).toContain("现在 144，24 小时内下降 18%");
-    expect(zh).toContain('href="/zh/topic/frontier-model-backlash" lang="zh"');
-    expect(zh).toContain('href="/zh/changes?type=went_flat"');
+    expect(zh).toContain('href="/zh-hans/topic/frontier-model-backlash" lang="zh"');
+    expect(zh).toContain('href="/zh-hans/changes?type=went_flat"');
     const ja = notices(await front(q, "ja"));
     expect(ja).toContain("11月13日に波となる。最高 188。遺したエコーは 22 件。");
   });
@@ -999,7 +1006,9 @@ describe("the index, issue 120", () => {
     expect(zh[1]).toMatchObject({ change: "新", red: true });
     // Rank 7 has no Chinese short title or headline: its title keeps its own language.
     expect(zh[6]?.lang).not.toBe("zh");
-    expect(indexOf(zhHtml)).toContain('<a class="Index-all" href="/zh/waves">查看全部 16 个浪</a>');
+    expect(indexOf(zhHtml)).toContain(
+      '<a class="Index-all" href="/zh-hans/waves">查看全部 16 个浪</a>',
+    );
     expect(indexOf(await front(q, "ja"))).toContain(
       '<a class="Index-all" href="/ja/waves">16 の波をすべて見る</a>',
     );
@@ -1068,10 +1077,12 @@ describe("the classifieds", () => {
       const html = await front(q, lang);
       expect(titles(html)).toEqual(en);
       expect(band(html)).toContain(`class="Band-name">${name}</h2>`);
-      expect(band(html)).toContain(`<a class="Band-link" href="/${lang}/echoes">${link}</a>`);
+      expect(band(html)).toContain(
+        `<a class="Band-link" href="/${prefixOf(lang)}/echoes">${link}</a>`,
+      );
       expect(band(html)).toContain(`<span class="ClassifiedAd-text">${seeks}</span>`);
       expect(band(html)).toContain(
-        `data-variant="own" href="/${lang}/about#own"><span class="ClassifiedAd-title" lang="${lang}">${own}`,
+        `data-variant="own" href="/${prefixOf(lang)}/about#own"><span class="ClassifiedAd-title" lang="${lang}">${own}`,
       );
     }
   });

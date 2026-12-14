@@ -508,7 +508,7 @@ Write what you found in #494.
 2. Check, once the certificate is issued (a few minutes):
    ```sh
    curl -s https://ai-tech.breakerdelta.com/health
-   curl -sI https://ai-tech.breakerdelta.com/zh/ | sed -n 1p      # 200 while Chinese is an enabled, non-default language
+   curl -sI https://ai-tech.breakerdelta.com/zh-hans/ | sed -n 1p      # 200 while Chinese is an enabled, non-default language
    curl -s https://ai-tech.breakerdelta.com/api/v1/board | head -c 200
    ```
    Open `https://ai-tech.breakerdelta.com/` in a browser: the front page, in
@@ -548,7 +548,7 @@ between keep their links; `bd-web` still answers on both addresses.
 2. Check on its `workers.dev` address (the deploy prints it):
    ```sh
    L=https://bd-landing.<your-subdomain>.workers.dev
-   for p in / /zh/ /ja/; do curl -sI "$L$p" | sed -n 1p; done           # 200 each
+   for p in / /zh-hans/ /ja/; do curl -sI "$L$p" | sed -n 1p; done           # 200 each
    curl -s "$L/" | grep -o 'class="BeatCard-value"' | wc -l             # 3 (2 with no wave up); 0: the binding failed
    curl -sI "$L/topic/anything" | sed -n '1p;/^location/Ip'              # 301 to the beat
    curl -sI -X POST "$L/unsubscribe?token=x" | sed -n '1p;/^location/Ip' # 308 to the beat
@@ -583,12 +583,12 @@ production deployment, which deploys it again.
    ```sh
    curl -sI https://breakerdelta.com/ | sed -n 1p                              # 200, the landing page
    curl -sI https://breakerdelta.com/topic/anything | sed -n '1p;/^location/Ip' # 301 to ai-tech
-   curl -sI https://breakerdelta.com/zh/record | sed -n '1p;/^location/Ip'      # 301 to ai-tech /zh/record
+   curl -sI https://breakerdelta.com/zh-hans/record | sed -n '1p;/^location/Ip'      # 301 to ai-tech /zh-hans/record
    curl -sI https://breakerdelta.com/feed.xml | sed -n '1p;/^location/Ip'       # 301 to ai-tech
    curl -sI https://breakerdelta.com/robots.txt | sed -n 1p                     # 200, the landing page's
    curl -sI -X POST "https://breakerdelta.com/unsubscribe?token=x" | sed -n '1p;/^location/Ip'  # 308 to ai-tech, query kept
    curl -sI http://breakerdelta.com/ | sed -n '1p;/^location/Ip'               # to https
-   curl -sI https://www.breakerdelta.com/zh/ | sed -n '1p;/^location/Ip'       # 301 to https://breakerdelta.com/zh/, if kept
+   curl -sI https://www.breakerdelta.com/zh-hans/ | sed -n '1p;/^location/Ip'       # 301 to https://breakerdelta.com/zh-hans/, if kept
    ```
 
 Back: remove the custom domain from `bd-landing` and add it back to the old

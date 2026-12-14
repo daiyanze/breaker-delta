@@ -102,6 +102,14 @@ export function fontFaceCss(base: string): string {
 export const CJK_LANGUAGES = ["zh", "ja"] as const;
 export type CjkLanguage = (typeof CJK_LANGUAGES)[number];
 
+/**
+ * A page language's tag for `<html lang>` where it is not the code itself:
+ * the code `zh` is Simplified Chinese, `zh-Hans` (ADR 0032). The same as
+ * `LANGUAGE_TAGS` in `@bd/contracts`, which this layer may not import; a
+ * test in `apps/web` keeps the two equal.
+ */
+export const HTML_LANG: Readonly<Record<string, string>> = { zh: "zh-Hans" };
+
 /** Whether a page in `lang` is set in Chinese or Japanese type. */
 export function isCjk(lang: string): lang is CjkLanguage {
   return (CJK_LANGUAGES as readonly string[]).includes(lang);

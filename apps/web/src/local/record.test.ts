@@ -116,7 +116,7 @@ describe("the track record page, issue 130", () => {
     };
     const en = main(await page(q));
     expect(en).toContain("30 days later we check it against outside reporting");
-    const zh = main(await page(q, "/zh/record"));
+    const zh = main(await page(q, "/zh-hans/record"));
     expect(zh).toContain("30 天后对照外部报道检验");
     const ja = main(await page(q, "/ja/record"));
     expect(ja).toContain("30 日後に外部の報道と照らし合わせ");
@@ -130,8 +130,8 @@ describe("the track record page, issue 130", () => {
 
   test("in each language: the heading, the score's text, the legend and the steps", async () => {
     const q = createFixtureReadQueries("busy");
-    const zh = await page(q, "/zh/record");
-    expect(zh).toContain('<html lang="zh">');
+    const zh = await page(q, "/zh-hans/record");
+    expect(zh).toContain('<html lang="zh-Hans">');
     expect(zh).toContain("<title>战绩 · Breaker Delta</title>");
     expect(zh).toContain('<h1 class="RecordHero-title">我们说对了吗？</h1>');
     expect(zh).toContain(

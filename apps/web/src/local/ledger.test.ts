@@ -182,11 +182,11 @@ describe("by summary writer, issue 131", () => {
 
 test("in Chinese and Japanese: the page's text, the wave's name, the test as it was written", async () => {
   const q = createFixtureReadQueries("busy");
-  const zh = await page(q, "/zh/record");
+  const zh = await page(q, "/zh-hans/record");
   expect(band(zh, "ledger")).toContain("显示全部 22 个浪");
   expect(band(zh, "ledger")).toContain("<span>11月12日成浪</span><span>还没到期</span>");
   expect(band(zh, "ledger")).toContain(
-    '<a class="Ledger-topic" href="/zh/topic/airline-bans-booking-agents" lang="zh">禁止智能体订票</a>',
+    '<a class="Ledger-topic" href="/zh-hans/topic/airline-bans-booking-agents" lang="zh">禁止智能体订票</a>',
   );
   expect(band(zh, "ledger")).toContain(
     '<p class="Ledger-criterion" lang="en">Another US airline or booking platform announces the same rule.</p>',

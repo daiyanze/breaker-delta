@@ -9,7 +9,7 @@
  * 2026-12-13), the address the footer's "Docs" link has. The tools are the language menu, each language's front page, and
  * the theme switch.
  */
-import type { Language } from "@bd/contracts";
+import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import { LanguageMenu, Masthead } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
 import type { VNode } from "preact";
@@ -57,7 +57,7 @@ export function landingMasthead(lang: Language, options: MastheadOptions = {}): 
               label={t("language.menu", { language: LANGUAGE_NAMES[lang] })}
               links={LANGUAGES.map((l) => ({
                 href: pathIn("/", l),
-                lang: l,
+                lang: LANGUAGE_TAGS[l],
                 name: LANGUAGE_NAMES[l],
                 current: l === lang,
               }))}

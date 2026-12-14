@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import type { Language } from "@bd/contracts";
 import { type Edition, type ReadQueries, type TopicPage, TopicPageSchema } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { CLIPPINGS_SCREEN } from "@bd/ui/tokens";
+import { prefixOf } from "../core/languages.ts";
 import { createSite } from "../core/site.ts";
 
 // #125: the topic page's header, from the read contracts. The site core
@@ -98,15 +100,15 @@ describe("the topic page, issue 125", () => {
       `<bd-island name="CopyLink" props="{&quot;path&quot;:&quot;/topic/${SLUG}&quot;,&quot;label&quot;:&quot;Copy link&quot;,&quot;copied&quot;:&quot;Copied&quot;,&quot;failed&quot;:&quot;Not copied&quot;}">`,
     );
     expect(en).toContain(`href="/api/v1/topics/${SLUG}" data-variant="secondary">Get the JSON</a>`);
-    const zh = main(await (await get(q, `/zh/topic/${SLUG}`)).text());
-    expect(zh).toContain(`{&quot;path&quot;:&quot;/zh/topic/${SLUG}&quot;`);
+    const zh = main(await (await get(q, `/zh-hans/topic/${SLUG}`)).text());
+    expect(zh).toContain(`{&quot;path&quot;:&quot;/zh-hans/topic/${SLUG}&quot;`);
     expect(zh).toContain(`href="/api/v1/topics/${SLUG}"`);
   });
 
   test("in Chinese and Japanese: its text, its links and the headline in that language", async () => {
     const q = createFixtureReadQueries("busy");
-    const zh = main(await (await get(q, `/zh/topic/${SLUG}`)).text());
-    expect(zh).toContain('<a class="TopicHeader-home" href="/zh/">头版</a>');
+    const zh = main(await (await get(q, `/zh-hans/topic/${SLUG}`)).text());
+    expect(zh).toContain('<a class="TopicHeader-home" href="/zh-hans/">头版</a>');
     expect(zh).toMatch(/<h1 [^>]*lang="zh">/);
     expect(kicker(zh)).toBe("此刻最高的浪");
     expect(cells(zh)).toEqual([
@@ -130,7 +132,7 @@ describe("the topic page, issue 125", () => {
     const q = createFixtureReadQueries("busy");
     const plain = await topic(q, "open-weights-quarter-price");
     expect(plain.summary.status).toBe("none");
-    const zh = main(await (await get(q, "/zh/topic/open-weights-quarter-price")).text());
+    const zh = main(await (await get(q, "/zh-hans/topic/open-weights-quarter-price")).text());
     expect(plain.headlines).toEqual([]);
     expect(zh).toContain(`lang="en">${plain.sourceHeadline.text}</h1>`);
     expect(plain.shortTitles.some((s) => s.lang === "zh")).toBe(false);
@@ -175,7 +177,7 @@ describe("the topic page, issue 125", () => {
       const ranking = (await q.edition())?.ranking ?? [];
       for (const row of ranking) {
         for (const lang of languages) {
-          const path = `${lang === defaultLanguage ? "" : `/${lang}`}/topic/${row.slug}`;
+          const path = `${lang === defaultLanguage ? "" : `/${prefixOf(lang)}`}/topic/${row.slug}`;
           const want = (await q.topic(row.slug)) === null ? 404 : 200;
           expect({ path, status: (await get(q, path)).status }).toEqual({ path, status: want });
         }
@@ -194,7 +196,7 @@ describe("a topic later in its life, issue 151", () => {
     const q = createFixtureReadQueries("busy");
     const want = {
       "": 'Includes “<span lang="en">Chipmaker founder ousted</span>”, merged on Nov 14. Its 9 echoes are in the clippings below.',
-      "/zh":
+      "/zh-hans":
         '包含“<span lang="zh">芯片厂创始人出局</span>”，于11月14日并入。它的 9 条回波都在下面的剪报里。',
       "/ja":
         '「<span lang="ja">半導体創業者の解任</span>」を11月14日に統合しました。そのエコー 9 件は下の切り抜きにあります。',
@@ -263,7 +265,7 @@ describe("a topic later in its life, issue 151", () => {
     const meta = await q.siteMeta();
     // A card and its QR code carry the topic's page in the card's language (#129).
     for (const lang of meta.languages) {
-      const prefix = lang === meta.defaultLanguage ? "" : `/${lang}`;
+      const prefix = lang === meta.defaultLanguage ? "" : `/${prefixOf(lang)}`;
       for (const query of ["", "?utm_source=qr"]) {
         const res = await get(q, `${prefix}/topic/chipmaker-founder-ousted${query}`);
         expect(res.status).toBe(301);
@@ -279,7 +281,7 @@ describe("a slug that is not a topic's page", () => {
   test("no topic: 404, in any language and for any text in its place", async () => {
     const q = createFixtureReadQueries("busy");
     for (const slug of ["nope", "constructor", "__proto__", "caf%C3%A9", "a%2Fb", "A B"]) {
-      for (const prefix of ["", "/zh"]) {
+      for (const prefix of ["", "/zh-hans"]) {
         const res = await get(q, `${prefix}/topic/${slug}`);
         expect({ slug, status: res.status }).toEqual({ slug, status: 404 });
         // The not-found page (#138), never a page about another topic.
@@ -297,7 +299,7 @@ describe("a slug that is not a topic's page", () => {
     const q = createFixtureReadQueries("busy");
     for (const [path, to] of [
       ["/topic/chipmaker-founder-ousted", `/topic/${SLUG}`],
-      ["/zh/topic/chipmaker-founder-ousted?a=1", `/zh/topic/${SLUG}?a=1`],
+      ["/zh-hans/topic/chipmaker-founder-ousted?a=1", `/zh-hans/topic/${SLUG}?a=1`],
     ] as const) {
       const res = await get(q, path);
       expect(res.status).toBe(301);
@@ -443,7 +445,7 @@ describe("the life of a wave, issue 126", () => {
 
   test("in Chinese and Japanese", async () => {
     const q = createFixtureReadQueries("busy");
-    const zh = main(await (await get(q, `/zh/topic/${SLUG}`)).text());
+    const zh = main(await (await get(q, `/zh-hans/topic/${SLUG}`)).text());
     expect(zh).toContain(">一个浪的一生</h2>");
     expect(items(zh)[2]).toBe("11月13日 21:00: 满潮，205");
     const ja = main(await (await get(q, `/ja/topic/${SLUG}`)).text());
@@ -517,7 +519,7 @@ describe("model and source text renders as text", () => {
     expect([...header.matchAll(/href="([^"]+)"/g)].map((x) => x[1])).toEqual([
       "/",
       `/api/v1/topics/${SLUG}`,
-      `/zh/topic/${SLUG}`,
+      `/zh-hans/topic/${SLUG}`,
       `/ja/topic/${SLUG}`,
       "/about#who",
     ]);
@@ -646,7 +648,7 @@ describe("the topic page's sections, issue 128", () => {
       ["zh", "阅读全部 31 条回波", "首次出现于 11月12日 16:40"],
       ["ja", "31 のエコーをすべて読む", "初出 11月12日 16:40"],
     ]) {
-      const html = await changed({}, { path: `/${lang}/topic/${SLUG}` });
+      const html = await changed({}, { path: `/${prefixOf(lang as Language)}/topic/${SLUG}` });
       expect(readAll(html)).toBe(all);
       const { shown } = screens(html);
       expect(shown[0]?.seen).toBe(seen);
@@ -923,7 +925,7 @@ describe("the call", () => {
       ],
     } as const;
     for (const [lang, [label, earlier, note]] of Object.entries(want)) {
-      const prefix = lang === "en" ? "" : `/${lang}`;
+      const prefix = lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
       const html = call(await (await get(q, `${prefix}/topic/browser-ships-local-model`)).text());
       expect(stamp(html)).toEqual(["partial", label]);
       expect(html).toContain(earlier);
@@ -966,13 +968,13 @@ describe("also up right now", () => {
   });
 
   test("links and headlines are in the page's language", async () => {
-    const html = await changed({}, { path: `/zh/topic/${SLUG}` });
-    expect(waves(html).map(([href]) => String(href).startsWith("/zh/topic/"))).toEqual([
+    const html = await changed({}, { path: `/zh-hans/topic/${SLUG}` });
+    expect(waves(html).map(([href]) => String(href).startsWith("/zh-hans/topic/"))).toEqual([
       true,
       true,
       true,
     ]);
-    expect(band(html, "related")).toContain('href="/zh/">回到头版</a>');
+    expect(band(html, "related")).toContain('href="/zh-hans/">回到头版</a>');
   });
 
   test("none related, or none of them up: no section", async () => {
