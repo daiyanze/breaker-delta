@@ -20,7 +20,7 @@ describe("buildClient (ADR 0020, section 11)", () => {
     expect(islands.map((p) => basename(p))).toContain("ThemeSwitch.island.tsx");
     const want = islands.map((p) => basename(p).replace(/\.tsx$/, ".js"));
     const paths = files.map((f) => f.path);
-    const fixed = ["ui.css", "fonts-zh.css", "fonts-ja.css", "loader.js"];
+    const fixed = ["ui.css", "fonts-zh.css", "fonts-zh-Hant.css", "fonts-ja.css", "loader.js"];
     for (const path of [...fixed, ...want]) expect(paths).toContain(path);
     const rest = paths.filter((p) => !fixed.includes(p) && !want.includes(p));
     for (const path of rest) expect(path).toMatch(/^chunk-[a-z0-9]+\.js$/);

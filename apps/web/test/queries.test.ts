@@ -2,6 +2,7 @@ import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import {
   ArchiveSchema,
+  LanguageSchema,
   SourceDetailSchema,
   SourceListSchema,
   TopicLookupSchema,
@@ -140,7 +141,6 @@ describe("on a database the pipeline wrote", () => {
       clock: { now: () => now },
       writerOutsideSettings: true,
     });
-    const { languages } = await q.siteMeta();
     const list = await q.sources();
     expect(list.groups.map((g) => g.id).sort()).toEqual(LAUNCH_GROUPS.map((g) => g.id).sort());
     for (const g of LAUNCH_GROUPS) {
@@ -149,7 +149,10 @@ describe("on a database the pipeline wrote", () => {
         name: g.name,
         category: g.category,
         role: g.tier,
-        description: languages.map((lang) => ({ lang, text: g.description[lang] })),
+        // Every stored text, whether or not the site shows its language yet.
+        description: LanguageSchema.options
+          .filter((lang) => lang in g.description)
+          .map((lang) => ({ lang, text: g.description[lang] })),
       };
       // A group the list gives no members is its one member.
       const memberNames = g.members?.map((m) => m.name) ?? [g.name];
@@ -218,7 +221,7 @@ describe("the source list", () => {
     name: "Added group",
     tier: "relaying",
     category: "forum",
-    description: { en: "Added", zh: "新加的", ja: "追加" },
+    description: { en: "Added", zh: "新加的", "zh-Hant": "新加的", ja: "追加" },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://added.example/feed",

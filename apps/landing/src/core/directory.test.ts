@@ -122,14 +122,14 @@ describe("the beat directory (issue 485)", () => {
         origin: "https://not-live.example.org",
         live: false,
         bindings: { site: "NOT_LIVE_SITE", subscriptions: "NOT_LIVE_SUBS" },
-        name: { en: "Hidden beat", zh: "隐藏", ja: "隠し" },
+        name: { en: "Hidden beat", zh: "隐藏", "zh-Hant": "隱藏", ja: "隠し" },
       },
       {
         ...beat,
         slug: "second",
         origin: "https://second.example.org",
         bindings: { site: "SECOND_SITE", subscriptions: "SECOND_SUBS" },
-        name: { en: "Second beat", zh: "第二", ja: "第二" },
+        name: { en: "Second beat", zh: "第二", "zh-Hant": "第二", ja: "第二" },
       },
     ];
     const landing = createLanding({ beats, boards: async () => null });

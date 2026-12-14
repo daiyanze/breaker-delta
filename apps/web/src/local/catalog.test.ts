@@ -13,9 +13,9 @@ afterAll(() => site.stop());
 const get = (path: string) => fetch(`${site.url}${path}`);
 
 describe("/_catalog", () => {
-  test("is in every theme and language: light, dark; en, zh, ja", () => {
+  test("is in every theme and language: light, dark; en, zh, zh-Hant, ja", () => {
     expect(THEMES).toEqual(["light", "dark"]);
-    expect(LANGUAGES).toEqual(["en", "zh", "ja"]);
+    expect(LANGUAGES).toEqual(["en", "zh", "zh-Hant", "ja"]);
   });
 
   test("the UI's <html lang> tags are the read contracts' (ADR 0032)", () => {

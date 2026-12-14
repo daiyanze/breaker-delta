@@ -114,6 +114,7 @@ const TOO_LITTLE: Record<Language, (found: number, min: number) => string> = {
   en: (found, min) =>
     `Too little outside evidence to decide: ${found} item(s) found or cited, ${min} needed.`,
   zh: (found, min) => `外部证据不足,无法判定:找到或引用 ${found} 条,需要 ${min} 条。`,
+  "zh-Hant": (found, min) => `外部證據不足,無法判定:找到或引用 ${found} 條,需要 ${min} 條。`,
   ja: (found, min) =>
     `判定に足る外部の証拠がありません。見つかった、または引用されたのは ${found} 件で、${min} 件が必要です。`,
 };

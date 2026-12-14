@@ -19,16 +19,19 @@ const CJK_FROM = 0x2e80;
 export const EDITION = {
   en: [],
   zh: ["noto-sans-sc-600-edition"],
+  "zh-Hant": ["noto-sans-tc-600-edition"],
   ja: ["noto-sans-jp-600-edition"],
 } as const;
 export const COUNTS = {
   en: [],
   zh: ["noto-sans-sc-700-counts"],
+  "zh-Hant": ["noto-sans-tc-700-counts"],
   ja: ["noto-sans-jp-700-counts"],
 } as const;
 export const KICKER = {
   en: "fraunces-400-italic-kicker",
   zh: "noto-serif-sc-500-kicker",
+  "zh-Hant": "noto-serif-tc-500-kicker",
   ja: "noto-serif-jp-500-kicker",
 } as const;
 

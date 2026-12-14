@@ -7,7 +7,11 @@
  */
 import { LANGUAGE_TAGS, type Language, LanguageSchema } from "@bd/contracts";
 
-export const LANGUAGES: readonly Language[] = LanguageSchema.options;
+/**
+ * Every language but Traditional Chinese, whose words are generated but not
+ * yet proofread: it joins when the owner turns it on (ADR 0032, section 6).
+ */
+export const LANGUAGES: readonly Language[] = LanguageSchema.options.filter((l) => l !== "zh-Hant");
 export const DEFAULT_LANGUAGE: Language = "en";
 
 export type Located =

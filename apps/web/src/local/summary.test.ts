@@ -216,6 +216,7 @@ describe("the labels", () => {
     const words = {
       en: "We could not confirm this with enough first-hand sources.",
       zh: "尚未经足够的第一手来源证实。",
+      "zh-Hant": "尚未經足夠的第一手來源證實。",
       ja: "十分な数の一次情報源による確認が取れていません。",
     };
     for (const lang of LANGS) {

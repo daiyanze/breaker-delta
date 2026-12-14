@@ -3,10 +3,16 @@ import { z } from "zod";
 
 /**
  * The languages the site can be published in. `zh` is Simplified Chinese:
- * stored rows, settings and the summary prompt say `zh` (ADR 0032).
+ * stored rows, settings and the summary prompt say `zh`. `zh-Hant` is
+ * Traditional Chinese, converted from `zh` by code, never written by the
+ * model (ADR 0032).
  */
-export const LanguageSchema = z.enum(["en", "zh", "ja"]);
+export const LanguageSchema = z.enum(["en", "zh", "zh-Hant", "ja"]);
 export type Language = z.infer<typeof LanguageSchema>;
+
+/** The languages a model writes in: all but `zh-Hant`, which code converts from `zh` (ADR 0032). */
+export const ModelLanguageSchema = LanguageSchema.exclude(["zh-Hant"]);
+export type ModelLanguage = z.infer<typeof ModelLanguageSchema>;
 
 /**
  * Each language's BCP 47 tag, as readers and search engines see it: in
@@ -16,6 +22,7 @@ export type Language = z.infer<typeof LanguageSchema>;
 export const LANGUAGE_TAGS = {
   en: "en",
   zh: "zh-Hans",
+  "zh-Hant": "zh-Hant",
   ja: "ja",
 } as const satisfies { readonly [L in Language]: string };
 

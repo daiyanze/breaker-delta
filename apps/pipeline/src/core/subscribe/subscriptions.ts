@@ -56,7 +56,7 @@ import type {
   SubscriptionResult,
   Subscriptions,
 } from "@bd/ports";
-import { subscribers } from "@bd/private-db";
+import { readerLanguage, storedLanguage, subscribers } from "@bd/private-db";
 import { and, eq, isNull } from "drizzle-orm";
 import {
   checkConfirmToken,
@@ -256,7 +256,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
         await send({
           id: row.id,
           email: row.email,
-          lang: LanguageSchema.catch("en").parse(row.lang),
+          lang: readerLanguage(row),
           tokenKey: await keyOf(row),
         });
       } catch {
@@ -273,7 +273,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
     return {
       address: row.email,
       edition,
-      language: row.lang,
+      language: readerLanguage(row),
       next: nextEdition(edition, now(), s),
       time: s.mailSendTime,
       weeklyDay: s.mailWeeklyDay,
@@ -334,7 +334,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
         .values({
           id: crypto.randomUUID(),
           email,
-          lang: lang.success ? lang.data : "en",
+          ...storedLanguage(lang.success ? lang.data : "en"),
           edition: "morning",
           status: "pending",
           addedVia: "form",
@@ -421,7 +421,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
         return answer(
           await update(row.id, {
             status: "unsubscribed",
-            lang: lang.data,
+            ...storedLanguage(lang.data),
             unsubscribedAt: row.status === "unsubscribed" ? row.unsubscribedAt : now(),
           }),
         );
@@ -431,7 +431,7 @@ export function createSubscriptions(deps: SubscriptionsDeps): Subscriptions & Re
         await update(row.id, {
           status: "confirmed",
           edition: toStored(choice.edition),
-          lang: lang.data,
+          ...storedLanguage(lang.data),
         }),
       );
     },
