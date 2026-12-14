@@ -6,7 +6,7 @@
  * product's icons. The page may be indexed only when it is served at
  * `LANDING`, so `workers.dev`, a preview and local mode stay `noindex`.
  */
-import type { Language } from "@bd/contracts";
+import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import type { JsonLd } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { alternates, pathIn } from "../languages.ts";
@@ -68,6 +68,6 @@ export function landingData(path: string, lang: Language, meta: LandingMeta): Js
     url,
     headline: meta.title,
     description: meta.description,
-    inLanguage: lang,
+    inLanguage: LANGUAGE_TAGS[lang],
   };
 }
