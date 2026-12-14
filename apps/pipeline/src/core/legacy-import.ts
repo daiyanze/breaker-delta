@@ -65,6 +65,7 @@ import { freeSlug, nameCitesNoAddress, writesNoMarkup } from "./assign.ts";
 import { echoId, MAX_TITLE } from "./ingest.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
+import { withTraditional } from "./traditional.ts";
 
 /** The value of `topics.imported_from` and of `summaries.writer`. */
 export const LEGACY_SOURCE = "pre-1.0";
@@ -422,7 +423,8 @@ export function legacyImportStep(deps: LegacyImportDeps): Step {
             VALUES (${summaryId}, ${topicId}, ${version}, 'published',
               ${version === 1 ? "formed" : "new_echoes"}, ${LEGACY_SOURCE}, 1, 0, '[]',
               ${edition.slot}, ${edition.at})`),
-          ...texts.map((t) =>
+          // The Traditional text with the Simplified one (ADR 0032).
+          ...withTraditional(texts).map((t) =>
             ctx.db.run(sql`INSERT INTO summary_texts (summary_id, lang, title, body)
               VALUES (${summaryId}, ${t.lang}, ${t.title}, ${t.body})`),
           ),

@@ -165,11 +165,11 @@ describe("the desk shell (#139)", () => {
   test("without a choice the browser's language decides; a choice the desk lacks is ignored", async () => {
     const get = site();
     const zh = await (await get("/admin", { headers: { "accept-language": "zh-CN" } })).text();
-    expect(zh).toContain('<html lang="zh"');
+    expect(zh).toContain('<html lang="zh-Hans"');
     const odd = await (
       await get("/admin", { headers: { cookie: "bd_desk_lang=fr", "accept-language": "zh" } })
     ).text();
-    expect(odd).toContain('<html lang="zh"');
+    expect(odd).toContain('<html lang="zh-Hans"');
     const res = await get("/admin/language", choose("fr"));
     expect(res.status).toBe(303);
     expect(res.headers.get("set-cookie")).toBeNull();

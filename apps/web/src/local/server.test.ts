@@ -83,7 +83,7 @@ describe("before the pipeline", () => {
     const dir = dataDir();
     const site = startSite({ port: 0, vars: {}, dataDir: dir });
     try {
-      for (const path of ["/", "/zh/", "/topic/x"]) await page(site.url, path);
+      for (const path of ["/", "/zh-hans/", "/topic/x"]) await page(site.url, path);
       expect((await page(site.url, "/")).body).toContain("2.0 scaffold");
       expect(readdirSync(dir)).toEqual([]);
     } finally {
@@ -97,7 +97,7 @@ describe("before the pipeline", () => {
     migrated(join(dir, "content.db"));
     const site = startSite({ port: 0, vars: {}, dataDir: dir });
     try {
-      for (const path of ["/", "/zh/", "/ja/"]) {
+      for (const path of ["/", "/zh-hans/", "/ja/"]) {
         const { status, body } = await page(site.url, path);
         expect(status).toBe(200);
         expect(body).not.toContain("2.0 scaffold");
@@ -138,7 +138,7 @@ describe("before the pipeline", () => {
       try {
         expect((await page(site.url, "/")).body).toContain("The 14:00 edition");
         expect((await page(site.url, "/")).body).toContain(NOTES[0] as string);
-        expect((await page(site.url, "/zh/")).body).toContain(NOTES[1] as string);
+        expect((await page(site.url, "/zh-hans/")).body).toContain(NOTES[1] as string);
         expect((await page(site.url, "/ja/")).body).toContain(NOTES[2] as string);
       } finally {
         await site.stop();
@@ -218,7 +218,7 @@ describe("a database that cannot be read", () => {
         expect(front.body).not.toContain("content.db");
         expect(front.body).not.toMatch(/\n\s+at |\.tsx?:\d/);
         expect(lines).toEqual([`[site] cannot read the database: ${broken.logged}`]);
-        expect((await page(site.url, "/zh/nope")).status).toBe(500);
+        expect((await page(site.url, "/zh-hans/nope")).status).toBe(500);
 
         if (broken.heals) {
           rmSync(file, { recursive: true, force: true });

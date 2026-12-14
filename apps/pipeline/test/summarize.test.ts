@@ -381,7 +381,8 @@ describe("commit", () => {
       },
     ]);
     expect(t.all("SELECT lang FROM summary_texts WHERE summary_id = ?1 ORDER BY lang", id)).toEqual(
-      [{ lang: "en" }, { lang: "ja" }, { lang: "zh" }],
+      // Traditional Chinese is converted from the Simplified, in the same write (ADR 0032).
+      [{ lang: "en" }, { lang: "ja" }, { lang: "zh" }, { lang: "zh-Hant" }],
     );
     expect(t.all("SELECT echo_id FROM summary_evidence ORDER BY echo_id")).toEqual([
       { echo_id: "e1" },

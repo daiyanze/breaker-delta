@@ -20,16 +20,18 @@ describe("the site's machine-readable files (#67)", () => {
   });
 
   test("the feed holds the waves formed, in the language of its address", async () => {
-    const res = await get("/zh/feed.xml");
+    const res = await get("/zh-hans/feed.xml");
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toStartWith("application/atom+xml");
     const body = await res.text();
-    expect(body).toContain('<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh">');
+    expect(body).toContain('<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="zh-Hans">');
     expect(body).toContain(
-      '<link rel="self" type="application/atom+xml" href="http://x/zh/feed.xml"/>',
+      '<link rel="self" type="application/atom+xml" href="http://x/zh-hans/feed.xml"/>',
     );
     expect(body.match(/<entry>/g)?.length).toBeGreaterThan(0);
-    expect(body).toMatch(/<link rel="alternate" type="text\/html" href="http:\/\/x\/zh\/topic\//);
+    expect(body).toMatch(
+      /<link rel="alternate" type="text\/html" href="http:\/\/x\/zh-hans\/topic\//,
+    );
   });
 
   test("the root files are not sent to another language by Accept-Language", async () => {
@@ -39,15 +41,15 @@ describe("the site's machine-readable files (#67)", () => {
   });
 
   test("only the feed has an address per language", async () => {
-    expect((await get("/zh/feed.xml")).status).toBe(200);
-    for (const path of ["/zh/sitemap.xml", "/zh/robots.txt", "/zh/llms.txt"]) {
+    expect((await get("/zh-hans/feed.xml")).status).toBe(200);
+    for (const path of ["/zh-hans/sitemap.xml", "/zh-hans/robots.txt", "/zh-hans/llms.txt"]) {
       expect((await get(path)).status).toBe(404);
     }
   });
 
   test("the sitemap lists each page in every enabled language", async () => {
     const body = await (await get("/sitemap.xml")).text();
-    for (const loc of ["http://x/", "http://x/zh/", "http://x/ja/", "http://x/ja/changes"]) {
+    for (const loc of ["http://x/", "http://x/zh-hans/", "http://x/ja/", "http://x/ja/changes"]) {
       expect(body).toContain(`<loc>${loc}</loc>`);
     }
     expect(body).not.toContain("/search");
@@ -63,7 +65,7 @@ describe("the site's machine-readable files (#67)", () => {
     const body = await (await get("/robots.txt")).text();
     expect(body).toContain("Sitemap: http://x/sitemap.xml");
     expect(body).toContain("Disallow: /search\n");
-    expect(body).toContain("Disallow: /zh/search\n");
+    expect(body).toContain("Disallow: /zh-hans/search\n");
   });
 
   test("llms.txt describes the site and links its feed", async () => {

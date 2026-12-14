@@ -7,7 +7,7 @@
  */
 import type { ComponentChildren, VNode } from "preact";
 import { renderToString } from "preact-render-to-string";
-import { type CjkLanguage, isCjk, preloadedFonts, type Theme } from "../tokens/index.ts";
+import { type CjkLanguage, HTML_LANG, isCjk, preloadedFonts, type Theme } from "../tokens/index.ts";
 import { THEME_SCRIPT } from "./theme.ts";
 
 /** Where both adapters serve the client files and the fonts (ADR 0020, section 11). */
@@ -84,7 +84,10 @@ export function jsonLd(data: JsonLd): string {
  */
 export function Document(props: DocumentProps): VNode {
   return (
-    <html lang={props.lang} {...(props.theme === undefined ? {} : { "data-theme": props.theme })}>
+    <html
+      lang={HTML_LANG[props.lang] ?? props.lang}
+      {...(props.theme === undefined ? {} : { "data-theme": props.theme })}
+    >
       <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />

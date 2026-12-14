@@ -170,6 +170,8 @@ describe("legacy import (ADR 0029)", () => {
     ).toEqual([
       { lang: "en", title: "Alpha one en" },
       { lang: "zh", title: "Alpha one zh" },
+      // Converted with the Simplified text (ADR 0032); ASCII stays as it is.
+      { lang: "zh-Hant", title: "Alpha one zh" },
     ]);
     // The down link and the bad URL are dropped; a.example.test/1 is fetched once and
     // cited by both topics; it belongs to the topic that brought it first.

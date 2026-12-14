@@ -1,6 +1,10 @@
 /** The site's own share cards (#154): what each shows, where it is stored, what a request may hold. */
 import { describe, expect, setDefaultTimeout, spyOn, test } from "bun:test";
-import { type Language, LanguageSchema } from "@bd/contracts";
+import { LANGUAGE_TAGS, type Language, LanguageSchema } from "@bd/contracts";
+
+/** The site's URL prefix for a language (`prefixOf` in `apps/web`, ADR 0032). */
+const prefixOf = (lang: Language) => (LANGUAGE_TAGS[lang] ?? lang).toLowerCase();
+
 import type { Blobs, ShareCardRequest } from "@bd/ports";
 import { SHARE_CARD, SITE_CARD } from "@bd/ui/tokens";
 import { Resvg } from "@resvg/resvg-wasm";
@@ -28,6 +32,11 @@ const TOP: Record<Language, [string, string, string]> = {
     "州检察长起诉一家 AI 实验室",
     "美国六家银行同一个下午相继停机",
   ],
+  "zh-Hant": [
+    "晶片廠董事會排除創始人迴歸 CEO 的可能",
+    "州檢察長起訴一家 AI 實驗室",
+    "美國六家銀行同一個下午相繼停機",
+  ],
   ja: [
     "半導体大手の取締役会、創業者の CEO 復帰を否定",
     "州司法長官が AI 研究所を提訴",
@@ -36,7 +45,8 @@ const TOP: Record<Language, [string, string, string]> = {
 };
 
 type Data = Record<string, unknown>;
-const home = (lang: Language) => `https://news.example.com${lang === "en" ? "/" : `/${lang}/`}`;
+const home = (lang: Language) =>
+  `https://news.example.com${lang === "en" ? "/" : `/${prefixOf(lang)}/`}`;
 function siteRequest(lang: Language, data: Data, other: Partial<ShareCardRequest> = {}) {
   return {
     orientation: "landscape",
@@ -295,7 +305,7 @@ describe("what each card shows", () => {
       "as waves.",
       "One source is an echo. Enough independent sources make a wave. Later, we check whether we called it right.",
     ]);
-    const local = about("zh", { url: "http://127.0.0.1:8788/zh/" });
+    const local = about("zh", { url: "http://127.0.0.1:8788/zh-hans/" });
     expect((await words(local)).slice(0, 4)).toEqual([
       "Breaker Delta",
       "127.0.0.1:8788",
@@ -330,6 +340,7 @@ describe("long text and large numbers", () => {
   const unit: Record<Language, string> = {
     en: "The council votes to keep the old Łódź lighthouse burning, and ",
     zh: "港口议会投票决定让灯塔再亮二十五年，渔民称赞这一决定，",
+    "zh-Hant": "港口議會投票決定讓燈塔再亮二十五年，漁民稱讚這一決定，",
     ja: "港湾議会は灯台をさらに二十五年ともすことを決め、漁師たちは",
   };
   const ofLength = (lang: Language, n: number) =>
@@ -430,8 +441,8 @@ describe("storage", () => {
       ),
     );
     expect(await cards.card(front("en"))).toEqual(first[0] as Uint8Array);
-    expect(puts).toHaveLength(9);
-    expect(files.size).toBe(9);
+    expect(puts).toHaveLength(3 * LANGUAGES.length);
+    expect(files.size).toBe(3 * LANGUAGES.length);
   });
 
   test("the front page is drawn again after a scan; the track record when a verdict changes it", async () => {
@@ -483,7 +494,10 @@ describe("what a site card request may hold", () => {
     ["the tall shape", { ...front("en"), orientation: "tall" }],
     ["a topic's page", front("en", {}, { url: "https://news.example.com/topic/x" })],
     ["the track record's page", record("en", {}, { url: "https://news.example.com/record" })],
-    ["another language's front page", front("en", {}, { url: "https://news.example.com/zh/" })],
+    [
+      "another language's front page",
+      front("en", {}, { url: "https://news.example.com/zh-hans/" }),
+    ],
     ["a URL with a query", about("en", { url: "https://news.example.com/?x=1" })],
     ["a URL with a fragment", about("en", { url: "https://news.example.com/#x" })],
     ["a URL with a password", about("en", { url: "https://a:b@news.example.com/" })],
@@ -518,11 +532,7 @@ describe("what a site card request may hold", () => {
   }
 
   test("takes the front page in the card's language, with and without its slash", () => {
-    for (const url of [
-      "https://x.example/zh/",
-      "http://127.0.0.1:8788/zh",
-      "https://x.example/zh/",
-    ]) {
+    for (const url of ["https://x.example/zh-hans/", "http://127.0.0.1:8788/zh-hans"]) {
       expect(parseSiteCard(about("zh", { url })).url).toBe(new URL(url).href);
     }
     expect(parseSiteCard(about("en", { url: "https://x.example" })).url).toBe("https://x.example/");

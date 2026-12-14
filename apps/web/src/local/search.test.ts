@@ -146,12 +146,12 @@ describe("the search page, issue 142", () => {
   });
 
   test("in Chinese and Japanese: the page's own words and paths", async () => {
-    const zh = await page(busy, "/zh/search?q=chipmaker");
-    expect(zh).toContain('action="/zh/search"');
+    const zh = await page(busy, "/zh-hans/search?q=chipmaker");
+    expect(zh).toContain('action="/zh-hans/search"');
     expect(zh).toContain('<label for="search-q-');
     expect(zh).toContain(">搜索标题、摘要和来源名称</label>");
     expect(zh).toContain("2 个浪、31 条回波和 1 个来源提到“chipmaker”。");
-    expect(zh).toContain('href="/zh/search?q=chipmaker&amp;in=echoes">回波，31</a>');
+    expect(zh).toContain('href="/zh-hans/search?q=chipmaker&amp;in=echoes">回波，31</a>');
     const ja = await page(busy, "/ja/search?q=chipmaker");
     expect(ja).toContain("「chipmaker」を含むのは波 2 件、エコー 31 件、ソース 1 件。");
   });

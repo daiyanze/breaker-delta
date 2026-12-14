@@ -31,7 +31,7 @@ Search looks in three places at once:
 ## The feed and the API
 
 The site publishes an Atom feed of new waves at `/feed.xml`, with one feed
-per language (`/zh/feed.xml`, `/ja/feed.xml`).
+per language (`/zh-hans/feed.xml`, `/ja/feed.xml`).
 
 The public API at `/api/v1` serves the same data the pages show: the
 board, the changes, each topic and the track record, as JSON. One client

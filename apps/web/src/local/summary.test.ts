@@ -8,6 +8,7 @@ import {
   UNVERIFIED_WORDING,
 } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
+import { prefixOf } from "../core/languages.ts";
 import { createSite } from "../core/site.ts";
 
 // #127: "What happened" on the topic page, from the read contracts. The site
@@ -22,7 +23,7 @@ const LANGS: readonly Language[] = ["en", "zh", "ja"];
 const MODEL_LINE = 'class="WhatHappened-small WhatHappened-model"';
 
 const busy = createFixtureReadQueries("busy");
-const prefix = (lang: Language) => (lang === "en" ? "" : `/${lang}`);
+const prefix = (lang: Language) => (lang === "en" ? "" : `/${prefixOf(lang)}`);
 
 async function page(q: ReadQueries, slug: string, lang: Language = "en"): Promise<string> {
   const site = createSite(() => q);
@@ -121,7 +122,7 @@ describe("a model-written summary", () => {
     const also = (s: string) =>
       [...s.matchAll(/href="([^"]+)" hreflang="(\w+)" lang="\w+"/g)].map((m) => [m[2], m[1]]);
     expect(also(section(await page(busy, BOARD)))).toEqual([
-      ["zh", `/zh/topic/${BOARD}`],
+      ["zh", `/zh-hans/topic/${BOARD}`],
       ["ja", `/ja/topic/${BOARD}`],
     ]);
     expect(also(section(await page(busy, BOARD, "zh")))).toEqual([
@@ -215,6 +216,7 @@ describe("the labels", () => {
     const words = {
       en: "We could not confirm this with enough first-hand sources.",
       zh: "尚未经足够的第一手来源证实。",
+      "zh-Hant": "尚未經足夠的第一手來源證實。",
       ja: "十分な数の一次情報源による確認が取れていません。",
     };
     for (const lang of LANGS) {

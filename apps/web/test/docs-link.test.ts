@@ -34,6 +34,8 @@ describe("the footer's docs link (issue 564)", () => {
     expect(footerOf(await get("http://localhost/"))).toContain(
       `href="https://doc.breakerdelta.com">${STRINGS.en["footer.docs"]}<`,
     );
-    expect(footerOf(await get("http://localhost/zh/"))).toContain(`>${STRINGS.zh["footer.docs"]}<`);
+    expect(footerOf(await get("http://localhost/zh-hans/"))).toContain(
+      `>${STRINGS.zh["footer.docs"]}<`,
+    );
   });
 });

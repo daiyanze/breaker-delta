@@ -24,7 +24,7 @@
 import type { Settings } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import type { Database, MailOutcome, MailTransport, OutgoingMail } from "@bd/ports";
-import { deliveries, sends, subscribers } from "@bd/private-db";
+import { deliveries, readerLanguage, sends, subscribers } from "@bd/private-db";
 import { and, eq, inArray, lt, or, sql } from "drizzle-orm";
 
 export type EditionKind = "morning" | "weekly";
@@ -285,7 +285,7 @@ export async function drain(
             {
               id: reader.id,
               email: reader.email,
-              lang: reader.lang,
+              lang: readerLanguage(reader),
               edition: reader.edition,
               tokenKey: reader.tokenKey,
               addedVia: reader.addedVia,

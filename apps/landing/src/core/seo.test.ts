@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { LANGUAGE_TAGS } from "@bd/contracts";
 import { BEATS } from "./beats.ts";
 import { createLanding } from "./landing.ts";
 
@@ -7,21 +8,25 @@ const get = (path: string) => landing.fetch(new Request(`https://example.org${pa
 const head = (html: string) => html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
 
 describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
-  test("/, /zh/ and /ja/ are pages in their language, each with all alternates, x-default and its canonical at the official address (issue 647)", async () => {
+  test("/, /zh-hans/, /zh-hant/ and /ja/ are pages in their language, each with all alternates, x-default and its canonical at the official address (issue 647)", async () => {
     for (const [path, lang] of [
       ["/", "en"],
-      ["/zh/", "zh"],
+      ["/zh-hans/", "zh"],
+      ["/zh-hant/", "zh-Hant"],
       ["/ja/", "ja"],
     ] as const) {
       const res = await get(path);
       expect({ path, status: res.status }).toEqual({ path, status: 200 });
       const html = await res.text();
-      expect(html).toContain(`<html lang="${lang}"`);
+      expect(html).toContain(`<html lang="${LANGUAGE_TAGS[lang]}"`);
       const h = head(html);
       expect(h).toContain(`<link rel="canonical" href="https://breakerdelta.com${path}"/>`);
       expect(h).toContain('<link rel="alternate" hreflang="en" href="https://breakerdelta.com/"/>');
       expect(h).toContain(
-        '<link rel="alternate" hreflang="zh" href="https://breakerdelta.com/zh/"/>',
+        '<link rel="alternate" hreflang="zh-Hans" href="https://breakerdelta.com/zh-hans/"/>',
+      );
+      expect(h).toContain(
+        '<link rel="alternate" hreflang="zh-Hant" href="https://breakerdelta.com/zh-hant/"/>',
       );
       expect(h).toContain(
         '<link rel="alternate" hreflang="ja" href="https://breakerdelta.com/ja/"/>',
@@ -41,7 +46,7 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
   });
 
   test("at the official address the front page may be indexed (issue 647)", async () => {
-    for (const path of ["/", "/zh/", "/ja/"]) {
+    for (const path of ["/", "/zh-hans/", "/zh-hant/", "/ja/"]) {
       const res = await landing.fetch(new Request(`https://breakerdelta.com${path}`));
       const h = head(await res.text());
       expect({ path, noindex: h.includes('name="robots"') }).toEqual({ path, noindex: false });
@@ -50,16 +55,17 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
   });
 
   test("the description is the page's introduction, in its language", async () => {
-    const h = head(await (await get("/zh/")).text());
+    const h = head(await (await get("/zh-hans/")).text());
     expect(h).toContain('<meta name="description" content="浪尖每小时读一遍');
   });
 
   test("the skip link is in the page's language, the site's words", async () => {
-    expect(await (await get("/zh/")).text()).toContain(">跳到正文</a>");
+    expect(await (await get("/zh-hans/")).text()).toContain(">跳到正文</a>");
+    expect(await (await get("/zh-hant/")).text()).toContain(">跳到正文</a>");
     expect(await (await get("/ja/")).text()).toContain(">本文へスキップ</a>");
   });
 
-  test("/en/ and /en redirect to the bare path; /zh and /ja to their slash; the query is kept", async () => {
+  test("/en/ and /en redirect to the bare path; /zh-hans and /ja to their slash, /zh to /zh-hans/; the query is kept", async () => {
     for (const [from, to] of [
       ["/en/", "/"],
       ["/en", "/"],
@@ -68,8 +74,13 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
       ["/en/\\evil.example", "/evil.example"],
       ["/en//evil.example?q=1", "/evil.example?q=1"],
       ["/en/%2F%2Fevil.example", "/%2F%2Fevil.example"],
-      ["/zh", "/zh/"],
+      ["/zh-hans", "/zh-hans/"],
       ["/ja", "/ja/"],
+      // The old Chinese prefix (ADR 0032).
+      ["/zh", "/zh-hans/"],
+      ["/zh/", "/zh-hans/"],
+      ["/zh/?a=1", "/zh-hans/?a=1"],
+      ["/zh//evil.example", "/zh-hans/evil.example"],
     ] as const) {
       const res = await get(from);
       expect({ from, status: res.status, location: res.headers.get("location") }).toEqual({
@@ -86,9 +97,9 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
     const enHtml = await en.text();
     expect(enHtml).toContain('<html lang="en"');
     expect(enHtml).toContain('<a href="/">Go to the front page</a>');
-    const zh = await get("/zh/nowhere");
+    const zh = await get("/zh-hans/nowhere");
     expect(zh.status).toBe(404);
-    expect(await zh.text()).toContain('<a href="/zh/">去头版</a>');
+    expect(await zh.text()).toContain('<a href="/zh-hans/">去头版</a>');
   });
 
   test("the sitemap lists the front page in each language with its alternates", async () => {
@@ -97,13 +108,15 @@ describe("languages and SEO (ADR 0026 section 6, issue 488)", () => {
     const xml = await res.text();
     for (const loc of [
       "https://example.org/",
-      "https://example.org/zh/",
+      "https://example.org/zh-hans/",
+      "https://example.org/zh-hant/",
       "https://example.org/ja/",
     ]) {
       expect(xml).toContain(`<loc>${loc}</loc>`);
     }
-    expect(xml.match(/<url>/g)).toHaveLength(3);
-    expect(xml.match(/hreflang="zh"/g)).toHaveLength(3);
+    expect(xml.match(/<url>/g)).toHaveLength(4);
+    expect(xml.match(/hreflang="zh-Hans"/g)).toHaveLength(4);
+    expect(xml.match(/hreflang="zh-Hant"/g)).toHaveLength(4);
   });
 
   test("HEAD answers the sitemap and robots with their headers and no body", async () => {

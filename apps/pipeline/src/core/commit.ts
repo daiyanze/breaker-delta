@@ -46,6 +46,7 @@ import type { LaunchGroup } from "../sources/launch-groups.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 import { outputOf } from "./summarize.ts";
+import { withTraditional } from "./traditional.ts";
 import { readDraft, referenceText, type ValidateOutput, validateDraft } from "./validate.ts";
 
 export interface CommitDeps {
@@ -193,7 +194,8 @@ export function commitStep(deps: CommitDeps): Step {
             createdAt: nowMs,
           }),
           ctx.db.insert(summaryTexts).values(
-            value.texts.map((t) => ({
+            // The Traditional text with the Simplified, in the same write (ADR 0032).
+            withTraditional(value.texts).map((t) => ({
               summaryId: id,
               lang: t.lang,
               title: t.title,

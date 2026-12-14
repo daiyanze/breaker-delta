@@ -54,7 +54,7 @@ from the browser. Read it from a server, a script or an agent.
 
 ## Feeds and other files
 
-- `/feed.xml`: an Atom feed of new waves, one per language (`/zh/feed.xml`,
+- `/feed.xml`: an Atom feed of new waves, one per language (`/zh-hans/feed.xml`,
   `/ja/feed.xml`).
 - `/llms.txt`: what the site is and where its parts are, for language
   models.
