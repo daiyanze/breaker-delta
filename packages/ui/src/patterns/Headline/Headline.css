@@ -228,6 +228,23 @@
     border-top-width: var(--rule-heavy);
   }
 
+  /*
+   * A second-tier story's news image (ADR 0031): first, across the story's
+   * width; on phones the number then starts under it.
+   */
+  .Headline-story > .NewsImage {
+    grid-column: 1 / -1;
+    margin-block-end: var(--space-2);
+  }
+
+  .Headline-story:has(> .NewsImage) > .Headline-number {
+    grid-row: 2 / span 2;
+
+    @media (min-width: 960px) {
+      grid-row: auto;
+    }
+  }
+
   .Headline-note {
     margin: 0;
     color: var(--ink-2);

@@ -7,12 +7,22 @@ import type { Echoes, EchoItem } from "@bd/contracts";
 import { type echoes as echoTable, wavePoints } from "@bd/db";
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
+import { echoImage, hiddenImages } from "./images.ts";
 import { dayOf, dayRange, instant } from "./time.ts";
 import { type Wave, wavesAt } from "./waves.ts";
 
 export type EchoRow = Pick<
   typeof echoTable.$inferSelect,
-  "id" | "groupId" | "url" | "title" | "lang" | "firstSeenAt" | "topicId"
+  | "id"
+  | "groupId"
+  | "url"
+  | "title"
+  | "lang"
+  | "firstSeenAt"
+  | "topicId"
+  | "imageUrl"
+  | "imageWidth"
+  | "imageHeight"
 >;
 
 /** `e` is the echoes row; the board's echoes of `[from, to)`. */
@@ -32,20 +42,37 @@ export async function echoRows(
   where: SQL,
   limit?: number,
 ): Promise<{ total: number; rows: EchoRow[] }> {
-  type Row = [string, string, string, string, string, number, string | null];
+  type Row = [
+    string,
+    string,
+    string,
+    string,
+    string,
+    number,
+    string | null,
+    string | null,
+    number | null,
+    number | null,
+  ];
   const rows = await ctx.db.values<Row>(sql`
-    SELECT e.id, e.group_id, e.url, e.title, e.lang, e.first_seen_at, e.topic_id
+    SELECT e.id, e.group_id, e.url, e.title, e.lang, e.first_seen_at, e.topic_id,
+      e.image_url, e.image_width, e.image_height
     FROM echoes e WHERE ${where} ORDER BY e.first_seen_at DESC, e.id DESC
     ${limit === undefined ? sql`` : sql`LIMIT ${limit}`}`);
-  const found = rows.map(([id, groupId, url, title, lang, firstSeenAt, topicId]) => ({
-    id,
-    groupId,
-    url,
-    title,
-    lang,
-    firstSeenAt,
-    topicId,
-  }));
+  const found = rows.map(
+    ([id, groupId, url, title, lang, firstSeenAt, topicId, imageUrl, imageWidth, imageHeight]) => ({
+      id,
+      groupId,
+      url,
+      title,
+      lang,
+      firstSeenAt,
+      topicId,
+      imageUrl,
+      imageWidth,
+      imageHeight,
+    }),
+  );
   if (limit === undefined || found.length < limit) return { total: found.length, rows: found };
   const [count] = await ctx.db.values<[number]>(sql`SELECT count(*) FROM echoes e WHERE ${where}`);
   return { total: count?.[0] ?? found.length, rows: found };
@@ -64,8 +91,10 @@ export async function echoItems(
   rows: readonly EchoRow[],
 ): Promise<EchoItem[]> {
   if (rows.length === 0) return [];
-  const { timeZone } = await ctx.settings();
+  const settings = await ctx.settings();
+  const { timeZone } = settings;
   const topicIds = [...new Set(rows.flatMap((r) => (r.topicId === null ? [] : [r.topicId])))];
+  const hidden = settings.newsImages ? await hiddenImages(ctx, topicIds) : new Set<string>();
   const up = await ctx.db
     .select({ id: wavePoints.topicId })
     .from(wavePoints)
@@ -99,6 +128,7 @@ export async function echoItems(
         wave === undefined
           ? null
           : { slug: wave.slug, shortTitles: wave.shortTitles, height: wave.height },
+      image: r.topicId !== null && hidden.has(r.topicId) ? null : echoImage(r, settings),
     };
   });
 }

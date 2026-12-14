@@ -431,6 +431,8 @@ export const ja: Table = {
   "index.down": "−{percent}%",
   "index.showAll": "{count} の波をすべて表示",
   "index.showFewer": "上位 {count} だけ表示",
+  "newsImage.credit": "画像：{host}",
+  "newsImage.ours": "当サイトの絵（出典の画像ではありません）",
   "latest.name": "いま変わったこと",
   "latest.all": "すべての変化を見る",
   "newsbox.name": "新聞の自動販売箱",
@@ -842,6 +844,8 @@ export const ja: Table = {
   "privacy.others.heading": "ほかに扱う者",
   "privacy.others.text":
     "サイトは Cloudflare の上で動き、メールはメール配信サービスを通して送ります。どちらも上の情報を私たちのためだけに扱い、自分たちの目的には使いません。",
+  "privacy.others.images":
+    "ニュース画像は掲載元のサイトから直接読み込むため、画像のあるページを開くと、そのサイトにあなたの IP アドレスが伝わります。リファラーは送りません。",
   "privacy.copies.heading": "ほかの人が動かすコピー",
   "privacy.copies.text":
     "Breaker Delta はオープンソースで、だれでも自分のコピーを動かせます。このページが対象とするのは {host} だけです。ほかのアドレスのコピーは、別の人がその人のルールで運営しています。",
@@ -868,6 +872,11 @@ export const ja: Table = {
     "訂正は話題ページと変更の一覧に表示します。要約のまちがいは、このサイトの運営者にお知らせください。",
   "terms.corrections.text":
     "要約がまちがっているとき、またはソースの発行元として扱いを変えてほしいときは、{email} までご連絡ください。訂正は話題ページと変更の一覧に表示します。",
+  "terms.images.heading": "ニュース画像",
+  "terms.images.text":
+    "一部の記事の横には、掲載元が共有用に用意したプレビュー画像を表示します。画像は掲載元のサイトから読み込み、ドメイン名と元記事へのリンクを添えます。複製も加工もしません。画像の取り下げを希望する掲載元は {email} までご連絡ください。非表示にします。",
+  "terms.images.noEmail":
+    "一部の記事の横には、掲載元が共有用に用意したプレビュー画像を表示します。画像は掲載元のサイトから読み込み、ドメイン名と元記事へのリンクを添えます。複製も加工もしません。画像の取り下げを希望する掲載元は、このサイトの運営者にご連絡ください。非表示にします。",
   "terms.changes.heading": "規約の変更",
   "terms.changes.text":
     "規約が変わると、上の日付も変わります。そのあともサイトを使い続けることで、新しい版に同意したものとみなします。",
@@ -1008,6 +1017,7 @@ export const ja: Table = {
   "desk.tp1": "別のトピックに統合",
   "desk.tp2": "エコーを切り出す",
   "desk.tp3": "名前を変更",
+  "desk.tpImg": "ニュース画像",
   "desk.tp4": "エコーを 1 件移動",
   "desk.tpN":
     "操作はすべて監査ログに記録され、再集計が行われます。slug は変わりません。統合後、古い slug は転送されます。",
@@ -1160,6 +1170,10 @@ export const ja: Table = {
   "desktab.tpMeta": "エコー {echoes} 件、独立ソース {sources} 件、slug：{slug}",
   "desktab.newName": "新しい名前（新しいエコーの照合に使い、公開しません）",
   "desktab.renameB": "新しい名前を保存",
+  "desktab.imageI":
+    "このトピックのニュース画像をサイト全体で非表示にするか、再表示します。非表示の間は波の絵を表示します。変更はすべて記録されます。",
+  "desktab.imageHide": "画像を非表示にする",
+  "desktab.imageShow": "画像を再表示する",
   "desktab.intoL": "統合先トピックの slug",
   "desktab.splitL": "切り出すエコー",
   "desktab.splitName": "新しいトピックの名前（任意）",

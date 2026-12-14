@@ -91,4 +91,19 @@ describe("the clippings' markup", () => {
     expect(html.match(/class="Clippings-tile"/g)).toHaveLength(1);
     expect(html).toContain('data-fill="solid" aria-hidden="true"></span>started</li>');
   });
+
+  test("a thumbnail comes first, hotlinked with no referrer and lazily (ADR 0031)", () => {
+    const out = renderDocument(
+      <Clipping
+        href="https://news.example/a"
+        source={{ name: "Lab", fill: "solid", kind: "press" }}
+        title={{ text: "T", lang: "en" }}
+        seen={{ text: "First seen", at: "2026-11-19T00:00:00Z" }}
+        thumb={{ src: "https://img.example.com/a.jpg", width: 400, height: 225 }}
+      />,
+    );
+    expect(out).toContain(
+      '<a class="Clipping" href="https://news.example/a"><img class="Clipping-thumb" src="https://img.example.com/a.jpg" alt width="400" height="225" loading="lazy" decoding="async" referrerpolicy="no-referrer"/><span class="Clipping-source">',
+    );
+  });
 });
