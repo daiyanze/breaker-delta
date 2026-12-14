@@ -1,0 +1,25 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Fictional chipmaker Velacor delays its next AI accelerator",
+    "echoes": [
+      {
+        "id": "h1",
+        "title": "Velacor pushes back its V9 AI chip to next year",
+        "summary": "The fictional chipmaker Velacor said its V9 accelerator will ship in the second quarter of next year instead of this autumn, citing packaging capacity."
+      },
+      {
+        "id": "h2",
+        "title": "Velacor 延後新一代 AI 晶片 V9 出貨",
+        "summary": "虛構的晶片廠 Velacor 表示，V9 加速器將延至明年第二季出貨，原因是先進封裝產能不足。"
+      },
+      {
+        "id": "h3",
+        "title": "Cloud customers say Velacor delay changes their server plans",
+        "summary": "Two fictional cloud providers said they will keep buying the current V8 chip until V9 is available."
+      }
+    ],
+    "languages": ["zh-Hant", "en"],
+    "first": true
+  }
+}

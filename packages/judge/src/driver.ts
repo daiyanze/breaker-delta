@@ -49,7 +49,7 @@ export interface SummarizeInput {
   name: string;
   /** The echoes the summary may cite. At least one. */
   echoes: readonly DriverEcho[];
-  /** One text per language, in this order; never `zh-Hant`, which code converts (ADR 0032). */
+  /** One text per language, in this order (ADR 0032: `zh-Hant` in Taiwan's wording). */
   languages: readonly ModelLanguage[];
   /** True for the first summary of a topic: it proposes the review criterion. */
   first: boolean;
