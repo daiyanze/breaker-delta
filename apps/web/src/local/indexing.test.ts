@@ -25,7 +25,15 @@ function site(canonicalOrigin: string) {
 }
 
 /** Public pages a search engine should list, in more than one language. */
-const PUBLIC = ["/", "/zh/", "/ja/", `/topic/${SLUG}`, `/zh/topic/${SLUG}`, "/about", "/waves"];
+const PUBLIC = [
+  "/",
+  "/zh-hans/",
+  "/ja/",
+  `/topic/${SLUG}`,
+  `/zh-hans/topic/${SLUG}`,
+  "/about",
+  "/waves",
+];
 
 describe("indexing (issue 647)", () => {
   test("at the canonical origin a public page may be indexed and names itself canonical", async () => {
@@ -40,9 +48,9 @@ describe("indexing (issue 647)", () => {
 
   test("at another address the page is noindex and points to the canonical one", async () => {
     const get = site(CANONICAL);
-    const { head } = await get(OTHER, `/zh/topic/${SLUG}`);
+    const { head } = await get(OTHER, `/zh-hans/topic/${SLUG}`);
     expect(head).toContain(NOINDEX);
-    expect(head).toContain(`<link rel="canonical" href="${CANONICAL}/zh/topic/${SLUG}"/>`);
+    expect(head).toContain(`<link rel="canonical" href="${CANONICAL}/zh-hans/topic/${SLUG}"/>`);
     expect(head).toContain(
       `<link rel="alternate" hreflang="en" href="${CANONICAL}/topic/${SLUG}"/>`,
     );

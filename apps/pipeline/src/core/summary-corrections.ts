@@ -33,6 +33,7 @@ import { corrections, type Db, summaries } from "@bd/db";
 import type { DeskEditor, SiteCache, SummaryFix, SummaryFixResult } from "@bd/ports";
 import { and, eq, sql } from "drizzle-orm";
 import { peekSettings } from "./settings.ts";
+import { withTraditional } from "./traditional.ts";
 
 type Kind = "withdrawal" | "correction";
 
@@ -99,7 +100,8 @@ async function fixSummary(
       SELECT ${editor.id}, ${editor.method}, ${audit}, ${detail}, ${nowMs} WHERE ${open}`),
     db.run(sql`INSERT INTO events (type, topic_id, slot, at, summary_id, correction_id)
       SELECT ${event}, ${target.topicId}, ${slot}, ${nowMs}, ${target.id}, ${id} WHERE ${open}`),
-    ...notes.map((n) =>
+    // The Traditional note with the Simplified one (ADR 0032), unless the editor wrote it.
+    ...withTraditional(notes).map((n) =>
       db.run(sql`INSERT INTO correction_texts (correction_id, lang, text)
         SELECT ${id}, ${n.lang}, ${n.text} WHERE ${open}`),
     ),

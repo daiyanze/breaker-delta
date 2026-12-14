@@ -89,7 +89,7 @@ describe("the Changes page, issue 134", () => {
 
   test("the title is the headline in the page's language, else the source's own", async () => {
     const q = createFixtureReadQueries("busy");
-    const html = main(await page(q, "/zh/changes"));
+    const html = main(await page(q, "/zh-hans/changes"));
     const first = (await q.changes()).runs[0]?.changes[0];
     const want = first?.topic.headlines.find((h) => h.lang === "zh") ?? first?.topic.sourceHeadline;
     expect(want).toBeDefined();

@@ -18,6 +18,7 @@
     "@bd/private-db": "workspace:*",
     "@bd/queries": "workspace:*",
     "@bd/ui": "workspace:*",
+    "@bd/zh-hant": "workspace:*",
     "@resvg/resvg-wasm": "2.6.2",
     "drizzle-orm": "^0.45.4",
     "fast-xml-parser": "5.12.1",

@@ -1,6 +1,6 @@
 /** Model contracts: what a tool-less model call must return (ADR 0003). */
 import { z } from "zod";
-import { EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
+import { EDITION_DAYS_MAX, LanguageSchema, ModelLanguageSchema } from "./shared.ts";
 
 /**
  * The base URL of Workers AI reached through the pipeline Worker's `AI`
@@ -606,7 +606,7 @@ export const SummarizeResultSchema = z
     texts: z.array(
       z
         .object({
-          lang: LanguageSchema,
+          lang: ModelLanguageSchema,
           title: z.string().min(1).max(160),
           body: z.string().min(1).max(1200),
         })

@@ -172,7 +172,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 ": an Atom feed of new waves, one per language (",
                 {
-                  text: "/zh/feed.xml",
+                  text: "/zh-hans/feed.xml",
                   code: true,
                 },
                 ", ",
@@ -1874,7 +1874,7 @@ export const PAGES: readonly DocPage[] = [
             },
             ", with one feed per language (",
             {
-              text: "/zh/feed.xml",
+              text: "/zh-hans/feed.xml",
               code: true,
             },
             ", ",
@@ -5684,7 +5684,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "：新浪的 Atom 订阅源，每种语言一个（",
                 {
-                  text: "/zh/feed.xml",
+                  text: "/zh-hans/feed.xml",
                   code: true,
                 },
                 "、",
@@ -7367,7 +7367,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 发布新浪的 Atom 订阅源，每种语言一个（",
             {
-              text: "/zh/feed.xml",
+              text: "/zh-hans/feed.xml",
               code: true,
             },
             "、",
@@ -11000,6 +11000,5490 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
+    lang: "zh-Hant",
+    path: "/api",
+    title: "讀取 API。",
+    summary: "每個站點在 /api/v1 提供的 JSON、它的訂閱源，以及讀取的限制。",
+    updated: "2026-12-13",
+    nav: "讀取 API",
+    group: "reference",
+    order: 30,
+    sections: [
+      {
+        id: "s1",
+        heading: "它提供什麼",
+        body: [
+          [
+            "每個站點都把生成頁面所用的資料以 JSON 提供在 ",
+            {
+              text: "/api/v1",
+              code: true,
+            },
+            "。它只讀：只回應 GET 和 HEAD，其他方法得到 405。不需要任何金鑰。",
+          ],
+          {
+            table: {
+              head: ["路徑", "內容"],
+              rows: [
+                [
+                  [
+                    {
+                      text: "/api/v1/board",
+                      code: true,
+                    },
+                  ],
+                  "當前這一期：所有還在的浪（從高到低）、今天形成的浪、正在回落的浪，以及到期和已判定的檢驗",
+                ],
+                [
+                  [
+                    {
+                      text: "/api/v1/changes",
+                      code: true,
+                    },
+                  ],
+                  "最近的變化：浪形成、上漲、摘要更新、更正、撤回、判定、浪平息",
+                ],
+                [
+                  [
+                    {
+                      text: "/api/v1/topics/<slug>",
+                      code: true,
+                    },
+                  ],
+                  "一個話題：它的回波、各語言的摘要、浪的歷史和它的檢驗",
+                ],
+                [
+                  [
+                    {
+                      text: "/api/v1/record",
+                      code: true,
+                    },
+                  ],
+                  "戰績：每一項檢驗、它的判定和命中率",
+                ],
+              ],
+            },
+          },
+          [
+            "slug 是話題頁地址的最後一段：",
+            {
+              text: "/topic/<slug>",
+              code: true,
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "s2",
+        heading: "資料結構",
+        body: [
+          [
+            "返回的就是頁面所用的讀取模型，原樣不動，所以 API 和站點永遠一致。結構是倉庫裡的 Zod schema，在 ",
+            {
+              text: "packages/contracts/src/read.ts",
+              href: "https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts",
+            },
+            "；TypeScript 型別由它們推匯出來。",
+          ],
+          "API 沒有語言字首：一條摘要會帶上站點所寫的每一種語言。回波的標題保持來源發布時的樣子。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "錯誤和限制",
+        body: [
+          [
+            "錯誤是隻有一個欄位 ",
+            {
+              text: "error",
+              code: true,
+            },
+            " 的 JSON：",
+          ],
+          {
+            code: '{\n  "error": "not found"\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"error"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"not found"',
+                kind: "string",
+              },
+              "\n}",
+            ],
+          },
+          {
+            list: [
+              [
+                {
+                  text: "404",
+                  strong: true,
+                },
+                "：沒有這個路徑，或沒有這個 slug 的話題。",
+              ],
+              [
+                {
+                  text: "405",
+                  strong: true,
+                },
+                "：用了 GET 或 HEAD 以外的方法。",
+              ],
+              [
+                {
+                  text: "429",
+                  strong: true,
+                },
+                "：請求太多。預設每個客戶端每分鐘可以請求 60 次（設定 ",
+                {
+                  text: "apiRateLimit",
+                  code: true,
+                },
+                "）；回應的 ",
+                {
+                  text: "Retry-After",
+                  code: true,
+                },
+                " 頭說明要等幾秒。在 Cloudflare 上，整個邊緣網路還有第二道限制。",
+              ],
+            ],
+          },
+          "API 不傳送 CORS 頭，所以別的網站上的頁面不能在瀏覽器裡讀取它。請從伺服器、指令碼或 agent 讀取。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "訂閱源和其他檔案",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "/feed.xml",
+                  code: true,
+                },
+                "：新浪的 Atom 訂閱源，每種語言一個（",
+                {
+                  text: "/zh-hant/feed.xml",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "/ja/feed.xml",
+                  code: true,
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "/llms.txt",
+                  code: true,
+                },
+                "：寫給語言模型的說明：站點是什麼、各部分在哪裡。",
+              ],
+              [
+                {
+                  text: "/sitemap.xml",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "/robots.txt",
+                  code: true,
+                },
+                "。",
+              ],
+            ],
+          },
+          [
+            "想在浪形成時收到通知而不去讀 API，可以用郵件訂閱（",
+            {
+              text: "持續關注",
+              href: "/following#the-email",
+            },
+            "）。",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/architecture",
+    title: "工作原理。",
+    summary: "一次執行的各個步驟、程式碼守住的規則，以及每個部分在倉庫裡的位置。",
+    updated: "2026-12-13",
+    nav: "工作原理",
+    group: "reference",
+    order: 31,
+    sections: [
+      {
+        id: "s1",
+        heading: "一次執行",
+        body: [
+          [
+            "流水線預設每 60 分鐘執行一次（設定 ",
+            {
+              text: "runIntervalMinutes",
+              code: true,
+            },
+            "）。一次執行是一串固定順序的步驟：",
+          ],
+          {
+            table: {
+              head: ["步驟", "做什麼"],
+              rows: [
+                ["sources、scan、ingest", "寫入來源列表，抓取每個來源，把每個新條目存成一條回波"],
+                ["assign", "模型提議每條新回波屬於哪個話題；程式碼檢查它的回答"],
+                ["compute", "程式碼決定哪些話題是浪、它們的浪高和排名，並寫入版面"],
+                ["publish-board、changes", "重新整理站點頁面，記錄發生了什麼變化"],
+                ["select、enrich", "在本次執行的預算內挑出該寫摘要的浪，並抓取它們的佐證頁面"],
+                ["summarize、validate、commit", "模型起草摘要和譯文；程式碼檢查後發布"],
+                ["review", "對到期的檢驗提出判定"],
+                ["publish、mail", "再次重新整理頁面；開啟郵件後傳送當天的郵件"],
+                ["forget、retention", "按保留設定刪除該刪的內容"],
+              ],
+            },
+          },
+          [
+            "每一步完成時都會記錄下來，所以中斷的執行會從停下的地方繼續，desk 也能把某個時段缺的步驟再跑一遍（",
+            {
+              text: "desk",
+              href: "/desk#scans",
+            },
+            "）。",
+          ],
+          "模型失敗不會讓執行失敗：它的回波等下一次執行的 assign，它的浪等下一次摘要。compute 和版面完全不依賴模型。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "程式碼守住的規則",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "程式碼決定。",
+                  strong: true,
+                },
+                " 話題是不是浪、浪高、排名、檢驗何時到期，都由程式碼計算。模型從不輸出這些。",
+              ],
+              [
+                {
+                  text: "來源只被引用，從不由模型寫出。",
+                  strong: true,
+                },
+                " 模型用 id 指代回波；程式碼把 id 對映到地址。模型寫的地址或來源名稱從不儲存、從不顯示。",
+              ],
+              [
+                {
+                  text: "獨立來源按抓取組計數。",
+                  strong: true,
+                },
+                " 一個組裡的許多官方部落格算作一個來源。",
+              ],
+              [
+                {
+                  text: "已發布的內容不改。",
+                  strong: true,
+                },
+                " 新摘要、更正或撤回都是舊記錄旁邊的一條新記錄。",
+              ],
+              [
+                {
+                  text: "檢驗在浪形成時固定。",
+                  strong: true,
+                },
+                " 它的文本只儲存一次，附帶雜湊；判定從不原地修改。",
+              ],
+              [
+                {
+                  text: "抓取來的文本是資料。",
+                  strong: true,
+                },
+                " 它只進入沒有工具的模型呼叫。",
+              ],
+              [
+                {
+                  text: "只有一個寫入者。",
+                  strong: true,
+                },
+                " 只有流水線寫內容資料庫；站點只讀。",
+              ],
+              [
+                {
+                  text: "用設定，不用常量。",
+                  strong: true,
+                },
+                " 閾值、間隔和預算都是有預設值的設定（",
+                {
+                  text: "設定",
+                  href: "/settings",
+                },
+                "）。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s3",
+        heading: "各部分在哪裡",
+        body: [
+          [
+            "程式碼在一個倉庫裡：",
+            {
+              text: "daiyanze/breaker-delta",
+              href: "https://github.com/daiyanze/breaker-delta",
+            },
+            "。",
+          ],
+          {
+            list: [
+              [
+                {
+                  text: "apps/pipeline",
+                  code: true,
+                },
+                "：各次執行，唯一的寫入者。",
+              ],
+              [
+                {
+                  text: "apps/web",
+                  code: true,
+                },
+                "：站點、讀取 API 和 desk。",
+              ],
+              [
+                {
+                  text: "apps/local",
+                  code: true,
+                },
+                "：你電腦上的程式，以及連到你自己模型的橋。",
+              ],
+              [
+                {
+                  text: "packages/core",
+                  code: true,
+                },
+                "：上面的規則，寫成帶測試的純函式。",
+              ],
+              [
+                {
+                  text: "packages/contracts",
+                  code: true,
+                },
+                "：每條記錄和每個回答的結構。",
+              ],
+              [
+                {
+                  text: "packages/db",
+                  code: true,
+                },
+                "：資料庫結構和遷移，D1 和 SQLite 共用。",
+              ],
+              [
+                {
+                  text: "packages/ui",
+                  code: true,
+                },
+                "：所有頁面所用的設計系統。",
+              ],
+            ],
+          },
+          [
+            "每個應用都有一個只用標準 Web API 的核心，加上一個給你電腦的適配層和一個給 Cloudflare 的適配層，所以同一份程式碼在兩處都能執行（",
+            {
+              text: "自部署",
+              href: "/self-hosting",
+            },
+            "）。",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/cloudflare",
+    title: "部署到 Cloudflare。",
+    summary: "在你自己的 Cloudflare 賬號上，用兩個 Worker 執行你自己的 Breaker Delta。",
+    updated: "2026-12-13",
+    group: "self-hosting",
+    order: 24,
+    sections: [
+      {
+        id: "s1",
+        heading: "你會得到什麼",
+        body: [
+          [
+            "流水線（",
+            {
+              text: "bd-pipeline",
+              code: true,
+            },
+            "）和站點（",
+            {
+              text: "bd-web",
+              code: true,
+            },
+            "）作為兩個 Worker 執行，配一個 D1 資料庫和一個 R2 儲存桶。執行的程式碼和你電腦上的程式相同。",
+          ],
+        ],
+      },
+      {
+        id: "s2",
+        heading: "開始之前",
+        body: [
+          {
+            note: [
+              [
+                {
+                  text: "這需要 Workers Paid 方案。",
+                  strong: true,
+                },
+                " 一次完整執行超出免費方案在子請求、CPU 時間和資料庫寫入上的限制，而且你是從一次失敗的執行裡發現的，不是在部署時。不想付費，就用",
+                {
+                  text: "你電腦上的程式",
+                  href: "/running",
+                },
+                "。",
+              ],
+            ],
+            tone: "warning",
+          },
+          {
+            list: [
+              [
+                {
+                  text: "一個 Workers Paid 方案的 Cloudflare 賬號。",
+                  strong: true,
+                },
+              ],
+              [
+                {
+                  text: "開通 R2",
+                  strong: true,
+                },
+                "：在控制台開啟一次 R2 並接受它的方案。",
+              ],
+              [
+                {
+                  text: "一個 workers.dev 子域名",
+                  strong: true,
+                },
+                "：開啟一次 Workers & Pages 並選一個。",
+              ],
+              [
+                {
+                  text: "git",
+                  strong: true,
+                },
+                " 和 ",
+                {
+                  text: "Bun",
+                  href: "https://bun.sh",
+                },
+                "。",
+              ],
+            ],
+          },
+          "下面的命令都在克隆倉庫的根目錄執行。",
+        ],
+      },
+      {
+        id: "1",
+        heading: "1. 獲取程式碼並登入",
+        body: [
+          {
+            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " breaker-delta\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler login\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler whoami",
+            ],
+          },
+          [
+            "如果想保留你的修改或從 GitHub Actions 部署，先 fork 倉庫。在沒有瀏覽器的機器上，建立一個有 Workers Admin、D1 Edit、Workers R2 Storage Edit 和 Account Settings Read 許可權的賬號 API 令牌，設定 ",
+            {
+              text: "CLOUDFLARE_API_TOKEN",
+              code: true,
+            },
+            " 和 ",
+            {
+              text: "CLOUDFLARE_ACCOUNT_ID",
+              code: true,
+            },
+            " 來代替 ",
+            {
+              text: "login",
+              code: true,
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "2",
+        heading: "2. 建立資料庫和儲存桶",
+        body: [
+          {
+            code: "bun x --bun wrangler d1 create bd-content\nbun x --bun wrangler d1 create bd-private\nbun x --bun wrangler r2 bucket create bd-blobs\nbun x --bun wrangler d1 list --json | bun scripts/use-database.ts",
+            parts: [
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 create bd-content\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 create bd-private\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler r2 bucket create bd-blobs\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 list ",
+              {
+                text: "--json",
+                kind: "name",
+              },
+              " | ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " scripts/use-database.ts",
+            ],
+          },
+          [
+            {
+              text: "bd-content",
+              code: true,
+            },
+            " 存站點顯示的內容；",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            " 存郵件訂閱名單，站點從不讀它。如果 ",
+            {
+              text: "d1 create",
+              code: true,
+            },
+            " 問要不要把資料庫加進配置檔案，回答 no：最後一行會把兩個資料庫的 ID 寫進 Worker 的 ",
+            {
+              text: "wrangler.jsonc",
+              code: true,
+            },
+            "。這個改動只留在你自己的 fork 裡。",
+          ],
+        ],
+      },
+      {
+        id: "3",
+        heading: "3. 建立資料表",
+        body: [
+          {
+            code: "(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-content ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-private ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")",
+            ],
+          },
+        ],
+      },
+      {
+        id: "4-worker",
+        heading: "4. 部署兩個 Worker",
+        body: [
+          [
+            "先把 ",
+            {
+              text: "apps/pipeline/wrangler.jsonc",
+              code: true,
+            },
+            " 裡的 ",
+            {
+              text: "SITE_ORIGIN",
+              code: true,
+            },
+            " 設為你的站點地址，在有自己的域名之前就是 ",
+            {
+              text: "https://bd-web.<subdomain>.workers.dev",
+              code: true,
+            },
+            "。郵件裡的連結用它；倉庫裡寫的是本專案自己的站點。",
+          ],
+          "兩個 Worker 互相繫結，而 Cloudflare 拒絕繫結一個還不存在的 Worker，所以第一次部署先放一個佔位站點：",
+          {
+            code: "bun x --bun wrangler deploy scripts/deploy/web-placeholder.js --name bd-web --compatibility-date 2026-11-01\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            parts: [
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy scripts/deploy/web-placeholder.js ",
+              {
+                text: "--name",
+                kind: "name",
+              },
+              " bd-web ",
+              {
+                text: "--compatibility-date",
+                kind: "name",
+              },
+              " 2026-11-01\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)",
+            ],
+          },
+          [
+            "每個賬號只需要放一次佔位站點。流水線每 15 分鐘檢查一次是否該執行，所以第一次執行會在 15 分鐘內開始。在 ",
+            {
+              text: "https://bd-pipeline.<subdomain>.workers.dev/health",
+              code: true,
+            },
+            " 檢查，然後開啟 ",
+            {
+              text: "https://bd-web.<subdomain>.workers.dev/",
+              code: true,
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "5-desk",
+        heading: "5. 開啟 desk",
+        body: [
+          "在 Cloudflare 上，desk 的預設登入方式誰都進不去。最簡單的是密碼：",
+          {
+            code: "(cd apps/web && bun x --bun wrangler secret put DESK_SIGN_IN)\n(cd apps/web && bun x --bun wrangler secret put DESK_PASSWORD)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put DESK_SIGN_IN)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put DESK_PASSWORD)",
+            ],
+          },
+          [
+            "第一個提示輸入 ",
+            {
+              text: "password",
+              code: true,
+            },
+            "，第二個輸入一個長密碼。其他方式見 ",
+            {
+              text: "desk",
+              href: "/desk",
+            },
+            " 頁面。然後開啟 ",
+            {
+              text: "/admin",
+              code: true,
+            },
+            "，完成首次設定。",
+          ],
+        ],
+      },
+      {
+        id: "6",
+        heading: "6. 配一個模型",
+        body: [
+          "歸組已經在 Workers AI 上執行，用賬號的免費額度，不需要金鑰。摘要至少要給流水線設定一個金鑰 secret：",
+          {
+            code: "(cd apps/pipeline && bun x --bun wrangler secret put GEMINI_API_KEY)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put GEMINI_API_KEY)",
+            ],
+          },
+          [
+            {
+              text: "模型",
+              href: "/models",
+            },
+            "說明了模型鏈和其他金鑰。",
+          ],
+        ],
+      },
+      {
+        id: "secret",
+        heading: "可選的 secret",
+        body: [
+          [
+            "每個都會開啟流水線上的一個路由，請求需帶 ",
+            {
+              text: "Authorization: Bearer <value>",
+              code: true,
+            },
+            "：",
+          ],
+          {
+            list: [
+              [
+                {
+                  text: "PROBE_TOKEN",
+                  code: true,
+                },
+                "：",
+                {
+                  text: "/__tick",
+                  code: true,
+                },
+                "（立即開始一次執行）和 ",
+                {
+                  text: "/__probe",
+                  code: true,
+                },
+                "（每個來源能否訪問）。",
+              ],
+              [
+                {
+                  text: "REPORT_TOKEN",
+                  code: true,
+                },
+                "：",
+                {
+                  text: "/__report",
+                  code: true,
+                },
+                "，執行次數、模型用量和未處理的告警。",
+              ],
+            ],
+          },
+          [
+            "在 ",
+            {
+              text: "apps/pipeline",
+              code: true,
+            },
+            " 下用 ",
+            {
+              text: "bun x --bun wrangler secret put <name>",
+              code: true,
+            },
+            " 設定。",
+          ],
+        ],
+      },
+      {
+        id: "s10",
+        heading: "郵件",
+        body: [
+          [
+            "完成下面的步驟之前，不會發任何郵件，訂閱表單也會被拒絕。命令在 ",
+            {
+              text: "apps/pipeline",
+              code: true,
+            },
+            " 下執行。",
+          ],
+          [
+            "郵件訂閱名單的資料庫 ",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            " 已經在第 2、3 步建好。設定簽名訂閱連結的 secret，只設一次（換新的會讓已經發出的所有連結失效），以及接收告警的地址：",
+          ],
+          {
+            code: "openssl rand -base64 32 | bun x --bun wrangler secret put SUBSCRIBE_SECRET\nbun x --bun wrangler secret put ALERT_EMAIL",
+            parts: [
+              {
+                text: "openssl",
+                kind: "keyword",
+              },
+              " rand ",
+              {
+                text: "-base64",
+                kind: "name",
+              },
+              " 32 | ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put SUBSCRIBE_SECRET\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put ALERT_EMAIL",
+            ],
+          },
+          "然後：",
+          {
+            ordered: true,
+            list: [
+              [
+                "在 Cloudflare 的 Email Sending 裡驗證一個發信域名。流水線已經在 ",
+                {
+                  text: "apps/pipeline/wrangler.jsonc",
+                  code: true,
+                },
+                " 裡以 ",
+                {
+                  text: "EMAIL",
+                  code: true,
+                },
+                " 繫結它；確認那裡的 ",
+                {
+                  text: "SITE_ORIGIN",
+                  code: true,
+                },
+                " 是站點的公開地址。",
+              ],
+              [
+                "再部署一次流水線。在 desk 的設定裡把 ",
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " 設為 ",
+                {
+                  text: "cloudflare",
+                  code: true,
+                },
+                "，",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                " 設為已驗證域名下的地址。",
+              ],
+              "用你自己的地址訂閱，確認郵件能收到。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "s11",
+        heading: "更新",
+        body: [
+          {
+            code: "git pull\nbun install\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-content --remote)\n(cd apps/pipeline && bun x --bun wrangler d1 migrations apply bd-private --remote)\n(cd apps/pipeline && bun x --bun wrangler deploy)\n(cd apps/web && bun x --bun wrangler deploy)",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " pull\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-content ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler d1 migrations apply bd-private ",
+              {
+                text: "--remote",
+                kind: "name",
+              },
+              ")\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)\n(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/web && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler deploy)",
+            ],
+          },
+          [
+            "遷移只會新增表、列和索引，所以在部署新程式碼之前先應用遷移，正在執行的 Worker 照常工作。如果 ",
+            {
+              text: "git pull",
+              code: true,
+            },
+            " 在 ",
+            {
+              text: "wrangler.jsonc",
+              code: true,
+            },
+            " 裡報衝突，保留你的資料庫 ID。",
+          ],
+        ],
+      },
+      {
+        id: "github-actions",
+        heading: "用 GitHub Actions 部署",
+        body: [
+          [
+            "在 fork 裡，",
+            {
+              text: ".github/workflows/deploy.yml",
+              code: true,
+            },
+            " 會在每次推送到 ",
+            {
+              text: "main",
+              code: true,
+            },
+            " 時做同樣的事：執行檢查、應用 ",
+            {
+              text: "bd-content",
+              code: true,
+            },
+            " 的遷移、部署 Worker。要用它：",
+          ],
+          {
+            ordered: true,
+            list: [
+              [
+                "按第 1 步建立一個 API token，並在 fork 的設定裡建一個名為 ",
+                {
+                  text: "production",
+                  code: true,
+                },
+                " 的 environment，放兩個 secret：",
+                {
+                  text: "CLOUDFLARE_API_TOKEN",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "CLOUDFLARE_ACCOUNT_ID",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                "把第 2 步和第 4 步對 ",
+                {
+                  text: "wrangler.jsonc",
+                  code: true,
+                },
+                " 的改動提交到 ",
+                {
+                  text: "main",
+                  code: true,
+                },
+                "。",
+              ],
+              "刪掉 “Deploy landing” 和 “Deploy docs” 兩步：它們部署的是本專案自己的落地頁和文件，一個例項用不到。",
+            ],
+          },
+          [
+            "這個 workflow 不應用 ",
+            {
+              text: "bd-private",
+              code: true,
+            },
+            " 的遷移。每次升級後，手動執行“更新”裡的那一行；沒有新遷移時它什麼也不改。",
+          ],
+        ],
+      },
+      {
+        id: "s13",
+        heading: "你自己的域名",
+        body: [
+          [
+            "在 ",
+            {
+              text: "apps/web/wrangler.jsonc",
+              code: true,
+            },
+            " 里加一條路由，例如 ",
+            {
+              text: '"routes": [{ "pattern": "news.example.com", "custom_domain": true }]',
+              code: true,
+            },
+            "，域名要在同一個賬號下，然後重新部署 ",
+            {
+              text: "bd-web",
+              code: true,
+            },
+            "。再把 ",
+            {
+              text: "apps/pipeline/wrangler.jsonc",
+              code: true,
+            },
+            " 裡的 ",
+            {
+              text: "SITE_ORIGIN",
+              code: true,
+            },
+            " 改成新地址並部署 ",
+            {
+              text: "bd-pipeline",
+              code: true,
+            },
+            "，郵件裡的連結才會用它。",
+          ],
+        ],
+      },
+      {
+        id: "s14",
+        heading: "出問題時",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "第一次部署流水線時出現 Worker bd-web does not exist",
+                  strong: true,
+                },
+                "：先部署佔位站點，即第 4 步的第一行。",
+              ],
+              [
+                {
+                  text: "database ... could not be found",
+                  strong: true,
+                },
+                "：配置裡還是別的賬號的資料庫。執行第 2 步的最後一行。",
+              ],
+              [
+                {
+                  text: "那一行報 this account has no database named bd-private",
+                  strong: true,
+                },
+                "：建立它，即第 2 步的第二行。",
+              ],
+              [
+                {
+                  text: "站點返回 503 “bd-web is being set up”",
+                  strong: true,
+                },
+                "：佔位站點還在。部署 ",
+                {
+                  text: "apps/web",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "沒有浪，/health 裡也沒有 lastRun",
+                  strong: true,
+                },
+                "：還沒有執行結束。等到下一個整刻鐘，或者設定 ",
+                {
+                  text: "PROBE_TOKEN",
+                  code: true,
+                },
+                " 並呼叫 ",
+                {
+                  text: "/__tick",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "stored settings are invalid",
+                  strong: true,
+                },
+                "：某個設定超出了範圍。在 desk 裡改回原來的值。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/desk",
+    title: "desk。",
+    summary: "在這裡完成站點設定、確認判定、更正摘要。",
+    updated: "2026-12-11",
+    group: "operating",
+    order: 21,
+    sections: [
+      {
+        id: "desk",
+        heading: "開啟 desk",
+        body: [
+          [
+            "desk 是你站點上的 ",
+            {
+              text: "/admin",
+              code: true,
+            },
+            "，讀者看不到它。誰能開啟它，是在站點執行的地方設定的，從來不在 desk 裡改：",
+          ],
+          {
+            list: [
+              [
+                {
+                  text: "只限本機",
+                  strong: true,
+                },
+                "，不用登入：預設方式。在你自己的電腦上 desk 直接開啟；在 Cloudflare 上，換成別的方式之前誰都進不去。",
+              ],
+              [
+                {
+                  text: "密碼",
+                  strong: true,
+                },
+                "：把 ",
+                {
+                  text: "DESK_SIGN_IN",
+                  code: true,
+                },
+                " 設為 ",
+                {
+                  text: "password",
+                  code: true,
+                },
+                "，",
+                {
+                  text: "DESK_PASSWORD",
+                  code: true,
+                },
+                " 設為一個長密碼。預設輸錯 5 次後，密碼登入暫停 15 分鐘（設定 ",
+                {
+                  text: "deskSignInTries",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "deskSignInPauseMinutes",
+                  code: true,
+                },
+                "），一次登入有效 12 小時（設定 ",
+                {
+                  text: "deskSessionHours",
+                  code: true,
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "站點前面的 Cloudflare Access",
+                  strong: true,
+                },
+                "：",
+                {
+                  text: "DESK_SIGN_IN=access",
+                  code: true,
+                },
+                "，加上 ",
+                {
+                  text: "DESK_ACCESS_TEAM",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "DESK_ACCESS_AUD",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "DESK_EDITORS",
+                  code: true,
+                },
+                "（編輯們的郵箱地址）。",
+              ],
+              [
+                {
+                  text: "你自己的登入代理",
+                  strong: true,
+                },
+                "：",
+                {
+                  text: "DESK_SIGN_IN=proxy",
+                  code: true,
+                },
+                "，加上 ",
+                {
+                  text: "DESK_PROXY_SECRET",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "DESK_EDITORS",
+                  code: true,
+                },
+                "，如果請求頭不是 ",
+                {
+                  text: "x-forwarded-user",
+                  code: true,
+                },
+                "，再加 ",
+                {
+                  text: "DESK_PROXY_HEADER",
+                  code: true,
+                },
+                "。",
+              ],
+            ],
+          },
+          "沒有郵件找回密碼：密碼就在你設定它的地方。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "首次設定",
+        body: [
+          "設定完成之前，desk 顯示五個步驟而不是各個標籤頁。第一次掃描結束前什麼都不會發布，每個選擇之後都能在“設定”裡修改。",
+          {
+            ordered: true,
+            list: [
+              [
+                {
+                  text: "誰能開啟 desk",
+                  strong: true,
+                },
+                "：上面的登入方式。",
+              ],
+              [
+                {
+                  text: "你的站點叫什麼",
+                  strong: true,
+                },
+                "：出現在刊頭、頁面標題、分享圖片和郵件裡的名字（設定 ",
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                "）。Breaker Delta 是本專案官方站點的名字，所以這一步要你起一個自己的名字，並且不接受這個名字，也不接受它的中文名“浪尖”和日文名“波頭”。你可以註明站點基於 Breaker Delta 執行。",
+              ],
+              [
+                {
+                  text: "誰來寫摘要",
+                  strong: true,
+                },
+                "：推薦的預設模型鏈、所有任務用同一個提供方、本地模型，或者不用（只顯示標題）。金鑰會用一次呼叫來測試；測試失敗時會寫明原因（金鑰錯誤、餘額不足、沒有響應）。見",
+                {
+                  text: "模型",
+                  href: "/models",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "讀取哪些來源",
+                  strong: true,
+                },
+                "：一組起步用的來源組，每組都有開關。",
+              ],
+              [
+                {
+                  text: "執行第一次掃描",
+                  strong: true,
+                },
+                "：需要幾分鐘。結束後頭版就上線了。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s3",
+        heading: "設定",
+        body: [
+          [
+            "所有設定都在一個表單裡，用“儲存設定”儲存。儲存的修改從下一次執行開始生效，每次修改都記在歷史裡。超出範圍的值會被拒絕，原因寫在旁邊。",
+            {
+              text: "設定",
+              href: "/settings",
+            },
+            "列出每一項的作用。",
+          ],
+          [
+            "同一個標籤頁裡還有每個來源組的開關和最短間隔：關掉的組不會抓取，一個組的抓取頻率不會高於它的最短間隔。新增來源組需要改程式碼，在 ",
+            {
+              text: "apps/pipeline/src/sources/launch-groups.ts",
+              code: true,
+            },
+            " 裡。",
+          ],
+          "當沒有模型能歸組回波或寫摘要時，這個標籤頁會提示，“使用預設模型鏈”會恢復當前版本自帶的模型鏈。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "判定",
+        body: [
+          [
+            "已經到期的檢驗，附上模型提出的結果和它的證據。確認它，或者推翻它並寫下理由。確認的判定之後還能改判：改判是一條新記錄，之前的那條保留並劃掉。見",
+            {
+              text: "戰績",
+              href: "/track-record",
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "s5",
+        heading: "話題和更正",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "話題",
+                  strong: true,
+                },
+                "：找到一個話題，然後合併兩個、拆分一個、重新命名，或者把一條回波移到別的話題。被合併話題的地址會跳轉到合併後的話題。舊的安靜話題也可以在這裡刪除，預設每次最多 500 個（設定 ",
+                {
+                  text: "deskDeleteTopicsMax",
+                  code: true,
+                },
+                "）。新聞圖片開啟時（設定 ",
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "），也可以在這裡隱藏某個話題的圖片，或重新顯示；隱藏時顯示這條浪自己的畫。",
+              ],
+              [
+                {
+                  text: "更正",
+                  strong: true,
+                },
+                "：更正或撤回一篇已發布的摘要。修改是一條新記錄；讀者會在話題頁和變化列表裡看到更正。",
+              ],
+            ],
+          },
+          "會改變讀者所見內容的操作，會先顯示改完後的樣子，再從那裡提交。每個操作都寫進審計日誌。",
+        ],
+      },
+      {
+        id: "s6",
+        heading: "掃描",
+        body: [
+          [
+            "執行日誌：每次掃描了什麼、找到的回波和浪、模型呼叫，以及沒寫成的摘要。“重試這個時段”會重新抓取最近一次執行缺少的來源組並重跑後面的步驟，預設每小時最多 3 次（設定 ",
+            {
+              text: "deskSlotRetriesPerHour",
+              code: true,
+            },
+            "）。",
+          ],
+        ],
+      },
+      {
+        id: "s7",
+        heading: "郵件",
+        body: [
+          [
+            "如果站點會發郵件，“郵件”標籤頁可以預覽下一期併發一封測試信、暫停一期、寫一封單獨的郵件（通知、更正、公告或信件），並列出訂閱者：人數、按地址查詢、匯出、刪除某個人，以及手動新增，預設每次最多 200 個（設定 ",
+            {
+              text: "mailAddLimit",
+              code: true,
+            },
+            "）。開啟郵件在",
+            {
+              text: "設定",
+              href: "/settings",
+            },
+            "裡，Cloudflare 上還要看",
+            {
+              text: "部署到 Cloudflare",
+              href: "/cloudflare",
+            },
+            "。",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/faq",
+    title: "常見問題。",
+    summary: "讀者和運營站點的人最常問的問題，簡短回答。",
+    updated: "2026-12-13",
+    nav: "常見問題",
+    group: "reference",
+    order: 32,
+    sections: [
+      {
+        id: "s1",
+        heading: "閱讀",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "一個到處都在說的故事，為什麼不是浪？",
+                  strong: true,
+                },
+                " 浪需要足夠多的獨立來源，而一組相關的網站只算一個。同一個抓取組裡的十篇文章只是一個來源（",
+                {
+                  text: "閱讀",
+                  href: "/reading#waves",
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "這條摘要是誰寫的？",
+                  strong: true,
+                },
+                " 模型，根據回波的文本寫的。發布前程式碼檢查過它；當它依據的一手來源太少，或只依據標題時，程式碼會加上標籤（",
+                {
+                  text: "頭版和話題頁",
+                  href: "/front-page#summaries-and-their-labels",
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "摘要會變嗎？",
+                  strong: true,
+                },
+                " 新版本會發布在舊版本旁邊，更正或撤回也會標明。沒有任何內容被原地修改。",
+              ],
+              [
+                {
+                  text: "命中率算的是什麼？",
+                  strong: true,
+                },
+                " 每個浪形成時有一項檢驗，戰績統計其中有多少成立了（",
+                {
+                  text: "戰績",
+                  href: "/track-record",
+                },
+                "）。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s2",
+        heading: "運營站點",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "要花多少錢？",
+                  strong: true,
+                },
+                " 在你自己的電腦上不花錢。在 Cloudflare 上，一次完整執行需要 Workers Paid 方案。模型可能要花錢，取決於你給它哪一個（",
+                {
+                  text: "模型",
+                  href: "/models",
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "需要模型嗎？",
+                  strong: true,
+                },
+                " 需要。把回波歸成話題要用模型，沒有話題就沒有浪。在 Cloudflare 上，預設鏈從 Workers AI 開始，不需要金鑰；在你的電腦上，設定一個提供方的金鑰即可（",
+                {
+                  text: "模型",
+                  href: "/models#the-default-chains",
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "能改來源嗎？",
+                  strong: true,
+                },
+                " 在 desk 上可以開關各個來源組，並設定每組多久抓一次。新增一個組要改程式碼（",
+                {
+                  text: "desk",
+                  href: "/desk#settings",
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "怎麼升級？",
+                  strong: true,
+                },
+                " 在你的電腦上：停掉程式，複製資料資料夾，再啟動新版本（",
+                {
+                  text: "執行",
+                  href: "/running#upgrading",
+                },
+                "）。在 Cloudflare 上，見",
+                {
+                  text: "更新",
+                  href: "/cloudflare#updating",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "訂閱者的郵箱地址存在哪裡？",
+                  strong: true,
+                },
+                " 只在私有資料庫裡，站點從不讀取它。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s3",
+        heading: "專案",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "它開源嗎？",
+                  strong: true,
+                },
+                " 開源，使用 Apache License 2.0，在 ",
+                {
+                  text: "daiyanze/breaker-delta",
+                  href: "https://github.com/daiyanze/breaker-delta",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "在哪裡報告問題？",
+                  strong: true,
+                },
+                " 在倉庫的 issues 裡。請說明它執行在哪裡、用的是哪個版本。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/following",
+    title: "持續關注。",
+    summary: "期次、搜尋、訂閱源、API 和郵件。",
+    updated: "2026-12-11",
+    group: "reading",
+    order: 13,
+    sections: [
+      {
+        id: "s1",
+        heading: "期次",
+        body: [
+          [
+            "每次執行產生一期：那次執行時的頭版。按預設節奏就是每小時一期（設定 ",
+            {
+              text: "runIntervalMinutes",
+              code: true,
+            },
+            "）。",
+          ],
+          [
+            "頭版頂部的報攤列出最近幾期，往期裡能看到一天中的每一期，各附最高的三個浪。空位表示那次執行沒有完成。預設站點提供最近 7 天（含今天）的期次（設定 ",
+            {
+              text: "editionDays",
+              code: true,
+            },
+            "）。每一期都有自己的地址：",
+            {
+              text: "/edition/",
+              code: true,
+            },
+            " 後面跟它的時間段。",
+          ],
+        ],
+      },
+      {
+        id: "s2",
+        heading: "搜尋",
+        body: [
+          "搜尋同時查三個地方：",
+          {
+            list: [
+              "浪，按標題和摘要；",
+              "最近 14 天的回波，按來源自己的標題，和發布時完全一致；",
+              "來源，按名稱和簡介。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "api",
+        heading: "訂閱源和 API",
+        body: [
+          [
+            "站點在 ",
+            {
+              text: "/feed.xml",
+              code: true,
+            },
+            " 發布新浪的 Atom 訂閱源，每種語言一個（",
+            {
+              text: "/zh-hant/feed.xml",
+              code: true,
+            },
+            "、",
+            {
+              text: "/ja/feed.xml",
+              code: true,
+            },
+            "）。",
+          ],
+          [
+            "公開 API 在 ",
+            {
+              text: "/api/v1",
+              code: true,
+            },
+            "，以 JSON 提供頁面上的同一份資料：頭版、變化、各個話題和戰績。預設一個客戶端每分鐘最多請求 60 次（設定 ",
+            {
+              text: "apiRateLimit",
+              code: true,
+            },
+            "），超過會得到 429。",
+          ],
+        ],
+      },
+      {
+        id: "s4",
+        heading: "郵件",
+        body: [
+          [
+            "如果站點會發郵件，頁尾的表單就能訂閱。你會先收到一封帶連結的郵件，開啟連結後訂閱才開始，預設連結 48 小時內有效（設定 ",
+            {
+              text: "pendingDeleteHours",
+              code: true,
+            },
+            "）。",
+          ],
+          {
+            list: [
+              [
+                {
+                  text: "每日",
+                  strong: true,
+                },
+                "：每天早上一封，寫新形成的浪，預設在站點時區的 08:00 發出（設定 ",
+                {
+                  text: "mailSendTime",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "timeZone",
+                  code: true,
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "每週",
+                  strong: true,
+                },
+                "：改為每週一封，預設在週一（設定 ",
+                {
+                  text: "mailWeeklyDay",
+                  code: true,
+                },
+                "）。",
+              ],
+            ],
+          },
+          "每封郵件都有退訂連結，以及切換到另一種的連結。",
+        ],
+      },
+      {
+        id: "s5",
+        heading: "語言",
+        body: [
+          [
+            "站點預設有英文、中文和日文（設定 ",
+            {
+              text: "languages",
+              code: true,
+            },
+            "）。每頁頂部的語言選單可以切換；摘要會翻譯，回波標題保持來源發布時的原樣。",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/front-page",
+    title: "頭版和話題頁。",
+    summary: "浪高、快速上升的浪、平息的浪，以及每一種變化。",
+    updated: "2026-12-11",
+    group: "reading",
+    order: 11,
+    sections: [
+      {
+        id: "s1",
+        heading: "頭版",
+        body: [
+          "頭版是最新一期：站點上一次執行時看到的內容。報頭下面的一行寫出這一期、海況、現在有多少個浪，以及今天新形成了多少個。",
+          {
+            list: [
+              [
+                {
+                  text: "頭條",
+                  strong: true,
+                },
+                "是最高的幾個浪，分三種大小。旁邊的索引按浪高列出現在所有的浪。",
+              ],
+              [
+                {
+                  text: "潮汐表",
+                  strong: true,
+                },
+                "顯示今天形成的浪，以及各自形成的時刻。當天新浪少於 2 個時不顯示（設定 ",
+                {
+                  text: "tideMinWaves",
+                  code: true,
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "退潮啟事",
+                  strong: true,
+                },
+                "列出正在變矮的浪。",
+              ],
+              [
+                "**我們說對了嗎？**顯示即將到期的檢驗和剛出爐的判定。見",
+                {
+                  text: "戰績",
+                  href: "/track-record",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "分類廣告",
+                  strong: true,
+                },
+                "是目前只有一個來源的回波，每條都在等第二個來源。",
+              ],
+            ],
+          },
+          "今天形成的浪少於 2 個時海況為“平靜”，2 或 3 個為“微浪”，4 個及以上為“有浪”。這是設計裡的固定規則，不是設定。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "浪高",
+        body: [
+          "每個標題旁的數字是浪高。它沒有單位，只在和其他浪比較時才有意義。程式碼在每次執行時根據四個因素計算它：",
+          {
+            list: [
+              [
+                {
+                  text: "回波",
+                  strong: true,
+                },
+                "：有多少個條目提到這個故事。",
+              ],
+              [
+                {
+                  text: "來源",
+                  strong: true,
+                },
+                "：它們來自多少個獨立來源。預設每多一個來源，浪高再加一半（設定 ",
+                {
+                  text: "sourceBonus",
+                  code: true,
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "關注度",
+                  strong: true,
+                },
+                "：來源報告的點數、星標和回覆。關注度按對數計算，所以一個特別火的條目撐不起一個浪。",
+              ],
+              [
+                {
+                  text: "新鮮度",
+                  strong: true,
+                },
+                "：預設每過 24 小時，每條回波的分量減半（設定 ",
+                {
+                  text: "halfLifeHours",
+                  code: true,
+                },
+                "）。",
+              ],
+            ],
+          },
+          "所以沒有新內容時，浪高只會下降。加入一個來自新獨立來源的回波，從不會讓浪高降低。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "上升和平息",
+        body: [
+          [
+            "預設當一個浪的浪高比 24 小時前高出至少 50% 時，它就是",
+            {
+              text: "快速上升",
+              strong: true,
+            },
+            "（設定 ",
+            {
+              text: "risingPercent24h",
+              code: true,
+            },
+            "）。它在越過這條線時記一次，之後只要還在線上，就不會每次執行都再記。",
+          ],
+          [
+            "預設一個浪連續 7 天沒有新回波就會",
+            {
+              text: "平息",
+              strong: true,
+            },
+            "（設定 ",
+            {
+              text: "calmAfterDays",
+              code: true,
+            },
+            "）。它離開頭版，頁面保留。來一條新回波，它就會重新漲起來。",
+          ],
+        ],
+      },
+      {
+        id: "s4",
+        heading: "話題頁",
+        body: [
+          "每個浪都有自己的頁面。",
+          {
+            list: [
+              [
+                {
+                  text: "頁頭",
+                  strong: true,
+                },
+                "顯示它的浪高和排名，平息後顯示它的峰值。",
+              ],
+              [
+                {
+                  text: "一個浪的一生",
+                  strong: true,
+                },
+                "畫出它每次執行時的浪高，並標出它何時形成、何時達到峰值、何時有了新摘要或更正，以及何時平息。",
+              ],
+              [
+                {
+                  text: "發生了什麼",
+                  strong: true,
+                },
+                "是摘要，用讀者的語言顯示。",
+              ],
+              [
+                {
+                  text: "剪報",
+                  strong: true,
+                },
+                "是它的回波：每一條都連結到站點實際抓取的條目，顯示來源自己的標題。第一條標出故事從哪裡開始。",
+              ],
+              [
+                "**我們會說對嗎？**是它的檢驗。見",
+                {
+                  text: "戰績",
+                  href: "/track-record",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "此刻還有這些浪",
+                  strong: true,
+                },
+                "預設列出另外 3 個浪（設定 ",
+                {
+                  text: "relatedWaves",
+                  code: true,
+                },
+                "）。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s5",
+        heading: "摘要和標籤",
+        body: [
+          [
+            "一個話題成為浪時會寫摘要，預設之後每新來 5 條回波再寫一次（設定 ",
+            {
+              text: "rewriteAfterNewEchoes",
+              code: true,
+            },
+            "）。預設每次執行最多寫 3 篇摘要（設定 ",
+            {
+              text: "summariesPerRun",
+              code: true,
+            },
+            "），所以新浪可能要等一兩次執行才有摘要。",
+          ],
+          "已發布的摘要從不修改。新版本、更正和撤回都是新記錄，話題頁和變化列表都會顯示。摘要可能帶兩種標籤，都由程式碼加上，從來不由模型加：",
+          {
+            list: [
+              [
+                {
+                  text: "未經證實",
+                  strong: true,
+                },
+                "：摘要點名了某個人或公司，涉及任免、訴訟或事故傷亡，而支援它的第一手來源預設少於 2 個（設定 ",
+                {
+                  text: "factGateFirstHandSources",
+                  code: true,
+                },
+                "）。",
+              ],
+              [
+                {
+                  text: "未讀原文",
+                  strong: true,
+                },
+                "：摘要只依據來源的標題和簡介寫成。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s6",
+        heading: "有什麼變化",
+        body: [
+          "變化列表顯示每一期和上一期相比有什麼不同。共有七種：",
+          {
+            list: [
+              [
+                {
+                  text: "新浪",
+                  strong: true,
+                },
+                "：一個話題成為浪。",
+              ],
+              [
+                {
+                  text: "快速上升",
+                  strong: true,
+                },
+                "：一個浪越過了上升線。",
+              ],
+              [
+                {
+                  text: "摘要更新",
+                  strong: true,
+                },
+                "：摘要有了新版本。",
+              ],
+              [
+                {
+                  text: "更正",
+                  strong: true,
+                },
+                "：摘要被更正。",
+              ],
+              [
+                {
+                  text: "撤回",
+                  strong: true,
+                },
+                "：摘要被撤回。",
+              ],
+              [
+                {
+                  text: "判定出爐",
+                  strong: true,
+                },
+                "：一個浪的檢驗有了判定。",
+              ],
+              [
+                {
+                  text: "已平息",
+                  strong: true,
+                },
+                "：一個浪平息了。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/",
+    title: "Breaker Delta 文件。",
+    summary: "怎麼看 Breaker Delta，以及怎麼執行你自己的一份。",
+    updated: "2026-12-13",
+    nav: "簡介",
+    group: "start",
+    order: 0,
+    cards: ["/reading", "/running", "/self-hosting", "/desk"],
+    sections: [
+      {
+        id: "s1",
+        heading: "這裡有什麼",
+        body: [
+          "Breaker Delta 從很多來源收集回波，把它們歸成話題，當足夠多的獨立來源都在報導一個話題時，就把它標成浪。這些頁面說明怎麼看它，以及怎麼執行你自己的一份。全部頁面都列在旁邊。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "在哪裡執行",
+        body: [
+          "三種方式執行的是同一套程式碼和同一個 desk。",
+          {
+            table: {
+              head: ["", "你的電腦", "你自己的伺服器", "Cloudflare"],
+              rows: [
+                ["花費", "不用花錢", "伺服器的費用", "Workers Paid 方案"],
+                ["誰能看站點", "只有你", "任何人", "任何人"],
+                [
+                  "需要什麼",
+                  "一個下載的檔案",
+                  "同一個檔案、一臺一直開著的機器，前面放一個 web 伺服器",
+                  "一個 Cloudflare 賬號、git 和 Bun",
+                ],
+                [
+                  "去讀",
+                  [
+                    {
+                      text: "執行",
+                      href: "/running",
+                    },
+                  ],
+                  [
+                    {
+                      text: "自部署",
+                      href: "/self-hosting",
+                    },
+                  ],
+                  [
+                    {
+                      text: "部署到 Cloudflare",
+                      href: "/cloudflare",
+                    },
+                  ],
+                ],
+              ],
+            },
+          },
+        ],
+      },
+      {
+        id: "s3",
+        heading: "各部分怎麼連起來",
+        body: [
+          {
+            ordered: true,
+            list: [
+              [
+                {
+                  text: "來源",
+                  strong: true,
+                },
+                "：訂閱源和網站，按抓取組分組。一個包含很多網站的組（比如各家官方部落格）只算一個來源。",
+              ],
+              [
+                {
+                  text: "流水線",
+                  strong: true,
+                },
+                "（",
+                {
+                  text: "bd-pipeline",
+                  code: true,
+                },
+                "）：預設每小時抓取來源，把回波歸成話題，判定哪些話題是浪、浪有多高，寫摘要併發送郵件。只有它會寫入資料。",
+              ],
+              [
+                {
+                  text: "資料庫",
+                  strong: true,
+                },
+                "：一個存站點顯示的內容，一個私有的存郵件訂閱名單。在 Cloudflare 上是 D1，在你電腦上是 SQLite 檔案。",
+              ],
+              [
+                {
+                  text: "站點",
+                  strong: true,
+                },
+                "（",
+                {
+                  text: "bd-web",
+                  code: true,
+                },
+                "）：頭版、話題頁、訂閱源、",
+                {
+                  text: "/api/v1",
+                  code: true,
+                },
+                " 的只讀 API，以及 ",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " 的 desk。它只讀不寫。",
+              ],
+            ],
+          },
+          [
+            "模型負責提議回波怎麼歸組，並寫摘要。一個話題是不是浪、浪多高、排第幾，都由程式碼決定。見",
+            {
+              text: "閱讀",
+              href: "/reading",
+            },
+            "和",
+            {
+              text: "模型",
+              href: "/models",
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "s4",
+        heading: "其他地方",
+        body: [
+          [
+            "程式碼、issue 和開發筆記在 ",
+            {
+              text: "GitHub",
+              href: "https://github.com/daiyanze/breaker-delta",
+            },
+            " 上。",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/models",
+    title: "模型。",
+    summary: "誰來歸組回波、寫摘要，以及怎樣給站點配一個模型。",
+    updated: "2026-12-11",
+    group: "self-hosting",
+    order: 23,
+    sections: [
+      {
+        id: "s1",
+        heading: "模型在這裡做什麼",
+        body: [
+          "語言模型做三件事，每件都有自己的提供方鏈：",
+          {
+            list: [
+              [
+                {
+                  text: "歸組",
+                  strong: true,
+                },
+                "（",
+                {
+                  text: "assignProviders",
+                  code: true,
+                },
+                "）：每條新回波屬於哪個話題。沒有它就不會形成話題，也就沒有浪。",
+              ],
+              [
+                {
+                  text: "摘要",
+                  strong: true,
+                },
+                "（",
+                {
+                  text: "summarizeProviders",
+                  code: true,
+                },
+                "）：每個浪的摘要、翻譯和檢驗。",
+              ],
+              [
+                {
+                  text: "判定",
+                  strong: true,
+                },
+                "（",
+                {
+                  text: "reviewProviders",
+                  code: true,
+                },
+                "）：為到期的檢驗提出結果。預設為空。",
+              ],
+            ],
+          },
+          "模型從不決定一個話題是不是浪、浪高和排名，也從不寫站點顯示的連結：這些都由程式碼完成。模型只在沒有工具的呼叫裡看到抓取來的文字。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "模型鏈",
+        body: [
+          "一條鏈是一組按順序嘗試的提供方：一個失敗或沒有金鑰時，就問下一個。每個提供方可以是任何支援 OpenAI chat API 的端點：",
+          {
+            code: '{\n  "name": "groq",\n  "baseUrl": "https://api.groq.com/openai/v1",\n  "model": "openai/gpt-oss-120b",\n  "apiKeyRef": "GROQ_API_KEY"\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"name"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"groq"',
+                kind: "string",
+              },
+              ",\n  ",
+              {
+                text: '"baseUrl"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://api.groq.com/openai/v1"',
+                kind: "string",
+              },
+              ",\n  ",
+              {
+                text: '"model"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"openai/gpt-oss-120b"',
+                kind: "string",
+              },
+              ",\n  ",
+              {
+                text: '"apiKeyRef"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"GROQ_API_KEY"',
+                kind: "string",
+              },
+              "\n}",
+            ],
+          },
+          {
+            list: [
+              [
+                {
+                  text: "name",
+                  code: true,
+                },
+                "：站點在摘要旁顯示的寫作者名字。",
+              ],
+              [
+                {
+                  text: "baseUrl",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "model",
+                  code: true,
+                },
+                "：請求發往哪裡，用哪個模型。",
+              ],
+              [
+                {
+                  text: "apiKeyRef",
+                  code: true,
+                },
+                "：存放金鑰的環境變數或 secret 的名字。金鑰本身從不存進設定。",
+              ],
+            ],
+          },
+          "所有提供方都缺金鑰的鏈會被跳過，desk 的“設定”標籤頁會提示。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "預設模型鏈",
+        body: [
+          "新安裝從這些開始：",
+          {
+            list: [
+              [
+                {
+                  text: "歸組",
+                  strong: true,
+                },
+                "：Workers AI ",
+                {
+                  text: "@cf/openai/gpt-oss-120b",
+                  code: true,
+                },
+                "，然後 Groq ",
+                {
+                  text: "openai/gpt-oss-120b",
+                  code: true,
+                },
+                "，然後 DeepSeek ",
+                {
+                  text: "deepseek-flash",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "摘要",
+                  strong: true,
+                },
+                "：Gemini ",
+                {
+                  text: "gemini-flash-lite-latest",
+                  code: true,
+                },
+                "，然後 DeepSeek ",
+                {
+                  text: "deepseek-flash",
+                  code: true,
+                },
+                "，然後 Groq ",
+                {
+                  text: "openai/gpt-oss-120b",
+                  code: true,
+                },
+                "。",
+              ],
+            ],
+          },
+          [
+            "Workers AI 在 Cloudflare 上通過 Worker 自己的繫結執行，不需要金鑰；在你的電腦上會被跳過。其他提供方從 ",
+            {
+              text: "GROQ_API_KEY",
+              code: true,
+            },
+            "、",
+            {
+              text: "GEMINI_API_KEY",
+              code: true,
+            },
+            " 和 ",
+            {
+              text: "DEEPSEEK_API_KEY",
+              code: true,
+            },
+            " 讀取金鑰。設定其中任何一個，那個提供方就加入它所在的鏈。一個金鑰都沒有時，本地站點不呼叫任何模型：你會得到回波，但沒有話題和浪。",
+          ],
+          "免費額度經常變化，依賴之前請先看提供方的控制台。desk“設定”標籤頁裡的“使用預設模型鏈”會恢復這些鏈。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "金鑰",
+        body: [
+          [
+            "在你的電腦上，把金鑰放進啟動程式時的環境變數裡，或者在首次設定裡輸入，它會儲存在資料目錄的 ",
+            {
+              text: "keys.env",
+              code: true,
+            },
+            " 裡。在 Cloudflare 上，把它設為流水線 Worker 的 secret：",
+          ],
+          {
+            code: "(cd apps/pipeline && bun x --bun wrangler secret put GROQ_API_KEY)",
+            parts: [
+              "(",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " apps/pipeline && ",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " x ",
+              {
+                text: "--bun",
+                kind: "name",
+              },
+              " wrangler secret put GROQ_API_KEY)",
+            ],
+          },
+          [
+            "金鑰只會發往它自己提供方的地址，所以 desk 的編輯改了模型鏈也沒法把它發到別處。要使用上面四個以外的提供方，在站點執行的地方設定 ",
+            {
+              text: "BD_PROVIDER_KEYS",
+              code: true,
+            },
+            "，寫成用逗號分隔的 ",
+            {
+              text: "NAME=host",
+              code: true,
+            },
+            "，例如 ",
+            {
+              text: "BD_PROVIDER_KEYS=OPENROUTER_API_KEY=openrouter.ai",
+              code: true,
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "agent",
+        heading: "在你的電腦上用自己的 agent",
+        body: [
+          "本地程式可以啟動一個小橋接，每次模型呼叫都執行一次 agent 命令列，並關掉它的工具。不花 API 額度，也不需要金鑰。以 Claude Code 為例：",
+          {
+            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            parts: [
+              {
+                text: "BD_BRIDGE_COMMAND",
+                kind: "name",
+              },
+              "=",
+              {
+                text: '\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\'',
+                kind: "string",
+              },
+              " ",
+              {
+                text: "./breaker-delta",
+                kind: "keyword",
+              },
+            ],
+          },
+          [
+            "程式會拒絕缺少這些引數的 ",
+            {
+              text: "claude",
+              code: true,
+            },
+            " 命令；其他命令它無法檢查，會給出警告。日誌隨後顯示 ",
+            {
+              text: "model bridge http://127.0.0.1:8789/v1",
+              code: true,
+            },
+            "。在 desk 的“設定”標籤頁裡把橋接放在兩條鏈的第一位：",
+          ],
+          {
+            code: '[\n  {\n    "name": "bridge",\n    "baseUrl": "http://127.0.0.1:8789/v1",\n    "model": "local-agent"\n  }\n]',
+            parts: [
+              "[\n  {\n    ",
+              {
+                text: '"name"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"bridge"',
+                kind: "string",
+              },
+              ",\n    ",
+              {
+                text: '"baseUrl"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http://127.0.0.1:8789/v1"',
+                kind: "string",
+              },
+              ",\n    ",
+              {
+                text: '"model"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"local-agent"',
+                kind: "string",
+              },
+              "\n  }\n]",
+            ],
+          },
+          [
+            "橋接呼叫超過 120 秒會被停止（",
+            {
+              text: "BD_BRIDGE_TIMEOUT_SECONDS",
+              code: true,
+            },
+            "）。agent 只能看到程式傳給它的變數；",
+            {
+              text: "BD_BRIDGE_ENV",
+              code: true,
+            },
+            " 可以再指定一些，用逗號分隔。",
+          ],
+        ],
+      },
+      {
+        id: "s6",
+        heading: "託管站點的任務佇列",
+        body: [
+          [
+            "Cloudflare 上的站點可以把摘要交給你的電腦：任務佇列。把 ",
+            {
+              text: '{ "name": "local-agent", "baseUrl": "queue://local", "model": "local" }',
+              code: true,
+            },
+            " 放在 ",
+            {
+              text: "summarizeProviders",
+              code: true,
+            },
+            " 第一位，在流水線 Worker 上設定 secret ",
+            {
+              text: "BD_JOBS_TOKEN",
+              code: true,
+            },
+            "，然後在你電腦上的克隆裡執行 ",
+            {
+              text: "bun run jobs",
+              code: true,
+            },
+            "，它的環境裡要有同一個令牌、流水線地址（",
+            {
+              text: "BD_JOBS_URL",
+              code: true,
+            },
+            "）、橋接命令，以及流水線在 Access 後面時用的 Cloudflare Access 服務令牌（",
+            {
+              text: "BD_JOBS_ACCESS_ID",
+              code: true,
+            },
+            "、",
+            {
+              text: "BD_JOBS_ACCESS_SECRET",
+              code: true,
+            },
+            "）。是你的電腦去取任務，託管的流水線從不呼叫它。預設 30 分鐘內沒人回答的任務會交給鏈上後面的提供方（設定 ",
+            {
+              text: "queueFallbackMinutes",
+              code: true,
+            },
+            "）。用個人訂閱這樣做之前，請先檢視你的 agent 提供方的條款。",
+          ],
+          [
+            "同一個佇列也可以把新回波歸組到話題。把同一項也放在 ",
+            {
+              text: "assignProviders",
+              code: true,
+            },
+            " 第一位，",
+            {
+              text: "bun run jobs",
+              code: true,
+            },
+            " 就會兩種任務都回答。兩條鏈都以佇列開頭時，只要你的電腦跟得上，託管站點不呼叫任何模型 API。代價是時間：回波要比託管模型晚一輪才歸進話題，浪也晚一輪形成。",
+          ],
+          [
+            "在 Mac 上，",
+            {
+              text: "sh apps/local/launchd/install.sh",
+              code: true,
+            },
+            " 會把 ",
+            {
+              text: "bun run jobs",
+              code: true,
+            },
+            " 裝成 LaunchAgent：登入後啟動，停了會自動重啟。先把上面的變數寫進 ",
+            {
+              text: "~/.config/bd/jobs.env",
+              code: true,
+            },
+            "（",
+            {
+              text: "chmod 600",
+              code: true,
+            },
+            "，放在克隆之外）；指令碼會檢查這個檔案、先取一次任務，再啟動。日誌在 ",
+            {
+              text: "~/Library/Logs/bd-jobs.log",
+              code: true,
+            },
+            "，",
+            {
+              text: "sh apps/local/launchd/install.sh uninstall",
+              code: true,
+            },
+            " 可以移除。Mac 睡眠時，任務過了 ",
+            {
+              text: "queueFallbackMinutes",
+              code: true,
+            },
+            " 會交給鏈上後面的提供方。",
+          ],
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/reading",
+    title: "閱讀。",
+    summary: "Breaker Delta 收集什麼，以及一個故事什麼時候算作浪。",
+    updated: "2026-12-11",
+    nav: "閱讀",
+    group: "reading",
+    order: 10,
+    sections: [
+      {
+        id: "breaker-delta",
+        heading: "Breaker Delta 是什麼",
+        body: [
+          "Breaker Delta 按固定節奏讀取新聞通常最先出現的地方，只留下多個獨立來源都在報導的故事。之後，它會公開檢驗自己對每個故事的說法是否站得住。",
+          "這些頁面裡的數字是一個站點的預設值。運營站點的人可以修改它們，所以每個數字都註明了它來自哪個設定。站點自己的“關於”頁面會寫出它使用的主要數值。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "回波",
+        body: [
+          "一條回波是一個來源上的一個條目：一個論壇帖子、一個程式碼倉庫、一篇實驗室部落格、一篇新聞報導。它以 URL 區分，顯示來源自己的標題，從不改寫。",
+          [
+            "站點每次執行讀取一遍來源。預設每 60 分鐘執行一次（設定 ",
+            {
+              text: "runIntervalMinutes",
+              code: true,
+            },
+            "）。",
+          ],
+        ],
+      },
+      {
+        id: "s3",
+        heading: "話題",
+        body: [
+          "一個話題是關於同一件事的一組回波。模型提出每條新回波屬於哪個話題，程式碼檢查它的回答，只儲存交給它的回波 ID。站點顯示的連結和來源名稱從來不是模型寫的。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "浪",
+        body: [
+          [
+            "當一個話題的回波來自足夠多的獨立來源時，它就成為浪：預設 3 個（設定 ",
+            {
+              text: "waveThreshold",
+              code: true,
+            },
+            "）。這由程式碼判定，從來不由模型判定。",
+          ],
+          "來源按抓取組讀取，一整個組只算一個來源，不論裡面有多少家媒體或賬號。十家媒體轉載同一條通稿是一個聲音，不是十個。站點的“來源”頁面列出它讀取的每一個組。",
+          "一個話題一旦成為浪就一直是浪。即使後來拆分讓它的來源變少，它的摘要和檢驗也會保留。",
+        ],
+      },
+      {
+        id: "s5",
+        heading: "模型做什麼，程式碼做什麼",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "模型寫的",
+                  strong: true,
+                },
+                "：話題名稱、摘要及其翻譯，以及浪的檢驗的措辭。",
+              ],
+              [
+                {
+                  text: "程式碼決定的",
+                  strong: true,
+                },
+                "：一個話題是不是浪、它的浪高和排名、檢驗何時鎖定、何時到期，以及摘要是否帶警示標籤。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s6",
+        heading: "繼續閱讀",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "頭版和話題頁",
+                  href: "/front-page",
+                },
+                "：浪高、上升、平息，以及七種變化。",
+              ],
+              [
+                {
+                  text: "戰績",
+                  href: "/track-record",
+                },
+                "：每個浪得到的檢驗，以及它怎樣被判定。",
+              ],
+              [
+                {
+                  text: "持續關注",
+                  href: "/following",
+                },
+                "：期次、搜尋、訂閱源和郵件。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/running",
+    title: "執行。",
+    summary: "用一個下載的檔案，在你的電腦上執行你自己的 Breaker Delta。",
+    updated: "2026-12-11",
+    nav: "執行",
+    group: "self-hosting",
+    order: 20,
+    sections: [
+      {
+        id: "s1",
+        heading: "兩種執行方式",
+        body: [
+          "Breaker Delta 在兩個地方運行同一份程式碼：",
+          {
+            list: [
+              [
+                {
+                  text: "在你的電腦上",
+                  strong: true,
+                },
+                "（本地模式）：一個程式同時執行流水線和站點。流水線掃描來源、把結果存進 SQLite 資料庫，站點顯示它找到的內容。不需要雲賬號。本頁講的就是這種方式。",
+              ],
+              [
+                {
+                  text: "在 Cloudflare 上",
+                  strong: true,
+                },
+                "：在你自己的賬號裡跑兩個 Worker、一個 D1 資料庫和一個 R2 儲存桶。見",
+                {
+                  text: "部署到 Cloudflare",
+                  href: "/cloudflare",
+                },
+                "。",
+              ],
+            ],
+          },
+          [
+            "想在別人也能訪問的伺服器上執行，以及從第一次啟動到升級的完整流程，見",
+            {
+              text: "自部署",
+              href: "/self-hosting",
+            },
+            "。",
+          ],
+          [
+            "跑起來之後，在 ",
+            {
+              text: "desk",
+              href: "/desk",
+            },
+            " 裡完成設定；",
+            {
+              text: "設定",
+              href: "/settings",
+            },
+            "列出了你能改的所有項；",
+            {
+              text: "模型",
+              href: "/models",
+            },
+            "說明摘要由誰來寫。",
+          ],
+        ],
+      },
+      {
+        id: "s2",
+        heading: "下載並啟動",
+        body: [
+          [
+            {
+              text: "Releases 頁面",
+              href: "https://github.com/daiyanze/breaker-delta/releases",
+            },
+            "上的每個版本都為每種系統附帶一個檔案，下載最新的即可（v1.0.0 和 v1.1.0 是事後補記的，沒有附帶檔案）：",
+          ],
+          {
+            list: [
+              [
+                {
+                  text: "breaker-delta-macos-arm64.tar.gz",
+                  code: true,
+                },
+                "：Apple 晶片的 Mac；",
+              ],
+              [
+                {
+                  text: "breaker-delta-linux-x64.tar.gz",
+                  code: true,
+                },
+                "：Linux；",
+              ],
+              [
+                {
+                  text: "breaker-delta-windows-x64.tar.gz",
+                  code: true,
+                },
+                "：Windows。",
+              ],
+            ],
+          },
+          "每個檔案裡是一個獨立的程式，不需要另外安裝任何東西。解壓後在終端裡啟動：",
+          {
+            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            parts: [
+              {
+                text: "tar",
+                kind: "keyword",
+              },
+              " ",
+              {
+                text: "-xzf",
+                kind: "name",
+              },
+              " breaker-delta-macos-arm64.tar.gz\n",
+              {
+                text: "./breaker-delta",
+                kind: "keyword",
+              },
+            ],
+          },
+          [
+            "Windows 上的程式是 ",
+            {
+              text: "breaker-delta.exe",
+              code: true,
+            },
+            "；Windows 10 及以上的 PowerShell 自帶 ",
+            {
+              text: "tar",
+              code: true,
+            },
+            "。",
+          ],
+          [
+            "macOS 版沒有簽名。如果瀏覽器下載後 macOS 拒絕開啟，清除一次隔離標記即可：",
+            {
+              text: "xattr -d com.apple.quarantine ./breaker-delta",
+              code: true,
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "s3",
+        heading: "啟動了什麼",
+        body: [
+          "程式會打印出各部分的位置：",
+          {
+            list: [
+              [
+                {
+                  text: "站點",
+                  strong: true,
+                },
+                "：http://127.0.0.1:8788。",
+              ],
+              [
+                {
+                  text: "desk",
+                  strong: true,
+                },
+                "：http://127.0.0.1:8788/admin。在同一臺電腦上開啟不需要密碼。",
+              ],
+              [
+                {
+                  text: "流水線",
+                  strong: true,
+                },
+                "：http://127.0.0.1:8787。它的 ",
+                {
+                  text: "/health",
+                  code: true,
+                },
+                " 給出上一次執行的狀態。",
+              ],
+            ],
+          },
+          "兩者都只監聽 127.0.0.1，區域網裡的其他機器訪問不到。Ctrl+C 停止程式；它會等正在進行的執行結束，再按一次 Ctrl+C 立即停止。",
+          [
+            "第一次執行會等你在 desk 上完成設定：誰能開啟 desk、站點叫什麼、誰來寫摘要、讀取哪些來源，然後是第一次掃描。之後預設每 60 分鐘執行一次（設定 ",
+            {
+              text: "runIntervalMinutes",
+              code: true,
+            },
+            "）。頭版會隨著執行找到浪而填滿；第一次執行結束前是空的。",
+          ],
+        ],
+      },
+      {
+        id: "s4",
+        heading: "資料存在哪裡",
+        body: [
+          "下載的程式把資料存在你的使用者資料目錄裡，所以不論從哪個目錄啟動，重啟後資料都在：",
+          {
+            list: [
+              [
+                "macOS：",
+                {
+                  text: "~/Library/Application Support/breaker-delta",
+                  code: true,
+                },
+              ],
+              [
+                "Linux：",
+                {
+                  text: "$XDG_DATA_HOME/breaker-delta",
+                  code: true,
+                },
+                "，否則 ",
+                {
+                  text: "~/.local/share/breaker-delta",
+                  code: true,
+                },
+              ],
+              [
+                "Windows：",
+                {
+                  text: "%LOCALAPPDATA%\\breaker-delta",
+                  code: true,
+                },
+              ],
+            ],
+          },
+          [
+            "設定 ",
+            {
+              text: "BD_DATA_DIR",
+              code: true,
+            },
+            " 可以放到別處。這個目錄裡有 ",
+            {
+              text: "content.db",
+              code: true,
+            },
+            "（站點顯示的內容）、",
+            {
+              text: "private.sqlite",
+              code: true,
+            },
+            "（郵件訂閱名單）、",
+            {
+              text: "keys.env",
+              code: true,
+            },
+            "（金鑰，只有你能讀）和生成的分享卡片。刪除 ",
+            {
+              text: "keys.env",
+              code: true,
+            },
+            " 會讓已經發出的所有訂閱連結失效。要從頭開始，先停掉程式再刪除這個目錄。",
+          ],
+        ],
+      },
+      {
+        id: "s5",
+        heading: "升級",
+        body: [
+          {
+            ordered: true,
+            list: [
+              "用 Ctrl+C 停止程式，等它退出。",
+              "把資料目錄複製到安全的地方。升級只會往資料庫裡新增內容，但舊版本沒有在新資料庫上測試過，所以這份副本是回退的辦法。",
+              "把新版本解壓，覆蓋舊程式。",
+              [
+                "像之前一樣、用同一個資料目錄啟動。它會補上資料庫缺少的部分，並記錄 ",
+                {
+                  text: "applied migrations: ...",
+                  code: true,
+                },
+                "。失敗的遷移會回滾，程式停止，資料庫保持原樣。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s6",
+        heading: "從原始碼執行",
+        body: [
+          [
+            "有 ",
+            {
+              text: "Bun",
+              href: "https://bun.sh",
+            },
+            " 和 git 的話，可以從克隆的倉庫運行同樣的東西：",
+          ],
+          {
+            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            parts: [
+              {
+                text: "git",
+                kind: "keyword",
+              },
+              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              {
+                text: "cd",
+                kind: "keyword",
+              },
+              " breaker-delta\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " install\n",
+              {
+                text: "bun",
+                kind: "keyword",
+              },
+              " run local",
+            ],
+          },
+          [
+            "從原始碼執行時，資料存在啟動目錄下的 ",
+            {
+              text: ".bd-data/",
+              code: true,
+            },
+            " 裡。",
+            {
+              text: "bun run build:local",
+              code: true,
+            },
+            " 會把可下載的程式構建到 ",
+            {
+              text: "dist/breaker-delta",
+              code: true,
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "s7",
+        heading: "環境變數",
+        body: [
+          "都是可選的，只在啟動時讀取一次。",
+          {
+            list: [
+              [
+                {
+                  text: "BD_DATA_DIR",
+                  code: true,
+                },
+                "：資料目錄。",
+              ],
+              [
+                {
+                  text: "BD_PORT",
+                  code: true,
+                },
+                "（8787）和 ",
+                {
+                  text: "BD_WEB_PORT",
+                  code: true,
+                },
+                "（8788）：流水線和站點的埠。",
+              ],
+              [
+                {
+                  text: "BD_SOURCES",
+                  code: true,
+                },
+                "：設為 ",
+                {
+                  text: "fixtures",
+                  code: true,
+                },
+                " 時讀取每個來源錄好的樣本，不聯網。",
+              ],
+              [
+                {
+                  text: "MODEL_DRIVER",
+                  code: true,
+                },
+                "：設為 ",
+                {
+                  text: "fake",
+                  code: true,
+                },
+                " 時使用假模型，它寫的文字帶 ",
+                {
+                  text: "[fake]",
+                  code: true,
+                },
+                " 標記。",
+              ],
+              [
+                {
+                  text: "READ_SOURCE",
+                  code: true,
+                },
+                "：設為 ",
+                {
+                  text: "fixtures",
+                  code: true,
+                },
+                " 時站點顯示內建的樣本資料，在你自己的執行還沒找到內容時也能看到每個頁面。",
+              ],
+              [
+                {
+                  text: "BD_BRIDGE_COMMAND",
+                  code: true,
+                },
+                "：模型橋接執行的 agent。見",
+                {
+                  text: "模型",
+                  href: "/models",
+                },
+                "。",
+              ],
+              [
+                "每個提供方的金鑰，用它的 ",
+                {
+                  text: "apiKeyRef",
+                  code: true,
+                },
+                " 給出的名字，例如 ",
+                {
+                  text: "GROQ_API_KEY",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "PROBE_TOKEN",
+                  code: true,
+                },
+                "：開啟流水線上的 ",
+                {
+                  text: "/__tick",
+                  code: true,
+                },
+                "（立即開始一次執行），請求需帶 ",
+                {
+                  text: "Authorization: Bearer <token>",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "REPORT_TOKEN",
+                  code: true,
+                },
+                "：用同樣方式開啟 ",
+                {
+                  text: "/__report",
+                  code: true,
+                },
+                "，顯示執行次數、模型用量和未處理的告警。",
+              ],
+              [
+                {
+                  text: "SMTP_HOST",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_PORT",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_USER",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_PASSWORD",
+                  code: true,
+                },
+                "：郵件伺服器，也可從 ",
+                {
+                  text: "keys.env",
+                  code: true,
+                },
+                " 讀取。只有在設定裡把 ",
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " 設為 ",
+                {
+                  text: "smtp",
+                  code: true,
+                },
+                " 並填好 ",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                " 後才會發信。",
+              ],
+              [
+                {
+                  text: "ALERT_EMAIL",
+                  code: true,
+                },
+                "：郵件開啟後，告警發到這個地址。",
+              ],
+            ],
+          },
+          "程式無法使用的值會讓它以退出碼 2 停止，並列印一行原因。",
+        ],
+      },
+      {
+        id: "s8",
+        heading: "出問題時",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "頭版是空的。",
+                  strong: true,
+                },
+                " 還沒有執行結束，或者設定沒完成，或者上一次執行沒找到浪。流水線的 ",
+                {
+                  text: "/health",
+                  code: true,
+                },
+                " 給出上一次執行。",
+              ],
+              [
+                {
+                  text: "Failed to start server. Is port 8788 in use?",
+                  strong: true,
+                },
+                " 另一份副本還在執行。停掉它，或者換埠啟動：",
+                {
+                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "一次執行以 failed 結束。",
+                  strong: true,
+                },
+                " 某一步連續失敗了 3 次（設定 ",
+                {
+                  text: "stepMaxAttempts",
+                  code: true,
+                },
+                "）。這個時段不會再跑，下一個時段會。desk 的“掃描”標籤頁會寫出是哪一步。",
+              ],
+              [
+                {
+                  text: "沒有話題也沒有浪。",
+                  strong: true,
+                },
+                " 沒有模型能把回波歸入話題，desk 的“設定”標籤頁會提示。見",
+                {
+                  text: "模型",
+                  href: "/models",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "stored settings are invalid。",
+                  strong: true,
+                },
+                " 某個設定超出了範圍。在 desk 的“設定”標籤頁裡改回原來的值。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/self-hosting",
+    title: "自部署。",
+    summary: "執行你自己的 Breaker Delta，從選在哪裡執行到長期維護。",
+    updated: "2026-12-11",
+    nav: "總覽",
+    group: "self-hosting",
+    order: 19,
+    sections: [
+      {
+        id: "s1",
+        heading: "你執行的是什麼",
+        body: [
+          "一個 Breaker Delta 例項由共用一個數據庫的兩部分組成：",
+          {
+            list: [
+              [
+                {
+                  text: "流水線",
+                  strong: true,
+                },
+                "：預設每小時掃描一次來源，把回波歸組成話題，判定哪些話題是浪，寫摘要併發送郵件。只有它會寫入資料。",
+              ],
+              [
+                {
+                  text: "站點",
+                  strong: true,
+                },
+                "：頭版、話題頁、訂閱源、",
+                {
+                  text: "/api/v1",
+                  code: true,
+                },
+                " 的只讀 API，以及 ",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " 的 desk，你在 desk 裡設定例項。",
+              ],
+            ],
+          },
+          "例項的一切行為都由設定決定，在 desk 裡修改。除非你想新增一個來源組，否則不需要改程式碼。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "選在哪裡執行",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "在你自己的電腦上",
+                  strong: true,
+                },
+                "：下載一個檔案並啟動。不需要賬號，也不用付費。電腦開著它就在執行，站點只給你自己看。見",
+                {
+                  text: "執行",
+                  href: "/running",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "在你自己維護的伺服器上",
+                  strong: true,
+                },
+                "：同一個檔案放到一臺一直開著的機器上，前面加一個 Web 伺服器，讓別人也能看站點。見下面的“在伺服器上”。",
+              ],
+              [
+                {
+                  text: "在 Cloudflare 上",
+                  strong: true,
+                },
+                "：在你自己的賬號裡跑兩個 Worker、一個 D1 資料庫和一個 R2 儲存桶，需要 Workers Paid 方案。不用自己維護執行，站點一開始就是公開的。見",
+                {
+                  text: "部署到 Cloudflare",
+                  href: "/cloudflare",
+                },
+                "。",
+              ],
+            ],
+          },
+          "三種方式運行同一份程式碼和同一個 desk。可以先在電腦上跑，以後再遷移：設定是每個例項各自儲存的，在新例項上重新設定一遍即可。",
+        ],
+      },
+      {
+        id: "s3",
+        heading: "按順序的步驟",
+        body: [
+          {
+            ordered: true,
+            list: [
+              [
+                "啟動例項：",
+                {
+                  text: "執行",
+                  href: "/running",
+                },
+                "或",
+                {
+                  text: "部署到 Cloudflare",
+                  href: "/cloudflare",
+                },
+                "。",
+              ],
+              [
+                "開啟 ",
+                {
+                  text: "/admin",
+                  code: true,
+                },
+                " 的 desk，完成首次設定：誰能開啟 desk、站點叫什麼、誰來寫摘要、讀哪些來源，然後是第一次掃描。見 ",
+                {
+                  text: "desk",
+                  href: "/desk",
+                },
+                "。",
+              ],
+              [
+                "給它配一個寫摘要的模型，或者只用標題執行。歸組也需要模型；在 Cloudflare 上它用 Workers AI，不需要 key。見",
+                {
+                  text: "模型",
+                  href: "/models",
+                },
+                "。",
+              ],
+              "改成你自己的：見下一節的設定。",
+              "想讓讀者訂閱，就開啟郵件。見下面的“郵件”。",
+              "長期維護：升級、備份和告警，在本頁最後。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "s4",
+        heading: "改成你自己的",
+        body: [
+          [
+            "在 desk 的設定裡先看這幾項。每一項的說明都在",
+            {
+              text: "設定",
+              href: "/settings",
+            },
+            "裡。",
+          ],
+          {
+            list: [
+              [
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                "：頁面標題、刊頭和郵件裡的名字。",
+              ],
+              [
+                {
+                  text: "timeZone",
+                  code: true,
+                },
+                "：一天從哪裡開始、到哪裡結束，以及郵件什麼時候發出。",
+              ],
+              [
+                {
+                  text: "languages",
+                  code: true,
+                },
+                "：站點的語言，也是摘要用的語言。語言越少，模型呼叫越少。",
+              ],
+              [
+                {
+                  text: "canonicalOrigin",
+                  code: true,
+                },
+                "：站點的公開地址，例如 ",
+                {
+                  text: "https://news.example.com",
+                  code: true,
+                },
+                "。分享卡片用它，搜尋引擎只在這個地址收錄站點（不設定時不收錄任何頁面），來源也會把它看作你的聯絡地址。",
+              ],
+              [
+                {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                "：頁尾 GitHub 連結指向哪裡。如果你執行的是改過的程式碼，指向你的 fork；留空則不顯示這個連結。",
+              ],
+              [
+                {
+                  text: "docsUrl",
+                  code: true,
+                },
+                "：給讀者的文件，在頁尾連結；留空則不顯示。",
+              ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "：隱私頁和條款頁給讀者的地址。開啟郵件時兩個都要設。",
+              ],
+              [
+                {
+                  text: "keywordsInclude",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "keywordsExclude",
+                  code: true,
+                },
+                "：把回波收窄到你關心的主題。",
+              ],
+              [
+                {
+                  text: "waveThreshold",
+                  code: true,
+                },
+                "：一個話題要有多少個獨立來源一致才算浪。",
+              ],
+              "設定下方的來源組：關掉你不需要的。",
+            ],
+          },
+        ],
+      },
+      {
+        id: "s5",
+        heading: "郵件",
+        body: [
+          "讀者可以訂閱早間版和週刊。郵件預設關閉，要你自己開啟：",
+          {
+            list: [
+              [
+                {
+                  text: "在電腦或伺服器上",
+                  strong: true,
+                },
+                "：設定 ",
+                {
+                  text: "SMTP_HOST",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_PORT",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "SMTP_USER",
+                  code: true,
+                },
+                " 和 ",
+                {
+                  text: "SMTP_PASSWORD",
+                  code: true,
+                },
+                "（見",
+                {
+                  text: "執行",
+                  href: "/running",
+                },
+                "），然後在 desk 裡把 ",
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " 設為 ",
+                {
+                  text: "smtp",
+                  code: true,
+                },
+                "，並設定 ",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "在 Cloudflare 上",
+                  strong: true,
+                },
+                "：用 Cloudflare 的 Email Sending，按",
+                {
+                  text: "部署到 Cloudflare",
+                  href: "/cloudflare",
+                },
+                "的“郵件”一節設定，然後把 ",
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                " 設為 ",
+                {
+                  text: "cloudflare",
+                  code: true,
+                },
+                "，並設定 ",
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                "。",
+              ],
+            ],
+          },
+          [
+            "之後 desk 的郵件標籤頁可以發測試郵件、預覽下一期。也請設定 ",
+            {
+              text: "privacyEmail",
+              code: true,
+            },
+            "：隱私頁會告訴訂閱者去哪裡要回自己的資料。",
+          ],
+        ],
+      },
+      {
+        id: "s6",
+        heading: "在伺服器上",
+        body: [
+          "下載的程式只監聽 127.0.0.1。要讓別人看到站點，就在伺服器上執行它，並在站點埠 8788 前面放一個 Web 伺服器。不要暴露流水線的埠 8787。用 Caddy 的話，它還會自動申請證書：",
+          {
+            code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+          },
+          [
+            "desk 的預設登入方式“僅本機”會拒絕經過 Web 伺服器來的請求。啟動之前先設密碼：",
+            {
+              text: "DESK_SIGN_IN=password",
+              code: true,
+            },
+            " 和 ",
+            {
+              text: "DESK_PASSWORD",
+              code: true,
+            },
+            "（見 ",
+            {
+              text: "desk",
+              href: "/desk",
+            },
+            "）。",
+          ],
+          [
+            "要讓它一直執行，交給系統來啟動。下面是一個 systemd unit，程式放在 ",
+            {
+              text: "/opt/breaker-delta",
+              code: true,
+            },
+            "，資料放在 ",
+            {
+              text: "/var/lib/breaker-delta",
+              code: true,
+            },
+            "：",
+          ],
+          {
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            parts: [
+              {
+                text: "[Unit]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "Description",
+                kind: "name",
+              },
+              "=Breaker Delta\n",
+              {
+                text: "After",
+                kind: "name",
+              },
+              "=network-online.target\n\n",
+              {
+                text: "[Service]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "ExecStart",
+                kind: "name",
+              },
+              "=/opt/breaker-delta/breaker-delta\n",
+              {
+                text: "Environment",
+                kind: "name",
+              },
+              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              {
+                text: "Environment",
+                kind: "name",
+              },
+              "=DESK_SIGN_IN=password\n",
+              {
+                text: "EnvironmentFile",
+                kind: "name",
+              },
+              "=/etc/breaker-delta.env\n",
+              {
+                text: "Restart",
+                kind: "name",
+              },
+              "=on-failure\n",
+              {
+                text: "TimeoutStopSec",
+                kind: "name",
+              },
+              "=600\n\n",
+              {
+                text: "[Install]",
+                kind: "keyword",
+              },
+              "\n",
+              {
+                text: "WantedBy",
+                kind: "name",
+              },
+              "=multi-user.target",
+            ],
+          },
+          [
+            "把 ",
+            {
+              text: "DESK_PASSWORD",
+              code: true,
+            },
+            " 和模型的 key 寫進 ",
+            {
+              text: "/etc/breaker-delta.env",
+              code: true,
+            },
+            "，只讓 root 可讀。停止服務和按 Ctrl+C 一樣：正在進行的執行可以先跑完，最多等 ",
+            {
+              text: "TimeoutStopSec",
+              code: true,
+            },
+            "。然後把 ",
+            {
+              text: "canonicalOrigin",
+              code: true,
+            },
+            " 設為公開地址。",
+          ],
+        ],
+      },
+      {
+        id: "s7",
+        heading: "長期維護",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "升級。",
+                  strong: true,
+                },
+                " 新版本在 ",
+                {
+                  text: "Releases 頁面",
+                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                },
+                "上。在電腦或伺服器上，按",
+                {
+                  text: "執行",
+                  href: "/running",
+                },
+                "裡的“升級”做；在 Cloudflare 上，按",
+                {
+                  text: "部署到 Cloudflare",
+                  href: "/cloudflare",
+                },
+                "裡的“更新”做。升級只會往資料庫裡新增東西，你改過的設定會保留。",
+              ],
+              [
+                {
+                  text: "備份。",
+                  strong: true,
+                },
+                " 在電腦或伺服器上，停掉程式後複製資料資料夾。在 Cloudflare 上，D1 保留 30 天的歷史可以恢復（",
+                {
+                  text: "wrangler d1 time-travel",
+                  code: true,
+                },
+                "），",
+                {
+                  text: "bun x --bun wrangler d1 export bd-content --remote --output backup.sql",
+                  code: true,
+                },
+                " 可以匯出一份自己儲存。",
+              ],
+              [
+                {
+                  text: "它在執行嗎？",
+                  strong: true,
+                },
+                " 流水線的 ",
+                {
+                  text: "/health",
+                  code: true,
+                },
+                " 給出最近一次執行。desk 的掃描標籤頁有每次執行和其中出了什麼問題。",
+              ],
+              [
+                {
+                  text: "告警。",
+                  strong: true,
+                },
+                " 開啟郵件後設置 ",
+                {
+                  text: "ALERT_EMAIL",
+                  code: true,
+                },
+                "，執行停下來（設定 ",
+                {
+                  text: "alertMissedRuns",
+                  code: true,
+                },
+                "）或者判定等你太久時，會給你發郵件。",
+              ],
+              [
+                {
+                  text: "判定。",
+                  strong: true,
+                },
+                " 浪形成 14 天後，它的檢驗到期，模型提出一個判定。只有你在 desk 裡確認後才會發布。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/settings",
+    title: "設定。",
+    summary: "一個站點的每一項設定、預設值和它改變什麼。",
+    updated: "2026-12-11",
+    group: "operating",
+    order: 22,
+    sections: [
+      {
+        id: "s1",
+        heading: "設定怎樣生效",
+        body: [
+          "設定在 desk 的“設定”標籤頁裡修改，從下一次執行開始生效；每次修改都記在歷史裡。每項都有範圍，超出範圍的值會被 desk 拒絕。新安裝從下面的預設值開始。升級從不改動已經儲存的值，即使新版本帶了不同的預設值。",
+          [
+            "金鑰、密碼和 desk 的登入方式不是設定：它們在站點執行的地方設定，desk 的編輯改不了。見",
+            {
+              text: "執行",
+              href: "/running",
+            },
+            "和",
+            {
+              text: "部署到 Cloudflare",
+              href: "/cloudflare",
+            },
+            "。",
+          ],
+        ],
+      },
+      {
+        id: "s2",
+        heading: "執行",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "runIntervalMinutes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：兩次執行之間的分鐘數，至少 15。",
+              ],
+              [
+                {
+                  text: "stepMaxAttempts",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：一步重試幾次後，這次執行算失敗。",
+              ],
+              [
+                {
+                  text: "runLeaseMinutes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：被中斷的執行佔住時段多久，之後別的執行才能接著跑。",
+              ],
+              [
+                {
+                  text: "fetchTimeoutSeconds",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：抓取一個來源地址，或在補充步驟裡抓取一個頁面的時限。",
+              ],
+              [
+                {
+                  text: "fetchRetries",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：遇到網路錯誤、429 或 5xx 時的重試次數。",
+              ],
+              [
+                {
+                  text: "fetchRetryDelaySeconds",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：第一次重試前的等待，之後每次加倍。",
+              ],
+              [
+                {
+                  text: "keywordsInclude",
+                  code: true,
+                },
+                "（預設為空）：設定後，只保留標題包含其中某個詞的回波。",
+              ],
+              [
+                {
+                  text: "keywordsExclude",
+                  code: true,
+                },
+                "（預設為空）：標題包含其中某個詞的回波會被丟棄。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s3",
+        heading: "浪和浪高",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "waveThreshold",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：話題成為浪所需的獨立來源數。",
+              ],
+              [
+                {
+                  text: "halfLifeHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "24",
+                  code: true,
+                },
+                "）：回波分量減半所需的小時數。",
+              ],
+              [
+                {
+                  text: "heightScale",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "10",
+                  code: true,
+                },
+                "）：所有浪高乘以這個數。",
+              ],
+              [
+                {
+                  text: "sourceBonus",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "0.5",
+                  code: true,
+                },
+                "）：第一個之後每多一個獨立來源增加的權重。",
+              ],
+              [
+                {
+                  text: "maxEchoesPerGroup",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                "）：每個來源組只計入得分最高的這麼多條回波；0 表示全部計入。",
+              ],
+              [
+                {
+                  text: "heatNormalisation",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "none",
+                  code: true,
+                },
+                "）：設為 ",
+                {
+                  text: "group",
+                  code: true,
+                },
+                " 時，每條回波的關注度除以該組的常見水平，熱鬧的來源就不會壓過冷清的來源。",
+              ],
+              [
+                {
+                  text: "heatReferencePercentile",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "90",
+                  code: true,
+                },
+                "）：在 ",
+                {
+                  text: "group",
+                  code: true,
+                },
+                " 下，取組內近期關注度的這個百分位作為常見水平。",
+              ],
+              [
+                {
+                  text: "calmAfterDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "）：連續多少天沒有新回波後，浪平息。",
+              ],
+              [
+                {
+                  text: "risingPercent24h",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "50",
+                  code: true,
+                },
+                "）：24 小時內上漲多少百分比算快速上升。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s4",
+        heading: "歸組和摘要",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "assignProviders",
+                  code: true,
+                },
+                "（預設：預設模型鏈）：把回波歸入話題的模型鏈。見",
+                {
+                  text: "模型",
+                  href: "/models",
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "summarizeProviders",
+                  code: true,
+                },
+                "（預設：預設模型鏈）：寫摘要和檢驗的模型鏈。",
+              ],
+              [
+                {
+                  text: "queueFallbackMinutes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：任務佇列排在摘要鏈或歸組鏈第一位時，超過這個時間沒人回答的任務交給那條鏈上後面的提供方。",
+              ],
+              [
+                {
+                  text: "modelTimeoutSeconds",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：一次模型呼叫最多等多少秒，超時就換鏈上的下一個提供方。本地模型較慢時可以調大。範圍 10 到 300。",
+              ],
+              [
+                {
+                  text: "assignBatchSize",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：每次歸組呼叫處理的新回波數。",
+              ],
+              [
+                {
+                  text: "assignShortlistSize",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：每次歸組呼叫提供的已有話題數。",
+              ],
+              [
+                {
+                  text: "assignActivityDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "）：安靜超過這麼多天的話題不再提供，回來的故事會開新話題。",
+              ],
+              [
+                {
+                  text: "summariesPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：每次執行最多寫的摘要數。",
+              ],
+              [
+                {
+                  text: "rewriteAfterNewEchoes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：新來多少條回波後重寫浪的摘要。",
+              ],
+              [
+                {
+                  text: "enrichPagesPerTopic",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：一篇摘要讀取的來源頁面數；0 表示不讀，只根據標題寫。",
+              ],
+              [
+                {
+                  text: "enrichPagesPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "9",
+                  code: true,
+                },
+                "）：每次執行最多讀取的來源頁面數。",
+              ],
+              [
+                {
+                  text: "enrichPageMaxChars",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "4000",
+                  code: true,
+                },
+                "）：一個頁面交給模型的字元數。",
+              ],
+              [
+                {
+                  text: "enrichPageMaxKB",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "1024",
+                  code: true,
+                },
+                "）：一個頁面最多下載的 KB 數。",
+              ],
+              [
+                {
+                  text: "factGateFirstHandSources",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：高風險摘要不被標為“未經證實”所需的第一手來源數。",
+              ],
+              [
+                {
+                  text: "languages",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "en, zh, ja",
+                  code: true,
+                },
+                "）：站點的語言，也是摘要寫成的語言。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s5",
+        heading: "戰績",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "reviewWindowDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "14",
+                  code: true,
+                },
+                "）：從浪形成到檢驗到期的天數。",
+              ],
+              [
+                {
+                  text: "reviewProviders",
+                  code: true,
+                },
+                "（預設為空）：提出判定的模型鏈。",
+              ],
+              [
+                {
+                  text: "reviewsPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：每次執行最多複核的到期檢驗數。",
+              ],
+              [
+                {
+                  text: "reviewMinEvidence",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "1",
+                  code: true,
+                },
+                "）：判定所需的外部證據數；不夠時為無法判定。",
+              ],
+              [
+                {
+                  text: "reviewEvidencePerSource",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "10",
+                  code: true,
+                },
+                "）：每個來源、每個檢驗最多保留的證據數。",
+              ],
+              [
+                {
+                  text: "overdueGraceDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：到期後多少天仍沒有確認判定，就算逾期。",
+              ],
+              [
+                {
+                  text: "stubDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "8",
+                  code: true,
+                },
+                "）：一期前後多少天內即將到期的檢驗或剛確認的判定會顯示在頭版上。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s6",
+        heading: "站點",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "Breaker Delta",
+                  code: true,
+                },
+                "）：頁面標題和報頭裡的名字。",
+              ],
+              [
+                {
+                  text: "timeZone",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "Asia/Tokyo",
+                  code: true,
+                },
+                "）：日期分界、站點上的時間和郵件傳送時間。",
+              ],
+              [
+                {
+                  text: "editionDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "）：站點提供多少天的期次，含今天。",
+              ],
+              [
+                {
+                  text: "tideMinWaves",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：一天的新浪少於這個數時不顯示潮汐表。",
+              ],
+              [
+                {
+                  text: "indexShown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "10",
+                  code: true,
+                },
+                "）：頭版索引顯示的行數；完整排名在“全部的浪”頁面。",
+              ],
+              [
+                {
+                  text: "indexFillRows",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：寬屏下索引一欄還有空位時，最多補到多少行；",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 表示不超過 ",
+                {
+                  text: "indexShown",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "ebbShown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：頭版“退潮啟事”顯示的條數；全部在“全部的浪”頁面。",
+              ],
+              [
+                {
+                  text: "latestChangesShown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：頭版“剛剛變化”顯示的條數；",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 表示不顯示這一欄。",
+              ],
+              [
+                {
+                  text: "newsImages",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在頭版前三條、話題頁和剪報上；沒有圖時顯示一張海浪插圖。是否開啟由站點運營者決定，請先讀 ADR 0031。",
+              ],
+              [
+                {
+                  text: "newsImagesOffGroups",
+                  code: true,
+                },
+                "（預設空）：不使用圖片的訂閱組。",
+              ],
+              [
+                {
+                  text: "newsImageChecksPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "50",
+                  code: true,
+                },
+                "）：每次執行保留圖片地址前檢查的數量；",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 表示不檢查。",
+              ],
+              [
+                {
+                  text: "trendRuns",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "8",
+                  code: true,
+                },
+                "）：浪的趨勢線顯示的執行次數。",
+              ],
+              [
+                {
+                  text: "relatedWaves",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：話題頁“此刻還有這些浪”裡的浪數。",
+              ],
+              [
+                {
+                  text: "classifiedsShown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "11",
+                  code: true,
+                },
+                "）：頭版分類廣告裡的回波數。",
+              ],
+              [
+                {
+                  text: "feedLimit",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "100",
+                  code: true,
+                },
+                "）：搜尋結果和變化列表每頁的條數。",
+              ],
+              [
+                {
+                  text: "recentScans",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：來源頁上顯示的掃描次數。",
+              ],
+              [
+                {
+                  text: "failingAfterMissed",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：連續錯過多少次掃描後來源顯示為故障；更少時顯示為延遲。",
+              ],
+              [
+                {
+                  text: "apiRateLimit",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：一個客戶端每分鐘對 ",
+                {
+                  text: "/api/v1",
+                  code: true,
+                },
+                " 的請求上限；搜尋有同樣大小的單獨額度。",
+              ],
+              [
+                {
+                  text: "siteCacheSeconds",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "60",
+                  code: true,
+                },
+                "）：頁面在兩次清除之間在站點裡快取的秒數；0 表示不快取。",
+              ],
+              [
+                {
+                  text: "siteSharedCacheSeconds",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3600",
+                  code: true,
+                },
+                "）：在 Cloudflare 上，頁面在站點前面的共享快取裡最多保留的秒數；每次執行都會清除它。",
+              ],
+              [
+                {
+                  text: "canonicalOrigin",
+                  code: true,
+                },
+                "（預設為空）：站點唯一的公開地址，站點能通過多個地址訪問時用於分享卡片。搜尋引擎只在這個地址收錄站點，每一頁都把這個地址下的自己標為規範地址；為空時不收錄任何頁面。抓取來源時 User-Agent 裡留的聯絡地址也是它；為空時是專案的倉庫地址。",
+              ],
+              [
+                {
+                  text: "sisterBeats",
+                  code: true,
+                },
+                "（預設為空）：在報頭和頁尾列出的其他 Breaker Delta 站點。",
+              ],
+              [
+                {
+                  text: "beatsDirectory",
+                  code: true,
+                },
+                "（預設為空）：列出所有 beat 的頁面，連結放在它們旁邊。",
+              ],
+              [
+                {
+                  text: "docsUrl",
+                  code: true,
+                },
+                "（預設為空）：頁尾連結到的文件。為空時頁尾沒有文件連結。",
+              ],
+              [
+                {
+                  text: "sourceRepository",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "https://github.com/daiyanze/breaker-delta",
+                  code: true,
+                },
+                "，即專案自己的倉庫）：頁尾“GitHub”連結指向哪裡。如果你執行的是改過的程式碼，可以指向你的 fork。為空時頁尾沒有這個連結。",
+              ],
+              [
+                {
+                  text: "privacyEmail",
+                  code: true,
+                },
+                "（預設為空）：隱私頁上供讀者申請刪除或索取個人資料的郵箱。為空時頁面不寫任何地址。",
+              ],
+              [
+                {
+                  text: "correctionsEmail",
+                  code: true,
+                },
+                "（預設為空）：條款頁上報告摘要錯誤的郵箱。為空時頁面不寫任何地址。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s7",
+        heading: "郵件",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "mailDelivery",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "off",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "smtp",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "cloudflare",
+                  code: true,
+                },
+                " 或 ",
+                {
+                  text: "off",
+                  code: true,
+                },
+                "。關閉，或者所選方式缺少憑據時，不發信，也不儲存新地址。",
+              ],
+              [
+                {
+                  text: "mailFromAddress",
+                  code: true,
+                },
+                "（預設為空）：發件地址。為空時訂閱表單不顯示。",
+              ],
+              [
+                {
+                  text: "mailFromName",
+                  code: true,
+                },
+                "（預設為空）：發件人名稱；為空時用 ",
+                {
+                  text: "siteName",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "mailReplyTo",
+                  code: true,
+                },
+                "（預設為空）：回覆發到哪裡；為空時發給發件人。",
+              ],
+              [
+                {
+                  text: "mailSendTime",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "08:00",
+                  code: true,
+                },
+                "）：早報發出的時間，按 ",
+                {
+                  text: "timeZone",
+                  code: true,
+                },
+                "。",
+              ],
+              [
+                {
+                  text: "mailWeeklyDay",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "1",
+                  code: true,
+                },
+                "）：週報在星期幾發出，0 是星期日，6 是星期六。",
+              ],
+              [
+                {
+                  text: "weeklyMailWaves",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "）：週報列出本週最高的幾道浪。範圍 1 到 20。",
+              ],
+              [
+                {
+                  text: "mailBatchSize",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "50",
+                  code: true,
+                },
+                "）：一次連線傳送的郵件數。",
+              ],
+              [
+                {
+                  text: "mailMaxAttempts",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：每封郵件的嘗試次數。",
+              ],
+              [
+                {
+                  text: "mailSendingLeaseMinutes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "15",
+                  code: true,
+                },
+                "）：正在傳送的郵件被其他傳送流程擱置多久。",
+              ],
+              [
+                {
+                  text: "mailBouncesToStop",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：連續退信多少次後不再給這個地址發信。",
+              ],
+              [
+                {
+                  text: "mailAddLimit",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "200",
+                  code: true,
+                },
+                "）：一次“手動新增”最多接受的地址數。",
+              ],
+              [
+                {
+                  text: "subscribeLimitPerHour",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "10",
+                  code: true,
+                },
+                "）：一個客戶端每小時提交訂閱表單的上限。",
+              ],
+              [
+                {
+                  text: "subscribeMinFillSeconds",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：頁面載入後比這更快提交的訂閱會被當作機器人；0 關閉這項檢查。",
+              ],
+              [
+                {
+                  text: "pendingDeleteHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：一直沒確認的地址在多少小時後刪除。確認連結的有效期也是這個小時數，郵件和網站頁面上寫的就是它。",
+              ],
+              [
+                {
+                  text: "unsubscribedDeleteDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：退訂多少天後刪除地址。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s8",
+        heading: "保留的資料",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "echoRetentionDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：從未成為浪的話題裡的回波，在最後一次出現多少天後刪除。",
+              ],
+              [
+                {
+                  text: "rawRetentionDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "30",
+                  code: true,
+                },
+                "）：掃描的原始響應保留的天數。",
+              ],
+              [
+                {
+                  text: "runLogRetentionDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "90",
+                  code: true,
+                },
+                "）：執行日誌保留的天數。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "desk",
+        heading: "desk 和告警",
+        body: [
+          {
+            list: [
+              [
+                {
+                  text: "deskSignInTries",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：輸錯多少次密碼後暫停密碼登入。",
+              ],
+              [
+                {
+                  text: "deskSignInPauseMinutes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "15",
+                  code: true,
+                },
+                "）：暫停多久。",
+              ],
+              [
+                {
+                  text: "deskSessionHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：一次登入有效多久。",
+              ],
+              [
+                {
+                  text: "deskDeleteTopicsMax",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "500",
+                  code: true,
+                },
+                "）：desk 一次刪除最多刪多少個話題。",
+              ],
+              [
+                {
+                  text: "deskSlotRetriesPerHour",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：每小時“重試這個時段”的次數上限。",
+              ],
+              [
+                {
+                  text: "reportWindowDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "7",
+                  code: true,
+                },
+                "）：執行報告覆蓋的天數。",
+              ],
+              [
+                {
+                  text: "alertMissedRuns",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：多少個執行間隔沒有執行時發出告警。",
+              ],
+              [
+                {
+                  text: "alertVerdictWaitDays",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：提出的判定等 desk 處理超過多少天時發出告警。",
+              ],
+              [
+                {
+                  text: "alertQueueMissMin",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "4",
+                  code: true,
+                },
+                "）：任務佇列排在摘要鏈或歸組鏈第一位時，一天內結束的任務至少有這麼多個、且超過一半沒完成，才發告警。",
+              ],
+            ],
+          },
+        ],
+      },
+      {
+        id: "s10",
+        heading: "訪問統計",
+        body: [
+          "預設全部關閉。Umami 和 Plausible 不設 cookie；Google Analytics 會設，所以站點會先徵求讀者同意。",
+          {
+            list: [
+              [
+                {
+                  text: "umamiEnabled",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                "）：用 Umami 統計訪問。",
+              ],
+              [
+                {
+                  text: "umamiWebsiteId",
+                  code: true,
+                },
+                "（預設為空）：Umami 的網站 ID。",
+              ],
+              [
+                {
+                  text: "umamiScriptUrl",
+                  code: true,
+                },
+                "（預設為空）：你自己部署的 Umami 的 ",
+                {
+                  text: "script.js",
+                  code: true,
+                },
+                " 地址。為空時用 Umami Cloud 的。Umami 開啟時頁面會放行這個地址。",
+              ],
+              [
+                {
+                  text: "plausibleEnabled",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                "）：用 Plausible 統計訪問。",
+              ],
+              [
+                {
+                  text: "plausibleDomain",
+                  code: true,
+                },
+                "（預設為空）：在 Plausible 登記的域名。",
+              ],
+              [
+                {
+                  text: "plausibleScriptUrl",
+                  code: true,
+                },
+                "（預設為空）：你自己部署的 Plausible 的指令碼地址。為空時用 plausible.io 的。",
+              ],
+              [
+                {
+                  text: "googleAnalyticsEnabled",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                "）：用 Google Analytics 統計訪問。",
+              ],
+              [
+                {
+                  text: "googleAnalyticsId",
+                  code: true,
+                },
+                "（預設為空）：衡量 ID，",
+                {
+                  text: "G-",
+                  code: true,
+                },
+                " 加字母或數字。",
+              ],
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    lang: "zh-Hant",
+    path: "/track-record",
+    title: "戰績。",
+    summary: "每個浪形成時得到的檢驗，以及它的判定怎樣做出。",
+    updated: "2026-12-11",
+    group: "reading",
+    order: 12,
+    sections: [
+      {
+        id: "s1",
+        heading: "每個浪一個檢驗",
+        body: [
+          "一個話題成為浪的那一刻，站點會鎖定一個可能失敗的檢驗：一句之後可以由外部報導證實或推翻的話。措辭由模型寫；程式碼在記錄浪形成的同一步裡登記它，連同其文本的雜湊，話題頁會顯示這個雜湊。",
+          "此後檢驗不再改變。改寫、更正或撤回摘要都不會動它。",
+        ],
+      },
+      {
+        id: "s2",
+        heading: "何時到期",
+        body: [
+          [
+            "預設檢驗在浪形成 14 天後到期（設定 ",
+            {
+              text: "reviewWindowDays",
+              code: true,
+            },
+            "）。預設到期 3 天後仍沒有確認判定的檢驗顯示為逾期（設定 ",
+            {
+              text: "overdueGraceDays",
+              code: true,
+            },
+            "）。",
+          ],
+        ],
+      },
+      {
+        id: "s3",
+        heading: "判定怎樣做出",
+        body: [
+          {
+            ordered: true,
+            list: [
+              "到期那天，程式碼收集外部證據，例如獨立的新聞報導。站點自己收集的回波從不算數，按 URL 和標題排除。",
+              [
+                "模型把證據和檢驗對比，提出四種結果之一：命中、部分命中、未命中或無法判定。它只能引用交給它的證據。找到或引用的證據少於最低數量時（預設 1 條，設定 ",
+                {
+                  text: "reviewMinEvidence",
+                  code: true,
+                },
+                "），不管模型怎麼說，結果都是無法判定。",
+              ],
+              "由人確認或推翻這個提議，推翻時要寫下理由。在此之前，檢驗顯示為複核中。",
+            ],
+          },
+          "確認的判定從不修改。如果改判，改判是一條新記錄，之前的判定仍然可見。",
+        ],
+      },
+      {
+        id: "s4",
+        heading: "命中率",
+        body: [
+          "戰績頁按時間從早到晚列出至今的每一個浪，每個一個標記，並顯示確認的判定中站得住的比例。",
+          {
+            list: [
+              "命中算一個，部分命中算半個。",
+              "無法判定的不計入命中率，頁面會寫出有多少個。",
+              "未命中一直留在記錄裡。撤回摘要不會刪除它的檢驗，所以刪東西不能讓記錄變好看。",
+            ],
+          },
+          "每篇摘要都記下是哪個模型寫的，所以戰績頁也能按寫作者顯示命中率。",
+        ],
+      },
+    ],
+  },
+  {
     lang: "ja",
     path: "/api",
     title: "読み取り API。",
@@ -11168,7 +16652,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "：新しい波の Atom フィード。言語ごとに一つ（",
                 {
-                  text: "/zh/feed.xml",
+                  text: "/zh-hans/feed.xml",
                   code: true,
                 },
                 "、",
@@ -12865,7 +18349,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " で公開しています。言語ごとに一つずつあります（",
             {
-              text: "/zh/feed.xml",
+              text: "/zh-hans/feed.xml",
               code: true,
             },
             "、",

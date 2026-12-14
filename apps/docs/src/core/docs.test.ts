@@ -24,6 +24,7 @@ const PAGES: DocPage[] = [
   page("en", "/", "Home"),
   page("en", "/other", "Other"),
   page("zh", "/", "首页"),
+  page("zh-Hant", "/", "首頁"),
 ];
 const docs = createDocs(PAGES);
 const get = (path: string, method = "GET") =>
@@ -42,28 +43,51 @@ describe("pages", () => {
   });
 
   test("a translated page in its language, its links in that language", async () => {
-    const html = await (await get("/zh/")).text();
-    expect(html).toContain('<html lang="zh"');
+    const html = await (await get("/zh-hans/")).text();
+    expect(html).toContain('<html lang="zh-Hans"');
     expect(html).toContain("首页");
-    expect(html).toContain('href="/zh/other#part"');
+    expect(html).toContain('href="/zh-hans/other#part"');
     expect(html).not.toContain("没有翻译");
   });
 
+  test("Traditional Chinese is served under /zh-hant/ (ADR 0032, section 6)", async () => {
+    const res = await get("/zh-hant/");
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('<html lang="zh-Hant"');
+    expect(html).toContain("首頁");
+    expect(html).toContain('href="/zh-hant/other#part"');
+  });
+
   test("an untranslated page is the English text, marked, under a line in the reader's language", async () => {
-    const res = await get("/zh/other");
+    const res = await get("/zh-hans/other");
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain("这一页还没有翻译");
     expect(html).toContain('<article class="DocsPage-article" lang="en">');
     expect(html).toContain("Other summary");
     // Its links stay in the reader's language.
-    expect(html).toContain('href="/zh/other#part"');
+    expect(html).toContain('href="/zh-hans/other#part"');
   });
 
   test("the default language's prefix redirects to the bare path, query kept", async () => {
     const res = await get("/en/other?x=1");
     expect(res.status).toBe(301);
     expect(res.headers.get("location")).toBe("/other?x=1");
+  });
+
+  test("the old Chinese prefix moves for good to zh-hans, query kept (ADR 0032)", async () => {
+    for (const [from, to] of [
+      ["/zh", "/zh-hans/"],
+      ["/zh/other?x=1", "/zh-hans/other?x=1"],
+    ] as const) {
+      const res = await get(from);
+      expect({ from, status: res.status, to: res.headers.get("location") }).toEqual({
+        from,
+        status: 301,
+        to,
+      });
+    }
   });
 
   test("an unknown page is a 404 page in the address's language, not cached", async () => {
@@ -83,12 +107,14 @@ describe("pages", () => {
 
 describe("the layout (ADR 0028, amendment of 2026-12-13)", () => {
   test("every page in the list, the current one marked, and the next page linked", async () => {
-    const html = await (await get("/zh/")).text();
-    expect(html).toContain('<a class="DocsPage-link" href="/zh/" aria-current="page">首页</a>');
-    expect(html).toContain('<a class="DocsPage-link" href="/zh/other">Other</a>');
+    const html = await (await get("/zh-hans/")).text();
+    expect(html).toContain(
+      '<a class="DocsPage-link" href="/zh-hans/" aria-current="page">首页</a>',
+    );
+    expect(html).toContain('<a class="DocsPage-link" href="/zh-hans/other">Other</a>');
     expect(html).toContain('<p class="DocsPage-groupName">开始</p>');
     expect(html).toContain(
-      'href="/zh/other" rel="next"><span class="DocsPage-stepKicker">下一页</span>Other</a>',
+      'href="/zh-hans/other" rel="next"><span class="DocsPage-stepKicker">下一页</span>Other</a>',
     );
     expect(html).not.toContain('rel="prev"');
     expect(html).toContain('<a class="DocsPage-entry" href="#one">One</a>');
@@ -104,10 +130,10 @@ describe("the first page's cards", () => {
       page("zh", "/other", "另一页"),
     ];
     const html = await (
-      await createDocs(withCards).fetch(new Request("https://doc.example/zh/"))
+      await createDocs(withCards).fetch(new Request("https://doc.example/zh-hans/"))
     ).text();
     expect(html).toContain(
-      '<a class="DocsPage-card" href="/zh/other"><span class="DocsPage-cardTitle">另一页</span>' +
+      '<a class="DocsPage-card" href="/zh-hans/other"><span class="DocsPage-cardTitle">另一页</span>' +
         '<span class="DocsPage-cardText">另一页 summary</span></a>',
     );
     expect(html).toContain("从哪里开始");
@@ -117,7 +143,7 @@ describe("the first page's cards", () => {
 describe("files", () => {
   test("the sitemap lists every page in every language", async () => {
     const xml = await (await get("/sitemap.xml")).text();
-    for (const loc of ["/", "/zh/", "/ja/", "/other", "/zh/other", "/ja/other"])
+    for (const loc of ["/", "/zh-hans/", "/ja/", "/other", "/zh-hans/other", "/ja/other"])
       expect(xml).toContain(`<loc>https://doc.example${loc}</loc>`);
   });
 

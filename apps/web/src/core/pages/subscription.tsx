@@ -60,8 +60,6 @@ export interface Preferences {
 /** What the response carries besides its document. */
 const HEADERS = { "x-robots-tag": "noindex", "cache-control": "private, no-store" } as const;
 
-const LANGUAGES = Object.keys(LANGUAGE_NAMES) as Language[];
-
 /** The preferences page after a change: board 39, and board 40 on a phone. */
 export async function subscriptionPage(
   ctx: RouteContext,
@@ -131,7 +129,10 @@ export async function subscriptionPage(
             }}
             language={{
               label: t("prefs.language"),
-              options: LANGUAGES.map((l) => ({ value: l, text: LANGUAGE_NAMES[l], lang: l })),
+              // The site's languages, and the reader's own if the site no longer has it.
+              options: (Object.keys(LANGUAGE_NAMES) as Language[])
+                .filter((l) => meta.languages.includes(l) || l === prefs.language)
+                .map((l) => ({ value: l, text: LANGUAGE_NAMES[l], lang: l })),
               chosen: prefs.language,
             }}
             save={t("prefs.save")}

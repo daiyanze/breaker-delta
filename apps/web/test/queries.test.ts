@@ -2,6 +2,7 @@ import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import {
   ArchiveSchema,
+  LanguageSchema,
   SourceDetailSchema,
   SourceListSchema,
   TopicLookupSchema,
@@ -140,7 +141,6 @@ describe("on a database the pipeline wrote", () => {
       clock: { now: () => now },
       writerOutsideSettings: true,
     });
-    const { languages } = await q.siteMeta();
     const list = await q.sources();
     expect(list.groups.map((g) => g.id).sort()).toEqual(LAUNCH_GROUPS.map((g) => g.id).sort());
     for (const g of LAUNCH_GROUPS) {
@@ -149,7 +149,10 @@ describe("on a database the pipeline wrote", () => {
         name: g.name,
         category: g.category,
         role: g.tier,
-        description: languages.map((lang) => ({ lang, text: g.description[lang] })),
+        // Every stored text, whether or not the site shows its language yet.
+        description: LanguageSchema.options
+          .filter((lang) => lang in g.description)
+          .map((lang) => ({ lang, text: g.description[lang] })),
       };
       // A group the list gives no members is its one member.
       const memberNames = g.members?.map((m) => m.name) ?? [g.name];
@@ -218,7 +221,7 @@ describe("the source list", () => {
     name: "Added group",
     tier: "relaying",
     category: "forum",
-    description: { en: "Added", zh: "新加的", ja: "追加" },
+    description: { en: "Added", zh: "新加的", "zh-Hant": "新加的", ja: "追加" },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://added.example/feed",
@@ -343,7 +346,7 @@ describe("the pages of a site whose last run is too old to be an edition (editio
     expect([(await queries.siteMeta()).lastSlot, await queries.edition()]).toEqual([BOARD, null]);
     const site = createSite(() => queries);
     const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
-    for (const lang of ["", "/zh", "/ja"]) {
+    for (const lang of ["", "/zh-hans", "/ja"]) {
       for (const path of ["/", "/record", ...slugs.map((s) => `/topic/${s}-slug`)]) {
         const res = await site.fetch(new Request(`http://site.example${lang}${path}`));
         expect([lang, path, res.status]).toEqual([lang, path, 200]);
@@ -868,7 +871,7 @@ describe("an imported topic (ADR 0029)", () => {
     const site = createSite(() => q);
     const get = (path: string) =>
       site.fetch(new Request(`https://bd.test${path}`, { redirect: "manual" }));
-    for (const path of ["/archive", "/archive/2026-11-12", "/zh/archive/2026-11-12"]) {
+    for (const path of ["/archive", "/archive/2026-11-12", "/zh-hans/archive/2026-11-12"]) {
       const res = await get(path);
       expect([path, res.status]).toEqual([path, 200]);
       const html = await res.text();

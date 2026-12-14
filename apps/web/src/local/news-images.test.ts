@@ -91,7 +91,7 @@ describe("news images on the front page (ADR 0031, section 4)", () => {
   });
 
   test("in the page's language", async () => {
-    const html = await page(withImages(busy), "/zh/");
+    const html = await page(withImages(busy), "/zh-hans/");
     expect(html).toContain(">图片：press.example.com</a>");
   });
 });

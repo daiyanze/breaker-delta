@@ -1,5 +1,6 @@
 /**
- * Parse the docs' Markdown (`docs/guide/<lang>/*.md`) into
+ * Parse the docs' Markdown (`docs/guide/<lang>/*.md`; Traditional Chinese
+ * converted from `zh`, see `readGuide`) into
  * `src/core/content.gen.ts` (ADR 0028, section 3):
  *
  *   bun apps/docs/scripts/generate-content.ts          write it
@@ -32,6 +33,7 @@ import type { Blockquote, Code, List, Paragraph, PhrasingContent, RootContent, T
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmTableFromMarkdown } from "mdast-util-gfm-table";
 import { gfmTable } from "micromark-extension-gfm-table";
+import { toTraditional } from "../../../packages/zh-hant/src/index.ts";
 import type { DocPage } from "../src/core/content.ts";
 import { GROUPS, type Group } from "../src/core/groups.ts";
 import { highlight, isCodeLanguage, LANGUAGES } from "./highlight.ts";
@@ -262,23 +264,41 @@ function lines(b: TextBlock): readonly TextLine[] {
   return [b as TextLine];
 }
 
-/** Every page under `dir`, checked: English has every page; each link names one. */
+/** The Markdown files of one language's folder, by name; none when there is no folder. */
+function markdownIn(dir: string, lang: string): string[] {
+  try {
+    return readdirSync(join(dir, lang))
+      .filter((f) => f.endsWith(".md"))
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Every page under `dir`, checked: English has every page; each link names
+ * one. Traditional Chinese has no folder of its own: each Simplified page is
+ * converted with `@bd/zh-hant` (ADR 0032), its `/zh-hans/` addresses made
+ * `/zh-hant/`, unless `zh-Hant/<name>.md` is there to take its place.
+ */
 export function readGuide(dir: string = GUIDE): DocPage[] {
   const pages: DocPage[] = [];
   for (const lang of LanguageSchema.options) {
-    let names: string[];
-    try {
-      names = readdirSync(join(dir, lang))
-        .filter((f) => f.endsWith(".md"))
-        .sort();
-    } catch {
-      names = [];
-    }
+    const own = new Set(markdownIn(dir, lang));
+    const names =
+      lang === "zh-Hant" ? [...new Set([...own, ...markdownIn(dir, "zh")])].sort() : [...own];
     for (const f of names) {
       const name = f.slice(0, -".md".length);
       if (!/^[a-z0-9-]+$/.test(name))
         throw new PageError(`docs/guide/${lang}/${f}: a page's name is a-z, 0-9 and -`);
-      pages.push(parsePage(lang, name, readFileSync(join(dir, lang, f), "utf8")));
+      const source = own.has(f)
+        ? readFileSync(join(dir, lang, f), "utf8")
+        : // An address on a site in Simplified is the same one in Traditional.
+          toTraditional(readFileSync(join(dir, "zh", f), "utf8")).replaceAll(
+            "/zh-hans/",
+            "/zh-hant/",
+          );
+      pages.push(parsePage(lang, name, source));
     }
   }
   const english = new Set(pages.filter((p) => p.lang === "en").map((p) => p.path));

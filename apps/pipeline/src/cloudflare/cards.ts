@@ -18,10 +18,15 @@ import notoSansJp600Edition from "../../fonts/noto-sans-jp-600-edition.ttf";
 import notoSansJp700Counts from "../../fonts/noto-sans-jp-700-counts.ttf";
 import notoSansSc600Edition from "../../fonts/noto-sans-sc-600-edition.ttf";
 import notoSansSc700Counts from "../../fonts/noto-sans-sc-700-counts.ttf";
+import notoSansTc600Edition from "../../fonts/noto-sans-tc-600-edition.ttf";
+import notoSansTc700Counts from "../../fonts/noto-sans-tc-700-counts.ttf";
 import notoSerifJp500Kicker from "../../fonts/noto-serif-jp-500-kicker.ttf";
 import notoSerifJp900 from "../../fonts/noto-serif-jp-900.ttf";
 import notoSerifSc500Kicker from "../../fonts/noto-serif-sc-500-kicker.ttf";
 import notoSerifSc900 from "../../fonts/noto-serif-sc-900.ttf";
+import notoSerifTc500Kicker from "../../fonts/noto-serif-tc-500-kicker.ttf";
+import notoSerifTc900 from "../../fonts/noto-serif-tc-900.ttf";
+import notoSerifTc900Forms from "../../fonts/noto-serif-tc-900-forms.ttf";
 import { type CardAssets, cardEngineFrom } from "../cards/index.ts";
 
 const ASSETS: CardAssets = {
@@ -35,13 +40,18 @@ const ASSETS: CardAssets = {
     "fraunces-400-italic-kicker": fraunces400ItalicKicker,
     "fraunces-900-number": fraunces900Number,
     "noto-serif-sc-900": notoSerifSc900,
+    "noto-serif-tc-900": notoSerifTc900,
+    "noto-serif-tc-900-forms": notoSerifTc900Forms,
     "noto-serif-jp-900": notoSerifJp900,
     "noto-serif-sc-500-kicker": notoSerifSc500Kicker,
+    "noto-serif-tc-500-kicker": notoSerifTc500Kicker,
     "noto-serif-jp-500-kicker": notoSerifJp500Kicker,
     "instrument-sans-600-edition": instrumentSans600Edition,
     "instrument-sans-700-counts": instrumentSans700Counts,
     "noto-sans-sc-600-edition": notoSansSc600Edition,
     "noto-sans-sc-700-counts": notoSansSc700Counts,
+    "noto-sans-tc-600-edition": notoSansTc600Edition,
+    "noto-sans-tc-700-counts": notoSansTc700Counts,
     "noto-sans-jp-600-edition": notoSansJp600Edition,
     "noto-sans-jp-700-counts": notoSansJp700Counts,
   },

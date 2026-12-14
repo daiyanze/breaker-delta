@@ -53,6 +53,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "17 feeds from labs and engineering teams, counted as one",
       zh: "17 个实验室与工程团队的订阅源，算作一个来源",
+      "zh-Hant": "17 個實驗室與工程團隊的訂閱源，算作一個來源",
       ja: "研究所と開発チームの 17 フィード、一つの情報源として数える",
     },
     countsAsOne: true,
@@ -89,6 +90,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Repositories gaining stars fast",
       zh: "星标快速上涨的仓库",
+      "zh-Hant": "星標快速上漲的倉庫",
       ja: "スターが急増しているリポジトリ",
     },
     countsAsOne: false,
@@ -103,6 +105,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Front page and Show HN, counted as one",
       zh: "首页与 Show HN，算作一个来源",
+      "zh-Hant": "首頁與 Show HN，算作一個來源",
       ja: "トップページと Show HN、一つの情報源として数える",
     },
     countsAsOne: true,
@@ -124,6 +127,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Models on the trending list",
       zh: "趋势榜上的模型",
+      "zh-Hant": "趨勢榜上的模型",
       ja: "トレンド入りしたモデル",
     },
     countsAsOne: false,
@@ -138,6 +142,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Spaces on the trending list",
       zh: "趋势榜上的 Spaces",
+      "zh-Hant": "趨勢榜上的 Spaces",
       ja: "トレンド入りした Spaces",
     },
     countsAsOne: false,
@@ -152,6 +157,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Models newly listed",
       zh: "新上架的模型",
+      "zh-Hant": "新上架的模型",
       ja: "新しく掲載されたモデル",
     },
     countsAsOne: false,
@@ -166,6 +172,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Newest submissions in cs.AI, cs.CL and cs.LG",
       zh: "cs.AI、cs.CL、cs.LG 的最新投稿",
+      "zh-Hant": "cs.AI、cs.CL、cs.LG 的最新投稿",
       ja: "cs.AI、cs.CL、cs.LG の新着論文",
     },
     countsAsOne: false,
@@ -180,6 +187,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "The day's featured papers",
       zh: "当日精选论文",
+      "zh-Hant": "當日精選論文",
       ja: "その日の注目論文",
     },
     countsAsOne: false,
@@ -194,6 +202,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Newly launched products",
       zh: "新发布的产品",
+      "zh-Hant": "新發布的產品",
       ja: "新しく公開されたプロダクト",
     },
     countsAsOne: false,
@@ -208,6 +217,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Releases of 3 watched repositories, counted as one",
       zh: "3 个关注仓库的版本发布，算作一个来源",
+      "zh-Hant": "3 個關注倉庫的版本發布，算作一個來源",
       ja: "注目する 3 リポジトリのリリース、一つの情報源として数える",
     },
     countsAsOne: true,
@@ -227,6 +237,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Newest documents that mention artificial intelligence",
       zh: "提及人工智能的最新文件",
+      "zh-Hant": "提及人工智慧的最新檔案",
       ja: "人工知能に言及する最新の文書",
     },
     countsAsOne: false,
@@ -241,6 +252,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "7 accounts",
       zh: "7 个账号",
+      "zh-Hant": "7 個賬號",
       ja: "7 アカウント",
     },
     countsAsOne: true,
@@ -264,6 +276,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "16 outlets, counted as one",
       zh: "16 家媒体，算作一个来源",
+      "zh-Hant": "16 家媒體，算作一個來源",
       ja: "16 媒体、一つの情報源として数える",
     },
     countsAsOne: true,
@@ -305,6 +318,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Top posts of the day",
       zh: "当日热门文章",
+      "zh-Hant": "當日熱門文章",
       ja: "その日の人気記事",
     },
     countsAsOne: false,
@@ -319,6 +333,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Hottest stories",
       zh: "最热门的帖子",
+      "zh-Hant": "最熱門的帖子",
       ja: "人気の投稿",
     },
     countsAsOne: false,
@@ -333,6 +348,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Hot questions across the network",
       zh: "全站热门问题",
+      "zh-Hant": "全站熱門問題",
       ja: "ネットワーク全体の人気の質問",
     },
     countsAsOne: false,
@@ -347,6 +363,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Links trending on mastodon.social",
       zh: "mastodon.social 上的热门链接",
+      "zh-Hant": "mastodon.social 上的熱門連結",
       ja: "mastodon.social で話題のリンク",
     },
     countsAsOne: false,
@@ -361,6 +378,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "The previous day's most read articles on English Wikipedia",
       zh: "英文维基百科前一天阅读最多的条目",
+      "zh-Hant": "英文維基百科前一天閱讀最多的條目",
       ja: "英語版ウィキペディアで前日に最も読まれた記事",
     },
     countsAsOne: false,
@@ -376,6 +394,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "Top free apps in the United States",
       zh: "美国区免费应用排行榜",
+      "zh-Hant": "美國區免費應用排行榜",
       ja: "米国の無料アプリランキング",
     },
     countsAsOne: false,
@@ -390,6 +409,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     description: {
       en: "A news search for AI",
       zh: "以“AI”搜索到的新闻",
+      "zh-Hant": "以“AI”搜尋到的新聞",
       ja: "「AI」のニュース検索",
     },
     countsAsOne: false,

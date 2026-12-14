@@ -5,6 +5,7 @@ import { CLIENT, cjkFontsHref } from "@bd/ui/runtime";
 import { FONTS, fontLoading, uiCss } from "@bd/ui/styles";
 import { isCjk } from "@bd/ui/tokens";
 import { ICON_LINKS } from "../core/icon.ts";
+import { prefixOf } from "../core/languages.ts";
 import { handle } from "../select.ts";
 import { startSite } from "./server.ts";
 
@@ -16,7 +17,7 @@ async function pages(): Promise<{ name: string; html: string }[]> {
   for (const set of FIXTURE_SET_NAMES) {
     const meta = await createFixtureReadQueries(set).siteMeta();
     for (const lang of meta.languages) {
-      const path = lang === meta.defaultLanguage ? "/" : `/${lang}/`;
+      const path = lang === meta.defaultLanguage ? "/" : `/${prefixOf(lang)}/`;
       const res = await handle(new Request(`http://x${path}`), {
         READ_SOURCE: "fixtures",
         FIXTURE_SET: set,

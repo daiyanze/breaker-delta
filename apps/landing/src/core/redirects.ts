@@ -17,7 +17,7 @@
  * `data` and the `source-` prefix are matched by patterns there, which the
  * test's scan does not read, so they are listed by hand.
  */
-import { LanguageSchema } from "@bd/contracts";
+import { LANGUAGE_TAGS, LanguageSchema } from "@bd/contracts";
 
 export const BEAT_SECTIONS: readonly string[] = [
   "topic",
@@ -56,7 +56,15 @@ export const BEAT_SECTIONS: readonly string[] = [
 /** First segments that are a section by their start: `/source-<key>` (ADR 0029). */
 export const BEAT_SECTION_PREFIXES: readonly string[] = ["source-"];
 
-const SECTION = new RegExp(`^/(?:(?:${LanguageSchema.options.join("|")})/)?([^/]+)(?:/|$)`);
+/** Language prefixes: each language's (`/zh-hans/`, ADR 0032) and the codes the site had before (`/zh/`). */
+const PREFIXES = [
+  ...new Set([
+    ...LanguageSchema.options.map((l) => LANGUAGE_TAGS[l].toLowerCase()),
+    ...LanguageSchema.options,
+  ]),
+];
+
+const SECTION = new RegExp(`^/(?:(?:${PREFIXES.join("|")})/)?([^/]+)(?:/|$)`);
 
 /**
  * The address on `beatOrigin` that `url` moved to, or null when `url` is not

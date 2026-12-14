@@ -46,10 +46,10 @@ describe("the tide table's ranges", () => {
       { href: "/?tide=24h#tide", current: false, label: "24 hours" },
       { href: "/?tide=7d#tide", current: false, label: "7 days" },
     ]);
-    expect(filters(await page(busy, "/zh/?tide=7d"))).toEqual([
-      { href: "/zh/#tide", current: false, label: "今天" },
-      { href: "/zh/?tide=24h#tide", current: false, label: "24 小时" },
-      { href: "/zh/?tide=7d#tide", current: true, label: "7 天" },
+    expect(filters(await page(busy, "/zh-hans/?tide=7d"))).toEqual([
+      { href: "/zh-hans/#tide", current: false, label: "今天" },
+      { href: "/zh-hans/?tide=24h#tide", current: false, label: "24 小时" },
+      { href: "/zh-hans/?tide=7d#tide", current: true, label: "7 天" },
     ]);
   });
 

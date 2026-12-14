@@ -5,7 +5,7 @@
  *   bun apps/landing/scripts/preview-smoke.ts <landing URL>
  *
  * Plain HTTP, no browser. It passes when:
- * - `/`, `/zh/` and `/ja/` answer 200 in their language, and every file of
+ * - `/`, `/zh-hans/` and `/ja/` answer 200 in their language, and every file of
  *   the landing page's own they link to (`/client`, `/fonts`, `/icons`: the
  *   Worker's assets) answers 200;
  * - an unknown path answers 404;
@@ -30,7 +30,7 @@ export async function smoke(base: string): Promise<string[]> {
   const files = new Set<string>();
   for (const [path, lang] of [
     ["/", "en"],
-    ["/zh/", "zh"],
+    ["/zh-hans/", "zh-Hans"],
     ["/ja/", "ja"],
   ] as const) {
     const res = await get(path);

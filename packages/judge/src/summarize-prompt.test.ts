@@ -31,11 +31,11 @@ function data(messages: { content: string }[]) {
   return JSON.parse(m[1] ?? "null");
 }
 
-describe("summarize-v2", () => {
+describe("summarize-v3", () => {
   test("is the shipped summarize prompt, versioned", () => {
-    expect(SUMMARIZE_VERSION).toBe("summarize-v2");
+    expect(SUMMARIZE_VERSION).toBe("summarize-v3");
     expect(PROMPTS.summarize).toBe(SUMMARIZE_PROMPT);
-    expect(driverPrompts(PROMPTS).versions?.summarize).toBe("summarize-v2");
+    expect(driverPrompts(PROMPTS).versions?.summarize).toBe("summarize-v3");
   });
 
   test("a system message of rules with no input in it, then the input as one data block", () => {
@@ -134,7 +134,7 @@ describe("summarize-v2", () => {
     );
     const r = await driver.summarize(input);
     expect(sent).toEqual([summarizeMessages(input)]);
-    expect(r.promptVersion).toBe("summarize-v2");
+    expect(r.promptVersion).toBe("summarize-v3");
     expect(r.value.evidenceEchoIds).toEqual(["e1", "e2", "e3"]);
     await expect(driver.assign({ echoes: [], topics: [] })).rejects.toThrow("no assign prompt");
   });

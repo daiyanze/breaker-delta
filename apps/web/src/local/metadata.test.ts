@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { LANGUAGE_TAGS } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import { siteCardPath } from "../core/card-path.ts";
+import { prefixOf } from "../core/languages.ts";
 // head.tsx before routes.ts: importing routes.ts first meets a cycle through files.ts.
 import { siteCardOf } from "../core/pages/head.tsx";
 import { ROUTES } from "../core/routes.ts";
@@ -68,7 +70,7 @@ function paths(lang: (typeof LANGS)[number]): [string, string][] {
       if (value === undefined) throw new Error(`no value for :${name}; add one here`);
       return value;
     });
-    const at = lang === "en" ? path : `/${lang}${path === "/" ? "/" : path}`;
+    const at = lang === "en" ? path : `/${prefixOf(lang)}${path === "/" ? "/" : path}`;
     return [route.pattern.pathname, at];
   });
 }
@@ -105,12 +107,12 @@ describe("every page type, in every language", () => {
           ORIGIN + path,
           own,
           description,
-          lang,
+          LANGUAGE_TAGS[lang],
         ]);
         const image = metas(head, "og:image")[0];
         expect(node?.image).toBe(image);
         if (route !== "/topic/:slug") {
-          const at = path.replace(/^\/(zh|ja)(?=\/)/, "").split("?")[0] ?? "";
+          const at = path.replace(/^\/(zh-hans|ja)(?=\/)/, "").split("?")[0] ?? "";
           expect([route, image]).toEqual([route, ORIGIN + siteCardPath(siteCardOf(at), lang)]);
         }
       }
@@ -122,7 +124,7 @@ describe("every page type, in every language", () => {
 
   test("the description is in the page's language", async () => {
     for (const lang of LANGS) {
-      const { head } = await page(lang === "en" ? "/" : `/${lang}/`);
+      const { head } = await page(lang === "en" ? "/" : `/${prefixOf(lang)}/`);
       expect(metas(head, "description")).toEqual([translator(lang)("meta.front")]);
     }
   });
@@ -130,13 +132,13 @@ describe("every page type, in every language", () => {
 
 describe("each page type's structured data", () => {
   test("the front page is the site, with its search", async () => {
-    const { head } = await page("/zh/");
+    const { head } = await page("/zh-hans/");
     const [site, node] = graph(head);
     expect(site).toMatchObject({
       "@type": "WebSite",
-      url: `${ORIGIN}/zh/`,
-      inLanguage: ["en", "zh", "ja"],
-      potentialAction: { "@type": "SearchAction", target: `${ORIGIN}/zh/search?q={query}` },
+      url: `${ORIGIN}/zh-hans/`,
+      inLanguage: ["en", "zh-Hans", "ja"],
+      potentialAction: { "@type": "SearchAction", target: `${ORIGIN}/zh-hans/search?q={query}` },
     });
     expect(node?.["@type"]).toBe("WebPage");
     // Other pages name the site but not its search.
@@ -146,7 +148,9 @@ describe("each page type's structured data", () => {
 
   test("a topic is a news article with its headline, date and card", async () => {
     for (const lang of LANGS) {
-      const { head } = await page(lang === "en" ? `/topic/${SLUG}` : `/${lang}/topic/${SLUG}`);
+      const { head } = await page(
+        lang === "en" ? `/topic/${SLUG}` : `/${prefixOf(lang)}/topic/${SLUG}`,
+      );
       const [, node] = graph(head);
       const headline = title(head).replace(/ · Breaker Delta$/, "");
       expect(node).toMatchObject({
@@ -185,7 +189,7 @@ describe("each page type's structured data", () => {
   });
 
   test("every page names the site's publisher, one Organization with its repository (issue 647)", async () => {
-    for (const path of ["/", "/zh/about", `/ja/topic/${SLUG}`, "/record"]) {
+    for (const path of ["/", "/zh-hans/about", `/ja/topic/${SLUG}`, "/record"]) {
       const nodes = graph((await page(path)).head);
       const [site] = nodes;
       expect([path, site?.publisher]).toEqual([path, { "@id": `${ORIGIN}/#organization` }]);
@@ -196,8 +200,8 @@ describe("each page type's structured data", () => {
           "@type": "Organization",
           "@id": `${ORIGIN}/#organization`,
           name: "Breaker Delta",
-          url: path.startsWith("/zh/")
-            ? `${ORIGIN}/zh/`
+          url: path.startsWith("/zh-hans/")
+            ? `${ORIGIN}/zh-hans/`
             : path.startsWith("/ja/")
               ? `${ORIGIN}/ja/`
               : `${ORIGIN}/`,

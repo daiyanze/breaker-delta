@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
 /** What every page of the site adds to the `<head>` after the stylesheet, and its language menu. */
-import type { SiteMeta } from "@bd/contracts";
+import { LANGUAGE_TAGS, type SiteMeta } from "@bd/contracts";
 import { LanguageMenu } from "@bd/ui/patterns";
 import type { JsonLd, JsonValue } from "@bd/ui/runtime";
 import type { VNode } from "preact";
@@ -150,7 +150,7 @@ function structuredData(
     "@id": `${origin}/#website`,
     name: meta.siteName,
     url: home,
-    inLanguage: meta.languages,
+    inLanguage: meta.languages.map((l) => LANGUAGE_TAGS[l]),
     publisher: { "@id": organizationId(origin) },
     ...(front
       ? {
@@ -169,7 +169,7 @@ function structuredData(
     url,
     name: page.title,
     description: page.description,
-    inLanguage: ctx.lang,
+    inLanguage: LANGUAGE_TAGS[ctx.lang],
     isPartOf: { "@id": `${origin}/#website` },
     ...(image === null ? {} : { image }),
   };
@@ -246,7 +246,7 @@ export function pageLanguages(
       label={t("language.menu", { language: LANGUAGE_NAMES[ctx.lang] })}
       links={meta.languages.map((lang) => ({
         href: pathIn(path, lang, meta),
-        lang,
+        lang: LANGUAGE_TAGS[lang],
         name: LANGUAGE_NAMES[lang],
         current: lang === ctx.lang,
       }))}

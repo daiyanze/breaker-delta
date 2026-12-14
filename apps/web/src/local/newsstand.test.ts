@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { type EditionList, EditionSlotSchema, type ReadQueries } from "@bd/contracts";
+import type { Language } from "@bd/contracts";
+import {
+  type EditionList,
+  EditionSlotSchema,
+  LANGUAGE_TAGS,
+  type ReadQueries,
+} from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
+import { prefixOf } from "../core/languages.ts";
 import { lastRuns } from "../core/pages/newsstand.tsx";
 import { createSite } from "../core/site.ts";
 
@@ -160,10 +167,10 @@ describe("the newsstand closes the front page (front page redesign, 2026-12)", (
   });
 
   test("in each language", async () => {
-    const zh = stand(await html(busy, "/zh/"));
+    const zh = stand(await html(busy, "/zh-hans/"));
     expect(zh.sign).toBe("14:00 版");
     expect(zh.papers.at(-1)).toMatchObject({
-      href: `/zh/edition/${LATEST}`,
+      href: `/zh-hans/edition/${LATEST}`,
       label: "打开 14:00 版，16 浪",
       up: "16 浪",
     });
@@ -222,7 +229,9 @@ describe("an edition has its own URL", () => {
   test("the same page in the other languages, for search engines and the menu", async () => {
     const page = await html(busy, `/edition/${OLDER}`);
     for (const lang of ["zh", "ja"]) {
-      expect(page).toContain(`hreflang="${lang}" href="http://x/${lang}/edition/${OLDER}"`);
+      expect(page).toContain(
+        `hreflang="${LANGUAGE_TAGS[lang as Language]}" href="http://x/${prefixOf(lang as Language)}/edition/${OLDER}"`,
+      );
     }
     expect(page).toContain(`hreflang="x-default" href="http://x/edition/${OLDER}"`);
   });
