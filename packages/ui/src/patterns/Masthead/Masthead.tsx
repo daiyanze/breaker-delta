@@ -13,7 +13,8 @@
  * The site's pages use the `bar` masthead (front page redesign, 2026-12):
  * one row with the wordmark, the navigation, the tools and one action (the
  * subscribe link), and no wave band or rule under it (owner, 2026-12-13). On phones its
- * navigation is a row that scrolls sideways, not a disclosure.
+ * navigation is a row that scrolls sideways, not a disclosure. The landing
+ * page's `compact` masthead has no wave band either (owner, 2026-12-14).
  */
 import type { ComponentChildren, VNode } from "preact";
 import { MENU_ATTRIBUTE } from "../../runtime/menu.ts";
@@ -97,7 +98,8 @@ export interface MastheadProps {
    * The landing page's masthead (`design/landing/`, ADR 0026, #483): one
    * row, the wordmark at `--masthead-compact-max` at most, then the
    * navigation, a thin rule and the tools. On phones the navigation folds
-   * into the disclosure and the tools stay beside the wordmark.
+   * into the disclosure and the tools stay beside the wordmark. No wave band
+   * under it (owner, 2026-12-14).
    */
   compact?: boolean;
   /**
@@ -362,7 +364,7 @@ export function Masthead(props: MastheadProps): VNode {
         )}
       </div>
       {props.tagline === undefined ? null : <p class="Masthead-tagline">{props.tagline}</p>}
-      {bar ? null : (
+      {compact ? null : (
         <div class="Masthead-wave" aria-hidden="true">
           <svg
             class="Masthead-sea"

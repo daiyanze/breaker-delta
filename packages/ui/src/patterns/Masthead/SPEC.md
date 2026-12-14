@@ -85,7 +85,8 @@ starts higher (front page redesign, owner, 2026-12-12).
   tools stay beside the wordmark with the disclosure after them (ADR 0026,
   section 8; not drawn on the boards); on a 390px phone they do not fit
   beside the 38px wordmark and go to the line under it, at the end, as the
-  site's disclosure does. The wave line is as on the site.
+  site's disclosure does. No wave line or boat under it (owner, 2026-12-14:
+  the landing page's hero scene already holds the sea).
 - `beats`: the beat menu beside the wordmark (`design/landing/BeatSite.dc.html`,
   ADR 0026 section 11, #491), on a beat's site whose `sisterBeats` setting
   names other beats: a `<details>` drop-down (`MENU_ATTRIBUTE`, like the
