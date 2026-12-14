@@ -24,6 +24,14 @@ export const beatPath = (origin: string, path: string, lang: Language): string =
  */
 export const DOCS = "https://docs.breakerdelta.com";
 
+/**
+ * The landing page's own address (#647): the official root domain. Search
+ * engines index the page there only; at any other address (`workers.dev`,
+ * a preview, local) it is `noindex`, and its canonical link and
+ * alternates name the page here. A constant for the same reason as `DOCS`.
+ */
+export const LANDING = "https://breakerdelta.com";
+
 /** The docs' first page in `lang`: the docs use the same language paths as this page. */
 export const docsIn = (lang: Language): string => DOCS + pathIn("/", lang);
 
