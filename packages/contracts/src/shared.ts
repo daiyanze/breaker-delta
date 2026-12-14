@@ -10,8 +10,12 @@ import { z } from "zod";
 export const LanguageSchema = z.enum(["en", "zh", "zh-Hant", "ja"]);
 export type Language = z.infer<typeof LanguageSchema>;
 
-/** The languages a model writes in: all but `zh-Hant`, which code converts from `zh` (ADR 0032). */
-export const ModelLanguageSchema = LanguageSchema.exclude(["zh-Hant"]);
+/**
+ * The languages a model writes in: every language. Traditional Chinese is
+ * written by the model in Taiwan's wording (owner, 2026-12-14); code
+ * converts it from `zh` only for a summary written without it (ADR 0032).
+ */
+export const ModelLanguageSchema = LanguageSchema;
 export type ModelLanguage = z.infer<typeof ModelLanguageSchema>;
 
 /**

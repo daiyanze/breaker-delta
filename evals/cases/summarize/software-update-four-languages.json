@@ -1,0 +1,30 @@
+{
+  "synthetic": true,
+  "input": {
+    "name": "Fictional app maker Quillo adds offline mode to its video editor",
+    "echoes": [
+      {
+        "id": "q1",
+        "title": "Quillo video editor can now work without an internet connection",
+        "summary": "The fictional company Quillo released an update that lets its video editing software run offline and sync projects later."
+      },
+      {
+        "id": "q2",
+        "title": "Quillo 影片剪輯軟體推出離線模式",
+        "summary": "虛構公司 Quillo 更新影片剪輯程式，使用者在沒有網路時也能編輯，連線後再同步專案資料。"
+      },
+      {
+        "id": "q3",
+        "title": "Quillo 视频编辑软件支持离线使用",
+        "summary": "虚构公司 Quillo 发布更新，其视频编辑软件可在断网时使用，联网后同步项目。"
+      },
+      {
+        "id": "q4",
+        "title": "Users report the offline mode needs a newer operating system",
+        "summary": "Some users said the offline mode only works on the two most recent versions of the operating system."
+      }
+    ],
+    "languages": ["en", "zh", "zh-Hant", "ja"],
+    "first": false
+  }
+}

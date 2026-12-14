@@ -1,6 +1,6 @@
 /**
- * The summarize prompt, version `summarize-v2` (#44, M2-03; Japanese
- * guidance #394): one tool-less
+ * The summarize prompt, version `summarize-v3` (#44, M2-03; Japanese
+ * guidance #394; Traditional Chinese in Taiwan's wording, ADR 0032): one tool-less
  * call that writes a wave's summary in every language asked for, cites
  * echoes by id, flags risks and, on a wave's first summary, drafts the
  * review criterion.
@@ -27,12 +27,13 @@ import type { DriverEcho, SummarizeInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
 
-export const SUMMARIZE_VERSION = "summarize-v2";
+export const SUMMARIZE_VERSION = "summarize-v3";
 
 /** How each language code is to be written. */
 const LANGUAGE_NAMES: Record<SummarizeInput["languages"][number], string> = {
   en: "English",
   zh: "Simplified Chinese (简体中文)",
+  "zh-Hant": "Traditional Chinese as written in Taiwan (繁體中文，台灣用語)",
   ja: "Japanese (日本語)",
 };
 
@@ -62,6 +63,11 @@ texts:
   - Use Japanese punctuation (、 and 。) and 「」 for quotes. Write numbers in half-width Arabic digits (2026年, 500件).
   - Write a foreign company, product or person in the form Japanese news usually uses: katakana when that form is established, otherwise the original Latin spelling. Keep one form throughout.
   - title: a short headline that may end in a noun (体言止め); no 。 at its end.
+- Traditional Chinese ("zh-Hant"): write it as a Taiwanese news report would, for readers in Taiwan, not as Simplified Chinese converted character by character.
+  - Use the words Taiwan uses: 軟體, 網路, 晶片, 程式, 資料, 影片, 伺服器, 人工智慧, 品質, 介面, 支援, 發布 — not 軟件, 網絡, 芯片, 程序, 數據, 視頻, 服務器, 人工智能, 質量, 界面, 支持 in their Mainland senses.
+  - Use full-width punctuation (，、。：；？！) and 「」 for quotes. Write numbers in half-width Arabic digits.
+  - Write a foreign company, product or person in the form Taiwanese news usually uses when it is established, otherwise the original Latin spelling. Keep one form throughout.
+- When both "zh" and "zh-Hant" are asked for, write each natively for its own readers. Both say the same facts; they need not be the same sentences.
 - Never say how big, high, ranked, popular or trending the story is, how many sources or echoes report it, or that it is a "wave". That is measured by code, not by you.
 
 evidenceEchoIds:

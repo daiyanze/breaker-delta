@@ -365,5 +365,5 @@ export function summarizeStep(deps: SummarizeDeps): Step {
  * order: `zh-Hant` is asked for as `zh`, its source (ADR 0032).
  */
 export function modelLanguages(languages: readonly Language[]): ModelLanguage[] {
-  return [...new Set(languages.map((l) => (l === "zh-Hant" ? "zh" : l)))];
+  return [...new Set(languages)];
 }

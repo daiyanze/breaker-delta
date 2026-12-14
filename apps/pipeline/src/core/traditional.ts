@@ -1,7 +1,9 @@
 /**
- * Traditional Chinese (ADR 0032). The model writes Simplified only; code adds
- * the Traditional text beside it, converted with `@bd/zh-hant`, in the same
- * write: a summary's texts (`commit.ts`), a correction's notes
+ * Traditional Chinese (ADR 0032). The model writes `zh-Hant` itself, in
+ * Taiwan's wording, when the languages setting has it (owner, 2026-12-14).
+ * A summary written without it (before Traditional was turned on) gets a
+ * Traditional text converted from the Simplified one with `@bd/zh-hant`, in
+ * the same write: a summary's texts (`commit.ts`), a correction's notes
  * (`summary-corrections.ts`) and an imported old summary
  * (`legacy-import.ts`). A Traditional row is a row of its own, never an edit
  * of the Simplified one (invariant 4).

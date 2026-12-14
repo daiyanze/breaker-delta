@@ -13,7 +13,7 @@ import type { ChatMessage, Validate } from "../packages/judge/src/index.ts";
 export const REVIEW_VERSION = "review-v1";
 
 /** The languages the spot-check reads. English is not checked. */
-export const REVIEWED_LANGS = ["zh", "ja"] as const;
+export const REVIEWED_LANGS = ["zh", "zh-Hant", "ja"] as const;
 export type ReviewedLang = (typeof REVIEWED_LANGS)[number];
 
 /** What can be wrong with a text, as the reviewer names it. `none` when it reads well. */
@@ -28,6 +28,7 @@ export const REVIEW_PROBLEMS = [
 
 const LANGUAGE: Record<ReviewedLang, string> = {
   zh: "Simplified Chinese",
+  "zh-Hant": "Traditional Chinese as written in Taiwan",
   ja: "Japanese",
 };
 
