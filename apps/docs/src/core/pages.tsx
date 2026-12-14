@@ -19,7 +19,7 @@ import {
   type TextSection,
 } from "@bd/ui/patterns";
 import { ThemeSwitch } from "@bd/ui/primitives";
-import { Document, MAIN_ID } from "@bd/ui/runtime";
+import { Document, type JsonLd, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { PAGES } from "./content.gen.ts";
 import { type DocPage, findPage, neighbours, pageGroups, pageLabel } from "./content.ts";
@@ -29,6 +29,24 @@ import { LANGUAGE_NAMES, LOCAL_NAMES, t } from "./strings.ts";
 
 /** The product's name, the wordmark, in every language. */
 export const NAME = "Breaker Delta";
+
+/**
+ * The docs' own address (#647; `DOCS` in `apps/landing/src/core/links.ts`):
+ * search engines index the docs there only, and every page names its
+ * address there as canonical. At any other address (`workers.dev`, a
+ * preview, local) a page is `noindex`. A constant: the docs are the
+ * project's, not an instance's, and have no settings table.
+ */
+export const DOCS_ORIGIN = "https://docs.breakerdelta.com";
+
+/** What a page tells search engines and link previews beside its title. */
+interface Seo {
+  description: string;
+  /** False for a page no search engine should list (search results). */
+  index: boolean;
+  /** The day the page was last changed, for its structured data. */
+  updated?: string;
+}
 
 /** The site's icons, served from `/icons/` (the landing page's `ICON_LINKS`). */
 const ICON_LINKS = [
@@ -142,6 +160,7 @@ export function docPage(
     page.path === "/" ? t(lang, "docs.title") : `${page.title} · ${t(lang, "docs.title")}`,
     origin,
     pages,
+    { description: page.summary, index: true, updated: page.updated },
     {
       title: page.title,
       summary: page.summary,
@@ -166,30 +185,72 @@ export function docPage(
 /** What every page passes to `DocsPage` beside its own: the list, the search box, the words. */
 type Own = Omit<DocsPageProps, "nav" | "contents" | "copy" | "steps" | "search">;
 
-/** The document around a `DocsPage`: the head, the masthead, the list of pages and the search box. */
+/**
+ * The page's structured data: the page as a `TechArticle` (a search page as
+ * a `SearchResultsPage`), part of the docs as a `WebSite`.
+ */
+function structuredData(lang: Language, url: string, title: string, seo: Seo): JsonLd {
+  const site = {
+    "@type": "WebSite",
+    "@id": `${DOCS_ORIGIN}/#website`,
+    name: t(lang, "docs.title"),
+    url: DOCS_ORIGIN + pathIn("/", lang),
+    inLanguage: LANGUAGES,
+  };
+  const page = {
+    "@type": seo.index ? "TechArticle" : "SearchResultsPage",
+    "@id": url,
+    url,
+    ...(seo.index ? { headline: title } : { name: title }),
+    description: seo.description,
+    inLanguage: lang,
+    ...(seo.updated === undefined ? {} : { dateModified: seo.updated }),
+    isPartOf: { "@id": `${DOCS_ORIGIN}/#website` },
+    publisher: { "@type": "Organization", name: NAME },
+  };
+  return { "@context": "https://schema.org", "@graph": [site, page] };
+}
+
+/**
+ * The document around a `DocsPage`: the head, the masthead, the list of
+ * pages and the search box. The head (#647): `noindex` unless the page is
+ * served at `DOCS_ORIGIN` and may be listed; the canonical link,
+ * `hreflang` and `og:url` at `DOCS_ORIGIN`; the description, share tags
+ * and structured data.
+ */
 function frame(
   lang: Language,
   path: string,
   title: string,
   origin: string,
   pages: readonly DocPage[],
+  seo: Seo,
   own: Own,
   query?: string,
 ): VNode {
   const groups = pageGroups(lang, pages);
+  const url = DOCS_ORIGIN + pathIn(path, lang);
   return (
     <Document
       lang={lang}
       title={title}
       skip={t(lang, "skip.main")}
+      data={structuredData(lang, url, title, seo)}
       head={
         <>
-          <meta name="robots" content="noindex" />
-          <link rel="canonical" href={origin + pathIn(path, lang)} />
+          {seo.index && origin === DOCS_ORIGIN ? null : <meta name="robots" content="noindex" />}
+          {seo.index ? <link rel="canonical" href={url} /> : null}
+          <meta name="description" content={seo.description} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={seo.description} />
+          <meta property="og:type" content={seo.index && path !== "/" ? "article" : "website"} />
+          <meta property="og:url" content={url} />
+          <meta property="og:site_name" content={t(lang, "docs.title")} />
+          <meta name="twitter:card" content="summary" />
           {ICON_LINKS.map((link) => (
             <link key={link.href} {...link} />
           ))}
-          {alternates(path, origin).map((l) => (
+          {alternates(path, DOCS_ORIGIN).map((l) => (
             <link key={l.hreflang} rel="alternate" hreflang={l.hreflang} href={l.href} />
           ))}
         </>
@@ -248,6 +309,7 @@ export function searchPage(
     `${t(lang, "search.title")} · ${t(lang, "docs.title")}`,
     origin,
     pages,
+    { description: summary, index: false },
     {
       title: t(lang, "search.title"),
       summary,
