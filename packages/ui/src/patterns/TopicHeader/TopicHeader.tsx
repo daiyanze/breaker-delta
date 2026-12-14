@@ -5,7 +5,8 @@
  * echo stack (#114) and the wave's height, and a strip of four cells, two
  * lines each. A topic later in its life (#151, board 44) has a line or two
  * under the breadcrumb (it went flat, another topic was merged into it), and
- * a flat one shows its peak, faded, in place of its height. Server-rendered; `CopyLink` in it is an island. Every string
+ * a flat one shows its peak, faded, in place of its height. A sentence under
+ * the headline can say what the page measured (#647). Server-rendered; `CopyLink` in it is an island. Every string
  * is finished text in the page's language. Styles: `TopicHeader.css`.
  */
 import type { VNode } from "preact";
@@ -68,6 +69,13 @@ export interface TopicHeaderProps {
   kicker?: string;
   /** The headline, in its own language. */
   title: { lang: string; text: string };
+  /**
+   * One sentence under the headline that says what the page measured, in
+   * the page's language (#647): finished text built from code's figures,
+   * which a reader, a search engine or an AI answer can quote on its own.
+   * Left out, none.
+   */
+  lead?: string;
   /** The wave is going out, or flat: its headline is `ink-2` at weight 500. */
   fading: boolean;
   /** The wave's height, as `@bd/core` computed it; it sets the echo stack. */
@@ -175,6 +183,7 @@ export function TopicHeader(props: TopicHeaderProps): VNode {
           >
             {props.title.text}
           </h1>
+          {props.lead === undefined ? null : <p class="TopicHeader-dek">{props.lead}</p>}
         </div>
         <div class="TopicHeader-figures">
           <EchoStack height={props.height} label={props.stackLabel} />

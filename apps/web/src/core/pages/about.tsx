@@ -44,6 +44,7 @@ import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { SOURCES_PATH } from "./sources.tsx";
 import { pageStrip } from "./strip.tsx";
+import { whatItIs } from "./what-it-is.ts";
 
 export const ABOUT_PATH = "/about";
 
@@ -59,25 +60,12 @@ const LOCAL_COMMAND = "bun install && bun run local";
 /** The README's section on the two ways to run, which points at both guides. */
 const GUIDES = `${REPOSITORY}#two-ways-to-run`;
 
-/** How often the site reads its sources, as the hero's sentence says it. */
-function every(minutes: number, t: Translate): string {
-  return minutes === 60 ? t("about.every.hour") : t("about.every.minutes", { minutes });
-}
-
 function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
   const days = meta.reviewWindowDays;
   const hours = DEFAULTS.halfLifeHours;
   return (
     <>
-      <PageHero
-        title={t("about.title")}
-        text={t("about.text", {
-          name: meta.siteName,
-          every: every(meta.runIntervalMinutes, t),
-          count: DEFAULTS.waveThreshold,
-          days,
-        })}
-      />
+      <PageHero title={t("about.title")} text={whatItIs(meta, t)} />
       <AboutComic
         echo={{
           title: t("about.echo.title"),
@@ -208,12 +196,7 @@ export async function aboutPage(ctx: RouteContext): Promise<{ document: VNode }>
   const title = `${t("nav.about")} · ${meta.siteName}`;
   const languages = pageLanguages(ctx, meta, {
     title,
-    description: t("about.text", {
-      name: meta.siteName,
-      every: every(meta.runIntervalMinutes, t),
-      count: DEFAULTS.waveThreshold,
-      days: meta.reviewWindowDays,
-    }),
+    description: whatItIs(meta, t),
     node: { "@type": "AboutPage" },
   });
   return {

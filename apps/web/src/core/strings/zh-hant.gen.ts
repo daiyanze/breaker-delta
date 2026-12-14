@@ -435,6 +435,10 @@ export const zhHant: Table = {
   "topic.rank.of": "頭版共 {count} 個浪",
   "topic.rank.of.short": "共 {count} 個",
   "topic.rank.alone": "按浪高",
+  "topic.lead":
+    "{sources} 個獨立來源報導了這件事，共 {echoes} 條回聲。{name} 在 {formed} 判定它成浪，現在浪高 {height}。",
+  "topic.lead.flat":
+    "{sources} 個獨立來源報導了這件事，共 {echoes} 條回聲。{name} 在 {formed} 判定它成浪，{flat} 已平息。",
   "topic.flat": "已平息",
   "topic.flat.since": "自 {time} 起",
   "topic.flat.now": "此刻不是浪",

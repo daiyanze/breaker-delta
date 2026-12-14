@@ -19,6 +19,7 @@ const EN: TopicHeaderProps = {
   json: { href: "/api/v1/topics/chipmaker-board-founder-ceo", label: "Get the JSON" },
   kicker: "Tallest wave right now",
   title: { lang: "en", text: "Chipmaker board rules out bringing back its founder CEO" },
+  lead: "6 independent sources have reported this story, in 31 echoes. Breaker Delta called it a wave on Nov 12, 18:00; its wave height is now 196.",
   fading: false,
   height: 196,
   stackLabel: "Echoes stacking into a wave, 12 layers high",
@@ -56,6 +57,7 @@ export default states(TopicHeader, {
       ["This wave went flat on Nov 12. The page stays as a record; no new echoes are added to it."],
     ],
     title: { lang: "en", text: "Chipmaker delays its Arizona plant by a year" },
+    lead: "4 independent sources reported this story, in 12 echoes. Breaker Delta called it a wave on Nov 6, 09:00; it went flat on Nov 12, 09:00.",
     fading: true,
     height: 6,
     peak: { height: 142, label: "at its peak" },
@@ -140,6 +142,7 @@ export default states(TopicHeader, {
     json: { ...EN.json, label: "获取 JSON" },
     kicker: "此刻最高的浪",
     title: { lang: "zh", text: "芯片制造商董事会排除创始人回任 CEO 的可能" },
+    lead: "6 个独立来源报道了这件事，共 31 条回声。Breaker Delta 在 11月12日 18:00 判定它成浪，现在浪高 196。",
     stackLabel: "回波叠成浪，高 12 层",
     delta: "24 小时内上涨 63%。",
     cells: [
@@ -167,6 +170,7 @@ export default states(TopicHeader, {
     json: { ...EN.json, label: "JSON を取得" },
     kicker: "いまいちばん高い波",
     title: { lang: "ja", text: "半導体メーカーの取締役会、創業者の CEO 復帰を否定" },
+    lead: "6 の独立したソースがこの話を報じ、エコーは 31 件です。Breaker Delta は 11月12日 18:00 に波と判定し、いまの波の高さは 196 です。",
     stackLabel: "エコーが重なって波に、12 層の高さ",
     delta: "24 時間で 63% 上昇。",
     cells: [

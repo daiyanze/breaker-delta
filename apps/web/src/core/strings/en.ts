@@ -473,6 +473,10 @@ export const en = {
   "topic.rank.of": "of {count} on the front page",
   "topic.rank.of.short": "of {count}",
   "topic.rank.alone": "by wave height",
+  "topic.lead":
+    "{sources} independent sources have reported this story, in {echoes} echoes. {name} called it a wave on {formed}; its wave height is now {height}.",
+  "topic.lead.flat":
+    "{sources} independent sources reported this story, in {echoes} echoes. {name} called it a wave on {formed}; it went flat on {flat}.",
   "topic.flat": "Flat",
   "topic.flat.since": "since {time}",
   "topic.flat.now": "not a wave right now",
