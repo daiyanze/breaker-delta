@@ -40,7 +40,7 @@ order: 19
 - `siteName`：页面标题、刊头和邮件里的名字。
 - `timeZone`：一天从哪里开始、到哪里结束，以及邮件什么时候发出。
 - `languages`：站点的语言，也是摘要用的语言。语言越少，模型调用越少。
-- `canonicalOrigin`：站点的公开地址，例如 `https://news.example.com`。分享卡片用它，来源也会把它看作你的联系地址。
+- `canonicalOrigin`：站点的公开地址，例如 `https://news.example.com`。分享卡片用它，搜索引擎只在这个地址收录站点（不设置时不收录任何页面），来源也会把它看作你的联系地址。
 - `sourceRepository`：页脚 GitHub 链接指向哪里。如果你运行的是改过的代码，指向你的 fork；留空则不显示这个链接。
 - `docsUrl`：给读者的文档，在页脚链接；留空则不显示。
 - `privacyEmail` 和 `correctionsEmail`：隐私页和条款页给读者的地址。打开邮件时两个都要设。

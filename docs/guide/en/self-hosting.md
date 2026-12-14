@@ -62,8 +62,9 @@ Open Settings on the desk and look at these first. Each is described on
 - `languages`: the site's languages, and the languages summaries are
   written in. Fewer languages means fewer model calls.
 - `canonicalOrigin`: your site's public address, for example
-  `https://news.example.com`. Share cards use it, and sources see it as
-  your contact address.
+  `https://news.example.com`. Share cards use it, search engines index
+  the site there only (no page is indexed until it is set), and sources
+  see it as your contact address.
 - `sourceRepository`: where the footer's GitHub link goes. If you run
   changed code, point it at your fork; empty removes the link.
 - `docsUrl`: docs for your readers, linked from the footer; empty removes

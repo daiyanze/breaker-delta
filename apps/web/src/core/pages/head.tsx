@@ -13,11 +13,19 @@ import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
 import { SEARCH_PATH } from "./search.tsx";
 import { TRACK_RECORD_PATH } from "./verdicts.tsx";
 
-/** Until launch, no page is indexed; then the icons, then the page in each language. */
-export function siteHead(languages: readonly { hreflang: string; href: string }[] = []): VNode {
+/**
+ * The robots rule, the icons, then the page in each language. A page is
+ * `noindex` unless its caller says it may be indexed (`pageLanguages`: a
+ * public page at the `canonicalOrigin` setting's origin): the desk, a
+ * placeholder and a page without a page's metadata never are.
+ */
+export function siteHead(
+  languages: readonly { hreflang: string; href: string }[] = [],
+  index = false,
+): VNode {
   return (
     <>
-      <meta name="robots" content="noindex" />
+      {index ? null : <meta name="robots" content="noindex" />}
       {ICON_LINKS.map((link) => (
         <link key={link.href} {...link} />
       ))}
@@ -78,6 +86,26 @@ export interface PageMeta {
   card?: string | undefined;
   /** The page's schema.org node; a `WebPage` when not given. */
   node?: SchemaNode;
+  /**
+   * `false` for a page no search engine should list even at the canonical
+   * origin: search results, a reader's own subscription or confirmation,
+   * an error. Such a page has no canonical link either.
+   */
+  index?: false;
+}
+
+/**
+ * Whether search engines may index a page (#647): only at the `canonicalOrigin`
+ * setting's origin, so the same pages at another address (`workers.dev`, a
+ * preview, local mode, an instance with no public address yet) stay out of
+ * search, and only when the page does not opt out (`PageMeta.index`).
+ */
+export function indexable(
+  url: URL,
+  meta: Pick<SiteMeta, "canonicalOrigin">,
+  page: Pick<PageMeta, "index">,
+): boolean {
+  return page.index !== false && meta.canonicalOrigin !== "" && url.origin === meta.canonicalOrigin;
 }
 
 /**
@@ -87,6 +115,7 @@ export interface PageMeta {
  * are the same site: its `@id` is the site's home in the default language.
  */
 function structuredData(
+  base: string,
   ctx: Pick<RouteContext, "url" | "lang">,
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "siteName">,
   page: PageMeta,
@@ -94,7 +123,7 @@ function structuredData(
   image: string | null,
   front: boolean,
 ): JsonLd {
-  const origin = ctx.url.origin;
+  const origin = base;
   const home = origin + pathIn("/", ctx.lang, meta);
   const site: SchemaNode = {
     "@type": "WebSite",
@@ -131,10 +160,17 @@ function structuredData(
  * language plus `x-default`, the Atom feed in the page's language (#67),
  * and links to the same page, query included, in each language. No menu when one language is enabled.
  *
+ * Search engines (#647): with the `canonicalOrigin` setting set, the page's
+ * canonical link, `hreflang`, `og:url` and structured data name the page at
+ * that origin whatever address the visitor used, and the page is indexed
+ * there only (`indexable`). With it empty, every page stays `noindex` and
+ * those links use the request's origin.
+ *
  * Its metadata (#71): the description, the share tags (`og:title`,
  * `og:description`, `og:type`, `og:url`, `og:site_name`, `twitter:card`)
  * and the structured data `Document` writes as JSON-LD (`data`). `og:url`
- * is the page's own address in its language, without the query.
+ * is the page's own address in its language, without the query (the
+ * canonical link's address).
  *
  * Where the site has cards (`ctx.cards`), the head names the page's preview
  * image (#154): `page.card`, the page's own path under `/og/`, or else the
@@ -155,11 +191,16 @@ export function pageLanguages(
       ? cardOrigin(ctx.url, meta) +
         (page.card ?? siteCardPath(siteCardOf(at.kind === "page" ? at.path : "/"), ctx.lang))
       : null;
-  const url = ctx.url.origin + ctx.url.pathname;
+  // The canonical origin when it is set, so every address of the site names one page.
+  const base = meta.canonicalOrigin || ctx.url.origin;
+  const url = base + ctx.url.pathname;
   const front = at.kind === "page" && at.path === "/";
   const head = (
     <>
-      {siteHead(alternates(path, ctx.url.origin, meta))}
+      {siteHead(alternates(path, base, meta), indexable(ctx.url, meta, page))}
+      {page.index === false || meta.canonicalOrigin === "" ? null : (
+        <link rel="canonical" href={url} />
+      )}
       <link
         rel="alternate"
         type="application/atom+xml"
@@ -175,7 +216,7 @@ export function pageLanguages(
       <meta property="og:site_name" content={meta.siteName} />
     </>
   );
-  const data = structuredData(ctx, meta, page, url, image, front);
+  const data = structuredData(base, ctx, meta, page, url, image, front);
   if (meta.languages.length < 2) return { head, menu: null, data };
   const t = translator(ctx.lang);
   const menu = (

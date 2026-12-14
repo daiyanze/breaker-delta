@@ -77,6 +77,7 @@ export async function subscriptionPage(
   const languages = pageLanguages(ctx, meta, {
     title: `${title} · ${meta.siteName}`,
     description: t("meta.front"),
+    index: false,
   });
   return {
     document: (

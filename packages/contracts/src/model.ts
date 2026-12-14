@@ -545,8 +545,10 @@ export const SettingsSchema = z.object({
   /**
    * The site's canonical origin (#338, ADR 0022): when set, a share card's
    * QR code and a page's `og:image` use it whatever address the visitor
-   * used, so two origins for one site draw and store one card. Empty: the
-   * request's origin, as before.
+   * used, so two origins for one site draw and store one card. Pages are
+   * indexed by search engines at this origin only, and name their address
+   * here as canonical (#647). Empty: the request's origin, and no page is
+   * indexed.
    */
   canonicalOrigin: CanonicalOriginSchema.default(""),
 });
