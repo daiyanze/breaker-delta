@@ -1,7 +1,9 @@
 /**
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
  * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
- * validate -> commit -> review -> publish -> mail -> forget -> retention -> legacy-import.
+ * validate -> commit -> review -> publish -> mail -> forget -> retention -> legacy-import
+ * -> traditional. Traditional (ADR 0032) adds the Traditional Chinese text of
+ * summaries and notes written before it was written with them (`traditional.ts`).
  * Legacy-import (ADR 0029) imports the pre-1.0 export while it is in the blob
  * store, a batch a run, and reads one key otherwise (`legacy-import.ts`). Mail (#157)
  * queues and sends the day's editions once mail is on (`mail/step.ts`). Sources (ADR 0021,
@@ -47,6 +49,7 @@ import { selectStep } from "./select.ts";
 import { sourcesStep } from "./sources.ts";
 import { forgetStep } from "./subscribe/forget.ts";
 import { summarizeStep } from "./summarize.ts";
+import { traditionalStep } from "./traditional.ts";
 import { validateStep } from "./validate.ts";
 
 /** The step names of a run, in the order they run. */
@@ -69,6 +72,7 @@ export const STEP_NAMES = [
   "forget",
   "retention",
   "legacy-import",
+  "traditional",
 ] as const;
 
 /** What the steps need from outside: ports, the model and the source list. */
@@ -115,5 +119,6 @@ export function buildSteps(deps: StepDeps): Step[] {
     forgetStep(deps.privateDb ?? null),
     retentionStep({ blobs }),
     legacyImportStep({ blobs, fetch: deps.fetch }),
+    traditionalStep(),
   ];
 }

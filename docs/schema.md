@@ -311,6 +311,9 @@ topic ids only.
 ## summary_texts
 
 A summary's `title` and `body` in one language; key `(summary_id, lang)`.
+The `zh-Hant` row is code's: converted from the `zh` row with `@bd/zh-hant`
+in the same write, or by the `traditional` step for a row written before
+(ADR 0032). The model writes `en`, `zh` and `ja` only.
 
 ## summary_evidence
 
@@ -417,6 +420,8 @@ through the `SiteCache` port.
 ## correction_texts
 
 A correction's note to readers in one language; key `(correction_id, lang)`.
+A `zh-Hant` note the editor did not write is converted from the `zh` one, as
+for `summary_texts`.
 
 ## model_calls
 

@@ -46,7 +46,7 @@ describe("simulate (#391)", () => {
   test("refuses a stop it cannot honour", () => {
     const run = (...args: string[]) => spawnSync("bun", [script, ...args], { encoding: "utf8" });
     expect(
-      run("--data-dir", resumed, "--stop-after", "legacy-import", "--stop-slot", "1").status,
+      run("--data-dir", resumed, "--stop-after", "traditional", "--stop-slot", "1").status,
     ).toBe(2);
     expect(run("--data-dir", resumed, "--stop-after", "nope", "--stop-slot", "1").status).toBe(2);
     expect(run("--stop-after", "compute", "--stop-slot", "1").status).toBe(2);
