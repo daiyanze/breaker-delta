@@ -158,3 +158,11 @@ linking not a display by the linker; in the EU, *VG Bild-Kunst* (C-392/19,
 embedding are circumvented, and press publishers have a related right
 (Directive 2019/790, article 15). The owner is advised to have counsel
 check the EU position before turning images on for EU readers.
+
+## Amendment (2026-12-14): removal notice on the terms page
+
+The owner's decision, 2026-12-14 ("可以", asked whether the notice may stay
+where #636 put it): where section 6 says "The about page says how a
+publisher asks for removal", read: the terms page. Its "News images"
+section, shown only while `newsImages` is on, says how a publisher asks
+for removal and gives the corrections address when one is set.
