@@ -18,6 +18,12 @@ height, and a strip of four cells, two lines each. Server-rendered; the
   the tall card, so it works with scripting off.
 - With scripting off, Copy link is hidden (`CopyLink`'s SPEC) and Get the
   JSON stays, since it is a link.
+- Under the headline, a sentence can say what the page measured (#647):
+  how many independent sources, how many echoes, when it became a wave and
+  its height, or when it went flat. It is the first text after the
+  headline, so a reader, a search engine or an AI answer can quote it on
+  its own. The boards draw no such line; it is the `body` type style in
+  `ink-2`, as a page hero's text, no wider than `--page-hero-measure`.
 - Later in a topic's life (#151, board 44) the header takes a line or two
   under the breadcrumb, each a paragraph with a bar beside it: that the wave
   went flat, that another topic was merged into this one. A flat topic's
@@ -75,6 +81,9 @@ height, and a strip of four cells, two lines each. Server-rendered; the
   of the topic merged in). Left out when there is none.
 - `kicker`: the line above the tallest wave's headline.
 - `title`: the headline and its own language.
+- `lead`: one sentence under the headline saying what the page measured
+  (#647), finished text in the page's language built from code's figures;
+  left out, none.
 - `fading`: the wave is going out, or the topic is flat.
 - `height`, `stackLabel`: the wave's height and the echo stack's label,
   which names its sheets.

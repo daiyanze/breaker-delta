@@ -206,6 +206,28 @@ export function topicNotes(
   return [...flat, ...merged];
 }
 
+/**
+ * The sentence under the headline (#647): what the page measured, from
+ * code's figures only, so it can be quoted on its own.
+ */
+export function topicLead(
+  topic: TopicPage,
+  meta: Pick<SiteMeta, "siteName">,
+  time: (at: string) => string,
+  t: Translate,
+): string {
+  const values = {
+    sources: topic.sourceCount,
+    echoes: topic.echoCount,
+    name: meta.siteName,
+    formed: time(topic.formedAt),
+    height: Math.round(topic.height),
+  };
+  return topic.state === "flat" && topic.wentFlatAt !== null
+    ? t("topic.lead.flat", { ...values, flat: time(topic.wentFlatAt) })
+    : t("topic.lead", values);
+}
+
 /** The header of `topic` in `lang`; `edition` is the latest one, null when there is none. */
 export function topicHeader(
   topic: TopicPage,
@@ -241,6 +263,7 @@ export function topicHeader(
       ? { kicker: t(formed === "today" ? "headline.kicker.formed" : "headline.kicker.tallest") }
       : {}),
     title: headline(topic, lang),
+    lead: topicLead(topic, meta, time, t),
     fading: moved.fading || flat,
     height: topic.height,
     // A flat topic's number is its peak, so no change is told beside it.

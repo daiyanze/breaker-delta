@@ -158,6 +158,15 @@
     }
   }
 
+  /* The sentence under the headline (#647): the body type style in ink-2, as a page hero's text. */
+  .TopicHeader-dek {
+    max-width: var(--page-hero-measure);
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+  }
+
   .TopicHeader-title {
     margin: 0;
     color: var(--ink);

@@ -68,6 +68,7 @@ import { clockOf, localTime, pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
 import { stampDate, TRACK_RECORD_PATH, verdictsBand } from "./verdicts.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
+import { whatItIs } from "./what-it-is.ts";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
 export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
@@ -579,6 +580,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           current: "front",
           name: meta.siteName,
           heading: true,
+          tagline: whatItIs(meta, t),
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
         <main class="page" id={MAIN_ID} tabIndex={-1}>

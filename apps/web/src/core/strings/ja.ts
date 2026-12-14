@@ -460,6 +460,10 @@ export const ja: Table = {
   "topic.rank.of": "一面の {count} の波のうち",
   "topic.rank.of.short": "{count} の波のうち",
   "topic.rank.alone": "波高順",
+  "topic.lead":
+    "{sources} の独立したソースがこの話を報じ、エコーは {echoes} 件です。{name} は {formed} に波と判定し、いまの波の高さは {height} です。",
+  "topic.lead.flat":
+    "{sources} の独立したソースがこの話を報じ、エコーは {echoes} 件です。{name} は {formed} に波と判定し、{flat} に凪になりました。",
   "topic.flat": "凪",
   "topic.flat.since": "{time} から",
   "topic.flat.now": "いまは波ではない",
