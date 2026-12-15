@@ -559,6 +559,7 @@ export const ja: Table = {
   "summary.unread":
     "この要約は情報源自身の見出しと説明だけに基づいています。記事本文は読んでいません。",
   "summary.unverified": "十分な数の一次情報源による確認が取れていません。",
+  "summary.factsNotFound": "この要約の一部の名前や数字は、ソースに見当たりませんでした。",
   "summary.correction": "訂正、{when}",
   "summary.correction.kept": "元の文は残し、この訂正を併記します。",
   "summary.earlier": "この要約の以前の版（{count}）",

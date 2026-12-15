@@ -87,7 +87,9 @@ it. A summary can carry two labels, which code adds, never the model:
 - **Unverified**: the summary names a person or a company in connection
   with an appointment or dismissal, a lawsuit, or an accident or casualty,
   and fewer than 2 first-hand sources back it, by default (setting
-  `factGateFirstHandSources`).
+  `factGateFirstHandSources`); or a name or a figure in its headline or
+  text appears in none of the sources it cites. The note under it says
+  which.
 - **Source text not read**: the summary rests on the sources' titles and
   descriptions only.
 

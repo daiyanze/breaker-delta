@@ -29,6 +29,12 @@
  *   fetch groups of tier `first_hand` are among its evidence echoes. The
  *   tier comes from the source list the step is given; a group no longer
  *   in it counts as not first-hand. The model never sets the label.
+ * - **Names and figures** (#659). `facts_not_found` is set when a name or
+ *   figure in the version's texts is in none of its cited echoes' titles,
+ *   excerpts or the pages enrich read for them in this slot
+ *   (`unsupportedFacts` in `@bd/core`). The site then shows the version as
+ *   unverified, with its own note. A draft answered by the job queue in a
+ *   later slot is checked without pages. What was missing is not stored.
  *
  * Whether a version is the first is read from the database here, not taken
  * from the draft, and the draft is checked again as a first summary when it
@@ -38,11 +44,12 @@
  * attempt skips what an earlier attempt committed. Events are dated at the
  * slot's start. The output holds topic ids only.
  */
-import { type EvidenceSource, isUnverified, slotStart } from "@bd/core";
+import { type EvidenceSource, isUnverified, slotStart, unsupportedFacts } from "@bd/core";
 import { echoes, events, predictions, summaries, summaryTexts } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, eq, max, sql } from "drizzle-orm";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
+import { readEnriched } from "./enrich.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 import { outputOf } from "./summarize.ts";
@@ -108,6 +115,24 @@ export function commitStep(deps: CommitDeps): Step {
             out.push({ groupId: r.groupId, firstHand: firstHandGroups.has(r.groupId) });
         }
         return out;
+      };
+      /**
+       * What a summary may rest on (#659): the cited echoes' titles and
+       * excerpts, and the pages enrich read for them in this slot.
+       */
+      const sourcesOf = async (topicId: string, ids: readonly string[]): Promise<string> => {
+        const cited = [...new Set(ids)];
+        const parts: string[] = [];
+        for (const part of chunks(cited)) {
+          const rows = await ctx.db
+            .select({ title: echoes.title, excerpt: echoes.excerpt })
+            .from(echoes)
+            .where(sql`${echoes.id} IN (SELECT value FROM json_each(${JSON.stringify(part)}))`);
+          for (const r of rows) parts.push(r.title, r.excerpt ?? "");
+        }
+        const pages = await readEnriched(deps.blobs, ctx.slot, topicId);
+        for (const id of cited) parts.push(pages.get(id) ?? "");
+        return parts.join("\n");
       };
       const { valid, discarded } = outputOf<ValidateOutput>(ctx, "validate");
       const output: CommitOutput = { published: [], formed: [], discarded: [] };
@@ -175,6 +200,13 @@ export function commitStep(deps: CommitDeps): Step {
           await evidenceOf(value.evidenceEchoIds),
           settings.factGateFirstHandSources,
         );
+        // Names and figures in none of the cited sources (#659). The misses
+        // are the model's words: only whether there are any is kept.
+        const factsNotFound =
+          unsupportedFacts(
+            value.texts.flatMap((t) => [t.title, t.body]),
+            await sourcesOf(topicId, value.evidenceEchoIds),
+          ).length > 0;
 
         const writes: Parameters<typeof ctx.db.batch>[0][number][] = [
           ctx.db.insert(summaries).values({
@@ -188,6 +220,7 @@ export function commitStep(deps: CommitDeps): Step {
             promptVersion: draft.promptVersion ?? null,
             riskFlags: JSON.stringify(value.riskFlags),
             unverified,
+            factsNotFound,
             // False when enrich read no page for it (#45), or for a draft from before it.
             sourceTextRead: draft.sourceTextRead === true,
             slot: ctx.slot,
