@@ -258,7 +258,16 @@ async function main(): Promise<void> {
     if (mergeSha === head && isReleasePr(pr)) releasePr = pr;
   }
   const migrations = lines(
-    git("diff", "--name-only", "--diff-filter=A", start, head, "--", "packages/db/migrations"),
+    git(
+      "diff",
+      "--name-only",
+      "--diff-filter=A",
+      start,
+      head,
+      "--",
+      "packages/db/migrations",
+      "packages/private-db/migrations",
+    ),
   ).filter((f) => f.endsWith(".sql"));
 
   const tag = nextVersion(previous, bumpOf(prs.filter((p) => !isReleasePr(p))));
