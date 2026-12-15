@@ -17,12 +17,6 @@ export default states(AboutComic, {
       text: "Other independent sources pick it up. Echoes on the same story stack, and only then do we write a summary.",
       art: "Two independent sources: their ripples meet and the echoes stack into a wave",
     },
-    verdict: {
-      title: "3. A verdict",
-      text: "The hour a wave forms we lock a test that can fail. 14 days later it is checked against outside reporting.",
-      art: "Day 14: the test is checked and the ticket is stamped",
-      stamp: "Hit",
-    },
   },
   long: {
     echo: {
@@ -34,12 +28,6 @@ export default states(AboutComic, {
       title: "2. A wave",
       text: "Short.",
       art: "Echoes stacking into a wave",
-    },
-    verdict: {
-      title: "3. A verdict",
-      text: "The hour a wave forms we lock a test that can fail.",
-      art: "The ticket is stamped",
-      stamp: "Partly",
     },
   },
   zh: {
@@ -53,12 +41,6 @@ export default states(AboutComic, {
       text: "其他独立来源跟进了。同一件事的回波叠起来，这时我们才写摘要。",
       art: "两个独立来源：涟漪相遇，回波叠成一个浪",
     },
-    verdict: {
-      title: "3. 一个结论",
-      text: "成浪的那个钟点，我们锁定一条可能落空的复核标准。14 天后对照外部报道检验。",
-      art: "第 14 天：复核完成，票根盖上印章",
-      stamp: "命中",
-    },
   },
   ja: {
     echo: {
@@ -70,12 +52,6 @@ export default states(AboutComic, {
       title: "2. 波",
       text: "ほかの独立したソースが取り上げる。同じ話のエコーが積み重なって、はじめて要約を書きます。",
       art: "ふたつの独立したソース：波紋が出会い、エコーが積み重なって波になる",
-    },
-    verdict: {
-      title: "3. 判定",
-      text: "波ができたその時刻に、外れうる検証基準を固定します。14 日後、外部の報道と照らし合わせます。",
-      art: "14 日目：検証が終わり、チケットに判が押される",
-      stamp: "的中",
     },
   },
 });

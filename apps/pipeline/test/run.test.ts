@@ -161,7 +161,6 @@ describe("the wired run", () => {
       "summarize",
       "validate",
       "commit",
-      "review",
       "publish",
       "mail",
       "forget",
@@ -246,9 +245,6 @@ describe("a model failure (acceptance 1)", () => {
     expect(
       t.q("SELECT topic_id, version, status FROM summaries WHERE topic_id = ?", topicId),
     ).toEqual([{ topic_id: topicId, version: 1, status: "published" }]);
-    expect(t.q("SELECT COUNT(*) AS n FROM predictions WHERE topic_id = ?", topicId)).toEqual([
-      { n: 1 },
-    ]);
   });
 
   test("model down entirely: the board still moves, and new echoes wait for the next run", async () => {

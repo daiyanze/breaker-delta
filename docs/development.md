@@ -329,9 +329,8 @@ exit condition holds, without stopping to ask for "continue". The rules:
 Project-specific questions the `cross-examine` skill asks of every PR, on top
 of its own passes. `AGENTS.md` points at them by number.
 
-1. **Invariants.** Does the change alter wave detection, wave height, ranking,
-   or when a prediction is registered? Is registration still inside the same
-   transaction as the wave forming?
+1. **Invariants.** Does the change alter wave detection, wave height or
+   ranking? (Prediction registration was here until ADR 0033 removed it.)
 2. **Contracts and schema.** Does a contract or schema change come with a
    migration? Does the migration only add?
 3. **Citations.** Does any path store or render a URL or source name written

@@ -1,7 +1,7 @@
 /**
  * The weekly self-check (M4-13, #86): turns the run report (`/__report`,
  * #53) and `bun outdated` into the title and body of one issue a week,
- * covering source health, review statistics and dependency updates.
+ * covering source health, runs and dependency updates.
  * `.github/workflows/self-check.yml` runs it and opens the issue.
  *
  *   bun scripts/self-check.ts title
@@ -123,24 +123,6 @@ function sourceHealth(report: Partial<RunReport>): string {
   ].join("\n");
 }
 
-function reviewStats(report: Partial<RunReport>): string {
-  const r = report.reviews;
-  if (!r) return "The report has no review statistics.";
-  const verdicts = list(r.verdicts) as RunReport["reviews"]["verdicts"];
-  return [
-    `- Predictions registered: ${num(r.registered)}`,
-    `- Predictions due: ${num(r.due)}`,
-    `- Due with no verdict yet: ${num(r.overdue)}`,
-    "",
-    verdicts.length === 0
-      ? "No verdict was decided in the window."
-      : table(
-          ["Outcome", "Status", "Verdicts"],
-          verdicts.map((v) => [word(v.outcome), word(v.status), num(v.count)]),
-        ),
-  ].join("\n");
-}
-
 function runs(report: Partial<RunReport>): string {
   const r = report.runs;
   const steps = (list(report.steps) as RunReport["steps"]).filter((s) => s.failed > 0);
@@ -200,10 +182,6 @@ export function issueBody({ report, status, outdated }: SelfCheckInput): string 
       "## Source health",
       "",
       sourceHealth(report),
-      "",
-      "## Review statistics",
-      "",
-      reviewStats(report),
       "",
       "## Runs",
       "",

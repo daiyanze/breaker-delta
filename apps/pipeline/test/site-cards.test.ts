@@ -70,23 +70,9 @@ const front = (lang: Language, change: Data = {}, other: Partial<ShareCardReques
     },
     other,
   );
-const SCORE = { rate: 0.5, confirmed: 4, hit: 1, partial: 2, miss: 1, undetermined: 0 };
-const NO_SCORE = { rate: null, confirmed: 0, hit: 0, partial: 0, miss: 0, undetermined: 0 };
-const record = (lang: Language, change: Data = {}, other: Partial<ShareCardRequest> = {}) =>
-  siteRequest(
-    lang,
-    {
-      card: "track_record",
-      score: SCORE,
-      marks: ["partial", "miss", "partial", "hit"],
-      firstDueAt: null,
-      ...change,
-    },
-    other,
-  );
 const about = (lang: Language, other: Partial<ShareCardRequest> = {}) =>
   siteRequest(lang, { card: "about" }, other);
-const all = (lang: Language) => [front(lang), record(lang), about(lang)];
+const all = (lang: Language) => [front(lang), about(lang)];
 
 function memoryBlobs() {
   const files = new Map<string, Uint8Array>();
@@ -138,21 +124,6 @@ async function words(r: ShareCardRequest): Promise<string[]> {
   };
   walk(await tree(r));
   return found;
-}
-
-/** The track record card's marks, in order, by how they are drawn. */
-async function marks(r: ShareCardRequest): Promise<string[]> {
-  let row: Box | null = null;
-  const walk = (node: Box) => {
-    if (node.props.style.flexWrap === "wrap") row = node;
-    else if (typeof node.props.children !== "string") node.props.children?.forEach(walk);
-  };
-  walk(await tree(r));
-  const kids = ((row as Box | null)?.props.children ?? []) as readonly Box[];
-  return kids.map(({ props }) => {
-    if (props.style.borderRadius !== undefined) return "hit";
-    return props.style.backgroundColor === undefined ? "miss" : "partial";
-  });
 }
 
 describe("what each card shows", () => {
@@ -213,97 +184,13 @@ describe("what each card shows", () => {
     ]);
   });
 
-  test("the track record: the page's score, what it is of, and one mark per call", async () => {
-    const head = ["Breaker Delta", "Track record", "Were we right?"];
-    expect(await words(record("en"))).toEqual([
-      ...head,
-      "50%",
-      "of 4 confirmed verdicts held up",
-      "1 hit, 2 partial, 1 miss.",
-    ]);
-    expect(await words(record("zh"))).toEqual([
-      "Breaker Delta",
-      "战绩",
-      "我们说对了吗？",
-      "50%",
-      "4 条已确认结论的命中率",
-      "命中 1 条，部分命中 2 条，未命中 1 条。",
-    ]);
-    expect(await words(record("ja"))).toEqual([
-      "Breaker Delta",
-      "的中記録",
-      "当たったか？",
-      "50%",
-      "確定した判定 4 件の的中率",
-      "的中 1 件、部分的中 2 件、外れ 1 件。",
-    ]);
-    expect(await marks(record("en"))).toEqual(["partial", "miss", "partial", "hit"]);
-    const one = { rate: 2 / 3, confirmed: 1, hit: 0, partial: 0, miss: 1, undetermined: 0 };
-    expect(await words(record("en", { score: one, marks: ["miss"] }))).toEqual([
-      ...head,
-      "67%",
-      "of 1 confirmed verdict held up",
-      "0 hits, 0 partial, 1 miss.",
-    ]);
-  });
-
-  test('the track record never reads "0 of 0": before any verdict it says so, and when the first is due', async () => {
-    const head = ["Breaker Delta", "Track record", "Were we right?"];
-    const none = record("en", { score: NO_SCORE, marks: [] });
-    expect(await words(none)).toEqual([...head, "No verdicts yet."]);
-    const due = record("en", {
-      score: NO_SCORE,
-      marks: [],
-      firstDueAt: "2026-11-26T18:00:00+09:00",
-    });
-    expect(await words(due)).toEqual([...head, "No verdicts yet.", "The first is due Nov 26."]);
-    const undecided = record("en", { score: { ...NO_SCORE, undetermined: 2 }, marks: [] });
-    expect(await words(undecided)).toEqual([...head, "No hit rate yet."]);
-    for (const lang of LANGUAGES) {
-      const text = (await words(record(lang, { score: NO_SCORE, marks: [] }))).join(" ");
-      expect(text).not.toMatch(/\b0\b|%/);
-    }
-    expect(
-      (
-        await words(
-          record("zh", { score: NO_SCORE, marks: [], firstDueAt: "2026-11-26T18:00:00+09:00" }),
-        )
-      ).at(-1),
-    ).toBe("第一条复核将于11月26日到期。");
-  });
-
-  test("the marks take two rows at most: with more calls, the newest", async () => {
-    const kinds = ["hit", "partial", "miss"] as const;
-    const many = Array.from({ length: 60 }, (_, i) => kinds[i % 3] as string);
-    const perRow = Math.floor(
-      (SITE_CARD.record.marksWidth + SITE_CARD.record.markGap) /
-        (SITE_CARD.record.mark + SITE_CARD.record.markGap),
-    );
-    const score = { rate: 0.5, confirmed: 60, hit: 20, partial: 20, miss: 20, undetermined: 0 };
-    expect(await marks(record("en", { score, marks: many }))).toEqual(
-      many.slice(-perRow * SITE_CARD.record.markRows),
-    );
-    const card = await pixels(record("en", { score, marks: many }));
-    const short = await pixels(record("en", { score, marks: ["hit"] }));
-    const box = difference(short, card);
-    expect(box?.left).toBeGreaterThanOrEqual(FORMAT.side);
-    expect(box?.right).toBeLessThanOrEqual(FORMAT.side + SITE_CARD.record.marksWidth);
-    // Where the board's two rows end, left of the lighthouse: the kicker's
-    // line, the score's and two rows of marks, with the gaps between.
-    const { top, kicker, gap, score: size, scoreLine, mark, markGap } = SITE_CARD.record;
-    const line = Math.ceil(kicker * 1.55);
-    expect(box?.bottom).toBeLessThanOrEqual(
-      top + line + gap + size * scoreLine + gap + 2 * mark + markGap + 2,
-    );
-  });
-
   test("About: the host, the title and the pitch, which names no setting's value", async () => {
     expect(await words(about("en"))).toEqual([
       "Breaker Delta",
       "news.example.com",
       "News, measured",
       "as waves.",
-      "One source is an echo. Enough independent sources make a wave. Later, we check whether we called it right.",
+      "One source is an echo. Enough independent sources make a wave.",
     ]);
     const local = about("zh", { url: "http://127.0.0.1:8788/zh-hans/" });
     expect((await words(local)).slice(0, 4)).toEqual([
@@ -382,7 +269,7 @@ describe("long text and large numbers", () => {
     expect([...(found[0] ?? "")].length).toBe(MAX_TOP_HEADLINE + 1);
   });
 
-  test("large counts, heights and rates stay in their columns", async () => {
+  test("large counts and heights stay in their columns", async () => {
     const small = await pixels(front("en", { top: [] }));
     const big = await pixels(
       front("en", { waveCount: 12_345_678, formedToday: 9_876_543, top: [] }),
@@ -402,20 +289,6 @@ describe("long text and large numbers", () => {
         expect(tall.data[(y * tall.width + x) * 4]).toBe(0xf2);
       }
     }
-    const score = {
-      rate: 1,
-      confirmed: 123_456,
-      hit: 123_456,
-      partial: 0,
-      miss: 0,
-      undetermined: 0,
-    };
-    const full = difference(
-      await pixels(record("en", { marks: [] })),
-      await pixels(record("en", { score, marks: [] })),
-    );
-    expect(full?.right).toBeLessThanOrEqual(FORMAT.width - FORMAT.side + 8);
-    expect(full?.left).toBeGreaterThanOrEqual(FORMAT.side - 2);
   });
 
   test("a long site name and a long host stay in the header, above its rule", async () => {
@@ -436,28 +309,20 @@ describe("storage", () => {
     const first: Uint8Array[] = [];
     for (const lang of LANGUAGES) for (const r of all(lang)) first.push(await cards.card(r));
     expect(puts).toEqual(
-      LANGUAGES.flatMap((lang) =>
-        ["front", "track_record", "about"].map((card) => `og/site/${card}/${lang}.png`),
-      ),
+      LANGUAGES.flatMap((lang) => ["front", "about"].map((card) => `og/site/${card}/${lang}.png`)),
     );
     expect(await cards.card(front("en"))).toEqual(first[0] as Uint8Array);
-    expect(puts).toHaveLength(3 * LANGUAGES.length);
-    expect(files.size).toBe(3 * LANGUAGES.length);
+    expect(puts).toHaveLength(2 * LANGUAGES.length);
+    expect(files.size).toBe(2 * LANGUAGES.length);
   });
 
-  test("the front page is drawn again after a scan; the track record when a verdict changes it", async () => {
+  test("the front page is drawn again after a scan", async () => {
     const { cards, puts } = memoryBlobs();
     const later = { ...EDITION, slot: "20261119T0600", label: "15:00" };
     const changes: [ShareCardRequest, ShareCardRequest][] = [
       [front("en"), front("en", { edition: later })],
       [front("en"), front("en", { edition: { ...EDITION, slot: "20261119T0600" } })],
       [front("en"), front("en", { formedToday: 6 })],
-      [record("en"), record("en", { marks: ["partial", "miss", "partial", "hit", "hit"] })],
-      [record("en"), record("en", { score: { ...SCORE, rate: 0.6 } })],
-      [
-        record("en", { score: NO_SCORE, marks: [], firstDueAt: "2026-11-26T18:00:00+09:00" }),
-        record("en", { score: NO_SCORE, marks: [], firstDueAt: "2026-11-27T18:00:00+09:00" }),
-      ],
       [about("en"), about("en", { url: "https://other.example/" })],
       [about("en"), about("en", { siteName: "Another name" })],
     ];
@@ -469,9 +334,9 @@ describe("storage", () => {
     }
   });
 
-  test("another address of the site draws the front page and the track record again: never", async () => {
+  test("another address of the site draws the front page again: never", async () => {
     const { cards, puts } = memoryBlobs();
-    for (const r of [front("ja"), record("ja")]) {
+    for (const r of [front("ja")]) {
       await cards.card(r);
       const count = puts.length;
       await cards.card({ ...r, url: "http://127.0.0.1:8788/ja/" });
@@ -484,7 +349,6 @@ describe("storage", () => {
     const stamp = async (r: ShareCardRequest) => siteCardStamp(parseSiteCard(r));
     expect(await stamp(front("en"))).toMatch(/^20261119T0500 [0-9a-f]{64}$/);
     expect(await stamp(front("en", { edition: null }))).toMatch(/^- [0-9a-f]{64}$/);
-    expect(await stamp(record("en"))).toMatch(/^- [0-9a-f]{64}$/);
     expect(await stamp(about("en"))).toMatch(/^- [0-9a-f]{64}$/);
   });
 });
@@ -493,7 +357,7 @@ describe("what a site card request may hold", () => {
   const refused: [string, ShareCardRequest][] = [
     ["the tall shape", { ...front("en"), orientation: "tall" }],
     ["a topic's page", front("en", {}, { url: "https://news.example.com/topic/x" })],
-    ["the track record's page", record("en", {}, { url: "https://news.example.com/record" })],
+    ["the track record's old page", about("en", { url: "https://news.example.com/record" })],
     [
       "another language's front page",
       front("en", {}, { url: "https://news.example.com/zh-hans/" }),
@@ -512,11 +376,7 @@ describe("what a site card request may hold", () => {
         top: [0, 1, 2, 3].map(() => ({ headline: { lang: "en", text: "x" }, height: 1 })),
       }),
     ],
-    ["a mark that is not a verdict", record("en", { marks: ["waiting"] })],
-    [
-      "a due date that is not a time",
-      record("en", { score: NO_SCORE, marks: [], firstDueAt: "soon" }),
-    ],
+    ["the track record, taken off (ADR 0033)", siteRequest("en", { card: "track_record" })],
     ["a language that is not one", siteRequest("fr" as Language, { card: "about" })],
     ["a card that is not one", siteRequest("en", { card: "privacy" })],
     ["no site name", about("en", { siteName: " " })],

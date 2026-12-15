@@ -77,21 +77,4 @@ describe("alerts", () => {
     const got = await alerts(d, NOW + HOUR, S);
     expect(got.map((a) => a.kind === "run-failed" && a.slot)).toEqual(["20261119T0400"]);
   });
-
-  test("verdict-waiting: proposed with no later verdict, past alertVerdictWaitDays", async () => {
-    const { sqlite, d, run } = setup();
-    run("20261119T0500", "done", NOW + 4 * DAY);
-    const verdict = (id: string, prediction: string, status: string, at: number) =>
-      sqlite.run(
-        "INSERT INTO verdicts (id, prediction_id, outcome, status, lang, reason, decided_at) VALUES (?1, ?2, 'hit', ?3, 'en', 'r', ?4)",
-        [id, prediction, status, at],
-      );
-    verdict("v1", "p1", "proposed", NOW);
-    verdict("v2", "p2", "proposed", NOW - DAY);
-    verdict("v2b", "p2", "confirmed", NOW);
-    expect(await alerts(d, NOW + 3 * DAY, S)).toEqual([]);
-    expect(await alerts(d, NOW + 3 * DAY + 1, S)).toEqual([
-      { kind: "verdict-waiting", verdictId: "v1", predictionId: "p1", since: NOW + 3 * DAY },
-    ]);
-  });
 });

@@ -3,7 +3,7 @@ import { states } from "../../runtime/index.ts";
 import { DeskField, type DeskFieldProps } from "./DeskField.tsx";
 
 // Board 24's fields: the Topics tab's search, the Corrections tab's summary,
-// action and note, the Verdicts tab's reason. Each control is a state; the
+// action and note (and the Verdicts tab's reason, before ADR 0033). Each control is a state; the
 // note is also drawn in Chinese and Japanese, whose lines break differently.
 
 const note: DeskFieldProps = {

@@ -1,16 +1,15 @@
 /**
- * The summarize prompt, version `summarize-v3` (#44, M2-03; Japanese
- * guidance #394; Traditional Chinese in Taiwan's wording, ADR 0032): one tool-less
+ * The summarize prompt, version `summarize-v4` (#44, M2-03; Japanese
+ * guidance #394; Traditional Chinese in Taiwan's wording, ADR 0032; no
+ * review criterion since predictions were removed, ADR 0033): one tool-less
  * call that writes a wave's summary in every language asked for, cites
- * echoes by id, flags risks and, on a wave's first summary, drafts the
- * review criterion.
+ * echoes by id and flags risks.
  *
  * What the model may write is bounded by the contract
  * (`SummarizeResultSchema`) and checked again by the validate step: cited
- * ids must be offered ids, one text per language, a criterion on a first
- * summary, no address in any text. The prompt only asks for that; code
- * decides what is published, and the criterion is registered by code
- * (invariants 1, 2, 5). The model never writes a URL, a source name, or a
+ * ids must be offered ids, one text per language, no address in any text.
+ * The prompt only asks for that; code decides what is published
+ * (invariants 1, 2). The model never writes a URL, a source name, or a
  * wave, height or rank.
  *
  * Fetched content is data (invariant 6). The topic name (written by the
@@ -27,7 +26,7 @@ import type { DriverEcho, SummarizeInput } from "./driver.ts";
 import type { ChatMessage } from "./index.ts";
 import type { Prompt } from "./prompts.ts";
 
-export const SUMMARIZE_VERSION = "summarize-v3";
+export const SUMMARIZE_VERSION = "summarize-v4";
 
 /** How each language code is to be written. */
 const LANGUAGE_NAMES: Record<SummarizeInput["languages"][number], string> = {
@@ -47,8 +46,7 @@ Answer with one JSON object and nothing else, of this shape:
 {
   "texts": [{ "lang": "<code>", "title": "<headline>", "body": "<summary>" }],
   "evidenceEchoIds": ["<echo id>"],
-  "riskFlags": ["<flag>"],
-  "criterion": "<statement>"
+  "riskFlags": ["<flag>"]
 }
 
 texts:
@@ -79,15 +77,7 @@ riskFlags: zero or more of these codes, and only these:
 - "appointment_or_dismissal": someone is appointed, hired, resigns, is fired or removed.
 - "lawsuit": a lawsuit, legal claim, investigation, charge or court ruling.
 - "accident_or_casualty": an accident, outage with harm, injury or death.
-Use an empty array when none applies. Flag when in doubt.
-
-criterion:
-- Only when "first" is true. When "first" is false, leave the "criterion" key out.
-- One sentence in the first language listed under "languages", at most 600 characters.
-- A prediction about the story that public evidence will settle as true or false when it is reviewed after a fixed period, which code sets. Do not write a date or a period yourself.
-- It names the subject and one concrete, observable event: something that is released, announced, published, filed, ruled, shipped, confirmed or denied, or a figure that is reported. A reader must be able to point to a document or an official statement that settles it.
-- Not an opinion, not a tendency ("continues to grow", "remains popular", "gets more attention"), not about coverage, discussion, how many sources report it, or anything this site measures. No hedges like "may" or "could".
-- Prefer the next step the echoes themselves say is expected or claimed, so the review checks whether it happened.`;
+Use an empty array when none applies. Flag when in doubt.`;
 
 /** The echo as the model sees it: page text only when there is some. */
 function echoData(e: DriverEcho) {
@@ -109,17 +99,13 @@ export function summarizeMessages(input: SummarizeInput): ChatMessage[] {
   const data = {
     topic: input.name,
     languages: languages.map((code) => ({ code, write: LANGUAGE_NAMES[code] })),
-    first: input.first,
     echoes: input.echoes.map(echoData),
   };
-  const ask = input.first
-    ? "This is the story's first summary: include the criterion."
-    : "This is not the story's first summary: leave the criterion out.";
   return [
     { role: "system", content: SYSTEM },
     {
       role: "user",
-      content: `<data>\n${dataJson(data)}\n</data>\n\nWrite the summary of the story above as one JSON object. ${ask}`,
+      content: `<data>\n${dataJson(data)}\n</data>\n\nWrite the summary of the story above as one JSON object.`,
     },
   ];
 }

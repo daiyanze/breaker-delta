@@ -13,7 +13,6 @@ import { changes } from "./changes.ts";
 import { type QueryContext, type QueryDeps, queryContext } from "./context.ts";
 import { echoes } from "./echoes.ts";
 import { edition, editionList, siteMeta } from "./editions.ts";
-import { trackRecord } from "./record.ts";
 import { search } from "./search.ts";
 import { source, sources } from "./sources.ts";
 import { topic } from "./topic.ts";
@@ -60,7 +59,6 @@ function readQueriesOver(ctx: QueryContext): ReadQueries {
     changes: (opts) => changes(ctx, opts),
     topic: (slug) => topic(ctx, slug),
     echoes: (opts) => echoes(ctx, opts),
-    trackRecord: () => trackRecord(ctx),
     sources: () => sources(ctx),
     source: (groupId) => source(ctx, groupId),
     search: (query) => search(ctx, query),

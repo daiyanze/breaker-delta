@@ -14,7 +14,7 @@ afterAll(() => {
 const script = new URL("./simulate.ts", import.meta.url).pathname;
 
 describe("simulate (#391)", () => {
-  test("runs every slot of 14 days and produces the seven change types and a confirmed verdict", async () => {
+  test("runs every slot of 14 days and produces the six change types the pipeline still writes", async () => {
     const result = await simulate({ dataDir: dir });
     expect(result.slots).toBeGreaterThanOrEqual(DAYS * 24);
     for (const type of [
@@ -23,12 +23,11 @@ describe("simulate (#391)", () => {
       "summary_updated",
       "corrected",
       "withdrawn",
-      "verdict",
       "went_flat",
     ]) {
       expect(result.events[type] ?? 0).toBeGreaterThan(0);
     }
-    expect(result.confirmed).toBeGreaterThan(0);
+    expect(result.events.verdict).toBeUndefined();
   }, 120_000);
 
   test("a run stopped after the desk acted resumes without acting twice (#398 review)", async () => {

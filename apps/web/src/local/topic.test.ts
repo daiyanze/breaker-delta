@@ -244,12 +244,9 @@ describe("a topic later in its life, issue 151", () => {
     }
   });
 
-  test("a flat topic's strip ends with its sources, with a test or without", async () => {
+  test("a flat topic's strip ends with its sources", async () => {
     const flat = { state: "flat" as const, rank: null, wentFlatAt: "2026-11-18T09:00:00+09:00" };
-    const { prediction } = await board03();
-    if (prediction === null) throw new Error("no test");
-    expect(cells(await changed({ ...flat, prediction }))[3]?.[1]).toBe("independent");
-    expect(cells(await changed({ ...flat, prediction: null }))[3]?.[1]).toBe("independent");
+    expect(cells(await changed(flat))[3]?.[1]).toBe("independent");
   });
 
   test("old links, old share cards and QR codes: every address of the merged topic moves permanently", async () => {

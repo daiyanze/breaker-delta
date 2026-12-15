@@ -19,7 +19,7 @@ beat on this machine is ever asked).
   other theme), at 1440 and 390 px, with no sideways scroll.
 - The masthead is a header before `<main>`; then the first screen, Beats
   (the beat card with three live figures and the top three waves), How a
-  wave forms, Were we right?, Run your own, and the footer.
+  wave forms, Run your own, and the footer.
 - With the beat site stopped, or `BD_BEAT_ORIGIN=http://127.0.0.1:9`, the
   pages still answer 200 at once and the beat card has no figures or waves.
 - An unknown path answers 404 with the masthead.

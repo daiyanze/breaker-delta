@@ -183,7 +183,6 @@ describe("summarize with the job queue (ADR 0025)", () => {
       model: "claude-opus-5-5",
       promptVersion: "summarize-v2",
       offered: ["e1", "e2", "e3"],
-      first: true,
     });
     expect(t.all("SELECT status, used_slot FROM model_jobs")).toEqual([
       { status: "used", used_slot: NEXT },
@@ -296,7 +295,6 @@ describe("summarize with the job queue (ADR 0025)", () => {
       name: "n",
       echoes: [{ id: "e1", title: "t" }],
       languages: ["en"],
-      first: false,
     });
     expect(checkAnswer(answer, ["e1"]).ok).toBe(true);
     expect(checkAnswer({ ...answer, url: "https://x.test" }, ["e1"]).ok).toBe(false);
@@ -513,12 +511,11 @@ describe("settings for the queue", () => {
     expect(parse({ summarizeProviders: [{ ...queue, baseUrl: "queue://other" }] })).toBe(false);
   });
 
-  test("the queue is accepted first in assignProviders (ADR 0030), refused in reviewProviders", () => {
+  test("the queue is accepted first in assignProviders (ADR 0030)", () => {
     expect(parse({ assignProviders: [queue] })).toBe(true);
     expect(parse({ assignProviders: [queue, hosted] })).toBe(true);
     expect(parse({ assignProviders: [hosted, queue] })).toBe(false);
     expect(parse({ assignProviders: [{ ...queue, apiKeyRef: "GROQ_API_KEY" }] })).toBe(false);
-    expect(parse({ reviewProviders: [queue] })).toBe(false);
   });
 
   test("queueFallbackMinutes defaults to 30, between 10 and 720", () => {

@@ -212,9 +212,9 @@ row by hand:
 - **First-run setup**, step "Who writes the summaries": pick "Recommended:
   the default model chains". Each of its providers whose secret is set is
   tested with one call; then the assign and summarize chains become the
-  defaults, each its own chain, and the review chain is left alone. The
+  defaults, each its own chain. The
   other presets still make one provider every task's chain, and "Skip
-  summaries" still empties all three chains. Once the summarize chain can
+  summaries" still empties both chains. Once the summarize chain can
   call a model, however it was set, the step counts as done and offers no
   preset over it.
 - **Settings tab**, "Use the default model chains": sets `assignProviders`

@@ -135,9 +135,6 @@ export function waveRow(wave: Wave, c: RowContext): SearchWaveRow {
         date: stampDate(wave.wentFlatAt, lang, timeZone),
         peak: Math.round(wave.peakHeight),
       }),
-      ...(wave.dueAt === null
-        ? []
-        : [t("search.wave.due", { date: stampDate(wave.dueAt, lang, timeZone) })]),
     ];
     return {
       kind: "wave",

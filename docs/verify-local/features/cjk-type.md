@@ -27,8 +27,8 @@ its reading なみがしら.
 - The computed body is `16px` / `28px` with `line-break: strict`. The lead
   headline is weight 900 and tracking 0. At 1440 its size follows
   `--cjk-lead-*`; at 390 it uses the English phone sizes.
-- Every number stays in Fraunces: the headline and index numbers, the date,
-  the track record's rate and the verdict steps (DevTools Rendered Fonts, or
+- Every number stays in Fraunces: the headline and index numbers and the
+  date (DevTools Rendered Fonts, or
   CDP `CSS.getPlatformFontsForNode`).
 - No line starts with closing punctuation, a small kana or a prolonged
   sound mark.

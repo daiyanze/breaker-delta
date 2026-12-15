@@ -28,7 +28,6 @@ export const ja: Table = {
   "failed.newsstand.title": "過去の版を読み込めませんでした。",
   "failed.newsstand.text":
     "過去の版の一覧を読めませんでした。下の波はこの版のもので、欠けていません。ページを読み込み直すと一覧が出ます。",
-  "failed.verdicts.title": "実績を読み込めませんでした。",
   "skip.main": "本文へスキップ",
   "notFound.page": "見つかりません",
   "notFound.title": "この波は生まれませんでした。",
@@ -71,16 +70,6 @@ export const ja: Table = {
   "backIssues.note":
     "その日の版を、スキャンごとに 1 部ずつ。3 本の線はその版の上位 3 つの波の高さです。空いている場所は、終わらなかったスキャンです。",
   "backIssues.close": "閉じる",
-  "stamp.due": "{date} 期限",
-  "stamp.under_review": "検証中",
-  "stamp.hit": "的中",
-  "stamp.partial": "部分的中",
-  "stamp.miss": "外れ",
-  "stamp.undetermined": "判定不能",
-  "stamp.revised": "{outcome}・改訂",
-  "ledger.earlier.outcome": "{outcome}。",
-  "writers.note":
-    "要約は複数のモデルが書きます。弱いものが強いものの陰に隠れないよう、別々に採点します。",
   "ebb.none": "いま引いている波はありません。",
   "tide.name": "潮汐表",
   "tide.note":
@@ -187,7 +176,6 @@ export const ja: Table = {
   "search.wave.up": "上昇中。{date}に波に。",
   "search.wave.today": "上昇中。きょう {time} に波に。",
   "search.wave.flat": "{date}に凪になった。最高 {peak}。",
-  "search.wave.due": "判定は{date}。",
   "search.wave.tag": "凪になった",
   "search.today": "きょう {time}",
   "search.day": "{day} {time}",
@@ -457,11 +445,11 @@ export const ja: Table = {
   "footer.docs": "ドキュメント",
   "footer.art": "岩の上の灯台が、うねる波と小さな帆船の上に光を走らせています",
   "changes.filter.wave_formed": "新しい波",
-  "masthead.tagline": "複数の独立したソースが取り上げたニュースを、後日公開の場で検証します。",
+  "masthead.tagline": "複数の独立したソースが取り上げたニュース。",
   "masthead.subscribe": "購読する",
   "about.title": "ニュースを、波で測る。",
   "about.text":
-    "{name} はニュースが始まる場所を、{every}読んでいます。同じ話を {count} つの独立したソースが取り上げると、それは波になります。{days} 日後、当たっていたかを公開の場で確かめます。",
+    "{name} はニュースが始まる場所を、{every}読んでいます。同じ話を {count} つの独立したソースが取り上げると、それは波になります。",
   "about.every.hour": "1 時間ごとに",
   "about.every.minutes": "{minutes} 分ごとに",
   "about.echo.title": "1. エコー",
@@ -472,10 +460,6 @@ export const ja: Table = {
   "about.wave.text":
     "ほかの独立したソースが取り上げる。同じ話のエコーが積み重なって、はじめて要約を書きます。",
   "about.wave.art": "独立したソース：波紋が出会い、エコーが積み重なって波になる",
-  "about.verdict.title": "3. 判定",
-  "about.verdict.text":
-    "波ができたその時刻に、外れうる検証基準を固定します。{days} 日後、外部の報道と照らし合わせます。",
-  "about.verdict.art": "{days} 日目：検証が終わり、チケットに判が押される",
   "about.height.name": "波の高さとは？",
   "about.height.note":
     "見出しの横にある数字です。単位はありません。ほかの波と並べたときにだけ意味を持ちます。",
@@ -509,11 +493,9 @@ export const ja: Table = {
   "about.who.model": "モデルが書いたもの",
   "about.who.model.name": "話題の名前",
   "about.who.model.summary": "要約とその翻訳",
-  "about.who.model.test": "{days} 日後の検証基準の文言",
   "about.who.code": "コードが決めたこと",
   "about.who.code.wave": "これが波であること",
   "about.who.code.height": "その高さと順位",
-  "about.who.code.test": "検証基準を固定した時刻と期限",
   "about.who.code.note": "話題ページのエコーはどれも、実際に取得したリンクです。",
   "about.own.name": "自分で動かす",
   "about.own.note":
@@ -603,7 +585,7 @@ export const ja: Table = {
   "prefs.daily": "毎朝",
   "prefs.daily.text": "毎日 {time}。前の版から立った波を届けます。",
   "prefs.weekly": "毎週{day}曜日",
-  "prefs.weekly.text": "毎週 {time}。いちばん高い七つの波と、期日を迎えた判定を届けます。",
+  "prefs.weekly.text": "毎週 {time}。いちばん高い七つの波を届けます。",
   "prefs.none": "受け取らない",
   "prefs.none.text": "配信を停止します。どのページの下にもあるフォームから、いつでも戻れます。",
   "prefs.language": "メールの言語",
@@ -679,7 +661,7 @@ export const ja: Table = {
     "見出しはソースが公開したとおりに表示し、ソースへリンクします。見出しはそれぞれの発行元のものです。話題ページの要約はモデルが書いたもので、そう明記しています。",
   "terms.accuracy.heading": "正確さは約束しません",
   "terms.accuracy.text":
-    "波の高さが測るのは注目の量で、真偽ではありません。14 日後の予測は外れることがあり、その頻度は的中記録のページで見られます。お金、医療、法律、安全にかかわる判断に、ここの情報を頼らないでください。",
+    "波の高さが測るのは注目の量で、真偽ではありません。要約が誤ることもあります。お金、医療、法律、安全にかかわる判断に、ここの情報を頼らないでください。",
   "terms.data.heading": "データの利用",
   "terms.data.text":
     "フィード、API、オープンデータは、Breaker Delta の名前を出せば自由に使えます。自動のリクエストは、一つのアドレスから一分に一回ほどにしてください。コードはリポジトリーにあるライセンスのもとでオープンソースです。",
@@ -712,7 +694,7 @@ export const ja: Table = {
   "signin.bar": "波頭・デスク",
   "signin.lang": "デスクの表示言語",
   "signin.open": "デスクを開く",
-  "signin.intro": "デスクでは判定・訂正・設定を行います。読者には表示されません。",
+  "signin.intro": "デスクでは訂正と設定を行います。読者には表示されません。",
   "signin.pw": "デスクのパスワード",
   "signin.forgot":
     "お忘れですか？パスワードはこの環境の設定ファイルで指定します。メールでの再設定はできません。",
@@ -757,9 +739,7 @@ export const ja: Table = {
   "desk.bgH": "残りは次回に回し、高い波から順に処理します。モデルの利用量を抑えるためです。",
   "desk.lgL": "サイトの言語",
   "desk.lgE": "English（基準）",
-  "desk.rvL": "検証までの日数",
   "desk.rvU": "日",
-  "desk.rvH": "今後できる波にのみ適用されます。確定済みのテストの期日は変わりません。",
   "desk.keT": "データの保存期間",
   "desk.keL": "波にならなかったエコーの保存",
   "desk.keH":
@@ -808,24 +788,6 @@ export const ja: Table = {
   "desk.pvM3": "従量課金（予備）",
   "desk.save": "設定を保存",
   "desk.hist": "変更履歴を見る",
-  "desk.rvT": "確認待ちの検証が {count} 件あります",
-  "desk.rvN":
-    "確認するまで成績ページには「検証中」と表示されます。3 日を過ぎるとリマインドのメールが届きます。",
-  "desk.rvTopic": "セキュリティ機関がオープンソースの AI ハッキングツールに警告",
-  "desk.rvDue": "{formed}から波、期日は {due}",
-  "desk.rvTest": "別の国のセキュリティ機関が同様の警告を出す。",
-  "desk.evT": "コードが取得した外部の証拠（{count}）",
-  "desk.ev1": "E1：2 つ目の機関のセキュリティ勧告、11 月 28 日",
-  "desk.ev2": "E2：3 つ目の機関の週報、11 月 29 日",
-  "desk.ev3": "E3：注目度の推移、11 月 18 日〜12 月 2 日",
-  "desk.prT": "モデルの提案：的中。",
-  "desk.prB": "E1 と E2 は 2 つのセキュリティ機関による同様の警告で、テストを満たします。",
-  "desk.cf": "的中で確定",
-  "desk.ovL": "または次に変更",
-  "desk.vP": "部分的中",
-  "desk.vM": "外れ",
-  "desk.vU": "判定不能",
-  "desk.whyL": "変更の理由（変更する場合は必須）",
   "desk.tpT": "トピックを修正",
   "desk.tpF": "トピックを探す",
   "desk.tpName": "半導体メーカーの取締役会が創業者 CEO を解任",
@@ -848,8 +810,7 @@ export const ja: Table = {
   "desk.fxA2": "取り下げ：要約を非表示にする",
   "desk.fxNL": "注記（トピックページで公開されます）",
   "desk.fxNv": "障害報告の件数を「500 件以上」に訂正。第 1 版では 5,000 件としていました。",
-  "desk.fxN":
-    "公開するとすぐにキャッシュを消去し、「変更」ページに 1 行追加します。取り下げても 14 日後の検証は消えません。",
+  "desk.fxN": "公開するとすぐにキャッシュを消去し、「変更」ページに 1 行追加します。",
   "desk.fxB": "訂正を公開",
   "desk.rnT": "スキャン",
   "desk.rnB": "今すぐスキャン",
@@ -862,11 +823,9 @@ export const ja: Table = {
   "desk.rn4":
     "X の主要アカウントが応答しませんでした。そのグループのスキャン漏れとして記録しました。",
   "desk.t1": "設定",
-  "desk.t2": "検証（{count}）",
   "desk.t3": "トピック",
   "desk.t4": "訂正",
   "desk.t5": "スキャン",
-  "desk.verdicts": "検証",
   "desk.ac1H":
     "ログインはありません。デスクは、動作しているコンピューターのブラウザーからのみ開けます。設定で DESK_SIGN_IN=local を指定します。",
   "desk.ac2H":
@@ -896,36 +855,6 @@ export const ja: Table = {
   "desk.settings.json": "有効な JSON ではありません。",
   "desk.settings.bad": "この値は使えません。",
   "desk.settings.unknown": "その設定はありません。",
-  "desk.verdicts.intro":
-    "検証が提案した判定を確定するか覆し、確定した判定を改訂します。どの判定も新しい記録として残し、書き換えません。確定するまで、サイトではその予測は検証中と表示されます。",
-  "desk.verdicts.waiting": "デスク待ち",
-  "desk.verdicts.noneWaiting": "デスク待ちの判定はありません。",
-  "desk.verdicts.done": "確定済み",
-  "desk.verdicts.noneDone": "まだ確定した判定はありません。",
-  "desk.verdicts.test": "予測：",
-  "desk.verdicts.due": "{time} 期限",
-  "desk.verdicts.proposedBy": "{writer} の提案",
-  "desk.verdicts.code": "コード（根拠が不足）",
-  "desk.verdicts.ruledBy": "{editor} が判定、{time}",
-  "desk.verdicts.revisedBy": "{editor} が改訂、{time}",
-  "desk.verdicts.evidence": "検証で見つかった根拠（{count}）",
-  "desk.verdicts.noEvidence": "検証で根拠は見つかりませんでした。",
-  "desk.verdicts.outcome": "判定",
-  "desk.verdicts.lang": "理由の言語",
-  "desk.verdicts.reason": "理由",
-  "desk.verdicts.overruleNote": "覆すときは、判定を選んで理由を書いてください。",
-  "desk.verdicts.reviseNote":
-    "改訂は理由つきの新しい記録になります。上の判定は取り消し線つきでサイトに残ります。",
-  "desk.verdicts.confirm": "提案どおり確定",
-  "desk.verdicts.overrule": "覆す",
-  "desk.verdicts.revise": "この判定を改訂",
-  "desk.verdicts.confirmed": "確定しました。今後サイトに表示されます。",
-  "desk.verdicts.ruled": "新しい判定として保存しました。今後サイトに表示されます。",
-  "desk.verdicts.noReason": "保存していません。覆す・改訂するには理由が必要です。",
-  "desk.verdicts.invalid": "保存していません。判定と言語はリストから選んでください。",
-  "desk.verdicts.unknown": "保存していません。その判定は見つかりません。",
-  "desk.verdicts.stale":
-    "保存していません。ページを開いている間に、この判定はすでに判定済みになりました。下は現在の一覧です。",
   "meta.front":
     "ニュースの波：多くの独立したソースが同時に取り上げた話題を、実行のたびにコードが見つけて順位をつけます。",
   "meta.edition": "{site} が {day} の {label} 版で順位をつけた波。",
@@ -967,16 +896,7 @@ export const ja: Table = {
   "desktab.noProviders":
     "プロバイダーがまだありません。要約は書かれず、トピックはタイトルだけを表示します。",
   "desktab.refused": "保存していません：この値は受け付けられませんでした。",
-  "desktab.rvT.one": "確認待ちの検証が 1 件あります",
-  "desktab.rvT.other": "確認待ちの検証が {count} 件あります",
-  "desktab.proposes": "モデルの提案：{outcome}。",
-  "desktab.confirm": "{outcome}で確定",
   "desktab.preview": "公開時の見え方",
-  "desktab.previewConfirm":
-    "送信すると提案どおりに確定し、トピックページと成績ページに表示されます。",
-  "desktab.previewRule":
-    "送信するとこの判定を新しい記録として保存します。以前の判定は取り消し線付きで残ります。",
-  "desktab.publishVerdict": "判定を公開",
   "desktab.back": "戻って直す",
   "desktab.find": "検索",
   "desktab.tpNone": "「{query}」に一致するトピックはありません。",
@@ -1100,7 +1020,7 @@ export const ja: Table = {
   "setup.chg": "変更",
   "setup.s2": "要約を書くモデル",
   "setup.s2d":
-    "要約と 14 日後の予測は言語モデルが書きます。見出しは書き換えません。キーはこの環境にのみ保存されます。",
+    "要約は言語モデルが書きます。見出しは書き換えません。キーはこの環境にのみ保存されます。",
   "setup.prov": "プロバイダー",
   "setup.loc": "ローカルモデル",
   "setup.none": "使わない：要約なし、見出しのみ",
@@ -1141,7 +1061,7 @@ export const ja: Table = {
     "既定のチェーンは、次の名前のシークレットか環境変数からキーを読みます。ここでは入力しません。キーが設定されていないプロバイダーは飛ばされます：",
   "setup.inSettings": "設定で設定済み：要約チェーンはモデルを呼べます。",
   "setup.skipNote":
-    "要約をスキップすると、分類・要約・振り返りの三つのチェーンがすべて空になります。設定でチェーンを決めるまで、モデルは呼ばれません。",
+    "要約をスキップすると、分類と要約の二つのチェーンが空になります。設定でチェーンを決めるまで、モデルは呼ばれません。",
   "setup.oneT": "すべての作業に一つのプロバイダーを使う",
   "setup.name": "サイトの名前",
   "setup.nameD":
@@ -1161,7 +1081,7 @@ export const ja: Table = {
     "要約チェーンのどのプロバイダーにもキーが設定されていません。要約は書かれません。",
   "desktab.useDefaults": "既定のモデルチェーンを使う",
   "desktab.useDefaultsN":
-    "分類と要約のチェーンを、このバージョンの既定に戻します。振り返りのチェーンはそのままで、キーのテストはしません。",
+    "分類と要約のチェーンを、このバージョンの既定に戻します。キーのテストはしません。",
   "desk.settings.chains": "既定のモデルチェーンにしました。次の実行から使います。",
   // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "次の号",

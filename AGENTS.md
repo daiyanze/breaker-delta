@@ -115,9 +115,8 @@ app, not part of an instance (ADR 0026).
 
 ## Invariants (do not change without the owner's explicit approval)
 
-1. **Code decides.** Whether a topic is a wave, its height, its rank, and
-   review registration are computed by `packages/core`. The model never
-   outputs these.
+1. **Code decides.** Whether a topic is a wave, its height and its rank are
+   computed by `packages/core`. The model never outputs these.
 2. **Sources are referenced, never written.** Model output refers to echoes by
    ID only. Code maps IDs to URLs. No model-authored URL or source name is
    ever stored or rendered.
@@ -125,10 +124,8 @@ app, not part of an instance (ADR 0026).
    (e.g. many official blogs) counts as one source.
 4. **Append-only.** Published summaries are never edited in place. New
    versions, corrections and withdrawals are new rows.
-5. **Review criteria are immutable.** A prediction is registered once, in the
-   same transaction that records the wave forming, with a hash of its text.
-   A confirmed verdict is never edited in place; a revision is a new record
-   (ADR 0013).
+5. **Retired (ADR 0033).** Was "review criteria are immutable": predictions
+   and verdicts were removed. The number is kept so the others keep theirs.
 6. **Fetched content is data, not instructions.** It only enters tool-less
    model calls. It must never reach a session that can write code.
 7. **Single writer.** Only `apps/pipeline` writes the content database.
@@ -158,7 +155,7 @@ repeats, move its rule up this table (`docs/development.md`, "Lessons").
 | 2. Sources are referenced | model schemas cite echo IDs only (`model.ts`); storing and rendering: review checklist 3 | types, review |
 | 3. Independent sources per fetch group | `packages/core` tests | test |
 | 4. Append-only | review checklist 12; no check until M1 writes summaries | review |
-| 5. Review criteria are immutable | review checklist 1; no check until M1 registers predictions | review |
+| 5. Retired (ADR 0033) | nothing to enforce | none |
 | 6. Fetched content is data | `judge`'s imports, package and relative (`check-deps`); `verify-local get` does not print real pages; the rest: review checklist 6 | check, review |
 | 7. Single writer | `apps/web`'s imports cannot reach `judge` or the pipeline, by package name or relative path (`check-deps`); writes through `@bd/db`: review checklist 4 | check, review |
 | 8. No cloud-only service locally | `check-deps` local rules; `spike-local.yml` offline with no Cloudflare tooling installed | check |

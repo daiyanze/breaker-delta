@@ -14,7 +14,6 @@ describe("settings defaults (#16)", () => {
     expect(d.heatNormalisation).toBe("none");
     expect(d.heatReferencePercentile).toBe(90);
     expect(d.summariesPerRun).toBe(3);
-    expect(d.reviewWindowDays).toBe(14);
     // The owner, 2026-11-28 (#303).
     expect(d.tideMinWaves).toBe(2);
     // The agent's proposal (#68), not reviewed.
@@ -105,15 +104,13 @@ describe("display settings (#322, ADR 0021 section 5)", () => {
     latestChangesShown: { default: 5, min: 0, max: 20 },
     recentScans: { default: 48, min: 1, max: 500 },
     failingAfterMissed: { default: 3, min: 1, max: 100 },
-    stubDays: { default: 8, min: 1, max: 90 },
-    overdueGraceDays: { default: 3, min: 0, max: 90 },
   };
   const parsed = (settings: Record<string, unknown>): Record<string, unknown> =>
     SettingsSchema.parse(settings);
   const refused = (settings: Record<string, unknown>) =>
     !SettingsSchema.safeParse(settings).success;
 
-  test("display settings: the eight defaults, as docs/settings.md states them", () => {
+  test("display settings: the defaults, as docs/settings.md states them", () => {
     expect(parsed({})).toMatchObject({
       siteName: "Breaker Delta",
       ...Object.fromEntries(Object.entries(NUMBERS).map(([key, n]) => [key, n.default])),

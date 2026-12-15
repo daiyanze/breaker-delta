@@ -205,11 +205,9 @@ async function sha256(text: string): Promise<string> {
 /**
  * What a site card was drawn from: the front page's run slot, or `-`, then a
  * hash of everything on it. The front page card is drawn again after each
- * scan; the track record card when a verdict changes the score or the
- * marks, or the first due day changes; the About card only when the site's
- * name or its host does. Only the About card shows the host, so only its
- * stamp holds it: two addresses of one site do not draw the other two
- * again and again (#338).
+ * scan; the About card only when the site's name or its host does. Only
+ * the About card shows the host, so only its stamp holds it: two addresses
+ * of one site do not draw the other again and again (#338).
  */
 export async function siteCardStamp(card: SiteCard): Promise<string> {
   const { data } = card;

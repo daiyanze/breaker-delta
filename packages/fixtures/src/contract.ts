@@ -24,8 +24,6 @@ import {
   SourceDetailSchema,
   SourceListSchema,
   TopicLookupSchema,
-  TrackRecordSchema,
-  VerdictQueueSchema,
 } from "@bd/contracts";
 import { type FixtureSetName, RAW_SETS } from "./sets.ts";
 
@@ -114,7 +112,6 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
     },
     { name: "echoes()", schema: EchoesSchema, run: () => q.echoes() },
     { name: "echoes(limit 2)", schema: EchoesSchema, run: () => q.echoes({ limit: 2 }) },
-    { name: "trackRecord()", schema: TrackRecordSchema, run: () => q.trackRecord() },
     { name: "sources()", schema: SourceListSchema, run: () => q.sources() },
     { name: "search(no match)", schema: SearchResultSchema, run: () => q.search("zzzz-no-match") },
     { name: "archive()", schema: ArchiveSchema.nullable(), run: () => q.archive() },
@@ -167,7 +164,6 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
 export function deskContractChecks(q: DeskQueries): ContractCheck[] {
   return [
     { name: "desk.settings()", schema: DeskSettingsSchema, run: () => q.settings() },
-    { name: "desk.verdictQueue()", schema: VerdictQueueSchema, run: () => q.verdictQueue() },
     {
       name: "desk.correctionTopics()",
       schema: CorrectionTopicsSchema,

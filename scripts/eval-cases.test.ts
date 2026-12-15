@@ -36,7 +36,6 @@ describe("an echo's page text (#45)", () => {
       name: "n",
       echoes: [{ id: "e1", title: "t", summary: "excerpt", page }],
       languages: ["en"],
-      first: true,
     },
   });
 
@@ -118,7 +117,7 @@ describe("the committed folder holds only cases", () => {
       "assign/a.json": valid,
       "summarize/s.json": {
         synthetic: true,
-        input: { name: "n", echoes: [{ id: "e1", title: "x" }], languages: ["en"], first: false },
+        input: { name: "n", echoes: [{ id: "e1", title: "x" }], languages: ["en"] },
       },
     });
     const cases = loadCases(d, { committed: true });
@@ -180,7 +179,6 @@ describe("the value check on synthetic cases", () => {
         name: "x https://a.test",
         echoes: [{ id: "e1", title: "x" }],
         languages: ["en"],
-        first: true,
       },
     };
     let message = "";

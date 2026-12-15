@@ -211,7 +211,7 @@ with `stored settings are invalid`; put the old value back to recover.
 ## Fourteen simulated days
 
 `bun scripts/simulate.ts` (#391) runs the pipeline through
-more than 14 days of hourly slots in a few seconds: a fake clock, the
+14 days of hourly slots in a few seconds: a fake clock, the
 recorded fixture sources and the fake model, so nothing is fetched and no
 model is called. It stands in for the 14-day gate on M1 (#96); the official
 instance's own 14 days are #392.
@@ -230,11 +230,7 @@ change:
   its summary gets a second version. After that no echo is new, so waves
   decay and go flat.
 - At hour 48 the desk's own actions correct one summary and withdraw
-  another; after each slot they confirm every verdict the review step
-  proposed. The review step's news search gets three synthetic results.
-- It goes on past day 14 (at most 18) until a prediction came due and its
-  verdict was confirmed: a 14-day review is due 14 days after its wave
-  formed.
+  another.
 
 The simulated days end before the real time it starts, so the site, which
 reads on the real clock, shows them. `--stop-after <step> --stop-slot <n>`

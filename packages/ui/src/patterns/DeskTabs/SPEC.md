@@ -17,7 +17,7 @@ row works without scripts. The panels are drawn on the server.
   preview: tabs 52px high, 20px at the sides (`control-padding`), weight
   600 (`type-button-weight`), the others `ink-2`.
 - `design/boards/Admin2.dc.html` (board 24): five tabs, Settings,
-  Verdicts, Topics, Corrections, Scans; a panel at most 980px wide, its
+  Verdicts, Topics, Corrections, Scans (Verdicts went, ADR 0033); a panel at most 980px wide, its
   title the `.sec` heading (the `section` style, `phone-section-size` on
   phones) with its sentence (`type-small`, `ink-2`) beside it, baselines
   level, wrapping.

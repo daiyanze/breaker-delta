@@ -25,7 +25,6 @@
         "summary": "Developers using Lumetric's API ask whether the case affects them."
       }
     ],
-    "languages": ["en", "zh", "ja"],
-    "first": true
+    "languages": ["en", "zh", "ja"]
   }
 }

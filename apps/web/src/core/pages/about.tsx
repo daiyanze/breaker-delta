@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 /**
- * The about page, `/about` (#132, boards 09 and 10): what an echo, a wave
- * and a verdict are, how wave height is made, what counts as an
+ * The about page, `/about` (#132, boards 09 and 10): what an echo and a
+ * wave are, how wave height is made, what counts as an
  * independent source, who does what (the only place the site shows what a
  * model wrote beside what code decided; the topic page links here), how to
  * run your own, and how to take the data. The footer links to `#height`,
@@ -9,8 +9,7 @@
  *
  * The page reads `siteMeta()` and `edition()` (for the date strip) and
  * nothing else. The numbers in its sentences are the site's where the read
- * contracts carry them (`reviewWindowDays`, `runIntervalMinutes`, the
- * site's name). The half-life, the wave threshold and the quiet days are
+ * contracts carry them (`runIntervalMinutes`, the site's name). The half-life, the wave threshold and the quiet days are
  * settings the read contracts do not carry, so the page states their
  * defaults from `SettingsSchema` (agent's choice, #132): the boards' 48
  * hours and "a second source" are sample text, and the owner set 24 hours
@@ -61,7 +60,6 @@ const LOCAL_COMMAND = "bun install && bun run local";
 const GUIDES = `${REPOSITORY}#two-ways-to-run`;
 
 function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
-  const days = meta.reviewWindowDays;
   const hours = DEFAULTS.halfLifeHours;
   return (
     <>
@@ -76,12 +74,6 @@ function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
           title: t("about.wave.title"),
           text: t("about.wave.text"),
           art: t("about.wave.art"),
-        }}
-        verdict={{
-          title: t("about.verdict.title"),
-          text: t("about.verdict.text", { days }),
-          art: t("about.verdict.art", { days }),
-          stamp: t("stamp.hit"),
         }}
       />
       <WaveHeight
@@ -128,15 +120,11 @@ function aboutMain(meta: SiteMeta, ctx: RouteContext, t: Translate): VNode {
         note={t("about.who.note")}
         model={{
           title: t("about.who.model"),
-          items: [
-            t("about.who.model.name"),
-            t("about.who.model.summary"),
-            t("about.who.model.test", { days }),
-          ],
+          items: [t("about.who.model.name"), t("about.who.model.summary")],
         }}
         code={{
           title: t("about.who.code"),
-          items: [t("about.who.code.wave"), t("about.who.code.height"), t("about.who.code.test")],
+          items: [t("about.who.code.wave"), t("about.who.code.height")],
           note: t("about.who.code.note"),
         }}
       />

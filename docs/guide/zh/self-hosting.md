@@ -95,5 +95,4 @@ WantedBy=multi-user.target
 - **升级。** 新版本在 [Releases 页面](https://github.com/daiyanze/breaker-delta/releases)上。在电脑或服务器上，按[运行](running.md)里的“升级”做；在 Cloudflare 上，按[部署到 Cloudflare](cloudflare.md)里的“更新”做。升级只会往数据库里添加东西，你改过的设置会保留。
 - **备份。** 在电脑或服务器上，停掉程序后复制数据文件夹。在 Cloudflare 上，D1 保留 30 天的历史可以恢复（`wrangler d1 time-travel`），`bun x --bun wrangler d1 export bd-content --remote --output backup.sql` 可以导出一份自己保存。
 - **它在运行吗？** 流水线的 `/health` 给出最近一次运行。desk 的扫描标签页有每次运行和其中出了什么问题。
-- **告警。** 打开邮件后设置 `ALERT_EMAIL`，运行停下来（设置 `alertMissedRuns`）或者判定等你太久时，会给你发邮件。
-- **判定。** 浪形成 14 天后，它的检验到期，模型提出一个判定。只有你在 desk 里确认后才会发布。
+- **告警。** 打开邮件后设置 `ALERT_EMAIL`，运行停下来（设置 `alertMissedRuns`）时，会给你发邮件。

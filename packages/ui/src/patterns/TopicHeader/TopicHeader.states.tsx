@@ -66,7 +66,7 @@ export default states(TopicHeader, {
       { main: "Nov 6, 09:00", note: "became a wave" },
       { main: "Nov 10", note: "high water, 142" },
       { main: "Nov 12", note: "went flat" },
-      { main: "Nov 20", note: "verdict due" },
+      { main: "6 sources", note: "independent" },
     ],
   },
   merged: {

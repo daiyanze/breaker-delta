@@ -110,7 +110,7 @@ const assignCase = (id: string, labels?: Record<string, string>): AssignCase => 
   ...(labels ? { labels } : {}),
 });
 
-const summarizeCase = (id: string, first = true): SummarizeCase => ({
+const summarizeCase = (id: string): SummarizeCase => ({
   id,
   input: {
     name: "OpenAI GPT-6 launch",
@@ -119,7 +119,6 @@ const summarizeCase = (id: string, first = true): SummarizeCase => ({
       { id: "e2", title: "CASE-TEXT GPT-6 is out" },
     ],
     languages: ["en", "zh", "ja"],
-    first,
   },
 });
 
@@ -234,18 +233,12 @@ describe("runEval", () => {
       ...fakeSummarize(input),
       evidenceEchoIds: ["e-not-offered"],
     });
-    const noCriterion = (input: SummarizeInput) => {
-      const { criterion: _, ...rest } = fakeSummarize(input);
-      return rest;
-    };
-    const model = standInModel({ "a.test": ["ok", english, unknownId, noCriterion, "ok"] });
+    const model = standInModel({ "a.test": ["ok", english, unknownId, "ok"] });
     const [, summarize] = await runEval({
       prompts: { summarize: standIn.summarize },
       cases: {
         assign: [],
-        summarize: ["s1", "s2", "s3", "s4"]
-          .map((id) => summarizeCase(id))
-          .concat(summarizeCase("s5", false)),
+        summarize: ["s1", "s2", "s3", "s4"].map((id) => summarizeCase(id)),
       },
       providers,
       secret,
@@ -253,13 +246,13 @@ describe("runEval", () => {
       fetch: model.fetch,
     });
     expect(summarize?.status === "ran" && summarize.metrics).toEqual({
-      contract: { n: 5, of: 5 },
-      citations: { n: 4, of: 5 },
-      languages: { n: 4, of: 5 },
-      publishable: { n: 2, of: 5 },
-      repaired: { n: 0, of: 5 },
-      fallback: { n: 0, of: 5 },
-      answeredBy: [{ provider: "a", cases: ["s1", "s2", "s3", "s4", "s5"] }],
+      contract: { n: 4, of: 4 },
+      citations: { n: 3, of: 4 },
+      languages: { n: 3, of: 4 },
+      publishable: { n: 2, of: 4 },
+      repaired: { n: 0, of: 4 },
+      fallback: { n: 0, of: 4 },
+      answeredBy: [{ provider: "a", cases: ["s1", "s2", "s3", "s4"] }],
       unanswered: {},
       tried: [],
     });
@@ -851,7 +844,7 @@ describe("main", () => {
     expect(code).toBe(1);
     expect(lines.join("\n")).toMatch(/assign: prompt `assign-v1`, \d+ cases, but no provider/);
     expect(lines.join("\n")).toMatch(
-      /summarize: prompt `summarize-v3`, \d+ cases, but no provider/,
+      /summarize: prompt `summarize-v4`, \d+ cases, but no provider/,
     );
   });
 });
@@ -927,18 +920,9 @@ describe("parseCase", () => {
       "summarize",
       {
         synthetic: true,
-        input: { name: "n", echoes: [{ id: "e1", title: "x" }], languages: ["fr"], first: true },
+        input: { name: "n", echoes: [{ id: "e1", title: "x" }], languages: ["fr"] },
       },
       "input.languages.0",
-    ],
-    [
-      "first missing",
-      "summarize",
-      {
-        synthetic: true,
-        input: { name: "n", echoes: [{ id: "e1", title: "x" }], languages: ["en"] },
-      },
-      "input.first",
     ],
     [
       "a blank title",
