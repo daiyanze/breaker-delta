@@ -806,8 +806,8 @@ function candidateLines(candidates: readonly CandidateResult[]): string[] {
   const lines = [
     "#### Candidates, each alone",
     "",
-    "| candidate | model | task | contract | citations | languages | publishable | repaired | zh readable | zh-Hant readable | ja readable |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| candidate | model | task | contract | citations | languages | publishable | repaired | agreement | blocked | wrongly blocked | zh readable | zh-Hant readable | ja readable |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
   const notes: string[] = [];
   for (const c of candidates) {
@@ -816,7 +816,7 @@ function candidateLines(candidates: readonly CandidateResult[]): string[] {
         const m = t.metrics;
         const lang = (l: ReviewedLang) => cell(m.review?.langs.find((x) => x.lang === l)?.readable);
         lines.push(
-          `| ${c.name} | \`${c.model}\` | ${t.task} | ${cell(m.contract)} | ${cell(m.citations)} | ${cell(m.languages)} | ${cell(m.publishable)} | ${cell(m.repaired)} | ${lang("zh")} | ${lang("zh-Hant")} | ${lang("ja")} |`,
+          `| ${c.name} | \`${c.model}\` | ${t.task} | ${cell(m.contract)} | ${cell(m.citations)} | ${cell(m.languages)} | ${cell(m.publishable)} | ${cell(m.repaired)} | ${cell(m.agreement)} | ${cell(m.blocked)} | ${cell(m.wronglyBlocked)} | ${lang("zh")} | ${lang("zh-Hant")} | ${lang("ja")} |`,
         );
         const kinds = Object.entries(m.unanswered);
         if (kinds.length > 0)
