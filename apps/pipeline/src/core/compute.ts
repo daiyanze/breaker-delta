@@ -52,6 +52,7 @@ import {
   type EchoLike,
   groupHeatReferences,
   nextTopicStatus,
+  participantOf,
   rankByHeight,
   slotStart,
   type TopicState,
@@ -59,8 +60,16 @@ import {
 } from "@bd/core";
 import { type Db, echoes, topics } from "@bd/db";
 import { asc, eq, sql } from "drizzle-orm";
+import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
+
+/**
+ * Each listed group's participant rule (#658), `domain` when it names none.
+ * A group not in the source list counts as one participant, itself, as every
+ * group did before #658.
+ */
+const RULES = new Map(LAUNCH_GROUPS.map((g) => [g.id, g.participant ?? "domain"] as const));
 
 /** What the step returns; the runner stores it in `run_steps.output`. */
 export interface ComputeOutput {
@@ -163,6 +172,8 @@ async function echoesOf(db: Db, slot: string, ids: readonly string[]) {
         groupId: echoes.groupId,
         firstSeenAt: echoes.firstSeenAt,
         heat: heatAt(slot),
+        url: echoes.url,
+        title: echoes.title,
       })
       .from(echoes)
       .where(
@@ -170,8 +181,16 @@ async function echoesOf(db: Db, slot: string, ids: readonly string[]) {
           AND ${echoes.firstSlot} <= ${slot}`,
       )
       .orderBy(asc(echoes.id));
-    for (const { topicId, ...echo } of rows) {
+    for (const { topicId, url, title, ...row } of rows) {
       if (topicId === null) continue;
+      // Counted per participant (invariant 3, #658); the title and URL stay here.
+      const echo: EchoLike = {
+        ...row,
+        participant: participantOf(
+          { groupId: row.groupId, url, title },
+          RULES.get(row.groupId) ?? "community",
+        ),
+      };
       const list = byTopic.get(topicId);
       if (list) list.push(echo);
       else byTopic.set(topicId, [echo]);
