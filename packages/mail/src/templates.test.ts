@@ -48,7 +48,6 @@ const morning = (): MorningData => ({
   ...frame(),
   lead: { kicker: m(), title: m(), height: m(), summary: m(), meta: m(), link: link() },
   also: { title: m(), waves: [wave(), wave(), wave(), wave()] },
-  ebb: m(),
   front: link(),
 });
 const weekly = (): WeeklyData => ({

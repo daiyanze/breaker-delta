@@ -168,7 +168,7 @@ const BROKEN: Broken[] = [
       migrated(path);
       const sqlite = new SQLite(path);
       sqlite.run("INSERT INTO settings (id, json, updated_at) VALUES (1, ?, 0)", [
-        JSON.stringify({ classifiedsShown: -1 }),
+        JSON.stringify({ recentScans: -1 }),
       ]);
       sqlite.close();
     },

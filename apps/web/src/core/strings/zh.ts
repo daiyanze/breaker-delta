@@ -623,10 +623,9 @@ export const zh: Table = {
   "terms.data.text":
     "订阅源、API 和开放数据可以免费使用，请注明来自 Breaker Delta。自动请求请控制在每个地址每分钟大约一次。代码按仓库中的许可证开源。",
   "terms.corrections.heading": "更正",
-  "terms.corrections.noEmail":
-    "更正会显示在话题页和变化列表里。如果发现摘要有误，请联系本站的运营者。",
+  "terms.corrections.noEmail": "更正会显示在话题页上。如果发现摘要有误，请联系本站的运营者。",
   "terms.corrections.text":
-    "如果某条摘要有误，或者你是某个来源的发布者，希望换一种方式处理，请写信到 {email}。更正会显示在话题页和变化列表里。",
+    "如果某条摘要有误，或者你是某个来源的发布者，希望换一种方式处理，请写信到 {email}。更正会显示在话题页上。",
   "terms.images.heading": "新闻图片",
   "terms.images.text":
     "部分新闻旁会显示出版方为分享提供的预览图，图片从出版方自己的网站加载，并注明域名、链接到原文。我们不复制，也不修改它。出版方如希望撤下图片，请写信到 {email}，我们会将其隐藏。",
@@ -879,7 +878,7 @@ export const zh: Table = {
   "desk.dlGH": "选定后，只匹配回波全部来自该来源的话题。",
   "desk.dlField": "话题",
   "desk.dlN":
-    "删除后无法恢复。其中的浪会从版面、往期和变动列表中消失。来源仍在列出的回波，下次扫描时会作为新回波重新出现。",
+    "删除后无法恢复。其中的浪会从版面和往期中消失。来源仍在列出的回波，下次扫描时会作为新回波重新出现。",
   "desktab.dlItem": "{name} · {echoes} 条回波 · 最后出现 {date}",
   "desktab.dlWave": "已成浪，无总结",
   "desktab.dlCount":

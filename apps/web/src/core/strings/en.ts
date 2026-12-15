@@ -684,9 +684,9 @@ export const en = {
     "The feed, the API and the open data are free to use with credit to Breaker Delta. Please keep automated requests to about one a minute from each address. The code is open source under the licence in its repository.",
   "terms.corrections.heading": "Corrections",
   "terms.corrections.noEmail":
-    "Corrections are shown on the topic page and in the list of changes. To report a wrong summary, ask the people who run this site.",
+    "Corrections are shown on the topic page. To report a wrong summary, ask the people who run this site.",
   "terms.corrections.text":
-    "If a summary is wrong, or you publish a source and want it handled differently, write to {email}. Corrections are shown on the topic page and in the list of changes.",
+    "If a summary is wrong, or you publish a source and want it handled differently, write to {email}. Corrections are shown on the topic page.",
   "terms.images.heading": "News images",
   "terms.images.text":
     "Beside some stories we show the preview image the publisher offers for sharing, loaded from the publisher's own site, with its host and a link to the original. We never copy or change it. A publisher who wants an image taken down can write to {email}, and we hide it.",
@@ -951,7 +951,7 @@ export const en = {
   "desk.dlGH": "Picking one matches only topics whose echoes all come from it.",
   "desk.dlField": "Topics",
   "desk.dlN":
-    "This cannot be undone. Waves among them leave the board, earlier editions and the changes page. An echo a source still lists comes back at the next scan as a new one.",
+    "This cannot be undone. Waves among them leave the board and earlier editions. An echo a source still lists comes back at the next scan as a new one.",
   "desktab.dlItem": "{name} · {echoes} echoes · last seen {date}",
   "desktab.dlWave": "wave, no summary",
   "desktab.dlCount":

@@ -3,12 +3,12 @@
  * code (invariant 2). An echo is in a wave when its topic is up at the run
  * asked for.
  */
-import type { Echoes, EchoItem } from "@bd/contracts";
+import type { EchoItem } from "@bd/contracts";
 import { type echoes as echoTable, wavePoints } from "@bd/db";
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { echoImage, hiddenImages } from "./images.ts";
-import { dayOf, dayRange, instant } from "./time.ts";
+import { instant } from "./time.ts";
 import { type Wave, wavesAt } from "./waves.ts";
 
 export type EchoRow = Pick<
@@ -24,17 +24,6 @@ export type EchoRow = Pick<
   | "imageWidth"
   | "imageHeight"
 >;
-
-/** `e` is the echoes row; the board's echoes of `[from, to)`. */
-const seenIn = (slot: string, from: number, to: number) => sql`e.first_slot <= ${slot}
-  AND e.first_seen_at >= ${from} AND e.first_seen_at < ${to}`;
-
-const inWave = (slot: string) => sql`EXISTS (SELECT 1 FROM wave_points p
-  WHERE p.slot = ${slot} AND p.topic_id = e.topic_id AND p.state = 'up')`;
-
-/** Its topic has no echo from another fetch group (invariant 3), as of `slot`. */
-const oneSource = (slot: string) => sql`NOT EXISTS (SELECT 1 FROM echoes o
-  WHERE o.topic_id = e.topic_id AND o.group_id <> e.group_id AND o.first_slot <= ${slot})`;
 
 /** The echoes that match, newest first, and how many there are in all. */
 export async function echoRows(
@@ -131,31 +120,4 @@ export async function echoItems(
       image: r.topicId !== null && hidden.has(r.topicId) ? null : echoImage(r, settings),
     };
   });
-}
-
-/** An edition's classifieds: its day's echoes with one source so far. */
-export async function classifieds(ctx: QueryContext, slot: string, at: number) {
-  const { timeZone, classifiedsShown } = await ctx.settings();
-  const { from, to } = dayRange(dayOf(at, timeZone), timeZone);
-  const where = sql`${seenIn(slot, from, to)} AND ${oneSource(slot)} AND NOT ${inWave(slot)}`;
-  const { total, rows } = await echoRows(ctx, where, classifiedsShown);
-  return { total, items: await echoItems(ctx, slot, rows) };
-}
-
-/** Today's echoes, by the site's day. */
-export async function echoes(ctx: QueryContext, opts: { limit?: number } = {}): Promise<Echoes> {
-  const { timeZone } = await ctx.settings();
-  const day = dayOf(ctx.now, timeZone);
-  const slot = await ctx.board();
-  if (slot === null) {
-    return { day, total: 0, single: { total: 0, items: [] }, inWave: { total: 0, items: [] } };
-  }
-  const { from, to } = dayRange(day, timeZone);
-  const list = async (where: SQL) => {
-    const { total, rows } = await echoRows(ctx, where, opts.limit);
-    return { total, items: await echoItems(ctx, slot, rows) };
-  };
-  const single = await list(sql`${seenIn(slot, from, to)} AND NOT ${inWave(slot)}`);
-  const waved = await list(sql`${seenIn(slot, from, to)} AND ${inWave(slot)}`);
-  return { day, total: single.total + waved.total, single, inWave: waved };
 }

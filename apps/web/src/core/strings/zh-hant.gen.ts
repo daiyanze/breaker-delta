@@ -624,10 +624,9 @@ export const zhHant: Table = {
   "terms.data.text":
     "訂閱源、API 和開放資料可以免費使用，請註明來自 Breaker Delta。自動請求請控制在每個地址每分鐘大約一次。程式碼按倉庫中的許可證開源。",
   "terms.corrections.heading": "更正",
-  "terms.corrections.noEmail":
-    "更正會顯示在話題頁和變化列表裡。如果發現摘要有誤，請聯絡本站的運營者。",
+  "terms.corrections.noEmail": "更正會顯示在話題頁上。如果發現摘要有誤，請聯絡本站的運營者。",
   "terms.corrections.text":
-    "如果某條摘要有誤，或者你是某個來源的發布者，希望換一種方式處理，請寫信到 {email}。更正會顯示在話題頁和變化列表裡。",
+    "如果某條摘要有誤，或者你是某個來源的發布者，希望換一種方式處理，請寫信到 {email}。更正會顯示在話題頁上。",
   "terms.images.heading": "新聞圖片",
   "terms.images.text":
     "部分新聞旁會顯示出版方為分享提供的預覽圖，圖片從出版方自己的網站載入，並註明域名、連結到原文。我們不復制，也不修改它。出版方如希望撤下圖片，請寫信到 {email}，我們會將其隱藏。",
@@ -880,7 +879,7 @@ export const zhHant: Table = {
   "desk.dlGH": "選定後，只匹配回波全部來自該來源的話題。",
   "desk.dlField": "話題",
   "desk.dlN":
-    "刪除後無法恢復。其中的浪會從版面、往期和變動列表中消失。來源仍在列出的回波，下次掃描時會作為新回波重新出現。",
+    "刪除後無法恢復。其中的浪會從版面和往期中消失。來源仍在列出的回波，下次掃描時會作為新回波重新出現。",
   "desktab.dlItem": "{name} · {echoes} 條回波 · 最後出現 {date}",
   "desktab.dlWave": "已成浪，無總結",
   "desktab.dlCount":

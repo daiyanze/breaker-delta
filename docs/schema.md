@@ -336,6 +336,10 @@ when its 24-hour change crosses `risingPercent24h` (`detail` is
 the batch of the first summary.
 `summary_id`, `verdict_id` and `correction_id` point at the row
 the event is about; `detail` is JSON written by code.
+Since ADR 0034 the site has no list of changes: it reads the
+`wave_formed` events for its Atom feed (`wavesFormed` in the read
+contracts) and `went_flat` for a topic page's date. The pipeline still
+writes every type.
 
 ## predictions
 

@@ -284,16 +284,10 @@ export const SettingsSchema = z.object({
   trendRuns: z.number().int().min(1).max(168).default(8),
   /** Waves in a topic page's related list. */
   relatedWaves: z.number().int().min(0).max(20).default(3),
-  /** Echoes in an edition's classifieds. */
-  classifiedsShown: z.number().int().min(1).max(100).default(11),
   /** Rows in the latest front page's index; the waves page lists the whole ranking. */
   indexShown: z.number().int().min(1).max(100).default(10),
   /** The most rows that index shows where its column has room for more than `indexShown`; 0, never more. */
   indexFillRows: z.number().int().min(0).max(100).default(30),
-  /** Notices in the latest front page's "Fading notices"; the waves page lists them all. */
-  ebbShown: z.number().int().min(1).max(100).default(6),
-  /** Changes in the latest front page's "Just changed" list; 0 leaves the list out. */
-  latestChangesShown: z.number().int().min(0).max(20).default(5),
   /**
    * News images (ADR 0031): the publisher's own preview image, hotlinked,
    * on the front page's first three stories, the topic page and its
