@@ -6,7 +6,7 @@
  *
  * These tests inject `PROMPTS`: the input as JSON, which the stand-in
  * endpoint reads back. It is not a real prompt; `assign-v1` and
- * `summarize-v3` are tested in `packages/judge/src/`. One test runs assign
+ * `summarize-v4` are tested in `packages/judge/src/`. One test runs assign
  * with the shipped prompts as `pipelineConfig` gives them.
  *
  * The runs use the recorded fixture sources and a stand-in model endpoint
@@ -217,7 +217,6 @@ describe("runModel", () => {
       summarize: null,
       summarizeQueue: null,
       assignQueue: null,
-      review: null,
     });
   });
 
@@ -228,24 +227,7 @@ describe("runModel", () => {
       summarize: null,
       summarizeQueue: null,
       assignQueue: null,
-      review: null,
     });
-  });
-
-  test("review gets a model only with reviewProviders and a verdict prompt (#79)", () => {
-    const chains = {
-      assignProviders: [],
-      summarizeProviders: [],
-      reviewProviders: [provider("r")],
-    };
-    // No verdict prompt ships yet: the shipped prompts leave review skipped.
-    expect(runModel(null, chains, none, fetch, PROMPTS).review).toBeNull();
-    const asJson = (input: unknown) => [{ role: "user" as const, content: JSON.stringify(input) }];
-    expect(runModel(null, chains, none, fetch, { verdict: asJson }).review).not.toBeNull();
-    expect(
-      runModel(null, { ...chains, reviewProviders: [] }, none, fetch, { verdict: asJson }).review,
-    ).toBeNull();
-    expect(runModel("fake", chains, none, fetch).review).not.toBeNull();
   });
 
   test("each task gets a model only when it has its own prompt, whatever the other has", () => {
@@ -450,7 +432,7 @@ describe("a run with chains from settings", () => {
   test("with the shipped prompts assign calls its chain at assign-v1", async () => {
     const t = setup();
     // Summarize's chain is empty, so its step is skipped: this test is about
-    // the shipped assign prompt (summarize-v3 is tested in packages/judge).
+    // the shipped assign prompt (summarize-v4 is tested in packages/judge).
     await changeSettings(t.orm, NOW - 1, {
       assignProviders: [provider("assign", "ASSIGN_KEY")],
       summarizeProviders: [],

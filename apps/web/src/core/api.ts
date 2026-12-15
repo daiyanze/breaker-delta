@@ -116,7 +116,6 @@ const ENDPOINTS: readonly {
     pattern: new URLPattern({ pathname: `${API_PREFIX}/topics/:slug` }),
     read: (q, p) => q.topic(p.slug ?? ""),
   },
-  { pattern: new URLPattern({ pathname: `${API_PREFIX}/record` }), read: (q) => q.trackRecord() },
 ];
 
 export const isApiPath = (pathname: string) =>

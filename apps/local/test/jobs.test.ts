@@ -103,7 +103,6 @@ describe("pollOnce", () => {
     name: "Topic",
     echoes: [{ id: "e1", title: "A headline" }],
     languages: ["en"],
-    first: true,
   };
   /** A stand-in pipeline: hands out `jobs`, records every request. */
   function pipeline(jobs: unknown[], version = "summarize-v2", postStatus = 200) {

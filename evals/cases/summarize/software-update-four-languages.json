@@ -24,7 +24,6 @@
         "summary": "Some users said the offline mode only works on the two most recent versions of the operating system."
       }
     ],
-    "languages": ["en", "zh", "zh-Hant", "ja"],
-    "first": false
+    "languages": ["en", "zh", "zh-Hant", "ja"]
   }
 }

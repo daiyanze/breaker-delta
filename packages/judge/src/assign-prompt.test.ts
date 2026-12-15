@@ -108,7 +108,7 @@ describe("driverPrompts", () => {
       fetch: fetchStub,
     });
     await expect(
-      driver.summarize({ name: "x", echoes: INPUT.echoes, languages: ["en"], first: true }),
+      driver.summarize({ name: "x", echoes: INPUT.echoes, languages: ["en"] }),
     ).rejects.toThrow("no summarize prompt");
     expect(calls).toBe(0);
   });

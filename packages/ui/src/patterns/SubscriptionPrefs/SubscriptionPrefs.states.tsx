@@ -35,7 +35,7 @@ const WEEKLY: SubscriptionPrefsProps = {
       {
         value: "weekly",
         title: "Every Monday",
-        text: "Weekly at 08:00: the seven tallest waves and the verdicts that came due.",
+        text: "Weekly at 08:00: the seven tallest waves.",
       },
       {
         value: "none",

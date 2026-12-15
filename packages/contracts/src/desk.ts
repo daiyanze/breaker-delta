@@ -11,8 +11,6 @@ import {
   InstantSchema,
   LocalizedTextSchema,
   OriginalTextSchema,
-  OutcomeSchema,
-  PredictionSchema,
   SlotSchema,
   SlugSchema,
 } from "./read.ts";
@@ -41,32 +39,6 @@ export const DeskSettingsSchema = z.object({
   ),
 });
 export type DeskSettings = z.infer<typeof DeskSettingsSchema>;
-
-/** Outside evidence for a verdict. Fetched by code; the model cites it by id. */
-export const EvidenceSchema = z.object({
-  id: IdSchema,
-  kind: z.enum(["news", "pageviews"]),
-  url: z.url(),
-  title: OriginalTextSchema,
-  publisher: z.string().min(1),
-  publishedAt: InstantSchema.nullable(),
-});
-
-export const VerdictQueueSchema = z.object({
-  items: z.array(
-    z.object({
-      ...TopicNameFields,
-      prediction: PredictionSchema,
-      proposed: z.object({
-        outcome: OutcomeSchema,
-        reason: z.array(LocalizedTextSchema).min(1),
-        evidenceIds: z.array(IdSchema),
-      }),
-      evidence: z.array(EvidenceSchema),
-    }),
-  ),
-});
-export type VerdictQueue = z.infer<typeof VerdictQueueSchema>;
 
 export const CorrectionTopicsSchema = z.object({
   items: z.array(
@@ -168,7 +140,6 @@ export type DeskMail = z.infer<typeof DeskMailSchema>;
 /** The desk's query layer, served by `apps/pipeline` (ADR 0010). */
 export interface DeskQueries {
   settings(): Promise<DeskSettings>;
-  verdictQueue(): Promise<VerdictQueue>;
   correctionTopics(): Promise<CorrectionTopics>;
   corrections(): Promise<DeskCorrections>;
   scanLog(): Promise<ScanLog>;

@@ -7,18 +7,17 @@
  * them: the day `nowMs` falls in and the `days - 1` days before it.
  *
  * Only counts, durations, token sums, step names, provider and model names,
- * fetch group ids, slots, verdict outcomes and days are read. No column that
+ * fetch group ids, slots and days are read. No column that
  * can hold fetched text, a URL, a model's answer, an error message or a
  * subscriber is selected (`run_steps.output`, `run_steps.error`,
- * `scan_results.error`, `predictions.criterion` and `verdicts.reason`
- * included), so none can reach the report (invariant 6, ADR 0010).
+ * `scan_results.error` included), so none can reach the report (invariant 6, ADR 0010).
  *
- * `sources` and `reviews` (M4-13, #86) are what the weekly self-check
- * workflow reports as source health and review statistics.
+ * `sources` (M4-13, #86) is what the weekly self-check workflow reports as
+ * source health.
  */
 import type { Settings } from "@bd/contracts";
-import { type Db, predictions, runSteps, runs, scanResults, verdicts } from "@bd/db";
-import { asc, type SQLWrapper, sql } from "drizzle-orm";
+import { type Db, runSteps, runs, scanResults } from "@bd/db";
+import { asc, sql } from "drizzle-orm";
 import { type Alert, alerts, type QueueAlertInput } from "./alerts.ts";
 import { type DailyUsage, usageByDay } from "./usage.ts";
 
@@ -73,17 +72,6 @@ export interface RunReport {
     items: number;
     lastOkSlot: string | null;
   }[];
-  /**
-   * Review statistics: predictions registered and falling due in the
-   * window, those due by now with no verdict at all, and verdicts decided in
-   * the window by outcome and status.
-   */
-  reviews: {
-    registered: number;
-    due: number;
-    overdue: number;
-    verdicts: { outcome: string; status: string; count: number }[];
-  };
   /** The conditions the owner must hear about now (`alerts.ts`, #84). */
   alerts: Alert[];
 }
@@ -96,10 +84,7 @@ function utcDay(ms: number): string {
 export async function runReport(
   db: Db,
   nowMs: number,
-  settings: Pick<
-    Settings,
-    "reportWindowDays" | "runIntervalMinutes" | "alertMissedRuns" | "alertVerdictWaitDays"
-  > &
+  settings: Pick<Settings, "reportWindowDays" | "runIntervalMinutes" | "alertMissedRuns"> &
     Partial<Pick<Settings, "summarizeProviders" | "queueFallbackMinutes">>,
   queue?: QueueAlertInput | null,
 ): Promise<RunReport> {
@@ -169,35 +154,6 @@ export async function runReport(
     .groupBy(scanResults.groupId)
     .orderBy(asc(scanResults.groupId));
 
-  // The same days in milliseconds: from the first day's start to the end
-  // of the last.
-  const fromMs = Date.UTC(
-    Number(fromDay.slice(0, 4)),
-    Number(fromDay.slice(4, 6)) - 1,
-    Number(fromDay.slice(6, 8)),
-  );
-  const toMs = fromMs + days * DAY_MS;
-  const between = (col: SQLWrapper) => sql`${col} >= ${fromMs} AND ${col} < ${toMs}`;
-  const reviewTotals = await db
-    .select({
-      registered: sql<number>`coalesce(sum(${between(predictions.registeredAt)}), 0)`,
-      due: sql<number>`coalesce(sum(${between(predictions.dueAt)}), 0)`,
-      overdue: sql<number>`coalesce(sum(${predictions.dueAt} <= ${nowMs} AND NOT EXISTS
-        (SELECT 1 FROM verdicts v WHERE v.prediction_id = predictions.id)), 0)`,
-    })
-    .from(predictions)
-    .get();
-  const verdictRows = await db
-    .select({
-      outcome: verdicts.outcome,
-      status: verdicts.status,
-      count: sql<number>`count(*)`,
-    })
-    .from(verdicts)
-    .where(between(verdicts.decidedAt))
-    .groupBy(verdicts.outcome, verdicts.status)
-    .orderBy(asc(verdicts.outcome), asc(verdicts.status));
-
   const orNull = (v: number | null | undefined) =>
     v === null || v === undefined ? null : Math.round(Number(v));
   return {
@@ -233,16 +189,6 @@ export async function runReport(
       items: Number(g.items),
       lastOkSlot: g.lastOkSlot ?? null,
     })),
-    reviews: {
-      registered: Number(reviewTotals?.registered ?? 0),
-      due: Number(reviewTotals?.due ?? 0),
-      overdue: Number(reviewTotals?.overdue ?? 0),
-      verdicts: verdictRows.map((v) => ({
-        outcome: v.outcome,
-        status: v.status,
-        count: Number(v.count),
-      })),
-    },
     alerts: await alerts(db, nowMs, settings, queue),
   };
 }

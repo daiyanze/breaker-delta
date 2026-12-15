@@ -1,8 +1,8 @@
 /** @jsxImportSource react */
 /**
  * The weekly edition, Mondays (#143, board 29): how many waves formed and
- * how many are still up, a bar chart of the waves formed each day, the seven
- * tallest waves of the week, and the verdicts that came due. The chart is a
+ * how many are still up, a bar chart of the waves formed each day and the
+ * seven tallest waves of the week. The chart is a
  * table of filled cells with each day's name and count as text, so it reads
  * with images off. Every piece of text comes in `data` already written.
  */
@@ -23,14 +23,6 @@ export interface WeeklyData extends Frame {
     days: { name: string; count: number; label: string }[];
   };
   tallest: { title: string; waves: WaveLine[] } | null;
-  verdicts: {
-    title: string;
-    text: string;
-    items: { title: string; text: string; outcome: string }[];
-    /** "4 more are due next week"; null when none. */
-    next: string | null;
-    link: Link;
-  };
   now: Link;
 }
 
@@ -80,7 +72,7 @@ function Chart({ days }: { days: WeeklyData["sea"]["days"] }): ReactElement {
 }
 
 export function Weekly({ data }: { data: WeeklyData }): ReactElement {
-  const { sea, tallest, verdicts } = data;
+  const { sea, tallest } = data;
   return (
     <Shell frame={data}>
       <Block>
@@ -94,21 +86,6 @@ export function Weekly({ data }: { data: WeeklyData }): ReactElement {
           <WaveRows waves={tallest.waves} />
         </Block>
       ) : null}
-      <Block ruled>
-        <Kicker>{verdicts.title}</Kicker>
-        <p style={{ margin: `0 0 ${SPACE.md}`, ...font("body") }}>{verdicts.text}</p>
-        {verdicts.items.map((v) => (
-          <p key={v.title} style={{ margin: `0 0 ${SPACE.sm}`, ...font("body") }}>
-            <strong>{v.title}</strong> {v.text} <strong>{v.outcome}</strong>
-          </p>
-        ))}
-        {verdicts.next ? (
-          <p style={{ margin: `0 0 ${SPACE.md}`, ...font("small"), color: INK_2 }}>
-            {verdicts.next}
-          </p>
-        ) : null}
-        <TextLink link={verdicts.link} />
-      </Block>
       <Block ruled last>
         <TextLink link={data.now} />
       </Block>

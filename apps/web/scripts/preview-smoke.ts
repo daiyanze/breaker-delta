@@ -22,13 +22,11 @@ import { type Browser, chromium } from "playwright-core";
 // The site first: the pages import each other in a cycle that only settles
 // when entered from the site, as the Worker does.
 import "../src/core/site.ts";
-import { CHANGES_PATH } from "../src/core/pages/changes.tsx";
-import { ECHOES_PATH } from "../src/core/pages/classifieds.tsx";
 import { SEARCH_PATH } from "../src/core/pages/search.tsx";
 import { SOURCES_PATH } from "../src/core/pages/sources.tsx";
-import { TRACK_RECORD_PATH } from "../src/core/pages/verdicts.tsx";
+import { WAVES_PATH } from "../src/core/pages/waves-path.ts";
 
-const FIXED = ["/", TRACK_RECORD_PATH, SEARCH_PATH, SOURCES_PATH, ECHOES_PATH, CHANGES_PATH];
+const FIXED = ["/", WAVES_PATH, SEARCH_PATH, SOURCES_PATH];
 /** Pages found by following a link: the first link matching each, in walking order. */
 const LINKED: { name: string; match: RegExp }[] = [{ name: "topic", match: /^\/topic\/[^/]+$/ }];
 

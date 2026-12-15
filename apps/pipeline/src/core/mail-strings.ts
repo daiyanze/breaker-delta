@@ -37,9 +37,6 @@ export interface MailStrings extends ConfirmStrings {
     alsoSteady: string;
     alsoFalling: string;
     alsoNew: string;
-    verdictsTitle: string;
-    verdictDue: string;
-    record: string;
     ebb: string;
     ebbOne: string;
     front: string;
@@ -57,15 +54,6 @@ export interface MailStrings extends ConfirmStrings {
     tallestTitle: string;
     peakedUp: string;
     peakedFlat: string;
-    verdictsTitle: string;
-    verdictsText: string;
-    verdictsNone: string;
-    hit: string;
-    partial: string;
-    miss: string;
-    undetermined: string;
-    next: string;
-    record: string;
     now: string;
     footer: string;
     switch: string;
@@ -117,9 +105,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} sources. Steady.",
       alsoFalling: "{sources} sources. Falling.",
       alsoNew: "New this morning. {sources} sources.",
-      verdictsTitle: "Were we right?",
-      verdictDue: "Verdict due today: {title}.",
-      record: "See the track record",
       ebb: "{n} waves went flat overnight.",
       ebbOne: "1 wave went flat overnight.",
       front: "See every wave on the front page",
@@ -137,15 +122,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       tallestTitle: "The tallest of the week",
       peakedUp: "Peaked {day}. Still up.",
       peakedFlat: "Peaked {day}. Went flat.",
-      verdictsTitle: "Were we right?",
-      verdictsText: "Verdicts that came due this week: {n}. Held up: {held}.",
-      verdictsNone: "No verdicts came due this week.",
-      hit: "Hit",
-      partial: "Partly",
-      miss: "Miss",
-      undetermined: "Undecided",
-      next: "Due next week: {n}.",
-      record: "See the track record",
       now: "See what is up right now",
       footer: "You get the weekly edition because you subscribed at {site}.",
       switch: "Switch to daily",
@@ -192,9 +168,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} 个来源。保持平稳。",
       alsoFalling: "{sources} 个来源。正在回落。",
       alsoNew: "今早新起。{sources} 个来源。",
-      verdictsTitle: "我们说对了吗？",
-      verdictDue: "今天到期的结论：{title}。",
-      record: "查看战绩",
       ebb: "昨夜有 {n} 道浪归于平静。",
       ebbOne: "昨夜有 1 道浪归于平静。",
       front: "到首页查看所有的浪",
@@ -212,15 +185,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       tallestTitle: "本周最高的浪",
       peakedUp: "{day}达到最高。仍在涌起。",
       peakedFlat: "{day}达到最高。已归于平静。",
-      verdictsTitle: "我们说对了吗？",
-      verdictsText: "本周到期的结论：{n} 条。说对了：{held} 条。",
-      verdictsNone: "本周没有到期的结论。",
-      hit: "说中",
-      partial: "部分说中",
-      miss: "没说中",
-      undetermined: "无法判定",
-      next: "下周到期：{n} 条。",
-      record: "查看战绩",
       now: "看看现在涌起的浪",
       footer: "你在 {site} 订阅了每周版，所以收到这封信。",
       switch: "改为每天一封",
@@ -266,9 +230,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} 個來源。保持平穩。",
       alsoFalling: "{sources} 個來源。正在回落。",
       alsoNew: "今早新起。{sources} 個來源。",
-      verdictsTitle: "我們說對了嗎？",
-      verdictDue: "今天到期的結論：{title}。",
-      record: "檢視戰績",
       ebb: "昨夜有 {n} 道浪歸於平靜。",
       ebbOne: "昨夜有 1 道浪歸於平靜。",
       front: "到首頁檢視所有的浪",
@@ -286,15 +247,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       tallestTitle: "本週最高的浪",
       peakedUp: "{day}達到最高。仍在湧起。",
       peakedFlat: "{day}達到最高。已歸於平靜。",
-      verdictsTitle: "我們說對了嗎？",
-      verdictsText: "本週到期的結論：{n} 條。說對了：{held} 條。",
-      verdictsNone: "本週沒有到期的結論。",
-      hit: "說中",
-      partial: "部分說中",
-      miss: "沒說中",
-      undetermined: "無法判定",
-      next: "下週到期：{n} 條。",
-      record: "檢視戰績",
       now: "看看現在湧起的浪",
       footer: "你在 {site} 訂閱了每週版，所以收到這封信。",
       switch: "改為每天一封",
@@ -340,9 +292,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "情報源 {sources}。横ばい。",
       alsoFalling: "情報源 {sources}。下降中。",
       alsoNew: "今朝立った波。情報源 {sources}。",
-      verdictsTitle: "当たったか？",
-      verdictDue: "今日が期限の判定：{title}。",
-      record: "成績を見る",
       ebb: "昨夜、{n} 本の波が凪ぎました。",
       ebbOne: "昨夜、1 本の波が凪ぎました。",
       front: "一面ですべての波を見る",
@@ -360,15 +309,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       tallestTitle: "今週いちばん高かった波",
       peakedUp: "{day}にピーク。まだ立っています。",
       peakedFlat: "{day}にピーク。凪ぎました。",
-      verdictsTitle: "当たったか？",
-      verdictsText: "今週期限を迎えた判定：{n} 件。当たったもの：{held} 件。",
-      verdictsNone: "今週期限を迎えた判定はありません。",
-      hit: "的中",
-      partial: "一部的中",
-      miss: "外れ",
-      undetermined: "判定不能",
-      next: "来週が期限：{n} 件。",
-      record: "成績を見る",
       now: "いま立っている波を見る",
       footer: "{site} で週刊を購読されたため、このメールをお送りしています。",
       switch: "毎日の朝刊に切り替える",

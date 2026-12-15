@@ -2,15 +2,14 @@
 /**
  * The waves page (front page redesign, 2026-12): `/waves`, the whole
  * ranking of the latest edition, which the front page's index shows only
- * the top of (`indexShown`), and every wave going out, which the front
- * page's fading notices show only the first of (`ebbShown`).
+ * the top of (`indexShown`).
  *
  * Everything shown is the read contract's `edition()`: its ranking, in its
- * order, as the front page's index rows, and its `ebb`, as the front page's
- * notices. With no edition the page says what the front page says.
+ * order, as the front page's index rows. With no edition the page says what
+ * the front page says.
  */
 import type { RankRow } from "@bd/contracts";
-import { EmptyState, FadingNotices, Index, PageHero } from "@bd/ui/patterns";
+import { EmptyState, Index, PageHero } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { INDEX_PHONE_ROWS } from "@bd/ui/tokens";
 import type { VNode } from "preact";
@@ -18,7 +17,7 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
 import { siteFooter } from "./footer.tsx";
-import { fadingNotices, indexRow, noEdition, type Tiers } from "./front.tsx";
+import { indexRow, noEdition, type Tiers } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { pageStrip } from "./strip.tsx";
@@ -66,7 +65,6 @@ export async function wavesPage(ctx: RouteContext): Promise<{ document: VNode }>
           showFewer={t("index.showFewer", { count: INDEX_PHONE_ROWS })}
           whole
         />
-        <FadingNotices {...fadingNotices(edition.ebb, meta, ctx.lang, t)} />
       </>
     );
   };

@@ -45,6 +45,7 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { echoCountText, webUrl } from "./clippings.tsx";
+import { stampDate } from "./dates.ts";
 import { plainTitle } from "./echo-title.ts";
 import { siteFooter } from "./footer.tsx";
 import { dayIn, headline } from "./front.tsx";
@@ -52,7 +53,6 @@ import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
 import { topicPath } from "./topic.tsx";
-import { stampDate } from "./verdicts.tsx";
 
 export const SOURCES_PATH = "/sources";
 export const sourcePath = (groupId: string) => `${SOURCES_PATH}/${encodeURIComponent(groupId)}`;

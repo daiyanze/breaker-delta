@@ -20,7 +20,7 @@ export const cardPath = (slug: string, lang: Language, orientation: CardOrientat
   `/og/topic/${slug}/${lang}-${orientation}.png`;
 
 /** The site's own cards (#154, board 47): one of each per language, landscape only. */
-export const SITE_CARDS = ["front", "track_record", "about"] as const;
+export const SITE_CARDS = ["front", "about"] as const;
 export type SiteCardName = (typeof SITE_CARDS)[number];
 
 export const siteCardPath = (card: SiteCardName, lang: Language) => `/og/site/${card}/${lang}.png`;

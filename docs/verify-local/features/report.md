@@ -5,15 +5,13 @@ metrics over the last `reportWindowDays` (default 7) UTC days of run slots:
 run counts and durations, per-day run counts, per-step results and
 attempts, model calls with their tokens per day, task, provider and
 model, source health (per fetch group scanned in the window: scans, good,
-missed, items, last good slot) and review statistics (predictions
-registered, due and due with no verdict; verdicts by outcome and status;
-#86), and `alerts` (#84): one entry per condition the owner must hear
-about now: no run for more than `alertMissedRuns` intervals (`no-run`),
-a failed run with no finished run since (`run-failed`), and a proposed
-verdict the desk has not ruled on for more than `alertVerdictWaitDays`
-days (`verdict-waiting`). It holds counts, durations, names, slots and days only: no echo or
-topic text, no URL, no step output or error message, no prediction or
-verdict text, no email address. It never
+missed, items, last good slot; #86), and `alerts` (#84): one entry per
+condition the owner must hear about now: no run for more than
+`alertMissedRuns` intervals (`no-run`) and a failed run with no finished
+run since (`run-failed`), among others. Review statistics and the
+`verdict-waiting` alert went with the reviews (ADR 0033). It holds
+counts, durations, names, slots and days only: no echo or topic text, no
+URL, no step output or error message, no email address. It never
 writes, not even the settings seed.
 
 **How to reach it.** `GET /__report` on the pipeline with

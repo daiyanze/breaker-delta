@@ -11,14 +11,11 @@
  *   map each to its URL (invariant 2). One unknown id discards the version;
  * - `languages`: exactly one text per language asked for (a language
  *   repeated in settings counts once);
- * - `criterion`: a first summary has a criterion that is not only
- *   whitespace, so it can never be published without its prediction
- *   (invariant 5);
- * - `address`: no title, body or criterion holds a URL scheme, `www.`, or
+ * - `address`: no title or body holds a URL scheme, `www.`, or
  *   a dotted word (`x.ai`) that none of the offered echoes' titles or
  *   excerpts has (`nameCitesNoAddress`, as for assign's topic names): the
  *   model cites by id, never by address (invariant 2);
- * - `markup`: no title, body or criterion holds an HTML tag, a character
+ * - `markup`: no title or body holds an HTML tag, a character
  *   reference, a Markdown link or link definition, a `javascript:`-like
  *   scheme or an email address (`writesNoMarkup`, #46), so model text can
  *   never become a link or an element wherever it is shown.
@@ -45,7 +42,7 @@ export interface ValidateDeps {
 }
 
 /** Why a draft was discarded: the first check it failed. */
-export type DraftCheck = "contract" | "echo_id" | "languages" | "criterion" | "address" | "markup";
+export type DraftCheck = "contract" | "echo_id" | "languages" | "address" | "markup";
 
 /** What the step returns; the runner stores it in `run_steps.output`. Ids only. */
 export interface ValidateOutput {
@@ -78,15 +75,7 @@ export function validateDraft(draft: Draft, reference: string): DraftVerdict {
   ) {
     return { ok: false, check: "languages" };
   }
-  if (
-    draft.first &&
-    (value.criterion === undefined ||
-      !/[^\s\u0085\u200b-\u200d\u2060\ufeff]/u.test(value.criterion))
-  ) {
-    return { ok: false, check: "criterion" };
-  }
   const written = value.texts.flatMap((t) => [t.title, t.body]);
-  if (draft.first && value.criterion !== undefined) written.push(value.criterion);
   if (!written.every((text) => nameCitesNoAddress(text, reference))) {
     return { ok: false, check: "address" };
   }

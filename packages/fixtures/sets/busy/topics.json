@@ -2009,17 +2009,6 @@
           "mergedFrom": null
         }
       ],
-      "prediction": {
-        "id": "p009",
-        "criterion": {
-          "lang": "en",
-          "text": "By Nov 26, mainstream outlets confirm that the board has named a new or interim chief executive, or that the founder is back."
-        },
-        "hash": "473c6a4e1d94d3193c930abfc142fe8c2d94ef448085b8143e8112d732428cc4",
-        "registeredAt": "2026-11-12T18:00:00+09:00",
-        "dueAt": "2026-11-26T18:00:00+09:00",
-        "verdicts": []
-      },
       "related": [
         {
           "slug": "ai-lab-sued-over-agents",
@@ -2781,17 +2770,6 @@
           "mergedFrom": null
         }
       ],
-      "prediction": {
-        "id": "p020",
-        "criterion": {
-          "lang": "en",
-          "text": "Independent outlets report a concrete follow-up to: ai lab sued over agents."
-        },
-        "hash": "5e47c547f7b87bb4fedbf0dcfda0671509d19e1afebce62871cf3a4fc4c8ea4d",
-        "registeredAt": "2026-11-19T09:00:00+09:00",
-        "dueAt": "2026-12-03T09:00:00+09:00",
-        "verdicts": []
-      },
       "related": [
         {
           "slug": "chipmaker-board-founder-ceo",
@@ -3460,17 +3438,6 @@
           "mergedFrom": null
         }
       ],
-      "prediction": {
-        "id": "p021",
-        "criterion": {
-          "lang": "en",
-          "text": "Independent outlets report a concrete follow-up to: six banks offline."
-        },
-        "hash": "ce8dd2f773a21b066264ba6685e01d58006a3ac6515fcc097bd9797f432fa739",
-        "registeredAt": "2026-11-19T10:00:00+09:00",
-        "dueAt": "2026-12-03T10:00:00+09:00",
-        "verdicts": []
-      },
       "related": [
         {
           "slug": "ai-lab-sued-over-agents",
@@ -3795,17 +3762,6 @@
           "mergedFrom": null
         }
       ],
-      "prediction": {
-        "id": "p023",
-        "criterion": {
-          "lang": "en",
-          "text": "Independent outlets report a concrete follow-up to: open-weights model."
-        },
-        "hash": "ed0999760dd07a6a26821ebfcda1286b0b20f069a9c16e4f9572398aa21380c5",
-        "registeredAt": "2026-11-19T14:00:00+09:00",
-        "dueAt": "2026-12-03T14:00:00+09:00",
-        "verdicts": []
-      },
       "related": [
         {
           "slug": "super-agent-flash-model",
@@ -4312,17 +4268,6 @@
           "mergedFrom": null
         }
       ],
-      "prediction": {
-        "id": "p017",
-        "criterion": {
-          "lang": "en",
-          "text": "Independent outlets report a concrete follow-up to: retailer extension recall."
-        },
-        "hash": "73b004845fa244b49f6d638c9e63f5dbf7fa4883b179ee147cae94916d007852",
-        "registeredAt": "2026-11-17T16:00:00+09:00",
-        "dueAt": "2026-12-01T16:00:00+09:00",
-        "verdicts": []
-      },
       "related": [
         {
           "slug": "ai-lab-sued-over-agents",
@@ -6289,17 +6234,6 @@
           "mergedFrom": null
         }
       ],
-      "prediction": {
-        "id": "p006",
-        "criterion": {
-          "lang": "en",
-          "text": "Within 14 days the chipmaker gives a new opening date in a filing or an official statement."
-        },
-        "hash": "bd81f54234fb6598df727d764d591009886f172e6a505d681e8fb8e8f5e29f51",
-        "registeredAt": "2026-11-06T09:00:00+09:00",
-        "dueAt": "2026-11-20T09:00:00+09:00",
-        "verdicts": []
-      },
       "related": [
         {
           "slug": "chipmaker-board-founder-ceo",
@@ -8676,44 +8610,6 @@
           "mergedFrom": null
         }
       ],
-      "prediction": {
-        "id": "p004",
-        "criterion": {
-          "lang": "en",
-          "text": "A second browser vendor announces an on-device model within 14 days."
-        },
-        "hash": "82af905280c33c944965ff7e1b92fa3e1f4d35a1d5f3bc9844d576a067e5a60b",
-        "registeredAt": "2026-11-01T12:00:00+09:00",
-        "dueAt": "2026-11-15T12:00:00+09:00",
-        "verdicts": [
-          {
-            "id": "v-browser-ship-1",
-            "outcome": "undetermined",
-            "status": "confirmed",
-            "decidedAt": "2026-11-16T09:00:00+09:00",
-            "reason": [
-              {
-                "lang": "en",
-                "text": "The reports we found did not mention other vendors either way."
-              }
-            ],
-            "revises": null
-          },
-          {
-            "id": "v-browser-ship-2",
-            "outcome": "partial",
-            "status": "confirmed",
-            "decidedAt": "2026-11-18T17:00:00+09:00",
-            "reason": [
-              {
-                "lang": "en",
-                "text": "One vendor announced a beta on Nov 14; it is not generally available."
-              }
-            ],
-            "revises": "v-browser-ship-1"
-          }
-        ]
-      },
       "related": [],
       "mergedFrom": []
     }

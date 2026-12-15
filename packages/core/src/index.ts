@@ -161,8 +161,7 @@ const DAY_MS = 86_400_000;
  * - echo -> up when its echoes come from `waveThreshold` independent
  *   sources. `formedAt` is set once and never changes after.
  * - A topic that was ever a wave is never an echo again, even when a split
- *   or a reassignment leaves it fewer sources: its summary and prediction
- *   stay.
+ *   or a reassignment leaves it fewer sources: its summary stays.
  * - up -> flat when its latest activity (the later of its latest echo and
  *   `formedAt`) is `calmAfterDays` or more before `nowMs`.
  * - flat -> up when a newer echo brings its latest activity back inside
@@ -291,9 +290,8 @@ export interface SummaryCandidate {
  * wait for the next run.
  *
  * First summaries (`formed`) go before rewrites (`new_echoes`), whatever
- * else: a wave's prediction is registered with its first summary, so a new
- * wave must not wait behind waves that already have one (#664). Within each
- * of the two, the order below holds.
+ * else: a new wave with no summary must not wait behind waves that already
+ * have one (#664). Within each of the two, the order below holds.
  *
  * `waitedBefore` is the previous run's `waiting` list, in its order. The
  * candidates in it go first, in that order; then the others, highest first,
@@ -365,15 +363,4 @@ export {
   NAMED_RISK_FLAGS,
   unverifiedWording,
 } from "./fact-gate.ts";
-export {
-  comparableTitle,
-  type DecidedVerdict,
-  decideVerdict,
-  enoughEvidence,
-  type OwnEcho,
-  type ProposedVerdict,
-  type ReviewOutcome,
-  tooLittleEvidenceReason,
-  withoutOwnEchoes,
-} from "./review.ts";
 export { normaliseUrl } from "./url.ts";

@@ -11,9 +11,7 @@
  *   slug redirects (the site's `topic()` query follows it). The survivor's
  *   state and dates are `mergedTopicStatus` of `@bd/core` (invariant 1):
  *   the earlier formation date of the two (owner's rule, 2026-11-20).
- *   Predictions are never edited (invariant 5): the site shows a
- *   topic's earliest prediction among its own and those of the topics merged
- *   into it. `from`'s name and aliases become the survivor's aliases.
+ *   `from`'s name and aliases become the survivor's aliases.
  * - **Split** `echoIds` out of `topicId`: a new topic (an echo topic, named
  *   `name` or else after the first echo moved) takes them; one row per echo
  *   (`topic_id` the topic left in place, `other_topic_id` the new one).

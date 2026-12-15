@@ -184,7 +184,7 @@ describe("the shared cache (ADR 0027)", () => {
 
   test("a page goes to the cached entrypoint without the reader's headers, and comes back for no browser to keep", async () => {
     const { forwarded, fetchAs } = world();
-    const res = await fetchAs("/zh-hans/changes", {
+    const res = await fetchAs("/zh-hans/sources", {
       headers: { cookie: "bd_desk=secret", "accept-language": "ja", "sec-fetch-site": "none" },
     });
     expect(res.status).toBe(200);
@@ -192,7 +192,7 @@ describe("the shared cache (ADR 0027)", () => {
     expect(res.headers.get("cache-control")).toBeNull();
     expect(forwarded).toEqual([
       {
-        url: "https://bd.test/zh-hans/changes",
+        url: "https://bd.test/zh-hans/sources",
         origin: "https://bd.test",
         headers: [["sec-fetch-site", "same-origin"]],
       },
@@ -201,7 +201,7 @@ describe("the shared cache (ADR 0027)", () => {
 
   test("the cached entrypoint lets a page be kept for siteSharedCacheSeconds, a missing page never", async () => {
     const { pages } = world();
-    const page = await pages.fetch(new Request("https://bd.test/changes"));
+    const page = await pages.fetch(new Request("https://bd.test/sources"));
     expect(page.headers.get("cache-control")).toBe("public, max-age=3600");
     expect(page.headers.get("cache-tag")).toStartWith("board");
     const missing = await pages.fetch(new Request("https://bd.test/topic/nope"));
@@ -211,17 +211,17 @@ describe("the shared cache (ADR 0027)", () => {
 
   test("a page's own redirect is forwarded as it is, not followed", async () => {
     const { modes, fetchAs } = world();
-    await fetchAs("/changes");
+    await fetchAs("/sources");
     expect(modes).toEqual(["manual"]);
   });
 
   test("an arrival that the reader's language sends elsewhere is redirected here, before anything is cached", async () => {
     const { forwarded, fetchAs } = world();
-    const res = await fetchAs("/changes", {
+    const res = await fetchAs("/sources", {
       headers: { "accept-language": "zh", "sec-fetch-site": "none" },
     });
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe("/zh-hans/changes");
+    expect(res.headers.get("location")).toBe("/zh-hans/sources");
     expect(forwarded).toEqual([]);
   });
 
@@ -245,7 +245,7 @@ describe("the shared cache (ADR 0027)", () => {
     console.error = (line: unknown) => lines.push(line);
     try {
       const res = await worker.fetch(
-        new Request("https://bd.test/changes"),
+        new Request("https://bd.test/sources"),
         FIXTURES as never,
         {
           exports: {},

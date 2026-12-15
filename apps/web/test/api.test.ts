@@ -51,7 +51,6 @@ function overApi(q: ReadQueries): ReadQueries {
     edition: (opts) => (opts?.slot === undefined ? json("/api/v1/board") : q.edition(opts)),
     changes: (opts) => (opts === undefined ? json("/api/v1/changes") : q.changes(opts)),
     topic: (slug) => json(`/api/v1/topics/${encodeURIComponent(slug)}`),
-    trackRecord: () => json("/api/v1/record"),
   };
 }
 
@@ -70,7 +69,6 @@ describe("/api/v1 reads", () => {
     const api = overApi(q);
     expect(await api.edition()).toEqual(await q.edition());
     expect(await api.changes()).toEqual(await q.changes());
-    expect(await api.trackRecord()).toEqual(await q.trackRecord());
     const [slug] = fixtureProbes("busy").slugs;
     expect(await api.topic(slug ?? "")).toEqual(await q.topic(slug ?? ""));
   });
@@ -161,7 +159,7 @@ describe("/api/v1 rate limit", () => {
     expect(refused.status).toBe(429);
     expect(refused.headers.get("retry-after")).toBe("60");
     expect((await site.get("/search?q=chip", from)).status).toBe(200);
-    expect((await site.get("/changes", from)).status).toBe(200);
+    expect((await site.get("/sources", from)).status).toBe(200);
     expect(keys).toEqual(["api 192.0.2.9", "api 192.0.2.9", "search 192.0.2.9"]);
   });
 
@@ -178,7 +176,7 @@ describe("/api/v1 rate limit", () => {
     const site = siteOver(createFixtureReadQueries("busy"), 1);
     await site.get("/api/v1/changes");
     expect((await site.get("/api/v1/changes")).status).toBe(429);
-    expect((await site.get("/changes")).status).toBe(200);
+    expect((await site.get("/sources")).status).toBe(200);
   });
 
   test("the limit is the apiRateLimit setting, read from SiteMeta (invariant 9)", async () => {

@@ -41,13 +41,12 @@ const panels = (html: string) =>
   );
 
 describe("the desk's tabs (issue 139)", () => {
-  test("five tabs in board 24's order, the open one selected and the only one in the tab order", () => {
+  test("four tabs in board 24's order (Verdicts went, ADR 0033), the open one selected and the only one in the tab order", () => {
     const html = body(<DeskTabs {...state("default")} />);
     expect(html).toContain('<bd-island name="DeskTabs"');
     expect(html).toContain('<div class="DeskTabs-list" role="tablist" aria-label="Desk">');
     expect(tabs(html)).toEqual([
       { name: "Settings", selected: "true", controls: "DeskTabs-panel-settings", tabindex: "0" },
-      { name: "Verdicts", selected: "false", controls: "DeskTabs-panel-verdicts", tabindex: "-1" },
       { name: "Topics", selected: "false", controls: "DeskTabs-panel-topics", tabindex: "-1" },
       {
         name: "Corrections",
@@ -62,14 +61,13 @@ describe("the desk's tabs (issue 139)", () => {
   test("each tab is a link to the desk with it open, for a page without scripts", () => {
     const html = body(<DeskTabs {...state("default")} />);
     expect(html).toContain('href="/admin?tab=topics"');
-    expect(html.match(/<a class="DeskTabs-tab"/g)?.length).toBe(5);
+    expect(html.match(/<a class="DeskTabs-tab"/g)?.length).toBe(4);
   });
 
   test("one panel per tab, all but the open one hidden, each named by its tab", () => {
     const html = body(<DeskTabs {...state("topics")} />);
     expect(panels(html)).toEqual([
       { id: "DeskTabs-panel-settings", hidden: true },
-      { id: "DeskTabs-panel-verdicts", hidden: true },
       { id: "DeskTabs-panel-topics", hidden: false },
       { id: "DeskTabs-panel-corrections", hidden: true },
       { id: "DeskTabs-panel-scans", hidden: true },
@@ -80,8 +78,8 @@ describe("the desk's tabs (issue 139)", () => {
 
   test("a selected id that names no tab opens the first", () => {
     const html = body(<DeskTabs {...state("default")} selected="mail" />);
-    expect(tabs(html).map((t) => t.selected)).toEqual(["true", "false", "false", "false", "false"]);
-    expect(panels(html).map((p) => p.hidden)).toEqual([false, true, true, true, true]);
+    expect(tabs(html).map((t) => t.selected)).toEqual(["true", "false", "false", "false"]);
+    expect(panels(html).map((p) => p.hidden)).toEqual([false, true, true, true]);
   });
 
   test("a panel holds what the page passes, after its title and sentence", () => {

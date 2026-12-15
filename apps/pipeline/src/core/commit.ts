@@ -11,17 +11,12 @@
  *   `prompt_version` the prompt's version (null while unversioned), so a
  *   summary can be traced to its origin (ADR 0005, #48).
  * - **First version.** When the topic has no published summary yet, the
- *   same batch also writes its `wave_formed` event and its prediction: the
- *   criterion, the SHA-256 of its text, `registered_at` at the slot's start
- *   and `due_at` `reviewWindowDays` later. That batch is the wave forming
- *   for invariant 5 (`docs/schema.md`, predictions; owner's decision,
- *   2026-11-24, #237). The batch is one transaction, so a version 1 is never
- *   stored without its prediction: if the prediction cannot be written, the
- *   summary is not either and the step fails. A later version writes a
- *   `summary_updated` event instead.
+ *   same batch also writes its `wave_formed` event. A later version writes
+ *   a `summary_updated` event instead. (Until ADR 0033 a first version also
+ *   registered a prediction; none is written now.)
  * - **Discarded.** A draft validate refused gets a `discarded` row with no
  *   version, texts or evidence, so the topic page can say it failed checks.
- *   It writes no event and no prediction.
+ *   It writes no event.
  *
  * - **Fact gate.** A published version is labelled `unverified` when
  *   `isUnverified` in `@bd/core` says so (ADR 0006, #47): the model's risk
@@ -31,15 +26,14 @@
  *   in it counts as not first-hand. The model never sets the label.
  *
  * Whether a version is the first is read from the database here, not taken
- * from the draft, and the draft is checked again as a first summary when it
- * is one, so a draft written without a criterion cannot become a version 1.
+ * from the draft.
  *
  * A summary's id comes from its slot and topic, so a retried or resumed
  * attempt skips what an earlier attempt committed. Events are dated at the
  * slot's start. The output holds topic ids only.
  */
 import { type EvidenceSource, isUnverified, slotStart } from "@bd/core";
-import { echoes, events, predictions, summaries, summaryTexts } from "@bd/db";
+import { echoes, events, summaries, summaryTexts } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, eq, max, sql } from "drizzle-orm";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
@@ -65,7 +59,6 @@ export interface CommitOutput {
   discarded: string[];
 }
 
-const DAY_MS = 86_400_000;
 /** Ids per `json_each` parameter, as in compute. */
 const CHUNK = 500;
 
@@ -163,7 +156,7 @@ export function commitStep(deps: CommitDeps): Step {
           .get();
         const first = (latest?.version ?? null) === null;
         const draft = await readDraft(deps.blobs, ctx.slot, topicId);
-        const verdict = validateDraft({ ...draft, first }, await referenceText(ctx, draft));
+        const verdict = validateDraft(draft, await referenceText(ctx, draft));
         if (!verdict.ok) {
           await discard(topicId);
           continue;
@@ -210,11 +203,6 @@ export function commitStep(deps: CommitDeps): Step {
           ),
         ];
         if (first) {
-          // validateDraft refuses a first summary without a criterion.
-          const lang = draft.languages[0];
-          if (value.criterion === undefined || lang === undefined) {
-            throw new Error("first summary without a criterion");
-          }
           writes.push(
             ctx.db.insert(events).values({
               type: "wave_formed",
@@ -222,16 +210,6 @@ export function commitStep(deps: CommitDeps): Step {
               slot: ctx.slot,
               at,
               summaryId: id,
-            }),
-            ctx.db.insert(predictions).values({
-              id: `p${(await sha256(topicId)).slice(0, 24)}`,
-              topicId,
-              summaryId: id,
-              lang,
-              criterion: value.criterion,
-              hash: await sha256(value.criterion),
-              registeredAt: at,
-              dueAt: at + settings.reviewWindowDays * DAY_MS,
             }),
           );
         } else {

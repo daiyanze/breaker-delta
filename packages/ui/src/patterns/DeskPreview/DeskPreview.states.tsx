@@ -1,11 +1,10 @@
 /** @jsxImportSource preact */
 import { Notice } from "../../primitives/index.ts";
 import { states } from "../../runtime/index.ts";
-import { TicketStub } from "../TicketStub/TicketStub.tsx";
 import { DeskPreview, type DeskPreviewProps } from "./DeskPreview.tsx";
 
 // The step before a public change is sent: a correction note drawn as the
-// topic page's Notice, and an overruled verdict drawn as its ticket stub.
+// topic page's Notice.
 
 const correction: DeskPreviewProps = {
   title: "How it will look in public",
@@ -30,22 +29,4 @@ const correction: DeskPreviewProps = {
 
 export default states(DeskPreview, {
   default: correction,
-  verdict: {
-    ...correction,
-    note: "The verdict is confirmed with your reason; the track record shows it at once.",
-    button: "Publish the verdict",
-    back: { href: "/admin?tab=verdicts", label: "Change it" },
-    children: (
-      <TicketStub
-        size="large"
-        criterion={{
-          lang: "en",
-          text: "Another national security agency issues a similar warning.",
-        }}
-        stamp={{ kind: "miss", label: "Miss" }}
-        reason={{ lang: "en", text: "No second agency agreed within 14 days." }}
-        note="Ruled by the desk, Dec 4"
-      />
-    ),
-  },
 });

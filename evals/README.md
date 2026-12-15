@@ -62,7 +62,7 @@ plus its origin. The file name is the case id.
 
 A case has exactly one of `"synthetic": true` and `"frozenFrom"`. Biome
 lints JSON, so run `bun run format` after writing a committed case. A
-summarize case's `input` is `{ "name", "echoes", "languages", "first" }`
+summarize case's `input` is `{ "name", "echoes", "languages" }`
 (`SummarizeInput`). A summarize echo may have `page`: the text of its page
 that the enrich step read (#45), which the step gives the model apart from
 the excerpt (`summary`). The eval passes it to the prompt as is, marks the

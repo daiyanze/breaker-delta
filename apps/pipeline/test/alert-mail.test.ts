@@ -36,18 +36,18 @@ function setup(answer: () => MailOutcome = () => ({ kind: "sent" })) {
 }
 
 const failed: Alert = { kind: "run-failed", slot: "20261119T0500", step: "scan", since: 0 };
-const waiting: Alert = { kind: "verdict-waiting", verdictId: "v1", predictionId: "p1", since: 0 };
+const silent: Alert = { kind: "queue-silent", lastPollAt: null, promptVersion: "v1", since: 0 };
 
 describe("alert mail", () => {
   test("new alerts go out in one message to the owner; each is mailed once", async () => {
     const { sent, deps } = setup();
-    expect(await mailAlerts([failed, waiting], deps)).toBe(2);
+    expect(await mailAlerts([failed, silent], deps)).toBe(2);
     expect(sent).toHaveLength(1);
     expect(sent[0]?.to).toBe("owner@example.org");
-    expect(sent[0]?.subject).toBe("[Breaker Delta] Alert: run-failed, verdict-waiting");
+    expect(sent[0]?.subject).toBe("[Breaker Delta] Alert: run-failed, queue-silent");
     expect(sent[0]?.text).toContain("Run 20261119T0500 failed at step scan.");
-    expect(sent[0]?.text).toContain("Verdict v1 (prediction p1)");
-    expect(await mailAlerts([failed, waiting], deps)).toBe(0);
+    expect(sent[0]?.text).toContain("has never polled with the current prompt version");
+    expect(await mailAlerts([failed, silent], deps)).toBe(0);
     expect(sent).toHaveLength(1);
   });
 
@@ -68,7 +68,7 @@ describe("alert mail", () => {
 
   test("keys name the alert, never an address", () => {
     expect(alertKey(failed)).toBe("run-failed:20261119T0500");
-    expect(alertKey(waiting)).toBe("verdict-waiting:v1");
+    expect(alertKey(silent)).toBe("queue-silent:v1:never");
     expect(
       alertKey({ kind: "no-run", lastSlot: "20261119T0400", lastStartedAt: 0, since: 0 }),
     ).toBe("no-run:20261119T0400");

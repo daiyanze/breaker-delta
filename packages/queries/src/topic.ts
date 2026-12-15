@@ -7,7 +7,6 @@ import { among, type QueryContext } from "./context.ts";
 import { echoItems, echoRows } from "./echoes.ts";
 import { nextSlotStart } from "./editions.ts";
 import { importedPage } from "./imported.ts";
-import { predictionOf, testsAt } from "./record.ts";
 import { summaryHistory } from "./summaries.ts";
 import { instant } from "./time.ts";
 import { namesOf, peaksOf, survivors, topicRef, type Wave, wavesAt } from "./waves.ts";
@@ -178,10 +177,6 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
       .where(
         and(eq(events.topicId, wave.id), eq(events.type, "went_flat"), lte(events.slot, board)),
       ),
-    // A merge keeps the earlier prediction (#77, owner's rule of 2026-11-20):
-    // the earliest registered among this topic's and those merged into it.
-    // Predictions are never edited (invariant 5), so none is moved.
-    testsAt(ctx, board, { topicIds: [wave.id, ...mergedIds] }),
     wavesAt(ctx, board, "up"),
     // Merged since the run: its slug now leads to another page, maybe this one.
     survivors(ctx),
@@ -206,7 +201,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     clippings: new Set(clippings.map((c) => c.id)),
     expectedAt: await expectedAt,
   });
-  const [points, peaks, flat, [test], up, away] = await rest;
+  const [points, peaks, flat, up, away] = await rest;
   const peak = peaks.get(wave.id) ?? {
     height: wave.height,
     at: wave.formedAt,
@@ -258,7 +253,6 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     earlierVersions: history.earlierVersions,
     corrections: history.corrections,
     clippings,
-    prediction: test === undefined ? null : predictionOf(test, timeZone),
     // No relation between topics is stored: the other waves up now, by rank,
     // are what the page's band is named for ("Also up right now").
     related: up

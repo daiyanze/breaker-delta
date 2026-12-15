@@ -1,7 +1,7 @@
 # 0013 A confirmed verdict is revised by a new record
 
-Date: 2026-11-21. Status: accepted. Refines "a confirmed verdict does not
-change".
+Date: 2026-11-21. Status: superseded by 0033 (2026-12-15): verdicts were
+removed. Refined "a confirmed verdict does not change".
 
 ## Decision
 

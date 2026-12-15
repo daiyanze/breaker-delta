@@ -13,19 +13,11 @@ export default states(WhoDoesWhat, {
     note: "The model only writes. Whether something is a wave is never its call.",
     model: {
       title: "A model wrote",
-      items: [
-        "The topic name",
-        "The summary and its translations",
-        "The wording of the 14-day test",
-      ],
+      items: ["The topic name", "The summary and its translations"],
     },
     code: {
       title: "Code decided",
-      items: [
-        "That this is a wave",
-        "Its height and its rank",
-        "When the test was locked and when it is due",
-      ],
+      items: ["That this is a wave", "Its height and its rank"],
       note: "Every echo on a topic page is a link we actually fetched.",
     },
   },
@@ -41,7 +33,6 @@ export default states(WhoDoesWhat, {
       items: [
         "That this is a wave",
         "Its height and its rank",
-        "When the test was locked and when it is due",
         "Which sources count as one",
         "When the wave went flat",
       ],
@@ -53,10 +44,10 @@ export default states(WhoDoesWhat, {
     anchor: "who",
     name: "谁做了什么？",
     note: "模型只负责写。是不是浪，从来不由它说了算。",
-    model: { title: "模型写的", items: ["话题名称", "摘要及其译文", "14 天复核标准的措辞"] },
+    model: { title: "模型写的", items: ["话题名称", "摘要及其译文"] },
     code: {
       title: "代码决定的",
-      items: ["这是一个浪", "它的浪高和排名", "复核标准何时锁定、何时到期"],
+      items: ["这是一个浪", "它的浪高和排名"],
       note: "话题页上的每条回波，都是我们真正抓取过的链接。",
     },
   },
@@ -67,11 +58,11 @@ export default states(WhoDoesWhat, {
     note: "モデルは書くだけです。波かどうかを決めるのは、決してモデルではありません。",
     model: {
       title: "モデルが書いたもの",
-      items: ["話題の名前", "要約とその翻訳", "14 日後の検証基準の文言"],
+      items: ["話題の名前", "要約とその翻訳"],
     },
     code: {
       title: "コードが決めたこと",
-      items: ["これが波であること", "その高さと順位", "検証基準を固定した時刻と期限"],
+      items: ["これが波であること", "その高さと順位"],
       note: "話題ページのエコーはどれも、実際に取得したリンクです。",
     },
   },

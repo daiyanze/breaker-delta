@@ -69,7 +69,7 @@ describe("first-run setup (#153)", () => {
     const [row] = q<{ json: string }>("SELECT json FROM settings");
     expect(row?.json).not.toContain(KEY);
     const stored = JSON.parse(row?.json ?? "{}");
-    for (const chain of ["assignProviders", "summarizeProviders", "reviewProviders"]) {
+    for (const chain of ["assignProviders", "summarizeProviders"]) {
       expect(stored[chain]).toEqual([
         expect.objectContaining({ name: "Anthropic", apiKeyRef: "SUMMARY_KEY_ANTHROPIC" }),
       ]);
@@ -380,7 +380,6 @@ describe("the default model chains from the desk (#451)", () => {
     expect(current.assignProviders).toEqual([...DEFAULT_ASSIGN_PROVIDERS]);
     expect(current.summarizeProviders).toEqual([...DEFAULT_SUMMARIZE_PROVIDERS]);
     expect(current.assignProviders).not.toEqual(current.summarizeProviders);
-    expect(current.reviewProviders).toEqual([]);
     expect(
       q<{ action: string }>("SELECT action FROM desk_audit ORDER BY id").map((a) => a.action),
     ).toEqual(["settings_changed", "setup_key_test", "settings_changed", "setup_summaries"]);

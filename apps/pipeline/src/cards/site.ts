@@ -70,10 +70,9 @@ function displayLine(
   );
 }
 
-/** The words beside the wordmark: the edition, "Track record", or the site's host. */
+/** The words beside the wordmark: the edition or the site's host. */
 function labelOf(card: SiteCard, words: CardWords): string | null {
   const { data } = card;
-  if (data.card === "track_record") return words.trackRecord;
   if (data.card === "about") return new URL(card.url).host;
   if (data.edition === null) return null;
   const { month, day } = monthDay(data.edition.day);
@@ -309,124 +308,6 @@ async function front(layout: Layout, data: Of<"front">, words: CardWords): Promi
   return data.top.length === 0 ? [left] : [left, await list(layout, data)];
 }
 
-// ---------------------------------------------------------- track record
-
-/** One mark per call, as board 47 draws them: circle a hit, square partly, cross a miss. */
-function mark(kind: Of<"track_record">["marks"][number]): Box {
-  const size = SITE_CARD.record.mark;
-  // The board's 28-unit drawing: a circle of radius 11, a square from 3 to
-  // 25, a cross from 4 to 24 with a round stroke of 5.
-  const unit = size / 28;
-  if (kind === "hit" || kind === "partial") {
-    return box({
-      display: "flex",
-      width: 22 * unit,
-      height: 22 * unit,
-      margin: 3 * unit,
-      backgroundColor: kind === "hit" ? PAINT.blue : PAINT.ink,
-      ...(kind === "hit" ? { borderRadius: 11 * unit } : {}),
-    });
-  }
-  const stroke = 5 * unit;
-  const length = 20 * Math.SQRT2 * unit + stroke;
-  const bar = (turn: number) =>
-    box({
-      display: "flex",
-      position: "absolute",
-      left: (size - length) / 2,
-      top: (size - stroke) / 2,
-      width: length,
-      height: stroke,
-      borderRadius: stroke / 2,
-      backgroundColor: PAINT.red,
-      transform: `rotate(${turn}deg)`,
-    });
-  return box({ display: "flex", position: "relative", width: size, height: size }, [
-    bar(45),
-    bar(-45),
-  ]);
-}
-
-async function record(layout: Layout, data: Of<"track_record">, words: CardWords): Promise<Box> {
-  const r = SITE_CARD.record;
-  const { lang, score } = data;
-  const kicker: Text = {
-    text: words.recordKicker,
-    fonts: [KICKER[lang]],
-    style: { color: PAINT.red, fontSize: r.kicker, lineHeight: INHERITED_LINE, ...oneLine },
-  };
-  const parts: Box[] = [textBox(kicker)];
-  if (score.rate !== null) {
-    // As the track record page rounds it.
-    const percent = Math.round(score.rate * 100);
-    const rate = await fitLine(
-      layout,
-      (size) => ({
-        text: words.rate(percent),
-        fonts: NUMBER,
-        style: {
-          fontSize: size,
-          lineHeight: r.scoreLine,
-          letterSpacing: SHARE_CARD.numberTracking * size,
-        },
-      }),
-      r.score,
-      r.scoreWidth,
-    );
-    const room = INNER - (await widthOf(layout, rate)) - r.scoreGap;
-    const decided = score.hit + score.partial + score.miss;
-    const lines: Text[] = [];
-    for (const text of [words.held(decided), words.tally(score.hit, score.partial, score.miss)]) {
-      lines.push(
-        await displayLine(layout, text, lang, r.held, room, () => ({ lineHeight: r.heldLine })),
-      );
-    }
-    parts.push(
-      box({ display: "flex", alignItems: "flex-end", gap: r.scoreGap }, [
-        textBox(rate),
-        box(
-          { display: "flex", flexDirection: "column", paddingBottom: r.heldPadding },
-          lines.map(textBox),
-        ),
-      ]),
-    );
-    const perRow = Math.floor((r.marksWidth + r.markGap) / (r.mark + r.markGap));
-    const shown = data.marks.slice(-perRow * r.markRows);
-    parts.push(
-      box(
-        { display: "flex", flexWrap: "wrap", gap: r.markGap, width: r.marksWidth },
-        shown.map(mark),
-      ),
-    );
-  } else {
-    const due = data.firstDueAt === null ? null : monthDay(data.firstDueAt.slice(0, 10));
-    const texts =
-      score.undetermined > 0
-        ? [words.noRate]
-        : [words.noVerdicts, ...(due === null ? [] : [words.firstDue(due.month, due.day)])];
-    const none = (size: number): Style => ({
-      lineHeight: r.noneLine,
-      letterSpacing: (texts.some((t) => HAN.test(t)) ? CJK.titleTracking : r.noneTracking) * size,
-    });
-    const lines: Text[] = [];
-    for (const text of texts)
-      lines.push(await displayLine(layout, text, lang, r.none, INNER, none));
-    parts.push(box({ display: "flex", flexDirection: "column" }, lines.map(textBox)));
-  }
-  return box(
-    {
-      display: "flex",
-      flexDirection: "column",
-      position: "absolute",
-      left: FORMAT.side,
-      top: r.top,
-      width: INNER,
-      gap: r.gap,
-    },
-    parts,
-  );
-}
-
 // ----------------------------------------------------------------- about
 
 async function about(layout: Layout, data: Of<"about">, words: CardWords): Promise<Box> {
@@ -479,7 +360,7 @@ function fontsOf({ data, siteName }: SiteCard): CardFont[] {
       : [];
   const all: CardFont[] = [
     ...display(siteName, lang, 0),
-    ...display(words.aboutTitle.join("") + words.noVerdicts + words.held(2), lang, 0),
+    ...display(words.aboutTitle.join(""), lang, 0),
     ...headlines,
     "fraunces-900",
     "fraunces-900-number",
@@ -499,13 +380,7 @@ export async function siteCardSvg(engine: CardEngine, card: SiteCard): Promise<s
   const { data } = card;
   const words = CARD_WORDS[data.lang];
   const body =
-    data.card === "front"
-      ? await front(layout, data, words)
-      : [
-          data.card === "track_record"
-            ? await record(layout, data, words)
-            : await about(layout, data, words),
-        ];
+    data.card === "front" ? await front(layout, data, words) : [await about(layout, data, words)];
   const root = box({ display: "flex", position: "relative", width, height, color: PAINT.ink }, [
     await header(layout, card, words),
     ...body,

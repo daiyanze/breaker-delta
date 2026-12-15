@@ -2,13 +2,13 @@
 /**
  * The topic page, `/topic/<slug>` (boards 03 and 04): its header (#125),
  * the life of the wave (#126, `life.ts`), "What happened" (#127,
- * `summary.tsx`), then the clippings, the call and the waves also up (#128).
+ * `summary.tsx`), then the clippings and the waves also up (#128). The
+ * call, the wave's test and verdict, was taken off the page in 2026-12.
  *
  * Later in its life (#151, board 44): a flat topic says so under the
  * breadcrumb, shows its peak in place of its height and has a strip of
- * when it formed, peaked, went flat and is judged; every section below
+ * when it formed, peaked and went flat; every section below
  * stays. A topic others were merged into names each under the breadcrumb.
- * The verdict is the call's (`call.tsx`).
  *
  * A slug no topic has is a 404. One that was merged into another topic
  * moves permanently to it, in the same language and with the same query.
@@ -33,8 +33,8 @@ import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { callBand, currentVerdict } from "./call.tsx";
 import { allLinked, clippingsBand } from "./clippings.tsx";
+import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { change, dayBefore, dayIn, headline } from "./front.tsx";
 import { organizationId, pageLanguages, siteBase } from "./head.tsx";
@@ -45,7 +45,6 @@ import { newsImage } from "./news-image.ts";
 import { relatedBand } from "./related.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
 import { named, whatHappened } from "./summary.tsx";
-import { stampDate } from "./verdicts.tsx";
 
 export const topicPath = (slug: string) => `/topic/${slug}`;
 
@@ -100,8 +99,7 @@ function sourcesCell(topic: TopicPage, t: Translate): TopicCell {
 
 /**
  * A flat topic's strip (board 44): when it formed, when it peaked and how
- * high, when it went flat, and when its test is judged or was. With no test
- * the last cell counts its sources, as a wave's does.
+ * high, when it went flat, and its sources, as a wave's.
  */
 function flatCells(
   topic: TopicPage,
@@ -109,19 +107,14 @@ function flatCells(
   date: (at: string) => string,
   t: Translate,
 ): TopicHeaderProps["cells"] {
-  const { prediction, wentFlatAt, peak } = topic;
-  const verdict = prediction === null ? undefined : currentVerdict(prediction);
+  const { wentFlatAt, peak } = topic;
   return [
     { main: time(topic.formedAt), note: t("topic.since.flat") },
     { main: date(peak.at), note: t("life.event.peak", { height: Math.round(peak.height) }) },
     wentFlatAt === null
       ? { main: t("topic.flat"), note: t("topic.flat.now") }
       : { main: date(wentFlatAt), note: t("life.event.went_flat") },
-    prediction === null
-      ? sourcesCell(topic, t)
-      : verdict === undefined
-        ? { main: date(prediction.dueAt), note: t("topic.verdict.due") }
-        : { main: date(verdict.decidedAt), note: t("topic.verdict.in") },
+    sourcesCell(topic, t),
   ];
 }
 
@@ -358,7 +351,6 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
   };
   const time = (at: string) => stripTime(at, meta.timeZone, t);
   const formed = (formedAt: string) => formedOn({ formedAt }, edition, meta.timeZone);
-  const now = edition?.startsAt ?? null;
   return {
     document: (
       <Document
@@ -390,7 +382,6 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
             {...(meta.newsImages ? { image: newsImage(topic, t) } : {})}
           />
           {clippingsBand(topic, groups, time, t)}
-          {callBand(topic, now, meta, ctx.lang, time, t)}
           {relatedBand(topic, edition, formed, meta, ctx.lang, t)}
         </main>
         {siteFooter(ctx, meta)}

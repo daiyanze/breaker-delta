@@ -12,10 +12,6 @@
  * this, `TRADITIONAL_BATCH` a run, until none is left: after that it is one
  * read a run that finds nothing. The batch is set here like
  * `LEGACY_BATCH`: it is the size of one catch-up, not a behaviour to tune.
- *
- * Predictions and verdicts are not converted: a criterion is registered
- * once with a hash of its text (invariant 5), and a verdict's reason is
- * shown in the criterion's language.
  */
 import { toTraditional } from "@bd/zh-hant";
 import { sql } from "drizzle-orm";
