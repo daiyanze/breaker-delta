@@ -339,7 +339,7 @@ export function createSetup(
       db,
       clock.now(),
       editor,
-      { assignProviders: chain, summarizeProviders: chain, reviewProviders: chain },
+      { assignProviders: chain, summarizeProviders: chain },
       version,
     );
   }
@@ -348,7 +348,7 @@ export function createSetup(
    * The default chains' preset (#451): every distinct provider in them that
    * a run could call now is tested with one call; none callable is `no_key`,
    * and the first that fails says why and keeps nothing. Then the assign and
-   * summarize chains become the defaults; the review chain is left alone.
+   * summarize chains become the defaults.
    * Keys are never typed here: each is the secret or variable it names.
    */
   async function useRecommended(
@@ -536,7 +536,7 @@ const GATE = `SELECT
  * What setup says to a run (#153): `hold` while a new install's setup has
  * not asked for the first scan (no run yet, no `scan` or `finished` row);
  * `titlesOnly` while summaries are set to none and no provider writes them,
- * so no summary or verdict is written whatever the model driver. A provider
+ * so no summary is written whatever the model driver. A provider
  * added later in Settings turns summaries back on (`summarizers` is the
  * length of the settings' summarize chain).
  */

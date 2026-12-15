@@ -10,7 +10,7 @@
  * everyone at the same moment; then it drains the queue (`queue.ts`), which
  * also retries what an earlier run could not send. An edition is queued
  * once per day whatever the runs do (`sends_edition`).
- * An edition with nothing in it (no wave, no verdict: `Mail.empty`) is
+ * An edition with nothing in it (no wave: `Mail.empty`) is
  * held instead and goes to nobody (#83).
  *
  * An edition's content is the read query layer's (`@bd/queries`, ADR 0024):

@@ -4,7 +4,6 @@ import {
   callChain,
   callsOf,
   chainDriver,
-  chainVerdictDriver,
   type DriverPrompts,
   type ModelCall,
   parseJson,
@@ -253,7 +252,7 @@ describe("chainDriver", () => {
   test("summarize checks the summarize contract", async () => {
     const f = fakeFetch({ "a.test": ['{"texts":[]}', '{"texts":[]}'] });
     const err = await chainDriver([A], prompts, { fetch: f.fetch })
-      .summarize({ name: "Rocket", echoes: input.echoes, languages: ["en"], first: false })
+      .summarize({ name: "Rocket", echoes: input.echoes, languages: ["en"] })
       .catch((e) => e);
     expect(err).toBeInstanceOf(ChainExhaustedError);
     expect(String(err.message)).toContain("evidenceEchoIds");
@@ -286,7 +285,7 @@ describe("chainDriver", () => {
     });
     const f = fakeFetch({ "a.test": [extra, extra] });
     const err = await chainDriver([A], prompts, { fetch: f.fetch })
-      .summarize({ name: "Rocket", echoes: input.echoes, languages: ["en"], first: false })
+      .summarize({ name: "Rocket", echoes: input.echoes, languages: ["en"] })
       .catch((e) => e);
     expect(err).toBeInstanceOf(ChainExhaustedError);
     expect(String(err.message)).toContain('(root): Unrecognized key: "url"');
@@ -335,58 +334,9 @@ describe("chainDriver", () => {
     expect(r.promptVersion).toBe("assign-1");
     expect(r.calls.map((c) => c.promptVersion)).toEqual(["assign-1"]);
     const err = await driver
-      .summarize({ name: "Rocket", echoes: input.echoes, languages: ["en"], first: false })
+      .summarize({ name: "Rocket", echoes: input.echoes, languages: ["en"] })
       .catch((e) => e);
     expect(callsOf(err).map((c) => c.promptVersion)).toEqual([null, null]);
-  });
-});
-
-describe("chainVerdictDriver", () => {
-  const input = {
-    criterion: "Another source reports it.",
-    lang: "en" as const,
-    from: "2026-11-19",
-    to: "2026-12-03",
-    evidence: [
-      {
-        id: "ev1",
-        kind: "news" as const,
-        title: "T",
-        publisher: "p",
-        publishedAt: null,
-        note: null,
-      },
-    ],
-  };
-  const prompts: DriverPrompts = {
-    verdict: (i) => [{ role: "user", content: JSON.stringify(i) }],
-    versions: { verdict: "verdict-test" },
-  };
-
-  test("returns an answer that passes the verdict contract, with its prompt version", async () => {
-    const answer = { result: "hit" as const, evidenceIds: ["ev1"], reason: "It did." };
-    const f = fakeFetch({ "a.test": [JSON.stringify(answer)] });
-    const r = await chainVerdictDriver([A], prompts, { fetch: f.fetch }).verdict(input);
-    expect(r.value).toEqual(answer);
-    expect(r.promptVersion).toBe("verdict-test");
-  });
-
-  test("an answer with a field outside the contract (a URL) is refused", async () => {
-    const bad = JSON.stringify({ result: "hit", evidenceIds: [], reason: "x", url: "u" });
-    const f = fakeFetch({ "a.test": [bad, bad] });
-    const err = await chainVerdictDriver([A], prompts, { fetch: f.fetch })
-      .verdict(input)
-      .catch((e) => e);
-    expect(err).toBeInstanceOf(ChainExhaustedError);
-  });
-
-  test("with no verdict prompt every call fails without a request", async () => {
-    const f = fakeFetch({});
-    const err = await chainVerdictDriver([A], {}, { fetch: f.fetch })
-      .verdict(input)
-      .catch((e) => e);
-    expect(String(err)).toContain("no verdict prompt");
-    expect(f.calls).toHaveLength(0);
   });
 });
 

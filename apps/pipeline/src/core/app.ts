@@ -187,7 +187,7 @@ export function createPipeline(
       blobs: ports.blobs,
       fetch: ports.fetch ?? fetch,
       model: titlesOnly
-        ? { ...modelFor(settings), summarize: null, summarizeQueue: null, review: null }
+        ? { ...modelFor(settings), summarize: null, summarizeQueue: null }
         : modelFor(settings),
       site: ports.site ?? NO_SITE,
       groups: LAUNCH_GROUPS,

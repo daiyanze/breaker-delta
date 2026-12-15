@@ -19,7 +19,7 @@
  *   are not in it, so a later batch's shortlist can be shorter than it was.
  * - **summarize:** one case per topic the slot wrote a summary for (published
  *   or discarded), with the topic's name, its echoes first seen in the slot
- *   or earlier, the languages, and `first` for a forming wave. When the
+ *   or earlier, and the languages. When the
  *   summary was written with source text (`summaries.source_text_read`),
  *   each echo whose page the enrich step read gets that text as `page`,
  *   from the slot's enrich blob (`enrichKey`) under `<data-dir>/blobs`, as
@@ -154,12 +154,11 @@ export function summarizeCases(
   const languages = modelLanguages(settingsAt(db, startedAt).languages);
   const rows = db
     .query(
-      `SELECT s.topic_id AS topicId, t.name, max(s.reason = 'formed') AS first,
-              max(s.source_text_read) AS withPages
+      `SELECT s.topic_id AS topicId, t.name, max(s.source_text_read) AS withPages
        FROM summaries s JOIN topics t ON t.id = s.topic_id
        WHERE s.slot = ? GROUP BY s.topic_id ORDER BY min(s.created_at), s.topic_id`,
     )
-    .all(slot) as { topicId: string; name: string; first: number; withPages: number }[];
+    .all(slot) as { topicId: string; name: string; withPages: number }[];
   const echoes = db.query(
     "SELECT id, title, excerpt FROM echoes WHERE topic_id = ? AND first_slot <= ? ORDER BY first_seen_at, id",
   );
@@ -183,7 +182,7 @@ export function summarizeCases(
     out.cases.push({
       id,
       frozenFrom: slot,
-      input: { name: r.name, echoes: cited, languages, first: r.first === 1 },
+      input: { name: r.name, echoes: cited, languages },
     });
   }
   return out;

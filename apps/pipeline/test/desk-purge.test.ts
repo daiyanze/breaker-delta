@@ -45,7 +45,6 @@ describe("desk writes purge the site's pages (ADR 0027)", () => {
     const { desk, purged } = setup();
     await desk.settings();
     await desk.sourceGroups();
-    await desk.verdicts();
     await desk.summaries();
     expect(purged).toEqual([]);
   });

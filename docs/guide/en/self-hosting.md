@@ -150,7 +150,4 @@ progress may finish first, for up to `TimeoutStopSec`. Then set `canonicalOrigin
 - **Is it running?** The pipeline's `/health` gives the last run. The
   desk's Scans tab has every run and what went wrong in it.
 - **Alerts.** With email on, set `ALERT_EMAIL` and you are mailed when runs
-  stop (setting `alertMissedRuns`) or a verdict waits too long for you.
-- **Verdicts.** Fourteen days after a wave forms, its test comes due and
-  the model proposes a verdict. It is published only when you confirm it
-  on the desk.
+  stop (setting `alertMissedRuns`).

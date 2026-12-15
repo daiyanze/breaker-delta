@@ -2,8 +2,8 @@
 
 ## Purpose
 
-The three-panel comic at the top of the about page (#132): an echo, a
-wave, a verdict, each a drawing, a numbered heading and a sentence. It
+The two-panel comic at the top of the about page (#132): an echo and a
+wave, each a drawing, a numbered heading and a sentence. It
 comes right under the page's `PageHero`. Server-rendered, not an island.
 
 ## Design
@@ -18,29 +18,26 @@ comes right under the page's `PageHero`. Server-rendered, not an island.
   inside a panel, `space-6` between panels, `space-5` above (`space-6` on
   desktop) and `space-7` below (`space-8` on desktop). From
   `src/tokens/supplement.ts`: `ABOUT.panelBorder`, the drawing's frame.
-- Departure from the boards: their row is `flex: 1 1 260px` and wraps, so
-  between 568px and 840px it would stand two panels over one. Here the
-  panels are one column below the two-column breakpoint
-  (`TWO_COLUMNS_FROM`) and three columns from it.
+- Departure from the boards: they draw a third panel, the verdict, which
+  went with predictions (ADR 0033). The panels are one column below the
+  two-column breakpoint (`TWO_COLUMNS_FROM`) and two columns from it.
 - No motion: the boards draw none for the comic.
 
 ## Props
 
-- `echo`, `wave`, `verdict`: each `{ title, text, art }`, finished text in
-  the page's language; `art` is the drawing's accessible name.
-- `verdict.stamp`: the word on the third drawing's stamp ("Hit").
+- `echo`, `wave`: each `{ title, text, art }`, finished text in the
+  page's language; `art` is the drawing's accessible name.
 
 ## States
 
 - `default`: boards 09 and 10's text.
 - `long`: a long heading and a long sentence with a long word in the first
-  panel, short text in the others, which sets how the panels line up.
+  panel, short text in the other, which sets how the panels line up.
 - `zh`, `ja`: the site's Chinese and Japanese text.
 
 ## Do not
 
-- Add a fourth panel or reorder them: the comic is the order echo, wave,
-  verdict.
+- Reorder the panels: the comic is the order echo, wave.
 - Colour a shape with an attribute or a literal: every shape takes a token
   colour by its class, so it changes with the theme.
-- Put text in a drawing other than the stamp's word.
+- Put text in a drawing.

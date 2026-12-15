@@ -82,7 +82,6 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "LandingCall",
   "LandingHero",
   "LanguageMenu",
-  "Ledger",
   "MailAnswer",
   "Masthead",
   "LatestChanges",
@@ -93,7 +92,6 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "NotFound",
   "Notice",
   "PageHero",
-  "RecordHero",
   "RelatedWaves",
   "RunYourOwn",
   "ScanHistory",
@@ -107,24 +105,17 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "SourceMembers",
   "SourceRow",
   "SourceTile",
-  "Stamp",
   "SubscribeForm",
   "SubscriptionPrefs",
   "TextPage",
-  "TicketStub",
-  "TicketStubs",
   "TideTable",
   "TopicHeader",
-  "VerdictMarks",
-  "VerdictSteps",
   "WaveEchoes",
-  "WaveField",
   "WaveHeight",
   "WaveLife",
   "WaveSteps",
   "WhatHappened",
   "WhoDoesWhat",
-  "WriterScores",
 ]);
 
 /**
@@ -140,7 +131,6 @@ export const LANGUAGE_FREE: ReadonlySet<string> = new Set([
   "Mascot",
   "NewsstandCat",
   "ThemeSwitch",
-  "VerdictMark",
   "WaveArt",
 ]);
 

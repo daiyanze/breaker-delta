@@ -19,11 +19,8 @@
  * Topic corrections (#77: merge, split, rename, reassign) are
  * `topic-corrections.ts`; each audits itself in the batch that makes it.
  *
- * The Verdicts tab (#80) is `desk-verdicts.ts`: every ruling adds a verdict
- * row, never edits one (ADR 0013).
- *
  * Every other desk write a page can show (`PAGE_WRITES`: settings, source
- * groups, topic corrections, verdict rulings, setup's choices) purges the
+ * groups, topic corrections, setup's choices) purges the
  * site's pages after it too, whatever it answered (ADR 0027): the shared
  * cache on Cloudflare keeps a page for `siteSharedCacheSeconds`, so without
  * a purge a change would wait that long to show. A purge that fails is
@@ -72,7 +69,6 @@ import {
 } from "./desk-reads.ts";
 import { NO_RETRY, type RetryPorts, retryDeskSlot } from "./desk-retry.ts";
 import { changeDeskSettings, readDeskSettings } from "./desk-settings.ts";
-import { readDeskVerdicts, ruleDeskVerdict } from "./desk-verdicts.ts";
 import { peekSettings } from "./settings.ts";
 import { createSetup, NO_SETUP, type SetupPorts } from "./setup.ts";
 import { createSummaryCorrections } from "./summary-corrections.ts";
@@ -154,7 +150,6 @@ export const PAGE_WRITES = [
   "renameTopic",
   "reassignEcho",
   "setTopicImage",
-  "ruleVerdict",
   "setupName",
   "setupSummaries",
   "useDefaultChains",
@@ -269,8 +264,6 @@ export function createDeskActions(
     changeSettings: (editor, patch, version) =>
       changeDeskSettings(db, clock.now(), editor, patch, version),
     ...createTopicCorrections(db, clock),
-    verdicts: () => readDeskVerdicts(db),
-    ruleVerdict: (editor, ruling) => ruleDeskVerdict(db, clock.now(), editor, ruling),
     ...createSummaryCorrections(db, clock, site),
     sourceGroups: () => readSourceGroups(database),
     async findTopics(query) {

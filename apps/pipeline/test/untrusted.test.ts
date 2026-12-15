@@ -16,13 +16,11 @@ const good = (): SummarizeResult => ({
   texts: [{ lang: "en", title: "Rust 2.0 ships", body: "Three sources report the release." }],
   evidenceEchoIds: ["e1"],
   riskFlags: [],
-  criterion: "The Rust project publishes the 2.0 release notes.",
 });
 
 const draft = (answer: unknown): Draft => ({
   topicId: "t1",
   reason: "formed",
-  first: true,
   offered: ["e1", "e2"],
   languages: ["en"],
   sourceTextRead: false,
@@ -143,7 +141,6 @@ describe("injection samples: model text cannot produce a link", () => {
       const placed = [
         { ...a, texts: [{ ...t, title: text.slice(0, 160) }] },
         { ...a, texts: [{ ...t, body: text }] },
-        { ...a, criterion: text },
       ];
       for (const answer of placed) {
         const v = validateDraft(draft(answer), REF);

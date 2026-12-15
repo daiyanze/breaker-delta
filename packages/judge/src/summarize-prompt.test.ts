@@ -20,7 +20,6 @@ const input: SummarizeInput = {
     { id: "e3", title: "A third take" },
   ],
   languages: ["en", "zh", "ja"],
-  first: true,
 };
 
 /** The JSON between `<data>` and `</data>` in the user message. */
@@ -31,11 +30,11 @@ function data(messages: { content: string }[]) {
   return JSON.parse(m[1] ?? "null");
 }
 
-describe("summarize-v3", () => {
+describe("summarize-v4", () => {
   test("is the shipped summarize prompt, versioned", () => {
-    expect(SUMMARIZE_VERSION).toBe("summarize-v3");
+    expect(SUMMARIZE_VERSION).toBe("summarize-v4");
     expect(PROMPTS.summarize).toBe(SUMMARIZE_PROMPT);
-    expect(driverPrompts(PROMPTS).versions?.summarize).toBe("summarize-v3");
+    expect(driverPrompts(PROMPTS).versions?.summarize).toBe("summarize-v4");
   });
 
   test("a system message of rules with no input in it, then the input as one data block", () => {
@@ -54,7 +53,6 @@ describe("summarize-v3", () => {
         { code: "zh", write: "Simplified Chinese (简体中文)" },
         { code: "ja", write: "Japanese (日本語)" },
       ],
-      first: true,
       echoes: [
         { id: "e1", title: "Lab A releases model X", excerpt: "Lab A said model X is out." },
         { id: "e2", title: "Model X benchmarks", page: "Page text: model X scores well." },
@@ -90,24 +88,18 @@ describe("summarize-v3", () => {
     expect(dataJson({ a: "<>" })).not.toMatch(/[<>]/);
   });
 
-  test("asks for the criterion on a first summary only", () => {
-    const first = summarizeMessages(input)[1]?.content ?? "";
-    const later = summarizeMessages({ ...input, first: false })[1]?.content ?? "";
-    expect(first).toContain("include the criterion");
-    expect(later).toContain("leave the criterion out");
-    expect(data(summarizeMessages({ ...input, first: false })).first).toBe(false);
-  });
-
   test("a language repeated in the input is asked for once", () => {
     const langs = data(summarizeMessages({ ...input, languages: ["ja", "en", "ja"] })).languages;
     expect(langs.map((l: { code: string }) => l.code)).toEqual(["ja", "en"]);
   });
 
-  test("names every risk flag the contract has, and every key of the result", () => {
+  test("names every risk flag the contract has, and every key of the result it asks for", () => {
     const system = summarizeMessages(input)[0]?.content ?? "";
     for (const flag of RiskFlagSchema.options) expect(system).toContain(`"${flag}"`);
-    for (const key of Object.keys(SummarizeResultSchema.shape))
+    // `criterion` is only still accepted, for runners on an older prompt (ADR 0033).
+    for (const key of Object.keys(SummarizeResultSchema.shape).filter((k) => k !== "criterion"))
       expect(system).toContain(`"${key}"`);
+    expect(system).not.toContain("criterion");
   });
 
   test("tells the model to cite by id only and to leave wave, height and rank to code", () => {
@@ -134,7 +126,7 @@ describe("summarize-v3", () => {
     );
     const r = await driver.summarize(input);
     expect(sent).toEqual([summarizeMessages(input)]);
-    expect(r.promptVersion).toBe("summarize-v3");
+    expect(r.promptVersion).toBe("summarize-v4");
     expect(r.value.evidenceEchoIds).toEqual(["e1", "e2", "e3"]);
     await expect(driver.assign({ echoes: [], topics: [] })).rejects.toThrow("no assign prompt");
   });

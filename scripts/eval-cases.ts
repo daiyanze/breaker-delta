@@ -257,7 +257,7 @@ function parseBody(
 
   if (root.labels !== undefined) fail("labels", "only assign cases have labels");
   if (root.input === undefined) fail("input", "is required");
-  const o = record(root.input, "input", ["name", "echoes", "languages", "first"], fail);
+  const o = record(root.input, "input", ["name", "echoes", "languages"], fail);
   const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>
     echo(e, `input.echoes.${i}`, fail, true),
   );
@@ -273,11 +273,10 @@ function parseBody(
     return parsed.data as SummarizeInput["languages"][number];
   });
   if (languages.length === 0) fail("input.languages", "must have at least one language");
-  if (typeof o.first !== "boolean") fail("input.first", "must be true or false");
   return {
     id,
     ...frozenFrom,
-    input: { name: text(o.name, "input.name", fail), echoes, languages, first: o.first as boolean },
+    input: { name: text(o.name, "input.name", fail), echoes, languages },
   };
 }
 

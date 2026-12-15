@@ -1,7 +1,7 @@
 /**
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
  * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
- * validate -> commit -> review -> publish -> mail -> forget -> retention -> legacy-import
+ * validate -> commit -> publish -> mail -> forget -> retention -> legacy-import
  * -> traditional. Traditional (ADR 0032) adds the Traditional Chinese text of
  * summaries and notes written before it was written with them (`traditional.ts`).
  * Legacy-import (ADR 0029) imports the pre-1.0 export while it is in the blob
@@ -11,8 +11,7 @@
  * make fails the run before scan. Both publish steps purge the site's cached
  * pages (#70): publish-board as soon as compute wrote the board, publish once
  * commit published the summaries. Enrich (#45) fetches evidence pages for the
- * waves select chose; a page it cannot fetch does not fail it. Review (#79)
- * proposes verdicts on due predictions from outside evidence (`review.ts`).
+ * waves select chose; a page it cannot fetch does not fail it.
  *
  * Each step reads ids and counts from the outputs of the steps before it
  * (`run_steps`, kept by the runner) and the rows they wrote, never fetched
@@ -42,7 +41,6 @@ import { type MailDeps, mailStep } from "./mail/step.ts";
 import type { RunModel } from "./model.ts";
 import { boardPublishStep, publishStep } from "./publish.ts";
 import { retentionStep } from "./retention.ts";
-import { reviewStep } from "./review.ts";
 import type { Step } from "./runner.ts";
 import { scanStep } from "./scan.ts";
 import { selectStep } from "./select.ts";
@@ -66,7 +64,6 @@ export const STEP_NAMES = [
   "summarize",
   "validate",
   "commit",
-  "review",
   "publish",
   "mail",
   "forget",
@@ -113,7 +110,6 @@ export function buildSteps(deps: StepDeps): Step[] {
     }),
     validateStep({ blobs }),
     commitStep({ blobs, groups: deps.groups }),
-    reviewStep({ driver: deps.model.review ?? null, fetch: deps.fetch }),
     publishStep({ site: deps.site }),
     mailStep(deps.mail),
     forgetStep(deps.privateDb ?? null),

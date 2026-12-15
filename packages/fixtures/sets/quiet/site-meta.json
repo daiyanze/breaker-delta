@@ -9,7 +9,6 @@
   "lastSlot": "20261119T0500",
   "nextRunAt": "2026-11-19T14:30:00+09:00",
   "runIntervalMinutes": 30,
-  "reviewWindowDays": 14,
   "unsubscribedDeleteDays": 30,
   "pendingDeleteHours": 48,
   "privacyChangedAt": null,

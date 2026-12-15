@@ -25,8 +25,6 @@ import {
   SourceListSchema,
   type TopicLookup,
   TopicLookupSchema,
-  TrackRecordSchema,
-  VerdictQueueSchema,
 } from "@bd/contracts";
 import { FIXTURE_SET_NAMES, type FixtureSetName, RAW_SETS } from "./sets.ts";
 
@@ -99,9 +97,6 @@ export function createFixtureReadQueries(name: FixtureSetName = DEFAULT_FIXTURE_
         single: { ...all.single, items: all.single.items.slice(0, limit) },
         inWave: { ...all.inWave, items: all.inWave.items.slice(0, limit) },
       };
-    },
-    async trackRecord() {
-      return TrackRecordSchema.parse(set.trackRecord);
     },
     async sources() {
       return SourceListSchema.parse(set.sources);
@@ -178,9 +173,6 @@ export function createFixtureDeskQueries(name: FixtureSetName = DEFAULT_FIXTURE_
   return {
     async settings() {
       return DeskSettingsSchema.parse(set.deskSettings);
-    },
-    async verdictQueue() {
-      return VerdictQueueSchema.parse(set.deskVerdictQueue);
     },
     async correctionTopics() {
       return CorrectionTopicsSchema.parse(set.deskCorrectionTopics);

@@ -15,10 +15,9 @@ gets a 405. Nothing needs a key.
 
 | Path | What it holds |
 | --- | --- |
-| `/api/v1/board` | The current edition: every wave that is up, tallest first, the waves formed today, those falling, and the tests due and decided |
+| `/api/v1/board` | The current edition: every wave that is up, tallest first, the waves formed today and those falling |
 | `/api/v1/changes` | The latest changes: waves formed, rising, summaries updated, corrections, withdrawals, verdicts, waves gone flat |
-| `/api/v1/topics/<slug>` | One topic: its echoes, its summaries in every language, its wave's history and its test |
-| `/api/v1/record` | The track record: every test, its verdict, and the hit rate |
+| `/api/v1/topics/<slug>` | One topic: its echoes, its summaries in every language and its wave's history |
 
 The slug is the last part of a topic page's address: `/topic/<slug>`.
 

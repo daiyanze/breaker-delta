@@ -43,15 +43,14 @@ export const en = {
   "landing.tagline": "News, measured as waves",
   "landing.headline": "Catch waves before they break.",
   "landing.intro":
-    "Breaker Delta reads many independent sources every hour. One source is an echo. Two or more make a wave. Fourteen days later, we check whether we called it right.",
+    "Breaker Delta reads many independent sources every hour. One source is an echo. Two or more make a wave.",
   "landing.cta.beat": "Open the {beat} beat",
   "landing.cta.how": "How a wave forms",
   "landing.nav.beats": "Beats",
   "landing.nav.how": "How it works",
   "landing.nav.run": "Run your own",
   "landing.beats.title": "Beats",
-  "landing.beats.text":
-    "Each beat is its own site, with its own sources, front page and track record.",
+  "landing.beats.text": "Each beat is its own site, with its own sources and front page.",
   "landing.beat.live": "Live",
   "landing.beat.waves": "waves up",
   "landing.beat.formed": "new today",
@@ -62,17 +61,12 @@ export const en = {
   "landing.own.text":
     "Breaker Delta is open source. Point it at your own sources and run it on your own machine.",
   "landing.own.link": "Read how on GitHub",
-  "landing.how.lede": "Three steps, the same for every story.",
+  "landing.how.lede": "Two steps, the same for every story.",
   "landing.how.echo": "Echo",
   "landing.how.echo.text": "One source reports something. That is an echo.",
   "landing.how.wave": "Wave",
   "landing.how.wave.text":
     "A second independent source picks it up. Now it is a wave, and its height is scored.",
-  "landing.how.verdict": "Verdict",
-  "landing.how.verdict.text":
-    "Fourteen days later we check the call and publish the result, hit or miss.",
-  "landing.how.held": "Held up",
-  "landing.how.missed": "Missed",
   "landing.run.title": "Run your own",
   "landing.run.command": "Command to run",
   "landing.run.lede": "Open source, Apache-2.0.",

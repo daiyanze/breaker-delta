@@ -31,16 +31,14 @@ page (default light, English); the links at its top go to the other five.
   default, formed, fading, tallest, long, zh, ja`, `Index (patterns):
   default, open, quiet, long, zh, ja`, `IndexRow (patterns): default, new,
   down, level, long, zh, ja`, `LanguageMenu (patterns): default, open, long,
-  zh, ja`, `Ledger (patterns): default, folded, open, revised, overdue,
-  empty, long, zh, ja`,`Mascot (patterns):
+  zh, ja`, `Mascot (patterns):
   delta-napping, delta-half-awake, delta-standing, delta-walking,
   delta-stretching, delta-sitting, delta-behind, delta-curled-up,
   delta-peeking, breaker-far, breaker-flying, breaker-letter,
   breaker-standing, breaker-floating, breaker-front, breaker-behind,
   breaker-post, breaker-calling`, `Masthead (patterns): default, current,
   open, tools, long, name, zh, ja`, `PageHero (patterns): default, echoes, no-filters, long, zh, ja,
-  long-zh, long-ja`, `RecordHero (patterns): default, none, long, zh, ja`,
-  `RelatedWaves (patterns): default, one, long, source, zh, ja`,
+  long-zh, long-ja`, `RelatedWaves (patterns): default, one, long, source, zh, ja`,
   `SourceTile (patterns): solid, outline, account, search, mail, code,
   favicon, favicon-solid, favicon-failed, small, large, long, zh, ja`,
   `SourceRow (patterns): healthy, slow, failing, paused, not-scanned, long,
@@ -51,20 +49,13 @@ page (default light, English); the links at its top go to the other five.
   `SourceMembers (patterns): default, few, long, zh, ja`, `Footer
   (patterns): default, no-form, long, zh, ja`, `SubscribeForm (patterns):
   resting, sending, sent, invalid, already, failed, long, zh, ja`,
-  `MailAnswer (patterns): default, long, zh, ja`, `Stamp (patterns): due, loud,
-  under_review, hit, partial, miss, undetermined, long, zh, ja`, `TicketStub
-  (patterns): default, stamped, large, long, zh, ja`, `TicketStubs
-  (patterns): default, one, zh, ja`, `TideTable (patterns): default, two,
+  `MailAnswer (patterns): default, long, zh, ja`, `TideTable (patterns): default, two,
   late, long, zh, ja`, `TopicHeader (patterns): default, fading, flat,
-  many, long, zh, ja`, `VerdictMark (patterns): hit, partial, miss,
-  undetermined, under_review, waiting`, `VerdictMarks (patterns): default,
-  none, long, zh, ja`, `VerdictSteps (patterns): default, long, zh, ja`,
-  `WaveEchoes (patterns): default, folded, open, empty, long, zh, ja`,
-  `WaveField (patterns): default, waiting, empty, long, zh, ja`, `WaveLife
+  many, long, zh, ja`, `WaveEchoes (patterns): default, folded, open, empty, long, zh, ja`,
+  `WaveLife
   (patterns): default, formed, one, no-events, flat, crowded, long, zh, ja`,
   `WhatHappened (patterns): default, open, unverified, unread, both, short,
-  withdrawn, none, long, long-word, zh, ja`,
-  `WriterScores (patterns): default, ends, empty, long, zh, ja`. After it,
+  withdrawn, none, long, long-word, zh, ja`. After it,
   the saved file has one section per component with one
   `data-shot="<Name>/<state>"` element per state; its `<html>` is `<html
   lang="en" data-theme="light">`.

@@ -10,7 +10,6 @@ import type {
   DeskMailDraft,
   DeskRetryResult,
   DeskTopic,
-  DeskVerdictRuling,
   SourceGroupChange,
   SummaryFix,
 } from "@bd/ports";
@@ -122,33 +121,6 @@ function fakeActions() {
       topicId: "t1",
       slug: "banks-offline",
     }),
-    verdicts: async () => ({
-      waiting: [
-        {
-          predictionId: "p1",
-          slug: "banks-offline",
-          title: "Six banks go offline",
-          criterion: { lang: "en", text: "A seventh bank goes offline." },
-          dueAt: Date.UTC(2026, 11, 1),
-          verdicts: [
-            {
-              id: "vp",
-              outcome: "hit",
-              status: "proposed",
-              lang: "en",
-              reason: "A seventh bank did.",
-              revises: null,
-              writer: "fake",
-              editor: null,
-              decidedAt: Date.UTC(2026, 11, 2),
-            },
-          ],
-          evidence: [],
-        },
-      ],
-      confirmed: [],
-    }),
-    ruleVerdict: record("ruleVerdict", { kind: "ok" as const, verdictId: "vnew" }),
     withdrawSummary: record("withdrawSummary", {
       kind: "ok" as const,
       correctionId: "c1",
@@ -227,7 +199,7 @@ const post = (fields: Record<string, string | string[]>, origin = LOCAL): Reques
 };
 
 describe("desk tabs (#140)", () => {
-  test("each tab shows its content: rows, the provider's key by reference, groups, tests, scans", async () => {
+  test("each tab shows its content: rows, the provider's key by reference, groups, scans", async () => {
     const { actions } = fakeActions();
     const html = await (await site(actions)("/admin")).text();
     expect(html).toContain('name="runIntervalMinutes"');
@@ -235,8 +207,6 @@ describe("desk tabs (#140)", () => {
     expect(html).toContain("Provider one");
     expect(html).toContain(`Key: ${KEY_REF}`);
     expect(html).toContain('name="interval:hn"');
-    expect(html).toContain("A seventh bank goes offline.");
-    expect(html).toContain("Confirm Hit");
     expect(html).toContain('name="q"');
     expect(html).toContain("Correct: add a note under the summary");
     expect(html).toContain("Six banks go offline, version 1");
@@ -372,52 +342,6 @@ describe("desk tabs (#140)", () => {
     );
   });
 
-  test("a verdict is previewed with the topic page's stub, and stored only when sent", async () => {
-    const { actions, calls } = fakeActions();
-    const go = site(actions);
-    const fields = {
-      verdict: "vp",
-      action: "rule",
-      outcome: "miss",
-      reason: "No seventh bank.",
-      lang: "en",
-    };
-    const preview = await go("/admin/tab/verdict", post({ ...fields, step: "preview" }));
-    expect(preview.status).toBe(200);
-    const html = await preview.text();
-    expect(html).toContain('class="TicketStub"');
-    expect(html).toContain("No seventh bank.");
-    expect(html).toContain('name="step" value="send"');
-    expect(calls).toEqual([]);
-    const sent = await go("/admin/tab/verdict", post({ ...fields, step: "send" }));
-    expect(sent.status).toBe(303);
-    expect(calls[0]?.arg as DeskVerdictRuling).toEqual({
-      kind: "rule",
-      verdictId: "vp",
-      outcome: "miss",
-      reason: "No seventh bank.",
-      lang: "en",
-    });
-  });
-
-  test("overruling without a reason is refused before any preview", async () => {
-    const { actions, calls } = fakeActions();
-    const res = await site(actions)(
-      "/admin/tab/verdict",
-      post({
-        verdict: "vp",
-        action: "rule",
-        outcome: "miss",
-        reason: " ",
-        lang: "en",
-        step: "preview",
-      }),
-    );
-    expect(res.status).toBe(422);
-    expect(await res.text()).toContain("needs a reason");
-    expect(calls).toEqual([]);
-  });
-
   test("a correction is previewed as the topic page's notice, then published", async () => {
     const { actions, calls } = fakeActions();
     const go = site(actions);
@@ -505,9 +429,15 @@ describe("desk tabs (#140)", () => {
   test("the tabs' forms take POST only, and a post from another origin is refused", async () => {
     const { actions, calls } = fakeActions();
     const go = site(actions);
-    expect((await go("/admin/tab/verdict")).status).toBe(405);
-    const foreign = post({ verdict: "vp", action: "confirm", step: "send" });
-    const res = await go("/admin/tab/verdict", {
+    expect((await go("/admin/tab/topic")).status).toBe(405);
+    const foreign = post({
+      q: "banks-offline",
+      topic: "t1",
+      do: "image",
+      hidden: "1",
+      step: "send",
+    });
+    const res = await go("/admin/tab/topic", {
       ...foreign,
       headers: { ...(foreign.headers as Record<string, string>), origin: "https://evil.example" },
     });

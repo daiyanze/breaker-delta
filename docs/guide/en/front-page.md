@@ -18,8 +18,6 @@ waves are up and how many formed today.
   It is left out on a day with fewer than 2 new waves (setting
   `tideMinWaves`).
 - **Fading notices** list waves that are losing height.
-- **Were we right?** shows tests coming due and verdicts just in. See
-  [the track record](track-record.md).
 - **The classifieds** are echoes that have only one source so far, each
   waiting for a second.
 
@@ -69,7 +67,6 @@ Each wave has its own page.
 - **The clippings** are its echoes: every one links to the item the site
   actually fetched, with the source's own headline. The first marks where
   the story started.
-- **Will we be right?** is its test. See [the track record](track-record.md).
 - **Also up right now** lists 3 other waves by default (setting
   `relatedWaves`).
 

@@ -109,10 +109,7 @@ export function homePage(ctx: HomeContext): VNode {
             steps={[
               { title: t("landing.how.echo"), text: t("landing.how.echo.text") },
               { title: t("landing.how.wave"), text: t("landing.how.wave.text") },
-              { title: t("landing.how.verdict"), text: t("landing.how.verdict.text") },
             ]}
-            held={t("landing.how.held")}
-            missed={t("landing.how.missed")}
           />
         </Band>
         <Band

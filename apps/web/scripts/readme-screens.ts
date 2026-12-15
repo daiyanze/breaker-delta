@@ -5,8 +5,8 @@
  *
  * - `hero.png`, `hero-dark.png`: the landing page's first screen (ADR 0026),
  *   pointed at the local site, light and dark;
- * - `front-page.png`, `front-page-dark.png`, `topic-page.png`,
- *   `track-record.png`: the site at desktop width;
+ * - `front-page.png`, `front-page-dark.png`, `topic-page.png`: the site at
+ *   desktop width;
  * - `front-page-phone.png`: the front page on a phone.
  *
  *   bun run ui:browser                       # once, if Chromium is missing
@@ -98,7 +98,6 @@ try {
   const topic = links.match(/href="(\/topic\/[^"]+)"/)?.[1];
   if (!topic) throw new Error("the front page links no topic");
   await shot(`${SITE}${topic}`, "topic-page.png");
-  await shot(`${SITE}/record`, "track-record.png");
   await browser.close();
   console.log(`[readme-screens] wrote docs/images (topic ${topic})`);
 } catch (err) {

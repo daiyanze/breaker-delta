@@ -48,7 +48,6 @@ function edition(
     ranking,
     tideTable: [],
     ebb: { notices: [], wentFlat24h: 0 },
-    verdicts: { due: [], recent: [] },
     classifieds: { total: 0, items: [] },
     ...extra,
   };
@@ -169,38 +168,6 @@ describe("the weekly edition (issue 143)", () => {
     expect(text).toContain("Source headline of c");
     expect(text).not.toContain("Source headline of b");
   });
-
-  test("counts only verdicts confirmed on the week's own days, in the site's time zone", async () => {
-    const stub = (id: string, confirmedAt: string) => ({
-      ...row(id, 10),
-      predictionId: id,
-      criterion: { lang: "en" as const, text: `Test of ${id}` },
-      outcome: "hit" as const,
-      confirmedAt,
-      revised: false,
-    });
-    const verdicts = {
-      due: [],
-      recent: [
-        stub("before", "2026-11-15T21:00:00Z"),
-        stub("first", "2026-11-16T00:30:00Z"),
-        stub("last", "2026-11-22T23:30:00Z"),
-      ],
-    };
-    const withVerdicts = {
-      ...week,
-      "2026-11-22": edition("2026-11-22", 2, [row("a", 150)], { verdicts }),
-    };
-    const { text } = await weeklyEmail({
-      ...BASE,
-      queries: fake(withVerdicts),
-      now: MONDAY,
-      dailyHref: "https://bd.test/d",
-    });
-    expect(text).toContain("Source headline of first");
-    expect(text).toContain("Source headline of last");
-    expect(text).not.toContain("Source headline of before");
-  });
 });
 
 describe("the morning edition and the fact gate (issue 143)", () => {
@@ -292,23 +259,16 @@ describe("an edition with nothing in it (#83)", () => {
   const weekly = (byDay: Record<string, Edition>) =>
     weeklyEmail({ ...BASE, queries: fake(byDay), now: MONDAY, dailyHref: "https://bd.test/d" });
 
-  test("morning: empty with no wave and no verdict due today; not empty with either", async () => {
+  test("morning: empty with no wave up and none gone flat; not empty with either", async () => {
     expect((await morning({ "2026-11-23": edition("2026-11-23", 0, []) })).empty).toBe(true);
     expect((await morning({ "2026-11-23": edition("2026-11-23", 1, [row("a", 50)]) })).empty).toBe(
       false,
     );
-    const due = edition("2026-11-23", 0, [], {
-      verdicts: {
-        due: [{ ...row("a", 1), predictionId: "p", dueAt: "2026-11-23T12:00:00Z" }],
-        recent: [],
-      } as unknown as Edition["verdicts"],
-    });
-    expect((await morning({ "2026-11-23": due })).empty).toBe(false);
     const ebb = edition("2026-11-23", 0, [], { ebb: { notices: [], wentFlat24h: 1 } });
     expect((await morning({ "2026-11-23": ebb })).empty).toBe(false);
   });
 
-  test("weekly: empty with no wave all week and no verdict; not empty with a wave on one day", async () => {
+  test("weekly: empty with no wave all week; not empty with a wave on one day", async () => {
     expect((await weekly({ "2026-11-17": edition("2026-11-17", 0, []) })).empty).toBe(true);
     expect((await weekly({ "2026-11-17": edition("2026-11-17", 1, [row("a", 50)]) })).empty).toBe(
       false,

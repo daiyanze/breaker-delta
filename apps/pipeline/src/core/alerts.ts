@@ -13,10 +13,6 @@
  *   step that failed and then passed on a retry is not a failed run. The
  *   next run that finishes clears them; the failure stays in the report's
  *   `runs.failed` count.
- * - `verdict-waiting`: a verdict the review step proposed has waited more
- *   than `alertVerdictWaitDays` days with no later verdict on its prediction
- *   (the desk's ruling is a new row, ADR 0013). One entry per
- *   verdict, naming it and its prediction.
  *
  * - `queue-silent` (ADR 0025, #457; ADR 0030 for assign, one entry per task
  *   whose chain starts with the queue): the job queue is first in the summarize
@@ -33,11 +29,11 @@
  * the report twice gives the same list, and nothing has to be cleared by
  * hand. Each alert is mailed to the owner once (`mail/alert-mail.ts`).
  *
- * Only slots, step names, ids and times are read, never `run_steps.error`,
- * `verdicts.reason` or other text (invariant 6).
+ * Only slots, step names, ids and times are read, never `run_steps.error`
+ * or other text (invariant 6).
  */
 import { QUEUE_URL, type Settings, SettingsSchema } from "@bd/contracts";
-import { assignJobs, type Db, modelJobs, runs, verdicts } from "@bd/db";
+import { assignJobs, type Db, modelJobs, runs } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
 import { LAST_POLL_KEY } from "./queue.ts";
@@ -47,7 +43,6 @@ const DAY_MS = 86_400_000;
 export type Alert =
   | { kind: "no-run"; lastSlot: string; lastStartedAt: number; since: number }
   | { kind: "run-failed"; slot: string; step: string | null; since: number }
-  | { kind: "verdict-waiting"; verdictId: string; predictionId: string; since: number }
   | {
       kind: "queue-silent";
       lastPollAt: number | null;
@@ -62,10 +57,7 @@ export type Alert =
  */
 export const QUEUE_MISS_MIN = SettingsSchema.parse({}).alertQueueMissMin;
 
-type AlertSettings = Pick<
-  Settings,
-  "runIntervalMinutes" | "alertMissedRuns" | "alertVerdictWaitDays"
-> &
+type AlertSettings = Pick<Settings, "runIntervalMinutes" | "alertMissedRuns"> &
   Partial<
     Pick<
       Settings,
@@ -136,33 +128,6 @@ export async function alerts(
       slot: f.slot,
       step: f.step,
       since: f.finishedAt ?? f.startedAt,
-    });
-  }
-
-  const waitMs = settings.alertVerdictWaitDays * DAY_MS;
-  const waiting = await db
-    .select({
-      verdictId: verdicts.id,
-      predictionId: verdicts.predictionId,
-      decidedAt: verdicts.decidedAt,
-    })
-    .from(verdicts)
-    .where(
-      and(
-        eq(verdicts.status, "proposed"),
-        sql`${verdicts.decidedAt} < ${nowMs - waitMs}`,
-        sql`NOT EXISTS (SELECT 1 FROM verdicts later
-          WHERE later.prediction_id = verdicts.prediction_id
-            AND later.decided_at > verdicts.decided_at)`,
-      ),
-    )
-    .orderBy(asc(verdicts.decidedAt), asc(verdicts.id));
-  for (const v of waiting) {
-    out.push({
-      kind: "verdict-waiting",
-      verdictId: v.verdictId,
-      predictionId: v.predictionId,
-      since: v.decidedAt + waitMs,
     });
   }
 

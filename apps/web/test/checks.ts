@@ -108,7 +108,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     { kind: "topic", slug: "gone-slug", lang },
     { kind: "topic", slug: "flat-slug", lang },
     { kind: "site", card: "front", lang },
-    { kind: "site", card: "track_record", lang },
     { kind: "site", card: "about", lang },
   ]);
   const probes = {
@@ -166,7 +165,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       lastSlot: BOARD,
       nextRunAt: "2026-11-19T16:00:00+09:00",
       runIntervalMinutes: 60,
-      reviewWindowDays: 14,
       unsubscribedDeleteDays: 30,
       pendingDeleteHours: 48,
       privacyChangedAt: null,
@@ -331,31 +329,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     for (const slot of [RUNNING, FAILED, SKIPPED, "20261201T0000", "nonsense", ""]) {
       equal(await q.edition({ slot }), null);
     }
-  });
-
-  check("edition: stubs due within the window, and verdicts confirmed in it", async () => {
-    const e = await (await read()).edition();
-    // Past due and unconfirmed is still due; p-rise and p-again are too far off.
-    equal(
-      e?.verdicts.due.map((d) => d.predictionId),
-      ["p-gone", "p-fall"],
-    );
-    equal(
-      e?.verdicts.recent.map((v) => [v.predictionId, v.outcome, v.revised, v.slug]),
-      [
-        ["p-flat", "partial", true, "flat-slug"],
-        ["p-old", "hit", false, "old-slug"],
-      ],
-    );
-    // As it was while 23:00 was the latest edition: the revision came later.
-    const then = await (await read()).edition({ slot: "20261118T1400" });
-    equal(
-      then?.verdicts.recent.map((v) => [v.predictionId, v.outcome, v.revised]),
-      [
-        ["p-flat", "undetermined", false],
-        ["p-old", "hit", false],
-      ],
-    );
   });
 
   check("edition: classifieds are the day's echoes with one source, newest first", async () => {
@@ -1257,9 +1230,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       t.related.map((r) => r.slug),
       ["today-slug", "fall-slug", "gone-slug"],
     );
-    // `old` and `older` were merged into it, and `old`'s prediction is the
-    // earliest: a merge keeps the earlier prediction (#77).
-    equal([t.prediction?.id, t.prediction?.verdicts.map((v) => v.id)], ["p-old", ["v-old"]]);
   });
 
   check(
@@ -1315,13 +1285,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     ok(t.history.annotations.some((a) => a.kind === "went_flat"));
     ok(t.history.annotations.some((a) => a.kind === "peak"));
     equal(t.clippings[0]?.wave, null);
-    equal(
-      t.prediction?.verdicts.map((v) => [v.id, v.outcome, v.revises]),
-      [
-        ["v-flat-1", "undetermined", null],
-        ["v-flat-2", "partial", "v-flat-1"],
-      ],
-    );
   });
 
   check("topic: what the running run wrote is not there yet", async () => {
@@ -1339,7 +1302,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       await q.edition(),
       await q.changes(),
       await q.echoes(),
-      await q.trackRecord(),
       await q.sources(),
       await q.source("forum_a"),
       await q.search("running"),
@@ -1363,7 +1325,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const next = "2026-11-19T16:00:00+09:00";
     const today = await topicOf(q, "today-slug");
     equal(today.summary, { status: "none", reason: "pending", expectedAt: next });
-    equal([today.headlines, today.prediction], [[], null]);
+    equal(today.headlines, []);
     const draft = await topicOf(q, "draft-slug");
     equal(draft.summary, { status: "none", reason: "failed_checks", expectedAt: next });
 
@@ -1418,8 +1380,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       gone.earlierVersions.map((v) => v.version),
       [1],
     );
-    // The review registration stays (ADR 0006).
-    equal(gone.prediction?.id, "p-gone");
     const card = await q.shareCard({ kind: "topic", slug: "gone-slug", lang: "en" });
     equal(card?.card === "topic" && card.headline.text, "A recall");
     equal((await q.search("withdrawn words")).counts, { waves: 0, echoes: 0, sources: 0 });
@@ -1429,7 +1389,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       await q.edition({ slot: "20261118T1400" }),
       await q.changes(),
       await q.echoes(),
-      await q.trackRecord(),
       await q.source("labs_c"),
       await q.search("a"),
       gone,
@@ -1467,10 +1426,8 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const t = await topicOf(layer(db), "flat-slug");
     equal(t.summary, { status: "none", reason: "failed_checks", expectedAt: null });
     equal(t.clippings, []);
-    // Its test stays on the record, named by an echo its summary cited.
+    // It is still named, by an echo its summary cited.
     equal(t.sourceHeadline.text, "Quiet now");
-    const record = await layer(db).trackRecord();
-    ok(record.ledger.some((row) => row.slug === "flat-slug"));
   });
 
   check("a withheld summary's words are nowhere: title, body, search or correction", async () => {
@@ -1496,7 +1453,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         await q.edition(),
         await q.edition({ slot: "20261118T1400" }),
         await q.changes(),
-        await q.trackRecord(),
         await q.search("quiet words"),
         await q.source("labs_c"),
         await q.shareCard({ kind: "topic", slug: "flat-slug", lang: "en" }),
@@ -1535,11 +1491,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(kept.summary.status === "published" && kept.summary.evidenceEchoIds, ["l2"]);
     equal(kept.headlines[0]?.text, "Quiet words title");
     equal((await half.search("quiet words body")).counts.waves, 1);
-  });
-
-  check("a merged topic's own words stay: its echoes went with the merge", async () => {
-    const record = await (await read()).trackRecord();
-    equal(record.ledger[0]?.headlines[0]?.text, "Merged words title");
   });
 
   check("topic: related leaves out a topic merged since the run", async () => {
@@ -1613,71 +1564,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       ],
     );
     equal((await (await read()).echoes({ limit: 0 })).single, { total: 5, items: [] });
-  });
-
-  // ------------------------------------------------------------ track record
-
-  check("trackRecord: scored by each test's last confirmed verdict", async () => {
-    const r = await (await read()).trackRecord();
-    equal(r.score, { rate: 0.75, confirmed: 2, hit: 1, partial: 1, miss: 0, undetermined: 0 });
-    equal(r.registered, 6);
-    equal(
-      r.marks.map((m) => [m.predictionId, m.mark, m.revised, m.slug]),
-      [
-        ["p-old", "hit", false, "old-slug"],
-        ["p-gone", "under_review", false, "gone-slug"],
-        ["p-flat", "partial", true, "flat-slug"],
-        ["p-fall", "under_review", false, "fall-slug"],
-        ["p-rise", "waiting", false, "rise-slug"],
-        ["p-again", "waiting", false, "again-slug"],
-      ],
-    );
-    equal(
-      r.ledger.map((row) => row.prediction.id),
-      r.marks.map((m) => m.predictionId),
-    );
-    // A merged topic keeps its test, under its own slug and its echo's title.
-    equal(r.ledger[0]?.sourceHeadline.text, "An older story");
-    equal(
-      r.overdue.map((row) => row.prediction.id),
-      ["p-gone"],
-    );
-    equal(r.byWriter, [
-      { writer: "writer-a", summaries: 7, rate: 0.75 },
-      { writer: "writer-b", summaries: 1, rate: null },
-    ]);
-    equal(r.firstDueAt, null);
-  });
-
-  check(
-    "trackRecord: before any verdict, the first due date; undetermined is in no rate",
-    async () => {
-      const early = await (await read(at(15, 0))).trackRecord();
-      equal([early.score.confirmed, early.score.rate], [0, null]);
-      equal(early.firstDueAt, tokyo(at(15, 0)));
-      const undecided = await (await read(at(18, 13))).trackRecord();
-      equal(undecided.score, {
-        rate: 1,
-        confirmed: 2,
-        hit: 1,
-        partial: 0,
-        miss: 0,
-        undetermined: 1,
-      });
-    },
-  );
-
-  check("trackRecord: overdue counts from the due date plus the grace days", async () => {
-    const ids = async (now: number, grace: number) => {
-      const db = await open();
-      await writeWorld(db, { settings: { ...WORLD_SETTINGS, overdueGraceDays: grace } });
-      const r = await layer(db, now).trackRecord();
-      return r.overdue.map((row) => row.prediction.id);
-    };
-    const due = at(15, 1);
-    equal(await ids(due + 3 * DAY, 3), []);
-    equal(await ids(due + 3 * DAY + 1, 3), ["p-gone"]);
-    equal(await ids(due + 1, 0), ["p-old", "p-gone"]);
   });
 
   // ---------------------------------------------------------------- sources
@@ -1882,32 +1768,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     [3, ["reporting", "late", "late"]],
     [1, ["reporting", "failing", "failing"]],
   );
-  display(
-    "stubDays",
-    async (q) => {
-      const v = (await q.edition())?.verdicts;
-      return [v?.due, v?.recent].map((stubs) => stubs?.map((s) => s.predictionId));
-    },
-    [
-      ["p-gone", "p-fall"],
-      ["p-flat", "p-old"],
-    ],
-    [
-      8,
-      [
-        ["p-gone", "p-fall", "p-rise"],
-        ["p-flat", "p-old"],
-      ],
-    ],
-    [1, [["p-gone", "p-fall"], ["p-flat"]]],
-  );
-  display(
-    "overdueGraceDays",
-    async (q) => (await q.trackRecord()).overdue.map((row) => row.prediction.id),
-    ["p-gone"],
-    [5, []],
-    [0, ["p-gone", "p-fall"]],
-  );
 
   // ----------------------------------------------------------------- search
 
@@ -1929,7 +1789,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(r.waves[0]?.matches, [{ field: "summary", lang: "en", start, end: start + 4 }]);
     // No headline of its own: found by its source's title.
     equal(r.waves[1]?.matches, [{ field: "headline", lang: "en", start: 14, end: 18 }]);
-    equal([r.waves[0]?.dueAt, r.waves[1]?.dueAt], [tokyo(at(26, 9)), null]);
     equal([r.waves[0]?.peakHeight, r.waves[4]?.peakHeight], [100, 20]);
     equal(r.waves[4]?.wentFlatAt, tokyo(at(19, 4)));
     // The last 14 days, newest first; not the running run's, not three weeks ago.
@@ -1987,7 +1846,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
 
   // ------------------------------------------------------------ share cards
 
-  check("shareCard: the topic's, the front's and the record's own numbers", async () => {
+  check("shareCard: the topic's and the front's own numbers", async () => {
     const q = await read();
     const edition = { slot: BOARD, label: "14:00", day: "2026-11-19" };
     equal(await q.shareCard({ kind: "topic", slug: "rise-slug", lang: "ja" }), {
@@ -2018,11 +1877,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         { headline: { lang: "en", text: "Fading words title" }, height: 60 },
       ],
     });
-    const record = await q.shareCard({ kind: "site", card: "track_record", lang: "en" });
-    equal(record?.card === "track_record" && [record.marks, record.score.rate], [
-      ["hit", "partial"],
-      0.75,
-    ]);
     for (const slug of ["old-slug", "next-slug", "pair-slug", "no-such"]) {
       equal(await q.shareCard({ kind: "topic", slug, lang: "en" }), null);
     }

@@ -1,14 +1,13 @@
 /** @jsxImportSource preact */
 /**
  * "How a wave forms" on the landing page (`design/landing/LandingEn.dc.html`;
- * ADR 0026; #486): three steps in order, echo, wave and verdict, each with
- * a small drawing above its numbered title and one sentence. The drawings
- * are the boards' (one source's ripple; bars stacking into a wave); the
- * verdict's is the site's two verdict stamps, a hit and a miss. The page
+ * ADR 0026; #486): two steps in order, echo and wave, each with a small
+ * drawing above its numbered title and one sentence. The drawings are the
+ * boards' (one source's ripple; bars stacking into a wave). The board's
+ * third step, the verdict, went with predictions (ADR 0033). The page
  * puts it in a `Band`. Server-rendered. Styles: `WaveSteps.css`.
  */
 import type { VNode } from "preact";
-import { Stamp } from "../Stamp/Stamp.tsx";
 
 export interface WaveStep {
   title: string;
@@ -16,11 +15,8 @@ export interface WaveStep {
 }
 
 export interface WaveStepsProps {
-  /** Echo, wave, verdict: three steps, in order. */
-  steps: readonly [WaveStep, WaveStep, WaveStep];
-  /** The verdict drawing's two stamps ("Held up", "Missed"). */
-  held: string;
-  missed: string;
+  /** Echo, wave: two steps, in order. */
+  steps: readonly [WaveStep, WaveStep];
 }
 
 /** One source's ripple: two rings around a single bar (board, step 1). */
@@ -50,14 +46,7 @@ function WaveArt(): VNode {
 }
 
 export function WaveSteps(props: WaveStepsProps): VNode {
-  const arts = [
-    <EchoArt key="echo" />,
-    <WaveArt key="wave" />,
-    <div key="verdict" class="WaveSteps-stamps" aria-hidden="true">
-      <Stamp kind="hit" label={props.held} />
-      <Stamp kind="miss" label={props.missed} />
-    </div>,
-  ];
+  const arts = [<EchoArt key="echo" />, <WaveArt key="wave" />];
   return (
     <ol class="WaveSteps">
       {props.steps.map((step, i) => (

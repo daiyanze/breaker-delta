@@ -1,8 +1,8 @@
 name: self-check
 
 # The weekly self-check (M4-13, #86): read the run report (/__report, #53)
-# and open one issue for the ISO week, covering source health, review
-# statistics and dependency updates (scripts/self-check.ts).
+# and open one issue for the ISO week, covering source health, runs and
+# dependency updates (scripts/self-check.ts).
 #
 # Its token can read the repository and write issues, nothing else. The only
 # secret it sees is REPORT_TOKEN, sent to the report with GET. REPORT_URL is

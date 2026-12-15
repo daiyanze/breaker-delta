@@ -94,15 +94,6 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   no horizontal scrollbar. An edition with no notice: the band is its name
   and "No wave is going out." (`apps/web/src/local/pages.test.ts`; no
   fixture set has one).
-- The "Were we right?" band (#123), between the fading notices
-  and the Classifieds: its name on `sun`, then on `busy` a ticket stub per test
-  coming due ("Due Nov 26", "Day 7 of 14") and per recent verdict ("Hit",
-  "Partial", "Confirmed Nov 19"), each linking to its topic, and the link
-  "Open the track record" to `/record` (`/zh/record`, `/ja/record`;
-  `record.md`). On `quiet`, with no stub, the note ends "No
-  verdicts yet." and the band says "The first test comes due on Nov 26.";
-  it is never blank. In a browser at 1440 the link sits under the note in
-  the rail; at 390 the stubs are one column and the link follows them.
 - The Classifieds (#124), last before the footer: on `busy` 12 boxes
   (`<a class="ClassifiedAd">`), one for each of the edition's 11
   `classifieds.items` and the site's own ad last. An echo's box goes to its
@@ -124,7 +115,7 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
 - `get "/ja/?set=quiet"` (English only): redirected to `/?set=quiet`,
   `lang="en"`.
 - `get "/?set=nope"`: 404 "unknown fixture set". Any path other than `/`,
-  `/edition/<slot>` and `/record` (and their language versions, `languages.md`), a topic's page
+  `/edition/<slot>` (and their language versions, `languages.md`), a topic's page
   (`topic-page.md`), `/health`, `/_catalog` (`catalog.md`) and the files under
   `/fonts/`, `/icons/` and `/client/`:
   404.

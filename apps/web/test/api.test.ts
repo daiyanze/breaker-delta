@@ -51,7 +51,6 @@ function overApi(q: ReadQueries): ReadQueries {
     edition: (opts) => (opts?.slot === undefined ? json("/api/v1/board") : q.edition(opts)),
     changes: (opts) => (opts === undefined ? json("/api/v1/changes") : q.changes(opts)),
     topic: (slug) => json(`/api/v1/topics/${encodeURIComponent(slug)}`),
-    trackRecord: () => json("/api/v1/record"),
   };
 }
 
@@ -70,7 +69,6 @@ describe("/api/v1 reads", () => {
     const api = overApi(q);
     expect(await api.edition()).toEqual(await q.edition());
     expect(await api.changes()).toEqual(await q.changes());
-    expect(await api.trackRecord()).toEqual(await q.trackRecord());
     const [slug] = fixtureProbes("busy").slugs;
     expect(await api.topic(slug ?? "")).toEqual(await q.topic(slug ?? ""));
   });

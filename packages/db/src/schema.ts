@@ -5,7 +5,7 @@
  * describes each table. Times are epoch milliseconds.
  */
 
-import { ChangeTypeSchema, OutcomeSchema, SourceCategorySchema } from "@bd/contracts";
+import { ChangeTypeSchema, SourceCategorySchema } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import {
   check,
@@ -419,8 +419,13 @@ export const events = sqliteTable(
 );
 
 /**
+ * Predictions, verdicts, evidence and review attempts (#79) are no longer
+ * written or read: the feature was removed (ADR 0033). The tables stay, and
+ * cleanup still removes a deleted topic's rows, until a later release drops
+ * them (migrations only add; a drop takes two releases).
+ *
  * The review criterion, registered once in the same write as the wave
- * forming, with a hash of its text (invariant 5). Never edited.
+ * forming, with a hash of its text. Never edited.
  */
 export const predictions = sqliteTable(
   "predictions",
@@ -440,6 +445,7 @@ export const predictions = sqliteTable(
 );
 
 const VERDICT_STATUSES = ["proposed", "confirmed"] as const;
+const OUTCOMES = ["hit", "partial", "miss", "undetermined"] as const;
 
 /** Verdicts are only added; a revision is a new row (ADR 0013). */
 export const verdicts = sqliteTable(
@@ -447,7 +453,7 @@ export const verdicts = sqliteTable(
   {
     id: text("id").primaryKey(),
     predictionId: text("prediction_id").notNull(),
-    outcome: text("outcome", { enum: values(OutcomeSchema.options) }).notNull(),
+    outcome: text("outcome", { enum: OUTCOMES }).notNull(),
     /** proposed: by the model, not confirmed by a person yet. */
     status: text("status", { enum: VERDICT_STATUSES }).notNull(),
     lang: text("lang").notNull(),
@@ -464,7 +470,7 @@ export const verdicts = sqliteTable(
   },
   (t) => [
     index("verdicts_prediction").on(t.predictionId, t.decidedAt),
-    check("verdicts_outcome", oneOf("outcome", OutcomeSchema.options)),
+    check("verdicts_outcome", oneOf("outcome", OUTCOMES)),
     check("verdicts_status", oneOf("status", VERDICT_STATUSES)),
   ],
 );

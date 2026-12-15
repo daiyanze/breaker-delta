@@ -33,7 +33,6 @@ export const en = {
   "failed.newsstand.title": "The earlier editions did not load.",
   "failed.newsstand.text":
     "The list of past editions could not be read. The waves below are this edition's and complete. Load the page again to see the list.",
-  "failed.verdicts.title": "The track record did not load.",
   "skip.main": "Skip to content",
   "notFound.page": "Not found",
   "notFound.title": "This wave never formed.",
@@ -78,16 +77,6 @@ export const en = {
   "backIssues.note":
     "Every edition of the day, one per scan. The three bars are that edition's top three waves. An empty place is a scan that did not finish.",
   "backIssues.close": "Close",
-  "stamp.due": "Due {date}",
-  "stamp.under_review": "Under review",
-  "stamp.hit": "Hit",
-  "stamp.partial": "Partial",
-  "stamp.miss": "Miss",
-  "stamp.undetermined": "Undecided",
-  "stamp.revised": "{outcome}, revised",
-  "ledger.earlier.outcome": "{outcome}.",
-  "writers.note":
-    "Different models write summaries. They are scored apart, so a weak one cannot hide behind a strong one.",
   "ebb.none": "No wave is going out.",
   "tide.name": "Tide table",
   "tide.note":
@@ -197,7 +186,6 @@ export const en = {
   "search.wave.up": "Up now. Formed {date}.",
   "search.wave.today": "Up now. Formed today at {time}.",
   "search.wave.flat": "Went flat on {date}. Peaked at {peak}.",
-  "search.wave.due": "Verdict due {date}.",
   "search.wave.tag": "Went flat",
   "search.today": "Today, {time}",
   "search.day": "{day}, {time}",
@@ -470,11 +458,11 @@ export const en = {
   "footer.docs": "Docs",
   "footer.art": "A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat",
   "changes.filter.wave_formed": "New waves",
-  "masthead.tagline": "News that independent sources agree on, checked again later in public.",
+  "masthead.tagline": "News that independent sources agree on.",
   "masthead.subscribe": "Subscribe",
   "about.title": "News, measured as waves.",
   "about.text":
-    "{name} reads the places where news starts, {every}. When {count} independent sources pick up the same story, it becomes a wave. {days} days later we check whether we were right, in public.",
+    "{name} reads the places where news starts, {every}. When {count} independent sources pick up the same story, it becomes a wave.",
   "about.every.hour": "every hour",
   "about.every.minutes": "every {minutes} minutes",
   "about.echo.title": "1. An echo",
@@ -485,10 +473,6 @@ export const en = {
   "about.wave.text":
     "Other independent sources pick it up. Echoes on the same story stack, and only then do we write a summary.",
   "about.wave.art": "Independent sources: their ripples meet and the echoes stack into a wave",
-  "about.verdict.title": "3. A verdict",
-  "about.verdict.text":
-    "The hour a wave forms we lock a test that can fail. {days} days later it is checked against outside reporting.",
-  "about.verdict.art": "Day {days}: the test is checked and the ticket is stamped",
   "about.height.name": "How tall is a wave?",
   "about.height.note":
     "The number beside every headline. It has no unit. It only means something next to the other waves.",
@@ -522,11 +506,9 @@ export const en = {
   "about.who.model": "A model wrote",
   "about.who.model.name": "The topic name",
   "about.who.model.summary": "The summary and its translations",
-  "about.who.model.test": "The wording of the {days}-day test",
   "about.who.code": "Code decided",
   "about.who.code.wave": "That this is a wave",
   "about.who.code.height": "Its height and its rank",
-  "about.who.code.test": "When the test was locked and when it is due",
   "about.who.code.note": "Every echo on a topic page is a link we actually fetched.",
   "about.own.name": "Run your own",
   "about.own.note":
@@ -619,7 +601,7 @@ export const en = {
   "prefs.daily": "Every morning",
   "prefs.daily.text": "Daily at {time}, with the waves that formed since the last one.",
   "prefs.weekly": "Every {day}",
-  "prefs.weekly.text": "Weekly at {time}: the seven tallest waves and the verdicts that came due.",
+  "prefs.weekly.text": "Weekly at {time}: the seven tallest waves.",
   "prefs.none": "Not at all",
   "prefs.none.text":
     "Unsubscribe. You can come back any time from the form at the bottom of any page.",
@@ -696,7 +678,7 @@ export const en = {
     "Headlines are shown as their sources published them and link back to the source; they belong to their publishers. Summaries on topic pages are written by a model and say so.",
   "terms.accuracy.heading": "No promises about accuracy",
   "terms.accuracy.text":
-    "Wave heights measure attention, not truth. Our 14-day calls can be wrong, and the track record shows how often. Do not rely on anything here for financial, medical, legal or safety decisions.",
+    "Wave heights measure attention, not truth. Summaries can be wrong too. Do not rely on anything here for financial, medical, legal or safety decisions.",
   "terms.data.heading": "Using the data",
   "terms.data.text":
     "The feed, the API and the open data are free to use with credit to Breaker Delta. Please keep automated requests to about one a minute from each address. The code is open source under the licence in its repository.",
@@ -729,8 +711,7 @@ export const en = {
   "signin.bar": "Breaker Delta, the desk",
   "signin.lang": "Language",
   "signin.open": "Open the desk",
-  "signin.intro":
-    "The desk is where verdicts, corrections and settings are made. Readers never see it.",
+  "signin.intro": "The desk is where corrections and settings are made. Readers never see it.",
   "signin.pw": "Desk password",
   "signin.forgot":
     "Forgot it? The password is set in the configuration file of your installation; there is no reset by email.",
@@ -775,9 +756,7 @@ export const en = {
   "desk.bgH": "The rest wait for the next scan, tallest waves first. This caps model use.",
   "desk.lgL": "Site languages",
   "desk.lgE": "English, the reference",
-  "desk.rvL": "Check a wave after",
   "desk.rvU": "days",
-  "desk.rvH": "Only for waves that form from now on. Tests already locked keep their date.",
   "desk.keT": "Data kept",
   "desk.keL": "Keep echoes that never made a wave for",
   "desk.keH":
@@ -827,24 +806,6 @@ export const en = {
   "desk.pvM3": "Pay as you go, the fallback",
   "desk.save": "Save settings",
   "desk.hist": "See the change history",
-  "desk.rvT": "{count} verdicts wait for you",
-  "desk.rvN":
-    "Until you confirm, the track record shows “Under review”. After 3 days you get a reminder email.",
-  "desk.rvTopic": "Security agency warns about an open-source AI hacking tool",
-  "desk.rvDue": "A wave since {formed}, due {due}",
-  "desk.rvTest": "Another national security agency issues a similar warning.",
-  "desk.evT": "Outside evidence fetched by code ({count})",
-  "desk.ev1": "E1, a second agency’s security advisory, Nov 28",
-  "desk.ev2": "E2, a third agency’s weekly report, Nov 29",
-  "desk.ev3": "E3, the attention curve, Nov 18 to Dec 2",
-  "desk.prT": "The model proposes: hit.",
-  "desk.prB": "E1 and E2 are similar warnings from two security agencies, which meets the test.",
-  "desk.cf": "Confirm hit",
-  "desk.ovL": "or overrule to",
-  "desk.vP": "Partial",
-  "desk.vM": "Miss",
-  "desk.vU": "Undecided",
-  "desk.whyL": "Why you overruled (required when you do)",
   "desk.tpT": "Fix a topic",
   "desk.tpF": "Find a topic",
   "desk.tpName": "Chipmaker board ousts its founder CEO",
@@ -867,8 +828,7 @@ export const en = {
   "desk.fxA2": "Retract: stop showing the summary",
   "desk.fxNL": "Note, shown publicly on the topic page",
   "desk.fxNv": "The outage report count now reads “more than 500”. Version 1 said 5,000.",
-  "desk.fxN":
-    "Publishing clears the cache at once and adds a line to the Changes page. Retracting never removes the 14-day test.",
+  "desk.fxN": "Publishing clears the cache at once and adds a line to the Changes page.",
   "desk.fxB": "Publish the correction",
   "desk.rnT": "Scans",
   "desk.rnB": "Run a scan now",
@@ -880,11 +840,9 @@ export const en = {
   "desk.rn3": "Provider 1 was rate-limited, so provider 3 wrote the summaries.",
   "desk.rn4": "X key accounts did not answer. Recorded as a missed scan for that group.",
   "desk.t1": "Settings",
-  "desk.t2": "Verdicts ({count})",
   "desk.t3": "Topics",
   "desk.t4": "Corrections",
   "desk.t5": "Scans",
-  "desk.verdicts": "Verdicts",
   "desk.ac1H":
     "Nobody signs in: the desk opens only in a browser on the computer it runs on. Set DESK_SIGN_IN=local in the configuration.",
   "desk.ac2H":
@@ -914,36 +872,6 @@ export const en = {
   "desk.settings.json": "This is not valid JSON.",
   "desk.settings.bad": "This value is not allowed.",
   "desk.settings.unknown": "There is no such setting.",
-  "desk.verdicts.intro":
-    "Confirm or overrule each verdict the review proposed, and revise a confirmed one. Every ruling is kept as a new record; none is edited. A test stays under review on the site until it is confirmed.",
-  "desk.verdicts.waiting": "Waiting for the desk",
-  "desk.verdicts.noneWaiting": "No verdict is waiting for the desk.",
-  "desk.verdicts.done": "Confirmed",
-  "desk.verdicts.noneDone": "No verdict has been confirmed yet.",
-  "desk.verdicts.test": "The test:",
-  "desk.verdicts.due": "Due {time}",
-  "desk.verdicts.proposedBy": "Proposed by {writer}",
-  "desk.verdicts.code": "code (too little evidence)",
-  "desk.verdicts.ruledBy": "Ruled by {editor}, {time}",
-  "desk.verdicts.revisedBy": "Revised by {editor}, {time}",
-  "desk.verdicts.evidence": "Evidence the review found ({count})",
-  "desk.verdicts.noEvidence": "The review found no evidence.",
-  "desk.verdicts.outcome": "Outcome",
-  "desk.verdicts.lang": "Reason written in",
-  "desk.verdicts.reason": "Your reason",
-  "desk.verdicts.overruleNote": "To overrule, choose the outcome and write your reason.",
-  "desk.verdicts.reviseNote":
-    "A revision is a new record with your reason; the verdict above stays on the site, struck through.",
-  "desk.verdicts.confirm": "Confirm as proposed",
-  "desk.verdicts.overrule": "Overrule",
-  "desk.verdicts.revise": "Revise this verdict",
-  "desk.verdicts.confirmed": "Confirmed. The site shows it from now on.",
-  "desk.verdicts.ruled": "Saved as a new verdict. The site shows it from now on.",
-  "desk.verdicts.noReason": "Nothing was saved: overruling or revising needs a reason.",
-  "desk.verdicts.invalid": "Nothing was saved: choose an outcome and a language from the lists.",
-  "desk.verdicts.unknown": "Nothing was saved: that verdict is not there.",
-  "desk.verdicts.stale":
-    "Nothing was saved: this verdict was ruled on while the page was open. The list below is as it is now.",
   "meta.front":
     "Waves in the news: stories that many independent sources pick up at once, found and ranked by code on every run.",
   "meta.edition": "The waves {site} ranked on the {label} run, {day}.",
@@ -985,16 +913,7 @@ export const en = {
   "desktab.noProviders":
     "No provider yet: no summary is written, and topics show their titles only.",
   "desktab.refused": "Not saved: this value was refused.",
-  "desktab.rvT.one": "1 verdict waits for you",
-  "desktab.rvT.other": "{count} verdicts wait for you",
-  "desktab.proposes": "The model proposes: {outcome}.",
-  "desktab.confirm": "Confirm {outcome}",
   "desktab.preview": "How it will look in public",
-  "desktab.previewConfirm":
-    "Sending confirms this verdict as proposed. The topic page and the track record show it from then on.",
-  "desktab.previewRule":
-    "Sending saves this verdict as a new record. Any earlier one stays, struck through.",
-  "desktab.publishVerdict": "Publish the verdict",
   "desktab.back": "Change it",
   "desktab.find": "Find",
   "desktab.tpNone": "No topic matches “{query}”.",
@@ -1116,7 +1035,7 @@ export const en = {
   "setup.chg": "Change",
   "setup.s2": "Who writes the summaries",
   "setup.s2d":
-    "Summaries and the 14-day calls are written by a language model. Headlines are never rewritten. Your key stays on this installation.",
+    "Summaries are written by a language model. Headlines are never rewritten. Your key stays on this installation.",
   "setup.prov": "Provider",
   "setup.loc": "A local model",
   "setup.none": "None: no summaries, headlines only",
@@ -1156,7 +1075,7 @@ export const en = {
     "The default chains read their keys from these names, as secrets or environment variables, never typed here. A provider whose key is not set is skipped:",
   "setup.inSettings": "Set in Settings: the summary chain can call a model.",
   "setup.skipNote":
-    "Skip summaries empties all three chains, for grouping, summaries and reviews: no model is called until a chain is set in Settings.",
+    "Skip summaries empties both chains, for grouping and summaries: no model is called until a chain is set in Settings.",
   "setup.oneT": "Use one provider for every task",
   "setup.name": "What your site is called",
   "setup.nameD":
@@ -1176,7 +1095,7 @@ export const en = {
     "No provider in the summary chain has its key set: no summary is written.",
   "desktab.useDefaults": "Use the default model chains",
   "desktab.useDefaultsN":
-    "Sets the grouping and summary chains to the ones this version ships. The review chain is left as it is, and no key is tested.",
+    "Sets the grouping and summary chains to the ones this version ships. No key is tested.",
   "desk.settings.chains": "The default model chains are set. The next run uses them.",
   // The desk's Mail tab (#156): design/strings/desk-mail.json and the reviewed table.
   "mail.nx": "The next edition",

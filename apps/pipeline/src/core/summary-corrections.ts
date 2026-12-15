@@ -6,9 +6,7 @@
  * notes to readers in `correction_texts`, its change event (`withdrawn` or
  * `corrected`, ADR 0014) and its `desk_audit` row (`summary_withdraw`,
  * `summary_correct`), in one batch. Any published version can be withdrawn
- * or corrected, the latest or an earlier one. The prediction its topic
- * registered is not touched: it stays when its summary is withdrawn
- * (ADR 0006, invariant 5).
+ * or corrected, the latest or an earlier one (ADR 0006).
  *
  * The site already reads these rows: a withdrawn latest version shows as
  * withdrawn with no text, a correction's note shows under its version

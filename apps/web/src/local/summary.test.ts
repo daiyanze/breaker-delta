@@ -358,25 +358,14 @@ describe("the life of the wave, above", () => {
   });
 });
 
-describe("the clippings and the related waves, issue 128 (the call taken off in 2026-12)", () => {
-  const CALL = "Axolotl test";
-  const REASON = "Axolotl reason";
+describe("the clippings and the related waves, issue 128", () => {
   const OTHER = "Pangolin headline";
   /** A topic whose every field the model writes is planted, in a state of its summary. */
   async function plant(state: string, lang: Language) {
     const t = await topic(BOARD);
     const { summary } = await topic(state);
-    if (t.prediction === null) throw new Error("no test");
     const mine = planted(lang);
     const other = [{ lang, text: OTHER }];
-    const verdict = {
-      id: "v1",
-      outcome: "miss" as const,
-      status: "confirmed" as const,
-      decidedAt: "2026-11-26T20:00:00+09:00",
-      reason: [{ lang, text: REASON }],
-      revises: null,
-    };
     const full = {
       summary,
       headlines: mine,
@@ -388,43 +377,25 @@ describe("the clippings and the related waves, issue 128 (the call taken off in 
         ...c,
         wave: { slug: t.slug, shortTitles: mine, height: t.height },
       })),
-      prediction: {
-        ...t.prediction,
-        criterion: { lang, text: CALL },
-        // A confirmed revision, so the struck-through earlier ruling's reason is planted too.
-        verdicts: [
-          verdict,
-          {
-            ...verdict,
-            id: "v2",
-            outcome: "hit" as const,
-            decidedAt: "2026-11-28T20:00:00+09:00",
-            revises: "v1",
-          },
-          { ...verdict, id: "v3", status: "proposed" as const, revises: "v2" },
-        ],
-      },
       related: t.related.map((r) => ({ ...r, headlines: other, shortTitles: other })),
     };
     return { t, html: await changed(BOARD, full, { lang }) };
   }
 
-  test("withdrawn: no model-written word of the topic, and no stub", async () => {
+  test("withdrawn: no model-written word of the topic", async () => {
     for (const lang of LANGS) {
       const { t, html } = await plant(WITHDRAWN, lang);
-      for (const word of [MARK, CALL, REASON]) expect(html).not.toContain(word);
-      expect(html).not.toContain("TicketStub");
+      expect(html).not.toContain(MARK);
       // Another topic's headline is its own: the contract says nothing of its summary.
       expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
       expect([...echoLinks(html)].sort()).toEqual(t.clippings.map((c) => c.url).sort());
     }
   });
 
-  test("no summary yet: no model-written word at all, and no stub; related waves by their source's headline", async () => {
+  test("no summary yet: no model-written word at all; related waves by their source's headline", async () => {
     for (const lang of LANGS) {
       const { t, html } = await plant(NONE, lang);
-      for (const word of [MARK, CALL, REASON, OTHER]) expect(html).not.toContain(word);
-      expect(html).not.toContain("TicketStub");
+      for (const word of [MARK, OTHER]) expect(html).not.toContain(word);
       expect(html).not.toContain("band-call");
       for (const r of t.related) {
         expect(html).toContain(`lang="${r.sourceHeadline.lang}">${r.sourceHeadline.text}</a>`);
@@ -433,20 +404,11 @@ describe("the clippings and the related waves, issue 128 (the call taken off in 
     }
   });
 
-  test("published: the summary's plants show, so the two tests above read them; the call's do not", async () => {
+  test("published: the summary's plants show, so the two tests above read them", async () => {
     for (const lang of LANGS) {
       const { t, html } = await plant(BOARD, lang);
       expect(html).toContain(`${MARK} headline`);
       expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
-      for (const word of [CALL, REASON]) expect(html).not.toContain(word);
-    }
-  });
-
-  test("the fixtures' withdrawn and summary-less topics: no stub, in every language", async () => {
-    for (const lang of LANGS) {
-      expect(await page(busy, WITHDRAWN, lang)).not.toContain("TicketStub");
-      expect((await topic(NONE)).prediction).not.toBeNull();
-      expect(await page(busy, NONE, lang)).not.toContain("TicketStub");
     }
   });
 });

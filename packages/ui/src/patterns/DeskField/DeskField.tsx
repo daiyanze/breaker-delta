@@ -1,9 +1,8 @@
 /** @jsxImportSource preact */
 /**
  * A field of a desk form (#140, board 24): its name above it, then the
- * control across the column, then a line of help. The Verdicts tab's reason
- * and outcome, the Topics tab's search and new name, the Corrections tab's
- * summary, action and note.
+ * control across the column, then a line of help. The Topics tab's search
+ * and new name, the Corrections tab's summary, action and note.
  *
  * - `text`, `search`: one line;
  * - `textarea`: a note, `rows` lines high;

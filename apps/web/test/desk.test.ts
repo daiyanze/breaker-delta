@@ -57,12 +57,6 @@ function fakeActions(
     summaries: async () => [],
     scans: async () => [],
     retrySlot: async () => ({ kind: "unknown" as const }),
-    async verdicts() {
-      return { waiting: [], confirmed: [] };
-    },
-    async ruleVerdict() {
-      throw new Error("not asked in these tests");
-    },
   };
   return { actions, calls };
 }

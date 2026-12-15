@@ -36,7 +36,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "The current edition: every wave that is up, tallest first, the waves formed today, those falling, and the tests due and decided",
+                  "The current edition: every wave that is up, tallest first, the waves formed today and those falling",
                 ],
                 [
                   [
@@ -54,16 +54,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "One topic: its echoes, its summaries in every language, its wave's history and its test",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/record",
-                      code: true,
-                    },
-                  ],
-                  "The track record: every test, its verdict, and the hit rate",
+                  "One topic: its echoes, its summaries in every language and its wave's history",
                 ],
               ],
             },
@@ -263,7 +254,6 @@ export const PAGES: readonly DocPage[] = [
                   "summarize, validate, commit",
                   "A model drafts summaries and translations; code checks them, then publishes them",
                 ],
-                ["review", "Proposes verdicts on tests that have come due"],
                 [
                   "publish, mail",
                   "Refreshes the pages again, and sends the day's email once mail is on",
@@ -294,7 +284,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "Code decides.",
                   strong: true,
                 },
-                " Whether a topic is a wave, its height, its rank and when its test is due are computed by code. A model never outputs them.",
+                " Whether a topic is a wave, its height and its rank are computed by code. A model never outputs them.",
               ],
               [
                 {
@@ -316,13 +306,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " A new summary, a correction or a withdrawal is a new record next to the old one.",
-              ],
-              [
-                {
-                  text: "A test is fixed when the wave forms.",
-                  strong: true,
-                },
-                " Its text is stored once with a hash, and a verdict is never edited in place.",
               ],
               [
                 {
@@ -1352,7 +1335,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "en",
     path: "/desk",
     title: "The desk.",
-    summary: "Where you set up an instance, confirm verdicts and correct summaries.",
+    summary: "Where you set up an instance, change its settings and correct summaries.",
     updated: "2026-12-11",
     group: "operating",
     order: 21,
@@ -1560,20 +1543,6 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "verdicts",
-        heading: "Verdicts",
-        body: [
-          [
-            "The tests that came due, with the outcome the model proposed and its evidence. Confirm it, or overrule it and write down why. A confirmed verdict can be revised later: the revision is a new record and the earlier one stays, struck through. See ",
-            {
-              text: "the track record",
-              href: "/track-record",
-            },
-            ".",
-          ],
-        ],
-      },
-      {
         id: "topics-and-corrections",
         heading: "Topics and corrections",
         body: [
@@ -1694,18 +1663,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " A new version is published next to the old one, and a correction or withdrawal is shown as such. Nothing is edited in place.",
-              ],
-              [
-                {
-                  text: "What does the hit rate count?",
-                  strong: true,
-                },
-                " Each wave gets one test when it forms, and the record counts how many tests held up (",
-                {
-                  text: "The track record",
-                  href: "/track-record",
-                },
-                ").",
               ],
             ],
           },
@@ -1890,7 +1847,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            " serves the same data the pages show: the board, the changes, each topic and the track record, as JSON. One client may make 60 requests a minute by default (setting ",
+            " serves the same data the pages show: the board, the changes and each topic, as JSON. One client may make 60 requests a minute by default (setting ",
             {
               text: "apiRateLimit",
               code: true,
@@ -2004,18 +1961,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " list waves that are losing height.",
-              ],
-              [
-                {
-                  text: "Were we right?",
-                  strong: true,
-                },
-                " shows tests coming due and verdicts just in. See ",
-                {
-                  text: "the track record",
-                  href: "/track-record",
-                },
-                ".",
               ],
               [
                 {
@@ -2145,18 +2090,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " are its echoes: every one links to the item the site actually fetched, with the source's own headline. The first marks where the story started.",
-              ],
-              [
-                {
-                  text: "Will we be right?",
-                  strong: true,
-                },
-                " is its test. See ",
-                {
-                  text: "the track record",
-                  href: "/track-record",
-                },
-                ".",
               ],
               [
                 {
@@ -2441,7 +2374,7 @@ export const PAGES: readonly DocPage[] = [
         id: "what-a-model-does-here",
         heading: "What a model does here",
         body: [
-          "A language model does three jobs, each with its own chain of providers:",
+          "A language model does two jobs, each with its own chain of providers:",
           {
             list: [
               [
@@ -2466,19 +2399,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "): the summary of each wave, its translations and its test.",
-              ],
-              [
-                {
-                  text: "Verdicts",
-                  strong: true,
-                },
-                " (",
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "): the outcome proposed for a test that came due. Empty by default.",
+                "): the summary of each wave and its translations.",
               ],
             ],
           },
@@ -2900,7 +2821,7 @@ export const PAGES: readonly DocPage[] = [
         id: "what-breaker-delta-is",
         heading: "What Breaker Delta is",
         body: [
-          "Breaker Delta reads the places where news tends to start, on a schedule, and keeps only the stories that several independent sources agree on. It then checks, in public, whether what it said about each story held up.",
+          "Breaker Delta reads the places where news tends to start, on a schedule, and keeps only the stories that several independent sources agree on.",
           "The numbers on these pages are an instance's defaults. Whoever runs a site can change them, so each one names the setting it comes from. A site's own About page states the main values it uses.",
         ],
       },
@@ -2939,7 +2860,7 @@ export const PAGES: readonly DocPage[] = [
             "). Code decides this, never the model.",
           ],
           "Sources are read in fetch groups, and a whole group counts as one source, however many outlets or accounts it holds. Ten outlets repeating one wire story are one voice, not ten. The site's Sources page lists every group it reads.",
-          "Once a topic is a wave it stays one. If a later split leaves it fewer sources, its summary and its test stay.",
+          "Once a topic is a wave it stays one. If a later split leaves it fewer sources, its summary stays.",
         ],
       },
       {
@@ -2953,14 +2874,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "A model writes",
                   strong: true,
                 },
-                " the topic's name, the summary and its translations, and the wording of the wave's test.",
+                " the topic's name, the summary and its translations.",
               ],
               [
                 {
                   text: "Code decides",
                   strong: true,
                 },
-                " whether a topic is a wave, its height and its rank, when the test is locked and when it is due, and whether a summary carries a warning label.",
+                " whether a topic is a wave, its height and its rank, and whether a summary carries a warning label.",
               ],
             ],
           },
@@ -2978,13 +2899,6 @@ export const PAGES: readonly DocPage[] = [
                   href: "/front-page",
                 },
                 ": wave height, rising, going flat and the seven kinds of change.",
-              ],
-              [
-                {
-                  text: "The track record",
-                  href: "/track-record",
-                },
-                ": the test each wave gets and how it is judged.",
               ],
               [
                 {
@@ -4104,14 +4018,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "alertMissedRuns",
                   code: true,
                 },
-                ") or a verdict waits too long for you.",
-              ],
-              [
-                {
-                  text: "Verdicts.",
-                  strong: true,
-                },
-                " Fourteen days after a wave forms, its test comes due and the model proposes a verdict. It is published only when you confirm it on the desk.",
+                ").",
               ],
             ],
           },
@@ -4395,7 +4302,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                " (default: the default chains): the model chain that writes summaries and tests.",
+                " (default: the default chains): the model chain that writes summaries.",
               ],
               [
                 {
@@ -4552,95 +4459,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "): the site's languages, and the languages summaries are written in.",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "the-track-record",
-        heading: "The track record",
-        body: [
-          {
-            list: [
-              [
-                {
-                  text: "reviewWindowDays",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "14",
-                  code: true,
-                },
-                "): days from a wave forming to its test coming due.",
-              ],
-              [
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                " (default empty): the model chain that proposes verdicts.",
-              ],
-              [
-                {
-                  text: "reviewsPerRun",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "): due tests reviewed per run at most.",
-              ],
-              [
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "1",
-                  code: true,
-                },
-                "): outside evidence a verdict needs; with less, it is undecided.",
-              ],
-              [
-                {
-                  text: "reviewEvidencePerSource",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "10",
-                  code: true,
-                },
-                "): evidence kept per source and test at most.",
-              ],
-              [
-                {
-                  text: "overdueGraceDays",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "): days past its due date after which a test with no confirmed verdict is overdue.",
-              ],
-              [
-                {
-                  text: "stubDays",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "8",
-                  code: true,
-                },
-                "): days around an edition in which a test coming due, or a verdict just confirmed, is shown on the front page.",
               ],
             ],
           },
@@ -5320,18 +5138,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "alertVerdictWaitDays",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "): days a proposed verdict may wait for the desk before there is an alert.",
-              ],
-              [
-                {
                   text: "alertQueueMissMin",
                   code: true,
                 },
@@ -5441,81 +5247,6 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
-    lang: "en",
-    path: "/track-record",
-    title: "The track record.",
-    summary: "The test each wave gets when it forms, and how its verdict is made.",
-    updated: "2026-12-11",
-    group: "reading",
-    order: 12,
-    sections: [
-      {
-        id: "one-test-per-wave",
-        heading: "One test per wave",
-        body: [
-          "The hour a topic becomes a wave, the site locks one test that can fail: a statement that outside reporting can later confirm or refute. A model writes its wording; code registers it in the same step that records the wave forming, with a hash of its text, and the topic page shows that hash.",
-          "The test never changes after that. Rewriting, correcting or withdrawing the summary leaves it as it was.",
-        ],
-      },
-      {
-        id: "when-it-comes-due",
-        heading: "When it comes due",
-        body: [
-          [
-            "A test comes due 14 days after its wave formed, by default (setting ",
-            {
-              text: "reviewWindowDays",
-              code: true,
-            },
-            "). A test with no confirmed verdict 3 days after its due date is shown as overdue, by default (setting ",
-            {
-              text: "overdueGraceDays",
-              code: true,
-            },
-            ").",
-          ],
-        ],
-      },
-      {
-        id: "how-a-verdict-is-made",
-        heading: "How a verdict is made",
-        body: [
-          {
-            ordered: true,
-            list: [
-              "On the due date, code gathers outside evidence, such as independent news reporting. Echoes the site collected itself never count, matched by their URL and by their headline.",
-              [
-                "A model compares the evidence with the test and proposes one of four outcomes: hit, partial, miss or undecided. It may cite only the evidence it was given. When fewer items were found or cited than the minimum, 1 by default (setting ",
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "), the outcome is undecided, whatever the model said.",
-              ],
-              "A person confirms or overrules the proposal, and writes down why when overruling. Until then the test shows as under review.",
-            ],
-          },
-          "A confirmed verdict is never edited. If it is revised, the revision is a new record and the earlier verdict stays visible.",
-        ],
-      },
-      {
-        id: "the-hit-rate",
-        heading: "The hit rate",
-        body: [
-          "The track record page shows every wave so far, oldest first, one mark each, and the share of confirmed verdicts that held up.",
-          {
-            list: [
-              "A hit counts as one and a partial as half.",
-              "Undecided verdicts are left out of the rate, and the page says how many.",
-              "Misses stay on the record. Withdrawing a summary does not remove its test, so the record cannot be improved by deleting things.",
-            ],
-          },
-          "Every summary records which model wrote it, so the page can also show a hit rate per writer.",
-        ],
-      },
-    ],
-  },
-  {
     lang: "zh",
     path: "/api",
     title: "读取 API。",
@@ -5548,7 +5279,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "当前这一期：所有还在的浪（从高到低）、今天形成的浪、正在回落的浪，以及到期和已判定的检验",
+                  "当前这一期：所有还在的浪（从高到低）、今天形成的浪和正在回落的浪",
                 ],
                 [
                   [
@@ -5566,16 +5297,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "一个话题：它的回波、各语言的摘要、浪的历史和它的检验",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/record",
-                      code: true,
-                    },
-                  ],
-                  "战绩：每一项检验、它的判定和命中率",
+                  "一个话题：它的回波、各语言的摘要和浪的历史",
                 ],
               ],
             },
@@ -5759,7 +5481,6 @@ export const PAGES: readonly DocPage[] = [
                 ["publish-board、changes", "刷新站点页面，记录发生了什么变化"],
                 ["select、enrich", "在本次运行的预算内挑出该写摘要的浪，并抓取它们的佐证页面"],
                 ["summarize、validate、commit", "模型起草摘要和译文；代码检查后发布"],
-                ["review", "对到期的检验提出判定"],
                 ["publish、mail", "再次刷新页面；开启邮件后发送当天的邮件"],
                 ["forget、retention", "按保留设置删除该删的内容"],
               ],
@@ -5787,7 +5508,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "代码决定。",
                   strong: true,
                 },
-                " 话题是不是浪、浪高、排名、检验何时到期，都由代码计算。模型从不输出这些。",
+                " 话题是不是浪、浪高和排名，都由代码计算。模型从不输出这些。",
               ],
               [
                 {
@@ -5809,13 +5530,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新摘要、更正或撤回都是旧记录旁边的一条新记录。",
-              ],
-              [
-                {
-                  text: "检验在浪形成时固定。",
-                  strong: true,
-                },
-                " 它的文本只保存一次，附带哈希；判定从不原地修改。",
               ],
               [
                 {
@@ -6845,7 +6559,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "zh",
     path: "/desk",
     title: "desk。",
-    summary: "在这里完成站点设置、确认判定、更正摘要。",
+    summary: "在这里完成站点的初次设置、修改设置、更正摘要。",
     updated: "2026-12-11",
     group: "operating",
     order: 21,
@@ -7054,20 +6768,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s4",
-        heading: "判定",
-        body: [
-          [
-            "已经到期的检验，附上模型提出的结果和它的证据。确认它，或者推翻它并写下理由。确认的判定之后还能改判：改判是一条新记录，之前的那条保留并划掉。见",
-            {
-              text: "战绩",
-              href: "/track-record",
-            },
-            "。",
-          ],
-        ],
-      },
-      {
-        id: "s5",
         heading: "话题和更正",
         body: [
           {
@@ -7102,7 +6802,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s6",
+        id: "s5",
         heading: "扫描",
         body: [
           [
@@ -7116,7 +6816,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "邮件",
         body: [
           [
@@ -7187,18 +6887,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新版本会发布在旧版本旁边，更正或撤回也会标明。没有任何内容被原地修改。",
-              ],
-              [
-                {
-                  text: "命中率算的是什么？",
-                  strong: true,
-                },
-                " 每个浪形成时有一项检验，战绩统计其中有多少成立了（",
-                {
-                  text: "战绩",
-                  href: "/track-record",
-                },
-                "）。",
               ],
             ],
           },
@@ -7383,7 +7071,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            "，以 JSON 提供页面上的同一份数据：头版、变化、各个话题和战绩。默认一个客户端每分钟最多请求 60 次（设置 ",
+            "，以 JSON 提供页面上的同一份数据：头版、变化和各个话题。默认一个客户端每分钟最多请求 60 次（设置 ",
             {
               text: "apiRateLimit",
               code: true,
@@ -7497,14 +7185,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "列出正在变矮的浪。",
-              ],
-              [
-                "**我们说对了吗？**显示即将到期的检验和刚出炉的判定。见",
-                {
-                  text: "战绩",
-                  href: "/track-record",
-                },
-                "。",
               ],
               [
                 {
@@ -7634,14 +7314,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "是它的回波：每一条都链接到站点实际抓取的条目，显示来源自己的标题。第一条标出故事从哪里开始。",
-              ],
-              [
-                "**我们会说对吗？**是它的检验。见",
-                {
-                  text: "战绩",
-                  href: "/track-record",
-                },
-                "。",
               ],
               [
                 {
@@ -7926,7 +7598,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "模型在这里做什么",
         body: [
-          "语言模型做三件事，每件都有自己的提供方链：",
+          "语言模型做两件事，每件都有自己的提供方链：",
           {
             list: [
               [
@@ -7951,19 +7623,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "）：每个浪的摘要、翻译和检验。",
-              ],
-              [
-                {
-                  text: "判定",
-                  strong: true,
-                },
-                "（",
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "）：为到期的检验提出结果。默认为空。",
+                "）：每个浪的摘要和翻译。",
               ],
             ],
           },
@@ -8385,7 +8045,7 @@ export const PAGES: readonly DocPage[] = [
         id: "breaker-delta",
         heading: "Breaker Delta 是什么",
         body: [
-          "Breaker Delta 按固定节奏读取新闻通常最先出现的地方，只留下多个独立来源都在报道的故事。之后，它会公开检验自己对每个故事的说法是否站得住。",
+          "Breaker Delta 按固定节奏读取新闻通常最先出现的地方，只留下多个独立来源都在报道的故事。",
           "这些页面里的数字是一个站点的默认值。运营站点的人可以修改它们，所以每个数字都注明了它来自哪个设置。站点自己的“关于”页面会写出它使用的主要数值。",
         ],
       },
@@ -8424,7 +8084,7 @@ export const PAGES: readonly DocPage[] = [
             "）。这由代码判定，从来不由模型判定。",
           ],
           "来源按抓取组读取，一整个组只算一个来源，不论里面有多少家媒体或账号。十家媒体转载同一条通稿是一个声音，不是十个。站点的“来源”页面列出它读取的每一个组。",
-          "一个话题一旦成为浪就一直是浪。即使后来拆分让它的来源变少，它的摘要和检验也会保留。",
+          "一个话题一旦成为浪就一直是浪。即使后来拆分让它的来源变少，它的摘要也会保留。",
         ],
       },
       {
@@ -8438,14 +8098,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "模型写的",
                   strong: true,
                 },
-                "：话题名称、摘要及其翻译，以及浪的检验的措辞。",
+                "：话题名称、摘要及其翻译。",
               ],
               [
                 {
                   text: "代码决定的",
                   strong: true,
                 },
-                "：一个话题是不是浪、它的浪高和排名、检验何时锁定、何时到期，以及摘要是否带警示标签。",
+                "：一个话题是不是浪、它的浪高和排名，以及摘要是否带警示标签。",
               ],
             ],
           },
@@ -8463,13 +8123,6 @@ export const PAGES: readonly DocPage[] = [
                   href: "/front-page",
                 },
                 "：浪高、上升、平息，以及七种变化。",
-              ],
-              [
-                {
-                  text: "战绩",
-                  href: "/track-record",
-                },
-                "：每个浪得到的检验，以及它怎样被判定。",
               ],
               [
                 {
@@ -9588,14 +9241,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "alertMissedRuns",
                   code: true,
                 },
-                "）或者判定等你太久时，会给你发邮件。",
-              ],
-              [
-                {
-                  text: "判定。",
-                  strong: true,
-                },
-                " 浪形成 14 天后，它的检验到期，模型提出一个判定。只有你在 desk 里确认后才会发布。",
+                "）时，会给你发邮件。",
               ],
             ],
           },
@@ -9879,7 +9525,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "（默认：默认模型链）：写摘要和检验的模型链。",
+                "（默认：默认模型链）：写摘要的模型链。",
               ],
               [
                 {
@@ -10043,95 +9689,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s5",
-        heading: "战绩",
-        body: [
-          {
-            list: [
-              [
-                {
-                  text: "reviewWindowDays",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "14",
-                  code: true,
-                },
-                "）：从浪形成到检验到期的天数。",
-              ],
-              [
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "（默认为空）：提出判定的模型链。",
-              ],
-              [
-                {
-                  text: "reviewsPerRun",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：每次运行最多复核的到期检验数。",
-              ],
-              [
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "1",
-                  code: true,
-                },
-                "）：判定所需的外部证据数；不够时为无法判定。",
-              ],
-              [
-                {
-                  text: "reviewEvidencePerSource",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "10",
-                  code: true,
-                },
-                "）：每个来源、每个检验最多保留的证据数。",
-              ],
-              [
-                {
-                  text: "overdueGraceDays",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：到期后多少天仍没有确认判定，就算逾期。",
-              ],
-              [
-                {
-                  text: "stubDays",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "8",
-                  code: true,
-                },
-                "）：一期前后多少天内即将到期的检验或刚确认的判定会显示在头版上。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
         heading: "站点",
         body: [
           {
@@ -10455,7 +10012,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "邮件",
         body: [
           {
@@ -10667,7 +10224,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s8",
+        id: "s7",
         heading: "保留的数据",
         body: [
           {
@@ -10804,18 +10361,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "alertVerdictWaitDays",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：提出的判定等 desk 处理超过多少天时发出告警。",
-              ],
-              [
-                {
                   text: "alertQueueMissMin",
                   code: true,
                 },
@@ -10831,7 +10376,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s10",
+        id: "s9",
         heading: "访问统计",
         body: [
           "默认全部关闭。Umami 和 Plausible 不设 cookie；Google Analytics 会设，所以站点会先征求读者同意。",
@@ -10925,81 +10470,6 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
-    lang: "zh",
-    path: "/track-record",
-    title: "战绩。",
-    summary: "每个浪形成时得到的检验，以及它的判定怎样做出。",
-    updated: "2026-12-11",
-    group: "reading",
-    order: 12,
-    sections: [
-      {
-        id: "s1",
-        heading: "每个浪一个检验",
-        body: [
-          "一个话题成为浪的那一刻，站点会锁定一个可能失败的检验：一句之后可以由外部报道证实或推翻的话。措辞由模型写；代码在记录浪形成的同一步里登记它，连同其文本的哈希，话题页会显示这个哈希。",
-          "此后检验不再改变。改写、更正或撤回摘要都不会动它。",
-        ],
-      },
-      {
-        id: "s2",
-        heading: "何时到期",
-        body: [
-          [
-            "默认检验在浪形成 14 天后到期（设置 ",
-            {
-              text: "reviewWindowDays",
-              code: true,
-            },
-            "）。默认到期 3 天后仍没有确认判定的检验显示为逾期（设置 ",
-            {
-              text: "overdueGraceDays",
-              code: true,
-            },
-            "）。",
-          ],
-        ],
-      },
-      {
-        id: "s3",
-        heading: "判定怎样做出",
-        body: [
-          {
-            ordered: true,
-            list: [
-              "到期那天，代码收集外部证据，例如独立的新闻报道。站点自己收集的回波从不算数，按 URL 和标题排除。",
-              [
-                "模型把证据和检验对比，提出四种结果之一：命中、部分命中、未命中或无法判定。它只能引用交给它的证据。找到或引用的证据少于最低数量时（默认 1 条，设置 ",
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "），不管模型怎么说，结果都是无法判定。",
-              ],
-              "由人确认或推翻这个提议，推翻时要写下理由。在此之前，检验显示为复核中。",
-            ],
-          },
-          "确认的判定从不修改。如果改判，改判是一条新记录，之前的判定仍然可见。",
-        ],
-      },
-      {
-        id: "s4",
-        heading: "命中率",
-        body: [
-          "战绩页按时间从早到晚列出至今的每一个浪，每个一个标记，并显示确认的判定中站得住的比例。",
-          {
-            list: [
-              "命中算一个，部分命中算半个。",
-              "无法判定的不计入命中率，页面会写出有多少个。",
-              "未命中一直留在记录里。撤回摘要不会删除它的检验，所以删东西不能让记录变好看。",
-            ],
-          },
-          "每篇摘要都记下是哪个模型写的，所以战绩页也能按写作者显示命中率。",
-        ],
-      },
-    ],
-  },
-  {
     lang: "zh-Hant",
     path: "/api",
     title: "讀取 API。",
@@ -11032,7 +10502,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "當前這一期：所有還在的浪（從高到低）、今天形成的浪、正在回落的浪，以及到期和已判定的檢驗",
+                  "當前這一期：所有還在的浪（從高到低）、今天形成的浪和正在回落的浪",
                 ],
                 [
                   [
@@ -11050,16 +10520,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "一個話題：它的回波、各語言的摘要、浪的歷史和它的檢驗",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/record",
-                      code: true,
-                    },
-                  ],
-                  "戰績：每一項檢驗、它的判定和命中率",
+                  "一個話題：它的回波、各語言的摘要和浪的歷史",
                 ],
               ],
             },
@@ -11243,7 +10704,6 @@ export const PAGES: readonly DocPage[] = [
                 ["publish-board、changes", "重新整理站點頁面，記錄發生了什麼變化"],
                 ["select、enrich", "在本次執行的預算內挑出該寫摘要的浪，並抓取它們的佐證頁面"],
                 ["summarize、validate、commit", "模型起草摘要和譯文；程式碼檢查後發布"],
-                ["review", "對到期的檢驗提出判定"],
                 ["publish、mail", "再次重新整理頁面；開啟郵件後傳送當天的郵件"],
                 ["forget、retention", "按保留設定刪除該刪的內容"],
               ],
@@ -11271,7 +10731,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "程式碼決定。",
                   strong: true,
                 },
-                " 話題是不是浪、浪高、排名、檢驗何時到期，都由程式碼計算。模型從不輸出這些。",
+                " 話題是不是浪、浪高和排名，都由程式碼計算。模型從不輸出這些。",
               ],
               [
                 {
@@ -11293,13 +10753,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新摘要、更正或撤回都是舊記錄旁邊的一條新記錄。",
-              ],
-              [
-                {
-                  text: "檢驗在浪形成時固定。",
-                  strong: true,
-                },
-                " 它的文本只儲存一次，附帶雜湊；判定從不原地修改。",
               ],
               [
                 {
@@ -12329,7 +11782,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "zh-Hant",
     path: "/desk",
     title: "desk。",
-    summary: "在這裡完成站點設定、確認判定、更正摘要。",
+    summary: "在這裡完成站點的初次設定、修改設定、更正摘要。",
     updated: "2026-12-11",
     group: "operating",
     order: 21,
@@ -12538,20 +11991,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s4",
-        heading: "判定",
-        body: [
-          [
-            "已經到期的檢驗，附上模型提出的結果和它的證據。確認它，或者推翻它並寫下理由。確認的判定之後還能改判：改判是一條新記錄，之前的那條保留並劃掉。見",
-            {
-              text: "戰績",
-              href: "/track-record",
-            },
-            "。",
-          ],
-        ],
-      },
-      {
-        id: "s5",
         heading: "話題和更正",
         body: [
           {
@@ -12586,7 +12025,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s6",
+        id: "s5",
         heading: "掃描",
         body: [
           [
@@ -12600,7 +12039,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "郵件",
         body: [
           [
@@ -12671,18 +12110,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新版本會發布在舊版本旁邊，更正或撤回也會標明。沒有任何內容被原地修改。",
-              ],
-              [
-                {
-                  text: "命中率算的是什麼？",
-                  strong: true,
-                },
-                " 每個浪形成時有一項檢驗，戰績統計其中有多少成立了（",
-                {
-                  text: "戰績",
-                  href: "/track-record",
-                },
-                "）。",
               ],
             ],
           },
@@ -12867,7 +12294,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            "，以 JSON 提供頁面上的同一份資料：頭版、變化、各個話題和戰績。預設一個客戶端每分鐘最多請求 60 次（設定 ",
+            "，以 JSON 提供頁面上的同一份資料：頭版、變化和各個話題。預設一個客戶端每分鐘最多請求 60 次（設定 ",
             {
               text: "apiRateLimit",
               code: true,
@@ -12981,14 +12408,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "列出正在變矮的浪。",
-              ],
-              [
-                "**我們說對了嗎？**顯示即將到期的檢驗和剛出爐的判定。見",
-                {
-                  text: "戰績",
-                  href: "/track-record",
-                },
-                "。",
               ],
               [
                 {
@@ -13118,14 +12537,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "是它的回波：每一條都連結到站點實際抓取的條目，顯示來源自己的標題。第一條標出故事從哪裡開始。",
-              ],
-              [
-                "**我們會說對嗎？**是它的檢驗。見",
-                {
-                  text: "戰績",
-                  href: "/track-record",
-                },
-                "。",
               ],
               [
                 {
@@ -13410,7 +12821,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "模型在這裡做什麼",
         body: [
-          "語言模型做三件事，每件都有自己的提供方鏈：",
+          "語言模型做兩件事，每件都有自己的提供方鏈：",
           {
             list: [
               [
@@ -13435,19 +12846,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "）：每個浪的摘要、翻譯和檢驗。",
-              ],
-              [
-                {
-                  text: "判定",
-                  strong: true,
-                },
-                "（",
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "）：為到期的檢驗提出結果。預設為空。",
+                "）：每個浪的摘要和翻譯。",
               ],
             ],
           },
@@ -13869,7 +13268,7 @@ export const PAGES: readonly DocPage[] = [
         id: "breaker-delta",
         heading: "Breaker Delta 是什麼",
         body: [
-          "Breaker Delta 按固定節奏讀取新聞通常最先出現的地方，只留下多個獨立來源都在報導的故事。之後，它會公開檢驗自己對每個故事的說法是否站得住。",
+          "Breaker Delta 按固定節奏讀取新聞通常最先出現的地方，只留下多個獨立來源都在報導的故事。",
           "這些頁面裡的數字是一個站點的預設值。運營站點的人可以修改它們，所以每個數字都註明了它來自哪個設定。站點自己的“關於”頁面會寫出它使用的主要數值。",
         ],
       },
@@ -13908,7 +13307,7 @@ export const PAGES: readonly DocPage[] = [
             "）。這由程式碼判定，從來不由模型判定。",
           ],
           "來源按抓取組讀取，一整個組只算一個來源，不論裡面有多少家媒體或賬號。十家媒體轉載同一條通稿是一個聲音，不是十個。站點的“來源”頁面列出它讀取的每一個組。",
-          "一個話題一旦成為浪就一直是浪。即使後來拆分讓它的來源變少，它的摘要和檢驗也會保留。",
+          "一個話題一旦成為浪就一直是浪。即使後來拆分讓它的來源變少，它的摘要也會保留。",
         ],
       },
       {
@@ -13922,14 +13321,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "模型寫的",
                   strong: true,
                 },
-                "：話題名稱、摘要及其翻譯，以及浪的檢驗的措辭。",
+                "：話題名稱、摘要及其翻譯。",
               ],
               [
                 {
                   text: "程式碼決定的",
                   strong: true,
                 },
-                "：一個話題是不是浪、它的浪高和排名、檢驗何時鎖定、何時到期，以及摘要是否帶警示標籤。",
+                "：一個話題是不是浪、它的浪高和排名，以及摘要是否帶警示標籤。",
               ],
             ],
           },
@@ -13947,13 +13346,6 @@ export const PAGES: readonly DocPage[] = [
                   href: "/front-page",
                 },
                 "：浪高、上升、平息，以及七種變化。",
-              ],
-              [
-                {
-                  text: "戰績",
-                  href: "/track-record",
-                },
-                "：每個浪得到的檢驗，以及它怎樣被判定。",
               ],
               [
                 {
@@ -15072,14 +14464,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "alertMissedRuns",
                   code: true,
                 },
-                "）或者判定等你太久時，會給你發郵件。",
-              ],
-              [
-                {
-                  text: "判定。",
-                  strong: true,
-                },
-                " 浪形成 14 天後，它的檢驗到期，模型提出一個判定。只有你在 desk 裡確認後才會發布。",
+                "）時，會給你發郵件。",
               ],
             ],
           },
@@ -15363,7 +14748,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "（預設：預設模型鏈）：寫摘要和檢驗的模型鏈。",
+                "（預設：預設模型鏈）：寫摘要的模型鏈。",
               ],
               [
                 {
@@ -15527,95 +14912,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s5",
-        heading: "戰績",
-        body: [
-          {
-            list: [
-              [
-                {
-                  text: "reviewWindowDays",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "14",
-                  code: true,
-                },
-                "）：從浪形成到檢驗到期的天數。",
-              ],
-              [
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "（預設為空）：提出判定的模型鏈。",
-              ],
-              [
-                {
-                  text: "reviewsPerRun",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：每次執行最多複核的到期檢驗數。",
-              ],
-              [
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "1",
-                  code: true,
-                },
-                "）：判定所需的外部證據數；不夠時為無法判定。",
-              ],
-              [
-                {
-                  text: "reviewEvidencePerSource",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "10",
-                  code: true,
-                },
-                "）：每個來源、每個檢驗最多保留的證據數。",
-              ],
-              [
-                {
-                  text: "overdueGraceDays",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：到期後多少天仍沒有確認判定，就算逾期。",
-              ],
-              [
-                {
-                  text: "stubDays",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "8",
-                  code: true,
-                },
-                "）：一期前後多少天內即將到期的檢驗或剛確認的判定會顯示在頭版上。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
         heading: "站點",
         body: [
           {
@@ -15939,7 +15235,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "郵件",
         body: [
           {
@@ -16151,7 +15447,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s8",
+        id: "s7",
         heading: "保留的資料",
         body: [
           {
@@ -16288,18 +15584,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "alertVerdictWaitDays",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：提出的判定等 desk 處理超過多少天時發出告警。",
-              ],
-              [
-                {
                   text: "alertQueueMissMin",
                   code: true,
                 },
@@ -16315,7 +15599,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s10",
+        id: "s9",
         heading: "訪問統計",
         body: [
           "預設全部關閉。Umami 和 Plausible 不設 cookie；Google Analytics 會設，所以站點會先徵求讀者同意。",
@@ -16409,81 +15693,6 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
-    lang: "zh-Hant",
-    path: "/track-record",
-    title: "戰績。",
-    summary: "每個浪形成時得到的檢驗，以及它的判定怎樣做出。",
-    updated: "2026-12-11",
-    group: "reading",
-    order: 12,
-    sections: [
-      {
-        id: "s1",
-        heading: "每個浪一個檢驗",
-        body: [
-          "一個話題成為浪的那一刻，站點會鎖定一個可能失敗的檢驗：一句之後可以由外部報導證實或推翻的話。措辭由模型寫；程式碼在記錄浪形成的同一步裡登記它，連同其文本的雜湊，話題頁會顯示這個雜湊。",
-          "此後檢驗不再改變。改寫、更正或撤回摘要都不會動它。",
-        ],
-      },
-      {
-        id: "s2",
-        heading: "何時到期",
-        body: [
-          [
-            "預設檢驗在浪形成 14 天後到期（設定 ",
-            {
-              text: "reviewWindowDays",
-              code: true,
-            },
-            "）。預設到期 3 天後仍沒有確認判定的檢驗顯示為逾期（設定 ",
-            {
-              text: "overdueGraceDays",
-              code: true,
-            },
-            "）。",
-          ],
-        ],
-      },
-      {
-        id: "s3",
-        heading: "判定怎樣做出",
-        body: [
-          {
-            ordered: true,
-            list: [
-              "到期那天，程式碼收集外部證據，例如獨立的新聞報導。站點自己收集的回波從不算數，按 URL 和標題排除。",
-              [
-                "模型把證據和檢驗對比，提出四種結果之一：命中、部分命中、未命中或無法判定。它只能引用交給它的證據。找到或引用的證據少於最低數量時（預設 1 條，設定 ",
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "），不管模型怎麼說，結果都是無法判定。",
-              ],
-              "由人確認或推翻這個提議，推翻時要寫下理由。在此之前，檢驗顯示為複核中。",
-            ],
-          },
-          "確認的判定從不修改。如果改判，改判是一條新記錄，之前的判定仍然可見。",
-        ],
-      },
-      {
-        id: "s4",
-        heading: "命中率",
-        body: [
-          "戰績頁按時間從早到晚列出至今的每一個浪，每個一個標記，並顯示確認的判定中站得住的比例。",
-          {
-            list: [
-              "命中算一個，部分命中算半個。",
-              "無法判定的不計入命中率，頁面會寫出有多少個。",
-              "未命中一直留在記錄裡。撤回摘要不會刪除它的檢驗，所以刪東西不能讓記錄變好看。",
-            ],
-          },
-          "每篇摘要都記下是哪個模型寫的，所以戰績頁也能按寫作者顯示命中率。",
-        ],
-      },
-    ],
-  },
-  {
     lang: "ja",
     path: "/api",
     title: "読み取り API。",
@@ -16516,7 +15725,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "いまの号：立っているすべての波（高い順）、今日できた波、下がっている波、期限の来た検証と判定済みの検証",
+                  "いまの号：立っているすべての波（高い順）、今日できた波、下がっている波",
                 ],
                 [
                   [
@@ -16534,16 +15743,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "一つの話題：エコー、各言語の要約、波の履歴、検証",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/record",
-                      code: true,
-                    },
-                  ],
-                  "的中記録：すべての検証、その判定、的中率",
+                  "一つの話題：エコー、各言語の要約、波の履歴",
                 ],
               ],
             },
@@ -16736,7 +15936,6 @@ export const PAGES: readonly DocPage[] = [
                   "summarize、validate、commit",
                   "モデルが要約と翻訳の下書きを書き、コードが確かめてから公開する",
                 ],
-                ["review", "期限の来た検証に判定を提案する"],
                 ["publish、mail", "ページをもう一度更新し、メールが有効ならその日のメールを送る"],
                 ["forget、retention", "保存期間の設定に従って消すべきものを消す"],
               ],
@@ -16764,7 +15963,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "コードが決める。",
                   strong: true,
                 },
-                " 話題が波かどうか、高さ、順位、検証の期限はコードが計算します。モデルがそれを出力することはありません。",
+                " 話題が波かどうか、高さ、順位はコードが計算します。モデルがそれを出力することはありません。",
               ],
               [
                 {
@@ -16786,13 +15985,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新しい要約、訂正、取り下げは、古い記録の隣の新しい記録です。",
-              ],
-              [
-                {
-                  text: "検証は波ができたときに固定される。",
-                  strong: true,
-                },
-                " その文はハッシュと一緒に一度だけ保存され、判定がその場で書き換えられることはありません。",
               ],
               [
                 {
@@ -17827,7 +17019,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "ja",
     path: "/desk",
     title: "デスク。",
-    summary: "サイトの設定、判定の確定、要約の訂正をする場所。",
+    summary: "サイトの初期設定、設定の変更、要約の訂正をする場所。",
     updated: "2026-12-11",
     group: "operating",
     order: 21,
@@ -18036,20 +17228,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s4",
-        heading: "判定",
-        body: [
-          [
-            "期限を迎えた検証を、モデルが提案した結果と証拠とともに並べます。確定するか、理由を書いて覆します。確定した判定はあとで改められます。改めた判定は新しい記録になり、前のものは取り消し線付きで残ります。",
-            {
-              text: "的中記録",
-              href: "/track-record",
-            },
-            "を参照してください。",
-          ],
-        ],
-      },
-      {
-        id: "s5",
         heading: "話題と訂正",
         body: [
           {
@@ -18084,7 +17262,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s6",
+        id: "s5",
         heading: "スキャン",
         body: [
           [
@@ -18098,7 +17276,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "メール",
         body: [
           [
@@ -18169,18 +17347,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新しい版は古い版の隣に公開され、訂正や取り下げもそれとわかるように示されます。その場で書き換えられるものはありません。",
-              ],
-              [
-                {
-                  text: "的中率は何を数えていますか。",
-                  strong: true,
-                },
-                " 波ができたときにそれぞれ一つの検証があり、的中記録はそのうちいくつが当たったかを数えます（",
-                {
-                  text: "的中記録",
-                  href: "/track-record",
-                },
-                "）。",
               ],
             ],
           },
@@ -18365,7 +17531,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            " にあり、ページと同じデータを JSON で返します。一面、変化、各話題、的中記録です。既定では一つのクライアントは一分に 60 回までリクエストでき（設定 ",
+            " にあり、ページと同じデータを JSON で返します。一面、変化、各話題です。既定では一つのクライアントは一分に 60 回までリクエストでき（設定 ",
             {
               text: "apiRateLimit",
               code: true,
@@ -18479,14 +17645,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "には、高さを失いつつある波が載ります。",
-              ],
-              [
-                "**当たったか？**には、期限が近い検証と出たばかりの判定が載ります。",
-                {
-                  text: "的中記録",
-                  href: "/track-record",
-                },
-                "を参照してください。",
               ],
               [
                 {
@@ -18616,14 +17774,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "はそのエコーです。どれもサイトが実際に取得した項目へのリンクで、ソース自身の見出しが付いています。最初のものが、話の始まった場所です。",
-              ],
-              [
-                "**当たるか？**はその波の検証です。",
-                {
-                  text: "的中記録",
-                  href: "/track-record",
-                },
-                "を参照してください。",
               ],
               [
                 {
@@ -18908,7 +18058,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "ここでモデルがすること",
         body: [
-          "言語モデルの仕事は三つあり、それぞれにプロバイダーのチェーンがあります。",
+          "言語モデルの仕事は二つあり、それぞれにプロバイダーのチェーンがあります。",
           {
             list: [
               [
@@ -18933,19 +18083,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "）：各波の要約、その翻訳、そして検証。",
-              ],
-              [
-                {
-                  text: "判定",
-                  strong: true,
-                },
-                "（",
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "）：期限を迎えた検証の結果の提案。既定では空です。",
+                "）：各波の要約とその翻訳。",
               ],
             ],
           },
@@ -19367,7 +18505,7 @@ export const PAGES: readonly DocPage[] = [
         id: "breaker-delta",
         heading: "Breaker Delta とは",
         body: [
-          "Breaker Delta は、ニュースが最初に現れやすい場所を決まった間隔で読み、複数の独立したソースが取り上げた話題だけを残します。そのうえで、それぞれの話題について自分の見立てが当たったかを公開の場で検証します。",
+          "Breaker Delta は、ニュースが最初に現れやすい場所を決まった間隔で読み、複数の独立したソースが取り上げた話題だけを残します。",
           "このページの数字はサイトの既定値です。サイトを運営する人は変更できるので、数字ごとにどの設定から来ているかを書いています。サイト自身の「概要」ページに、そのサイトが使っている主な値が書かれています。",
         ],
       },
@@ -19406,7 +18544,7 @@ export const PAGES: readonly DocPage[] = [
             "）。これを決めるのはコードで、モデルではありません。",
           ],
           "ソースは取得グループ単位で読まれ、グループ全体でひとつのソースと数えます。中に媒体やアカウントがいくつあっても同じです。同じ配信記事を十の媒体が載せても、声はひとつであり十ではありません。サイトの「ソース」ページに、読んでいるすべてのグループが載っています。",
-          "一度波になった話題は、ずっと波のままです。あとで分割されてソースが減っても、要約と検証は残ります。",
+          "一度波になった話題は、ずっと波のままです。あとで分割されてソースが減っても、要約は残ります。",
         ],
       },
       {
@@ -19420,14 +18558,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "モデルが書くもの",
                   strong: true,
                 },
-                "：話題の名前、要約とその翻訳、波の検証の文言。",
+                "：話題の名前、要約とその翻訳。",
               ],
               [
                 {
                   text: "コードが決めるもの",
                   strong: true,
                 },
-                "：話題が波かどうか、波高と順位、検証を固定する時刻と期限、要約に注意ラベルを付けるかどうか。",
+                "：話題が波かどうか、波高と順位、要約に注意ラベルを付けるかどうか。",
               ],
             ],
           },
@@ -19445,13 +18583,6 @@ export const PAGES: readonly DocPage[] = [
                   href: "/front-page",
                 },
                 "：波高、急上昇、凪、七種類の変化。",
-              ],
-              [
-                {
-                  text: "的中記録",
-                  href: "/track-record",
-                },
-                "：波ごとの検証と、その判定のしかた。",
               ],
               [
                 {
@@ -20566,14 +19697,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "alertMissedRuns",
                   code: true,
                 },
-                "）や判定があなたを長く待っているときにメールが届きます。",
-              ],
-              [
-                {
-                  text: "判定。",
-                  strong: true,
-                },
-                " 波ができて 14 日後に検証の期日が来て、モデルが判定を提案します。デスクで確認したときにだけ公開されます。",
+                "）にメールが届きます。",
               ],
             ],
           },
@@ -20857,7 +19981,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "（既定：既定のチェーン）：要約と検証を書くモデルチェーン。",
+                "（既定：既定のチェーン）：要約を書くモデルチェーン。",
               ],
               [
                 {
@@ -21021,95 +20145,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s5",
-        heading: "的中記録",
-        body: [
-          {
-            list: [
-              [
-                {
-                  text: "reviewWindowDays",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "14",
-                  code: true,
-                },
-                "）：波ができてから検証の期限までの日数。",
-              ],
-              [
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "（既定は空）：判定を提案するモデルチェーン。",
-              ],
-              [
-                {
-                  text: "reviewsPerRun",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：一回の実行で見直す期限到来の検証の最大数。",
-              ],
-              [
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "1",
-                  code: true,
-                },
-                "）：判定に必要な外部の証拠の数。足りなければ判定不能です。",
-              ],
-              [
-                {
-                  text: "reviewEvidencePerSource",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "10",
-                  code: true,
-                },
-                "）：ソースと検証ごとに残す証拠の最大数。",
-              ],
-              [
-                {
-                  text: "overdueGraceDays",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：期限から何日たっても判定が確定しなければ期限切れとするか。",
-              ],
-              [
-                {
-                  text: "stubDays",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "8",
-                  code: true,
-                },
-                "）：版の前後何日以内に期限を迎える検証や確定したばかりの判定を一面に出すか。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
         heading: "サイト",
         body: [
           {
@@ -21433,7 +20468,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "メール",
         body: [
           {
@@ -21645,7 +20680,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s8",
+        id: "s7",
         heading: "残すデータ",
         body: [
           {
@@ -21691,7 +20726,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s9",
+        id: "s8",
         heading: "デスクとアラート",
         body: [
           {
@@ -21782,18 +20817,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "alertVerdictWaitDays",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：提案された判定がデスクで何日待たされたらアラートを出すか。",
-              ],
-              [
-                {
                   text: "alertQueueMissMin",
                   code: true,
                 },
@@ -21809,7 +20832,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s10",
+        id: "s9",
         heading: "アクセス計測",
         body: [
           "すべて既定でオフです。Umami と Plausible はクッキーを使いません。Google Analytics は使うので、サイトは先に読者の同意を求めます。",
@@ -21898,81 +20921,6 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-        ],
-      },
-    ],
-  },
-  {
-    lang: "ja",
-    path: "/track-record",
-    title: "的中記録。",
-    summary: "波ができたときに固定される検証と、その判定のしかた。",
-    updated: "2026-12-11",
-    group: "reading",
-    order: 12,
-    sections: [
-      {
-        id: "s1",
-        heading: "波ごとにひとつの検証",
-        body: [
-          "話題が波になったその時刻に、サイトは外れうる検証をひとつ固定します。あとで外部の報道によって確かめたり否定したりできる一文です。文言はモデルが書き、コードが波の成立を記録するのと同じ手順で、本文のハッシュとともに登録します。話題のページにはそのハッシュが表示されます。",
-          "検証はそのあと変わりません。要約を書き直しても、訂正しても、撤回しても、そのままです。",
-        ],
-      },
-      {
-        id: "s2",
-        heading: "期限",
-        body: [
-          [
-            "既定では、検証は波ができてから 14 日後に期限を迎えます（設定 ",
-            {
-              text: "reviewWindowDays",
-              code: true,
-            },
-            "）。既定では、期限から 3 日たっても判定が確定していない検証は期限切れと表示されます（設定 ",
-            {
-              text: "overdueGraceDays",
-              code: true,
-            },
-            "）。",
-          ],
-        ],
-      },
-      {
-        id: "s3",
-        heading: "判定のしかた",
-        body: [
-          {
-            ordered: true,
-            list: [
-              "期限の日に、コードが外部の証拠を集めます。たとえば独立したニュース報道です。サイトが自分で集めたエコーは、URL と見出しで照合して、決して数えません。",
-              [
-                "モデルが証拠と検証を比べ、的中、部分的中、外れ、判定不能の四つから一つを提案します。引用できるのは渡された証拠だけです。見つかった、または引用された証拠が最低数（既定で 1 件、設定 ",
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "）に届かなければ、モデルが何と言っても判定不能になります。",
-              ],
-              "人がその提案を確定するか覆し、覆すときは理由を書き残します。それまで検証は検証中と表示されます。",
-            ],
-          },
-          "確定した判定は書き換えません。改めるときは新しい記録になり、前の判定も見えるまま残ります。",
-        ],
-      },
-      {
-        id: "s4",
-        heading: "的中率",
-        body: [
-          "的中記録のページには、これまでのすべての波が古い順に、一つにつき一つの印で並び、確定した判定のうち当たった割合が表示されます。",
-          {
-            list: [
-              "的中は一、部分的中は半分と数えます。",
-              "判定不能は的中率から除き、その数をページに書きます。",
-              "外れも記録に残ります。要約を撤回してもその検証は消えないので、削除によって記録をよく見せることはできません。",
-            ],
-          },
-          "要約にはどのモデルが書いたかが記録されるので、書き手ごとの的中率も表示できます。",
         ],
       },
     ],

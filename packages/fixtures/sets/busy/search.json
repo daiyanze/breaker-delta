@@ -47,7 +47,6 @@
         "formedAt": "2026-11-12T18:00:00+09:00",
         "peakHeight": 205,
         "wentFlatAt": null,
-        "dueAt": "2026-11-26T18:00:00+09:00",
         "sourceCount": 6,
         "echoCount": 31,
         "matches": [
@@ -89,7 +88,6 @@
         "formedAt": "2026-11-06T09:00:00+09:00",
         "peakHeight": 142,
         "wentFlatAt": "2026-11-12T09:00:00+09:00",
-        "dueAt": "2026-11-20T09:00:00+09:00",
         "sourceCount": 3,
         "echoCount": 9,
         "matches": [
