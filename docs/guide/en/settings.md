@@ -35,6 +35,10 @@ set where the instance runs, so that no desk editor can change them. See
   match one of these words are kept.
 - `keywordsExclude` (default empty): echoes whose titles match one of these
   words are dropped.
+- `topicCategories` (default `models, agents, developer-tools, open-source, research, infrastructure-chips, security, policy-business`):
+  the categories the assign model may give a new topic.
+  The same call also says whether each echo is within the site's scope; an
+  echo it finds plainly unrelated never counts toward forming a wave.
 
 ## Waves and height
 

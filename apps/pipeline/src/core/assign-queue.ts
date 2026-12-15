@@ -25,6 +25,8 @@ export type AssignJob = typeof assignJobs.$inferSelect;
 export interface AssignJobRequest {
   echoes: DriverEcho[];
   topics: DriverTopic[];
+  /** The categories a new topic may take (#655); absent in older jobs. */
+  categories?: string[];
 }
 
 /** An assign job's id as `createAssignJob` makes it. */
@@ -49,7 +51,10 @@ export async function readAssignRequest(
     (t): t is DriverTopic =>
       t !== null && typeof t === "object" && typeof t.id === "string" && typeof t.name === "string",
   );
-  return { echoes, topics };
+  const categories = Array.isArray(r.categories)
+    ? r.categories.filter((c): c is string => typeof c === "string")
+    : [];
+  return categories.length > 0 ? { echoes, topics, categories } : { echoes, topics };
 }
 
 /** The open (pending or answered) and failed jobs, oldest first (`assign_jobs_open`). */

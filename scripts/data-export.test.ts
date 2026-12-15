@@ -75,6 +75,8 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "image_url",
     "image_width",
     "image_height",
+    // #655: the model's scope verdict, a label, no text.
+    "scope",
   ],
   echo_metrics: ["echo_id", "slot", "heat", "seen_at"],
   topics: [
@@ -89,6 +91,8 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "merged_at",
     "imported_from",
     "legacy_slug",
+    // #655: one of the settings' category keys.
+    "category",
   ],
   topic_aliases: ["topic_id", "alias", "created_at"],
   topic_edits: ["id", "kind", "topic_id", "other_topic_id", "echo_id", "detail", "editor", "at"],

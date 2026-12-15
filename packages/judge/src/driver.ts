@@ -36,6 +36,11 @@ export interface AssignInput {
   echoes: readonly DriverEcho[];
   /** The shortlist. An assignment to any other topic ID is invalid. */
   topics: readonly DriverTopic[];
+  /**
+   * The category keys a new topic may take (`topicCategories`, #655).
+   * Absent or empty: the prompt asks for none.
+   */
+  categories?: readonly string[];
 }
 
 export interface SummarizeInput {

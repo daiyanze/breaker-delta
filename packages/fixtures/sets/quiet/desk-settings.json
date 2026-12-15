@@ -34,6 +34,7 @@
     ],
     "keywordsInclude": [],
     "keywordsExclude": [],
+    "topicCategories": ["models", "agents", "developer-tools", "open-source", "research", "infrastructure-chips", "security", "policy-business"],
     "assignProviders": [
       {
         "name": "free-primary",

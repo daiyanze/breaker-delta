@@ -4064,6 +4064,18 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default empty): echoes whose titles match one of these words are dropped.",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "models, agents, developer-tools, open-source, research, infrastructure-chips, security, policy-business",
+                  code: true,
+                },
+                "): the categories the assign model may give a new topic. The same call also says whether each echo is within the site's scope; an echo it finds plainly unrelated never counts toward forming a wave.",
+              ],
             ],
           },
         ],
@@ -9163,6 +9175,53 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认为空）：标题包含其中某个词的回波会被丢弃。",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "models",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "agents",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "developer-tools",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "open-source",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "research",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "infrastructure-chips",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "security",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "policy-business",
+                  code: true,
+                },
+                "）：归类模型可以给新话题的分类。同一次调用还会判断每条回波是否在本站范围内；被判为明显无关的回波不计入浪的形成。",
+              ],
             ],
           },
         ],
@@ -14261,6 +14320,53 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（預設為空）：標題包含其中某個詞的回波會被丟棄。",
+              ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "models",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "agents",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "developer-tools",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "open-source",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "research",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "infrastructure-chips",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "security",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "policy-business",
+                  code: true,
+                },
+                "）：歸類模型可以給新話題的分類。同一次呼叫還會判斷每條回波是否在本站範圍內；被判為明顯無關的回波不計入浪的形成。",
               ],
             ],
           },
@@ -19370,6 +19476,53 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "（既定は空）：見出しにこのどれかの語を含むエコーを捨てます。",
+              ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "models",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "agents",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "developer-tools",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "open-source",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "research",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "infrastructure-chips",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "security",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "policy-business",
+                  code: true,
+                },
+                "）：割り当てモデルが新しい話題に付けられるカテゴリー。同じ呼び出しで、エコーごとにサイトの範囲内かどうかも判定します。明らかに無関係と判定されたエコーは、波の成立には数えません。",
               ],
             ],
           },

@@ -6,6 +6,7 @@ import {
   type EchoLike,
   groupHeatReferences,
   type HeatReference,
+  inScope,
   isRunDue,
   isWave,
   mergedTopicStatus,
@@ -312,6 +313,21 @@ describe("topic status", () => {
     expect(nextTopicStatus(NEW, two, T0, three).state).toBe("echo");
     const more = [...two, echo("c", "lobsters")];
     expect(nextTopicStatus(NEW, more, T0, three).state).toBe("up");
+  });
+
+  test("echoes judged off scope never form a wave (issue 655)", () => {
+    const off = (e: EchoLike): EchoLike => ({ ...e, outOfScope: true });
+    const [a, b] = [echo("a", "hn", 0, T0), echo("b", "github", 0, T0)];
+    // Two groups, one of them off scope: one in-scope source, an echo topic.
+    expect(nextTopicStatus(NEW, [a, off(b)], T0, STATE)).toEqual(NEW);
+    expect(nextTopicStatus(NEW, two.map(off), T0, STATE)).toEqual(NEW);
+    expect(isWave(two.map(off), { ...PARAMS, waveThreshold: 2 })).toBe(false);
+    // Not asked or `unknown` (no flag): in scope.
+    expect(nextTopicStatus(NEW, two, T0, STATE).state).toBe("up");
+    // A wave that formed stays one when off-scope echoes join it.
+    const up: TopicStatus = { state: "up", formedAt: T0, wentFlatAt: null };
+    expect(nextTopicStatus(up, two.map(off), T0 + HOUR, STATE)).toEqual(up);
+    expect(inScope([a, off(b)]).map((e) => e.id)).toEqual(["a"]);
   });
 
   test("formedAt is set once", () => {

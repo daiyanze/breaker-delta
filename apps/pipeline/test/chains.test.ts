@@ -5,7 +5,7 @@
  * task while no prompts are given, is skipped and the board still updates.
  *
  * These tests inject `PROMPTS`: the input as JSON, which the stand-in
- * endpoint reads back. It is not a real prompt; `assign-v1` and
+ * endpoint reads back. It is not a real prompt; `assign-v2` and
  * `summarize-v4` are tested in `packages/judge/src/`. One test runs assign
  * with the shipped prompts as `pipelineConfig` gives them.
  *
@@ -246,7 +246,7 @@ describe("runModel", () => {
     const m = runModel(null, chains, none, fetch, pipelineConfig({}).prompts ?? null);
     expect(m.assign).not.toBeNull();
     expect(m.summarize).not.toBeNull();
-    expect(SHIPPED.assign?.version).toBe("assign-v1");
+    expect(SHIPPED.assign?.version).toBe("assign-v2");
   });
 
   test("each task gets a model only when its own chain has providers", () => {
@@ -429,7 +429,7 @@ describe("a run with chains from settings", () => {
     expect(up(SLOT_2)).toBe(up(SLOT));
   });
 
-  test("with the shipped prompts assign calls its chain at assign-v1", async () => {
+  test("with the shipped prompts assign calls its chain at assign-v2", async () => {
     const t = setup();
     // Summarize's chain is empty, so its step is skipped: this test is about
     // the shipped assign prompt (summarize-v4 is tested in packages/judge).
@@ -448,7 +448,7 @@ describe("a run with chains from settings", () => {
     expect(assign.assigned).toBeGreaterThan(0);
     expect(t.output<SummarizeOutput>(SLOT, "summarize").skipped).toBe(true);
     expect(
-      t.count("SELECT count(*) AS n FROM model_calls WHERE prompt_version = 'assign-v1'"),
+      t.count("SELECT count(*) AS n FROM model_calls WHERE prompt_version = 'assign-v2'"),
     ).toBe(t.model.calls.length);
   });
 
