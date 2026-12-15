@@ -9,7 +9,7 @@
  * docs/schema.md describes each table. Times are epoch milliseconds.
  */
 
-import { LanguageSchema, MailKindSchema } from "@bd/contracts";
+import { type Language, MailKindSchema } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import {
   check,
@@ -31,6 +31,27 @@ function oneOf(column: string, options: readonly string[]) {
   return sql.raw(`${column} IN (${options.map((o) => `'${o}'`).join(", ")})`);
 }
 
+/**
+ * The languages a subscriber row stores (migration 0000's CHECK). Traditional
+ * Chinese is stored as `zh` with `script` = 'Hant' (ADR 0032), so the CHECK
+ * never changes: `storedLanguage` and `readerLanguage` convert.
+ */
+export const STORED_LANGUAGES = ["en", "zh", "ja"] as const;
+export type StoredLanguage = (typeof STORED_LANGUAGES)[number];
+/** The script a `zh` row is read in; null is Simplified. */
+export const SCRIPTS = ["Hant"] as const;
+
+/** A reader's language as a subscriber row stores it (ADR 0032). */
+export function storedLanguage(lang: Language): { lang: StoredLanguage; script: "Hant" | null } {
+  return lang === "zh-Hant" ? { lang: "zh", script: "Hant" } : { lang, script: null };
+}
+
+/** A subscriber row's language as the reader chose it; an unknown one reads as English. */
+export function readerLanguage(row: { lang: string; script: string | null }): Language {
+  if (row.lang === "zh") return row.script === "Hant" ? "zh-Hant" : "zh";
+  return row.lang === "ja" ? "ja" : "en";
+}
+
 /** The two edition emails; a subscriber gets one of them (ADR 0012). */
 export const EDITIONS = ["morning", "weekly"] as const;
 export const SUBSCRIBER_STATUSES = ["pending", "confirmed", "unsubscribed"] as const;
@@ -46,7 +67,9 @@ export const subscribers = sqliteTable(
     id: text("id").primaryKey(),
     /** Normalised by the code that adds it; one row per address. */
     email: text("email").notNull().unique(),
-    lang: text("lang", { enum: values(LanguageSchema.options) }).notNull(),
+    lang: text("lang", { enum: values(STORED_LANGUAGES) }).notNull(),
+    /** 'Hant' for a reader of Traditional Chinese (lang 'zh'); null otherwise (ADR 0032). */
+    script: text("script", { enum: values(SCRIPTS) }),
     edition: text("edition", { enum: values(EDITIONS) }).notNull(),
     status: text("status", { enum: values(SUBSCRIBER_STATUSES) })
       .notNull()
@@ -69,7 +92,7 @@ export const subscribers = sqliteTable(
   },
   (t) => [
     index("subscribers_list").on(t.status, t.edition),
-    check("subscribers_lang", oneOf("lang", LanguageSchema.options)),
+    check("subscribers_lang", oneOf("lang", STORED_LANGUAGES)),
     check("subscribers_edition", oneOf("edition", EDITIONS)),
     check("subscribers_status", oneOf("status", SUBSCRIBER_STATUSES)),
     check("subscribers_added_via", oneOf("added_via", ADDED_VIA)),

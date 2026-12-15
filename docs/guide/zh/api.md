@@ -44,7 +44,7 @@ API 不发送 CORS 头，所以别的网站上的页面不能在浏览器里读�
 
 ## 订阅源和其他文件
 
-- `/feed.xml`：新浪的 Atom 订阅源，每种语言一个（`/zh/feed.xml`、`/ja/feed.xml`）。
+- `/feed.xml`：新浪的 Atom 订阅源，每种语言一个（`/zh-hans/feed.xml`、`/ja/feed.xml`）。
 - `/llms.txt`：写给语言模型的说明：站点是什么、各部分在哪里。
 - `/sitemap.xml` 和 `/robots.txt`。
 

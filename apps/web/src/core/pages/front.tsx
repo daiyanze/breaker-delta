@@ -62,11 +62,13 @@ import { pageLanguages } from "./head.tsx";
 import { latestChanges } from "./latest-changes.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { newsBox } from "./news-box.tsx";
+import { newsImage } from "./news-image.ts";
 import { editionDay, editionPath, newsstand, readOnce } from "./newsstand.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
 import { stampDate, TRACK_RECORD_PATH, verdictsBand } from "./verdicts.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
+import { whatItIs } from "./what-it-is.ts";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
 export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
@@ -157,6 +159,8 @@ export interface Tiers {
   /** The site's IANA time zone, for calendar days. */
   timeZone: string;
   href: (row: RankRow) => string;
+  /** News images are on (`SiteMeta.newsImages`, ADR 0031): the lead and the second tier get frames. */
+  newsImages?: boolean;
 }
 
 /** The calendar day of `instant` in `timeZone`, as "2026-11-19". */
@@ -242,14 +246,21 @@ function lead(row: RankRow, tiers: Tiers): HeadlineLead {
   };
 }
 
+/** A story with its news image while news images are on (ADR 0031, section 4); the lead's loads at once. */
+function framed<S extends HeadlineStory>(s: S, row: RankRow, tiers: Tiers, eager: boolean): S {
+  return tiers.newsImages === true ? { ...s, image: newsImage(row, tiers.t, eager) } : s;
+}
+
 function headlines(tiers: Tiers): VNode | null {
   const { ranking } = tiers.edition;
   const top = ranking[0];
   if (top === undefined) return null;
   return (
     <Headline
-      lead={lead(top, tiers)}
-      second={ranking.slice(SECOND_FROM, THIRD_FROM).map((r) => story(r, tiers))}
+      lead={framed(lead(top, tiers), top, tiers, true)}
+      second={ranking
+        .slice(SECOND_FROM, THIRD_FROM)
+        .map((r) => framed(story(r, tiers), r, tiers, false))}
       third={ranking.slice(THIRD_FROM, TIERS_TO).map((r) => story(r, tiers))}
       note={tiers.t("headline.key")}
       column
@@ -430,6 +441,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     lang: ctx.lang,
     timeZone: meta.timeZone,
     href,
+    newsImages: meta.newsImages,
   });
   // The box and the stand read the same lists of runs: each list is read once.
   const lists = readOnce(ctx.queries);
@@ -568,6 +580,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           current: "front",
           name: meta.siteName,
           heading: true,
+          tagline: whatItIs(meta, t),
           strip: pageStrip(ctx, meta, edition, languages.menu),
         })}
         <main class="page" id={MAIN_ID} tabIndex={-1}>

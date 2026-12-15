@@ -62,7 +62,11 @@ function page(
   const languages =
     meta === null
       ? { head: siteHead(), menu: null }
-      : pageLanguages(ctx, meta, { title: `${title} · ${name}`, description: t("meta.front") });
+      : pageLanguages(ctx, meta, {
+          title: `${title} · ${name}`,
+          description: t("meta.front"),
+          index: false,
+        });
   const tools = (
     <>
       {languages.menu}

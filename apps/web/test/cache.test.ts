@@ -66,7 +66,7 @@ describe("page cache", () => {
   test("a purge drops the board's pages, and the next visit reads again", async () => {
     const t = setup();
     await t.get("/");
-    await t.get("/zh/");
+    await t.get("/zh-hans/");
     const reads = t.reads();
     expect(await purgeCaches(t.cache, { slot: "20261119T0500", topicIds: [] })).toEqual({
       purged: 2,
@@ -89,7 +89,7 @@ describe("page cache", () => {
 
   test("one host's page is never served to another: it links to its own origin", async () => {
     const t = setup();
-    for (const path of ["/", "/zh/"]) {
+    for (const path of ["/", "/zh-hans/"]) {
       const evil = await (await t.get(path, undefined, "http://evil.example")).text();
       expect(evil).toContain("http://evil.example/");
       const good = await (await t.get(path, undefined, "http://good.example")).text();

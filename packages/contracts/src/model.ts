@@ -1,6 +1,6 @@
 /** Model contracts: what a tool-less model call must return (ADR 0003). */
 import { z } from "zod";
-import { EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
+import { EDITION_DAYS_MAX, LanguageSchema, ModelLanguageSchema } from "./shared.ts";
 
 /**
  * The base URL of Workers AI reached through the pipeline Worker's `AI`
@@ -309,6 +309,17 @@ export const SettingsSchema = z.object({
   ebbShown: z.number().int().min(1).max(100).default(6),
   /** Changes in the latest front page's "Just changed" list; 0 leaves the list out. */
   latestChangesShown: z.number().int().min(0).max(20).default(5),
+  /**
+   * News images (ADR 0031): the publisher's own preview image, hotlinked,
+   * on the front page's first three stories, the topic page and its
+   * clippings. Off by default: an instance's operator decides (owner,
+   * 2026-12-13). Off, the pipeline extracts no image and the pages show none.
+   */
+  newsImages: z.boolean().default(false),
+  /** Fetch groups (by id) whose images are never used (ADR 0031, section 2). */
+  newsImagesOffGroups: z.array(z.string().min(1)).max(200).default([]),
+  /** `HEAD` requests per run that check an image address before it is kept; 0, no check (ADR 0031, section 3). */
+  newsImageChecksPerRun: z.number().int().min(0).max(500).default(50),
   /** Scans in a source's detail. */
   recentScans: z.number().int().min(1).max(500).default(48),
   /** Scans missed in a row from which a source is failing; with fewer it is late. */
@@ -534,8 +545,10 @@ export const SettingsSchema = z.object({
   /**
    * The site's canonical origin (#338, ADR 0022): when set, a share card's
    * QR code and a page's `og:image` use it whatever address the visitor
-   * used, so two origins for one site draw and store one card. Empty: the
-   * request's origin, as before.
+   * used, so two origins for one site draw and store one card. Pages are
+   * indexed by search engines at this origin only, and name their address
+   * here as canonical (#647). Empty: the request's origin, and no page is
+   * indexed.
    */
   canonicalOrigin: CanonicalOriginSchema.default(""),
 });
@@ -593,7 +606,7 @@ export const SummarizeResultSchema = z
     texts: z.array(
       z
         .object({
-          lang: LanguageSchema,
+          lang: ModelLanguageSchema,
           title: z.string().min(1).max(160),
           body: z.string().min(1).max(1200),
         })

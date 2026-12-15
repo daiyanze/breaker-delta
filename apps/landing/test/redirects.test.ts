@@ -11,6 +11,7 @@ const BEAT = "https://ai-tech.breakerdelta.com";
 const NOT_SECTIONS = new Set([
   "en",
   "zh",
+  "zh-hans",
   "ja",
   "health",
   "icons",
@@ -53,7 +54,7 @@ describe("the site's old addresses on the root domain go to the beat (ADR 0026 s
       "/unsubscribe?t=abc",
       "/admin/sign-in",
       "/feed.xml",
-      "/zh/topic/x",
+      "/zh-hans/topic/x",
       "/ja/record",
       "/en/topic/x",
       "/search?q=gpu&page=2",
@@ -83,13 +84,13 @@ describe("the site's old addresses on the root domain go to the beat (ADR 0026 s
   test("the landing page's own paths and unknown paths are not redirected", async () => {
     for (const path of [
       "/",
-      "/zh/",
+      "/zh-hans/",
       "/ja/",
       "/health",
       "/nowhere",
       "/topical",
       "/recordings",
-      "/zh/nowhere",
+      "/zh-hans/nowhere",
       "/source-",
       "/sourcery",
     ]) {
@@ -107,7 +108,7 @@ describe("the site's old addresses on the root domain go to the beat (ADR 0026 s
     for (const path of [
       "/topic//evil.example",
       "/topic/\\evil.example",
-      "/zh/topic/..%2F..%2Fx",
+      "/zh-hans/topic/..%2F..%2Fx",
       "/topic/@evil.example",
     ]) {
       const to = beatRedirect(new URL(`https://breakerdelta.com${path}`), BEAT);

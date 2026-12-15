@@ -38,7 +38,7 @@ describe("the source filter", () => {
     expect(filterHref({ search: "" }, "forum", "en", meta)).toBe("/echoes?source=forum");
     expect(filterHref({ search: "?source=forum" }, null, "en", meta)).toBe("/echoes");
     expect(filterHref({ search: "?set=busy&source=press" }, "forum", "zh", meta)).toBe(
-      "/zh/echoes?set=busy&source=forum",
+      "/zh-hans/echoes?set=busy&source=forum",
     );
     expect(filterHref({ search: "?set=busy&source=press" }, null, "ja", meta)).toBe(
       "/ja/echoes?set=busy",

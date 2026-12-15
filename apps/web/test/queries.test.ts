@@ -2,6 +2,7 @@ import { Database as SQLite } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import {
   ArchiveSchema,
+  LanguageSchema,
   SourceDetailSchema,
   SourceListSchema,
   TopicLookupSchema,
@@ -27,7 +28,7 @@ import { nearestDay } from "../src/core/pages/archive.tsx";
 import { createSite } from "../src/core/site.ts";
 import { en } from "../src/core/strings/en.ts";
 import { queryChecks } from "./checks.ts";
-import { BOARD, DAY, NOW, writeRuns, writeWorld } from "./world.ts";
+import { BOARD, DAY, NOW, WORLD_SETTINGS, writeRuns, writeWorld } from "./world.ts";
 
 function open(): Database {
   const sqlite = new SQLite(":memory:");
@@ -140,7 +141,6 @@ describe("on a database the pipeline wrote", () => {
       clock: { now: () => now },
       writerOutsideSettings: true,
     });
-    const { languages } = await q.siteMeta();
     const list = await q.sources();
     expect(list.groups.map((g) => g.id).sort()).toEqual(LAUNCH_GROUPS.map((g) => g.id).sort());
     for (const g of LAUNCH_GROUPS) {
@@ -149,7 +149,10 @@ describe("on a database the pipeline wrote", () => {
         name: g.name,
         category: g.category,
         role: g.tier,
-        description: languages.map((lang) => ({ lang, text: g.description[lang] })),
+        // Every stored text, whether or not the site shows its language yet.
+        description: LanguageSchema.options
+          .filter((lang) => lang in g.description)
+          .map((lang) => ({ lang, text: g.description[lang] })),
       };
       // A group the list gives no members is its one member.
       const memberNames = g.members?.map((m) => m.name) ?? [g.name];
@@ -218,7 +221,7 @@ describe("the source list", () => {
     name: "Added group",
     tier: "relaying",
     category: "forum",
-    description: { en: "Added", zh: "新加的", ja: "追加" },
+    description: { en: "Added", zh: "新加的", "zh-Hant": "新加的", ja: "追加" },
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://added.example/feed",
@@ -343,7 +346,7 @@ describe("the pages of a site whose last run is too old to be an edition (editio
     expect([(await queries.siteMeta()).lastSlot, await queries.edition()]).toEqual([BOARD, null]);
     const site = createSite(() => queries);
     const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
-    for (const lang of ["", "/zh", "/ja"]) {
+    for (const lang of ["", "/zh-hans", "/ja"]) {
       for (const path of ["/", "/record", ...slugs.map((s) => `/topic/${s}-slug`)]) {
         const res = await site.fetch(new Request(`http://site.example${lang}${path}`));
         expect([lang, path, res.status]).toEqual([lang, path, 200]);
@@ -868,7 +871,7 @@ describe("an imported topic (ADR 0029)", () => {
     const site = createSite(() => q);
     const get = (path: string) =>
       site.fetch(new Request(`https://bd.test${path}`, { redirect: "manual" }));
-    for (const path of ["/archive", "/archive/2026-11-12", "/zh/archive/2026-11-12"]) {
+    for (const path of ["/archive", "/archive/2026-11-12", "/zh-hans/archive/2026-11-12"]) {
       const res = await get(path);
       expect([path, res.status]).toEqual([path, 200]);
       const html = await res.text();
@@ -909,5 +912,86 @@ describe("an imported topic (ADR 0029)", () => {
     expect(await q.topic("old-旧话题")).toEqual(to);
     expect(await q.topic(encodeURIComponent("old-旧话题"))).toEqual(to);
     expect(await q.topic("no-such-slug")).toBeNull();
+  });
+});
+
+describe("news images (ADR 0031)", () => {
+  async function world(settings: Record<string, unknown>) {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, { settings: { ...WORLD_SETTINGS, ...settings } });
+    const image = (id: string, url: string) =>
+      sqlite.run(
+        "UPDATE echoes SET image_url = ?1, image_width = 1200, image_height = 630 WHERE id = ?2",
+        [url, id],
+      );
+    // rise: its story started in press_b (o1, no image); r1 (forum_a) is
+    // older than r2 (press_b), but the starting group comes first.
+    image("r1", "https://img.example/r1.jpg");
+    image("r2", "https://img.example/r2.jpg");
+    // today: started in press_b with no image; t2's (forum_a) is the one.
+    image("t2", "https://img.example/t2.jpg");
+    // fall: hidden at the desk, then shown, then hidden again.
+    image("f1", "https://img.example/f1.jpg");
+    const hides: [number, number][] = [
+      [1, NOW - 3000],
+      [0, NOW - 2000],
+      [1, NOW - 1000],
+    ];
+    for (const [hidden, at] of hides) {
+      sqlite.run(
+        "INSERT INTO image_hides (topic_id, hidden, editor, at) VALUES ('fall', ?1, 'ed', ?2)",
+        [hidden, at],
+      );
+    }
+    // again: only an image from a group that is off.
+    image("a1", "https://img.example/a1.jpg");
+    const queries = createDatabaseReadQueries({
+      db,
+      clock: { now: () => NOW },
+      writerOutsideSettings: false,
+    });
+    return { queries, sqlite };
+  }
+  const topicOf = async (q: Awaited<ReturnType<typeof world>>["queries"], slug: string) => {
+    const found = await q.topic(slug);
+    if (found?.kind !== "topic") throw new Error(`no topic ${slug}`);
+    return found.topic;
+  };
+
+  test("off: no image anywhere, whatever the rows hold", async () => {
+    const { queries } = await world({});
+    const edition = await queries.edition();
+    expect(edition?.ranking.every((r) => r.image === null)).toBe(true);
+    const rise = await topicOf(queries, "rise-slug");
+    expect(rise.image).toBeNull();
+    expect(rise.clippings.every((c) => c.image === null)).toBe(true);
+    expect((await queries.siteMeta()).newsImages).toBe(false);
+  });
+
+  test("on: the starting group's image first, then any; hidden and off-group ones are not shown", async () => {
+    const { queries } = await world({ newsImages: true, newsImagesOffGroups: ["labs_c"] });
+    expect((await queries.siteMeta()).newsImages).toBe(true);
+    const edition = await queries.edition();
+    const bySlug = new Map(edition?.ranking.map((r) => [r.slug, r.image]));
+    expect(bySlug.get("rise-slug")).toEqual({
+      url: "https://img.example/r2.jpg",
+      host: "press-b.example",
+      echoId: "r2",
+      echoUrl: "https://press-b.example/r2",
+      width: 1200,
+      height: 630,
+    });
+    expect(bySlug.get("today-slug")?.echoId).toBe("t2");
+    expect(bySlug.get("fall-slug")).toBeNull();
+    expect(bySlug.get("again-slug")).toBeNull();
+
+    const rise = await topicOf(queries, "rise-slug");
+    expect(rise.image?.echoId).toBe("r2");
+    expect(rise.clippings.filter((c) => c.image !== null).map((c) => c.id)).toEqual(["r1", "r2"]);
+    const fall = await topicOf(queries, "fall-slug");
+    expect(fall.image).toBeNull();
+    expect(fall.clippings.every((c) => c.image === null)).toBe(true);
   });
 });

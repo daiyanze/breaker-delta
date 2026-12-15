@@ -11,6 +11,7 @@ import {
   type AssignResult,
   AssignResultSchema,
   type Language,
+  type ModelLanguage,
   type SummarizeResult,
   SummarizeResultSchema,
   type VerdictResult,
@@ -127,9 +128,10 @@ export function fakeAssign(input: AssignInput): AssignResult {
   return AssignResultSchema.parse({ assignments });
 }
 
-const BODY: Record<Language, (name: string, count: number) => string> = {
+const BODY: Record<ModelLanguage, (name: string, count: number) => string> = {
   en: (name, count) => `[fake] Summary of ${count} echoes about "${name}".`,
   zh: (name, count) => `[模拟] 关于"${name}"的 ${count} 条回响的摘要。`,
+  "zh-Hant": (name, count) => `[模擬] 關於「${name}」的 ${count} 則回響的摘要。`,
   ja: (name, count) => `[模擬]「${name}」に関するエコー ${count} 件の要約。`,
 };
 
@@ -185,9 +187,10 @@ function result<T>(value: T): ChainResult<T> {
   };
 }
 
-const VERDICT_REASON: Record<Language, (count: number) => string> = {
+const VERDICT_REASON: Record<ModelLanguage, (count: number) => string> = {
   en: (count) => `[fake] A verdict from ${count} evidence item(s).`,
   zh: (count) => `[模拟] 基于 ${count} 条证据的判定。`,
+  "zh-Hant": (count) => `[模擬] 根據 ${count} 則證據的判定。`,
   ja: (count) => `[模擬] ${count} 件の証拠による判定。`,
 };
 

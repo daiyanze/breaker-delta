@@ -27,7 +27,7 @@
  * Text that comes from the content (topic titles, reasons, notes, echo
  * titles) is shown as stored, in its own language.
  */
-import type { Language } from "@bd/contracts";
+import { type Language, LanguageSchema } from "@bd/contracts";
 import type {
   DeskDeletableList,
   DeskDeleteFilter,
@@ -72,6 +72,8 @@ export const TAB_PATHS = {
 
 const DESK = "/admin";
 const LANGUAGES: readonly Language[] = ["en", "zh", "ja"];
+/** The languages a site can publish, Traditional Chinese included (ADR 0032). */
+const SITE_LANGUAGES: readonly Language[] = LanguageSchema.options;
 const OUTCOMES = ["hit", "partial", "miss", "undetermined"] as const;
 type Outcome = (typeof OUTCOMES)[number];
 
@@ -115,7 +117,7 @@ export interface VerdictForm {
 /** The Topics tab's step: which action on which topic, and what was typed. */
 export interface TopicStep {
   topic: string;
-  do: "merge" | "split" | "rename" | "move" | "delete";
+  do: "merge" | "split" | "rename" | "move" | "delete" | "image";
   into?: string;
   echoes?: string[];
   name?: string;
@@ -406,7 +408,7 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
             {
               kind: "checks",
               name: "languages",
-              options: LANGUAGES.filter((l) => l !== "en").map((l) => ({
+              options: SITE_LANGUAGES.filter((l) => l !== "en").map((l) => ({
                 value: l,
                 label: LANGUAGE_NAMES[l],
                 checked: languagesNow.includes(l),
@@ -800,6 +802,12 @@ const STEPS = [
   { do: "move", label: "desk.tp4" },
 ] as const satisfies readonly { do: TopicStep["do"]; label: StringKey }[];
 
+/** The step every topic adds while news images are on (ADR 0031, section 6). */
+const IMAGE_STEP = { do: "image", label: "desk.tpImg" } as const satisfies {
+  do: TopicStep["do"];
+  label: StringKey;
+};
+
 /** The step a deletable topic adds (#460). */
 const DELETE_STEP = { do: "delete", label: "desk.tp5" } as const satisfies {
   do: TopicStep["do"];
@@ -1008,6 +1016,22 @@ function StepForm(props: {
       </form>
     );
   }
+  if (step.do === "image") {
+    return (
+      <form method="post" action={TAB_PATHS.topic}>
+        {hidden({ ...base, step: "send" })}
+        <p>{t("desktab.imageI")}</p>
+        <p>
+          <Button type="submit" name="hidden" value="1" variant="solid">
+            {t("desktab.imageHide")}
+          </Button>{" "}
+          <Button type="submit" name="hidden" value="0">
+            {t("desktab.imageShow")}
+          </Button>
+        </p>
+      </form>
+    );
+  }
   if (step.do === "rename") {
     return (
       <form method="post" action={TAB_PATHS.topic}>
@@ -1153,7 +1177,11 @@ export function topicsTab(
                 }),
                 ...(topic.deletable ? [] : [t("desktab.dlKept")]),
               ],
-              actions: [...STEPS, ...(topic.deletable ? [DELETE_STEP] : [])].map((s) => ({
+              actions: [
+                ...STEPS,
+                ...(data.settings.current.newsImages === true ? [IMAGE_STEP] : []),
+                ...(topic.deletable ? [DELETE_STEP] : []),
+              ].map((s) => ({
                 href: topicHref(query, { topic: topic.id, do: s.do }),
                 label: t(s.label),
               })),

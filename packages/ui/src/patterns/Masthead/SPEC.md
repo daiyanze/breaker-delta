@@ -69,7 +69,10 @@ starts higher (front page redesign, owner, 2026-12-12).
   page's language (#66), so a first-time visitor can tell from the first
   screen. At `small` size in `--ink-2`, above the wave line. The front page
   sets it; other pages leave it out. Not on the design boards: added by the
-  agent for #66, the owner approves it in that PR's review.
+  agent for #66, the owner approves it in that PR's review. Since #647 the
+  front page's is a full sentence with the site's numbers (how often it
+  reads, how many sources make a wave, when a call is checked), so it is
+  kept to `--page-hero-measure` and may take two or three lines.
 - `tools`: what goes in the row above the wordmark, at its end.
 - `open`: starts the phone disclosure open. Only the catalog sets it.
 - `compact`: the landing page's masthead (`design/landing/LandingEn.dc.html`,
@@ -85,7 +88,8 @@ starts higher (front page redesign, owner, 2026-12-12).
   tools stay beside the wordmark with the disclosure after them (ADR 0026,
   section 8; not drawn on the boards); on a 390px phone they do not fit
   beside the 38px wordmark and go to the line under it, at the end, as the
-  site's disclosure does. The wave line is as on the site.
+  site's disclosure does. No wave line or boat under it (owner, 2026-12-14:
+  the landing page's hero scene already holds the sea).
 - `beats`: the beat menu beside the wordmark (`design/landing/BeatSite.dc.html`,
   ADR 0026 section 11, #491), on a beat's site whose `sisterBeats` setting
   names other beats: a `<details>` drop-down (`MENU_ATTRIBUTE`, like the

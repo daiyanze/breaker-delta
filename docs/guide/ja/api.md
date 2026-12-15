@@ -44,7 +44,7 @@ API は CORS ヘッダーを送らないので、ほかのサイトのページ�
 
 ## フィードとそのほかのファイル
 
-- `/feed.xml`：新しい波の Atom フィード。言語ごとに一つ（`/zh/feed.xml`、`/ja/feed.xml`）。
+- `/feed.xml`：新しい波の Atom フィード。言語ごとに一つ（`/zh-hans/feed.xml`、`/ja/feed.xml`）。
 - `/llms.txt`：言語モデル向けに、サイトが何で各部分がどこにあるかを書いたもの。
 - `/sitemap.xml` と `/robots.txt`。
 

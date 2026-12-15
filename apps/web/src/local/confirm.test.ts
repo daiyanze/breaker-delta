@@ -64,8 +64,8 @@ describe("the confirm landing pages, issue 148", () => {
     );
     const body = main(text);
     expect(body).toContain("第一期晨间版今天 08:00 送到。");
-    expect(body).toContain('action="/zh/subscription/weekly"');
-    expect(body).toContain('<a class="MailAnswer-home" href="/zh/">回到头版</a>');
+    expect(body).toContain('action="/zh-hans/subscription/weekly"');
+    expect(body).toContain('<a class="MailAnswer-home" href="/zh-hans/">回到头版</a>');
   });
 
   test("That link has expired: Breaker on his post, a solid button that posts the token", async () => {

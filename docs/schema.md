@@ -139,6 +139,12 @@ formed with no summary included, goes with its echoes, `echo_metrics`,
 `wave_points`, `topic_aliases`, its `wave_rising` / `went_flat` events and
 its `model_jobs` rows (none of them `used`: a used job means a summary).
 
+Since migration 0019 (ADR 0031) an echo may carry `image_url`,
+`image_width` and `image_height`: the address of the preview image its
+publisher offers (its feed's thumbnail or its page's `og:image`), found and
+checked by code, and its size when known. Never the image itself, which the
+site hotlinks. All null when there is none or `newsImages` is off.
+
 ## echo_metrics
 
 The heat a source reported for an echo at one run; key `(echo_id, slot)`,
@@ -176,6 +182,13 @@ with CJK characters, which a v1 slug never has (unique when set);
 ## topic_aliases
 
 Other names a topic is known by, for the assign shortlist (#32).
+
+## image_hides
+
+The desk's hide and show of a topic's image (ADR 0031, section 6), one row
+per action: `hidden` 1 hides, 0 shows again, `editor` is the desk editor's
+id. Rows are never edited (invariant 4); a topic's latest row decides.
+`image_hides_topic` serves that read. Migration 0019.
 
 ## topic_edits
 
@@ -259,7 +272,7 @@ settings; `model` is that provider's model and `prompt_version` the
 version of the summarize prompt it was sent (ADR 0005, #48), so a summary
 can be traced to its origin. Both are null on rows written before #48, and
 `prompt_version` is null for a writer with no prompt version (the fake
-model); the shipped summarize prompt is `summarize-v2` (#44). The commit step copies all three from the draft, for discarded rows
+model); the shipped summarize prompt is `summarize-v3` (#44). The commit step copies all three from the draft, for discarded rows
 too. `unverified` is the fact gate's label (ADR 0006, #47), set by the
 commit step from `isUnverified` in `@bd/core`: the version's risk flags
 name a person or company together with an appointment or dismissal, a
@@ -298,6 +311,10 @@ topic ids only.
 ## summary_texts
 
 A summary's `title` and `body` in one language; key `(summary_id, lang)`.
+The model writes the `zh-Hant` row, in Taiwan's wording, when the languages
+setting has `zh-Hant`; a summary written without it gets one converted from
+the `zh` row with `@bd/zh-hant`, in the same write or by the `traditional`
+step for a row written before (ADR 0032).
 
 ## summary_evidence
 
@@ -334,7 +351,7 @@ withdrawn (ADR 0006). A topic merged into another keeps its prediction row;
 the survivor's page shows the earliest registered among its own and those
 of the topics merged into it (#77, owner's rule of 2026-11-20).
 `lang` is the first of the languages the summary was asked to write. The
-summarize prompt (`summarize-v2`, #44) asks for the criterion in that
+summarize prompt (`summarize-v3`, #44) asks for the criterion in that
 language; nothing checks that the model did.
 `registered_at` is the slot's start and
 `due_at` is `reviewWindowDays` later. The commit step never writes a version 1
@@ -404,6 +421,8 @@ through the `SiteCache` port.
 ## correction_texts
 
 A correction's note to readers in one language; key `(correction_id, lang)`.
+A `zh-Hant` note the editor did not write is converted from the `zh` one, as
+for `summary_texts`.
 
 ## model_calls
 
@@ -499,7 +518,10 @@ review in the PR. The conventions are the content database's.
 ## subscribers
 
 One address on the list; `email` is unique and stored normalised by the
-code that adds it. `lang` is the email language; `edition` is `morning` or
+code that adds it. `lang` is the email language (`en`, `zh` or `ja`, a
+CHECK); `script` is `Hant` for a reader of Traditional Chinese, stored as
+`lang = 'zh'`, and null otherwise (migration 0004, ADR 0032; `readerLanguage`
+and `storedLanguage` in `@bd/private-db` convert). `edition` is `morning` or
 `weekly` (the `MailKind` names). "None" is not an edition: it is
 `status = 'unsubscribed'`. `status` is `pending` until the confirmation link
 is opened. `added_via` is `form` or `desk`; `added_by` names the editor and

@@ -14,10 +14,11 @@ import type { Edition, Language, SiteMeta, TrackRecord } from "@bd/contracts";
 import { RecordHero, type RecordHeroProps, VerdictSteps, WaveField } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
+import { API_PREFIX } from "../api.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { siteFooter } from "./footer.tsx";
-import { pageLanguages } from "./head.tsx";
+import { organizationId, pageLanguages, siteBase } from "./head.tsx";
 import { ledgerSections } from "./ledger.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
@@ -148,6 +149,9 @@ function overview(
   );
 }
 
+/** The track record data's license (owner, 2026-12-14; #647). */
+export const TRACK_RECORD_LICENSE = "https://www.apache.org/licenses/LICENSE-2.0";
+
 export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }> {
   const [meta, edition, record] = await Promise.all([
     ctx.queries.siteMeta(),
@@ -156,9 +160,26 @@ export async function recordPage(ctx: RouteContext): Promise<{ document: VNode }
   ]);
   const t = translator(ctx.lang);
   const title = `${t("nav.record")} · ${meta.siteName}`;
+  const description = t("meta.record", { site: meta.siteName });
+  const base = siteBase(ctx.url, meta);
   const languages = pageLanguages(ctx, meta, {
     title,
-    description: t("meta.record", { site: meta.siteName }),
+    description,
+    // The track record is the site's own data (#647): a dataset, read whole at the read API.
+    node: {
+      "@type": "Dataset",
+      creator: { "@id": organizationId(base) },
+      isAccessibleForFree: true,
+      // The track record's license (owner, 2026-12-14).
+      license: TRACK_RECORD_LICENSE,
+      distribution: [
+        {
+          "@type": "DataDownload",
+          encodingFormat: "application/json",
+          contentUrl: `${base}${API_PREFIX}/record`,
+        },
+      ],
+    },
   });
   return {
     document: (

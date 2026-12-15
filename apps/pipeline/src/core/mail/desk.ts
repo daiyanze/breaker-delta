@@ -35,7 +35,7 @@ import type {
   DeskMailView,
   SiteCache,
 } from "@bd/ports";
-import { deliveries, sends, subscribers } from "@bd/private-db";
+import { deliveries, readerLanguage, sends, storedLanguage, subscribers } from "@bd/private-db";
 import { createDatabaseReadQueries } from "@bd/queries";
 import { and, desc, eq, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
 import { makeConfirmToken } from "../confirm-link.ts";
@@ -352,7 +352,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
     return {
       id: row.id,
       email: row.email,
-      lang: row.lang,
+      lang: readerLanguage(row),
       edition: row.edition,
       status: row.status,
       addedVia: row.addedVia,
@@ -415,13 +415,18 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         };
       }
       const groups = await p
-        .select({ edition: subscribers.edition, lang: subscribers.lang, n: sql<number>`count(*)` })
+        .select({
+          edition: subscribers.edition,
+          lang: subscribers.lang,
+          script: subscribers.script,
+          n: sql<number>`count(*)`,
+        })
         .from(subscribers)
         .where(audienceWhere("all"))
-        .groupBy(subscribers.edition, subscribers.lang)
+        .groupBy(subscribers.edition, subscribers.lang, subscribers.script)
         .all();
       const audience: DeskMailView["audience"] = { morning: {}, weekly: {} };
-      for (const g of groups) audience[g.edition][g.lang] = Number(g.n);
+      for (const g of groups) audience[g.edition][readerLanguage(g)] = Number(g.n);
       const total = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
       const pending = await p
         .select({ n: sql<number>`count(*)` })
@@ -634,7 +639,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
       const rows = fresh.map((email) => ({
         id: crypto.randomUUID(),
         email,
-        lang,
+        ...storedLanguage(lang),
         edition: edition as "morning" | "weekly",
         status,
         addedVia: "desk" as const,
@@ -643,11 +648,11 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         confirmedAt: status === "confirmed" ? at : null,
         tokenKey: newTokenKey(),
       }));
-      // D1 binds at most 100 values a statement: nine rows of eleven columns.
-      for (let i = 0; i < rows.length; i += 9) {
+      // D1 binds at most 100 values a statement: eight rows of twelve values.
+      for (let i = 0; i < rows.length; i += 8) {
         await p
           .insert(subscribers)
-          .values(rows.slice(i, i + 9))
+          .values(rows.slice(i, i + 8))
           .onConflictDoNothing();
       }
       await audit(db, editor, "mail_add", at, {
@@ -867,7 +872,7 @@ export function createDeskMail(deps: DeskMailDeps): DeskMail {
         ...rows.map((r) =>
           [
             r.email,
-            r.lang,
+            readerLanguage(r),
             r.edition,
             r.status,
             r.addedVia,

@@ -9,7 +9,7 @@ import { createSite } from "../core/site.ts";
 describe("the privacy page names the address it is served from, issue 478", () => {
   test("in every language, from the request's host", async () => {
     const site = createSite(() => createFixtureReadQueries("busy"));
-    for (const path of ["/privacy", "/zh/privacy", "/ja/privacy"]) {
+    for (const path of ["/privacy", "/zh-hans/privacy", "/ja/privacy"]) {
       for (const host of ["ai-tech.example.org", "news.example.com:8443"]) {
         const res = await site.fetch(new Request(`https://${host}${path}`));
         expect({ path, status: res.status }).toEqual({ path, status: 200 });

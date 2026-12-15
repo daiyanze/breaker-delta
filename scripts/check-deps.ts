@@ -61,6 +61,13 @@ export const RULES: Rule[] = [
     allow: [/^@bd\/contracts$/, /^bun:test$/],
     why: "core is pure: no IO",
   },
+  // ADR 0032: Simplified to Traditional Chinese. Pure, and only OpenCC's
+  // dictionaries; the pipeline and the generating scripts import it.
+  {
+    dir: "packages/zh-hant/src",
+    allow: [/^opencc-js\/cn2t$/, /^bun:test$/],
+    why: "the conversion is pure: OpenCC's dictionaries and nothing else",
+  },
   {
     dir: "packages/judge/src",
     allow: [/^@bd\/contracts$/, /^bun:test$/],
@@ -185,7 +192,8 @@ export const RULES: Rule[] = [
   {
     dir: "apps/pipeline/src/core",
     // `@bd/queries`: the read query layer, for the emails' content (ADR 0024).
-    allow: [/^@bd\/(contracts|core|db|judge|mail|queries)$/, PORTS, DRIZZLE, /^bun:test$/],
+    // `@bd/zh-hant`: Traditional Chinese rows from the Simplified ones (ADR 0032).
+    allow: [/^@bd\/(contracts|core|db|judge|mail|queries|zh-hant)$/, PORTS, DRIZZLE, /^bun:test$/],
     // #81: the subscription flow alone names the private tables (#18).
     // #157: so does the send queue.
     allowUnder: [

@@ -28,6 +28,7 @@ const row = (slug: string, height: number, extra: Partial<RankRow> = {}): RankRo
   state: "up",
   formedAt: "2026-11-16T00:00:00Z",
   trend: [height],
+  image: null,
   ...extra,
 });
 

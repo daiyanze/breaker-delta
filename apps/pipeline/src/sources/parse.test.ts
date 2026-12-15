@@ -241,3 +241,51 @@ describe("pageUrl", () => {
     expect(pageUrl(origin, "/spaces/\\evil.example")).toBe("");
   });
 });
+
+describe("feed images (ADR 0031)", () => {
+  const rss = (extra: string) => `<?xml version="1.0"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>
+<item><title>A story</title><link>https://example.com/a</link>${extra}</item>
+</channel></rss>`;
+
+  test("media:thumbnail first, then an image media:content, then an image enclosure", () => {
+    expect(
+      parseFeed(
+        rss(`<enclosure url="https://example.com/e.jpg" type="image/jpeg"/>
+          <media:content url="https://example.com/c.jpg" medium="image"/>
+          <media:thumbnail url="https://example.com/t.jpg"/>`),
+      )[0]?.image,
+    ).toBe("https://example.com/t.jpg");
+    expect(
+      parseFeed(
+        rss(`<enclosure url="https://example.com/e.jpg" type="image/jpeg"/>
+          <media:group><media:content url="https://example.com/c.jpg" type="image/png"/></media:group>`),
+      )[0]?.image,
+    ).toBe("https://example.com/c.jpg");
+    expect(
+      parseFeed(rss(`<enclosure url="https://example.com/e.jpg" type="image/jpeg"/>`))[0]?.image,
+    ).toBe("https://example.com/e.jpg");
+  });
+
+  test("audio and video are not images; no image leaves the field out", () => {
+    const [item] = parseFeed(
+      rss(`<enclosure url="https://example.com/p.mp3" type="audio/mpeg"/>
+        <media:content url="https://example.com/v.mp4" medium="video"/>`),
+    );
+    expect(item).toBeDefined();
+    expect(item && "image" in item).toBe(false);
+  });
+
+  test("an Atom entry's image enclosure link", () => {
+    const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>T</title>
+      <link rel="alternate" href="https://example.com/a"/>
+      <link rel="enclosure" type="image/webp" href="https://example.com/i.webp"/></entry></feed>`;
+    expect(parseFeed(atom)[0]?.image).toBe("https://example.com/i.webp");
+  });
+
+  test("a feed whose images are avatars reads none", () => {
+    expect(
+      parseFeed(rss(`<media:thumbnail url="https://example.com/t.jpg"/>`), { images: false })[0],
+    ).not.toHaveProperty("image");
+  });
+});

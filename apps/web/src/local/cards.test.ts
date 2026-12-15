@@ -1,8 +1,9 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import type { ReadQueries } from "@bd/contracts";
+import type { Language, ReadQueries } from "@bd/contracts";
 import { createFixtureReadQueries } from "@bd/fixtures";
 import type { ShareCardRequest, ShareCards } from "@bd/ports";
 import { SITE_CARDS, siteCardPath } from "../core/card-path.ts";
+import { prefixOf } from "../core/languages.ts";
 import { siteCardOf } from "../core/pages/head.tsx";
 import { ROUTES } from "../core/routes.ts";
 import { createSite } from "../core/site.ts";
@@ -45,7 +46,7 @@ describe("the card's own URL", () => {
         expect(asked as unknown[]).toEqual([
           {
             orientation,
-            url: `https://news.example${lang === "en" ? "" : `/${lang}`}/topic/${SLUG}`,
+            url: `https://news.example${lang === "en" ? "" : `/${prefixOf(lang as Language)}`}/topic/${SLUG}`,
             siteName: "Breaker Delta",
             data,
           },
@@ -74,7 +75,7 @@ describe("the card's own URL", () => {
     "/og/topic//en-tall.png",
     "/og/site/front/en-landscape.png",
     "/og/",
-    `/zh/og/topic/${SLUG}/zh-landscape.png`,
+    `/zh-hans/og/topic/${SLUG}/zh-landscape.png`,
   ];
   for (const path of missing) {
     test(`${path} is a 404 and asks the pipeline nothing`, async () => {
@@ -134,7 +135,7 @@ describe("the topic page", () => {
     const { get } = site();
     for (const [path, lang] of [
       [`/topic/${SLUG}`, "en"],
-      [`/zh/topic/${SLUG}`, "zh"],
+      [`/zh-hans/topic/${SLUG}`, "zh"],
       [`/ja/topic/${SLUG}`, "ja"],
     ]) {
       const html = await (await get(path as string)).text();
@@ -164,7 +165,7 @@ describe("the topic page", () => {
     const { get } = site();
     for (const [path, lang, label] of [
       [`/topic/${SLUG}`, "en", "Save image"],
-      [`/zh/topic/${SLUG}`, "zh", "保存图片"],
+      [`/zh-hans/topic/${SLUG}`, "zh", "保存图片"],
       [`/ja/topic/${SLUG}`, "ja", "画像を保存"],
     ]) {
       expect(save(await (await get(path as string)).text())).toBe(
@@ -176,7 +177,7 @@ describe("the topic page", () => {
   test("a topic with no card shows the About card, and offers none to save (issue 154)", async () => {
     const { get } = site();
     // The fixture set has no card for this one.
-    const html = await (await get("/zh/topic/ai-lab-sued-over-agents")).text();
+    const html = await (await get("/zh-hans/topic/ai-lab-sued-over-agents")).text();
     expect(html).toContain("TopicHeader-actions");
     expect(metas(html)[0]).toEqual(["og:image", "https://news.example/og/site/about/zh.png"]);
     expect(save(html)).toBeUndefined();
@@ -201,7 +202,7 @@ describe("the topic page", () => {
     const { get } = site();
     for (const [path, title] of [
       [`/topic/${SLUG}`, "Chipmaker board rules out bringing back its founder CEO · Breaker Delta"],
-      [`/zh/topic/${SLUG}`, undefined],
+      [`/zh-hans/topic/${SLUG}`, undefined],
     ] as const) {
       for (const html of [
         await (await get(path)).text(),
@@ -248,7 +249,7 @@ describe("the site's own cards", () => {
         expect(asked as unknown[]).toEqual([
           {
             orientation: "landscape",
-            url: `https://news.example${lang === "en" ? "/" : `/${lang}/`}`,
+            url: `https://news.example${lang === "en" ? "/" : `/${prefixOf(lang)}/`}`,
             siteName: "Breaker Delta",
             data,
           },
@@ -267,7 +268,7 @@ describe("the site's own cards", () => {
     "/og/site/front.png",
     "/og/site//en.png",
     "/og/site/..%2Ffront/en.png",
-    "/zh/og/site/front/zh.png",
+    "/zh-hans/og/site/front/zh.png",
   ];
   for (const path of missing) {
     test(`${path} is a 404 and asks the pipeline nothing`, async () => {
@@ -333,7 +334,7 @@ describe("the site's own cards", () => {
         return value;
       });
       for (const lang of ["en", "zh", "ja"] as const) {
-        const page = lang === "en" ? path : `/${lang}${path === "/" ? "/" : path}`;
+        const page = lang === "en" ? path : `/${prefixOf(lang)}${path === "/" ? "/" : path}`;
         const res = await get(page);
         expect([page, res.status]).toEqual([page, 200]);
         const [name, image] = metas(await res.text())[0] ?? [];
@@ -351,9 +352,9 @@ describe("the site's own cards", () => {
     for (const [path, image] of [
       ["/", "/og/site/front/en.png"],
       ["/ja/", "/og/site/front/ja.png"],
-      ["/zh/edition/20261119T0500", "/og/site/front/zh.png"],
+      ["/zh-hans/edition/20261119T0500", "/og/site/front/zh.png"],
       ["/record", "/og/site/track_record/en.png"],
-      ["/zh/record", "/og/site/track_record/zh.png"],
+      ["/zh-hans/record", "/og/site/track_record/zh.png"],
     ] as const) {
       const html = await (await get(path)).text();
       expect([path, metas(html).slice(0, 5)]).toEqual([
@@ -398,7 +399,7 @@ describe("the canonicalOrigin setting (issue 338)", () => {
       expect((await get(origin, "/og/site/about/en.png")).status).toBe(200);
     }
     const [topicA, siteA, topicB, siteB] = asked;
-    expect(topicA?.url).toBe(`https://news.example/zh/topic/${SLUG}`);
+    expect(topicA?.url).toBe(`https://news.example/zh-hans/topic/${SLUG}`);
     expect(siteA?.url).toBe("https://news.example/");
     // The same request is the same stamp, so the pipeline draws once and
     // stores one file (`apps/pipeline/test/cards.test.ts`, "storage").
@@ -406,15 +407,13 @@ describe("the canonicalOrigin setting (issue 338)", () => {
     expect(siteB).toEqual(siteA as ShareCardRequest);
   });
 
-  test("set: a page's og:image names the card at the canonical origin, og:url stays the request's", async () => {
+  test("set: a page's og:image and og:url name the page at the canonical origin (issue 647)", async () => {
     const { get } = twoOrigins("https://news.example");
     const html = await (await get(ORIGINS[1] as string, `/topic/${SLUG}`)).text();
     expect(html).toContain(
       `<meta property="og:image" content="https://news.example/og/topic/${SLUG}/en-landscape.png"`,
     );
-    expect(html).toContain(
-      `<meta property="og:url" content="https://bd-web.example.workers.dev/topic/${SLUG}"`,
-    );
+    expect(html).toContain(`<meta property="og:url" content="https://news.example/topic/${SLUG}"`);
   });
 
   test("empty: each address asks with its own origin, as before", async () => {

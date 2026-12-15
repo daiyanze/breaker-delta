@@ -11,6 +11,7 @@
  */
 import {
   type Edition,
+  LANGUAGE_TAGS,
   type Language,
   type RankRow,
   type ReadQueries,
@@ -142,9 +143,13 @@ export function confirmEmail(input: ConfirmInput): Promise<Rendered> {
   });
 }
 
-/** A page of the site in the reader's language: the default language has no prefix. */
+/**
+ * A page of the site in the reader's language: the default language has no
+ * prefix, another its tag in lower case (`/zh-hans/`, ADR 0032).
+ */
 function pageHref(origin: string, meta: SiteMeta, lang: Language, path: string): string {
-  return new URL(lang === meta.defaultLanguage ? path : `/${lang}${path}`, origin).href;
+  const prefix = LANGUAGE_TAGS[lang].toLowerCase();
+  return new URL(lang === meta.defaultLanguage ? path : `/${prefix}${path}`, origin).href;
 }
 
 /** Whether a topic's summary may be shown: published, and not labelled unverified. */

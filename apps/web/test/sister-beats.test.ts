@@ -49,7 +49,7 @@ function siteWith(beats: Partial<Pick<SiteMeta, "sisterBeats" | "beatsDirectory"
 describe("the beat menu and Sister beats (issue 491)", () => {
   test("with the defaults, neither is on any page", async () => {
     const get = siteWith({});
-    for (const path of ["/", "/zh/", "/ja/", "/about", "/record", "/changes", "/nowhere"]) {
+    for (const path of ["/", "/zh-hans/", "/ja/", "/about", "/record", "/changes", "/nowhere"]) {
       const { html } = await get(`${HERE}${path}`);
       expect({ path, menu: html.includes("Masthead-beat") }).toEqual({ path, menu: false });
       expect({ path, list: html.includes("Footer-beats") }).toEqual({ path, list: false });
@@ -80,7 +80,7 @@ describe("the beat menu and Sister beats (issue 491)", () => {
 
   test("each page takes a beat's text in its language, else the first", async () => {
     const get = siteWith({ sisterBeats: BEATS });
-    const zh = (await get(`${HERE}/zh/`)).html;
+    const zh = (await get(`${HERE}/zh-hans/`)).html;
     expect(zh).toContain('aria-label="版面：AI 与科技">AI 与科技<svg');
     expect(zh).toContain('<span class="Masthead-beat-line">你在这里</span>');
     expect(zh).toContain(

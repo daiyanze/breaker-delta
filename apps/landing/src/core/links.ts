@@ -1,7 +1,7 @@
 /**
  * Where the landing page links outside itself (ADR 0026): the repository,
  * and a beat's front page in the page's language. A beat is a Breaker Delta
- * site whose languages use the same paths as this page's (`/`, `/zh/`,
+ * site whose languages use the same paths as this page's (`/`, `/zh-hans/`,
  * `/ja/`; `apps/web/src/core/languages.ts`).
  */
 import type { Language } from "@bd/contracts";
@@ -23,6 +23,14 @@ export const beatPath = (origin: string, path: string, lang: Language): string =
  * to it.
  */
 export const DOCS = "https://docs.breakerdelta.com";
+
+/**
+ * The landing page's own address (#647): the official root domain. Search
+ * engines index the page there only; at any other address (`workers.dev`,
+ * a preview, local) it is `noindex`, and its canonical link and
+ * alternates name the page here. A constant for the same reason as `DOCS`.
+ */
+export const LANDING = "https://breakerdelta.com";
 
 /** The docs' first page in `lang`: the docs use the same language paths as this page. */
 export const docsIn = (lang: Language): string => DOCS + pathIn("/", lang);

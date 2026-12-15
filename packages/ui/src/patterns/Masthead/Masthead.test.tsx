@@ -214,7 +214,8 @@ describe("the one-row masthead of the site's pages (front page redesign, 2026-12
     const compact = body(<Masthead {...state("compact")} action={{ href: "/x", label: "Go" }} />);
     expect(compact).toContain('<a class="Masthead-action" href="/x">Go</a></div>');
     expect(compact).toContain("Masthead-sections");
-    expect(compact).toContain("Masthead-wave");
+    expect(compact).not.toContain("Masthead-wave");
+    expect(compact).not.toContain("Masthead-boat");
   });
 
   test("the beat menu sits between the wordmark and the box", () => {

@@ -37,10 +37,11 @@ import { callBand, currentVerdict } from "./call.tsx";
 import { allLinked, clippingsBand } from "./clippings.tsx";
 import { siteFooter } from "./footer.tsx";
 import { change, dayBefore, dayIn, headline } from "./front.tsx";
-import { pageLanguages } from "./head.tsx";
+import { organizationId, pageLanguages, siteBase } from "./head.tsx";
 import { importedTopicPage } from "./imported.tsx";
 import { waveLife } from "./life.ts";
 import { pageMasthead } from "./masthead.tsx";
+import { newsImage } from "./news-image.ts";
 import { relatedBand } from "./related.tsx";
 import { localTime, pageStrip } from "./strip.tsx";
 import { named, whatHappened } from "./summary.tsx";
@@ -205,6 +206,28 @@ export function topicNotes(
   return [...flat, ...merged];
 }
 
+/**
+ * The sentence under the headline (#647): what the page measured, from
+ * code's figures only, so it can be quoted on its own.
+ */
+export function topicLead(
+  topic: TopicPage,
+  meta: Pick<SiteMeta, "siteName">,
+  time: (at: string) => string,
+  t: Translate,
+): string {
+  const values = {
+    sources: topic.sourceCount,
+    echoes: topic.echoCount,
+    name: meta.siteName,
+    formed: time(topic.formedAt),
+    height: Math.round(topic.height),
+  };
+  return topic.state === "flat" && topic.wentFlatAt !== null
+    ? t("topic.lead.flat", { ...values, flat: time(topic.wentFlatAt) })
+    : t("topic.lead", values);
+}
+
 /** The header of `topic` in `lang`; `edition` is the latest one, null when there is none. */
 export function topicHeader(
   topic: TopicPage,
@@ -240,6 +263,7 @@ export function topicHeader(
       ? { kicker: t(formed === "today" ? "headline.kicker.formed" : "headline.kicker.tallest") }
       : {}),
     title: headline(topic, lang),
+    lead: topicLead(topic, meta, time, t),
     fading: moved.fading || flat,
     height: topic.height,
     // A flat topic's number is its peak, so no change is told beside it.
@@ -248,6 +272,26 @@ export function topicHeader(
     ...(told && !flat ? { delta: moved.delta } : {}),
     cells: flat ? flatCells(topic, time, date, t) : cells(topic, edition, meta.timeZone, t),
   };
+}
+
+/**
+ * Reports a topic page's structured data names as `isBasedOn` (#647): a
+ * bound on the page's size, like a page's length, not a pipeline rule.
+ */
+export const BASED_ON_MAX = 20;
+
+/**
+ * When the page last changed in substance (#647): its newest summary,
+ * withdrawal or correction, else when the wave formed.
+ */
+export function modifiedAt(topic: TopicPage): string {
+  const times = [
+    topic.formedAt,
+    ...topic.corrections.map((c) => c.at),
+    topic.summary.status === "published" ? topic.summary.publishedAt : null,
+    topic.summary.status === "withdrawn" ? topic.summary.withdrawnAt : null,
+  ].filter((at): at is string => at !== null);
+  return times.reduce((latest, at) => (Date.parse(at) > Date.parse(latest) ? at : latest));
 }
 
 export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
@@ -293,7 +337,11 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
       "@type": "NewsArticle",
       headline: base.title.text,
       datePublished: topic.formedAt,
-      publisher: { "@type": "Organization", name: meta.siteName },
+      dateModified: modifiedAt(topic),
+      author: { "@id": organizationId(siteBase(ctx.url, meta)) },
+      publisher: { "@id": organizationId(siteBase(ctx.url, meta)) },
+      // The reports it rests on, by the URLs code mapped from echo IDs (invariant 2).
+      isBasedOn: topic.clippings.slice(0, BASED_ON_MAX).map((c) => c.url),
     },
   });
   const header: TopicHeaderProps = {
@@ -337,7 +385,10 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
               t,
             })}
           />
-          <WhatHappened {...whatHappened(topic, topicPath(topic.slug), meta, ctx.lang, t)} />
+          <WhatHappened
+            {...whatHappened(topic, topicPath(topic.slug), meta, ctx.lang, t)}
+            {...(meta.newsImages ? { image: newsImage(topic, t) } : {})}
+          />
           {clippingsBand(topic, groups, time, t)}
           {callBand(topic, now, meta, ctx.lang, time, t)}
           {relatedBand(topic, edition, formed, meta, ctx.lang, t)}

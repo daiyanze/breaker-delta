@@ -123,6 +123,14 @@ set where the instance runs, so that no desk editor can change them. See
   notices"; the waves page lists them all.
 - `latestChangesShown` (default `5`): changes in the front page's "Just
   changed" list; `0` leaves the list out.
+- `newsImages` (default `false`): news images. The publisher's own preview
+  image, loaded from the publisher, on the front page's first three
+  stories, the topic page and its clippings; with none, a picture of the
+  sea. Turning it on is the operator's call: read ADR 0031 first.
+- `newsImagesOffGroups` (default empty): fetch groups whose images are
+  never used.
+- `newsImageChecksPerRun` (default `50`): image addresses checked per run
+  before they are kept; `0` checks none.
 - `trendRuns` (default `8`): runs shown in a wave's trend line.
 - `relatedWaves` (default `3`): waves in a topic page's "Also up right
   now".
@@ -140,8 +148,10 @@ set where the instance runs, so that no desk editor can change them. See
 - `siteSharedCacheSeconds` (default `3600`): on Cloudflare, seconds a page
   may stay in the shared cache in front of the site; each run purges it.
 - `canonicalOrigin` (default empty): the site's one public address, used
-  for share cards when it can be reached at more than one. It is also the
-  contact address in the user agent sent to sources; empty, the project's
+  for share cards when it can be reached at more than one. Search engines
+  index the site at this address only, and every page names its address
+  here as canonical; empty, no page is indexed. It is also the contact
+  address in the user agent sent to sources; empty, the project's
   repository.
 - `sisterBeats` (default empty): other Breaker Delta sites to list in the
   masthead and footer.

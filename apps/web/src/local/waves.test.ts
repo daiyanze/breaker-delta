@@ -18,7 +18,9 @@ const SPARE = /<li class="Index-item" data-spare>[\s\S]*?<\/li>/g;
 /** The index's rows that show without script. */
 const rows = (html: string) =>
   [
-    ...html.replace(SPARE, "").matchAll(/<a class="IndexRow" href="\/(?:\w\w\/)?topic\/([^"]+)"/g),
+    ...html
+      .replace(SPARE, "")
+      .matchAll(/<a class="IndexRow" href="\/(?:[\w-]+\/)?topic\/([^"]+)"/g),
   ].map((m) => m[1]);
 const notices = (html: string) => html.match(/<article class="Notice">/g)?.length ?? 0;
 
@@ -49,10 +51,10 @@ describe("the waves page", () => {
   });
 
   test("in the page's language, links included", async () => {
-    const html = await page(busy, "/zh/waves");
+    const html = await page(busy, "/zh-hans/waves");
     expect(html).toContain("<title>全部的浪 · Breaker Delta</title>");
     expect(rows(html)).toHaveLength(16);
-    expect(html).toContain('href="/zh/topic/');
+    expect(html).toContain('href="/zh-hans/topic/');
   });
 
   test("no edition: what the front page says; no wave up: one sentence", async () => {

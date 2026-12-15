@@ -75,6 +75,23 @@ export const TopicRefSchema = z.object({
 });
 export type TopicRef = z.infer<typeof TopicRefSchema>;
 
+/**
+ * A news image (ADR 0031): the preview image the publisher offers, hotlinked.
+ * `url` was found and checked by code, never written by a model; `host` is
+ * taken by code from the echo's URL for the credit line; `echoId` is the echo
+ * it belongs to and `echoUrl` that echo's own URL, which the credit links
+ * to. Width and height when known.
+ */
+export const ImageSchema = z.object({
+  url: z.url({ protocol: /^https$/ }),
+  host: z.string().min(1),
+  echoId: IdSchema,
+  echoUrl: z.url({ protocol: /^https?$/ }),
+  width: z.number().int().positive().nullable(),
+  height: z.number().int().positive().nullable(),
+});
+export type Image = z.infer<typeof ImageSchema>;
+
 /** The wave an echo belongs to, as shown next to the echo. */
 export const EchoWaveSchema = z.object({
   slug: SlugSchema,
@@ -92,6 +109,8 @@ export const EchoItemSchema = z.object({
   firstSeenAt: InstantSchema,
   /** The topic the echo belongs to when that topic is a wave; null otherwise. */
   wave: EchoWaveSchema.nullable(),
+  /** The echo's own image (ADR 0031); null when it has none or `newsImages` is off. */
+  image: ImageSchema.nullable(),
 });
 export type EchoItem = z.infer<typeof EchoItemSchema>;
 
@@ -139,6 +158,8 @@ export const SiteMetaSchema = z.object({
   siteSharedCacheSeconds: z.number().int().min(0).max(86400),
   /** The `apiRateLimit` setting: requests one client may make to `/api/v1` per minute (#68). */
   apiRateLimit: z.number().int().min(1),
+  /** The `newsImages` setting (ADR 0031): pages draw image frames, and the site allows images from other hosts. */
+  newsImages: z.boolean(),
   /** False when no summary writer is set up: pages show sources' own headlines only. */
   summariesEnabled: z.boolean(),
   mail: z.object({ enabled: z.boolean() }),
@@ -154,7 +175,11 @@ export const SiteMetaSchema = z.object({
   privacyEmail: ContactEmailSchema,
   /** The `correctionsEmail` setting: the address the terms page names; empty, none. */
   correctionsEmail: ContactEmailSchema,
-  /** The `canonicalOrigin` setting (#338): the origin share cards and `og:image` use; empty, the request's. */
+  /**
+   * The `canonicalOrigin` setting (#338): the origin share cards, `og:image`,
+   * the canonical link and `og:url` use, and the only one where pages are
+   * indexed (#647); empty, the request's, and no page is indexed.
+   */
   canonicalOrigin: CanonicalOriginSchema,
   /**
    * The visit counters that count (#155): each one's ID when it is switched
@@ -188,6 +213,8 @@ export const RankRowSchema = z.object({
   formedAt: InstantSchema,
   /** Heights at the last few runs, oldest first, ending at this run. */
   trend: z.array(HeightSchema).min(1),
+  /** The wave's image, chosen by code (ADR 0031, section 4); null when none, hidden, or `newsImages` is off. */
+  image: ImageSchema.nullable(),
 });
 export type RankRow = z.infer<typeof RankRowSchema>;
 
@@ -343,6 +370,10 @@ export const UNVERIFIED_WORDING = {
     label: "未经证实",
     note: "尚未经 {min} 个第一手来源证实。以下文字仅说明报道了什么、由谁报道。",
   },
+  "zh-Hant": {
+    label: "未經證實",
+    note: "尚未經 {min} 個第一手來源證實。以下文字僅說明報導了什麼、由誰報導。",
+  },
   ja: {
     label: "未確認",
     note: "{min} つの一次情報源による確認が取れていません。以下は、何が報じられ、誰が報じたかのみを記しています。",
@@ -428,6 +459,8 @@ export const TopicPageSchema = z.object({
   formedAt: InstantSchema,
   peak: z.object({ height: HeightSchema, at: InstantSchema }),
   wentFlatAt: InstantSchema.nullable(),
+  /** The wave's image, chosen as for its ranking row (ADR 0031); null when none, hidden, or `newsImages` is off. */
+  image: ImageSchema.nullable(),
   history: z.object({
     /** One point per run, oldest first. */
     points: z.array(HistoryPointSchema).min(1),

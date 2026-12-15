@@ -18,6 +18,7 @@
 import type { VNode } from "preact";
 import { HEADLINE } from "../../tokens/index.ts";
 import { EchoStack } from "../EchoStack/EchoStack.tsx";
+import { NewsImage, type NewsImageProps } from "../NewsImage/NewsImage.tsx";
 
 /** The height at which a headline reaches its tier's full size. */
 export const FULL_HEIGHT = 200;
@@ -40,6 +41,12 @@ export interface HeadlineStory {
   delta: string;
   /** Sources and echoes, e.g. "6 independent sources, 31 echoes."; the third tier leaves it out. */
   meta: string;
+  /**
+   * The news image (ADR 0031, section 4): the lead's between its headline and
+   * its figures, a second-tier story's above its number. The third tier
+   * shows none. Left out while the site shows no news images.
+   */
+  image?: NewsImageProps;
 }
 
 export interface HeadlineLead extends HeadlineStory {
@@ -130,6 +137,7 @@ function Story(props: { story: HeadlineStory; tier: "second" | "third" }): VNode
   const { story, tier } = props;
   return (
     <article class={`Headline-story Headline-${tier}`}>
+      {tier === "second" && story.image !== undefined ? <NewsImage {...story.image} /> : null}
       <WaveNumber height={story.height} red={story.formedToday} tier={tier} />
       <Title story={story} tier={tier} />
       <p class="Headline-note">
@@ -147,6 +155,7 @@ function Lead(props: { lead: HeadlineLead }): VNode {
     <article class="Headline-lead">
       <p class="Headline-kicker">{lead.kicker}</p>
       <Title story={lead} tier="lead" />
+      {lead.image === undefined ? null : <NewsImage {...lead.image} />}
       <div class="Headline-figures">
         <EchoStack height={lead.height} label={lead.stackLabel} />
         {/* The lead's height is always red (`wave-number`: "头条…的浪高数字，用 red"). */}

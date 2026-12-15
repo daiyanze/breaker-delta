@@ -60,12 +60,15 @@ interface Stored {
   status: string;
   edition: string;
   lang: string;
+  script: string | null;
   added_via: string;
 }
 
 const row = (email: string) =>
   sqlite
-    .query("SELECT id, email, status, edition, lang, added_via FROM subscribers WHERE email = ?")
+    .query(
+      "SELECT id, email, status, edition, lang, script, added_via FROM subscribers WHERE email = ?",
+    )
     .get(email) as Stored | null;
 const count = () =>
   (sqlite.query("SELECT count(*) AS n FROM subscribers").get() as { n: number }).n;
@@ -99,6 +102,17 @@ describe("subscribe (issue 81)", () => {
       lang: "ja",
       added_via: "form",
     });
+  });
+
+  test("Traditional Chinese is stored as zh with script Hant, and read back as zh-Hant (ADR 0032)", async () => {
+    expect(await post("hant@example.org", { lang: "zh-Hant" })).toEqual({ kind: "sent" });
+    expect(row("hant@example.org")).toMatchObject({ lang: "zh", script: "Hant" });
+    const token = await confirmed("hant2@example.org");
+    const saved = await flow.save(token, { edition: "daily", language: "zh-Hant" });
+    expect(saved).toMatchObject({ subscriber: { language: "zh-Hant" } });
+    expect(row("hant2@example.org")).toMatchObject({ lang: "zh", script: "Hant" });
+    await flow.save(token, { edition: "daily", language: "zh" });
+    expect(row("hant2@example.org")).toMatchObject({ lang: "zh", script: null });
   });
 
   test("a valid address always gets the same answer: new, pending or confirmed", async () => {

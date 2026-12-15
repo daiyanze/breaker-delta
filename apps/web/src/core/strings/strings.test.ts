@@ -63,7 +63,12 @@ describe("translator", () => {
   });
 
   test("reads the table of the language asked for", () => {
-    const names: Record<Language, string> = { en: "Front page", zh: "头版", ja: "一面" };
+    const names: Record<Language, string> = {
+      en: "Front page",
+      zh: "头版",
+      "zh-Hant": "頭版",
+      ja: "一面",
+    };
     for (const lang of LanguageSchema.options)
       expect(translator(lang)("front.name")).toBe(names[lang]);
   });
