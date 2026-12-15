@@ -13,6 +13,7 @@ describe("toTraditional (ADR 0032)", () => {
   test("the overrides win over OpenCC", () => {
     expect(toTraditional("公司发布新模型")).toBe("公司發布新模型");
     expect(toTraditional("悉尼的银行")).toBe("雪梨的銀行");
+    expect(toTraditional("创始人已回归，回归测试通过")).toBe("創始人已回歸，迴歸測試通過");
     for (const o of OVERRIDES) expect(toTraditional(o.hans)).toBe(o.hant);
   });
 

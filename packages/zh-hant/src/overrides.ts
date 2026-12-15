@@ -57,4 +57,19 @@ export const OVERRIDES: readonly Override[] = [
     hant: "天後",
     why: "s2twp reads 天后 as the goddess and keeps it; on this site it is always 'N days later'",
   },
+  {
+    hans: "回归",
+    hant: "回歸",
+    why: "a return (a founder back, a team back) is 回歸; s2twp gives 迴歸, which in Taiwan is statistical regression",
+  },
+  {
+    hans: "回归测试",
+    hant: "迴歸測試",
+    why: "regression testing keeps 迴歸, against the 回歸 row above",
+  },
+  {
+    hans: "线性回归",
+    hant: "線性迴歸",
+    why: "linear regression keeps 迴歸, against the 回歸 row above",
+  },
 ];
