@@ -286,10 +286,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "Independent sources are counted per fetch group.",
+                  text: "Independent sources are counted per participant.",
                   strong: true,
                 },
-                " Many official blogs in one group count as one source.",
+                " One publisher, company or community counts once, whichever fetch groups carry it: The Verge through its own feed, Bluesky and Google News is one source, and two OpenAI posts are one.",
               ],
               [
                 {
@@ -5398,10 +5398,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "独立来源按抓取组计数。",
+                  text: "独立来源按参与方计数。",
                   strong: true,
                 },
-                " 一个组里的许多官方博客算作一个来源。",
+                " 同一家媒体、公司或社区，无论出现在哪些抓取组，都只算一个来源：The Verge 从自己的订阅源、Bluesky 和 Google News 来，算一个；OpenAI 的两篇文章也算一个。",
               ],
               [
                 {
@@ -10544,10 +10544,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "獨立來源按抓取組計數。",
+                  text: "獨立來源按參與方計數。",
                   strong: true,
                 },
-                " 一個組裡的許多官方部落格算作一個來源。",
+                " 同一家媒體、公司或社群，無論出現在哪些抓取組，都只算一個來源：The Verge 從自己的訂閱源、Bluesky 和 Google News 來，算一個；OpenAI 的兩篇文章也算一個。",
               ],
               [
                 {
@@ -15699,10 +15699,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "独立した情報源は取得グループごとに数える。",
+                  text: "独立した情報源は発信元ごとに数える。",
                   strong: true,
                 },
-                " 一つのグループにある多くの公式ブログは一つの情報源です。",
+                " 同じ媒体、会社、コミュニティは、どの取得グループに出ても一つの情報源です。The Verge が自社フィード、Bluesky、Google News から来ても一つ、OpenAI の記事二本も一つです。",
               ],
               [
                 {

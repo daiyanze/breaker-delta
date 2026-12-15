@@ -209,7 +209,7 @@ export const zh: Table = {
   "sources.status.failing": "从 {time} 起失败",
   "sources.status.off": "已暂停",
   "sources.status.not_scanned": "尚未扫描",
-  "group.text": "{description}。不管其中有多少家媒体或账号，这一组都只算一个来源。",
+  "group.text": "{description}。同一家媒体、公司或社区，无论出现在哪个组，都只算一个来源。",
   "group.today": "今天",
   "group.days": "最近 14 天",
   "group.waves.one": "{count} 个浪",
@@ -236,8 +236,8 @@ export const zh: Table = {
   "group.waves.first": "它是第一个来源，{date}。",
   "group.waves.nth": "它是第 {position} 个来源，{date}。",
   "group.members.name": "里面有谁",
-  "group.members.one": "只有 1 个，算作一个来源。",
-  "group.members.other": "共 {count} 个，算作一个来源。",
+  "group.members.one": "只有 1 个。",
+  "group.members.other": "共 {count} 个。",
   "echoStack.label": "回波叠成浪，高 {layers} 层",
   // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "此刻最高的浪",
@@ -386,9 +386,9 @@ export const zh: Table = {
   "summary.noWriter.text": "以下是各来源自己的标题。",
   "clippings.name": "剪报",
   "clippings.note.one":
-    "来自 {count} 个独立来源的 {echoes}。同一订阅组的媒体算作一个来源。标题均为原文，从不改写。",
+    "来自 {count} 个独立来源的 {echoes}。同一家媒体、公司或社区，无论从哪个订阅源来，都只算一个来源。标题均为原文，从不改写。",
   "clippings.note.other":
-    "来自 {count} 个独立来源的 {echoes}。同一订阅组的媒体算作一个来源。标题均为原文，从不改写。",
+    "来自 {count} 个独立来源的 {echoes}。同一家媒体、公司或社区，无论从哪个订阅源来，都只算一个来源。标题均为原文，从不改写。",
   "clippings.started": "故事开始的来源",
   "clippings.later": "后来跟进的来源",
   "clippings.seen": "首次出现于 {time}",

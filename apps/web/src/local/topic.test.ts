@@ -617,7 +617,7 @@ describe("the topic page's sections, issue 128", () => {
   test("the rail counts the echoes and the sources, and says what the tiles mean", async () => {
     const section = band(await changed({}), "clippings");
     expect(section).toContain(
-      "31 echoes from 6 independent sources. Outlets in the same feed group count as one source.",
+      "31 echoes from 6 independent sources. A publisher, company or community counts once, whichever feed carries it.",
     );
     expect(section).toContain("where the story started</li>");
     expect(section).toContain("picked it up later</li>");
