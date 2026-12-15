@@ -5,8 +5,10 @@ import type { ShareCardRequest, ShareCards } from "@bd/ports";
 import { SITE_CARDS, siteCardPath } from "../core/card-path.ts";
 import { prefixOf } from "../core/languages.ts";
 import { siteCardOf } from "../core/pages/head.tsx";
-import { ROUTES } from "../core/routes.ts";
+import { REMOVED_PATHS, ROUTES } from "../core/routes.ts";
 import { createSite } from "../core/site.ts";
+
+const REMOVED: ReadonlySet<string> = new Set(REMOVED_PATHS);
 
 // #129 and #154: a share card as the site answers it. The drawing is the
 // pipeline's (`apps/pipeline/test/cards.test.ts`); here the port is a stand-in.
@@ -185,7 +187,7 @@ describe("the topic page", () => {
 
   test("a site with no pipeline names no image", async () => {
     const bare = createSite(() => createFixtureReadQueries("busy"));
-    for (const path of [`/topic/${SLUG}`, "/", "/record", "/ja/"]) {
+    for (const path of [`/topic/${SLUG}`, "/", "/waves", "/ja/"]) {
       const html = await (await bare.fetch(new Request(`https://news.example${path}`))).text();
       expect(html).toContain("</head>");
       expect(metas(html).filter(([name]) => name?.startsWith("og:image"))).toEqual([]);
@@ -218,7 +220,7 @@ describe("the topic page", () => {
 
   test("other pages' previews are titled by their own <title> (#71)", async () => {
     const { get } = site();
-    for (const path of ["/", "/record", "/ja/", "/changes"]) {
+    for (const path of ["/", "/waves", "/ja/", "/sources"]) {
       const html = await (await get(path)).text();
       const own = /<title>([^<]*)<\/title>/.exec(html)?.[1];
       expect([path, metas(html).filter(([name]) => name === "og:title")]).toEqual([
@@ -304,12 +306,9 @@ describe("the site's own cards", () => {
       ["/", "front"],
       ["/edition/20261119T0500", "front"],
       ["/topic/anything", "about"],
-      ["/changes", "front"],
-      ["/echoes", "front"],
       ["/sources", "front"],
       ["/sources/github-trending", "front"],
       ["/search", "front"],
-      ["/record", "track_record"],
       ["/about", "about"],
       ["/privacy", "about"],
       ["/terms", "about"],
@@ -327,7 +326,8 @@ describe("the site's own cards", () => {
       day: "2026-11-12",
     };
     const { get } = site();
-    for (const route of ROUTES) {
+    // The pages taken off in 2026-12 only redirect.
+    for (const route of ROUTES.filter((r) => !REMOVED.has(r.pattern.pathname))) {
       const path = route.pattern.pathname.replace(/:(\w+)/g, (_, name: string) => {
         const value = values[name];
         if (value === undefined) throw new Error(`no value for :${name}; add one here`);
@@ -347,14 +347,12 @@ describe("the site's own cards", () => {
     }
   });
 
-  test("the front page, an edition and the track record show their own", async () => {
+  test("the front page and an edition show their own", async () => {
     const { get } = site();
     for (const [path, image] of [
       ["/", "/og/site/front/en.png"],
       ["/ja/", "/og/site/front/ja.png"],
       ["/zh-hans/edition/20261119T0500", "/og/site/front/zh.png"],
-      ["/record", "/og/site/track_record/en.png"],
-      ["/zh-hans/record", "/og/site/track_record/zh.png"],
     ] as const) {
       const html = await (await get(path)).text();
       expect([path, metas(html).slice(0, 5)]).toEqual([

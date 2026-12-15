@@ -146,7 +146,6 @@ describe("a page whose own read fails (issue 138)", () => {
 describe("a section whose own read fails (issue 138)", () => {
   const CASES: readonly [keyof ReadQueries, string, string][] = [
     ["editionList", "The earlier editions did not load.", 'class="Newsstand"'],
-    ["echoes", "The echoes did not load.", 'class="Classifieds'],
   ];
   for (const [read, title, gone] of CASES) {
     test(`${read} failing: only that section is replaced, the page answers 200`, async () => {
@@ -157,23 +156,13 @@ describe("a section whose own read fails (issue 138)", () => {
       expect(good).toContain(gone);
       expect(bad).not.toContain(gone);
       expect(bad).toContain(title);
-      // Everything else stays: the headlines, the tide table, the fading notices.
-      for (const kept of ['class="Headline', 'class="TideTable', 'class="FadingNotices']) {
+      // Everything else stays: the headlines and the tide table.
+      for (const kept of ['class="Headline', 'class="TideTable']) {
         expect(good).toContain(kept);
         expect(bad).toContain(kept);
       }
     });
   }
-});
-
-describe("the verdicts band's own read fails (issue 138)", () => {
-  test("with no recent verdicts and the track record failing, only that band is replaced", async () => {
-    const res = await quiet(() => get(failingIn("quiet", "trackRecord"), "/"));
-    expect(res.status).toBe(200);
-    const bad = main(await res.text());
-    expect(bad).toContain("The track record did not load.");
-    expect(bad).toContain('class="Headline');
-  });
 });
 
 describe("the not-found page's search link (issue 138)", () => {

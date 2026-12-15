@@ -11,7 +11,6 @@ import { alternates, locate, pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
 import { SEARCH_PATH } from "./search.tsx";
-import { TRACK_RECORD_PATH } from "./verdicts.tsx";
 
 /**
  * The robots rule, the icons, then the page in each language. A page is
@@ -38,22 +37,21 @@ export function siteHead(
 
 /**
  * Sections whose pages show the front page's card: the front page, and the
- * ones board 47 names (Changes, Echoes, Sources, Search). An edition departs
+ * ones board 47 names that are still on the site (Sources, Search). An edition departs
  * from the board: its catch-all ("any page without a card of its own") would
  * give it the About card. Showing the front page's is the agent's choice,
  * left for the owner.
  */
-const FRONT_SECTIONS = ["", "edition", "changes", "echoes", "sources", "search"];
+const FRONT_SECTIONS = ["", "edition", "sources", "search"];
 
 /**
  * Which of the site's own cards a page without one of its own shows (#154):
- * the track record's on the track record; the front page's on the front page
- * and on Changes, Echoes, Sources and Search (board 47), and on an edition
+ * the front page's on the front page
+ * and on Sources and Search (board 47), and on an edition
  * (the agent's choice, departing from the board's catch-all); About's on every other page, a topic with no card of
  * its own included (board 47: "any page without a card of its own").
  */
 export function siteCardOf(path: string): SiteCardName {
-  if (path === TRACK_RECORD_PATH) return "track_record";
   return FRONT_SECTIONS.includes(path.split("/")[1] ?? "") ? "front" : "about";
 }
 

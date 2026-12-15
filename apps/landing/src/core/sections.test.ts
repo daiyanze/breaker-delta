@@ -13,7 +13,7 @@ const page = async (path: string) =>
 describe("the landing page's middle sections (issue 486)", () => {
   test("every masthead link and the hero's second button lead to a section on the page", async () => {
     const html = await page("/");
-    for (const anchor of ["beats", "how", "record", "run"]) {
+    for (const anchor of ["beats", "how", "run"]) {
       expect(html).toContain(`href="#${anchor}"`);
       expect(html).toMatch(new RegExp(`<section class="Band" id="${anchor}"`));
     }
@@ -26,7 +26,9 @@ describe("the landing page's middle sections (issue 486)", () => {
         `<div class="Band-sea"><div class="page"><section class="Band" id="${anchor}" aria-labelledby`,
       );
     }
-    for (const anchor of ["beats", "record"]) {
+    // The track record's band was taken off in 2026-12.
+    expect(html).not.toContain('id="record"');
+    for (const anchor of ["beats"]) {
       expect(html).toContain(
         `<div class="page"><section class="Band" id="${anchor}" aria-labelledby`,
       );
@@ -36,7 +38,7 @@ describe("the landing page's middle sections (issue 486)", () => {
 
   test("the sections come in the boards' order, after the beats", async () => {
     const html = await page("/");
-    const at = ["beats", "how", "record", "run"].map((a) => html.indexOf(`id="${a}"`));
+    const at = ["beats", "how", "run"].map((a) => html.indexOf(`id="${a}"`));
     expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 
@@ -45,17 +47,15 @@ describe("the landing page's middle sections (issue 486)", () => {
     ["/zh-hans/", "zh", "/zh-hans"],
     ["/ja/", "ja", "/ja"],
   ] as const) {
-    test(`${path}: the track record on the beat in the page's language, the repository, the command`, async () => {
+    test(`${path}: no track record link, the repository, the command`, async () => {
       const html = await page(path);
-      expect(html).toContain(`href="${beat.origin}${prefix}/record"`);
+      expect(html).not.toContain(`href="${beat.origin}${prefix}/record"`);
       expect(html).toContain(`href="${REPOSITORY}"`);
       expect(html).toContain(`<code>${RUN_COMMAND.replaceAll("&", "&amp;")}</code>`);
       const t = STRINGS[lang];
       for (const key of [
         "landing.how.echo.text",
-        "landing.record.kicker",
         "landing.run.text",
-        "landing.record.link",
         "landing.run.title",
       ] as const) {
         expect(html).toContain(t[key]);

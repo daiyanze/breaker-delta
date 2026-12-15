@@ -53,7 +53,7 @@ describe("preview-smoke", () => {
         hostname: "127.0.0.1",
         fetch(req) {
           const path = new URL(req.url).pathname;
-          if (path === "/record") return Response.redirect(`${away.url.origin}/login`, 302);
+          if (path === "/waves") return Response.redirect(`${away.url.origin}/login`, 302);
           if (path === "/missing.css") return new Response("no", { status: 404 });
           if (path === "/search") return html(`<link rel="stylesheet" href="/missing.css">${PAGE}`);
           return html(PAGE);
@@ -62,7 +62,7 @@ describe("preview-smoke", () => {
       try {
         const { code, out } = await smoke(site.url.origin);
         expect(code).toBe(1);
-        expect(out).toContain(`FAIL /record: left the site for ${away.url.origin}`);
+        expect(out).toContain(`FAIL /waves: left the site for ${away.url.origin}`);
         expect(out).toContain("FAIL /search: stylesheet /missing.css answered 404");
         expect(out).toContain("ok   /sources");
         expect(out).toContain("smoke: 2 of 7 pages failed");

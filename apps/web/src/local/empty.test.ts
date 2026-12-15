@@ -156,12 +156,11 @@ describe("a scan that found no wave", () => {
     expect(at === undefined ? null : text.slice(at - 60, at + 20)).toBeNull();
   });
 
-  test("the bands after it are laid out as usual, each with its sentence", async () => {
+  test("the bands after it are laid out as usual; the ones taken off in 2026-12 stay off", async () => {
     const html = main(await page(none()));
-    expect(html).toContain('aria-labelledby="band-fading"');
-    expect(html).toContain("No wave is going out.");
-    expect(html).toContain('aria-labelledby="band-verdicts"');
-    expect(html).toContain('aria-labelledby="band-classifieds"');
+    for (const gone of ["band-fading", "band-verdicts", "band-classifieds"]) {
+      expect(html).not.toContain(`aria-labelledby="${gone}"`);
+    }
     expect(html).not.toContain('id="band-quiet"');
   });
 });
@@ -174,15 +173,12 @@ describe("a quiet day (board 19)", () => {
     expect(html).toContain(
       '<h2 id="band-quiet" class="Band-name">Quiet seas</h2></div><div class="Band-body"><p>2 waves are up. The tide table is left out until 2 or more form in a day.</p></div>',
     );
-    // No drawing of its own: board 19's sunset is the fading notices' drawing,
-    // and the EmptyState README forbids drawing it twice (README over board).
-    expect(html.match(/class="FadingNotices-sunset"/g)?.length).toBe(1);
+    // No drawing of its own (board 19's sunset was the fading notices', taken off in 2026-12).
     expect(html).not.toContain(
       '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-quiet"',
     );
-    // In the board's place: after the front band, before the fading notices.
+    // In the board's place: after the front band.
     expect(html.indexOf('id="band-front"')).toBeLessThan(html.indexOf('id="band-quiet"'));
-    expect(html.indexOf('id="band-quiet"')).toBeLessThan(html.indexOf('id="band-fading"'));
   });
 
   test("one wave reads in the singular; the tideMinWaves setting is the number named", async () => {
@@ -216,12 +212,11 @@ describe("a quiet day (board 19)", () => {
 describe("a site stopped longer than it keeps editions (issue 330)", () => {
   test("no page says nothing was scanned or that a first scan is coming; the front page says when the last scan was", async () => {
     for (const lang of LANGS) {
-      for (const path of ["", "record", "topic/no-such-topic"]) {
+      for (const path of ["", "waves", "topic/no-such-topic"]) {
         const html = await page(stopped(), `${home(lang)}${path}`);
         const text = visible(html);
         // The strip's and the front page's fresh-install words in each
-        // language. (The fresh set's empty track record still says no wave
-        // has a mark yet: that is the record's data, not a scan to come.)
+        // language.
         for (const words of [
           "first scan",
           "has been scanned",
@@ -242,7 +237,7 @@ describe("a site stopped longer than it keeps editions (issue 330)", () => {
     expect(main(html)).toBe(
       '<main class="page" id="main" tabindex="-1"><section class="EmptyState"><div class="EmptyState-body"><h2 class="EmptyState-title">No recent edition.</h2>' +
         '<p class="EmptyState-text">The last scan ran on Nov 12 at 14:02, and nothing newer has come in since, so there is no edition to show.</p>' +
-        '<a class="Button" href="/record">Open the track record</a></div></section></main>',
+        '<a class="Button" href="/sources">Check the sources</a></div></section></main>',
     );
   });
 

@@ -161,7 +161,7 @@ describe("/api/v1 rate limit", () => {
     expect(refused.status).toBe(429);
     expect(refused.headers.get("retry-after")).toBe("60");
     expect((await site.get("/search?q=chip", from)).status).toBe(200);
-    expect((await site.get("/changes", from)).status).toBe(200);
+    expect((await site.get("/sources", from)).status).toBe(200);
     expect(keys).toEqual(["api 192.0.2.9", "api 192.0.2.9", "search 192.0.2.9"]);
   });
 
@@ -178,7 +178,7 @@ describe("/api/v1 rate limit", () => {
     const site = siteOver(createFixtureReadQueries("busy"), 1);
     await site.get("/api/v1/changes");
     expect((await site.get("/api/v1/changes")).status).toBe(429);
-    expect((await site.get("/changes")).status).toBe(200);
+    expect((await site.get("/sources")).status).toBe(200);
   });
 
   test("the limit is the apiRateLimit setting, read from SiteMeta (invariant 9)", async () => {

@@ -347,7 +347,7 @@ describe("the pages of a site whose last run is too old to be an edition (editio
     const site = createSite(() => queries);
     const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
     for (const lang of ["", "/zh-hans", "/ja"]) {
-      for (const path of ["/", "/record", ...slugs.map((s) => `/topic/${s}-slug`)]) {
+      for (const path of ["/", "/waves", ...slugs.map((s) => `/topic/${s}-slug`)]) {
         const res = await site.fetch(new Request(`http://site.example${lang}${path}`));
         expect([lang, path, res.status]).toEqual([lang, path, 200]);
         expect(await res.text()).toEndWith("</html>");

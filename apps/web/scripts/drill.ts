@@ -78,7 +78,7 @@ export function countingCache(cache: PageCache, counts: { gets: number; hits: nu
 
 /** A launch-day mix of `n` paths: mostly the front page, then topics. */
 export function trafficMix(n: number, topics: readonly string[]): string[] {
-  const steady = ["/changes", "/record", "/about", "/ja", "/zh"];
+  const steady = ["/waves", "/sources", "/about", "/ja", "/zh"];
   const out: string[] = [];
   for (let i = 0; i < n; i++) {
     const r = i % 20;
