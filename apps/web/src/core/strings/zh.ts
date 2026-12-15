@@ -885,7 +885,7 @@ export const zh: Table = {
   "desk.rwA": "新增独立来源，或新增",
   "desk.rwU": "条回波",
   "desk.bgL": "每次扫描最多写",
-  "desk.bgH": "超出的排队到下一次，新浪潮优先，再按浪高。用来封顶模型用量。",
+  "desk.bgH": "超出的按浪高排队到下一次，用来封顶模型用量。",
   "desk.lgL": "站点语言",
   "desk.lgE": "English（权威版本）",
   "desk.rvL": "复核等待",

@@ -960,7 +960,7 @@ export const en = {
   "desk.rwA": "a new independent source, or",
   "desk.rwU": "new echoes",
   "desk.bgL": "Summaries per scan, at most",
-  "desk.bgH": "The rest wait for the next scan, new waves first, then the tallest. This caps model use.",
+  "desk.bgH": "The rest wait for the next scan, tallest waves first. This caps model use.",
   "desk.lgL": "Site languages",
   "desk.lgE": "English, the reference",
   "desk.rvL": "Check a wave after",
