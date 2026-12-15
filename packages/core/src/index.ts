@@ -355,6 +355,7 @@ export {
   isHighRisk,
   isUnverified,
   NAMED_RISK_FLAGS,
+  unsupportedFacts,
   unverifiedWording,
 } from "./fact-gate.ts";
 export {
