@@ -172,10 +172,6 @@ async function waveName(
   return { title: headline?.text ?? row.sourceHeadline.text, summary: own?.body ?? null };
 }
 
-function counted(one: string, other: string, n: number, lang: Language): string {
-  return new Intl.PluralRules(lang).select(n) === "one" ? fill(one, { n }) : fill(other, { n });
-}
-
 function whole(n: number, lang: Language): string {
   return new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(n);
 }
@@ -235,7 +231,6 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       href: href(`/topic/${row.slug}`),
     });
   }
-  const flat = edition?.ebb.wentFlat24h ?? 0;
 
   const topOfMail = topLine(lang, input);
   const rendered = await renderMorning({
@@ -275,7 +270,6 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
           }
         : null,
     also: also.length ? { title: s.alsoTitle, waves: also } : null,
-    ebb: flat > 0 ? counted(s.ebbOne, s.ebb, flat, lang) : null,
     front: { label: s.front, href: href("/") },
     footer: fill(s.footer, { site: new URL(input.origin).host }),
     links: [
@@ -284,7 +278,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  return { ...rendered, subject, empty: n === 0 && flat === 0 };
+  return { ...rendered, subject, empty: n === 0 };
 }
 
 /** The last printed edition of a day, or null when there is none to read. */

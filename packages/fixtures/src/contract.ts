@@ -5,13 +5,11 @@
  */
 import {
   ArchiveSchema,
-  ChangesSchema,
   CorrectionTopicsSchema,
   DeskCorrectionsSchema,
   DeskMailSchema,
   type DeskQueries,
   DeskSettingsSchema,
-  EchoesSchema,
   EditionListSchema,
   EditionSchema,
   type ReadQueries,
@@ -24,6 +22,7 @@ import {
   SourceDetailSchema,
   SourceListSchema,
   TopicLookupSchema,
+  WavesFormedSchema,
 } from "@bd/contracts";
 import { type FixtureSetName, RAW_SETS } from "./sets.ts";
 
@@ -104,14 +103,12 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
         };
       },
     },
-    { name: "changes()", schema: ChangesSchema, run: () => q.changes() },
+    { name: "wavesFormed()", schema: WavesFormedSchema, run: () => q.wavesFormed() },
     {
-      name: "changes(went_flat)",
-      schema: ChangesSchema,
-      run: () => q.changes({ types: ["went_flat"] }),
+      name: "wavesFormed(limit 1)",
+      schema: WavesFormedSchema.refine((w) => w.waves.length <= 1),
+      run: () => q.wavesFormed({ limit: 1 }),
     },
-    { name: "echoes()", schema: EchoesSchema, run: () => q.echoes() },
-    { name: "echoes(limit 2)", schema: EchoesSchema, run: () => q.echoes({ limit: 2 }) },
     { name: "sources()", schema: SourceListSchema, run: () => q.sources() },
     { name: "search(no match)", schema: SearchResultSchema, run: () => q.search("zzzz-no-match") },
     { name: "archive()", schema: ArchiveSchema.nullable(), run: () => q.archive() },

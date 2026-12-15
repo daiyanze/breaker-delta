@@ -1,6 +1,6 @@
 ---
 title: The front page and a topic page.
-summary: Wave height, rising waves, waves going flat, and every kind of change.
+summary: Wave height, rising waves, waves going flat, and summary labels.
 updated: 2026-12-11
 group: reading
 order: 11
@@ -17,9 +17,6 @@ waves are up and how many formed today.
 - **The tide table** shows what became a wave today, at the hour it formed.
   It is left out on a day with fewer than 2 new waves (setting
   `tideMinWaves`).
-- **Fading notices** list waves that are losing height.
-- **The classifieds** are echoes that have only one source so far, each
-  waiting for a second.
 
 The sea state is calm with fewer than 2 waves formed today, moderate with 2
 or 3, and choppy with 4 or more. It is a fixed rule of the design, not a
@@ -78,8 +75,7 @@ most 3 summaries are written per run by default (setting
 `summariesPerRun`), so a new wave may wait a run or two for its summary.
 
 A published summary is never edited. A new version, a correction or a
-withdrawal is a new record, and the topic page and the list of changes show
-it. A summary can carry two labels, which code adds, never the model:
+withdrawal is a new record, and the topic page shows it. A summary can carry two labels, which code adds, never the model:
 
 - **Unverified**: the summary names a person or a company in connection
   with an appointment or dismissal, a lawsuit, or an accident or casualty,
@@ -87,16 +83,3 @@ it. A summary can carry two labels, which code adds, never the model:
   `factGateFirstHandSources`).
 - **Source text not read**: the summary rests on the sources' titles and
   descriptions only.
-
-## What changed
-
-The list of changes shows what each edition did differently from the one
-before. There are seven kinds:
-
-- **New wave**: a topic became a wave.
-- **Rising fast**: a wave crossed the rising line.
-- **Summary updated**: a new version of a summary.
-- **Correction**: a summary was corrected.
-- **Withdrawn**: a summary was withdrawn.
-- **Verdict in**: a wave's test was judged.
-- **Went flat**: a wave went flat.

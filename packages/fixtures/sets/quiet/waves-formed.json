@@ -1,0 +1,31 @@
+{
+  "waves": [
+    {
+      "id": "c11",
+      "at": "2026-11-19T14:02:00+09:00",
+      "topic": {
+        "slug": "open-weights-quarter-price",
+        "headlines": [],
+        "shortTitles": [
+          {
+            "lang": "en",
+            "text": "Open-weights model"
+          }
+        ],
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "Open-weights model released with pricing at 25% of flagship"
+        },
+        "state": "up",
+        "height": 126,
+        "change24h": null
+      },
+      "detail": [
+        {
+          "lang": "en",
+          "text": "A third independent source picked it up."
+        }
+      ]
+    }
+  ]
+}

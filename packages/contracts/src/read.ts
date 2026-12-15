@@ -19,7 +19,7 @@ import {
   SisterBeatSchema,
   SourceRepositorySchema,
 } from "./model.ts";
-import { type ChangeType, ChangeTypeSchema, EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
+import { EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
 
 // ---------------------------------------------------------------- primitives
 
@@ -145,10 +145,6 @@ export const SiteMetaSchema = z.object({
   indexShown: z.number().int().min(1).max(100),
   /** The `indexFillRows` setting: the most rows that index shows where its column has room; 0, never more than `indexShown`. */
   indexFillRows: z.number().int().min(0).max(100),
-  /** The `ebbShown` setting: notices in the latest front page's "Fading notices". */
-  ebbShown: z.number().int().min(1).max(100),
-  /** The `latestChangesShown` setting: changes in the latest front page's "Just changed"; 0, none. */
-  latestChangesShown: z.number().int().min(0).max(20),
   /** The `siteCacheSeconds` setting: how long the site serves a cached page without a purge (#70). */
   siteCacheSeconds: z.number().int().min(0).max(60),
   /** The `siteSharedCacheSeconds` setting (ADR 0027): a page's age bound in the shared cache on Cloudflare; 0, none. */
@@ -237,26 +233,6 @@ export const EditionSchema = z.object({
   ranking: z.array(RankRowSchema),
   /** Waves formed today, by the time they formed. Each slug is in `ranking`. */
   tideTable: z.array(TideEntrySchema),
-  ebb: z.object({
-    /** Waves still up but falling. */
-    notices: z.array(
-      z.object({
-        ...TopicNameFields,
-        formedAt: InstantSchema,
-        peak: z.object({ height: HeightSchema, at: InstantSchema }),
-        echoCount: z.number().int().positive(),
-        height: HeightSchema,
-        change24h: Change24hSchema,
-      }),
-    ),
-    /** Waves that went flat in the last 24 hours. */
-    wentFlat24h: z.number().int().nonnegative(),
-  }),
-  /** Echoes with one source so far. */
-  classifieds: z.object({
-    total: z.number().int().nonnegative(),
-    items: z.array(EchoItemSchema),
-  }),
 });
 export type Edition = z.infer<typeof EditionSchema>;
 
@@ -289,32 +265,27 @@ export const EditionListSchema = z.object({
 });
 export type EditionList = z.infer<typeof EditionListSchema>;
 
-// ------------------------------------------------------------------- changes
+// -------------------------------------------------------------- waves formed
 
-export const ChangeSchema = z.object({
+/**
+ * A wave forming (the `wave_formed` event, ADR 0014), as the Atom feed lists
+ * it. The Changes page and its read model were removed (ADR 0034); this is
+ * the part of them the feed reads.
+ */
+export const FormedWaveSchema = z.object({
   id: IdSchema,
-  type: ChangeTypeSchema,
   at: InstantSchema,
   topic: TopicRefSchema,
-  /** One line of detail, written by code or by the desk. */
+  /** One line written by code, e.g. "Formed with 4 independent sources." */
   detail: z.array(LocalizedTextSchema).min(1),
 });
-export type Change = z.infer<typeof ChangeSchema>;
+export type FormedWave = z.infer<typeof FormedWaveSchema>;
 
-export const ChangesSchema = z.object({
-  /** Newest run first. */
-  runs: z.array(
-    z.object({
-      slot: SlotSchema,
-      startsAt: InstantSchema,
-      label: z.string().regex(/^\d{2}:\d{2}$/),
-      changes: z.array(ChangeSchema).min(1),
-    }),
-  ),
-  /** Pass as `before` to read older runs; null when there are none. */
-  nextBefore: SlotSchema.nullable(),
+export const WavesFormedSchema = z.object({
+  /** Newest first, at most the `limit` asked for. */
+  waves: z.array(FormedWaveSchema),
 });
-export type Changes = z.infer<typeof ChangesSchema>;
+export type WavesFormed = z.infer<typeof WavesFormedSchema>;
 
 // --------------------------------------------------------------------- topic
 
@@ -551,18 +522,6 @@ export const TopicLookupSchema = z.discriminatedUnion("kind", [
 ]);
 export type TopicLookup = z.infer<typeof TopicLookupSchema>;
 
-// -------------------------------------------------------------------- echoes
-
-export const EchoesSchema = z.object({
-  day: DaySchema,
-  total: z.number().int().nonnegative(),
-  /** Echoes not in a wave, newest first. */
-  single: z.object({ total: z.number().int().nonnegative(), items: z.array(EchoItemSchema) }),
-  /** Echoes already in a wave, newest first; `wave` is set on each. */
-  inWave: z.object({ total: z.number().int().nonnegative(), items: z.array(EchoItemSchema) }),
-});
-export type Echoes = z.infer<typeof EchoesSchema>;
-
 // ------------------------------------------------------------------- sources
 
 export const SourceCategorySchema = z.enum([
@@ -718,10 +677,9 @@ export interface ReadQueries {
   edition(opts?: { slot?: string }): Promise<Edition | null>;
   /** The latest day when `day` is omitted; null for a day with no list. */
   editionList(opts?: { day?: string }): Promise<EditionList | null>;
-  changes(opts?: { before?: string; types?: readonly ChangeType[] }): Promise<Changes>;
+  /** Waves formed, newest first: at most `limit` (default 100). */
+  wavesFormed(opts?: { limit?: number }): Promise<WavesFormed>;
   topic(slug: string): Promise<TopicLookup | null>;
-  /** `limit` caps each of the two lists; totals are unaffected. */
-  echoes(opts?: { limit?: number }): Promise<Echoes>;
   sources(): Promise<SourceList>;
   source(groupId: string): Promise<SourceDetail | null>;
   search(query: string): Promise<SearchResult>;

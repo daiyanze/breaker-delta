@@ -103,10 +103,6 @@ set where the instance runs, so that no desk editor can change them. See
 - `indexFillRows` (default `30`): the most rows that index shows on a
   wide screen, where its column has room for more than `indexShown`;
   `0` never shows more.
-- `ebbShown` (default `6`): notices in the front page's "Fading
-  notices"; the waves page lists them all.
-- `latestChangesShown` (default `5`): changes in the front page's "Just
-  changed" list; `0` leaves the list out.
 - `newsImages` (default `false`): news images. The publisher's own preview
   image, loaded from the publisher, on the front page's first three
   stories, the topic page and its clippings; with none, a picture of the
@@ -118,10 +114,7 @@ set where the instance runs, so that no desk editor can change them. See
 - `trendRuns` (default `8`): runs shown in a wave's trend line.
 - `relatedWaves` (default `3`): waves in a topic page's "Also up right
   now".
-- `classifiedsShown` (default `11`): echoes in the front page's
-  classifieds.
-- `feedLimit` (default `100`): items per page of search results and of the
-  list of changes.
+- `feedLimit` (default `100`): items per page of search results.
 - `recentScans` (default `48`): scans shown on a source's page.
 - `failingAfterMissed` (default `3`): missed scans in a row after which a
   source shows as failing; fewer show it as late.

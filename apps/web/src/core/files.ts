@@ -10,13 +10,7 @@
  * language by the browser's `Accept-Language`: a crawler or a feed reader
  * fetches the address it was given.
  */
-import {
-  type Change,
-  LANGUAGE_TAGS,
-  type Language,
-  type ReadQueries,
-  type SiteMeta,
-} from "@bd/contracts";
+import { LANGUAGE_TAGS, type Language, type ReadQueries, type SiteMeta } from "@bd/contracts";
 import { pathIn } from "./languages.ts";
 import { headline } from "./pages/front.tsx";
 import { SEARCH_PATH } from "./pages/search.tsx";
@@ -67,22 +61,6 @@ function inLanguage(texts: readonly { lang: Language; text: string }[], lang: La
   return (texts.find((t) => t.lang === lang) ?? texts[0])?.text ?? "";
 }
 
-/** The newest `FEED_ENTRIES` wave-formed changes, newest first. */
-async function wavesFormed(queries: ReadQueries): Promise<Change[]> {
-  const formed: Change[] = [];
-  let before: string | null = null;
-  do {
-    const page = await queries.changes(
-      before === null ? { types: ["wave_formed"] } : { types: ["wave_formed"], before },
-    );
-    for (const run of page.runs) {
-      for (const change of run.changes) if (change.type === "wave_formed") formed.push(change);
-    }
-    before = page.nextBefore;
-  } while (before !== null && formed.length < FEED_ENTRIES);
-  return formed.slice(0, FEED_ENTRIES);
-}
-
 /**
  * The Atom feed (RFC 4287) of waves formed, in `lang`: one entry per wave
  * formed, newest first, linking to the topic's page in that language. The
@@ -96,7 +74,7 @@ export async function serveFeed(
 ): Promise<Response> {
   const t = translator(lang);
   const origin = url.origin;
-  const changes = await wavesFormed(queries);
+  const { waves: changes } = await queries.wavesFormed({ limit: FEED_ENTRIES });
   const updated = changes.reduce<string | null>(
     (latest, c) => (latest === null || Date.parse(c.at) > Date.parse(latest) ? c.at : latest),
     meta.lastRunAt,

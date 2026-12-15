@@ -128,7 +128,6 @@ describe("a scan that found no wave", () => {
       formedToday: 0,
       seaState: "calm",
       tideTable: [],
-      ebb: { ...e.ebb, notices: [] },
     }));
     return {
       ...q,

@@ -1,11 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
-  ChangesSchema,
   CorrectionTopicsSchema,
   DeskCorrectionsSchema,
   DeskMailSchema,
   DeskSettingsSchema,
-  EchoesSchema,
   EDITION_DAYS_MAX,
   EditionListSchema,
   EditionSchema,
@@ -19,6 +17,7 @@ import {
   SourceListSchema,
   TopicLookupSchema,
   type TopicPage,
+  WavesFormedSchema,
 } from "@bd/contracts";
 import { deskContractChecks, fixtureProbes, readContractChecks, seaStateFor } from "./contract.ts";
 import { createFixtureDeskQueries, createFixtureReadQueries, shareCardKey } from "./index.ts";
@@ -31,9 +30,8 @@ const FILES: Record<string, { schema: Schema; map: boolean }> = {
   siteMeta: { schema: SiteMetaSchema, map: false },
   editions: { schema: EditionSchema, map: true },
   editionLists: { schema: EditionListSchema, map: true },
-  changes: { schema: ChangesSchema, map: false },
   topics: { schema: TopicLookupSchema, map: true },
-  echoes: { schema: EchoesSchema, map: false },
+  wavesFormed: { schema: WavesFormedSchema, map: false },
   sources: { schema: SourceListSchema, map: false },
   sourceDetails: { schema: SourceDetailSchema, map: true },
   search: { schema: SearchResultSchema, map: true },
@@ -241,10 +239,11 @@ describe("the cases from issue #162 each have a fixture", () => {
     expect(sources.groups.some((g) => g.status.state === "failing")).toBe(true);
   });
 
-  test("every change type appears", () => {
-    const changes = ChangesSchema.parse(busy.changes);
-    const types = new Set(changes.runs.flatMap((r) => r.changes.map((c) => c.type)));
-    expect(types.size).toBe(7);
+  test("waves formed, newest first", () => {
+    const { waves } = WavesFormedSchema.parse(busy.wavesFormed);
+    expect(waves.length).toBeGreaterThan(0);
+    const at = waves.map((w) => Date.parse(w.at));
+    expect(at).toEqual([...at].sort((a, b) => b - a));
   });
 });
 

@@ -6,13 +6,11 @@
 import {
   type Archive,
   ArchiveSchema,
-  ChangesSchema,
   CorrectionTopicsSchema,
   DeskCorrectionsSchema,
   DeskMailSchema,
   type DeskQueries,
   DeskSettingsSchema,
-  EchoesSchema,
   EditionListSchema,
   EditionSchema,
   type ReadQueries,
@@ -25,6 +23,7 @@ import {
   SourceListSchema,
   type TopicLookup,
   TopicLookupSchema,
+  WavesFormedSchema,
 } from "@bd/contracts";
 import { FIXTURE_SET_NAMES, type FixtureSetName, RAW_SETS } from "./sets.ts";
 
@@ -70,33 +69,13 @@ export function createFixtureReadQueries(name: FixtureSetName = DEFAULT_FIXTURE_
       const raw = day === undefined ? undefined : entry(editionLists, day);
       return raw === undefined ? null : EditionListSchema.parse(raw);
     },
-    async changes(opts) {
-      const all = ChangesSchema.parse(set.changes);
-      const before = opts?.before;
-      const types = opts?.types;
-      if (before === undefined && types === undefined) return all;
-      const runs = all.runs
-        .filter((run) => before === undefined || run.slot < before)
-        .map((run) => ({
-          ...run,
-          changes: run.changes.filter((c) => types === undefined || types.includes(c.type)),
-        }))
-        .filter((run) => run.changes.length > 0);
-      return { runs, nextBefore: before === undefined ? all.nextBefore : null };
+    async wavesFormed(opts) {
+      const all = WavesFormedSchema.parse(set.wavesFormed);
+      return { waves: all.waves.slice(0, opts?.limit ?? 100) };
     },
     async topic(slug) {
       const raw = entry(topics, slug);
       return raw === undefined ? null : TopicLookupSchema.parse(raw);
-    },
-    async echoes(opts) {
-      const all = EchoesSchema.parse(set.echoes);
-      const limit = opts?.limit;
-      if (limit === undefined) return all;
-      return {
-        ...all,
-        single: { ...all.single, items: all.single.items.slice(0, limit) },
-        inWave: { ...all.inWave, items: all.inWave.items.slice(0, limit) },
-      };
     },
     async sources() {
       return SourceListSchema.parse(set.sources);

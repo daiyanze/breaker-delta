@@ -53,12 +53,11 @@ async function callAll(db: Database): Promise<void> {
   await q.edition({ slot: BOARD });
   await q.editionList();
   await q.editionList({ day: "2026-11-18" });
-  await q.changes();
-  await q.changes({ before: BOARD, types: ["corrected"] });
+  await q.wavesFormed();
+  await q.wavesFormed({ limit: 1 });
   for (const slug of ["rise-slug", "gone-slug", "flat-slug", "old-slug", "today-slug"]) {
     await q.topic(slug);
   }
-  await q.echoes({ limit: 1 });
   await q.sources();
   await q.source("forum_a");
   await q.search("chip");
@@ -194,11 +193,7 @@ describe("the source list", () => {
     if (detail === null) throw new Error("no page for a group out of the list");
     expect(SourceDetailSchema.parse(detail)).toEqual(detail);
     expect([detail.group.status.state, detail.group.name]).toEqual(["off", name]);
-    const echoes = await q.echoes();
-    const shown = [
-      ...names([...echoes.single.items, ...(echoes.inWave?.items ?? [])], "devto"),
-      ...names(detail.recentEchoes, "devto"),
-    ];
+    const shown = names(detail.recentEchoes, "devto");
     expect(shown.length).toBeGreaterThan(0);
     expect(new Set(shown)).toEqual(new Set([name]));
     sqlite.close();
@@ -239,15 +234,13 @@ describe("the source list", () => {
           sources: await q.sources(),
           edition: await q.edition(),
           earlier: await q.edition({ slot: earlier }),
-          echoes: await q.echoes(),
           topics: await Promise.all(slugs.map((s) => q.topic(s))),
           dropped: await q.source("lobsters"),
         };
       };
       const before = await read();
-      for (const e of [before.edition, before.earlier]) {
-        expect(e?.classifieds.items.map((i) => i.groupId)).toContain("hackernews");
-      }
+      // The topics show the renamed group's echoes: the check can see a stale name.
+      expect(JSON.stringify(before.topics)).toContain('"groupId":"hackernews"');
 
       // Its first step wrote the list; then it scanned, and did not finish.
       const slot = slotId(now, 60);
@@ -283,13 +276,9 @@ describe("the source list", () => {
       expect(others(groups)).toEqual(others(before.sources.groups));
       expect(after.edition).toEqual(renamed(before.edition, "hackernews", RENAMED));
       expect(after.earlier).toEqual(renamed(before.earlier, "hackernews", RENAMED));
-      expect(after.echoes).toEqual(renamed(before.echoes, "hackernews", RENAMED));
       expect(after.topics).toEqual(renamed(before.topics, "hackernews", RENAMED));
 
-      const dropped = [
-        ...names(after.dropped?.recentEchoes ?? [], "lobsters"),
-        ...names([...after.echoes.single.items, ...(after.echoes.inWave?.items ?? [])], "lobsters"),
-      ];
+      const dropped = names(after.dropped?.recentEchoes ?? [], "lobsters");
       expect(dropped.length).toBeGreaterThan(0);
       expect(new Set(dropped)).toEqual(new Set(["Lobsters hottest"]));
       sqlite.close();
@@ -638,8 +627,7 @@ describe("the layer never writes (invariant 7)", () => {
       q.siteMeta(),
       q.siteMeta(),
       q.edition(),
-      q.changes(),
-      q.echoes(),
+      q.wavesFormed(),
       q.sources(),
       q.source("forum_a"),
       q.search("chip"),

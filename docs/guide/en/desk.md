@@ -74,8 +74,7 @@ ships.
   on (setting `newsImages`), a topic's image can be hidden here, or shown
   again; the wave's own picture stands in its place.
 - **Corrections**: correct or withdraw a published summary. The change is
-  a new record; the reader sees the correction on the topic page and in
-  the list of changes.
+  a new record; the reader sees the correction on the topic page.
 
 An action that changes what readers see first shows how it will look, and
 is sent from there. Every action is written to an audit log.

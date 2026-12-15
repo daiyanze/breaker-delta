@@ -37,8 +37,6 @@ export interface MailStrings extends ConfirmStrings {
     alsoSteady: string;
     alsoFalling: string;
     alsoNew: string;
-    ebb: string;
-    ebbOne: string;
     front: string;
     footer: string;
     switch: string;
@@ -105,8 +103,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} sources. Steady.",
       alsoFalling: "{sources} sources. Falling.",
       alsoNew: "New this morning. {sources} sources.",
-      ebb: "{n} waves went flat overnight.",
-      ebbOne: "1 wave went flat overnight.",
       front: "See every wave on the front page",
       footer: "You get the morning edition because you subscribed at {site}.",
       switch: "Switch to weekly",
@@ -168,8 +164,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} 个来源。保持平稳。",
       alsoFalling: "{sources} 个来源。正在回落。",
       alsoNew: "今早新起。{sources} 个来源。",
-      ebb: "昨夜有 {n} 道浪归于平静。",
-      ebbOne: "昨夜有 1 道浪归于平静。",
       front: "到首页查看所有的浪",
       footer: "你在 {site} 订阅了晨间版，所以收到这封信。",
       switch: "改为每周一封",
@@ -230,8 +224,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} 個來源。保持平穩。",
       alsoFalling: "{sources} 個來源。正在回落。",
       alsoNew: "今早新起。{sources} 個來源。",
-      ebb: "昨夜有 {n} 道浪歸於平靜。",
-      ebbOne: "昨夜有 1 道浪歸於平靜。",
       front: "到首頁檢視所有的浪",
       footer: "你在 {site} 訂閱了晨間版，所以收到這封信。",
       switch: "改為每週一封",
@@ -292,8 +284,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "情報源 {sources}。横ばい。",
       alsoFalling: "情報源 {sources}。下降中。",
       alsoNew: "今朝立った波。情報源 {sources}。",
-      ebb: "昨夜、{n} 本の波が凪ぎました。",
-      ebbOne: "昨夜、1 本の波が凪ぎました。",
       front: "一面ですべての波を見る",
       footer: "{site} で朝刊を購読されたため、このメールをお送りしています。",
       switch: "週刊に切り替える",

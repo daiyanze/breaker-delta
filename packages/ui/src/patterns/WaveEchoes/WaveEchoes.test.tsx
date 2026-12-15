@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import type { VNode } from "preact";
 import { Document, renderDocument } from "../../runtime/index.ts";
 import { ECHOES_SHOWN } from "../../tokens/index.ts";
-import { ClassifiedAd } from "../ClassifiedAd/ClassifiedAd.tsx";
 import waveEchoesStates from "./WaveEchoes.states.tsx";
 import { WaveEchoes, type WaveEchoesProps } from "./WaveEchoes.tsx";
 
@@ -41,20 +40,6 @@ describe("the echoes already in a wave", () => {
     expect(html(<WaveEchoes {...state("default")} />)).toContain(
       '<li class="WaveEchoes-item"><a class="WaveEchoes-row" href="/topic/e41094"><span class="WaveEchoes-source"><span class="SourceTile" data-size="small"><span class="SourceTile-tile" data-fill="outline" aria-hidden="true"><svg class="SourceTile-glyph" viewBox="0 0 18 18" aria-hidden="true" data-kind="forum"><path d="M3 4 H15 V12 H8 L5 15 V12 H3 Z"></path></svg></span><span class="SourceTile-name">Hacker News</span></span><span class="WaveEchoes-time">13:40</span></span><span class="WaveEchoes-title" lang="en">Board will not bring the founder back</span><span class="WaveEchoes-wave"><span class="WaveEchoes-part">part of Founder CEO ousted</span><data class="WaveEchoes-height" value="196">196</data></span></a></li>',
     );
-  });
-
-  test("the source's tile is drawn as a classified's: the same markup for the same source", () => {
-    const tile = (out: string) => /<span class="SourceTile"[\s\S]*?<\/svg><\/span>/.exec(out)?.[0];
-    const source = { name: "Hacker News", kind: "forum" as const };
-    const ad = html(
-      <ClassifiedAd href="#" source={source} title={{ text: "T", lang: "en" }} text="x" />,
-    );
-    const props = state("default");
-    const first = props.rows[0];
-    if (first === undefined) throw new Error("no row");
-    const row = html(<WaveEchoes {...props} rows={[{ ...first, source }]} />);
-    expect(tile(row)).toBeDefined();
-    expect(tile(row)).toBe(tile(ad));
   });
 
   test("every row it is given, then the link to the next batch (issue 517)", () => {

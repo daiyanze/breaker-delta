@@ -19,8 +19,6 @@ import beatDirectoryStates from "../patterns/BeatDirectory/BeatDirectory.states.
 import beatTileStates from "../patterns/BeatTile/BeatTile.states.tsx";
 import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
 import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
-import classifiedAdStates from "../patterns/ClassifiedAd/ClassifiedAd.states.tsx";
-import classifiedsStates from "../patterns/Classifieds/Classifieds.states.tsx";
 import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
 import clippingsStates from "../patterns/Clippings/Clippings.states.tsx";
 import consentBarStates from "../patterns/ConsentBar/ConsentBar.states.tsx";
@@ -40,7 +38,6 @@ import docsPageStates from "../patterns/DocsPage/DocsPage.states.tsx";
 import echoStackStates from "../patterns/EchoStack/EchoStack.states.tsx";
 import editionPaperStates from "../patterns/EditionPaper/EditionPaper.states.tsx";
 import emptyStateStates from "../patterns/EmptyState/EmptyState.states.tsx";
-import fadingNoticesStates from "../patterns/FadingNotices/FadingNotices.states.tsx";
 import footerStates from "../patterns/Footer/Footer.states.tsx";
 import headlineStates from "../patterns/Headline/Headline.states.tsx";
 import independentSourcesStates from "../patterns/IndependentSources/IndependentSources.states.tsx";
@@ -49,7 +46,6 @@ import indexRowStates from "../patterns/IndexRow/IndexRow.states.tsx";
 import landingCallStates from "../patterns/LandingCall/LandingCall.states.tsx";
 import landingHeroStates from "../patterns/LandingHero/LandingHero.states.tsx";
 import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx";
-import latestChangesStates from "../patterns/LatestChanges/LatestChanges.states.tsx";
 import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
@@ -144,15 +140,12 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("BeatTile", "patterns", beatTileStates),
   entry("ChangeRow", "patterns", changeRowStates),
   entry("ChangeRows", "patterns", changeRowsStates),
-  entry("ClassifiedAd", "patterns", classifiedAdStates),
-  entry("Classifieds", "patterns", classifiedsStates),
   entry("Clipping", "patterns", clippingStates),
   entry("Clippings", "patterns", clippingsStates),
   entry("DateStrip", "patterns", dateStripStates),
   entry("EchoStack", "patterns", echoStackStates),
   entry("EditionPaper", "patterns", editionPaperStates),
   entry("EmptyState", "patterns", emptyStateStates),
-  entry("FadingNotices", "patterns", fadingNoticesStates),
   entry("Headline", "patterns", headlineStates),
   entry("Index", "patterns", indexStates),
   entry("IndexRow", "patterns", indexRowStates),
@@ -161,7 +154,6 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("LanguageMenu", "patterns", languageMenuStates),
   entry("Mascot", "patterns", mascotStates),
   entry("Masthead", "patterns", mastheadStates),
-  entry("LatestChanges", "patterns", latestChangesStates),
   entry("NewsImage", "patterns", newsImageStates),
   entry("WaveArt", "patterns", waveArtStates),
   entry("NewsBox", "patterns", newsBoxStates),

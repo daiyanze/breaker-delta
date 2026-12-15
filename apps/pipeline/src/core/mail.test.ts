@@ -47,8 +47,6 @@ function edition(
     formedToday,
     ranking,
     tideTable: [],
-    ebb: { notices: [], wentFlat24h: 0 },
-    classifieds: { total: 0, items: [] },
     ...extra,
   };
 }
@@ -172,9 +170,7 @@ describe("the weekly edition (issue 143)", () => {
 
 describe("the morning edition and the fact gate (issue 143)", () => {
   const today = {
-    "2026-11-20": edition("2026-11-20", 2, [row("top", 196), row("u", 120), row("v", 90)], {
-      ebb: { notices: [], wentFlat24h: 2 },
-    }),
+    "2026-11-20": edition("2026-11-20", 2, [row("top", 196), row("u", 120), row("v", 90)]),
   };
   const now = Date.parse("2026-11-20T08:00:00Z");
 
@@ -189,7 +185,7 @@ describe("the morning edition and the fact gate (issue 143)", () => {
     expect(text).toContain("Summary body top");
     expect(text).toContain("A model wrote this summary.");
     expect(text).toContain("3 waves up, 2 new today");
-    expect(text).toContain("2 waves went flat overnight.");
+    expect(text).not.toContain("went flat overnight");
   });
 
   test("a summary labelled unverified is left out, and so is the headline written from it", async () => {
@@ -259,13 +255,11 @@ describe("an edition with nothing in it (#83)", () => {
   const weekly = (byDay: Record<string, Edition>) =>
     weeklyEmail({ ...BASE, queries: fake(byDay), now: MONDAY, dailyHref: "https://bd.test/d" });
 
-  test("morning: empty with no wave up and none gone flat; not empty with either", async () => {
+  test("morning: empty with no wave up; not empty with one", async () => {
     expect((await morning({ "2026-11-23": edition("2026-11-23", 0, []) })).empty).toBe(true);
     expect((await morning({ "2026-11-23": edition("2026-11-23", 1, [row("a", 50)]) })).empty).toBe(
       false,
     );
-    const ebb = edition("2026-11-23", 0, [], { ebb: { notices: [], wentFlat24h: 1 } });
-    expect((await morning({ "2026-11-23": ebb })).empty).toBe(false);
   });
 
   test("weekly: empty with no wave all week; not empty with a wave on one day", async () => {
