@@ -886,7 +886,7 @@ export const zhHant: Table = {
   "desk.rwA": "新增獨立來源，或新增",
   "desk.rwU": "條回波",
   "desk.bgL": "每次掃描最多寫",
-  "desk.bgH": "超出的按浪高排隊到下一次，用來封頂模型用量。",
+  "desk.bgH": "超出的排隊到下一次，新浪潮優先，再按浪高。用來封頂模型用量。",
   "desk.lgL": "站點語言",
   "desk.lgE": "English（權威版本）",
   "desk.rvL": "複核等待",
