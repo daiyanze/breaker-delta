@@ -136,22 +136,24 @@ export async function serveFeed(
 
 /**
  * Every page the sitemap lists, without a language: the sections, the
- * topics up now (the latest edition's ranking) that have a page of their
- * own (not merged away) and the source groups that have a page. Search is left out: its
- * results are not pages to index.
+ * topics up now (the latest edition's ranking) and the source groups of
+ * the sources list. Search is left out: its results are not pages to
+ * index.
+ *
+ * It reads two lists and no page: on Cloudflare a Worker invocation may
+ * send D1 only so many statements, and a topic page takes about 25 and a
+ * source page about 10, so reading every one took the sitemap past the
+ * limit once a day held some 80 waves (it answered 500). Each listed
+ * group has a page, and a ranked topic has one unless the desk merged it
+ * after the run: that address redirects to the topic it went into, which
+ * a crawler follows.
  */
 async function sitemapPages(queries: ReadQueries): Promise<string[]> {
   const [edition, sources] = await Promise.all([queries.edition(), queries.sources()]);
-  const slugs = (edition?.ranking ?? []).map((row) => row.slug);
-  const ids = sources.groups.map((group) => group.id);
-  const [topics, groups] = await Promise.all([
-    Promise.all(slugs.map((slug) => queries.topic(slug))),
-    Promise.all(ids.map((id) => queries.source(id))),
-  ]);
   return [
     ...SECTIONS,
-    ...slugs.filter((_, i) => topics[i]?.kind === "topic").map(topicPath),
-    ...ids.filter((_, i) => groups[i] !== null).map(sourcePath),
+    ...(edition?.ranking ?? []).map((row) => topicPath(row.slug)),
+    ...sources.groups.map((group) => sourcePath(group.id)),
   ];
 }
 

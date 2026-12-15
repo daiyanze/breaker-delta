@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { xml } from "../core/files.ts";
+import { createFixtureReadQueries } from "@bd/fixtures";
+import { serveSitemap, xml } from "../core/files.ts";
 import { handle } from "../select.ts";
 
 const vars = (set: string) => ({ READ_SOURCE: "fixtures", FIXTURE_SET: set });
@@ -53,6 +54,35 @@ describe("the site's machine-readable files (#67)", () => {
       expect(body).toContain(`<loc>${loc}</loc>`);
     }
     expect(body).not.toContain("/search");
+  });
+
+  test("the sitemap reads the two lists and no page (a topic or source page per row went past D1's limit)", async () => {
+    const fixtures = createFixtureReadQueries("busy");
+    const reads: string[] = [];
+    const queries = new Proxy(fixtures, {
+      get: (target, key: keyof typeof fixtures) => {
+        const value = target[key];
+        if (typeof value !== "function") return value;
+        return (...args: unknown[]) => {
+          reads.push(key);
+          return (value as (...a: unknown[]) => unknown).apply(target, args);
+        };
+      },
+    });
+    const [edition, sources] = await Promise.all([fixtures.edition(), fixtures.sources()]);
+    const res = await serveSitemap(
+      new URL("http://x/sitemap.xml"),
+      queries,
+      await fixtures.siteMeta(),
+    );
+    expect(reads.sort()).toEqual(["edition", "sources"]);
+    const body = await res.text();
+    expect(edition?.ranking.length).toBeGreaterThan(0);
+    for (const row of edition?.ranking ?? []) expect(body).toContain(`/topic/${row.slug}</loc>`);
+    expect(sources.groups.length).toBeGreaterThan(0);
+    for (const group of sources.groups) {
+      expect(body).toContain(`/sources/${encodeURIComponent(group.id)}</loc>`);
+    }
   });
 
   test("an English-only site's sitemap has no language prefix and no alternates", async () => {
