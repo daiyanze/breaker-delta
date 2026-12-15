@@ -30,7 +30,8 @@
     // The private database (ADR 0012, #82): subscribers, sends, deliveries,
     // alert mails. Only this Worker binds it; bd-web reaches the mailing
     // list through SubscriptionsEntrypoint. Its migrations are applied with
-    // `wrangler d1 migrations apply bd-private --remote`.
+    // `wrangler d1 migrations apply bd-private --remote`, by deploy.yml on
+    // each release.
     {
       "binding": "PRIVATE_DB",
       "database_name": "bd-private",

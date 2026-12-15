@@ -257,8 +257,9 @@ refused, and the pipeline runs as before.
    bun x --bun wrangler d1 create bd-private
    ```
 
-2. Create its tables (run again after a release that adds a private
-   migration; `deploy.yml` applies only `bd-content`'s):
+2. Create its tables (`deploy.yml` applies its later migrations with each
+   release; without that workflow, run this again after a release that
+   adds a private migration):
 
    ```sh
    bun x --bun wrangler d1 migrations apply bd-private --remote
@@ -311,7 +312,8 @@ approval step; add yourself as a required reviewer if you want one.
 Workers Scripts Edit changes only Workers that exist, so the first deploy
 of each Worker is yours by hand (steps 4 and 5; for `bd-landing`, the
 cutover's step 4).
-The job applies pending migrations, which cannot be undone: read them in
+The job applies the pending migrations of `bd-content` and `bd-private`,
+before it deploys anything, and they cannot be undone: read them in
 the release PR before you merge it (or, with a reviewer set, before you
 approve the deployment).
 

@@ -6,9 +6,11 @@ name: deploy
 #
 # No approval: a merge into main deploys at once and then records the
 # release (the owner's choice, 2026-12-11, in the project thread for #559).
-# This job applies every pending migration, and a migration cannot be
-# undone: the owner reads the migrations in the release PR before merging
-# it, and only the owner merges into main.
+# This job applies every pending migration of both databases, bd-content
+# and bd-private (the owner's choice, 2026-12-15: a private migration no
+# longer waits on a run by hand before the merge), and a migration cannot
+# be undone: the owner reads the migrations in the release PR before
+# merging it, and only the owner merges into main.
 
 on:
   push:
@@ -37,6 +39,12 @@ jobs:
       - name: Apply migrations
         working-directory: apps/pipeline
         run: bun x --bun wrangler d1 migrations apply bd-content --remote
+      # The private database (ADR 0012): subscribers, sends, deliveries.
+      # Before the pipeline, which reads its new columns. The token's D1
+      # Edit already reaches it (Cloudflare has no per-database permission).
+      - name: Apply private migrations
+        working-directory: apps/pipeline
+        run: bun x --bun wrangler d1 migrations apply bd-private --remote
       # Contract changes: pipeline first, then web.
       - name: Deploy pipeline
         working-directory: apps/pipeline
