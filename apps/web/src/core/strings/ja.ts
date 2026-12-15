@@ -220,7 +220,7 @@ export const ja: Table = {
   "sources.status.off": "停止中",
   "sources.status.not_scanned": "未スキャン",
   "group.text":
-    "{description}。いくつの媒体やアカウントを読んでいても、このグループは 1 つの情報源として数えます。",
+    "{description}。同じ媒体、会社、コミュニティは、どのグループに出ても 1 つの情報源として数えます。",
   "group.today": "今日",
   "group.days": "過去 14 日",
   "group.waves.one": "{count} つの波",
@@ -248,8 +248,8 @@ export const ja: Table = {
   "group.waves.first": "最初の情報源でした（{date}）。",
   "group.waves.nth": "{position} 番目の情報源でした（{date}）。",
   "group.members.name": "中にいるのは",
-  "group.members.one": "1 件、1 つの情報源として数えます。",
-  "group.members.other": "{count} 件、1 つの情報源として数えます。",
+  "group.members.one": "1 件。",
+  "group.members.other": "{count} 件。",
   "echoStack.label": "エコーが重なって波に、{layers} 層の高さ",
   // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "いまいちばん高い波",
@@ -410,9 +410,9 @@ export const ja: Table = {
   "summary.noWriter.text": "以下は情報源自身の見出しです。",
   "clippings.name": "切り抜き",
   "clippings.note.one":
-    "独立した情報源 {count} からの{echoes}。同じフィード群の媒体は 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
+    "独立した情報源 {count} からの{echoes}。同じ媒体、会社、コミュニティは、どのフィードから来ても 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
   "clippings.note.other":
-    "独立した情報源 {count} からの{echoes}。同じフィード群の媒体は 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
+    "独立した情報源 {count} からの{echoes}。同じ媒体、会社、コミュニティは、どのフィードから来ても 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
   "clippings.started": "話が始まった情報源",
   "clippings.later": "後から取り上げた情報源",
   "clippings.seen": "初出 {time}",

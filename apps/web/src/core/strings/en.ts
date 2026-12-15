@@ -234,7 +234,7 @@ export const en = {
   "sources.status.off": "Paused",
   "sources.status.not_scanned": "Not scanned yet",
   "group.text":
-    "{description}. However many outlets or accounts it reads, the group counts as one source.",
+    "{description}. A publisher, company or community counts as one source, whichever group carries it.",
   "group.today": "today",
   "group.days": "in the last 14 days",
   "group.waves.one": "{count} wave",
@@ -261,8 +261,8 @@ export const en = {
   "group.waves.first": "It was the first source, {date}.",
   "group.waves.nth": "It joined as source {position}, {date}.",
   "group.members.name": "Who is inside",
-  "group.members.one": "One name, read as one source.",
-  "group.members.other": "{count} names, read as one source.",
+  "group.members.one": "One name.",
+  "group.members.other": "{count} names.",
   "echoStack.label": "Echoes stacking into a wave, {layers} layers high",
   // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "Tallest wave right now",
@@ -424,9 +424,9 @@ export const en = {
   "summary.noWriter.text": "What follows are the sources' own headlines.",
   "clippings.name": "The clippings",
   "clippings.note.one":
-    "{echoes} from {count} independent source. Outlets in the same feed group count as one source. Headlines are the originals, never rewritten.",
+    "{echoes} from {count} independent source. A publisher, company or community counts once, whichever feed carries it. Headlines are the originals, never rewritten.",
   "clippings.note.other":
-    "{echoes} from {count} independent sources. Outlets in the same feed group count as one source. Headlines are the originals, never rewritten.",
+    "{echoes} from {count} independent sources. A publisher, company or community counts once, whichever feed carries it. Headlines are the originals, never rewritten.",
   "clippings.started": "where the story started",
   "clippings.later": "picked it up later",
   "clippings.seen": "First seen {time}",

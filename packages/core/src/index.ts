@@ -6,8 +6,13 @@
 /** The fields of an echo that the rules need. */
 export interface EchoLike {
   id: string;
-  /** Fetch group the echo came from. One group = one independent source. */
+  /** Fetch group the echo came from. */
   groupId: string;
+  /**
+   * The participant it counts for (`participantOf`, #658): one publisher,
+   * company or community. Left out, the echo counts for its group.
+   */
+  participant?: string;
   /** Epoch milliseconds when the echo was first seen. */
   firstSeenAt: number;
   /** Source-native heat (points, stars, upvotes...). Missing heat is 0. */
@@ -42,9 +47,13 @@ export type HeatReference = ReadonlyMap<string, number>;
 
 const HOUR_MS = 3_600_000;
 
-/** Independent sources are counted per fetch group, never per echo. */
+/**
+ * Independent sources are counted per participant (invariant 3, #658): one
+ * publisher, company or community counts once across all fetch groups. An
+ * echo with no participant counts for its fetch group, as before.
+ */
 export function countIndependentSources(echoes: readonly EchoLike[]): number {
-  return new Set(echoes.map((e) => e.groupId)).size;
+  return new Set(echoes.map((e) => e.participant ?? `group:${e.groupId}`)).size;
 }
 
 export function isWave(echoes: readonly EchoLike[], params: WaveParams): boolean {
@@ -356,4 +365,10 @@ export {
   NAMED_RISK_FLAGS,
   unverifiedWording,
 } from "./fact-gate.ts";
+export {
+  mainLabel,
+  type ParticipantRule,
+  type ParticipantSource,
+  participantOf,
+} from "./participant.ts";
 export { normaliseUrl } from "./url.ts";

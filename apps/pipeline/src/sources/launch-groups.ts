@@ -2,9 +2,10 @@
  * Launch source list (M0-07). One entry per fetch group: what a scan needs,
  * and the category, descriptions and member names the site shows (#324).
  *
- * A fetch group is the unit of "independent source": a wave needs echoes from
- * at least `waveThreshold` different groups. A bundle group (`countsAsOne`)
- * counts as one source however many of its members report a story.
+ * Independent sources are counted per participant (invariant 3, #658): one
+ * publisher, company or community counts once across all fetch groups. Each
+ * group names how its echoes are keyed (`participant`); a wave needs echoes
+ * from at least `waveThreshold` participants.
  *
  * Only sources that are free and uncontested to read are listed. Left out on
  * purpose, see `SKIPPED_GROUPS`. Spike 2 (docs/spikes/m0.md) probed every
@@ -13,6 +14,7 @@
  */
 
 import type { Language, SourceCategory } from "@bd/contracts";
+import type { ParticipantRule } from "@bd/core";
 
 export type SourceTier = "first_hand" | "relaying";
 
@@ -27,7 +29,11 @@ export interface LaunchGroup {
   name: string;
   /** first_hand: where things appear first. relaying: where they spread. */
   tier: SourceTier;
-  /** True for bundles: the whole group is one independent source. */
+  /**
+   * True for bundles: a group of several feeds. Counting is by participant
+   * (`participant`, #658), so a bundle of one company's feeds is one source
+   * and a bundle of outlets is one per outlet.
+   */
   countsAsOne: boolean;
   /** 0 = every run. 1440 = at most once a day. */
   minIntervalMinutes: number;
@@ -35,6 +41,11 @@ export interface LaunchGroup {
   probeUrl: string;
   /** The feeds of a bundle group. A group without them has one member, itself. */
   members?: readonly SourceMember[];
+  /**
+   * How its echoes are keyed as participants (`participantOf` in
+   * `@bd/core`, invariant 3, #658). Left out: by the URL's domain.
+   */
+  participant?: ParticipantRule;
 }
 
 /** What a scan needs, and the facts the site shows (ADR 0021, section 1). */
@@ -47,14 +58,15 @@ export interface ListedGroup extends LaunchGroup {
 export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   {
     id: "official_blogs",
+    participant: "owner",
     name: "Official blogs",
     tier: "first_hand",
     category: "lab_blog",
     description: {
-      en: "17 feeds from labs and engineering teams, counted as one",
-      zh: "17 个实验室与工程团队的订阅源，算作一个来源",
-      "zh-Hant": "17 個實驗室與工程團隊的訂閱源，算作一個來源",
-      ja: "研究所と開発チームの 17 フィード、一つの情報源として数える",
+      en: "17 feeds from labs and engineering teams, one source per company",
+      zh: "17 个实验室与工程团队的订阅源，每家公司算一个来源",
+      "zh-Hant": "17 個實驗室與工程團隊的訂閱源，每家公司算一個來源",
+      ja: "研究所と開発チームの 17 フィード、会社ごとに一つの情報源として数える",
     },
     countsAsOne: true,
     minIntervalMinutes: 0,
@@ -99,6 +111,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "hackernews",
+    participant: "community",
     name: "Hacker News front page and Show HN",
     tier: "first_hand",
     category: "forum",
@@ -246,6 +259,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "bluesky",
+    participant: "bluesky",
     name: "Bluesky key accounts",
     tier: "first_hand",
     category: "key_accounts",
@@ -274,10 +288,10 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     tier: "relaying",
     category: "press",
     description: {
-      en: "16 outlets, counted as one",
-      zh: "16 家媒体，算作一个来源",
-      "zh-Hant": "16 家媒體，算作一個來源",
-      ja: "16 媒体、一つの情報源として数える",
+      en: "16 outlets, one source per outlet",
+      zh: "16 家媒体，每家算一个来源",
+      "zh-Hant": "16 家媒體，每家算一個來源",
+      ja: "16 媒体、媒体ごとに一つの情報源として数える",
     },
     countsAsOne: true,
     minIntervalMinutes: 0,
@@ -312,6 +326,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "devto",
+    participant: "community",
     name: "DEV.to top posts",
     tier: "relaying",
     category: "forum",
@@ -327,6 +342,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "lobsters",
+    participant: "community",
     name: "Lobsters hottest",
     tier: "relaying",
     category: "forum",
@@ -403,6 +419,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "google_news",
+    participant: "outlet",
     name: "Google News, tech and AI topics",
     tier: "relaying",
     category: "search",
