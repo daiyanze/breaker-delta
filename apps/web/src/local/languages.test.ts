@@ -72,8 +72,8 @@ async function everyPage() {
     const meta = await createFixtureReadQueries(set).siteMeta();
     for (const lang of meta.languages) {
       const prefix = lang === meta.defaultLanguage ? "/" : `/${prefixOf(lang)}/`;
-      // The front page, the track record page (#130) and the Echoes page (#135).
-      for (const page of ["", "record", "echoes"]) {
+      // The front page, the waves page and the sources page.
+      for (const page of ["", "waves", "sources"]) {
         out.push({
           path: `${prefix}${page}?set=${set}`,
           ...meta,
@@ -147,16 +147,14 @@ describe("switching language lands on the same page in the other language", () =
   });
 
   test("links on a page stay in its language", async () => {
-    // Every link in the page's content: the topics and the track record (#123).
+    // Every link in the page's content: the topics and the waves page.
     const { topics } = await read(await (await visit("/zh-hans/")).text());
     expect(topics.length).toBeGreaterThan(0);
-    // Topic pages, the changes that went flat (issue 122), the track record
-    // (issue 123), the echoes and the site's own ad (issue 124), and the
-    // newsstand's editions (issue 116) and the Back issues drawer's days (#117).
+    // Topic pages, the waves page, and the newsstand's editions (issue 116)
+    // and the Back issues drawer's days (#117).
     const page =
-      /^\/(?:edition\/\d{8}T\d{4}|\?day=\d{4}-\d{2}-\d{2}#back-issues|topic\/[a-z0-9-]+|changes\?type=went_flat|changes|record|echoes|waves|privacy|(?:\?tide=(?:24h|7d))?#tide|about#own)$/;
-    expect(topics).toContain("/zh-hans/record");
-    expect(topics).toContain("/zh-hans/echoes");
+      /^\/(?:edition\/\d{8}T\d{4}|\?day=\d{4}-\d{2}-\d{2}#back-issues|topic\/[a-z0-9-]+|waves|privacy|(?:\?tide=(?:24h|7d))?#tide|about#own)$/;
+    expect(topics).toContain("/zh-hans/waves");
     for (const href of topics) expect(href.replace(/^\/zh-hans\//, "/")).toMatch(page);
     for (const href of topics) expect(href).toStartWith("/zh-hans/");
     const en = await read(await (await visit("/")).text());
@@ -236,7 +234,7 @@ describe("a visit without a language in the URL goes by the browser's language",
     for (const [path, to] of [
       ["/zh", "/zh-hans/"],
       ["/zh/", "/zh-hans/"],
-      ["/zh/record?set=fresh", "/zh-hans/record?set=fresh"],
+      ["/zh/waves?set=fresh", "/zh-hans/waves?set=fresh"],
       ["/zh/topic/a-b", "/zh-hans/topic/a-b"],
     ] as const) {
       const res = await visit(path, { from: "outside", accept: "ja" });

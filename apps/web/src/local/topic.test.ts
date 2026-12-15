@@ -150,7 +150,7 @@ describe("the topic page, issue 125", () => {
     expect(cells(m)[0]).toEqual(["Number 14", "of 16 on the front page | of 16"]);
   });
 
-  test("a flat topic (issue 151, board 44): a line at the top, its peak, faded, and when it formed, peaked, went flat and is judged", async () => {
+  test("a flat topic (issue 151, board 44): a line at the top, its peak, faded, and when it formed, peaked, went flat and its sources", async () => {
     const q = createFixtureReadQueries("busy");
     const m = main(await (await get(q, "/topic/chipmaker-arizona-plant-delay")).text());
     expect(m).toContain(
@@ -166,7 +166,7 @@ describe("the topic page, issue 125", () => {
       ["Nov 6, 09:00", "became a wave"],
       ["Nov 10", "high water, 142"],
       ["Nov 12", "went flat"],
-      ["Nov 20", "verdict due"],
+      [expect.stringMatching(/^\d+ sources?$/), "independent"],
     ]);
   });
 
@@ -234,29 +234,21 @@ describe("a topic later in its life, issue 151", () => {
     expect(lines[1]).toStartWith("Includes “");
   });
 
-  test("a flat topic keeps every section: the life, the summary, the clippings, the call", async () => {
+  test("a flat topic keeps every section: the life, the summary, the clippings; no call (taken off in 2026-12)", async () => {
     const q = createFixtureReadQueries("busy");
     for (const slug of ["chipmaker-arizona-plant-delay", "browser-ships-local-model"]) {
       const html = await (await get(q, `/topic/${slug}`)).text();
       expect(html).toContain('<section class="WaveLife"');
-      for (const id of ["summary", "clippings", "call"]) expect(band(html, id)).not.toBe("");
+      for (const id of ["summary", "clippings"]) expect(band(html, id)).not.toBe("");
+      expect(band(html, "call")).toBe("");
     }
   });
 
-  test("a flat topic's strip: a verdict in names its day; with no test, the sources", async () => {
+  test("a flat topic's strip ends with its sources, with a test or without", async () => {
     const flat = { state: "flat" as const, rank: null, wentFlatAt: "2026-11-18T09:00:00+09:00" };
     const { prediction } = await board03();
     if (prediction === null) throw new Error("no test");
-    const verdict = {
-      id: "v1",
-      outcome: "hit" as const,
-      status: "confirmed" as const,
-      decidedAt: "2026-11-26T20:00:00+09:00",
-      reason: [{ lang: "en" as const, text: "Yes." }],
-      revises: null,
-    };
-    const judged = await changed({ ...flat, prediction: { ...prediction, verdicts: [verdict] } });
-    expect(cells(judged)[3]).toEqual(["Nov 26", "verdict in"]);
+    expect(cells(await changed({ ...flat, prediction }))[3]?.[1]).toBe("independent");
     expect(cells(await changed({ ...flat, prediction: null }))[3]?.[1]).toBe("independent");
   });
 
@@ -585,11 +577,10 @@ async function clip(): Promise<Clip> {
 }
 
 describe("the topic page's sections, issue 128", () => {
-  test("the clippings come first, the stub after, the waves also up last", async () => {
+  test("the clippings come first, the waves also up last; no stub (taken off in 2026-12)", async () => {
     const m = main(await changed({}));
-    const at = ["band-clippings", "band-call", "band-related"].map((id) =>
-      m.indexOf(`aria-labelledby="${id}"`),
-    );
+    expect(m).not.toContain('aria-labelledby="band-call"');
+    const at = ["band-clippings", "band-related"].map((id) => m.indexOf(`aria-labelledby="${id}"`));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
     expect(m.indexOf('class="TopicHeader"')).toBeLessThan(at[0] ?? 0);
@@ -709,7 +700,6 @@ describe("a clipping's edges", () => {
     const html = await changed({ clippings: [] });
     expect(band(html, "clippings")).toBe("");
     expect(cells(html)[2]).toEqual(["31 echoes", "fetched so far"]);
-    expect(band(html, "call")).not.toBe("");
   });
 
   test("fewer clippings than the topic counts: N is what is there, the header says fetched so far", async () => {
@@ -761,183 +751,6 @@ describe("a clipping's edges", () => {
     const page = await board03();
     const html = await changed({ clippings: [...page.clippings].reverse() });
     expect(screens(html)).toEqual(screens(await changed({})));
-  });
-});
-
-describe("the call", () => {
-  const call = (html: string) => band(html, "call");
-  const stamp = (html: string) => {
-    const [, kind, label] =
-      /<span class="Stamp" data-kind="(\w+)"[^>]*>([^<]*)</.exec(call(html)) ?? [];
-    return [kind, label];
-  };
-  const prediction = async (change: Partial<NonNullable<TopicPage["prediction"]>> = {}) => {
-    const { prediction: p } = await board03();
-    if (p === null) throw new Error("no test");
-    return { prediction: { ...p, ...change } };
-  };
-  const reason = [{ lang: "en" as const, text: "Because." }];
-  const verdict = {
-    id: "v1",
-    outcome: "hit" as const,
-    status: "confirmed" as const,
-    decidedAt: "2026-11-26T20:00:00+09:00",
-    reason,
-    revises: null,
-  };
-
-  test("board 03's: due, day 7 of 14, the locked test word for word and its hash", async () => {
-    const html = call(await changed({}));
-    expect(html).toContain('<span class="Band-mark">Will we be right?</span>');
-    expect(html).toContain("checked against outside reporting after 14 days.");
-    expect(html).toContain('<article class="TicketStub" data-size="large">');
-    expect(html).toContain('<span class="Stamp" data-kind="due" data-loud>Due Nov 26</span>');
-    expect(html).toContain(
-      '<p class="TicketStub-criterion" lang="en">By Nov 26, mainstream outlets confirm that the board has named a new or interim chief executive, or that the founder is back.</p>',
-    );
-    expect(html.match(/TicketStub-tick--gone/g)).toHaveLength(7);
-    expect(html).toContain("<strong>Day 7 of 14.</strong> Code locked this test");
-    expect(html).toContain("Test hash 473c…8cc4, registered Nov 12, 18:00");
-    expect(html).toContain('<a class="Band-link" href="/record">See it in the track record</a>');
-  });
-
-  test("no registered test: no stub, the other sections stay", async () => {
-    const html = await changed({ prediction: null });
-    expect(call(html)).toBe("");
-    expect(html).not.toContain("TicketStub");
-    expect(band(html, "clippings")).not.toBe("");
-    expect(band(html, "related")).not.toBe("");
-  });
-
-  test("the days are the test's own", async () => {
-    const html = await changed(await prediction({ dueAt: "2026-11-22T18:00:00+09:00" }));
-    expect(stamp(html)).toEqual(["due", "Due Nov 22"]);
-    expect(call(html)).toContain("after 10 days.");
-    expect(call(html)).toContain("Day 7 of 10.");
-  });
-
-  test("past its due date with no verdict, or with one only proposed: under review", async () => {
-    const past = await prediction({ dueAt: "2026-11-19T14:00:00+09:00" });
-    expect(stamp(await changed(past))).toEqual(["under_review", "Under review"]);
-    const proposed = await changed(
-      await prediction({ verdicts: [{ ...verdict, outcome: "miss", status: "proposed" }] }),
-    );
-    expect(stamp(proposed)).toEqual(["under_review", "Under review"]);
-    expect(call(proposed)).not.toContain("Miss");
-    expect(call(proposed)).toContain("Will we be right?");
-  });
-
-  test("each confirmed verdict stamps the stub: Were we right?, no ticks, when it was confirmed", async () => {
-    for (const [outcome, label] of [
-      ["hit", "Hit"],
-      ["partial", "Partial"],
-      ["miss", "Miss"],
-      ["undetermined", "Undecided"],
-    ] as const) {
-      const html = await changed(await prediction({ verdicts: [{ ...verdict, outcome }] }));
-      expect(stamp(html)).toEqual([outcome, label]);
-      expect(call(html)).toContain("Were we right?");
-      expect(call(html)).not.toContain("TicketStub-tick");
-      expect(call(html)).toContain(
-        '<p class="TicketStub-reason" lang="en">Because.</p><p class="TicketStub-small">Ruled by the desk on Nov 26.</p>',
-      );
-      expect(call(html)).not.toContain("<s>");
-      expect(call(html)).toContain("Test hash 473c…8cc4");
-    }
-  });
-
-  test("the last confirmed verdict is the one shown; a proposal after it is not", async () => {
-    const revised = { ...verdict, id: "v2", outcome: "partial" as const, revises: "v1" };
-    const html = await changed(
-      await prediction({
-        verdicts: [
-          verdict,
-          { ...revised, decidedAt: "2026-11-28T09:00:00+09:00" },
-          { ...revised, id: "v3", outcome: "miss", status: "proposed", revises: "v2" },
-        ],
-      }),
-    );
-    expect(stamp(html)).toEqual(["partial", "Partial, revised"]);
-    expect(call(html)).toContain("Revised by the desk on Nov 28.");
-  });
-
-  // #151: all five verdicts, a revision as a new record with the original struck through.
-  test("a revised verdict: the latest stamps the stub, each earlier ruling stays struck through, with when it was made and changed", async () => {
-    const v2 = {
-      ...verdict,
-      id: "v2",
-      outcome: "miss" as const,
-      decidedAt: "2026-11-28T09:00:00+09:00",
-      reason: [{ lang: "en" as const, text: "Not after all." }],
-      revises: "v1",
-    };
-    const v3 = {
-      ...v2,
-      id: "v3",
-      outcome: "partial" as const,
-      decidedAt: "2026-11-30T09:00:00+09:00",
-      reason: [{ lang: "en" as const, text: "Partly." }],
-      revises: "v2",
-    };
-    const html = call(await changed(await prediction({ verdicts: [verdict, v2, v3] })));
-    expect(stamp(html)).toEqual(["partial", "Partial, revised"]);
-    expect(html).toContain("Were we right?");
-    expect(html).toContain(
-      '<p class="TicketStub-reason" lang="en">Partly.</p><p class="TicketStub-small">Ruled Nov 26, changed Nov 28: <s>Hit. <span lang="en">Because.</span></s></p><p class="TicketStub-small">Ruled Nov 28, changed Nov 30: <s>Miss. <span lang="en">Not after all.</span></s></p><p class="TicketStub-small">Revised by the desk on Nov 30.</p>',
-    );
-  });
-
-  test("the five verdicts each show: hit, partial, miss, undecided, and a revision of any of them", async () => {
-    const shown = [];
-    for (const outcome of ["hit", "partial", "miss", "undetermined"] as const) {
-      shown.push(
-        stamp(await changed(await prediction({ verdicts: [{ ...verdict, outcome }] })))[1],
-      );
-    }
-    const revised = { ...verdict, id: "v2", outcome: "hit" as const, revises: "v1" };
-    const html = await changed(
-      await prediction({ verdicts: [{ ...verdict, outcome: "miss" }, revised] }),
-    );
-    expect(call(html)).toContain("<s>Miss.");
-    expect(call(html)).toContain("Revised by the desk on Nov 26.");
-    // Board 44's fifth stamp: a revision says so on the stamp (#80).
-    expect(stamp(html)).toEqual(["hit", "Hit, revised"]);
-    expect(shown).toEqual(["Hit", "Partial", "Miss", "Undecided"]);
-  });
-
-  test("the fixtures' revised verdict, in every language", async () => {
-    const q = createFixtureReadQueries("busy");
-    const want = {
-      en: [
-        "Partial, revised",
-        "Ruled Nov 16, changed Nov 18: <s>Undecided.",
-        "Revised by the desk on Nov 18.",
-      ],
-      zh: [
-        "部分命中 · 已改判",
-        "11月16日的判定，11月18日改判：<s>无法判定。",
-        "11月18日由编辑台改判。",
-      ],
-      ja: [
-        "部分的中・改訂",
-        "11月16日の判定（11月18日に改訂）：<s>判定不能。",
-        "11月18日、デスクが判定を改訂。",
-      ],
-    } as const;
-    for (const [lang, [label, earlier, note]] of Object.entries(want)) {
-      const prefix = lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
-      const html = call(await (await get(q, `${prefix}/topic/browser-ships-local-model`)).text());
-      expect(stamp(html)).toEqual(["partial", label]);
-      expect(html).toContain(earlier);
-      expect(html).toContain(note);
-    }
-  });
-
-  test("before the first edition there is no day to name", async () => {
-    const html = await changed({}, { edition: () => null });
-    expect(stamp(html)).toEqual(["due", "Due Nov 26"]);
-    expect(call(html)).not.toContain("Day ");
-    expect(call(html)).toContain("Code locked this test");
   });
 });
 

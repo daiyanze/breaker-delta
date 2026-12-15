@@ -34,12 +34,7 @@ describe("the front page: masthead and first screen (issue 484)", () => {
       );
       expect(html.match(/<h1/g)?.length).toBe(1);
       const text = STRINGS[lang];
-      for (const key of [
-        "landing.headline",
-        "landing.intro",
-        "landing.cta.how",
-        "nav.record",
-      ] as const) {
+      for (const key of ["landing.headline", "landing.intro", "landing.cta.how"] as const) {
         expect(html).toContain(text[key].replaceAll("&", "&amp;"));
       }
     });
@@ -53,8 +48,7 @@ describe("the front page: masthead and first screen (issue 484)", () => {
 
   test("the masthead links to the page's sections and the language menu to each language's front page", async () => {
     const html = await page("/zh-hans/");
-    for (const anchor of ["#beats", "#how", "#record", "#run"])
-      expect(html).toContain(`href="${anchor}"`);
+    for (const anchor of ["#beats", "#how", "#run"]) expect(html).toContain(`href="${anchor}"`);
     for (const href of ['href="/"', 'href="/zh-hans/"', 'href="/ja/"'])
       expect(html).toContain(href);
     expect(html).toContain('class="Masthead-home" href="/zh-hans/"'); // the wordmark, in the page's language

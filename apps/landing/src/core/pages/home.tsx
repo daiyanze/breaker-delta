@@ -5,8 +5,8 @@
  * it, then the first screen (`LandingHero`) as the first thing in `<main>`,
  * then the beat directory (#485): each live beat, the first with its live
  * figures and top waves from its board, or without them when the board did
- * not answer (ADR 0026, section 4); then how a wave forms, the track record
- * and running your own (#486), each a band at the masthead's anchor. The
+ * not answer (ADR 0026, section 4); then how a wave forms and running your
+ * own (#486; the track record's band was taken off in 2026-12), each a band at the masthead's anchor. The
  * hero and every other band (`tone="sea"`) are as wide as the window; the
  * bands between keep the page's column and have no rule above them (owner,
  * 2026-12-12). Then
@@ -27,8 +27,7 @@ import {
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import type { Beat } from "../beats.ts";
-import { pathIn } from "../languages.ts";
-import { beatFront, beatPath, RECORD_PATH, REPOSITORY, RUN_COMMAND } from "../links.ts";
+import { beatFront, REPOSITORY, RUN_COMMAND } from "../links.ts";
 import type { LiveBeat } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import type { SignupResult } from "../subscribe.ts";
@@ -116,23 +115,6 @@ export function homePage(ctx: HomeContext): VNode {
             missed={t("landing.how.missed")}
           />
         </Band>
-        <div class="page">
-          <Band
-            id="record"
-            anchor="record"
-            name={t("landing.record.title")}
-            note={t("landing.record.lede")}
-          >
-            <LandingCall
-              statement={t("landing.record.kicker")}
-              text={t("landing.record.text")}
-              link={{
-                href: beatPath(beat.origin, RECORD_PATH, lang),
-                label: t("landing.record.link"),
-              }}
-            />
-          </Band>
-        </div>
         <Band
           id="run"
           anchor="run"

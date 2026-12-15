@@ -26,7 +26,7 @@ describe("siteSharedCacheSeconds", () => {
         return new Response("from the shared cache");
       },
     });
-    const res = await site.fetch(new Request(`${BASE}/changes`));
+    const res = await site.fetch(new Request(`${BASE}/sources`));
     expect(res.status).toBe(200);
     expect(await res.text()).not.toBe("from the shared cache");
     expect(forwarded).toEqual([]);
@@ -42,10 +42,10 @@ describe("siteSharedCacheSeconds", () => {
         });
       },
     });
-    const res = await site.fetch(new Request(`${BASE}/changes`));
+    const res = await site.fetch(new Request(`${BASE}/sources`));
     expect(await res.text()).toBe("from the shared cache");
     expect(res.headers.get("cache-control")).toBeNull();
-    expect(forwarded).toEqual(["/changes"]);
+    expect(forwarded).toEqual(["/sources"]);
   });
 });
 
@@ -68,7 +68,7 @@ describe("the subscribe form's time on a cached page", () => {
   test("a page from the shared cache gets the time it was handed out", async () => {
     // The real footer, as the shared side renders and stores it.
     const stored = createSite(() => withMeta({}), { shared: true });
-    const page = await stored.fetch(new Request(`${BASE}/changes`));
+    const page = await stored.fetch(new Request(`${BASE}/sources`));
     const old = await page.text();
     expect(sinceOf(old)).not.toBeNull();
     const before = Date.now();
@@ -77,7 +77,7 @@ describe("the subscribe form's time on a cached page", () => {
       forward: async () =>
         new Response(stale, { headers: { "content-type": "text/html; charset=utf-8" } }),
     });
-    const html = await (await site.fetch(new Request(`${BASE}/changes`))).text();
+    const html = await (await site.fetch(new Request(`${BASE}/sources`))).text();
     expect(Number(sinceOf(html))).toBeGreaterThanOrEqual(before);
     // Nothing else changed.
     expect(html.replace(/name="since" value="\d+"/, "")).toBe(
@@ -100,7 +100,7 @@ describe("the subscribe form's time on a cached page", () => {
   test("the shared side stores the page as rendered", async () => {
     const site = createSite(() => withMeta({}), { shared: true });
     const before = Date.now();
-    const html = await (await site.fetch(new Request(`${BASE}/changes`))).text();
+    const html = await (await site.fetch(new Request(`${BASE}/sources`))).text();
     expect(Number(sinceOf(html))).toBeGreaterThanOrEqual(before);
   });
 });

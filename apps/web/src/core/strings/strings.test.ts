@@ -59,7 +59,7 @@ describe("translator", () => {
   test("fills each {name} and leaves a text without one as it is", () => {
     const t = translator("en");
     expect(t("strip.first", { time: "09:00" })).toBe("first scan at 09:00");
-    expect(t("classifieds.name")).toBe("Classifieds");
+    expect(t("front.name")).toBe("Front page");
   });
 
   test("reads the table of the language asked for", () => {
