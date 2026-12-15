@@ -113,13 +113,13 @@ describe("the search page, issue 142", () => {
     expect(echoes).not.toContain("more echoes");
   });
 
-  test("nothing found: the telescope, one sentence and two ways out, with today's numbers", async () => {
+  test("nothing found: the telescope, one sentence and two ways out: the waves up now and the sources", async () => {
     const html = main(await page(busy, "/search?q=quantum%20toaster"));
     expect(html).not.toContain("SearchBox-summary");
     expect(html).not.toContain("Filters");
     expect(html).toContain('<svg class="SearchNone-art"');
     expect(html).toContain(
-      '<a class="Button" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/echoes">Browse today’s 214 echoes</a>',
+      '<a class="Button" href="/">See the 16 waves up now</a><a class="SearchNone-link" href="/sources">Check the sources</a>',
     );
   });
 

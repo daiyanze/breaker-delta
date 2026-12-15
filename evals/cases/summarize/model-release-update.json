@@ -19,7 +19,6 @@
         "summary": "The smaller Arda 2 model is now available, as the lab had promised."
       }
     ],
-    "languages": ["en", "zh", "ja"],
-    "first": false
+    "languages": ["en", "zh", "ja"]
   }
 }

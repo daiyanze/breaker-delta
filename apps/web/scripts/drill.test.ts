@@ -12,7 +12,7 @@ describe("the traffic drill", () => {
     expect(share((s) => s === "/")).toBe(0.4);
     expect(share((s) => s.startsWith("/topic/"))).toBe(0.3);
     expect(new Set(mix.filter((s) => s !== "/" && !s.startsWith("/topic/")))).toEqual(
-      new Set(["/changes", "/record", "/about", "/ja", "/zh"]),
+      new Set(["/waves", "/sources", "/about", "/ja", "/zh"]),
     );
   });
 

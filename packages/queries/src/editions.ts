@@ -17,7 +17,6 @@ import { and, asc, eq, gt, gte, lt, lte, sql } from "drizzle-orm";
 import { among, DAY_MS, type QueryContext } from "./context.ts";
 import { classifieds } from "./echoes.ts";
 import { waveImages } from "./images.ts";
-import { stubs } from "./record.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
 import { hasEchoes, namesOf, peaksOf, type Wave, wavesAt } from "./waves.ts";
 
@@ -94,18 +93,6 @@ async function wentFlat24h(ctx: QueryContext, slot: string): Promise<number> {
   return Number(row?.count ?? 0);
 }
 
-/** When the edition stopped being the latest: the next finished run's start, or now. */
-async function supersededAt(ctx: QueryContext, slot: string): Promise<number> {
-  const next = await ctx.db
-    .select({ slot: runs.slot })
-    .from(runs)
-    .where(and(eq(runs.status, "done"), gt(runs.slot, slot)))
-    .orderBy(asc(runs.slot))
-    .limit(1)
-    .get();
-  return next === undefined ? ctx.now : slotStart(next.slot);
-}
-
 /**
  * One run's edition. A slot id is its date and its time (`editionList` gives
  * a day's). Only a finished run of the offered days is one: null, "not
@@ -140,7 +127,6 @@ export async function edition(
   const time = (ms: number) => instant(ms, timeZone);
   // The parts that do not depend on the waves start now, beside them.
   const flat24h = wentFlat24h(ctx, slot);
-  const verdicts = supersededAt(ctx, slot).then((until) => stubs(ctx, slot, until));
   const ads = classifieds(ctx, slot, at);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
@@ -198,7 +184,6 @@ export async function edition(
       }),
       wentFlat24h: await flat24h,
     },
-    verdicts: await verdicts,
     classifieds: await ads,
   };
 }
@@ -411,7 +396,6 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     lastSlot: slot,
     nextRunAt: instant(nextSlotStart(ctx.now, s.runIntervalMinutes), s.timeZone),
     runIntervalMinutes: s.runIntervalMinutes,
-    reviewWindowDays: s.reviewWindowDays,
     unsubscribedDeleteDays: s.unsubscribedDeleteDays,
     pendingDeleteHours: s.pendingDeleteHours,
     mailBouncesToStop: s.mailBouncesToStop,

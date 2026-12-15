@@ -6,15 +6,14 @@
  * 1. **Waves.** The `selected` list of this slot's select output, in order.
  * 2. **Input.** The topic's name and its echoes first seen in this slot or
  *    earlier (id, title, excerpt), oldest first; the languages from
- *    settings; `first` when the reason is `formed`, so the model proposes
- *    the review criterion. An echo whose page the enrich step read (#45)
+ *    settings. An echo whose page the enrich step read (#45)
  *    has that text in its own `page` field, apart from its excerpt, so the
  *    prompt (`summarize-prompt.ts` in `@bd/judge`) passes it as data. The
  *    draft records whether any did (`sourceTextRead`); a wave enrich left
  *    unread, or a run with no enrich output (one started before the step
  *    existed), is written from titles and excerpts only.
  * 3. **Draft.** The model's answer, with what the step asked for (the echo
- *    ids it offered, the languages, `first`) and who answered, goes to the
+ *    ids it offered, the languages) and who answered, goes to the
  *    blob `draftKey(slot, topicId)`. The model's text is data, kept out of
  *    `run_steps` (invariant 6), so the steps pass topic ids only. Drafts sit
  *    under `raw/<slot>/`, so retention removes them with the scan's raw
@@ -111,8 +110,6 @@ export interface SummarizeOutput {
 export interface Draft {
   topicId: string;
   reason: SummaryReason;
-  /** True when the model was asked for the review criterion. */
-  first: boolean;
   /** The echo ids the model was given; the only ones it may cite. */
   offered: string[];
   /** The languages it was asked to write, in order. */
@@ -213,7 +210,6 @@ export function summarizeStep(deps: SummarizeDeps): Step {
         return {
           topicId: job.topicId,
           reason,
-          first: request.first,
           offered,
           languages: [...request.languages],
           sourceTextRead: request.echoes.some((e) => typeof e.page === "string" && e.page !== ""),
@@ -310,11 +306,10 @@ export function summarizeStep(deps: SummarizeDeps): Step {
           output.failed.push(topicId);
           continue;
         }
-        const first = reason === "formed";
         // A language repeated in settings is asked for once. The model never
         // writes Traditional Chinese: it writes `zh`, which code converts (ADR 0032).
         const languages = modelLanguages(settings.languages);
-        const input: JobRequest = { name: topic.name, echoes: cited, languages, first };
+        const input: JobRequest = { name: topic.name, echoes: cited, languages };
 
         if (queue !== null) {
           const part = await fromQueue(queue, topicId, reason, input);
@@ -342,7 +337,6 @@ export function summarizeStep(deps: SummarizeDeps): Step {
         await writeDraft({
           topicId,
           reason,
-          first,
           offered: cited.map((e) => e.id),
           languages,
           sourceTextRead: cited.some((e) => pages.has(e.id)),

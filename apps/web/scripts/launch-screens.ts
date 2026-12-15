@@ -1,5 +1,5 @@
 /**
- * Takes the Product Hunt gallery (#100): four pictures at the gallery's
+ * Takes the Product Hunt gallery (#100): three pictures at the gallery's
  * 1270x760, from local mode on the fixture read models
  * (`READ_SOURCE=fixtures`), so they show a full site and need no network
  * or model.
@@ -7,8 +7,9 @@
  *   bun run ui:browser                       # once, if Chromium is missing
  *   bun apps/web/scripts/launch-screens.ts
  *
- * Writes `docs/launch/1-front-page.png` (light), `2-topic-page.png`,
- * `3-track-record.png` and `4-front-page-dark.png`.
+ * Writes `docs/launch/1-front-page.png` (light), `2-topic-page.png` and
+ * `4-front-page-dark.png`. (`3-track-record.png` was the track record,
+ * removed by ADR 0033; the launch's copy stays in `docs/launch`.)
  */
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
@@ -76,10 +77,9 @@ try {
   const topic = topics.find((t) => t !== null);
   if (!topic) throw new Error("the front page links no topic");
   await shoot("light", topic, "2-topic-page.png");
-  await shoot("light", "/record", "3-track-record.png");
   await shoot("dark", "/", "4-front-page-dark.png");
   await browser.close();
-  console.log(`[launch-screens] wrote four pictures to docs/launch (${topic})`);
+  console.log(`[launch-screens] wrote three pictures to docs/launch (${topic})`);
 } catch (err) {
   console.error(`[launch-screens] failed: ${err instanceof Error ? err.message : String(err)}`);
   code = 1;

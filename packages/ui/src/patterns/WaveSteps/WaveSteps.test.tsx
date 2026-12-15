@@ -17,14 +17,13 @@ function body(node: VNode): string {
 const steps = [
   { title: "Echo", text: "One <source>." },
   { title: "Wave", text: "Two sources." },
-  { title: "Verdict", text: "Checked." },
 ] as const;
 
 describe("the landing page's steps (issue 486)", () => {
-  test("three steps in order, each numbered under an h3, as a list", () => {
-    const html = body(<WaveSteps steps={steps} held="Held up" missed="Missed" />);
+  test("two steps in order, each numbered under an h3, as a list", () => {
+    const html = body(<WaveSteps steps={steps} />);
     expect(html.startsWith('<ol class="WaveSteps">')).toBe(true);
-    expect(html.match(/<li class="WaveSteps-step">/g)?.length).toBe(3);
+    expect(html.match(/<li class="WaveSteps-step">/g)?.length).toBe(2);
     // The list numbers the steps for assistive technology; the drawn number is hidden from it.
     expect(html).toContain(
       '<h3 class="WaveSteps-title"><span class="WaveSteps-number" aria-hidden="true">1</span> Echo</h3>',
@@ -33,11 +32,9 @@ describe("the landing page's steps (issue 486)", () => {
     expect(html).toContain("One &lt;source>.");
   });
 
-  test("the verdict's drawing is the site's hit and miss stamps, hidden from assistive technology", () => {
-    const html = body(<WaveSteps steps={steps} held="Held up" missed="Missed" />);
-    expect(html).toContain('<div class="WaveSteps-stamps" aria-hidden="true">');
-    expect(html).toContain('data-kind="hit">Held up</span>');
-    expect(html).toContain('data-kind="miss">Missed</span>');
+  test("each drawing is hidden from assistive technology", () => {
+    const html = body(<WaveSteps steps={steps} />);
+    expect(html).not.toContain("Stamp");
     expect(html.match(/<svg class="WaveSteps-art"[^>]*aria-hidden="true"/g)?.length).toBe(2);
   });
 

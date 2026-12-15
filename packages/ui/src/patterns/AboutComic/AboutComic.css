@@ -1,8 +1,7 @@
 /*
- * The about page's comic (#132, boards 09 and 10): three panels, one under
- * another on phones and three columns from the two-column breakpoint
- * (`TWO_COLUMNS_FROM`), where the boards' `flex: 1 1 260px` row stands
- * three across. Each drawing fills its panel's width in a `panelBorder`
+ * The about page's comic (#132, boards 09 and 10): two panels, one under
+ * another on phones and two columns from the two-column breakpoint
+ * (`TWO_COLUMNS_FROM`). Each drawing fills its panel's width in a `panelBorder`
  * `ink` frame on `paper`; its shapes take token colours by class, so they
  * change with the theme. The panel's heading is the `headline-3` style,
  * its sentence `body` in `ink-2`. The markup is `AboutComic.tsx`.
@@ -17,7 +16,7 @@
     list-style: none;
 
     @media (min-width: 960px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       padding: var(--space-6) 0 var(--space-8);
     }
   }
@@ -54,9 +53,7 @@
   .AboutComic-ring,
   .AboutComic-line,
   .AboutComic-path,
-  .AboutComic-foam,
-  .AboutComic-ticket,
-  .AboutComic-rule {
+  .AboutComic-foam {
     fill: none;
     stroke-linecap: round;
   }
@@ -74,18 +71,8 @@
     stroke-dasharray: 3 6;
   }
 
-  .AboutComic-line,
-  .AboutComic-ticket {
+  .AboutComic-line {
     stroke: var(--ink);
-  }
-
-  .AboutComic-ticket {
-    stroke-dasharray: 7 6;
-    stroke-linecap: butt;
-  }
-
-  .AboutComic-rule {
-    stroke: var(--hair);
   }
 
   .AboutComic-foam {
@@ -112,11 +99,5 @@
 
   .AboutComic-red {
     fill: var(--red);
-  }
-
-  .AboutComic-stamp {
-    fill: var(--paper);
-    font-family: var(--font-body);
-    font-weight: var(--type-button-weight);
   }
 }

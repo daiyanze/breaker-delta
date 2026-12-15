@@ -38,8 +38,5 @@ export const docsIn = (lang: Language): string => DOCS + pathIn("/", lang);
 /** The beat's front page in `lang`. */
 export const beatFront = (origin: string, lang: Language): string => beatPath(origin, "/", lang);
 
-/** The beat's track record (`apps/web/src/core/pages/verdicts.tsx`, `TRACK_RECORD_PATH`). */
-export const RECORD_PATH = "/record";
-
 /** How to run Breaker Delta locally (the README's first command, `bun run local`). */
 export const RUN_COMMAND = "bun install && bun run local";

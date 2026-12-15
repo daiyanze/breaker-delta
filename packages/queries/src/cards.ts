@@ -5,7 +5,6 @@ import { topics } from "@bd/db";
 import { and, eq, isNull } from "drizzle-orm";
 import type { QueryContext } from "./context.ts";
 import { edition } from "./editions.ts";
-import { trackRecord } from "./record.ts";
 import { clockOf, dayOf } from "./time.ts";
 import { type Names, wavesAt } from "./waves.ts";
 
@@ -49,13 +48,6 @@ export async function shareCard(
     };
   }
   if (key.card === "about") return { card: "about", lang };
-  if (key.card === "track_record") {
-    const { score, marks, firstDueAt } = await trackRecord(ctx);
-    const decided = marks.flatMap(({ mark }) =>
-      mark === "hit" || mark === "partial" || mark === "miss" ? [mark] : [],
-    );
-    return { card: "track_record", lang, score, marks: decided, firstDueAt };
-  }
   const latest: Edition | null = await edition(ctx);
   return {
     card: "front",

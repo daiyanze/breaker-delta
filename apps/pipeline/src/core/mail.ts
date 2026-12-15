@@ -113,9 +113,8 @@ const DAY = 86_400_000;
 export interface Mail extends Rendered {
   subject: string;
   /**
-   * The edition has nothing to tell (#83): no wave up or gone flat, and no
-   * verdict. The mail
-   * step sends no such edition. The same for every language: it reads the
+   * The edition has nothing to tell (#83): no wave up or gone flat. The
+   * mail step sends no such edition. The same for every language: it reads the
    * edition, not the words.
    */
   empty: boolean;
@@ -236,13 +235,6 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       href: href(`/topic/${row.slug}`),
     });
   }
-  const today = dayOf(input.now, meta.timeZone);
-  const due = (edition?.verdicts.due ?? []).filter(
-    (d) => dayOf(Date.parse(d.dueAt), meta.timeZone) === today,
-  );
-  const dueLines: string[] = [];
-  for (const d of due)
-    dueLines.push(fill(s.verdictDue, { title: (await waveName(queries, d, lang)).title }));
   const flat = edition?.ebb.wentFlat24h ?? 0;
 
   const topOfMail = topLine(lang, input);
@@ -283,13 +275,6 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
           }
         : null,
     also: also.length ? { title: s.alsoTitle, waves: also } : null,
-    verdicts: dueLines.length
-      ? {
-          title: s.verdictsTitle,
-          lines: dueLines,
-          link: { label: s.record, href: href("/record") },
-        }
-      : null,
     ebb: flat > 0 ? counted(s.ebbOne, s.ebb, flat, lang) : null,
     front: { label: s.front, href: href("/") },
     footer: fill(s.footer, { site: new URL(input.origin).host }),
@@ -299,7 +284,7 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  return { ...rendered, subject, empty: n === 0 && dueLines.length === 0 && flat === 0 };
+  return { ...rendered, subject, empty: n === 0 && flat === 0 };
 }
 
 /** The last printed edition of a day, or null when there is none to read. */
@@ -353,30 +338,7 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
   }
   const roughest = counts.indexOf(Math.max(...counts));
 
-  // Verdicts confirmed on one of the week's seven days, in the site's time
-  // zone, and those due in the next seven days.
   const from = days[0] as number;
-  const week = new Set(days.map((ms) => dayOf(ms, tz)));
-  const recent = new Map<string, Edition["verdicts"]["recent"][number]>();
-  for (const e of editions)
-    for (const v of e?.verdicts.recent ?? []) {
-      if (week.has(dayOf(Date.parse(v.confirmedAt), tz))) recent.set(v.predictionId, v);
-    }
-  const outcome = { hit: s.hit, partial: s.partial, miss: s.miss, undetermined: s.undetermined };
-  const items = [];
-  for (const v of recent.values()) {
-    items.push({
-      title: (await waveName(queries, v, lang)).title,
-      text: v.criterion.lang === lang ? v.criterion.text : "",
-      outcome: outcome[v.outcome],
-    });
-  }
-  const held = [...recent.values()].filter((v) => v.outcome === "hit").length;
-  const nextDue = (latest?.verdicts.due ?? []).filter((d) => {
-    const at = Date.parse(d.dueAt);
-    return at >= input.now && at < input.now + 7 * DAY;
-  }).length;
-
   const range = { from: dateShort(from, lang, tz), to: dateShort(days[6] as number, lang, tz) };
   const subject = fill(s.subject, { formed: whole(formed, lang) });
   const topOfMail = topLine(lang, input);
@@ -404,15 +366,6 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
       })),
     },
     tallest: tallest.length ? { title: s.tallestTitle, waves: tallest } : null,
-    verdicts: {
-      title: s.verdictsTitle,
-      text: recent.size
-        ? fill(s.verdictsText, { n: whole(recent.size, lang), held: whole(held, lang) })
-        : s.verdictsNone,
-      items,
-      next: nextDue > 0 ? fill(s.next, { n: whole(nextDue, lang) }) : null,
-      link: { label: s.record, href: href("/record") },
-    },
     now: { label: s.now, href: href("/") },
     footer: fill(s.footer, { site: new URL(input.origin).host }),
     links: [
@@ -421,7 +374,7 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  return { ...rendered, subject, empty: waves.size === 0 && recent.size === 0 && nextDue === 0 };
+  return { ...rendered, subject, empty: waves.size === 0 };
 }
 
 // ------------------------------------------------------------- desk emails

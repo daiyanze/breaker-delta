@@ -37,9 +37,9 @@
  *    retry, or a desk correction's recount of the slot, from leaving a stale
  *    point behind.
  *
- * Setting `formed_at` here is not the wave forming of invariant 5: that is
- * the commit step's batch of first summary, `wave_formed` event and
- * prediction (#34; owner's decision, 2026-11-24). The board shows a wave
+ * Setting `formed_at` here does not write the wave's `wave_formed` event:
+ * the commit step writes it with the first summary (#34; owner's decision,
+ * 2026-11-24). The board shows a wave
  * before its summary exists.
  *
  * Re-running the step for a slot, with the same settings, writes the same

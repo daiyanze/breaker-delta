@@ -10,9 +10,7 @@
  *   skipped (no call is made) and the rest of the run goes on, so compute
  *   still writes the board. The chains default to empty, so no provider is
  *   called until the owner sets one. The prompts are the shipped `PROMPTS`
- *   (`pipelineConfig`): assign (#43) and summarize (#44). The review step's
- *   verdict (#79) has its own chain, `reviewProviders`; no verdict prompt
- *   ships yet, so with chains the review step is skipped.
+ *   (`pipelineConfig`): assign (#43) and summarize (#44).
  * - `fake`: the deterministic fake from `@bd/judge` (#31) for every task,
  *   whatever the chains say, for local mode, verify-local and previews. Its
  *   texts are marked as fake.
@@ -31,12 +29,10 @@
 import { type Provider, QUEUE_URL, type Settings } from "@bd/contracts";
 import {
   chainDriver,
-  chainVerdictDriver,
   type DriverPrompts,
   fakeDriver,
   type ModelDriver,
   type ResolvedProvider,
-  type VerdictDriver,
 } from "@bd/judge";
 import {
   isWorkersAiBinding,
@@ -87,12 +83,6 @@ export interface RunModel {
    * with `QUEUE_URL` and the assign prompt ships. Null or left out: none.
    */
   assignQueue?: SummarizeQueue | null;
-  /**
-   * The review's verdict model (#79): `reviewProviders` with the verdict
-   * prompt, or the fake. Null or left out: the review step is skipped. No
-   * verdict prompt ships yet, so with chains it is null.
-   */
-  review?: VerdictDriver | null;
 }
 
 /** The queue entry of a chain (summarize or assign), as the step needs it. */
@@ -237,7 +227,7 @@ export function resolveProviders(
 export function runModel(
   name: ModelDriverName | null,
   settings: Pick<Settings, "assignProviders" | "summarizeProviders"> &
-    Partial<Pick<Settings, "reviewProviders" | "modelTimeoutSeconds">>,
+    Partial<Pick<Settings, "modelTimeoutSeconds">>,
   secret: SecretReader,
   fetch: typeof globalThis.fetch,
   prompts: DriverPrompts | null = null,
@@ -246,7 +236,7 @@ export function runModel(
 ): RunModel {
   if (name === "fake") {
     const fake = fakeDriver();
-    return { assign: fake, summarize: fake, review: fake, summarizeQueue: null, assignQueue: null };
+    return { assign: fake, summarize: fake, summarizeQueue: null, assignQueue: null };
   }
   const usable = (providers: readonly Provider[], prompted: boolean) =>
     prompts !== null && prompted && providers.length > 0;
@@ -262,7 +252,6 @@ export function runModel(
     const resolved = resolveProviders(providers, secret, providerKeyHosts, bound);
     return resolved.length > 0 ? chainDriver(resolved, prompts, options) : null;
   };
-  const reviewProviders = settings.reviewProviders ?? [];
   const head = settings.summarizeProviders[0];
   const summarizeQueue: SummarizeQueue | null =
     head?.baseUrl === QUEUE_URL && prompts?.summarize !== undefined
@@ -278,13 +267,5 @@ export function runModel(
     assignQueue,
     assign: chain(settings.assignProviders, prompts?.assign !== undefined),
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
-    review:
-      prompts !== null && usable(reviewProviders, prompts.verdict !== undefined)
-        ? chainVerdictDriver(
-            resolveProviders(reviewProviders, secret, providerKeyHosts, bound),
-            prompts,
-            options,
-          )
-        : null,
   };
 }

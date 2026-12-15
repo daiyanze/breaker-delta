@@ -1,6 +1,6 @@
 ---
 title: The desk.
-summary: Where you set up an instance, confirm verdicts and correct summaries.
+summary: Where you set up an instance, change its settings and correct summaries.
 updated: 2026-12-11
 group: operating
 order: 21
@@ -64,13 +64,6 @@ interval. Adding a new group is a change to the code, in
 When no model can group echoes or write summaries, the tab says so, and
 "Use the default model chains" puts back the chains the running version
 ships.
-
-## Verdicts
-
-The tests that came due, with the outcome the model proposed and its
-evidence. Confirm it, or overrule it and write down why. A confirmed
-verdict can be revised later: the revision is a new record and the earlier
-one stays, struck through. See [the track record](track-record.md).
 
 ## Topics and corrections
 

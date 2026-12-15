@@ -28,7 +28,6 @@ Corrections tabs (`apps/web/src/core/pages/desk-tabs.tsx`).
 ## States
 
 - `default`: a correction note as the topic page's Notice.
-- `verdict`: an overruled verdict as the topic page's ticket stub.
 
 ## Do not
 

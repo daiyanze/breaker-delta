@@ -95,5 +95,4 @@ WantedBy=multi-user.target
 - **アップグレード。** 新しい版は [Releases ページ](https://github.com/daiyanze/breaker-delta/releases)にあります。パソコンやサーバーでは[動かす](running.md)の「アップグレード」、Cloudflare では [Cloudflare へのデプロイ](cloudflare.md)の「更新する」のとおりにします。アップグレードはデータベースに足すだけで、変えた設定は残ります。
 - **バックアップ。** パソコンやサーバーでは、プログラムを止めてからデータのフォルダーをコピーします。Cloudflare では D1 が 30 日分の履歴を戻せるように持っていて（`wrangler d1 time-travel`）、`bun x --bun wrangler d1 export bd-content --remote --output backup.sql` で手元に写しを取れます。
 - **動いているか。** パイプラインの `/health` が最後の実行を示します。デスクのスキャンのタブには、すべての実行とそこで何が失敗したかがあります。
-- **アラート。** メールを有効にして `ALERT_EMAIL` を設定すると、実行が止まったとき（設定 `alertMissedRuns`）や判定があなたを長く待っているときにメールが届きます。
-- **判定。** 波ができて 14 日後に検証の期日が来て、モデルが判定を提案します。デスクで確認したときにだけ公開されます。
+- **アラート。** メールを有効にして `ALERT_EMAIL` を設定すると、実行が止まったとき（設定 `alertMissedRuns`）にメールが届きます。

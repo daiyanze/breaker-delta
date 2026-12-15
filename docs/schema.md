@@ -272,7 +272,7 @@ settings; `model` is that provider's model and `prompt_version` the
 version of the summarize prompt it was sent (ADR 0005, #48), so a summary
 can be traced to its origin. Both are null on rows written before #48, and
 `prompt_version` is null for a writer with no prompt version (the fake
-model); the shipped summarize prompt is `summarize-v3` (#44). The commit step copies all three from the draft, for discarded rows
+model); the shipped summarize prompt is `summarize-v4` (#44, ADR 0033). The commit step copies all three from the draft, for discarded rows
 too. `unverified` is the fact gate's label (ADR 0006, #47), set by the
 commit step from `isUnverified` in `@bd/core`: the version's risk flags
 name a person or company together with an appointment or dismissal, a
@@ -296,7 +296,7 @@ to pick the waves due a summary: `formed` when a wave has no published row,
 The commit step (#34, `apps/pipeline/src/core/commit.ts`) writes it: a
 published row gets the topic's next `version`, its texts and its evidence
 in one batch; a draft the validate step refused (an echo id it was not
-given, a missing language, a first summary with no criterion, an address
+given, a missing language, an address
 the echoes do not have, markup or a link such as `<a>`, `[x](...)` or
 `javascript:`) gets a discarded row and nothing else. An answer with a key
 outside the contract never becomes a draft: the chain checks it against the
@@ -338,12 +338,17 @@ The changes step (#30, `apps/pipeline/src/core/changes.ts`) writes
 `wave_rising` and `went_flat` from `wave_points`, dated at the slot's start:
 `went_flat` when a topic's point is `flat` after an `up` one, `wave_rising`
 when its 24-hour change crosses `risingPercent24h` (`detail` is
-`{ from, to, percent }`). `wave_formed` is the commit step's (#34), see
-`predictions`.
+`{ from, to, percent }`). `wave_formed` is the commit step's (#34), in
+the batch of the first summary.
 `summary_id`, `verdict_id` and `correction_id` point at the row
 the event is about; `detail` is JSON written by code.
 
 ## predictions
+
+**No longer written (ADR 0033).** Predictions, verdicts and the review
+step were removed; the table stays, with the rows already in it, until a
+later release drops it (migrations only add). Purge and retention still
+keep it in mind. What follows is how it was written.
 
 The review criterion: one per topic, written in the same batch as the wave
 forming, with the SHA-256 of its text (invariant 5, #34). For invariant 5,
@@ -357,13 +362,18 @@ withdrawn (ADR 0006). A topic merged into another keeps its prediction row;
 the survivor's page shows the earliest registered among its own and those
 of the topics merged into it (#77, owner's rule of 2026-11-20).
 `lang` is the first of the languages the summary was asked to write. The
-summarize prompt (`summarize-v3`, #44) asks for the criterion in that
+summarize prompt (`summarize-v3`, #44) asked for the criterion in that
 language; nothing checks that the model did.
 `registered_at` is the slot's start and
 `due_at` is `reviewWindowDays` later. The commit step never writes a version 1
 without this row: both, and the `wave_formed` event, are one batch.
 
 ## verdicts
+
+**No longer written (ADR 0033).** Predictions, verdicts and the review
+step were removed; the table stays, with the rows already in it, until a
+later release drops it (migrations only add). Purge and retention still
+keep it in mind. What follows is how it was written.
 
 Only added (ADR 0013). `status` is `proposed` (by the model, with `writer`)
 or `confirmed` (by a desk `editor`). A revision is a new row whose `revises`
@@ -385,6 +395,11 @@ with its `verdict` event and its `desk_audit` row. The proposed row stays.
 
 ## evidence
 
+**No longer written (ADR 0033).** Predictions, verdicts and the review
+step were removed; the table stays, with the rows already in it, until a
+later release drops it (migrations only add). Purge and retention still
+keep it in mind. What follows is how it was written.
+
 Outside evidence the review step fetched for one prediction (#79), from the
 verification adapters (`apps/pipeline/src/sources/verification/`). Never one
 of the system's own echoes: an item whose normalised URL is an echo's is
@@ -401,6 +416,11 @@ echoes (or of an echo at its URL) is left out, since Google News links an
 article under its own URL.
 
 ## review_attempts
+
+**No longer written (ADR 0033).** Predictions, verdicts and the review
+step were removed; the table stays, with the rows already in it, until a
+later release drops it (migrations only add). Purge and retention still
+keep it in mind. What follows is how it was written.
 
 A due prediction the review step tried without writing a verdict (#79):
 every source down, the model call failed, or its answer's reason named an

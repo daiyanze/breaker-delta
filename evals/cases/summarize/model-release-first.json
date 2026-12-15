@@ -20,7 +20,6 @@
         "summary": "Early users report the quantised model runs on one consumer GPU, slowly."
       }
     ],
-    "languages": ["en", "zh", "ja"],
-    "first": true
+    "languages": ["en", "zh", "ja"]
   }
 }

@@ -3,8 +3,8 @@
  * The step before a desk action that changes public content is sent (#140:
  * "shows how it will look in public before it is submitted"): a heading,
  * a sentence on what will happen, then the public look itself, drawn by the
- * component the public page draws it with (a correction `Notice`, a verdict
- * `TicketStub`), in a frame; then a form that sends the action as previewed
+ * component the public page draws it with (a correction `Notice`), in a
+ * frame; then a form that sends the action as previewed
  * (its fields carried hidden, so nothing typed is lost) with one solid
  * button, and a link back to change it.
  *

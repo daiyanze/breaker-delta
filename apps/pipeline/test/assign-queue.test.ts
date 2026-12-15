@@ -363,7 +363,6 @@ describe("the jobs API with assign jobs", () => {
       {
         runIntervalMinutes: 60,
         alertMissedRuns: 3,
-        alertVerdictWaitDays: 7,
         assignProviders: [{ name: "local-agent", baseUrl: QUEUE_URL, model: "local" }],
       },
       { blobs: t.blobs, promptVersion: t.summarize, assignPromptVersion: t.assign },

@@ -17,7 +17,7 @@ function body(node: VNode): string {
 const props = comicStates.states.default as AboutComicProps;
 
 describe("the about page's comic (issue 132)", () => {
-  test("an ordered list of three panels: echo, wave, verdict, each a drawing, a heading and a sentence", () => {
+  test("an ordered list of two panels: echo and wave, each a drawing, a heading and a sentence", () => {
     const html = body(<AboutComic {...props} />);
     expect(html).toStartWith('<ol class="AboutComic">');
     const panels = [
@@ -26,21 +26,17 @@ describe("the about page's comic (issue 132)", () => {
       ),
     ].map(([, art, title, text]) => ({ art, title, text }));
     expect(panels).toEqual(
-      [props.echo, props.wave, props.verdict].map(({ art, title, text }) => ({ art, title, text })),
+      [props.echo, props.wave].map(({ art, title, text }) => ({ art, title, text })),
     );
   });
 
-  test("the words are the page's, escaped; the stamp's word is on the third drawing", () => {
+  test("the words are the page's, escaped", () => {
     const html = body(
-      <AboutComic
-        {...props}
-        echo={{ ...props.echo, title: "<b>", art: 'a "ripple"' }}
-        verdict={{ ...props.verdict, stamp: "Hit & miss" }}
-      />,
+      <AboutComic {...props} echo={{ ...props.echo, title: "<b>", art: 'a "ripple"' }} />,
     );
     expect(html).toContain('<h2 class="AboutComic-title">&lt;b></h2>');
     expect(html).toContain('aria-label="a &quot;ripple&quot;"');
-    expect(html).toContain('font-size="26">Hit &amp; miss</text>');
+    expect(html).not.toContain("<text");
   });
 
   test("every shape is coloured by a class, none by an attribute (so it follows the theme)", () => {

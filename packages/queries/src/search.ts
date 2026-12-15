@@ -13,7 +13,6 @@ import { summaries, summaryTexts, topics } from "@bd/db";
 import { and, eq, isNotNull, isNull, or, type SQL, sql } from "drizzle-orm";
 import { among, inSite, type QueryContext } from "./context.ts";
 import { type EchoRow, echoItems, echoRows } from "./echoes.ts";
-import { testsAt } from "./record.ts";
 import { sourcesWhere } from "./sources.ts";
 import { addDays, dayOf, dayRange, instant } from "./time.ts";
 import { latestVersion, peaksOf, topicRef, type Wave, wavesAt, withheld } from "./waves.ts";
@@ -153,9 +152,6 @@ export async function search(ctx: QueryContext, query: string): Promise<SearchRe
   const waves = (await waveMatches(ctx, board, needle, part)).sort(order);
   const ids = waves.map((w) => w.wave.id);
   const peaks = await peaksOf(ctx, board, ids);
-  const due = new Map(
-    (await testsAt(ctx, board, { topicIds: ids })).map((t) => [t.topicId, t.dueAt]),
-  );
 
   const since = dayRange(addDays(dayOf(ctx.now, timeZone), -13), timeZone).from;
   const { rows } = await echoRows(
@@ -170,13 +166,11 @@ export async function search(ctx: QueryContext, query: string): Promise<SearchRe
     query,
     counts: { waves: waves.length, echoes: hit.length, sources: named.length },
     waves: waves.map(({ wave, matches }) => {
-      const dueAt = due.get(wave.id);
       return {
         ...topicRef(wave),
         formedAt: instant(wave.formedAt, timeZone),
         peakHeight: peaks.get(wave.id)?.height ?? wave.height,
         wentFlatAt: wave.wentFlatAt === null ? null : instant(wave.wentFlatAt, timeZone),
-        dueAt: dueAt === undefined ? null : instant(dueAt, timeZone),
         sourceCount: wave.sourceCount,
         echoCount: wave.echoCount,
         matches,

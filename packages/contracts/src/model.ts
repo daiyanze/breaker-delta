@@ -22,19 +22,6 @@ export const QUEUE_URL = "queue://local";
 /** Any `queue:` URL, the reserved one or not. */
 const QUEUE_SCHEME = /^queue:/i;
 
-/** A chain with no `queue:` provider at all (review). */
-const noQueue = (providers: readonly { baseUrl: string }[], ctx: z.RefinementCtx) => {
-  providers.forEach((p, i) => {
-    if (QUEUE_SCHEME.test(p.baseUrl))
-      ctx.addIssue({
-        code: "custom",
-        path: [i, "baseUrl"],
-        message:
-          "the job queue is allowed only first in summarizeProviders or assignProviders (ADR 0025, 0030)",
-      });
-  });
-};
-
 /** The summarize and assign chains: the queue only as the first entry, exactly `QUEUE_URL`, with no key. */
 const queueFirstOnly = (
   providers: readonly { baseUrl: string; apiKeyRef?: string | undefined }[],
@@ -255,8 +242,6 @@ export const SettingsSchema = z.object({
   risingPercent24h: z.number().positive().default(50),
   rewriteAfterNewEchoes: z.number().int().positive().default(5),
   summariesPerRun: z.number().int().min(0).default(3),
-  /** Days from a wave forming to its test coming due; the site states it in "Were we right?" (#303). */
-  reviewWindowDays: z.number().int().positive().default(14),
   /** The front page's tide table band is left out with fewer waves formed today than this (#121, #303). */
   tideMinWaves: z.number().int().min(1).default(2),
   /** Requests one client may make to the public API (`/api/v1`) per minute; past it, a 429 (#68). */
@@ -324,10 +309,6 @@ export const SettingsSchema = z.object({
   recentScans: z.number().int().min(1).max(500).default(48),
   /** Scans missed in a row from which a source is failing; with fewer it is late. */
   failingAfterMissed: z.number().int().min(1).max(100).default(3),
-  /** Days around an edition in which a test coming due, or a verdict confirmed, has a stub. */
-  stubDays: z.number().int().min(1).max(90).default(8),
-  /** Days past its due date from which a test with no confirmed verdict is overdue (board 07). */
-  overdueGraceDays: z.number().int().min(0).max(90).default(3),
   languages: z.array(LanguageSchema).min(1).default(["en", "zh", "ja"]),
   keywordsInclude: z.array(z.string()).default([]),
   keywordsExclude: z.array(z.string()).default([]),
@@ -348,7 +329,7 @@ export const SettingsSchema = z.object({
   queueFallbackMinutes: z.number().int().min(10).max(720).default(30),
   /**
    * Seconds one model call may take, answer included, before the chain
-   * gives up on that provider and moves on (assign, summarize and review).
+   * gives up on that provider and moves on (assign and summarize).
    * A slow local model may need more than the default. At most 300, so a
    * step stays well inside `runLeaseMinutes`.
    */
@@ -429,8 +410,6 @@ export const SettingsSchema = z.object({
   reportWindowDays: z.number().int().min(1).max(90).default(7),
   /** Alerts (#84): no run started for more than this many run intervals raises an alert. */
   alertMissedRuns: z.number().int().min(1).max(48).default(2),
-  /** Alerts (#84): a proposed verdict the desk has not ruled on for more than this many days raises an alert. */
-  alertVerdictWaitDays: z.number().int().min(1).max(30).default(3),
   /**
    * Alerts (#457): the fewest jobs of the summarize queue ended in a day
    * before more than half of them missing raises an alert, so two misses
@@ -450,17 +429,6 @@ export const SettingsSchema = z.object({
    * evidence; with fewer it is published as "unverified" (ADR 0006, #47).
    */
   factGateFirstHandSources: z.number().int().min(1).max(10).default(2),
-  /** Review (#79): the chain that proposes verdicts, its own as assign's and summarize's are (ADR 0005). */
-  reviewProviders: z.array(ProviderSchema).superRefine(noQueue).default([]),
-  /** Review: due predictions reviewed per run at most, oldest due first (#79). 0: none. */
-  reviewsPerRun: z.number().int().min(0).max(50).default(3),
-  /**
-   * Review: outside evidence items a verdict needs. With fewer offered, or
-   * fewer cited, the verdict is undetermined, whatever the model said (#79).
-   */
-  reviewMinEvidence: z.number().int().min(1).max(20).default(1),
-  /** Review: evidence items kept per verification source and prediction at most (#79). */
-  reviewEvidencePerSource: z.number().int().min(1).max(50).default(10),
   /** Desk password: wrong tries within `deskSignInPauseMinutes` that pause sign-in (ADR 0011, #74). */
   deskSignInTries: z.number().int().min(1).max(100).default(5),
   /** Desk password: how long the pause lasts, and the window the wrong tries are counted in (ADR 0011, #74). */
@@ -614,18 +582,11 @@ export const SummarizeResultSchema = z
     ),
     evidenceEchoIds: z.array(z.string()).min(1),
     riskFlags: z.array(RiskFlagSchema).default([]),
-    /** Only on the first summary of a topic, when it becomes a wave. */
+    /**
+     * No longer asked for or kept: predictions were removed (ADR 0033). Still
+     * accepted, so an answer from a runner on an older prompt parses.
+     */
     criterion: z.string().min(1).max(600).optional(),
   })
   .strict();
 export type SummarizeResult = z.infer<typeof SummarizeResultSchema>;
-
-/** verdict: outcome of the 14-day review, citing evidence by id only. */
-export const VerdictResultSchema = z
-  .object({
-    result: z.enum(["hit", "partial", "miss", "undetermined"]),
-    evidenceIds: z.array(z.string()),
-    reason: z.string().min(1).max(600),
-  })
-  .strict();
-export type VerdictResult = z.infer<typeof VerdictResultSchema>;

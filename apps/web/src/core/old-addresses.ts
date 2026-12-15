@@ -10,8 +10,8 @@
  * bare path, because the same path is a v1 page in the default language.
  * The prefix is then the site's to read (`languages.ts`, `locate`): a
  * prefix naming the default language, or one not enabled, goes on to the
- * bare path with a temporary redirect. So `/en/track-record` reaches
- * `/record` on a site whose default is English, and stays English on one
+ * bare path with a temporary redirect. So `/en/rising` reaches
+ * `/` on a site whose default is English, and stays English on one
  * whose default is not: a permanent redirect must not depend on a setting.
  * `/zh/…` never existed on the old site; it is read like the others.
  *
@@ -21,7 +21,6 @@
  */
 import { LanguageSchema } from "@bd/contracts";
 import { ARCHIVE_PATH, archiveDayPath } from "./pages/archive-path.ts";
-import { TRACK_RECORD_PATH } from "./pages/verdicts.tsx";
 
 /** What an old address answers: a v1 path to move to, or gone. */
 export type OldAddress = { kind: "moved"; location: string } | { kind: "gone" };
@@ -38,7 +37,7 @@ const OLD_EDITION = /^\/edition\/(\d{4}-\d{2}-\d{2})-(?:morning|evening|None|pil
 
 /** The old pages whose content is a v1 page of another name. */
 const MOVED: Readonly<Record<string, string>> = {
-  "/track-record": TRACK_RECORD_PATH,
+  "/track-record": "/",
   "/rising": "/",
   "/categories": "/",
   "/landing": "/",

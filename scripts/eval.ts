@@ -401,8 +401,7 @@ async function evalSummarize(
     const verdict = validateDraft(
       {
         topicId: c.id,
-        reason: c.input.first ? "formed" : "new_echoes",
-        first: c.input.first,
+        reason: "formed",
         offered,
         languages: asked,
         provider: answer.provider,

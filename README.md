@@ -35,10 +35,8 @@ Most feeds rank what is loud. Breaker Delta ranks what is confirmed.
 
 Every hour it reads many independent sources. One item on one source is an
 **echo**. When two or more independent sources carry the same story, the
-echoes stack into a **wave**, and the wave gets a height. When a wave forms,
-it locks one test that could prove it wrong. Fourteen days later that test is
-checked against outside reporting, and the result goes on a public **track
-record**, misses included.
+echoes stack into a **wave**, and the wave gets a height, which rises with
+new sources and fades with time.
 
 It is open source, it looks like a newspaper, and you can run your own on a
 laptop with no cloud account.
@@ -53,8 +51,7 @@ laptop with no cloud account.
 - **Independent means independent.** A group of sites fetched together, such
   as many official blogs, counts as one source.
 - **Nothing is edited in place.** A new summary, a correction or a withdrawal
-  is a new record, shown on the Changes page. A test is locked, with a hash
-  of its text, the hour its wave forms.
+  is a new record, shown on the Changes page.
 
 ## What you get
 
@@ -73,11 +70,7 @@ laptop with no cloud account.
     </td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <img src="docs/images/track-record.png" alt="The track record: the hit rate and one mark for every wave so far">
-      <p><b>A track record that can go down.</b> Each test is checked 14 days later, a person confirms the verdict, and the hit rate counts every miss.</p>
-    </td>
-    <td width="50%" valign="top">
+    <td colspan="2" valign="top">
       <p align="center"><img src="docs/images/front-page-phone.png" width="210" alt="The front page on a phone"></p>
       <p><b>Built for reading.</b> Tide Paper, the project's own design system: newsprint type, light and dark themes, at home on a phone. English, Chinese and Japanese out of the box.</p>
     </td>
@@ -90,7 +83,7 @@ Also in the box:
   search across waves, echoes and sources, and a read-only JSON API at
   `/api/v1` with no key.
 - **A desk for the editor.** Set up sources, models and email at `/admin`,
-  confirm verdicts, and correct or withdraw a summary.
+  and correct or withdraw a summary.
 - **Bring your own model.** Any endpoint that speaks the OpenAI chat API, in
   a chain that falls back to the next when one fails. Skip the summary model
   and the site shows headlines only.

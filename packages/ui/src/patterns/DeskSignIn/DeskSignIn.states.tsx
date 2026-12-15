@@ -19,7 +19,7 @@ const FORGOT =
 
 const FORM: DeskSignInProps = {
   title: "Open the desk",
-  intro: "The desk is where verdicts, corrections and settings are made. Readers never see it.",
+  intro: "The desk is where corrections and settings are made. Readers never see it.",
   password: PASSWORD,
   note: FORGOT,
 };
@@ -74,14 +74,14 @@ export default states(DeskSignIn, {
   },
   zh: {
     title: "打开编辑台",
-    intro: "编辑台是下结论、发更正、改设置的地方，读者看不到。",
+    intro: "编辑台是发更正、改设置的地方，读者看不到。",
     password: { ...PASSWORD, label: "编辑台密码", button: "打开编辑台", invalid: true },
     alert: "密码不对。还能再试 4 次，之后会暂停 15 分钟。",
     note: "忘了？密码写在这次安装的配置文件里，不能通过邮件重置。",
   },
   ja: {
     title: "デスクを開く",
-    intro: "デスクでは判定・訂正・設定を行います。読者には表示されません。",
+    intro: "デスクでは訂正と設定を行います。読者には表示されません。",
     password: { ...PASSWORD, label: "デスクのパスワード", button: "デスクを開く", invalid: true },
     alert: "パスワードが違います。あと 4 回間違えると 15 分間入力できなくなります。",
     note: "お忘れですか？パスワードはこの環境の設定ファイルで指定します。メールでの再設定はできません。",

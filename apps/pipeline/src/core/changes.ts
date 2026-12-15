@@ -18,8 +18,7 @@
  *   `detail` is `{ from, to, percent }`.
  *
  * `wave_formed` is not written here: the commit step (#34) writes it with
- * the first summary and the prediction (invariant 5; owner's decision,
- * 2026-11-24, #237 and #30).
+ * the first summary (owner's decision, 2026-11-24, #237 and #30).
  *
  * Every event is dated at the slot's start. The events table's partial
  * unique indexes allow one of each type per topic and slot, so a retried or

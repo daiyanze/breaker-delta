@@ -10,7 +10,8 @@ password attempt and a sign-out go to the pipeline (`DeskActions`), which
 records each in `desk_audit`. The page is the desk's shell (#139, board
 24): a dark top bar (name, "the desk", who is signed in, the language
 switch, sign-out for the password method, back to the site) and five
-tabs, Settings, Verdicts, Topics, Corrections, Scans. Settings holds "Who
+tabs, Settings, Topics, Corrections, Scans, Mail (the Verdicts tab went,
+ADR 0033). Settings holds "Who
 can open the desk": the four methods, the configured one picked, a help
 line that follows the method picked; picking saves nothing, the method is
 configuration. The other tabs show their title and sentence; their

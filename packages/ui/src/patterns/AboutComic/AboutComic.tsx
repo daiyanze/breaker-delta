@@ -1,12 +1,11 @@
 /** @jsxImportSource preact */
 /**
- * The about page's three-panel comic (#132, boards 09 and 10): an echo, a
- * wave, a verdict. Each panel is a framed drawing, a numbered heading and a
+ * The about page's two-panel comic (#132, boards 09 and 10): an echo and a
+ * wave (the third panel, the verdict, went with predictions, ADR 0033). Each panel is a framed drawing, a numbered heading and a
  * sentence; side by side from the two-column breakpoint, one under another
  * on phones. The drawings are the boards' shapes in flat token colours with
  * `ink` lines, set by class so they follow the theme; nothing moves. The
- * page passes every word, the drawings' names and the stamp's word
- * included. Styles: `AboutComic.css`.
+ * page passes every word, the drawings' names included. Styles: `AboutComic.css`.
  */
 import type { VNode } from "preact";
 
@@ -22,13 +21,9 @@ export interface AboutPanel {
 export interface AboutComicProps {
   echo: AboutPanel;
   wave: AboutPanel;
-  verdict: AboutPanel & {
-    /** The word on the drawing's stamp ("Hit"). */
-    stamp: string;
-  };
 }
 
-/** The sea along the bottom of the first two drawings: a filled swell and a line of foam. */
+/** The sea along the bottom of the drawings: a filled swell and a line of foam. */
 function Sea(): VNode {
   const swell = " t30,0".repeat(9);
   return (
@@ -91,28 +86,6 @@ function WaveArt(props: { label: string }): VNode {
   );
 }
 
-/** The ticket's fourteen day marks. */
-const TICKS = Array.from({ length: 14 }, (_, k) => 62 + k * 13);
-
-/** Day 14: the ticket with its test, stamped. */
-function VerdictArt(props: { label: string; stamp: string }): VNode {
-  return (
-    <svg class="AboutComic-art" viewBox="0 0 300 200" role="img" aria-label={props.label}>
-      <rect class="AboutComic-ticket" stroke-width="2.5" x="40" y="34" width="220" height="136" />
-      <path class="AboutComic-rule" stroke-width="4" d="M62,112 H238 M62,124 H190" />
-      {TICKS.map((x) => (
-        <rect key={x} class="AboutComic-ink" x={x} y="136" width="7" height="18" />
-      ))}
-      <g transform="rotate(-8 130 74)">
-        <rect class="AboutComic-ink" x="62" y="52" width="136" height="44" rx="6" />
-        <text class="AboutComic-stamp" x="130" y="83" text-anchor="middle" font-size="26">
-          {props.stamp}
-        </text>
-      </g>
-    </svg>
-  );
-}
-
 function Panel(props: { panel: AboutPanel; art: VNode }): VNode {
   return (
     <li class="AboutComic-panel">
@@ -124,12 +97,11 @@ function Panel(props: { panel: AboutPanel; art: VNode }): VNode {
 }
 
 export function AboutComic(props: AboutComicProps): VNode {
-  const { echo, wave, verdict } = props;
+  const { echo, wave } = props;
   return (
     <ol class="AboutComic">
       <Panel panel={echo} art={<EchoArt label={echo.art} />} />
       <Panel panel={wave} art={<WaveArt label={wave.art} />} />
-      <Panel panel={verdict} art={<VerdictArt label={verdict.art} stamp={verdict.stamp} />} />
     </ol>
   );
 }

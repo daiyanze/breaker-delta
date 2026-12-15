@@ -19,8 +19,6 @@ import {
   SourceListSchema,
   TopicLookupSchema,
   type TopicPage,
-  TrackRecordSchema,
-  VerdictQueueSchema,
 } from "@bd/contracts";
 import { deskContractChecks, fixtureProbes, readContractChecks, seaStateFor } from "./contract.ts";
 import { createFixtureDeskQueries, createFixtureReadQueries, shareCardKey } from "./index.ts";
@@ -36,13 +34,11 @@ const FILES: Record<string, { schema: Schema; map: boolean }> = {
   changes: { schema: ChangesSchema, map: false },
   topics: { schema: TopicLookupSchema, map: true },
   echoes: { schema: EchoesSchema, map: false },
-  trackRecord: { schema: TrackRecordSchema, map: false },
   sources: { schema: SourceListSchema, map: false },
   sourceDetails: { schema: SourceDetailSchema, map: true },
   search: { schema: SearchResultSchema, map: true },
   shareCards: { schema: ShareCardDataSchema, map: true },
   deskSettings: { schema: DeskSettingsSchema, map: false },
-  deskVerdictQueue: { schema: VerdictQueueSchema, map: false },
   deskCorrectionTopics: { schema: CorrectionTopicsSchema, map: false },
   deskCorrections: { schema: DeskCorrectionsSchema, map: false },
   deskScanLog: { schema: ScanLogSchema, map: false },
@@ -197,20 +193,12 @@ describe("the cases from issue #162 each have a fixture", () => {
     const q = createFixtureReadQueries("fresh");
     expect(fresh.siteMeta.lastRunAt).toBeNull();
     expect(await q.edition()).toBeNull();
-    expect((await q.trackRecord()).registered).toBe(0);
   });
 
   test("a quiet front page with one or two waves", async () => {
     const edition = await createFixtureReadQueries("quiet").edition();
     expect(edition?.ranking.length).toBeGreaterThanOrEqual(1);
     expect(edition?.ranking.length).toBeLessThanOrEqual(2);
-  });
-
-  test("no verdict yet", () => {
-    const record = TrackRecordSchema.parse(quiet.trackRecord);
-    expect(record.score.confirmed).toBe(0);
-    expect(record.score.rate).toBeNull();
-    expect(record.firstDueAt).not.toBeNull();
   });
 
   test("a run interval that is not 60 minutes", () => {
@@ -236,13 +224,6 @@ describe("the cases from issue #162 each have a fixture", () => {
     const from = (merged?.mergedFrom[0]?.slug ?? "") as keyof typeof busy.topics;
     const lookup = TopicLookupSchema.parse(busy.topics[from]);
     expect(lookup).toEqual({ kind: "redirect", to: merged?.slug ?? "" });
-  });
-
-  test("a revised verdict", () => {
-    const record = TrackRecordSchema.parse(busy.trackRecord);
-    const revised = record.ledger.filter((row) => row.prediction.verdicts.some((v) => v.revises));
-    expect(revised.length).toBeGreaterThan(0);
-    expect(record.marks.some((m) => m.revised)).toBe(true);
   });
 
   test("each of the five summary states", () => {
@@ -325,22 +306,11 @@ describe("rules that hold in every set", () => {
       const settings = DeskSettingsSchema.parse(set.deskSettings).current;
       expect(meta.tideMinWaves).toBe(settings.tideMinWaves);
       expect(meta.apiRateLimit).toBe(settings.apiRateLimit);
-      expect(meta.reviewWindowDays).toBe(settings.reviewWindowDays);
       expect(meta.runIntervalMinutes).toBe(settings.runIntervalMinutes);
       // The privacy page states these three (#467).
       expect(meta.unsubscribedDeleteDays).toBe(settings.unsubscribedDeleteDays);
       expect(meta.pendingDeleteHours).toBe(settings.pendingDeleteHours);
       expect(meta.mailBouncesToStop).toBe(settings.mailBouncesToStop);
-    });
-
-    test(`${name}: the ledger has one row per registered prediction, oldest first (#131)`, () => {
-      const record = TrackRecordSchema.parse(set.trackRecord);
-      const ids = record.ledger.map((row) => row.prediction.id);
-      expect(ids).toEqual(record.marks.map((m) => m.predictionId));
-      expect(ids).toHaveLength(record.registered);
-      const formed = record.ledger.map((row) => Date.parse(row.formedAt));
-      expect(formed).toEqual([...formed].sort((a, b) => a - b));
-      for (const row of record.overdue) expect(record.ledger).toContainEqual(row);
     });
 
     test(`${name}: share card keys match their cards`, () => {

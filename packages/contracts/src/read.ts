@@ -52,7 +52,6 @@ export type OriginalText = z.infer<typeof OriginalTextSchema>;
 
 export const WaveStateSchema = z.enum(["up", "flat"]);
 export const SeaStateSchema = z.enum(["flat", "calm", "moderate", "choppy"]);
-export const OutcomeSchema = z.enum(["hit", "partial", "miss", "undetermined"]);
 
 /**
  * How a topic is named on a page. `headlines` are model-written, one per
@@ -127,8 +126,6 @@ export const SiteMetaSchema = z.object({
   lastSlot: SlotSchema.nullable(),
   nextRunAt: InstantSchema,
   runIntervalMinutes: z.number().int().min(15),
-  /** The `reviewWindowDays` setting: the days the "Were we right?" note names. */
-  reviewWindowDays: z.number().int().positive(),
   /** The `unsubscribedDeleteDays` setting: the days the privacy page says an unsubscribed address is kept (#467). */
   unsubscribedDeleteDays: z.number().int().min(1),
   /** The `pendingDeleteHours` setting: the hours the privacy page says an unconfirmed address is kept (#467). */
@@ -218,23 +215,6 @@ export const RankRowSchema = z.object({
 });
 export type RankRow = z.infer<typeof RankRowSchema>;
 
-export const DueStubSchema = z.object({
-  predictionId: IdSchema,
-  ...TopicNameFields,
-  criterion: LocalizedTextSchema,
-  registeredAt: InstantSchema,
-  dueAt: InstantSchema,
-});
-
-export const VerdictStubSchema = z.object({
-  predictionId: IdSchema,
-  ...TopicNameFields,
-  criterion: LocalizedTextSchema,
-  outcome: OutcomeSchema,
-  confirmedAt: InstantSchema,
-  revised: z.boolean(),
-});
-
 export const TideEntrySchema = z.object({
   slug: SlugSchema,
   formedAt: InstantSchema,
@@ -271,10 +251,6 @@ export const EditionSchema = z.object({
     ),
     /** Waves that went flat in the last 24 hours. */
     wentFlat24h: z.number().int().nonnegative(),
-  }),
-  verdicts: z.object({
-    due: z.array(DueStubSchema),
-    recent: z.array(VerdictStubSchema),
   }),
   /** Echoes with one source so far. */
   classifieds: z.object({
@@ -422,30 +398,6 @@ export const SummarySchema = z.discriminatedUnion("status", [
 ]);
 export type Summary = z.infer<typeof SummarySchema>;
 
-export const VerdictSchema = z.object({
-  id: IdSchema,
-  outcome: OutcomeSchema,
-  /** proposed: the model proposed it and a person has not confirmed it yet. */
-  status: z.enum(["proposed", "confirmed"]),
-  decidedAt: InstantSchema,
-  reason: z.array(LocalizedTextSchema).min(1),
-  /** The verdict this one revises (ADR 0013); null for the first. */
-  revises: IdSchema.nullable(),
-});
-export type Verdict = z.infer<typeof VerdictSchema>;
-
-export const PredictionSchema = z.object({
-  id: IdSchema,
-  /** The locked test, in the language it was written in. */
-  criterion: LocalizedTextSchema,
-  hash: z.string().regex(/^[0-9a-f]{64}$/),
-  registeredAt: InstantSchema,
-  dueAt: InstantSchema,
-  /** Oldest first. The last confirmed one is current; earlier ones are shown struck through. */
-  verdicts: z.array(VerdictSchema),
-});
-export type Prediction = z.infer<typeof PredictionSchema>;
-
 export const HistoryPointSchema = z.object({
   slot: SlotSchema,
   at: InstantSchema,
@@ -512,8 +464,6 @@ export const TopicPageSchema = z.object({
       mergedFrom: SlugSchema.nullable(),
     }),
   ),
-  /** Null only when the site writes no summaries. */
-  prediction: PredictionSchema.nullable(),
   related: z.array(TopicRefSchema),
   mergedFrom: z.array(
     z.object({
@@ -619,49 +569,6 @@ export const EchoesSchema = z.object({
 });
 export type Echoes = z.infer<typeof EchoesSchema>;
 
-// -------------------------------------------------------------- track record
-
-export const LedgerRowSchema = z.object({
-  ...TopicNameFields,
-  prediction: PredictionSchema,
-  formedAt: InstantSchema,
-});
-
-export const TrackRecordSchema = z.object({
-  score: z.object({
-    /** Hits plus half the partials over confirmed decided verdicts; null with none. */
-    rate: z.number().min(0).max(1).nullable(),
-    confirmed: z.number().int().nonnegative(),
-    hit: z.number().int().nonnegative(),
-    partial: z.number().int().nonnegative(),
-    miss: z.number().int().nonnegative(),
-    undetermined: z.number().int().nonnegative(),
-  }),
-  registered: z.number().int().nonnegative(),
-  /** One mark per registered prediction, oldest first. */
-  marks: z.array(
-    z.object({
-      predictionId: IdSchema,
-      slug: SlugSchema,
-      mark: z.enum(["hit", "partial", "miss", "undetermined", "under_review", "waiting"]),
-      revised: z.boolean(),
-    }),
-  ),
-  ledger: z.array(LedgerRowSchema),
-  /** Verdicts left unconfirmed past their due date plus the grace period. */
-  overdue: z.array(LedgerRowSchema),
-  byWriter: z.array(
-    z.object({
-      writer: z.string().min(1),
-      summaries: z.number().int().nonnegative(),
-      rate: z.number().min(0).max(1).nullable(),
-    }),
-  ),
-  /** The first due date when there is no confirmed verdict yet; null otherwise. */
-  firstDueAt: InstantSchema.nullable(),
-});
-export type TrackRecord = z.infer<typeof TrackRecordSchema>;
-
 // ------------------------------------------------------------------- sources
 
 export const SourceCategorySchema = z.enum([
@@ -746,7 +653,6 @@ export const SearchResultSchema = z.object({
       formedAt: InstantSchema,
       peakHeight: HeightSchema,
       wentFlatAt: InstantSchema.nullable(),
-      dueAt: InstantSchema.nullable(),
       sourceCount: z.number().int().positive(),
       echoCount: z.number().int().positive(),
       matches: z.array(MatchSchema).min(1),
@@ -764,7 +670,7 @@ export const ShareCardKeySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("topic"), slug: SlugSchema, lang: LanguageSchema }),
   z.object({
     kind: z.literal("site"),
-    card: z.enum(["front", "track_record", "about"]),
+    card: z.enum(["front", "about"]),
     lang: LanguageSchema,
   }),
 ]);
@@ -797,14 +703,6 @@ export const ShareCardDataSchema = z.discriminatedUnion("card", [
     formedToday: z.number().int().nonnegative(),
     top: z.array(CardHeadlineSchema).max(3),
   }),
-  z.object({
-    card: z.literal("track_record"),
-    lang: LanguageSchema,
-    score: TrackRecordSchema.shape.score,
-    marks: z.array(z.enum(["hit", "partial", "miss"])),
-    /** Set while there is no verdict, so the card never reads "0 of 0". */
-    firstDueAt: InstantSchema.nullable(),
-  }),
   z.object({ card: z.literal("about"), lang: LanguageSchema }),
 ]);
 export type ShareCardData = z.infer<typeof ShareCardDataSchema>;
@@ -830,7 +728,6 @@ export interface ReadQueries {
   topic(slug: string): Promise<TopicLookup | null>;
   /** `limit` caps each of the two lists; totals are unaffected. */
   echoes(opts?: { limit?: number }): Promise<Echoes>;
-  trackRecord(): Promise<TrackRecord>;
   sources(): Promise<SourceList>;
   source(groupId: string): Promise<SourceDetail | null>;
   search(query: string): Promise<SearchResult>;

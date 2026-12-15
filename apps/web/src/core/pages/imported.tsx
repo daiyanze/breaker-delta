@@ -17,12 +17,12 @@ import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { archiveDayPath } from "./archive-path.ts";
 import { clippingsBand } from "./clippings.tsx";
+import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { pageStrip } from "./strip.tsx";
 import { at, inLanguage, WHO_DOES_WHAT, WHO_SECTION } from "./summary.tsx";
-import { stampDate } from "./verdicts.tsx";
 
 /** The line under the heading: imported, when it appeared, and why it has no measure. */
 export function importedLede(

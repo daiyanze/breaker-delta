@@ -61,7 +61,7 @@ set where the instance runs, so that no desk editor can change them. See
 - `assignProviders` (default: the default chains): the model chain that
   groups echoes into topics. See [Models](models.md).
 - `summarizeProviders` (default: the default chains): the model chain that
-  writes summaries and tests.
+  writes summaries.
 - `queueFallbackMinutes` (default `30`): with the job queue first in the
   summary or assign chain, a job not answered in this time goes to the
   rest of that chain.
@@ -87,22 +87,6 @@ set where the instance runs, so that no desk editor can change them. See
   summary needs not to be labelled unverified.
 - `languages` (default `en, zh, ja`): the site's languages, and the
   languages summaries are written in.
-
-## The track record
-
-- `reviewWindowDays` (default `14`): days from a wave forming to its test
-  coming due.
-- `reviewProviders` (default empty): the model chain that proposes
-  verdicts.
-- `reviewsPerRun` (default `3`): due tests reviewed per run at most.
-- `reviewMinEvidence` (default `1`): outside evidence a verdict needs; with
-  less, it is undecided.
-- `reviewEvidencePerSource` (default `10`): evidence kept per source and
-  test at most.
-- `overdueGraceDays` (default `3`): days past its due date after which a
-  test with no confirmed verdict is overdue.
-- `stubDays` (default `8`): days around an edition in which a test coming
-  due, or a verdict just confirmed, is shown on the front page.
 
 ## The site
 
@@ -219,8 +203,6 @@ set where the instance runs, so that no desk editor can change them. See
 - `reportWindowDays` (default `7`): days the run report covers.
 - `alertMissedRuns` (default `2`): run intervals with no run after which
   there is an alert.
-- `alertVerdictWaitDays` (default `3`): days a proposed verdict may wait
-  for the desk before there is an alert.
 - `alertQueueMissMin` (default `4`): with the job queue first in the
   summary or assign chain, the fewest jobs ended in a day before more than half of
   them missing raises an alert.

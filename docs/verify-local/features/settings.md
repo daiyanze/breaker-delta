@@ -67,7 +67,7 @@ in it has its key (Workers AI counts only where the adapter has its
 binding; the job queue counts first in summarize). "Use the default model
 chains" posts to `/admin/tab/chains` with the tab's `version` and sets both
 chains to the defaults of the version running, keeping a leading job queue;
-the review chain is left alone and no key is tested. The one-provider form
+no key is tested. The one-provider form
 below it is headed "Use one provider for every task", not setup's step
 title. First-run setup shows the same warnings on its second step.
 

@@ -819,17 +819,7 @@ describe("the fonts", () => {
   test("the site cards' display words are in the display files, in every language (#154)", async () => {
     for (const lang of LANGUAGES) {
       const w = CARD_WORDS[lang];
-      const text = [
-        ...w.aboutTitle,
-        w.wavesUp(1),
-        w.wavesUp(2),
-        w.held(1),
-        w.held(2),
-        w.tally(1, 2, 3),
-        w.noVerdicts,
-        w.noRate,
-        w.firstDue(11, 26),
-      ].join("");
+      const text = [...w.aboutTitle, w.wavesUp(1), w.wavesUp(2)].join("");
       let missing = text;
       for (const font of displayFonts(lang)) missing = await holds(font, missing);
       expect([lang, missing]).toEqual([lang, ""]);

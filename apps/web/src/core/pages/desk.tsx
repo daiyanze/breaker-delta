@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 /**
  * The desk's pages under `/admin` (#74). The desk itself is the shell of
- * board 24 (#139): the dark top bar, five tabs and the Settings tab's
+ * board 24 (#139): the dark top bar, its tabs and the Settings tab's
  * sign-in option; the other tabs' content comes with their own issues. The
  * sign-in page and the pages that say why the desk did not open are board
  * 45's (#152). Strings: `desk.*`, the shell's under the keys of
@@ -31,7 +31,6 @@ import {
   settingsTab,
   type TabState,
   topicsTab,
-  verdictsTab,
 } from "./desk-tabs.tsx";
 import { siteHead } from "./head.tsx";
 
@@ -117,7 +116,7 @@ export function deskBar(lang: Language, view: Pick<DeskView, "account" | "canSig
 
 /**
  * The desk itself, for a signed-in editor (#139, board 24): the top bar and
- * the five tabs, Settings first, each with its content (#140,
+ * the tabs, Settings first, each with its content (#140,
  * `desk-tabs.tsx`). Settings also holds who can open the desk, the
  * configured method picked and its help line; picking another shows that
  * method's help, and nothing is saved: the method is set in the
@@ -170,13 +169,6 @@ export function deskPage(lang: Language, view: DeskView): VNode {
               t("desk.setT"),
               t("desk.setN"),
               data === null ? signIn : settingsTab(t, data, state("settings"), signIn),
-            ),
-            tab(
-              "verdicts",
-              t("desk.verdicts"),
-              t("desk.verdicts"),
-              t("desk.rvN"),
-              data === null ? undefined : verdictsTab(t, lang, data, state("verdicts")),
             ),
             tab(
               "topics",
