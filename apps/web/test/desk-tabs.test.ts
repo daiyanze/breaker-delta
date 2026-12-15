@@ -320,6 +320,24 @@ describe("desk tabs (#140)", () => {
     });
   });
 
+  test("warns beside summaries per scan when pages per scan are fewer than twice it (#663)", async () => {
+    const { actions } = fakeActions();
+    // Defaults: 3 summaries, 9 pages: no warning.
+    expect(await (await site(actions)("/admin?tab=settings")).text()).not.toContain(
+      "enrichPagesPerRun",
+    );
+    const settings = await actions.settings();
+    const few: DeskActions = {
+      ...actions,
+      settings: async () => ({
+        ...settings,
+        current: { ...settings.current, summariesPerRun: 15, enrichPagesPerRun: 9 },
+      }),
+    };
+    const html = await (await site(few)("/admin?tab=settings")).text();
+    expect(html).toContain("Only 9 source pages are read per scan, fewer than the 30 this needs");
+  });
+
   test("the subscription and mail-queue rows (#467) show the settings and save them", async () => {
     const { actions, calls } = fakeActions();
     const html = await (await site(actions)("/admin")).text();

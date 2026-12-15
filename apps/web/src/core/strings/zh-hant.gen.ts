@@ -887,6 +887,8 @@ export const zhHant: Table = {
   "desk.rwU": "條回波",
   "desk.bgL": "每次掃描最多寫",
   "desk.bgH": "超出的按浪高排隊到下一次，用來封頂模型用量。",
+  "desk.bgPages":
+    "每次掃描只讀 {pages} 個來源頁面，少於這裡需要的 {need} 個：新浪潮可能要等頁面，最後只憑標題寫。請調大 enrichPagesPerRun。",
   "desk.lgL": "站點語言",
   "desk.lgE": "English（權威版本）",
   "desk.rvL": "複核等待",
