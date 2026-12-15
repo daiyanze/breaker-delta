@@ -290,6 +290,11 @@ export interface SummaryCandidate {
  * The topics summarised in this run, at most `budget`, and the rest, which
  * wait for the next run.
  *
+ * First summaries (`formed`) go before rewrites (`new_echoes`), whatever
+ * else: a wave's prediction is registered with its first summary, so a new
+ * wave must not wait behind waves that already have one (#664). Within each
+ * of the two, the order below holds.
+ *
  * `waitedBefore` is the previous run's `waiting` list, in its order. The
  * candidates in it go first, in that order; then the others, highest first,
  * then by id, so the order never depends on input order. A topic left over
@@ -307,6 +312,9 @@ export function selectForSummary<T extends SummaryCandidate>(
   const place = new Map<string, number>();
   for (const [i, id] of waitedBefore.entries()) if (!place.has(id)) place.set(id, i);
   const sorted = [...candidates].sort((a, b) => {
+    const fa = a.reason === "formed" ? 0 : 1;
+    const fb = b.reason === "formed" ? 0 : 1;
+    if (fa !== fb) return fa - fb;
     const pa = place.get(a.id) ?? Number.POSITIVE_INFINITY;
     const pb = place.get(b.id) ?? Number.POSITIVE_INFINITY;
     if (pa !== pb) return pa < pb ? -1 : 1;

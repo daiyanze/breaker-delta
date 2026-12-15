@@ -13,9 +13,10 @@
  *    echo merged in from another topic counts by its own first slot, so one
  *    older than the summary does not count. Only summaries and echoes from
  *    this slot or earlier are read.
- * 3. **Order and budget.** At most `summariesPerRun` waves. Waves the
- *    previous run left waiting go first, in that run's order; then the rest
- *    by height. The rest are returned as `waiting`, and the runner keeps
+ * 3. **Order and budget.** At most `summariesPerRun` waves. Waves due as
+ *    `formed` go before waves due as `new_echoes` (#664). Within each, waves
+ *    the previous run left waiting go first, in that run's order; then the
+ *    rest by height. The rest are returned as `waiting`, and the runner keeps
  *    this output in `run_steps`, which is where the next run reads them.
  *    "Previous run" is the latest earlier slot whose select step finished.
  *

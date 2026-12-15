@@ -555,6 +555,23 @@ describe("select for summary", () => {
     expect(ids(r)).toEqual({ selected: ["low", "failed"], waiting: ["new"] });
   });
 
+  test("first summaries go before rewrites, even rewrites that waited or stand higher", () => {
+    const rw = (id: string, height: number): SummaryCandidate => ({
+      id,
+      height,
+      reason: "new_echoes",
+    });
+    const r = selectForSummary(
+      [rw("old", 99), rw("waited", 50), c("low", 1), c("mid", 5), c("queued", 2)],
+      3,
+      ["waited", "queued"],
+    );
+    expect(ids(r)).toEqual({ selected: ["queued", "mid", "low"], waiting: ["waited", "old"] });
+    // With room left, rewrites follow in the usual order: waited first, then by height.
+    const all = selectForSummary([rw("old", 99), rw("waited", 50), c("low", 1)], 3, ["waited"]);
+    expect(ids(all).selected).toEqual(["low", "waited", "old"]);
+  });
+
   test("a backlog drains in the order it built up, ahead of higher new topics", () => {
     // Every run, six new topics higher than every waiting one become due; five fit.
     let waited: string[] = [];
