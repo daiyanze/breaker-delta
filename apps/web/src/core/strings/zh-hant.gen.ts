@@ -371,6 +371,7 @@ export const zhHant: Table = {
   "summary.unread.label": "未讀原文",
   "summary.unread": "這段摘要只依據來源自己的標題和簡介寫成，沒有讀原文。",
   "summary.unverified": "尚未經足夠的第一手來源證實。",
+  "summary.factsNotFound": "摘要中的部分名稱或數字在來源中未找到。",
   "summary.correction": "更正，{when}",
   "summary.correction.kept": "原文保留，更正並列存在。",
   "summary.earlier": "這段摘要的早先版本（{count}）",

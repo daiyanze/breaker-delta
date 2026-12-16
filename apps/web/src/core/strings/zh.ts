@@ -371,6 +371,7 @@ export const zh: Table = {
   "summary.unread.label": "未读原文",
   "summary.unread": "这段摘要只依据来源自己的标题和简介写成，没有读原文。",
   "summary.unverified": "尚未经足够的第一手来源证实。",
+  "summary.factsNotFound": "摘要中的部分名称或数字在来源中未找到。",
   "summary.correction": "更正，{when}",
   "summary.correction.kept": "原文保留，更正并列存在。",
   "summary.earlier": "这段摘要的早先版本（{count}）",

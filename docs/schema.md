@@ -293,6 +293,12 @@ lawsuit, or an accident or casualty, and fewer than
 evidence echoes. Both readings were confirmed by the owner on 2026-11-26
 (`docs/settings.md`, `factGateFirstHandSources`). The model never sets it; the site's wording for it is
 `UNVERIFIED_WORDING` in `@bd/contracts`;
+`facts_not_found` (#659) is set by the commit step when a name or figure in
+the version's texts is in none of its cited echoes' titles, excerpts or the
+pages enrich read for them in that slot (`unsupportedFacts` in
+`@bd/core`); the read layer then gives the version both `unverified` and
+`facts_not_found`, and the site says the second reason. What was missing
+is not stored (it is model text).
 `source_text_read` is false when enrich could not fetch the sources (#45).
 `risk_flags` is the model's flags as JSON.
 The select step (#33, `apps/pipeline/src/core/select.ts`) reads this table

@@ -584,6 +584,34 @@ describe("fact gate (ADR 0006, #47)", () => {
   });
 });
 
+describe("names and figures in the sources (#659)", () => {
+  const facts = (t: ReturnType<typeof setup>) =>
+    t.all("SELECT unverified, facts_not_found FROM summaries WHERE status = 'published'");
+  /** The fake's answer with `name` in every title. */
+  const naming = (name: string) =>
+    editedDriver((r) => ({
+      ...r,
+      texts: r.texts.map((x) => ({ ...x, title: `${x.title} with ${name}` })),
+    }));
+
+  // The fake writes the topic's name as the title: one its echoes hold.
+  test("a headline naming a company none of its cited echoes names is marked", async () => {
+    const t = setup(naming("Anthropic"));
+    t.wave("t1", 3, SLOT, "A headline");
+    await t.run();
+    // The first-hand rule did not apply (no risk flags); the names rule did.
+    expect(facts(t)).toEqual([{ unverified: 0, facts_not_found: 1 }]);
+  });
+
+  test("a name an echo's title holds passes", async () => {
+    const t = setup(naming("Acme"));
+    t.wave("t1", 3, SLOT, "A headline");
+    t.addEchoes("t1", 1, SLOT, "Acme ships a model");
+    await t.run();
+    expect(facts(t)).toEqual([{ unverified: 0, facts_not_found: 0 }]);
+  });
+});
+
 describe("steps pass ids only", () => {
   test("no step output holds the model's text", async () => {
     const t = setup();

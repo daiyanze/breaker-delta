@@ -2114,7 +2114,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                ").",
+                "); or a name or a figure in its headline or text appears in none of the sources it cites. The note under it says which.",
               ],
               [
                 {
@@ -7312,7 +7312,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                "）。",
+                "）；或者标题、正文里的某个名称或数字在它引用的来源中都找不到。标签下的说明会写明是哪一种。",
               ],
               [
                 {
@@ -12544,7 +12544,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                "）。",
+                "）；或者標題、正文裡的某個名稱或數字在它引用的來源中都找不到。標籤下的說明會寫明是哪一種。",
               ],
               [
                 {
@@ -17790,7 +17790,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                "）。",
+                "）。または、見出しや本文の名前や数字が、引用したソースのどれにも見当たらないとき。ラベルの下の説明にどちらかを書きます。",
               ],
               [
                 {
