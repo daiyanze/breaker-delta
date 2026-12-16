@@ -46,6 +46,13 @@ export interface LaunchGroup {
    * `@bd/core`, invariant 3, #658). Left out: by the URL's domain.
    */
   participant?: ParticipantRule;
+  /**
+   * False when its items' date is when the thing was made (a repository, a
+   * model, an app), not when it was published, so the date says nothing
+   * about news being old: `staleHours` never applies to it (#655).
+   * Left out: the date is a publication date.
+   */
+  datedByPublication?: false;
 }
 
 /** What a scan needs, and the facts the site shows (ADR 0021, section 1). */
@@ -108,6 +115,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://api.github.com/search/repositories?q=stars:%3E500&sort=updated&per_page=1",
+    datedByPublication: false,
   },
   {
     id: "hackernews",
@@ -146,6 +154,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit=1",
+    datedByPublication: false,
   },
   {
     id: "hf_spaces",
@@ -161,6 +170,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://huggingface.co/api/spaces?sort=trendingScore&direction=-1&limit=1",
+    datedByPublication: false,
   },
   {
     id: "openrouter",
@@ -176,6 +186,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://openrouter.ai/api/v1/models",
+    datedByPublication: false,
   },
   {
     id: "arxiv",
@@ -416,6 +427,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 1440,
     probeUrl: "https://rss.marketingtools.apple.com/api/v2/us/apps/top-free/10/apps.json",
+    datedByPublication: false,
   },
   {
     id: "google_news",

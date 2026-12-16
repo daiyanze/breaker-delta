@@ -39,6 +39,13 @@ set where the instance runs, so that no desk editor can change them. See
   the categories the assign model may give a new topic.
   The same call also says whether each echo is within the site's scope; an
   echo it finds plainly unrelated never counts toward forming a wave.
+- `groupRoles` (default: `wikipedia`, `mastodon`, `stackexchange` and
+  `app_store` are `signal`, `google_news` is `relay`): a fetch group's role.
+  A `signal` group's echoes add heat but never form a wave or keep one up;
+  `relay` counts like the rest for now.
+- `staleHours` (default `48`): an echo its source dated more than this many
+  hours before it was first seen adds heat but never forms a wave or keeps
+  one up. `0` turns it off.
 
 ## Waves and height
 

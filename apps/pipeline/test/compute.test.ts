@@ -150,6 +150,36 @@ describe("state transitions", () => {
     ]);
   });
 
+  test("a signal group's echoes and stale echoes do not form a wave (issue 655)", async () => {
+    const t = setup();
+    for (const id of ["t1", "t2", "t3", "t4"]) t.topic(id);
+    // t1: the third group is a signal group by the default groupRoles.
+    t.echo("t1-a", "t1", "hn", T + 60_000);
+    t.echo("t1-b", "t1", "lobsters", T + 60_000);
+    t.echo("t1-c", "t1", "wikipedia", T + 60_000);
+    // t2: the Hacker News echo was dated three days before it was seen.
+    threeSources(t, "t2");
+    t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't2-a'", [T - 3 * DAY]);
+    // t3: same, but the date is a repository's creation (github): not stale.
+    threeSources(t, "t3");
+    t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't3-c'", [T - 300 * DAY]);
+    // t4: dated a day before: within staleHours (48).
+    threeSources(t, "t4");
+    t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't4-a'", [T - DAY]);
+    expect((await t.run()).formed).toEqual(["t3", "t4"]);
+  });
+
+  test("groupRoles and staleHours come from settings", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { groupRoles: {}, staleHours: 0 });
+    t.topic("t1");
+    t.echo("t1-a", "t1", "hn", T + 60_000);
+    t.echo("t1-b", "t1", "lobsters", T + 60_000);
+    t.echo("t1-c", "t1", "wikipedia", T + 60_000);
+    t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't1-a'", [T - 30 * DAY]);
+    expect((await t.run()).formed).toEqual(["t1"]);
+  });
+
   test("the threshold comes from settings", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW, { waveThreshold: 2 });

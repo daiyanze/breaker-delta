@@ -170,7 +170,8 @@ proposal, used for the shortlist and never shown. `state` is `echo` (not a
 wave yet), `up` or `flat`, the same words as the read contracts and ADR 0014;
 `formed_at` and `went_flat_at` are set by the compute step (#29,
 `nextTopicStatus` in `@bd/core`): a topic is `up` once its echoes, those with
-`scope` `block` left out, come from `waveThreshold` groups (unless all its echoes are older than `calmAfterDays`:
+`scope` `block`, from a `signal` group (`groupRoles`) or stale
+(`staleHours`) left out (#655), come from `waveThreshold` participants (unless all its echoes are older than `calmAfterDays`:
 the step does not look at it then) and never an echo again; it goes `flat` when its latest
 echo (or its forming, if later) is `calmAfterDays` old, and back `up` when its
 latest echo is inside `calmAfterDays` again (a newer echo, or a longer

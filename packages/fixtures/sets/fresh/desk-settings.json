@@ -37,6 +37,8 @@
     "keywordsInclude": [],
     "keywordsExclude": [],
     "topicCategories": ["models", "agents", "developer-tools", "open-source", "research", "infrastructure-chips", "security", "policy-business"],
+    "groupRoles": {"wikipedia": "signal", "mastodon": "signal", "stackexchange": "signal", "app_store": "signal", "google_news": "relay"},
+    "staleHours": 48,
     "assignProviders": [
       {
         "name": "workers-ai",

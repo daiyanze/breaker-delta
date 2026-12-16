@@ -18,6 +18,7 @@ import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import { probeAll } from "../sources/probe.ts";
 import { PROBE_TARGETS } from "../sources/probe-targets.ts";
 import { type Alert, alerts } from "./alerts.ts";
+import { isReplay } from "./fixture-sources.ts";
 import { jobsApi } from "./jobs-api.ts";
 import { notifyOwner } from "./mail/alert-mail.ts";
 import type { MailDeps } from "./mail/step.ts";
@@ -186,6 +187,7 @@ export function createPipeline(
     buildSteps({
       blobs: ports.blobs,
       fetch: ports.fetch ?? fetch,
+      replayedSources: isReplay(ports.fetch),
       model: titlesOnly
         ? { ...modelFor(settings), summarize: null, summarizeQueue: null }
         : modelFor(settings),

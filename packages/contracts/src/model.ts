@@ -235,6 +235,16 @@ export const CategoryKeySchema = z
   .max(40);
 
 /**
+ * A fetch group's role (#655, v2 wave algorithm #679). `editorial`: counts
+ * fully. `relay`: republishes others (Google News); counts like `editorial`
+ * until the E2 simulation (#670) decides otherwise (owner, 2026-12-15).
+ * `signal`: a heat signal (most-read, trending, charts): adds heat only,
+ * never forms a wave or keeps one up (`signalOnly` in `@bd/core`).
+ */
+export const GroupRoleSchema = z.enum(["editorial", "relay", "signal"]);
+export type GroupRole = z.infer<typeof GroupRoleSchema>;
+
+/**
  * Everything a user can tune without touching code. docs/settings.md says
  * why each default was chosen and who decided it: the owner, the agent's
  * proposal, or inherited and unreviewed.
@@ -340,6 +350,23 @@ export const SettingsSchema = z.object({
       "security",
       "policy-business",
     ]),
+  /**
+   * Each fetch group's role by group id (#655); a group not listed is
+   * `editorial`. Owner's defaults of 2026-12-15.
+   */
+  groupRoles: z.record(z.string().min(1), GroupRoleSchema).default({
+    wikipedia: "signal",
+    mastodon: "signal",
+    stackexchange: "signal",
+    app_store: "signal",
+    google_news: "relay",
+  }),
+  /**
+   * Hours: an echo its source dated more than this before it was first seen
+   * is stale (#655): stored, adds heat, but never counts toward forming a
+   * wave or keeps one up. 0: none is stale.
+   */
+  staleHours: z.number().int().min(0).max(720).default(48),
   assignProviders: z
     .array(ProviderSchema)
     .superRefine(queueFirstOnly)

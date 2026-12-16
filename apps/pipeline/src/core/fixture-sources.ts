@@ -10,10 +10,23 @@
  *
  * Reading the files is the adapter's part: `read` is given the fixture's
  * file name and returns its text, or null when there is none.
+ *
+ * A fixture is a recording: its items keep the dates they had when it was
+ * recorded, however late it is replayed. So a pipeline whose scan fetches
+ * through one (`isReplay`) does not read those dates as old news
+ * (`staleHours`, #655).
  */
 import type { Adapter } from "../sources/adapter.ts";
 import { ADAPTERS } from "../sources/adapters/index.ts";
 import { LAUNCH_GROUPS, type LaunchGroup } from "../sources/launch-groups.ts";
+
+/** The fetches `fixtureFetch` made. */
+const REPLAYS = new WeakSet<object>();
+
+/** Whether `f` answers from recorded fixtures, whose dates are the recording's. */
+export function isReplay(f: typeof fetch | undefined): boolean {
+  return f !== undefined && REPLAYS.has(f);
+}
 
 export function fixtureFetch(
   read: (file: string) => string | null,
@@ -33,5 +46,6 @@ export function fixtureFetch(
     }
     return new Response("no fixture", { status: 404 });
   };
+  REPLAYS.add(answer);
   return answer as typeof fetch;
 }

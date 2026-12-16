@@ -4,10 +4,12 @@ import {
   countIndependentSources,
   crossedRising,
   type EchoLike,
+  formingEchoes,
   groupHeatReferences,
   type HeatReference,
   inScope,
   isRunDue,
+  isStale,
   isWave,
   mergedTopicStatus,
   nextTopicStatus,
@@ -328,6 +330,30 @@ describe("topic status", () => {
     const up: TopicStatus = { state: "up", formedAt: T0, wentFlatAt: null };
     expect(nextTopicStatus(up, two.map(off), T0 + HOUR, STATE)).toEqual(up);
     expect(inScope([a, off(b)]).map((e) => e.id)).toEqual(["a"]);
+  });
+
+  test("signal-group and stale echoes neither form nor keep up a wave (issue 655)", () => {
+    const [a, b] = [echo("a", "hn", 0, T0), echo("b", "github", 0, T0)];
+    const signal = (e: EchoLike): EchoLike => ({ ...e, signalOnly: true });
+    const stale = (e: EchoLike): EchoLike => ({ ...e, stale: true });
+    expect(nextTopicStatus(NEW, [a, signal(b)], T0, STATE)).toEqual(NEW);
+    expect(nextTopicStatus(NEW, [a, stale(b)], T0, STATE)).toEqual(NEW);
+    expect(isWave([a, signal(b)], { ...PARAMS, waveThreshold: 2 })).toBe(false);
+    expect(formingEchoes([a, signal(b), stale(b)]).map((e) => e.id)).toEqual(["a"]);
+    // A wave whose only recent echoes are signal or stale goes flat on time.
+    const up: TopicStatus = { state: "up", formedAt: T0, wentFlatAt: null };
+    const late = T0 + 7 * DAY;
+    const recent = [signal(echo("c", "wikipedia", 0, late)), stale(echo("d", "hn", 0, late))];
+    expect(nextTopicStatus(up, [a, b, ...recent], late, STATE).state).toBe("flat");
+    expect(nextTopicStatus(up, [a, b, echo("e", "hn", 0, late)], late, STATE).state).toBe("up");
+  });
+
+  test("an echo is stale when its source dated it more than staleHours before it was seen", () => {
+    expect(isStale(T0 - 49 * HOUR, T0, 48)).toBe(true);
+    expect(isStale(T0 - 48 * HOUR, T0, 48)).toBe(false);
+    expect(isStale(null, T0, 48)).toBe(false);
+    expect(isStale(undefined, T0, 48)).toBe(false);
+    expect(isStale(T0 - 1000 * HOUR, T0, 0)).toBe(false);
   });
 
   test("formedAt is set once", () => {
