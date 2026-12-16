@@ -18,7 +18,7 @@ PR. This directory is a protected path.
 | Freezing cases from a run | `scripts/freeze-cases.ts` |
 | Workflow | `.github/workflows/evals.yml` |
 
-Assign ships `assign-v1` (#43, `packages/judge/src/assign-prompt.ts`) with
+Assign ships `assign-v2` (#43, `packages/judge/src/assign-prompt.ts`) with
 its cases in `evals/cases/assign/`, and summarize ships `summarize-v3` (#44,
 `packages/judge/src/summarize-prompt.ts`) with its cases in
 `evals/cases/summarize/`. `pipelineConfig` hands every prompt in `PROMPTS`
@@ -69,7 +69,10 @@ the excerpt (`summary`). The eval passes it to the prompt as is, marks the
 draft `sourceTextRead` when any echo has one, and checks addresses against
 titles and excerpts only, as the validate step does. Assign echoes have no
 `page`. `labels` (assign only) is the owner's own assignment for
-some echoes: a shortlisted topic id or `new`, written by hand.
+some echoes: a shortlisted topic id or `new`, written by hand. `scopes`
+(assign only, #655) is the owner's scope for some echoes: `pass` or
+`block`. The eval sends every assign case with the default
+`topicCategories`, as the step sends the settings' list.
 
 What the parser checks (`scripts/eval-cases.ts`):
 
@@ -168,6 +171,8 @@ Automatic, per task. Each is printed as a count out of a total:
 | repaired | answers that needed the chain's one repair, of answers | same |
 | fallback | answers from a provider other than the chain's first, of answers | same |
 | agreement | labelled echoes placed as labelled, when cases have labels | - |
+| blocked | echoes the case's `scopes` mark `block` that the answer scoped `block` (#655; target at least 90%) | - |
+| wrongly blocked | echoes the case's `scopes` mark `pass` that the answer scoped `block` (#655; target at most 3%, lower is better) | - |
 
 **Answered by**, per task: every provider of the chain, in chain order,
 with the number of cases it answered (0 for one that answered none). For

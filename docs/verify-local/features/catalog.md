@@ -21,13 +21,11 @@ page (default light, English); the links at its top go to the other five.
   correction`, `SearchEntry
   (primitives): default, long, zh, ja`, `ThemeSwitch (primitives): default,
   long, zh, ja`, `Band (patterns): default, note, link, long, zh, ja, art,
-  art-link, front`, `ClassifiedAd (patterns): default, sun, inverse, own,
-  long, zh, ja`, `Classifieds (patterns): default, one, none, long, zh, ja, echoes, open`,
+  art-link, front`,
   `Clipping (patterns): default, later, no-link, long, zh, ja`, `Clippings
   (patterns): default, open, one, long, zh, ja`, `DateStrip (patterns):
   default, calm, flat, long, zh, ja`,
-  `EchoStack (patterns): default, mid, low, tallest`, `FadingNotices
-  (patterns): default, one, none, long, zh, ja`, `Headline (patterns):
+  `EchoStack (patterns): default, mid, low, tallest`, `Headline (patterns):
   default, formed, fading, tallest, long, zh, ja`, `Index (patterns):
   default, open, quiet, long, zh, ja`, `IndexRow (patterns): default, new,
   down, level, long, zh, ja`, `LanguageMenu (patterns): default, open, long,

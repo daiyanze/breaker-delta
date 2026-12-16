@@ -22,11 +22,8 @@
     "siteName": "Breaker Delta",
     "trendRuns": 8,
     "relatedWaves": 3,
-    "classifiedsShown": 11,
     "indexShown": 10,
     "indexFillRows": 30,
-    "ebbShown": 6,
-    "latestChangesShown": 5,
     "newsImages": false,
     "newsImagesOffGroups": [],
     "newsImageChecksPerRun": 50,
@@ -39,6 +36,7 @@
     ],
     "keywordsInclude": [],
     "keywordsExclude": [],
+    "topicCategories": ["models", "agents", "developer-tools", "open-source", "research", "infrastructure-chips", "security", "policy-business"],
     "assignProviders": [
       {
         "name": "free-primary",

@@ -1,8 +1,8 @@
 /** @jsxImportSource react */
 /**
  * The morning edition (#143, board 29): the wave-count tag, the tallest
- * wave with its summary when one may be shown, four "Also up" waves, one
- * line on the ebb, and the footer's links to switch
+ * wave with its summary when one may be shown, four "Also up" waves, and
+ * the footer's links to switch
  * to weekly and to unsubscribe. Every piece of text, numbers included, comes
  * in `data` already written: the pipeline picks the reader's language and
  * leaves out a summary published as unverified.
@@ -32,8 +32,6 @@ export interface MorningData extends Frame {
     link: Link;
   } | null;
   also: { title: string; waves: WaveLine[] } | null;
-  /** One line on the ebb; null when nothing went flat. */
-  ebb: string | null;
   front: Link;
 }
 
@@ -105,9 +103,6 @@ export function Morning({ data }: { data: MorningData }): ReactElement {
         </Block>
       ) : null}
       <Block ruled last>
-        {data.ebb ? (
-          <p style={{ margin: `0 0 ${SPACE.md}`, ...font("body"), color: INK_2 }}>{data.ebb}</p>
-        ) : null}
         <TextLink link={data.front} />
       </Block>
     </Shell>

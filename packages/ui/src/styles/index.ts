@@ -15,8 +15,6 @@ import beatDirectory from "../patterns/BeatDirectory/BeatDirectory.css" with { t
 import beatTile from "../patterns/BeatTile/BeatTile.css" with { type: "text" };
 import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
 import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
-import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type: "text" };
-import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "text" };
@@ -36,7 +34,6 @@ import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
-import fadingNotices from "../patterns/FadingNotices/FadingNotices.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import headline from "../patterns/Headline/Headline.css" with { type: "text" };
 import independentSources from "../patterns/IndependentSources/IndependentSources.css" with {
@@ -47,7 +44,6 @@ import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import landingCall from "../patterns/LandingCall/LandingCall.css" with { type: "text" };
 import landingHero from "../patterns/LandingHero/LandingHero.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
-import latestChanges from "../patterns/LatestChanges/LatestChanges.css" with { type: "text" };
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
@@ -132,15 +128,12 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/BeatTile/BeatTile.css", layer: "patterns", text: beatTile },
   { path: "patterns/ChangeRow/ChangeRow.css", layer: "patterns", text: changeRow },
   { path: "patterns/ChangeRows/ChangeRows.css", layer: "patterns", text: changeRows },
-  { path: "patterns/ClassifiedAd/ClassifiedAd.css", layer: "patterns", text: classifiedAd },
-  { path: "patterns/Classifieds/Classifieds.css", layer: "patterns", text: classifieds },
   { path: "patterns/Clipping/Clipping.css", layer: "patterns", text: clipping },
   { path: "patterns/Clippings/Clippings.css", layer: "patterns", text: clippings },
   { path: "patterns/DateStrip/DateStrip.css", layer: "patterns", text: dateStrip },
   { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
   { path: "patterns/EditionPaper/EditionPaper.css", layer: "patterns", text: editionPaper },
   { path: "patterns/EmptyState/EmptyState.css", layer: "patterns", text: emptyState },
-  { path: "patterns/FadingNotices/FadingNotices.css", layer: "patterns", text: fadingNotices },
   { path: "patterns/Headline/Headline.css", layer: "patterns", text: headline },
   { path: "patterns/Index/Index.css", layer: "patterns", text: index },
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
@@ -159,7 +152,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
   { path: "patterns/NewsBox/NewsBox.css", layer: "patterns", text: newsBox },
   // After the change row's: in the rail its rows are laid out as on phones.
-  { path: "patterns/LatestChanges/LatestChanges.css", layer: "patterns", text: latestChanges },
   { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },
   { path: "patterns/WaveArt/WaveArt.css", layer: "patterns", text: waveArt },
   { path: "patterns/NotFound/NotFound.css", layer: "patterns", text: notFound },

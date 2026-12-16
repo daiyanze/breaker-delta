@@ -18,7 +18,8 @@
  * 3. **Echoes.** All of each topic's echoes from this slot or earlier, each
  *    with the heat of its latest `echo_metrics` row from this slot or
  *    earlier, 0 when it has none.
- * 4. **Rules.** `nextTopicStatus` gives the state, `waveHeight` the height,
+ * 4. **Rules.** `nextTopicStatus` gives the state (echoes the assign model
+ *    judged off scope, #655, do not count toward forming), `waveHeight` the height,
  *    `rankByHeight` the rank among up topics (null for the rest). Under
  *    `heatNormalisation: "group"`, a group's reference heat is
  *    `groupHeatReferences` over every echo first seen in the same window as
@@ -52,6 +53,7 @@ import {
   type EchoLike,
   groupHeatReferences,
   nextTopicStatus,
+  participantOf,
   rankByHeight,
   slotStart,
   type TopicState,
@@ -59,8 +61,16 @@ import {
 } from "@bd/core";
 import { type Db, echoes, topics } from "@bd/db";
 import { asc, eq, sql } from "drizzle-orm";
+import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
+
+/**
+ * Each listed group's participant rule (#658), `domain` when it names none.
+ * A group not in the source list counts as one participant, itself, as every
+ * group did before #658.
+ */
+const RULES = new Map(LAUNCH_GROUPS.map((g) => [g.id, g.participant ?? "domain"] as const));
 
 /** What the step returns; the runner stores it in `run_steps.output`. */
 export interface ComputeOutput {
@@ -163,6 +173,9 @@ async function echoesOf(db: Db, slot: string, ids: readonly string[]) {
         groupId: echoes.groupId,
         firstSeenAt: echoes.firstSeenAt,
         heat: heatAt(slot),
+        url: echoes.url,
+        title: echoes.title,
+        scope: echoes.scope,
       })
       .from(echoes)
       .where(
@@ -170,8 +183,18 @@ async function echoesOf(db: Db, slot: string, ids: readonly string[]) {
           AND ${echoes.firstSlot} <= ${slot}`,
       )
       .orderBy(asc(echoes.id));
-    for (const { topicId, ...echo } of rows) {
+    for (const { topicId, url, title, scope, ...row } of rows) {
       if (topicId === null) continue;
+      // Counted per participant (invariant 3, #658); the title and URL stay here.
+      const echo: EchoLike = {
+        ...row,
+        participant: participantOf(
+          { groupId: row.groupId, url, title },
+          RULES.get(row.groupId) ?? "community",
+        ),
+        // #655: the assign model's plain "off scope" keeps it from forming a wave.
+        ...(scope === "block" ? { outOfScope: true } : {}),
+      };
       const list = byTopic.get(topicId);
       if (list) list.push(echo);
       else byTopic.set(topicId, [echo]);

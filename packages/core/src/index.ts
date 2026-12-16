@@ -6,12 +6,23 @@
 /** The fields of an echo that the rules need. */
 export interface EchoLike {
   id: string;
-  /** Fetch group the echo came from. One group = one independent source. */
+  /** Fetch group the echo came from. */
   groupId: string;
+  /**
+   * The participant it counts for (`participantOf`, #658): one publisher,
+   * company or community. Left out, the echo counts for its group.
+   */
+  participant?: string;
   /** Epoch milliseconds when the echo was first seen. */
   firstSeenAt: number;
   /** Source-native heat (points, stars, upvotes...). Missing heat is 0. */
   heat: number;
+  /**
+   * Set when the assign model judged the echo plainly off the site's scope
+   * (#655): it stays with its topic and adds heat, but never counts toward
+   * forming a wave (`nextTopicStatus`).
+   */
+  outOfScope?: boolean;
 }
 
 export interface WaveParams {
@@ -42,13 +53,26 @@ export type HeatReference = ReadonlyMap<string, number>;
 
 const HOUR_MS = 3_600_000;
 
-/** Independent sources are counted per fetch group, never per echo. */
+/**
+ * Independent sources are counted per participant (invariant 3, #658): one
+ * publisher, company or community counts once across all fetch groups. An
+ * echo with no participant counts for its fetch group, as before.
+ */
 export function countIndependentSources(echoes: readonly EchoLike[]): number {
-  return new Set(echoes.map((e) => e.groupId)).size;
+  return new Set(echoes.map((e) => e.participant ?? `group:${e.groupId}`)).size;
+}
+
+/**
+ * The echoes that may form a wave: all but those marked `outOfScope` (#655).
+ * An echo the model was not asked about, or judged `unknown`, is in scope:
+ * only a plain "off scope" keeps it out.
+ */
+export function inScope<E extends EchoLike>(echoes: readonly E[]): E[] {
+  return echoes.filter((e) => e.outOfScope !== true);
 }
 
 export function isWave(echoes: readonly EchoLike[], params: WaveParams): boolean {
-  return countIndependentSources(echoes) >= params.waveThreshold;
+  return countIndependentSources(inScope(echoes)) >= params.waveThreshold;
 }
 
 /**
@@ -158,8 +182,10 @@ const DAY_MS = 86_400_000;
  * A topic's status at `nowMs`, from its status at the previous run and all
  * of its echoes now.
  *
- * - echo -> up when its echoes come from `waveThreshold` independent
- *   sources. `formedAt` is set once and never changes after.
+ * - echo -> up when its in-scope echoes (`inScope`) come from
+ *   `waveThreshold` independent sources, so a topic the assign model found
+ *   off scope stays an echo topic, off every public page (#655).
+ *   `formedAt` is set once and never changes after.
  * - A topic that was ever a wave is never an echo again, even when a split
  *   or a reassignment leaves it fewer sources: its summary stays.
  * - up -> flat when its latest activity (the later of its latest echo and
@@ -178,7 +204,7 @@ export function nextTopicStatus(
   params: StateParams,
 ): TopicStatus {
   const wasWave = prev.formedAt !== null;
-  if (!wasWave && countIndependentSources(echoes) < params.waveThreshold) {
+  if (!wasWave && countIndependentSources(inScope(echoes)) < params.waveThreshold) {
     return { state: "echo", formedAt: null, wentFlatAt: null };
   }
   const formedAt = prev.formedAt ?? nowMs;
@@ -357,4 +383,10 @@ export {
   unsupportedFacts,
   unverifiedWording,
 } from "./fact-gate.ts";
+export {
+  mainLabel,
+  type ParticipantRule,
+  type ParticipantSource,
+  participantOf,
+} from "./participant.ts";
 export { normaliseUrl } from "./url.ts";

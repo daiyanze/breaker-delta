@@ -4,7 +4,8 @@
  * pipeline's step builds it (`AssignInput`, `SummarizeInput` from
  * `@bd/judge`), its origin, and, for assign, the owner's labels:
  *
- *   { "synthetic": true, "input": { ... }, "labels": { "<echo id>": "<topic id>" | "new" } }
+ *   { "synthetic": true, "input": { ... }, "labels": { "<echo id>": "<topic id>" | "new" },
+ *     "scopes": { "<echo id>": "pass" | "block" } }
  *   { "frozenFrom": "<slot>", "input": { ... } }
  *
  * Every case says where it came from: `synthetic: true` (written by hand,
@@ -53,6 +54,11 @@ export interface AssignCase {
    * or `new` for a new topic. Written by hand, never by `freeze-cases`.
    */
   labels?: Record<string, string>;
+  /**
+   * The owner's scope for some of the echoes (#655): `pass` (in scope) or
+   * `block` (plainly unrelated). Written by hand.
+   */
+  scopes?: Record<string, "pass" | "block">;
 }
 
 export interface SummarizeCase {
@@ -191,7 +197,7 @@ export function parseCase(
     throw new CaseError(file, path, problem);
   };
   if (!ID.test(id)) fail("", `case id ${JSON.stringify(id)} must match ${ID}`);
-  const root = record(json, "", ["synthetic", "frozenFrom", "input", "labels"], fail);
+  const root = record(json, "", ["synthetic", "frozenFrom", "input", "labels", "scopes"], fail);
   const synthetic = root.synthetic === true;
   if (
     synthetic === (root.frozenFrom !== undefined) ||
@@ -252,10 +258,22 @@ function parseBody(
         out.labels[echoId] = value;
       }
     }
+    if (root.scopes !== undefined) {
+      const echoIds = new Set(echoes.map((e) => e.id));
+      const scopes = record(root.scopes, "scopes", [...echoIds], fail);
+      out.scopes = {};
+      for (const [echoId, scope] of Object.entries(scopes)) {
+        const value = text(scope, `scopes.${echoId}`, fail);
+        if (value !== "pass" && value !== "block")
+          fail(`scopes.${echoId}`, "must be pass or block");
+        out.scopes[echoId] = value as "pass" | "block";
+      }
+    }
     return out;
   }
 
   if (root.labels !== undefined) fail("labels", "only assign cases have labels");
+  if (root.scopes !== undefined) fail("scopes", "only assign cases have scopes");
   if (root.input === undefined) fail("input", "is required");
   const o = record(root.input, "input", ["name", "echoes", "languages"], fail);
   const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>

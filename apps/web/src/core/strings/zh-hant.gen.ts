@@ -210,7 +210,7 @@ export const zhHant: Table = {
   "sources.status.failing": "從 {time} 起失敗",
   "sources.status.off": "已暫停",
   "sources.status.not_scanned": "尚未掃描",
-  "group.text": "{description}。不管其中有多少家媒體或賬號，這一組都只算一個來源。",
+  "group.text": "{description}。同一家媒體、公司或社群，無論出現在哪個組，都只算一個來源。",
   "group.today": "今天",
   "group.days": "最近 14 天",
   "group.waves.one": "{count} 個浪",
@@ -237,8 +237,8 @@ export const zhHant: Table = {
   "group.waves.first": "它是第一個來源，{date}。",
   "group.waves.nth": "它是第 {position} 個來源，{date}。",
   "group.members.name": "裡面有誰",
-  "group.members.one": "只有 1 個，算作一個來源。",
-  "group.members.other": "共 {count} 個，算作一個來源。",
+  "group.members.one": "只有 1 個。",
+  "group.members.other": "共 {count} 個。",
   "echoStack.label": "回波疊成浪，高 {layers} 層",
   "headline.kicker.tallest": "此刻最高的浪",
   "headline.kicker.formed": "今天新成，已是最高",
@@ -387,9 +387,9 @@ export const zhHant: Table = {
   "summary.noWriter.text": "以下是各來源自己的標題。",
   "clippings.name": "剪報",
   "clippings.note.one":
-    "來自 {count} 個獨立來源的 {echoes}。同一訂閱組的媒體算作一個來源。標題均為原文，從不改寫。",
+    "來自 {count} 個獨立來源的 {echoes}。同一家媒體、公司或社群，無論從哪個訂閱源來，都只算一個來源。標題均為原文，從不改寫。",
   "clippings.note.other":
-    "來自 {count} 個獨立來源的 {echoes}。同一訂閱組的媒體算作一個來源。標題均為原文，從不改寫。",
+    "來自 {count} 個獨立來源的 {echoes}。同一家媒體、公司或社群，無論從哪個訂閱源來，都只算一個來源。標題均為原文，從不改寫。",
   "clippings.started": "故事開始的來源",
   "clippings.later": "後來跟進的來源",
   "clippings.seen": "首次出現於 {time}",
@@ -625,10 +625,9 @@ export const zhHant: Table = {
   "terms.data.text":
     "訂閱源、API 和開放資料可以免費使用，請註明來自 Breaker Delta。自動請求請控制在每個地址每分鐘大約一次。程式碼按倉庫中的許可證開源。",
   "terms.corrections.heading": "更正",
-  "terms.corrections.noEmail":
-    "更正會顯示在話題頁和變化列表裡。如果發現摘要有誤，請聯絡本站的運營者。",
+  "terms.corrections.noEmail": "更正會顯示在話題頁上。如果發現摘要有誤，請聯絡本站的運營者。",
   "terms.corrections.text":
-    "如果某條摘要有誤，或者你是某個來源的發布者，希望換一種方式處理，請寫信到 {email}。更正會顯示在話題頁和變化列表裡。",
+    "如果某條摘要有誤，或者你是某個來源的發布者，希望換一種方式處理，請寫信到 {email}。更正會顯示在話題頁上。",
   "terms.images.heading": "新聞圖片",
   "terms.images.text":
     "部分新聞旁會顯示出版方為分享提供的預覽圖，圖片從出版方自己的網站載入，並註明域名、連結到原文。我們不復制，也不修改它。出版方如希望撤下圖片，請寫信到 {email}，我們會將其隱藏。",
@@ -881,7 +880,7 @@ export const zhHant: Table = {
   "desk.dlGH": "選定後，只匹配回波全部來自該來源的話題。",
   "desk.dlField": "話題",
   "desk.dlN":
-    "刪除後無法恢復。其中的浪會從版面、往期和變動列表中消失。來源仍在列出的回波，下次掃描時會作為新回波重新出現。",
+    "刪除後無法恢復。其中的浪會從版面和往期中消失。來源仍在列出的回波，下次掃描時會作為新回波重新出現。",
   "desktab.dlItem": "{name} · {echoes} 條回波 · 最後出現 {date}",
   "desktab.dlWave": "已成浪，無總結",
   "desktab.dlCount":

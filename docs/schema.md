@@ -145,6 +145,13 @@ publisher offers (its feed's thumbnail or its page's `og:image`), found and
 checked by code, and its size when known. Never the image itself, which the
 site hotlinks. All null when there is none or `newsImages` is off.
 
+Since migration 0021 (#655) an echo has `scope`: the assign model's
+verdict on whether it is within the site's scope, `pass`, `block` (plainly
+unrelated) or `unknown`; null when it was assigned before `assign-v2` or
+the model gave none. A `block` echo stays with its topic but never counts
+toward forming a wave (`inScope` in `@bd/core`), so a topic made only of
+them stays an echo topic, on no public page.
+
 ## echo_metrics
 
 The heat a source reported for an echo at one run; key `(echo_id, slot)`,
@@ -162,8 +169,8 @@ A set of echoes. `slug` is unique and stable. `name` is the assign model's
 proposal, used for the shortlist and never shown. `state` is `echo` (not a
 wave yet), `up` or `flat`, the same words as the read contracts and ADR 0014;
 `formed_at` and `went_flat_at` are set by the compute step (#29,
-`nextTopicStatus` in `@bd/core`): a topic is `up` once its echoes come from
-`waveThreshold` groups (unless all its echoes are older than `calmAfterDays`:
+`nextTopicStatus` in `@bd/core`): a topic is `up` once its echoes, those with
+`scope` `block` left out, come from `waveThreshold` groups (unless all its echoes are older than `calmAfterDays`:
 the step does not look at it then) and never an echo again; it goes `flat` when its latest
 echo (or its forming, if later) is `calmAfterDays` old, and back `up` when its
 latest echo is inside `calmAfterDays` again (a newer echo, or a longer
@@ -178,6 +185,10 @@ or reassign echoes into or out of it (a rename is allowed: the name is
 not shown). `legacy_slug` is the slug the topic had on the old site, often
 with CJK characters, which a v1 slug never has (unique when set);
 `/topic/<legacy_slug>` answers 301 to the topic's own `slug`.
+
+`category` (migration 0021, #655) is the key from `topicCategories` the
+assign model gave the topic when it created it; null when it gave none or
+one not in the list. It is set once and not shown yet.
 
 ## topic_aliases
 
@@ -342,6 +353,10 @@ when its 24-hour change crosses `risingPercent24h` (`detail` is
 the batch of the first summary.
 `summary_id`, `verdict_id` and `correction_id` point at the row
 the event is about; `detail` is JSON written by code.
+Since ADR 0034 the site has no list of changes: it reads the
+`wave_formed` events for its Atom feed (`wavesFormed` in the read
+contracts) and `went_flat` for a topic page's date. The pipeline still
+writes every type.
 
 ## predictions
 

@@ -371,10 +371,8 @@ describe("the three tiers of headlines, issue 119", () => {
     // "Were we right?" (#123), all outside this band: the slice
     // ends where the next band starts.
     const start = en.indexOf('aria-labelledby="band-front"');
-    // "Just changed" in the rail links topics of its own: left out of the count.
     const band = en
       .slice(start, en.indexOf('<section class="Band"', start))
-      .replace(/<section class="LatestChanges"[\s\S]*?<\/section>/, "")
       // The index's spare rows (`indexFillRows`) show only where its column has room.
       .replace(/<li class="Index-item" data-spare>[\s\S]*?<\/li>/g, "");
     slugs.forEach((s, k) => {

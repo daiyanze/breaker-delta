@@ -220,7 +220,7 @@ export const ja: Table = {
   "sources.status.off": "停止中",
   "sources.status.not_scanned": "未スキャン",
   "group.text":
-    "{description}。いくつの媒体やアカウントを読んでいても、このグループは 1 つの情報源として数えます。",
+    "{description}。同じ媒体、会社、コミュニティは、どのグループに出ても 1 つの情報源として数えます。",
   "group.today": "今日",
   "group.days": "過去 14 日",
   "group.waves.one": "{count} つの波",
@@ -248,8 +248,8 @@ export const ja: Table = {
   "group.waves.first": "最初の情報源でした（{date}）。",
   "group.waves.nth": "{position} 番目の情報源でした（{date}）。",
   "group.members.name": "中にいるのは",
-  "group.members.one": "1 件、1 つの情報源として数えます。",
-  "group.members.other": "{count} 件、1 つの情報源として数えます。",
+  "group.members.one": "1 件。",
+  "group.members.other": "{count} 件。",
   "echoStack.label": "エコーが重なって波に、{layers} 層の高さ",
   // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "いまいちばん高い波",
@@ -411,9 +411,9 @@ export const ja: Table = {
   "summary.noWriter.text": "以下は情報源自身の見出しです。",
   "clippings.name": "切り抜き",
   "clippings.note.one":
-    "独立した情報源 {count} からの{echoes}。同じフィード群の媒体は 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
+    "独立した情報源 {count} からの{echoes}。同じ媒体、会社、コミュニティは、どのフィードから来ても 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
   "clippings.note.other":
-    "独立した情報源 {count} からの{echoes}。同じフィード群の媒体は 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
+    "独立した情報源 {count} からの{echoes}。同じ媒体、会社、コミュニティは、どのフィードから来ても 1 つの情報源として数えます。見出しは原文のままで、書き換えません。",
   "clippings.started": "話が始まった情報源",
   "clippings.later": "後から取り上げた情報源",
   "clippings.seen": "初出 {time}",
@@ -668,9 +668,9 @@ export const ja: Table = {
     "フィード、API、オープンデータは、Breaker Delta の名前を出せば自由に使えます。自動のリクエストは、一つのアドレスから一分に一回ほどにしてください。コードはリポジトリーにあるライセンスのもとでオープンソースです。",
   "terms.corrections.heading": "訂正",
   "terms.corrections.noEmail":
-    "訂正は話題ページと変更の一覧に表示します。要約のまちがいは、このサイトの運営者にお知らせください。",
+    "訂正は話題ページに表示します。要約のまちがいは、このサイトの運営者にお知らせください。",
   "terms.corrections.text":
-    "要約がまちがっているとき、またはソースの発行元として扱いを変えてほしいときは、{email} までご連絡ください。訂正は話題ページと変更の一覧に表示します。",
+    "要約がまちがっているとき、またはソースの発行元として扱いを変えてほしいときは、{email} までご連絡ください。訂正は話題ページに表示します。",
   "terms.images.heading": "ニュース画像",
   "terms.images.text":
     "一部の記事の横には、掲載元が共有用に用意したプレビュー画像を表示します。画像は掲載元のサイトから読み込み、ドメイン名と元記事へのリンクを添えます。複製も加工もしません。画像の取り下げを希望する掲載元は {email} までご連絡ください。非表示にします。",
@@ -935,7 +935,7 @@ export const ja: Table = {
   "desk.dlGH": "選ぶと、エコーがすべてそのソースのものである話題だけが対象になります。",
   "desk.dlField": "話題",
   "desk.dlN":
-    "元に戻せません。含まれる波は、ボード、過去の版、変更一覧から消えます。ソースがまだ載せているエコーは、次のスキャンで新しいエコーとして戻ります。",
+    "元に戻せません。含まれる波は、ボードと過去の版から消えます。ソースがまだ載せているエコーは、次のスキャンで新しいエコーとして戻ります。",
   "desktab.dlItem": "{name} · エコー {echoes} 件 · 最終確認 {date}",
   "desktab.dlWave": "波・要約なし",
   "desktab.dlCount":

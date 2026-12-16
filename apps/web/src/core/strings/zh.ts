@@ -209,7 +209,7 @@ export const zh: Table = {
   "sources.status.failing": "从 {time} 起失败",
   "sources.status.off": "已暂停",
   "sources.status.not_scanned": "尚未扫描",
-  "group.text": "{description}。不管其中有多少家媒体或账号，这一组都只算一个来源。",
+  "group.text": "{description}。同一家媒体、公司或社区，无论出现在哪个组，都只算一个来源。",
   "group.today": "今天",
   "group.days": "最近 14 天",
   "group.waves.one": "{count} 个浪",
@@ -236,8 +236,8 @@ export const zh: Table = {
   "group.waves.first": "它是第一个来源，{date}。",
   "group.waves.nth": "它是第 {position} 个来源，{date}。",
   "group.members.name": "里面有谁",
-  "group.members.one": "只有 1 个，算作一个来源。",
-  "group.members.other": "共 {count} 个，算作一个来源。",
+  "group.members.one": "只有 1 个。",
+  "group.members.other": "共 {count} 个。",
   "echoStack.label": "回波叠成浪，高 {layers} 层",
   // NOTE: shown on older editions too (pages/front.tsx; owner, 2026-12-02, #116).
   "headline.kicker.tallest": "此刻最高的浪",
@@ -387,9 +387,9 @@ export const zh: Table = {
   "summary.noWriter.text": "以下是各来源自己的标题。",
   "clippings.name": "剪报",
   "clippings.note.one":
-    "来自 {count} 个独立来源的 {echoes}。同一订阅组的媒体算作一个来源。标题均为原文，从不改写。",
+    "来自 {count} 个独立来源的 {echoes}。同一家媒体、公司或社区，无论从哪个订阅源来，都只算一个来源。标题均为原文，从不改写。",
   "clippings.note.other":
-    "来自 {count} 个独立来源的 {echoes}。同一订阅组的媒体算作一个来源。标题均为原文，从不改写。",
+    "来自 {count} 个独立来源的 {echoes}。同一家媒体、公司或社区，无论从哪个订阅源来，都只算一个来源。标题均为原文，从不改写。",
   "clippings.started": "故事开始的来源",
   "clippings.later": "后来跟进的来源",
   "clippings.seen": "首次出现于 {time}",
@@ -624,10 +624,9 @@ export const zh: Table = {
   "terms.data.text":
     "订阅源、API 和开放数据可以免费使用，请注明来自 Breaker Delta。自动请求请控制在每个地址每分钟大约一次。代码按仓库中的许可证开源。",
   "terms.corrections.heading": "更正",
-  "terms.corrections.noEmail":
-    "更正会显示在话题页和变化列表里。如果发现摘要有误，请联系本站的运营者。",
+  "terms.corrections.noEmail": "更正会显示在话题页上。如果发现摘要有误，请联系本站的运营者。",
   "terms.corrections.text":
-    "如果某条摘要有误，或者你是某个来源的发布者，希望换一种方式处理，请写信到 {email}。更正会显示在话题页和变化列表里。",
+    "如果某条摘要有误，或者你是某个来源的发布者，希望换一种方式处理，请写信到 {email}。更正会显示在话题页上。",
   "terms.images.heading": "新闻图片",
   "terms.images.text":
     "部分新闻旁会显示出版方为分享提供的预览图，图片从出版方自己的网站加载，并注明域名、链接到原文。我们不复制，也不修改它。出版方如希望撤下图片，请写信到 {email}，我们会将其隐藏。",
@@ -880,7 +879,7 @@ export const zh: Table = {
   "desk.dlGH": "选定后，只匹配回波全部来自该来源的话题。",
   "desk.dlField": "话题",
   "desk.dlN":
-    "删除后无法恢复。其中的浪会从版面、往期和变动列表中消失。来源仍在列出的回波，下次扫描时会作为新回波重新出现。",
+    "删除后无法恢复。其中的浪会从版面和往期中消失。来源仍在列出的回波，下次扫描时会作为新回波重新出现。",
   "desktab.dlItem": "{name} · {echoes} 条回波 · 最后出现 {date}",
   "desktab.dlWave": "已成浪，无总结",
   "desktab.dlCount":

@@ -172,8 +172,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       tideMinWaves: 2,
       indexShown: 10,
       indexFillRows: 30,
-      ebbShown: 6,
-      latestChangesShown: 5,
       newsImages: false,
       siteCacheSeconds: 60,
       siteSharedCacheSeconds: 3600,
@@ -299,11 +297,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(change["fall-slug"], ((60 - 84) / 84) * 100);
     // Formed today: an echo or nothing a day before.
     equal([change["today-slug"], change["draft-slug"]], [null, null]);
-    equal(
-      e?.ebb.notices.map((n) => [n.slug, n.peak.height, n.peak.at, n.height]),
-      [["fall-slug", 86, "2026-11-18T12:00:00+09:00", 60]],
-    );
-    equal(e?.ebb.wentFlat24h, 1);
   });
 
   check("edition: an earlier run shows its own ranking, names and day", async () => {
@@ -329,18 +322,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     for (const slot of [RUNNING, FAILED, SKIPPED, "20261201T0000", "nonsense", ""]) {
       equal(await q.edition({ slot }), null);
     }
-  });
-
-  check("edition: classifieds are the day's echoes with one source, newest first", async () => {
-    const e = await (await read()).edition();
-    equal(e?.classifieds.total, 3);
-    equal(
-      e?.classifieds.items.map((i) => [i.id, i.groupName]),
-      [
-        ["s2", "Unlisted Z"],
-        ["s1", "Forum A"],
-      ],
-    );
   });
 
   check("editionList: every slot of the day, with three bars for a finished run", async () => {
@@ -430,22 +411,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       slot?.top.map((t) => t.height),
       e?.ranking.slice(0, 3).map((r) => r.height),
     );
-  });
-
-  check("classifieds: a wave's echo is never one, nor is a later run's echo counted", async () => {
-    // After a split, every echo of a wave that is up comes from one group.
-    const split = await changed((db) =>
-      db.update(echoes).set({ groupId: "labs_c" }).where(eq(echoes.id, "d2")),
-    );
-    equal((await split.edition())?.classifieds.total, 3);
-    // The running run found its second source: at the board it had one.
-    const db = await open();
-    await writeWorld(db, { settings: { ...WORLD_SETTINGS, classifiedsShown: 10 } });
-    const write = drizzleOver(db);
-    await write.update(echoes).set({ topicId: "pair" }).where(eq(echoes.id, "n2"));
-    await write.update(echoes).set({ topicId: null }).where(eq(echoes.id, "p2"));
-    const e = await layer(db).edition();
-    ok(e?.classifieds.items.some((i) => i.id === "p1"));
   });
 
   check(
@@ -1091,86 +1056,20 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     );
   });
 
-  // ---------------------------------------------------------------- changes
+  // ----------------------------------------------------------- waves formed
 
-  check("changes: newest run first, and a run still going adds only the desk's", async () => {
-    const { runs, nextBefore } = await (await read()).changes();
+  check("wavesFormed: newest first, a merged topic named by its survivor", async () => {
+    const { waves } = await (await read()).wavesFormed();
     equal(
-      runs.map((r) => [r.slot, r.changes.map((c) => `${c.type} ${c.topic.slug}`)]),
+      waves.map((w) => [w.at, w.topic.slug, w.detail[0]?.text]),
       [
-        [RUNNING, ["withdrawn gone-slug", "verdict flat-slug"]],
-        ["20261119T0400", ["went_flat flat-slug"]],
-        ["20261119T0200", ["summary_updated rise-slug", "wave_rising rise-slug"]],
-        [FAILED, ["summary_updated again-slug"]],
-        ["20261118T1100", ["withdrawn again-slug"]],
-        ["20261118T1000", ["corrected again-slug"]],
-        ["20261118T0900", ["corrected rise-slug"]],
-        ["20261118T0500", ["wave_formed rise-slug"]],
-        ["20261118T0400", ["went_flat back-slug"]],
-        // Its topic was merged: the survivor stands for it.
-        ["20261118T0300", ["wave_formed rise-slug"]],
+        [tokyo(at(18, 5)), "rise-slug", "Independent sources: 3."],
+        // Its topic was merged: the survivor stands for it. No point of its
+        // own at that run: code's plain line.
+        [tokyo(at(18, 3)), "rise-slug", "It became a wave."],
       ],
     );
-    equal(nextBefore, null);
-    equal([runs[1]?.label, runs[1]?.startsAt], ["13:00", "2026-11-19T13:00:00+09:00"]);
-  });
-
-  check("changes: the line of detail is code's or the desk's", async () => {
-    const { runs } = await (await read()).changes();
-    const line = (slot: string, i = 0) =>
-      runs.find((r) => r.slot === slot)?.changes[i]?.detail.map((d) => `${d.lang}: ${d.text}`);
-    equal(line("20261119T0200", 1), [
-      "en: Up from 60 to 94 in 24 hours.",
-      "zh: 24 小时内从 60 升到 94。",
-      "ja: 24 時間で 60 から 94 に上昇。",
-    ]);
-    equal(line("20261119T0200", 0)?.[0], "en: Version 2.");
-    equal(line("20261118T0500")?.[0], "en: Independent sources: 3.");
-    equal(line("20261118T0900"), ["en: It was two, not three."]);
-    equal(line(RUNNING, 0), ["en: It named the wrong maker."]);
-    equal(line(RUNNING, 1)?.[0], "en: Our call was partly right.");
-    // No text stored: code's own words.
-    equal(line("20261118T1100")?.[0], "en: We withdrew the summary.");
-  });
-
-  check("changes: filtered by type, paged by run and by the feedLimit setting", async () => {
-    const q = await read();
-    const flat = await q.changes({ types: ["went_flat"] });
-    equal(
-      flat.runs.map((r) => r.slot),
-      ["20261119T0400", "20261118T0400"],
-    );
-    equal((await q.changes({ types: [] })).runs, []);
-    equal((await q.changes({ types: ["verdict"] })).runs.length, 1);
-
-    const db = await open();
-    await writeWorld(db, { settings: { feedLimit: 3, timeZone: "Asia/Tokyo" } });
-    const pages: string[][] = [];
-    let before: string | null = null;
-    do {
-      const page: Awaited<ReturnType<ReadQueries["changes"]>> = await layer(db).changes(
-        before === null ? {} : { before },
-      );
-      pages.push(page.runs.map((r) => r.slot));
-      before = page.nextBefore;
-    } while (before !== null);
-    equal(pages, [
-      [RUNNING, "20261119T0400"],
-      ["20261119T0200", FAILED],
-      ["20261118T1100", "20261118T1000", "20261118T0900"],
-      ["20261118T0500", "20261118T0400", "20261118T0300"],
-    ]);
-  });
-
-  check("changes: a run with more changes than feedLimit is still one whole page", async () => {
-    const db = await open();
-    await writeWorld(db, { settings: { feedLimit: 1, timeZone: "Asia/Tokyo" } });
-    const page = await layer(db).changes();
-    equal(
-      page.runs.map((r) => [r.slot, r.changes.length]),
-      [[RUNNING, 2]],
-    );
-    equal(page.nextBefore, RUNNING);
+    equal((await (await read()).wavesFormed({ limit: 1 })).waves.length, 1);
   });
 
   // ----------------------------------------------------------------- topics
@@ -1300,8 +1199,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(rise.summary.status === "published" && rise.summary.version, 2);
     const all = JSON.stringify([
       await q.edition(),
-      await q.changes(),
-      await q.echoes(),
+      await q.wavesFormed(),
       await q.sources(),
       await q.source("forum_a"),
       await q.search("running"),
@@ -1387,8 +1285,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const all = JSON.stringify([
       await q.edition(),
       await q.edition({ slot: "20261118T1400" }),
-      await q.changes(),
-      await q.echoes(),
+      await q.wavesFormed(),
       await q.source("labs_c"),
       await q.search("a"),
       gone,
@@ -1452,7 +1349,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
         await topicOf(q, "flat-slug"),
         await q.edition(),
         await q.edition({ slot: "20261118T1400" }),
-        await q.changes(),
+        await q.wavesFormed(),
         await q.search("quiet words"),
         await q.source("labs_c"),
         await q.shareCard({ kind: "topic", slug: "flat-slug", lang: "en" }),
@@ -1479,10 +1376,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     for (const query of ["quiet words body", "quiet words title", "本文", "題"]) {
       ok(!(await after.search(query)).waves.some((w) => w.slug === "flat-slug"));
     }
-    const { runs: feed } = await after.changes({ types: ["corrected"] });
-    const line = feed.find((r) => r.slot === "20261118T1200")?.changes[0]?.detail[0]?.text;
-    equal(line, "The summary was corrected.");
-
     // One cited echo left is enough; the others are no longer cited.
     const half = await changed((db) =>
       db.update(echoes).set({ topicId: "pair" }).where(eq(echoes.id, "l1")),
@@ -1527,45 +1420,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     equal(t.headlines, []);
   });
 
-  // ----------------------------------------------------------------- echoes
-
-  check("echoes: today's, in a wave or not, newest first", async () => {
-    const all = await (await read()).echoes();
-    equal(all.day, "2026-11-19");
-    equal([all.total, all.single.total, all.inWave.total], [11, 5, 6]);
-    equal(
-      all.single.items.map((i) => i.id),
-      ["s2", "s1", "p2", "p1", "s4"],
-    );
-    equal(
-      all.inWave.items.map((i) => [i.id, i.wave?.slug]),
-      [
-        ["d2", "draft-slug"],
-        ["d1", "draft-slug"],
-        ["t3", "today-slug"],
-        ["t2", "today-slug"],
-        ["r3", "rise-slug"],
-        ["t1", "today-slug"],
-      ],
-    );
-    ok(all.single.items.every((i) => i.wave === null));
-    equal(all.single.items[1]?.title, { lang: "und", text: "A chip on its own" });
-    equal(all.single.items[1]?.firstSeenAt, "2026-11-19T13:10:00+09:00");
-  });
-
-  check("echoes: a limit cuts the lists, not the totals", async () => {
-    const two = await (await read()).echoes({ limit: 2 });
-    equal([two.total, two.single.total, two.inWave.total], [11, 5, 6]);
-    equal(
-      [two.single.items, two.inWave.items].map((l) => l.map((i) => i.id)),
-      [
-        ["s2", "s1"],
-        ["d2", "d1"],
-      ],
-    );
-    equal((await (await read()).echoes({ limit: 0 })).single, { total: 5, items: [] });
-  });
-
   // ---------------------------------------------------------------- sources
 
   check("sources: each group's state is read from its stored scans", async () => {
@@ -1596,9 +1450,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     const q = await changed((db) => db.delete(sourceFacts));
     equal(await q.sources(), { lastSlot: BOARD, reporting: 0, groups: [] });
     equal(await q.source("forum_a"), null);
-    // The rows still name the groups.
-    const [first] = (await q.echoes({ limit: 2 })).single.items.slice(1);
-    equal([first?.groupId, first?.groupName], ["forum_a", "Forum A"]);
   });
 
   check("sources: what is a source, read from the stored rows", async () => {
@@ -1739,16 +1590,6 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
     ["today-slug", "fall-slug", "gone-slug"],
     [1, ["today-slug"]],
     [0, []],
-  );
-  display(
-    "classifiedsShown",
-    async (q) => {
-      const c = (await q.edition())?.classifieds;
-      return [c?.total, c?.items.map((i) => i.id)];
-    },
-    [3, ["s2", "s1"]],
-    [1, [3, ["s2"]]],
-    [3, [3, ["s2", "s1", "s4"]]],
   );
   display(
     "recentScans",

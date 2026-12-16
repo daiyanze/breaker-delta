@@ -22,6 +22,7 @@ order: 22
 - `fetchRetryDelaySeconds`（默认 `2`）：第一次重试前的等待，之后每次加倍。
 - `keywordsInclude`（默认为空）：设置后，只保留标题包含其中某个词的回波。
 - `keywordsExclude`（默认为空）：标题包含其中某个词的回波会被丢弃。
+- `topicCategories`（默认 `models`、`agents`、`developer-tools`、`open-source`、`research`、`infrastructure-chips`、`security`、`policy-business`）：归类模型可以给新话题的分类。同一次调用还会判断每条回波是否在本站范围内；被判为明显无关的回波不计入浪的形成。
 
 ## 浪和浪高
 
@@ -61,15 +62,12 @@ order: 22
 - `tideMinWaves`（默认 `2`）：一天的新浪少于这个数时不显示潮汐表。
 - `indexShown`（默认 `10`）：头版索引显示的行数；完整排名在“全部的浪”页面。
 - `indexFillRows`（默认 `30`）：宽屏下索引一栏还有空位时，最多补到多少行；`0` 表示不超过 `indexShown`。
-- `ebbShown`（默认 `6`）：头版“退潮启事”显示的条数；全部在“全部的浪”页面。
-- `latestChangesShown`（默认 `5`）：头版“刚刚变化”显示的条数；`0` 表示不显示这一栏。
 - `newsImages`（默认 `false`）：新闻图片。热链原站自己提供的预览图，显示在头版前三条、话题页和剪报上；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。
 - `newsImagesOffGroups`（默认空）：不使用图片的订阅组。
 - `newsImageChecksPerRun`（默认 `50`）：每次运行保留图片地址前检查的数量；`0` 表示不检查。
 - `trendRuns`（默认 `8`）：浪的趋势线显示的运行次数。
 - `relatedWaves`（默认 `3`）：话题页“此刻还有这些浪”里的浪数。
-- `classifiedsShown`（默认 `11`）：头版分类广告里的回波数。
-- `feedLimit`（默认 `100`）：搜索结果和变化列表每页的条数。
+- `feedLimit`（默认 `100`）：搜索结果每页的条数。
 - `recentScans`（默认 `48`）：来源页上显示的扫描次数。
 - `failingAfterMissed`（默认 `3`）：连续错过多少次扫描后来源显示为故障；更少时显示为延迟。
 - `apiRateLimit`（默认 `60`）：一个客户端每分钟对 `/api/v1` 的请求上限；搜索有同样大小的单独额度。

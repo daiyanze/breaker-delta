@@ -38,8 +38,10 @@ depend on a model at all.
 - **Sources are referenced, never written.** A model refers to echoes by
   their ids; code maps ids to addresses. No address or source name a model
   wrote is stored or shown.
-- **Independent sources are counted per fetch group.** Many official blogs
-  in one group count as one source.
+- **Independent sources are counted per participant.** One publisher,
+  company or community counts once, whichever fetch groups carry it: The
+  Verge through its own feed, Bluesky and Google News is one source, and
+  two OpenAI posts are one.
 - **Nothing published is edited.** A new summary, a correction or a
   withdrawal is a new record next to the old one.
 - **Fetched text is data.** It reaches only model calls that have no

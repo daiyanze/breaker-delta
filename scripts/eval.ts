@@ -59,10 +59,12 @@ import {
   stringVars,
 } from "../apps/pipeline/src/core/model.ts";
 import { validateDraft } from "../apps/pipeline/src/core/validate.ts";
-import type { AssignResult, SummarizeResult } from "../packages/contracts/src/index.ts";
 import {
+  type AssignResult,
   type Provider,
   ProviderSchema,
+  SettingsSchema,
+  type SummarizeResult,
   WORKERS_AI_BINDING_URL,
 } from "../packages/contracts/src/index.ts";
 import {
@@ -118,6 +120,18 @@ export interface Metrics {
   fallback: Ratio;
   /** assign only, when cases have labels: labelled echoes placed as the owner did. */
   agreement?: Ratio;
+  /**
+   * assign only, when cases have scopes (#655): echoes the owner marked
+   * `block` that the model answered `block` (out-of-scope recall; target at
+   * least 90%).
+   */
+  blocked?: Ratio;
+  /**
+   * assign only, when cases have scopes (#655): echoes the owner marked
+   * `pass` that the model answered `block` (false out-of-scope; target at
+   * most 3%). Lower is better.
+   */
+  wronglyBlocked?: Ratio;
   /**
    * The answered cases by the provider that answered: every provider of the
    * chain, in chain order, with the ids of its cases (none for a provider
@@ -336,8 +350,15 @@ async function evalAssign(
   let kept = 0;
   let labelled = 0;
   let agreed = 0;
+  let blockLabels = 0;
+  let blockedRight = 0;
+  let passLabels = 0;
+  let blockedWrong = 0;
+  // As the step sends it: the settings' categories (#655), here the defaults.
+  const categories = SettingsSchema.parse({}).topicCategories;
   for (const c of cases) {
-    const answer = await ask(c.id, misses, () => driver.assign(c.input));
+    const input = { ...c.input, categories: c.input.categories ?? categories };
+    const answer = await ask(c.id, misses, () => driver.assign(input));
     answers.push(answer);
     echoes += c.input.echoes.length;
     const { placements } = answer
@@ -345,6 +366,7 @@ async function evalAssign(
           c.input.echoes,
           c.input.topics.map((t) => t.id),
           answer.value,
+          categories,
         )
       : { placements: new Map() };
     kept += placements.size;
@@ -352,6 +374,16 @@ async function evalAssign(
       labelled++;
       const p = placements.get(echoId);
       if (p && placed(p) === label) agreed++;
+    }
+    for (const [echoId, label] of Object.entries(c.scopes ?? {})) {
+      const answered = placements.get(echoId)?.scope === "block";
+      if (label === "block") {
+        blockLabels++;
+        if (answered) blockedRight++;
+      } else {
+        passLabels++;
+        if (answered) blockedWrong++;
+      }
     }
   }
   const metrics: Metrics = {
@@ -364,6 +396,8 @@ async function evalAssign(
     citations: ratio(kept, echoes),
   };
   if (labelled > 0) metrics.agreement = ratio(agreed, labelled);
+  if (blockLabels > 0) metrics.blocked = ratio(blockedRight, blockLabels);
+  if (passLabels > 0) metrics.wronglyBlocked = ratio(blockedWrong, passLabels);
   return metrics;
 }
 
@@ -658,13 +692,13 @@ export function report(result: EvalResult): string {
   const ran = result.tasks.filter((t) => t.status === "ran");
   if (ran.length > 0) {
     lines.push(
-      "| task | prompt | cases | contract | citations | languages | publishable | repaired | fallback | agreement |",
-      "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+      "| task | prompt | cases | contract | citations | languages | publishable | repaired | fallback | agreement | blocked | wrongly blocked |",
+      "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     );
     for (const t of ran) {
       const m = t.metrics;
       lines.push(
-        `| ${t.task} | \`${t.prompt}\` | ${t.cases} | ${cell(m.contract)} | ${cell(m.citations)} | ${cell(m.languages)} | ${cell(m.publishable)} | ${cell(m.repaired)} | ${cell(m.fallback)} | ${cell(m.agreement)} |`,
+        `| ${t.task} | \`${t.prompt}\` | ${t.cases} | ${cell(m.contract)} | ${cell(m.citations)} | ${cell(m.languages)} | ${cell(m.publishable)} | ${cell(m.repaired)} | ${cell(m.fallback)} | ${cell(m.agreement)} | ${cell(m.blocked)} | ${cell(m.wronglyBlocked)} |`,
       );
     }
     lines.push("");
@@ -772,8 +806,8 @@ function candidateLines(candidates: readonly CandidateResult[]): string[] {
   const lines = [
     "#### Candidates, each alone",
     "",
-    "| candidate | model | task | contract | citations | languages | publishable | repaired | zh readable | zh-Hant readable | ja readable |",
-    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+    "| candidate | model | task | contract | citations | languages | publishable | repaired | agreement | blocked | wrongly blocked | zh readable | zh-Hant readable | ja readable |",
+    "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
   const notes: string[] = [];
   for (const c of candidates) {
@@ -782,7 +816,7 @@ function candidateLines(candidates: readonly CandidateResult[]): string[] {
         const m = t.metrics;
         const lang = (l: ReviewedLang) => cell(m.review?.langs.find((x) => x.lang === l)?.readable);
         lines.push(
-          `| ${c.name} | \`${c.model}\` | ${t.task} | ${cell(m.contract)} | ${cell(m.citations)} | ${cell(m.languages)} | ${cell(m.publishable)} | ${cell(m.repaired)} | ${lang("zh")} | ${lang("zh-Hant")} | ${lang("ja")} |`,
+          `| ${c.name} | \`${c.model}\` | ${t.task} | ${cell(m.contract)} | ${cell(m.citations)} | ${cell(m.languages)} | ${cell(m.publishable)} | ${cell(m.repaired)} | ${cell(m.agreement)} | ${cell(m.blocked)} | ${cell(m.wronglyBlocked)} | ${lang("zh")} | ${lang("zh-Hant")} | ${lang("ja")} |`,
         );
         const kinds = Object.entries(m.unanswered);
         if (kinds.length > 0)

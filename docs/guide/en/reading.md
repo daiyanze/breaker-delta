@@ -55,5 +55,5 @@ sources, its summary stays.
 ## Read on
 
 - [The front page and a topic page](front-page.md): wave height, rising,
-  going flat and the seven kinds of change.
+  going flat and the summary labels.
 - [Following along](following.md): editions, search, the feed and the email.

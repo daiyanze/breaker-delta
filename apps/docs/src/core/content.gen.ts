@@ -36,16 +36,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "The current edition: every wave that is up, tallest first, the waves formed today and those falling",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/changes",
-                      code: true,
-                    },
-                  ],
-                  "The latest changes: waves formed, rising, summaries updated, corrections, withdrawals, verdicts, waves gone flat",
+                  "The current edition: every wave that is up, tallest first, and the waves formed today",
                 ],
                 [
                   [
@@ -295,10 +286,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "Independent sources are counted per fetch group.",
+                  text: "Independent sources are counted per participant.",
                   strong: true,
                 },
-                " Many official blogs in one group count as one source.",
+                " One publisher, company or community counts once, whichever fetch groups carry it: The Verge through its own feed, Bluesky and Google News is one source, and two OpenAI posts are one.",
               ],
               [
                 {
@@ -1570,7 +1561,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "Corrections",
                   strong: true,
                 },
-                ": correct or withdraw a published summary. The change is a new record; the reader sees the correction on the topic page and in the list of changes.",
+                ": correct or withdraw a published summary. The change is a new record; the reader sees the correction on the topic page.",
               ],
             ],
           },
@@ -1847,7 +1838,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            " serves the same data the pages show: the board, the changes and each topic, as JSON. One client may make 60 requests a minute by default (setting ",
+            " serves the same data the pages show: the board and each topic, as JSON. One client may make 60 requests a minute by default (setting ",
             {
               text: "apiRateLimit",
               code: true,
@@ -1924,7 +1915,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "en",
     path: "/front-page",
     title: "The front page and a topic page.",
-    summary: "Wave height, rising waves, waves going flat, and every kind of change.",
+    summary: "Wave height, rising waves, waves going flat, and summary labels.",
     updated: "2026-12-11",
     group: "reading",
     order: 11,
@@ -1954,20 +1945,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 ").",
-              ],
-              [
-                {
-                  text: "Fading notices",
-                  strong: true,
-                },
-                " list waves that are losing height.",
-              ],
-              [
-                {
-                  text: "The classifieds",
-                  strong: true,
-                },
-                " are echoes that have only one source so far, each waiting for a second.",
               ],
             ],
           },
@@ -2124,7 +2101,7 @@ export const PAGES: readonly DocPage[] = [
             },
             "), so a new wave may wait a run or two for its summary.",
           ],
-          "A published summary is never edited. A new version, a correction or a withdrawal is a new record, and the topic page and the list of changes show it. A summary can carry two labels, which code adds, never the model:",
+          "A published summary is never edited. A new version, a correction or a withdrawal is a new record, and the topic page shows it. A summary can carry two labels, which code adds, never the model:",
           {
             list: [
               [
@@ -2145,66 +2122,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 ": the summary rests on the sources' titles and descriptions only.",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "what-changed",
-        heading: "What changed",
-        body: [
-          "The list of changes shows what each edition did differently from the one before. There are seven kinds:",
-          {
-            list: [
-              [
-                {
-                  text: "New wave",
-                  strong: true,
-                },
-                ": a topic became a wave.",
-              ],
-              [
-                {
-                  text: "Rising fast",
-                  strong: true,
-                },
-                ": a wave crossed the rising line.",
-              ],
-              [
-                {
-                  text: "Summary updated",
-                  strong: true,
-                },
-                ": a new version of a summary.",
-              ],
-              [
-                {
-                  text: "Correction",
-                  strong: true,
-                },
-                ": a summary was corrected.",
-              ],
-              [
-                {
-                  text: "Withdrawn",
-                  strong: true,
-                },
-                ": a summary was withdrawn.",
-              ],
-              [
-                {
-                  text: "Verdict in",
-                  strong: true,
-                },
-                ": a wave's test was judged.",
-              ],
-              [
-                {
-                  text: "Went flat",
-                  strong: true,
-                },
-                ": a wave went flat.",
               ],
             ],
           },
@@ -2898,7 +2815,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "The front page and a topic page",
                   href: "/front-page",
                 },
-                ": wave height, rising, going flat and the seven kinds of change.",
+                ": wave height, rising, going flat and the summary labels.",
               ],
               [
                 {
@@ -4147,6 +4064,18 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default empty): echoes whose titles match one of these words are dropped.",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "models, agents, developer-tools, open-source, research, infrastructure-chips, security, policy-business",
+                  code: true,
+                },
+                "): the categories the assign model may give a new topic. The same call also says whether each echo is within the site's scope; an echo it finds plainly unrelated never counts toward forming a wave.",
+              ],
             ],
           },
         ],
@@ -4554,35 +4483,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "ebbShown",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "6",
-                  code: true,
-                },
-                '): notices in the front page\'s "Fading notices"; the waves page lists them all.',
-              ],
-              [
-                {
-                  text: "latestChangesShown",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "5",
-                  code: true,
-                },
-                '): changes in the front page\'s "Just changed" list; ',
-                {
-                  text: "0",
-                  code: true,
-                },
-                " leaves the list out.",
-              ],
-              [
-                {
                   text: "newsImages",
                   code: true,
                 },
@@ -4643,18 +4543,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "classifiedsShown",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "11",
-                  code: true,
-                },
-                "): echoes in the front page's classifieds.",
-              ],
-              [
-                {
                   text: "feedLimit",
                   code: true,
                 },
@@ -4663,7 +4551,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "100",
                   code: true,
                 },
-                "): items per page of search results and of the list of changes.",
+                "): items per page of search results.",
               ],
               [
                 {
@@ -5279,16 +5167,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "当前这一期：所有还在的浪（从高到低）、今天形成的浪和正在回落的浪",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/changes",
-                      code: true,
-                    },
-                  ],
-                  "最近的变化：浪形成、上涨、摘要更新、更正、撤回、判定、浪平息",
+                  "当前这一期：所有还在的浪（从高到低）和今天形成的浪",
                 ],
                 [
                   [
@@ -5519,10 +5398,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "独立来源按抓取组计数。",
+                  text: "独立来源按参与方计数。",
                   strong: true,
                 },
-                " 一个组里的许多官方博客算作一个来源。",
+                " 同一家媒体、公司或社区，无论出现在哪些抓取组，都只算一个来源：The Verge 从自己的订阅源、Bluesky 和 Google News 来，算一个；OpenAI 的两篇文章也算一个。",
               ],
               [
                 {
@@ -6794,7 +6673,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更正",
                   strong: true,
                 },
-                "：更正或撤回一篇已发布的摘要。修改是一条新记录；读者会在话题页和变化列表里看到更正。",
+                "：更正或撤回一篇已发布的摘要。修改是一条新记录；读者会在话题页上看到更正。",
               ],
             ],
           },
@@ -7071,7 +6950,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            "，以 JSON 提供页面上的同一份数据：头版、变化和各个话题。默认一个客户端每分钟最多请求 60 次（设置 ",
+            "，以 JSON 提供页面上的同一份数据：头版和各个话题。默认一个客户端每分钟最多请求 60 次（设置 ",
             {
               text: "apiRateLimit",
               code: true,
@@ -7148,7 +7027,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "zh",
     path: "/front-page",
     title: "头版和话题页。",
-    summary: "浪高、快速上升的浪、平息的浪，以及每一种变化。",
+    summary: "浪高、快速上升的浪、平息的浪，以及摘要的标签。",
     updated: "2026-12-11",
     group: "reading",
     order: 11,
@@ -7178,20 +7057,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）。",
-              ],
-              [
-                {
-                  text: "退潮启事",
-                  strong: true,
-                },
-                "列出正在变矮的浪。",
-              ],
-              [
-                {
-                  text: "分类广告",
-                  strong: true,
-                },
-                "是目前只有一个来源的回波，每条都在等第二个来源。",
               ],
             ],
           },
@@ -7348,7 +7213,7 @@ export const PAGES: readonly DocPage[] = [
             },
             "），所以新浪可能要等一两次运行才有摘要。",
           ],
-          "已发布的摘要从不修改。新版本、更正和撤回都是新记录，话题页和变化列表都会显示。摘要可能带两种标签，都由代码加上，从来不由模型加：",
+          "已发布的摘要从不修改。新版本、更正和撤回都是新记录，话题页会显示。摘要可能带两种标签，都由代码加上，从来不由模型加：",
           {
             list: [
               [
@@ -7369,66 +7234,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：摘要只依据来源的标题和简介写成。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
-        heading: "有什么变化",
-        body: [
-          "变化列表显示每一期和上一期相比有什么不同。共有七种：",
-          {
-            list: [
-              [
-                {
-                  text: "新浪",
-                  strong: true,
-                },
-                "：一个话题成为浪。",
-              ],
-              [
-                {
-                  text: "快速上升",
-                  strong: true,
-                },
-                "：一个浪越过了上升线。",
-              ],
-              [
-                {
-                  text: "摘要更新",
-                  strong: true,
-                },
-                "：摘要有了新版本。",
-              ],
-              [
-                {
-                  text: "更正",
-                  strong: true,
-                },
-                "：摘要被更正。",
-              ],
-              [
-                {
-                  text: "撤回",
-                  strong: true,
-                },
-                "：摘要被撤回。",
-              ],
-              [
-                {
-                  text: "判定出炉",
-                  strong: true,
-                },
-                "：一个浪的检验有了判定。",
-              ],
-              [
-                {
-                  text: "已平息",
-                  strong: true,
-                },
-                "：一个浪平息了。",
               ],
             ],
           },
@@ -8122,7 +7927,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "头版和话题页",
                   href: "/front-page",
                 },
-                "：浪高、上升、平息，以及七种变化。",
+                "：浪高、上升、平息，以及摘要的标签。",
               ],
               [
                 {
@@ -9370,6 +9175,53 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认为空）：标题包含其中某个词的回波会被丢弃。",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "models",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "agents",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "developer-tools",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "open-source",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "research",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "infrastructure-chips",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "security",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "policy-business",
+                  code: true,
+                },
+                "）：归类模型可以给新话题的分类。同一次调用还会判断每条回波是否在本站范围内；被判为明显无关的回波不计入浪的形成。",
+              ],
             ],
           },
         ],
@@ -9777,35 +9629,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "ebbShown",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "6",
-                  code: true,
-                },
-                "）：头版“退潮启事”显示的条数；全部在“全部的浪”页面。",
-              ],
-              [
-                {
-                  text: "latestChangesShown",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "5",
-                  code: true,
-                },
-                "）：头版“刚刚变化”显示的条数；",
-                {
-                  text: "0",
-                  code: true,
-                },
-                " 表示不显示这一栏。",
-              ],
-              [
-                {
                   text: "newsImages",
                   code: true,
                 },
@@ -9866,18 +9689,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "classifiedsShown",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "11",
-                  code: true,
-                },
-                "）：头版分类广告里的回波数。",
-              ],
-              [
-                {
                   text: "feedLimit",
                   code: true,
                 },
@@ -9886,7 +9697,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "100",
                   code: true,
                 },
-                "）：搜索结果和变化列表每页的条数。",
+                "）：搜索结果每页的条数。",
               ],
               [
                 {
@@ -10502,16 +10313,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "當前這一期：所有還在的浪（從高到低）、今天形成的浪和正在回落的浪",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/changes",
-                      code: true,
-                    },
-                  ],
-                  "最近的變化：浪形成、上漲、摘要更新、更正、撤回、判定、浪平息",
+                  "當前這一期：所有還在的浪（從高到低）和今天形成的浪",
                 ],
                 [
                   [
@@ -10742,10 +10544,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "獨立來源按抓取組計數。",
+                  text: "獨立來源按參與方計數。",
                   strong: true,
                 },
-                " 一個組裡的許多官方部落格算作一個來源。",
+                " 同一家媒體、公司或社群，無論出現在哪些抓取組，都只算一個來源：The Verge 從自己的訂閱源、Bluesky 和 Google News 來，算一個；OpenAI 的兩篇文章也算一個。",
               ],
               [
                 {
@@ -12017,7 +11819,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更正",
                   strong: true,
                 },
-                "：更正或撤回一篇已發布的摘要。修改是一條新記錄；讀者會在話題頁和變化列表裡看到更正。",
+                "：更正或撤回一篇已發布的摘要。修改是一條新記錄；讀者會在話題頁上看到更正。",
               ],
             ],
           },
@@ -12294,7 +12096,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            "，以 JSON 提供頁面上的同一份資料：頭版、變化和各個話題。預設一個客戶端每分鐘最多請求 60 次（設定 ",
+            "，以 JSON 提供頁面上的同一份資料：頭版和各個話題。預設一個客戶端每分鐘最多請求 60 次（設定 ",
             {
               text: "apiRateLimit",
               code: true,
@@ -12371,7 +12173,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "zh-Hant",
     path: "/front-page",
     title: "頭版和話題頁。",
-    summary: "浪高、快速上升的浪、平息的浪，以及每一種變化。",
+    summary: "浪高、快速上升的浪、平息的浪，以及摘要的標籤。",
     updated: "2026-12-11",
     group: "reading",
     order: 11,
@@ -12401,20 +12203,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）。",
-              ],
-              [
-                {
-                  text: "退潮啟事",
-                  strong: true,
-                },
-                "列出正在變矮的浪。",
-              ],
-              [
-                {
-                  text: "分類廣告",
-                  strong: true,
-                },
-                "是目前只有一個來源的回波，每條都在等第二個來源。",
               ],
             ],
           },
@@ -12571,7 +12359,7 @@ export const PAGES: readonly DocPage[] = [
             },
             "），所以新浪可能要等一兩次執行才有摘要。",
           ],
-          "已發布的摘要從不修改。新版本、更正和撤回都是新記錄，話題頁和變化列表都會顯示。摘要可能帶兩種標籤，都由程式碼加上，從來不由模型加：",
+          "已發布的摘要從不修改。新版本、更正和撤回都是新記錄，話題頁會顯示。摘要可能帶兩種標籤，都由程式碼加上，從來不由模型加：",
           {
             list: [
               [
@@ -12592,66 +12380,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：摘要只依據來源的標題和簡介寫成。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
-        heading: "有什麼變化",
-        body: [
-          "變化列表顯示每一期和上一期相比有什麼不同。共有七種：",
-          {
-            list: [
-              [
-                {
-                  text: "新浪",
-                  strong: true,
-                },
-                "：一個話題成為浪。",
-              ],
-              [
-                {
-                  text: "快速上升",
-                  strong: true,
-                },
-                "：一個浪越過了上升線。",
-              ],
-              [
-                {
-                  text: "摘要更新",
-                  strong: true,
-                },
-                "：摘要有了新版本。",
-              ],
-              [
-                {
-                  text: "更正",
-                  strong: true,
-                },
-                "：摘要被更正。",
-              ],
-              [
-                {
-                  text: "撤回",
-                  strong: true,
-                },
-                "：摘要被撤回。",
-              ],
-              [
-                {
-                  text: "判定出爐",
-                  strong: true,
-                },
-                "：一個浪的檢驗有了判定。",
-              ],
-              [
-                {
-                  text: "已平息",
-                  strong: true,
-                },
-                "：一個浪平息了。",
               ],
             ],
           },
@@ -13345,7 +13073,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "頭版和話題頁",
                   href: "/front-page",
                 },
-                "：浪高、上升、平息，以及七種變化。",
+                "：浪高、上升、平息，以及摘要的標籤。",
               ],
               [
                 {
@@ -14593,6 +14321,53 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（預設為空）：標題包含其中某個詞的回波會被丟棄。",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "models",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "agents",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "developer-tools",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "open-source",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "research",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "infrastructure-chips",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "security",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "policy-business",
+                  code: true,
+                },
+                "）：歸類模型可以給新話題的分類。同一次呼叫還會判斷每條回波是否在本站範圍內；被判為明顯無關的回波不計入浪的形成。",
+              ],
             ],
           },
         ],
@@ -15000,35 +14775,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "ebbShown",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "6",
-                  code: true,
-                },
-                "）：頭版“退潮啟事”顯示的條數；全部在“全部的浪”頁面。",
-              ],
-              [
-                {
-                  text: "latestChangesShown",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "5",
-                  code: true,
-                },
-                "）：頭版“剛剛變化”顯示的條數；",
-                {
-                  text: "0",
-                  code: true,
-                },
-                " 表示不顯示這一欄。",
-              ],
-              [
-                {
                   text: "newsImages",
                   code: true,
                 },
@@ -15089,18 +14835,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "classifiedsShown",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "11",
-                  code: true,
-                },
-                "）：頭版分類廣告裡的回波數。",
-              ],
-              [
-                {
                   text: "feedLimit",
                   code: true,
                 },
@@ -15109,7 +14843,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "100",
                   code: true,
                 },
-                "）：搜尋結果和變化列表每頁的條數。",
+                "）：搜尋結果每頁的條數。",
               ],
               [
                 {
@@ -15725,16 +15459,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "いまの号：立っているすべての波（高い順）、今日できた波、下がっている波",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/changes",
-                      code: true,
-                    },
-                  ],
-                  "最近の変化：波の形成、上昇、要約の更新、訂正、取り下げ、判定、波の消失",
+                  "いまの号：立っているすべての波（高い順）、今日できた波",
                 ],
                 [
                   [
@@ -15974,10 +15699,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "独立した情報源は取得グループごとに数える。",
+                  text: "独立した情報源は発信元ごとに数える。",
                   strong: true,
                 },
-                " 一つのグループにある多くの公式ブログは一つの情報源です。",
+                " 同じ媒体、会社、コミュニティは、どの取得グループに出ても一つの情報源です。The Verge が自社フィード、Bluesky、Google News から来ても一つ、OpenAI の記事二本も一つです。",
               ],
               [
                 {
@@ -17254,7 +16979,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "訂正",
                   strong: true,
                 },
-                "：公開した要約を訂正または撤回します。変更は新しい記録になり、読者は話題のページと変化の一覧で訂正を見ます。",
+                "：公開した要約を訂正または撤回します。変更は新しい記録になり、読者は話題のページで訂正を見ます。",
               ],
             ],
           },
@@ -17531,7 +17256,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            " にあり、ページと同じデータを JSON で返します。一面、変化、各話題です。既定では一つのクライアントは一分に 60 回までリクエストでき（設定 ",
+            " にあり、ページと同じデータを JSON で返します。一面と各話題です。既定では一つのクライアントは一分に 60 回までリクエストでき（設定 ",
             {
               text: "apiRateLimit",
               code: true,
@@ -17608,7 +17333,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "ja",
     path: "/front-page",
     title: "一面と話題のページ。",
-    summary: "波高、急上昇する波、凪になる波、そしてすべての変化。",
+    summary: "波高、急上昇する波、凪になる波、そして要約のラベル。",
     updated: "2026-12-11",
     group: "reading",
     order: 11,
@@ -17638,20 +17363,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）。",
-              ],
-              [
-                {
-                  text: "引き潮のお知らせ",
-                  strong: true,
-                },
-                "には、高さを失いつつある波が載ります。",
-              ],
-              [
-                {
-                  text: "案内広告",
-                  strong: true,
-                },
-                "は、まだソースがひとつしかないエコーです。それぞれ二つ目のソースを待っています。",
               ],
             ],
           },
@@ -17808,7 +17519,7 @@ export const PAGES: readonly DocPage[] = [
             },
             "）、新しい波は要約が付くまで一、二回の実行を待つことがあります。",
           ],
-          "公開した要約は書き換えません。新しい版、訂正、撤回はどれも新しい記録で、話題のページと変化の一覧に表示されます。要約には二種類のラベルが付くことがあり、付けるのはコードで、モデルではありません。",
+          "公開した要約は書き換えません。新しい版、訂正、撤回はどれも新しい記録で、話題のページに表示されます。要約には二種類のラベルが付くことがあり、付けるのはコードで、モデルではありません。",
           {
             list: [
               [
@@ -17829,66 +17540,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：要約がソースの見出しと説明だけをもとに書かれているとき。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
-        heading: "何が変わった？",
-        body: [
-          "変化の一覧は、各版が前の版と比べて何が違うかを示します。七種類あります。",
-          {
-            list: [
-              [
-                {
-                  text: "新しい波",
-                  strong: true,
-                },
-                "：話題が波になった。",
-              ],
-              [
-                {
-                  text: "急上昇",
-                  strong: true,
-                },
-                "：波が上昇の線を越えた。",
-              ],
-              [
-                {
-                  text: "要約の更新",
-                  strong: true,
-                },
-                "：要約の新しい版。",
-              ],
-              [
-                {
-                  text: "訂正",
-                  strong: true,
-                },
-                "：要約が訂正された。",
-              ],
-              [
-                {
-                  text: "撤回",
-                  strong: true,
-                },
-                "：要約が撤回された。",
-              ],
-              [
-                {
-                  text: "判定",
-                  strong: true,
-                },
-                "：波の検証に判定が出た。",
-              ],
-              [
-                {
-                  text: "凪になる",
-                  strong: true,
-                },
-                "：波が凪になった。",
               ],
             ],
           },
@@ -18582,7 +18233,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "一面と話題のページ",
                   href: "/front-page",
                 },
-                "：波高、急上昇、凪、七種類の変化。",
+                "：波高、急上昇、凪、要約のラベル。",
               ],
               [
                 {
@@ -19826,6 +19477,53 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（既定は空）：見出しにこのどれかの語を含むエコーを捨てます。",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "models",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "agents",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "developer-tools",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "open-source",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "research",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "infrastructure-chips",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "security",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "policy-business",
+                  code: true,
+                },
+                "）：割り当てモデルが新しい話題に付けられるカテゴリー。同じ呼び出しで、エコーごとにサイトの範囲内かどうかも判定します。明らかに無関係と判定されたエコーは、波の成立には数えません。",
+              ],
             ],
           },
         ],
@@ -20233,35 +19931,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "ebbShown",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "6",
-                  code: true,
-                },
-                "）：一面の「引き潮のお知らせ」に出す数。全部は「波の一覧」ページにあります。",
-              ],
-              [
-                {
-                  text: "latestChangesShown",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "5",
-                  code: true,
-                },
-                "）：一面の「いま変わったこと」に出す数。",
-                {
-                  text: "0",
-                  code: true,
-                },
-                " で欄ごと出しません。",
-              ],
-              [
-                {
                   text: "newsImages",
                   code: true,
                 },
@@ -20322,18 +19991,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "classifiedsShown",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "11",
-                  code: true,
-                },
-                "）：一面の案内広告に出すエコーの数。",
-              ],
-              [
-                {
                   text: "feedLimit",
                   code: true,
                 },
@@ -20342,7 +19999,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "100",
                   code: true,
                 },
-                "）：検索結果と変化の一覧の 1 ページあたりの件数。",
+                "）：検索結果の 1 ページあたりの件数。",
               ],
               [
                 {
