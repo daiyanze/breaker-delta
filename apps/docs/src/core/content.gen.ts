@@ -2114,7 +2114,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                ").",
+                "); or a name or a figure in its headline or text appears in none of the sources it cites. The note under it says which.",
               ],
               [
                 {
@@ -4473,7 +4473,24 @@ export const PAGES: readonly DocPage[] = [
                   text: "9",
                   code: true,
                 },
-                "): source pages read per run at most.",
+                "): source pages read per run at most. Keep it at least twice ",
+                {
+                  text: "summariesPerRun",
+                  code: true,
+                },
+                "; the desk warns when it is lower.",
+              ],
+              [
+                {
+                  text: "firstSummaryWaitHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): how long a new wave's first summary waits when the run's page budget ran out before any of its source pages was read; after that it is written from titles only. 0 never waits.",
               ],
               [
                 {
@@ -7360,7 +7377,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                "）。",
+                "）；或者标题、正文里的某个名称或数字在它引用的来源中都找不到。标签下的说明会写明是哪一种。",
               ],
               [
                 {
@@ -9753,7 +9770,24 @@ export const PAGES: readonly DocPage[] = [
                   text: "9",
                   code: true,
                 },
-                "）：每次运行最多读取的来源页面数。",
+                "）：每次运行最多读取的来源页面数。至少设为 ",
+                {
+                  text: "summariesPerRun",
+                  code: true,
+                },
+                " 的两倍，低于时管理台会提醒。",
+              ],
+              [
+                {
+                  text: "firstSummaryWaitHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：本次运行的页面预算用完、新浪潮一个来源页面都没读到时，它的第一篇摘要最多等几个小时；超过后只根据标题写。0 表示不等。",
               ],
               [
                 {
@@ -12640,7 +12674,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                "）。",
+                "）；或者標題、正文裡的某個名稱或數字在它引用的來源中都找不到。標籤下的說明會寫明是哪一種。",
               ],
               [
                 {
@@ -15033,7 +15067,24 @@ export const PAGES: readonly DocPage[] = [
                   text: "9",
                   code: true,
                 },
-                "）：每次執行最多讀取的來源頁面數。",
+                "）：每次執行最多讀取的來源頁面數。至少設為 ",
+                {
+                  text: "summariesPerRun",
+                  code: true,
+                },
+                " 的兩倍，低於時管理臺會提醒。",
+              ],
+              [
+                {
+                  text: "firstSummaryWaitHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：本次執行的頁面預算用完、新浪潮一個來源頁面都沒讀到時，它的第一篇摘要最多等幾個小時；超過後只根據標題寫。0 表示不等。",
               ],
               [
                 {
@@ -17934,7 +17985,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                "）。",
+                "）。または、見出しや本文の名前や数字が、引用したソースのどれにも見当たらないとき。ラベルの下の説明にどちらかを書きます。",
               ],
               [
                 {
@@ -20324,6 +20375,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一回の実行で読むソースのページの最大数。",
+                {
+                  text: "summariesPerRun",
+                  code: true,
+                },
+                " の 2 倍以上にします。下回るとデスクが警告します。",
+              ],
+              [
+                {
+                  text: "firstSummaryWaitHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：実行のページ予算が尽きて新しい波のソースのページを一つも読めなかったとき、その最初の要約を待たせる時間。過ぎたら見出しだけで書きます。0 なら待ちません。",
               ],
               [
                 {

@@ -11,7 +11,7 @@
  *    first.
  * 3. **Budget.** At most `enrichPagesPerRun` fetches in the run, failed ones
  *    included, given out in select's order; the waves after it is spent get
- *    no page. Each page is one attempt of `fetchTimeoutSeconds`, reading at
+ *    no page, and are listed in `noBudget` (#663). Each page is one attempt of `fetchTimeoutSeconds`, reading at
  *    most `enrichPageMaxKB` and keeping at most `enrichPageMaxChars` of text
  *    (`fetchPage`).
  * 4. **Store.** A wave with at least one page read gets the blob
@@ -66,6 +66,11 @@ export interface EnrichOutput {
   read: { topicId: string; pages: number }[];
   /** Selected waves with no page text: every fetch failed, none was due, or the budget was spent. */
   unread: string[];
+  /**
+   * Of `unread`, the waves that got no fetch because the run's page budget
+   * was spent before them (#663). Left out when none.
+   */
+  noBudget?: string[];
   /** Pages this run tried to fetch; at most `enrichPagesPerRun`. */
   fetched: number;
   /** Of those, the ones that gave no text. */
@@ -184,6 +189,8 @@ export function enrichStep(deps: EnrichDeps): Step {
         if (pages.length === 0) {
           await deps.blobs.delete(key);
           output.unread.push(topicId);
+          if (budget === 0 && settings.enrichPagesPerTopic > 0 && offered.length > 0)
+            output.noBudget = [...(output.noBudget ?? []), topicId];
           continue;
         }
         const stored: Enriched = { topicId, pages };

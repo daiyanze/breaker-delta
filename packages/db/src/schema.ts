@@ -392,6 +392,11 @@ export const summaries = sqliteTable(
     writer: text("writer").notNull(),
     /** The fact gate's label (ADR 0006). */
     unverified: integer("unverified", { mode: "boolean" }).notNull().default(false),
+    /**
+     * The fact gate's second rule (#659): a name or figure in the texts is in
+     * none of the cited sources. Shown as unverified, with its own note.
+     */
+    factsNotFound: integer("facts_not_found", { mode: "boolean" }).notNull().default(false),
     /** False when enrich could not fetch the sources' text. */
     sourceTextRead: integer("source_text_read", { mode: "boolean" }).notNull().default(true),
     /** JSON array of the model's risk flags. */

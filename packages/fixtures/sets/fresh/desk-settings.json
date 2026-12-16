@@ -106,6 +106,7 @@
     "deskDeleteTopicsMax": 500,
     "deskSlotRetriesPerHour": 3,
     "fetchTimeoutSeconds": 20,
+    "firstSummaryWaitHours": 3,
     "fetchRetries": 2,
     "fetchRetryDelaySeconds": 2,
     "assignBatchSize": 20,

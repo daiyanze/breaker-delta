@@ -371,6 +371,7 @@ export const zh: Table = {
   "summary.unread.label": "未读原文",
   "summary.unread": "这段摘要只依据来源自己的标题和简介写成，没有读原文。",
   "summary.unverified": "尚未经足够的第一手来源证实。",
+  "summary.factsNotFound": "摘要中的部分名称或数字在来源中未找到。",
   "summary.correction": "更正，{when}",
   "summary.correction.kept": "原文保留，更正并列存在。",
   "summary.earlier": "这段摘要的早先版本（{count}）",
@@ -691,6 +692,8 @@ export const zh: Table = {
   "desk.rwU": "条回波",
   "desk.bgL": "每次扫描最多写",
   "desk.bgH": "超出的按浪高排队到下一次，用来封顶模型用量。",
+  "desk.bgPages":
+    "每次扫描只读 {pages} 个来源页面，少于这里需要的 {need} 个：新浪潮可能要等页面，最后只凭标题写。请调大 enrichPagesPerRun。",
   "desk.lgL": "站点语言",
   "desk.lgE": "English（权威版本）",
   "desk.rvU": "天",

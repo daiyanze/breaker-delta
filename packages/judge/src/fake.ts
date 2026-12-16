@@ -123,7 +123,7 @@ export function fakeAssign(input: AssignInput): AssignResult {
 }
 
 const BODY: Record<ModelLanguage, (name: string, count: number) => string> = {
-  en: (name, count) => `[fake] Summary of ${count} echoes about "${name}".`,
+  en: (name, count) => `[fake] summary of ${count} echoes about "${name}".`,
   zh: (name, count) => `[模拟] 关于"${name}"的 ${count} 条回响的摘要。`,
   "zh-Hant": (name, count) => `[模擬] 關於「${name}」的 ${count} 則回響的摘要。`,
   ja: (name, count) => `[模擬]「${name}」に関するエコー ${count} 件の要約。`,

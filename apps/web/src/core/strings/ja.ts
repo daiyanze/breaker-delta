@@ -394,6 +394,7 @@ export const ja: Table = {
   "summary.unread":
     "この要約は情報源自身の見出しと説明だけに基づいています。記事本文は読んでいません。",
   "summary.unverified": "十分な数の一次情報源による確認が取れていません。",
+  "summary.factsNotFound": "この要約の一部の名前や数字は、ソースに見当たりませんでした。",
   "summary.correction": "訂正、{when}",
   "summary.correction.kept": "元の文は残し、この訂正を併記します。",
   "summary.earlier": "この要約の以前の版（{count}）",
@@ -737,6 +738,8 @@ export const ja: Table = {
   "desk.rwU": "件の新しいエコー",
   "desk.bgL": "1 回のスキャンで書く要約の上限",
   "desk.bgH": "残りは次回に回し、高い波から順に処理します。モデルの利用量を抑えるためです。",
+  "desk.bgPages":
+    "1 回のスキャンで読むソースのページは {pages} 件で、ここに必要な {need} 件より少なくなっています。新しい波はページを待ち、最後は見出しだけで書かれることがあります。enrichPagesPerRun を上げてください。",
   "desk.lgL": "サイトの言語",
   "desk.lgE": "English（基準）",
   "desk.rvU": "日",

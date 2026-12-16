@@ -371,6 +371,7 @@ export const zhHant: Table = {
   "summary.unread.label": "未讀原文",
   "summary.unread": "這段摘要只依據來源自己的標題和簡介寫成，沒有讀原文。",
   "summary.unverified": "尚未經足夠的第一手來源證實。",
+  "summary.factsNotFound": "摘要中的部分名稱或數字在來源中未找到。",
   "summary.correction": "更正，{when}",
   "summary.correction.kept": "原文保留，更正並列存在。",
   "summary.earlier": "這段摘要的早先版本（{count}）",
@@ -692,6 +693,8 @@ export const zhHant: Table = {
   "desk.rwU": "條回波",
   "desk.bgL": "每次掃描最多寫",
   "desk.bgH": "超出的按浪高排隊到下一次，用來封頂模型用量。",
+  "desk.bgPages":
+    "每次掃描只讀 {pages} 個來源頁面，少於這裡需要的 {need} 個：新浪潮可能要等頁面，最後只憑標題寫。請調大 enrichPagesPerRun。",
   "desk.lgL": "站點語言",
   "desk.lgE": "English（權威版本）",
   "desk.rvU": "天",

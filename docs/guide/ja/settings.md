@@ -55,7 +55,8 @@ order: 22
 - `summariesPerRun`（既定 `3`）：一回の実行で書く要約の最大数。
 - `rewriteAfterNewEchoes`（既定 `5`）：新しいエコーがいくつ来たら波の要約を書き直すか。
 - `enrichPagesPerTopic`（既定 `3`）：要約一つのために読むソースのページ数。0 なら読まず、見出しだけで書きます。
-- `enrichPagesPerRun`（既定 `9`）：一回の実行で読むソースのページの最大数。
+- `enrichPagesPerRun`（既定 `9`）：一回の実行で読むソースのページの最大数。`summariesPerRun` の 2 倍以上にします。下回るとデスクが警告します。
+- `firstSummaryWaitHours`（既定 `3`）：実行のページ予算が尽きて新しい波のソースのページを一つも読めなかったとき、その最初の要約を待たせる時間。過ぎたら見出しだけで書きます。0 なら待ちません。
 - `enrichPageMaxChars`（既定 `4000`）：ページ一つからモデルに渡す文字数。
 - `enrichPageMaxKB`（既定 `1024`）：ページ一つをダウンロードする最大キロバイト数。
 - `factGateFirstHandSources`（既定 `2`）：高リスクの要約が「未確認」と付けられないのに必要な一次情報源の数。

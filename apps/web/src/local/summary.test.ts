@@ -264,6 +264,23 @@ describe("the labels", () => {
   });
 });
 
+describe("names or figures not in the sources (issue 659)", () => {
+  test("shown as unverified, with its own note instead of the first-hand one", async () => {
+    const summary = await published(BOARD);
+    const facts = section(
+      await changed(BOARD, { summary: { ...summary, labels: ["unverified", "facts_not_found"] } }),
+    );
+    expect(facts).toContain('data-kind="unverified"');
+    expect(facts).toContain("Some names or figures in this summary were not found in its sources.");
+    expect(facts).not.toContain("enough first-hand sources");
+    const firstHand = section(
+      await changed(BOARD, { summary: { ...summary, labels: ["unverified"] } }),
+    );
+    expect(firstHand).toContain("enough first-hand sources");
+    expect(firstHand).not.toContain("were not found in its sources");
+  });
+});
+
 /** Words only the model wrote, planted wherever the read contracts could hold them. */
 const MARK = "Zebrafish";
 const planted = (lang: Language = "en") => [{ lang, text: `${MARK} headline` }];

@@ -35,6 +35,9 @@ import m0016 from "../../../../packages/db/migrations/0016_imported_topics.sql" 
 import m0017 from "../../../../packages/db/migrations/0017_legacy_slugs.sql" with { type: "text" };
 import m0018 from "../../../../packages/db/migrations/0018_assign_jobs.sql" with { type: "text" };
 import m0019 from "../../../../packages/db/migrations/0019_news_images.sql" with { type: "text" };
+import m0020 from "../../../../packages/db/migrations/0020_facts_not_found.sql" with {
+  type: "text",
+};
 import m0021 from "../../../../packages/db/migrations/0021_topic_scope.sql" with { type: "text" };
 import m0022 from "../../../../packages/db/migrations/0022_topic_attention.sql" with {
   type: "text",
@@ -81,6 +84,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0017_legacy_slugs.sql", sql: m0017 },
   { name: "0018_assign_jobs.sql", sql: m0018 },
   { name: "0019_news_images.sql", sql: m0019 },
+  { name: "0020_facts_not_found.sql", sql: m0020 },
   { name: "0021_topic_scope.sql", sql: m0021 },
   { name: "0022_topic_attention.sql", sql: m0022 },
 ];

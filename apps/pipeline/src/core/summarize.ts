@@ -12,6 +12,15 @@
  *    draft records whether any did (`sourceTextRead`); a wave enrich left
  *    unread, or a run with no enrich output (one started before the step
  *    existed), is written from titles and excerpts only.
+ * 2a. **First summary waits for a page** (#663). A wave due as `formed`
+ *    that enrich could not fetch for because the run's page budget was
+ *    spent (`noBudget`) gets no call while it formed less than
+ *    `firstSummaryWaitHours` before this slot's start: it stays due
+ *    (`awaitingPages`) and select takes it again next run, when it comes
+ *    first (`selectForSummary`) and so gets pages first. After that it is
+ *    written as above. A wave whose fetches were tried and failed does not
+ *    wait: trying the same pages again would spend the budget for little.
+ *    Rewrites never wait, nor does a run with no enrich output.
  * 3. **Draft.** The model's answer, with what the step asked for (the echo
  *    ids it offered, the languages) and who answered, goes to the
  *    blob `draftKey(slot, topicId)`. The model's text is data, kept out of
@@ -55,7 +64,7 @@
  * A retried or resumed attempt asks again and replaces the drafts.
  */
 import type { Language, ModelLanguage } from "@bd/contracts";
-import type { SummaryReason } from "@bd/core";
+import { type SummaryReason, slotStart } from "@bd/core";
 import { type Db, echoes, topics } from "@bd/db";
 import { callsOf, type DriverEcho, type ModelDriver } from "@bd/judge";
 import type { Blobs } from "@bd/ports";
@@ -104,6 +113,8 @@ export interface SummarizeOutput {
   queued?: string[];
   /** Waves left due because they needed the chain and there was none this run. */
   noChain?: string[];
+  /** First summaries left due because enrich read none of their pages yet (#663). */
+  awaitingPages?: string[];
 }
 
 /** One draft as stored in the blob. Written by code except `answer`. */
@@ -178,6 +189,7 @@ export function summarizeStep(deps: SummarizeDeps): Step {
       const fallbackMs = settings.queueFallbackMinutes * 60_000;
       const enrich = ctx.outputs.get("enrich") as EnrichOutput | null | undefined;
       const enriched = new Set((enrich?.read ?? []).map((r) => r.topicId));
+      const noBudget = new Set(enrich?.noBudget ?? []);
 
       const writeDraft = async (draft: Draft) => {
         await deps.blobs.put(
@@ -294,10 +306,21 @@ export function summarizeStep(deps: SummarizeDeps): Step {
 
       for (const { topicId, reason } of outputOf<SelectOutput>(ctx, "select").selected) {
         const topic = await ctx.db
-          .select({ name: topics.name })
+          .select({ name: topics.name, formedAt: topics.formedAt })
           .from(topics)
           .where(eq(topics.id, topicId))
           .get();
+        // A first summary waits a while for a read page (#663).
+        if (
+          topic &&
+          reason === "formed" &&
+          noBudget.has(topicId) &&
+          topic.formedAt !== null &&
+          slotStart(ctx.slot) - topic.formedAt < settings.firstSummaryWaitHours * 3_600_000
+        ) {
+          output.awaitingPages = [...(output.awaitingPages ?? []), topicId];
+          continue;
+        }
         const pages = enriched.has(topicId)
           ? await readEnriched(deps.blobs, ctx.slot, topicId)
           : new Map<string, string>();

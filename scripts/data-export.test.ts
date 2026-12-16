@@ -131,6 +131,8 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "created_at",
     "model",
     "prompt_version",
+    // #659: a yes/no, no model text; exported as is.
+    "facts_not_found",
   ],
   summary_texts: ["summary_id", "lang", "title", "body"],
   summary_evidence: ["summary_id", "echo_id"],

@@ -295,7 +295,13 @@ export const SummaryTextSchema = z.object({
   body: z.string().min(1),
 });
 
-export const SummaryLabelSchema = z.enum(["unverified", "source_text_not_read"]);
+export const SummaryLabelSchema = z.enum([
+  "unverified",
+  "source_text_not_read",
+  // A name or figure in the summary is in none of its cited sources (#659);
+  // the summary also carries "unverified".
+  "facts_not_found",
+]);
 
 /**
  * The site's own words for the "unverified" label (ADR 0006, #47), one entry

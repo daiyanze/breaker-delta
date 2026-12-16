@@ -407,6 +407,7 @@ export const en = {
   "summary.unread":
     "This summary rests on the sources' own titles and descriptions only; their articles were not read.",
   "summary.unverified": "We could not confirm this with enough first-hand sources.",
+  "summary.factsNotFound": "Some names or figures in this summary were not found in its sources.",
   "summary.correction": "Correction, {when}",
   "summary.correction.kept": "The original text is kept and this correction stands.",
   "summary.earlier": "Earlier versions of this summary ({count})",
@@ -754,6 +755,8 @@ export const en = {
   "desk.rwU": "new echoes",
   "desk.bgL": "Summaries per scan, at most",
   "desk.bgH": "The rest wait for the next scan, tallest waves first. This caps model use.",
+  "desk.bgPages":
+    "Only {pages} source pages are read per scan, fewer than the {need} this needs: new waves may wait for a page, then be written from headlines alone. Raise enrichPagesPerRun.",
   "desk.lgL": "Site languages",
   "desk.lgE": "English, the reference",
   "desk.rvU": "days",

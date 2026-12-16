@@ -584,6 +584,34 @@ describe("fact gate (ADR 0006, #47)", () => {
   });
 });
 
+describe("names and figures in the sources (#659)", () => {
+  const facts = (t: ReturnType<typeof setup>) =>
+    t.all("SELECT unverified, facts_not_found FROM summaries WHERE status = 'published'");
+  /** The fake's answer with `name` in every title. */
+  const naming = (name: string) =>
+    editedDriver((r) => ({
+      ...r,
+      texts: r.texts.map((x) => ({ ...x, title: `${x.title} with ${name}` })),
+    }));
+
+  // The fake writes the topic's name as the title: one its echoes hold.
+  test("a headline naming a company none of its cited echoes names is marked", async () => {
+    const t = setup(naming("Anthropic"));
+    t.wave("t1", 3, SLOT, "A headline");
+    await t.run();
+    // The first-hand rule did not apply (no risk flags); the names rule did.
+    expect(facts(t)).toEqual([{ unverified: 0, facts_not_found: 1 }]);
+  });
+
+  test("a name an echo's title holds passes", async () => {
+    const t = setup(naming("Acme"));
+    t.wave("t1", 3, SLOT, "A headline");
+    t.addEchoes("t1", 1, SLOT, "Acme ships a model");
+    await t.run();
+    expect(facts(t)).toEqual([{ unverified: 0, facts_not_found: 0 }]);
+  });
+});
+
 describe("steps pass ids only", () => {
   test("no step output holds the model's text", async () => {
     const t = setup();
@@ -593,5 +621,96 @@ describe("steps pass ids only", () => {
       expect(JSON.stringify(out)).not.toContain("[fake]");
       expect(JSON.stringify(out)).not.toContain("launch");
     }
+  });
+});
+
+describe("first summary waits for a read page (#663)", () => {
+  /** An enrich step that read the pages of `read`; the rest got none, the budget spent. */
+  const enrichStub = (read: string[] = []): Step => ({
+    name: "enrich",
+    async run(ctx) {
+      const selected = (ctx.outputs.get("select") as { selected: { topicId: string }[] }).selected;
+      const ids = selected.map((s) => s.topicId);
+      return {
+        read: ids.filter((id) => read.includes(id)).map((topicId) => ({ topicId, pages: 1 })),
+        unread: ids.filter((id) => !read.includes(id)),
+        noBudget: ids.filter((id) => !read.includes(id)),
+        fetched: ids.length,
+        failed: 0,
+      };
+    },
+  });
+  const runWith = async (
+    t: ReturnType<typeof setup>,
+    slot: string,
+    now: number,
+    read: string[] = [],
+  ) => {
+    await runSlot(
+      t.orm,
+      () => now,
+      slot,
+      [
+        selectStep(),
+        enrichStub(read),
+        summarizeStep({ driver: fakeDriver(), blobs: t.blobs }),
+        validateStep({ blobs: t.blobs }),
+        commitStep({ blobs: t.blobs, groups: [] }),
+      ],
+      { maxAttempts: 1, leaseMs: 60_000 },
+    );
+    const row = t.all(
+      "SELECT output FROM run_steps WHERE slot = ?1 AND step = 'summarize'",
+      slot,
+    )[0] as { output: string };
+    return JSON.parse(row.output) as SummarizeOutput;
+  };
+  const slotAfter = (hours: number) => {
+    const d = new Date(slotStart(SLOT) + hours * 3_600_000);
+    const p = (n: number) => String(n).padStart(2, "0");
+    return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}00`;
+  };
+
+  test("a new wave the page budget left without pages waits, then is written without them", async () => {
+    const t = setup();
+    t.wave("t1"); // formed at SLOT's start
+    expect(await runWith(t, SLOT, NOW)).toEqual({
+      drafted: [],
+      failed: [],
+      awaitingPages: ["t1"],
+    });
+    expect(t.all("SELECT * FROM summaries")).toEqual([]);
+    expect(t.all("SELECT * FROM predictions")).toEqual([]);
+    // Two hours later it still waits (default 3 hours).
+    t.wave("t1", 1, slotAfter(2));
+    expect((await runWith(t, slotAfter(2), NOW + 2 * 3_600_000)).awaitingPages).toEqual(["t1"]);
+    // Three hours after forming it is written from titles and excerpts.
+    t.wave("t1", 1, slotAfter(3));
+    const out = await runWith(t, slotAfter(3), NOW + 3 * 3_600_000);
+    expect(out).toEqual({ drafted: [{ topicId: "t1", reason: "formed" }], failed: [] });
+    const draft = JSON.parse(t.store.get(draftKey(slotAfter(3), "t1")) ?? "") as Draft;
+    expect(draft.sourceTextRead).toBe(false);
+    expectEveryFirstSummaryRegistered(t);
+  });
+
+  test("a new wave with a page read is written at once", async () => {
+    const t = setup();
+    t.wave("t1");
+    t.wave("t2");
+    const out = await runWith(t, SLOT, NOW, ["t1"]);
+    expect(out.drafted).toEqual([{ topicId: "t1", reason: "formed" }]);
+    expect(out.awaitingPages).toEqual(["t2"]);
+  });
+
+  test("firstSummaryWaitHours 0 never waits; rewrites never wait", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { firstSummaryWaitHours: 0, rewriteAfterNewEchoes: 1 });
+    t.wave("t1");
+    expect((await runWith(t, SLOT, NOW)).drafted).toEqual([{ topicId: "t1", reason: "formed" }]);
+    await changeSettings(t.orm, NOW, { firstSummaryWaitHours: 48 });
+    t.wave("t1", 1, NEXT);
+    const next = await runWith(t, NEXT, NEXT_NOW);
+    expect(next.drafted).toEqual([{ topicId: "t1", reason: "new_echoes" }]);
+    expect(next.awaitingPages).toBeUndefined();
   });
 });

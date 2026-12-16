@@ -100,6 +100,20 @@ function labels(summary: Published, lang: Language, t: Translate): SummaryLabel[
   return found;
 }
 
+/**
+ * Why a summary is unverified, in one sentence: names or figures its sources
+ * do not hold (#659), else too few first-hand sources (ADR 0006). When both
+ * hold, the first is said: the contract does not tell them apart then.
+ */
+function caution(summary: Published, t: Translate): { caution?: string } {
+  if (!summary.labels.includes("unverified")) return {};
+  return {
+    caution: t(
+      summary.labels.includes("facts_not_found") ? "summary.factsNotFound" : "summary.unverified",
+    ),
+  };
+}
+
 /** The section for `topic` in `lang`; `path` is the topic's, without a language. */
 export function whatHappened(
   topic: TopicPage,
@@ -156,7 +170,7 @@ export function whatHappened(
     summary: {
       kind: "published",
       labels: labels(summary, lang, t),
-      ...(summary.labels.includes("unverified") ? { caution: t("summary.unverified") } : {}),
+      ...caution(summary, t),
       corrections: corrections.map((c) => ({
         id: c.id,
         title: t("summary.correction", { when: when(c.at) }),
