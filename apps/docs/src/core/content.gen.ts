@@ -4076,6 +4076,75 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "): the categories the assign model may give a new topic. The same call also says whether each echo is within the site's scope; an echo it finds plainly unrelated never counts toward forming a wave.",
               ],
+              [
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                " (default: ",
+                {
+                  text: "wikipedia",
+                  code: true,
+                },
+                ", ",
+                {
+                  text: "mastodon",
+                  code: true,
+                },
+                ", ",
+                {
+                  text: "stackexchange",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "app_store",
+                  code: true,
+                },
+                " are ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                ", ",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                " is ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                "): a fetch group's role. A ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " group's echoes add heat but never form a wave or keep one up; ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                " counts like the rest for now.",
+              ],
+              [
+                {
+                  text: "staleHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "): an echo its source dated more than this many hours before it was first seen adds heat but never forms a wave or keeps one up. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns it off.",
+              ],
             ],
           },
         ],
@@ -9222,6 +9291,75 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "）：归类模型可以给新话题的分类。同一次调用还会判断每条回波是否在本站范围内；被判为明显无关的回波不计入浪的形成。",
               ],
+              [
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "（默认：",
+                {
+                  text: "wikipedia",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "mastodon",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "stackexchange",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "app_store",
+                  code: true,
+                },
+                " 为 ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                "，",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                " 为 ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                "）：抓取分组的角色。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " 分组的回波只增加热度，既不让浪形成，也不让浪维持。",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                " 目前和其他分组一样计数。",
+              ],
+              [
+                {
+                  text: "staleHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：来源日期比首次发现早超过这么多小时的回波，只增加热度，既不让浪形成，也不让浪维持。设为 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关闭。",
+              ],
             ],
           },
         ],
@@ -14367,6 +14505,75 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：歸類模型可以給新話題的分類。同一次呼叫還會判斷每條回波是否在本站範圍內；被判為明顯無關的回波不計入浪的形成。",
+              ],
+              [
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "（預設：",
+                {
+                  text: "wikipedia",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "mastodon",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "stackexchange",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "app_store",
+                  code: true,
+                },
+                " 為 ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                "，",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                " 為 ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                "）：抓取分組的角色。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " 分組的回波只增加熱度，既不讓浪形成，也不讓浪維持。",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                " 目前和其他分組一樣計數。",
+              ],
+              [
+                {
+                  text: "staleHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：來源日期比首次發現早超過這麼多小時的回波，只增加熱度，既不讓浪形成，也不讓浪維持。設為 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關閉。",
               ],
             ],
           },
@@ -19523,6 +19730,75 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：割り当てモデルが新しい話題に付けられるカテゴリー。同じ呼び出しで、エコーごとにサイトの範囲内かどうかも判定します。明らかに無関係と判定されたエコーは、波の成立には数えません。",
+              ],
+              [
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "（既定：",
+                {
+                  text: "wikipedia",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "mastodon",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "stackexchange",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "app_store",
+                  code: true,
+                },
+                " は ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                " は ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                "）：取得グループの役割。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " のグループのエコーは熱を足すだけで、波を成立させず、波を保ちもしません。",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                " は今のところ他と同じに数えます。",
+              ],
+              [
+                {
+                  text: "staleHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：ソースの日付が最初に見つけた時刻よりこの時間以上前のエコーは、熱を足すだけで、波を成立させず、波を保ちもしません。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で無効。",
               ],
             ],
           },

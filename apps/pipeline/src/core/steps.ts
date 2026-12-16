@@ -85,6 +85,11 @@ export interface StepDeps {
   mail: MailDeps | null;
   /** The private database, for the forget step; absent or null where there is none (it does nothing). */
   privateDb?: Database | null;
+  /**
+   * True when `fetch` replays recorded fixtures (`isReplay`): their items'
+   * dates are the recording's, so compute does not apply `staleHours`.
+   */
+  replayedSources?: boolean;
 }
 
 export function buildSteps(deps: StepDeps): Step[] {
@@ -94,7 +99,7 @@ export function buildSteps(deps: StepDeps): Step[] {
     scanStep({ blobs, fetch: deps.fetch, groups: deps.groups, adapters }),
     ingestStep({ blobs, adapters }),
     assignStep({ driver: deps.model.assign, queue: deps.model.assignQueue ?? null, blobs }),
-    computeStep(),
+    computeStep(deps.replayedSources ? { ignoreSourceDates: true } : {}),
     boardPublishStep({ site: deps.site }),
     changesStep(),
     selectStep(),

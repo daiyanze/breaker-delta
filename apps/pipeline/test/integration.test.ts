@@ -115,6 +115,7 @@ function setup() {
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
       mail: null,
+      replayedSources: true,
     }),
   );
 

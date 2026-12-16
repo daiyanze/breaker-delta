@@ -173,6 +173,7 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
       mail: null,
+      replayedSources: true,
     });
     const stop = options.stop;
     const wrapped =

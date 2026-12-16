@@ -23,6 +23,18 @@ export interface EchoLike {
    * forming a wave (`nextTopicStatus`).
    */
   outOfScope?: boolean;
+  /**
+   * Set when its fetch group's role is `signal` (#655): a heat signal such as
+   * a most-read or trending list. It adds heat, but never counts toward
+   * forming a wave and never keeps one up (`nextTopicStatus`).
+   */
+  signalOnly?: boolean;
+  /**
+   * Set when its source dated it more than `staleHours` before it was first
+   * seen (`isStale`, #655): old news found late. It adds heat, but never
+   * counts toward forming a wave and never keeps one up.
+   */
+  stale?: boolean;
 }
 
 export interface WaveParams {
@@ -71,8 +83,30 @@ export function inScope<E extends EchoLike>(echoes: readonly E[]): E[] {
   return echoes.filter((e) => e.outOfScope !== true);
 }
 
+/**
+ * The echoes that count toward forming a wave: in scope (`inScope`), and
+ * neither from a signal group nor stale (#655).
+ */
+export function formingEchoes<E extends EchoLike>(echoes: readonly E[]): E[] {
+  return inScope(echoes).filter((e) => e.signalOnly !== true && e.stale !== true);
+}
+
+/**
+ * Whether an echo was old news when first seen (#655, AIHOT's
+ * stale-on-discovery rule): its source dated it more than `staleHours`
+ * before `firstSeenAt`. No date, or `staleHours` 0, is never stale.
+ */
+export function isStale(
+  publishedAt: number | null | undefined,
+  firstSeenAt: number,
+  staleHours: number,
+): boolean {
+  if (publishedAt === null || publishedAt === undefined || staleHours <= 0) return false;
+  return firstSeenAt - publishedAt > staleHours * HOUR_MS;
+}
+
 export function isWave(echoes: readonly EchoLike[], params: WaveParams): boolean {
-  return countIndependentSources(inScope(echoes)) >= params.waveThreshold;
+  return countIndependentSources(formingEchoes(echoes)) >= params.waveThreshold;
 }
 
 /**
@@ -182,14 +216,15 @@ const DAY_MS = 86_400_000;
  * A topic's status at `nowMs`, from its status at the previous run and all
  * of its echoes now.
  *
- * - echo -> up when its in-scope echoes (`inScope`) come from
+ * - echo -> up when its forming echoes (`formingEchoes`: in scope, not
+ *   from a signal group, not stale) come from
  *   `waveThreshold` independent sources, so a topic the assign model found
  *   off scope stays an echo topic, off every public page (#655).
  *   `formedAt` is set once and never changes after.
  * - A topic that was ever a wave is never an echo again, even when a split
  *   or a reassignment leaves it fewer sources: its summary stays.
- * - up -> flat when its latest activity (the later of its latest echo and
- *   `formedAt`) is `calmAfterDays` or more before `nowMs`.
+ * - up -> flat when its latest activity (the later of its latest echo,
+ *   signal-group and stale echoes left out, and `formedAt`) is `calmAfterDays` or more before `nowMs`.
  * - flat -> up when a newer echo brings its latest activity back inside
  *   `calmAfterDays`; `wentFlatAt` is cleared, and set again if it goes flat
  *   again.
@@ -204,12 +239,16 @@ export function nextTopicStatus(
   params: StateParams,
 ): TopicStatus {
   const wasWave = prev.formedAt !== null;
-  if (!wasWave && countIndependentSources(inScope(echoes)) < params.waveThreshold) {
+  if (!wasWave && countIndependentSources(formingEchoes(echoes)) < params.waveThreshold) {
     return { state: "echo", formedAt: null, wentFlatAt: null };
   }
   const formedAt = prev.formedAt ?? nowMs;
   let lastActive = formedAt;
-  for (const e of echoes) lastActive = Math.max(lastActive, e.firstSeenAt);
+  // A signal group's or a stale echo never keeps a wave up (#655).
+  for (const e of echoes) {
+    if (e.signalOnly === true || e.stale === true) continue;
+    lastActive = Math.max(lastActive, e.firstSeenAt);
+  }
   if (nowMs - lastActive >= params.calmAfterDays * DAY_MS) {
     const wentFlatAt = prev.state === "flat" && prev.wentFlatAt !== null ? prev.wentFlatAt : nowMs;
     return { state: "flat", formedAt, wentFlatAt };

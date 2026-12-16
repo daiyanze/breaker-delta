@@ -23,6 +23,8 @@ order: 22
 - `keywordsInclude`（既定は空）：設定すると、見出しにこのどれかの語を含むエコーだけを残します。
 - `keywordsExclude`（既定は空）：見出しにこのどれかの語を含むエコーを捨てます。
 - `topicCategories`（既定 `models`、`agents`、`developer-tools`、`open-source`、`research`、`infrastructure-chips`、`security`、`policy-business`）：割り当てモデルが新しい話題に付けられるカテゴリー。同じ呼び出しで、エコーごとにサイトの範囲内かどうかも判定します。明らかに無関係と判定されたエコーは、波の成立には数えません。
+- `groupRoles`（既定：`wikipedia`、`mastodon`、`stackexchange`、`app_store` は `signal`、`google_news` は `relay`）：取得グループの役割。`signal` のグループのエコーは熱を足すだけで、波を成立させず、波を保ちもしません。`relay` は今のところ他と同じに数えます。
+- `staleHours`（既定 `48`）：ソースの日付が最初に見つけた時刻よりこの時間以上前のエコーは、熱を足すだけで、波を成立させず、波を保ちもしません。`0` で無効。
 
 ## 波と波高
 
