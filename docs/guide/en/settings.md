@@ -90,6 +90,12 @@ set where the instance runs, so that no desk editor can change them. See
 - `enrichPagesPerTopic` (default `3`): source pages read for one summary;
   0 reads none and writes from titles only.
 - `enrichPagesPerRun` (default `9`): source pages read per run at most.
+  Keep it at least twice `summariesPerRun`; the desk warns when it is
+  lower.
+- `firstSummaryWaitHours` (default `3`): how long a new wave's first
+  summary waits when the run's page budget ran out before any of its
+  source pages was read; after that it is written from titles only. 0
+  never waits.
 - `enrichPageMaxChars` (default `4000`): characters of a page's text
   passed to the model.
 - `enrichPageMaxKB` (default `1024`): kilobytes of a page downloaded at

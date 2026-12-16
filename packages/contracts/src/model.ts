@@ -473,8 +473,19 @@ export const SettingsSchema = z.object({
   alertQueueMissMin: z.number().int().min(1).max(100).default(4),
   /** Enrich: evidence pages fetched per selected wave at most. 0: none (#45). */
   enrichPagesPerTopic: z.number().int().min(0).max(10).default(3),
-  /** Enrich: evidence pages fetched per run at most, over every selected wave (#45). */
+  /**
+   * Enrich: evidence pages fetched per run at most, over every selected wave
+   * (#45). Keep it at least twice `summariesPerRun`; the desk warns when it
+   * is lower (#663).
+   */
   enrichPagesPerRun: z.number().int().min(0).max(100).default(9),
+  /**
+   * Summarize (#663): hours after a wave formed during which its first
+   * summary waits when the run's page budget was spent before enrich could
+   * fetch any of its pages. After them it is written from titles and
+   * excerpts, marked as without source text. 0: never waits.
+   */
+  firstSummaryWaitHours: z.number().int().min(0).max(48).default(3),
   /** Enrich: characters of text kept per page (#45). */
   enrichPageMaxChars: z.number().int().min(200).max(20000).default(4000),
   /** Enrich: kilobytes of a page's body read at most; the rest is not downloaded (#45). */

@@ -226,7 +226,8 @@ describe("enrich", () => {
 
   test("the run fetches at most enrichPagesPerRun pages; waves past the cap are written without source text", async () => {
     const t = setup();
-    await changeSettings(t.orm, NOW, { enrichPagesPerRun: 4 });
+    // 0: a new wave past the cap does not wait for pages (#663), as tested in summarize.
+    await changeSettings(t.orm, NOW, { enrichPagesPerRun: 4, firstSummaryWaitHours: 0 });
     t.wave("t1", 3, 30);
     t.wave("t2", 3, 20);
     t.wave("t3", 3, 10);
@@ -237,6 +238,7 @@ describe("enrich", () => {
         { topicId: "t2", pages: 1 },
       ],
       unread: ["t3"],
+      noBudget: ["t3"],
       fetched: 4,
       failed: 0,
     });
@@ -254,7 +256,14 @@ describe("enrich", () => {
     t.wave("t1", 3, 20);
     t.wave("t2", 3, 10);
     const { enrich } = await t.run();
-    expect(enrich).toEqual({ read: [], unread: ["t1", "t2"], fetched: 2, failed: 2 });
+    // t2 got no fetch: the cap was spent on t1's failures (#663).
+    expect(enrich).toEqual({
+      read: [],
+      unread: ["t1", "t2"],
+      noBudget: ["t2"],
+      fetched: 2,
+      failed: 2,
+    });
     expect(t.calls).toHaveLength(2);
   });
 

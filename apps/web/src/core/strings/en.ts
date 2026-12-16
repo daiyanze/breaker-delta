@@ -754,6 +754,8 @@ export const en = {
   "desk.rwU": "new echoes",
   "desk.bgL": "Summaries per scan, at most",
   "desk.bgH": "The rest wait for the next scan, tallest waves first. This caps model use.",
+  "desk.bgPages":
+    "Only {pages} source pages are read per scan, fewer than the {need} this needs: new waves may wait for a page, then be written from headlines alone. Raise enrichPagesPerRun.",
   "desk.lgL": "Site languages",
   "desk.lgE": "English, the reference",
   "desk.rvU": "days",

@@ -50,7 +50,8 @@ order: 22
 - `summariesPerRun`（默认 `3`）：每次运行最多写的摘要数。
 - `rewriteAfterNewEchoes`（默认 `5`）：新来多少条回波后重写浪的摘要。
 - `enrichPagesPerTopic`（默认 `3`）：一篇摘要读取的来源页面数；0 表示不读，只根据标题写。
-- `enrichPagesPerRun`（默认 `9`）：每次运行最多读取的来源页面数。
+- `enrichPagesPerRun`（默认 `9`）：每次运行最多读取的来源页面数。至少设为 `summariesPerRun` 的两倍，低于时管理台会提醒。
+- `firstSummaryWaitHours`（默认 `3`）：本次运行的页面预算用完、新浪潮一个来源页面都没读到时，它的第一篇摘要最多等几个小时；超过后只根据标题写。0 表示不等。
 - `enrichPageMaxChars`（默认 `4000`）：一个页面交给模型的字符数。
 - `enrichPageMaxKB`（默认 `1024`）：一个页面最多下载的 KB 数。
 - `factGateFirstHandSources`（默认 `2`）：高风险摘要不被标为“未经证实”所需的第一手来源数。

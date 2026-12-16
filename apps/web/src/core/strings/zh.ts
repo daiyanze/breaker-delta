@@ -691,6 +691,8 @@ export const zh: Table = {
   "desk.rwU": "条回波",
   "desk.bgL": "每次扫描最多写",
   "desk.bgH": "超出的按浪高排队到下一次，用来封顶模型用量。",
+  "desk.bgPages":
+    "每次扫描只读 {pages} 个来源页面，少于这里需要的 {need} 个：新浪潮可能要等页面，最后只凭标题写。请调大 enrichPagesPerRun。",
   "desk.lgL": "站点语言",
   "desk.lgE": "English（权威版本）",
   "desk.rvU": "天",

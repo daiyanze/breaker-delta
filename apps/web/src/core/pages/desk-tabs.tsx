@@ -301,6 +301,12 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
       : own === undefined
         ? undefined
         : (t as unknown as (k: StringKey) => string)(own);
+  // Fewer pages a run than twice its summaries leaves new waves without a
+  // read page, so their first summary waits or is written from titles (#663).
+  const summaries = Number(current.summariesPerRun);
+  const pages = Number(current.enrichPagesPerRun);
+  const fewPages =
+    Number.isFinite(summaries) && Number.isFinite(pages) && summaries > 0 && pages < summaries * 2;
   const interval = value("runIntervalMinutes");
   const intervals: { value: string; label: string }[] = INTERVALS.map((i) => ({
     value: String(i.minutes),
@@ -349,7 +355,10 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
         />
         {ROWS.map((row) => {
           const own = "help" in row ? row.help : undefined;
-          const text = help(row.key, own);
+          const text =
+            row.key === "summariesPerRun" && fewPages && !issue(row.key)
+              ? t("desk.bgPages", { pages: String(pages), need: String(summaries * 2) })
+              : help(row.key, own);
           const control: DeskRowControl = {
             kind: "number",
             name: row.key,
