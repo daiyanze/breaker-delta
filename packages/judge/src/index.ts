@@ -6,10 +6,12 @@
 import {
   type AssignResult,
   AssignResultSchema,
+  type AttentionResult,
+  AttentionResultSchema,
   type SummarizeResult,
   SummarizeResultSchema,
 } from "@bd/contracts";
-import type { AssignInput, ModelDriver, SummarizeInput } from "./driver.ts";
+import type { AssignInput, AttendInput, ModelDriver, SummarizeInput } from "./driver.ts";
 import type { Prompts } from "./prompts.ts";
 
 export interface ResolvedProvider {
@@ -299,11 +301,12 @@ async function complete(
 export interface DriverPrompts {
   assign?(input: AssignInput): ChatMessage[];
   summarize?(input: SummarizeInput): ChatMessage[];
+  attend?(input: AttendInput): ChatMessage[];
   /**
    * Each task's prompt version, recorded with every call and summary (ADR
    * 0005, #48). A task without one is recorded as unversioned (null).
    */
-  versions?: { assign?: string; summarize?: string };
+  versions?: { assign?: string; summarize?: string; attend?: string };
 }
 
 /** A `Validate` from a zod schema's `safeParse`; the error lists each issue's path. */
@@ -331,6 +334,9 @@ const validAssign: Validate<AssignResult> = contract((raw) => AssignResultSchema
 const validSummarize: Validate<SummarizeResult> = contract((raw) =>
   SummarizeResultSchema.safeParse(raw),
 );
+const validAttend: Validate<AttentionResult> = contract((raw) =>
+  AttentionResultSchema.safeParse(raw),
+);
 
 /**
  * The chain as a `ModelDriver` (#42): every call goes through `callChain`
@@ -348,6 +354,7 @@ export function chainDriver(
   const versioned = (version: string | undefined): ChainOptions =>
     version === undefined ? options : { ...options, promptVersion: version };
   const missing = (task: string) => Promise.reject(new Error(`no ${task} prompt`));
+  const attend = prompts.attend;
   return {
     assign: (input) =>
       prompts.assign
@@ -367,6 +374,14 @@ export function chainDriver(
             versioned(prompts.versions?.summarize),
           )
         : missing("summarize"),
+    // The attention scorer (#675) goes over the same chain as the driver's
+    // other tasks: the pipeline builds it from the assign chain.
+    ...(attend
+      ? {
+          attend: (input: AttendInput) =>
+            callChain(providers, attend(input), validAttend, versioned(prompts.versions?.attend)),
+        }
+      : {}),
   };
 }
 
@@ -383,6 +398,11 @@ export function driverPrompts(prompts: Prompts): DriverPrompts {
     const p = prompts.summarize;
     out.summarize = (input) => p.messages(input);
     versions.summarize = p.version;
+  }
+  if (prompts.attend) {
+    const p = prompts.attend;
+    out.attend = (input) => p.messages(input);
+    versions.attend = p.version;
   }
   return out;
 }

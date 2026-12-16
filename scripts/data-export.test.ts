@@ -32,6 +32,24 @@ function tablesOf(db: SQLite): string[] {
  * or blanked in `REDACT`: a new column is never published unseen.
  */
 const REVIEWED_COLUMNS: Record<string, string[]> = {
+  topic_attention: [
+    "id",
+    "topic_id",
+    "slot",
+    "vote",
+    "participants",
+    "content_type",
+    "significance",
+    "novelty",
+    "credibility",
+    "resonance",
+    "actionability",
+    "score",
+    "provider",
+    "model",
+    "prompt_version",
+    "at",
+  ],
   settings: ["id", "json", "updated_at"],
   settings_history: ["id", "json", "changed_at"],
   source_groups: ["id", "name", "layer", "enabled", "min_interval_minutes"],

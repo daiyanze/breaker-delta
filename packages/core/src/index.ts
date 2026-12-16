@@ -3,6 +3,8 @@
  * See CLAUDE.md "Invariants" before changing anything here.
  */
 
+import { passesAttention } from "./attention.ts";
+
 /** The fields of an echo that the rules need. */
 export interface EchoLike {
   id: string;
@@ -208,6 +210,11 @@ export interface StateParams {
   waveThreshold: number;
   /** Days without a new echo after which a wave goes flat. */
   calmAfterDays: number;
+  /**
+   * The attention gate (#675): the score a topic needs to form, 0 to 100.
+   * Left out or 0: no gate.
+   */
+  attentionThreshold?: number;
 }
 
 const DAY_MS = 86_400_000;
@@ -216,7 +223,9 @@ const DAY_MS = 86_400_000;
  * A topic's status at `nowMs`, from its status at the previous run and all
  * of its echoes now.
  *
- * - echo -> up when its forming echoes (`formingEchoes`: in scope, not
+ * - echo -> up when its attention score `attention` passes the gate
+ *   (`passesAttention`, #675: always when `attentionThreshold` is 0 or left
+ *   out; never with no score) and its forming echoes (`formingEchoes`: in scope, not
  *   from a signal group, not stale) come from
  *   `waveThreshold` independent sources, so a topic the assign model found
  *   off scope stays an echo topic, off every public page (#655).
@@ -237,9 +246,14 @@ export function nextTopicStatus(
   echoes: readonly EchoLike[],
   nowMs: number,
   params: StateParams,
+  attention: number | null = null,
 ): TopicStatus {
   const wasWave = prev.formedAt !== null;
-  if (!wasWave && countIndependentSources(formingEchoes(echoes)) < params.waveThreshold) {
+  if (
+    !wasWave &&
+    (countIndependentSources(formingEchoes(echoes)) < params.waveThreshold ||
+      !passesAttention(attention, params.attentionThreshold ?? 0))
+  ) {
     return { state: "echo", formedAt: null, wentFlatAt: null };
   }
   const formedAt = prev.formedAt ?? nowMs;
@@ -412,6 +426,14 @@ export function isRunDue(lastSlot: string | null, nowMs: number, intervalMinutes
   return lastSlot !== slotId(nowMs, intervalMinutes);
 }
 
+export {
+  type AttentionWeights,
+  attentionScore,
+  needsAttention,
+  needsSecondVote,
+  passesAttention,
+  roundScore,
+} from "./attention.ts";
 export {
   countFirstHandSources,
   EVENT_RISK_FLAGS,

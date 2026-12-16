@@ -8,7 +8,13 @@
  * the model contracts from `@bd/contracts`: echoes and topics by ID only
  * (invariant 2), and no wave, height or rank (invariant 1).
  */
-import type { AssignResult, Language, ModelLanguage, SummarizeResult } from "@bd/contracts";
+import type {
+  AssignResult,
+  AttentionResult,
+  Language,
+  ModelLanguage,
+  SummarizeResult,
+} from "@bd/contracts";
 import type { ChainResult } from "./index.ts";
 
 /** One echo as a model sees it. */
@@ -43,6 +49,14 @@ export interface AssignInput {
   categories?: readonly string[];
 }
 
+/**
+ * attend (#675): the echoes of one topic, by id, title and excerpt. No
+ * source name, group or count: the scorer must not reward who reported it.
+ */
+export interface AttendInput {
+  echoes: readonly DriverEcho[];
+}
+
 export interface SummarizeInput {
   /** The topic's name, as assign proposed it. */
   name: string;
@@ -59,4 +73,9 @@ export interface SummarizeInput {
 export interface ModelDriver {
   assign(input: AssignInput): Promise<ChainResult<AssignResult>>;
   summarize(input: SummarizeInput): Promise<ChainResult<SummarizeResult>>;
+  /**
+   * The attention scorer (#675). Optional: a driver without it has no
+   * attend model, and the pipeline skips the attend step.
+   */
+  attend?(input: AttendInput): Promise<ChainResult<AttentionResult>>;
 }

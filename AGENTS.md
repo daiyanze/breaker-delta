@@ -21,7 +21,7 @@ slot read back from `wave_points`, not a stored concept (ADR 0015).
 | --- | --- | --- |
 | Echo | One item on one source, identified by URL | fetch |
 | Topic | A set of echoes about the same thing | model proposes, code validates |
-| Wave | A topic whose echoes come from >= threshold independent sources | code |
+| Wave | A topic whose echoes come from >= threshold independent sources and whose attention score passes the gate (#675) | code (the model gives the axes) |
 | Wave height | Score from echo count, sources, heat, freshness; decays | code |
 | Change | Event record, seven types: wave formed, rising, summary updated, corrected, withdrawn, verdict, went flat (ADR 0014) | code |
 

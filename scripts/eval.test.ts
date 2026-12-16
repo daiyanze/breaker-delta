@@ -123,6 +123,60 @@ const summarizeCase = (id: string): SummarizeCase => ({
 });
 
 describe("runEval", () => {
+  test("scores attend on the assign chain: the gate's answer against the owner's (#675)", async () => {
+    const axes = (x: number) => () => ({
+      type: "model_release",
+      axes: { significance: x, novelty: x, credibility: x, resonance: x, actionability: x },
+    });
+    // c1: 80, passes. c2: 50 is within 12 of 55, a second vote of 50: holds.
+    // c3: 20, holds, but the owner said pass. c4: no answer at all.
+    const model = standInModel({
+      "a.test": [axes(8), axes(5), axes(5), axes(2), "bad", "bad"],
+      "b.test": ["bad", "bad"],
+    });
+    const attendCase = (id: string, expect: "pass" | "hold") => ({
+      id,
+      input: { echoes: [{ id: `${id}-e1`, title: "CASE-TEXT title" }] },
+      expect,
+    });
+    const tasks = await runEval({
+      prompts: {
+        attend: {
+          version: "stand-in-attend-1",
+          messages: (input) => [
+            { role: "system", content: "attend" },
+            { role: "user", content: JSON.stringify(input) },
+          ],
+        },
+      },
+      cases: {
+        assign: [],
+        summarize: [],
+        attend: [
+          attendCase("c1", "pass"),
+          attendCase("c2", "hold"),
+          attendCase("c3", "pass"),
+          attendCase("c4", "hold"),
+        ],
+      },
+      providers,
+      secret,
+      providerKeyHosts: HOSTS,
+      fetch: model.fetch,
+    });
+    const attend = tasks.find((t) => t.task === "attend");
+    expect(attend?.status === "ran" && attend.prompt).toBe("stand-in-attend-1");
+    expect(attend?.status === "ran" && attend.metrics).toMatchObject({
+      contract: { n: 3, of: 4 },
+      agreement: { n: 2, of: 3 },
+      answeredBy: [
+        { provider: "a", cases: ["c1", "c2", "c3"] },
+        { provider: "b", cases: [] },
+      ],
+    });
+    expect(attend?.status === "ran" && attend.metrics.citations).toBeUndefined();
+  });
+
   test("scores assign through the chain: contract, citations, repair and fallback", async () => {
     // c1: a answers. c2: a's first answer fails the contract, the repair passes.
     // c3: a is down, b answers.
@@ -479,6 +533,7 @@ describe("runEval", () => {
         cases: 1,
         keys: ["A_KEY"],
       },
+      { task: "attend", status: "no-prompt" },
     ]);
     expect(report({ tasks })).toContain("set `A_KEY`");
   });
@@ -1120,17 +1175,20 @@ describe("model selection (#52)", () => {
       fetch: model.fetch,
     });
     expect(candidates.map((c) => [c.name, c.tasks.map((t) => t.status)])).toEqual([
-      ["a", ["ran", "ran"]],
-      ["b", ["ran", "ran"]],
-      ["c", ["no-provider", "no-provider"]],
+      ["a", ["ran", "ran", "no-prompt"]],
+      ["b", ["ran", "ran", "no-prompt"]],
+      ["c", ["no-provider", "no-provider", "no-prompt"]],
     ]);
     const [a, b] = candidates;
-    for (const t of a?.tasks ?? []) {
+    // The stand-in prompts have no attend prompt (#675).
+    const ran = (c?: (typeof candidates)[number]) =>
+      (c?.tasks ?? []).filter((t) => t.status !== "no-prompt");
+    for (const t of ran(a)) {
       if (t.status !== "ran") throw new Error("a did not run");
       expect(t.providers).toEqual([{ name: "a", model: "m-a" }]);
       expect(t.metrics.contract).toEqual({ n: 1, of: 1 });
     }
-    for (const t of b?.tasks ?? []) {
+    for (const t of ran(b)) {
       if (t.status !== "ran") throw new Error("b did not run");
       expect(t.metrics.contract).toEqual({ n: 0, of: 1 });
     }

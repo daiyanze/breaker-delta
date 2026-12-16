@@ -69,6 +69,11 @@ export function stringVars(vars: Readonly<Record<string, unknown>>): SecretReade
 /** The driver each model step uses this run. Null: no model, the step is skipped. */
 export interface RunModel {
   assign: ModelDriver | null;
+  /**
+   * The attention scorer (#675): the assign chain without its queue entry,
+   * with the attend prompt. Null or left out: no attend model this run.
+   */
+  attend?: ModelDriver | null;
   /** The summarize chain without its queue entry; null: no chain this run. */
   summarize: ModelDriver | null;
   /**
@@ -101,7 +106,7 @@ export function noModelDriver(): ModelDriver {
   const fail = async (): Promise<never> => {
     throw new Error("no model");
   };
-  return { assign: fail, summarize: fail };
+  return { assign: fail, attend: fail, summarize: fail };
 }
 
 /**
@@ -236,7 +241,13 @@ export function runModel(
 ): RunModel {
   if (name === "fake") {
     const fake = fakeDriver();
-    return { assign: fake, summarize: fake, summarizeQueue: null, assignQueue: null };
+    return {
+      assign: fake,
+      attend: fake,
+      summarize: fake,
+      summarizeQueue: null,
+      assignQueue: null,
+    };
   }
   const usable = (providers: readonly Provider[], prompted: boolean) =>
     prompts !== null && prompted && providers.length > 0;
@@ -266,6 +277,7 @@ export function runModel(
     summarizeQueue,
     assignQueue,
     assign: chain(settings.assignProviders, prompts?.assign !== undefined),
+    attend: chain(settings.assignProviders, prompts?.attend !== undefined),
     summarize: chain(settings.summarizeProviders, prompts?.summarize !== undefined),
   };
 }

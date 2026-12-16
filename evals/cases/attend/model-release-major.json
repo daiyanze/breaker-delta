@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Kestrel Labs releases Finch 4, an open-weight model that tops coding benchmarks",
+        "summary": "Weights under Apache 2.0; a 70B and an 8B version."
+      },
+      {
+        "id": "e2",
+        "title": "Finch 4 is out: open weights, 1M-token context, beats last year's closed models on SWE tasks"
+      },
+      {
+        "id": "e3",
+        "title": "Hands-on with Finch 4: it runs on one workstation GPU and writes working code"
+      }
+    ]
+  },
+  "expect": "pass"
+}

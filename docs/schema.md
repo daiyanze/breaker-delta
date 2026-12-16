@@ -202,6 +202,23 @@ per action: `hidden` 1 hides, 0 shows again, `editor` is the desk editor's
 id. Rows are never edited (invariant 4); a topic's latest row decides.
 `image_hides_topic` serves that read. Migration 0019.
 
+## topic_attention
+
+The attention gate's votes (#675, v2 algorithm #679, ADR 0035), one row per
+call of the attend step: `topic_id`, the run's `slot`, `vote` (1, or 2 for
+the second vote of a first score within `attentionBand` of the
+threshold), the topic's forming `participants` when it was scored, the
+`content_type` the model gave (one of seven, `ContentTypeSchema`), the five
+axes it gave, 0 to 10 each (`significance`, `novelty`, `credibility`,
+`resonance`, `actionability`), the `score` code computed from them with
+that run's `attentionWeights` (0 to 100), and the `provider`, `model` and
+`prompt_version` that answered. A round is a topic's rows of one slot; its
+score is the floor of their mean (`roundScore`). The compute step reads a
+topic's latest round at or before its slot (`latestAttention`), so a
+rebuild of an old slot reads the round that slot had. Rows are never
+edited (invariant 4). No text: the data export publishes it. Migration
+0022.
+
 ## topic_edits
 
 The audit trail of topic corrections: `merge`, `split`, `rename`,
@@ -463,6 +480,8 @@ for `summary_texts`.
 ## model_calls
 
 One HTTP call a model step (assign or summarize) made in a run (#48): `slot`,
+(the attend step's calls, #675, are recorded under `assign`, whose chain
+they use; their `prompt_version` is `attend-v1`)
 `task`, the `provider` name from settings, its `model`, the
 `prompt_version` (null while unversioned), and `outcome`: `ok` (a valid
 answer), `invalid` (an answer that failed the contract, repaired or not) or

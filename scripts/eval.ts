@@ -2,6 +2,7 @@
  * The eval (#50): run every shipped prompt (`PROMPTS` in `@bd/judge`) over
  * its cases in `evals/cases/<task>/` through the provider chain, and score
  * the answers with the pipeline's own checks. See `evals/README.md`.
+ * The attend prompt (#675) runs on the assign chain, as in the pipeline.
  *
  *   bun scripts/eval.ts [--cases evals/cases] [--providers evals/providers.json]
  *                       [--report report.md] [--json result.json] [--sha <commit>]
@@ -61,12 +62,19 @@ import {
 import { validateDraft } from "../apps/pipeline/src/core/validate.ts";
 import {
   type AssignResult,
+  type AttentionResult,
   type Provider,
   ProviderSchema,
   SettingsSchema,
   type SummarizeResult,
   WORKERS_AI_BINDING_URL,
 } from "../packages/contracts/src/index.ts";
+import {
+  attentionScore,
+  needsSecondVote,
+  passesAttention,
+  roundScore,
+} from "../packages/core/src/index.ts";
 import {
   type Attempt,
   ChainExhaustedError,
@@ -80,6 +88,7 @@ import {
 } from "../packages/judge/src/index.ts";
 import {
   type AssignCase,
+  type AttendCase,
   CaseError,
   type Cases,
   COMMITTED_CASES,
@@ -108,8 +117,9 @@ export interface Metrics {
   /**
    * assign: echoes the pipeline would place (`validateAssignments`), of the
    * echoes in all cases. summarize: answers that cite only offered echoes.
+   * attend has none: its answer cites nothing.
    */
-  citations: Ratio;
+  citations?: Ratio;
   /** summarize only: answers with exactly one text per language asked for. */
   languages?: Ratio;
   /** summarize only: answers the validate step would publish (`validateDraft`). */
@@ -118,7 +128,11 @@ export interface Metrics {
   repaired: Ratio;
   /** Answers from a provider other than the chain's first, of the answers. */
   fallback: Ratio;
-  /** assign only, when cases have labels: labelled echoes placed as the owner did. */
+  /**
+   * assign, when cases have labels: labelled echoes placed as the owner did.
+   * attend (#675), when cases have `expect`: cases the gate answered as the
+   * owner did (pass or hold), at the default threshold and weights.
+   */
   agreement?: Ratio;
   /**
    * assign only, when cases have scopes (#655): echoes the owner marked
@@ -401,6 +415,63 @@ async function evalAssign(
   return metrics;
 }
 
+/**
+ * The attention scorer (#675) over its cases, as the attend step asks it:
+ * a first vote, a second within `attentionBand` of the threshold, the
+ * round's score the floor of their mean, the default weights and threshold.
+ */
+async function evalAttend(
+  cases: readonly AttendCase[],
+  chain: ResolvedProvider[],
+  prompt: NonNullable<Prompts["attend"]>,
+  fetchImpl?: typeof fetch,
+): Promise<Metrics> {
+  const driver = chainDriver(
+    chain,
+    {
+      assign: unused,
+      summarize: unused,
+      attend: (i) => prompt.messages(i),
+      versions: { attend: prompt.version },
+    },
+    fetchImpl ? { fetch: fetchImpl } : {},
+  );
+  const settings = SettingsSchema.parse({});
+  const answers: (ChainResult<AttentionResult> | null)[] = [];
+  const misses = noMisses();
+  let labelled = 0;
+  let agreed = 0;
+  for (const c of cases) {
+    const attend = driver.attend;
+    if (!attend) throw new Error("no attend driver");
+    const first = await ask(c.id, misses, () => attend(c.input));
+    answers.push(first);
+    if (!first) continue;
+    const votes = [attentionScore(first.value, settings.attentionWeights)];
+    const [one] = votes;
+    if (
+      one !== undefined &&
+      needsSecondVote(one, settings.attentionThreshold, settings.attentionBand)
+    ) {
+      // A failed second vote leaves the first alone, as in the step.
+      const second = await attend(c.input).catch(() => null);
+      if (second) votes.push(attentionScore(second.value, settings.attentionWeights));
+    }
+    if (c.expect === undefined) continue;
+    labelled++;
+    const pass = passesAttention(roundScore(votes), settings.attentionThreshold);
+    if (pass === (c.expect === "pass")) agreed++;
+  }
+  const metrics: Metrics = chainCounts(
+    answers,
+    cases.map((c) => c.id),
+    chain,
+    misses,
+  );
+  if (labelled > 0) metrics.agreement = ratio(agreed, labelled);
+  return metrics;
+}
+
 async function evalSummarize(
   cases: readonly SummarizeCase[],
   chain: ResolvedProvider[],
@@ -521,12 +592,13 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
       out.push({ task, status: "no-prompt" });
       continue;
     }
-    const cases = options.cases[task];
+    const cases = options.cases[task] ?? [];
     if (cases.length === 0) {
       out.push({ task, status: "no-cases", prompt: prompt.version });
       continue;
     }
-    const configured = options.providers[task];
+    // The attend prompt uses the assign chain, as the pipeline does (#675).
+    const configured = options.providers[task === "attend" ? "assign" : task];
     const chain = resolveProviders(configured, options.secret, options.providerKeyHosts);
     if (chain.length === 0) {
       const keys = [...new Set(configured.flatMap((p) => (p.apiKeyRef ? [p.apiKeyRef] : [])))];
@@ -541,17 +613,24 @@ export async function runEval(options: EvalOptions): Promise<TaskResult[]> {
             options.prompts.assign as NonNullable<Prompts["assign"]>,
             options.fetch,
           )
-        : await evalSummarize(
-            options.cases.summarize,
-            chain,
-            options.prompts.summarize as NonNullable<Prompts["summarize"]>,
-            options.fetch,
-            resolveProviders(
-              options.providers.review ?? [],
-              options.secret,
-              options.providerKeyHosts,
-            ),
-          );
+        : task === "attend"
+          ? await evalAttend(
+              options.cases.attend ?? [],
+              chain,
+              options.prompts.attend as NonNullable<Prompts["attend"]>,
+              options.fetch,
+            )
+          : await evalSummarize(
+              options.cases.summarize,
+              chain,
+              options.prompts.summarize as NonNullable<Prompts["summarize"]>,
+              options.fetch,
+              resolveProviders(
+                options.providers.review ?? [],
+                options.secret,
+                options.providerKeyHosts,
+              ),
+            );
     out.push({
       task,
       status: "ran",
@@ -835,6 +914,8 @@ function candidateLines(candidates: readonly CandidateResult[]): string[] {
 }
 
 const PROVIDER_LISTS = ["candidates", "review"] as const;
+/** The chains a providers file names; attend runs on assign's (#675). */
+const CHAINS = ["assign", "summarize"] as const;
 
 /** Reads the providers file; throws naming the chain and index of a bad entry. */
 export function parseProviders(json: unknown): ProviderFile {
@@ -842,7 +923,7 @@ export function parseProviders(json: unknown): ProviderFile {
   const out: ProviderFile = { assign: [], summarize: [] };
   for (const key of Object.keys(o)) {
     if (
-      !(TASKS as readonly string[]).includes(key) &&
+      !(CHAINS as readonly string[]).includes(key) &&
       !(PROVIDER_LISTS as readonly string[]).includes(key) &&
       key !== "spacingMs"
     )
@@ -857,7 +938,7 @@ export function parseProviders(json: unknown): ProviderFile {
       return parsed.data;
     });
   };
-  for (const task of TASKS) out[task] = list(task);
+  for (const chain of CHAINS) out[chain] = list(chain);
   for (const key of PROVIDER_LISTS) if (key in o) out[key] = list(key);
   if ("spacingMs" in o) {
     const ms = o.spacingMs;

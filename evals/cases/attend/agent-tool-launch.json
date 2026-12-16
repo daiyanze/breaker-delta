@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Brightwater ships Relay, an open-source agent that drives your browser from the terminal",
+        "summary": "Install with one command; works with any OpenAI-compatible model."
+      },
+      {
+        "id": "e2",
+        "title": "Relay agent framework hits 20k stars in two days"
+      },
+      {
+        "id": "e3",
+        "title": "Show: I replaced my QA scripts with Relay in an afternoon"
+      }
+    ]
+  },
+  "expect": "pass"
+}

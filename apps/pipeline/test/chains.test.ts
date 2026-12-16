@@ -20,8 +20,10 @@ import type { Provider } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import {
   type AssignInput,
+  type AttendInput,
   type DriverPrompts,
   fakeAssign,
+  fakeAttend,
   fakeSummarize,
   PROMPTS as SHIPPED,
   type SummarizeInput,
@@ -52,6 +54,7 @@ const SUMMARIZE_KEY = "test-summarize-key-0002";
 /** Test-only prompts: the input as JSON. */
 const PROMPTS: DriverPrompts = {
   assign: (input) => [{ role: "user", content: JSON.stringify(input) }],
+  attend: (input) => [{ role: "user", content: JSON.stringify({ attend: input }) }],
   summarize: (input) => [{ role: "user", content: JSON.stringify(input) }],
 };
 
@@ -214,6 +217,7 @@ describe("runModel", () => {
     const m = runModel(null, { assignProviders: [], summarizeProviders: [] }, none, fetch, PROMPTS);
     expect(m).toEqual({
       assign: null,
+      attend: null,
       summarize: null,
       summarizeQueue: null,
       assignQueue: null,
@@ -224,6 +228,7 @@ describe("runModel", () => {
     const chains = { assignProviders: [provider("a")], summarizeProviders: [provider("b")] };
     expect(runModel(null, chains, none, fetch)).toEqual({
       assign: null,
+      attend: null,
       summarize: null,
       summarizeQueue: null,
       assignQueue: null,
@@ -292,12 +297,18 @@ function modelEndpoint() {
     // The shipped assign prompt puts the input between markers; the test prompts send it bare.
     const block = (name: string) =>
       JSON.parse(content.match(new RegExp(`<${name}>\\n(.*)\\n</${name}>`, "s"))?.[1] ?? "null");
-    const data = content.includes("<echoes>")
+    // The shipped attend prompt has echoes and no topics (#675).
+    const data = content.includes("<topics>")
       ? { echoes: block("echoes"), topics: block("topics") }
-      : JSON.parse(content);
-    const answer = url.host.startsWith("assign")
-      ? fakeAssign(data as AssignInput)
-      : fakeSummarize(data as SummarizeInput);
+      : content.includes("<echoes>")
+        ? { attend: { echoes: block("echoes") } }
+        : JSON.parse(content);
+    const answer =
+      "attend" in data
+        ? fakeAttend(data.attend as AttendInput)
+        : url.host.startsWith("assign")
+          ? fakeAssign(data as AssignInput)
+          : fakeSummarize(data as SummarizeInput);
     return Response.json({ choices: [{ message: { content: JSON.stringify(answer) } }] });
   };
   return { fetch: impl as typeof fetch, calls };
@@ -447,9 +458,11 @@ describe("a run with chains from settings", () => {
     expect(assign.failedBatches).toBe(0);
     expect(assign.assigned).toBeGreaterThan(0);
     expect(t.output<SummarizeOutput>(SLOT, "summarize").skipped).toBe(true);
-    expect(
-      t.count("SELECT count(*) AS n FROM model_calls WHERE prompt_version = 'assign-v2'"),
-    ).toBe(t.model.calls.length);
+    // Its chain also scores attention, at attend-v1 (#675).
+    const at = (version: string) =>
+      t.count("SELECT count(*) AS n FROM model_calls WHERE prompt_version = ?", version);
+    expect(at("attend-v1")).toBeGreaterThan(0);
+    expect(at("assign-v2") + at("attend-v1")).toBe(t.model.calls.length);
   });
 
   test("with chains set but no prompts no provider is called", async () => {

@@ -31,6 +31,7 @@ import type { Blobs, Database, SiteCache } from "@bd/ports";
 import type { Adapter } from "../sources/adapter.ts";
 import type { ListedGroup } from "../sources/launch-groups.ts";
 import { assignStep } from "./assign.ts";
+import { attendStep } from "./attend.ts";
 import { changesStep } from "./changes.ts";
 import { commitStep } from "./commit.ts";
 import { computeStep } from "./compute.ts";
@@ -56,6 +57,7 @@ export const STEP_NAMES = [
   "scan",
   "ingest",
   "assign",
+  "attend",
   "compute",
   "publish-board",
   "changes",
@@ -99,6 +101,10 @@ export function buildSteps(deps: StepDeps): Step[] {
     scanStep({ blobs, fetch: deps.fetch, groups: deps.groups, adapters }),
     ingestStep({ blobs, adapters }),
     assignStep({ driver: deps.model.assign, queue: deps.model.assignQueue ?? null, blobs }),
+    attendStep({
+      driver: deps.model.attend ?? null,
+      ...(deps.replayedSources ? { ignoreSourceDates: true } : {}),
+    }),
     computeStep(deps.replayedSources ? { ignoreSourceDates: true } : {}),
     boardPublishStep({ site: deps.site }),
     changesStep(),

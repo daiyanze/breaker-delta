@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Grainfield AI, a two-person startup, raises a small pre-seed round"
+      },
+      {
+        "id": "e2",
+        "title": "Pre-seed: Grainfield AI gets angel money for a note-taking app"
+      },
+      {
+        "id": "e3",
+        "title": "Grainfield AI announces its pre-seed"
+      }
+    ]
+  },
+  "expect": "hold"
+}
