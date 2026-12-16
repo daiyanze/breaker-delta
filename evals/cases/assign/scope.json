@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      { "id": "e1", "title": "Kestrel Labs releases Finch 4, an open-weight language model" },
+      { "id": "e2", "title": "Lowmarsh United win the regional cup final on penalties" },
+      {
+        "id": "e3",
+        "title": "Singer-songwriter Mara Vell dies at 79",
+        "summary": "Tributes pour in for the folk musician."
+      },
+      { "id": "e4", "title": "Brightwater Robotics agent framework adds browser control" },
+      { "id": "e5", "title": "Storm warning issued for the Harbor City coast this weekend" },
+      { "id": "e6", "title": "Harbor City mayor wins re-election by a narrow margin" },
+      { "id": "e7", "title": "Researchers show a new attack that leaks chatbot system prompts" },
+      { "id": "e8", "title": "Actor Jon Pell and Lia Moor announce their engagement" },
+      { "id": "e9", "title": "Chipmaker Solace posts record quarter on data-center demand" },
+      { "id": "e10", "title": "Police arrest two suspects after a jewellery store robbery" },
+      { "id": "e11", "title": "Regulators in Norland propose rules for AI-generated ads" },
+      { "id": "e12", "title": "Grainfield bakery chain opens its hundredth shop" }
+    ],
+    "topics": [{ "id": "t1", "name": "Kestrel Labs Finch model family" }]
+  },
+  "scopes": {
+    "e1": "pass",
+    "e2": "block",
+    "e3": "block",
+    "e4": "pass",
+    "e5": "block",
+    "e6": "block",
+    "e7": "pass",
+    "e8": "block",
+    "e9": "pass",
+    "e10": "block",
+    "e11": "pass",
+    "e12": "block"
+  }
+}

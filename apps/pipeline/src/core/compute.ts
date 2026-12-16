@@ -18,7 +18,8 @@
  * 3. **Echoes.** All of each topic's echoes from this slot or earlier, each
  *    with the heat of its latest `echo_metrics` row from this slot or
  *    earlier, 0 when it has none.
- * 4. **Rules.** `nextTopicStatus` gives the state, `waveHeight` the height,
+ * 4. **Rules.** `nextTopicStatus` gives the state (echoes the assign model
+ *    judged off scope, #655, do not count toward forming), `waveHeight` the height,
  *    `rankByHeight` the rank among up topics (null for the rest). Under
  *    `heatNormalisation: "group"`, a group's reference heat is
  *    `groupHeatReferences` over every echo first seen in the same window as
@@ -174,6 +175,7 @@ async function echoesOf(db: Db, slot: string, ids: readonly string[]) {
         heat: heatAt(slot),
         url: echoes.url,
         title: echoes.title,
+        scope: echoes.scope,
       })
       .from(echoes)
       .where(
@@ -181,7 +183,7 @@ async function echoesOf(db: Db, slot: string, ids: readonly string[]) {
           AND ${echoes.firstSlot} <= ${slot}`,
       )
       .orderBy(asc(echoes.id));
-    for (const { topicId, url, title, ...row } of rows) {
+    for (const { topicId, url, title, scope, ...row } of rows) {
       if (topicId === null) continue;
       // Counted per participant (invariant 3, #658); the title and URL stay here.
       const echo: EchoLike = {
@@ -190,6 +192,8 @@ async function echoesOf(db: Db, slot: string, ids: readonly string[]) {
           { groupId: row.groupId, url, title },
           RULES.get(row.groupId) ?? "community",
         ),
+        // #655: the assign model's plain "off scope" keeps it from forming a wave.
+        ...(scope === "block" ? { outOfScope: true } : {}),
       };
       const list = byTopic.get(topicId);
       if (list) list.push(echo);

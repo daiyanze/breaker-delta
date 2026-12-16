@@ -22,6 +22,7 @@ order: 22
 - `fetchRetryDelaySeconds`（既定 `2`）：最初のやり直しまでの待ち時間。以後は毎回倍にします。
 - `keywordsInclude`（既定は空）：設定すると、見出しにこのどれかの語を含むエコーだけを残します。
 - `keywordsExclude`（既定は空）：見出しにこのどれかの語を含むエコーを捨てます。
+- `topicCategories`（既定 `models`、`agents`、`developer-tools`、`open-source`、`research`、`infrastructure-chips`、`security`、`policy-business`）：割り当てモデルが新しい話題に付けられるカテゴリー。同じ呼び出しで、エコーごとにサイトの範囲内かどうかも判定します。明らかに無関係と判定されたエコーは、波の成立には数えません。
 
 ## 波と波高
 

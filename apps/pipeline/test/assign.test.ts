@@ -136,6 +136,34 @@ describe("validateAssignments", () => {
     ]);
   });
 
+  test("keeps the scope, and a category only when it is offered (issue 655)", () => {
+    const r = validateAssignments(
+      batch,
+      ["t1"],
+      {
+        assignments: [
+          { echoId: "e1", topicId: "t1", scope: "block" },
+          { echoId: "e2", newTopic: { name: "Rust 2.0", category: "agents" }, scope: "unknown" },
+        ],
+      },
+      ["models", "agents"],
+    );
+    expect(r.rejected).toBe(0);
+    expect([...r.placements]).toEqual([
+      ["e1", { topicId: "t1", scope: "block" }],
+      ["e2", { newTopic: "Rust 2.0", category: "agents", scope: "unknown" }],
+    ]);
+    // A category not offered is dropped, the topic kept; a bad scope fails the contract.
+    const other = validateAssignments(
+      batch,
+      ["t1"],
+      { assignments: [{ echoId: "e1", newTopic: { name: "Rust 2.0", category: "sports" } }] },
+      ["models"],
+    );
+    expect([...other.placements]).toEqual([["e1", { newTopic: "Rust 2.0" }]]);
+    expect(ok({ assignments: [{ echoId: "e1", topicId: "t1", scope: "maybe" }] }).rejected).toBe(2);
+  });
+
   test("a topic id outside the shortlist is rejected", () => {
     const r = ok({ assignments: [{ echoId: "e1", topicId: "t9" }] });
     expect(r.placements.size).toBe(0);
@@ -505,6 +533,51 @@ describe("assign step", () => {
       { id: "e1", title: "Title one", summary: "An excerpt" },
       { id: "e2", title: "Title two" },
     ]);
+  });
+
+  test("stores each echo's scope and a new topic's category; offers the settings' categories (issue 655)", async () => {
+    const s = setup();
+    s.echo("e1", "Model release");
+    s.echo("e2", "Football final");
+    s.echo("e3", "Model release again");
+    const { driver, inputs } = scripted(() => ({
+      assignments: [
+        { echoId: "e1", newTopic: { name: "Model release", category: "models" }, scope: "pass" },
+        { echoId: "e2", newTopic: { name: "Football final", category: "sports" }, scope: "block" },
+        { echoId: "e3", newTopic: { name: "Model release" } },
+      ],
+    }));
+    await s.run(driver);
+    expect(inputs[0]?.categories).toEqual([
+      "models",
+      "agents",
+      "developer-tools",
+      "open-source",
+      "research",
+      "infrastructure-chips",
+      "security",
+      "policy-business",
+    ]);
+    expect(s.sqlite.query("SELECT id, scope FROM echoes ORDER BY id").all()).toEqual([
+      { id: "e1", scope: "pass" },
+      { id: "e2", scope: "block" },
+      { id: "e3", scope: null },
+    ]);
+    expect(s.sqlite.query("SELECT name, category FROM topics ORDER BY name").all()).toEqual([
+      { name: "Football final", category: null },
+      { name: "Model release", category: "models" },
+    ]);
+  });
+
+  test("with no categories in the settings, none is offered", async () => {
+    const s = setup();
+    await changeSettings(s.orm, NOW, { topicCategories: [] });
+    s.echo("e1", "Model release");
+    const { driver, inputs } = scripted((input) => ({
+      assignments: input.echoes.map((e) => ({ echoId: e.id, newTopic: { name: e.title } })),
+    }));
+    await s.run(driver);
+    expect(inputs[0]?.categories).toBeUndefined();
   });
 
   test("slugs are unique and stable: a taken one gets a number, a CJK name the id", async () => {

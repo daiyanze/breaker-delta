@@ -177,6 +177,12 @@ export const echoes = sqliteTable(
     imageUrl: text("image_url"),
     imageWidth: integer("image_width"),
     imageHeight: integer("image_height"),
+    /**
+     * The scope the assign model gave this echo (#655): `pass`, `block` or
+     * `unknown`; null when it was not asked. A `block` echo never counts
+     * toward forming a wave (`inScope` in `@bd/core`).
+     */
+    scope: text("scope", { enum: ["pass", "block", "unknown"] }),
   },
   (t) => [
     index("echoes_topic").on(t.topicId),
@@ -233,6 +239,11 @@ export const topics = sqliteTable(
      * `slug`. Null for every topic a run made.
      */
     legacySlug: text("legacy_slug"),
+    /**
+     * The category the assign model gave this topic when it created it
+     * (#655): one of `topicCategories`, or null.
+     */
+    category: text("category"),
   },
   (t) => [
     index("topics_state").on(t.state),

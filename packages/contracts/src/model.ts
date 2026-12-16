@@ -220,6 +220,21 @@ const TimeZoneSchema = z.string().refine(
 );
 
 /**
+ * Whether an echo is within the site's scope (#655), as the assign model
+ * judges it: `pass` in scope, `block` plainly unrelated, `unknown` unsure.
+ * Only `block` keeps an echo from forming a wave (`inScope` in
+ * `@bd/core`); `unknown` and no answer count as in scope.
+ */
+export const EchoScopeSchema = z.enum(["pass", "block", "unknown"]);
+export type EchoScope = z.infer<typeof EchoScopeSchema>;
+
+/** A category key (`topicCategories`): lower-case letters, digits and hyphens. */
+export const CategoryKeySchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(40);
+
+/**
  * Everything a user can tune without touching code. docs/settings.md says
  * why each default was chosen and who decided it: the owner, the agent's
  * proposal, or inherited and unreviewed.
@@ -306,6 +321,25 @@ export const SettingsSchema = z.object({
   languages: z.array(LanguageSchema).min(1).default(["en", "zh", "ja"]),
   keywordsInclude: z.array(z.string()).default([]),
   keywordsExclude: z.array(z.string()).default([]),
+  /**
+   * The categories the assign model may give a new topic (#655), as keys;
+   * owner's list of 2026-12-15. Empty: no category is asked for. A topic
+   * keeps the category it was created with.
+   */
+  topicCategories: z
+    .array(CategoryKeySchema)
+    .max(20)
+    .refine((l) => new Set(l).size === l.length, "a category is listed twice")
+    .default([
+      "models",
+      "agents",
+      "developer-tools",
+      "open-source",
+      "research",
+      "infrastructure-chips",
+      "security",
+      "policy-business",
+    ]),
   assignProviders: z
     .array(ProviderSchema)
     .superRefine(queueFirstOnly)
@@ -535,16 +569,29 @@ export type EchoInput = z.infer<typeof EchoInputSchema>;
  * `max` lengths bound every model-written text.
  */
 
-/** assign: each new echo goes to one shortlisted topic or a new topic. */
+/**
+ * assign: each new echo goes to one shortlisted topic or a new topic, with
+ * its scope (#655); a new topic may name one of the offered categories.
+ * Both are optional, so an answer to the earlier prompt still fits; code
+ * keeps a category only when it is one of `topicCategories`.
+ */
 export const AssignResultSchema = z
   .object({
     assignments: z.array(
       z.union([
-        z.object({ echoId: z.string(), topicId: z.string() }).strict(),
+        z
+          .object({ echoId: z.string(), topicId: z.string(), scope: EchoScopeSchema.optional() })
+          .strict(),
         z
           .object({
             echoId: z.string(),
-            newTopic: z.object({ name: z.string().min(1).max(120) }).strict(),
+            newTopic: z
+              .object({
+                name: z.string().min(1).max(120),
+                category: z.string().max(40).optional(),
+              })
+              .strict(),
+            scope: EchoScopeSchema.optional(),
           })
           .strict(),
       ]),

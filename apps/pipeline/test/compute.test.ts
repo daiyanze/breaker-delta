@@ -133,6 +133,23 @@ describe("state transitions", () => {
     expect(t.topicRows()).toEqual([{ id: "t1", state: "up", formed_at: T, went_flat_at: null }]);
   });
 
+  test("echoes the assign model blocked do not form a wave (issue 655)", async () => {
+    const t = setup();
+    t.topic("t1");
+    t.topic("t2");
+    threeSources(t, "t1");
+    threeSources(t, "t2");
+    t.sqlite.run("UPDATE echoes SET scope = 'block' WHERE id = 't1-c'");
+    t.sqlite.run("UPDATE echoes SET scope = 'unknown' WHERE id = 't2-c'");
+    const out = await t.run();
+    expect(out.formed).toEqual(["t2"]);
+    // Still counted as sources and echoes on its point.
+    expect(t.points()).toMatchObject([
+      { topic_id: "t1", state: "echo", source_count: 3 },
+      { topic_id: "t2", state: "up", source_count: 3 },
+    ]);
+  });
+
   test("the threshold comes from settings", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW, { waveThreshold: 2 });

@@ -224,6 +224,35 @@ describe("runEval", () => {
     expect(assign?.status === "ran" && assign.metrics.agreement).toEqual({ n: 2, of: 3 });
   });
 
+  test("scope labels give blocked and wrongly blocked (issue 655)", async () => {
+    // The stand-in answers like the fake: no scope, so nothing is blocked.
+    const sent: unknown[] = [];
+    const model = standInModel({});
+    const [assign] = await runEval({
+      prompts: { assign: standIn.assign },
+      cases: {
+        assign: [
+          { ...assignCase("c1"), scopes: { "c1-e1": "pass", "c1-e2": "block" } },
+          { ...assignCase("c2"), scopes: { "c2-e2": "block" } },
+        ],
+        summarize: [],
+      },
+      providers,
+      secret,
+      providerKeyHosts: HOSTS,
+      fetch: (async (url: string | URL | Request, init?: RequestInit) => {
+        sent.push(init?.body);
+        return model.fetch(url, init);
+      }) as typeof fetch,
+    });
+    expect(assign?.status === "ran" && assign.metrics.blocked).toEqual({ n: 0, of: 2 });
+    expect(assign?.status === "ran" && assign.metrics.wronglyBlocked).toEqual({ n: 0, of: 1 });
+    // The default categories go with every case, as the step sends them.
+    const body = JSON.parse(String(sent[0])) as { messages: { content: string }[] };
+    const data = JSON.parse(body.messages[1]?.content ?? "{}") as { categories?: string[] };
+    expect(data.categories?.slice(0, 2)).toEqual(["models", "agents"]);
+  });
+
   test("scores summarize: citations, languages and the validate step's verdict", async () => {
     const english = (input: SummarizeInput) => ({
       ...fakeSummarize(input),
@@ -842,7 +871,7 @@ describe("main", () => {
     });
     expect(called).toBe(false);
     expect(code).toBe(1);
-    expect(lines.join("\n")).toMatch(/assign: prompt `assign-v1`, \d+ cases, but no provider/);
+    expect(lines.join("\n")).toMatch(/assign: prompt `assign-v2`, \d+ cases, but no provider/);
     expect(lines.join("\n")).toMatch(
       /summarize: prompt `summarize-v4`, \d+ cases, but no provider/,
     );
