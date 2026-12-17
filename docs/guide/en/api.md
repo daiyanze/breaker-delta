@@ -24,7 +24,7 @@ The slug is the last part of a topic page's address: `/topic/<slug>`.
 
 An answer is the read model the pages use, unchanged, so the API and the
 site never disagree. The shapes are Zod schemas in the repository, in
-[packages/contracts/src/read.ts](https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts);
+[packages/contracts/src/read.ts](https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts);
 the TypeScript types are inferred from them.
 
 The API has no language prefix: a summary comes with every language the

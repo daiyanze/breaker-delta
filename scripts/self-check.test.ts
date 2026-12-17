@@ -36,7 +36,7 @@ const OUTDATED = `bun outdated v1.4.2 (50a8a8387)
 |----------------------|---------|---------|---------|---------------|
 | satori               | 0.32.0  | 0.32.0  | 0.64.3  | @bd/pipeline  |
 |----------------------|---------|---------|---------|---------------|
-| @types/bun (dev)     | 1.4.4   | 1.4.5   | 1.4.5   | breaker-delta |
+| @types/bun (dev)     | 1.4.4   | 1.4.5   | 1.4.5   | breakerdelta |
 |----------------------|---------|---------|---------|---------------|
 `;
 
@@ -55,7 +55,7 @@ describe("parseOutdated", () => {
         current: "1.4.4",
         update: "1.4.5",
         latest: "1.4.5",
-        workspace: "breaker-delta",
+        workspace: "breakerdelta",
       },
     ]);
     const noWs = parseOutdated(

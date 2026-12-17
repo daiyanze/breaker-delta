@@ -34,4 +34,4 @@ Breaker Delta は多くのソースからエコーを集めて話題にまとめ
 
 ## そのほか
 
-コード、issue、開発メモは [GitHub](https://github.com/daiyanze/breaker-delta) にあります。
+コード、issue、開発メモは [GitHub](https://github.com/daiyanze/breakerdelta) にあります。

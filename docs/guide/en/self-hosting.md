@@ -112,7 +112,7 @@ through the web server. Set a password before you start it:
 `DESK_SIGN_IN=password` and `DESK_PASSWORD` (see [the desk](desk.md)).
 
 To keep it running, let the system start it. A systemd unit, with the
-program in `/opt/breaker-delta` and its data in `/var/lib/breaker-delta`:
+program in `/opt/breakerdelta` and its data in `/var/lib/breakerdelta`:
 
 ```ini
 [Unit]
@@ -120,10 +120,10 @@ Description=Breaker Delta
 After=network-online.target
 
 [Service]
-ExecStart=/opt/breaker-delta/breaker-delta
-Environment=BD_DATA_DIR=/var/lib/breaker-delta
+ExecStart=/opt/breakerdelta/breakerdelta
+Environment=BD_DATA_DIR=/var/lib/breakerdelta
 Environment=DESK_SIGN_IN=password
-EnvironmentFile=/etc/breaker-delta.env
+EnvironmentFile=/etc/breakerdelta.env
 Restart=on-failure
 TimeoutStopSec=600
 
@@ -131,14 +131,14 @@ TimeoutStopSec=600
 WantedBy=multi-user.target
 ```
 
-Put `DESK_PASSWORD` and the model keys in `/etc/breaker-delta.env`,
+Put `DESK_PASSWORD` and the model keys in `/etc/breakerdelta.env`,
 readable by root only. Stopping the service is like Ctrl+C: a run in
 progress may finish first, for up to `TimeoutStopSec`. Then set `canonicalOrigin` to the public address.
 
 ## Keep it running
 
 - **Upgrades.** A new release is on the
-  [Releases page](https://github.com/daiyanze/breaker-delta/releases). On
+  [Releases page](https://github.com/daiyanze/breakerdelta/releases). On
   your computer or a server, follow "Upgrading" in [Running](running.md);
   on Cloudflare, "Updating" in [Deploying to Cloudflare](cloudflare.md).
   Upgrades only add to the database, and settings you changed are kept.

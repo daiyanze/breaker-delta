@@ -235,7 +235,7 @@ describe("docsUrl (issue 564)", () => {
 describe("sourceRepository", () => {
   test("the project's own repository by default", () => {
     expect(SettingsSchema.parse({}).sourceRepository).toBe(
-      "https://github.com/daiyanze/breaker-delta",
+      "https://github.com/daiyanze/breakerdelta",
     );
   });
 

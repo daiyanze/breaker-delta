@@ -19,7 +19,7 @@ export function userAgent(canonicalOrigin: string): string {
 }
 
 /** The project's repository: the user agent's contact when no site is set. */
-const PROJECT = "https://github.com/daiyanze/breaker-delta";
+const PROJECT = "https://github.com/daiyanze/breakerdelta";
 
 /** The user agent of a fetch that names no site (tests, the probe's callers). */
 export const USER_AGENT = userAgent("");

@@ -98,7 +98,7 @@ const CLOUDFLARE: DocsPageProps = {
       heading: "1. Get the code and sign in",
       body: [
         {
-          code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login",
+          code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun x --bun wrangler login",
         },
       ],
     },
@@ -294,9 +294,7 @@ export default states(DocsPage, {
       {
         id: "1",
         heading: "1. 获取代码并登录",
-        body: [
-          { code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta" },
-        ],
+        body: [{ code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta" }],
       },
     ],
   },

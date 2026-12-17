@@ -38,7 +38,7 @@ order: 31
 
 ## 各部分在哪里
 
-代码在一个仓库里：[daiyanze/breaker-delta](https://github.com/daiyanze/breaker-delta)。
+代码在一个仓库里：[daiyanze/breakerdelta](https://github.com/daiyanze/breakerdelta)。
 
 - `apps/pipeline`：各次运行，唯一的写入者。
 - `apps/web`：站点、读取 API 和 desk。

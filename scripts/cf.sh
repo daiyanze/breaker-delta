@@ -8,22 +8,30 @@
 #   cd apps/pipeline && ../../scripts/cf.sh deploy   (or: bun run deploy)
 #
 # Looks in, in order: the macOS keychain, the Secret Service (Linux
-# `secret-tool`), then $BD_CF_ENV (default ~/.config/breaker-delta/cloudflare.env,
+# `secret-tool`), then $BD_CF_ENV (default ~/.config/breakerdelta/cloudflare.env,
 # lines CLOUDFLARE_API_TOKEN=... and CLOUDFLARE_ACCOUNT_ID=...). The file is
 # read, not sourced. Values are never printed. See docs/development.md.
+# Each place is also tried under its name from before the rename
+# (breaker-delta-cloudflare-*, ~/.config/breaker-delta/cloudflare.env).
 set -eu
 
-file="${BD_CF_ENV:-$HOME/.config/breaker-delta/cloudflare.env}"
+file="${BD_CF_ENV:-$HOME/.config/breakerdelta/cloudflare.env}"
+if [ -z "${BD_CF_ENV:-}" ] && [ ! -f "$file" ] && [ -f "$HOME/.config/breaker-delta/cloudflare.env" ]; then
+  file="$HOME/.config/breaker-delta/cloudflare.env"
+fi
 token=""
 account=""
 
-if command -v security >/dev/null 2>&1; then
-  token="$(security find-generic-password -s breaker-delta-cloudflare-token -w 2>/dev/null || true)"
-  account="$(security find-generic-password -s breaker-delta-cloudflare-account -w 2>/dev/null || true)"
-elif command -v secret-tool >/dev/null 2>&1; then
-  token="$(secret-tool lookup service breaker-delta-cloudflare-token 2>/dev/null || true)"
-  account="$(secret-tool lookup service breaker-delta-cloudflare-account 2>/dev/null || true)"
-fi
+for name in breakerdelta breaker-delta; do
+  [ -n "$token" ] && break
+  if command -v security >/dev/null 2>&1; then
+    token="$(security find-generic-password -s "$name-cloudflare-token" -w 2>/dev/null || true)"
+    account="$(security find-generic-password -s "$name-cloudflare-account" -w 2>/dev/null || true)"
+  elif command -v secret-tool >/dev/null 2>&1; then
+    token="$(secret-tool lookup service "$name-cloudflare-token" 2>/dev/null || true)"
+    account="$(secret-tool lookup service "$name-cloudflare-account" 2>/dev/null || true)"
+  fi
+done
 
 if [ -z "$token" ] && [ -f "$file" ]; then
   # CRLF-safe; a duplicated key yields two lines and fails the check below.

@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/daiyanze/breaker-delta/releases/latest"><img src="https://img.shields.io/github/v/release/daiyanze/breaker-delta?color=14263B&label=release" alt="Latest release"></a>
+  <a href="https://github.com/daiyanze/breakerdelta/releases/latest"><img src="https://img.shields.io/github/v/release/daiyanze/breakerdelta?color=14263B&label=release" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-C8351D" alt="Apache 2.0"></a>
-  <a href="https://github.com/daiyanze/breaker-delta/actions/workflows/ci.yml"><img src="https://github.com/daiyanze/breaker-delta/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/daiyanze/breakerdelta/actions/workflows/ci.yml"><img src="https://github.com/daiyanze/breakerdelta/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/runs%20on-Bun%20or%20Cloudflare-1B55C0" alt="Runs on Bun or Cloudflare">
 </p>
 
@@ -97,8 +97,8 @@ Local mode, on your own machine, with no cloud account. You need git and
 
 ```sh
 curl -fsSL https://bun.sh/install | bash    # skip if Bun is installed
-git clone https://github.com/daiyanze/breaker-delta.git
-cd breaker-delta
+git clone https://github.com/daiyanze/breakerdelta.git
+cd breakerdelta
 bun install
 bun run local
 ```
@@ -119,11 +119,11 @@ To see the whole site at once on sample data, start it with
 `READ_SOURCE=fixtures bun run local`.
 
 **No Bun, no clone?** Download the file for your system from the latest
-[release](https://github.com/daiyanze/breaker-delta/releases/latest) and run
+[release](https://github.com/daiyanze/breakerdelta/releases/latest) and run
 it. It starts the pipeline and the site together and keeps its data in your
 user data folder ([details](docs/guide/en/running.md)). The macOS file is not
 signed; if macOS refuses to open it, run
-`xattr -d com.apple.quarantine ./breaker-delta` once.
+`xattr -d com.apple.quarantine ./breakerdelta` once.
 
 ## Run your own
 
@@ -212,7 +212,7 @@ rules that keep the site honest; they apply to people and coding agents
 alike.
 
 Which sources would you add? What would make you trust, or distrust, a wave?
-[Open an issue](https://github.com/daiyanze/breaker-delta/issues).
+[Open an issue](https://github.com/daiyanze/breakerdelta/issues).
 
 ## License
 

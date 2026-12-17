@@ -94,18 +94,22 @@ refuses a value with the other one's shape. On macOS, use the keychain:
 
 ```sh
 # -U replaces an existing item. -w last, with no value, prompts for the secret.
-security add-generic-password -U -a "$USER" -s breaker-delta-cloudflare-token -w
-security add-generic-password -U -a "$USER" -s breaker-delta-cloudflare-account -w
+security add-generic-password -U -a "$USER" -s breakerdelta-cloudflare-token -w
+security add-generic-password -U -a "$USER" -s breakerdelta-cloudflare-account -w
 ```
 
 - **Linux, with a running Secret Service** (GNOME Keyring or KWallet):
-  `secret-tool store --label="Breaker Delta Cloudflare token" service breaker-delta-cloudflare-token`.
-  Store `breaker-delta-cloudflare-account` the same way. It prompts for the
+  `secret-tool store --label="Breaker Delta Cloudflare token" service breakerdelta-cloudflare-token`.
+  Store `breakerdelta-cloudflare-account` the same way. It prompts for the
   value.
 - **Elsewhere (Windows with Git Bash, or no keychain):** use
-  `~/.config/breaker-delta/cloudflare.env` with mode 600, holding the lines
+  `~/.config/breakerdelta/cloudflare.env` with mode 600, holding the lines
   `CLOUDFLARE_API_TOKEN=...` and `CLOUDFLARE_ACCOUNT_ID=...`. The script
   reads the file; it does not source it.
+
+The names from before the rename (`breaker-delta-cloudflare-token`,
+`breaker-delta-cloudflare-account`, `~/.config/breaker-delta/cloudflare.env`)
+still work: `scripts/cf.sh` tries them after the new ones.
 
 The first time, check that `scripts/cf.sh whoami` reports an account API
 token, not an OAuth login.

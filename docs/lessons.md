@@ -233,7 +233,7 @@ Each rule applies only within its scope.
   missed scan is found at once (0.7 ms). For a source that never missed, the
   common case, the query walked all of its scans: 42 ms in the review, 0.4 ms
   with `ok` in the index. The independent review found it
-  ([comment](https://github.com/daiyanze/breaker-delta/pull/315#issuecomment-7300015755)).
+  ([comment](https://github.com/daiyanze/breakerdelta/pull/315#issuecomment-7300015755)).
 - **Rule:** Before adding an index, list the columns the query filters on and
   time it on data where each filter matches nothing, everything and one row
   in many, not on one generated mix. Migrations only add, so do it before
@@ -251,7 +251,7 @@ Each rule applies only within its scope.
   shot showed the title split in the middle of a word ("internationalis /
   ation"), so the baseline recorded the bug and the `screenshots` job passed
   on it. The independent review found it
-  ([comment](https://github.com/daiyanze/breaker-delta/pull/305#issuecomment-7274094769)).
+  ([comment](https://github.com/daiyanze/breakerdelta/pull/305#issuecomment-7274094769)).
 - **Rule:** A new baseline is not evidence until someone has looked at it.
   Open every new or moved shot before committing it (a contact sheet per
   state will do), the states with long text first, and write in the PR how
@@ -267,7 +267,7 @@ Each rule applies only within its scope.
   `clip-headline` to notice titles, and `kicker` only to the line above the
   lead headline. The issue says the design system wins over a board. The
   independent review found it
-  ([comment](https://github.com/daiyanze/breaker-delta/pull/294#issuecomment-7221643626)).
+  ([comment](https://github.com/daiyanze/breakerdelta/pull/294#issuecomment-7221643626)).
 - **Rule:** Before taking a type size, colour or spacing from a board, find
   the role (notice title, kicker, caption) in `design/system/tokens.json`'s
   `usage` text and use the token it names. A board that differs is a
@@ -283,7 +283,7 @@ Each rule applies only within its scope.
   favicon that fails to load leaves its tile empty. Headless Chromium with
   JavaScript off showed the browser's broken-image mark instead. The
   independent review found it by running that case
-  ([comment](https://github.com/daiyanze/breaker-delta/pull/293#issuecomment-7220866792)).
+  ([comment](https://github.com/daiyanze/breakerdelta/pull/293#issuecomment-7220866792)).
   It is L22's mistake in the UI: the claim named a condition and no run
   showed it.
 - **Rule:** When a PR or a comment says what a page does under a condition
@@ -301,11 +301,11 @@ Each rule applies only within its scope.
 - **Again:** 2026-12-01, not blocking, in #314 (issue #146): its `SPEC.md` and
   description said a replaced drawing changes only `delta.tsx` or
   `breaker.tsx`; the review changed one point and a test failed
-  ([comment](https://github.com/daiyanze/breaker-delta/pull/314#issuecomment-7299597381)).
+  ([comment](https://github.com/daiyanze/breakerdelta/pull/314#issuecomment-7299597381)).
 - **Again:** 2026-12-02, blocking, in #335 (issue #116): a comment and the
   description said a copied edition link "keeps showing that run". The review
   moved the clock on a database: 200 at six days, 404 at seven
-  ([comment](https://github.com/daiyanze/breaker-delta/pull/335#issuecomment-7315449466)).
+  ([comment](https://github.com/daiyanze/breakerdelta/pull/335#issuecomment-7315449466)).
   The condition was time, which a run at one fixed clock cannot show.
 - **Evidence:** the reviews on #293, #305, #311, #312, #314 and #335.
 
@@ -315,7 +315,7 @@ Each rule applies only within its scope.
 - **What happened:** #291 wrote a design value as a literal in a
   component's CSS instead of in `packages/ui/src/tokens/supplement.ts`
   (ADR 0020, section 5), and review blocked it
-  ([comment](https://github.com/daiyanze/breaker-delta/pull/291#issuecomment-7220718710)).
+  ([comment](https://github.com/daiyanze/breakerdelta/pull/291#issuecomment-7220718710)).
   The same mistake was a nit in #289 (`10vw` and `0.9em` in
   `Masthead.css`) and in #294 (`font-weight: 500`). `scripts/check-ui.ts`
   flags only `px` and `rem` lengths (`size`), so all three passed `check`.
@@ -338,7 +338,7 @@ Each rule applies only within its scope.
 - **What happened:** #288 (issue #115) built its component and also wired
   issue #123's front-page band, its first use. Review blocked it under "one
   concern per PR"
-  ([comment](https://github.com/daiyanze/breaker-delta/pull/288#issuecomment-7220199361)).
+  ([comment](https://github.com/daiyanze/breakerdelta/pull/288#issuecomment-7220199361)).
 - **Rule:** Build what the issue names. When a component's first use
   belongs to another issue, leave the wiring to that issue and show the
   component through its states file and the catalog instead.
@@ -457,7 +457,7 @@ Each rule applies only within its scope.
   part of drizzle the query layer uses writes, and the tests sent writes
   through `run` and `batch` only. The review emptied a table through
   `values`
-  ([comment](https://github.com/daiyanze/breaker-delta/pull/315#issuecomment-7300015755)).
+  ([comment](https://github.com/daiyanze/breakerdelta/pull/315#issuecomment-7300015755)).
   Now a test sends 16 texts through every method (`apps/web/test/queries.test.ts`).
 - **Evidence:** review rounds 1 and 2 on #238, fixed in ff46719; round 1 on
   #315, fixed in `d7ab032`.

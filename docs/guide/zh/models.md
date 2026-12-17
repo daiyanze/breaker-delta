@@ -60,7 +60,7 @@ Workers AI 在 Cloudflare 上通过 Worker 自己的绑定运行，不需要密�
 本地程序可以启动一个小桥接，每次模型调用都运行一次 agent 命令行，并关掉它的工具。不花 API 额度，也不需要密钥。以 Claude Code 为例：
 
 ```sh
-BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breaker-delta
+BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breakerdelta
 ```
 
 程序会拒绝缺少这些参数的 `claude` 命令；其他命令它无法检查，会给出警告。日志随后显示 `model bridge http://127.0.0.1:8789/v1`。在 desk 的“设置”标签页里把桥接放在两条链的第一位：

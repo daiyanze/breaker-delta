@@ -10,7 +10,7 @@ describe("highlight", () => {
   test("a shell session: commands, flags, strings, names and comments", () => {
     expect(
       highlight(
-        '# sign in\nbun x --bun wrangler login\n(cd apps/pipeline && bun run deploy) | tee "out.log"\nBD_DATA_DIR=$HOME/bd ./breaker-delta',
+        '# sign in\nbun x --bun wrangler login\n(cd apps/pipeline && bun run deploy) | tee "out.log"\nBD_DATA_DIR=$HOME/bd ./breakerdelta',
         "sh",
       ),
     ).toEqual([
@@ -32,7 +32,7 @@ describe("highlight", () => {
       "=",
       { text: "$HOME", kind: "name" },
       "/bd ",
-      { text: "./breaker-delta", kind: "keyword" },
+      { text: "./breakerdelta", kind: "keyword" },
     ]);
   });
 
@@ -44,11 +44,11 @@ describe("highlight", () => {
   });
 
   test("a hyphen inside a word is no flag", () => {
-    expect(highlight("tar -xzf breaker-delta-macos.tar.gz", "sh")).toEqual([
+    expect(highlight("tar -xzf breakerdelta-macos.tar.gz", "sh")).toEqual([
       { text: "tar", kind: "keyword" },
       " ",
       { text: "-xzf", kind: "name" },
-      " breaker-delta-macos.tar.gz",
+      " breakerdelta-macos.tar.gz",
     ]);
   });
 

@@ -38,7 +38,7 @@ order: 31
 
 ## どこにあるか
 
-コードは一つのリポジトリにあります：[daiyanze/breaker-delta](https://github.com/daiyanze/breaker-delta)。
+コードは一つのリポジトリにあります：[daiyanze/breakerdelta](https://github.com/daiyanze/breakerdelta)。
 
 - `apps/pipeline`：実行。唯一の書き手。
 - `apps/web`：サイト、読み取り API、デスク。

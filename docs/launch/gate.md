@@ -15,7 +15,7 @@ fetched text.
 | --- | --- | --- |
 | 14 consecutive days on schedule | met (simulated run) | `bun scripts/simulate.ts`: 337 hourly runs in a row, every one `done`, from slot `20261117T1100` to `20261201T1100` (14 days) |
 | Confirmed verdicts on the track record | met (simulated run) | After the simulated run, 2 verdicts confirmed by a person (`verdicts.status = 'confirmed'`, editor set); the local site's track record page (`/record`) shows the same 2 |
-| Local mode on three platforms | met | The `quickstart` workflow passed on Linux, macOS and Windows: `docs/spikes/m5-platforms.md`, run https://github.com/daiyanze/breaker-delta/actions/runs/47600804935 (#92) |
+| Local mode on three platforms | met | The `quickstart` workflow passed on Linux, macOS and Windows: `docs/spikes/m5-platforms.md`, run https://github.com/daiyanze/breakerdelta/actions/runs/47600804935 (#92) |
 | Front page and About page approved | met | The owner merged #400 on 2026-12-06, which was the approval of the first-screen line, the About copy and the front page's section intros (#66) |
 
 ## Not part of this gate

@@ -51,7 +51,7 @@ describe("the about page, issue 132", () => {
     );
     const away = [...html.matchAll(/href="(https?:[^"]+)"/g)].map((m) => m[1] ?? "");
     expect(away.length).toBeGreaterThan(0);
-    for (const href of away) expect(href).toStartWith("https://github.com/daiyanze/breaker-delta");
+    for (const href of away) expect(href).toStartWith("https://github.com/daiyanze/breakerdelta");
     expect(html).not.toContain("summarize@");
   });
 
