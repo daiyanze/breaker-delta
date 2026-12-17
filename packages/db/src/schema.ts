@@ -363,6 +363,8 @@ export const wavePoints = sqliteTable(
     rank: integer("rank"),
     sourceCount: integer("source_count").notNull(),
     echoCount: integer("echo_count").notNull(),
+    /** #676: participants that joined within `momentumHours`; null unless up (migration 0023). */
+    newParticipants: integer("new_participants"),
   },
   (t) => [
     primaryKey({ columns: [t.slot, t.topicId] }),

@@ -319,12 +319,45 @@ export const SettingsSchema = z.object({
   sourceBonus: z.number().min(0).max(10).default(0.5),
   /** Wave height: echo scores counted per fetch group, highest first. 0: all (#28). */
   maxEchoesPerGroup: z.number().int().min(0).max(100).default(0),
-  /** Wave height: "group" divides heat by the group's reference heat (#28). */
-  heatNormalisation: z.enum(["none", "group"]).default("none"),
+  /**
+   * Wave height: "group" divides heat by the group's reference heat (#28).
+   * Default "group" since #676 (v2 algorithm, owner 2026-12-15): a busy
+   * group's raw points no longer outweigh a quiet one's.
+   */
+  heatNormalisation: z.enum(["none", "group"]).default("group"),
   /** Wave height: the percentile of a group's recent heat used as its reference under "group" (#28). */
   heatReferencePercentile: z.number().int().min(50).max(100).default(90),
-  calmAfterDays: z.number().int().positive().default(7),
+  /**
+   * Wave height (#676, v2 algorithm #679): each participant counts only its
+   * best echo, weighed by its group's role (`roleWeights`), and the source
+   * bonus counts participants. false: the v1 formula, every echo by fetch
+   * group.
+   */
+  heightPerParticipant: z.boolean().default(true),
+  /** Wave height (#676): an echo's weight by its group's role (`groupRoles`). */
+  roleWeights: z
+    .object({
+      editorial: z.number().min(0).max(1),
+      relay: z.number().min(0).max(1),
+      signal: z.number().min(0).max(1),
+    })
+    .strict()
+    .default({ editorial: 1, relay: 0.6, signal: 0.3 }),
+  /** Days without new activity (signal-group and stale echoes left out) before a wave goes flat; 4 since #676. */
+  calmAfterDays: z.number().int().positive().default(4),
+  /**
+   * The 24-hour height change the morning mail calls rising or falling.
+   * No longer what writes a `wave_rising` event (#676: see
+   * `risingNewParticipants`); kept for one release, then dropped.
+   */
   risingPercent24h: z.number().positive().default(50),
+  /** Momentum (#676): the window, in hours, in which new participants are counted. */
+  momentumHours: z.number().int().min(1).max(72).default(6),
+  /**
+   * Momentum (#676): a wave is rising when at least this many participants
+   * joined it within `momentumHours` (`newParticipants` in `@bd/core`).
+   */
+  risingNewParticipants: z.number().int().min(1).max(20).default(2),
   rewriteAfterNewEchoes: z.number().int().positive().default(5),
   summariesPerRun: z.number().int().min(0).default(3),
   /** The front page's tide table band is left out with fewer waves formed today than this (#121, #303). */

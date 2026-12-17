@@ -32,6 +32,12 @@ export interface EchoLike {
    */
   signalOnly?: boolean;
   /**
+   * Set when its fetch group's role is `relay` (#655): it republishes
+   * others. It counts like an editorial echo, but weighs `roleWeights.relay`
+   * in the height (#676).
+   */
+  relay?: boolean;
+  /**
    * Set when its source dated it more than `staleHours` before it was first
    * seen (`isStale`, #655): old news found late. It adds heat, but never
    * counts toward forming a wave and never keeps one up.
@@ -55,6 +61,30 @@ export interface WaveParams {
    * "group": heat divided by the group's reference heat (`HeatReference`).
    */
   heatNormalisation: "none" | "group";
+  /**
+   * #676: each participant (`participantOf`) counts only its best echo, and
+   * the source bonus counts participants, signal groups left out. Left out
+   * or false: every echo counts, by fetch group (the v1 formula).
+   */
+  perParticipant?: boolean;
+  /**
+   * #676: what an echo of each group role weighs in the height. Left out:
+   * every role weighs 1.
+   */
+  roleWeights?: RoleWeights;
+}
+
+/** An echo's weight in the height by its group's role (#676). */
+export interface RoleWeights {
+  editorial: number;
+  relay: number;
+  signal: number;
+}
+
+/** The role weight of one echo: signal, relay, else editorial. */
+function roleWeight(e: EchoLike, w: RoleWeights | undefined): number {
+  if (w === undefined) return 1;
+  return e.signalOnly === true ? w.signal : e.relay === true ? w.relay : w.editorial;
 }
 
 /**
@@ -124,6 +154,15 @@ export function isWave(echoes: readonly EchoLike[], params: WaveParams): boolean
  * reference). Per group, only the `maxEchoesPerGroup` highest scores count
  * (all when 0). Height = heightScale * sum * (1 + sourceBonus * (sources - 1)).
  *
+ * With `perParticipant` (#676, v2 algorithm #679) each echo's score is
+ * also multiplied by its role weight (`roleWeights`), each participant
+ * counts only its best score, and the bonus counts the participants that
+ * are not signal groups (at least 1):
+ *   H = heightScale * sum over participants of max over its echoes of
+ *       r * (1 + log10(1 + heat')) * 0.5^(age / halfLife) * (1 + sourceBonus * (P - 1)).
+ * One outlet posting five times then weighs as one echo, and a signal
+ * group's heat weighs less than an outlet's report.
+ *
  * `heatReference` is required when `heatNormalisation` is "group" and
  * ignored otherwise. It is an input: the height of a fixed set of echoes
  * changes when the caller passes a different reference.
@@ -138,6 +177,8 @@ export function waveHeight(
   if (params.heatNormalisation === "group" && heatReference === undefined) {
     throw new Error('waveHeight: heatNormalisation "group" needs a heatReference');
   }
+  if (params.perParticipant === true)
+    return participantHeight(echoes, nowMs, params, heatReference);
   const scoresByGroup = new Map<string, number[]>();
   let sum = 0;
   for (const e of echoes) {
@@ -165,6 +206,44 @@ export function waveHeight(
   }
   const sources = scoresByGroup.size;
   return params.heightScale * sum * (1 + params.sourceBonus * (sources - 1));
+}
+
+/** One echo's score before role weight: heat and freshness. */
+function echoScore(
+  e: EchoLike,
+  nowMs: number,
+  params: WaveParams,
+  heatReference?: HeatReference,
+): number {
+  const ageHours = Math.max(0, (nowMs - e.firstSeenAt) / HOUR_MS);
+  const freshness = 0.5 ** (ageHours / params.halfLifeHours);
+  const rawHeat = Math.max(0, e.heat);
+  let heat = rawHeat;
+  if (params.heatNormalisation === "group") {
+    const ref = heatReference?.get(e.groupId) ?? 0;
+    heat = ref > 0 ? rawHeat / ref : 0;
+  }
+  return (1 + Math.log10(1 + heat)) * freshness;
+}
+
+/** `waveHeight` with `perParticipant` (#676). */
+function participantHeight(
+  echoes: readonly EchoLike[],
+  nowMs: number,
+  params: WaveParams,
+  heatReference?: HeatReference,
+): number {
+  const best = new Map<string, number>();
+  for (const e of echoes) {
+    const key = e.participant ?? `group:${e.groupId}`;
+    const score = roleWeight(e, params.roleWeights) * echoScore(e, nowMs, params, heatReference);
+    best.set(key, Math.max(best.get(key) ?? 0, score));
+  }
+  let sum = 0;
+  // In key order, so the sum does not depend on input order.
+  for (const key of [...best.keys()].sort()) sum += best.get(key) ?? 0;
+  const counted = countIndependentSources(echoes.filter((e) => e.signalOnly !== true));
+  return params.heightScale * sum * (1 + params.sourceBonus * (Math.max(1, counted) - 1));
 }
 
 /**
@@ -317,9 +396,11 @@ export function change24h(height: number, base: number | null): number | null {
 }
 
 /**
- * Whether a wave crossed the rising line in this run: its 24-hour change
- * (`change24h`) reaches `risingPercent` now and did not at the previous run
- * (null counts as not reaching it). A wave that stays above the line is not
+ * Whether a wave crossed the rising line in this run: its measure reaches
+ * `risingPercent` now and did not at the previous run (null counts as not
+ * reaching it). Since #676 the measure is its momentum (`newParticipants`)
+ * and the line `risingNewParticipants`; it was the 24-hour change
+ * (`change24h`) against `risingPercent24h`. A wave that stays above the line is not
  * counted again until it falls below and crosses again, so two runs in a row
  * never both cross.
  */
@@ -330,6 +411,32 @@ export function crossedRising(
 ): boolean {
   const reaches = (c: number | null) => c !== null && c >= risingPercent;
   return reaches(now) && !reaches(previous);
+}
+
+/**
+ * A wave's momentum (#676, v2 algorithm #679): the participants whose first
+ * forming echo (`formingEchoes`) in the topic was first seen within the last
+ * `hours` before `nowMs`, and after the wave formed. A participant already
+ * in the topic before then is not new. 0 for a topic that never formed, so
+ * forming is never counted as rising. `crossedRising` with
+ * `risingNewParticipants` as the line decides a `wave_rising` event.
+ */
+export function newParticipants(
+  echoes: readonly EchoLike[],
+  formedAt: number | null,
+  nowMs: number,
+  hours: number,
+): number {
+  if (formedAt === null || hours <= 0) return 0;
+  const first = new Map<string, number>();
+  for (const e of formingEchoes(echoes)) {
+    const key = e.participant ?? `group:${e.groupId}`;
+    first.set(key, Math.min(first.get(key) ?? Number.POSITIVE_INFINITY, e.firstSeenAt));
+  }
+  const since = Math.max(formedAt, nowMs - hours * HOUR_MS);
+  let n = 0;
+  for (const at of first.values()) if (at > since && at <= nowMs) n++;
+  return n;
 }
 
 /** Why a summary is written. `rewrite` is not decided here: no rule writes it yet. */

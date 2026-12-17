@@ -214,6 +214,7 @@ describe("legacy import (ADR 0029)", () => {
     const t = setup();
     await t.run();
     expect((await t.run()).imported).toBe(0);
+    await changeSettings(t.orm, NOW, { calmAfterDays: 7 });
     const data = exported();
     const E3 = { id: "2026-11-13-morning", slot: "20261112T2100", at: Date.UTC(2026, 10, 12, 21) };
     data.editions.push(E3);

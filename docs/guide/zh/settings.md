@@ -38,10 +38,14 @@ order: 22
 - `heightScale`（默认 `10`）：所有浪高乘以这个数。
 - `sourceBonus`（默认 `0.5`）：第一个之后每多一个独立来源增加的权重。
 - `maxEchoesPerGroup`（默认 `0`）：每个来源组只计入得分最高的这么多条回波；0 表示全部计入。
-- `heatNormalisation`（默认 `none`）：设为 `group` 时，每条回波的关注度除以该组的常见水平，热闹的来源就不会压过冷清的来源。
+- `heatNormalisation`（默认 `group`）：设为 `group` 时，每条回波的关注度除以该组的常见水平，热闹的来源就不会压过冷清的来源。
 - `heatReferencePercentile`（默认 `90`）：在 `group` 下，取组内近期关注度的这个百分位作为常见水平。
-- `calmAfterDays`（默认 `7`）：连续多少天没有新回波后，浪平息。
-- `risingPercent24h`（默认 `50`）：24 小时内上涨多少百分比算快速上升。
+- `heightPerParticipant`（默认 `true`）：计算浪高时，每个参与方（一家发布方、公司或社区）只算它最好的一条回波，同一家媒体发很多次也不会把浪抬高。设为 `false` 时每条回波都算。
+- `roleWeights`（默认 `editorial: 1`、`relay: 0.6`、`signal: 0.3`）：按分组角色（`groupRoles`），一条回波在浪高里的权重。
+- `calmAfterDays`（默认 `4`）：连续多少天没有新回波后，浪平息。`signal` 分组的回波不算。
+- `momentumHours`（默认 `6`）：统计新参与方的时间窗口（小时）。
+- `risingNewParticipants`（默认 `2`）：在 `momentumHours` 内有这么多新参与方加入，浪就算在上升。
+- `risingPercent24h`（默认 `50`）：早报里 24 小时变化多少百分比算上升或下降。
 
 ## 归组和摘要
 

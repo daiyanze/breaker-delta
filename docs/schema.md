@@ -278,6 +278,10 @@ recount computes the topics it changed whatever else holds, so a topic's
 latest point always has its current counts, and an up topic has a point at every run it
 was up. The history chart, the newsstand's editions and the 24-hour change
 read up and flat points (ADR 0015).
+`new_participants` (#676, migration 0023) is an up wave's momentum: its
+participants that joined within `momentumHours` after it formed
+(`newParticipants` in `@bd/core`); null for echo and flat points and for
+points written before 0023. The changes step reads it for `wave_rising`.
 
 `scripts/d1-writes.ts` runs the pipeline over the fixture sources on a D1
 database in the Workers runtime and prints the rows written per step.
