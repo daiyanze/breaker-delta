@@ -65,6 +65,18 @@ set where the instance runs, so that no desk editor can change them. See
   the other topics wait for the next.
 - `attentionEchoes` (default `12`): the earliest echoes of a topic the
   scorer reads.
+- `earlyThreshold` (default `70`): a topic not yet a wave is an early
+  signal when its attention score is at least this. `0` turns early
+  signals off.
+- `earlyScoresPerRun` (default `20`): the most attention calls a run
+  spends on early candidates.
+- `earlyGroups` (default `official_blogs, gh_releases, openrouter`): groups
+  whose echo makes a topic an early candidate by itself.
+- `earlyHeatPercentile` (default `80`): an echo at or above this
+  percentile of its group's recent attention makes a topic an early
+  candidate.
+- `mediaGroups` (default `tech_media, google_news`): the groups that stand
+  for "the media had it", for a wave's lead time.
 - `halfLifeHours` (default `24`): hours for an echo's weight to halve.
 - `heightScale` (default `10`): multiplies every height.
 - `sourceBonus` (default `0.5`): extra weight per independent source after

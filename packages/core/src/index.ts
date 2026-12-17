@@ -565,3 +565,75 @@ export {
   participantOf,
 } from "./participant.ts";
 export { normaliseUrl } from "./url.ts";
+
+// Early signals and lead time (#677, v2 wave algorithm #679): which topics
+// below the wave threshold may be early signals, and how far ahead of the
+// media a wave was seen.
+
+/**
+ * A first-hand echo: one that may form a wave (`formingEchoes`: in scope,
+ * not a signal group, not stale) and is not a relay's republication.
+ */
+export function firstHand<E extends EchoLike>(echoes: readonly E[]): E[] {
+  return formingEchoes(echoes).filter((e) => e.relay !== true);
+}
+
+/**
+ * Whether a topic that is not a wave may be an early signal: it has a
+ * first-hand echo, and either an echo from one of `earlyGroups` or an echo
+ * whose heat reaches its group's reference in `hotHeat` (the
+ * `earlyHeatPercentile` of the group's recent heat). A group with no
+ * positive reference makes no echo hot.
+ */
+export function isEarlyCandidate(
+  echoes: readonly EchoLike[],
+  earlyGroups: readonly string[],
+  hotHeat: HeatReference,
+): boolean {
+  const own = firstHand(echoes);
+  if (own.length === 0) return false;
+  const groups = new Set(earlyGroups);
+  return echoes.some((e) => {
+    if (e.outOfScope === true) return false;
+    if (groups.has(e.groupId) && own.includes(e)) return true;
+    const ref = hotHeat.get(e.groupId) ?? 0;
+    return ref > 0 && e.heat >= ref;
+  });
+}
+
+/** How early a wave was seen, in milliseconds; null where it cannot be told. */
+export interface LeadTimes {
+  /** L1: from the topic's first echo to forming. Null while it never formed. */
+  toWave: number | null;
+  /**
+   * L2: from the topic's first echo to its first echo from a media group.
+   * Null when no media group has it yet; 0 when the media had it first.
+   */
+  toMedia: number | null;
+}
+
+export function leadTimes(
+  echoes: readonly EchoLike[],
+  formedAt: number | null,
+  mediaGroups: readonly string[],
+): LeadTimes {
+  const seen = echoes.map((e) => e.firstSeenAt);
+  if (seen.length === 0) return { toWave: null, toMedia: null };
+  const first = Math.min(...seen);
+  const media = new Set(mediaGroups);
+  const inMedia = echoes.filter((e) => media.has(e.groupId)).map((e) => e.firstSeenAt);
+  return {
+    toWave: formedAt === null ? null : Math.max(0, formedAt - first),
+    toMedia: inMedia.length === 0 ? null : Math.min(...inMedia) - first,
+  };
+}
+
+/** The median of `values` (the mean of the middle two for an even count); null when empty. */
+export function median(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? (sorted[mid] as number)
+    : ((sorted[mid - 1] as number) + (sorted[mid] as number)) / 2;
+}
