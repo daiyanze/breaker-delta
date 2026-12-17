@@ -235,6 +235,66 @@ export const CategoryKeySchema = z
   .max(40);
 
 /**
+ * What a topic is, for the attention score (#675; AIHOT's seven content
+ * types, github.com/KKKKhazix/AIHOT, MIT). The type picks the row of
+ * `attentionWeights`.
+ */
+export const ContentTypeSchema = z.enum([
+  "model_release",
+  "product_launch",
+  "tool_or_prompt",
+  "research_paper",
+  "industry_event",
+  "opinion_analysis",
+  "tutorial_explainer",
+]);
+export type ContentType = z.infer<typeof ContentTypeSchema>;
+
+/** The five attention axes, each scored 0 to 10 by the model (#675). */
+export const ATTENTION_AXES = [
+  "significance",
+  "novelty",
+  "credibility",
+  "resonance",
+  "actionability",
+] as const;
+export type AttentionAxis = (typeof ATTENTION_AXES)[number];
+
+/** One weight per axis, 0 to 10; a row should sum to 10 so the score is 0 to 100. */
+const AxisWeightsSchema = z
+  .object({
+    significance: z.number().int().min(0).max(10),
+    novelty: z.number().int().min(0).max(10),
+    credibility: z.number().int().min(0).max(10),
+    resonance: z.number().int().min(0).max(10),
+    actionability: z.number().int().min(0).max(10),
+  })
+  .strict()
+  .refine(
+    (w) => ATTENTION_AXES.reduce((sum, a) => sum + w[a], 0) === 10,
+    "a row's weights must sum to 10",
+  );
+
+const w = (
+  significance: number,
+  novelty: number,
+  credibility: number,
+  resonance: number,
+  actionability: number,
+) => ({ significance, novelty, credibility, resonance, actionability });
+
+/** AIHOT's weight table (industry/prompts/selection-score.md, commit 3e1abc0). */
+const DEFAULT_ATTENTION_WEIGHTS = {
+  model_release: w(3, 2, 2, 2, 1),
+  product_launch: w(2, 2, 1, 2, 3),
+  tool_or_prompt: w(1, 2, 1, 2, 4),
+  research_paper: w(5, 3, 1, 0, 1),
+  industry_event: w(3, 1, 2, 4, 0),
+  opinion_analysis: w(1, 3, 1, 4, 1),
+  tutorial_explainer: w(1, 1, 1, 3, 4),
+};
+
+/**
  * A fetch group's role (#655, v2 wave algorithm #679). `editorial`: counts
  * fully. `relay`: republishes others (Google News); counts like `editorial`
  * until the E2 simulation (#670) decides otherwise (owner, 2026-12-15).
@@ -367,6 +427,36 @@ export const SettingsSchema = z.object({
    * wave or keeps one up. 0: none is stale.
    */
   staleHours: z.number().int().min(0).max(720).default(48),
+  /**
+   * The attention gate (#675, v2 wave algorithm #679): a topic forms a wave
+   * only when its attention score is at least this (0 to 100), besides its
+   * participants. The score is code's weighted sum of the model's five axes
+   * (`attentionWeights`). 0: no gate, no scoring call. Owner, 2026-12-15:
+   * 55, to be calibrated on labelled topics (#678).
+   */
+  attentionThreshold: z.number().int().min(0).max(100).default(55),
+  /**
+   * A first score within this many points of `attentionThreshold` gets a
+   * second, independent vote, and the two are averaged (AIHOT's 12).
+   */
+  attentionBand: z.number().int().min(0).max(50).default(12),
+  /** Per content type, the weight of each axis (AIHOT's table). */
+  attentionWeights: z
+    .object({
+      model_release: AxisWeightsSchema,
+      product_launch: AxisWeightsSchema,
+      tool_or_prompt: AxisWeightsSchema,
+      research_paper: AxisWeightsSchema,
+      industry_event: AxisWeightsSchema,
+      opinion_analysis: AxisWeightsSchema,
+      tutorial_explainer: AxisWeightsSchema,
+    })
+    .strict()
+    .default(DEFAULT_ATTENTION_WEIGHTS),
+  /** Scoring calls per run at most (first and second votes); the rest wait for the next run. */
+  attentionPerRun: z.number().int().min(1).max(200).default(20),
+  /** Echoes of a topic the scorer is shown at most: the earliest ones, by first sighting. */
+  attentionEchoes: z.number().int().min(1).max(50).default(12),
   assignProviders: z
     .array(ProviderSchema)
     .superRefine(queueFirstOnly)
@@ -646,6 +736,27 @@ export const RiskFlagSchema = z.enum([
   "accident_or_casualty",
 ]);
 export type RiskFlag = z.infer<typeof RiskFlagSchema>;
+
+/**
+ * attend (#675): what a topic is and how it scores on the five axes, 0 to
+ * 10 each. No total, no wave and no pass/fail: code weighs the axes and
+ * decides (invariant 1), and the schema has no field for either.
+ */
+export const AttentionResultSchema = z
+  .object({
+    type: ContentTypeSchema,
+    axes: z
+      .object({
+        significance: z.number().int().min(0).max(10),
+        novelty: z.number().int().min(0).max(10),
+        credibility: z.number().int().min(0).max(10),
+        resonance: z.number().int().min(0).max(10),
+        actionability: z.number().int().min(0).max(10),
+      })
+      .strict(),
+  })
+  .strict();
+export type AttentionResult = z.infer<typeof AttentionResultSchema>;
 
 /** summarize: per-language text that cites echoes by id only. */
 export const SummarizeResultSchema = z

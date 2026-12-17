@@ -218,3 +218,46 @@ describe("the value check on synthetic cases", () => {
     ).not.toThrow();
   });
 });
+
+describe("attend cases (#675)", () => {
+  const attend = (extra: Record<string, unknown> = {}) => ({
+    synthetic: true,
+    input: { echoes: [{ id: "e1", title: "t", summary: "s" }] },
+    ...extra,
+  });
+
+  test("hold a topic's echoes and, optionally, the owner's pass or hold", () => {
+    expect(parseCase("attend", "a1", attend({ expect: "hold" }))).toEqual({
+      id: "a1",
+      synthetic: true,
+      input: { echoes: [{ id: "e1", title: "t", summary: "s" }] },
+      expect: "hold",
+    });
+    expect(parseCase("attend", "a1", attend()).expect).toBeUndefined();
+  });
+
+  test("refuse another answer, topics, pages, labels; other tasks refuse expect", () => {
+    expect(() => parseCase("attend", "a1", attend({ expect: "maybe" }))).toThrow(
+      "expect: must be pass or hold",
+    );
+    expect(() =>
+      parseCase("attend", "a1", { synthetic: true, input: { echoes: [], topics: [] } }),
+    ).toThrow("input.topics: is not part of the case format");
+    expect(() =>
+      parseCase("attend", "a1", {
+        synthetic: true,
+        input: { echoes: [{ id: "e1", title: "t", page: "p" }] },
+      }),
+    ).toThrow("input.echoes.0.page: is not part of the case format");
+    expect(() => parseCase("attend", "a1", attend({ labels: {} }))).toThrow(
+      "only assign cases have labels",
+    );
+    expect(() =>
+      parseCase("assign", "a1", {
+        synthetic: true,
+        input: { echoes: [{ id: "e1", title: "t" }], topics: [] },
+        expect: "pass",
+      }),
+    ).toThrow("only attend cases have expect");
+  });
+});

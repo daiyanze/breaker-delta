@@ -51,6 +51,20 @@ set where the instance runs, so that no desk editor can change them. See
 
 - `waveThreshold` (default `3`): independent sources a topic needs to
   become a wave.
+- `attentionThreshold` (default `55`): the attention score, 0 to 100, a
+  topic also needs to become a wave. A model reads the topic's echoes and
+  gives its content type and five axes (significance, novelty,
+  credibility, resonance, actionability); code weighs them into the score.
+  `0` turns the gate off.
+- `attentionBand` (default `12`): a first score this close to
+  `attentionThreshold` gets a second vote, and the two are averaged.
+- `attentionWeights` (default: one row per content type, as AIHOT weighs
+  them): how much each axis counts for each content type. Each row adds up
+  to 10.
+- `attentionPerRun` (default `20`): the most attention calls in one run;
+  the other topics wait for the next.
+- `attentionEchoes` (default `12`): the earliest echoes of a topic the
+  scorer reads.
 - `halfLifeHours` (default `24`): hours for an echo's weight to halve.
 - `heightScale` (default `10`): multiplies every height.
 - `sourceBonus` (default `0.5`): extra weight per independent source after

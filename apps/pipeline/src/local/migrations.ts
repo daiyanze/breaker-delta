@@ -39,6 +39,9 @@ import m0020 from "../../../../packages/db/migrations/0020_facts_not_found.sql" 
   type: "text",
 };
 import m0021 from "../../../../packages/db/migrations/0021_topic_scope.sql" with { type: "text" };
+import m0022 from "../../../../packages/db/migrations/0022_topic_attention.sql" with {
+  type: "text",
+};
 import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
   type: "text",
 };
@@ -83,6 +86,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0019_news_images.sql", sql: m0019 },
   { name: "0020_facts_not_found.sql", sql: m0020 },
   { name: "0021_topic_scope.sql", sql: m0021 },
+  { name: "0022_topic_attention.sql", sql: m0022 },
 ];
 
 /** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */

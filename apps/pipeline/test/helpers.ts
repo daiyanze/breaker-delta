@@ -115,3 +115,21 @@ export function d1Limited(
     },
   };
 }
+
+/**
+ * A passing attention round for `topicId` (#675), in a slot before every
+ * slot the tests run, so the attention gate lets the topic form.
+ */
+export function attended(
+  sqlite: SQLite,
+  topicId: string,
+  score = 80,
+  slot = "20000101T0000",
+): void {
+  sqlite.run(
+    `INSERT INTO topic_attention (topic_id, slot, vote, participants, content_type, significance,
+       novelty, credibility, resonance, actionability, score, provider, model, prompt_version, at)
+     VALUES (?1, ?2, 1, 3, 'product_launch', 8, 8, 8, 8, 8, ?3, 'test', 'test', 'attend-v1', 0)`,
+    [topicId, slot, score],
+  );
+}

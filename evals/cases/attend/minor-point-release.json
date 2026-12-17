@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Finch CLI 2.3.1 fixes a typo in the help text"
+      },
+      {
+        "id": "e2",
+        "title": "Finch CLI patch release 2.3.1 is out"
+      },
+      {
+        "id": "e3",
+        "title": "Changelog: Finch CLI 2.3.1"
+      }
+    ]
+  },
+  "expect": "hold"
+}

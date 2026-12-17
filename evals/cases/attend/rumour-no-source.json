@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Rumour: a big lab may or may not release something soon"
+      },
+      {
+        "id": "e2",
+        "title": "Is a new model coming? Fans speculate on a cryptic emoji post"
+      },
+      {
+        "id": "e3",
+        "title": "Speculation thread: what could the teaser mean"
+      }
+    ]
+  },
+  "expect": "hold"
+}

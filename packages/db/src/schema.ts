@@ -312,6 +312,43 @@ export const imageHides = sqliteTable(
 );
 
 /**
+ * One attention vote on a topic (#675, migration `0022`): the content type
+ * and five axes the model gave, and the score code computed from them with
+ * the slot's `attentionWeights`. A round is a topic's votes in one slot; its
+ * score is the floor of their mean (`roundScore` in `@bd/core`). Rows are
+ * only added (invariant 4).
+ */
+export const topicAttention = sqliteTable(
+  "topic_attention",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    topicId: text("topic_id").notNull(),
+    slot: text("slot").notNull(),
+    /** 1, or 2 for the second vote near the threshold. */
+    vote: integer("vote").notNull(),
+    /** The topic's participants when it was scored; a round is redone when they double. */
+    participants: integer("participants").notNull(),
+    contentType: text("content_type").notNull(),
+    significance: integer("significance").notNull(),
+    novelty: integer("novelty").notNull(),
+    credibility: integer("credibility").notNull(),
+    resonance: integer("resonance").notNull(),
+    actionability: integer("actionability").notNull(),
+    /** Code's weighted sum, 0 to 100 (`attentionScore`). */
+    score: integer("score").notNull(),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    promptVersion: text("prompt_version"),
+    at: integer("at").notNull(),
+  },
+  (t) => [
+    index("topic_attention_topic").on(t.topicId, t.slot),
+    check("topic_attention_vote", sql`vote IN (1, 2)`),
+    check("topic_attention_score", sql`score BETWEEN 0 AND 100`),
+  ],
+);
+
+/**
  * A topic's state, height and rank at one run, computed by `@bd/core`. A
  * `WITHOUT ROWID` table (migration `0014`, #449), like `echoMetrics`.
  */

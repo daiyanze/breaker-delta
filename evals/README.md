@@ -19,9 +19,15 @@ PR. This directory is a protected path.
 | Workflow | `.github/workflows/evals.yml` |
 
 Assign ships `assign-v2` (#43, `packages/judge/src/assign-prompt.ts`) with
-its cases in `evals/cases/assign/`, and summarize ships `summarize-v3` (#44,
+its cases in `evals/cases/assign/`, and summarize ships `summarize-v4` (#44,
 `packages/judge/src/summarize-prompt.ts`) with its cases in
-`evals/cases/summarize/`. `pipelineConfig` hands every prompt in `PROMPTS`
+`evals/cases/summarize/`. The attention gate's prompt, `attend-v1` (#675,
+`packages/judge/src/attend-prompt.ts`), runs on the assign chain, as in
+the pipeline, with its cases in `evals/cases/attend/`: one topic's echoes
+each, and `expect` (`pass` or `hold`), the owner's answer. The committed
+attend cases are a smoke test of the contract and of the obvious cases;
+the threshold is tuned on labelled real topics in the E6 replay (#678).
+`pipelineConfig` hands every prompt in `PROMPTS`
 to the pipeline (`driverPrompts`), so an entry there is all the wiring a
 prompt needs.
 
@@ -162,17 +168,17 @@ providers file or a bad `--min-contract`.
 
 Automatic, per task. Each is printed as a count out of a total:
 
-| Metric | assign | summarize |
-| --- | --- | --- |
-| contract | cases whose chain returned an answer that fits the contract | same |
-| citations | echoes the step would place (`validateAssignments`), of all echoes | answers that cite only offered echoes, of answers |
-| languages | - | answers with one text per language asked for, of answers |
-| publishable | - | answers the validate step would publish (`validateDraft`), of answers |
-| repaired | answers that needed the chain's one repair, of answers | same |
-| fallback | answers from a provider other than the chain's first, of answers | same |
-| agreement | labelled echoes placed as labelled, when cases have labels | - |
-| blocked | echoes the case's `scopes` mark `block` that the answer scoped `block` (#655; target at least 90%) | - |
-| wrongly blocked | echoes the case's `scopes` mark `pass` that the answer scoped `block` (#655; target at most 3%, lower is better) | - |
+| Metric | assign | summarize | attend (#675) |
+| --- | --- | --- | --- |
+| contract | cases whose chain returned an answer that fits the contract | same | same |
+| citations | echoes the step would place (`validateAssignments`), of all echoes | answers that cite only offered echoes, of answers | - |
+| languages | - | answers with one text per language asked for, of answers | - |
+| publishable | - | answers the validate step would publish (`validateDraft`), of answers | - |
+| repaired | answers that needed the chain's one repair, of answers | same | same |
+| fallback | answers from a provider other than the chain's first, of answers | same | same |
+| agreement | labelled echoes placed as labelled, when cases have labels | - | answered cases with `expect` whose gate answer (a second vote within `attentionBand`, the default threshold and weights) is the owner's |
+| blocked | echoes the case's `scopes` mark `block` that the answer scoped `block` (#655; target at least 90%) | - | - |
+| wrongly blocked | echoes the case's `scopes` mark `pass` that the answer scoped `block` (#655; target at most 3%, lower is better) | - | - |
 
 **Answered by**, per task: every provider of the chain, in chain order,
 with the number of cases it answered (0 for one that answered none). For

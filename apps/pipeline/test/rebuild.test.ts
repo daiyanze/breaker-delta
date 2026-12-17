@@ -21,7 +21,7 @@ import { type Difference, diffRows, formatDifference, rebuild } from "../src/cor
 import { runSlot } from "../src/core/runner.ts";
 import { changeSettings } from "../src/core/settings.ts";
 import { rebuildFile } from "../src/local/rebuild.ts";
-import { migratedDatabase } from "./helpers.ts";
+import { attended, migratedDatabase } from "./helpers.ts";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -32,6 +32,7 @@ const during = (ms: number) => ms + 5 * 60_000;
 
 function topic(sqlite: SQLite, id: string, at: number) {
   sqlite.run("INSERT INTO topics (id, slug, name, created_at) VALUES (?1, ?1, ?1, ?2)", [id, at]);
+  attended(sqlite, id);
 }
 
 function echo(sqlite: SQLite, id: string, topicId: string | null, group: string, at: number) {

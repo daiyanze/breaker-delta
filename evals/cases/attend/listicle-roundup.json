@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "10 AI tools you should try this weekend"
+      },
+      {
+        "id": "e2",
+        "title": "My favourite AI apps of the month, ranked"
+      },
+      {
+        "id": "e3",
+        "title": "Weekend reading: a few AI links"
+      }
+    ]
+  },
+  "expect": "hold"
+}

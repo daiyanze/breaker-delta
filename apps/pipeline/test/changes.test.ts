@@ -6,7 +6,7 @@ import { type ChangesOutput, changesStep } from "../src/core/changes.ts";
 import { computeStep } from "../src/core/compute.ts";
 import type { StepContext } from "../src/core/runner.ts";
 import { changeSettings } from "../src/core/settings.ts";
-import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
+import { attended, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
 /** Events are dated at the slot's start. */
@@ -198,6 +198,7 @@ describe("idempotent", () => {
     t.sqlite.run(
       "INSERT INTO topics (id, slug, name, state, created_at) VALUES ('t1', 't1', 't1', 'echo', 0)",
     );
+    attended(t.sqlite, "t1");
     for (const [id, group] of [
       ["e1", "hn"],
       ["e2", "lobsters"],

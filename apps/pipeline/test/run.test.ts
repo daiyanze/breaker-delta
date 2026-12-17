@@ -56,6 +56,10 @@ function switchableModel() {
   const state = { down: false, summarizeDown: false, summarizeCalls: 0 };
   const driver: ModelDriver = {
     assign: (input) => (state.down ? none.assign(input) : fake.assign(input)),
+    attend: (input) => {
+      const driver = state.down ? none : fake;
+      return driver.attend?.(input) ?? Promise.reject(new Error("no attend"));
+    },
     summarize: (input) => {
       state.summarizeCalls++;
       return state.down || state.summarizeDown ? none.summarize(input) : fake.summarize(input);
@@ -96,7 +100,7 @@ function setup() {
   const steps: Step[] = buildSteps({
     blobs,
     fetch: fetchStub,
-    model: { assign: model.driver, summarize: model.driver },
+    model: { assign: model.driver, attend: model.driver, summarize: model.driver },
     site,
     groups: GROUPS,
     adapters: ADAPTERS,
@@ -153,6 +157,7 @@ describe("the wired run", () => {
       "scan",
       "ingest",
       "assign",
+      "attend",
       "compute",
       "publish-board",
       "changes",

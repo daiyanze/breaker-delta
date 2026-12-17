@@ -10,12 +10,14 @@
 import {
   type AssignResult,
   AssignResultSchema,
+  type AttentionResult,
+  AttentionResultSchema,
   type Language,
   type ModelLanguage,
   type SummarizeResult,
   SummarizeResultSchema,
 } from "@bd/contracts";
-import type { AssignInput, ModelDriver, SummarizeInput } from "./driver.ts";
+import type { AssignInput, AttendInput, ModelDriver, SummarizeInput } from "./driver.ts";
 import type { ChainResult } from "./index.ts";
 
 /** What a fake result names as its provider and model. */
@@ -172,9 +174,23 @@ function result<T>(value: T): ChainResult<T> {
 }
 
 /** The fake as a `ModelDriver`. */
+/**
+ * The fake attention scorer (#675): every topic is a product launch scored 7
+ * on every axis, 70 with the default weights. That is above the default
+ * threshold (55) and outside its band (12), so a fake run forms its waves
+ * with one vote, as before the gate.
+ */
+export function fakeAttend(_input: AttendInput): AttentionResult {
+  return AttentionResultSchema.parse({
+    type: "product_launch",
+    axes: { significance: 7, novelty: 7, credibility: 7, resonance: 7, actionability: 7 },
+  });
+}
+
 export function fakeDriver(): ModelDriver {
   return {
     assign: async (input) => result(fakeAssign(input)),
     summarize: async (input) => result(fakeSummarize(input)),
+    attend: async (input) => result(fakeAttend(input)),
   };
 }

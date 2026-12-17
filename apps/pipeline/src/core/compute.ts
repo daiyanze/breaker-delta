@@ -18,7 +18,9 @@
  * 3. **Echoes.** All of each topic's echoes from this slot or earlier, each
  *    with the heat of its latest `echo_metrics` row from this slot or
  *    earlier, 0 when it has none.
- * 4. **Rules.** `nextTopicStatus` gives the state (echoes the assign model
+ * 4. **Rules.** `nextTopicStatus` gives the state (a topic not yet a wave
+ *    forms only when its latest attention round, `latestAttention`, scores
+ *    at least `attentionThreshold`, #675; echoes the assign model
  *    judged off scope, echoes from a `signal` group in `groupRoles` and
  *    echoes older than `staleHours` when first seen, #655, do not count
  *    toward forming; the last two do not keep a wave up either), `waveHeight` the height,
@@ -58,6 +60,7 @@ import {
   nextTopicStatus,
   participantOf,
   rankByHeight,
+  roundScore,
   slotStart,
   type TopicState,
   waveHeight,
@@ -119,7 +122,7 @@ interface TopicRow {
   forced: number;
 }
 
-async function liveTopics(
+export async function liveTopics(
   db: Db,
   slot: string,
   since: number,
@@ -149,6 +152,42 @@ async function liveTopics(
 }
 
 /**
+ * Each topic's latest attention round at or before `slot` (#675): the
+ * floor of the mean of its votes in the latest slot it was scored in
+ * (`roundScore`), that slot, and the participants it was scored at. A topic
+ * never scored is absent.
+ */
+export async function latestAttention(db: Db, slot: string, ids: readonly string[]) {
+  const found = new Map<
+    string,
+    { slot: string; score: number; participants: number; votes: number }
+  >();
+  for (const part of chunks(ids)) {
+    const rows = await db.values<[string, string, number, number]>(sql`
+      SELECT a.topic_id, a.slot, a.score, a.participants FROM topic_attention a
+      WHERE a.topic_id IN (SELECT value FROM json_each(${JSON.stringify(part)}))
+        AND a.slot = (SELECT MAX(x.slot) FROM topic_attention x
+          WHERE x.topic_id = a.topic_id AND x.slot <= ${slot})
+      ORDER BY a.topic_id, a.vote`);
+    const votes = new Map<string, { slot: string; scores: number[]; participants: number }>();
+    for (const [id, at, score, participants] of rows) {
+      const v = votes.get(id);
+      if (v) v.scores.push(score);
+      else votes.set(id, { slot: at, scores: [score], participants });
+    }
+    for (const [id, v] of votes) {
+      found.set(id, {
+        slot: v.slot,
+        score: roundScore(v.scores) ?? 0,
+        participants: v.participants,
+        votes: v.scores.length,
+      });
+    }
+  }
+  return found;
+}
+
+/**
  * Each topic's latest point at or before `slot`: whether it is in `slot`
  * itself, and its state and counts.
  */
@@ -170,7 +209,7 @@ async function latestPoints(db: Db, slot: string, ids: readonly string[]) {
   return found;
 }
 
-async function echoesOf(
+export async function echoesOf(
   db: Db,
   slot: string,
   ids: readonly string[],
@@ -262,9 +301,15 @@ export function computeStep(
         live.map((t) => t.id),
         opts.ignoreSourceDates ? { ...settings, staleHours: 0 } : settings,
       );
+      const attention = await latestAttention(
+        ctx.db,
+        ctx.slot,
+        live.filter((t) => t.formedAt === null).map((t) => t.id),
+      );
       const params = {
         waveThreshold: settings.waveThreshold,
         calmAfterDays: settings.calmAfterDays,
+        attentionThreshold: settings.attentionThreshold,
         halfLifeHours: settings.halfLifeHours,
         heightScale: settings.heightScale,
         sourceBonus: settings.sourceBonus,
@@ -285,7 +330,7 @@ export function computeStep(
         // window, so a recount must not form a wave from them (step 2).
         const next = topic.forced
           ? { state: topic.state, formedAt: topic.formedAt, wentFlatAt: topic.wentFlatAt }
-          : nextTopicStatus(topic, list, nowMs, params);
+          : nextTopicStatus(topic, list, nowMs, params, attention.get(topic.id)?.score ?? null);
         return {
           topic,
           next,

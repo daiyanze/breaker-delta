@@ -4169,6 +4169,71 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "55",
+                  code: true,
+                },
+                "): the attention score, 0 to 100, a topic also needs to become a wave. A model reads the topic's echoes and gives its content type and five axes (significance, novelty, credibility, resonance, actionability); code weighs them into the score. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns the gate off.",
+              ],
+              [
+                {
+                  text: "attentionBand",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "): a first score this close to ",
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " gets a second vote, and the two are averaged.",
+              ],
+              [
+                {
+                  text: "attentionWeights",
+                  code: true,
+                },
+                " (default: one row per content type, as AIHOT weighs them): how much each axis counts for each content type. Each row adds up to 10.",
+              ],
+              [
+                {
+                  text: "attentionPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "): the most attention calls in one run; the other topics wait for the next.",
+              ],
+              [
+                {
+                  text: "attentionEchoes",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "): the earliest echoes of a topic the scorer reads.",
+              ],
+              [
+                {
                   text: "halfLifeHours",
                   code: true,
                 },
@@ -9401,6 +9466,71 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "55",
+                  code: true,
+                },
+                "）：话题成为浪还需要的关注度分数（0 到 100）。模型读话题的回波，给出内容类型和五个维度（重要性、新意、可信度、共鸣、可行动性），由代码加权算出分数。设为 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关闭这道闸门。",
+              ],
+              [
+                {
+                  text: "attentionBand",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：第一次分数离 ",
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " 这么近时，再打一次分，取两次的平均。",
+              ],
+              [
+                {
+                  text: "attentionWeights",
+                  code: true,
+                },
+                "（默认：每种内容类型一行，沿用 AIHOT 的权重）：每个维度在每种内容类型里占多少。每行加起来是 10。",
+              ],
+              [
+                {
+                  text: "attentionPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次运行最多做多少次关注度调用，其余话题等下一次。",
+              ],
+              [
+                {
+                  text: "attentionEchoes",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：打分时读话题最早的多少条回波。",
+              ],
+              [
+                {
                   text: "halfLifeHours",
                   code: true,
                 },
@@ -14630,6 +14760,71 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：話題成為浪所需的獨立來源數。",
+              ],
+              [
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "55",
+                  code: true,
+                },
+                "）：話題成為浪還需要的關注度分數（0 到 100）。模型讀話題的回波，給出內容型別和五個維度（重要性、新意、可信度、共鳴、可行動性），由程式碼加權算出分數。設為 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關閉這道閘門。",
+              ],
+              [
+                {
+                  text: "attentionBand",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：第一次分數離 ",
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " 這麼近時，再打一次分，取兩次的平均。",
+              ],
+              [
+                {
+                  text: "attentionWeights",
+                  code: true,
+                },
+                "（預設：每種內容型別一行，沿用 AIHOT 的權重）：每個維度在每種內容型別裡佔多少。每行加起來是 10。",
+              ],
+              [
+                {
+                  text: "attentionPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次執行最多做多少次關注度呼叫，其餘話題等下一次。",
+              ],
+              [
+                {
+                  text: "attentionEchoes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：打分時讀話題最早的多少條回波。",
               ],
               [
                 {
@@ -19872,6 +20067,71 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：話題が波になるのに必要な独立したソースの数。",
+              ],
+              [
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "55",
+                  code: true,
+                },
+                "）：話題が波になるのにさらに必要な注目度スコア（0〜100）。モデルが話題のエコーを読んで内容の種類と五つの軸（重要性、新しさ、確かさ、共感、すぐ使えるか）を答え、コードが重み付けしてスコアにします。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " でこのゲートを無効にします。",
+              ],
+              [
+                {
+                  text: "attentionBand",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：最初のスコアが ",
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " にこれだけ近いときはもう一度採点し、二つの平均を取ります。",
+              ],
+              [
+                {
+                  text: "attentionWeights",
+                  code: true,
+                },
+                "（既定：内容の種類ごとに一行、AIHOT の重み）：内容の種類ごとに各軸をどれだけ数えるか。各行の合計は 10。",
+              ],
+              [
+                {
+                  text: "attentionPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一回の実行での注目度の呼び出しの上限。残りの話題は次の実行を待ちます。",
+              ],
+              [
+                {
+                  text: "attentionEchoes",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：採点で読む、話題の最も早いエコーの数。",
               ],
               [
                 {

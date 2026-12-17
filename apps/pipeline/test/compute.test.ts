@@ -5,7 +5,7 @@ import { drizzleOver } from "@bd/db";
 import { type ComputeOutput, computeStep } from "../src/core/compute.ts";
 import type { StepContext } from "../src/core/runner.ts";
 import { changeSettings, readSettings } from "../src/core/settings.ts";
-import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
+import { attended, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
@@ -38,13 +38,23 @@ function setup() {
 
   const topic = (
     id: string,
-    o: { state?: string; formedAt?: number; wentFlatAt?: number; mergedInto?: string } = {},
-  ) =>
+    o: {
+      state?: string;
+      formedAt?: number;
+      wentFlatAt?: number;
+      mergedInto?: string;
+      /** Its attention score (#675); null for none. Default: a passing one. */
+      attention?: number | null;
+    } = {},
+  ) => {
     sqlite.run(
       `INSERT INTO topics (id, slug, name, state, created_at, formed_at, went_flat_at, merged_into)
        VALUES (?1, ?1, ?1, ?2, 0, ?3, ?4, ?5)`,
       [id, o.state ?? "echo", o.formedAt ?? null, o.wentFlatAt ?? null, o.mergedInto ?? null],
     );
+    const score = o.attention === undefined ? 80 : o.attention;
+    if (score !== null) attended(sqlite, id, score);
+  };
   /** An echo in `group`, first seen at `seenAt` in `slot`, with heat rows by slot. */
   const echo = (
     id: string,
@@ -178,6 +188,45 @@ describe("state transitions", () => {
     t.echo("t1-c", "t1", "wikipedia", T + 60_000);
     t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't1-a'", [T - 30 * DAY]);
     expect((await t.run()).formed).toEqual(["t1"]);
+  });
+
+  test("a topic forms only with a passing attention round (issue 675)", async () => {
+    const t = setup();
+    t.topic("none", { attention: null });
+    t.topic("low", { attention: 54 });
+    t.topic("ok", { attention: 55 });
+    for (const id of ["none", "low", "ok"]) threeSources(t, id);
+    expect((await t.run()).formed).toEqual(["ok"]);
+  });
+
+  test("the latest round counts, its score the floor of its votes' mean", async () => {
+    const t = setup();
+    t.topic("t1", { attention: 90 });
+    // A later round, two votes: mean 54.5 -> 54, below 55.
+    attended(t.sqlite, "t1", 50, EARLIER);
+    t.sqlite.run(
+      `INSERT INTO topic_attention (topic_id, slot, vote, participants, content_type, significance,
+         novelty, credibility, resonance, actionability, score, provider, model, at)
+       VALUES ('t1', ?1, 2, 3, 'research_paper', 5, 5, 5, 5, 5, 59, 'test', 'test', 0)`,
+      [EARLIER],
+    );
+    threeSources(t, "t1");
+    expect((await t.run()).formed).toEqual([]);
+    // A round after the slot is not read.
+    attended(t.sqlite, "t1", 80, LATER);
+    expect((await t.run()).formed).toEqual([]);
+  });
+
+  test("attentionThreshold 0 turns the gate off; a formed wave keeps no gate", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { attentionThreshold: 0 });
+    t.topic("t1", { attention: null });
+    threeSources(t, "t1");
+    expect((await t.run()).formed).toEqual(["t1"]);
+    const u = setup();
+    u.topic("t2", { state: "up", formedAt: T - HOUR, attention: null });
+    threeSources(u, "t2");
+    expect((await u.run()).up).toBe(1);
   });
 
   test("the threshold comes from settings", async () => {

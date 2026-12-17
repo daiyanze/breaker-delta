@@ -51,6 +51,8 @@ export const TABLES = [
   "topics",
   "topic_aliases",
   "topic_edits",
+  // Attention rounds (#675): scores and model names, no text; compute reads them.
+  "topic_attention",
   "image_hides",
   "wave_points",
   "summaries",
