@@ -60,7 +60,7 @@ Workers AI は Cloudflare では Worker 自身のバインディングで動き�
 ローカルのプログラムは小さなブリッジを起動でき、モデルの呼び出しごとにエージェントのコマンドを、ツールを切った状態で一度動かします。API の枠を使わず、キーも要りません。Claude Code の場合：
 
 ```sh
-BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breaker-delta
+BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breakerdelta
 ```
 
 これらのフラグのない `claude` コマンドは拒み、確かめようのないほかのコマンドには警告を出します。ログに `model bridge http://127.0.0.1:8789/v1` と出たら、デスクの「設定」タブで両方のチェーンの先頭にブリッジを置きます。

@@ -208,7 +208,7 @@ describe("each page type's structured data", () => {
               ? `${ORIGIN}/ja/`
               : `${ORIGIN}/`,
           logo: `${ORIGIN}/icons/icon-512.png`,
-          sameAs: ["https://github.com/daiyanze/breaker-delta"],
+          sameAs: ["https://github.com/daiyanze/breakerdelta"],
         },
       ]);
     }

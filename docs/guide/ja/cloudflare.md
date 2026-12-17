@@ -25,8 +25,8 @@ order: 24
 ## 1. コードを取得してサインインする
 
 ```sh
-git clone https://github.com/daiyanze/breaker-delta.git
-cd breaker-delta
+git clone https://github.com/daiyanze/breakerdelta.git
+cd breakerdelta
 bun install
 bun x --bun wrangler login
 bun x --bun wrangler whoami

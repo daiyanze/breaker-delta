@@ -14,7 +14,7 @@ const run = {
   text: "Breaker Delta runs on your own machine with Bun. No cloud account is needed.",
   command: "bun install && bun run local",
   commandLabel: "Command to run",
-  link: { href: "https://github.com/daiyanze/breaker-delta", label: "Open the GitHub repository" },
+  link: { href: "https://github.com/daiyanze/breakerdelta", label: "Open the GitHub repository" },
 };
 
 export default states(LandingCall, {
@@ -23,7 +23,7 @@ export default states(LandingCall, {
   long: {
     ...run,
     command:
-      "git clone https://github.com/daiyanze/breaker-delta.git breaker-delta && cd breaker-delta && bun install && bun run local && bun run landing && bun run check",
+      "git clone https://github.com/daiyanze/breakerdelta.git breakerdelta && cd breakerdelta && bun install && bun run local && bun run landing && bun run check",
   },
   recordZh: {
     statement: "每次判断，十四天后复核。",

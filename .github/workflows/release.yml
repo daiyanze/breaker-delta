@@ -2,7 +2,7 @@ name: release
 
 # Publishes local mode's single-file executable (ADR 0018, #89) so a user
 # starts Breaker Delta with one command and no clone: download the file for
-# their OS from the GitHub release, unpack it and run `./breaker-delta`.
+# their OS from the GitHub release, unpack it and run `./breakerdelta`.
 # release-record.yml calls it after it records a release (#557), with the
 # tag it created: a tag made with the workflow token starts no workflow.
 # A version tag (`v*`) the owner pushes by hand still runs it. Each OS
@@ -54,8 +54,8 @@ jobs:
         run: |
           ext=""
           if [ "$RUNNER_OS" = Windows ]; then ext=.exe; fi
-          name="breaker-delta-$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')-$(echo "$RUNNER_ARCH" | tr '[:upper:]' '[:lower:]').tar.gz"
-          tar -czf "$name" -C dist "breaker-delta$ext"
+          name="breakerdelta-$(echo "$RUNNER_OS" | tr '[:upper:]' '[:lower:]')-$(echo "$RUNNER_ARCH" | tr '[:upper:]' '[:lower:]').tar.gz"
+          tar -czf "$name" -C dist "breakerdelta$ext"
           echo "name=$name" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -90,5 +90,5 @@ jobs:
             gh release create "$TAG" files/*.tar.gz \
               --repo "$GITHUB_REPOSITORY" \
               --title "$TAG" \
-              --notes "Download the file for your OS, unpack it and run ./breaker-delta (breaker-delta.exe on Windows). Data is kept in your user data folder; set BD_DATA_DIR to move it. The macOS file is not signed: if macOS refuses to open it after a browser download, run xattr -d com.apple.quarantine ./breaker-delta once."
+              --notes "Download the file for your OS, unpack it and run ./breakerdelta (breakerdelta.exe on Windows). Data is kept in your user data folder; set BD_DATA_DIR to move it. The macOS file is not signed: if macOS refuses to open it after a browser download, run xattr -d com.apple.quarantine ./breakerdelta once."
           fi

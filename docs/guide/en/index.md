@@ -46,4 +46,4 @@ topic is a wave, its height and its rank are decided by code. See
 ## Elsewhere
 
 The code, its issues and the development notes are on
-[GitHub](https://github.com/daiyanze/breaker-delta).
+[GitHub](https://github.com/daiyanze/breakerdelta).

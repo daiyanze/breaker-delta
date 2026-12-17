@@ -46,8 +46,8 @@ otherwise, and wrangler runs from the repository's own dependencies
 ## 1. Get the code
 
 ```sh
-git clone https://github.com/daiyanze/breaker-delta.git
-cd breaker-delta
+git clone https://github.com/daiyanze/breakerdelta.git
+cd breakerdelta
 bun install
 ```
 

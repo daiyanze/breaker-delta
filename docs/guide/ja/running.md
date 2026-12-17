@@ -20,22 +20,22 @@ Breaker Delta は同じコードを二か所で動かせます。
 
 ## ダウンロードして起動する
 
-[Releases ページ](https://github.com/daiyanze/breaker-delta/releases)の各リリースには、システムごとのファイルが付いています。いちばん新しいものを使ってください（v1.0.0 と v1.1.0 は出したあとで記録したので、ファイルは付いていません）。
+[Releases ページ](https://github.com/daiyanze/breakerdelta/releases)の各リリースには、システムごとのファイルが付いています。いちばん新しいものを使ってください（v1.0.0 と v1.1.0 は出したあとで記録したので、ファイルは付いていません）。
 
-- `breaker-delta-macos-arm64.tar.gz`：Apple シリコンの Mac。
-- `breaker-delta-linux-x64.tar.gz`：Linux。
-- `breaker-delta-windows-x64.tar.gz`：Windows。
+- `breakerdelta-macos-arm64.tar.gz`：Apple シリコンの Mac。
+- `breakerdelta-linux-x64.tar.gz`：Linux。
+- `breakerdelta-windows-x64.tar.gz`：Windows。
 
 どれも単独で動くプログラムが一つ入っていて、ほかに何もインストールする必要はありません。展開してターミナルから起動します。
 
 ```sh
-tar -xzf breaker-delta-macos-arm64.tar.gz
-./breaker-delta
+tar -xzf breakerdelta-macos-arm64.tar.gz
+./breakerdelta
 ```
 
-Windows では中のプログラムは `breaker-delta.exe` です。Windows 10 以降の PowerShell には `tar` があります。
+Windows では中のプログラムは `breakerdelta.exe` です。Windows 10 以降の PowerShell には `tar` があります。
 
-macOS 版には署名がありません。ブラウザーでダウンロードしたあと macOS が開くのを拒んだら、一度だけ隔離フラグを外します：`xattr -d com.apple.quarantine ./breaker-delta`。
+macOS 版には署名がありません。ブラウザーでダウンロードしたあと macOS が開くのを拒んだら、一度だけ隔離フラグを外します：`xattr -d com.apple.quarantine ./breakerdelta`。
 
 ## 起動するもの
 
@@ -53,9 +53,11 @@ macOS 版には署名がありません。ブラウザーでダウンロード�
 
 ダウンロードしたプログラムはデータをユーザーのデータフォルダーに置くので、どのフォルダーから起動しても再起動後に残ります。
 
-- macOS：`~/Library/Application Support/breaker-delta`
-- Linux：`$XDG_DATA_HOME/breaker-delta`、なければ `~/.local/share/breaker-delta`
-- Windows：`%LOCALAPPDATA%\breaker-delta`
+- macOS：`~/Library/Application Support/breakerdelta`
+- Linux：`$XDG_DATA_HOME/breakerdelta`、なければ `~/.local/share/breakerdelta`
+- Windows：`%LOCALAPPDATA%\breakerdelta`
+
+改名前のバージョンはフォルダー名が `breaker-delta` でした。そのフォルダーがあって `breakerdelta` がなければ、プログラムはそのまま使い続けます。
 
 `BD_DATA_DIR` でほかの場所にできます。このフォルダーには `content.db`（サイトが表示する内容）、`private.sqlite`（メールの購読者名簿）、`keys.env`（キー、本人だけが読める）、描いた共有カードが入ります。`keys.env` を消すと、送信済みの購読リンクがすべて使えなくなります。最初からやり直すには、プログラムを止めてからフォルダーを消します。
 
@@ -71,13 +73,13 @@ macOS 版には署名がありません。ブラウザーでダウンロード�
 [Bun](https://bun.sh) と git があれば、クローンから同じものを動かせます。
 
 ```sh
-git clone https://github.com/daiyanze/breaker-delta.git
-cd breaker-delta
+git clone https://github.com/daiyanze/breakerdelta.git
+cd breakerdelta
 bun install
 bun run local
 ```
 
-ソースから動かすと、データは起動したフォルダーの `.bd-data/` に置かれます。`bun run build:local` でダウンロード版と同じプログラムが `dist/breaker-delta` にできます。
+ソースから動かすと、データは起動したフォルダーの `.bd-data/` に置かれます。`bun run build:local` でダウンロード版と同じプログラムが `dist/breakerdelta` にできます。
 
 ## 環境変数
 
@@ -100,7 +102,7 @@ bun run local
 ## うまくいかないとき
 
 - **一面が空。** まだ実行が終わっていないか、設定が済んでいないか、前回の実行で波が見つからなかったかです。パイプラインの `/health` で前回の実行がわかります。
-- **`Failed to start server. Is port 8788 in use?`** 別のコピーがまだ動いています。それを止めるか、別のポートで起動します：`BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta`。
+- **`Failed to start server. Is port 8788 in use?`** 別のコピーがまだ動いています。それを止めるか、別のポートで起動します：`BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta`。
 - **実行が `failed` で終わる。** あるステップが 3 回続けて失敗しました（設定 `stepMaxAttempts`）。その時間枠はもう実行せず、次の枠を実行します。デスクの「スキャン」タブにどのステップかが出ます。
 - **話題も波もない。** エコーを話題にまとめるモデルがありません。デスクの「設定」タブにそう出ます。[モデル](models.md)を参照してください。
 - **`stored settings are invalid`。** 設定のどれかが範囲外です。デスクの「設定」タブで元の値に戻します。

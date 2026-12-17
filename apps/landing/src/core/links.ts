@@ -8,7 +8,7 @@ import type { Language } from "@bd/contracts";
 import { pathIn } from "./languages.ts";
 
 /** The repository: the "your own beat" card, and the footer's GitHub link (#487). */
-export const REPOSITORY = "https://github.com/daiyanze/breaker-delta";
+export const REPOSITORY = "https://github.com/daiyanze/breakerdelta";
 
 /** The page at `path` on the beat, in `lang`. */
 export const beatPath = (origin: string, path: string, lang: Language): string =>

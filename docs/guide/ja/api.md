@@ -20,7 +20,7 @@ slug は話題のページのアドレスの最後の部分です：`/topic/<slu
 
 ## 形
 
-答えはページが使う読み取りモデルそのままなので、API とサイトが食い違うことはありません。形はリポジトリの Zod スキーマで、[packages/contracts/src/read.ts](https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts) にあります。TypeScript の型はそこから推論されます。
+答えはページが使う読み取りモデルそのままなので、API とサイトが食い違うことはありません。形はリポジトリの Zod スキーマで、[packages/contracts/src/read.ts](https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts) にあります。TypeScript の型はそこから推論されます。
 
 API には言語の接頭辞がありません。要約にはサイトが書くすべての言語が付きます。エコーの見出しは情報源が公開したままです。
 

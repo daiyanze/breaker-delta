@@ -54,7 +54,7 @@ depend on a model at all.
 ## Where it lives
 
 The code is one repository,
-[daiyanze/breaker-delta](https://github.com/daiyanze/breaker-delta):
+[daiyanze/breakerdelta](https://github.com/daiyanze/breakerdelta):
 
 - `apps/pipeline`: the runs, the only writer.
 - `apps/web`: the site, the read API and the desk.

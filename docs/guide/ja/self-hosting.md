@@ -69,7 +69,7 @@ news.example.com {
 
 デスクの既定のサインイン「このマシンだけ」は、Web サーバーを通ってきたリクエストを断ります。起動する前にパスワードを設定します：`DESK_SIGN_IN=password` と `DESK_PASSWORD`（[デスク](desk.md)を参照）。
 
-動かし続けるには、システムに起動させます。プログラムを `/opt/breaker-delta` に、データを `/var/lib/breaker-delta` に置く systemd の unit です。
+動かし続けるには、システムに起動させます。プログラムを `/opt/breakerdelta` に、データを `/var/lib/breakerdelta` に置く systemd の unit です。
 
 ```ini
 [Unit]
@@ -77,10 +77,10 @@ Description=Breaker Delta
 After=network-online.target
 
 [Service]
-ExecStart=/opt/breaker-delta/breaker-delta
-Environment=BD_DATA_DIR=/var/lib/breaker-delta
+ExecStart=/opt/breakerdelta/breakerdelta
+Environment=BD_DATA_DIR=/var/lib/breakerdelta
 Environment=DESK_SIGN_IN=password
-EnvironmentFile=/etc/breaker-delta.env
+EnvironmentFile=/etc/breakerdelta.env
 Restart=on-failure
 TimeoutStopSec=600
 
@@ -88,11 +88,11 @@ TimeoutStopSec=600
 WantedBy=multi-user.target
 ```
 
-`DESK_PASSWORD` とモデルのキーは `/etc/breaker-delta.env` に書き、root だけが読めるようにします。サービスを止めるのは Ctrl+C と同じで、進行中の実行は `TimeoutStopSec` まで終わるのを待てます。それから `canonicalOrigin` を公開アドレスにします。
+`DESK_PASSWORD` とモデルのキーは `/etc/breakerdelta.env` に書き、root だけが読めるようにします。サービスを止めるのは Ctrl+C と同じで、進行中の実行は `TimeoutStopSec` まで終わるのを待てます。それから `canonicalOrigin` を公開アドレスにします。
 
 ## 動かし続ける
 
-- **アップグレード。** 新しい版は [Releases ページ](https://github.com/daiyanze/breaker-delta/releases)にあります。パソコンやサーバーでは[動かす](running.md)の「アップグレード」、Cloudflare では [Cloudflare へのデプロイ](cloudflare.md)の「更新する」のとおりにします。アップグレードはデータベースに足すだけで、変えた設定は残ります。
+- **アップグレード。** 新しい版は [Releases ページ](https://github.com/daiyanze/breakerdelta/releases)にあります。パソコンやサーバーでは[動かす](running.md)の「アップグレード」、Cloudflare では [Cloudflare へのデプロイ](cloudflare.md)の「更新する」のとおりにします。アップグレードはデータベースに足すだけで、変えた設定は残ります。
 - **バックアップ。** パソコンやサーバーでは、プログラムを止めてからデータのフォルダーをコピーします。Cloudflare では D1 が 30 日分の履歴を戻せるように持っていて（`wrangler d1 time-travel`）、`bun x --bun wrangler d1 export bd-content --remote --output backup.sql` で手元に写しを取れます。
 - **動いているか。** パイプラインの `/health` が最後の実行を示します。デスクのスキャンのタブには、すべての実行とそこで何が失敗したかがあります。
 - **アラート。** メールを有効にして `ALERT_EMAIL` を設定すると、実行が止まったとき（設定 `alertMissedRuns`）にメールが届きます。

@@ -1,5 +1,5 @@
 /**
- * `bun run local`, or the `breaker-delta` executable: Breaker Delta on this
+ * `bun run local`, or the `breakerdelta` executable: Breaker Delta on this
  * machine, with no cloud account and no Cloudflare tooling (ADR 0018). One
  * process runs the pipeline (SQLite file, timer) and the site.
  *
@@ -30,6 +30,7 @@
  *                     DESK_EDITORS, DESK_ACCESS_TEAM, DESK_ACCESS_AUD,
  *                     DESK_PROXY_HEADER, DESK_PROXY_SECRET (apps/web/src/core/desk/config.ts)
  */
+import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { localShareCards, startPipeline } from "@bd/pipeline/local";
 import { startSite } from "@bd/web/local";
@@ -45,6 +46,7 @@ const dataDir = chooseDataDir({
   platform: process.platform,
   home: homedir(),
   compiled: isCompiled(import.meta.path),
+  exists: existsSync,
 });
 
 const sources = env.BD_SOURCES ?? "live";
