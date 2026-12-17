@@ -299,6 +299,11 @@ export const en = {
     "The {count} waves up on the {label} run, tallest first. Below them, the ones going out.",
   "waves.one": "The one wave up on the {label} run. Below it, the ones going out.",
   "waves.ranking": "The ranking",
+  "early.name": "Early signals",
+  "early.note":
+    "Unconfirmed: fewer independent sources than a wave needs so far, and no summary. Each links to where we first saw it.",
+  "early.row.one": "{group} · 1 source · attention {score}",
+  "early.row.other": "{group} · {sources} sources · attention {score}",
   "meta.waves": "Every wave up on {site} right now, ranked by height, and the ones going out.",
   "topic.breadcrumb": "Breadcrumb",
   "topic.copy": "Copy link",
@@ -312,6 +317,15 @@ export const en = {
   "topic.rank.alone": "by wave height",
   "topic.lead":
     "{sources} independent sources have reported this story, in {echoes} echoes. {name} called it a wave on {formed}; its wave height is now {height}.",
+  "lead.wave": "We first saw it {span} before it became a wave.",
+  "lead.atOnce": "It became a wave on the run that first saw it.",
+  "lead.media": "The first media report came {span} later.",
+  "lead.mediaFirst": "The media had it first.",
+  "lead.noMedia": "No media group has reported it.",
+  "span.minutes": "{count} min",
+  "span.hours": "{count} h",
+  "span.day": "1 day",
+  "span.days": "{count} days",
   "topic.lead.flat":
     "{sources} independent sources reported this story, in {echoes} echoes. {name} called it a wave on {formed}; it went flat on {flat}.",
   "topic.flat": "Flat",

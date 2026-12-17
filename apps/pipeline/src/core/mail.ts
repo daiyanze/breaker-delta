@@ -270,6 +270,21 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
           }
         : null,
     also: also.length ? { title: s.alsoTitle, waves: also } : null,
+    // #677: at the end, unconfirmed; each links to where it was first seen.
+    early: edition?.early.length
+      ? {
+          title: s.earlyTitle,
+          note: s.earlyNote,
+          signals: edition.early.map((e) => ({
+            title: e.sourceHeadline.text,
+            meta: fill(e.sourceCount === 1 ? s.earlyMetaOne : s.earlyMeta, {
+              group: e.groupName,
+              sources: whole(e.sourceCount, lang),
+            }),
+            href: e.url,
+          })),
+        }
+      : null,
     front: { label: s.front, href: href("/") },
     footer: fill(s.footer, { site: new URL(input.origin).host }),
     links: [

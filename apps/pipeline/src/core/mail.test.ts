@@ -47,6 +47,7 @@ function edition(
     formedToday,
     ranking,
     tideTable: [],
+    early: [],
     ...extra,
   };
 }
@@ -267,5 +268,44 @@ describe("an edition with nothing in it (#83)", () => {
     expect((await weekly({ "2026-11-17": edition("2026-11-17", 1, [row("a", 50)]) })).empty).toBe(
       false,
     );
+  });
+});
+
+describe("early signals at the end of the morning edition (issue 677)", () => {
+  const now = Date.parse("2026-11-20T08:00:00Z");
+  const signal = {
+    id: "s1",
+    sourceHeadline: { lang: "en", text: "A lab posts a small speech model" },
+    url: "https://lab.example/speech",
+    groupName: "Official blogs",
+    firstSeenAt: "2026-11-20T06:40:00Z",
+    sourceCount: 1,
+    echoCount: 2,
+    score: 78,
+  };
+  const run = (early: Edition["early"]) =>
+    morningEmail({
+      ...BASE,
+      queries: fake({
+        "2026-11-20": edition("2026-11-20", 1, [row("top", 196), row("u", 120)], { early }),
+      }),
+      now,
+      weeklyHref: "https://bd.test/w",
+    });
+
+  test("listed after Also up, unconfirmed, linking to the echo", async () => {
+    const { html, text } = await run([signal]);
+    expect(text).toContain("Early signals");
+    expect(text).toContain("Unconfirmed");
+    expect(text).toContain("Official blogs. 1 source so far.");
+    expect(text.indexOf("A lab posts a small speech model")).toBeGreaterThan(
+      text.indexOf("Source headline of u"),
+    );
+    expect(html).toContain('href="https://lab.example/speech"');
+  });
+
+  test("no block when there is none", async () => {
+    const { text } = await run([]);
+    expect(text).not.toContain("Early signals");
   });
 });

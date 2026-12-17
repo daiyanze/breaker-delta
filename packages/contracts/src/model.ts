@@ -515,6 +515,11 @@ export const SettingsSchema = z.object({
    * Breaker Delta first saw the story.
    */
   mediaGroups: z.array(z.string().min(1)).default(["tech_media", "google_news"]),
+  /**
+   * Early signals (#677): how many the waves page and the morning email
+   * show at most, highest score first. 0 shows none (scoring goes on).
+   */
+  earlyShown: z.number().int().min(0).max(20).default(5),
   assignProviders: z
     .array(ProviderSchema)
     .superRefine(queueFirstOnly)

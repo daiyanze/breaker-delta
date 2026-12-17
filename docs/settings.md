@@ -27,6 +27,7 @@ agent's proposal for `summariesPerRun`.
 | `earlyGroups` | `official_blogs`, `gh_releases`, `openrouter` | owner, 2026-12-15 (#677) | First-hand announcement groups: one echo from them makes a topic an early candidate. |
 | `earlyHeatPercentile` | 80 | owner, 2026-12-15 (#677) | An echo at or above this percentile of its group's heat over the compute window makes a topic an early candidate. |
 | `mediaGroups` | `tech_media`, `google_news` | owner, 2026-12-15 (#677) | Lead time L2 (`leadTimes` in `packages/core`): from a topic's first echo to its first echo from one of these groups. |
+| `earlyShown` | 5 | agent, 2026-12-17 (#677) | Early signals the waves page and the morning email show at most (`Edition.early`), highest score first. 0 shows none; scoring goes on. |
 | `halfLifeHours` | 24 | owner, 2026-11-22 | The site is read as one edition a day, so an echo's weight halves over a day. |
 | `heightScale` | 10 | inherited, unreviewed | Multiplies the whole wave height. 10 is the coefficient the scaffold's formula had hard-coded; moved to settings unchanged (#28). |
 | `sourceBonus` | 0.5 | inherited, unreviewed | Each independent source after the first adds this much to the height's multiplier: `1 + sourceBonus * (sources - 1)`. 0.5 is the scaffold's hard-coded value (#28). |

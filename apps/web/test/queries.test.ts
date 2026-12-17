@@ -971,3 +971,89 @@ describe("news images (ADR 0031)", () => {
     expect(fall.clippings.every((c) => c.image === null)).toBe(true);
   });
 });
+
+describe("early signals and lead time (issue 677)", () => {
+  async function world(settings: Record<string, unknown> = {}) {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, {
+      settings: { ...WORLD_SETTINGS, waveThreshold: 3, mediaGroups: ["labs_c"], ...settings },
+    });
+    const vote = (topic: string, slot: string, vote: number, score: number, participants = 2) =>
+      sqlite.run(
+        `INSERT INTO topic_attention (topic_id, slot, vote, participants, content_type,
+          significance, novelty, credibility, resonance, actionability, score, provider, model, at)
+          VALUES (?1, ?2, ?3, ?4, 'news', 5, 5, 5, 5, 5, ?5, 'p', 'm', 1)`,
+        [topic, slot, vote, participants, score],
+      );
+    const queries = () =>
+      createDatabaseReadQueries({ db, clock: { now: () => NOW }, writerOutsideSettings: false });
+    return { vote, queries };
+  }
+
+  test("a topic not yet a wave whose latest round reached earlyThreshold is shown, unconfirmed", async () => {
+    const { vote, queries } = await world();
+    // pair: two sources, never formed. Its earlier round passed, its latest
+    // one (two votes, mean 71) too.
+    vote("pair", "20261119T0300", 1, 50);
+    vote("pair", "20261119T0400", 1, 64);
+    vote("pair", "20261119T0400", 2, 78);
+    const edition = await queries().edition();
+    expect(edition?.early).toEqual([
+      {
+        id: "pair",
+        sourceHeadline: { lang: "en", text: "Two sources so far" },
+        url: "https://forum-a.example/p1",
+        groupName: "Forum A",
+        firstSeenAt: expect.any(String),
+        sourceCount: 2,
+        echoCount: 2,
+        score: 71,
+      },
+    ]);
+  });
+
+  test("below the threshold, scored as a wave candidate, formed, stale, after the run, or off: not shown", async () => {
+    const below = await world();
+    below.vote("pair", "20261119T0400", 1, 69);
+    expect((await below.queries().edition())?.early).toEqual([]);
+
+    const candidate = await world();
+    candidate.vote("pair", "20261119T0400", 1, 90, 3);
+    expect((await candidate.queries().edition())?.early).toEqual([]);
+
+    // rise formed long ago: a wave is never an early signal.
+    const formed = await world();
+    formed.vote("rise", "20261119T0400", 1, 90);
+    expect((await formed.queries().edition())?.early).toEqual([]);
+
+    // pair's last echo is two hours before the board's run.
+    const stale = await world({ staleHours: 1 });
+    stale.vote("pair", "20261119T0400", 1, 90);
+    expect((await stale.queries().edition())?.early).toEqual([]);
+
+    // Scored by the running run: not on the board yet.
+    const later = await world();
+    later.vote("pair", "20261119T0600", 1, 90);
+    expect((await later.queries().edition())?.early).toEqual([]);
+
+    for (const off of [{ earlyThreshold: 0 }, { earlyShown: 0 }]) {
+      const w = await world(off);
+      w.vote("pair", "20261119T0400", 1, 90);
+      expect((await w.queries().edition())?.early).toEqual([]);
+    }
+  });
+
+  test("a wave's lead time: from its first echo to forming and to the first media echo", async () => {
+    const { queries } = await world();
+    const found = await queries().topic("rise-slug");
+    if (found?.kind !== "topic") throw new Error("no rise");
+    // First echo o1 at Nov 11 00:00, formed Nov 12 09:00, labs_c's r3 at Nov 19 01:30.
+    expect(found.topic.leadTime).toEqual({ toWave: 33 * 60, toMedia: (8 * 24 + 1) * 60 + 30 });
+    const today = await queries().topic("today-slug");
+    if (today?.kind !== "topic") throw new Error("no today");
+    // t1 at 01:10, formed 02:00; labs_c's t3 at 02:02.
+    expect(today.topic.leadTime).toEqual({ toWave: 50, toMedia: 52 });
+  });
+});

@@ -218,6 +218,30 @@ export const TideEntrySchema = z.object({
 });
 
 /**
+ * An early signal (#677): a topic that is not a wave yet, whose attention
+ * score reached `earlyThreshold`. Unconfirmed: it has no summary and no
+ * model text, so it is named by its first echo's own headline, and links
+ * to that echo (invariant 2: the URL is the echo's, mapped by code).
+ */
+export const EarlySignalSchema = z.object({
+  id: IdSchema,
+  /** The title of the topic's first echo, as `RankRow.sourceHeadline`. */
+  sourceHeadline: OriginalTextSchema,
+  /** That echo's URL. */
+  url: z.url({ protocol: /^https?$/ }),
+  /** The fetch group that echo came from. */
+  groupName: z.string().min(1),
+  /** When Breaker Delta first saw the topic. */
+  firstSeenAt: InstantSchema,
+  /** Independent sources (participants) so far: fewer than `waveThreshold`. */
+  sourceCount: z.number().int().positive(),
+  echoCount: z.number().int().positive(),
+  /** The attention score of its latest round, 0 to 100 (`roundScore`). */
+  score: z.number().int().min(0).max(100),
+});
+export type EarlySignal = z.infer<typeof EarlySignalSchema>;
+
+/**
  * One run as the UI shows it: an "edition" is a display name for a run's time
  * slot (ADR 0015). Nothing here assumes a 60-minute interval.
  */
@@ -233,6 +257,14 @@ export const EditionSchema = z.object({
   ranking: z.array(RankRowSchema),
   /** Waves formed today, by the time they formed. Each slug is in `ranking`. */
   tideTable: z.array(TideEntrySchema),
+  /**
+   * Early signals as of this run (#677), highest score first, at most
+   * `earlyShown`: topics never a wave, seen within `staleHours`, whose
+   * latest attention round reached `earlyThreshold`. Missing in an
+   * edition from a site before #677 (the landing page reads other beats'),
+   * so it defaults to none.
+   */
+  early: z.array(EarlySignalSchema).max(20).default([]),
 });
 export type Edition = z.infer<typeof EditionSchema>;
 
@@ -388,6 +420,16 @@ export const TopicPageSchema = z.object({
   formedAt: InstantSchema,
   peak: z.object({ height: HeightSchema, at: InstantSchema }),
   wentFlatAt: InstantSchema.nullable(),
+  /**
+   * How early Breaker Delta saw it (#677, `leadTimes` of `@bd/core`), in
+   * whole minutes from the topic's first echo. `toWave`: to forming.
+   * `toMedia`: to the first echo from a `mediaGroups` group; null when none
+   * has it, 0 when the media had it first.
+   */
+  leadTime: z.object({
+    toWave: z.number().int().nonnegative(),
+    toMedia: z.number().int().nonnegative().nullable(),
+  }),
   /** The wave's image, chosen as for its ranking row (ADR 0031); null when none, hidden, or `newsImages` is off. */
   image: ImageSchema.nullable(),
   history: z.object({

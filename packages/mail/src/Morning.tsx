@@ -1,8 +1,9 @@
 /** @jsxImportSource react */
 /**
  * The morning edition (#143, board 29): the wave-count tag, the tallest
- * wave with its summary when one may be shown, four "Also up" waves, and
- * the footer's links to switch
+ * wave with its summary when one may be shown, four "Also up" waves, the
+ * early signals (#677: unconfirmed, each linking to where it was first
+ * seen), and the footer's links to switch
  * to weekly and to unsubscribe. Every piece of text, numbers included, comes
  * in `data` already written: the pipeline picks the reader's language and
  * leaves out a summary published as unverified.
@@ -32,7 +33,38 @@ export interface MorningData extends Frame {
     link: Link;
   } | null;
   also: { title: string; waves: WaveLine[] } | null;
+  /** Early signals (#677), at the end; null when there is none. */
+  early: { title: string; note: string; signals: EarlyLine[] } | null;
   front: Link;
+}
+
+/** An early signal: its source's own headline, linked to that echo, and one line about it. */
+export interface EarlyLine {
+  title: string;
+  meta: string;
+  href: string;
+}
+
+export function EarlyRows({ signals }: { signals: EarlyLine[] }): ReactElement {
+  return (
+    <table role="presentation" width="100%" cellPadding={0} cellSpacing={0}>
+      <tbody>
+        {signals.map((e) => (
+          <tr key={e.href}>
+            <td
+              valign="top"
+              style={{ padding: `${SPACE.sm} 0`, borderTop: `${THIN} solid ${HAIR}` }}
+            >
+              <a href={e.href} style={{ color: INK, textDecoration: "none", ...font("label") }}>
+                {e.title}
+              </a>
+              <p style={{ margin: `${SPACE.xs} 0 0`, ...font("small"), color: INK_2 }}>{e.meta}</p>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
 }
 
 export function WaveRows({ waves }: { waves: WaveLine[] }): ReactElement {
@@ -75,7 +107,7 @@ export function Kicker({ children }: { children: string }): ReactElement {
 }
 
 export function Morning({ data }: { data: MorningData }): ReactElement {
-  const { lead, also } = data;
+  const { lead, also, early } = data;
   return (
     <Shell frame={data}>
       {lead ? (
@@ -100,6 +132,13 @@ export function Morning({ data }: { data: MorningData }): ReactElement {
         <Block ruled>
           <Kicker>{also.title}</Kicker>
           <WaveRows waves={also.waves} />
+        </Block>
+      ) : null}
+      {early ? (
+        <Block ruled>
+          <Kicker>{early.title}</Kicker>
+          <p style={{ margin: `0 0 ${SPACE.sm}`, ...font("small"), color: INK_2 }}>{early.note}</p>
+          <EarlyRows signals={early.signals} />
         </Block>
       ) : null}
       <Block ruled last>

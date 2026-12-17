@@ -286,6 +286,11 @@ export const ja: Table = {
     "{label} 版で立っている {count} の波を、波高順に並べています。その下は引いていく波です。",
   "waves.one": "{label} 版で立っている波は 1 つです。その下は引いていく波です。",
   "waves.ranking": "順位",
+  "early.name": "早期シグナル",
+  "early.note":
+    "未確認です。波になるにはまだ独立したソースが足りず、要約もありません。各行は最初に見つけた記事へのリンクです。",
+  "early.row.one": "{group}・ソース 1・注目度 {score}",
+  "early.row.other": "{group}・ソース {sources}・注目度 {score}",
   "meta.waves": "{site} でいま立っているすべての波を波高順に。引いていく波も載せています。",
   "topic.breadcrumb": "現在の位置",
   "topic.copy": "リンクをコピー",
@@ -299,6 +304,15 @@ export const ja: Table = {
   "topic.rank.alone": "波高順",
   "topic.lead":
     "{sources} の独立したソースがこの話を報じ、エコーは {echoes} 件です。{name} は {formed} に波と判定し、いまの波の高さは {height} です。",
+  "lead.wave": "波になる {span} 前に、最初に見つけていました。",
+  "lead.atOnce": "最初に見つけた回に波になりました。",
+  "lead.media": "最初のメディア報道はその {span} 後でした。",
+  "lead.mediaFirst": "メディアが最初に報じました。",
+  "lead.noMedia": "まだどのメディアのグループも報じていません。",
+  "span.minutes": "{count} 分",
+  "span.hours": "{count} 時間",
+  "span.day": "1 日",
+  "span.days": "{count} 日",
   "topic.lead.flat":
     "{sources} の独立したソースがこの話を報じ、エコーは {echoes} 件です。{name} は {formed} に波と判定し、{flat} に凪になりました。",
   "topic.flat": "凪",

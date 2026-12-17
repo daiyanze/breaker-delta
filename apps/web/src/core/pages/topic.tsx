@@ -221,6 +221,31 @@ export function topicLead(
     : t("topic.lead", values);
 }
 
+/** A lead time in the page's words: minutes under an hour, hours under two days, else days. */
+export function spanText(minutes: number, t: Translate): string {
+  if (minutes < 60) return t("span.minutes", { count: Math.max(1, minutes) });
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return t("span.hours", { count: hours });
+  const days = Math.round(hours / 24);
+  return days === 1 ? t("span.day") : t("span.days", { count: days });
+}
+
+/**
+ * How early the story was seen (#677): the sentences after the lead, from
+ * the read contract's lead times, which code computed (`leadTimes`).
+ */
+export function leadTimeSentences(topic: Pick<TopicPage, "leadTime">, t: Translate): string[] {
+  const { toWave, toMedia } = topic.leadTime;
+  return [
+    toWave === 0 ? t("lead.atOnce") : t("lead.wave", { span: spanText(toWave, t) }),
+    toMedia === null
+      ? t("lead.noMedia")
+      : toMedia === 0
+        ? t("lead.mediaFirst")
+        : t("lead.media", { span: spanText(toMedia, t) }),
+  ];
+}
+
 /** The header of `topic` in `lang`; `edition` is the latest one, null when there is none. */
 export function topicHeader(
   topic: TopicPage,
@@ -256,7 +281,9 @@ export function topicHeader(
       ? { kicker: t(formed === "today" ? "headline.kicker.formed" : "headline.kicker.tallest") }
       : {}),
     title: headline(topic, lang),
-    lead: topicLead(topic, meta, time, t),
+    lead: [topicLead(topic, meta, time, t), ...leadTimeSentences(topic, t)].join(
+      lang === "en" ? " " : "",
+    ),
     fading: moved.fading || flat,
     height: topic.height,
     // A flat topic's number is its peak, so no change is told beside it.
