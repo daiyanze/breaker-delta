@@ -17,7 +17,7 @@ describe("quickstart (#92)", () => {
     const install = "curl -fsSL https://bun.sh/install | bash    # skip if Bun is installed";
     expect(asRun(install, true)).toBeNull();
     expect(asRun(install, false)).toBe(install);
-    const clone = "git clone https://github.com/daiyanze/breaker-delta.git";
+    const clone = "git clone https://github.com/daiyanze/breakerdelta.git";
     expect(asRun(clone, true)).toBe(clone);
   });
 
@@ -25,7 +25,7 @@ describe("quickstart (#92)", () => {
     expect(cloneFrom("C:\\w\\bd")).toEqual({
       GIT_CONFIG_COUNT: "1",
       GIT_CONFIG_KEY_0: "url.C:/w/bd.insteadOf",
-      GIT_CONFIG_VALUE_0: "https://github.com/daiyanze/breaker-delta.git",
+      GIT_CONFIG_VALUE_0: "https://github.com/daiyanze/breakerdelta.git",
     });
   });
 

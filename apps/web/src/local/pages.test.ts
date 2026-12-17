@@ -277,7 +277,7 @@ describe("the footer", () => {
     // Every link: the three about sections in the page's language, then the repository.
     const links = (html: string) =>
       [...html.matchAll(/<a class="Footer-link" href="([^"]+)"/g)].map((m) => m[1]);
-    const repo = "https://github.com/daiyanze/breaker-delta";
+    const repo = "https://github.com/daiyanze/breakerdelta";
     expect(links(zh)).toEqual([
       "/zh-hans/about#height",
       "/zh-hans/about#own",
@@ -289,7 +289,7 @@ describe("the footer", () => {
     const en = await front(createFixtureReadQueries("busy"));
     expect(links(en)).toEqual(["/about#height", "/about#own", "/about#open", repo]);
     expect(en).toContain(
-      '<a class="Footer-link" href="https://github.com/daiyanze/breaker-delta">GitHub</a>',
+      '<a class="Footer-link" href="https://github.com/daiyanze/breakerdelta">GitHub</a>',
     );
   });
 });

@@ -42,6 +42,6 @@ order: 32
 ## The project
 
 - **Is it open source?** Yes, under the Apache License 2.0, at
-  [daiyanze/breaker-delta](https://github.com/daiyanze/breaker-delta).
+  [daiyanze/breakerdelta](https://github.com/daiyanze/breakerdelta).
 - **Where do I report a problem?** In the repository's issues. Say where
   it runs and which release.

@@ -23,5 +23,5 @@ order: 32
 
 ## 项目
 
-- **它开源吗？** 开源，使用 Apache License 2.0，在 [daiyanze/breaker-delta](https://github.com/daiyanze/breaker-delta)。
+- **它开源吗？** 开源，使用 Apache License 2.0，在 [daiyanze/breakerdelta](https://github.com/daiyanze/breakerdelta)。
 - **在哪里报告问题？** 在仓库的 issues 里。请说明它运行在哪里、用的是哪个版本。

@@ -39,7 +39,7 @@ Not driven by this procedure, and where each is checked instead:
   `release.yml`. Where it keeps its data (the user's data folder unless
   `BD_DATA_DIR` is set, `apps/local/data-dir.ts`): `apps/local/test/data-dir.test.ts`
   (`bun run check`). By hand: `bun run build:local`, then run
-  `dist/breaker-delta` from any folder with a throwaway `HOME`, stop it,
+  `dist/breakerdelta` from any folder with a throwaway `HOME`, stop it,
   start it again from another folder; its start line names the same data
   folder and `/health` on the pipeline shows the earlier run.
 - Source reachability (`bun run probe`): needs the network, so it is run by

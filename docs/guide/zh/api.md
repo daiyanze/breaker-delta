@@ -20,7 +20,7 @@ slug 是话题页地址的最后一段：`/topic/<slug>`。
 
 ## 数据结构
 
-返回的就是页面所用的读取模型，原样不动，所以 API 和站点永远一致。结构是仓库里的 Zod schema，在 [packages/contracts/src/read.ts](https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts)；TypeScript 类型由它们推导出来。
+返回的就是页面所用的读取模型，原样不动，所以 API 和站点永远一致。结构是仓库里的 Zod schema，在 [packages/contracts/src/read.ts](https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts)；TypeScript 类型由它们推导出来。
 
 API 没有语言前缀：一条摘要会带上站点所写的每一种语言。回波的标题保持来源发布时的样子。
 

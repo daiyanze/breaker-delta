@@ -80,9 +80,12 @@ BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local
 | Started as | Data folder |
 | --- | --- |
 | `bun run local` | `.bd-data/` in the folder you started it from (git ignores it) |
-| The downloaded file, macOS | `~/Library/Application Support/breaker-delta` |
-| The downloaded file, Linux | `$XDG_DATA_HOME/breaker-delta`, else `~/.local/share/breaker-delta` |
-| The downloaded file, Windows | `%LOCALAPPDATA%\breaker-delta` |
+| The downloaded file, macOS | `~/Library/Application Support/breakerdelta` |
+| The downloaded file, Linux | `$XDG_DATA_HOME/breakerdelta`, else `~/.local/share/breakerdelta` |
+| The downloaded file, Windows | `%LOCALAPPDATA%\breakerdelta` |
+
+Before the rename (2026-12-17) the folder was `breaker-delta`. When only
+that folder exists, the executable keeps using it (`apps/local/data-dir.ts`).
 
 `BD_DATA_DIR=/some/folder` puts it anywhere, for either. The folder holds
 `content.db` (the database), `private.sqlite` (the private database: the
@@ -98,25 +101,25 @@ and delete the folder.
 ## Without cloning
 
 The release workflow (`.github/workflows/release.yml`) attaches one file per
-OS to each `v*` release, as `breaker-delta-<os>-<arch>.tar.gz` (for example
-`breaker-delta-macos-arm64.tar.gz`). It holds a single executable that
+OS to each `v*` release, as `breakerdelta-<os>-<arch>.tar.gz` (for example
+`breakerdelta-macos-arm64.tar.gz`). It holds a single executable that
 starts the pipeline and the site together, with no Bun needed:
 
 ```sh
-tar -xzf breaker-delta-macos-arm64.tar.gz
-./breaker-delta
+tar -xzf breakerdelta-macos-arm64.tar.gz
+./breakerdelta
 ```
 
-On Windows the file inside is `breaker-delta.exe`. A macOS download from a
+On Windows the file inside is `breakerdelta.exe`. A macOS download from a
 browser may be blocked as unsigned; `xattr -d com.apple.quarantine
-breaker-delta` lifts that. Every release made by `release-record.yml`
+breakerdelta` lifts that. Every release made by `release-record.yml`
 carries them; v1.0.0 and v1.1.0, recorded after they shipped, and the
 v0.x releases of the earlier project do not. To build the same file from a
 clone:
 
 ```sh
-bun run build:local      # writes dist/breaker-delta
-./dist/breaker-delta
+bun run build:local      # writes dist/breakerdelta
+./dist/breakerdelta
 ```
 
 It reads the same variables as `bun run local` and keeps its data in your

@@ -27,28 +27,28 @@ Once it runs, [the desk](desk.md) is where you set it up,
 ## Download and start
 
 Each release on the
-[Releases page](https://github.com/daiyanze/breaker-delta/releases)
+[Releases page](https://github.com/daiyanze/breakerdelta/releases)
 carries one file per system; take the newest. (v1.0.0 and v1.1.0 were
 recorded after they shipped and carry none.)
 
-- `breaker-delta-macos-arm64.tar.gz` for a Mac with Apple silicon;
-- `breaker-delta-linux-x64.tar.gz` for Linux;
-- `breaker-delta-windows-x64.tar.gz` for Windows.
+- `breakerdelta-macos-arm64.tar.gz` for a Mac with Apple silicon;
+- `breakerdelta-linux-x64.tar.gz` for Linux;
+- `breakerdelta-windows-x64.tar.gz` for Windows.
 
 Each holds a single program that needs nothing else installed. Unpack it
 and start it from a terminal:
 
 ```sh
-tar -xzf breaker-delta-macos-arm64.tar.gz
-./breaker-delta
+tar -xzf breakerdelta-macos-arm64.tar.gz
+./breakerdelta
 ```
 
-On Windows the program inside is `breaker-delta.exe`; Windows 10 and later
+On Windows the program inside is `breakerdelta.exe`; Windows 10 and later
 have `tar` in PowerShell.
 
 The macOS file is not signed. If macOS refuses to open it after a browser
 download, clear the quarantine flag once:
-`xattr -d com.apple.quarantine ./breaker-delta`.
+`xattr -d com.apple.quarantine ./breakerdelta`.
 
 ## What starts
 
@@ -75,9 +75,12 @@ empty until the first run ends.
 The downloaded program keeps its data in your user data folder, so it
 survives restarts whichever folder you start it from:
 
-- macOS: `~/Library/Application Support/breaker-delta`
-- Linux: `$XDG_DATA_HOME/breaker-delta`, else `~/.local/share/breaker-delta`
-- Windows: `%LOCALAPPDATA%\breaker-delta`
+- macOS: `~/Library/Application Support/breakerdelta`
+- Linux: `$XDG_DATA_HOME/breakerdelta`, else `~/.local/share/breakerdelta`
+- Windows: `%LOCALAPPDATA%\breakerdelta`
+
+Versions before the rename used a folder called `breaker-delta`; if that
+folder is there and `breakerdelta` is not, the program keeps using it.
 
 Set `BD_DATA_DIR` to put it elsewhere. The folder holds `content.db` (what
 the site shows), `private.sqlite` (the mailing list), `keys.env` (keys,
@@ -102,15 +105,15 @@ program and delete the folder.
 With [Bun](https://bun.sh) and git, the same thing runs from a clone:
 
 ```sh
-git clone https://github.com/daiyanze/breaker-delta.git
-cd breaker-delta
+git clone https://github.com/daiyanze/breakerdelta.git
+cd breakerdelta
 bun install
 bun run local
 ```
 
 Run from source, the data stays in `.bd-data/` in the folder you started
 it from. `bun run build:local` builds the downloadable program into
-`dist/breaker-delta`.
+`dist/breakerdelta`.
 
 ## Environment variables
 
@@ -147,7 +150,7 @@ says why.
   last run.
 - **`Failed to start server. Is port 8788 in use?`** Another copy is still
   running. Stop it, or start with other ports:
-  `BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta`.
+  `BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta`.
 - **A run ends `failed`.** A step failed 3 times in a row (setting
   `stepMaxAttempts`). That slot is not run again; the next one is. The
   desk's Scans tab says which step.

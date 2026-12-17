@@ -53,7 +53,7 @@ export const ENV = {
 } as const;
 
 const root = join(import.meta.dir, "..");
-const exe = join(root, "dist", `breaker-delta${process.platform === "win32" ? ".exe" : ""}`);
+const exe = join(root, "dist", `breakerdelta${process.platform === "win32" ? ".exe" : ""}`);
 
 async function main(args: string[]): Promise<number> {
   if (args.length === 0) {

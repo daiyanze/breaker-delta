@@ -8,17 +8,33 @@ describe("local mode's data folder (#89)", () => {
   test("the executable keeps its data in the user's data folder for each OS", () => {
     const at = (platform: NodeJS.Platform, env: Record<string, string> = {}) =>
       dataDir({ env, platform, home, compiled: true });
-    expect(at("darwin")).toBe(join(home, "Library", "Application Support", "breaker-delta"));
-    expect(at("linux")).toBe(join(home, ".local", "share", "breaker-delta"));
-    expect(at("linux", { XDG_DATA_HOME: "/data/x" })).toBe(join("/data/x", "breaker-delta"));
+    expect(at("darwin")).toBe(join(home, "Library", "Application Support", "breakerdelta"));
+    expect(at("linux")).toBe(join(home, ".local", "share", "breakerdelta"));
+    expect(at("linux", { XDG_DATA_HOME: "/data/x" })).toBe(join("/data/x", "breakerdelta"));
     // A relative XDG_DATA_HOME is invalid by the spec and ignored.
     expect(at("linux", { XDG_DATA_HOME: "rel" })).toBe(
-      join(home, ".local", "share", "breaker-delta"),
+      join(home, ".local", "share", "breakerdelta"),
     );
     expect(at("win32", { LOCALAPPDATA: "C:\\Users\\u\\AppData\\Local" })).toBe(
-      join("C:\\Users\\u\\AppData\\Local", "breaker-delta"),
+      join("C:\\Users\\u\\AppData\\Local", "breakerdelta"),
     );
-    expect(at("win32")).toBe(join(home, "AppData", "Local", "breaker-delta"));
+    expect(at("win32")).toBe(join(home, "AppData", "Local", "breakerdelta"));
+  });
+
+  test("an existing folder from before the rename is kept", () => {
+    const base = join(home, ".local", "share");
+    const input = (present: string[]) => ({
+      env: {},
+      platform: "linux" as const,
+      home,
+      compiled: true,
+      exists: (p: string) => present.includes(p),
+    });
+    expect(dataDir(input([join(base, "breaker-delta")]))).toBe(join(base, "breaker-delta"));
+    expect(dataDir(input([join(base, "breaker-delta"), join(base, "breakerdelta")]))).toBe(
+      join(base, "breakerdelta"),
+    );
+    expect(dataDir(input([]))).toBe(join(base, "breakerdelta"));
   });
 
   test("the folder does not depend on the folder the executable starts from", () => {
@@ -43,9 +59,9 @@ describe("local mode's data folder (#89)", () => {
   });
 
   test("an executable is told apart from a run from source by its module path", () => {
-    expect(isCompiled("/$bunfs/root/breaker-delta")).toBe(true);
-    expect(isCompiled("B:\\~BUN\\root\\breaker-delta.exe")).toBe(true);
-    expect(isCompiled("B:/~BUN/root/breaker-delta.exe")).toBe(true);
+    expect(isCompiled("/$bunfs/root/breakerdelta")).toBe(true);
+    expect(isCompiled("B:\\~BUN\\root\\breakerdelta.exe")).toBe(true);
+    expect(isCompiled("B:/~BUN/root/breakerdelta.exe")).toBe(true);
     expect(isCompiled(import.meta.path)).toBe(false);
   });
 });

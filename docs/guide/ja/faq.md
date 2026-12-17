@@ -23,5 +23,5 @@ order: 32
 
 ## プロジェクト
 
-- **オープンソースですか。** はい。Apache License 2.0 で、[daiyanze/breaker-delta](https://github.com/daiyanze/breaker-delta) にあります。
+- **オープンソースですか。** はい。Apache License 2.0 で、[daiyanze/breakerdelta](https://github.com/daiyanze/breakerdelta) にあります。
 - **問題はどこに報告しますか。** リポジトリの issues に。どこで動かしているか、どのリリースかを書いてください。

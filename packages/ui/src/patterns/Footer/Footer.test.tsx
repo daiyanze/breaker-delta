@@ -54,7 +54,7 @@ describe("footer markup", () => {
       '<a class="Footer-link" href="/about#height"><span class="Footer-long">How wave height is scored</span><span class="Footer-short">How it is scored</span></a>',
     );
     expect(html).toContain(
-      '<a class="Footer-link" href="https://github.com/daiyanze/breaker-delta">GitHub</a>',
+      '<a class="Footer-link" href="https://github.com/daiyanze/breakerdelta">GitHub</a>',
     );
   });
 
