@@ -4234,6 +4234,71 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "earlyThreshold",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "70",
+                  code: true,
+                },
+                "): a topic not yet a wave is an early signal when its attention score is at least this. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns early signals off.",
+              ],
+              [
+                {
+                  text: "earlyScoresPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "): the most attention calls a run spends on early candidates.",
+              ],
+              [
+                {
+                  text: "earlyGroups",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "official_blogs, gh_releases, openrouter",
+                  code: true,
+                },
+                "): groups whose echo makes a topic an early candidate by itself.",
+              ],
+              [
+                {
+                  text: "earlyHeatPercentile",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "80",
+                  code: true,
+                },
+                "): an echo at or above this percentile of its group's recent attention makes a topic an early candidate.",
+              ],
+              [
+                {
+                  text: "mediaGroups",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "tech_media, google_news",
+                  code: true,
+                },
+                '): the groups that stand for "the media had it", for a wave\'s lead time.',
+              ],
+              [
+                {
                   text: "halfLifeHours",
                   code: true,
                 },
@@ -9596,6 +9661,86 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：打分时读话题最早的多少条回波。",
+              ],
+              [
+                {
+                  text: "earlyThreshold",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "70",
+                  code: true,
+                },
+                "）：还不是浪的话题，关注度分数达到这个值就作为早期信号。设为 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关闭早期信号。",
+              ],
+              [
+                {
+                  text: "earlyScoresPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次运行最多为早期候选做多少次关注度调用。",
+              ],
+              [
+                {
+                  text: "earlyGroups",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "official_blogs",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "）：只要有一条来自这些分组的回波，话题就是早期候选。",
+              ],
+              [
+                {
+                  text: "earlyHeatPercentile",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "80",
+                  code: true,
+                },
+                "）：一条回波的关注度达到所在分组近期的这个百分位，话题就是早期候选。",
+              ],
+              [
+                {
+                  text: "mediaGroups",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "tech_media",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                "）：计算领先时间时代表“媒体已报道”的分组。",
               ],
               [
                 {
@@ -14971,6 +15116,86 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：打分時讀話題最早的多少條回波。",
+              ],
+              [
+                {
+                  text: "earlyThreshold",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "70",
+                  code: true,
+                },
+                "）：還不是浪的話題，關注度分數達到這個值就作為早期訊號。設為 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關閉早期訊號。",
+              ],
+              [
+                {
+                  text: "earlyScoresPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次執行最多為早期候選做多少次關注度呼叫。",
+              ],
+              [
+                {
+                  text: "earlyGroups",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "official_blogs",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "）：只要有一條來自這些分組的回波，話題就是早期候選。",
+              ],
+              [
+                {
+                  text: "earlyHeatPercentile",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "80",
+                  code: true,
+                },
+                "）：一條回波的關注度達到所在分組近期的這個百分位，話題就是早期候選。",
+              ],
+              [
+                {
+                  text: "mediaGroups",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "tech_media",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                "）：計算領先時間時代表“媒體已報導”的分組。",
               ],
               [
                 {
@@ -20356,6 +20581,86 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：採点で読む、話題の最も早いエコーの数。",
+              ],
+              [
+                {
+                  text: "earlyThreshold",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "70",
+                  code: true,
+                },
+                "）：まだ波でない話題は、注目度スコアがこれ以上なら早期シグナルになります。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で早期シグナルを無効にします。",
+              ],
+              [
+                {
+                  text: "earlyScoresPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一回の実行で早期候補に使う注目度の呼び出しの上限。",
+              ],
+              [
+                {
+                  text: "earlyGroups",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "official_blogs",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "）：このグループのエコーが一つあれば、話題は早期候補になります。",
+              ],
+              [
+                {
+                  text: "earlyHeatPercentile",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "80",
+                  code: true,
+                },
+                "）：グループの最近の注目度のこのパーセンタイル以上のエコーがあれば、話題は早期候補になります。",
+              ],
+              [
+                {
+                  text: "mediaGroups",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "tech_media",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                "）：リードタイムで「メディアが報じた」とみなすグループ。",
               ],
               [
                 {

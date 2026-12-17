@@ -48,6 +48,11 @@
     "attentionWeights": {"model_release": {"significance":3,"novelty":2,"credibility":2,"resonance":2,"actionability":1}, "product_launch": {"significance":2,"novelty":2,"credibility":1,"resonance":2,"actionability":3}, "tool_or_prompt": {"significance":1,"novelty":2,"credibility":1,"resonance":2,"actionability":4}, "research_paper": {"significance":5,"novelty":3,"credibility":1,"resonance":0,"actionability":1}, "industry_event": {"significance":3,"novelty":1,"credibility":2,"resonance":4,"actionability":0}, "opinion_analysis": {"significance":1,"novelty":3,"credibility":1,"resonance":4,"actionability":1}, "tutorial_explainer": {"significance":1,"novelty":1,"credibility":1,"resonance":3,"actionability":4}},
     "attentionPerRun": 20,
     "attentionEchoes": 12,
+    "earlyThreshold": 70,
+    "earlyScoresPerRun": 20,
+    "earlyGroups": ["official_blogs", "gh_releases", "openrouter"],
+    "earlyHeatPercentile": 80,
+    "mediaGroups": ["tech_media", "google_news"],
     "assignProviders": [
       {
         "name": "free-primary",

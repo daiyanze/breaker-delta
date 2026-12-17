@@ -268,7 +268,7 @@ export async function echoesOf(
 }
 
 /** Every echo first seen in the window, any topic or none: the heat references' input. */
-async function windowEchoes(db: Db, slot: string, since: number) {
+export async function windowEchoes(db: Db, slot: string, since: number) {
   return db
     .select({ groupId: echoes.groupId, heat: heatAt(slot) })
     .from(echoes)

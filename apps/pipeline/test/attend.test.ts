@@ -87,6 +87,54 @@ function setup() {
 
 const THREE = ["hn", "lobsters", "github"];
 
+describe("early signals (issue 677)", () => {
+  test("a topic below the threshold with an official echo is scored, within earlyScoresPerRun", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW - 1, { earlyScoresPerRun: 1 });
+    t.topic("blog", ["official_blogs"]);
+    t.topic("blog2", ["official_blogs", "hn"]);
+    t.topic("plain", ["devto"]);
+    const m = scripted([8, 8, 8]);
+    expect(await t.run(m.driver)).toMatchObject({
+      candidates: 2,
+      early: 2,
+      votes: 1,
+      deferred: 1,
+    });
+    // Most participants first.
+    expect(t.rows().map((r) => [r.topic_id, r.participants])).toEqual([["blog2", 2]]);
+  });
+
+  test("the wave gate's budget and the early budget are separate; waves go first", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW - 1, { attentionPerRun: 1, earlyScoresPerRun: 1 });
+    t.topic("wave", THREE);
+    t.topic("blog", ["official_blogs"]);
+    expect(await t.run(scripted([8, 8]).driver)).toMatchObject({ votes: 2, early: 1 });
+    expect(t.rows().map((r) => r.topic_id)).toEqual(["wave", "blog"]);
+  });
+
+  test("an early score near earlyThreshold gets a second vote", async () => {
+    const t = setup();
+    t.topic("blog", ["official_blogs"]);
+    // 60 is within 12 of 70.
+    expect(await t.run(scripted([6, 8]).driver)).toMatchObject({ votes: 2, secondVotes: 1 });
+  });
+
+  test("earlyThreshold 0: no early calls; with the gate off too, the step is off", async () => {
+    const t = setup();
+    t.topic("blog", ["official_blogs"]);
+    await changeSettings(t.orm, NOW - 1, { earlyThreshold: 0 });
+    expect(await t.run(scripted([8]).driver)).toMatchObject({ candidates: 0, votes: 0 });
+    await changeSettings(t.orm, NOW - 1, { earlyThreshold: 0, attentionThreshold: 0 });
+    expect((await t.run(scripted([8]).driver)).skipped).toBe("off");
+    // The gate off, early on: early candidates are still scored.
+    await changeSettings(t.orm, NOW - 1, { earlyThreshold: 70, attentionThreshold: 0 });
+    t.topic("wave", THREE);
+    expect(await t.run(scripted([8]).driver)).toMatchObject({ candidates: 1, early: 1 });
+  });
+});
+
 describe("attend step", () => {
   test("scores only topics at the threshold that never formed; code computes the score", async () => {
     const t = setup();
@@ -100,6 +148,7 @@ describe("attend step", () => {
       secondVotes: 0,
       failed: 0,
       deferred: 0,
+      early: 0,
     });
     expect(t.rows()).toEqual([
       {
@@ -188,7 +237,7 @@ describe("attend step", () => {
     expect((await t.run(null)).skipped).toBe("no-model");
     const { attend: _, ...noAttend } = fakeDriver();
     expect((await t.run(noAttend)).skipped).toBe("no-model");
-    await changeSettings(t.orm, NOW - 1, { attentionThreshold: 0 });
+    await changeSettings(t.orm, NOW - 1, { attentionThreshold: 0, earlyThreshold: 0 });
     expect((await t.run(scripted([8]).driver)).skipped).toBe("off");
     expect(t.rows()).toEqual([]);
   });

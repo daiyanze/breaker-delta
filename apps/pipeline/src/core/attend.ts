@@ -22,6 +22,17 @@
  *    the round's score is the floor of their mean (`roundScore`). A failed
  *    call stores nothing: the topic is tried again next run.
  *
+ * 5. **Early signals** (#677). With `earlyThreshold` above 0, the step
+ *    also scores, within `earlyScoresPerRun` calls, topics below
+ *    `waveThreshold` that are early candidates (`isEarlyCandidate`: a
+ *    first-hand echo, and an echo from `earlyGroups` or one at or above its
+ *    group's `earlyHeatPercentile` heat over the same window as compute's
+ *    references), when never scored or after their participants doubled.
+ *    A first score within `attentionBand` of `earlyThreshold` gets a second
+ *    vote. The read layer shows those scoring at least `earlyThreshold`.
+ *    When such a topic reaches `waveThreshold`, its participants have at
+ *    least doubled from one, or it is scored again as a wave candidate.
+ *
  * A resumed attempt goes on from the rows this slot already has, so no vote
  * is asked twice. The calls are recorded in `model_calls` under the task
  * `assign`, whose chain they use (the table's task names are fixed by
@@ -34,6 +45,8 @@ import {
   attentionScore,
   countIndependentSources,
   formingEchoes,
+  groupHeatReferences,
+  isEarlyCandidate,
   needsAttention,
   needsSecondVote,
   slotStart,
@@ -41,7 +54,7 @@ import {
 import { echoes, topicAttention } from "@bd/db";
 import { callsOf, type DriverEcho, type ModelDriver } from "@bd/judge";
 import { asc, sql } from "drizzle-orm";
-import { echoesOf, latestAttention, liveTopics } from "./compute.ts";
+import { echoesOf, latestAttention, liveTopics, windowEchoes } from "./compute.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 import { recordCalls } from "./usage.ts";
@@ -65,8 +78,10 @@ export interface AttendOutput {
   secondVotes: number;
   /** Model calls that failed (their topics wait for the next run). */
   failed: number;
-  /** Topics left for the next run by `attentionPerRun`. */
+  /** Topics left for the next run by `attentionPerRun` or `earlyScoresPerRun`. */
   deferred: number;
+  /** Of `candidates`, early-signal candidates below the wave threshold (#677). */
+  early: number;
   /** Set when there was no gate (`off`) or no attend model (`no-model`). */
   skipped?: "off" | "no-model";
 }
@@ -82,8 +97,11 @@ export function attendStep(deps: AttendDeps): Step {
         secondVotes: 0,
         failed: 0,
         deferred: 0,
+        early: 0,
       };
-      if (settings.attentionThreshold <= 0) return { ...output, skipped: "off" };
+      const gate = settings.attentionThreshold > 0;
+      const earlyOn = settings.earlyThreshold > 0 && settings.earlyScoresPerRun > 0;
+      if (!gate && !earlyOn) return { ...output, skipped: "off" };
       const attend = deps.driver?.attend;
       if (!attend) return { ...output, skipped: "no-model" };
 
@@ -107,36 +125,57 @@ export function attendStep(deps: AttendDeps): Step {
 
       // The topics that need a vote this run: a new round, or the second
       // vote of this slot's round when an earlier attempt stopped before it.
-      const work: { id: string; participants: number; vote: 1 | 2 }[] = [];
+      const hot = earlyOn
+        ? groupHeatReferences(
+            await windowEchoes(ctx.db, ctx.slot, since),
+            settings.earlyHeatPercentile,
+          )
+        : new Map<string, number>();
+      // A wave candidate is held to the gate's threshold, an early one to earlyThreshold.
+      type Work = { id: string; participants: number; vote: 1 | 2; early: boolean };
+      const work: Work[] = [];
       for (const t of open) {
-        const participants = countIndependentSources(formingEchoes(byTopic.get(t.id) ?? []));
+        const list = byTopic.get(t.id) ?? [];
+        const participants = countIndependentSources(formingEchoes(list));
+        const early = participants < settings.waveThreshold;
+        if (early ? !earlyOn || !isEarlyCandidate(list, settings.earlyGroups, hot) : !gate)
+          continue;
+        const line = early ? settings.earlyThreshold : settings.attentionThreshold;
         const round = rounds.get(t.id);
         if (round?.slot === ctx.slot) {
           const firstOnly = round.votes === 1;
-          if (
-            firstOnly &&
-            needsSecondVote(round.score, settings.attentionThreshold, settings.attentionBand)
-          )
-            work.push({ id: t.id, participants: round.participants, vote: 2 });
+          if (firstOnly && needsSecondVote(round.score, line, settings.attentionBand))
+            work.push({ id: t.id, participants: round.participants, vote: 2, early });
           continue;
         }
-        if (needsAttention(participants, round?.participants ?? null, settings.waveThreshold))
-          work.push({ id: t.id, participants, vote: 1 });
+        const floor = early ? 1 : settings.waveThreshold;
+        if (needsAttention(participants, round?.participants ?? null, floor))
+          work.push({ id: t.id, participants, vote: 1, early });
       }
-      work.sort((a, b) => b.participants - a.participants || (a.id < b.id ? -1 : 1));
+      work.sort(
+        (a, b) =>
+          Number(a.early) - Number(b.early) ||
+          b.participants - a.participants ||
+          (a.id < b.id ? -1 : 1),
+      );
       output.candidates = work.length;
+      output.early = work.filter((w) => w.early).length;
 
-      let calls = 0;
+      const used = { wave: 0, early: 0 };
+      const budget = (w: Work) =>
+        w.early ? settings.earlyScoresPerRun - used.early : settings.attentionPerRun - used.wave;
       for (const w of work) {
-        if (calls >= settings.attentionPerRun) {
+        if (budget(w) <= 0) {
           output.deferred++;
           continue;
         }
+        const line = w.early ? settings.earlyThreshold : settings.attentionThreshold;
         const input = { echoes: await inputEchoes(ctx.db, w.id, settings.attentionEchoes) };
         if (input.echoes.length === 0) continue;
         let vote: 1 | 2 = w.vote;
-        while (calls < settings.attentionPerRun) {
-          calls++;
+        while (budget(w) > 0) {
+          if (w.early) used.early++;
+          else used.wave++;
           let result: Awaited<ReturnType<typeof attend>>;
           try {
             result = await attend(input);
@@ -166,10 +205,7 @@ export function attendStep(deps: AttendDeps): Step {
           });
           output.votes++;
           if (vote === 2) output.secondVotes++;
-          if (
-            vote === 1 &&
-            needsSecondVote(score, settings.attentionThreshold, settings.attentionBand)
-          ) {
+          if (vote === 1 && needsSecondVote(score, line, settings.attentionBand)) {
             vote = 2;
             continue;
           }

@@ -490,6 +490,31 @@ export const SettingsSchema = z.object({
   attentionPerRun: z.number().int().min(1).max(200).default(20),
   /** Echoes of a topic the scorer is shown at most: the earliest ones, by first sighting. */
   attentionEchoes: z.number().int().min(1).max(50).default(12),
+  /**
+   * Early signals (#677, v2 algorithm #679): a topic not yet a wave is shown
+   * as an early signal when its attention score is at least this. 0: no
+   * early signals and no scoring call for them. Owner, 2026-12-15.
+   */
+  earlyThreshold: z.number().int().min(0).max(100).default(70),
+  /** Early signals (#677): the most attention calls a run spends on early candidates. */
+  earlyScoresPerRun: z.number().int().min(0).max(200).default(20),
+  /**
+   * Early signals (#677): fetch groups whose echo makes a topic an early
+   * candidate by itself: first-hand announcements (official blogs, GitHub
+   * releases, OpenRouter's new models).
+   */
+  earlyGroups: z.array(z.string().min(1)).default(["official_blogs", "gh_releases", "openrouter"]),
+  /**
+   * Early signals (#677): an echo whose heat is at or above this percentile
+   * of its group's recent heat makes a topic an early candidate.
+   */
+  earlyHeatPercentile: z.number().int().min(50).max(100).default(80),
+  /**
+   * Lead time (#677): the fetch groups that stand for "the media had it".
+   * A wave's lead time is how long before the first echo from one of these
+   * Breaker Delta first saw the story.
+   */
+  mediaGroups: z.array(z.string().min(1)).default(["tech_media", "google_news"]),
   assignProviders: z
     .array(ProviderSchema)
     .superRefine(queueFirstOnly)

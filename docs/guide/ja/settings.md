@@ -34,6 +34,11 @@ order: 22
 - `attentionWeights`（既定：内容の種類ごとに一行、AIHOT の重み）：内容の種類ごとに各軸をどれだけ数えるか。各行の合計は 10。
 - `attentionPerRun`（既定 `20`）：一回の実行での注目度の呼び出しの上限。残りの話題は次の実行を待ちます。
 - `attentionEchoes`（既定 `12`）：採点で読む、話題の最も早いエコーの数。
+- `earlyThreshold`（既定 `70`）：まだ波でない話題は、注目度スコアがこれ以上なら早期シグナルになります。`0` で早期シグナルを無効にします。
+- `earlyScoresPerRun`（既定 `20`）：一回の実行で早期候補に使う注目度の呼び出しの上限。
+- `earlyGroups`（既定 `official_blogs`、`gh_releases`、`openrouter`）：このグループのエコーが一つあれば、話題は早期候補になります。
+- `earlyHeatPercentile`（既定 `80`）：グループの最近の注目度のこのパーセンタイル以上のエコーがあれば、話題は早期候補になります。
+- `mediaGroups`（既定 `tech_media`、`google_news`）：リードタイムで「メディアが報じた」とみなすグループ。
 - `halfLifeHours`（既定 `24`）：エコーの重みが半分になるまでの時間。
 - `heightScale`（既定 `10`）：すべての波高に掛ける数。
 - `sourceBonus`（既定 `0.5`）：一つ目より後の独立したソース一つごとに加わる重み。
