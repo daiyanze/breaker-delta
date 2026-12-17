@@ -39,6 +39,7 @@ order: 22
 - `earlyGroups`（既定 `official_blogs`、`gh_releases`、`openrouter`）：このグループのエコーが一つあれば、話題は早期候補になります。
 - `earlyHeatPercentile`（既定 `80`）：グループの最近の注目度のこのパーセンタイル以上のエコーがあれば、話題は早期候補になります。
 - `mediaGroups`（既定 `tech_media`、`google_news`）：リードタイムで「メディアが報じた」とみなすグループ。
+- `earlyShown`（既定 `5`）：すべての波のページと朝のメールに出す早期シグナルの上限。スコアの高い順。`0` で出さない。
 - `halfLifeHours`（既定 `24`）：エコーの重みが半分になるまでの時間。
 - `heightScale`（既定 `10`）：すべての波高に掛ける数。
 - `sourceBonus`（既定 `0.5`）：一つ目より後の独立したソース一つごとに加わる重み。

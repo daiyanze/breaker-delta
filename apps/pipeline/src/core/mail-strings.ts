@@ -37,6 +37,11 @@ export interface MailStrings extends ConfirmStrings {
     alsoSteady: string;
     alsoFalling: string;
     alsoNew: string;
+    /** Early signals (#677): the block's kicker, its note, and each row's line. */
+    earlyTitle: string;
+    earlyNote: string;
+    earlyMeta: string;
+    earlyMetaOne: string;
     front: string;
     footer: string;
     switch: string;
@@ -103,6 +108,10 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} sources. Steady.",
       alsoFalling: "{sources} sources. Falling.",
       alsoNew: "New this morning. {sources} sources.",
+      earlyTitle: "Early signals",
+      earlyNote: "Unconfirmed: not yet enough independent sources for a wave, and no summary.",
+      earlyMeta: "{group}. {sources} sources so far.",
+      earlyMetaOne: "{group}. 1 source so far.",
       front: "See every wave on the front page",
       footer: "You get the morning edition because you subscribed at {site}.",
       switch: "Switch to weekly",
@@ -164,6 +173,10 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} 个来源。保持平稳。",
       alsoFalling: "{sources} 个来源。正在回落。",
       alsoNew: "今早新起。{sources} 个来源。",
+      earlyTitle: "早期信号",
+      earlyNote: "未经证实：独立来源暂时还不够成浪，也没有摘要。",
+      earlyMeta: "{group}。目前 {sources} 个来源。",
+      earlyMetaOne: "{group}。目前 1 个来源。",
       front: "到首页查看所有的浪",
       footer: "你在 {site} 订阅了晨间版，所以收到这封信。",
       switch: "改为每周一封",
@@ -224,6 +237,10 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} 個來源。保持平穩。",
       alsoFalling: "{sources} 個來源。正在回落。",
       alsoNew: "今早新起。{sources} 個來源。",
+      earlyTitle: "早期訊號",
+      earlyNote: "未經證實：獨立來源暫時還不夠成浪，也沒有摘要。",
+      earlyMeta: "{group}。目前 {sources} 個來源。",
+      earlyMetaOne: "{group}。目前 1 個來源。",
       front: "到首頁檢視所有的浪",
       footer: "你在 {site} 訂閱了晨間版，所以收到這封信。",
       switch: "改為每週一封",
@@ -284,6 +301,10 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "情報源 {sources}。横ばい。",
       alsoFalling: "情報源 {sources}。下降中。",
       alsoNew: "今朝立った波。情報源 {sources}。",
+      earlyTitle: "早期シグナル",
+      earlyNote: "未確認です。波になるにはまだ独立した情報源が足りず、要約もありません。",
+      earlyMeta: "{group}。いまの情報源 {sources}。",
+      earlyMetaOne: "{group}。いまの情報源 1。",
       front: "一面ですべての波を見る",
       footer: "{site} で朝刊を購読されたため、このメールをお送りしています。",
       switch: "週刊に切り替える",

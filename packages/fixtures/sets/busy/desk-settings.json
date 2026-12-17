@@ -53,6 +53,7 @@
     "earlyGroups": ["official_blogs", "gh_releases", "openrouter"],
     "earlyHeatPercentile": 80,
     "mediaGroups": ["tech_media", "google_news"],
+    "earlyShown": 5,
     "assignProviders": [
       {
         "name": "free-primary",

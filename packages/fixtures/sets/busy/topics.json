@@ -48,6 +48,10 @@
         "at": "2026-11-13T21:00:00+09:00"
       },
       "wentFlatAt": null,
+      "leadTime": {
+        "toWave": 80,
+        "toMedia": 170
+      },
       "image": null,
       "history": {
         "points": [
@@ -2205,6 +2209,10 @@
         "at": "2026-11-19T14:00:00+09:00"
       },
       "wentFlatAt": null,
+      "leadTime": {
+        "toWave": 0,
+        "toMedia": 0
+      },
       "image": null,
       "history": {
         "points": [
@@ -2938,6 +2946,10 @@
         "at": "2026-11-19T14:00:00+09:00"
       },
       "wentFlatAt": null,
+      "leadTime": {
+        "toWave": 50,
+        "toMedia": 40
+      },
       "image": null,
       "history": {
         "points": [
@@ -3569,6 +3581,10 @@
         "at": "2026-11-19T14:00:00+09:00"
       },
       "wentFlatAt": null,
+      "leadTime": {
+        "toWave": 178,
+        "toMedia": null
+      },
       "image": null,
       "history": {
         "points": [
@@ -3876,6 +3892,10 @@
         "at": "2026-11-18T12:00:00+09:00"
       },
       "wentFlatAt": null,
+      "leadTime": {
+        "toWave": 0,
+        "toMedia": 0
+      },
       "image": null,
       "history": {
         "points": [
@@ -4436,6 +4456,10 @@
         "at": "2026-11-10T09:00:00+09:00"
       },
       "wentFlatAt": "2026-11-12T09:00:00+09:00",
+      "leadTime": {
+        "toWave": 120,
+        "toMedia": 0
+      },
       "image": null,
       "history": {
         "points": [
@@ -6310,6 +6334,10 @@
         "at": "2026-11-02T09:00:00+09:00"
       },
       "wentFlatAt": "2026-11-09T12:00:00+09:00",
+      "leadTime": {
+        "toWave": 120,
+        "toMedia": 120
+      },
       "image": null,
       "history": {
         "points": [

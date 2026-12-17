@@ -77,6 +77,8 @@ set where the instance runs, so that no desk editor can change them. See
   candidate.
 - `mediaGroups` (default `tech_media, google_news`): the groups that stand
   for "the media had it", for a wave's lead time.
+- `earlyShown` (default `5`): how many early signals the waves page and the
+  morning email show at most, highest score first. `0` shows none.
 - `halfLifeHours` (default `24`): hours for an echo's weight to halve.
 - `heightScale` (default `10`): multiplies every height.
 - `sourceBonus` (default `0.5`): extra weight per independent source after

@@ -15,6 +15,7 @@ import { slotId, slotStart } from "@bd/core";
 import { runs, settingsHistory, wavePoints } from "@bd/db";
 import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
+import { earlySignals } from "./early.ts";
 import { waveImages } from "./images.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
 import { hasEchoes, namesOf, type Wave, wavesAt } from "./waves.ts";
@@ -109,7 +110,11 @@ export async function edition(
   const time = (ms: number) => instant(ms, timeZone);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
-  const [trend, images] = await Promise.all([trends(ctx, slot, ids), waveImages(ctx, slot, ids)]);
+  const [trend, images, early] = await Promise.all([
+    trends(ctx, slot, ids),
+    waveImages(ctx, slot, ids),
+    earlySignals(ctx, slot),
+  ]);
   const named = (w: Wave) => ({
     slug: w.slug,
     headlines: w.headlines,
@@ -144,6 +149,7 @@ export async function edition(
       formedAt: time(w.formedAt),
       height: w.height,
     })),
+    early,
   };
 }
 

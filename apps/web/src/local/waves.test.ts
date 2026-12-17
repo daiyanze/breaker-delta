@@ -119,3 +119,32 @@ describe("the latest front page shows the first of each list", () => {
     expect(html).not.toContain("Index-all");
   });
 });
+
+describe("early signals on the waves page (issue 677)", () => {
+  const busy = createFixtureReadQueries("busy");
+
+  test("above the ranking, unconfirmed, each a link to where it was first seen", async () => {
+    const html = await page(busy, "/waves");
+    const early = html.indexOf('id="band-early"');
+    expect(early).toBeGreaterThan(-1);
+    expect(early).toBeLessThan(html.indexOf('class="IndexRow"'));
+    expect(html).toContain("Unconfirmed");
+    expect(html).toContain('href="https://example.com/blog/speech-3b"');
+    expect(html).toContain("Official blogs · 1 source · attention 78");
+    expect(html).toContain("GitHub breakout repositories · 2 sources · attention 72");
+    const zh = await page(busy, "/zh-hans/waves");
+    expect(zh).toContain("早期信号");
+    expect(zh).toContain("未经证实");
+  });
+
+  test("no section when the edition has none", async () => {
+    const none: ReadQueries = {
+      ...busy,
+      edition: async (opts) => {
+        const e = await busy.edition(opts);
+        return e === null ? null : { ...e, early: [] };
+      },
+    };
+    expect(await page(none, "/waves")).not.toContain('id="band-early"');
+  });
+});

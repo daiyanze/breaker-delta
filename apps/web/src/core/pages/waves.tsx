@@ -8,19 +8,59 @@
  * order, as the front page's index rows. With no edition the page says what
  * the front page says.
  */
-import type { RankRow } from "@bd/contracts";
-import { EmptyState, Index, PageHero } from "@bd/ui/patterns";
+import type { Edition, RankRow } from "@bd/contracts";
+import { EmptyState, Index, PageHero, SourceEchoes } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
 import { INDEX_PHONE_ROWS } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
-import { translator } from "../strings/index.ts";
+import { type Translate, translator } from "../strings/index.ts";
 import { siteFooter } from "./footer.tsx";
 import { indexRow, noEdition, type Tiers } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { pageStrip } from "./strip.tsx";
+import { localTime, pageStrip } from "./strip.tsx";
+import { stripTime } from "./topic.tsx";
+
+/**
+ * The early signals of `edition` (#677), at the top of the page: topics not
+ * yet a wave whose attention score passed, each a row linking to the echo
+ * where it was first seen, labelled unconfirmed. Nothing when there is none.
+ */
+export function earlySignals(edition: Edition, timeZone: string, t: Translate): VNode | null {
+  if (edition.early.length === 0) return null;
+  // The clock alone on the edition's own day, as the rows' narrow column fits; else the date too.
+  const day = (at: string) => {
+    const { year, month, day } = localTime(new Date(at), timeZone);
+    return `${year}-${month}-${day}`;
+  };
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const seen = (at: string) => {
+    if (day(at) !== day(edition.startsAt)) return stripTime(at, timeZone, t);
+    const { hour, minute } = localTime(new Date(at), timeZone);
+    return `${pad(hour)}:${pad(minute)}`;
+  };
+  return (
+    <SourceEchoes
+      id="early"
+      name={t("early.name")}
+      note={t("early.note")}
+      empty=""
+      echoes={edition.early.map((s) => ({
+        id: s.id,
+        href: s.url,
+        seen: { text: seen(s.firstSeenAt), at: s.firstSeenAt },
+        title: s.sourceHeadline,
+        note: t(s.sourceCount === 1 ? "early.row.one" : "early.row.other", {
+          group: s.groupName,
+          sources: s.sourceCount,
+          score: s.score,
+        }),
+      }))}
+    />
+  );
+}
 
 export async function wavesPage(ctx: RouteContext): Promise<{ document: VNode }> {
   // Together: each statement is a round trip to D1 on Cloudflare (#514).
@@ -35,8 +75,14 @@ export async function wavesPage(ctx: RouteContext): Promise<{ document: VNode }>
   const body = (): VNode => {
     if (edition === null) return noEdition(meta, ctx.lang, t);
     const count = edition.ranking.length;
+    const early = earlySignals(edition, meta.timeZone, t);
     if (count === 0) {
-      return <EmptyState title={t("empty.title")} text={t("ebb.none")} />;
+      return (
+        <>
+          <EmptyState title={t("empty.title")} text={t("ebb.none")} />
+          {early}
+        </>
+      );
     }
     const tiers: Tiers = {
       edition,
@@ -55,6 +101,7 @@ export async function wavesPage(ctx: RouteContext): Promise<{ document: VNode }>
               : t("waves.text", { count, label: edition.label })
           }
         />
+        {early}
         <Index
           id="index"
           name={t("waves.ranking")}

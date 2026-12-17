@@ -4312,6 +4312,23 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "earlyShown",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "): how many early signals the waves page and the morning email show at most, highest score first. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " shows none.",
+              ],
+              [
+                {
                   text: "halfLifeHours",
                   code: true,
                 },
@@ -9767,6 +9784,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：计算领先时间时代表“媒体已报道”的分组。",
+              ],
+              [
+                {
+                  text: "earlyShown",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：全部的浪页面和早报最多显示几条早期信号，分数高的在前。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 不显示。",
               ],
               [
                 {
@@ -15235,6 +15269,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：計算領先時間時代表“媒體已報導”的分組。",
+              ],
+              [
+                {
+                  text: "earlyShown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：全部的浪頁面和早報最多顯示幾條早期訊號，分數高的在前。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 不顯示。",
               ],
               [
                 {
@@ -20713,6 +20764,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：リードタイムで「メディアが報じた」とみなすグループ。",
+              ],
+              [
+                {
+                  text: "earlyShown",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：すべての波のページと朝のメールに出す早期シグナルの上限。スコアの高い順。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で出さない。",
               ],
               [
                 {

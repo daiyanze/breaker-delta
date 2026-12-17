@@ -706,7 +706,8 @@
         "formedAt": "2026-11-19T11:00:00+09:00",
         "height": 96
       }
-    ]
+    ],
+    "early": []
   },
   "20261119T0500": {
     "slot": "20261119T0500",
@@ -1456,6 +1457,34 @@
         "slug": "open-weights-quarter-price",
         "formedAt": "2026-11-19T14:00:00+09:00",
         "height": 126
+      }
+    ],
+    "early": [
+      {
+        "id": "t-speech-model-on-device",
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "Open-source lab posts a 3B speech model that streams on device"
+        },
+        "url": "https://example.com/blog/speech-3b",
+        "groupName": "Official blogs",
+        "firstSeenAt": "2026-11-19T12:40:00+09:00",
+        "sourceCount": 1,
+        "echoCount": 2,
+        "score": 78
+      },
+      {
+        "id": "t-inference-server-v4",
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "Inference server 4.0 drops support for older GPU drivers"
+        },
+        "url": "https://example.org/infer/releases/v4.0",
+        "groupName": "GitHub breakout repositories",
+        "firstSeenAt": "2026-11-19T13:10:00+09:00",
+        "sourceCount": 2,
+        "echoCount": 3,
+        "score": 72
       }
     ]
   }

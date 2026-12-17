@@ -1,6 +1,6 @@
 /** One topic's page, as of the board. */
 import type { TopicLookup, TopicPage } from "@bd/contracts";
-import { slotStart } from "@bd/core";
+import { leadTimes, slotStart } from "@bd/core";
 import { events, runSteps, topicEdits, topics, wavePoints } from "@bd/db";
 import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
@@ -150,12 +150,15 @@ async function expectedSummaryAt(
 async function page(ctx: QueryContext, board: string, wave: Wave): Promise<TopicPage> {
   // The page's reads go out together where one does not need another's rows
   // (#514): on Cloudflare each statement is a round trip to D1.
-  const [{ timeZone, runIntervalMinutes, relatedWaves, summariesPerRun }, mergedInto, echoed] =
-    await Promise.all([
-      ctx.settings(),
-      mergesInto(ctx, board, wave.id),
-      echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`),
-    ]);
+  const [
+    { timeZone, runIntervalMinutes, relatedWaves, summariesPerRun, mediaGroups },
+    mergedInto,
+    echoed,
+  ] = await Promise.all([
+    ctx.settings(),
+    mergesInto(ctx, board, wave.id),
+    echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`),
+  ]);
   const time = (ms: number) => instant(ms, timeZone);
   const { ids: mergedIds, merged, slugOf } = mergedInto;
   const rest = Promise.all([
@@ -190,6 +193,13 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
   rest.catch(() => {});
   expectedAt.catch(() => {});
 
+  // #677: how early the story was seen, over the echoes the topic has now.
+  const lead = leadTimes(
+    echoed.rows.map((e) => ({ id: e.id, groupId: e.groupId, firstSeenAt: e.firstSeenAt, heat: 0 })),
+    wave.formedAt,
+    mediaGroups,
+  );
+  const minutes = (ms: number | null) => (ms === null ? null : Math.floor(ms / 60_000));
   const items = await echoItems(ctx, board, echoed.rows.reverse());
   const origin = items[0]?.groupId;
   const clippings = items.map((item) => ({
@@ -232,6 +242,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     formedAt: time(wave.formedAt),
     peak: { height: peak.height, at: time(peak.at) },
     wentFlatAt: wave.wentFlatAt === null ? null : time(wave.wentFlatAt),
+    leadTime: { toWave: minutes(lead.toWave) ?? 0, toMedia: minutes(lead.toMedia) },
     // ADR 0031, section 4: as `waveImages` chooses, from the clippings, which
     // are oldest first and already carry only images that may be shown.
     image:

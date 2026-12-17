@@ -38,10 +38,16 @@ export function seaStateFor(formedToday: number): "calm" | "moderate" | "choppy"
   return "calm";
 }
 
-/** An edition whose sea state follows `seaStateFor`, or no edition. */
+/**
+ * An edition whose sea state follows `seaStateFor` and whose early signals
+ * (#677) are highest score first, or no edition.
+ */
 const EditionWithSea = EditionSchema.refine((e) => e.seaState === seaStateFor(e.formedToday), {
   message: "seaState does not follow the rule for formedToday",
   path: ["seaState"],
+}).refine((e) => e.early.every((s, i) => i === 0 || (e.early[i - 1]?.score ?? 0) >= s.score), {
+  message: "early signals are not highest score first",
+  path: ["early"],
 });
 
 /** The calendar day of an instant in `timeZone`; Swedish writes a date as the contracts do. */
