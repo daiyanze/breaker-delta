@@ -12,6 +12,7 @@ import {
   isStale,
   isWave,
   mergedTopicStatus,
+  newParticipants,
   nextTopicStatus,
   rankByHeight,
   type StateParams,
@@ -51,21 +52,27 @@ const REF: HeatReference = new Map([
   ["lobsters", 0],
 ]);
 
-/** Every combination of the height knobs (#28) the property tests run over. */
+/** The role weights of #676: editorial 1, relay 0.6, signal 0.3. */
+const ROLES = { editorial: 1, relay: 0.6, signal: 0.3 };
+
+/** Every combination of the height knobs (#28, #676) the property tests run over. */
 const PARAM_SETS: WaveParams[] = [];
 for (const halfLifeHours of [6, 24, 48]) {
   for (const heightScale of [0.5, 10, 100]) {
     for (const sourceBonus of [0, 0.5, 2]) {
       for (const maxEchoesPerGroup of [0, 1, 2]) {
         for (const heatNormalisation of ["none", "group"] as const) {
-          PARAM_SETS.push({
-            waveThreshold: 2,
-            halfLifeHours,
-            heightScale,
-            sourceBonus,
-            maxEchoesPerGroup,
-            heatNormalisation,
-          });
+          for (const perParticipant of [false, true]) {
+            PARAM_SETS.push({
+              waveThreshold: 2,
+              halfLifeHours,
+              heightScale,
+              sourceBonus,
+              maxEchoesPerGroup,
+              heatNormalisation,
+              ...(perParticipant ? { perParticipant, roleWeights: ROLES } : {}),
+            });
+          }
         }
       }
     }
@@ -248,6 +255,103 @@ describe("wave height properties", () => {
     const now = waveHeight(e, T0, PARAMS);
     const later = waveHeight(e, T0 + 48 * HOUR, PARAMS);
     expect(later).toBeCloseTo(now / 2, 10);
+  });
+});
+
+describe("height per participant (issue 676)", () => {
+  const V2: WaveParams = { ...PARAMS, perParticipant: true, roleWeights: ROLES };
+  const outlet = (id: string, heat = 0, at = T0): EchoLike => ({
+    ...echo(id, "tech_media", heat, at),
+    participant: "outlet:kestrel.test",
+  });
+
+  test("one outlet posting five times weighs as its best post", () => {
+    const one = [outlet("a", 50), echo("h", "hn", 10)];
+    const five = [
+      ...one,
+      outlet("b", 10),
+      outlet("c", 20),
+      outlet("d", 5),
+      outlet("e", 0, T0 - 10 * HOUR),
+    ];
+    expect(waveHeight(five, T0, V2)).toBeCloseTo(waveHeight(one, T0, V2), 9);
+    // v1 counts every post.
+    expect(waveHeight(five, T0, PARAMS)).toBeGreaterThan(waveHeight(one, T0, PARAMS));
+  });
+
+  test("one hot signal-group echo weighs less than an outlet's report, and adds no bonus", () => {
+    const base = [echo("h", "hn", 10), outlet("o", 10)];
+    const hot = { ...echo("m", "mastodon", 10_000), signalOnly: true };
+    const report = echo("l", "lobsters", 10_000);
+    const withHot = waveHeight([...base, hot], T0, V2);
+    const withReport = waveHeight([...base, report], T0, V2);
+    expect(withHot).toBeGreaterThan(waveHeight(base, T0, V2));
+    expect(withHot).toBeLessThan(withReport);
+    // Signal: weight 0.3, and the bonus still counts two participants.
+    const score = (1 + Math.log10(1 + 10_000)) * 0.3;
+    const sum = 2 * (1 + Math.log10(11)) + score;
+    expect(withHot).toBeCloseTo(10 * sum * (1 + 0.5 * (2 - 1)), 9);
+  });
+
+  test("a relay echo weighs roleWeights.relay", () => {
+    const relay = { ...echo("g", "google_news", 0), relay: true };
+    expect(waveHeight([relay], T0, V2)).toBeCloseTo(10 * 0.6, 9);
+  });
+
+  test("the sum does not depend on input order", () => {
+    const list = [outlet("a", 3), echo("h", "hn", 7), echo("g", "github", 900, T0 - HOUR)];
+    expect(waveHeight([...list].reverse(), T0, V2)).toBe(waveHeight(list, T0, V2));
+  });
+});
+
+describe("momentum: new participants (issue 676)", () => {
+  const formed = T0 - 24 * HOUR;
+  const p = (id: string, participant: string, at: number): EchoLike => ({
+    ...echo(id, "tech_media", 0, at),
+    participant,
+  });
+
+  test("two new participants in five hours: 2, and crossing the line of 2", () => {
+    const list = [
+      p("a", "outlet:a.test", formed - HOUR),
+      p("b", "outlet:b.test", formed),
+      p("c", "outlet:c.test", T0 - 5 * HOUR),
+      p("d", "outlet:d.test", T0 - 2 * HOUR),
+    ];
+    expect(newParticipants(list, formed, T0, 6)).toBe(2);
+    const before = newParticipants(list, formed, T0 - 3 * HOUR, 6);
+    expect(before).toBe(1);
+    expect(crossedRising(2, before, 2)).toBe(true);
+  });
+
+  test("a participant already in the topic is not new; nor is one before forming", () => {
+    const list = [
+      p("a", "outlet:a.test", formed - HOUR),
+      p("a2", "outlet:a.test", T0 - HOUR),
+      p("b", "outlet:b.test", T0 - 30 * HOUR),
+    ];
+    expect(newParticipants(list, formed, T0, 6)).toBe(0);
+    expect(newParticipants(list, T0 - 31 * HOUR, T0, 48)).toBe(2);
+  });
+
+  test("signal, stale and off-scope echoes bring no new participant; no wave, no momentum", () => {
+    const list = [
+      { ...p("m", "group:mastodon", T0 - HOUR), signalOnly: true },
+      { ...p("s", "outlet:s.test", T0 - HOUR), stale: true },
+      { ...p("o", "outlet:o.test", T0 - HOUR), outOfScope: true },
+      p("n", "outlet:n.test", T0 - HOUR),
+    ];
+    expect(newParticipants(list, formed, T0, 6)).toBe(1);
+    expect(newParticipants(list, null, T0, 6)).toBe(0);
+    expect(newParticipants(list, formed, T0, 0)).toBe(0);
+  });
+
+  test("one heat spike is no momentum", () => {
+    const list = [
+      p("a", "outlet:a.test", formed),
+      { ...p("b", "outlet:b.test", formed), heat: 1e9 },
+    ];
+    expect(newParticipants(list, formed, T0, 6)).toBe(0);
   });
 });
 

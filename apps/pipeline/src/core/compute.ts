@@ -24,7 +24,11 @@
  *    judged off scope, echoes from a `signal` group in `groupRoles` and
  *    echoes older than `staleHours` when first seen, #655, do not count
  *    toward forming; the last two do not keep a wave up either), `waveHeight` the height,
- *    `rankByHeight` the rank among up topics (null for the rest). Under
+ *    `rankByHeight` the rank among up topics (null for the rest), and
+ *    `newParticipants` an up wave's momentum (#676; null for the rest). With
+ *    `heightPerParticipant` each participant counts its best echo, weighed
+ *    by its group's role (`roleWeights`, a `relay` group's echoes marked
+ *    `relay`). Under
  *    `heatNormalisation: "group"`, a group's reference heat is
  *    `groupHeatReferences` over every echo first seen in the same window as
  *    step 2, whatever its topic.
@@ -57,6 +61,7 @@ import {
   type EchoLike,
   groupHeatReferences,
   isStale,
+  newParticipants,
   nextTopicStatus,
   participantOf,
   rankByHeight,
@@ -248,6 +253,8 @@ export async function echoesOf(
         ...(scope === "block" ? { outOfScope: true } : {}),
         // #655: a signal group's echo and old news found late add heat only.
         ...(counting.groupRoles[row.groupId] === "signal" ? { signalOnly: true } : {}),
+        // #676: a relay group's echo weighs roleWeights.relay in the height.
+        ...(counting.groupRoles[row.groupId] === "relay" ? { relay: true } : {}),
         ...(!UNDATED.has(row.groupId) && isStale(publishedAt, row.firstSeenAt, counting.staleHours)
           ? { stale: true }
           : {}),
@@ -315,6 +322,8 @@ export function computeStep(
         sourceBonus: settings.sourceBonus,
         maxEchoesPerGroup: settings.maxEchoesPerGroup,
         heatNormalisation: settings.heatNormalisation,
+        perParticipant: settings.heightPerParticipant,
+        roleWeights: settings.roleWeights,
       };
       const reference =
         settings.heatNormalisation === "group"
@@ -335,6 +344,11 @@ export function computeStep(
           topic,
           next,
           height: waveHeight(list, nowMs, params, reference),
+          // #676: momentum, for the changes step's rising rule; only up waves have one.
+          newParticipants:
+            next.state === "up"
+              ? newParticipants(list, next.formedAt, nowMs, settings.momentumHours)
+              : null,
           sourceCount: countIndependentSources(list),
           echoCount: list.length,
         };
@@ -352,6 +366,7 @@ export function computeStep(
         rank: ranks.get(r.topic.id) ?? null,
         sourceCount: r.sourceCount,
         echoCount: r.echoCount,
+        newParticipants: r.newParticipants,
       }));
       const latest = await latestPoints(
         ctx.db,
@@ -379,14 +394,16 @@ export function computeStep(
         // One JSON parameter per chunk: D1 allows few bound parameters per statement.
         ...chunks(points).map((part) =>
           ctx.db.run(sql`INSERT INTO wave_points
-              (slot, topic_id, state, height, rank, source_count, echo_count)
+              (slot, topic_id, state, height, rank, source_count, echo_count, new_participants)
             SELECT ${ctx.slot}, json_extract(value, '$.topicId'), json_extract(value, '$.state'),
               json_extract(value, '$.height'), json_extract(value, '$.rank'),
-              json_extract(value, '$.sourceCount'), json_extract(value, '$.echoCount')
+              json_extract(value, '$.sourceCount'), json_extract(value, '$.echoCount'),
+              json_extract(value, '$.newParticipants')
             FROM json_each(${JSON.stringify(part)}) WHERE true
             ON CONFLICT (slot, topic_id) DO UPDATE SET state = excluded.state,
               height = excluded.height, rank = excluded.rank,
-              source_count = excluded.source_count, echo_count = excluded.echo_count`),
+              source_count = excluded.source_count, echo_count = excluded.echo_count,
+              new_participants = excluded.new_participants`),
         ),
         ...changed.map((r) =>
           ctx.db

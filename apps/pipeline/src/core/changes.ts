@@ -1,21 +1,22 @@
 /**
  * The changes step (M1-14, #30): the `wave_rising` and `went_flat` events
  * of this run, read from the `wave_points` the compute step wrote. Whether a
- * wave rose comes from `@bd/core` (`change24h`, `crossedRising`); this step
- * only reads the points and writes the events.
+ * wave rose comes from `@bd/core` (`newParticipants`, `crossedRising`);
+ * this step only reads the points and writes the events.
  *
  * - **went_flat:** the topic's point in this slot is `flat` and its point
  *   before is `up`.
- * - **wave_rising:** the point in this slot is `up`, and its 24-hour change
- *   reaches `risingPercent24h` while the previous point's did not. A
- *   point's base is the topic's latest point at or before 24 hours before
- *   it; it counts only when that point is `up`. So a wave formed less than
- *   24 hours ago has no change yet, and neither has one that was not up 24
- *   hours ago (an echo then, or flat then). A wave that was up 24 hours ago
- *   is measured whatever it was in between, so one that went flat and came
- *   back inside 24 hours can cross. The base has no age limit: after runs
- *   were missed it can be older than 24 hours.
- *   `detail` is `{ from, to, percent }`.
+ * - **wave_rising** (#676, v2 algorithm #679): the point in this slot is
+ *   `up`, and its momentum (`new_participants`: participants that joined
+ *   within `momentumHours` after it formed) reaches
+ *   `risingNewParticipants` while the topic's previous point's did not (a
+ *   point with none, an echo or flat point, or one written before migration
+ *   0023, counts as not reaching it). One heat spike is no longer a rise:
+ *   new participants are. `detail` is `{ from, to, newParticipants, hours }`,
+ *   `from` the height 24 hours before when the wave was up then (null
+ *   otherwise) and `to` this point's height.
+ *   `risingPercent24h` no longer writes events (#676); the mail still uses
+ *   it to word a 24-hour change.
  *
  * `wave_formed` is not written here: the commit step (#34) writes it with
  * the first summary (owner's decision, 2026-11-24, #237 and #30).
@@ -24,7 +25,7 @@
  * unique indexes allow one of each type per topic and slot, so a retried or
  * resumed attempt inserts nothing new and returns the same output.
  */
-import { change24h, crossedRising, slotId, slotStart } from "@bd/core";
+import { crossedRising, slotId, slotStart } from "@bd/core";
 import { type Db, wavePoints } from "@bd/db";
 import { asc, eq, sql } from "drizzle-orm";
 import type { Step } from "./runner.ts";
@@ -52,12 +53,13 @@ interface Point {
   slot: string;
   state: string;
   height: number;
+  newParticipants: number | null;
 }
 
 /** The slot id of the minute 24 hours before `slot` starts; slot ids sort as text. */
 const dayBefore = (slot: string) => slotId(slotStart(slot) - DAY_MS, 1);
 
-/** The height a 24-hour change is measured from: the base point's, when it was up. */
+/** The height 24 hours before, for the event's detail: the base point's, when it was up. */
 const baseHeight = (p: Point | null) => (p !== null && p.state === "up" ? p.height : null);
 
 const parse = (json: string | null): Point | null => (json === null ? null : JSON.parse(json));
@@ -71,13 +73,15 @@ const parse = (json: string | null): Point | null => (json === null ? null : JSO
 /** The topic's latest point before this one, as JSON. */
 const previous = sql<
   string | null
->`(SELECT json_object('slot', p.slot, 'state', p.state, 'height', p.height)
+>`(SELECT json_object('slot', p.slot, 'state', p.state, 'height', p.height,
+    'newParticipants', p.new_participants)
   FROM wave_points p WHERE p.topic_id = wave_points.topic_id AND p.slot < wave_points.slot
   ORDER BY p.slot DESC LIMIT 1)`;
 
 /** The topic's latest point at or before `cut`, as JSON. */
 const latestBy = (cut: string) =>
-  sql<string | null>`(SELECT json_object('slot', b.slot, 'state', b.state, 'height', b.height)
+  sql<string | null>`(SELECT json_object('slot', b.slot, 'state', b.state, 'height', b.height,
+    'newParticipants', b.new_participants)
     FROM wave_points b WHERE b.topic_id = wave_points.topic_id AND b.slot <= ${cut}
     ORDER BY b.slot DESC LIMIT 1)`;
 
@@ -94,6 +98,7 @@ async function pointsAt(db: Db, slot: string, ids?: readonly string[]) {
         topicId: wavePoints.topicId,
         state: wavePoints.state,
         height: wavePoints.height,
+        newParticipants: wavePoints.newParticipants,
         prev: previous,
         base: latestBy(dayBefore(slot)),
       })
@@ -110,50 +115,33 @@ async function pointsAt(db: Db, slot: string, ids?: readonly string[]) {
   return out;
 }
 
-/** The 24-hour change of each topic's point in `slot`; null when it was not up there. */
-async function changesAt(db: Db, slot: string, ids: readonly string[]) {
-  const out = new Map<string, number | null>();
-  for (const r of await pointsAt(db, slot, ids)) {
-    out.set(r.topicId, r.state === "up" ? change24h(r.height, baseHeight(r.base)) : null);
-  }
-  return out;
-}
-
 export function changesStep(): Step {
   return {
     name: "changes",
     async run(ctx): Promise<ChangesOutput> {
       const { settings } = await readSettings(ctx.db, ctx.now());
-      const line = settings.risingPercent24h;
+      const line = settings.risingNewParticipants;
       const rows = await pointsAt(ctx.db, ctx.slot);
 
       const wentFlat = rows.filter((r) => r.state === "flat" && r.prev?.state === "up");
 
-      const up = rows
-        .filter((r) => r.state === "up")
-        .map((r) => ({ ...r, change: change24h(r.height, baseHeight(r.base)) }));
-      // Only a wave that reaches the line now needs its previous point's change.
-      const candidates = up.filter((r) => crossedRising(r.change, null, line));
-      const bySlot = new Map<string, string[]>();
-      for (const r of candidates) {
-        if (r.prev === null) continue;
-        const ids = bySlot.get(r.prev.slot);
-        if (ids) ids.push(r.topicId);
-        else bySlot.set(r.prev.slot, [r.topicId]);
-      }
-      const before = new Map<string, number | null>();
-      for (const [slot, ids] of bySlot) {
-        for (const [id, change] of await changesAt(ctx.db, slot, ids)) before.set(id, change);
-      }
-      const rising = candidates.filter((r) =>
-        crossedRising(r.change, before.get(r.topicId) ?? null, line),
+      // The previous point's momentum counts only when it was up.
+      const momentum = (p: { state: string; newParticipants: number | null } | null) =>
+        p !== null && p.state === "up" ? p.newParticipants : null;
+      const rising = rows.filter(
+        (r) => r.state === "up" && crossedRising(momentum(r), momentum(r.prev), line),
       );
 
       const events = [
         ...rising.map((r) => ({
           type: "wave_rising",
           topicId: r.topicId,
-          detail: JSON.stringify({ from: baseHeight(r.base), to: r.height, percent: r.change }),
+          detail: JSON.stringify({
+            from: baseHeight(r.base),
+            to: r.height,
+            newParticipants: r.newParticipants,
+            hours: settings.momentumHours,
+          }),
         })),
         ...wentFlat.map((r) => ({ type: "went_flat", topicId: r.topicId, detail: null })),
       ];

@@ -71,15 +71,25 @@ set where the instance runs, so that no desk editor can change them. See
   the first.
 - `maxEchoesPerGroup` (default `0`): per source group, only this many of
   its highest echo scores count; 0 counts all.
-- `heatNormalisation` (default `none`): `group` divides each echo's
+- `heatNormalisation` (default `group`): `group` divides each echo's
   attention by what is usual in its group, so a busy source does not
   outweigh a quiet one.
 - `heatReferencePercentile` (default `90`): under `group`, the percentile
   of a group's recent attention taken as usual.
-- `calmAfterDays` (default `7`): days without a new echo after which a wave
-  goes flat.
+- `heightPerParticipant` (default `true`): each participant (a publisher,
+  company or community) counts only its best echo in a wave's height, so
+  one outlet posting many times does not lift it. `false`: every echo
+  counts.
+- `roleWeights` (default `editorial: 1, relay: 0.6, signal: 0.3`): what an
+  echo weighs in the height by its group's role (`groupRoles`).
+- `calmAfterDays` (default `4`): days without a new echo after which a wave
+  goes flat. Echoes from `signal` groups do not count.
+- `momentumHours` (default `6`): the window in which new participants are
+  counted.
+- `risingNewParticipants` (default `2`): a wave is rising when this many
+  new participants joined it within `momentumHours`.
 - `risingPercent24h` (default `50`): the rise over 24 hours, in percent,
-  that makes a wave rising fast.
+  that the morning email calls rising or falling.
 
 ## Grouping and summaries
 

@@ -14,7 +14,7 @@ const T = slotStart(SLOT);
 const EARLIER = "20261118T0500";
 const LATER = "20261119T0600";
 
-/** The default height settings, as the step passes them to core. */
+/** The v1 height settings (before #676), which some tests set to check the step's inputs. */
 const HEIGHT: WaveParams = {
   waveThreshold: 3,
   halfLifeHours: 24,
@@ -253,8 +253,8 @@ describe("state transitions", () => {
   test("a wave with an echo inside the window stays up", async () => {
     const t = setup();
     t.topic("t1", { state: "up", formedAt: T - 10 * DAY });
-    threeSources(t, "t1", T - 7 * DAY);
-    t.echo("late", "t1", "hn", T - 7 * DAY + 1);
+    threeSources(t, "t1", T - 4 * DAY);
+    t.echo("late", "t1", "hn", T - 4 * DAY + 1);
     expect((await t.run()).wentFlat).toEqual([]);
     expect(t.topicRows()[0]?.state).toBe("up");
   });
@@ -338,6 +338,7 @@ describe("inputs", () => {
 
   test("height uses each echo's latest heat from this slot or earlier, at the slot's start", async () => {
     const t = setup();
+    await changeSettings(t.orm, NOW, { heatNormalisation: "none", heightPerParticipant: false });
     t.topic("t1");
     t.echo("a", "t1", "hn", T - 2 * HOUR, EARLIER, { [EARLIER]: 10, [SLOT]: 40, [LATER]: 900 });
     t.echo("b", "t1", "lobsters", T - HOUR, EARLIER, { [EARLIER]: 5 });
@@ -349,6 +350,31 @@ describe("inputs", () => {
       { id: "c", groupId: "github", firstSeenAt: T + 60_000, heat: 0 },
     ];
     expect(t.points()[0]?.height).toBe(waveHeight(expected, T, HEIGHT));
+  });
+
+  test("v2 height (issue 676): one outlet's many posts count once; the momentum is stored", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { heatNormalisation: "none" });
+    t.topic("t1", { state: "up", formedAt: T - 10 * HOUR });
+    t.topic("t2", { state: "up", formedAt: T - 10 * HOUR });
+    for (const id of ["t1", "t2"]) {
+      t.echo(`${id}-a`, id, "hn", T - 12 * HOUR);
+      t.echo(`${id}-b`, id, "lobsters", T - 12 * HOUR);
+      t.echo(`${id}-c`, id, "github", T - 2 * HOUR);
+    }
+    // t2: three more posts from hn, which is one participant.
+    for (const n of [1, 2, 3]) t.echo(`t2-h${n}`, "t2", "hn", T - 12 * HOUR);
+    await t.run();
+    const [p1, p2] = t.points();
+    expect(p2?.height).toBe(p1?.height as number);
+    // github joined after forming, within momentumHours (6): one new participant.
+    const momentum = t.sqlite
+      .query("SELECT topic_id, new_participants FROM wave_points ORDER BY topic_id")
+      .all();
+    expect(momentum).toEqual([
+      { topic_id: "t1", new_participants: 1 },
+      { topic_id: "t2", new_participants: 1 },
+    ]);
   });
 
   test("under group normalisation, heat is divided by the group's reference", async () => {

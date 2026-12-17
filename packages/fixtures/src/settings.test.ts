@@ -11,7 +11,12 @@ describe("settings defaults (#16)", () => {
     expect(d.heightScale).toBe(10);
     expect(d.sourceBonus).toBe(0.5);
     expect(d.maxEchoesPerGroup).toBe(0);
-    expect(d.heatNormalisation).toBe("none");
+    // v2 (#676, owner 2026-12-15): group heat, per participant, calm after 4 days.
+    expect(d.heatNormalisation).toBe("group");
+    expect(d.heightPerParticipant).toBe(true);
+    expect(d.roleWeights).toEqual({ editorial: 1, relay: 0.6, signal: 0.3 });
+    expect(d.calmAfterDays).toBe(4);
+    expect([d.momentumHours, d.risingNewParticipants]).toEqual([6, 2]);
     expect(d.heatReferencePercentile).toBe(90);
     expect(d.summariesPerRun).toBe(3);
     // The owner, 2026-11-28 (#303).

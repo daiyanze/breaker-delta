@@ -116,7 +116,16 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
   topic_edits: ["id", "kind", "topic_id", "other_topic_id", "echo_id", "detail", "editor", "at"],
   // ADR 0031: a topic's image hidden or shown again; the editor goes out as "desk".
   image_hides: ["id", "topic_id", "hidden", "editor", "at"],
-  wave_points: ["slot", "topic_id", "state", "height", "rank", "source_count", "echo_count"],
+  wave_points: [
+    "slot",
+    "topic_id",
+    "state",
+    "height",
+    "rank",
+    "source_count",
+    "echo_count",
+    "new_participants",
+  ],
   summaries: [
     "id",
     "topic_id",

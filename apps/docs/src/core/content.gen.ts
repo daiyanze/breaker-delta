@@ -4300,7 +4300,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default ",
                 {
-                  text: "none",
+                  text: "group",
                   code: true,
                 },
                 "): ",
@@ -4329,15 +4329,83 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "heightPerParticipant",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "true",
+                  code: true,
+                },
+                "): each participant (a publisher, company or community) counts only its best echo in a wave's height, so one outlet posting many times does not lift it. ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                ": every echo counts.",
+              ],
+              [
+                {
+                  text: "roleWeights",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "editorial: 1, relay: 0.6, signal: 0.3",
+                  code: true,
+                },
+                "): what an echo weighs in the height by its group's role (",
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                ").",
+              ],
+              [
+                {
                   text: "calmAfterDays",
                   code: true,
                 },
                 " (default ",
                 {
-                  text: "7",
+                  text: "4",
                   code: true,
                 },
-                "): days without a new echo after which a wave goes flat.",
+                "): days without a new echo after which a wave goes flat. Echoes from ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " groups do not count.",
+              ],
+              [
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "): the window in which new participants are counted.",
+              ],
+              [
+                {
+                  text: "risingNewParticipants",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "): a wave is rising when this many new participants joined it within ",
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                ".",
               ],
               [
                 {
@@ -4349,7 +4417,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "50",
                   code: true,
                 },
-                "): the rise over 24 hours, in percent, that makes a wave rising fast.",
+                "): the rise over 24 hours, in percent, that the morning email calls rising or falling.",
               ],
             ],
           },
@@ -9610,7 +9678,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认 ",
                 {
-                  text: "none",
+                  text: "group",
                   code: true,
                 },
                 "）：设为 ",
@@ -9639,15 +9707,93 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "heightPerParticipant",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "true",
+                  code: true,
+                },
+                "）：计算浪高时，每个参与方（一家发布方、公司或社区）只算它最好的一条回波，同一家媒体发很多次也不会把浪抬高。设为 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                " 时每条回波都算。",
+              ],
+              [
+                {
+                  text: "roleWeights",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "editorial: 1",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "relay: 0.6",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "signal: 0.3",
+                  code: true,
+                },
+                "）：按分组角色（",
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "），一条回波在浪高里的权重。",
+              ],
+              [
+                {
                   text: "calmAfterDays",
                   code: true,
                 },
                 "（默认 ",
                 {
-                  text: "7",
+                  text: "4",
                   code: true,
                 },
                 "）：连续多少天没有新回波后，浪平息。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " 分组的回波不算。",
+              ],
+              [
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：统计新参与方的时间窗口（小时）。",
+              ],
+              [
+                {
+                  text: "risingNewParticipants",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：在 ",
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                " 内有这么多新参与方加入，浪就算在上升。",
               ],
               [
                 {
@@ -9659,7 +9805,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "50",
                   code: true,
                 },
-                "）：24 小时内上涨多少百分比算快速上升。",
+                "）：早报里 24 小时变化多少百分比算上升或下降。",
               ],
             ],
           },
@@ -14920,7 +15066,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（預設 ",
                 {
-                  text: "none",
+                  text: "group",
                   code: true,
                 },
                 "）：設為 ",
@@ -14949,15 +15095,93 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "heightPerParticipant",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "true",
+                  code: true,
+                },
+                "）：計算浪高時，每個參與方（一家發布方、公司或社群）只算它最好的一條回波，同一家媒體發很多次也不會把浪抬高。設為 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                " 時每條回波都算。",
+              ],
+              [
+                {
+                  text: "roleWeights",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "editorial: 1",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "relay: 0.6",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "signal: 0.3",
+                  code: true,
+                },
+                "）：按分組角色（",
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "），一條回波在浪高裡的權重。",
+              ],
+              [
+                {
                   text: "calmAfterDays",
                   code: true,
                 },
                 "（預設 ",
                 {
-                  text: "7",
+                  text: "4",
                   code: true,
                 },
                 "）：連續多少天沒有新回波後，浪平息。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " 分組的回波不算。",
+              ],
+              [
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：統計新參與方的時間視窗（小時）。",
+              ],
+              [
+                {
+                  text: "risingNewParticipants",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：在 ",
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                " 內有這麼多新參與方加入，浪就算在上升。",
               ],
               [
                 {
@@ -14969,7 +15193,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "50",
                   code: true,
                 },
-                "）：24 小時內上漲多少百分比算快速上升。",
+                "）：早報裡 24 小時變化多少百分比算上升或下降。",
               ],
             ],
           },
@@ -20240,7 +20464,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（既定 ",
                 {
-                  text: "none",
+                  text: "group",
                   code: true,
                 },
                 "）：",
@@ -20269,15 +20493,93 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "heightPerParticipant",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "true",
+                  code: true,
+                },
+                "）：波の高さでは、参加者（一つの発信元、企業、コミュニティ）ごとに最もよいエコーだけを数えます。同じ媒体が何度も載せても波は高くなりません。",
+                {
+                  text: "false",
+                  code: true,
+                },
+                " ならすべてのエコーを数えます。",
+              ],
+              [
+                {
+                  text: "roleWeights",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "editorial: 1",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "relay: 0.6",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "signal: 0.3",
+                  code: true,
+                },
+                "）：グループの役割（",
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "）ごとの、高さでのエコーの重み。",
+              ],
+              [
+                {
                   text: "calmAfterDays",
                   code: true,
                 },
                 "（既定 ",
                 {
-                  text: "7",
+                  text: "4",
                   code: true,
                 },
                 "）：新しいエコーが何日来なければ波が凪になるか。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " のグループのエコーは数えません。",
+              ],
+              [
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：新しい参加者を数える時間の幅。",
+              ],
+              [
+                {
+                  text: "risingNewParticipants",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                " の間にこれだけの新しい参加者が加われば、波は上昇中です。",
               ],
               [
                 {
@@ -20289,7 +20591,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "50",
                   code: true,
                 },
-                "）：24 時間で何パーセント上がれば急上昇とするか。",
+                "）：朝のメールで、24 時間の変化が何パーセントなら上昇・下降と書くか。",
               ],
             ],
           },

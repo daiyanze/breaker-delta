@@ -114,21 +114,23 @@ describe("height trial", () => {
     expect(byId.get("t-big")?.echoes.find((e) => e.id === "b1")?.heat).toBe(10);
   });
 
-  test("the cap moves a one-group flood down; ranks and moves are printed", () => {
+  test("v2 and the cap move a one-group flood down; ranks and moves are printed", () => {
     const { sqlite } = seed();
     const clusters = loadClusters(sqlite, NOW - 7 * 24 * HOUR, NOW);
     const sets = builtInSets(SettingsSchema.parse({}));
+    expect(sets.map((s) => s.name)).toEqual(["current", "v1", "v1+cap3", "v1+group"]);
     const rows = score(clusters, sets, NOW);
     const flood = rows.find((r) => r.cluster.id === "t-flood");
-    expect(flood?.ranks[0]).toBe(1); // thirty echoes add up under the defaults
-    expect(flood?.ranks[1]).toBeGreaterThan(1); // cap3 counts three of them
+    expect(flood?.ranks[0]).toBeGreaterThan(1); // the defaults (#676) count its group's best echo
+    expect(flood?.ranks[1]).toBe(1); // thirty echoes add up under v1
+    expect(flood?.ranks[2]).toBeGreaterThan(1); // the cap counts three of them
     expect(rows[0]?.heights[0]).toBeGreaterThan(rows[1]?.heights[0] as number);
 
     const out = trial({ dataDir: seed().dir, top: 2, days: 7, nowMs: NOW });
     expect(out).toContain("4 clusters from 35 echoes");
-    expect(out).toContain("cap3 (rank, move)");
-    expect(out).toMatch(/1\s+t-flood\s+1\s+30\s/);
-    expect(out).toContain("cap3: also in its top 2: s1 (#2)"); // something entered under another set
+    expect(out).toContain("v1+cap3 (rank, move)");
+    expect(out).toMatch(/1\s+t-big\s+3\s+3\s/);
+    expect(out).toContain("v1: also in its top 2: t-flood (#1)"); // something entered under another set
   });
 
   test("sets from JSON start from the stored settings and are validated", () => {

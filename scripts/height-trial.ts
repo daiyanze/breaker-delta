@@ -32,7 +32,7 @@
  * SETS: a JSON array of 2 to 4 objects, each `{ "name": "...", ...settings }`
  * where the settings are any of `halfLifeHours`, `heightScale`,
  * `sourceBonus`, `maxEchoesPerGroup`, `heatNormalisation`,
- * `heatReferencePercentile`, `waveThreshold`. Each set starts from the
+ * `heatReferencePercentile`, `waveThreshold`, `heightPerParticipant`. Each set starts from the
  * stored settings (or the defaults) and is validated by `SettingsSchema`.
  *
  * `--collect` runs the pipeline's scan and ingest steps once for the current
@@ -84,6 +84,7 @@ const SET_KEYS = [
   "heatNormalisation",
   "heatReferencePercentile",
   "waveThreshold",
+  "heightPerParticipant",
 ] as const;
 
 export interface TrialSet {
@@ -91,7 +92,15 @@ export interface TrialSet {
   settings: Settings;
 }
 
-/** Sets tried when `--sets` is not given: the stored settings and three alternatives. */
+/**
+ * Sets tried when `--sets` is not given: the stored settings, the v1
+ * formula (before #676: every echo by fetch group, raw heat), and v1 with a
+ * cap or with group heat. Clusters here carry no participant, so under
+ * `heightPerParticipant` each fetch group counts its best echo.
+ */
+/** The height settings before #676. */
+const V1: Partial<Settings> = { heightPerParticipant: false, heatNormalisation: "none" };
+
 export function builtInSets(base: Settings): TrialSet[] {
   const make = (name: string, change: Partial<Settings>) => ({
     name,
@@ -99,13 +108,9 @@ export function builtInSets(base: Settings): TrialSet[] {
   });
   return [
     make("current", {}),
-    make("cap3", { maxEchoesPerGroup: 3 }),
-    make("group", { heatNormalisation: "group" }),
-    make("cap3+group+bonus1", {
-      maxEchoesPerGroup: 3,
-      heatNormalisation: "group",
-      sourceBonus: 1,
-    }),
+    make("v1", V1),
+    make("v1+cap3", { ...V1, maxEchoesPerGroup: 3 }),
+    make("v1+group", { ...V1, heatNormalisation: "group" }),
   ];
 }
 
@@ -215,6 +220,8 @@ function waveParams(s: Settings): WaveParams {
     sourceBonus: s.sourceBonus,
     maxEchoesPerGroup: s.maxEchoesPerGroup,
     heatNormalisation: s.heatNormalisation,
+    perParticipant: s.heightPerParticipant,
+    roleWeights: s.roleWeights,
   };
 }
 
@@ -348,7 +355,8 @@ export function trial(options: TrialOptions): string {
         return (
           `  ${s.name}: halfLifeHours=${p.halfLifeHours} heightScale=${p.heightScale} ` +
           `sourceBonus=${p.sourceBonus} maxEchoesPerGroup=${p.maxEchoesPerGroup} ` +
-          `heatNormalisation=${p.heatNormalisation} heatReferencePercentile=${p.heatReferencePercentile}`
+          `heatNormalisation=${p.heatNormalisation} heatReferencePercentile=${p.heatReferencePercentile} ` +
+          `heightPerParticipant=${p.heightPerParticipant}`
         );
       }),
       "",
