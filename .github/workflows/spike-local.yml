@@ -96,24 +96,24 @@ jobs:
         run: |
           sudo unshare --net -- env "PATH=$PATH:/usr/sbin:/sbin" "HOME=$HOME" "RUN_AS=$USER" sh -c '
             ip link set lo up
-            exec sudo -u "$RUN_AS" env "PATH=$PATH" "HOME=$HOME" BD_EXECUTABLE=dist/breaker-delta bun scripts/spike-local.ts
+            exec sudo -u "$RUN_AS" env "PATH=$PATH" "HOME=$HOME" BD_EXECUTABLE=dist/breakerdelta bun scripts/spike-local.ts
           '
 
       - name: Spike, executable (macOS, Windows)
         if: runner.os != 'Linux'
         shell: bash
-        run: BD_EXECUTABLE="dist/breaker-delta$([ "$RUNNER_OS" = Windows ] && echo .exe)" bun scripts/spike-local.ts
+        run: BD_EXECUTABLE="dist/breakerdelta$([ "$RUNNER_OS" = Windows ] && echo .exe)" bun scripts/spike-local.ts
 
       # upload-artifact zips files and drops the executable bit; a tarball
       # keeps it, so a download runs without chmod.
       - name: Pack the executable
         shell: bash
-        run: tar -czf breaker-delta.tar.gz -C dist "breaker-delta$([ "$RUNNER_OS" = Windows ] && echo .exe)"
+        run: tar -czf breakerdelta.tar.gz -C dist "breakerdelta$([ "$RUNNER_OS" = Windows ] && echo .exe)"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: breaker-delta-${{ runner.os }}-${{ runner.arch }}
-          path: breaker-delta.tar.gz
+          name: breakerdelta-${{ runner.os }}-${{ runner.arch }}
+          path: breakerdelta.tar.gz
           if-no-files-found: error
           retention-days: 14
 
@@ -133,7 +133,7 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - id: name
         shell: bash
-        run: echo "artifact=breaker-delta-$RUNNER_OS-$RUNNER_ARCH" >> "$GITHUB_OUTPUT"
+        run: echo "artifact=breakerdelta-$RUNNER_OS-$RUNNER_ARCH" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: ${{ steps.name.outputs.artifact }}
@@ -142,12 +142,12 @@ jobs:
         shell: bash
         run: |
           cd "$RUNNER_TEMP/download"
-          tar -xzf breaker-delta.tar.gz
+          tar -xzf breakerdelta.tar.gz
           # Not `$([ ... ] && echo .exe)` in an assignment: under `bash -e`
           # its false test would end the step.
           ext=""
           if [ "$RUNNER_OS" = Windows ]; then ext=.exe; fi
-          exe="$PWD/breaker-delta$ext"
+          exe="$PWD/breakerdelta$ext"
           test -x "$exe"
           cd "$GITHUB_WORKSPACE"
           BD_EXECUTABLE="$exe" bun scripts/spike-local.ts

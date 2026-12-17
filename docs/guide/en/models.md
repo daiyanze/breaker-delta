@@ -84,7 +84,7 @@ running an agent command line once, with its tools turned off. It costs no
 API quota and needs no key. For Claude Code:
 
 ```sh
-BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breaker-delta
+BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breakerdelta
 ```
 
 The program refuses a `claude` command without those flags, and warns for

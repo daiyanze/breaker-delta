@@ -108,7 +108,7 @@ export const DocsUrlSchema = z.union([
 ]);
 
 /** The project's source repository, the `sourceRepository` setting's default. */
-export const UPSTREAM_REPOSITORY = "https://github.com/daiyanze/breaker-delta";
+export const UPSTREAM_REPOSITORY = "https://github.com/daiyanze/breakerdelta";
 
 /** Where the footer's source link goes: empty (no link), or an address as `httpsOrLocal` allows. */
 export const SourceRepositorySchema = z.union([

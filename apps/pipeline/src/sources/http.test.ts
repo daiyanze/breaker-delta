@@ -31,7 +31,7 @@ describe("the user agent names this instance, never the official site for a copy
     expect(userAgent("https://news.example.org")).toBe(
       "BreakerDelta/0.1 (+https://news.example.org)",
     );
-    expect(userAgent("")).toBe("BreakerDelta/0.1 (+https://github.com/daiyanze/breaker-delta)");
+    expect(userAgent("")).toBe("BreakerDelta/0.1 (+https://github.com/daiyanze/breakerdelta)");
     expect(USER_AGENT).toBe(userAgent(""));
   });
 

@@ -68,7 +68,7 @@ export const PAGES: readonly DocPage[] = [
             "An answer is the read model the pages use, unchanged, so the API and the site never disagree. The shapes are Zod schemas in the repository, in ",
             {
               text: "packages/contracts/src/read.ts",
-              href: "https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts",
+              href: "https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts",
             },
             "; the TypeScript types are inferred from them.",
           ],
@@ -335,8 +335,8 @@ export const PAGES: readonly DocPage[] = [
           [
             "The code is one repository, ",
             {
-              text: "daiyanze/breaker-delta",
-              href: "https://github.com/daiyanze/breaker-delta",
+              text: "daiyanze/breakerdelta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             ":",
           ],
@@ -498,18 +498,18 @@ export const PAGES: readonly DocPage[] = [
         heading: "1. Get the code and sign in",
         body: [
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -1742,8 +1742,8 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " Yes, under the Apache License 2.0, at ",
                 {
-                  text: "daiyanze/breaker-delta",
-                  href: "https://github.com/daiyanze/breaker-delta",
+                  text: "daiyanze/breakerdelta",
+                  href: "https://github.com/daiyanze/breakerdelta",
                 },
                 ".",
               ],
@@ -2270,7 +2270,7 @@ export const PAGES: readonly DocPage[] = [
             "The code, its issues and the development notes are on ",
             {
               text: "GitHub",
-              href: "https://github.com/daiyanze/breaker-delta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             ".",
           ],
@@ -2540,7 +2540,7 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "The local program can start a small bridge that answers each model call by running an agent command line once, with its tools turned off. It costs no API quota and needs no key. For Claude Code:",
           {
-            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breakerdelta',
             parts: [
               {
                 text: "BD_BRIDGE_COMMAND",
@@ -2553,7 +2553,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " ",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -2904,7 +2904,7 @@ export const PAGES: readonly DocPage[] = [
             "Each release on the ",
             {
               text: "Releases page",
-              href: "https://github.com/daiyanze/breaker-delta/releases",
+              href: "https://github.com/daiyanze/breakerdelta/releases",
             },
             " carries one file per system; take the newest. (v1.0.0 and v1.1.0 were recorded after they shipped and carry none.)",
           ],
@@ -2912,21 +2912,21 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "breaker-delta-macos-arm64.tar.gz",
+                  text: "breakerdelta-macos-arm64.tar.gz",
                   code: true,
                 },
                 " for a Mac with Apple silicon;",
               ],
               [
                 {
-                  text: "breaker-delta-linux-x64.tar.gz",
+                  text: "breakerdelta-linux-x64.tar.gz",
                   code: true,
                 },
                 " for Linux;",
               ],
               [
                 {
-                  text: "breaker-delta-windows-x64.tar.gz",
+                  text: "breakerdelta-windows-x64.tar.gz",
                   code: true,
                 },
                 " for Windows.",
@@ -2935,7 +2935,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "Each holds a single program that needs nothing else installed. Unpack it and start it from a terminal:",
           {
-            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            code: "tar -xzf breakerdelta-macos-arm64.tar.gz\n./breakerdelta",
             parts: [
               {
                 text: "tar",
@@ -2946,9 +2946,9 @@ export const PAGES: readonly DocPage[] = [
                 text: "-xzf",
                 kind: "name",
               },
-              " breaker-delta-macos-arm64.tar.gz\n",
+              " breakerdelta-macos-arm64.tar.gz\n",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -2956,7 +2956,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "On Windows the program inside is ",
             {
-              text: "breaker-delta.exe",
+              text: "breakerdelta.exe",
               code: true,
             },
             "; Windows 10 and later have ",
@@ -2969,7 +2969,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "The macOS file is not signed. If macOS refuses to open it after a browser download, clear the quarantine flag once: ",
             {
-              text: "xattr -d com.apple.quarantine ./breaker-delta",
+              text: "xattr -d com.apple.quarantine ./breakerdelta",
               code: true,
             },
             ".",
@@ -3032,31 +3032,44 @@ export const PAGES: readonly DocPage[] = [
               [
                 "macOS: ",
                 {
-                  text: "~/Library/Application Support/breaker-delta",
+                  text: "~/Library/Application Support/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Linux: ",
                 {
-                  text: "$XDG_DATA_HOME/breaker-delta",
+                  text: "$XDG_DATA_HOME/breakerdelta",
                   code: true,
                 },
                 ", else ",
                 {
-                  text: "~/.local/share/breaker-delta",
+                  text: "~/.local/share/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Windows: ",
                 {
-                  text: "%LOCALAPPDATA%\\breaker-delta",
+                  text: "%LOCALAPPDATA%\\breakerdelta",
                   code: true,
                 },
               ],
             ],
           },
+          [
+            "Versions before the rename used a folder called ",
+            {
+              text: "breaker-delta",
+              code: true,
+            },
+            "; if that folder is there and ",
+            {
+              text: "breakerdelta",
+              code: true,
+            },
+            " is not, the program keeps using it.",
+          ],
           [
             "Set ",
             {
@@ -3122,18 +3135,18 @@ export const PAGES: readonly DocPage[] = [
             " and git, the same thing runs from a clone:",
           ],
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun run local",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -3159,7 +3172,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " builds the downloadable program into ",
             {
-              text: "dist/breaker-delta",
+              text: "dist/breakerdelta",
               code: true,
             },
             ".",
@@ -3366,7 +3379,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " Another copy is still running. Stop it, or start with other ports: ",
                 {
-                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta",
+                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta",
                   code: true,
                 },
                 ".",
@@ -3763,18 +3776,18 @@ export const PAGES: readonly DocPage[] = [
           [
             "To keep it running, let the system start it. A systemd unit, with the program in ",
             {
-              text: "/opt/breaker-delta",
+              text: "/opt/breakerdelta",
               code: true,
             },
             " and its data in ",
             {
-              text: "/var/lib/breaker-delta",
+              text: "/var/lib/breakerdelta",
               code: true,
             },
             ":",
           ],
           {
-            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breakerdelta/breakerdelta\nEnvironment=BD_DATA_DIR=/var/lib/breakerdelta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breakerdelta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
             parts: [
               {
                 text: "[Unit]",
@@ -3800,12 +3813,12 @@ export const PAGES: readonly DocPage[] = [
                 text: "ExecStart",
                 kind: "name",
               },
-              "=/opt/breaker-delta/breaker-delta\n",
+              "=/opt/breakerdelta/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
               },
-              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              "=BD_DATA_DIR=/var/lib/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
@@ -3815,7 +3828,7 @@ export const PAGES: readonly DocPage[] = [
                 text: "EnvironmentFile",
                 kind: "name",
               },
-              "=/etc/breaker-delta.env\n",
+              "=/etc/breakerdelta.env\n",
               {
                 text: "Restart",
                 kind: "name",
@@ -3846,7 +3859,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " and the model keys in ",
             {
-              text: "/etc/breaker-delta.env",
+              text: "/etc/breakerdelta.env",
               code: true,
             },
             ", readable by root only. Stopping the service is like Ctrl+C: a run in progress may finish first, for up to ",
@@ -3877,7 +3890,7 @@ export const PAGES: readonly DocPage[] = [
                 " A new release is on the ",
                 {
                   text: "Releases page",
-                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                  href: "https://github.com/daiyanze/breakerdelta/releases",
                 },
                 '. On your computer or a server, follow "Upgrading" in ',
                 {
@@ -4937,7 +4950,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default ",
                 {
-                  text: "https://github.com/daiyanze/breaker-delta",
+                  text: "https://github.com/daiyanze/breakerdelta",
                   code: true,
                 },
                 '): where the footer\'s "GitHub" link goes. If you run changed code, point it at your fork. Empty, the footer has no such link.',
@@ -5483,7 +5496,7 @@ export const PAGES: readonly DocPage[] = [
             "返回的就是页面所用的读取模型，原样不动，所以 API 和站点永远一致。结构是仓库里的 Zod schema，在 ",
             {
               text: "packages/contracts/src/read.ts",
-              href: "https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts",
+              href: "https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts",
             },
             "；TypeScript 类型由它们推导出来。",
           ],
@@ -5731,8 +5744,8 @@ export const PAGES: readonly DocPage[] = [
           [
             "代码在一个仓库里：",
             {
-              text: "daiyanze/breaker-delta",
-              href: "https://github.com/daiyanze/breaker-delta",
+              text: "daiyanze/breakerdelta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             "。",
           ],
@@ -5894,18 +5907,18 @@ export const PAGES: readonly DocPage[] = [
         heading: "1. 获取代码并登录",
         body: [
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -7138,8 +7151,8 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 开源，使用 Apache License 2.0，在 ",
                 {
-                  text: "daiyanze/breaker-delta",
-                  href: "https://github.com/daiyanze/breaker-delta",
+                  text: "daiyanze/breakerdelta",
+                  href: "https://github.com/daiyanze/breakerdelta",
                 },
                 "。",
               ],
@@ -7666,7 +7679,7 @@ export const PAGES: readonly DocPage[] = [
             "代码、issue 和开发笔记在 ",
             {
               text: "GitHub",
-              href: "https://github.com/daiyanze/breaker-delta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             " 上。",
           ],
@@ -7936,7 +7949,7 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "本地程序可以启动一个小桥接，每次模型调用都运行一次 agent 命令行，并关掉它的工具。不花 API 额度，也不需要密钥。以 Claude Code 为例：",
           {
-            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breakerdelta',
             parts: [
               {
                 text: "BD_BRIDGE_COMMAND",
@@ -7949,7 +7962,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " ",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -8299,7 +8312,7 @@ export const PAGES: readonly DocPage[] = [
           [
             {
               text: "Releases 页面",
-              href: "https://github.com/daiyanze/breaker-delta/releases",
+              href: "https://github.com/daiyanze/breakerdelta/releases",
             },
             "上的每个版本都为每种系统附带一个文件，下载最新的即可（v1.0.0 和 v1.1.0 是事后补记的，没有附带文件）：",
           ],
@@ -8307,21 +8320,21 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "breaker-delta-macos-arm64.tar.gz",
+                  text: "breakerdelta-macos-arm64.tar.gz",
                   code: true,
                 },
                 "：Apple 芯片的 Mac；",
               ],
               [
                 {
-                  text: "breaker-delta-linux-x64.tar.gz",
+                  text: "breakerdelta-linux-x64.tar.gz",
                   code: true,
                 },
                 "：Linux；",
               ],
               [
                 {
-                  text: "breaker-delta-windows-x64.tar.gz",
+                  text: "breakerdelta-windows-x64.tar.gz",
                   code: true,
                 },
                 "：Windows。",
@@ -8330,7 +8343,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "每个文件里是一个独立的程序，不需要另外安装任何东西。解压后在终端里启动：",
           {
-            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            code: "tar -xzf breakerdelta-macos-arm64.tar.gz\n./breakerdelta",
             parts: [
               {
                 text: "tar",
@@ -8341,9 +8354,9 @@ export const PAGES: readonly DocPage[] = [
                 text: "-xzf",
                 kind: "name",
               },
-              " breaker-delta-macos-arm64.tar.gz\n",
+              " breakerdelta-macos-arm64.tar.gz\n",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -8351,7 +8364,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "Windows 上的程序是 ",
             {
-              text: "breaker-delta.exe",
+              text: "breakerdelta.exe",
               code: true,
             },
             "；Windows 10 及以上的 PowerShell 自带 ",
@@ -8364,7 +8377,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "macOS 版没有签名。如果浏览器下载后 macOS 拒绝打开，清除一次隔离标记即可：",
             {
-              text: "xattr -d com.apple.quarantine ./breaker-delta",
+              text: "xattr -d com.apple.quarantine ./breakerdelta",
               code: true,
             },
             "。",
@@ -8427,31 +8440,44 @@ export const PAGES: readonly DocPage[] = [
               [
                 "macOS：",
                 {
-                  text: "~/Library/Application Support/breaker-delta",
+                  text: "~/Library/Application Support/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Linux：",
                 {
-                  text: "$XDG_DATA_HOME/breaker-delta",
+                  text: "$XDG_DATA_HOME/breakerdelta",
                   code: true,
                 },
                 "，否则 ",
                 {
-                  text: "~/.local/share/breaker-delta",
+                  text: "~/.local/share/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Windows：",
                 {
-                  text: "%LOCALAPPDATA%\\breaker-delta",
+                  text: "%LOCALAPPDATA%\\breakerdelta",
                   code: true,
                 },
               ],
             ],
           },
+          [
+            "改名之前的版本用的目录叫 ",
+            {
+              text: "breaker-delta",
+              code: true,
+            },
+            "；如果这个目录在、",
+            {
+              text: "breakerdelta",
+              code: true,
+            },
+            " 不在，程序会继续用它。",
+          ],
           [
             "设置 ",
             {
@@ -8517,18 +8543,18 @@ export const PAGES: readonly DocPage[] = [
             " 和 git 的话，可以从克隆的仓库运行同样的东西：",
           ],
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun run local",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -8554,7 +8580,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 会把可下载的程序构建到 ",
             {
-              text: "dist/breaker-delta",
+              text: "dist/breakerdelta",
               code: true,
             },
             "。",
@@ -8761,7 +8787,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 另一份副本还在运行。停掉它，或者换端口启动：",
                 {
-                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta",
+                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta",
                   code: true,
                 },
                 "。",
@@ -9158,18 +9184,18 @@ export const PAGES: readonly DocPage[] = [
           [
             "要让它一直运行，交给系统来启动。下面是一个 systemd unit，程序放在 ",
             {
-              text: "/opt/breaker-delta",
+              text: "/opt/breakerdelta",
               code: true,
             },
             "，数据放在 ",
             {
-              text: "/var/lib/breaker-delta",
+              text: "/var/lib/breakerdelta",
               code: true,
             },
             "：",
           ],
           {
-            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breakerdelta/breakerdelta\nEnvironment=BD_DATA_DIR=/var/lib/breakerdelta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breakerdelta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
             parts: [
               {
                 text: "[Unit]",
@@ -9195,12 +9221,12 @@ export const PAGES: readonly DocPage[] = [
                 text: "ExecStart",
                 kind: "name",
               },
-              "=/opt/breaker-delta/breaker-delta\n",
+              "=/opt/breakerdelta/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
               },
-              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              "=BD_DATA_DIR=/var/lib/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
@@ -9210,7 +9236,7 @@ export const PAGES: readonly DocPage[] = [
                 text: "EnvironmentFile",
                 kind: "name",
               },
-              "=/etc/breaker-delta.env\n",
+              "=/etc/breakerdelta.env\n",
               {
                 text: "Restart",
                 kind: "name",
@@ -9241,7 +9267,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 和模型的 key 写进 ",
             {
-              text: "/etc/breaker-delta.env",
+              text: "/etc/breakerdelta.env",
               code: true,
             },
             "，只让 root 可读。停止服务和按 Ctrl+C 一样：正在进行的运行可以先跑完，最多等 ",
@@ -9272,7 +9298,7 @@ export const PAGES: readonly DocPage[] = [
                 " 新版本在 ",
                 {
                   text: "Releases 页面",
-                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                  href: "https://github.com/daiyanze/breakerdelta/releases",
                 },
                 "上。在电脑或服务器上，按",
                 {
@@ -10392,7 +10418,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认 ",
                 {
-                  text: "https://github.com/daiyanze/breaker-delta",
+                  text: "https://github.com/daiyanze/breakerdelta",
                   code: true,
                 },
                 "，即项目自己的仓库）：页脚“GitHub”链接指向哪里。如果你运行的是改过的代码，可以指向你的 fork。为空时页脚没有这个链接。",
@@ -10938,7 +10964,7 @@ export const PAGES: readonly DocPage[] = [
             "返回的就是頁面所用的讀取模型，原樣不動，所以 API 和站點永遠一致。結構是倉庫裡的 Zod schema，在 ",
             {
               text: "packages/contracts/src/read.ts",
-              href: "https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts",
+              href: "https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts",
             },
             "；TypeScript 型別由它們推匯出來。",
           ],
@@ -11186,8 +11212,8 @@ export const PAGES: readonly DocPage[] = [
           [
             "程式碼在一個倉庫裡：",
             {
-              text: "daiyanze/breaker-delta",
-              href: "https://github.com/daiyanze/breaker-delta",
+              text: "daiyanze/breakerdelta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             "。",
           ],
@@ -11349,18 +11375,18 @@ export const PAGES: readonly DocPage[] = [
         heading: "1. 獲取程式碼並登入",
         body: [
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -12593,8 +12619,8 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 開源，使用 Apache License 2.0，在 ",
                 {
-                  text: "daiyanze/breaker-delta",
-                  href: "https://github.com/daiyanze/breaker-delta",
+                  text: "daiyanze/breakerdelta",
+                  href: "https://github.com/daiyanze/breakerdelta",
                 },
                 "。",
               ],
@@ -13121,7 +13147,7 @@ export const PAGES: readonly DocPage[] = [
             "程式碼、issue 和開發筆記在 ",
             {
               text: "GitHub",
-              href: "https://github.com/daiyanze/breaker-delta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             " 上。",
           ],
@@ -13391,7 +13417,7 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "本地程式可以啟動一個小橋接，每次模型呼叫都執行一次 agent 命令列，並關掉它的工具。不花 API 額度，也不需要金鑰。以 Claude Code 為例：",
           {
-            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breakerdelta',
             parts: [
               {
                 text: "BD_BRIDGE_COMMAND",
@@ -13404,7 +13430,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " ",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -13754,7 +13780,7 @@ export const PAGES: readonly DocPage[] = [
           [
             {
               text: "Releases 頁面",
-              href: "https://github.com/daiyanze/breaker-delta/releases",
+              href: "https://github.com/daiyanze/breakerdelta/releases",
             },
             "上的每個版本都為每種系統附帶一個檔案，下載最新的即可（v1.0.0 和 v1.1.0 是事後補記的，沒有附帶檔案）：",
           ],
@@ -13762,21 +13788,21 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "breaker-delta-macos-arm64.tar.gz",
+                  text: "breakerdelta-macos-arm64.tar.gz",
                   code: true,
                 },
                 "：Apple 晶片的 Mac；",
               ],
               [
                 {
-                  text: "breaker-delta-linux-x64.tar.gz",
+                  text: "breakerdelta-linux-x64.tar.gz",
                   code: true,
                 },
                 "：Linux；",
               ],
               [
                 {
-                  text: "breaker-delta-windows-x64.tar.gz",
+                  text: "breakerdelta-windows-x64.tar.gz",
                   code: true,
                 },
                 "：Windows。",
@@ -13785,7 +13811,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "每個檔案裡是一個獨立的程式，不需要另外安裝任何東西。解壓後在終端裡啟動：",
           {
-            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            code: "tar -xzf breakerdelta-macos-arm64.tar.gz\n./breakerdelta",
             parts: [
               {
                 text: "tar",
@@ -13796,9 +13822,9 @@ export const PAGES: readonly DocPage[] = [
                 text: "-xzf",
                 kind: "name",
               },
-              " breaker-delta-macos-arm64.tar.gz\n",
+              " breakerdelta-macos-arm64.tar.gz\n",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -13806,7 +13832,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "Windows 上的程式是 ",
             {
-              text: "breaker-delta.exe",
+              text: "breakerdelta.exe",
               code: true,
             },
             "；Windows 10 及以上的 PowerShell 自帶 ",
@@ -13819,7 +13845,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "macOS 版沒有簽名。如果瀏覽器下載後 macOS 拒絕開啟，清除一次隔離標記即可：",
             {
-              text: "xattr -d com.apple.quarantine ./breaker-delta",
+              text: "xattr -d com.apple.quarantine ./breakerdelta",
               code: true,
             },
             "。",
@@ -13882,31 +13908,44 @@ export const PAGES: readonly DocPage[] = [
               [
                 "macOS：",
                 {
-                  text: "~/Library/Application Support/breaker-delta",
+                  text: "~/Library/Application Support/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Linux：",
                 {
-                  text: "$XDG_DATA_HOME/breaker-delta",
+                  text: "$XDG_DATA_HOME/breakerdelta",
                   code: true,
                 },
                 "，否則 ",
                 {
-                  text: "~/.local/share/breaker-delta",
+                  text: "~/.local/share/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Windows：",
                 {
-                  text: "%LOCALAPPDATA%\\breaker-delta",
+                  text: "%LOCALAPPDATA%\\breakerdelta",
                   code: true,
                 },
               ],
             ],
           },
+          [
+            "改名之前的版本用的目錄叫 ",
+            {
+              text: "breaker-delta",
+              code: true,
+            },
+            "；如果這個目錄在、",
+            {
+              text: "breakerdelta",
+              code: true,
+            },
+            " 不在，程式會繼續用它。",
+          ],
           [
             "設定 ",
             {
@@ -13972,18 +14011,18 @@ export const PAGES: readonly DocPage[] = [
             " 和 git 的話，可以從克隆的倉庫運行同樣的東西：",
           ],
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun run local",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -14009,7 +14048,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 會把可下載的程式構建到 ",
             {
-              text: "dist/breaker-delta",
+              text: "dist/breakerdelta",
               code: true,
             },
             "。",
@@ -14216,7 +14255,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 另一份副本還在執行。停掉它，或者換埠啟動：",
                 {
-                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta",
+                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta",
                   code: true,
                 },
                 "。",
@@ -14613,18 +14652,18 @@ export const PAGES: readonly DocPage[] = [
           [
             "要讓它一直執行，交給系統來啟動。下面是一個 systemd unit，程式放在 ",
             {
-              text: "/opt/breaker-delta",
+              text: "/opt/breakerdelta",
               code: true,
             },
             "，資料放在 ",
             {
-              text: "/var/lib/breaker-delta",
+              text: "/var/lib/breakerdelta",
               code: true,
             },
             "：",
           ],
           {
-            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breakerdelta/breakerdelta\nEnvironment=BD_DATA_DIR=/var/lib/breakerdelta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breakerdelta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
             parts: [
               {
                 text: "[Unit]",
@@ -14650,12 +14689,12 @@ export const PAGES: readonly DocPage[] = [
                 text: "ExecStart",
                 kind: "name",
               },
-              "=/opt/breaker-delta/breaker-delta\n",
+              "=/opt/breakerdelta/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
               },
-              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              "=BD_DATA_DIR=/var/lib/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
@@ -14665,7 +14704,7 @@ export const PAGES: readonly DocPage[] = [
                 text: "EnvironmentFile",
                 kind: "name",
               },
-              "=/etc/breaker-delta.env\n",
+              "=/etc/breakerdelta.env\n",
               {
                 text: "Restart",
                 kind: "name",
@@ -14696,7 +14735,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 和模型的 key 寫進 ",
             {
-              text: "/etc/breaker-delta.env",
+              text: "/etc/breakerdelta.env",
               code: true,
             },
             "，只讓 root 可讀。停止服務和按 Ctrl+C 一樣：正在進行的執行可以先跑完，最多等 ",
@@ -14727,7 +14766,7 @@ export const PAGES: readonly DocPage[] = [
                 " 新版本在 ",
                 {
                   text: "Releases 頁面",
-                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                  href: "https://github.com/daiyanze/breakerdelta/releases",
                 },
                 "上。在電腦或伺服器上，按",
                 {
@@ -15847,7 +15886,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（預設 ",
                 {
-                  text: "https://github.com/daiyanze/breaker-delta",
+                  text: "https://github.com/daiyanze/breakerdelta",
                   code: true,
                 },
                 "，即專案自己的倉庫）：頁尾“GitHub”連結指向哪裡。如果你執行的是改過的程式碼，可以指向你的 fork。為空時頁尾沒有這個連結。",
@@ -16393,7 +16432,7 @@ export const PAGES: readonly DocPage[] = [
             "答えはページが使う読み取りモデルそのままなので、API とサイトが食い違うことはありません。形はリポジトリの Zod スキーマで、",
             {
               text: "packages/contracts/src/read.ts",
-              href: "https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts",
+              href: "https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts",
             },
             " にあります。TypeScript の型はそこから推論されます。",
           ],
@@ -16650,8 +16689,8 @@ export const PAGES: readonly DocPage[] = [
           [
             "コードは一つのリポジトリにあります：",
             {
-              text: "daiyanze/breaker-delta",
-              href: "https://github.com/daiyanze/breaker-delta",
+              text: "daiyanze/breakerdelta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             "。",
           ],
@@ -16813,18 +16852,18 @@ export const PAGES: readonly DocPage[] = [
         heading: "1. コードを取得してサインインする",
         body: [
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -18062,8 +18101,8 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " はい。Apache License 2.0 で、",
                 {
-                  text: "daiyanze/breaker-delta",
-                  href: "https://github.com/daiyanze/breaker-delta",
+                  text: "daiyanze/breakerdelta",
+                  href: "https://github.com/daiyanze/breakerdelta",
                 },
                 " にあります。",
               ],
@@ -18590,7 +18629,7 @@ export const PAGES: readonly DocPage[] = [
             "コード、issue、開発メモは ",
             {
               text: "GitHub",
-              href: "https://github.com/daiyanze/breaker-delta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             " にあります。",
           ],
@@ -18860,7 +18899,7 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "ローカルのプログラムは小さなブリッジを起動でき、モデルの呼び出しごとにエージェントのコマンドを、ツールを切った状態で一度動かします。API の枠を使わず、キーも要りません。Claude Code の場合：",
           {
-            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breakerdelta',
             parts: [
               {
                 text: "BD_BRIDGE_COMMAND",
@@ -18873,7 +18912,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " ",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -19223,7 +19262,7 @@ export const PAGES: readonly DocPage[] = [
           [
             {
               text: "Releases ページ",
-              href: "https://github.com/daiyanze/breaker-delta/releases",
+              href: "https://github.com/daiyanze/breakerdelta/releases",
             },
             "の各リリースには、システムごとのファイルが付いています。いちばん新しいものを使ってください（v1.0.0 と v1.1.0 は出したあとで記録したので、ファイルは付いていません）。",
           ],
@@ -19231,21 +19270,21 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "breaker-delta-macos-arm64.tar.gz",
+                  text: "breakerdelta-macos-arm64.tar.gz",
                   code: true,
                 },
                 "：Apple シリコンの Mac。",
               ],
               [
                 {
-                  text: "breaker-delta-linux-x64.tar.gz",
+                  text: "breakerdelta-linux-x64.tar.gz",
                   code: true,
                 },
                 "：Linux。",
               ],
               [
                 {
-                  text: "breaker-delta-windows-x64.tar.gz",
+                  text: "breakerdelta-windows-x64.tar.gz",
                   code: true,
                 },
                 "：Windows。",
@@ -19254,7 +19293,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "どれも単独で動くプログラムが一つ入っていて、ほかに何もインストールする必要はありません。展開してターミナルから起動します。",
           {
-            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            code: "tar -xzf breakerdelta-macos-arm64.tar.gz\n./breakerdelta",
             parts: [
               {
                 text: "tar",
@@ -19265,9 +19304,9 @@ export const PAGES: readonly DocPage[] = [
                 text: "-xzf",
                 kind: "name",
               },
-              " breaker-delta-macos-arm64.tar.gz\n",
+              " breakerdelta-macos-arm64.tar.gz\n",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -19275,7 +19314,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "Windows では中のプログラムは ",
             {
-              text: "breaker-delta.exe",
+              text: "breakerdelta.exe",
               code: true,
             },
             " です。Windows 10 以降の PowerShell には ",
@@ -19288,7 +19327,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "macOS 版には署名がありません。ブラウザーでダウンロードしたあと macOS が開くのを拒んだら、一度だけ隔離フラグを外します：",
             {
-              text: "xattr -d com.apple.quarantine ./breaker-delta",
+              text: "xattr -d com.apple.quarantine ./breakerdelta",
               code: true,
             },
             "。",
@@ -19351,31 +19390,44 @@ export const PAGES: readonly DocPage[] = [
               [
                 "macOS：",
                 {
-                  text: "~/Library/Application Support/breaker-delta",
+                  text: "~/Library/Application Support/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Linux：",
                 {
-                  text: "$XDG_DATA_HOME/breaker-delta",
+                  text: "$XDG_DATA_HOME/breakerdelta",
                   code: true,
                 },
                 "、なければ ",
                 {
-                  text: "~/.local/share/breaker-delta",
+                  text: "~/.local/share/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Windows：",
                 {
-                  text: "%LOCALAPPDATA%\\breaker-delta",
+                  text: "%LOCALAPPDATA%\\breakerdelta",
                   code: true,
                 },
               ],
             ],
           },
+          [
+            "改名前のバージョンはフォルダー名が ",
+            {
+              text: "breaker-delta",
+              code: true,
+            },
+            " でした。そのフォルダーがあって ",
+            {
+              text: "breakerdelta",
+              code: true,
+            },
+            " がなければ、プログラムはそのまま使い続けます。",
+          ],
           [
             {
               text: "BD_DATA_DIR",
@@ -19439,18 +19491,18 @@ export const PAGES: readonly DocPage[] = [
             " と git があれば、クローンから同じものを動かせます。",
           ],
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun run local",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -19476,7 +19528,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " でダウンロード版と同じプログラムが ",
             {
-              text: "dist/breaker-delta",
+              text: "dist/breakerdelta",
               code: true,
             },
             " にできます。",
@@ -19683,7 +19735,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 別のコピーがまだ動いています。それを止めるか、別のポートで起動します：",
                 {
-                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta",
+                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta",
                   code: true,
                 },
                 "。",
@@ -20079,18 +20131,18 @@ export const PAGES: readonly DocPage[] = [
           [
             "動かし続けるには、システムに起動させます。プログラムを ",
             {
-              text: "/opt/breaker-delta",
+              text: "/opt/breakerdelta",
               code: true,
             },
             " に、データを ",
             {
-              text: "/var/lib/breaker-delta",
+              text: "/var/lib/breakerdelta",
               code: true,
             },
             " に置く systemd の unit です。",
           ],
           {
-            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breakerdelta/breakerdelta\nEnvironment=BD_DATA_DIR=/var/lib/breakerdelta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breakerdelta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
             parts: [
               {
                 text: "[Unit]",
@@ -20116,12 +20168,12 @@ export const PAGES: readonly DocPage[] = [
                 text: "ExecStart",
                 kind: "name",
               },
-              "=/opt/breaker-delta/breaker-delta\n",
+              "=/opt/breakerdelta/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
               },
-              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              "=BD_DATA_DIR=/var/lib/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
@@ -20131,7 +20183,7 @@ export const PAGES: readonly DocPage[] = [
                 text: "EnvironmentFile",
                 kind: "name",
               },
-              "=/etc/breaker-delta.env\n",
+              "=/etc/breakerdelta.env\n",
               {
                 text: "Restart",
                 kind: "name",
@@ -20161,7 +20213,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " とモデルのキーは ",
             {
-              text: "/etc/breaker-delta.env",
+              text: "/etc/breakerdelta.env",
               code: true,
             },
             " に書き、root だけが読めるようにします。サービスを止めるのは Ctrl+C と同じで、進行中の実行は ",
@@ -20192,7 +20244,7 @@ export const PAGES: readonly DocPage[] = [
                 " 新しい版は ",
                 {
                   text: "Releases ページ",
-                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                  href: "https://github.com/daiyanze/breakerdelta/releases",
                 },
                 "にあります。パソコンやサーバーでは",
                 {
@@ -21312,7 +21364,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（既定 ",
                 {
-                  text: "https://github.com/daiyanze/breaker-delta",
+                  text: "https://github.com/daiyanze/breakerdelta",
                   code: true,
                 },
                 "、プロジェクトのリポジトリ）：フッターの「GitHub」リンクの行き先。手を加えたコードを動かしているなら、自分の fork を指せます。空ならこのリンクは出ません。",
