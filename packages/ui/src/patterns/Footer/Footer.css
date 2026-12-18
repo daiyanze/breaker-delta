@@ -116,6 +116,8 @@
      * The beam: `sun` by day; at night the landing hero's beam, `sun` at
      * `--footer-beam-opacity` over the sky, solid so the form's ground matches.
      */
+    /* Words on the beam: the landing hero title's, `on-sun` by day and light at night. */
+    --footer-on-beam: light-dark(var(--on-sun), var(--ink));
     --footer-beam: light-dark(
       var(--sun),
       color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint))
@@ -304,7 +306,7 @@
    * privacy link and an error take the form's words' colour.
    */
   .Footer-top {
-    color: light-dark(var(--on-sun), var(--ink));
+    color: var(--footer-on-beam);
     /* In the page's scheme, so at night it is the night beam; the form in it takes the light one. */
     background: var(--footer-beam);
 
