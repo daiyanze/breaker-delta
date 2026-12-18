@@ -2,7 +2,7 @@
  * The footer (#111), one picture (owner, 2026-12-13): a strip of sea as wide
  * as the window. No rule: it starts with a wave for an edge
  * (`--wave-edge-*`), as the bands on the sea do. The sky is `tint`. The
- * beam is `sun`, a wedge from the lamp to the window's left edge, and the
+ * beam is `sun` by day and the landing hero's darker `sun` at night, a wedge from the lamp to the window's left edge, and the
  * subscribe form lies on it in the light scheme's colours (`on-sun` words),
  * in both themes. Under the sky three waves (`sky`, `blue`, `solid`) and
  * under them the deep water, `solid`, with the links and the notes in the
@@ -25,9 +25,10 @@
  * Motion (design system "图和动效清单", 页尾), each under
  * `prefers-reduced-motion: no-preference`: the three waves drift one period
  * of the edge wave and start again, the middle one the other way; the boat
- * bobs; the short beam turns about the lamp there and back, and the wedge's
- * far end sways with it (owner, 2026-12-13: both sides move). The form on
- * the wedge does not move, and stays inside it. Every timing and angle
+ * bobs; the short beam and the wedge turn about the lamp together, by the
+ * same small angle, there and back (owner, 2026-12-13: both sides move;
+ * 2026-12-18: by the same amount). The form on the wedge does not move, and
+ * stays inside it. Every timing and angle
  * is `--footer-*` (`FOOTER`), every size `--footer-scene-*`
  * (`FOOTER_SCENE` in `src/tokens/supplement.ts`). The markup is
  * `Footer.tsx`.
@@ -111,6 +112,14 @@
     --footer-night-ground: light-dark(transparent, var(--ink));
     --footer-night-dim: light-dark(transparent, var(--ink-2));
     --footer-night-light: light-dark(transparent, var(--sun));
+    /*
+     * The beam: `sun` by day; at night the landing hero's beam, `sun` at
+     * `--footer-beam-opacity` over the sky, solid so the form's ground matches.
+     */
+    --footer-beam: light-dark(
+      var(--sun),
+      color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint))
+    );
 
     position: relative;
     margin-block-start: calc(var(--wave-edge-height) + var(--space-6));
@@ -155,7 +164,7 @@
     position: absolute;
     inset-inline: 0;
     inset-block: var(--space-5) 0;
-    background: var(--sun);
+    background: var(--footer-beam);
     clip-path: polygon(
       calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
       0 calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-low-lift)),
@@ -169,17 +178,29 @@
       calc(100% - var(--wave-edge-height) * 3 / 4);
 
     @media (min-width: 960px) {
+      /*
+       * Turned, the wedge's end must still reach past the window's left
+       * edge, so the box is painted `space-5` past it. Its content box stays
+       * the sky's width, and the wedge and the point it turns about are read
+       * against that box: a share in `--footer-lamp-end` is a share of the sky.
+       */
       inset-block-start: 0;
+      inset-inline-start: calc(-1 * var(--space-5));
+      padding-inline-start: var(--space-5);
       clip-path: polygon(
-        calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
-        0 var(--footer-scene-beam-top),
-        0 var(--footer-scene-beam-bottom)
-      );
+          calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
+          calc(-1 * var(--space-5)) var(--footer-scene-beam-top),
+          calc(-1 * var(--space-5)) var(--footer-scene-beam-bottom)
+        )
+        content-box;
       mask: none;
+      transform-box: content-box;
+      transform-origin: calc(100% - var(--footer-lamp-end))
+        calc(100% - var(--footer-scene-lamp-rise));
 
-      /* The wedge's far end sways with the short beam, as one light through the lamp. */
+      /* The wedge turns with the short beam, by the same angle: one light through the lamp. */
       @media (prefers-reduced-motion: no-preference) {
-        animation: Footer-sway var(--footer-beam-sweep) ease-in-out infinite;
+        animation: Footer-sweep var(--footer-beam-sweep) ease-in-out infinite;
       }
     }
   }
@@ -199,7 +220,7 @@
       position: absolute;
       inset-block: 0;
       inset-inline: calc(100% - var(--footer-lamp-end)) calc(-1 * var(--footer-scene-beam-reach));
-      background: var(--sun);
+      background: var(--footer-beam);
       clip-path: polygon(
         0 calc(100% - var(--footer-scene-lamp-rise)),
         100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-far-up)),
@@ -275,15 +296,19 @@
 
   /*
    * The form, on the beam: the light scheme's colours in both themes, so
-   * its words are `on-sun` and its field `paper`. Its own ground is `sun`
-   * too, so a form taller than the wedge (a long answer) stays readable.
+   * its words are `on-sun` and its field `paper`. Its own ground is the
+   * beam's colour too, so a form taller than the wedge (a long answer) stays readable.
    * `ink-2` and `red` words are too close to `sun`: the privacy link and an
    * error take `on-sun`.
    */
   .Footer-top {
-    color-scheme: light;
     color: var(--on-sun);
-    background: var(--sun);
+    /* In the page's scheme, so at night it is the night beam; the form in it takes the light one. */
+    background: var(--footer-beam);
+
+    & > * {
+      color-scheme: light;
+    }
 
     @media (min-width: 960px) {
       max-inline-size: min(var(--footer-scene-form), var(--footer-scene-form-share));
@@ -558,35 +583,11 @@
   @keyframes Footer-sweep {
     0%,
     100% {
-      transform: rotate(var(--footer-beam-from));
+      transform: rotate(var(--footer-scene-beam-from));
     }
 
     50% {
-      transform: rotate(var(--footer-beam-to));
-    }
-  }
-
-  /*
-   * The same beat as `Footer-sweep`: while the short beam's end goes down,
-   * the wedge's end goes up, by `beamSway` at the window's edge. The form
-   * stays where it is, inside the wedge at either end of the sway.
-   */
-  @keyframes Footer-sway {
-    0%,
-    100% {
-      clip-path: polygon(
-        calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
-        0 var(--footer-scene-beam-top),
-        0 var(--footer-scene-beam-bottom)
-      );
-    }
-
-    50% {
-      clip-path: polygon(
-        calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
-        0 calc(var(--footer-scene-beam-top) - var(--footer-scene-beam-sway)),
-        0 calc(var(--footer-scene-beam-bottom) - var(--footer-scene-beam-sway))
-      );
+      transform: rotate(var(--footer-scene-beam-to));
     }
   }
 
