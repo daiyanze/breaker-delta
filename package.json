@@ -18,6 +18,7 @@
     "record-fixture": "bun scripts/record-fixture.ts",
     "height-trial": "bun scripts/height-trial.ts",
     "rebuild": "bun scripts/rebuild.ts",
+    "compare-algorithms": "bun scripts/compare-algorithms.ts",
     "export": "bun scripts/export.ts",
     "restore": "bun scripts/restore.ts",
     "local": "bun apps/local/start.ts",

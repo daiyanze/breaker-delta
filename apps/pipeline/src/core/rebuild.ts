@@ -117,7 +117,7 @@ const readTopics = (db: Db): Promise<TopicRow[]> =>
     .orderBy(asc(topics.id));
 
 /** Each slot compute ran in, with the time its settings are read at. */
-async function computeSlots(db: Db): Promise<{ slot: string; at: number }[]> {
+export async function computeSlots(db: Db): Promise<{ slot: string; at: number }[]> {
   const [done, pointSlots] = await Promise.all([
     db
       .select({ slot: runSteps.slot, finishedAt: runSteps.finishedAt })
@@ -134,7 +134,7 @@ async function computeSlots(db: Db): Promise<{ slot: string; at: number }[]> {
 }
 
 /** The settings JSON in force at `at`: the latest history row changed by then. */
-async function settingsAt(db: Db, at: number): Promise<string | null> {
+export async function settingsAt(db: Db, at: number): Promise<string | null> {
   const row = await db
     .select({ json: settingsHistory.json })
     .from(settingsHistory)

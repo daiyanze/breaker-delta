@@ -296,7 +296,8 @@ export async function computeEvents(
   db: Db,
   slot: string,
   settings: Settings,
-  opts: { ignoreSourceDates?: boolean } = {},
+  /** `gateOpen`: the comparison report's replay without the attention gate (ADR 0038). */
+  opts: { ignoreSourceDates?: boolean; gateOpen?: boolean } = {},
 ): Promise<EventsOutput> {
   const results = await evaluateEvents(db, slot, settings, opts);
   const here = await rowsInSlot(db, slot);
