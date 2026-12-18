@@ -73,6 +73,7 @@ import {
 import { type Db, echoes, topics } from "@bd/db";
 import { asc, eq, sql } from "drizzle-orm";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
+import { computeEvents, type EventsOutput } from "./events.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 
@@ -100,6 +101,8 @@ export interface ComputeOutput {
   formed: string[];
   /** Waves that went flat in this slot. */
   wentFlat: string[];
+  /** radar's event model in shadow (ADR 0038): counts, or why it failed. */
+  events: EventsOutput | { error: string };
 }
 
 const DAY_MS = 86_400_000;
@@ -415,7 +418,19 @@ export function computeStep(
       const [first, ...rest] = writes;
       if (first) await ctx.db.batch([first, ...rest]);
 
+      // ADR 0038, shadow mode: radar's event model beside v2, in its own
+      // table. It must not stop v2's run: a failure is reported, not thrown.
+      let events: EventsOutput | { error: string };
+      try {
+        events = await computeEvents(ctx.db, ctx.slot, settings, {
+          ignoreSourceDates: opts.ignoreSourceDates === true,
+        });
+      } catch (e) {
+        events = { error: e instanceof Error ? e.message.slice(0, 500) : "radar failed" };
+      }
+
       return {
+        events,
         topics: computed.length,
         up: ranks.size,
         formed: results.filter((r) => r.next.formedAt === nowMs).map((r) => r.topic.id),

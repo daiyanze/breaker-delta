@@ -578,14 +578,16 @@ describe("WITHOUT ROWID tables (#449)", () => {
   /** The tables whose key is the table: D1 bills no autoindex row for them. */
   const WITHOUT_ROWID = ["echo_metrics", "wave_points"];
 
-  test("echo_metrics and wave_points are WITHOUT ROWID, and no other content table is", () => {
+  test("echo_metrics, wave_points, event_points and event_deliveries are WITHOUT ROWID, and no other content table is", () => {
     const sqlite = migrated();
+    // ADR 0038 (migration 0024): radar's points and delivery record too.
+    const expected = [...WITHOUT_ROWID, "event_deliveries", "event_points"].sort();
     const wr = (
       sqlite
         .query("SELECT name FROM pragma_table_list WHERE schema = 'main' AND wr = 1 ORDER BY name")
         .all() as { name: string }[]
     ).map((t) => t.name);
-    expect(wr).toEqual(WITHOUT_ROWID);
+    expect(wr).toEqual(expected);
     // No autoindex left to write: the key is the table.
     const auto = (
       sqlite

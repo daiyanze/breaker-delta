@@ -203,6 +203,7 @@ describe("the source list", () => {
     id: "added_group",
     name: "Added group",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "editorial" },
     category: "forum",
     description: { en: "Added", zh: "新加的", "zh-Hant": "新加的", ja: "追加" },
     countsAsOne: false,

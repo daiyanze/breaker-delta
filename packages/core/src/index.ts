@@ -10,3 +10,4 @@
 
 export * from "@breakerdelta/radar/topic";
 export { unverifiedWording } from "./fact-gate.ts";
+export * from "./radar.ts";

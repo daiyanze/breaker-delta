@@ -13,7 +13,7 @@
  * for launch, `google_news` despite intermittent 503s from Workers.
  */
 
-import type { Language, SourceCategory } from "@bd/contracts";
+import type { GroupLabels, Language, SourceCategory } from "@bd/contracts";
 import type { ParticipantRule } from "@bd/core";
 
 export type SourceTier = "first_hand" | "relaying";
@@ -29,6 +29,13 @@ export interface LaunchGroup {
   name: string;
   /** first_hand: where things appear first. relaying: where they spread. */
   tier: SourceTier;
+  /**
+   * radar's labels (ADR 0038): where the group sits in a story's spread,
+   * the kind of voice it is, and its role, the default that the
+   * `groupRoles` setting overrides. `launch-groups.test.ts` holds them to
+   * `tier`, `datedByPublication` and `groupRoles`.
+   */
+  radar: GroupLabels;
   /**
    * True for bundles: a group of several feeds. Counting is by participant
    * (`participant`, #658), so a bundle of one company's feeds is one source
@@ -68,6 +75,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     participant: "owner",
     name: "Official blogs",
     tier: "first_hand",
+    radar: { tier: "source", kind: "official", role: "editorial" },
     category: "lab_blog",
     description: {
       en: "17 feeds from labs and engineering teams, one source per company",
@@ -105,6 +113,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "github",
     name: "GitHub breakout repositories",
     tier: "first_hand",
+    radar: { tier: "source", kind: "hub", role: "editorial" },
     category: "code_host",
     description: {
       en: "Repositories gaining stars fast",
@@ -122,6 +131,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     participant: "community",
     name: "Hacker News front page and Show HN",
     tier: "first_hand",
+    radar: { tier: "source", kind: "community", role: "editorial" },
     category: "forum",
     description: {
       en: "Front page and Show HN, counted as one",
@@ -144,6 +154,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "huggingface",
     name: "Hugging Face trending models",
     tier: "first_hand",
+    radar: { tier: "source", kind: "hub", role: "editorial" },
     category: "model_hub",
     description: {
       en: "Models on the trending list",
@@ -160,6 +171,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "hf_spaces",
     name: "Hugging Face trending Spaces",
     tier: "first_hand",
+    radar: { tier: "source", kind: "hub", role: "editorial" },
     category: "model_hub",
     description: {
       en: "Spaces on the trending list",
@@ -176,6 +188,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "openrouter",
     name: "OpenRouter new models",
     tier: "first_hand",
+    radar: { tier: "source", kind: "hub", role: "editorial" },
     category: "model_hub",
     description: {
       en: "Models newly listed",
@@ -192,6 +205,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "arxiv",
     name: "arXiv cs.AI, cs.CL, cs.LG",
     tier: "first_hand",
+    radar: { tier: "source", kind: "official", role: "editorial" },
     category: "papers",
     description: {
       en: "Newest submissions in cs.AI, cs.CL and cs.LG",
@@ -207,6 +221,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "daily_papers",
     name: "Hugging Face Daily Papers",
     tier: "first_hand",
+    radar: { tier: "source", kind: "community", role: "editorial" },
     category: "papers",
     description: {
       en: "The day's featured papers",
@@ -222,6 +237,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "producthunt",
     name: "Product Hunt public feed",
     tier: "first_hand",
+    radar: { tier: "source", kind: "community", role: "editorial" },
     category: "launches",
     description: {
       en: "Newly launched products",
@@ -237,6 +253,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "gh_releases",
     name: "GitHub releases watch list",
     tier: "first_hand",
+    radar: { tier: "source", kind: "official", role: "editorial" },
     category: "code_host",
     description: {
       en: "Releases of 3 watched repositories, counted as one",
@@ -257,6 +274,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "federal_register",
     name: "US Federal Register",
     tier: "first_hand",
+    radar: { tier: "source", kind: "official", role: "editorial" },
     category: "government",
     description: {
       en: "Newest documents that mention artificial intelligence",
@@ -273,6 +291,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     participant: "bluesky",
     name: "Bluesky key accounts",
     tier: "first_hand",
+    radar: { tier: "source", kind: "social", role: "editorial" },
     category: "key_accounts",
     description: {
       en: "7 accounts",
@@ -297,6 +316,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "tech_media",
     name: "Tech media and independent authors",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "media", role: "editorial" },
     category: "press",
     description: {
       en: "16 outlets, one source per outlet",
@@ -340,6 +360,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     participant: "community",
     name: "DEV.to top posts",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "editorial" },
     category: "forum",
     description: {
       en: "Top posts of the day",
@@ -356,6 +377,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     participant: "community",
     name: "Lobsters hottest",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "editorial" },
     category: "forum",
     description: {
       en: "Hottest stories",
@@ -371,6 +393,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "stackexchange",
     name: "Stack Exchange hot questions",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "signal" },
     category: "forum",
     description: {
       en: "Hot questions across the network",
@@ -386,6 +409,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "mastodon",
     name: "Mastodon trending links",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "social", role: "signal" },
     category: "forum",
     description: {
       en: "Links trending on mastodon.social",
@@ -401,6 +425,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "wikipedia",
     name: "Wikipedia most read",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "signal" },
     category: "reference",
     description: {
       en: "The previous day's most read articles on English Wikipedia",
@@ -417,6 +442,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "app_store",
     name: "App Store charts",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "hub", role: "signal" },
     category: "charts",
     description: {
       en: "Top free apps in the United States",
@@ -434,6 +460,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     participant: "outlet",
     name: "Google News, tech and AI topics",
     tier: "relaying",
+    radar: { tier: "mainstream", kind: "media", role: "relay" },
     category: "search",
     description: {
       en: "A news search for AI",

@@ -33,8 +33,11 @@ function setup() {
     now: () => now,
     outputs: new Map(),
   });
-  const run = async (slot = SLOT, now = NOW) =>
-    (await computeStep().run(ctx(slot, now))) as ComputeOutput;
+  /** v2's output; radar's shadow counts (`events`) are tested in events.test.ts. */
+  const run = async (slot = SLOT, now = NOW): Promise<Omit<ComputeOutput, "events">> => {
+    const { events: _, ...v2 } = (await computeStep().run(ctx(slot, now))) as ComputeOutput;
+    return v2;
+  };
 
   const topic = (
     id: string,

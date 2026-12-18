@@ -283,6 +283,30 @@ participants that joined within `momentumHours` after it formed
 (`newParticipants` in `@bd/core`); null for echo and flat points and for
 points written before 0023. The changes step reads it for `wave_rising`.
 
+## event_points
+
+radar's result for a topic at one slot (ADR 0038, migration 0024): what
+`evaluate` in `@breakerdelta/radar` returned, through the compute step
+(`apps/pipeline/src/core/events.ts`). One topic is one radar event.
+`state` is one of radar's five (echo, resonance, wave, ebb, closed);
+`early` the early score (0 to 100), `heat` and `peak_heat` radar's heat,
+`wave_at` when it first became a wave, `first_seen_at` its first forming
+participant's sighting, `lead_hours` to the first mainstream outlet,
+`to_wave_hours` to the wave, `momentum` and `rising` radar's, and
+`revision` radar's revision (`nextRevision`). `WITHOUT ROWID`. A row for
+every topic in resonance, wave, ebb or closed; an echo's only when its
+revision or peak heat moved or the slot already has it (#449). The next
+slot reads a topic's latest row before it as radar's previous result.
+`topics.event_state` is its latest state. Under `waveAlgorithm: v2` (shadow
+mode) nothing else reads it yet.
+
+## event_deliveries
+
+radar's delivery record (ADR 0038, migration 0024): what the morning mail
+carried, per event (topic id) and revision, so a digest carries an event
+again only when its revision moved. Rows are only added. Not the private
+database's `deliveries`, which records mail to readers.
+
 `scripts/d1-writes.ts` runs the pipeline over the fixture sources on a D1
 database in the Workers runtime and prints the rows written per step.
 

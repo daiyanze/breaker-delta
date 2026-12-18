@@ -72,6 +72,11 @@ const group = (id: string, tier: SourceTier): LaunchGroup => ({
   id,
   name: id,
   tier,
+  radar: {
+    tier: tier === "first_hand" ? "source" : "diffusion",
+    kind: "community",
+    role: "editorial",
+  },
   countsAsOne: false,
   minIntervalMinutes: 0,
   probeUrl: "https://example.test/",

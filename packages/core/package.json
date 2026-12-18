@@ -11,6 +11,6 @@
   },
   "dependencies": {
     "@bd/contracts": "workspace:*",
-    "@breakerdelta/radar": "0.2.0"
+    "@breakerdelta/radar": "0.4.3"
   }
 }
