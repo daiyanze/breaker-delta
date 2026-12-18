@@ -11,6 +11,8 @@ const HOUR = 3_600_000;
 const T = slotStart(SLOT);
 const NEXT = "20261119T0600";
 const LATER = "20261126T0500";
+/** Three quiet days after SLOT: ebbing, not yet closed. */
+const EBB = "20261121T0500";
 
 function setup() {
   const { db, sqlite } = migratedDatabase();
@@ -194,5 +196,91 @@ describe("shadow mode (waveAlgorithm v2)", () => {
     const out = await t.run(NEXT);
     expect(out.events).toEqual({ error: expect.stringContaining("notARadarKey") });
     expect(out.up).toBe(1);
+  });
+});
+
+describe("after the switch (waveAlgorithm radar, ADR 0038, section 6)", () => {
+  async function radar() {
+    const t = setup();
+    await changeSettings(t.orm, NOW - 1, { waveAlgorithm: "radar" });
+    const points = (slot = SLOT) =>
+      t.sqlite
+        .query(
+          "SELECT topic_id, state, height, rank, source_count FROM wave_points WHERE slot = ?1 ORDER BY topic_id",
+        )
+        .all(slot);
+    const dates = () =>
+      t.sqlite.query("SELECT id, state, formed_at, went_flat_at FROM topics ORDER BY id").all();
+    return { ...t, points, dates };
+  }
+
+  test("radar decides: wave_points and topics.state carry radar's states, heat and heat rank", async () => {
+    const t = await radar();
+    wave(t, "w");
+    t.topic("r");
+    t.echo("r1", "r", "official_blogs", "lab2", T - 3 * HOUR);
+    t.echo("r2", "r", "hackernews", "news2", T - 2 * HOUR);
+    t.echo("r3", "r", "github", "repo2", T - HOUR);
+    const out = await t.run();
+    expect(out.up).toBe(1);
+    expect(out.formed).toEqual(["w"]);
+    const heat = t.sqlite
+      .query("SELECT heat FROM event_points WHERE topic_id = 'w' AND slot = ?1")
+      .get(SLOT) as { heat: number };
+    // v2 would call the resonance up; radar keeps it an echo on the board.
+    expect(t.points()).toEqual([
+      { topic_id: "r", state: "echo", height: expect.any(Number), rank: null, source_count: 3 },
+      { topic_id: "w", state: "up", height: heat.heat, rank: 1, source_count: 3 },
+    ]);
+    expect(t.stored()).toEqual([
+      { id: "r", state: "echo", event_state: "resonance" },
+      { id: "w", state: "up", event_state: "wave" },
+    ]);
+  });
+
+  test("a retried slot writes the same rows and returns the same output", async () => {
+    const t = await radar();
+    wave(t, "w");
+    const all = () => [
+      t.sqlite.query("SELECT * FROM wave_points ORDER BY slot, topic_id").all(),
+      t.sqlite.query("SELECT * FROM event_points ORDER BY slot, topic_id").all(),
+      t.dates(),
+    ];
+    const first = await t.run();
+    const rows = all();
+    expect(await t.run()).toEqual(first);
+    expect(all()).toEqual(rows);
+  });
+
+  test("an ebbing wave goes flat once: went_flat_at is when it first left the board", async () => {
+    const t = await radar();
+    wave(t, "w");
+    await t.run();
+    const out = await t.run(EBB);
+    expect(t.rows(EBB)).toMatchObject([{ topic_id: "w", state: "ebb" }]);
+    expect(out.wentFlat).toEqual(["w"]);
+    expect(t.points(EBB)).toMatchObject([{ topic_id: "w", state: "flat", rank: null }]);
+    expect(t.dates()).toEqual([
+      { id: "w", state: "flat", formed_at: expect.any(Number), went_flat_at: slotStart(EBB) },
+    ]);
+  });
+
+  test("a v2 wave radar does not evaluate leaves the board at the switch", async () => {
+    const t = await radar();
+    t.topic("old");
+    t.sqlite.run(
+      "UPDATE topics SET state = 'up', formed_at = 1, event_state = 'closed' WHERE id = 'old'",
+    );
+    const out = await t.run();
+    expect(out.up).toBe(0);
+    expect(t.points()).toEqual([
+      { topic_id: "old", state: "flat", height: 0, rank: null, source_count: 0 },
+    ]);
+    expect(t.dates()).toEqual([
+      { id: "old", state: "flat", formed_at: 1, went_flat_at: slotStart(SLOT) },
+    ]);
+    // A retry gives it the same point.
+    await t.run();
+    expect(t.points()).toHaveLength(1);
   });
 });

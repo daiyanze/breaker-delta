@@ -242,3 +242,18 @@ describe("attend step", () => {
     expect(t.rows()).toEqual([]);
   });
 });
+
+describe("radar's candidates (ADR 0038, section 4)", () => {
+  test("scores what radar would move out of echo with the gate open, and nothing else", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW - 1, { waveAlgorithm: "radar", attentionThreshold: 60 });
+    t.topic("would", ["official_blogs", "hackernews", "tech_media"]);
+    t.topic("alone", ["official_blogs"]);
+    const { driver } = scripted([9]);
+    const out = await t.run(driver);
+    expect(out).toMatchObject({ candidates: 1, votes: 1, early: 0 });
+    expect(t.rows()).toMatchObject([{ topic_id: "would", vote: 1, participants: 3, score: 90 }]);
+    // Scored once: the next run asks again only when its participants double.
+    expect(await t.run(scripted([]).driver, LATER)).toMatchObject({ candidates: 0, votes: 0 });
+  });
+});
