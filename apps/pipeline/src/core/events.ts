@@ -27,7 +27,9 @@
  *    already has its row (#449). `topics.event_state` where it changed.
  *
  * Shadow mode (`waveAlgorithm: v2`): this runs after v2's compute and
- * touches nothing v2 reads.
+ * touches nothing v2 reads. With `radar` it decides: the compute step
+ * writes `wave_points` and `topics.state` from its results
+ * (`compute-radar.ts`).
  */
 import type { GroupLabels, Settings } from "@bd/contracts";
 import {
@@ -287,7 +289,12 @@ export async function evaluateEvents(
       participants: ev.participants,
       revision: nextRevision(prev, ev),
     };
-    return { row, previous: prev, stored: topic.stored };
+    return {
+      row,
+      previous: prev,
+      stored: topic.stored,
+      echoes: byTopic.get(topic.id)?.length ?? 0,
+    };
   });
 }
 
@@ -299,6 +306,19 @@ export async function computeEvents(
   /** `gateOpen`: the comparison report's replay without the attention gate (ADR 0038). */
   opts: { ignoreSourceDates?: boolean; gateOpen?: boolean } = {},
 ): Promise<EventsOutput> {
+  return (await writeEvents(db, slot, settings, opts)).output;
+}
+
+/**
+ * `computeEvents`, with each topic's result and whether its row was
+ * written: after the switch the compute step writes `wave_points` from them.
+ */
+export async function writeEvents(
+  db: Db,
+  slot: string,
+  settings: Settings,
+  opts: { ignoreSourceDates?: boolean; gateOpen?: boolean } = {},
+) {
   const results = await evaluateEvents(db, slot, settings, opts);
   const here = await rowsInSlot(db, slot);
   const points = results
@@ -341,5 +361,6 @@ export async function computeEvents(
   if (first) await db.batch([first, ...rest]);
   const states: Record<EventState, number> = { echo: 0, resonance: 0, wave: 0, ebb: 0, closed: 0 };
   for (const r of results) states[r.row.state]++;
-  return { topics: results.length, states, written: points.length };
+  const output: EventsOutput = { topics: results.length, states, written: points.length };
+  return { output, results, written: new Set(points.map((p) => p.topicId)) };
 }

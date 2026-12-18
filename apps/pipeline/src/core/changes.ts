@@ -18,6 +18,11 @@
  *   `risingPercent24h` no longer writes events (#676); the mail still uses
  *   it to word a 24-hour change.
  *
+ * With `waveAlgorithm: radar` (ADR 0038, section 7) a wave rises when
+ * radar's `rising` turns true: its `event_points` row in this slot says
+ * rising and its row before does not. `went_flat` reads the points the
+ * compute step mapped from radar's states, as above.
+ *
  * `wave_formed` is not written here: the commit step (#34) writes it with
  * the first summary (owner's decision, 2026-11-24, #237 and #30).
  *
@@ -115,6 +120,17 @@ async function pointsAt(db: Db, slot: string, ids?: readonly string[]) {
   return out;
 }
 
+/** Events whose radar `rising` turned true in this slot (ADR 0038). */
+async function radarRising(db: Db, slot: string): Promise<Set<string>> {
+  const rows = await db.values<[string]>(sql`
+    SELECT p.topic_id FROM event_points p
+    WHERE p.slot = ${slot} AND p.state = 'wave' AND p.rising = 1
+      AND COALESCE((SELECT b.rising FROM event_points b WHERE b.topic_id = p.topic_id
+        AND b.slot < ${slot} ORDER BY b.slot DESC LIMIT 1), 0) = 0
+    ORDER BY p.topic_id`);
+  return new Set(rows.map(([id]) => id));
+}
+
 export function changesStep(): Step {
   return {
     name: "changes",
@@ -128,8 +144,12 @@ export function changesStep(): Step {
       // The previous point's momentum counts only when it was up.
       const momentum = (p: { state: string; newParticipants: number | null } | null) =>
         p !== null && p.state === "up" ? p.newParticipants : null;
-      const rising = rows.filter(
-        (r) => r.state === "up" && crossedRising(momentum(r), momentum(r.prev), line),
+      const turned =
+        settings.waveAlgorithm === "radar" ? await radarRising(ctx.db, ctx.slot) : null;
+      const rising = rows.filter((r) =>
+        turned !== null
+          ? r.state === "up" && turned.has(r.topicId)
+          : r.state === "up" && crossedRising(momentum(r), momentum(r.prev), line),
       );
 
       const events = [

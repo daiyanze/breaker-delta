@@ -73,6 +73,7 @@ import {
 import { type Db, echoes, topics } from "@bd/db";
 import { asc, eq, sql } from "drizzle-orm";
 import { LAUNCH_GROUPS } from "../sources/launch-groups.ts";
+import { computeRadar } from "./compute-radar.ts";
 import { computeEvents, type EventsOutput } from "./events.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
@@ -302,6 +303,12 @@ export function computeStep(
     name: "compute",
     async run(ctx): Promise<ComputeOutput> {
       const settings = opts.settings ?? (await readSettings(ctx.db, ctx.now())).settings;
+      // ADR 0038: after the switch radar decides, and v2's rules do not run.
+      if (settings.waveAlgorithm === "radar") {
+        return computeRadar(ctx.db, ctx.slot, settings, {
+          ignoreSourceDates: opts.ignoreSourceDates === true,
+        });
+      }
       const nowMs = slotStart(ctx.slot);
       const since = nowMs - settings.calmAfterDays * DAY_MS;
       const live = await liveTopics(ctx.db, ctx.slot, since, opts.topics ?? []);

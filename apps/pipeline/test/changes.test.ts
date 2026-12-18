@@ -224,3 +224,27 @@ describe("after compute", () => {
     expect(await t.run()).toEqual({ rising: [], wentFlat: ["t1"] });
   });
 });
+
+describe("rising with radar (ADR 0038, section 7)", () => {
+  const ev = (t: ReturnType<typeof setup>, slot: string, id: string, rising: boolean) =>
+    t.sqlite.run(
+      `INSERT INTO event_points (slot, topic_id, state, early, heat, peak_heat, wave_at,
+         first_seen_at, lead_hours, to_wave_hours, momentum, rising, participants, revision)
+       VALUES (?1, ?2, 'wave', 50, 100, 100, 0, 0, NULL, NULL, 2, ?3, 4, 1)`,
+      [slot, id, rising ? 1 : 0],
+    );
+
+  test("a wave rises when radar's rising turns true, whatever v2's momentum says", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW - 1, { waveAlgorithm: "radar" });
+    // turns: not rising before, rising now; v2's momentum would not cross.
+    risingWave(t, "turns", 0, 0);
+    ev(t, PREV, "turns", false);
+    ev(t, SLOT, "turns", true);
+    // stays: rising before and now, so no new event; v2's momentum would cross.
+    risingWave(t, "stays", 5);
+    ev(t, PREV, "stays", true);
+    ev(t, SLOT, "stays", true);
+    expect(await t.run()).toEqual({ rising: ["turns"], wentFlat: [] });
+  });
+});

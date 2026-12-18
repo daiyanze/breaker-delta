@@ -33,6 +33,12 @@
  *    When such a topic reaches `waveThreshold`, its participants have at
  *    least doubled from one, or it is scored again as a wave candidate.
  *
+ * With `waveAlgorithm: radar` (ADR 0038, section 4) the candidates are
+ * radar's: a topic radar would move out of echo were the gate open
+ * (`evaluateEvents` with `gateOpen`), never scored or with its participants
+ * doubled since. Early signals are radar's early score, so step 5 does not
+ * run.
+ *
  * A resumed attempt goes on from the rows this slot already has, so no vote
  * is asked twice. The calls are recorded in `model_calls` under the task
  * `assign`, whose chain they use (the table's task names are fixed by
@@ -55,6 +61,7 @@ import { echoes, topicAttention } from "@bd/db";
 import { callsOf, type DriverEcho, type ModelDriver } from "@bd/judge";
 import { asc, sql } from "drizzle-orm";
 import { echoesOf, latestAttention, liveTopics, windowEchoes } from "./compute.ts";
+import { evaluateEvents } from "./events.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 import { recordCalls } from "./usage.ts";
@@ -99,8 +106,9 @@ export function attendStep(deps: AttendDeps): Step {
         deferred: 0,
         early: 0,
       };
+      const radar = settings.waveAlgorithm === "radar";
       const gate = settings.attentionThreshold > 0;
-      const earlyOn = settings.earlyThreshold > 0 && settings.earlyScoresPerRun > 0;
+      const earlyOn = !radar && settings.earlyThreshold > 0 && settings.earlyScoresPerRun > 0;
       if (!gate && !earlyOn) return { ...output, skipped: "off" };
       const attend = deps.driver?.attend;
       if (!attend) return { ...output, skipped: "no-model" };
@@ -117,10 +125,26 @@ export function attendStep(deps: AttendDeps): Step {
         open.map((t) => t.id),
         counting,
       );
+      // radar's candidates: what would leave echo with the gate open, and its participants.
+      const radarOpen = radar
+        ? new Map(
+            (
+              await evaluateEvents(ctx.db, ctx.slot, settings, {
+                gateOpen: true,
+                ignoreSourceDates: deps.ignoreSourceDates === true,
+              })
+            )
+              .filter(
+                (r) =>
+                  r.row.state !== "echo" && (r.previous === null || r.previous.state === "echo"),
+              )
+              .map((r) => [r.row.topicId, r.row.participants] as const),
+          )
+        : null;
       const rounds = await latestAttention(
         ctx.db,
         ctx.slot,
-        open.map((t) => t.id),
+        radarOpen ? [...radarOpen.keys()] : open.map((t) => t.id),
       );
 
       // The topics that need a vote this run: a new round, or the second
@@ -134,9 +158,24 @@ export function attendStep(deps: AttendDeps): Step {
       // A wave candidate is held to the gate's threshold, an early one to earlyThreshold.
       type Work = { id: string; participants: number; vote: 1 | 2; early: boolean };
       const work: Work[] = [];
-      for (const t of open) {
+      const pool = radarOpen ? [...radarOpen.keys()].map((id) => ({ id })) : open;
+      for (const t of pool) {
         const list = byTopic.get(t.id) ?? [];
-        const participants = countIndependentSources(formingEchoes(list));
+        const participants = radarOpen?.get(t.id) ?? countIndependentSources(formingEchoes(list));
+        if (radarOpen) {
+          const round = rounds.get(t.id);
+          if (round?.slot === ctx.slot) {
+            if (
+              round.votes === 1 &&
+              needsSecondVote(round.score, settings.attentionThreshold, settings.attentionBand)
+            )
+              work.push({ id: t.id, participants: round.participants, vote: 2, early: false });
+            continue;
+          }
+          if (needsAttention(participants, round?.participants ?? null, 1))
+            work.push({ id: t.id, participants, vote: 1, early: false });
+          continue;
+        }
         const early = participants < settings.waveThreshold;
         if (early ? !earlyOn || !isEarlyCandidate(list, settings.earlyGroups, hot) : !gate)
           continue;
