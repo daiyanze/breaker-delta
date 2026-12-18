@@ -59,25 +59,17 @@ page links to has a page in the fixture set.
   The saved file has "We withdrew this summary on Nov 19 at 12:20.", then
   "The clippings" with four source headlines and no button to open more; no `WhatHappened-body`, no
   "A model wrote this summary" and no `<details class="WhatHappened-earlier"`.
-  The call stays: "Will we be right?" and "Due Dec 1".
 - `get /topic/open-weights-quarter-price`: 200. The saved file has "No
   summary yet.", then "The clippings" with seven source headlines, and no
-  "A model wrote this summary". It has "Read all 7 echoes", no call (no
-  `TicketStub`), and "Also up right now" with sources' own headlines.
+  "A model wrote this summary". It has "Read all 7 echoes", and "Also up right now" with sources' own headlines.
 - `get /topic/chipmaker-arizona-plant-delay` (flat, #151): under the
   breadcrumb "This wave went flat on Nov 12. The page stays as a record; no
   new echoes are added to it."; the headline and the number in `ink-2` at
   weight 500, the number 142 with "at its peak" under it and no change
   beside it; the four cells "Nov 6, 09:00" "became a wave", "Nov 10" "high
-  water, 142", "Nov 12" "went flat", "Nov 20" "verdict due". Everything
+  water, 142", "Nov 12" "went flat", and the sources. Everything
   below stays: the life of the wave, "What happened", "Read all 9 echoes",
-  a stub "Due Nov 20" on "Day 14 of 14.", one wave also up.
-- `get /topic/browser-ships-local-model` (flat, its verdict revised, #151):
-  "Were we right?", the stamp "Partial, revised" (#80), the verdict's reason, then "Ruled
-  Nov 16, changed Nov 18:" with "Undecided." and its reason struck through
-  (`<s>`), then "Revised by the desk on Nov 18." The last cell is "Nov 18"
-  "verdict in". On `/zh/` "11月18日由编辑台改判。", on `/ja/`
-  "11月18日、デスクが判定を改訂。".
+  one wave also up. No call (ADR 0033).
 - `get /topic/nope`: 404, the not-found page (#138): the masthead, "This
   wave never formed.", the lifebuoy, and links to the front page and to
   search.

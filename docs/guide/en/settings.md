@@ -21,6 +21,8 @@ set where the instance runs, so that no desk editor can change them. See
 ## Runs
 
 - `runIntervalMinutes` (default `60`): minutes between runs, at least 15.
+- `waveAlgorithm` (default `radar`): which rules decide the board. `radar`: `@breakerdelta/radar`'s event model decides states, scores, rank and the mail (ADR 0038). `v2`: the site's earlier topic rules, with radar's event model computed beside them in shadow; removed in the next release.
+- `radarParams` (default `{}`): radar parameter names and values that override radar's defaults, for example `{ "ebbHours": 72 }`. A name radar does not know stops the run's compute step with radar's message.
 - `stepMaxAttempts` (default `3`): tries of a step before the run is left
   failed.
 - `runLeaseMinutes` (default `30`): how long a run cut short holds its slot
@@ -35,33 +37,82 @@ set where the instance runs, so that no desk editor can change them. See
   match one of these words are kept.
 - `keywordsExclude` (default empty): echoes whose titles match one of these
   words are dropped.
+- `topicCategories` (default `models, agents, developer-tools, open-source, research, infrastructure-chips, security, policy-business`):
+  the categories the assign model may give a new topic.
+  The same call also says whether each echo is within the site's scope; an
+  echo it finds plainly unrelated never counts toward forming a wave.
+- `groupRoles` (default: `wikipedia`, `mastodon`, `stackexchange` and
+  `app_store` are `signal`, `google_news` is `relay`): a fetch group's role.
+  A `signal` group's echoes add heat but never form a wave or keep one up;
+  `relay` counts like the rest for now.
+- `staleHours` (default `48`): an echo its source dated more than this many
+  hours before it was first seen adds heat but never forms a wave or keeps
+  one up. `0` turns it off.
 
 ## Waves and height
 
 - `waveThreshold` (default `3`): independent sources a topic needs to
   become a wave.
+- `attentionThreshold` (default `55`): the attention score, 0 to 100, a
+  topic also needs to become a wave. A model reads the topic's echoes and
+  gives its content type and five axes (significance, novelty,
+  credibility, resonance, actionability); code weighs them into the score.
+  `0` turns the gate off.
+- `attentionBand` (default `12`): a first score this close to
+  `attentionThreshold` gets a second vote, and the two are averaged.
+- `attentionWeights` (default: one row per content type, as AIHOT weighs
+  them): how much each axis counts for each content type. Each row adds up
+  to 10.
+- `attentionPerRun` (default `20`): the most attention calls in one run;
+  the other topics wait for the next.
+- `attentionEchoes` (default `12`): the earliest echoes of a topic the
+  scorer reads.
+- `earlyThreshold` (default `70`): a topic not yet a wave is an early
+  signal when its attention score is at least this. `0` turns early
+  signals off.
+- `earlyScoresPerRun` (default `20`): the most attention calls a run
+  spends on early candidates.
+- `earlyGroups` (default `official_blogs, gh_releases, openrouter`): groups
+  whose echo makes a topic an early candidate by itself.
+- `earlyHeatPercentile` (default `80`): an echo at or above this
+  percentile of its group's recent attention makes a topic an early
+  candidate.
+- `mediaGroups` (default `tech_media, google_news`): the groups that stand
+  for "the media had it", for a wave's lead time.
+- `earlyShown` (default `5`): how many early signals the waves page and the
+  morning email show at most, highest score first. `0` shows none.
 - `halfLifeHours` (default `24`): hours for an echo's weight to halve.
 - `heightScale` (default `10`): multiplies every height.
 - `sourceBonus` (default `0.5`): extra weight per independent source after
   the first.
 - `maxEchoesPerGroup` (default `0`): per source group, only this many of
   its highest echo scores count; 0 counts all.
-- `heatNormalisation` (default `none`): `group` divides each echo's
+- `heatNormalisation` (default `group`): `group` divides each echo's
   attention by what is usual in its group, so a busy source does not
   outweigh a quiet one.
 - `heatReferencePercentile` (default `90`): under `group`, the percentile
   of a group's recent attention taken as usual.
-- `calmAfterDays` (default `7`): days without a new echo after which a wave
-  goes flat.
+- `heightPerParticipant` (default `true`): each participant (a publisher,
+  company or community) counts only its best echo in a wave's height, so
+  one outlet posting many times does not lift it. `false`: every echo
+  counts.
+- `roleWeights` (default `editorial: 1, relay: 0.6, signal: 0.3`): what an
+  echo weighs in the height by its group's role (`groupRoles`).
+- `calmAfterDays` (default `4`): days without a new echo after which a wave
+  goes flat. Echoes from `signal` groups do not count.
+- `momentumHours` (default `6`): the window in which new participants are
+  counted.
+- `risingNewParticipants` (default `2`): a wave is rising when this many
+  new participants joined it within `momentumHours`.
 - `risingPercent24h` (default `50`): the rise over 24 hours, in percent,
-  that makes a wave rising fast.
+  that the morning email calls rising or falling.
 
 ## Grouping and summaries
 
 - `assignProviders` (default: the default chains): the model chain that
   groups echoes into topics. See [Models](models.md).
 - `summarizeProviders` (default: the default chains): the model chain that
-  writes summaries and tests.
+  writes summaries.
 - `queueFallbackMinutes` (default `30`): with the job queue first in the
   summary or assign chain, a job not answered in this time goes to the
   rest of that chain.
@@ -79,6 +130,12 @@ set where the instance runs, so that no desk editor can change them. See
 - `enrichPagesPerTopic` (default `3`): source pages read for one summary;
   0 reads none and writes from titles only.
 - `enrichPagesPerRun` (default `9`): source pages read per run at most.
+  Keep it at least twice `summariesPerRun`; the desk warns when it is
+  lower.
+- `firstSummaryWaitHours` (default `3`): how long a new wave's first
+  summary waits when the run's page budget ran out before any of its
+  source pages was read; after that it is written from titles only. 0
+  never waits.
 - `enrichPageMaxChars` (default `4000`): characters of a page's text
   passed to the model.
 - `enrichPageMaxKB` (default `1024`): kilobytes of a page downloaded at
@@ -87,22 +144,6 @@ set where the instance runs, so that no desk editor can change them. See
   summary needs not to be labelled unverified.
 - `languages` (default `en, zh, ja`): the site's languages, and the
   languages summaries are written in.
-
-## The track record
-
-- `reviewWindowDays` (default `14`): days from a wave forming to its test
-  coming due.
-- `reviewProviders` (default empty): the model chain that proposes
-  verdicts.
-- `reviewsPerRun` (default `3`): due tests reviewed per run at most.
-- `reviewMinEvidence` (default `1`): outside evidence a verdict needs; with
-  less, it is undecided.
-- `reviewEvidencePerSource` (default `10`): evidence kept per source and
-  test at most.
-- `overdueGraceDays` (default `3`): days past its due date after which a
-  test with no confirmed verdict is overdue.
-- `stubDays` (default `8`): days around an edition in which a test coming
-  due, or a verdict just confirmed, is shown on the front page.
 
 ## The site
 
@@ -119,10 +160,6 @@ set where the instance runs, so that no desk editor can change them. See
 - `indexFillRows` (default `30`): the most rows that index shows on a
   wide screen, where its column has room for more than `indexShown`;
   `0` never shows more.
-- `ebbShown` (default `6`): notices in the front page's "Fading
-  notices"; the waves page lists them all.
-- `latestChangesShown` (default `5`): changes in the front page's "Just
-  changed" list; `0` leaves the list out.
 - `newsImages` (default `false`): news images. The publisher's own preview
   image, loaded from the publisher, on the front page's first three
   stories, the topic page and its clippings; with none, a picture of the
@@ -134,10 +171,7 @@ set where the instance runs, so that no desk editor can change them. See
 - `trendRuns` (default `8`): runs shown in a wave's trend line.
 - `relatedWaves` (default `3`): waves in a topic page's "Also up right
   now".
-- `classifiedsShown` (default `11`): echoes in the front page's
-  classifieds.
-- `feedLimit` (default `100`): items per page of search results and of the
-  list of changes.
+- `feedLimit` (default `100`): items per page of search results.
 - `recentScans` (default `48`): scans shown on a source's page.
 - `failingAfterMissed` (default `3`): missed scans in a row after which a
   source shows as failing; fewer show it as late.
@@ -159,7 +193,7 @@ set where the instance runs, so that no desk editor can change them. See
   beside them.
 - `docsUrl` (default empty): the docs the footer links to. Empty, the
   footer has no docs link.
-- `sourceRepository` (default `https://github.com/daiyanze/breaker-delta`): where the
+- `sourceRepository` (default `https://github.com/daiyanze/breakerdelta`): where the
   footer's "GitHub" link goes. If you run changed code, point it at your
   fork. Empty, the footer has no such link.
 - `privacyEmail` (default empty): the address the privacy page gives for
@@ -219,8 +253,6 @@ set where the instance runs, so that no desk editor can change them. See
 - `reportWindowDays` (default `7`): days the run report covers.
 - `alertMissedRuns` (default `2`): run intervals with no run after which
   there is an alert.
-- `alertVerdictWaitDays` (default `3`): days a proposed verdict may wait
-  for the desk before there is an alert.
 - `alertQueueMissMin` (default `4`): with the job queue first in the
   summary or assign chain, the fewest jobs ended in a day before more than half of
   them missing raises an alert.

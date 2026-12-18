@@ -1,7 +1,7 @@
 /**
  * The steps of one run, in order (#36): sources -> scan -> ingest -> assign
  * -> compute -> publish-board -> changes -> select -> enrich -> summarize ->
- * validate -> commit -> review -> publish -> mail -> forget -> retention -> legacy-import
+ * validate -> commit -> publish -> mail -> forget -> retention -> legacy-import
  * -> traditional. Traditional (ADR 0032) adds the Traditional Chinese text of
  * summaries and notes written before it was written with them (`traditional.ts`).
  * Legacy-import (ADR 0029) imports the pre-1.0 export while it is in the blob
@@ -11,8 +11,7 @@
  * make fails the run before scan. Both publish steps purge the site's cached
  * pages (#70): publish-board as soon as compute wrote the board, publish once
  * commit published the summaries. Enrich (#45) fetches evidence pages for the
- * waves select chose; a page it cannot fetch does not fail it. Review (#79)
- * proposes verdicts on due predictions from outside evidence (`review.ts`).
+ * waves select chose; a page it cannot fetch does not fail it.
  *
  * Each step reads ids and counts from the outputs of the steps before it
  * (`run_steps`, kept by the runner) and the rows they wrote, never fetched
@@ -32,6 +31,7 @@ import type { Blobs, Database, SiteCache } from "@bd/ports";
 import type { Adapter } from "../sources/adapter.ts";
 import type { ListedGroup } from "../sources/launch-groups.ts";
 import { assignStep } from "./assign.ts";
+import { attendStep } from "./attend.ts";
 import { changesStep } from "./changes.ts";
 import { commitStep } from "./commit.ts";
 import { computeStep } from "./compute.ts";
@@ -42,7 +42,6 @@ import { type MailDeps, mailStep } from "./mail/step.ts";
 import type { RunModel } from "./model.ts";
 import { boardPublishStep, publishStep } from "./publish.ts";
 import { retentionStep } from "./retention.ts";
-import { reviewStep } from "./review.ts";
 import type { Step } from "./runner.ts";
 import { scanStep } from "./scan.ts";
 import { selectStep } from "./select.ts";
@@ -58,6 +57,7 @@ export const STEP_NAMES = [
   "scan",
   "ingest",
   "assign",
+  "attend",
   "compute",
   "publish-board",
   "changes",
@@ -66,7 +66,6 @@ export const STEP_NAMES = [
   "summarize",
   "validate",
   "commit",
-  "review",
   "publish",
   "mail",
   "forget",
@@ -88,6 +87,11 @@ export interface StepDeps {
   mail: MailDeps | null;
   /** The private database, for the forget step; absent or null where there is none (it does nothing). */
   privateDb?: Database | null;
+  /**
+   * True when `fetch` replays recorded fixtures (`isReplay`): their items'
+   * dates are the recording's, so compute does not apply `staleHours`.
+   */
+  replayedSources?: boolean;
 }
 
 export function buildSteps(deps: StepDeps): Step[] {
@@ -97,7 +101,11 @@ export function buildSteps(deps: StepDeps): Step[] {
     scanStep({ blobs, fetch: deps.fetch, groups: deps.groups, adapters }),
     ingestStep({ blobs, adapters }),
     assignStep({ driver: deps.model.assign, queue: deps.model.assignQueue ?? null, blobs }),
-    computeStep(),
+    attendStep({
+      driver: deps.model.attend ?? null,
+      ...(deps.replayedSources ? { ignoreSourceDates: true } : {}),
+    }),
+    computeStep(deps.replayedSources ? { ignoreSourceDates: true } : {}),
     boardPublishStep({ site: deps.site }),
     changesStep(),
     selectStep(),
@@ -113,7 +121,6 @@ export function buildSteps(deps: StepDeps): Step[] {
     }),
     validateStep({ blobs }),
     commitStep({ blobs, groups: deps.groups }),
-    reviewStep({ driver: deps.model.review ?? null, fetch: deps.fetch }),
     publishStep({ site: deps.site }),
     mailStep(deps.mail),
     forgetStep(deps.privateDb ?? null),

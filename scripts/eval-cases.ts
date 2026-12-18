@@ -4,8 +4,13 @@
  * pipeline's step builds it (`AssignInput`, `SummarizeInput` from
  * `@bd/judge`), its origin, and, for assign, the owner's labels:
  *
- *   { "synthetic": true, "input": { ... }, "labels": { "<echo id>": "<topic id>" | "new" } }
+ *   { "synthetic": true, "input": { ... }, "labels": { "<echo id>": "<topic id>" | "new" },
+ *     "scopes": { "<echo id>": "pass" | "block" } }
  *   { "frozenFrom": "<slot>", "input": { ... } }
+ *
+ * An attend case (#675) is one topic's echoes (`AttendInput`) and,
+ * optionally, the owner's gate answer: `"expect": "pass"` (worth forming a
+ * wave) or `"hold"` (held back).
  *
  * Every case says where it came from: `synthetic: true` (written by hand,
  * no fetched text) or `frozenFrom` (made by `freeze-cases` from a stored
@@ -33,12 +38,14 @@ import { basename, join, relative, sep } from "node:path";
 import { LanguageSchema } from "../packages/contracts/src/index.ts";
 import type {
   AssignInput,
+  AttendInput,
   DriverEcho,
   DriverTopic,
   SummarizeInput,
 } from "../packages/judge/src/index.ts";
 
-export const TASKS = ["assign", "summarize"] as const;
+/** The attention gate (#675) last, so a result lists the older tasks where it did. */
+export const TASKS = ["assign", "summarize", "attend"] as const;
 export type Task = (typeof TASKS)[number];
 
 export interface AssignCase {
@@ -53,6 +60,21 @@ export interface AssignCase {
    * or `new` for a new topic. Written by hand, never by `freeze-cases`.
    */
   labels?: Record<string, string>;
+  /**
+   * The owner's scope for some of the echoes (#655): `pass` (in scope) or
+   * `block` (plainly unrelated). Written by hand.
+   */
+  scopes?: Record<string, "pass" | "block">;
+}
+
+/** One topic for the attention scorer (#675). */
+export interface AttendCase {
+  id: string;
+  synthetic?: true;
+  frozenFrom?: string;
+  input: AttendInput;
+  /** The owner's gate answer: `pass` (should form) or `hold`. Written by hand. */
+  expect?: "pass" | "hold";
 }
 
 export interface SummarizeCase {
@@ -64,8 +86,12 @@ export interface SummarizeCase {
 
 export interface Cases {
   assign: AssignCase[];
+  /** Left out: none (#675). */
+  attend?: AttendCase[];
   summarize: SummarizeCase[];
 }
+
+export type AnyCase = AssignCase | AttendCase | SummarizeCase;
 
 /** A case file that does not fit the format. The message names the file and the path. */
 export class CaseError extends Error {
@@ -169,29 +195,30 @@ function unique(ids: readonly string[], path: string, fail: Fail) {
 
 /** One case of `task` from its parsed JSON; throws `CaseError`. */
 export function parseCase(task: "assign", id: string, json: unknown, file?: string): AssignCase;
+export function parseCase(task: "attend", id: string, json: unknown, file?: string): AttendCase;
 export function parseCase(
   task: "summarize",
   id: string,
   json: unknown,
   file?: string,
 ): SummarizeCase;
-export function parseCase(
-  task: Task,
-  id: string,
-  json: unknown,
-  file?: string,
-): AssignCase | SummarizeCase;
+export function parseCase(task: Task, id: string, json: unknown, file?: string): AnyCase;
 export function parseCase(
   task: Task,
   id: string,
   json: unknown,
   file = `${task}/${id}.json`,
-): AssignCase | SummarizeCase {
+): AnyCase {
   const fail: Fail = (path, problem) => {
     throw new CaseError(file, path, problem);
   };
   if (!ID.test(id)) fail("", `case id ${JSON.stringify(id)} must match ${ID}`);
-  const root = record(json, "", ["synthetic", "frozenFrom", "input", "labels"], fail);
+  const root = record(
+    json,
+    "",
+    ["synthetic", "frozenFrom", "input", "labels", "scopes", "expect"],
+    fail,
+  );
   const synthetic = root.synthetic === true;
   if (
     synthetic === (root.frozenFrom !== undefined) ||
@@ -213,12 +240,13 @@ function parseBody(
   root: Record<string, unknown>,
   synthetic: boolean,
   fail: Fail,
-): AssignCase | SummarizeCase {
+): AnyCase {
   const frozenFrom = synthetic
     ? { synthetic: true as const }
     : { frozenFrom: text(root.frozenFrom, "frozenFrom", fail) };
 
   if (task === "assign") {
+    if (root.expect !== undefined) fail("expect", "only attend cases have expect");
     if (root.input === undefined) fail("input", "is required");
     const o = record(root.input, "input", ["echoes", "topics"], fail);
     const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>
@@ -252,12 +280,44 @@ function parseBody(
         out.labels[echoId] = value;
       }
     }
+    if (root.scopes !== undefined) {
+      const echoIds = new Set(echoes.map((e) => e.id));
+      const scopes = record(root.scopes, "scopes", [...echoIds], fail);
+      out.scopes = {};
+      for (const [echoId, scope] of Object.entries(scopes)) {
+        const value = text(scope, `scopes.${echoId}`, fail);
+        if (value !== "pass" && value !== "block")
+          fail(`scopes.${echoId}`, "must be pass or block");
+        out.scopes[echoId] = value as "pass" | "block";
+      }
+    }
     return out;
   }
 
   if (root.labels !== undefined) fail("labels", "only assign cases have labels");
+  if (root.scopes !== undefined) fail("scopes", "only assign cases have scopes");
   if (root.input === undefined) fail("input", "is required");
-  const o = record(root.input, "input", ["name", "echoes", "languages", "first"], fail);
+
+  if (task === "attend") {
+    const o = record(root.input, "input", ["echoes"], fail);
+    const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>
+      echo(e, `input.echoes.${i}`, fail),
+    );
+    if (echoes.length === 0) fail("input.echoes", "must have at least one echo");
+    unique(
+      echoes.map((e) => e.id),
+      "input.echoes",
+      fail,
+    );
+    const out: AttendCase = { id, ...frozenFrom, input: { echoes } };
+    if (root.expect !== undefined) {
+      if (root.expect !== "pass" && root.expect !== "hold") fail("expect", "must be pass or hold");
+      out.expect = root.expect;
+    }
+    return out;
+  }
+  if (root.expect !== undefined) fail("expect", "only attend cases have expect");
+  const o = record(root.input, "input", ["name", "echoes", "languages"], fail);
   const echoes = list(o.echoes, "input.echoes", fail).map((e, i) =>
     echo(e, `input.echoes.${i}`, fail, true),
   );
@@ -273,11 +333,10 @@ function parseBody(
     return parsed.data as SummarizeInput["languages"][number];
   });
   if (languages.length === 0) fail("input.languages", "must have at least one language");
-  if (typeof o.first !== "boolean") fail("input.first", "must be true or false");
   return {
     id,
     ...frozenFrom,
-    input: { name: text(o.name, "input.name", fail), echoes, languages, first: o.first as boolean },
+    input: { name: text(o.name, "input.name", fail), echoes, languages },
   };
 }
 
@@ -288,16 +347,13 @@ export interface LoadOptions {
 
 /** Every case of `task` under `dir/<task>/`, by file name. A missing folder has none. */
 export function loadTaskCases(dir: string, task: "assign", options?: LoadOptions): AssignCase[];
+export function loadTaskCases(dir: string, task: "attend", options?: LoadOptions): AttendCase[];
 export function loadTaskCases(
   dir: string,
   task: "summarize",
   options?: LoadOptions,
 ): SummarizeCase[];
-export function loadTaskCases(
-  dir: string,
-  task: Task,
-  options: LoadOptions = {},
-): (AssignCase | SummarizeCase)[] {
+export function loadTaskCases(dir: string, task: Task, options: LoadOptions = {}): AnyCase[] {
   const folder = join(dir, task);
   if (!existsSync(folder)) return [];
   return readdirSync(folder)
@@ -354,6 +410,7 @@ export function loadCases(dir: string, options: LoadOptions = {}): Cases {
   if (options.committed) checkCommittedLayout(dir);
   return {
     assign: loadTaskCases(dir, "assign", options),
+    attend: loadTaskCases(dir, "attend", options),
     summarize: loadTaskCases(dir, "summarize", options),
   };
 }

@@ -1,7 +1,7 @@
 ---
 title: The read API.
 summary: The JSON every site serves at /api/v1, its feeds, and the limits on reading them.
-updated: 2026-12-13
+updated: 2026-12-18
 nav: Read API
 group: reference
 order: 30
@@ -15,10 +15,8 @@ gets a 405. Nothing needs a key.
 
 | Path | What it holds |
 | --- | --- |
-| `/api/v1/board` | The current edition: every wave that is up, tallest first, the waves formed today, those falling, and the tests due and decided |
-| `/api/v1/changes` | The latest changes: waves formed, rising, summaries updated, corrections, withdrawals, verdicts, waves gone flat |
-| `/api/v1/topics/<slug>` | One topic: its echoes, its summaries in every language, its wave's history and its test |
-| `/api/v1/record` | The track record: every test, its verdict, and the hit rate |
+| `/api/v1/board` | The current edition: every wave that is up, tallest first, and the waves formed today |
+| `/api/v1/topics/<slug>` | One topic: its echoes, its summaries in every language and its wave's history |
 
 The slug is the last part of a topic page's address: `/topic/<slug>`.
 
@@ -26,11 +24,20 @@ The slug is the last part of a topic page's address: `/topic/<slug>`.
 
 An answer is the read model the pages use, unchanged, so the API and the
 site never disagree. The shapes are Zod schemas in the repository, in
-[packages/contracts/src/read.ts](https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts);
+[packages/contracts/src/read.ts](https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts);
 the TypeScript types are inferred from them.
 
 The API has no language prefix: a summary comes with every language the
 site writes in. Echo headlines are as their sources published them.
+
+A wave on the board, an early signal and a topic carry `event`: the topic
+as a radar event, computed by code. `state` is one of `echo`, `resonance`,
+`wave`, `ebb` and `closed`; `early` is the early score (0 to 100), `heat`
+how loud it is now, `leadHours` the hours from the first sighting to the
+first mainstream outlet, `toWaveHours` the hours to becoming a wave, and
+`rising` whether a wave is gaining participants fast. It is `null` until
+the site's `waveAlgorithm` setting is `radar`. With `radar`, the early
+signals are the topics in resonance, highest early score first.
 
 ## Errors and limits
 

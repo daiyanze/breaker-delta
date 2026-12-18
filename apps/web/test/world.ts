@@ -108,11 +108,8 @@ export const SOURCE_IDS = ["forum_a", "labs_c", "papers_d", "never_e", "press_b"
 export const DISPLAY = {
   trendRuns: 4,
   relatedWaves: 3,
-  classifiedsShown: 2,
   recentScans: 3,
   failingAfterMissed: 2,
-  stubDays: 7,
-  overdueGraceDays: 3,
 };
 
 /** What the written world stores when a check names no settings. */

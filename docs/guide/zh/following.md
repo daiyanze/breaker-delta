@@ -24,7 +24,7 @@ order: 13
 
 站点在 `/feed.xml` 发布新浪的 Atom 订阅源，每种语言一个（`/zh-hans/feed.xml`、`/ja/feed.xml`）。
 
-公开 API 在 `/api/v1`，以 JSON 提供页面上的同一份数据：头版、变化、各个话题和战绩。默认一个客户端每分钟最多请求 60 次（设置 `apiRateLimit`），超过会得到 429。
+公开 API 在 `/api/v1`，以 JSON 提供页面上的同一份数据：头版和各个话题。默认一个客户端每分钟最多请求 60 次（设置 `apiRateLimit`），超过会得到 429。
 
 ## 邮件
 

@@ -12,7 +12,6 @@ order: 32
 - **一个到处都在说的故事，为什么不是浪？** 浪需要足够多的独立来源，而一组相关的网站只算一个。同一个抓取组里的十篇文章只是一个来源（[阅读](reading.md#waves)）。
 - **这条摘要是谁写的？** 模型，根据回波的文本写的。发布前代码检查过它；当它依据的一手来源太少，或只依据标题时，代码会加上标签（[头版和话题页](front-page.md#summaries-and-their-labels)）。
 - **摘要会变吗？** 新版本会发布在旧版本旁边，更正或撤回也会标明。没有任何内容被原地修改。
-- **命中率算的是什么？** 每个浪形成时有一项检验，战绩统计其中有多少成立了（[战绩](track-record.md)）。
 
 ## 运营站点
 
@@ -24,5 +23,5 @@ order: 32
 
 ## 项目
 
-- **它开源吗？** 开源，使用 Apache License 2.0，在 [daiyanze/breaker-delta](https://github.com/daiyanze/breaker-delta)。
+- **它开源吗？** 开源，使用 Apache License 2.0，在 [daiyanze/breakerdelta](https://github.com/daiyanze/breakerdelta)。
 - **在哪里报告问题？** 在仓库的 issues 里。请说明它运行在哪里、用的是哪个版本。

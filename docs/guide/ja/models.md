@@ -8,11 +8,10 @@ order: 23
 
 ## ここでモデルがすること
 
-言語モデルの仕事は三つあり、それぞれにプロバイダーのチェーンがあります。
+言語モデルの仕事は二つあり、それぞれにプロバイダーのチェーンがあります。
 
 - **まとめ**（`assignProviders`）：新しいエコーがどの話題に入るか。これがないと話題ができず、波もできません。
-- **要約**（`summarizeProviders`）：各波の要約、その翻訳、そして検証。
-- **判定**（`reviewProviders`）：期限を迎えた検証の結果の提案。既定では空です。
+- **要約**（`summarizeProviders`）：各波の要約とその翻訳。
 
 話題が波かどうか、波高、順位をモデルが決めることはなく、サイトに出るリンクを書くこともありません。それはすべてコードがします。モデルが取得した文章を見るのは、ツールのない呼び出しの中だけです。
 
@@ -61,7 +60,7 @@ Workers AI は Cloudflare では Worker 自身のバインディングで動き�
 ローカルのプログラムは小さなブリッジを起動でき、モデルの呼び出しごとにエージェントのコマンドを、ツールを切った状態で一度動かします。API の枠を使わず、キーも要りません。Claude Code の場合：
 
 ```sh
-BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breaker-delta
+BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breakerdelta
 ```
 
 これらのフラグのない `claude` コマンドは拒み、確かめようのないほかのコマンドには警告を出します。ログに `model bridge http://127.0.0.1:8789/v1` と出たら、デスクの「設定」タブで両方のチェーンの先頭にブリッジを置きます。

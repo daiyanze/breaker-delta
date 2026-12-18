@@ -110,7 +110,7 @@ const assignCase = (id: string, labels?: Record<string, string>): AssignCase => 
   ...(labels ? { labels } : {}),
 });
 
-const summarizeCase = (id: string, first = true): SummarizeCase => ({
+const summarizeCase = (id: string): SummarizeCase => ({
   id,
   input: {
     name: "OpenAI GPT-6 launch",
@@ -119,11 +119,64 @@ const summarizeCase = (id: string, first = true): SummarizeCase => ({
       { id: "e2", title: "CASE-TEXT GPT-6 is out" },
     ],
     languages: ["en", "zh", "ja"],
-    first,
   },
 });
 
 describe("runEval", () => {
+  test("scores attend on the assign chain: the gate's answer against the owner's (#675)", async () => {
+    const axes = (x: number) => () => ({
+      type: "model_release",
+      axes: { significance: x, novelty: x, credibility: x, resonance: x, actionability: x },
+    });
+    // c1: 80, passes. c2: 50 is within 12 of 55, a second vote of 50: holds.
+    // c3: 20, holds, but the owner said pass. c4: no answer at all.
+    const model = standInModel({
+      "a.test": [axes(8), axes(5), axes(5), axes(2), "bad", "bad"],
+      "b.test": ["bad", "bad"],
+    });
+    const attendCase = (id: string, expect: "pass" | "hold") => ({
+      id,
+      input: { echoes: [{ id: `${id}-e1`, title: "CASE-TEXT title" }] },
+      expect,
+    });
+    const tasks = await runEval({
+      prompts: {
+        attend: {
+          version: "stand-in-attend-1",
+          messages: (input) => [
+            { role: "system", content: "attend" },
+            { role: "user", content: JSON.stringify(input) },
+          ],
+        },
+      },
+      cases: {
+        assign: [],
+        summarize: [],
+        attend: [
+          attendCase("c1", "pass"),
+          attendCase("c2", "hold"),
+          attendCase("c3", "pass"),
+          attendCase("c4", "hold"),
+        ],
+      },
+      providers,
+      secret,
+      providerKeyHosts: HOSTS,
+      fetch: model.fetch,
+    });
+    const attend = tasks.find((t) => t.task === "attend");
+    expect(attend?.status === "ran" && attend.prompt).toBe("stand-in-attend-1");
+    expect(attend?.status === "ran" && attend.metrics).toMatchObject({
+      contract: { n: 3, of: 4 },
+      agreement: { n: 2, of: 3 },
+      answeredBy: [
+        { provider: "a", cases: ["c1", "c2", "c3"] },
+        { provider: "b", cases: [] },
+      ],
+    });
+    expect(attend?.status === "ran" && attend.metrics.citations).toBeUndefined();
+  });
+
   test("scores assign through the chain: contract, citations, repair and fallback", async () => {
     // c1: a answers. c2: a's first answer fails the contract, the repair passes.
     // c3: a is down, b answers.
@@ -225,6 +278,35 @@ describe("runEval", () => {
     expect(assign?.status === "ran" && assign.metrics.agreement).toEqual({ n: 2, of: 3 });
   });
 
+  test("scope labels give blocked and wrongly blocked (issue 655)", async () => {
+    // The stand-in answers like the fake: no scope, so nothing is blocked.
+    const sent: unknown[] = [];
+    const model = standInModel({});
+    const [assign] = await runEval({
+      prompts: { assign: standIn.assign },
+      cases: {
+        assign: [
+          { ...assignCase("c1"), scopes: { "c1-e1": "pass", "c1-e2": "block" } },
+          { ...assignCase("c2"), scopes: { "c2-e2": "block" } },
+        ],
+        summarize: [],
+      },
+      providers,
+      secret,
+      providerKeyHosts: HOSTS,
+      fetch: (async (url: string | URL | Request, init?: RequestInit) => {
+        sent.push(init?.body);
+        return model.fetch(url, init);
+      }) as typeof fetch,
+    });
+    expect(assign?.status === "ran" && assign.metrics.blocked).toEqual({ n: 0, of: 2 });
+    expect(assign?.status === "ran" && assign.metrics.wronglyBlocked).toEqual({ n: 0, of: 1 });
+    // The default categories go with every case, as the step sends them.
+    const body = JSON.parse(String(sent[0])) as { messages: { content: string }[] };
+    const data = JSON.parse(body.messages[1]?.content ?? "{}") as { categories?: string[] };
+    expect(data.categories?.slice(0, 2)).toEqual(["models", "agents"]);
+  });
+
   test("scores summarize: citations, languages and the validate step's verdict", async () => {
     const english = (input: SummarizeInput) => ({
       ...fakeSummarize(input),
@@ -234,18 +316,12 @@ describe("runEval", () => {
       ...fakeSummarize(input),
       evidenceEchoIds: ["e-not-offered"],
     });
-    const noCriterion = (input: SummarizeInput) => {
-      const { criterion: _, ...rest } = fakeSummarize(input);
-      return rest;
-    };
-    const model = standInModel({ "a.test": ["ok", english, unknownId, noCriterion, "ok"] });
+    const model = standInModel({ "a.test": ["ok", english, unknownId, "ok"] });
     const [, summarize] = await runEval({
       prompts: { summarize: standIn.summarize },
       cases: {
         assign: [],
-        summarize: ["s1", "s2", "s3", "s4"]
-          .map((id) => summarizeCase(id))
-          .concat(summarizeCase("s5", false)),
+        summarize: ["s1", "s2", "s3", "s4"].map((id) => summarizeCase(id)),
       },
       providers,
       secret,
@@ -253,13 +329,13 @@ describe("runEval", () => {
       fetch: model.fetch,
     });
     expect(summarize?.status === "ran" && summarize.metrics).toEqual({
-      contract: { n: 5, of: 5 },
-      citations: { n: 4, of: 5 },
-      languages: { n: 4, of: 5 },
-      publishable: { n: 2, of: 5 },
-      repaired: { n: 0, of: 5 },
-      fallback: { n: 0, of: 5 },
-      answeredBy: [{ provider: "a", cases: ["s1", "s2", "s3", "s4", "s5"] }],
+      contract: { n: 4, of: 4 },
+      citations: { n: 3, of: 4 },
+      languages: { n: 3, of: 4 },
+      publishable: { n: 2, of: 4 },
+      repaired: { n: 0, of: 4 },
+      fallback: { n: 0, of: 4 },
+      answeredBy: [{ provider: "a", cases: ["s1", "s2", "s3", "s4"] }],
       unanswered: {},
       tried: [],
     });
@@ -457,6 +533,7 @@ describe("runEval", () => {
         cases: 1,
         keys: ["A_KEY"],
       },
+      { task: "attend", status: "no-prompt" },
     ]);
     expect(report({ tasks })).toContain("set `A_KEY`");
   });
@@ -849,9 +926,9 @@ describe("main", () => {
     });
     expect(called).toBe(false);
     expect(code).toBe(1);
-    expect(lines.join("\n")).toMatch(/assign: prompt `assign-v1`, \d+ cases, but no provider/);
+    expect(lines.join("\n")).toMatch(/assign: prompt `assign-v2`, \d+ cases, but no provider/);
     expect(lines.join("\n")).toMatch(
-      /summarize: prompt `summarize-v3`, \d+ cases, but no provider/,
+      /summarize: prompt `summarize-v4`, \d+ cases, but no provider/,
     );
   });
 });
@@ -927,18 +1004,9 @@ describe("parseCase", () => {
       "summarize",
       {
         synthetic: true,
-        input: { name: "n", echoes: [{ id: "e1", title: "x" }], languages: ["fr"], first: true },
+        input: { name: "n", echoes: [{ id: "e1", title: "x" }], languages: ["fr"] },
       },
       "input.languages.0",
-    ],
-    [
-      "first missing",
-      "summarize",
-      {
-        synthetic: true,
-        input: { name: "n", echoes: [{ id: "e1", title: "x" }], languages: ["en"] },
-      },
-      "input.first",
     ],
     [
       "a blank title",
@@ -1107,17 +1175,20 @@ describe("model selection (#52)", () => {
       fetch: model.fetch,
     });
     expect(candidates.map((c) => [c.name, c.tasks.map((t) => t.status)])).toEqual([
-      ["a", ["ran", "ran"]],
-      ["b", ["ran", "ran"]],
-      ["c", ["no-provider", "no-provider"]],
+      ["a", ["ran", "ran", "no-prompt"]],
+      ["b", ["ran", "ran", "no-prompt"]],
+      ["c", ["no-provider", "no-provider", "no-prompt"]],
     ]);
     const [a, b] = candidates;
-    for (const t of a?.tasks ?? []) {
+    // The stand-in prompts have no attend prompt (#675).
+    const ran = (c?: (typeof candidates)[number]) =>
+      (c?.tasks ?? []).filter((t) => t.status !== "no-prompt");
+    for (const t of ran(a)) {
       if (t.status !== "ran") throw new Error("a did not run");
       expect(t.providers).toEqual([{ name: "a", model: "m-a" }]);
       expect(t.metrics.contract).toEqual({ n: 1, of: 1 });
     }
-    for (const t of b?.tasks ?? []) {
+    for (const t of ran(b)) {
       if (t.status !== "ran") throw new Error("b did not run");
       expect(t.metrics.contract).toEqual({ n: 0, of: 1 });
     }

@@ -6,7 +6,7 @@ import { DataLinks } from "./DataLinks.tsx";
 // of items sets the grid's rows, so a site without email is a state; so
 // are long text and each language (ADR 0020, section 12). The hrefs are
 // samples.
-const REPOSITORY = "https://github.com/daiyanze/breaker-delta";
+const REPOSITORY = "https://github.com/daiyanze/breakerdelta";
 
 export default states(DataLinks, {
   default: {

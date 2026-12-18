@@ -11,17 +11,12 @@
  *   `prompt_version` the prompt's version (null while unversioned), so a
  *   summary can be traced to its origin (ADR 0005, #48).
  * - **First version.** When the topic has no published summary yet, the
- *   same batch also writes its `wave_formed` event and its prediction: the
- *   criterion, the SHA-256 of its text, `registered_at` at the slot's start
- *   and `due_at` `reviewWindowDays` later. That batch is the wave forming
- *   for invariant 5 (`docs/schema.md`, predictions; owner's decision,
- *   2026-11-24, #237). The batch is one transaction, so a version 1 is never
- *   stored without its prediction: if the prediction cannot be written, the
- *   summary is not either and the step fails. A later version writes a
- *   `summary_updated` event instead.
+ *   same batch also writes its `wave_formed` event. A later version writes
+ *   a `summary_updated` event instead. (Until ADR 0033 a first version also
+ *   registered a prediction; none is written now.)
  * - **Discarded.** A draft validate refused gets a `discarded` row with no
  *   version, texts or evidence, so the topic page can say it failed checks.
- *   It writes no event and no prediction.
+ *   It writes no event.
  *
  * - **Fact gate.** A published version is labelled `unverified` when
  *   `isUnverified` in `@bd/core` says so (ADR 0006, #47): the model's risk
@@ -29,20 +24,26 @@
  *   fetch groups of tier `first_hand` are among its evidence echoes. The
  *   tier comes from the source list the step is given; a group no longer
  *   in it counts as not first-hand. The model never sets the label.
+ * - **Names and figures** (#659). `facts_not_found` is set when a name or
+ *   figure in the version's texts is in none of its cited echoes' titles,
+ *   excerpts or the pages enrich read for them in this slot
+ *   (`unsupportedFacts` in `@bd/core`). The site then shows the version as
+ *   unverified, with its own note. A draft answered by the job queue in a
+ *   later slot is checked without pages. What was missing is not stored.
  *
  * Whether a version is the first is read from the database here, not taken
- * from the draft, and the draft is checked again as a first summary when it
- * is one, so a draft written without a criterion cannot become a version 1.
+ * from the draft.
  *
  * A summary's id comes from its slot and topic, so a retried or resumed
  * attempt skips what an earlier attempt committed. Events are dated at the
  * slot's start. The output holds topic ids only.
  */
-import { type EvidenceSource, isUnverified, slotStart } from "@bd/core";
-import { echoes, events, predictions, summaries, summaryTexts } from "@bd/db";
+import { type EvidenceSource, isUnverified, slotStart, unsupportedFacts } from "@bd/core";
+import { echoes, events, summaries, summaryTexts } from "@bd/db";
 import type { Blobs } from "@bd/ports";
 import { and, eq, max, sql } from "drizzle-orm";
 import type { LaunchGroup } from "../sources/launch-groups.ts";
+import { readEnriched } from "./enrich.ts";
 import type { Step } from "./runner.ts";
 import { readSettings } from "./settings.ts";
 import { outputOf } from "./summarize.ts";
@@ -65,7 +66,6 @@ export interface CommitOutput {
   discarded: string[];
 }
 
-const DAY_MS = 86_400_000;
 /** Ids per `json_each` parameter, as in compute. */
 const CHUNK = 500;
 
@@ -108,6 +108,24 @@ export function commitStep(deps: CommitDeps): Step {
             out.push({ groupId: r.groupId, firstHand: firstHandGroups.has(r.groupId) });
         }
         return out;
+      };
+      /**
+       * What a summary may rest on (#659): the cited echoes' titles and
+       * excerpts, and the pages enrich read for them in this slot.
+       */
+      const sourcesOf = async (topicId: string, ids: readonly string[]): Promise<string> => {
+        const cited = [...new Set(ids)];
+        const parts: string[] = [];
+        for (const part of chunks(cited)) {
+          const rows = await ctx.db
+            .select({ title: echoes.title, excerpt: echoes.excerpt })
+            .from(echoes)
+            .where(sql`${echoes.id} IN (SELECT value FROM json_each(${JSON.stringify(part)}))`);
+          for (const r of rows) parts.push(r.title, r.excerpt ?? "");
+        }
+        const pages = await readEnriched(deps.blobs, ctx.slot, topicId);
+        for (const id of cited) parts.push(pages.get(id) ?? "");
+        return parts.join("\n");
       };
       const { valid, discarded } = outputOf<ValidateOutput>(ctx, "validate");
       const output: CommitOutput = { published: [], formed: [], discarded: [] };
@@ -163,7 +181,7 @@ export function commitStep(deps: CommitDeps): Step {
           .get();
         const first = (latest?.version ?? null) === null;
         const draft = await readDraft(deps.blobs, ctx.slot, topicId);
-        const verdict = validateDraft({ ...draft, first }, await referenceText(ctx, draft));
+        const verdict = validateDraft(draft, await referenceText(ctx, draft));
         if (!verdict.ok) {
           await discard(topicId);
           continue;
@@ -175,6 +193,13 @@ export function commitStep(deps: CommitDeps): Step {
           await evidenceOf(value.evidenceEchoIds),
           settings.factGateFirstHandSources,
         );
+        // Names and figures in none of the cited sources (#659). The misses
+        // are the model's words: only whether there are any is kept.
+        const factsNotFound =
+          unsupportedFacts(
+            value.texts.flatMap((t) => [t.title, t.body]),
+            await sourcesOf(topicId, value.evidenceEchoIds),
+          ).length > 0;
 
         const writes: Parameters<typeof ctx.db.batch>[0][number][] = [
           ctx.db.insert(summaries).values({
@@ -188,6 +213,7 @@ export function commitStep(deps: CommitDeps): Step {
             promptVersion: draft.promptVersion ?? null,
             riskFlags: JSON.stringify(value.riskFlags),
             unverified,
+            factsNotFound,
             // False when enrich read no page for it (#45), or for a draft from before it.
             sourceTextRead: draft.sourceTextRead === true,
             slot: ctx.slot,
@@ -210,11 +236,6 @@ export function commitStep(deps: CommitDeps): Step {
           ),
         ];
         if (first) {
-          // validateDraft refuses a first summary without a criterion.
-          const lang = draft.languages[0];
-          if (value.criterion === undefined || lang === undefined) {
-            throw new Error("first summary without a criterion");
-          }
           writes.push(
             ctx.db.insert(events).values({
               type: "wave_formed",
@@ -222,16 +243,6 @@ export function commitStep(deps: CommitDeps): Step {
               slot: ctx.slot,
               at,
               summaryId: id,
-            }),
-            ctx.db.insert(predictions).values({
-              id: `p${(await sha256(topicId)).slice(0, 24)}`,
-              topicId,
-              summaryId: id,
-              lang,
-              criterion: value.criterion,
-              hash: await sha256(value.criterion),
-              registeredAt: at,
-              dueAt: at + settings.reviewWindowDays * DAY_MS,
             }),
           );
         } else {

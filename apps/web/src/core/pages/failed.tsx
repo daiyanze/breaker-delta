@@ -166,7 +166,7 @@ export function tooManySearchesPage(ctx: FailedContext, retryAfter: string): Rou
   };
 }
 
-type Failing = "newsstand" | "classifieds" | "verdicts";
+type Failing = "newsstand";
 
 /**
  * A section whose read failed, in its place: what is missing, that the

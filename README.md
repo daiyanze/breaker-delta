@@ -9,9 +9,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/daiyanze/breaker-delta/releases/latest"><img src="https://img.shields.io/github/v/release/daiyanze/breaker-delta?color=14263B&label=release" alt="Latest release"></a>
+  <a href="https://github.com/daiyanze/breakerdelta/releases/latest"><img src="https://img.shields.io/github/v/release/daiyanze/breakerdelta?color=14263B&label=release" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-C8351D" alt="Apache 2.0"></a>
-  <a href="https://github.com/daiyanze/breaker-delta/actions/workflows/ci.yml"><img src="https://github.com/daiyanze/breaker-delta/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/daiyanze/breakerdelta/actions/workflows/ci.yml"><img src="https://github.com/daiyanze/breakerdelta/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <img src="https://img.shields.io/badge/runs%20on-Bun%20or%20Cloudflare-1B55C0" alt="Runs on Bun or Cloudflare">
 </p>
 
@@ -35,10 +35,8 @@ Most feeds rank what is loud. Breaker Delta ranks what is confirmed.
 
 Every hour it reads many independent sources. One item on one source is an
 **echo**. When two or more independent sources carry the same story, the
-echoes stack into a **wave**, and the wave gets a height. When a wave forms,
-it locks one test that could prove it wrong. Fourteen days later that test is
-checked against outside reporting, and the result goes on a public **track
-record**, misses included.
+echoes stack into a **wave**, and the wave gets a height, which rises with
+new sources and fades with time.
 
 It is open source, it looks like a newspaper, and you can run your own on a
 laptop with no cloud account.
@@ -53,8 +51,7 @@ laptop with no cloud account.
 - **Independent means independent.** A group of sites fetched together, such
   as many official blogs, counts as one source.
 - **Nothing is edited in place.** A new summary, a correction or a withdrawal
-  is a new record, shown on the Changes page. A test is locked, with a hash
-  of its text, the hour its wave forms.
+  is a new record, shown on the Changes page.
 
 ## What you get
 
@@ -73,11 +70,7 @@ laptop with no cloud account.
     </td>
   </tr>
   <tr>
-    <td width="50%" valign="top">
-      <img src="docs/images/track-record.png" alt="The track record: the hit rate and one mark for every wave so far">
-      <p><b>A track record that can go down.</b> Each test is checked 14 days later, a person confirms the verdict, and the hit rate counts every miss.</p>
-    </td>
-    <td width="50%" valign="top">
+    <td colspan="2" valign="top">
       <p align="center"><img src="docs/images/front-page-phone.png" width="210" alt="The front page on a phone"></p>
       <p><b>Built for reading.</b> Tide Paper, the project's own design system: newsprint type, light and dark themes, at home on a phone. English, Chinese and Japanese out of the box.</p>
     </td>
@@ -90,7 +83,7 @@ Also in the box:
   search across waves, echoes and sources, and a read-only JSON API at
   `/api/v1` with no key.
 - **A desk for the editor.** Set up sources, models and email at `/admin`,
-  confirm verdicts, and correct or withdraw a summary.
+  and correct or withdraw a summary.
 - **Bring your own model.** Any endpoint that speaks the OpenAI chat API, in
   a chain that falls back to the next when one fails. Skip the summary model
   and the site shows headlines only.
@@ -104,8 +97,8 @@ Local mode, on your own machine, with no cloud account. You need git and
 
 ```sh
 curl -fsSL https://bun.sh/install | bash    # skip if Bun is installed
-git clone https://github.com/daiyanze/breaker-delta.git
-cd breaker-delta
+git clone https://github.com/daiyanze/breakerdelta.git
+cd breakerdelta
 bun install
 bun run local
 ```
@@ -126,11 +119,11 @@ To see the whole site at once on sample data, start it with
 `READ_SOURCE=fixtures bun run local`.
 
 **No Bun, no clone?** Download the file for your system from the latest
-[release](https://github.com/daiyanze/breaker-delta/releases/latest) and run
+[release](https://github.com/daiyanze/breakerdelta/releases/latest) and run
 it. It starts the pipeline and the site together and keeps its data in your
 user data folder ([details](docs/guide/en/running.md)). The macOS file is not
 signed; if macOS refuses to open it, run
-`xattr -d com.apple.quarantine ./breaker-delta` once.
+`xattr -d com.apple.quarantine ./breakerdelta` once.
 
 ## Run your own
 
@@ -219,7 +212,7 @@ rules that keep the site honest; they apply to people and coding agents
 alike.
 
 Which sources would you add? What would make you trust, or distrust, a wave?
-[Open an issue](https://github.com/daiyanze/breaker-delta/issues).
+[Open an issue](https://github.com/daiyanze/breakerdelta/issues).
 
 ## License
 

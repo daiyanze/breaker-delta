@@ -15,8 +15,6 @@ import beatDirectory from "../patterns/BeatDirectory/BeatDirectory.css" with { t
 import beatTile from "../patterns/BeatTile/BeatTile.css" with { type: "text" };
 import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
 import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
-import classifiedAd from "../patterns/ClassifiedAd/ClassifiedAd.css" with { type: "text" };
-import classifieds from "../patterns/Classifieds/Classifieds.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
 import clippings from "../patterns/Clippings/Clippings.css" with { type: "text" };
 import consentBar from "../patterns/ConsentBar/ConsentBar.css" with { type: "text" };
@@ -36,7 +34,6 @@ import docsPage from "../patterns/DocsPage/DocsPage.css" with { type: "text" };
 import echoStack from "../patterns/EchoStack/EchoStack.css" with { type: "text" };
 import editionPaper from "../patterns/EditionPaper/EditionPaper.css" with { type: "text" };
 import emptyState from "../patterns/EmptyState/EmptyState.css" with { type: "text" };
-import fadingNotices from "../patterns/FadingNotices/FadingNotices.css" with { type: "text" };
 import footer from "../patterns/Footer/Footer.css" with { type: "text" };
 import headline from "../patterns/Headline/Headline.css" with { type: "text" };
 import independentSources from "../patterns/IndependentSources/IndependentSources.css" with {
@@ -47,8 +44,6 @@ import indexRow from "../patterns/IndexRow/IndexRow.css" with { type: "text" };
 import landingCall from "../patterns/LandingCall/LandingCall.css" with { type: "text" };
 import landingHero from "../patterns/LandingHero/LandingHero.css" with { type: "text" };
 import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type: "text" };
-import latestChanges from "../patterns/LatestChanges/LatestChanges.css" with { type: "text" };
-import ledger from "../patterns/Ledger/Ledger.css" with { type: "text" };
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
@@ -59,7 +54,6 @@ import newsstandCat from "../patterns/NewsstandCat/NewsstandCat.css" with { type
 import nextEdition from "../patterns/NextEdition/NextEdition.css" with { type: "text" };
 import notFound from "../patterns/NotFound/NotFound.css" with { type: "text" };
 import pageHero from "../patterns/PageHero/PageHero.css" with { type: "text" };
-import recordHero from "../patterns/RecordHero/RecordHero.css" with { type: "text" };
 import relatedWaves from "../patterns/RelatedWaves/RelatedWaves.css" with { type: "text" };
 import runYourOwn from "../patterns/RunYourOwn/RunYourOwn.css" with { type: "text" };
 import scanHistory from "../patterns/ScanHistory/ScanHistory.css" with { type: "text" };
@@ -72,28 +66,20 @@ import sourceList from "../patterns/SourceList/SourceList.css" with { type: "tex
 import sourceMembers from "../patterns/SourceMembers/SourceMembers.css" with { type: "text" };
 import sourceRow from "../patterns/SourceRow/SourceRow.css" with { type: "text" };
 import sourceTile from "../patterns/SourceTile/SourceTile.css" with { type: "text" };
-import stamp from "../patterns/Stamp/Stamp.css" with { type: "text" };
 import subscribeForm from "../patterns/SubscribeForm/SubscribeForm.css" with { type: "text" };
 import subscriptionPrefs from "../patterns/SubscriptionPrefs/SubscriptionPrefs.css" with {
   type: "text",
 };
 import textPage from "../patterns/TextPage/TextPage.css" with { type: "text" };
-import ticketStub from "../patterns/TicketStub/TicketStub.css" with { type: "text" };
-import ticketStubs from "../patterns/TicketStubs/TicketStubs.css" with { type: "text" };
 import tideTable from "../patterns/TideTable/TideTable.css" with { type: "text" };
 import topicHeader from "../patterns/TopicHeader/TopicHeader.css" with { type: "text" };
-import verdictMark from "../patterns/VerdictMark/VerdictMark.css" with { type: "text" };
-import verdictMarks from "../patterns/VerdictMarks/VerdictMarks.css" with { type: "text" };
-import verdictSteps from "../patterns/VerdictSteps/VerdictSteps.css" with { type: "text" };
 import waveArt from "../patterns/WaveArt/WaveArt.css" with { type: "text" };
 import waveEchoes from "../patterns/WaveEchoes/WaveEchoes.css" with { type: "text" };
-import waveField from "../patterns/WaveField/WaveField.css" with { type: "text" };
 import waveHeight from "../patterns/WaveHeight/WaveHeight.css" with { type: "text" };
 import waveLife from "../patterns/WaveLife/WaveLife.css" with { type: "text" };
 import waveSteps from "../patterns/WaveSteps/WaveSteps.css" with { type: "text" };
 import whatHappened from "../patterns/WhatHappened/WhatHappened.css" with { type: "text" };
 import whoDoesWhat from "../patterns/WhoDoesWhat/WhoDoesWhat.css" with { type: "text" };
-import writerScores from "../patterns/WriterScores/WriterScores.css" with { type: "text" };
 import button from "../primitives/Button/Button.css" with { type: "text" };
 import copyLink from "../primitives/CopyLink/CopyLink.css" with { type: "text" };
 import filters from "../primitives/Filters/Filters.css" with { type: "text" };
@@ -142,22 +128,18 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/BeatTile/BeatTile.css", layer: "patterns", text: beatTile },
   { path: "patterns/ChangeRow/ChangeRow.css", layer: "patterns", text: changeRow },
   { path: "patterns/ChangeRows/ChangeRows.css", layer: "patterns", text: changeRows },
-  { path: "patterns/ClassifiedAd/ClassifiedAd.css", layer: "patterns", text: classifiedAd },
-  { path: "patterns/Classifieds/Classifieds.css", layer: "patterns", text: classifieds },
   { path: "patterns/Clipping/Clipping.css", layer: "patterns", text: clipping },
   { path: "patterns/Clippings/Clippings.css", layer: "patterns", text: clippings },
   { path: "patterns/DateStrip/DateStrip.css", layer: "patterns", text: dateStrip },
   { path: "patterns/EchoStack/EchoStack.css", layer: "patterns", text: echoStack },
   { path: "patterns/EditionPaper/EditionPaper.css", layer: "patterns", text: editionPaper },
   { path: "patterns/EmptyState/EmptyState.css", layer: "patterns", text: emptyState },
-  { path: "patterns/FadingNotices/FadingNotices.css", layer: "patterns", text: fadingNotices },
   { path: "patterns/Headline/Headline.css", layer: "patterns", text: headline },
   { path: "patterns/Index/Index.css", layer: "patterns", text: index },
   { path: "patterns/IndexRow/IndexRow.css", layer: "patterns", text: indexRow },
   { path: "patterns/LandingCall/LandingCall.css", layer: "patterns", text: landingCall },
   { path: "patterns/LandingHero/LandingHero.css", layer: "patterns", text: landingHero },
   { path: "patterns/LanguageMenu/LanguageMenu.css", layer: "patterns", text: languageMenu },
-  { path: "patterns/Ledger/Ledger.css", layer: "patterns", text: ledger },
   { path: "patterns/Mascot/Mascot.css", layer: "patterns", text: mascot },
   { path: "patterns/Masthead/Masthead.css", layer: "patterns", text: masthead },
   { path: "patterns/Newsstand/Newsstand.css", layer: "patterns", text: newsstand },
@@ -170,7 +152,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
   { path: "patterns/NewsBox/NewsBox.css", layer: "patterns", text: newsBox },
   // After the change row's: in the rail its rows are laid out as on phones.
-  { path: "patterns/LatestChanges/LatestChanges.css", layer: "patterns", text: latestChanges },
   { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },
   { path: "patterns/WaveArt/WaveArt.css", layer: "patterns", text: waveArt },
   { path: "patterns/NotFound/NotFound.css", layer: "patterns", text: notFound },
@@ -178,7 +159,6 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   // After the page header and the band: the text page sets its first band's rule.
   { path: "patterns/TextPage/TextPage.css", layer: "patterns", text: textPage },
   { path: "patterns/DocsPage/DocsPage.css", layer: "patterns", text: docsPage },
-  { path: "patterns/RecordHero/RecordHero.css", layer: "patterns", text: recordHero },
   { path: "patterns/RelatedWaves/RelatedWaves.css", layer: "patterns", text: relatedWaves },
   { path: "patterns/SearchBox/SearchBox.css", layer: "patterns", text: searchBox },
   { path: "patterns/SearchNone/SearchNone.css", layer: "patterns", text: searchNone },
@@ -210,19 +190,11 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
     layer: "patterns",
     text: subscriptionPrefs,
   },
-  { path: "patterns/Stamp/Stamp.css", layer: "patterns", text: stamp },
-  { path: "patterns/TicketStub/TicketStub.css", layer: "patterns", text: ticketStub },
-  { path: "patterns/TicketStubs/TicketStubs.css", layer: "patterns", text: ticketStubs },
   { path: "patterns/TideTable/TideTable.css", layer: "patterns", text: tideTable },
   { path: "patterns/TopicHeader/TopicHeader.css", layer: "patterns", text: topicHeader },
-  { path: "patterns/VerdictMark/VerdictMark.css", layer: "patterns", text: verdictMark },
-  { path: "patterns/VerdictMarks/VerdictMarks.css", layer: "patterns", text: verdictMarks },
-  { path: "patterns/VerdictSteps/VerdictSteps.css", layer: "patterns", text: verdictSteps },
   { path: "patterns/WaveEchoes/WaveEchoes.css", layer: "patterns", text: waveEchoes },
-  { path: "patterns/WaveField/WaveField.css", layer: "patterns", text: waveField },
   { path: "patterns/WaveLife/WaveLife.css", layer: "patterns", text: waveLife },
   { path: "patterns/WhatHappened/WhatHappened.css", layer: "patterns", text: whatHappened },
-  { path: "patterns/WriterScores/WriterScores.css", layer: "patterns", text: writerScores },
   { path: "patterns/DeskBar/DeskBar.css", layer: "patterns", text: deskBar },
   { path: "patterns/DeskTabs/DeskTabs.css", layer: "patterns", text: deskTabs },
   { path: "patterns/DeskSetting/DeskSetting.css", layer: "patterns", text: deskSetting },

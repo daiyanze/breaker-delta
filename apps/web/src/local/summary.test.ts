@@ -264,6 +264,23 @@ describe("the labels", () => {
   });
 });
 
+describe("names or figures not in the sources (issue 659)", () => {
+  test("shown as unverified, with its own note instead of the first-hand one", async () => {
+    const summary = await published(BOARD);
+    const facts = section(
+      await changed(BOARD, { summary: { ...summary, labels: ["unverified", "facts_not_found"] } }),
+    );
+    expect(facts).toContain('data-kind="unverified"');
+    expect(facts).toContain("Some names or figures in this summary were not found in its sources.");
+    expect(facts).not.toContain("enough first-hand sources");
+    const firstHand = section(
+      await changed(BOARD, { summary: { ...summary, labels: ["unverified"] } }),
+    );
+    expect(firstHand).toContain("enough first-hand sources");
+    expect(firstHand).not.toContain("were not found in its sources");
+  });
+});
+
 /** Words only the model wrote, planted wherever the read contracts could hold them. */
 const MARK = "Zebrafish";
 const planted = (lang: Language = "en") => [{ lang, text: `${MARK} headline` }];
@@ -358,25 +375,14 @@ describe("the life of the wave, above", () => {
   });
 });
 
-describe("the clippings, the call and the related waves, issue 128", () => {
-  const CALL = "Axolotl test";
-  const REASON = "Axolotl reason";
+describe("the clippings and the related waves, issue 128", () => {
   const OTHER = "Pangolin headline";
   /** A topic whose every field the model writes is planted, in a state of its summary. */
   async function plant(state: string, lang: Language) {
     const t = await topic(BOARD);
     const { summary } = await topic(state);
-    if (t.prediction === null) throw new Error("no test");
     const mine = planted(lang);
     const other = [{ lang, text: OTHER }];
-    const verdict = {
-      id: "v1",
-      outcome: "miss" as const,
-      status: "confirmed" as const,
-      decidedAt: "2026-11-26T20:00:00+09:00",
-      reason: [{ lang, text: REASON }],
-      revises: null,
-    };
     const full = {
       summary,
       headlines: mine,
@@ -388,46 +394,25 @@ describe("the clippings, the call and the related waves, issue 128", () => {
         ...c,
         wave: { slug: t.slug, shortTitles: mine, height: t.height },
       })),
-      prediction: {
-        ...t.prediction,
-        criterion: { lang, text: CALL },
-        // A confirmed revision, so the struck-through earlier ruling's reason is planted too.
-        verdicts: [
-          verdict,
-          {
-            ...verdict,
-            id: "v2",
-            outcome: "hit" as const,
-            decidedAt: "2026-11-28T20:00:00+09:00",
-            revises: "v1",
-          },
-          { ...verdict, id: "v3", status: "proposed" as const, revises: "v2" },
-        ],
-      },
       related: t.related.map((r) => ({ ...r, headlines: other, shortTitles: other })),
     };
     return { t, html: await changed(BOARD, full, { lang }) };
   }
 
-  test("withdrawn: no model-written word of the topic but the locked test, which stays", async () => {
+  test("withdrawn: no model-written word of the topic", async () => {
     for (const lang of LANGS) {
       const { t, html } = await plant(WITHDRAWN, lang);
       expect(html).not.toContain(MARK);
-      expect(html).not.toContain(REASON);
-      // The test is there once, as the stub's text, and in no attribute.
-      expect(html.split(CALL)).toHaveLength(2);
-      expect(html).toContain(`<p class="TicketStub-criterion" lang="${lang}">${CALL}</p>`);
       // Another topic's headline is its own: the contract says nothing of its summary.
       expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
       expect([...echoLinks(html)].sort()).toEqual(t.clippings.map((c) => c.url).sort());
     }
   });
 
-  test("no summary yet: no model-written word at all, and no stub; related waves by their source's headline", async () => {
+  test("no summary yet: no model-written word at all; related waves by their source's headline", async () => {
     for (const lang of LANGS) {
       const { t, html } = await plant(NONE, lang);
-      for (const word of [MARK, CALL, REASON, OTHER]) expect(html).not.toContain(word);
-      expect(html).not.toContain("TicketStub");
+      for (const word of [MARK, OTHER]) expect(html).not.toContain(word);
       expect(html).not.toContain("band-call");
       for (const r of t.related) {
         expect(html).toContain(`lang="${r.sourceHeadline.lang}">${r.sourceHeadline.text}</a>`);
@@ -436,27 +421,11 @@ describe("the clippings, the call and the related waves, issue 128", () => {
     }
   });
 
-  test("published: the same plants show, so the two tests above read them", async () => {
+  test("published: the summary's plants show, so the two tests above read them", async () => {
     for (const lang of LANGS) {
       const { t, html } = await plant(BOARD, lang);
       expect(html).toContain(`${MARK} headline`);
-      expect(html).toContain(CALL);
       expect(html.split(OTHER)).toHaveLength(t.related.length + 1);
-      // A confirmed verdict's reason shows beside a published summary (#151,
-      // board 44), the current one and the struck-through earlier one, so the
-      // withdrawn test above reads both; a proposed one never.
-      expect(html.split(REASON)).toHaveLength(3);
-      expect(html).toMatch(new RegExp(`<s>[^<]*<span[^>]*>${REASON}</span></s>`));
-    }
-  });
-
-  test("the fixtures' withdrawn and summary-less topics: a stub and none, in every language", async () => {
-    for (const lang of LANGS) {
-      const withdrawn = await page(busy, WITHDRAWN, lang);
-      const test = (await topic(WITHDRAWN)).prediction?.criterion.text;
-      expect(withdrawn).toContain(`>${test}</p>`);
-      expect((await topic(NONE)).prediction).not.toBeNull();
-      expect(await page(busy, NONE, lang)).not.toContain("TicketStub");
     }
   });
 });

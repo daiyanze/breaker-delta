@@ -18,10 +18,16 @@ PR. This directory is a protected path.
 | Freezing cases from a run | `scripts/freeze-cases.ts` |
 | Workflow | `.github/workflows/evals.yml` |
 
-Assign ships `assign-v1` (#43, `packages/judge/src/assign-prompt.ts`) with
-its cases in `evals/cases/assign/`, and summarize ships `summarize-v3` (#44,
+Assign ships `assign-v2` (#43, `packages/judge/src/assign-prompt.ts`) with
+its cases in `evals/cases/assign/`, and summarize ships `summarize-v4` (#44,
 `packages/judge/src/summarize-prompt.ts`) with its cases in
-`evals/cases/summarize/`. `pipelineConfig` hands every prompt in `PROMPTS`
+`evals/cases/summarize/`. The attention gate's prompt, `attend-v1` (#675,
+`packages/judge/src/attend-prompt.ts`), runs on the assign chain, as in
+the pipeline, with its cases in `evals/cases/attend/`: one topic's echoes
+each, and `expect` (`pass` or `hold`), the owner's answer. The committed
+attend cases are a smoke test of the contract and of the obvious cases;
+the threshold is tuned on labelled real topics in the E6 replay (#678).
+`pipelineConfig` hands every prompt in `PROMPTS`
 to the pipeline (`driverPrompts`), so an entry there is all the wiring a
 prompt needs.
 
@@ -62,14 +68,17 @@ plus its origin. The file name is the case id.
 
 A case has exactly one of `"synthetic": true` and `"frozenFrom"`. Biome
 lints JSON, so run `bun run format` after writing a committed case. A
-summarize case's `input` is `{ "name", "echoes", "languages", "first" }`
+summarize case's `input` is `{ "name", "echoes", "languages" }`
 (`SummarizeInput`). A summarize echo may have `page`: the text of its page
 that the enrich step read (#45), which the step gives the model apart from
 the excerpt (`summary`). The eval passes it to the prompt as is, marks the
 draft `sourceTextRead` when any echo has one, and checks addresses against
 titles and excerpts only, as the validate step does. Assign echoes have no
 `page`. `labels` (assign only) is the owner's own assignment for
-some echoes: a shortlisted topic id or `new`, written by hand.
+some echoes: a shortlisted topic id or `new`, written by hand. `scopes`
+(assign only, #655) is the owner's scope for some echoes: `pass` or
+`block`. The eval sends every assign case with the default
+`topicCategories`, as the step sends the settings' list.
 
 What the parser checks (`scripts/eval-cases.ts`):
 
@@ -159,15 +168,17 @@ providers file or a bad `--min-contract`.
 
 Automatic, per task. Each is printed as a count out of a total:
 
-| Metric | assign | summarize |
-| --- | --- | --- |
-| contract | cases whose chain returned an answer that fits the contract | same |
-| citations | echoes the step would place (`validateAssignments`), of all echoes | answers that cite only offered echoes, of answers |
-| languages | - | answers with one text per language asked for, of answers |
-| publishable | - | answers the validate step would publish (`validateDraft`), of answers |
-| repaired | answers that needed the chain's one repair, of answers | same |
-| fallback | answers from a provider other than the chain's first, of answers | same |
-| agreement | labelled echoes placed as labelled, when cases have labels | - |
+| Metric | assign | summarize | attend (#675) |
+| --- | --- | --- | --- |
+| contract | cases whose chain returned an answer that fits the contract | same | same |
+| citations | echoes the step would place (`validateAssignments`), of all echoes | answers that cite only offered echoes, of answers | - |
+| languages | - | answers with one text per language asked for, of answers | - |
+| publishable | - | answers the validate step would publish (`validateDraft`), of answers | - |
+| repaired | answers that needed the chain's one repair, of answers | same | same |
+| fallback | answers from a provider other than the chain's first, of answers | same | same |
+| agreement | labelled echoes placed as labelled, when cases have labels | - | answered cases with `expect` whose gate answer (a second vote within `attentionBand`, the default threshold and weights) is the owner's |
+| blocked | echoes the case's `scopes` mark `block` that the answer scoped `block` (#655; target at least 90%) | - | - |
+| wrongly blocked | echoes the case's `scopes` mark `pass` that the answer scoped `block` (#655; target at most 3%, lower is better) | - | - |
 
 **Answered by**, per task: every provider of the chain, in chain order,
 with the number of cases it answered (0 for one that answered none). For

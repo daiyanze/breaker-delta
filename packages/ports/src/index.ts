@@ -60,8 +60,7 @@ export interface Database {
   run(sql: string, ...params: SqlValue[]): Promise<{ changes: number }>;
   /**
    * Several statements in one transaction: all of them apply or none does.
-   * This is how a wave forming and its prediction are written together
-   * (invariant 5).
+   * This is how a wave forming and its change event are written together.
    */
   batch(statements: readonly Statement[]): Promise<void>;
   /**
@@ -275,19 +274,11 @@ export interface DeskActions {
    * `invalid` when the image is already as asked.
    */
   setTopicImage(editor: DeskEditor, change: TopicImage): Promise<TopicEditResult>;
-  /** The Verdicts tab's view (#80). Reads only. */
-  verdicts(): Promise<DeskVerdictsView>;
-  /**
-   * Confirms or overrules a proposed verdict, or revises a confirmed one
-   * (#80, ADR 0013). Every ruling is a new verdict row, never an edit, and
-   * is audited in the same batch.
-   */
-  ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult>;
   // Withdrawals and corrections of a summary version (#78, ADR 0006). Each
   // adds a `corrections` row, its notes, its change event and a
-  // `desk_audit` row in one batch, edits no summary and no prediction, then
+  // `desk_audit` row in one batch, edits no summary, then
   // purges the site's cached pages.
-  /** Withdraws any published version; its text stops showing, its prediction stays. */
+  /** Withdraws any published version; its text stops showing. */
   withdrawSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult>;
   /** Adds a correction note to any published version that is not withdrawn. */
   correctSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult>;
@@ -329,8 +320,8 @@ export interface DeskActions {
   setupSummaries(editor: DeskEditor, choice: DeskSummariesChoice): Promise<DeskSummariesResult>;
   /**
    * Sets `assignProviders` and `summarizeProviders` to the default chains
-   * (#451), keeping a summarize job queue that leads the chain (ADR 0025);
-   * `reviewProviders` is left alone. Audited and versioned like any
+   * (#451), keeping a summarize job queue that leads the chain (ADR 0025).
+   * Audited and versioned like any
    * settings change (`changeSettings`); tests no key.
    */
   useDefaultChains(editor: DeskEditor, version: string): Promise<DeskSettingsResult>;
@@ -857,81 +848,6 @@ export type TopicEditResult =
   | { kind: "ok"; topicId: string; slug: string }
   | { kind: "unknown" }
   | { kind: "invalid" };
-
-/** One verdict row of a test, as stored. Times are epoch ms. */
-export interface DeskVerdict {
-  id: string;
-  /** `hit`, `partial`, `miss` or `undetermined`. */
-  outcome: string;
-  /** `proposed` (by the model) or `confirmed` (by a desk editor). */
-  status: string;
-  lang: string;
-  reason: string;
-  /** The confirmed verdict this one revises; null for the first. */
-  revises: string | null;
-  /** The provider that proposed it, when a model did. */
-  writer: string | null;
-  /** The desk editor who confirmed or wrote it. */
-  editor: string | null;
-  decidedAt: number;
-}
-
-/** Outside evidence the review fetched for a test (#79), as stored. */
-export interface DeskVerdictEvidence {
-  id: string;
-  kind: string;
-  url: string;
-  title: string;
-  publisher: string;
-}
-
-/** A test with a verdict: its words, its verdicts oldest first, and the evidence. */
-export interface DeskVerdictTest {
-  predictionId: string;
-  slug: string;
-  /** The first summary's title in the test's language; null with none. */
-  title: string | null;
-  criterion: { lang: string; text: string };
-  dueAt: number;
-  verdicts: DeskVerdict[];
-  evidence: DeskVerdictEvidence[];
-}
-
-/**
- * The Verdicts tab (#80). `waiting`: tests whose verdict the model proposed
- * and no editor has ruled on, oldest due first. `confirmed`: tests with a
- * confirmed verdict, most recently ruled first; the last confirmed one is
- * where the test stands and the one a revision names.
- */
-export interface DeskVerdictsView {
-  waiting: DeskVerdictTest[];
-  confirmed: DeskVerdictTest[];
-}
-
-/**
- * A ruling on one verdict. On a proposed verdict: `confirm` stores it as
- * proposed, confirmed; `rule` stores the editor's outcome and reason instead
- * (overruling it). On the last confirmed verdict: `rule` revises it. `rule`
- * needs a reason; `lang` is the reason's language.
- */
-export type DeskVerdictRuling =
-  | { kind: "confirm"; verdictId: string }
-  | { kind: "rule"; verdictId: string; outcome: string; reason: string; lang: string };
-
-/**
- * - ok: the new verdict row's id.
- * - no-reason: a `rule` with an empty reason; nothing written.
- * - invalid: an unknown outcome or language; nothing written.
- * - unknown: no such verdict; nothing written.
- * - stale: the verdict was ruled on already (another editor, another tab),
- *   or `confirm` named a confirmed one; nothing written.
- */
-export type DeskVerdictResult =
-  | { kind: "ok"; verdictId: string }
-  | { kind: "no-reason" }
-  | { kind: "invalid" }
-  | { kind: "unknown" }
-  | { kind: "stale" };
 
 /**
  * A desk change to one fetch group (#76): either field, or both. The next

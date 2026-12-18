@@ -45,7 +45,6 @@ function setup(vars: Record<string, string | undefined> = { BD_JOBS_TOKEN: TOKEN
         name: `Topic ${topicId}`,
         echoes: [{ id: "e1", title: "A headline" }],
         languages: ["en"],
-        first: true,
       },
     );
     const row = sqlite.query("SELECT id FROM model_jobs WHERE topic_id = ?1").get(topicId) as {
@@ -67,7 +66,6 @@ function setup(vars: Record<string, string | undefined> = { BD_JOBS_TOKEN: TOKEN
       name: "n",
       echoes: [{ id: "e1", title: "t" }],
       languages: ["en"],
-      first: true,
     });
   return {
     sqlite,
@@ -295,7 +293,6 @@ describe("queue alerts", () => {
   const base = {
     runIntervalMinutes: 60,
     alertMissedRuns: 3,
-    alertVerdictWaitDays: 3,
     queueFallbackMinutes: 30,
   };
   const queueFirst = [{ name: "local-agent", baseUrl: QUEUE_URL, model: "local" }];

@@ -32,6 +32,24 @@ function tablesOf(db: SQLite): string[] {
  * or blanked in `REDACT`: a new column is never published unseen.
  */
 const REVIEWED_COLUMNS: Record<string, string[]> = {
+  topic_attention: [
+    "id",
+    "topic_id",
+    "slot",
+    "vote",
+    "participants",
+    "content_type",
+    "significance",
+    "novelty",
+    "credibility",
+    "resonance",
+    "actionability",
+    "score",
+    "provider",
+    "model",
+    "prompt_version",
+    "at",
+  ],
   settings: ["id", "json", "updated_at"],
   settings_history: ["id", "json", "changed_at"],
   source_groups: ["id", "name", "layer", "enabled", "min_interval_minutes"],
@@ -75,6 +93,8 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "image_url",
     "image_width",
     "image_height",
+    // #655: the model's scope verdict, a label, no text.
+    "scope",
   ],
   echo_metrics: ["echo_id", "slot", "heat", "seen_at"],
   topics: [
@@ -89,12 +109,43 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "merged_at",
     "imported_from",
     "legacy_slug",
+    // #655: one of the settings' category keys.
+    "category",
+    // ADR 0038: radar's latest state.
+    "event_state",
   ],
   topic_aliases: ["topic_id", "alias", "created_at"],
   topic_edits: ["id", "kind", "topic_id", "other_topic_id", "echo_id", "detail", "editor", "at"],
   // ADR 0031: a topic's image hidden or shown again; the editor goes out as "desk".
   image_hides: ["id", "topic_id", "hidden", "editor", "at"],
-  wave_points: ["slot", "topic_id", "state", "height", "rank", "source_count", "echo_count"],
+  wave_points: [
+    "slot",
+    "topic_id",
+    "state",
+    "height",
+    "rank",
+    "source_count",
+    "echo_count",
+    "new_participants",
+  ],
+  // ADR 0038: radar's result per topic and slot, numbers only.
+  event_points: [
+    "slot",
+    "topic_id",
+    "state",
+    "early",
+    "heat",
+    "peak_heat",
+    "wave_at",
+    "first_seen_at",
+    "lead_hours",
+    "to_wave_hours",
+    "momentum",
+    "rising",
+    "participants",
+    "revision",
+  ],
+  event_deliveries: ["event_id", "revision", "kind", "reason", "at"],
   summaries: [
     "id",
     "topic_id",
@@ -109,6 +160,8 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "created_at",
     "model",
     "prompt_version",
+    // #659: a yes/no, no model text; exported as is.
+    "facts_not_found",
   ],
   summary_texts: ["summary_id", "lang", "title", "body"],
   summary_evidence: ["summary_id", "echo_id"],

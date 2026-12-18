@@ -1,6 +1,11 @@
 /** Model contracts: what a tool-less model call must return (ADR 0003). */
 import { z } from "zod";
-import { EDITION_DAYS_MAX, LanguageSchema, ModelLanguageSchema } from "./shared.ts";
+import {
+  EDITION_DAYS_MAX,
+  LanguageSchema,
+  ModelLanguageSchema,
+  WaveAlgorithmSchema,
+} from "./shared.ts";
 
 /**
  * The base URL of Workers AI reached through the pipeline Worker's `AI`
@@ -21,19 +26,6 @@ export const QUEUE_URL = "queue://local";
 
 /** Any `queue:` URL, the reserved one or not. */
 const QUEUE_SCHEME = /^queue:/i;
-
-/** A chain with no `queue:` provider at all (review). */
-const noQueue = (providers: readonly { baseUrl: string }[], ctx: z.RefinementCtx) => {
-  providers.forEach((p, i) => {
-    if (QUEUE_SCHEME.test(p.baseUrl))
-      ctx.addIssue({
-        code: "custom",
-        path: [i, "baseUrl"],
-        message:
-          "the job queue is allowed only first in summarizeProviders or assignProviders (ADR 0025, 0030)",
-      });
-  });
-};
 
 /** The summarize and assign chains: the queue only as the first entry, exactly `QUEUE_URL`, with no key. */
 const queueFirstOnly = (
@@ -121,7 +113,7 @@ export const DocsUrlSchema = z.union([
 ]);
 
 /** The project's source repository, the `sourceRepository` setting's default. */
-export const UPSTREAM_REPOSITORY = "https://github.com/daiyanze/breaker-delta";
+export const UPSTREAM_REPOSITORY = "https://github.com/daiyanze/breakerdelta";
 
 /** Where the footer's source link goes: empty (no link), or an address as `httpsOrLocal` allows. */
 export const SourceRepositorySchema = z.union([
@@ -233,12 +225,133 @@ const TimeZoneSchema = z.string().refine(
 );
 
 /**
+ * Whether an echo is within the site's scope (#655), as the assign model
+ * judges it: `pass` in scope, `block` plainly unrelated, `unknown` unsure.
+ * Only `block` keeps an echo from forming a wave (`inScope` in
+ * `@bd/core`); `unknown` and no answer count as in scope.
+ */
+export const EchoScopeSchema = z.enum(["pass", "block", "unknown"]);
+export type EchoScope = z.infer<typeof EchoScopeSchema>;
+
+/** A category key (`topicCategories`): lower-case letters, digits and hyphens. */
+export const CategoryKeySchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+  .max(40);
+
+/**
+ * What a topic is, for the attention score (#675; AIHOT's seven content
+ * types, github.com/KKKKhazix/AIHOT, MIT). The type picks the row of
+ * `attentionWeights`.
+ */
+export const ContentTypeSchema = z.enum([
+  "model_release",
+  "product_launch",
+  "tool_or_prompt",
+  "research_paper",
+  "industry_event",
+  "opinion_analysis",
+  "tutorial_explainer",
+]);
+export type ContentType = z.infer<typeof ContentTypeSchema>;
+
+/** The five attention axes, each scored 0 to 10 by the model (#675). */
+export const ATTENTION_AXES = [
+  "significance",
+  "novelty",
+  "credibility",
+  "resonance",
+  "actionability",
+] as const;
+export type AttentionAxis = (typeof ATTENTION_AXES)[number];
+
+/** One weight per axis, 0 to 10; a row should sum to 10 so the score is 0 to 100. */
+const AxisWeightsSchema = z
+  .object({
+    significance: z.number().int().min(0).max(10),
+    novelty: z.number().int().min(0).max(10),
+    credibility: z.number().int().min(0).max(10),
+    resonance: z.number().int().min(0).max(10),
+    actionability: z.number().int().min(0).max(10),
+  })
+  .strict()
+  .refine(
+    (w) => ATTENTION_AXES.reduce((sum, a) => sum + w[a], 0) === 10,
+    "a row's weights must sum to 10",
+  );
+
+const w = (
+  significance: number,
+  novelty: number,
+  credibility: number,
+  resonance: number,
+  actionability: number,
+) => ({ significance, novelty, credibility, resonance, actionability });
+
+/** AIHOT's weight table (industry/prompts/selection-score.md, commit 3e1abc0). */
+const DEFAULT_ATTENTION_WEIGHTS = {
+  model_release: w(3, 2, 2, 2, 1),
+  product_launch: w(2, 2, 1, 2, 3),
+  tool_or_prompt: w(1, 2, 1, 2, 4),
+  research_paper: w(5, 3, 1, 0, 1),
+  industry_event: w(3, 1, 2, 4, 0),
+  opinion_analysis: w(1, 3, 1, 4, 1),
+  tutorial_explainer: w(1, 1, 1, 3, 4),
+};
+
+/**
+ * A fetch group's role (#655, v2 wave algorithm #679). `editorial`: counts
+ * fully. `relay`: republishes others (Google News); counts like `editorial`
+ * until the E2 simulation (#670) decides otherwise (owner, 2026-12-15).
+ * `signal`: a heat signal (most-read, trending, charts): adds heat only,
+ * never forms a wave or keeps one up (`signalOnly` in `@bd/core`).
+ */
+export const GroupRoleSchema = z.enum(["editorial", "relay", "signal"]);
+export type GroupRole = z.infer<typeof GroupRoleSchema>;
+
+/**
+ * Where a fetch group sits in a story's spread, as radar's `SourceTier`
+ * (ADR 0038): `source` where things are first said, `diffusion` the
+ * specialist press and forums, `mainstream` general outlets.
+ */
+export const GroupTierSchema = z.enum(["source", "diffusion", "mainstream"]);
+export type GroupTier = z.infer<typeof GroupTierSchema>;
+
+/** The kind of voice a fetch group is, as radar's `SourceKind` (ADR 0038). */
+export const GroupKindSchema = z.enum(["official", "community", "hub", "social", "media"]);
+export type GroupKind = z.infer<typeof GroupKindSchema>;
+
+/**
+ * A fetch group's radar labels (ADR 0038), written beside the group in the
+ * pipeline's source list. `role` is the default the `groupRoles` setting
+ * overrides.
+ */
+export const GroupLabelsSchema = z
+  .object({ tier: GroupTierSchema, kind: GroupKindSchema, role: GroupRoleSchema })
+  .strict();
+export type GroupLabels = z.infer<typeof GroupLabelsSchema>;
+
+/**
  * Everything a user can tune without touching code. docs/settings.md says
  * why each default was chosen and who decided it: the owner, the agent's
  * proposal, or inherited and unreviewed.
  */
 export const SettingsSchema = z.object({
   runIntervalMinutes: z.number().int().min(15).default(60),
+  /**
+   * Which rules decide the board (ADR 0038). `radar` (default, owner's
+   * decision of 2026-12-18 after the comparison report): radar's event
+   * model decides. `v2`: the site's earlier topic rules decide, and radar's
+   * event model runs beside them in shadow; deleted one release later.
+   */
+  waveAlgorithm: WaveAlgorithmSchema.default("radar"),
+  /**
+   * radar `Params` keys that override radar's defaults and the values the
+   * site maps from its own settings (ADR 0038, section 3), for example
+   * `{ "ebbHours": 72 }`. Checked against radar's schema when a run reads
+   * them (`toParams` in `@bd/core`). Empty: radar's defaults.
+   */
+  radarParams: z.record(z.string().min(1), z.unknown()).default({}),
   waveThreshold: z.number().int().min(2).default(3),
   halfLifeHours: z.number().positive().default(24),
   /** Wave height: multiplies the whole height (#28). */
@@ -247,16 +360,47 @@ export const SettingsSchema = z.object({
   sourceBonus: z.number().min(0).max(10).default(0.5),
   /** Wave height: echo scores counted per fetch group, highest first. 0: all (#28). */
   maxEchoesPerGroup: z.number().int().min(0).max(100).default(0),
-  /** Wave height: "group" divides heat by the group's reference heat (#28). */
-  heatNormalisation: z.enum(["none", "group"]).default("none"),
+  /**
+   * Wave height: "group" divides heat by the group's reference heat (#28).
+   * Default "group" since #676 (v2 algorithm, owner 2026-12-15): a busy
+   * group's raw points no longer outweigh a quiet one's.
+   */
+  heatNormalisation: z.enum(["none", "group"]).default("group"),
   /** Wave height: the percentile of a group's recent heat used as its reference under "group" (#28). */
   heatReferencePercentile: z.number().int().min(50).max(100).default(90),
-  calmAfterDays: z.number().int().positive().default(7),
+  /**
+   * Wave height (#676, v2 algorithm #679): each participant counts only its
+   * best echo, weighed by its group's role (`roleWeights`), and the source
+   * bonus counts participants. false: the v1 formula, every echo by fetch
+   * group.
+   */
+  heightPerParticipant: z.boolean().default(true),
+  /** Wave height (#676): an echo's weight by its group's role (`groupRoles`). */
+  roleWeights: z
+    .object({
+      editorial: z.number().min(0).max(1),
+      relay: z.number().min(0).max(1),
+      signal: z.number().min(0).max(1),
+    })
+    .strict()
+    .default({ editorial: 1, relay: 0.6, signal: 0.3 }),
+  /** Days without new activity (signal-group and stale echoes left out) before a wave goes flat; 4 since #676. */
+  calmAfterDays: z.number().int().positive().default(4),
+  /**
+   * The 24-hour height change the morning mail calls rising or falling.
+   * No longer what writes a `wave_rising` event (#676: see
+   * `risingNewParticipants`); kept for one release, then dropped.
+   */
   risingPercent24h: z.number().positive().default(50),
+  /** Momentum (#676): the window, in hours, in which new participants are counted. */
+  momentumHours: z.number().int().min(1).max(72).default(6),
+  /**
+   * Momentum (#676): a wave is rising when at least this many participants
+   * joined it within `momentumHours` (`newParticipants` in `@bd/core`).
+   */
+  risingNewParticipants: z.number().int().min(1).max(20).default(2),
   rewriteAfterNewEchoes: z.number().int().positive().default(5),
   summariesPerRun: z.number().int().min(0).default(3),
-  /** Days from a wave forming to its test coming due; the site states it in "Were we right?" (#303). */
-  reviewWindowDays: z.number().int().positive().default(14),
   /** The front page's tide table band is left out with fewer waves formed today than this (#121, #303). */
   tideMinWaves: z.number().int().min(1).default(2),
   /** Requests one client may make to the public API (`/api/v1`) per minute; past it, a 429 (#68). */
@@ -299,16 +443,10 @@ export const SettingsSchema = z.object({
   trendRuns: z.number().int().min(1).max(168).default(8),
   /** Waves in a topic page's related list. */
   relatedWaves: z.number().int().min(0).max(20).default(3),
-  /** Echoes in an edition's classifieds. */
-  classifiedsShown: z.number().int().min(1).max(100).default(11),
   /** Rows in the latest front page's index; the waves page lists the whole ranking. */
   indexShown: z.number().int().min(1).max(100).default(10),
   /** The most rows that index shows where its column has room for more than `indexShown`; 0, never more. */
   indexFillRows: z.number().int().min(0).max(100).default(30),
-  /** Notices in the latest front page's "Fading notices"; the waves page lists them all. */
-  ebbShown: z.number().int().min(1).max(100).default(6),
-  /** Changes in the latest front page's "Just changed" list; 0 leaves the list out. */
-  latestChangesShown: z.number().int().min(0).max(20).default(5),
   /**
    * News images (ADR 0031): the publisher's own preview image, hotlinked,
    * on the front page's first three stories, the topic page and its
@@ -324,13 +462,105 @@ export const SettingsSchema = z.object({
   recentScans: z.number().int().min(1).max(500).default(48),
   /** Scans missed in a row from which a source is failing; with fewer it is late. */
   failingAfterMissed: z.number().int().min(1).max(100).default(3),
-  /** Days around an edition in which a test coming due, or a verdict confirmed, has a stub. */
-  stubDays: z.number().int().min(1).max(90).default(8),
-  /** Days past its due date from which a test with no confirmed verdict is overdue (board 07). */
-  overdueGraceDays: z.number().int().min(0).max(90).default(3),
   languages: z.array(LanguageSchema).min(1).default(["en", "zh", "ja"]),
   keywordsInclude: z.array(z.string()).default([]),
   keywordsExclude: z.array(z.string()).default([]),
+  /**
+   * The categories the assign model may give a new topic (#655), as keys;
+   * owner's list of 2026-12-15. Empty: no category is asked for. A topic
+   * keeps the category it was created with.
+   */
+  topicCategories: z
+    .array(CategoryKeySchema)
+    .max(20)
+    .refine((l) => new Set(l).size === l.length, "a category is listed twice")
+    .default([
+      "models",
+      "agents",
+      "developer-tools",
+      "open-source",
+      "research",
+      "infrastructure-chips",
+      "security",
+      "policy-business",
+    ]),
+  /**
+   * Each fetch group's role by group id (#655); a group not listed is
+   * `editorial`. Owner's defaults of 2026-12-15.
+   */
+  groupRoles: z.record(z.string().min(1), GroupRoleSchema).default({
+    wikipedia: "signal",
+    mastodon: "signal",
+    stackexchange: "signal",
+    app_store: "signal",
+    google_news: "relay",
+  }),
+  /**
+   * Hours: an echo its source dated more than this before it was first seen
+   * is stale (#655): stored, adds heat, but never counts toward forming a
+   * wave or keeps one up. 0: none is stale.
+   */
+  staleHours: z.number().int().min(0).max(720).default(48),
+  /**
+   * The attention gate (#675, v2 wave algorithm #679): a topic forms a wave
+   * only when its attention score is at least this (0 to 100), besides its
+   * participants. The score is code's weighted sum of the model's five axes
+   * (`attentionWeights`). 0: no gate, no scoring call. Owner, 2026-12-15:
+   * 55, to be calibrated on labelled topics (#678).
+   */
+  attentionThreshold: z.number().int().min(0).max(100).default(55),
+  /**
+   * A first score within this many points of `attentionThreshold` gets a
+   * second, independent vote, and the two are averaged (AIHOT's 12).
+   */
+  attentionBand: z.number().int().min(0).max(50).default(12),
+  /** Per content type, the weight of each axis (AIHOT's table). */
+  attentionWeights: z
+    .object({
+      model_release: AxisWeightsSchema,
+      product_launch: AxisWeightsSchema,
+      tool_or_prompt: AxisWeightsSchema,
+      research_paper: AxisWeightsSchema,
+      industry_event: AxisWeightsSchema,
+      opinion_analysis: AxisWeightsSchema,
+      tutorial_explainer: AxisWeightsSchema,
+    })
+    .strict()
+    .default(DEFAULT_ATTENTION_WEIGHTS),
+  /** Scoring calls per run at most (first and second votes); the rest wait for the next run. */
+  attentionPerRun: z.number().int().min(1).max(200).default(20),
+  /** Echoes of a topic the scorer is shown at most: the earliest ones, by first sighting. */
+  attentionEchoes: z.number().int().min(1).max(50).default(12),
+  /**
+   * Early signals (#677, v2 algorithm #679): a topic not yet a wave is shown
+   * as an early signal when its attention score is at least this. 0: no
+   * early signals and no scoring call for them. Owner, 2026-12-15.
+   */
+  earlyThreshold: z.number().int().min(0).max(100).default(70),
+  /** Early signals (#677): the most attention calls a run spends on early candidates. */
+  earlyScoresPerRun: z.number().int().min(0).max(200).default(20),
+  /**
+   * Early signals (#677): fetch groups whose echo makes a topic an early
+   * candidate by itself: first-hand announcements (official blogs, GitHub
+   * releases, OpenRouter's new models).
+   */
+  earlyGroups: z.array(z.string().min(1)).default(["official_blogs", "gh_releases", "openrouter"]),
+  /**
+   * Early signals (#677): an echo whose heat is at or above this percentile
+   * of its group's recent heat makes a topic an early candidate.
+   */
+  earlyHeatPercentile: z.number().int().min(50).max(100).default(80),
+  /**
+   * Lead time (#677): the fetch groups that stand for "the media had it".
+   * A wave's lead time is how long before the first echo from one of these
+   * Breaker Delta first saw the story.
+   */
+  mediaGroups: z.array(z.string().min(1)).default(["tech_media", "google_news"]),
+  /**
+   * Early signals (#677): how many the waves page and the morning email
+   * show at most, highest score first. 0 shows none (scoring goes on).
+   */
+  earlyShown: z.number().int().min(0).max(20).default(5),
   assignProviders: z
     .array(ProviderSchema)
     .superRefine(queueFirstOnly)
@@ -348,7 +578,7 @@ export const SettingsSchema = z.object({
   queueFallbackMinutes: z.number().int().min(10).max(720).default(30),
   /**
    * Seconds one model call may take, answer included, before the chain
-   * gives up on that provider and moves on (assign, summarize and review).
+   * gives up on that provider and moves on (assign and summarize).
    * A slow local model may need more than the default. At most 300, so a
    * step stays well inside `runLeaseMinutes`.
    */
@@ -429,8 +659,6 @@ export const SettingsSchema = z.object({
   reportWindowDays: z.number().int().min(1).max(90).default(7),
   /** Alerts (#84): no run started for more than this many run intervals raises an alert. */
   alertMissedRuns: z.number().int().min(1).max(48).default(2),
-  /** Alerts (#84): a proposed verdict the desk has not ruled on for more than this many days raises an alert. */
-  alertVerdictWaitDays: z.number().int().min(1).max(30).default(3),
   /**
    * Alerts (#457): the fewest jobs of the summarize queue ended in a day
    * before more than half of them missing raises an alert, so two misses
@@ -439,8 +667,19 @@ export const SettingsSchema = z.object({
   alertQueueMissMin: z.number().int().min(1).max(100).default(4),
   /** Enrich: evidence pages fetched per selected wave at most. 0: none (#45). */
   enrichPagesPerTopic: z.number().int().min(0).max(10).default(3),
-  /** Enrich: evidence pages fetched per run at most, over every selected wave (#45). */
+  /**
+   * Enrich: evidence pages fetched per run at most, over every selected wave
+   * (#45). Keep it at least twice `summariesPerRun`; the desk warns when it
+   * is lower (#663).
+   */
   enrichPagesPerRun: z.number().int().min(0).max(100).default(9),
+  /**
+   * Summarize (#663): hours after a wave formed during which its first
+   * summary waits when the run's page budget was spent before enrich could
+   * fetch any of its pages. After them it is written from titles and
+   * excerpts, marked as without source text. 0: never waits.
+   */
+  firstSummaryWaitHours: z.number().int().min(0).max(48).default(3),
   /** Enrich: characters of text kept per page (#45). */
   enrichPageMaxChars: z.number().int().min(200).max(20000).default(4000),
   /** Enrich: kilobytes of a page's body read at most; the rest is not downloaded (#45). */
@@ -450,17 +689,6 @@ export const SettingsSchema = z.object({
    * evidence; with fewer it is published as "unverified" (ADR 0006, #47).
    */
   factGateFirstHandSources: z.number().int().min(1).max(10).default(2),
-  /** Review (#79): the chain that proposes verdicts, its own as assign's and summarize's are (ADR 0005). */
-  reviewProviders: z.array(ProviderSchema).superRefine(noQueue).default([]),
-  /** Review: due predictions reviewed per run at most, oldest due first (#79). 0: none. */
-  reviewsPerRun: z.number().int().min(0).max(50).default(3),
-  /**
-   * Review: outside evidence items a verdict needs. With fewer offered, or
-   * fewer cited, the verdict is undetermined, whatever the model said (#79).
-   */
-  reviewMinEvidence: z.number().int().min(1).max(20).default(1),
-  /** Review: evidence items kept per verification source and prediction at most (#79). */
-  reviewEvidencePerSource: z.number().int().min(1).max(50).default(10),
   /** Desk password: wrong tries within `deskSignInPauseMinutes` that pause sign-in (ADR 0011, #74). */
   deskSignInTries: z.number().int().min(1).max(100).default(5),
   /** Desk password: how long the pause lasts, and the window the wrong tries are counted in (ADR 0011, #74). */
@@ -573,16 +801,29 @@ export type EchoInput = z.infer<typeof EchoInputSchema>;
  * `max` lengths bound every model-written text.
  */
 
-/** assign: each new echo goes to one shortlisted topic or a new topic. */
+/**
+ * assign: each new echo goes to one shortlisted topic or a new topic, with
+ * its scope (#655); a new topic may name one of the offered categories.
+ * Both are optional, so an answer to the earlier prompt still fits; code
+ * keeps a category only when it is one of `topicCategories`.
+ */
 export const AssignResultSchema = z
   .object({
     assignments: z.array(
       z.union([
-        z.object({ echoId: z.string(), topicId: z.string() }).strict(),
+        z
+          .object({ echoId: z.string(), topicId: z.string(), scope: EchoScopeSchema.optional() })
+          .strict(),
         z
           .object({
             echoId: z.string(),
-            newTopic: z.object({ name: z.string().min(1).max(120) }).strict(),
+            newTopic: z
+              .object({
+                name: z.string().min(1).max(120),
+                category: z.string().max(40).optional(),
+              })
+              .strict(),
+            scope: EchoScopeSchema.optional(),
           })
           .strict(),
       ]),
@@ -600,6 +841,27 @@ export const RiskFlagSchema = z.enum([
 ]);
 export type RiskFlag = z.infer<typeof RiskFlagSchema>;
 
+/**
+ * attend (#675): what a topic is and how it scores on the five axes, 0 to
+ * 10 each. No total, no wave and no pass/fail: code weighs the axes and
+ * decides (invariant 1), and the schema has no field for either.
+ */
+export const AttentionResultSchema = z
+  .object({
+    type: ContentTypeSchema,
+    axes: z
+      .object({
+        significance: z.number().int().min(0).max(10),
+        novelty: z.number().int().min(0).max(10),
+        credibility: z.number().int().min(0).max(10),
+        resonance: z.number().int().min(0).max(10),
+        actionability: z.number().int().min(0).max(10),
+      })
+      .strict(),
+  })
+  .strict();
+export type AttentionResult = z.infer<typeof AttentionResultSchema>;
+
 /** summarize: per-language text that cites echoes by id only. */
 export const SummarizeResultSchema = z
   .object({
@@ -614,18 +876,11 @@ export const SummarizeResultSchema = z
     ),
     evidenceEchoIds: z.array(z.string()).min(1),
     riskFlags: z.array(RiskFlagSchema).default([]),
-    /** Only on the first summary of a topic, when it becomes a wave. */
+    /**
+     * No longer asked for or kept: predictions were removed (ADR 0033). Still
+     * accepted, so an answer from a runner on an older prompt parses.
+     */
     criterion: z.string().min(1).max(600).optional(),
   })
   .strict();
 export type SummarizeResult = z.infer<typeof SummarizeResultSchema>;
-
-/** verdict: outcome of the 14-day review, citing evidence by id only. */
-export const VerdictResultSchema = z
-  .object({
-    result: z.enum(["hit", "partial", "miss", "undetermined"]),
-    evidenceIds: z.array(z.string()),
-    reason: z.string().min(1).max(600),
-  })
-  .strict();
-export type VerdictResult = z.infer<typeof VerdictResultSchema>;

@@ -8,14 +8,12 @@ order: 23
 
 ## What a model does here
 
-A language model does three jobs, each with its own chain of providers:
+A language model does two jobs, each with its own chain of providers:
 
 - **Grouping** (`assignProviders`): which topic each new echo belongs to.
   Without it no topic forms, so no wave either.
-- **Summaries** (`summarizeProviders`): the summary of each wave, its
-  translations and its test.
-- **Verdicts** (`reviewProviders`): the outcome proposed for a test that
-  came due. Empty by default.
+- **Summaries** (`summarizeProviders`): the summary of each wave and its
+  translations.
 
 A model never decides whether a topic is a wave, its height or its rank,
 and it never writes a link the site shows: code does all of that. A model
@@ -86,7 +84,7 @@ running an agent command line once, with its tools turned off. It costs no
 API quota and needs no key. For Claude Code:
 
 ```sh
-BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breaker-delta
+BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breakerdelta
 ```
 
 The program refuses a `claude` command without those flags, and warns for

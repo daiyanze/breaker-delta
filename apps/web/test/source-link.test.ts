@@ -30,7 +30,7 @@ const LABEL = `>${STRINGS.en["footer.github"]}<`;
 describe("the footer's source link", () => {
   test("by default, the project's own repository", async () => {
     expect(await footerWith()("http://localhost/")).toContain(
-      `href="https://github.com/daiyanze/breaker-delta"${LABEL}`,
+      `href="https://github.com/daiyanze/breakerdelta"${LABEL}`,
     );
   });
 

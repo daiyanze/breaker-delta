@@ -9,7 +9,7 @@
 | 位置 | English | 中文 | 日本語 |
 | --- | --- | --- | --- |
 | 登录：标题 | Open the desk | 打开编辑台 | デスクを開く |
-| 登录：说明 | The desk is where verdicts, corrections and settings are made. Readers never see it. | 编辑台是下结论、发更正、改设置的地方，读者看不到。 | デスクでは判定・訂正・設定を行います。読者には表示されません。 |
+| 登录：说明 | The desk is where corrections and settings are made. Readers never see it. | 编辑台是发更正、改设置的地方，读者看不到。 | デスクでは訂正と設定を行います。読者には表示されません。 |
 | 登录：输入框标签 | Desk password | 编辑台密码 | デスクのパスワード |
 | 登录：按钮 | Open the desk | 打开编辑台 | デスクを開く |
 | 登录：忘记密码 | Forgot it? The password is set in the configuration file of your installation; there is no reset by email. | 忘了？密码写在这次安装的配置文件里，不能通过邮件重置。 | お忘れですか？パスワードはこの環境の設定ファイルで指定します。メールでの再設定はできません。 |
@@ -29,7 +29,7 @@
 | 设置：第 1 步 | Who can open the desk | 谁能打开编辑台 | デスクを開ける人 |
 | 设置：修改链接 | Change | 修改 | 変更 |
 | 设置：第 2 步 | Who writes the summaries | 谁来写摘要 | 要約を書くモデル |
-| 设置：第 2 步说明 | Summaries and the 14-day calls are written by a language model. Headlines are never rewritten. Your key stays on this installation. | 摘要和 14 天判断由语言模型来写，标题从不改写。你的密钥只保存在这次安装里。 | 要約と 14 日後の予測は言語モデルが書きます。見出しは書き換えません。キーはこの環境にのみ保存されます。 |
+| 设置：第 2 步说明 | Summaries are written by a language model. Headlines are never rewritten. Your key stays on this installation. | 摘要由语言模型来写，标题从不改写。你的密钥只保存在这次安装里。 | 要約は言語モデルが書きます。見出しは書き換えません。キーはこの環境にのみ保存されます。 |
 | 设置：服务商标签 | Provider | 服务商 | プロバイダー |
 | 设置：本地模型选项 | A local model | 本地模型 | ローカルモデル |
 | 设置：不使用选项 | None: no summaries, headlines only | 不使用：没有摘要，只显示标题 | 使わない：要約なし、見出しのみ |

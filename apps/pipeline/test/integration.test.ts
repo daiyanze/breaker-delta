@@ -84,11 +84,15 @@ function setup() {
 
   // The fake model, with its calls recorded: echo ids only.
   const fake = fakeDriver();
-  const calls = { assign: [] as string[][], summarize: 0 };
+  const calls = { assign: [] as string[][], attend: 0, summarize: 0 };
   const driver: ModelDriver = {
     assign: (input) => {
       calls.assign.push(input.echoes.map((e) => e.id));
       return fake.assign(input);
+    },
+    attend: (input) => {
+      calls.attend++;
+      return fake.attend?.(input) ?? Promise.reject(new Error("no attend"));
     },
     summarize: (input) => {
       calls.summarize++;
@@ -110,11 +114,12 @@ function setup() {
     buildSteps({
       blobs,
       fetch: recordingFetch,
-      model: { assign: driver, summarize: driver },
+      model: { assign: driver, attend: driver, summarize: driver },
       site,
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
       mail: null,
+      replayedSources: true,
     }),
   );
 

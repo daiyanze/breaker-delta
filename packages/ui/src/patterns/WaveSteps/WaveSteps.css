@@ -1,6 +1,6 @@
 /*
- * "How a wave forms" (#486, `design/landing/`): three steps three across where
- * they fit and fewer where they do not, each with its drawing, its numbered title and a sentence. The drawings' colours are the
+ * "How a wave forms" (#486, `design/landing/`): two steps side by side where
+ * they fit and one under the other where they do not, each with its drawing, its numbered title and a sentence. The drawings' colours are the
  * tokens by class: `blue` bars, `sky` the pale bars and rings, an `ink`
  * ground line. The markup is `WaveSteps.tsx`.
  */
@@ -45,18 +45,6 @@
   .WaveSteps-ground {
     stroke: var(--ink);
     stroke-linecap: round;
-  }
-
-  .WaveSteps-stamps {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    block-size: var(--landing-sections-step-art-height);
-
-    /* The stamp sits at the start of its row elsewhere; here, centred in the drawing's box. */
-    & .Stamp {
-      align-self: center;
-    }
   }
 
   .WaveSteps-title {

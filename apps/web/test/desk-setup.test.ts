@@ -186,9 +186,9 @@ describe("first-run setup (#153)", () => {
     expect(html.indexOf('value="recommended"')).toBeLessThan(html.indexOf('value="anthropic"'));
   });
 
-  test("skip says it empties all three chains", async () => {
+  test("skip says it empties both chains", async () => {
     const html = await (await fake({}).go("/admin")).text();
-    expect(html).toContain("Skip summaries empties all three chains");
+    expect(html).toContain("Skip summaries empties both chains");
   });
 
   test("a chain set elsewhere settles the step: no preset is offered over it, and setup points to Settings", async () => {

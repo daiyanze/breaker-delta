@@ -45,8 +45,8 @@ const s2 = (status: preact.JSX.Element) => ({
   children: (
     <>
       <p>
-        Summaries and the 14-day calls are written by a language model. Headlines are never
-        rewritten. Your key stays on this installation.
+        Summaries are written by a language model. Headlines are never rewritten. Your key stays on
+        this installation.
       </p>
       {status}
     </>

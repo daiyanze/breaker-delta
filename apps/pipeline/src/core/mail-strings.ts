@@ -37,11 +37,16 @@ export interface MailStrings extends ConfirmStrings {
     alsoSteady: string;
     alsoFalling: string;
     alsoNew: string;
-    verdictsTitle: string;
-    verdictDue: string;
-    record: string;
-    ebb: string;
-    ebbOne: string;
+    /** Early signals (#677): the block's kicker, its note, and each row's line. */
+    earlyTitle: string;
+    earlyNote: string;
+    earlyMeta: string;
+    earlyMetaOne: string;
+    /** With radar (ADR 0038): the resonance band in place of the early signals. */
+    resonanceTitle: string;
+    resonanceNote: string;
+    resonanceMeta: string;
+    resonanceMetaOne: string;
     front: string;
     footer: string;
     switch: string;
@@ -57,15 +62,6 @@ export interface MailStrings extends ConfirmStrings {
     tallestTitle: string;
     peakedUp: string;
     peakedFlat: string;
-    verdictsTitle: string;
-    verdictsText: string;
-    verdictsNone: string;
-    hit: string;
-    partial: string;
-    miss: string;
-    undetermined: string;
-    next: string;
-    record: string;
     now: string;
     footer: string;
     switch: string;
@@ -117,11 +113,15 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} sources. Steady.",
       alsoFalling: "{sources} sources. Falling.",
       alsoNew: "New this morning. {sources} sources.",
-      verdictsTitle: "Were we right?",
-      verdictDue: "Verdict due today: {title}.",
-      record: "See the track record",
-      ebb: "{n} waves went flat overnight.",
-      ebbOne: "1 wave went flat overnight.",
+      earlyTitle: "Early signals",
+      earlyNote: "Unconfirmed: not yet enough independent sources for a wave, and no summary.",
+      earlyMeta: "{group}. {sources} sources so far.",
+      earlyMetaOne: "{group}. 1 source so far.",
+      resonanceTitle: "Resonance",
+      resonanceNote:
+        "Not a wave yet: independent first-hand sources agree, but no wider outlet has picked it up, and there is no summary.",
+      resonanceMeta: "{group}. {sources} sources. Early score {score}.",
+      resonanceMetaOne: "{group}. 1 source. Early score {score}.",
       front: "See every wave on the front page",
       footer: "You get the morning edition because you subscribed at {site}.",
       switch: "Switch to weekly",
@@ -137,15 +137,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       tallestTitle: "The tallest of the week",
       peakedUp: "Peaked {day}. Still up.",
       peakedFlat: "Peaked {day}. Went flat.",
-      verdictsTitle: "Were we right?",
-      verdictsText: "Verdicts that came due this week: {n}. Held up: {held}.",
-      verdictsNone: "No verdicts came due this week.",
-      hit: "Hit",
-      partial: "Partly",
-      miss: "Miss",
-      undetermined: "Undecided",
-      next: "Due next week: {n}.",
-      record: "See the track record",
       now: "See what is up right now",
       footer: "You get the weekly edition because you subscribed at {site}.",
       switch: "Switch to daily",
@@ -192,11 +183,15 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} 个来源。保持平稳。",
       alsoFalling: "{sources} 个来源。正在回落。",
       alsoNew: "今早新起。{sources} 个来源。",
-      verdictsTitle: "我们说对了吗？",
-      verdictDue: "今天到期的结论：{title}。",
-      record: "查看战绩",
-      ebb: "昨夜有 {n} 道浪归于平静。",
-      ebbOne: "昨夜有 1 道浪归于平静。",
+      earlyTitle: "早期信号",
+      earlyNote: "未经证实：独立来源暂时还不够成浪，也没有摘要。",
+      earlyMeta: "{group}。目前 {sources} 个来源。",
+      earlyMetaOne: "{group}。目前 1 个来源。",
+      resonanceTitle: "共鸣",
+      resonanceNote:
+        "还不是浪：几个独立的一手来源已经互相呼应，但还没有更大范围的媒体跟进，也还没有摘要。",
+      resonanceMeta: "{group}。{sources} 个来源。早期分 {score}。",
+      resonanceMetaOne: "{group}。1 个来源。早期分 {score}。",
       front: "到首页查看所有的浪",
       footer: "你在 {site} 订阅了晨间版，所以收到这封信。",
       switch: "改为每周一封",
@@ -212,15 +207,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       tallestTitle: "本周最高的浪",
       peakedUp: "{day}达到最高。仍在涌起。",
       peakedFlat: "{day}达到最高。已归于平静。",
-      verdictsTitle: "我们说对了吗？",
-      verdictsText: "本周到期的结论：{n} 条。说对了：{held} 条。",
-      verdictsNone: "本周没有到期的结论。",
-      hit: "说中",
-      partial: "部分说中",
-      miss: "没说中",
-      undetermined: "无法判定",
-      next: "下周到期：{n} 条。",
-      record: "查看战绩",
       now: "看看现在涌起的浪",
       footer: "你在 {site} 订阅了每周版，所以收到这封信。",
       switch: "改为每天一封",
@@ -266,11 +252,15 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "{sources} 個來源。保持平穩。",
       alsoFalling: "{sources} 個來源。正在回落。",
       alsoNew: "今早新起。{sources} 個來源。",
-      verdictsTitle: "我們說對了嗎？",
-      verdictDue: "今天到期的結論：{title}。",
-      record: "檢視戰績",
-      ebb: "昨夜有 {n} 道浪歸於平靜。",
-      ebbOne: "昨夜有 1 道浪歸於平靜。",
+      earlyTitle: "早期訊號",
+      earlyNote: "未經證實：獨立來源暫時還不夠成浪，也沒有摘要。",
+      earlyMeta: "{group}。目前 {sources} 個來源。",
+      earlyMetaOne: "{group}。目前 1 個來源。",
+      resonanceTitle: "共鳴",
+      resonanceNote:
+        "還不是浪：幾個獨立的一手來源已經互相呼應，但還沒有更大範圍的媒體跟進，也還沒有摘要。",
+      resonanceMeta: "{group}。{sources} 個來源。早期分 {score}。",
+      resonanceMetaOne: "{group}。1 個來源。早期分 {score}。",
       front: "到首頁檢視所有的浪",
       footer: "你在 {site} 訂閱了晨間版，所以收到這封信。",
       switch: "改為每週一封",
@@ -286,15 +276,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       tallestTitle: "本週最高的浪",
       peakedUp: "{day}達到最高。仍在湧起。",
       peakedFlat: "{day}達到最高。已歸於平靜。",
-      verdictsTitle: "我們說對了嗎？",
-      verdictsText: "本週到期的結論：{n} 條。說對了：{held} 條。",
-      verdictsNone: "本週沒有到期的結論。",
-      hit: "說中",
-      partial: "部分說中",
-      miss: "沒說中",
-      undetermined: "無法判定",
-      next: "下週到期：{n} 條。",
-      record: "檢視戰績",
       now: "看看現在湧起的浪",
       footer: "你在 {site} 訂閱了每週版，所以收到這封信。",
       switch: "改為每天一封",
@@ -340,11 +321,15 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       alsoSteady: "情報源 {sources}。横ばい。",
       alsoFalling: "情報源 {sources}。下降中。",
       alsoNew: "今朝立った波。情報源 {sources}。",
-      verdictsTitle: "当たったか？",
-      verdictDue: "今日が期限の判定：{title}。",
-      record: "成績を見る",
-      ebb: "昨夜、{n} 本の波が凪ぎました。",
-      ebbOne: "昨夜、1 本の波が凪ぎました。",
+      earlyTitle: "早期シグナル",
+      earlyNote: "未確認です。波になるにはまだ独立した情報源が足りず、要約もありません。",
+      earlyMeta: "{group}。いまの情報源 {sources}。",
+      earlyMetaOne: "{group}。いまの情報源 1。",
+      resonanceTitle: "共鳴",
+      resonanceNote:
+        "まだ波ではありません。独立した一次ソースどうしは呼応していますが、広く伝える媒体はまだ取り上げておらず、要約もありません。",
+      resonanceMeta: "{group}。情報源 {sources}。早期スコア {score}。",
+      resonanceMetaOne: "{group}。情報源 1。早期スコア {score}。",
       front: "一面ですべての波を見る",
       footer: "{site} で朝刊を購読されたため、このメールをお送りしています。",
       switch: "週刊に切り替える",
@@ -360,15 +345,6 @@ export const MAIL_STRINGS: { readonly [L in Language]: MailStrings } = {
       tallestTitle: "今週いちばん高かった波",
       peakedUp: "{day}にピーク。まだ立っています。",
       peakedFlat: "{day}にピーク。凪ぎました。",
-      verdictsTitle: "当たったか？",
-      verdictsText: "今週期限を迎えた判定：{n} 件。当たったもの：{held} 件。",
-      verdictsNone: "今週期限を迎えた判定はありません。",
-      hit: "的中",
-      partial: "一部的中",
-      miss: "外れ",
-      undetermined: "判定不能",
-      next: "来週が期限：{n} 件。",
-      record: "成績を見る",
       now: "いま立っている波を見る",
       footer: "{site} で週刊を購読されたため、このメールをお送りしています。",
       switch: "毎日の朝刊に切り替える",

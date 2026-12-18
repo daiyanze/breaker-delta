@@ -39,14 +39,13 @@ describe("preview seed", () => {
     expect(count("echoes")).toBeGreaterThan(0);
     const waves = q<{ id: string }>("SELECT id FROM topics WHERE state = 'up'");
     expect(waves.length).toBeGreaterThan(0);
-    // Each wave has a published summary, a prediction, a formed event, and a
+    // Each wave has a published summary, a formed event, and a
     // height in every seeded run.
     for (const { id } of waves) {
       const one = (query: string) => q<{ n: number }>(query.replace("?", `'${id}'`))[0]?.n;
       expect(
         one("SELECT count(*) AS n FROM summaries WHERE topic_id = ? AND status = 'published'"),
       ).toBeGreaterThan(0);
-      expect(one("SELECT count(*) AS n FROM predictions WHERE topic_id = ?")).toBe(1);
       expect(
         one("SELECT count(*) AS n FROM events WHERE topic_id = ? AND type = 'wave_formed'"),
       ).toBe(1);

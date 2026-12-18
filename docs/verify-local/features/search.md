@@ -24,10 +24,9 @@ be shared; `&in=waves`, `&in=echoes` or `&in=sources` shows one section.
   31" marked current, and "The newest 3 of 31 are listed." under the rows.
 - `get "/search?q=quantum%20toaster"`: no counts and no filters; "Nothing
   on the horizon for “quantum toaster”." as the title and the heading, the
-  telescope, "See the 16 waves up now" (a button to `/`) and "Browse
-  today’s 214 echoes" (a link to `/echoes`).
+  telescope and "See the 16 waves up now" (a button to `/`).
 - `get "/search?q=chipmaker&set=fresh"`, before any run: the same empty
-  state with "Go to the front page" and "Browse the echoes".
+  state with "Go to the front page".
 - `get /search`: the box alone, title "Search · Breaker Delta".
 - `get "/zh/search?q=chipmaker"`: "搜索标题、摘要和来源名称", "2 个浪、31
   条回波和 1 个来源提到“chipmaker”。", filters "浪，2", "回波，31".

@@ -58,7 +58,8 @@
           176,
           175
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "ai-lab-sued-over-agents",
@@ -106,7 +107,8 @@
           150,
           165
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "frontier-model-backlash",
@@ -159,7 +161,8 @@
           158,
           154
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "six-banks-offline",
@@ -206,7 +209,8 @@
           110,
           140
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "ai-hacking-tool-warning",
@@ -255,7 +259,8 @@
           130,
           140
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "assistant-wallet",
@@ -308,7 +313,8 @@
           138,
           134
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "airline-bans-booking-agents",
@@ -361,7 +367,8 @@
           111,
           108
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "decoy-discounts",
@@ -407,7 +414,8 @@
         "trend": [
           96
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "super-agent-flash-model",
@@ -460,7 +468,8 @@
           91,
           88
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "browser-agent-permissions",
@@ -497,7 +506,8 @@
           74,
           74
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "cloud-outage-postmortem",
@@ -534,7 +544,8 @@
           68,
           68
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "robotaxi-permit-expands",
@@ -571,7 +582,8 @@
           63,
           63
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "retailer-extension-recall",
@@ -608,7 +620,8 @@
           57,
           57
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "context-registry-opens",
@@ -645,7 +658,8 @@
           49,
           49
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "quantum-error-rate-claim",
@@ -682,7 +696,8 @@
           44,
           44
         ],
-        "image": null
+        "image": null,
+        "event": null
       }
     ],
     "tideTable": [
@@ -707,439 +722,7 @@
         "height": 96
       }
     ],
-    "ebb": {
-      "notices": [
-        {
-          "slug": "frontier-model-backlash",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "New frontier model keeps drawing benchmarks and backlash"
-            },
-            {
-              "lang": "zh",
-              "text": "新旗舰模型的跑分与争议持续发酵"
-            },
-            {
-              "lang": "ja",
-              "text": "新フロンティアモデル、ベンチマークと反発が続く"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Frontier model backlash"
-            },
-            {
-              "lang": "zh",
-              "text": "旗舰模型争议"
-            },
-            {
-              "lang": "ja",
-              "text": "フロンティアモデルへの反発"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "New frontier model keeps drawing benchmarks and backlash"
-          },
-          "formedAt": "2026-11-13T09:00:00+09:00",
-          "peak": {
-            "height": 188,
-            "at": "2026-11-15T10:00:00+09:00"
-          },
-          "echoCount": 22,
-          "height": 154,
-          "change24h": -12
-        },
-        {
-          "slug": "assistant-wallet",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Chat assistant gets a wallet and starts paying for you"
-            },
-            {
-              "lang": "zh",
-              "text": "聊天助手有了钱包，开始替你付款"
-            },
-            {
-              "lang": "ja",
-              "text": "チャットアシスタントが財布を持ち、代わりに支払いを開始"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Assistant wallet"
-            },
-            {
-              "lang": "zh",
-              "text": "助手钱包"
-            },
-            {
-              "lang": "ja",
-              "text": "アシスタントの財布"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Chat assistant gets a wallet and starts paying for you"
-          },
-          "formedAt": "2026-11-14T11:00:00+09:00",
-          "peak": {
-            "height": 172,
-            "at": "2026-11-15T20:00:00+09:00"
-          },
-          "echoCount": 18,
-          "height": 134,
-          "change24h": -16
-        },
-        {
-          "slug": "airline-bans-booking-agents",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Airline bans AI agents from booking flights"
-            },
-            {
-              "lang": "zh",
-              "text": "航空公司禁止 AI 智能体订票"
-            },
-            {
-              "lang": "ja",
-              "text": "航空会社、AI エージェントによる予約を禁止"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Agent booking ban"
-            },
-            {
-              "lang": "zh",
-              "text": "禁止智能体订票"
-            },
-            {
-              "lang": "ja",
-              "text": "エージェント予約禁止"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Airline bans AI agents from booking flights"
-          },
-          "formedAt": "2026-11-12T15:00:00+09:00",
-          "peak": {
-            "height": 140,
-            "at": "2026-11-13T08:00:00+09:00"
-          },
-          "echoCount": 11,
-          "height": 108,
-          "change24h": -14
-        },
-        {
-          "slug": "super-agent-flash-model",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Lab releases a super-agent and a faster flash model"
-            },
-            {
-              "lang": "zh",
-              "text": "实验室发布超级智能体和更快的 flash 模型"
-            },
-            {
-              "lang": "ja",
-              "text": "研究所がスーパーエージェントと高速 flash モデルを公開"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Super-agent release"
-            },
-            {
-              "lang": "zh",
-              "text": "超级智能体发布"
-            },
-            {
-              "lang": "ja",
-              "text": "スーパーエージェント公開"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Lab releases a super-agent and a faster flash model"
-          },
-          "formedAt": "2026-11-12T18:00:00+09:00",
-          "peak": {
-            "height": 118,
-            "at": "2026-11-13T06:00:00+09:00"
-          },
-          "echoCount": 8,
-          "height": 88,
-          "change24h": -13
-        }
-      ],
-      "wentFlat24h": 0
-    },
-    "verdicts": {
-      "due": [
-        {
-          "predictionId": "p009",
-          "slug": "chipmaker-board-founder-ceo",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Chipmaker board rules out bringing back its founder CEO"
-            },
-            {
-              "lang": "zh",
-              "text": "芯片厂董事会排除创始人回归 CEO 的可能"
-            },
-            {
-              "lang": "ja",
-              "text": "半導体大手の取締役会、創業者の CEO 復帰を否定"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Founder CEO ousted"
-            },
-            {
-              "lang": "zh",
-              "text": "创始人 CEO 出局"
-            },
-            {
-              "lang": "ja",
-              "text": "創業者 CEO 解任"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Chipmaker board rules out bringing back its founder CEO"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "By Nov 26, mainstream outlets confirm that the board has named a new or interim chief executive, or that the founder is back."
-          },
-          "registeredAt": "2026-11-12T18:00:00+09:00",
-          "dueAt": "2026-11-26T18:00:00+09:00"
-        },
-        {
-          "predictionId": "p008",
-          "slug": "airline-bans-booking-agents",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Airline bans AI agents from booking flights"
-            },
-            {
-              "lang": "zh",
-              "text": "航空公司禁止 AI 智能体订票"
-            },
-            {
-              "lang": "ja",
-              "text": "航空会社、AI エージェントによる予約を禁止"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Agent booking ban"
-            },
-            {
-              "lang": "zh",
-              "text": "禁止智能体订票"
-            },
-            {
-              "lang": "ja",
-              "text": "エージェント予約禁止"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Airline bans AI agents from booking flights"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "Another US airline or booking platform announces the same rule."
-          },
-          "registeredAt": "2026-11-12T15:00:00+09:00",
-          "dueAt": "2026-11-26T15:00:00+09:00"
-        },
-        {
-          "predictionId": "p010",
-          "slug": "super-agent-flash-model",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Lab releases a super-agent and a faster flash model"
-            },
-            {
-              "lang": "zh",
-              "text": "实验室发布超级智能体和更快的 flash 模型"
-            },
-            {
-              "lang": "ja",
-              "text": "研究所がスーパーエージェントと高速 flash モデルを公開"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Super-agent release"
-            },
-            {
-              "lang": "zh",
-              "text": "超级智能体发布"
-            },
-            {
-              "lang": "ja",
-              "text": "スーパーエージェント公開"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Lab releases a super-agent and a faster flash model"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "At least two independent evaluations of the flash model appear."
-          },
-          "registeredAt": "2026-11-12T18:00:00+09:00",
-          "dueAt": "2026-11-26T18:00:00+09:00"
-        }
-      ],
-      "recent": [
-        {
-          "predictionId": "p001",
-          "slug": "state-sues-ai-lab-training-data",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "State sues an AI lab over training data"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "State sues over training data"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "State sues an AI lab over training data"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "Within 14 days, the lab files a response in court or a second state joins the case."
-          },
-          "outcome": "hit",
-          "confirmedAt": "2026-11-19T12:05:00+09:00",
-          "revised": false
-        },
-        {
-          "predictionId": "p004",
-          "slug": "browser-ships-local-model",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Browser ships a local model for page summaries"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Browser local model"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Browser ships a local model for page summaries"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "A second browser vendor announces an on-device model within 14 days."
-          },
-          "outcome": "partial",
-          "confirmedAt": "2026-11-18T17:00:00+09:00",
-          "revised": true
-        }
-      ]
-    },
-    "classifieds": {
-      "total": 118,
-      "items": [
-        {
-          "id": "e41007",
-          "groupId": "github",
-          "groupName": "GitHub breakout repositories",
-          "url": "https://github.example/item/41007",
-          "title": {
-            "lang": "en",
-            "text": "A spreadsheet engine written in 900 lines"
-          },
-          "firstSeenAt": "2026-11-19T10:52:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41008",
-          "groupId": "official_blogs",
-          "groupName": "Official blogs",
-          "url": "https://official-blogs.example/item/41008",
-          "title": {
-            "lang": "en",
-            "text": "What we learned from a year of agent evaluations"
-          },
-          "firstSeenAt": "2026-11-19T10:15:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41009",
-          "groupId": "hackernews",
-          "groupName": "Hacker News front page and Show HN",
-          "url": "https://hackernews.example/item/41009",
-          "title": {
-            "lang": "en",
-            "text": "Ask HN: who still self-hosts their email?"
-          },
-          "firstSeenAt": "2026-11-19T09:38:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41010",
-          "groupId": "tech_media",
-          "groupName": "Tech media and independent authors",
-          "url": "https://tech-media.example/item/41010",
-          "title": {
-            "lang": "en",
-            "text": "Chip export rules, explained in five charts"
-          },
-          "firstSeenAt": "2026-11-19T08:00:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41011",
-          "groupId": "devto",
-          "groupName": "DEV.to top posts",
-          "url": "https://devto.example/item/41011",
-          "title": {
-            "lang": "en",
-            "text": "A keyboard firmware that learns your typos"
-          },
-          "firstSeenAt": "2026-11-19T07:44:00+09:00",
-          "wave": null,
-          "image": null
-        }
-      ]
-    }
+    "early": []
   },
   "20261119T0500": {
     "slot": "20261119T0500",
@@ -1200,7 +783,8 @@
           194,
           196
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "ai-lab-sued-over-agents",
@@ -1251,7 +835,8 @@
           178,
           181
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "six-banks-offline",
@@ -1301,7 +886,8 @@
           168,
           171
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "ai-hacking-tool-warning",
@@ -1353,7 +939,8 @@
           149,
           151
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "frontier-model-backlash",
@@ -1406,7 +993,8 @@
           147,
           144
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "decoy-discounts",
@@ -1455,7 +1043,8 @@
           126,
           131
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "open-weights-quarter-price",
@@ -1480,7 +1069,8 @@
         "trend": [
           126
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "assistant-wallet",
@@ -1533,7 +1123,8 @@
           127,
           124
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "airline-bans-booking-agents",
@@ -1586,7 +1177,8 @@
           102,
           99
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "super-agent-flash-model",
@@ -1639,7 +1231,8 @@
           82,
           80
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "browser-agent-permissions",
@@ -1676,7 +1269,8 @@
           74,
           74
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "cloud-outage-postmortem",
@@ -1713,7 +1307,8 @@
           68,
           68
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "robotaxi-permit-expands",
@@ -1750,7 +1345,8 @@
           63,
           63
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "retailer-extension-recall",
@@ -1787,7 +1383,8 @@
           57,
           57
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "context-registry-opens",
@@ -1824,7 +1421,8 @@
           49,
           49
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "quantum-error-rate-claim",
@@ -1861,7 +1459,8 @@
           44,
           44
         ],
-        "image": null
+        "image": null,
+        "event": null
       }
     ],
     "tideTable": [
@@ -1891,516 +1490,35 @@
         "height": 126
       }
     ],
-    "ebb": {
-      "notices": [
-        {
-          "slug": "frontier-model-backlash",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "New frontier model keeps drawing benchmarks and backlash"
-            },
-            {
-              "lang": "zh",
-              "text": "新旗舰模型的跑分与争议持续发酵"
-            },
-            {
-              "lang": "ja",
-              "text": "新フロンティアモデル、ベンチマークと反発が続く"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Frontier model backlash"
-            },
-            {
-              "lang": "zh",
-              "text": "旗舰模型争议"
-            },
-            {
-              "lang": "ja",
-              "text": "フロンティアモデルへの反発"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "New frontier model keeps drawing benchmarks and backlash"
-          },
-          "formedAt": "2026-11-13T09:00:00+09:00",
-          "peak": {
-            "height": 188,
-            "at": "2026-11-15T10:00:00+09:00"
-          },
-          "echoCount": 22,
-          "height": 144,
-          "change24h": -18
+    "early": [
+      {
+        "id": "t-speech-model-on-device",
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "Open-source lab posts a 3B speech model that streams on device"
         },
-        {
-          "slug": "assistant-wallet",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Chat assistant gets a wallet and starts paying for you"
-            },
-            {
-              "lang": "zh",
-              "text": "聊天助手有了钱包，开始替你付款"
-            },
-            {
-              "lang": "ja",
-              "text": "チャットアシスタントが財布を持ち、代わりに支払いを開始"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Assistant wallet"
-            },
-            {
-              "lang": "zh",
-              "text": "助手钱包"
-            },
-            {
-              "lang": "ja",
-              "text": "アシスタントの財布"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Chat assistant gets a wallet and starts paying for you"
-          },
-          "formedAt": "2026-11-14T11:00:00+09:00",
-          "peak": {
-            "height": 172,
-            "at": "2026-11-15T20:00:00+09:00"
-          },
-          "echoCount": 18,
-          "height": 124,
-          "change24h": -22
+        "url": "https://example.com/blog/speech-3b",
+        "groupName": "Official blogs",
+        "firstSeenAt": "2026-11-19T12:40:00+09:00",
+        "sourceCount": 1,
+        "echoCount": 2,
+        "score": 78,
+        "event": null
+      },
+      {
+        "id": "t-inference-server-v4",
+        "sourceHeadline": {
+          "lang": "en",
+          "text": "Inference server 4.0 drops support for older GPU drivers"
         },
-        {
-          "slug": "airline-bans-booking-agents",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Airline bans AI agents from booking flights"
-            },
-            {
-              "lang": "zh",
-              "text": "航空公司禁止 AI 智能体订票"
-            },
-            {
-              "lang": "ja",
-              "text": "航空会社、AI エージェントによる予約を禁止"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Agent booking ban"
-            },
-            {
-              "lang": "zh",
-              "text": "禁止智能体订票"
-            },
-            {
-              "lang": "ja",
-              "text": "エージェント予約禁止"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Airline bans AI agents from booking flights"
-          },
-          "formedAt": "2026-11-12T15:00:00+09:00",
-          "peak": {
-            "height": 140,
-            "at": "2026-11-13T08:00:00+09:00"
-          },
-          "echoCount": 11,
-          "height": 99,
-          "change24h": -21
-        },
-        {
-          "slug": "super-agent-flash-model",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Lab releases a super-agent and a faster flash model"
-            },
-            {
-              "lang": "zh",
-              "text": "实验室发布超级智能体和更快的 flash 模型"
-            },
-            {
-              "lang": "ja",
-              "text": "研究所がスーパーエージェントと高速 flash モデルを公開"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Super-agent release"
-            },
-            {
-              "lang": "zh",
-              "text": "超级智能体发布"
-            },
-            {
-              "lang": "ja",
-              "text": "スーパーエージェント公開"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Lab releases a super-agent and a faster flash model"
-          },
-          "formedAt": "2026-11-12T18:00:00+09:00",
-          "peak": {
-            "height": 118,
-            "at": "2026-11-13T06:00:00+09:00"
-          },
-          "echoCount": 8,
-          "height": 80,
-          "change24h": -21
-        }
-      ],
-      "wentFlat24h": 1
-    },
-    "verdicts": {
-      "due": [
-        {
-          "predictionId": "p009",
-          "slug": "chipmaker-board-founder-ceo",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Chipmaker board rules out bringing back its founder CEO"
-            },
-            {
-              "lang": "zh",
-              "text": "芯片厂董事会排除创始人回归 CEO 的可能"
-            },
-            {
-              "lang": "ja",
-              "text": "半導体大手の取締役会、創業者の CEO 復帰を否定"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Founder CEO ousted"
-            },
-            {
-              "lang": "zh",
-              "text": "创始人 CEO 出局"
-            },
-            {
-              "lang": "ja",
-              "text": "創業者 CEO 解任"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Chipmaker board rules out bringing back its founder CEO"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "By Nov 26, mainstream outlets confirm that the board has named a new or interim chief executive, or that the founder is back."
-          },
-          "registeredAt": "2026-11-12T18:00:00+09:00",
-          "dueAt": "2026-11-26T18:00:00+09:00"
-        },
-        {
-          "predictionId": "p008",
-          "slug": "airline-bans-booking-agents",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Airline bans AI agents from booking flights"
-            },
-            {
-              "lang": "zh",
-              "text": "航空公司禁止 AI 智能体订票"
-            },
-            {
-              "lang": "ja",
-              "text": "航空会社、AI エージェントによる予約を禁止"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Agent booking ban"
-            },
-            {
-              "lang": "zh",
-              "text": "禁止智能体订票"
-            },
-            {
-              "lang": "ja",
-              "text": "エージェント予約禁止"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Airline bans AI agents from booking flights"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "Another US airline or booking platform announces the same rule."
-          },
-          "registeredAt": "2026-11-12T15:00:00+09:00",
-          "dueAt": "2026-11-26T15:00:00+09:00"
-        },
-        {
-          "predictionId": "p010",
-          "slug": "super-agent-flash-model",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Lab releases a super-agent and a faster flash model"
-            },
-            {
-              "lang": "zh",
-              "text": "实验室发布超级智能体和更快的 flash 模型"
-            },
-            {
-              "lang": "ja",
-              "text": "研究所がスーパーエージェントと高速 flash モデルを公開"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Super-agent release"
-            },
-            {
-              "lang": "zh",
-              "text": "超级智能体发布"
-            },
-            {
-              "lang": "ja",
-              "text": "スーパーエージェント公開"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Lab releases a super-agent and a faster flash model"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "At least two independent evaluations of the flash model appear."
-          },
-          "registeredAt": "2026-11-12T18:00:00+09:00",
-          "dueAt": "2026-11-26T18:00:00+09:00"
-        }
-      ],
-      "recent": [
-        {
-          "predictionId": "p001",
-          "slug": "state-sues-ai-lab-training-data",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "State sues an AI lab over training data"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "State sues over training data"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "State sues an AI lab over training data"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "Within 14 days, the lab files a response in court or a second state joins the case."
-          },
-          "outcome": "hit",
-          "confirmedAt": "2026-11-19T12:05:00+09:00",
-          "revised": false
-        },
-        {
-          "predictionId": "p004",
-          "slug": "browser-ships-local-model",
-          "headlines": [
-            {
-              "lang": "en",
-              "text": "Browser ships a local model for page summaries"
-            }
-          ],
-          "shortTitles": [
-            {
-              "lang": "en",
-              "text": "Browser local model"
-            }
-          ],
-          "sourceHeadline": {
-            "lang": "en",
-            "text": "Browser ships a local model for page summaries"
-          },
-          "criterion": {
-            "lang": "en",
-            "text": "A second browser vendor announces an on-device model within 14 days."
-          },
-          "outcome": "partial",
-          "confirmedAt": "2026-11-18T17:00:00+09:00",
-          "revised": true
-        }
-      ]
-    },
-    "classifieds": {
-      "total": 171,
-      "items": [
-        {
-          "id": "e41001",
-          "groupId": "hackernews",
-          "groupName": "Hacker News front page and Show HN",
-          "url": "https://hackernews.example/item/41001",
-          "title": {
-            "lang": "en",
-            "text": "Show HN: a terminal that explains its own error messages"
-          },
-          "firstSeenAt": "2026-11-19T13:42:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41002",
-          "groupId": "github",
-          "groupName": "GitHub breakout repositories",
-          "url": "https://github.example/item/41002",
-          "title": {
-            "lang": "en",
-            "text": "A vector database in a single file passes 4,000 stars in a day"
-          },
-          "firstSeenAt": "2026-11-19T13:10:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41003",
-          "groupId": "official_blogs",
-          "groupName": "Official blogs",
-          "url": "https://official-blogs.example/item/41003",
-          "title": {
-            "lang": "en",
-            "text": "Notes on giving agents a memory that survives restarts"
-          },
-          "firstSeenAt": "2026-11-19T12:55:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41004",
-          "groupId": "lobsters",
-          "groupName": "Lobsters hottest",
-          "url": "https://lobsters.example/item/41004",
-          "title": {
-            "lang": "en",
-            "text": "A 4-bit model that runs on a three-year-old phone"
-          },
-          "firstSeenAt": "2026-11-19T12:31:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41005",
-          "groupId": "tech_media",
-          "groupName": "Tech media and independent authors",
-          "url": "https://tech-media.example/item/41005",
-          "title": {
-            "lang": "en",
-            "text": "The quiet return of RSS, by the numbers"
-          },
-          "firstSeenAt": "2026-11-19T11:48:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41006",
-          "groupId": "bluesky",
-          "groupName": "Bluesky key accounts",
-          "url": "https://bluesky.example/item/41006",
-          "title": {
-            "lang": "en",
-            "text": "A browser vendor hints at built-in agent permissions"
-          },
-          "firstSeenAt": "2026-11-19T11:20:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41007",
-          "groupId": "github",
-          "groupName": "GitHub breakout repositories",
-          "url": "https://github.example/item/41007",
-          "title": {
-            "lang": "en",
-            "text": "A spreadsheet engine written in 900 lines"
-          },
-          "firstSeenAt": "2026-11-19T10:52:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41008",
-          "groupId": "official_blogs",
-          "groupName": "Official blogs",
-          "url": "https://official-blogs.example/item/41008",
-          "title": {
-            "lang": "en",
-            "text": "What we learned from a year of agent evaluations"
-          },
-          "firstSeenAt": "2026-11-19T10:15:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41009",
-          "groupId": "hackernews",
-          "groupName": "Hacker News front page and Show HN",
-          "url": "https://hackernews.example/item/41009",
-          "title": {
-            "lang": "en",
-            "text": "Ask HN: who still self-hosts their email?"
-          },
-          "firstSeenAt": "2026-11-19T09:38:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41010",
-          "groupId": "tech_media",
-          "groupName": "Tech media and independent authors",
-          "url": "https://tech-media.example/item/41010",
-          "title": {
-            "lang": "en",
-            "text": "Chip export rules, explained in five charts"
-          },
-          "firstSeenAt": "2026-11-19T08:00:00+09:00",
-          "wave": null,
-          "image": null
-        },
-        {
-          "id": "e41011",
-          "groupId": "devto",
-          "groupName": "DEV.to top posts",
-          "url": "https://devto.example/item/41011",
-          "title": {
-            "lang": "en",
-            "text": "A keyboard firmware that learns your typos"
-          },
-          "firstSeenAt": "2026-11-19T07:44:00+09:00",
-          "wave": null,
-          "image": null
-        }
-      ]
-    }
+        "url": "https://example.org/infer/releases/v4.0",
+        "groupName": "GitHub breakout repositories",
+        "firstSeenAt": "2026-11-19T13:10:00+09:00",
+        "sourceCount": 2,
+        "echoCount": 3,
+        "score": 72,
+        "event": null
+      }
+    ]
   }
 }

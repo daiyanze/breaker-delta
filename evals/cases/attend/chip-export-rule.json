@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Norland bans exports of advanced AI accelerators to three countries from next month"
+      },
+      {
+        "id": "e2",
+        "title": "Solace and two other chipmakers warn of lost sales under Norland's new export rules"
+      },
+      {
+        "id": "e3",
+        "title": "What the Norland accelerator export ban means for cloud GPU prices"
+      }
+    ]
+  },
+  "expect": "pass"
+}

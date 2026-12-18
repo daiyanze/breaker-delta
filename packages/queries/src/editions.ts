@@ -12,14 +12,14 @@ import {
   UMAMI_CLOUD_SCRIPT,
 } from "@bd/contracts";
 import { slotId, slotStart } from "@bd/core";
-import { events, runs, settingsHistory, wavePoints } from "@bd/db";
-import { and, asc, eq, gt, gte, lt, lte, sql } from "drizzle-orm";
-import { among, DAY_MS, type QueryContext } from "./context.ts";
-import { classifieds } from "./echoes.ts";
+import { runs, settingsHistory, wavePoints } from "@bd/db";
+import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
+import { among, type QueryContext } from "./context.ts";
+import { earlySignals } from "./early.ts";
+import { eventFactsAt } from "./events.ts";
 import { waveImages } from "./images.ts";
-import { stubs } from "./record.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
-import { hasEchoes, namesOf, peaksOf, type Wave, wavesAt } from "./waves.ts";
+import { hasEchoes, namesOf, type Wave, wavesAt } from "./waves.ts";
 
 /**
  * The sea state of a run: the design's rule (`design/system/README.md`,
@@ -77,35 +77,6 @@ async function trends(ctx: QueryContext, slot: string, ids: readonly string[]) {
   return out;
 }
 
-async function wentFlat24h(ctx: QueryContext, slot: string): Promise<number> {
-  const start = slotStart(slot);
-  const row = await ctx.db
-    .select({ count: sql<number>`count(DISTINCT ${events.topicId})` })
-    .from(events)
-    .where(
-      and(
-        eq(events.type, "went_flat"),
-        // Slot ids sort as text: the index on `slot` bounds the scan.
-        gt(events.slot, slotId(start - DAY_MS, 1)),
-        lte(events.slot, slot),
-      ),
-    )
-    .get();
-  return Number(row?.count ?? 0);
-}
-
-/** When the edition stopped being the latest: the next finished run's start, or now. */
-async function supersededAt(ctx: QueryContext, slot: string): Promise<number> {
-  const next = await ctx.db
-    .select({ slot: runs.slot })
-    .from(runs)
-    .where(and(eq(runs.status, "done"), gt(runs.slot, slot)))
-    .orderBy(asc(runs.slot))
-    .limit(1)
-    .get();
-  return next === undefined ? ctx.now : slotStart(next.slot);
-}
-
 /**
  * One run's edition. A slot id is its date and its time (`editionList` gives
  * a day's). Only a finished run of the offered days is one: null, "not
@@ -138,16 +109,13 @@ export async function edition(
   const older = offered.every((day) => today < day);
   if (older || (opts.slot !== undefined && !offered.includes(today))) return null;
   const time = (ms: number) => instant(ms, timeZone);
-  // The parts that do not depend on the waves start now, beside them.
-  const flat24h = wentFlat24h(ctx, slot);
-  const verdicts = supersededAt(ctx, slot).then((until) => stubs(ctx, slot, until));
-  const ads = classifieds(ctx, slot, at);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
-  const [trend, peaks, images] = await Promise.all([
+  const [trend, images, early, facts] = await Promise.all([
     trends(ctx, slot, ids),
-    peaksOf(ctx, slot, ids),
     waveImages(ctx, slot, ids),
+    earlySignals(ctx, slot),
+    eventFactsAt(ctx, slot, ids),
   ]);
   const named = (w: Wave) => ({
     slug: w.slug,
@@ -166,11 +134,11 @@ export async function edition(
     formedAt: time(w.formedAt),
     trend: trend.get(w.id) ?? [w.height],
     image: images.get(w.id) ?? null,
+    event: facts.get(w.id) ?? null,
   }));
   const formed = waves
     .filter((w) => dayOf(w.formedAt, timeZone) === today)
     .sort((a, b) => a.formedAt - b.formedAt || (a.slug < b.slug ? -1 : 1));
-  const falling = waves.filter((w) => w.change24h !== null && w.change24h < 0);
   return {
     slot,
     startsAt: time(at),
@@ -184,22 +152,7 @@ export async function edition(
       formedAt: time(w.formedAt),
       height: w.height,
     })),
-    ebb: {
-      notices: falling.map((w) => {
-        const peak = peaks.get(w.id) ?? { height: w.height, at };
-        return {
-          ...named(w),
-          formedAt: time(w.formedAt),
-          peak: { height: peak.height, at: time(peak.at) },
-          echoCount: w.echoCount,
-          height: w.height,
-          change24h: w.change24h,
-        };
-      }),
-      wentFlat24h: await flat24h,
-    },
-    verdicts: await verdicts,
-    classifieds: await ads,
+    early,
   };
 }
 
@@ -411,7 +364,6 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     lastSlot: slot,
     nextRunAt: instant(nextSlotStart(ctx.now, s.runIntervalMinutes), s.timeZone),
     runIntervalMinutes: s.runIntervalMinutes,
-    reviewWindowDays: s.reviewWindowDays,
     unsubscribedDeleteDays: s.unsubscribedDeleteDays,
     pendingDeleteHours: s.pendingDeleteHours,
     mailBouncesToStop: s.mailBouncesToStop,
@@ -419,8 +371,6 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     tideMinWaves: s.tideMinWaves,
     indexShown: s.indexShown,
     indexFillRows: s.indexFillRows,
-    ebbShown: s.ebbShown,
-    latestChangesShown: s.latestChangesShown,
     newsImages: s.newsImages,
     siteCacheSeconds: s.siteCacheSeconds,
     siteSharedCacheSeconds: s.siteSharedCacheSeconds,

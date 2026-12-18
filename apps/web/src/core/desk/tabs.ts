@@ -27,14 +27,12 @@ import {
   type CorrectionForm,
   type DeskData,
   deleteFilterFields,
-  findVerdict,
   readDeleteFilter,
   SETTINGS_KEYS,
   type TabState,
   type TopicStep,
   topicChange,
   topicHref,
-  type VerdictForm,
   when,
 } from "../pages/desk-tabs.tsx";
 import { type StringKey, translator } from "../strings/index.ts";
@@ -66,16 +64,15 @@ export async function readDesk(
   query: string,
   filter: DeskDeleteFilter | null = null,
 ): Promise<DeskData> {
-  const [settings, groups, verdicts, topics, summaries, scans, setup] = await Promise.all([
+  const [settings, groups, topics, summaries, scans, setup] = await Promise.all([
     actions.settings(),
     actions.sourceGroups(),
-    actions.verdicts(),
     actions.findTopics(query),
     actions.summaries(),
     actions.scans(),
     actions.setup(),
   ]);
-  const data: DeskData = { settings, groups, verdicts, query, topics, summaries, scans, setup };
+  const data: DeskData = { settings, groups, query, topics, summaries, scans, setup };
   if (filter !== null) data.deleting = { filter, found: await actions.findDeletable({ filter }) };
   return data;
 }
@@ -86,8 +83,6 @@ const DONE: Record<string, { tab: string; key: StringKey }> = {
   provider: { tab: "settings", key: "desk.settings.saved" },
   unchanged: { tab: "settings", key: "desk.settings.unchanged" },
   chains: { tab: "settings", key: "desk.settings.chains" },
-  confirmed: { tab: "verdicts", key: "desk.verdicts.confirmed" },
-  ruled: { tab: "verdicts", key: "desk.verdicts.ruled" },
   topic: { tab: "topics", key: "desktab.tpDone" },
   fix: { tab: "corrections", key: "desktab.fxDone" },
 };
@@ -297,70 +292,6 @@ export async function postChains(request: TabRequest, form: FormData): Promise<R
   return request.seeOther(
     `/admin?tab=settings&done=${result.kind === "saved" ? "chains" : "unchanged"}`,
   );
-}
-
-// ---------------------------------------------------------------- Verdicts
-
-const VERDICT_REFUSED: Record<string, { key: StringKey; status: number }> = {
-  "no-reason": { key: "desk.verdicts.noReason", status: 422 },
-  invalid: { key: "desk.verdicts.invalid", status: 422 },
-  unknown: { key: "desk.verdicts.unknown", status: 404 },
-  stale: { key: "desk.verdicts.stale", status: 409 },
-};
-
-export async function postVerdict(request: TabRequest, form: FormData): Promise<Response> {
-  const { actions, editor } = request;
-  const t = translator(request.lang);
-  const typed: VerdictForm = {
-    verdict: text(form, "verdict"),
-    action: text(form, "action") === "confirm" ? "confirm" : "rule",
-    outcome: text(form, "outcome"),
-    reason: text(form, "reason").trim(),
-    lang: text(form, "lang"),
-  };
-  const refuse = async (kind: string) => {
-    const refused = VERDICT_REFUSED[kind] ?? VERDICT_REFUSED.invalid;
-    return request.draw(
-      {
-        tab: "verdicts",
-        data: await readDesk(actions, ""),
-        state: {
-          notice: { text: say(request.lang, refused?.key ?? "desk.verdicts.invalid"), alert: true },
-          verdict: { form: typed, preview: false },
-        },
-      },
-      refused?.status ?? 422,
-    );
-  };
-  if (text(form, "step") !== "send") {
-    // The preview writes nothing; what the pipeline would refuse at once is said now.
-    const data = await readDesk(actions, "");
-    const found = findVerdict(data.verdicts, typed.verdict);
-    if (found === null) return refuse("unknown");
-    if (typed.action === "rule" && typed.reason === "") return refuse("no-reason");
-    return request.draw(
-      { tab: "verdicts", data, state: { verdict: { form: typed, preview: true } } },
-      200,
-    );
-  }
-  const result = await actions.ruleVerdict(
-    editor,
-    typed.action === "confirm"
-      ? { kind: "confirm", verdictId: typed.verdict }
-      : {
-          kind: "rule",
-          verdictId: typed.verdict,
-          outcome: typed.outcome,
-          reason: typed.reason,
-          lang: typed.lang,
-        },
-  );
-  if (result.kind === "ok") {
-    return request.seeOther(
-      `/admin?tab=verdicts&done=${typed.action === "confirm" ? "confirmed" : "ruled"}`,
-    );
-  }
-  return refuse(result.kind);
 }
 
 // ---------------------------------------------------------------- Topics
@@ -611,7 +542,6 @@ export async function postRetry(request: TabRequest, form: FormData): Promise<Re
 export const TAB_HANDLERS: Record<string, (r: TabRequest, f: FormData) => Promise<Response>> = {
   "/admin/tab/settings": postSettings,
   "/admin/tab/chains": postChains,
-  "/admin/tab/verdict": postVerdict,
   "/admin/tab/topic": postTopic,
   "/admin/tab/correction": postCorrection,
   "/admin/tab/delete": postDelete,

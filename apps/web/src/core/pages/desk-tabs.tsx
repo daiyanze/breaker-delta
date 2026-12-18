@@ -1,15 +1,12 @@
 /** @jsxImportSource preact */
 /**
- * The content of the desk's five tabs (#140, board 24): what an editor
+ * The content of the desk's tabs (#140, board 24): what an editor
  * does in the desk.
  *
  * - **Settings**: the run settings as rows (scan frequency, the wave
  *   threshold, ...), who writes the summaries (each provider's key shown by
  *   its reference only, #42), and each source group's switch and minimum
  *   interval (#76); one form, one "Save settings".
- * - **Verdicts**: confirm or overrule each verdict the review proposed, and
- *   revise a confirmed one; a revision is a new record and the earlier one
- *   stays, struck through (ADR 0013).
  * - **Topics**: find a topic, then merge, split, rename it or move one echo
  *   (#77).
  * - **Corrections**: correct or retract a summary version (#78).
@@ -18,7 +15,7 @@
  *   (#453): fetch again the groups it missed and run its later steps now.
  *
  * Every action goes to the pipeline (`DeskActions`), which audits it. An
- * action that changes public content (a verdict, a correction, a merge, a
+ * action that changes public content (a correction, a merge, a
  * split, a moved echo) first shows how it will look (`DeskPreview`), drawn
  * by the component the public page uses, and is sent from there. A rename
  * changes no public text (the name is the shortlist's, never shown), so it
@@ -38,9 +35,6 @@ import type {
   DeskSourceGroup,
   DeskSummary,
   DeskTopic,
-  DeskVerdict,
-  DeskVerdictsView,
-  DeskVerdictTest,
 } from "@bd/ports";
 import {
   DeskField,
@@ -50,8 +44,6 @@ import {
   DeskRow,
   type DeskRowControl,
   DeskSetupStatus,
-  TicketStub,
-  type TicketStubProps,
   WhatHappened,
 } from "@bd/ui/patterns";
 import { Button, Notice } from "@bd/ui/primitives";
@@ -62,7 +54,6 @@ import { chainWarnings, type SummariesOutcome, summariesForm } from "./setup-sum
 /** Where each tab's forms post. */
 export const TAB_PATHS = {
   settings: "/admin/tab/settings",
-  verdict: "/admin/tab/verdict",
   topic: "/admin/tab/topic",
   correction: "/admin/tab/correction",
   delete: "/admin/tab/delete",
@@ -74,14 +65,11 @@ const DESK = "/admin";
 const LANGUAGES: readonly Language[] = ["en", "zh", "ja"];
 /** The languages a site can publish, Traditional Chinese included (ADR 0032). */
 const SITE_LANGUAGES: readonly Language[] = LanguageSchema.options;
-const OUTCOMES = ["hit", "partial", "miss", "undetermined"] as const;
-type Outcome = (typeof OUTCOMES)[number];
 
 /** Everything the tabs show, read through `DeskActions`. */
 export interface DeskData {
   settings: DeskSettingsView;
   groups: DeskSourceGroup[];
-  verdicts: DeskVerdictsView;
   /** The Topics tab's search and what it found. */
   query: string;
   topics: DeskTopic[];
@@ -105,15 +93,6 @@ export interface SettingsRefusal {
   issues: DeskSettingIssue[];
 }
 
-/** The fields of a verdict form, as typed. */
-export interface VerdictForm {
-  verdict: string;
-  action: "confirm" | "rule";
-  outcome: string;
-  reason: string;
-  lang: string;
-}
-
 /** The Topics tab's step: which action on which topic, and what was typed. */
 export interface TopicStep {
   topic: string;
@@ -134,7 +113,6 @@ export interface CorrectionForm {
 export interface TabState {
   notice?: TabNotice;
   settings?: SettingsRefusal;
-  verdict?: { form: VerdictForm; preview: boolean };
   topic?: { step: TopicStep; preview: boolean };
   correction?: { form: CorrectionForm; preview: boolean };
   /** The summaries choice's last test, failed, drawn back on its form (#153). */
@@ -165,12 +143,6 @@ export function when(at: number): string {
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
 }
 
-const outcomeOf = (t: Translate, outcome: string): string =>
-  (OUTCOMES as readonly string[]).includes(outcome) ? t(`stamp.${outcome as Outcome}`) : outcome;
-
-const stampKind = (outcome: string): Outcome =>
-  (OUTCOMES as readonly string[]).includes(outcome) ? (outcome as Outcome) : "undetermined";
-
 /** A text in the page's language when there is one, else the first. */
 function pick(texts: { lang: string; text: string }[], lang: Language) {
   return texts.find((x) => x.lang === lang) ?? texts[0];
@@ -196,7 +168,6 @@ const ROWS = [
   { key: "risingPercent24h", label: "desk.rsL", unit: "desk.rsU", help: "desk.rsH", step: "any" },
   { key: "rewriteAfterNewEchoes", label: "desk.rwL", fixed: "desk.rwA", unit: "desk.rwU", min: 1 },
   { key: "summariesPerRun", label: "desk.bgL", help: "desk.bgH", min: 0 },
-  { key: "reviewWindowDays", label: "desk.rvL", unit: "desk.rvU", help: "desk.rvH", min: 1 },
 ] as const satisfies readonly {
   key: string;
   label: StringKey;
@@ -330,6 +301,12 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
       : own === undefined
         ? undefined
         : (t as unknown as (k: StringKey) => string)(own);
+  // Fewer pages a run than twice its summaries leaves new waves without a
+  // read page, so their first summary waits or is written from titles (#663).
+  const summaries = Number(current.summariesPerRun);
+  const pages = Number(current.enrichPagesPerRun);
+  const fewPages =
+    Number.isFinite(summaries) && Number.isFinite(pages) && summaries > 0 && pages < summaries * 2;
   const interval = value("runIntervalMinutes");
   const intervals: { value: string; label: string }[] = INTERVALS.map((i) => ({
     value: String(i.minutes),
@@ -378,7 +355,10 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
         />
         {ROWS.map((row) => {
           const own = "help" in row ? row.help : undefined;
-          const text = help(row.key, own);
+          const text =
+            row.key === "summariesPerRun" && fewPages && !issue(row.key)
+              ? t("desk.bgPages", { pages: String(pages), need: String(summaries * 2) })
+              : help(row.key, own);
           const control: DeskRowControl = {
             kind: "number",
             name: row.key,
@@ -519,270 +499,8 @@ export function settingsTab(t: Translate, data: DeskData, state: TabState, signI
   );
 }
 
-// ---------------------------------------------------------------- Verdicts
-
-function outcomeOptions(t: Translate, only?: readonly Outcome[]) {
-  return (only ?? OUTCOMES).map((o) => ({ value: o, label: outcomeOf(t, o) }));
-}
-
 function languageOptions() {
   return LANGUAGES.map((l) => ({ value: l, label: LANGUAGE_NAMES[l] }));
-}
-
-/** A test's stub as the topic page draws it: the confirmed rulings, or under review. */
-function stubOf(t: Translate, test: DeskVerdictTest, ruling?: VerdictForm): TicketStubProps {
-  const confirmed = test.verdicts.filter((v) => v.status === "confirmed");
-  const said = (v: DeskVerdict) => ({ lang: v.lang, text: v.reason });
-  const earlierOf = (list: DeskVerdict[]) =>
-    list.map((v) => ({
-      id: v.id,
-      label: t(v.revises === null ? "desk.verdicts.ruledBy" : "desk.verdicts.revisedBy", {
-        editor: v.editor ?? "-",
-        time: when(v.decidedAt),
-      }),
-      outcome: t("ledger.earlier.outcome", { outcome: outcomeOf(t, v.outcome) }),
-      ...(v.reason === "" ? {} : { reason: said(v) }),
-    }));
-  if (ruling !== undefined) {
-    const revising = confirmed.length > 0;
-    const outcome = outcomeOf(t, ruling.outcome);
-    const earlier = earlierOf(confirmed);
-    return {
-      size: "large",
-      criterion: test.criterion,
-      stamp: {
-        kind: stampKind(ruling.outcome),
-        label: revising ? t("stamp.revised", { outcome }) : outcome,
-      },
-      ...(ruling.reason === "" ? {} : { reason: { lang: ruling.lang, text: ruling.reason } }),
-      ...(earlier.length === 0 ? {} : { earlier }),
-    };
-  }
-  const current = confirmed.at(-1);
-  if (current === undefined) {
-    return {
-      size: "large",
-      criterion: test.criterion,
-      stamp: { kind: "under_review", label: t("stamp.under_review") },
-      note: t("desk.verdicts.due", { time: when(test.dueAt) }),
-    };
-  }
-  const outcome = outcomeOf(t, current.outcome);
-  const earlier = earlierOf(confirmed.slice(0, -1));
-  const revised = current.revises !== null;
-  return {
-    size: "large",
-    criterion: test.criterion,
-    stamp: {
-      kind: stampKind(current.outcome),
-      label: revised ? t("stamp.revised", { outcome }) : outcome,
-    },
-    ...(current.reason === "" ? {} : { reason: said(current) }),
-    ...(earlier.length === 0 ? {} : { earlier }),
-    note: t(revised ? "desk.verdicts.revisedBy" : "desk.verdicts.ruledBy", {
-      editor: current.editor ?? "-",
-      time: when(current.decidedAt),
-    }),
-  };
-}
-
-function TestTitle(props: { test: DeskVerdictTest }): VNode {
-  const { test } = props;
-  return (
-    <h3>
-      <a href={`/topic/${test.slug}`}>{test.title ?? test.slug}</a>
-    </h3>
-  );
-}
-
-function Evidence(props: { t: Translate; test: DeskVerdictTest }): VNode {
-  const { t, test } = props;
-  if (test.evidence.length === 0) return <p>{t("desk.verdicts.noEvidence")}</p>;
-  return (
-    <details>
-      <summary>{t("desk.verdicts.evidence", { count: test.evidence.length })}</summary>
-      <ul>
-        {test.evidence.map((e) => (
-          <li key={e.id}>
-            <a href={e.url} rel="noreferrer noopener" target="_blank">
-              {e.title}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </details>
-  );
-}
-
-/** The test a verdict form names, and the verdict. */
-export function findVerdict(
-  view: DeskVerdictsView,
-  id: string,
-): { test: DeskVerdictTest; verdict: DeskVerdict } | null {
-  for (const test of [...view.waiting, ...view.confirmed]) {
-    const verdict = test.verdicts.find((v) => v.id === id);
-    if (verdict !== undefined) return { test, verdict };
-  }
-  return null;
-}
-
-export function verdictsTab(t: Translate, lang: Language, data: DeskData, state: TabState): VNode {
-  const view = data.verdicts;
-  const typed = state.verdict;
-  if (typed?.preview === true) {
-    const found = findVerdict(view, typed.form.verdict);
-    if (found !== null) {
-      const { form } = typed;
-      const confirm = form.action === "confirm";
-      const ruling: VerdictForm = confirm
-        ? {
-            ...form,
-            outcome: found.verdict.outcome,
-            reason: found.verdict.reason,
-            lang: found.verdict.lang,
-          }
-        : form;
-      return (
-        <>
-          <TestTitle test={found.test} />
-          <DeskPreview
-            title={t("desktab.preview")}
-            note={t(confirm ? "desktab.previewConfirm" : "desktab.previewRule")}
-            action={TAB_PATHS.verdict}
-            fields={Object.entries({ ...form, step: "send" }).map(([name, value]) => ({
-              name,
-              value,
-            }))}
-            button={
-              confirm
-                ? t("desktab.confirm", { outcome: outcomeOf(t, ruling.outcome) })
-                : t("desktab.publishVerdict")
-            }
-            back={{ href: `${DESK}?tab=verdicts`, label: t("desktab.back") }}
-          >
-            <TicketStub {...stubOf(t, found.test, ruling)} />
-          </DeskPreview>
-        </>
-      );
-    }
-  }
-  const values = (id: string, outcome: string) =>
-    typed !== undefined && typed.form.verdict === id ? typed.form : { outcome, reason: "", lang };
-  const count = view.waiting.length;
-  return (
-    <>
-      <NoticeLine notice={state.notice} />
-      <h2>
-        {count === 0
-          ? t("desk.verdicts.noneWaiting")
-          : count === 1
-            ? t("desktab.rvT.one")
-            : t("desktab.rvT.other", { count })}
-      </h2>
-      {view.waiting.map((test) => {
-        const proposed = test.verdicts.filter((v) => v.status === "proposed").at(-1);
-        if (proposed === undefined) return null;
-        const other = OUTCOMES.filter((o) => o !== proposed.outcome);
-        const v = values(proposed.id, other[0] ?? "miss");
-        return (
-          <article key={test.predictionId}>
-            <TestTitle test={test} />
-            <TicketStub {...stubOf(t, test)} />
-            <p>
-              <strong>{t("desktab.proposes", { outcome: outcomeOf(t, proposed.outcome) })}</strong>{" "}
-              <span lang={proposed.lang}>{proposed.reason}</span>
-            </p>
-            <Evidence t={t} test={test} />
-            <form method="post" action={TAB_PATHS.verdict}>
-              {hidden({ verdict: proposed.id, step: "preview" })}
-              <p>
-                <Button type="submit" variant="solid" name="action" value="confirm">
-                  {t("desktab.confirm", { outcome: outcomeOf(t, proposed.outcome) })}
-                </Button>
-              </p>
-              <DeskField
-                id={`outcome-${proposed.id}`}
-                label={t("desk.ovL")}
-                control={{
-                  kind: "select",
-                  name: "outcome",
-                  value: v.outcome,
-                  options: outcomeOptions(t, other),
-                }}
-              />
-              <DeskField
-                id={`lang-${proposed.id}`}
-                label={t("desk.verdicts.lang")}
-                control={{
-                  kind: "select",
-                  name: "lang",
-                  value: v.lang,
-                  options: languageOptions(),
-                }}
-              />
-              <DeskField
-                id={`reason-${proposed.id}`}
-                label={t("desk.whyL")}
-                control={{ kind: "textarea", name: "reason", value: v.reason, rows: 3 }}
-              />
-              <p>
-                <Button type="submit" name="action" value="rule">
-                  {t("desk.verdicts.overrule")}
-                </Button>
-              </p>
-            </form>
-          </article>
-        );
-      })}
-      <h2>{t("desk.verdicts.done")}</h2>
-      {view.confirmed.length === 0 ? <p>{t("desk.verdicts.noneDone")}</p> : null}
-      {view.confirmed.map((test) => {
-        const current = test.verdicts.filter((v) => v.status === "confirmed").at(-1);
-        if (current === undefined) return null;
-        const v = values(current.id, current.outcome);
-        return (
-          <article key={test.predictionId}>
-            <TestTitle test={test} />
-            <TicketStub {...stubOf(t, test)} />
-            <form method="post" action={TAB_PATHS.verdict}>
-              {hidden({ verdict: current.id, step: "preview" })}
-              <p>{t("desk.verdicts.reviseNote")}</p>
-              <DeskField
-                id={`outcome-${current.id}`}
-                label={t("desk.verdicts.outcome")}
-                control={{
-                  kind: "select",
-                  name: "outcome",
-                  value: v.outcome,
-                  options: outcomeOptions(t),
-                }}
-              />
-              <DeskField
-                id={`lang-${current.id}`}
-                label={t("desk.verdicts.lang")}
-                control={{
-                  kind: "select",
-                  name: "lang",
-                  value: v.lang,
-                  options: languageOptions(),
-                }}
-              />
-              <DeskField
-                id={`reason-${current.id}`}
-                label={t("desk.verdicts.reason")}
-                control={{ kind: "textarea", name: "reason", value: v.reason, rows: 3 }}
-              />
-              <p>
-                <Button type="submit" name="action" value="rule">
-                  {t("desk.verdicts.revise")}
-                </Button>
-              </p>
-            </form>
-          </article>
-        );
-      })}
-    </>
-  );
 }
 
 // ---------------------------------------------------------------- Topics

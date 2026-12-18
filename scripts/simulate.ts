@@ -1,5 +1,5 @@
 /**
- * A simulated run of more than 14 days (#391), in seconds: the pipeline's
+ * A simulated run of 14 days (#391), in seconds: the pipeline's
  * app core on a fake clock, one tick per slot at the run interval from
  * settings, with fixture sources (`fixtureFetch`) and the fake model, over a
  * fresh local-mode content database (`<data-dir>/content.db`, the file
@@ -19,17 +19,11 @@
  *   files them under that topic by its name's words, so the wave rises
  *   (`wave_rising`) and its summary gets a new version (`summary_updated`).
  *   No echo is new after that, so waves decay and go flat (`went_flat`).
- *   The review step's news search answers three synthetic results, so a
- *   due prediction has evidence.
  * - **The desk acts, through its own actions** (`createDeskActions`, the
  *   actions the site's desk calls): at `DESK_HOURS` it corrects one
- *   published summary (`corrected`) and withdraws another (`withdrawn`); and
- *   after every slot it confirms each verdict the review step proposed
- *   (`verdict`, `desk_audit` `verdict_confirm`).
- * - **It runs past day 14** until a prediction came due, the review step
- *   proposed its verdict and the desk confirmed it: a 14-day review is due
- *   14 days after its wave formed, so after day 14 of the run. At most
- *   `MAX_DAYS`.
+ *   published summary (`corrected`) and withdraws another (`withdrawn`).
+ * - **It runs `DAYS` days**, one slot after another. (It ran past day 14
+ *   until a 14-day review was confirmed; reviews were removed, ADR 0033.)
  *
  * The simulated days end before the real time it starts, because the site
  * reads on the real clock. On a folder that already holds runs it continues
@@ -55,7 +49,7 @@ import { createDeskActions } from "../apps/pipeline/src/core/desk.ts";
 import { fixtureFetch } from "../apps/pipeline/src/core/fixture-sources.ts";
 import { runModel } from "../apps/pipeline/src/core/model.ts";
 import type { Step } from "../apps/pipeline/src/core/runner.ts";
-import { readSettings } from "../apps/pipeline/src/core/settings.ts";
+import { changeSettings, readSettings } from "../apps/pipeline/src/core/settings.ts";
 import { buildSteps, STEP_NAMES } from "../apps/pipeline/src/core/steps.ts";
 import { directoryBlobs } from "../apps/pipeline/src/local/blobs.ts";
 import { blobsDir } from "../apps/pipeline/src/local/cards.ts";
@@ -70,10 +64,8 @@ import type { DeskEditor } from "../packages/ports/src/index.ts";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
-/** The period the criterion names. */
+/** The period the run covers. */
 export const DAYS = 14;
-/** The run stops here even if no verdict was confirmed. */
-export const MAX_DAYS = 18;
 /** When the follow-up items about the first wave appear. */
 export const GROW_HOURS = 72;
 /** When the desk corrects one summary and withdraws another. */
@@ -95,7 +87,6 @@ export interface SimulateResult {
   lastSlot: string;
   /** Event type to count. */
   events: Record<string, number>;
-  confirmed: number;
 }
 
 /** The RSS groups that carry the follow-up items, two each. */
@@ -110,8 +101,7 @@ const escapeXml = (t: string) =>
  * `GROW_HOURS` on, the groups in `FOLLOW_UP_GROUPS` also list follow-up
  * items about the first wave, written here (synthetic, never fetched), under
  * `example.org` addresses. `followUpName` gives the first wave's topic name,
- * or null before there is one. The review step's news search gets a
- * synthetic result too, so a due prediction has evidence.
+ * or null before there is one.
  */
 function simulatedFetch(
   now: () => number,
@@ -131,28 +121,7 @@ function simulatedFetch(
     }).join("");
     return body.replace("</channel>", `${items}</channel>`);
   };
-  const sources = fixtureFetch(read, now);
-  return (async (input: string | URL | Request, init?: RequestInit) => {
-    const url = input instanceof Request ? input.url : String(input);
-    const answered = await sources(input, init);
-    // A news search no fixture answers is the review step's (the scan's Google News group has its fixture).
-    if (answered.status === 404 && url.startsWith("https://news.google.com/rss/search?")) {
-      const items = [1, 2, 3]
-        .map((k) => {
-          const link = `https://example.org/simulated/evidence/${k}`;
-          return `<item><title>Simulated evidence report ${k}</title><link>${link}</link><pubDate>${new Date(now() - DAY_MS).toUTCString()}</pubDate></item>`;
-        })
-        .join("");
-      return new Response(
-        `<?xml version="1.0"?><rss version="2.0"><channel><title>simulated</title>${items}</channel></rss>`,
-        {
-          status: 200,
-          headers: { "content-type": "application/xml" },
-        },
-      );
-    }
-    return answered;
-  }) as typeof fetch;
+  return fixtureFetch(read, now);
 }
 
 export async function simulate(options: SimulateOptions): Promise<SimulateResult> {
@@ -167,6 +136,11 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
   let time = 0;
   const clock = { now: () => time };
   const realNow = options.realNow ?? Date.now();
+  // The fixtures form waves under v2 only (ADR 0038; see the seed's comment):
+  // a fresh folder starts with it; one that already ran keeps its settings.
+  if (sqlite.query("SELECT 1 FROM runs LIMIT 1").get() === null) {
+    await changeSettings(db, realNow, { waveAlgorithm: "v2" });
+  }
   const { settings: initial } = await readSettings(db, realNow);
   const intervalMs = initial.runIntervalMinutes * 60_000;
   const first = sqlite.query("SELECT slot FROM runs ORDER BY slot LIMIT 1").get() as {
@@ -174,20 +148,19 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
   } | null;
   const start = first
     ? slotStart(first.slot)
-    : slotStart(slotId(realNow - (MAX_DAYS + 1) * DAY_MS, initial.runIntervalMinutes));
+    : slotStart(slotId(realNow - (DAYS + 1) * DAY_MS, initial.runIntervalMinutes));
   const blobs = directoryBlobs(blobsDir(options.dataDir));
   const desk = createDeskActions(database, clock);
   const followUpName = () =>
     (
       sqlite
         .query(
-          "SELECT t.name FROM predictions p JOIN topics t ON t.id = p.topic_id ORDER BY p.registered_at, p.id LIMIT 1",
+          "SELECT t.name FROM events e JOIN topics t ON t.id = e.topic_id WHERE e.type = 'wave_formed' ORDER BY e.at, e.id LIMIT 1",
         )
         .get() as { name: string } | null
     )?.name ?? null;
-  const minSlots = (DAYS * DAY_MS) / intervalMs;
-  const maxSlots = (MAX_DAYS * DAY_MS) / intervalMs;
-  for (let i = 0; i < maxSlots; i++) {
+  const slots = (DAYS * DAY_MS) / intervalMs;
+  for (let i = 0; i < slots; i++) {
     const slotAt = start + i * intervalMs;
     const slot = slotId(slotAt, initial.runIntervalMinutes);
     const lease = sqlite.query("SELECT lease_until FROM runs WHERE slot = ?").get(slot) as {
@@ -205,6 +178,7 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
       groups: LAUNCH_GROUPS,
       adapters: ADAPTERS,
       mail: null,
+      replayedSources: true,
     });
     const stop = options.stop;
     const wrapped =
@@ -232,11 +206,8 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
     if (result.status === "failed") throw new Error(`slot ${slot}: ${result.reason}`);
     // A slot that already ran in an earlier process does not act again (resume).
     await deskActs(i, result.started);
-    if (i + 1 >= minSlots && (await confirmedDue()) > 0) {
-      log(`[simulate] ${i + 1} slots`);
-      break;
-    }
   }
+  log(`[simulate] ${slots} slots`);
 
   async function deskActs(i: number, ranNow: boolean) {
     if (ranNow && i === Math.ceil((DESK_HOURS * HOUR_MS) / intervalMs)) {
@@ -256,21 +227,6 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
       }
       if (b) await desk.withdrawSummary(EDITOR, { summaryId: b.id });
     }
-    const view = await desk.verdicts();
-    for (const test of view.waiting) {
-      const proposed = test.verdicts.filter((v) => v.status === "proposed").at(-1);
-      if (proposed) await desk.ruleVerdict(EDITOR, { kind: "confirm", verdictId: proposed.id });
-    }
-  }
-
-  async function confirmedDue(): Promise<number> {
-    const row = sqlite
-      .query(
-        `SELECT COUNT(*) AS n FROM verdicts v JOIN predictions p ON p.id = v.prediction_id
-         WHERE v.status = 'confirmed' AND v.editor IS NOT NULL`,
-      )
-      .get() as { n: number };
-    return row.n;
   }
 
   const runs = sqlite.query("SELECT slot FROM runs ORDER BY slot").all() as { slot: string }[];
@@ -282,14 +238,12 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
       }[]
     ).map((r) => [r.type, r.n]),
   );
-  const confirmed = await confirmedDue();
   sqlite.close();
   return {
     slots: runs.length,
     firstSlot: runs[0]?.slot ?? "",
     lastSlot: runs.at(-1)?.slot ?? "",
     events,
-    confirmed,
   };
 }
 
@@ -344,7 +298,7 @@ if (import.meta.main) {
     });
     const seconds = ((performance.now() - started) / 1000).toFixed(1);
     console.log(
-      `[simulate] ${result.slots} slots ${result.firstSlot}..${result.lastSlot} in ${seconds}s; confirmed verdicts ${result.confirmed}; events ${JSON.stringify(result.events)}`,
+      `[simulate] ${result.slots} slots ${result.firstSlot}..${result.lastSlot} in ${seconds}s; events ${JSON.stringify(result.events)}`,
     );
   } catch (err) {
     console.error(`[simulate] failed: ${err instanceof Error ? err.message : String(err)}`);

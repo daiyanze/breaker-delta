@@ -19,7 +19,6 @@
         "summary": "Two fictional cloud providers said they will keep buying the current V8 chip until V9 is available."
       }
     ],
-    "languages": ["zh-Hant", "en"],
-    "first": true
+    "languages": ["zh-Hant", "en"]
   }
 }

@@ -69,7 +69,7 @@ news.example.com {
 
 desk 的默认登录方式“仅本机”会拒绝经过 Web 服务器来的请求。启动之前先设密码：`DESK_SIGN_IN=password` 和 `DESK_PASSWORD`（见 [desk](desk.md)）。
 
-要让它一直运行，交给系统来启动。下面是一个 systemd unit，程序放在 `/opt/breaker-delta`，数据放在 `/var/lib/breaker-delta`：
+要让它一直运行，交给系统来启动。下面是一个 systemd unit，程序放在 `/opt/breakerdelta`，数据放在 `/var/lib/breakerdelta`：
 
 ```ini
 [Unit]
@@ -77,10 +77,10 @@ Description=Breaker Delta
 After=network-online.target
 
 [Service]
-ExecStart=/opt/breaker-delta/breaker-delta
-Environment=BD_DATA_DIR=/var/lib/breaker-delta
+ExecStart=/opt/breakerdelta/breakerdelta
+Environment=BD_DATA_DIR=/var/lib/breakerdelta
 Environment=DESK_SIGN_IN=password
-EnvironmentFile=/etc/breaker-delta.env
+EnvironmentFile=/etc/breakerdelta.env
 Restart=on-failure
 TimeoutStopSec=600
 
@@ -88,12 +88,11 @@ TimeoutStopSec=600
 WantedBy=multi-user.target
 ```
 
-把 `DESK_PASSWORD` 和模型的 key 写进 `/etc/breaker-delta.env`，只让 root 可读。停止服务和按 Ctrl+C 一样：正在进行的运行可以先跑完，最多等 `TimeoutStopSec`。然后把 `canonicalOrigin` 设为公开地址。
+把 `DESK_PASSWORD` 和模型的 key 写进 `/etc/breakerdelta.env`，只让 root 可读。停止服务和按 Ctrl+C 一样：正在进行的运行可以先跑完，最多等 `TimeoutStopSec`。然后把 `canonicalOrigin` 设为公开地址。
 
 ## 长期维护
 
-- **升级。** 新版本在 [Releases 页面](https://github.com/daiyanze/breaker-delta/releases)上。在电脑或服务器上，按[运行](running.md)里的“升级”做；在 Cloudflare 上，按[部署到 Cloudflare](cloudflare.md)里的“更新”做。升级只会往数据库里添加东西，你改过的设置会保留。
+- **升级。** 新版本在 [Releases 页面](https://github.com/daiyanze/breakerdelta/releases)上。在电脑或服务器上，按[运行](running.md)里的“升级”做；在 Cloudflare 上，按[部署到 Cloudflare](cloudflare.md)里的“更新”做。升级只会往数据库里添加东西，你改过的设置会保留。
 - **备份。** 在电脑或服务器上，停掉程序后复制数据文件夹。在 Cloudflare 上，D1 保留 30 天的历史可以恢复（`wrangler d1 time-travel`），`bun x --bun wrangler d1 export bd-content --remote --output backup.sql` 可以导出一份自己保存。
 - **它在运行吗？** 流水线的 `/health` 给出最近一次运行。desk 的扫描标签页有每次运行和其中出了什么问题。
-- **告警。** 打开邮件后设置 `ALERT_EMAIL`，运行停下来（设置 `alertMissedRuns`）或者判定等你太久时，会给你发邮件。
-- **判定。** 浪形成 14 天后，它的检验到期，模型提出一个判定。只有你在 desk 里确认后才会发布。
+- **告警。** 打开邮件后设置 `ALERT_EMAIL`，运行停下来（设置 `alertMissedRuns`）时，会给你发邮件。

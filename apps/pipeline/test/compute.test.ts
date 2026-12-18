@@ -5,7 +5,7 @@ import { drizzleOver } from "@bd/db";
 import { type ComputeOutput, computeStep } from "../src/core/compute.ts";
 import type { StepContext } from "../src/core/runner.ts";
 import { changeSettings, readSettings } from "../src/core/settings.ts";
-import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
+import { attended, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
 const HOUR = 3_600_000;
@@ -14,7 +14,7 @@ const T = slotStart(SLOT);
 const EARLIER = "20261118T0500";
 const LATER = "20261119T0600";
 
-/** The default height settings, as the step passes them to core. */
+/** The v1 height settings (before #676), which some tests set to check the step's inputs. */
 const HEIGHT: WaveParams = {
   waveThreshold: 3,
   halfLifeHours: 24,
@@ -25,7 +25,7 @@ const HEIGHT: WaveParams = {
 };
 
 function setup() {
-  const { db, sqlite } = migratedDatabase();
+  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
   const orm = drizzleOver(db);
   const ctx = (slot = SLOT, now = NOW): StepContext => ({
     slot,
@@ -33,18 +33,31 @@ function setup() {
     now: () => now,
     outputs: new Map(),
   });
-  const run = async (slot = SLOT, now = NOW) =>
-    (await computeStep().run(ctx(slot, now))) as ComputeOutput;
+  /** v2's output; radar's shadow counts (`events`) are tested in events.test.ts. */
+  const run = async (slot = SLOT, now = NOW): Promise<Omit<ComputeOutput, "events">> => {
+    const { events: _, ...v2 } = (await computeStep().run(ctx(slot, now))) as ComputeOutput;
+    return v2;
+  };
 
   const topic = (
     id: string,
-    o: { state?: string; formedAt?: number; wentFlatAt?: number; mergedInto?: string } = {},
-  ) =>
+    o: {
+      state?: string;
+      formedAt?: number;
+      wentFlatAt?: number;
+      mergedInto?: string;
+      /** Its attention score (#675); null for none. Default: a passing one. */
+      attention?: number | null;
+    } = {},
+  ) => {
     sqlite.run(
       `INSERT INTO topics (id, slug, name, state, created_at, formed_at, went_flat_at, merged_into)
        VALUES (?1, ?1, ?1, ?2, 0, ?3, ?4, ?5)`,
       [id, o.state ?? "echo", o.formedAt ?? null, o.wentFlatAt ?? null, o.mergedInto ?? null],
     );
+    const score = o.attention === undefined ? 80 : o.attention;
+    if (score !== null) attended(sqlite, id, score);
+  };
   /** An echo in `group`, first seen at `seenAt` in `slot`, with heat rows by slot. */
   const echo = (
     id: string,
@@ -133,6 +146,92 @@ describe("state transitions", () => {
     expect(t.topicRows()).toEqual([{ id: "t1", state: "up", formed_at: T, went_flat_at: null }]);
   });
 
+  test("echoes the assign model blocked do not form a wave (issue 655)", async () => {
+    const t = setup();
+    t.topic("t1");
+    t.topic("t2");
+    threeSources(t, "t1");
+    threeSources(t, "t2");
+    t.sqlite.run("UPDATE echoes SET scope = 'block' WHERE id = 't1-c'");
+    t.sqlite.run("UPDATE echoes SET scope = 'unknown' WHERE id = 't2-c'");
+    const out = await t.run();
+    expect(out.formed).toEqual(["t2"]);
+    // Still counted as sources and echoes on its point.
+    expect(t.points()).toMatchObject([
+      { topic_id: "t1", state: "echo", source_count: 3 },
+      { topic_id: "t2", state: "up", source_count: 3 },
+    ]);
+  });
+
+  test("a signal group's echoes and stale echoes do not form a wave (issue 655)", async () => {
+    const t = setup();
+    for (const id of ["t1", "t2", "t3", "t4"]) t.topic(id);
+    // t1: the third group is a signal group by the default groupRoles.
+    t.echo("t1-a", "t1", "hn", T + 60_000);
+    t.echo("t1-b", "t1", "lobsters", T + 60_000);
+    t.echo("t1-c", "t1", "wikipedia", T + 60_000);
+    // t2: the Hacker News echo was dated three days before it was seen.
+    threeSources(t, "t2");
+    t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't2-a'", [T - 3 * DAY]);
+    // t3: same, but the date is a repository's creation (github): not stale.
+    threeSources(t, "t3");
+    t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't3-c'", [T - 300 * DAY]);
+    // t4: dated a day before: within staleHours (48).
+    threeSources(t, "t4");
+    t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't4-a'", [T - DAY]);
+    expect((await t.run()).formed).toEqual(["t3", "t4"]);
+  });
+
+  test("groupRoles and staleHours come from settings", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { groupRoles: {}, staleHours: 0 });
+    t.topic("t1");
+    t.echo("t1-a", "t1", "hn", T + 60_000);
+    t.echo("t1-b", "t1", "lobsters", T + 60_000);
+    t.echo("t1-c", "t1", "wikipedia", T + 60_000);
+    t.sqlite.run("UPDATE echoes SET published_at = ?1 WHERE id = 't1-a'", [T - 30 * DAY]);
+    expect((await t.run()).formed).toEqual(["t1"]);
+  });
+
+  test("a topic forms only with a passing attention round (issue 675)", async () => {
+    const t = setup();
+    t.topic("none", { attention: null });
+    t.topic("low", { attention: 54 });
+    t.topic("ok", { attention: 55 });
+    for (const id of ["none", "low", "ok"]) threeSources(t, id);
+    expect((await t.run()).formed).toEqual(["ok"]);
+  });
+
+  test("the latest round counts, its score the floor of its votes' mean", async () => {
+    const t = setup();
+    t.topic("t1", { attention: 90 });
+    // A later round, two votes: mean 54.5 -> 54, below 55.
+    attended(t.sqlite, "t1", 50, EARLIER);
+    t.sqlite.run(
+      `INSERT INTO topic_attention (topic_id, slot, vote, participants, content_type, significance,
+         novelty, credibility, resonance, actionability, score, provider, model, at)
+       VALUES ('t1', ?1, 2, 3, 'research_paper', 5, 5, 5, 5, 5, 59, 'test', 'test', 0)`,
+      [EARLIER],
+    );
+    threeSources(t, "t1");
+    expect((await t.run()).formed).toEqual([]);
+    // A round after the slot is not read.
+    attended(t.sqlite, "t1", 80, LATER);
+    expect((await t.run()).formed).toEqual([]);
+  });
+
+  test("attentionThreshold 0 turns the gate off; a formed wave keeps no gate", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { attentionThreshold: 0 });
+    t.topic("t1", { attention: null });
+    threeSources(t, "t1");
+    expect((await t.run()).formed).toEqual(["t1"]);
+    const u = setup();
+    u.topic("t2", { state: "up", formedAt: T - HOUR, attention: null });
+    threeSources(u, "t2");
+    expect((await u.run()).up).toBe(1);
+  });
+
   test("the threshold comes from settings", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW, { waveThreshold: 2 });
@@ -157,8 +256,8 @@ describe("state transitions", () => {
   test("a wave with an echo inside the window stays up", async () => {
     const t = setup();
     t.topic("t1", { state: "up", formedAt: T - 10 * DAY });
-    threeSources(t, "t1", T - 7 * DAY);
-    t.echo("late", "t1", "hn", T - 7 * DAY + 1);
+    threeSources(t, "t1", T - 4 * DAY);
+    t.echo("late", "t1", "hn", T - 4 * DAY + 1);
     expect((await t.run()).wentFlat).toEqual([]);
     expect(t.topicRows()[0]?.state).toBe("up");
   });
@@ -242,6 +341,7 @@ describe("inputs", () => {
 
   test("height uses each echo's latest heat from this slot or earlier, at the slot's start", async () => {
     const t = setup();
+    await changeSettings(t.orm, NOW, { heatNormalisation: "none", heightPerParticipant: false });
     t.topic("t1");
     t.echo("a", "t1", "hn", T - 2 * HOUR, EARLIER, { [EARLIER]: 10, [SLOT]: 40, [LATER]: 900 });
     t.echo("b", "t1", "lobsters", T - HOUR, EARLIER, { [EARLIER]: 5 });
@@ -253,6 +353,31 @@ describe("inputs", () => {
       { id: "c", groupId: "github", firstSeenAt: T + 60_000, heat: 0 },
     ];
     expect(t.points()[0]?.height).toBe(waveHeight(expected, T, HEIGHT));
+  });
+
+  test("v2 height (issue 676): one outlet's many posts count once; the momentum is stored", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { heatNormalisation: "none" });
+    t.topic("t1", { state: "up", formedAt: T - 10 * HOUR });
+    t.topic("t2", { state: "up", formedAt: T - 10 * HOUR });
+    for (const id of ["t1", "t2"]) {
+      t.echo(`${id}-a`, id, "hn", T - 12 * HOUR);
+      t.echo(`${id}-b`, id, "lobsters", T - 12 * HOUR);
+      t.echo(`${id}-c`, id, "github", T - 2 * HOUR);
+    }
+    // t2: three more posts from hn, which is one participant.
+    for (const n of [1, 2, 3]) t.echo(`t2-h${n}`, "t2", "hn", T - 12 * HOUR);
+    await t.run();
+    const [p1, p2] = t.points();
+    expect(p2?.height).toBe(p1?.height as number);
+    // github joined after forming, within momentumHours (6): one new participant.
+    const momentum = t.sqlite
+      .query("SELECT topic_id, new_participants FROM wave_points ORDER BY topic_id")
+      .all();
+    expect(momentum).toEqual([
+      { topic_id: "t1", new_participants: 1 },
+      { topic_id: "t2", new_participants: 1 },
+    ]);
   });
 
   test("under group normalisation, heat is divided by the group's reference", async () => {

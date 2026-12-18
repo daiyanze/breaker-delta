@@ -6,25 +6,27 @@ import type { DeskEditor } from "@bd/ports";
 import { computeStep } from "../src/core/compute.ts";
 import { createDeskActions } from "../src/core/desk.ts";
 import { changeSettings } from "../src/core/settings.ts";
-import { migratedDatabase, NOW, SLOT } from "./helpers.ts";
+import { attended, migratedDatabase, NOW, SLOT } from "./helpers.ts";
 
 const DAY = 86_400_000;
 const T = slotStart(SLOT);
 const who: DeskEditor = { id: "a@example.org", method: "access" };
 
 function setup() {
-  const { sqlite, db } = migratedDatabase();
+  const { sqlite, db } = migratedDatabase({ waveAlgorithm: "v2" });
   let now = NOW;
   const desk = createDeskActions(db, { now: () => now });
   const topic = (
     id: string,
     o: { state?: string; formedAt?: number | null; wentFlatAt?: number | null } = {},
-  ) =>
+  ) => {
     sqlite.run(
       `INSERT INTO topics (id, slug, name, state, created_at, formed_at, went_flat_at)
        VALUES (?1, ?1, 'name ' || ?1, ?2, 0, ?3, ?4)`,
       [id, o.state ?? "echo", o.formedAt ?? null, o.wentFlatAt ?? null],
     );
+    attended(sqlite, id);
+  };
   const echo = (id: string, topicId: string | null, group: string, seenAt = T - 3_600_000) =>
     sqlite.run(
       `INSERT INTO echoes (id, url, group_id, title, first_seen_at, first_slot, topic_id)

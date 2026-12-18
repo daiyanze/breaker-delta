@@ -15,7 +15,7 @@ export default states(BeatTile, {
   own: {
     name: "Your own beat",
     line: "Breaker Delta is open source. Point it at your own sources and run it on your own machine.",
-    link: { href: "https://github.com/daiyanze/breaker-delta", label: "Read how on GitHub" },
+    link: { href: "https://github.com/daiyanze/breakerdelta", label: "Read how on GitHub" },
     own: true,
   },
   long: {
@@ -27,13 +27,13 @@ export default states(BeatTile, {
   zh: {
     name: "你自己的版面",
     line: "Breaker Delta 是开源的。接上你自己的来源，在自己的机器上运行。",
-    link: { href: "https://github.com/daiyanze/breaker-delta", label: "到 GitHub 看做法" },
+    link: { href: "https://github.com/daiyanze/breakerdelta", label: "到 GitHub 看做法" },
     own: true,
   },
   ja: {
     name: "あなたの版",
     line: "Breaker Deltaはオープンソースです。自分のソースをつなぎ、自分のマシンで動かせます。",
-    link: { href: "https://github.com/daiyanze/breaker-delta", label: "GitHubで手順を見る" },
+    link: { href: "https://github.com/daiyanze/breakerdelta", label: "GitHubで手順を見る" },
     own: true,
   },
 });

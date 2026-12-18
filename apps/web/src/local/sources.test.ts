@@ -135,7 +135,7 @@ describe("a source group's page, issue 136", () => {
       '<span class="SourceHeader-value" data-problem>Failing since 11:00</span><span class="SourceHeader-label">last scan 10:00</span>',
     );
     expect(html).toContain(
-      '<p class="SourceHeader-text">Topic feeds. However many outlets or accounts it reads, the group counts as one source.</p>',
+      '<p class="SourceHeader-text">Topic feeds. A publisher, company or community counts as one source, whichever group carries it.</p>',
     );
   });
 
@@ -176,7 +176,7 @@ describe("a source group's page, issue 136", () => {
     const detail = await q.source("official_blogs");
     const html = await page(q, "/sources/official_blogs");
     expect(html).toContain('<h2 id="band-inside" class="Band-name">Who is inside</h2>');
-    expect(html).toContain("17 names, read as one source.");
+    expect(html).toContain("17 names.");
     const names = [...html.matchAll(/<li class="SourceMembers-item">([^<]*)<\/li>/g)].map(
       (m) => m[1],
     );
@@ -187,7 +187,7 @@ describe("a source group's page, issue 136", () => {
   test("who is inside, in Japanese: the band's text is the language's, the names stay", async () => {
     const html = await page(busy(), "/ja/sources/google_news");
     expect(html).toContain("中にいるのは");
-    expect(html).toContain("2 件、1 つの情報源として数えます。");
+    expect(html).toContain("2 件。");
     expect(html).toContain('<li class="SourceMembers-item">Artificial intelligence</li>');
   });
 

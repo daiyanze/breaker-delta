@@ -6,15 +6,23 @@
  * 1. **Waves.** The `selected` list of this slot's select output, in order.
  * 2. **Input.** The topic's name and its echoes first seen in this slot or
  *    earlier (id, title, excerpt), oldest first; the languages from
- *    settings; `first` when the reason is `formed`, so the model proposes
- *    the review criterion. An echo whose page the enrich step read (#45)
+ *    settings. An echo whose page the enrich step read (#45)
  *    has that text in its own `page` field, apart from its excerpt, so the
  *    prompt (`summarize-prompt.ts` in `@bd/judge`) passes it as data. The
  *    draft records whether any did (`sourceTextRead`); a wave enrich left
  *    unread, or a run with no enrich output (one started before the step
  *    existed), is written from titles and excerpts only.
+ * 2a. **First summary waits for a page** (#663). A wave due as `formed`
+ *    that enrich could not fetch for because the run's page budget was
+ *    spent (`noBudget`) gets no call while it formed less than
+ *    `firstSummaryWaitHours` before this slot's start: it stays due
+ *    (`awaitingPages`) and select takes it again next run, when it comes
+ *    first (`selectForSummary`) and so gets pages first. After that it is
+ *    written as above. A wave whose fetches were tried and failed does not
+ *    wait: trying the same pages again would spend the budget for little.
+ *    Rewrites never wait, nor does a run with no enrich output.
  * 3. **Draft.** The model's answer, with what the step asked for (the echo
- *    ids it offered, the languages, `first`) and who answered, goes to the
+ *    ids it offered, the languages) and who answered, goes to the
  *    blob `draftKey(slot, topicId)`. The model's text is data, kept out of
  *    `run_steps` (invariant 6), so the steps pass topic ids only. Drafts sit
  *    under `raw/<slot>/`, so retention removes them with the scan's raw
@@ -56,7 +64,7 @@
  * A retried or resumed attempt asks again and replaces the drafts.
  */
 import type { Language, ModelLanguage } from "@bd/contracts";
-import type { SummaryReason } from "@bd/core";
+import { type SummaryReason, slotStart } from "@bd/core";
 import { type Db, echoes, topics } from "@bd/db";
 import { callsOf, type DriverEcho, type ModelDriver } from "@bd/judge";
 import type { Blobs } from "@bd/ports";
@@ -105,14 +113,14 @@ export interface SummarizeOutput {
   queued?: string[];
   /** Waves left due because they needed the chain and there was none this run. */
   noChain?: string[];
+  /** First summaries left due because enrich read none of their pages yet (#663). */
+  awaitingPages?: string[];
 }
 
 /** One draft as stored in the blob. Written by code except `answer`. */
 export interface Draft {
   topicId: string;
   reason: SummaryReason;
-  /** True when the model was asked for the review criterion. */
-  first: boolean;
   /** The echo ids the model was given; the only ones it may cite. */
   offered: string[];
   /** The languages it was asked to write, in order. */
@@ -181,6 +189,7 @@ export function summarizeStep(deps: SummarizeDeps): Step {
       const fallbackMs = settings.queueFallbackMinutes * 60_000;
       const enrich = ctx.outputs.get("enrich") as EnrichOutput | null | undefined;
       const enriched = new Set((enrich?.read ?? []).map((r) => r.topicId));
+      const noBudget = new Set(enrich?.noBudget ?? []);
 
       const writeDraft = async (draft: Draft) => {
         await deps.blobs.put(
@@ -213,7 +222,6 @@ export function summarizeStep(deps: SummarizeDeps): Step {
         return {
           topicId: job.topicId,
           reason,
-          first: request.first,
           offered,
           languages: [...request.languages],
           sourceTextRead: request.echoes.some((e) => typeof e.page === "string" && e.page !== ""),
@@ -298,10 +306,21 @@ export function summarizeStep(deps: SummarizeDeps): Step {
 
       for (const { topicId, reason } of outputOf<SelectOutput>(ctx, "select").selected) {
         const topic = await ctx.db
-          .select({ name: topics.name })
+          .select({ name: topics.name, formedAt: topics.formedAt })
           .from(topics)
           .where(eq(topics.id, topicId))
           .get();
+        // A first summary waits a while for a read page (#663).
+        if (
+          topic &&
+          reason === "formed" &&
+          noBudget.has(topicId) &&
+          topic.formedAt !== null &&
+          slotStart(ctx.slot) - topic.formedAt < settings.firstSummaryWaitHours * 3_600_000
+        ) {
+          output.awaitingPages = [...(output.awaitingPages ?? []), topicId];
+          continue;
+        }
         const pages = enriched.has(topicId)
           ? await readEnriched(deps.blobs, ctx.slot, topicId)
           : new Map<string, string>();
@@ -310,11 +329,10 @@ export function summarizeStep(deps: SummarizeDeps): Step {
           output.failed.push(topicId);
           continue;
         }
-        const first = reason === "formed";
         // A language repeated in settings is asked for once. The model never
         // writes Traditional Chinese: it writes `zh`, which code converts (ADR 0032).
         const languages = modelLanguages(settings.languages);
-        const input: JobRequest = { name: topic.name, echoes: cited, languages, first };
+        const input: JobRequest = { name: topic.name, echoes: cited, languages };
 
         if (queue !== null) {
           const part = await fromQueue(queue, topicId, reason, input);
@@ -342,7 +360,6 @@ export function summarizeStep(deps: SummarizeDeps): Step {
         await writeDraft({
           topicId,
           reason,
-          first,
           offered: cited.map((e) => e.id),
           languages,
           sourceTextRead: cited.some((e) => pages.has(e.id)),

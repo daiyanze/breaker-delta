@@ -24,8 +24,16 @@
  *   deployment reads its own, with defaults from `@bd/contracts`
  *   (invariant 9). Raw responses and drafts are blobs, not rows, and are not
  *   part of a seed.
+ * - **v2's waves** (ADR 0038, owner's choice of 2026-12-18). In the
+ *   scrubbed fixtures every topic is first-hand only, so radar, the
+ *   default, forms no wave from them and a preview would show none. The runs
+ *   use `waveAlgorithm: v2`, and radar's own rows (`event_points`,
+ *   `event_deliveries`) are left out, so a preview reading with radar finds
+ *   no radar facts and shows v2's board as it is. Until the fixtures carry
+ *   a media echo.
  */
 import { Database as SQLite } from "bun:sqlite";
+import { SettingsSchema } from "@bd/contracts";
 import { sqliteDatabase } from "@bd/db/bun";
 import type { Blobs } from "@bd/ports";
 import { createPipeline, pipelineConfig, type TickResult } from "../core/app.ts";
@@ -39,7 +47,13 @@ export const SEED_START = Date.UTC(2026, 10, 20, 5, 7);
 export const SEED_RUNS = 3;
 
 /** Tables a seed leaves out (see the file comment), and the guard table, written last. */
-const SKIPPED = new Set(["_migrations", "settings", "settings_history"]);
+const SKIPPED = new Set([
+  "_migrations",
+  "settings",
+  "settings_history",
+  "event_points",
+  "event_deliveries",
+]);
 const GUARD = "runs";
 /** Rows per statement, well inside D1's statement size limit. */
 const CHUNK = 20;
@@ -72,6 +86,9 @@ export interface SeedRun {
 export async function seedRun(options: { start?: number; runs?: number } = {}): Promise<SeedRun> {
   const sqlite = new SQLite(":memory:");
   migrate(sqlite);
+  const settings = JSON.stringify(SettingsSchema.parse({ waveAlgorithm: "v2" }));
+  sqlite.run("INSERT INTO settings (id, json, updated_at) VALUES (1, ?1, 0)", [settings]);
+  sqlite.run("INSERT INTO settings_history (json, changed_at) VALUES (?1, 0)", [settings]);
   let now = options.start ?? SEED_START;
   const clock = { now: () => now };
   const pipeline = createPipeline(

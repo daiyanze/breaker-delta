@@ -5,8 +5,8 @@
  * task while no prompts are given, is skipped and the board still updates.
  *
  * These tests inject `PROMPTS`: the input as JSON, which the stand-in
- * endpoint reads back. It is not a real prompt; `assign-v1` and
- * `summarize-v3` are tested in `packages/judge/src/`. One test runs assign
+ * endpoint reads back. It is not a real prompt; `assign-v2` and
+ * `summarize-v4` are tested in `packages/judge/src/`. One test runs assign
  * with the shipped prompts as `pipelineConfig` gives them.
  *
  * The runs use the recorded fixture sources and a stand-in model endpoint
@@ -20,8 +20,10 @@ import type { Provider } from "@bd/contracts";
 import { drizzleOver } from "@bd/db";
 import {
   type AssignInput,
+  type AttendInput,
   type DriverPrompts,
   fakeAssign,
+  fakeAttend,
   fakeSummarize,
   PROMPTS as SHIPPED,
   type SummarizeInput,
@@ -52,6 +54,7 @@ const SUMMARIZE_KEY = "test-summarize-key-0002";
 /** Test-only prompts: the input as JSON. */
 const PROMPTS: DriverPrompts = {
   assign: (input) => [{ role: "user", content: JSON.stringify(input) }],
+  attend: (input) => [{ role: "user", content: JSON.stringify({ attend: input }) }],
   summarize: (input) => [{ role: "user", content: JSON.stringify(input) }],
 };
 
@@ -214,10 +217,10 @@ describe("runModel", () => {
     const m = runModel(null, { assignProviders: [], summarizeProviders: [] }, none, fetch, PROMPTS);
     expect(m).toEqual({
       assign: null,
+      attend: null,
       summarize: null,
       summarizeQueue: null,
       assignQueue: null,
-      review: null,
     });
   });
 
@@ -225,27 +228,11 @@ describe("runModel", () => {
     const chains = { assignProviders: [provider("a")], summarizeProviders: [provider("b")] };
     expect(runModel(null, chains, none, fetch)).toEqual({
       assign: null,
+      attend: null,
       summarize: null,
       summarizeQueue: null,
       assignQueue: null,
-      review: null,
     });
-  });
-
-  test("review gets a model only with reviewProviders and a verdict prompt (#79)", () => {
-    const chains = {
-      assignProviders: [],
-      summarizeProviders: [],
-      reviewProviders: [provider("r")],
-    };
-    // No verdict prompt ships yet: the shipped prompts leave review skipped.
-    expect(runModel(null, chains, none, fetch, PROMPTS).review).toBeNull();
-    const asJson = (input: unknown) => [{ role: "user" as const, content: JSON.stringify(input) }];
-    expect(runModel(null, chains, none, fetch, { verdict: asJson }).review).not.toBeNull();
-    expect(
-      runModel(null, { ...chains, reviewProviders: [] }, none, fetch, { verdict: asJson }).review,
-    ).toBeNull();
-    expect(runModel("fake", chains, none, fetch).review).not.toBeNull();
   });
 
   test("each task gets a model only when it has its own prompt, whatever the other has", () => {
@@ -264,7 +251,7 @@ describe("runModel", () => {
     const m = runModel(null, chains, none, fetch, pipelineConfig({}).prompts ?? null);
     expect(m.assign).not.toBeNull();
     expect(m.summarize).not.toBeNull();
-    expect(SHIPPED.assign?.version).toBe("assign-v1");
+    expect(SHIPPED.assign?.version).toBe("assign-v2");
   });
 
   test("each task gets a model only when its own chain has providers", () => {
@@ -310,19 +297,25 @@ function modelEndpoint() {
     // The shipped assign prompt puts the input between markers; the test prompts send it bare.
     const block = (name: string) =>
       JSON.parse(content.match(new RegExp(`<${name}>\\n(.*)\\n</${name}>`, "s"))?.[1] ?? "null");
-    const data = content.includes("<echoes>")
+    // The shipped attend prompt has echoes and no topics (#675).
+    const data = content.includes("<topics>")
       ? { echoes: block("echoes"), topics: block("topics") }
-      : JSON.parse(content);
-    const answer = url.host.startsWith("assign")
-      ? fakeAssign(data as AssignInput)
-      : fakeSummarize(data as SummarizeInput);
+      : content.includes("<echoes>")
+        ? { attend: { echoes: block("echoes") } }
+        : JSON.parse(content);
+    const answer =
+      "attend" in data
+        ? fakeAttend(data.attend as AttendInput)
+        : url.host.startsWith("assign")
+          ? fakeAssign(data as AssignInput)
+          : fakeSummarize(data as SummarizeInput);
     return Response.json({ choices: [{ message: { content: JSON.stringify(answer) } }] });
   };
   return { fetch: impl as typeof fetch, calls };
 }
 
 function setup() {
-  const { db, sqlite } = migratedDatabase();
+  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
   const { blobs, store } = memoryBlobs();
   let now = NOW;
   const read = (file: string) => {
@@ -447,10 +440,10 @@ describe("a run with chains from settings", () => {
     expect(up(SLOT_2)).toBe(up(SLOT));
   });
 
-  test("with the shipped prompts assign calls its chain at assign-v1", async () => {
+  test("with the shipped prompts assign calls its chain at assign-v2", async () => {
     const t = setup();
     // Summarize's chain is empty, so its step is skipped: this test is about
-    // the shipped assign prompt (summarize-v3 is tested in packages/judge).
+    // the shipped assign prompt (summarize-v4 is tested in packages/judge).
     await changeSettings(t.orm, NOW - 1, {
       assignProviders: [provider("assign", "ASSIGN_KEY")],
       summarizeProviders: [],
@@ -465,9 +458,11 @@ describe("a run with chains from settings", () => {
     expect(assign.failedBatches).toBe(0);
     expect(assign.assigned).toBeGreaterThan(0);
     expect(t.output<SummarizeOutput>(SLOT, "summarize").skipped).toBe(true);
-    expect(
-      t.count("SELECT count(*) AS n FROM model_calls WHERE prompt_version = 'assign-v1'"),
-    ).toBe(t.model.calls.length);
+    // Its chain also scores attention, at attend-v1 (#675).
+    const at = (version: string) =>
+      t.count("SELECT count(*) AS n FROM model_calls WHERE prompt_version = ?", version);
+    expect(at("attend-v1")).toBeGreaterThan(0);
+    expect(at("assign-v2") + at("attend-v1")).toBe(t.model.calls.length);
   });
 
   test("with chains set but no prompts no provider is called", async () => {

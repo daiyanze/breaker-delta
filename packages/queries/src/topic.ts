@@ -1,13 +1,13 @@
 /** One topic's page, as of the board. */
-import type { TopicLookup, TopicPage } from "@bd/contracts";
-import { slotStart } from "@bd/core";
+import type { EventFacts, TopicLookup, TopicPage } from "@bd/contracts";
+import { leadTimes, slotStart } from "@bd/core";
 import { events, runSteps, topicEdits, topics, wavePoints } from "@bd/db";
 import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { echoItems, echoRows } from "./echoes.ts";
 import { nextSlotStart } from "./editions.ts";
+import { eventFactsAt } from "./events.ts";
 import { importedPage } from "./imported.ts";
-import { predictionOf, testsAt } from "./record.ts";
 import { summaryHistory } from "./summaries.ts";
 import { instant } from "./time.ts";
 import { namesOf, peaksOf, survivors, topicRef, type Wave, wavesAt } from "./waves.ts";
@@ -151,12 +151,15 @@ async function expectedSummaryAt(
 async function page(ctx: QueryContext, board: string, wave: Wave): Promise<TopicPage> {
   // The page's reads go out together where one does not need another's rows
   // (#514): on Cloudflare each statement is a round trip to D1.
-  const [{ timeZone, runIntervalMinutes, relatedWaves, summariesPerRun }, mergedInto, echoed] =
-    await Promise.all([
-      ctx.settings(),
-      mergesInto(ctx, board, wave.id),
-      echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`),
-    ]);
+  const [
+    { timeZone, runIntervalMinutes, relatedWaves, summariesPerRun, mediaGroups },
+    mergedInto,
+    echoed,
+  ] = await Promise.all([
+    ctx.settings(),
+    mergesInto(ctx, board, wave.id),
+    echoRows(ctx, sql`e.topic_id = ${wave.id} AND e.first_slot <= ${board}`),
+  ]);
   const time = (ms: number) => instant(ms, timeZone);
   const { ids: mergedIds, merged, slugOf } = mergedInto;
   const rest = Promise.all([
@@ -178,13 +181,10 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
       .where(
         and(eq(events.topicId, wave.id), eq(events.type, "went_flat"), lte(events.slot, board)),
       ),
-    // A merge keeps the earlier prediction (#77, owner's rule of 2026-11-20):
-    // the earliest registered among this topic's and those merged into it.
-    // Predictions are never edited (invariant 5), so none is moved.
-    testsAt(ctx, board, { topicIds: [wave.id, ...mergedIds] }),
     wavesAt(ctx, board, "up"),
     // Merged since the run: its slug now leads to another page, maybe this one.
     survivors(ctx),
+    eventFactsAt(ctx, board, [wave.id]),
   ]);
   // Select only takes waves that are up; read beside the echoes (#513, #514).
   const expectedAt =
@@ -195,6 +195,13 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
   rest.catch(() => {});
   expectedAt.catch(() => {});
 
+  // #677: how early the story was seen, over the echoes the topic has now.
+  const lead = leadTimes(
+    echoed.rows.map((e) => ({ id: e.id, groupId: e.groupId, firstSeenAt: e.firstSeenAt, heat: 0 })),
+    wave.formedAt,
+    mediaGroups,
+  );
+  const minutes = (ms: number | null) => (ms === null ? null : Math.floor(ms / 60_000));
   const items = await echoItems(ctx, board, echoed.rows.reverse());
   const origin = items[0]?.groupId;
   const clippings = items.map((item) => ({
@@ -206,7 +213,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     clippings: new Set(clippings.map((c) => c.id)),
     expectedAt: await expectedAt,
   });
-  const [points, peaks, flat, [test], up, away] = await rest;
+  const [points, peaks, flat, up, away, facts] = await rest;
   const peak = peaks.get(wave.id) ?? {
     height: wave.height,
     at: wave.formedAt,
@@ -237,6 +244,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     formedAt: time(wave.formedAt),
     peak: { height: peak.height, at: time(peak.at) },
     wentFlatAt: wave.wentFlatAt === null ? null : time(wave.wentFlatAt),
+    leadTime: leadTimeOf(facts.get(wave.id), minutes(lead.toWave) ?? 0, minutes(lead.toMedia)),
     // ADR 0031, section 4: as `waveImages` chooses, from the clippings, which
     // are oldest first and already carry only images that may be shown.
     image:
@@ -244,6 +252,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
         ...clippings.filter((c) => c.role === "origin"),
         ...clippings.filter((c) => c.role === "pickup"),
       ].find((c) => c.image !== null)?.image ?? null,
+    event: facts.get(wave.id) ?? null,
     history: {
       points: points.map((p) => ({
         slot: p.slot,
@@ -258,7 +267,6 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     earlierVersions: history.earlierVersions,
     corrections: history.corrections,
     clippings,
-    prediction: test === undefined ? null : predictionOf(test, timeZone),
     // No relation between topics is stored: the other waves up now, by rank,
     // are what the page's band is named for ("Also up right now").
     related: up
@@ -266,5 +274,23 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
       .slice(0, relatedWaves)
       .map(topicRef),
     mergedFrom: merged.map((m) => ({ ...m, mergedAt: time(m.mergedAt) })),
+  };
+}
+
+/**
+ * The lead times the page tells: radar's when it has facts (ADR 0038,
+ * section 7: hours to the wave, and to the first mainstream outlet), else
+ * v2's (#677), in minutes.
+ */
+function leadTimeOf(
+  facts: EventFacts | undefined,
+  toWave: number,
+  toMedia: number | null,
+): TopicPage["leadTime"] {
+  if (facts === undefined) return { toWave, toMedia };
+  const minutes = (hours: number) => Math.max(0, Math.floor(hours * 60));
+  return {
+    toWave: facts.toWaveHours === null ? toWave : minutes(facts.toWaveHours),
+    toMedia: facts.leadHours === null ? null : minutes(facts.leadHours),
   };
 }

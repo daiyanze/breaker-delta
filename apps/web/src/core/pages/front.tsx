@@ -12,11 +12,10 @@
  * first `indexShown` on the latest front page, with a link to the waves
  * page (`waves.tsx`) for the whole ranking (and up to `indexFillRows`
  * rows where the index's column has room, which the browser finds), and every wave on an older
- * edition's page, which that page does not cover. The fading notices are
- * cut the same way (`ebbShown`). The tide table
- * (#121) follows the front band, before the fading notices, then "Were we
- * right?" (#123, `verdicts.tsx`) and the classifieds (#124,
- * `classifieds.tsx`; boards 01 and 02).
+ * edition's page, which that page does not cover. The tide table
+ * (#121) follows the front band. The fading notices, "Were we right?", the
+ * classifieds and "Just changed" were taken off the page in 2026-12, with
+ * the Changes, Echoes and track record pages.
  *
  * Since the front page redesign (2026-12) the newsstand (#116,
  * `newsstand.tsx`) no longer opens the page: the newspaper box
@@ -29,9 +28,7 @@
  * `EmptyState`: before the first scan (with the sunrise of boards 17 and
  * 18), when the site has stopped, and in place of the front band for an
  * edition with no wave. On a calm day the
- * "Quiet seas" band stands where the tide table was left out. Board 19
- * draws the fading notices' sunset under it too; the EmptyState README
- * forbids drawing it twice, so the band has none.
+ * "Quiet seas" band stands where the tide table was left out.
  *
  * The same page at `/edition/<slot>` shows that run's edition instead of the
  * latest one; a slot with no edition is a 404.
@@ -41,8 +38,6 @@ import {
   Band,
   EmptyState,
   echoStackLayers,
-  FadingNotices,
-  type FadingNoticesProps,
   Headline,
   type HeadlineLead,
   type HeadlineStory,
@@ -55,85 +50,22 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { classifiedsBand } from "./classifieds.tsx";
+import { stampDate } from "./dates.ts";
 import { sectionFailed } from "./failed.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
-import { latestChanges } from "./latest-changes.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { newsBox } from "./news-box.tsx";
 import { newsImage } from "./news-image.ts";
 import { editionDay, editionPath, newsstand, readOnce } from "./newsstand.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
-import { stampDate, TRACK_RECORD_PATH, verdictsBand } from "./verdicts.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
 import { whatItIs } from "./what-it-is.ts";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
 export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
   return row.headlines.find((h) => h.lang === lang) ?? row.sourceHeadline;
-}
-
-/**
- * The fading notices (#122) from the edition's `ebb`: each notice's
- * sentence is the fixed pattern of the string tables, its numbers the
- * data's. Heights are shown whole, as on the ranking; the day a wave formed
- * is the site's calendar day.
- */
-export function fadingNotices(
-  ebb: Edition["ebb"],
-  meta: SiteMeta,
-  lang: Language,
-  t: Translate,
-  /** Show only the first this many, with a link to the waves page for the rest. */
-  shown?: number,
-): FadingNoticesProps {
-  const cut = shown !== undefined && ebb.notices.length > shown;
-  const day = new Intl.DateTimeFormat(lang, {
-    month: "short",
-    day: "numeric",
-    timeZone: meta.timeZone,
-  });
-  return {
-    name: t("ebb.name"),
-    note: t("ebb.note"),
-    sunset: t("ebb.sunset"),
-    none: t("ebb.none"),
-    ...(ebb.wentFlat24h === 0
-      ? {}
-      : {
-          wentFlat: {
-            href: pathIn("/changes?type=went_flat", lang, meta),
-            text: t("ebb.wentFlat", { count: ebb.wentFlat24h }),
-          },
-        }),
-    ...(cut
-      ? {
-          all: {
-            href: `${pathIn(WAVES_PATH, lang, meta)}#band-fading`,
-            text: t("ebb.all", { count: ebb.notices.length }),
-          },
-        }
-      : {}),
-    notices: (cut ? ebb.notices.slice(0, shown) : ebb.notices).map((n) => {
-      const h = headline(n, lang);
-      const height = Math.round(n.height);
-      const drop = n.change24h === null ? 0 : Math.round(-n.change24h);
-      const obit = {
-        day: day.format(new Date(n.formedAt)),
-        peak: Math.round(n.peak.height),
-        echoes: n.echoCount,
-      };
-      return {
-        title: { text: h.text, lang: h.lang },
-        href: pathIn(`/topic/${n.slug}`, lang, meta),
-        text: n.echoCount === 1 ? t("ebb.obit.one", obit) : t("ebb.obit", obit),
-        now: drop > 0 ? t("ebb.now", { height, drop }) : t("ebb.now.only", { height }),
-        ripple: { height: n.height, label: t("ebb.ripple", { height }) },
-      };
-    }),
-  };
 }
 
 const fixtureNote = (t: Translate) => (
@@ -335,7 +267,7 @@ const clock = (instant: string, meta: Pick<SiteMeta, "timeZone">) =>
  * first scan, what is missing, when the first scan runs (`nextRunAt`) and
  * the sources to look at meanwhile; after a run, the site has stopped for
  * longer than it keeps editions (#330), so it says when the last scan was
- * (`lastRunAt`) and points to the track record, which still reads. Never a
+ * (`lastRunAt`) and points to the sources. Never a
  * first scan to come once one has run.
  */
 export function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
@@ -356,7 +288,7 @@ export function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
         date: stampDate(meta.lastRunAt, lang, meta.timeZone),
         time: clock(meta.lastRunAt, meta),
       })}
-      action={{ href: pathIn(TRACK_RECORD_PATH, lang, meta), label: t("verdicts.link") }}
+      action={{ href: pathIn("/sources", lang, meta), label: t("empty.sources") }}
     />
   );
 }
@@ -399,7 +331,7 @@ function noWriterBand(meta: SiteMeta, t: Translate): VNode | null {
  * rest of the page renders.
  */
 async function section(
-  name: "newsstand" | "classifieds" | "verdicts",
+  name: "newsstand",
   t: Translate,
   build: () => Promise<VNode | null>,
 ): Promise<VNode | null> {
@@ -447,26 +379,10 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const lists = readOnce(ctx.queries);
   const top = edition?.ranking[0];
   // The sections each read on their own, so they read together (#514).
-  const [verdicts, classifieds, stand, box, latest] =
+  const [stand, box] =
     edition === null
-      ? [null, null, null, null, null]
+      ? [null, null]
       : await Promise.all([
-          section("verdicts", t, () =>
-            verdictsBand(edition, meta, ctx.lang, t, () => ctx.queries.trackRecord()),
-          ),
-          section("classifieds", t, () =>
-            classifiedsBand(
-              edition,
-              meta,
-              ctx.lang,
-              t,
-              {
-                echoes: () => ctx.queries.echoes({ limit: 1 }),
-                sources: () => ctx.queries.sources(),
-              },
-              ctx.fixtures ? fixtureNote(t) : null,
-            ),
-          ),
           section("newsstand", t, () =>
             newsstand(edition, meta, ctx.lang, t, lists, {
               path: slot === undefined ? "/" : editionPath(slot),
@@ -484,15 +400,6 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
                   return null;
                 },
               ),
-          // "Just changed", under the box: the latest front page only, and
-          // only in the front band. Left out when its read fails: the
-          // Changes page is a link away in the masthead.
-          slot !== undefined || top === undefined
-            ? null
-            : latestChanges(meta, ctx.lang, t, ctx.queries).catch((error: unknown) => {
-                console.error("the front page's latest changes did not load", error);
-                return null;
-              }),
         ]);
   // The box shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;
@@ -519,12 +426,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           <Band
             id="front"
             name={t("front.name")}
-            aside={
-              <>
-                {box}
-                {latest}
-              </>
-            }
+            aside={box}
             start={index(
               tiers(edition),
               // An older edition lists every wave: the waves page shows the latest only.
@@ -546,21 +448,11 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
               })}
             </p>
             {headlines(tiers(edition))}
+            {ctx.fixtures ? fixtureNote(t) : null}
           </Band>
         )}
         {noWriterBand(meta, t)}
         {tide ?? quietBand(edition, meta, t)}
-        <FadingNotices
-          {...fadingNotices(
-            edition.ebb,
-            meta,
-            ctx.lang,
-            t,
-            slot === undefined ? meta.ebbShown : undefined,
-          )}
-        />
-        {verdicts}
-        {classifieds}
         {stand}
       </>
     );

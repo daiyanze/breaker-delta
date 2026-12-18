@@ -16,7 +16,7 @@ const en = {
   tagline: "News, measured as waves",
   title: "Catch waves before they break.",
   intro:
-    "Breaker Delta reads many independent sources every hour. One source is an echo. Two or more make a wave. Fourteen days later, we check whether we called it right.",
+    "Breaker Delta reads many independent sources every hour. One source is an echo. Two or more make a wave.",
   primary: { href: "https://ai-tech.example.org", label: "Open the AI and tech beat" },
   secondary: { href: "#how", label: "How a wave forms" },
   pictureLabel: PICTURE.en,

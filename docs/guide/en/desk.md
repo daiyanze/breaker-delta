@@ -1,6 +1,6 @@
 ---
 title: The desk.
-summary: Where you set up an instance, confirm verdicts and correct summaries.
+summary: Where you set up an instance, change its settings and correct summaries.
 updated: 2026-12-11
 group: operating
 order: 21
@@ -65,13 +65,6 @@ When no model can group echoes or write summaries, the tab says so, and
 "Use the default model chains" puts back the chains the running version
 ships.
 
-## Verdicts
-
-The tests that came due, with the outcome the model proposed and its
-evidence. Confirm it, or overrule it and write down why. A confirmed
-verdict can be revised later: the revision is a new record and the earlier
-one stays, struck through. See [the track record](track-record.md).
-
 ## Topics and corrections
 
 - **Topics**: find a topic, then merge two, split one, rename it or move an
@@ -81,8 +74,7 @@ one stays, struck through. See [the track record](track-record.md).
   on (setting `newsImages`), a topic's image can be hidden here, or shown
   again; the wave's own picture stands in its place.
 - **Corrections**: correct or withdraw a published summary. The change is
-  a new record; the reader sees the correction on the topic page and in
-  the list of changes.
+  a new record; the reader sees the correction on the topic page.
 
 An action that changes what readers see first shows how it will look, and
 is sent from there. Every action is written to an audit log.

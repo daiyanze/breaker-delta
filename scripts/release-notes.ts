@@ -175,10 +175,10 @@ export function notes(n: NotesInput): string {
   out.push(
     "## Local mode",
     "",
-    "Download the file for your OS below, unpack it and run `./breaker-delta` (`breaker-delta.exe` on Windows). " +
+    "Download the file for your OS below, unpack it and run `./breakerdelta` (`breakerdelta.exe` on Windows). " +
       "Data is kept in your user data folder; set `BD_DATA_DIR` to move it. " +
       "The macOS file is not signed: if macOS refuses to open it after a browser download, run " +
-      "`xattr -d com.apple.quarantine ./breaker-delta` once.",
+      "`xattr -d com.apple.quarantine ./breakerdelta` once.",
     "",
   );
   return out.join("\n");
@@ -258,7 +258,16 @@ async function main(): Promise<void> {
     if (mergeSha === head && isReleasePr(pr)) releasePr = pr;
   }
   const migrations = lines(
-    git("diff", "--name-only", "--diff-filter=A", start, head, "--", "packages/db/migrations"),
+    git(
+      "diff",
+      "--name-only",
+      "--diff-filter=A",
+      start,
+      head,
+      "--",
+      "packages/db/migrations",
+      "packages/private-db/migrations",
+    ),
   ).filter((f) => f.endsWith(".sql"));
 
   const tag = nextVersion(previous, bumpOf(prs.filter((p) => !isReleasePr(p))));

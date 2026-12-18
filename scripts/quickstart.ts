@@ -32,7 +32,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const REPO_URL = "https://github.com/daiyanze/breaker-delta.git";
+const REPO_URL = "https://github.com/daiyanze/breakerdelta.git";
 const TIMEOUT_MS = 180_000;
 
 /** The Quickstart's commands: the first `sh` block under "## Quickstart", comments kept. */

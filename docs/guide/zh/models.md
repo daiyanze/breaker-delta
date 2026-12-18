@@ -8,11 +8,10 @@ order: 23
 
 ## 模型在这里做什么
 
-语言模型做三件事，每件都有自己的提供方链：
+语言模型做两件事，每件都有自己的提供方链：
 
 - **归组**（`assignProviders`）：每条新回波属于哪个话题。没有它就不会形成话题，也就没有浪。
-- **摘要**（`summarizeProviders`）：每个浪的摘要、翻译和检验。
-- **判定**（`reviewProviders`）：为到期的检验提出结果。默认为空。
+- **摘要**（`summarizeProviders`）：每个浪的摘要和翻译。
 
 模型从不决定一个话题是不是浪、浪高和排名，也从不写站点显示的链接：这些都由代码完成。模型只在没有工具的调用里看到抓取来的文字。
 
@@ -61,7 +60,7 @@ Workers AI 在 Cloudflare 上通过 Worker 自己的绑定运行，不需要密�
 本地程序可以启动一个小桥接，每次模型调用都运行一次 agent 命令行，并关掉它的工具。不花 API 额度，也不需要密钥。以 Claude Code 为例：
 
 ```sh
-BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breaker-delta
+BD_BRIDGE_COMMAND='["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]' ./breakerdelta
 ```
 
 程序会拒绝缺少这些参数的 `claude` 命令；其他命令它无法检查，会给出警告。日志随后显示 `model bridge http://127.0.0.1:8789/v1`。在 desk 的“设置”标签页里把桥接放在两条链的第一位：

@@ -80,9 +80,12 @@ BD_SOURCES=fixtures MODEL_DRIVER=fake bun run local
 | Started as | Data folder |
 | --- | --- |
 | `bun run local` | `.bd-data/` in the folder you started it from (git ignores it) |
-| The downloaded file, macOS | `~/Library/Application Support/breaker-delta` |
-| The downloaded file, Linux | `$XDG_DATA_HOME/breaker-delta`, else `~/.local/share/breaker-delta` |
-| The downloaded file, Windows | `%LOCALAPPDATA%\breaker-delta` |
+| The downloaded file, macOS | `~/Library/Application Support/breakerdelta` |
+| The downloaded file, Linux | `$XDG_DATA_HOME/breakerdelta`, else `~/.local/share/breakerdelta` |
+| The downloaded file, Windows | `%LOCALAPPDATA%\breakerdelta` |
+
+Before the rename (2026-12-17) the folder was `breaker-delta`. When only
+that folder exists, the executable keeps using it (`apps/local/data-dir.ts`).
 
 `BD_DATA_DIR=/some/folder` puts it anywhere, for either. The folder holds
 `content.db` (the database), `private.sqlite` (the private database: the
@@ -98,25 +101,25 @@ and delete the folder.
 ## Without cloning
 
 The release workflow (`.github/workflows/release.yml`) attaches one file per
-OS to each `v*` release, as `breaker-delta-<os>-<arch>.tar.gz` (for example
-`breaker-delta-macos-arm64.tar.gz`). It holds a single executable that
+OS to each `v*` release, as `breakerdelta-<os>-<arch>.tar.gz` (for example
+`breakerdelta-macos-arm64.tar.gz`). It holds a single executable that
 starts the pipeline and the site together, with no Bun needed:
 
 ```sh
-tar -xzf breaker-delta-macos-arm64.tar.gz
-./breaker-delta
+tar -xzf breakerdelta-macos-arm64.tar.gz
+./breakerdelta
 ```
 
-On Windows the file inside is `breaker-delta.exe`. A macOS download from a
+On Windows the file inside is `breakerdelta.exe`. A macOS download from a
 browser may be blocked as unsigned; `xattr -d com.apple.quarantine
-breaker-delta` lifts that. Every release made by `release-record.yml`
+breakerdelta` lifts that. Every release made by `release-record.yml`
 carries them; v1.0.0 and v1.1.0, recorded after they shipped, and the
 v0.x releases of the earlier project do not. To build the same file from a
 clone:
 
 ```sh
-bun run build:local      # writes dist/breaker-delta
-./dist/breaker-delta
+bun run build:local      # writes dist/breakerdelta
+./dist/breakerdelta
 ```
 
 It reads the same variables as `bun run local` and keeps its data in your
@@ -211,7 +214,7 @@ with `stored settings are invalid`; put the old value back to recover.
 ## Fourteen simulated days
 
 `bun scripts/simulate.ts` (#391) runs the pipeline through
-more than 14 days of hourly slots in a few seconds: a fake clock, the
+14 days of hourly slots in a few seconds: a fake clock, the
 recorded fixture sources and the fake model, so nothing is fetched and no
 model is called. It stands in for the 14-day gate on M1 (#96); the official
 instance's own 14 days are #392.
@@ -230,11 +233,7 @@ change:
   its summary gets a second version. After that no echo is new, so waves
   decay and go flat.
 - At hour 48 the desk's own actions correct one summary and withdraw
-  another; after each slot they confirm every verdict the review step
-  proposed. The review step's news search gets three synthetic results.
-- It goes on past day 14 (at most 18) until a prediction came due and its
-  verdict was confirmed: a 14-day review is due 14 days after its wave
-  formed.
+  another.
 
 The simulated days end before the real time it starts, so the site, which
 reads on the real clock, shows them. `--stop-after <step> --stop-slot <n>`

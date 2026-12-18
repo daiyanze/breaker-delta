@@ -36,7 +36,7 @@ const OUTDATED = `bun outdated v1.4.2 (50a8a8387)
 |----------------------|---------|---------|---------|---------------|
 | satori               | 0.32.0  | 0.32.0  | 0.64.3  | @bd/pipeline  |
 |----------------------|---------|---------|---------|---------------|
-| @types/bun (dev)     | 1.4.4   | 1.4.5   | 1.4.5   | breaker-delta |
+| @types/bun (dev)     | 1.4.4   | 1.4.5   | 1.4.5   | breakerdelta |
 |----------------------|---------|---------|---------|---------------|
 `;
 
@@ -55,7 +55,7 @@ describe("parseOutdated", () => {
         current: "1.4.4",
         update: "1.4.5",
         latest: "1.4.5",
-        workspace: "breaker-delta",
+        workspace: "breakerdelta",
       },
     ]);
     const noWs = parseOutdated(
@@ -96,32 +96,18 @@ const REPORT: RunReport = {
     { group: "lobsters", scans: 42, ok: 40, missed: 2, items: 300, lastOkSlot: "20261207T0400" },
     { group: "arxiv", scans: 7, ok: 0, missed: 7, items: 0, lastOkSlot: null },
   ],
-  reviews: {
-    registered: 12,
-    due: 5,
-    overdue: 2,
-    verdicts: [{ outcome: "hit", status: "proposed", count: 3 }],
-  },
   alerts: [],
 };
 
 describe("issueBody", () => {
-  test("covers source health, review statistics, runs and dependency updates", () => {
+  test("covers source health, runs and dependency updates", () => {
     const body = issueBody({ report: REPORT, status: 200, outdated: parseOutdated(OUTDATED) });
-    for (const heading of [
-      "## Source health",
-      "## Review statistics",
-      "## Runs",
-      "## Dependency updates",
-    ]) {
+    for (const heading of ["## Source health", "## Runs", "## Dependency updates"]) {
       expect(body).toContain(heading);
     }
     expect(body).toContain("2 of 3 fetch groups missed at least one scan.");
     expect(body).toContain("| **arxiv** | 7 | 0 | 7 | 0 | never |");
     expect(body).toContain("| hackernews | 168 | 168 | 0 | 5000 | 20261207T0500 |");
-    expect(body).toContain("- Predictions registered: 12");
-    expect(body).toContain("- Due with no verdict yet: 2");
-    expect(body).toContain("| hit | proposed | 3 |");
     expect(body).toContain("| summarize | 7 | 161 | 180 |");
     expect(body).not.toContain("| scan |");
     expect(body).toContain("| satori | 0.32.0 | 0.32.0 | 0.64.3 | @bd/pipeline |");
@@ -163,10 +149,6 @@ describe("issueBody", () => {
       ...REPORT,
       sources: bad.map((group) => ({ ...REPORT.sources[0], group })),
       steps: bad.map((step) => ({ step, done: 0, failed: 1, attempts: 1 })),
-      reviews: {
-        ...REPORT.reviews,
-        verdicts: bad.map((outcome) => ({ outcome, status: "proposed", count: 1 })),
-      },
     } as RunReport;
     const rows = bad.map((p) => `| ${p} | 1.0.0 | 1.0.1 | https://x.example | @someone |`);
     const outdated = parseOutdated(

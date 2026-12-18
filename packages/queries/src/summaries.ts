@@ -144,8 +144,9 @@ export async function summaryHistory(
       version: latest.version ?? 1,
       publishedAt: instant(latest.createdAt, timeZone),
       labels: [
-        ...(latest.unverified ? (["unverified"] as const) : []),
+        ...(latest.unverified || latest.factsNotFound ? (["unverified"] as const) : []),
         ...(latest.sourceTextRead ? [] : (["source_text_not_read"] as const)),
+        ...(latest.factsNotFound ? (["facts_not_found"] as const) : []),
       ],
       texts: inLanguages.map(({ lang, title, body }) => ({ lang, title, body })),
       evidenceEchoIds: cited,

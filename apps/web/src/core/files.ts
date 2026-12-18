@@ -10,21 +10,12 @@
  * language by the browser's `Accept-Language`: a crawler or a feed reader
  * fetches the address it was given.
  */
-import {
-  type Change,
-  LANGUAGE_TAGS,
-  type Language,
-  type ReadQueries,
-  type SiteMeta,
-} from "@bd/contracts";
+import { LANGUAGE_TAGS, type Language, type ReadQueries, type SiteMeta } from "@bd/contracts";
 import { pathIn } from "./languages.ts";
-import { CHANGES_PATH } from "./pages/changes.tsx";
-import { ECHOES_PATH } from "./pages/classifieds.tsx";
 import { headline } from "./pages/front.tsx";
 import { SEARCH_PATH } from "./pages/search.tsx";
 import { SOURCES_PATH, sourcePath } from "./pages/sources.tsx";
 import { topicPath } from "./pages/topic.tsx";
-import { TRACK_RECORD_PATH } from "./pages/verdicts.tsx";
 import { WAVES_PATH } from "./pages/waves-path.ts";
 import { translator } from "./strings/index.ts";
 
@@ -44,7 +35,7 @@ export const isRootFile = (path: string) =>
 export const FEED_ENTRIES = 100;
 
 /** Sections every language has, listed in the sitemap. */
-const SECTIONS = ["/", WAVES_PATH, TRACK_RECORD_PATH, CHANGES_PATH, ECHOES_PATH, SOURCES_PATH];
+const SECTIONS = ["/", WAVES_PATH, SOURCES_PATH];
 
 /**
  * Text for XML content and attribute values. Characters outside XML 1.0's
@@ -70,22 +61,6 @@ function inLanguage(texts: readonly { lang: Language; text: string }[], lang: La
   return (texts.find((t) => t.lang === lang) ?? texts[0])?.text ?? "";
 }
 
-/** The newest `FEED_ENTRIES` wave-formed changes, newest first. */
-async function wavesFormed(queries: ReadQueries): Promise<Change[]> {
-  const formed: Change[] = [];
-  let before: string | null = null;
-  do {
-    const page = await queries.changes(
-      before === null ? { types: ["wave_formed"] } : { types: ["wave_formed"], before },
-    );
-    for (const run of page.runs) {
-      for (const change of run.changes) if (change.type === "wave_formed") formed.push(change);
-    }
-    before = page.nextBefore;
-  } while (before !== null && formed.length < FEED_ENTRIES);
-  return formed.slice(0, FEED_ENTRIES);
-}
-
 /**
  * The Atom feed (RFC 4287) of waves formed, in `lang`: one entry per wave
  * formed, newest first, linking to the topic's page in that language. The
@@ -99,7 +74,7 @@ export async function serveFeed(
 ): Promise<Response> {
   const t = translator(lang);
   const origin = url.origin;
-  const changes = await wavesFormed(queries);
+  const { waves: changes } = await queries.wavesFormed({ limit: FEED_ENTRIES });
   const updated = changes.reduce<string | null>(
     (latest, c) => (latest === null || Date.parse(c.at) > Date.parse(latest) ? c.at : latest),
     meta.lastRunAt,
@@ -136,22 +111,24 @@ export async function serveFeed(
 
 /**
  * Every page the sitemap lists, without a language: the sections, the
- * topics up now (the latest edition's ranking) that have a page of their
- * own (not merged away) and the source groups that have a page. Search is left out: its
- * results are not pages to index.
+ * topics up now (the latest edition's ranking) and the source groups of
+ * the sources list. Search is left out: its results are not pages to
+ * index.
+ *
+ * It reads two lists and no page: on Cloudflare a Worker invocation may
+ * send D1 only so many statements, and a topic page takes about 25 and a
+ * source page about 10, so reading every one took the sitemap past the
+ * limit once a day held some 80 waves (it answered 500). Each listed
+ * group has a page, and a ranked topic has one unless the desk merged it
+ * after the run: that address redirects to the topic it went into, which
+ * a crawler follows.
  */
 async function sitemapPages(queries: ReadQueries): Promise<string[]> {
   const [edition, sources] = await Promise.all([queries.edition(), queries.sources()]);
-  const slugs = (edition?.ranking ?? []).map((row) => row.slug);
-  const ids = sources.groups.map((group) => group.id);
-  const [topics, groups] = await Promise.all([
-    Promise.all(slugs.map((slug) => queries.topic(slug))),
-    Promise.all(ids.map((id) => queries.source(id))),
-  ]);
   return [
     ...SECTIONS,
-    ...slugs.filter((_, i) => topics[i]?.kind === "topic").map(topicPath),
-    ...ids.filter((_, i) => groups[i] !== null).map(sourcePath),
+    ...(edition?.ranking ?? []).map((row) => topicPath(row.slug)),
+    ...sources.groups.map((group) => sourcePath(group.id)),
   ];
 }
 
@@ -228,9 +205,6 @@ export function serveLlms(url: URL, meta: SiteMeta): Response {
     "",
     `- [Front page](${at("/")}): the tallest waves up now`,
     `- [All waves](${at(WAVES_PATH)}): every wave up now, ranked by height`,
-    `- [Changes](${at(CHANGES_PATH)}): every change, by run: waves formed, rising, summaries, corrections, withdrawals, verdicts, waves gone flat`,
-    `- [Track record](${at(TRACK_RECORD_PATH)}): the predictions registered when waves formed, and their verdicts`,
-    `- [Echoes](${at(ECHOES_PATH)}): today's items not in a wave`,
     `- [Sources](${at(SOURCES_PATH)}): the source groups; outlets in one group count as one source`,
     "",
     "## Feeds",

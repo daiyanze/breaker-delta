@@ -29,6 +29,7 @@ const row = (slug: string, height: number, extra: Partial<RankRow> = {}): RankRo
   formedAt: "2026-11-16T00:00:00Z",
   trend: [height],
   image: null,
+  event: null,
   ...extra,
 });
 
@@ -47,9 +48,7 @@ function edition(
     formedToday,
     ranking,
     tideTable: [],
-    ebb: { notices: [], wentFlat24h: 0 },
-    verdicts: { due: [], recent: [] },
-    classifieds: { total: 0, items: [] },
+    early: [],
     ...extra,
   };
 }
@@ -169,45 +168,11 @@ describe("the weekly edition (issue 143)", () => {
     expect(text).toContain("Source headline of c");
     expect(text).not.toContain("Source headline of b");
   });
-
-  test("counts only verdicts confirmed on the week's own days, in the site's time zone", async () => {
-    const stub = (id: string, confirmedAt: string) => ({
-      ...row(id, 10),
-      predictionId: id,
-      criterion: { lang: "en" as const, text: `Test of ${id}` },
-      outcome: "hit" as const,
-      confirmedAt,
-      revised: false,
-    });
-    const verdicts = {
-      due: [],
-      recent: [
-        stub("before", "2026-11-15T21:00:00Z"),
-        stub("first", "2026-11-16T00:30:00Z"),
-        stub("last", "2026-11-22T23:30:00Z"),
-      ],
-    };
-    const withVerdicts = {
-      ...week,
-      "2026-11-22": edition("2026-11-22", 2, [row("a", 150)], { verdicts }),
-    };
-    const { text } = await weeklyEmail({
-      ...BASE,
-      queries: fake(withVerdicts),
-      now: MONDAY,
-      dailyHref: "https://bd.test/d",
-    });
-    expect(text).toContain("Source headline of first");
-    expect(text).toContain("Source headline of last");
-    expect(text).not.toContain("Source headline of before");
-  });
 });
 
 describe("the morning edition and the fact gate (issue 143)", () => {
   const today = {
-    "2026-11-20": edition("2026-11-20", 2, [row("top", 196), row("u", 120), row("v", 90)], {
-      ebb: { notices: [], wentFlat24h: 2 },
-    }),
+    "2026-11-20": edition("2026-11-20", 2, [row("top", 196), row("u", 120), row("v", 90)]),
   };
   const now = Date.parse("2026-11-20T08:00:00Z");
 
@@ -222,7 +187,7 @@ describe("the morning edition and the fact gate (issue 143)", () => {
     expect(text).toContain("Summary body top");
     expect(text).toContain("A model wrote this summary.");
     expect(text).toContain("3 waves up, 2 new today");
-    expect(text).toContain("2 waves went flat overnight.");
+    expect(text).not.toContain("went flat overnight");
   });
 
   test("a summary labelled unverified is left out, and so is the headline written from it", async () => {
@@ -292,26 +257,106 @@ describe("an edition with nothing in it (#83)", () => {
   const weekly = (byDay: Record<string, Edition>) =>
     weeklyEmail({ ...BASE, queries: fake(byDay), now: MONDAY, dailyHref: "https://bd.test/d" });
 
-  test("morning: empty with no wave and no verdict due today; not empty with either", async () => {
+  test("morning: empty with no wave up; not empty with one", async () => {
     expect((await morning({ "2026-11-23": edition("2026-11-23", 0, []) })).empty).toBe(true);
     expect((await morning({ "2026-11-23": edition("2026-11-23", 1, [row("a", 50)]) })).empty).toBe(
       false,
     );
-    const due = edition("2026-11-23", 0, [], {
-      verdicts: {
-        due: [{ ...row("a", 1), predictionId: "p", dueAt: "2026-11-23T12:00:00Z" }],
-        recent: [],
-      } as unknown as Edition["verdicts"],
-    });
-    expect((await morning({ "2026-11-23": due })).empty).toBe(false);
-    const ebb = edition("2026-11-23", 0, [], { ebb: { notices: [], wentFlat24h: 1 } });
-    expect((await morning({ "2026-11-23": ebb })).empty).toBe(false);
   });
 
-  test("weekly: empty with no wave all week and no verdict; not empty with a wave on one day", async () => {
+  test("weekly: empty with no wave all week; not empty with a wave on one day", async () => {
     expect((await weekly({ "2026-11-17": edition("2026-11-17", 0, []) })).empty).toBe(true);
     expect((await weekly({ "2026-11-17": edition("2026-11-17", 1, [row("a", 50)]) })).empty).toBe(
       false,
     );
+  });
+});
+
+describe("early signals at the end of the morning edition (issue 677)", () => {
+  const now = Date.parse("2026-11-20T08:00:00Z");
+  const signal = {
+    id: "s1",
+    sourceHeadline: { lang: "en", text: "A lab posts a small speech model" },
+    url: "https://lab.example/speech",
+    groupName: "Official blogs",
+    firstSeenAt: "2026-11-20T06:40:00Z",
+    sourceCount: 1,
+    echoCount: 2,
+    score: 78,
+    event: null,
+  };
+  const run = (early: Edition["early"]) =>
+    morningEmail({
+      ...BASE,
+      queries: fake({
+        "2026-11-20": edition("2026-11-20", 1, [row("top", 196), row("u", 120)], { early }),
+      }),
+      now,
+      weeklyHref: "https://bd.test/w",
+    });
+
+  test("listed after Also up, unconfirmed, linking to the echo", async () => {
+    const { html, text } = await run([signal]);
+    expect(text).toContain("Early signals");
+    expect(text).toContain("Unconfirmed");
+    expect(text).toContain("Official blogs. 1 source so far.");
+    expect(text.indexOf("A lab posts a small speech model")).toBeGreaterThan(
+      text.indexOf("Source headline of u"),
+    );
+    expect(html).toContain('href="https://lab.example/speech"');
+  });
+
+  test("no block when there is none", async () => {
+    const { text } = await run([]);
+    expect(text).not.toContain("Early signals");
+  });
+});
+
+describe("with radar's digest (ADR 0038)", () => {
+  const now = Date.parse("2026-11-20T08:00:00Z");
+  const resonance = {
+    id: "s1",
+    sourceHeadline: { lang: "en", text: "A lab posts a small speech model" },
+    url: "https://lab.example/speech",
+    groupName: "Official blogs",
+    firstSeenAt: "2026-11-20T06:40:00Z",
+    sourceCount: 2,
+    echoCount: 2,
+    score: 78,
+    event: {
+      state: "resonance" as const,
+      early: 64.4,
+      heat: 1,
+      leadHours: null,
+      toWaveHours: null,
+      rising: false,
+    },
+  };
+  const run = (carried: { ids: Set<string>; slugs: Set<string> } | null) =>
+    morningEmail({
+      ...BASE,
+      queries: fake({
+        "2026-11-20": edition("2026-11-20", 1, [row("top", 196), row("u", 120)], {
+          early: [resonance],
+        }),
+      }),
+      now,
+      weeklyHref: "https://bd.test/w",
+      carried,
+    });
+
+  test("lists only what the digest carried; the band is the resonance band", async () => {
+    const mail = await run({ ids: new Set(["s1"]), slugs: new Set(["u"]) });
+    expect(mail.text).toContain("Source headline of u");
+    expect(mail.text).not.toContain("Source headline of top");
+    expect(mail.text).toContain("Resonance");
+    expect(mail.text).toContain("Official blogs. 2 sources. Early score 64.");
+    expect(mail.text).not.toContain("Early signals");
+    expect(mail.empty).toBe(false);
+  });
+
+  test("resonances only still make an edition; nothing carried makes none", async () => {
+    expect((await run({ ids: new Set(["s1"]), slugs: new Set() })).empty).toBe(false);
+    expect((await run({ ids: new Set(), slugs: new Set() })).empty).toBe(true);
   });
 });

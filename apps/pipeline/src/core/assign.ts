@@ -23,7 +23,9 @@
  *    whose model call fails leaves all its echoes for the next run.
  * 5. **Write.** One batch of statements per model call: the new topics, each
  *    with a stable slug made from its name (`slugBase`, a number added when
- *    taken), then the echoes' topic. An echo's topic is only set while it is
+ *    taken) and its category, then the echoes' topic and scope (#655: the
+ *    model's `pass`, `block` or `unknown`; a `block` echo never counts toward
+ *    forming a wave). An echo's topic is only set while it is
  *    still empty, so an echo never gets a second assignment.
  *
  * With no assign model (an empty `assignProviders` chain, #42) the step makes
@@ -55,7 +57,7 @@
  * answer. Every HTTP call a batch made, answered or not, is a `model_calls`
  * row (`usage.ts`, #48).
  */
-import { AssignResultSchema } from "@bd/contracts";
+import { AssignResultSchema, type EchoScope } from "@bd/contracts";
 import { type Db, echoes, topicAliases, topics } from "@bd/db";
 import { callsOf, type DriverEcho, type DriverTopic, type ModelDriver, words } from "@bd/judge";
 import type { Blobs } from "@bd/ports";
@@ -246,26 +248,35 @@ export function shortlist(
   return scored.slice(0, size).map((s) => s.topic);
 }
 
-/** What validation keeps for one echo. */
-export type Placement = { topicId: string } | { newTopic: string };
+/**
+ * What validation keeps for one echo: its topic, and the model's scope for it
+ * when it gave one (#655). A new topic carries its category when the model
+ * named one of the offered keys.
+ */
+export type Placement =
+  | { topicId: string; scope?: EchoScope }
+  | { newTopic: string; category?: string; scope?: EchoScope };
 
 /**
  * The assignments code accepts from a model answer, by echo id, and how many
  * it rejected. Rejected: an answer that fails the contract (all of it), an
  * echo not in the batch, an echo named more than once (every one of its
  * assignments), a topic not in the shortlist, a blank new topic name, a new name
- * `nameCitesNoAddress` or `writesNoMarkup` refuses. Pure;
- * exported for tests.
+ * `nameCitesNoAddress` or `writesNoMarkup` refuses. A category not in
+ * `categories` is dropped, not rejected: the topic is made without one
+ * (#655). Pure; exported for tests.
  */
 export function validateAssignments(
   batch: readonly { id: string; title: string }[],
   shortlistIds: readonly string[],
   answer: unknown,
+  categories: readonly string[] = [],
 ): { placements: Map<string, Placement>; rejected: number } {
   const parsed = AssignResultSchema.safeParse(answer);
   if (!parsed.success) return { placements: new Map(), rejected: batch.length };
   const titles = new Map(batch.map((e) => [e.id, e.title]));
   const offered = new Set(shortlistIds);
+  const allowed = new Set(categories);
   const named = new Map<string, number>();
   for (const a of parsed.data.assignments) named.set(a.echoId, (named.get(a.echoId) ?? 0) + 1);
   const placements = new Map<string, Placement>();
@@ -275,14 +286,17 @@ export function validateAssignments(
       rejected++;
       continue;
     }
+    const scope = a.scope !== undefined ? { scope: a.scope } : {};
     if ("topicId" in a) {
-      if (offered.has(a.topicId)) placements.set(a.echoId, { topicId: a.topicId });
+      if (offered.has(a.topicId)) placements.set(a.echoId, { topicId: a.topicId, ...scope });
       else rejected++;
       continue;
     }
     const name = a.newTopic.name.trim();
+    const category = a.newTopic.category?.trim();
+    const kept = category !== undefined && allowed.has(category) ? { category } : {};
     if (name && nameCitesNoAddress(name, titles.get(a.echoId) ?? "") && writesNoMarkup(name))
-      placements.set(a.echoId, { newTopic: name });
+      placements.set(a.echoId, { newTopic: name, ...kept, ...scope });
     else rejected++;
   }
   return { placements, rejected };
@@ -391,11 +405,15 @@ export function assignStep(deps: AssignDeps): Step {
        */
       const write = async (placements: Map<string, Placement>, offered: readonly PoolTopic[]) => {
         // One topic per distinct new name in the batch.
-        const created = new Map<string, { id: string; slug: string; name: string }>();
-        const rows: { echoId: string; topicId: string }[] = [];
+        const created = new Map<
+          string,
+          { id: string; slug: string; name: string; category: string | null }
+        >();
+        const rows: { echoId: string; topicId: string; scope: EchoScope | null }[] = [];
         for (const [echoId, p] of placements) {
+          const scope = p.scope ?? null;
           if ("topicId" in p) {
-            rows.push({ echoId, topicId: p.topicId });
+            rows.push({ echoId, topicId: p.topicId, scope });
             continue;
           }
           let topic = created.get(p.newTopic);
@@ -405,22 +423,27 @@ export function assignStep(deps: AssignDeps): Step {
               id,
               name: p.newTopic,
               slug: await freeSlug(ctx.db, p.newTopic, id, takenSlugs),
+              // The first echo's category names the topic's (#655).
+              category: p.category ?? null,
             };
             created.set(p.newTopic, topic);
+          } else if (topic.category === null && p.category !== undefined) {
+            topic.category = p.category;
           }
-          rows.push({ echoId, topicId: topic.id });
+          rows.push({ echoId, topicId: topic.id, scope });
         }
         const newTopics = [...created.values()];
-        const update = ctx.db.run(sql`UPDATE echoes SET topic_id = (
-            SELECT json_extract(value, '$.topicId') FROM json_each(${JSON.stringify(rows)})
+        const update = ctx.db.run(sql`UPDATE echoes SET (topic_id, scope) = (
+            SELECT json_extract(value, '$.topicId'), json_extract(value, '$.scope')
+            FROM json_each(${JSON.stringify(rows)})
             WHERE json_extract(value, '$.echoId') = echoes.id)
           WHERE topic_id IS NULL AND id IN (
             SELECT json_extract(value, '$.echoId') FROM json_each(${JSON.stringify(rows)}))`);
         if (newTopics.length > 0) {
           await ctx.db.batch([
-            ctx.db.run(sql`INSERT INTO topics (id, slug, name, state, created_at)
+            ctx.db.run(sql`INSERT INTO topics (id, slug, name, state, created_at, category)
               SELECT json_extract(value, '$.id'), json_extract(value, '$.slug'),
-                json_extract(value, '$.name'), 'echo', ${nowMs}
+                json_extract(value, '$.name'), 'echo', ${nowMs}, json_extract(value, '$.category')
               FROM json_each(${JSON.stringify(newTopics)})`),
             update,
           ]);
@@ -431,7 +454,8 @@ export function assignStep(deps: AssignDeps): Step {
         output.assigned += rows.length;
         output.unassigned -= rows.length;
         output.newTopics += newTopics.length;
-        for (const t of newTopics) pool.push({ ...t, aliases: [], lastActive: nowMs });
+        for (const t of newTopics)
+          pool.push({ id: t.id, name: t.name, aliases: [], lastActive: nowMs });
         // An offered topic that got an echo is active now.
         for (const t of offered) if (rows.some((r) => r.topicId === t.id)) t.lastActive = nowMs;
       };
@@ -451,6 +475,9 @@ export function assignStep(deps: AssignDeps): Step {
             ...(t.aliases.length > 0 ? { aliases: t.aliases } : {}),
           }),
         ),
+        ...(settings.topicCategories.length > 0
+          ? { categories: [...settings.topicCategories] }
+          : {}),
       });
 
       // The job queue (ADR 0030): answers that came back, jobs still out.
@@ -488,7 +515,12 @@ export function assignStep(deps: AssignDeps): Step {
               ctx.db,
               request.topics.map((t) => t.id),
             );
-            const { placements, rejected } = validateAssignments(batch, live, answer.answer);
+            const { placements, rejected } = validateAssignments(
+              batch,
+              live,
+              answer.answer,
+              settings.topicCategories,
+            );
             if (placements.size === 0 && rejected > 0) {
               await end("rejected");
               output.rejected += rejected;
@@ -566,6 +598,7 @@ export function assignStep(deps: AssignDeps): Step {
           batch,
           offered.map((t) => t.id),
           answer,
+          settings.topicCategories,
         );
         output.rejected += rejected;
         if (placements.size === 0) continue;

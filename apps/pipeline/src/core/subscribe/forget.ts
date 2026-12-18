@@ -10,7 +10,7 @@
  * Every run, mail on or off: the page's promise does not depend on mail
  * being sent. Without a private database (`privateDb` null) it does nothing,
  * and with one whose migrations were never applied (no `subscribers` table:
- * bd-private's are applied by hand, `wrangler.jsonc`) it says so and does
+ * bd-private's are applied by `deploy.yml` or by hand, `wrangler.jsonc`) it says so and does
  * nothing, rather than failing the run and the retention step after it.
  * As the desk's delete, the deliveries keep their counts for Recent sends;
  * their subscriber id no longer leads to an address.

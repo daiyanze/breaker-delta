@@ -1,7 +1,7 @@
 # Read the front page
 
 **What it is.** `/` is the front page (ADR 0015), built from the read
-contracts only: the latest edition, its ranking and the classifieds. The
+contracts only: the latest edition and its ranking. The
 site reads the content database the pipeline writes (ADR 0021, #327): the
 placeholder only while there is no database (no file yet, or a Worker with
 no `DB`), the fresh page on an empty one, the last finished run after that.
@@ -24,8 +24,7 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   November 19, 2026", "No. 323. Sea state: choppy.", "16 waves up", "5 new
   today, scanned 14:00", then the language menu, the theme switch and the
   search entry. In the saved file: "The ... edition. Sea state: ...", an
-  ordered list of topics linking to `/topic/<slug>`, and the Classifieds
-  boxes.
+  ordered list of topics linking to `/topic/<slug>`.
 - `get "/?set=fresh"`: the strip with "Sea state: flat.", "No waves yet"
   and "first scan at 15:00"; the empty state (`empty-states.md`, #137).
 - `get /zh/` on `busy`: the strip reads "2026年11月19日 星期四" and
@@ -82,49 +81,14 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   768 on an older edition (where "Latest" stands beside the sign), in
   Chinese and Japanese from 320 on `/` and 375 on an older edition. The
   sign stays on one line and the paper counts above do not change.
-- On `busy`, a "Fading notices" band (#122) between the front page and
-  the classifieds: one `<article class="Notice">` per wave in the
-  edition's `ebb.notices`, each "A wave since Nov 13. Peaked at 188.
-  Survived by 22 echoes." and "Now 144, down 18% in 24 hours" from the
-  data, its title linking to `/topic/<slug>`; in the rail "Read the 1
-  that went flat" (`/changes?type=went_flat`) and a sunset. On `/zh/` and
-  `/ja/` the sentence is the same pattern in that language ("11月13日成浪。
-  最高 188。身后留下 22 条回波。"). In a browser: the ripple drifts (none
-  with reduced motion); three notices to a row at 1440 wide, two at 390;
-  no horizontal scrollbar. An edition with no notice: the band is its name
-  and "No wave is going out." (`apps/web/src/local/pages.test.ts`; no
-  fixture set has one).
-- The "Were we right?" band (#123), between the fading notices
-  and the Classifieds: its name on `sun`, then on `busy` a ticket stub per test
-  coming due ("Due Nov 26", "Day 7 of 14") and per recent verdict ("Hit",
-  "Partial", "Confirmed Nov 19"), each linking to its topic, and the link
-  "Open the track record" to `/record` (`/zh/record`, `/ja/record`;
-  `record.md`). On `quiet`, with no stub, the note ends "No
-  verdicts yet." and the band says "The first test comes due on Nov 26.";
-  it is never blank. In a browser at 1440 the link sits under the note in
-  the rail; at 390 the stubs are one column and the link follows them.
-- The Classifieds (#124), last before the footer: on `busy` 12 boxes
-  (`<a class="ClassifiedAd">`), one for each of the edition's 11
-  `classifieds.items` and the site's own ad last. An echo's box goes to its
-  URL and has a source icon, the source and the time ("Hacker News front
-  page and Show HN, 13:42"), the source's own title and "Seeks a second
-  source."; the second box is on `sun` and the fourth inverted, each with
-  its own line; the last is a dashed "Your source here." to `/about#own`.
-  In the rail the note, "Read all 214 echoes" to `/echoes` (that page
-  comes with #135) and a message in a bottle. On `/zh/` and `/ja/` the
-  titles are the same, the rest is in that language. `?set=quiet`: 7 boxes (6 echoes and the own ad)
-  and "Read all 16 echoes". In a browser: three columns at 1440, two at
-  1100, 960, 600 and 390, one at 320, no horizontal scrollbar; below 960
-  the bottle is right of the name and the link follows the boxes; the
-  bottle bobs every 4 seconds and stands still with reduced motion. An
-  edition with no such echo: one sentence and the link
-  (`apps/web/src/local/pages.test.ts`; no fixture set has one).
+- The fading notices and the classifieds were taken off the front page
+  (2026-12, ADR 0034): no `Notice` band, no `ClassifiedAd` box.
 - `get /ja/` on `busy`: `<html lang="ja">`, Japanese headlines where
   the set has them, the source's own headline elsewhere.
 - `get "/ja/?set=quiet"` (English only): redirected to `/?set=quiet`,
   `lang="en"`.
 - `get "/?set=nope"`: 404 "unknown fixture set". Any path other than `/`,
-  `/edition/<slot>` and `/record` (and their language versions, `languages.md`), a topic's page
+  `/edition/<slot>` (and their language versions, `languages.md`), a topic's page
   (`topic-page.md`), `/health`, `/_catalog` (`catalog.md`) and the files under
   `/fonts/`, `/icons/` and `/client/`:
   404.

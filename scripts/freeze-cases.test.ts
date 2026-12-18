@@ -107,16 +107,11 @@ describe("freeze-cases", () => {
     expect(later[0]?.input.topics[0]?.id).toBe(synthetic.topicId);
     expect(later[0]?.input.topics.length).toBeGreaterThan(1);
 
-    const summarized = db
-      .query(
-        "SELECT topic_id, max(reason = 'formed') AS first FROM summaries GROUP BY slot, topic_id",
-      )
-      .all() as { topic_id: string; first: number }[];
+    const summarized = db.query("SELECT topic_id FROM summaries GROUP BY slot, topic_id").all() as {
+      topic_id: string;
+    }[];
     expect(summarized.length).toBeGreaterThan(0);
     expect(cases.summarize).toHaveLength(summarized.length);
-    expect(cases.summarize.filter((c) => c.input.first)).toHaveLength(
-      summarized.filter((s) => s.first === 1).length,
-    );
     for (const c of cases.summarize) expect(c.input.languages).toEqual(["en", "zh", "ja"]);
     for (const c of cases.assign) expect(c).not.toHaveProperty("labels");
   });
@@ -488,6 +483,8 @@ describe("freeze-cases", () => {
         contract: { n: cases.summarize.length, of: cases.summarize.length },
         publishable: { n: cases.summarize.length, of: cases.summarize.length },
       }),
+      // No attend prompt here (#675).
+      false,
     ]);
   });
 });

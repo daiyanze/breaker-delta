@@ -1,7 +1,7 @@
 ---
 title: 读取 API。
 summary: 每个站点在 /api/v1 提供的 JSON、它的订阅源，以及读取的限制。
-updated: 2026-12-13
+updated: 2026-12-18
 nav: 读取 API
 group: reference
 order: 30
@@ -13,18 +13,18 @@ order: 30
 
 | 路径 | 内容 |
 | --- | --- |
-| `/api/v1/board` | 当前这一期：所有还在的浪（从高到低）、今天形成的浪、正在回落的浪，以及到期和已判定的检验 |
-| `/api/v1/changes` | 最近的变化：浪形成、上涨、摘要更新、更正、撤回、判定、浪平息 |
-| `/api/v1/topics/<slug>` | 一个话题：它的回波、各语言的摘要、浪的历史和它的检验 |
-| `/api/v1/record` | 战绩：每一项检验、它的判定和命中率 |
+| `/api/v1/board` | 当前这一期：所有还在的浪（从高到低）和今天形成的浪 |
+| `/api/v1/topics/<slug>` | 一个话题：它的回波、各语言的摘要和浪的历史 |
 
 slug 是话题页地址的最后一段：`/topic/<slug>`。
 
 ## 数据结构
 
-返回的就是页面所用的读取模型，原样不动，所以 API 和站点永远一致。结构是仓库里的 Zod schema，在 [packages/contracts/src/read.ts](https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts)；TypeScript 类型由它们推导出来。
+返回的就是页面所用的读取模型，原样不动，所以 API 和站点永远一致。结构是仓库里的 Zod schema，在 [packages/contracts/src/read.ts](https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts)；TypeScript 类型由它们推导出来。
 
 API 没有语言前缀：一条摘要会带上站点所写的每一种语言。回波的标题保持来源发布时的样子。
+
+榜上的浪、早期信号和话题都带 `event` 字段：话题作为 radar 事件的状态，由代码计算。`state` 是 `echo`（回声）、`resonance`（共鸣）、`wave`（浪）、`ebb`（退潮）、`closed`（关闭）之一；`early` 是早期分（0 到 100），`heat` 是当前热度，`leadHours` 是从首次发现到第一家主流媒体报道的小时数，`toWaveHours` 是到成浪的小时数，`rising` 表示浪是否在快速增加参与者。站点设置 `waveAlgorithm` 为 `radar` 之前，它是 `null`。设为 `radar` 后，早期信号就是处于共鸣的话题，按早期分从高到低排列。
 
 ## 错误和限制
 

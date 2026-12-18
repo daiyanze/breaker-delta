@@ -116,8 +116,10 @@ export const FOOTER = {
  *   from the sky's bottom edge; the beams start there.
  * - `beamTop`, `beamBottom`: where the wedge's two edges meet the window's
  *   left edge, as shares of the sky's height.
- * - `beamSway`: how far up the wedge's two edges go at the window's left
- *   edge, and back, in time with the short beam (a share of the sky's height).
+ * - `beamFrom`, `beamTo`: the wedge and the short beam turn together about
+ *   the lamp between these two angles and back, so both sides move by the
+ *   same amount (owner, 2026-12-18; the boards' -4deg to 6deg swung the short
+ *   side too far).
  * - `beamFarUp`, `beamFarDown`, `beamReach`: the short beam on the other
  *   side: how far above and below the lamp it ends, and how far past the
  *   window's edge it is drawn, so its end never shows while it turns.
@@ -150,7 +152,8 @@ export const FOOTER_SCENE = {
   lampRise: "209px",
   beamTop: "8%",
   beamBottom: "96%",
-  beamSway: "6%",
+  beamFrom: "-1deg",
+  beamTo: "1deg",
   beamFarUp: "30px",
   beamFarDown: "22px",
   beamReach: "240px",

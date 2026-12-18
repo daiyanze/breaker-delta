@@ -17,7 +17,7 @@ const NOT_ARTICLES = new Set(["Main_Page", "-"]);
  * An English Wikipedia article's page, or "" when the name is not a path on
  * the site. Encoded as Wikipedia writes its own links: `/`, `:` and `,` stay
  * as they are (`AC/DC`, `Star_Wars:_Episode_IV`), `?`, `#`, `%` and the rest
- * are escaped. Also read by the pageviews verification adapter.
+ * are escaped.
  */
 export function articleUrl(name: string): string {
   const path = encodeURIComponent(name).replace(/%(2F|3A|2C)/g, (e) => decodeURIComponent(e));

@@ -63,5 +63,5 @@ test("every zh-Hant word is the converter's Traditional of its zh word", () => {
       checked++;
     }
   }
-  expect(checked).toBeGreaterThan(60);
+  expect(checked).toBeGreaterThan(40);
 });

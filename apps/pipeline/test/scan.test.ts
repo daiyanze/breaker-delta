@@ -69,6 +69,7 @@ function group(id: string, minIntervalMinutes = 0, members?: string[]): LaunchGr
     id,
     name: id,
     tier: "first_hand",
+    radar: { tier: "source", kind: "community", role: "editorial" },
     countsAsOne: members !== undefined,
     minIntervalMinutes,
     probeUrl: `https://${id}.test/`,

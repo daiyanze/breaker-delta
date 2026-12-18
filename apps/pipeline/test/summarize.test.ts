@@ -72,6 +72,11 @@ const group = (id: string, tier: SourceTier): LaunchGroup => ({
   id,
   name: id,
   tier,
+  radar: {
+    tier: tier === "first_hand" ? "source" : "diffusion",
+    kind: "community",
+    role: "editorial",
+  },
   countsAsOne: false,
   minIntervalMinutes: 0,
   probeUrl: "https://example.test/",
@@ -141,13 +146,10 @@ function setup(
   return { sqlite, orm, blobs, store, wave, addEchoes, run, all };
 }
 
-/** Every published version 1 has a prediction naming it and a wave_formed event (invariant 5). */
+/** Every published version 1 has the wave_formed event naming it, and no prediction is written (ADR 0033). */
 function expectEveryFirstSummaryRegistered(t: ReturnType<typeof setup>) {
   const firsts = t.all("SELECT id, topic_id FROM summaries WHERE version = 1");
   for (const s of firsts) {
-    expect(t.all("SELECT summary_id FROM predictions WHERE topic_id = ?1", s.topic_id)).toEqual([
-      { summary_id: s.id },
-    ]);
     expect(
       t.all(
         "SELECT summary_id FROM events WHERE topic_id = ?1 AND type = 'wave_formed'",
@@ -155,12 +157,7 @@ function expectEveryFirstSummaryRegistered(t: ReturnType<typeof setup>) {
       ),
     ).toEqual([{ summary_id: s.id }]);
   }
-  // And nothing registered without its first summary.
-  for (const p of t.all("SELECT summary_id FROM predictions")) {
-    expect(t.all("SELECT version FROM summaries WHERE id = ?1", p.summary_id)).toEqual([
-      { version: 1 },
-    ]);
-  }
+  expect(t.all("SELECT * FROM predictions")).toEqual([]);
 }
 
 describe("summarize", () => {
@@ -174,7 +171,6 @@ describe("summarize", () => {
     expect(draft).toMatchObject({
       topicId: "t1",
       reason: "formed",
-      first: true,
       offered: ["e1", "e2", "e3"],
       languages: ["en", "zh", "ja"],
       provider: "fake",
@@ -208,15 +204,13 @@ describe("summarize", () => {
       { lang: "en" },
       { lang: "ja" },
     ]);
-    expect(t.all("SELECT lang FROM predictions")).toEqual([{ lang: "ja" }]);
   });
 });
 
 describe("validateDraft", () => {
-  const draft = (answer: unknown, first = true): Draft => ({
+  const draft = (answer: unknown): Draft => ({
     topicId: "t1",
     reason: "formed",
-    first,
     offered: ["e1", "e2"],
     languages: ["en", "ja"],
     sourceTextRead: false,
@@ -231,7 +225,6 @@ describe("validateDraft", () => {
     ],
     evidenceEchoIds: ["e1", "e2"],
     riskFlags: [],
-    criterion: "A fourth source reports it.",
   });
   const ref = "Rust 2.0 compiler released on rust-lang.org";
 
@@ -264,21 +257,6 @@ describe("validateDraft", () => {
     expect(validateDraft(draft({ ...good(), texts: [ja, en] }), ref).ok).toBe(true);
   });
 
-  test("a first summary without a criterion is discarded; a later one needs none", () => {
-    const { criterion: _, ...answer } = good();
-    expect(validateDraft(draft(answer), ref)).toEqual({ ok: false, check: "criterion" });
-    expect(validateDraft(draft(answer, false), ref).ok).toBe(true);
-  });
-
-  test("a first summary whose criterion is only whitespace is discarded", () => {
-    for (const criterion of ["   ", "\n\t", "\u3000", "\u0085", "\u200b"]) {
-      expect(validateDraft(draft({ ...good(), criterion }), ref)).toEqual({
-        ok: false,
-        check: "criterion",
-      });
-    }
-  });
-
   test("a language repeated in settings is asked for once", () => {
     const d = { ...draft(good()), languages: ["en", "en", "ja"] };
     expect(validateDraft(d, ref).ok).toBe(true);
@@ -304,7 +282,7 @@ describe("validateDraft", () => {
     expect(validateDraft(d, ref).ok).toBe(true);
   });
 
-  test("an address the echoes do not have is discarded, in a title, a body or the criterion", () => {
+  test("an address the echoes do not have is discarded, in a title or a body", () => {
     const g = good();
     const [en, ja] = g.texts;
     if (!en || !ja) throw new Error("fixture");
@@ -312,7 +290,6 @@ describe("validateDraft", () => {
       { ...g, texts: [{ ...en, title: "See https://evil.test" }, ja] },
       { ...g, texts: [{ ...en, body: "More at www.example" }, ja] },
       { ...g, texts: [en, { ...ja, body: "詳細は evil.example で" }] },
-      { ...g, criterion: "x.ai confirms it" },
     ];
     for (const c of cases) {
       expect(validateDraft(draft(c), ref)).toEqual({ ok: false, check: "address" });
@@ -357,7 +334,7 @@ describe("validate and commit", () => {
 });
 
 describe("commit", () => {
-  test("a first version is written with its texts, evidence, wave_formed event and prediction", async () => {
+  test("a first version is written with its texts, evidence and wave_formed event", async () => {
     const t = setup();
     t.wave("t1");
     const { commit } = await t.run();
@@ -392,14 +369,6 @@ describe("commit", () => {
     expect(t.all("SELECT type, topic_id, slot, at, summary_id FROM events")).toEqual([
       { type: "wave_formed", topic_id: "t1", slot: SLOT, at: slotStart(SLOT), summary_id: id },
     ]);
-    const [p] = t.all("SELECT * FROM predictions");
-    if (!p) throw new Error("no prediction");
-    expect(p.summary_id).toBe(id);
-    expect(p.criterion).toStartWith("[fake]");
-    expect(p.hash).toBe(await sha256(String(p.criterion)));
-    expect(p.hash).toMatch(/^[0-9a-f]{64}$/);
-    expect(p.registered_at).toBe(slotStart(SLOT));
-    expect(p.due_at).toBe(slotStart(SLOT) + 14 * DAY);
     expectEveryFirstSummaryRegistered(t);
   });
 
@@ -413,22 +382,10 @@ describe("commit", () => {
     expectEveryFirstSummaryRegistered(t);
   });
 
-  test("the review window comes from settings (reviewWindowDays)", async () => {
-    const t = setup();
-    await changeSettings(t.orm, NOW, { reviewWindowDays: 3 });
-    t.wave("t1");
-    await t.run();
-    expect(t.all("SELECT due_at FROM predictions")).toEqual([
-      { due_at: slotStart(SLOT) + 3 * DAY },
-    ]);
-  });
-
-  test("a later version is the next number, with a summary_updated event and no new prediction", async () => {
+  test("a later version is the next number, with a summary_updated event", async () => {
     const t = setup();
     t.wave("t1");
     await t.run();
-    const before = t.all("SELECT * FROM predictions");
-    expect(before.length).toBe(1);
     t.wave("t1", 5, NEXT); // rewriteAfterNewEchoes, 5 by default
     const { commit } = await t.run(NEXT, NEXT_NOW);
     expect(commit).toEqual({ published: ["t1"], formed: [], discarded: [] });
@@ -440,8 +397,6 @@ describe("commit", () => {
       { type: "wave_formed", slot: SLOT },
       { type: "summary_updated", slot: NEXT },
     ]);
-    // The first version and the prediction are untouched (invariants 4 and 5).
-    expect(t.all("SELECT * FROM predictions")).toEqual(before);
     expect(t.all("SELECT count(*) AS n FROM summary_evidence")).toEqual([{ n: 3 + 8 }]);
     expectEveryFirstSummaryRegistered(t);
   });
@@ -469,24 +424,8 @@ describe("commit", () => {
   });
 });
 
-describe("no first summary without a prediction (invariant 5)", () => {
-  test("when the prediction cannot be written, neither is the first summary", async () => {
-    const t = setup();
-    t.wave("t1");
-    // A stray prediction for the topic makes the prediction insert fail.
-    t.sqlite.run(
-      `INSERT INTO predictions (id, topic_id, summary_id, lang, criterion, hash, registered_at, due_at)
-       VALUES ('stray', 't1', 'none', 'en', 'c', 'h', 0, 0)`,
-    );
-    const { outcome } = await t.run();
-    expect(outcome).toMatchObject({ status: "failed", step: "commit" });
-    expect(t.all("SELECT * FROM summaries")).toEqual([]);
-    expect(t.all("SELECT * FROM summary_texts")).toEqual([]);
-    expect(t.all("SELECT * FROM summary_evidence")).toEqual([]);
-    expect(t.all("SELECT * FROM events")).toEqual([]);
-  });
-
-  test("when the wave_formed event cannot be written, neither is the first summary nor its prediction", async () => {
+describe("a wave forms once, with its first summary", () => {
+  test("when the wave_formed event cannot be written, neither is the first summary", async () => {
     const t = setup();
     t.wave("t1");
     t.sqlite.run(
@@ -495,18 +434,16 @@ describe("no first summary without a prediction (invariant 5)", () => {
     const { outcome } = await t.run();
     expect(outcome).toMatchObject({ status: "failed", step: "commit" });
     expect(t.all("SELECT * FROM summaries")).toEqual([]);
-    expect(t.all("SELECT * FROM predictions")).toEqual([]);
   });
 
-  test("a draft written without a criterion cannot become a first version", async () => {
-    // The model drops the criterion it was asked for.
-    const t = setup(editedDriver(({ criterion: _, ...r }) => r));
+  test("a criterion from a runner on an older prompt is accepted and not kept (ADR 0033)", async () => {
+    const t = setup(editedDriver((r) => ({ ...r, criterion: "Another source reports it." })));
     t.wave("t1");
     const { validate, commit } = await t.run();
-    expect(validate.discarded).toEqual([{ topicId: "t1", check: "criterion" }]);
-    expect(commit.published).toEqual([]);
-    expect(t.all("SELECT status FROM summaries")).toEqual([{ status: "discarded" }]);
-    expect(t.all("SELECT * FROM predictions")).toEqual([]);
+    expect(validate.discarded).toEqual([]);
+    expect(commit.published).toEqual(["t1"]);
+    expect(JSON.stringify(t.all("SELECT * FROM summary_texts"))).not.toContain("Another source");
+    expectEveryFirstSummaryRegistered(t);
   });
 
   test("commit decides first from the database, not from the draft", async () => {
@@ -518,17 +455,15 @@ describe("no first summary without a prediction (invariant 5)", () => {
       now: () => NOW,
       outputs: new Map(outputs),
     });
-    // A draft that was not asked for a criterion, though the topic has no summary yet.
+    // A draft written as a rewrite, though the topic has no summary yet.
     const answer = fakeSummarize({
       name: "Topic t1 launch",
       echoes: [{ id: "e1", title: "A headline" }],
       languages: ["en", "zh", "ja"],
-      first: false,
     });
     const draft: Draft = {
       topicId: "t1",
       reason: "new_echoes",
-      first: false,
       offered: ["e1"],
       languages: ["en", "zh", "ja"],
       sourceTextRead: false,
@@ -540,23 +475,19 @@ describe("no first summary without a prediction (invariant 5)", () => {
     const out = await commitStep({ blobs: t.blobs, groups: [] }).run(
       ctx([["validate", { valid: ["t1"], discarded: [] }]]),
     );
-    expect(out).toEqual({ published: [], formed: [], discarded: ["t1"] });
+    expect(out).toEqual({ published: ["t1"], formed: ["t1"], discarded: [] });
     expect(t.all("SELECT status, version FROM summaries")).toEqual([
-      { status: "discarded", version: null },
+      { status: "published", version: 1 },
     ]);
     expectEveryFirstSummaryRegistered(t);
   });
 
-  test("over many waves and runs, every first summary has its prediction", async () => {
+  test("over many waves and runs, every first summary forms its wave once", async () => {
     let call = 0;
     const t = setup(
       editedDriver((r) => {
         call++;
         if (call % 3 === 0) return { ...r, evidenceEchoIds: ["bogus"] };
-        if (call % 4 === 0) {
-          const { criterion: _, ...rest } = r;
-          return rest;
-        }
         return r;
       }),
     );
@@ -658,6 +589,34 @@ describe("fact gate (ADR 0006, #47)", () => {
   });
 });
 
+describe("names and figures in the sources (#659)", () => {
+  const facts = (t: ReturnType<typeof setup>) =>
+    t.all("SELECT unverified, facts_not_found FROM summaries WHERE status = 'published'");
+  /** The fake's answer with `name` in every title. */
+  const naming = (name: string) =>
+    editedDriver((r) => ({
+      ...r,
+      texts: r.texts.map((x) => ({ ...x, title: `${x.title} with ${name}` })),
+    }));
+
+  // The fake writes the topic's name as the title: one its echoes hold.
+  test("a headline naming a company none of its cited echoes names is marked", async () => {
+    const t = setup(naming("Anthropic"));
+    t.wave("t1", 3, SLOT, "A headline");
+    await t.run();
+    // The first-hand rule did not apply (no risk flags); the names rule did.
+    expect(facts(t)).toEqual([{ unverified: 0, facts_not_found: 1 }]);
+  });
+
+  test("a name an echo's title holds passes", async () => {
+    const t = setup(naming("Acme"));
+    t.wave("t1", 3, SLOT, "A headline");
+    t.addEchoes("t1", 1, SLOT, "Acme ships a model");
+    await t.run();
+    expect(facts(t)).toEqual([{ unverified: 0, facts_not_found: 0 }]);
+  });
+});
+
 describe("steps pass ids only", () => {
   test("no step output holds the model's text", async () => {
     const t = setup();
@@ -667,5 +626,96 @@ describe("steps pass ids only", () => {
       expect(JSON.stringify(out)).not.toContain("[fake]");
       expect(JSON.stringify(out)).not.toContain("launch");
     }
+  });
+});
+
+describe("first summary waits for a read page (#663)", () => {
+  /** An enrich step that read the pages of `read`; the rest got none, the budget spent. */
+  const enrichStub = (read: string[] = []): Step => ({
+    name: "enrich",
+    async run(ctx) {
+      const selected = (ctx.outputs.get("select") as { selected: { topicId: string }[] }).selected;
+      const ids = selected.map((s) => s.topicId);
+      return {
+        read: ids.filter((id) => read.includes(id)).map((topicId) => ({ topicId, pages: 1 })),
+        unread: ids.filter((id) => !read.includes(id)),
+        noBudget: ids.filter((id) => !read.includes(id)),
+        fetched: ids.length,
+        failed: 0,
+      };
+    },
+  });
+  const runWith = async (
+    t: ReturnType<typeof setup>,
+    slot: string,
+    now: number,
+    read: string[] = [],
+  ) => {
+    await runSlot(
+      t.orm,
+      () => now,
+      slot,
+      [
+        selectStep(),
+        enrichStub(read),
+        summarizeStep({ driver: fakeDriver(), blobs: t.blobs }),
+        validateStep({ blobs: t.blobs }),
+        commitStep({ blobs: t.blobs, groups: [] }),
+      ],
+      { maxAttempts: 1, leaseMs: 60_000 },
+    );
+    const row = t.all(
+      "SELECT output FROM run_steps WHERE slot = ?1 AND step = 'summarize'",
+      slot,
+    )[0] as { output: string };
+    return JSON.parse(row.output) as SummarizeOutput;
+  };
+  const slotAfter = (hours: number) => {
+    const d = new Date(slotStart(SLOT) + hours * 3_600_000);
+    const p = (n: number) => String(n).padStart(2, "0");
+    return `${d.getUTCFullYear()}${p(d.getUTCMonth() + 1)}${p(d.getUTCDate())}T${p(d.getUTCHours())}00`;
+  };
+
+  test("a new wave the page budget left without pages waits, then is written without them", async () => {
+    const t = setup();
+    t.wave("t1"); // formed at SLOT's start
+    expect(await runWith(t, SLOT, NOW)).toEqual({
+      drafted: [],
+      failed: [],
+      awaitingPages: ["t1"],
+    });
+    expect(t.all("SELECT * FROM summaries")).toEqual([]);
+    expect(t.all("SELECT * FROM predictions")).toEqual([]);
+    // Two hours later it still waits (default 3 hours).
+    t.wave("t1", 1, slotAfter(2));
+    expect((await runWith(t, slotAfter(2), NOW + 2 * 3_600_000)).awaitingPages).toEqual(["t1"]);
+    // Three hours after forming it is written from titles and excerpts.
+    t.wave("t1", 1, slotAfter(3));
+    const out = await runWith(t, slotAfter(3), NOW + 3 * 3_600_000);
+    expect(out).toEqual({ drafted: [{ topicId: "t1", reason: "formed" }], failed: [] });
+    const draft = JSON.parse(t.store.get(draftKey(slotAfter(3), "t1")) ?? "") as Draft;
+    expect(draft.sourceTextRead).toBe(false);
+    expectEveryFirstSummaryRegistered(t);
+  });
+
+  test("a new wave with a page read is written at once", async () => {
+    const t = setup();
+    t.wave("t1");
+    t.wave("t2");
+    const out = await runWith(t, SLOT, NOW, ["t1"]);
+    expect(out.drafted).toEqual([{ topicId: "t1", reason: "formed" }]);
+    expect(out.awaitingPages).toEqual(["t2"]);
+  });
+
+  test("firstSummaryWaitHours 0 never waits; rewrites never wait", async () => {
+    const t = setup();
+    await changeSettings(t.orm, NOW, { firstSummaryWaitHours: 0, rewriteAfterNewEchoes: 1 });
+    t.wave("t1");
+    expect((await runWith(t, SLOT, NOW)).drafted).toEqual([{ topicId: "t1", reason: "formed" }]);
+    await changeSettings(t.orm, NOW, { firstSummaryWaitHours: 48 });
+    t.wave("t1", 1, NEXT);
+    const next = await runWith(t, NEXT, NEXT_NOW);
+    expect(next.drafted).toEqual([{ topicId: "t1", reason: "new_echoes" }]);
+    expect(next.awaitingPages).toBeUndefined();
   });
 });

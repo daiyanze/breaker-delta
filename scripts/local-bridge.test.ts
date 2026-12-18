@@ -35,7 +35,12 @@ import { migrate } from "../apps/pipeline/src/local/migrate.ts";
 import { readFixture } from "../apps/pipeline/src/local/server.ts";
 import { sqliteDatabase } from "../packages/db/src/bun/index.ts";
 import { drizzleOver } from "../packages/db/src/index.ts";
-import { type DriverPrompts, fakeAssign, fakeSummarize } from "../packages/judge/src/index.ts";
+import {
+  type DriverPrompts,
+  fakeAssign,
+  fakeAttend,
+  fakeSummarize,
+} from "../packages/judge/src/index.ts";
 
 const FAKE_AGENT = join(import.meta.dir, "../apps/local/test/fake-agent.ts");
 
@@ -44,6 +49,10 @@ const STAND_IN: DriverPrompts = {
   assign: (input) => [
     { role: "system", content: "Stand-in assign prompt (#43 writes the real one)." },
     { role: "user", content: `ANSWER: ${JSON.stringify(fakeAssign(input))}` },
+  ],
+  attend: (input) => [
+    { role: "system", content: "Stand-in attend prompt (#675)." },
+    { role: "user", content: `ANSWER: ${JSON.stringify(fakeAttend(input))}` },
   ],
   summarize: (input) => [
     { role: "system", content: "Stand-in summarize prompt (#44 writes the real one)." },
@@ -62,6 +71,8 @@ test("a local run assigns and summarizes through the bridge", async () => {
   sqlite.exec("PRAGMA journal_mode = WAL");
   migrate(sqlite);
   const db = sqliteDatabase(sqlite);
+  // The fixtures form waves under v2 only (ADR 0038; see the seed's comment).
+  await changeSettings(drizzleOver(db), Date.now(), { waveAlgorithm: "v2" });
   const clock = { now: () => Date.now() };
   try {
     const provider = { name: "bridge", baseUrl: `${bridge.url}/v1`, model: "local-agent" };
@@ -109,7 +120,10 @@ test("a local run assigns and summarizes through the bridge", async () => {
       .split("\n")
       .map((l) => JSON.parse(l) as { argv: string[]; cwd: string; cwdEntries: number });
     const batches = Math.ceil(assign.echoes / 20); // assignBatchSize's default
-    expect(calls.length).toBe(batches + summarize.drafted.length);
+    // And one attention vote per topic the attend step scored (#675).
+    const attend = output<{ votes: number }>("attend");
+    expect(attend.votes).toBeGreaterThan(0);
+    expect(calls.length).toBe(batches + attend.votes + summarize.drafted.length);
     expect(new Set(calls.map((c) => c.cwd)).size).toBe(calls.length);
     for (const c of calls) {
       expect(c.argv).toEqual(command.slice(2));

@@ -10,20 +10,14 @@
 import {
   type AssignResult,
   AssignResultSchema,
+  type AttentionResult,
+  AttentionResultSchema,
   type Language,
   type ModelLanguage,
   type SummarizeResult,
   SummarizeResultSchema,
-  type VerdictResult,
-  VerdictResultSchema,
 } from "@bd/contracts";
-import type {
-  AssignInput,
-  ModelDriver,
-  SummarizeInput,
-  VerdictDriver,
-  VerdictInput,
-} from "./driver.ts";
+import type { AssignInput, AttendInput, ModelDriver, SummarizeInput } from "./driver.ts";
 import type { ChainResult } from "./index.ts";
 
 /** What a fake result names as its provider and model. */
@@ -129,7 +123,7 @@ export function fakeAssign(input: AssignInput): AssignResult {
 }
 
 const BODY: Record<ModelLanguage, (name: string, count: number) => string> = {
-  en: (name, count) => `[fake] Summary of ${count} echoes about "${name}".`,
+  en: (name, count) => `[fake] summary of ${count} echoes about "${name}".`,
   zh: (name, count) => `[模拟] 关于"${name}"的 ${count} 条回响的摘要。`,
   "zh-Hant": (name, count) => `[模擬] 關於「${name}」的 ${count} 則回響的摘要。`,
   ja: (name, count) => `[模擬]「${name}」に関するエコー ${count} 件の要約。`,
@@ -137,7 +131,7 @@ const BODY: Record<ModelLanguage, (name: string, count: number) => string> = {
 
 /**
  * One text per requested language, titled with the topic name; cites every
- * echo once, in input order; no risk flags; a criterion on the first summary.
+ * echo once, in input order; no risk flags.
  */
 export function fakeSummarize(input: SummarizeInput): SummarizeResult {
   const ids = [...new Set(input.echoes.map((e) => e.id))];
@@ -152,14 +146,6 @@ export function fakeSummarize(input: SummarizeInput): SummarizeResult {
     })),
     evidenceEchoIds: ids,
     riskFlags: [],
-    ...(input.first
-      ? {
-          criterion: clip(
-            `[fake] Another independent source reports on "${name}" within the review window.`,
-            600,
-          ),
-        }
-      : {}),
   });
 }
 
@@ -187,31 +173,24 @@ function result<T>(value: T): ChainResult<T> {
   };
 }
 
-const VERDICT_REASON: Record<ModelLanguage, (count: number) => string> = {
-  en: (count) => `[fake] A verdict from ${count} evidence item(s).`,
-  zh: (count) => `[模拟] 基于 ${count} 条证据的判定。`,
-  "zh-Hant": (count) => `[模擬] 根據 ${count} 則證據的判定。`,
-  ja: (count) => `[模擬] ${count} 件の証拠による判定。`,
-};
-
+/** The fake as a `ModelDriver`. */
 /**
- * Cites every evidence item once, in input order: `partial` with at least
- * one, `undetermined` with none. The reason is in the criterion's language.
+ * The fake attention scorer (#675): every topic is a product launch scored 7
+ * on every axis, 70 with the default weights. That is above the default
+ * threshold (55) and outside its band (12), so a fake run forms its waves
+ * with one vote, as before the gate.
  */
-export function fakeVerdict(input: VerdictInput): VerdictResult {
-  const ids = [...new Set(input.evidence.map((e) => e.id))];
-  return VerdictResultSchema.parse({
-    result: ids.length > 0 ? "partial" : "undetermined",
-    evidenceIds: ids,
-    reason: VERDICT_REASON[input.lang](ids.length),
+export function fakeAttend(_input: AttendInput): AttentionResult {
+  return AttentionResultSchema.parse({
+    type: "product_launch",
+    axes: { significance: 7, novelty: 7, credibility: 7, resonance: 7, actionability: 7 },
   });
 }
 
-/** The fake as a `ModelDriver` and a `VerdictDriver`, for a step that takes either driver. */
-export function fakeDriver(): ModelDriver & VerdictDriver {
+export function fakeDriver(): ModelDriver {
   return {
     assign: async (input) => result(fakeAssign(input)),
     summarize: async (input) => result(fakeSummarize(input)),
-    verdict: async (input) => result(fakeVerdict(input)),
+    attend: async (input) => result(fakeAttend(input)),
   };
 }

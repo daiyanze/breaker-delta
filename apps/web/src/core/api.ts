@@ -111,12 +111,10 @@ const ENDPOINTS: readonly {
   read(q: ReadQueries, params: Readonly<Record<string, string | undefined>>): Promise<unknown>;
 }[] = [
   { pattern: new URLPattern({ pathname: `${API_PREFIX}/board` }), read: (q) => q.edition() },
-  { pattern: new URLPattern({ pathname: `${API_PREFIX}/changes` }), read: (q) => q.changes() },
   {
     pattern: new URLPattern({ pathname: `${API_PREFIX}/topics/:slug` }),
     read: (q, p) => q.topic(p.slug ?? ""),
   },
-  { pattern: new URLPattern({ pathname: `${API_PREFIX}/record` }), read: (q) => q.trackRecord() },
 ];
 
 export const isApiPath = (pathname: string) =>

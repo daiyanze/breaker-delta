@@ -20,7 +20,6 @@ The pipeline runs every 60 minutes by default (setting
 | publish-board, changes | Refreshes the site's pages and records what changed |
 | select, enrich | Picks the waves due a summary, within the run's budget, and fetches their evidence pages |
 | summarize, validate, commit | A model drafts summaries and translations; code checks them, then publishes them |
-| review | Proposes verdicts on tests that have come due |
 | publish, mail | Refreshes the pages again, and sends the day's email once mail is on |
 | forget, retention | Removes what the retention settings say to remove |
 
@@ -34,17 +33,17 @@ depend on a model at all.
 
 ## The rules the code keeps
 
-- **Code decides.** Whether a topic is a wave, its height, its rank and
-  when its test is due are computed by code. A model never outputs them.
+- **Code decides.** Whether a topic is a wave, its height and its rank are
+  computed by code. A model never outputs them.
 - **Sources are referenced, never written.** A model refers to echoes by
   their ids; code maps ids to addresses. No address or source name a model
   wrote is stored or shown.
-- **Independent sources are counted per fetch group.** Many official blogs
-  in one group count as one source.
+- **Independent sources are counted per participant.** One publisher,
+  company or community counts once, whichever fetch groups carry it: The
+  Verge through its own feed, Bluesky and Google News is one source, and
+  two OpenAI posts are one.
 - **Nothing published is edited.** A new summary, a correction or a
   withdrawal is a new record next to the old one.
-- **A test is fixed when the wave forms.** Its text is stored once with a
-  hash, and a verdict is never edited in place.
 - **Fetched text is data.** It reaches only model calls that have no
   tools.
 - **One writer.** Only the pipeline writes the content database; the site
@@ -55,7 +54,7 @@ depend on a model at all.
 ## Where it lives
 
 The code is one repository,
-[daiyanze/breaker-delta](https://github.com/daiyanze/breaker-delta):
+[daiyanze/breakerdelta](https://github.com/daiyanze/breakerdelta):
 
 - `apps/pipeline`: the runs, the only writer.
 - `apps/web`: the site, the read API and the desk.

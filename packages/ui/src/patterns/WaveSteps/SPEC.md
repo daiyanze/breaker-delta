@@ -2,8 +2,8 @@
 
 ## Purpose
 
-"How a wave forms" on the landing page (ADR 0026; #486): three steps in
-order, echo, wave and verdict, each a small drawing, a numbered title and
+"How a wave forms" on the landing page (ADR 0026; #486): two steps in
+order, echo and wave, each a small drawing, a numbered title and
 one sentence. Server-rendered. Only `apps/landing` uses it, inside a
 `Band` whose rail holds the section's name and note.
 
@@ -24,26 +24,23 @@ one sentence. Server-rendered. Only `apps/landing` uses it, inside a
   `rule-heavy` there.
 - The drawings are the boards' shapes, coloured by class: `blue` bars,
   `sky` the pale bars and the rings, an `ink` ground line.
-- The verdict's drawing is the site's `Stamp`, a `hit` and a `miss`, in
-  place of the boards' hand-drawn red and grey stamps, so a verdict looks
-  the same here as on the beat. They are decoration: hidden from assistive
-  technology, since the sentence says the same.
+- The boards' third step, the verdict, is left out: predictions were
+  removed (ADR 0033).
 - The steps are an `<ol>`; each title is an `h3` under the band's `h2`.
 
 ## Props
 
 Finished strings in the page's language.
 
-- `steps`: echo, wave and verdict, each a `title` and a `text`.
-- `held`, `missed`: the two stamps' labels.
+- `steps`: echo and wave, each a `title` and a `text`.
 
 ## States
 
 - `default`: English.
-- `long`: long titles, sentences and stamp labels, for wrapping.
+- `long`: long titles and sentences, for wrapping.
 - `zh`, `ja`: Chinese and Japanese, whose title weight and line differ.
 
 ## Do not
 
 - Do not add a mascot: the section has none on the boards.
-- Do not change the number of steps: the drawings are for these three.
+- Do not change the number of steps: the drawings are for these two.

@@ -44,3 +44,20 @@ export const ChangeTypeSchema = z.enum([
   "went_flat",
 ]);
 export type ChangeType = z.infer<typeof ChangeTypeSchema>;
+
+/**
+ * A radar event's state (ADR 0038): radar's state machine
+ * `echo -> resonance -> wave -> ebb -> closed`, computed by
+ * `@breakerdelta/radar`'s `evaluate`, never by a model. One topic is one
+ * event. The site words them 回声, 共鸣, 浪, 退潮 and 关闭.
+ */
+export const EventStateSchema = z.enum(["echo", "resonance", "wave", "ebb", "closed"]);
+export type EventState = z.infer<typeof EventStateSchema>;
+
+/**
+ * Which rules decide the board (ADR 0038, section 6). `v2`: the site's
+ * topic rules (ADR 0035 to 0037), radar's computed beside them in shadow.
+ * `radar`: radar's event model decides.
+ */
+export const WaveAlgorithmSchema = z.enum(["v2", "radar"]);
+export type WaveAlgorithm = z.infer<typeof WaveAlgorithmSchema>;

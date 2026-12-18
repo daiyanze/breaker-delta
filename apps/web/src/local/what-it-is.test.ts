@@ -20,11 +20,11 @@ describe("what the site and a topic say first (issue 647)", () => {
     expect(await html("/zh-hans/")).toContain('<p class="Masthead-tagline">Breaker Delta 每小时');
   });
 
-  test("a topic's sentence under its headline names its sources, echoes, day and height", async () => {
+  test("a topic's sentence under its headline names its sources, echoes, day and height, then its lead time", async () => {
     const page = await html(`/topic/${SLUG}`);
     const dek = page.match(/<p class="TopicHeader-dek">(.*?)<\/p>/)?.[1] ?? "";
     expect(dek).toMatch(
-      /^\d+ independent sources have reported this story, in \d+ echoes\. Breaker Delta called it a wave on .+; its wave height is now \d+\.$/,
+      /^\d+ independent sources have reported this story, in \d+ echoes\. Breaker Delta called it a wave on .+; its wave height is now \d+\.( We first saw it .+ before it became a wave\.| It became a wave on the run that first saw it\.) .+\.$/,
     );
     // It comes right after the headline.
     expect(page.indexOf("TopicHeader-dek")).toBeGreaterThan(page.indexOf("</h1>"));

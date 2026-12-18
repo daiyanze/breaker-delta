@@ -10,8 +10,7 @@ order: 10
 ## What Breaker Delta is
 
 Breaker Delta reads the places where news tends to start, on a schedule,
-and keeps only the stories that several independent sources agree on. It
-then checks, in public, whether what it said about each story held up.
+and keeps only the stories that several independent sources agree on.
 
 The numbers on these pages are an instance's defaults. Whoever runs a site
 can change them, so each one names the setting it comes from. A site's own
@@ -45,20 +44,16 @@ story are one voice, not ten. The site's Sources page lists every group it
 reads.
 
 Once a topic is a wave it stays one. If a later split leaves it fewer
-sources, its summary and its test stay.
+sources, its summary stays.
 
 ## What a model does, and what code does
 
-- **A model writes** the topic's name, the summary and its translations,
-  and the wording of the wave's test.
-- **Code decides** whether a topic is a wave, its height and its rank, when
-  the test is locked and when it is due, and whether a summary carries a
-  warning label.
+- **A model writes** the topic's name, the summary and its translations.
+- **Code decides** whether a topic is a wave, its height and its rank, and
+  whether a summary carries a warning label.
 
 ## Read on
 
 - [The front page and a topic page](front-page.md): wave height, rising,
-  going flat and the seven kinds of change.
-- [The track record](track-record.md): the test each wave gets and how it
-  is judged.
+  going flat and the summary labels.
 - [Following along](following.md): editions, search, the feed and the email.

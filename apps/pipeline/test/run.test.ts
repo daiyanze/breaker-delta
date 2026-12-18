@@ -24,6 +24,7 @@ const GROUPS: ListedGroup[] = GROUP_IDS.map((id) => ({
   id,
   name: id,
   tier: "first_hand",
+  radar: { tier: "source", kind: "community", role: "editorial" },
   category: "press",
   description: { en: id, zh: id, "zh-Hant": id, ja: id },
   countsAsOne: false,
@@ -56,6 +57,10 @@ function switchableModel() {
   const state = { down: false, summarizeDown: false, summarizeCalls: 0 };
   const driver: ModelDriver = {
     assign: (input) => (state.down ? none.assign(input) : fake.assign(input)),
+    attend: (input) => {
+      const driver = state.down ? none : fake;
+      return driver.attend?.(input) ?? Promise.reject(new Error("no attend"));
+    },
     summarize: (input) => {
       state.summarizeCalls++;
       return state.down || state.summarizeDown ? none.summarize(input) : fake.summarize(input);
@@ -96,7 +101,7 @@ function setup() {
   const steps: Step[] = buildSteps({
     blobs,
     fetch: fetchStub,
-    model: { assign: model.driver, summarize: model.driver },
+    model: { assign: model.driver, attend: model.driver, summarize: model.driver },
     site,
     groups: GROUPS,
     adapters: ADAPTERS,
@@ -153,6 +158,7 @@ describe("the wired run", () => {
       "scan",
       "ingest",
       "assign",
+      "attend",
       "compute",
       "publish-board",
       "changes",
@@ -161,7 +167,6 @@ describe("the wired run", () => {
       "summarize",
       "validate",
       "commit",
-      "review",
       "publish",
       "mail",
       "forget",
@@ -246,9 +251,6 @@ describe("a model failure (acceptance 1)", () => {
     expect(
       t.q("SELECT topic_id, version, status FROM summaries WHERE topic_id = ?", topicId),
     ).toEqual([{ topic_id: topicId, version: 1, status: "published" }]);
-    expect(t.q("SELECT COUNT(*) AS n FROM predictions WHERE topic_id = ?", topicId)).toEqual([
-      { n: 1 },
-    ]);
   });
 
   test("model down entirely: the board still moves, and new echoes wait for the next run", async () => {

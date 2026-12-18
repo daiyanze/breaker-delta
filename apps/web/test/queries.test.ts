@@ -53,19 +53,16 @@ async function callAll(db: Database): Promise<void> {
   await q.edition({ slot: BOARD });
   await q.editionList();
   await q.editionList({ day: "2026-11-18" });
-  await q.changes();
-  await q.changes({ before: BOARD, types: ["corrected"] });
+  await q.wavesFormed();
+  await q.wavesFormed({ limit: 1 });
   for (const slug of ["rise-slug", "gone-slug", "flat-slug", "old-slug", "today-slug"]) {
     await q.topic(slug);
   }
-  await q.echoes({ limit: 1 });
-  await q.trackRecord();
   await q.sources();
   await q.source("forum_a");
   await q.search("chip");
   await q.shareCard({ kind: "topic", slug: "rise-slug", lang: "en" });
   await q.shareCard({ kind: "site", card: "front", lang: "en" });
-  await q.shareCard({ kind: "site", card: "track_record", lang: "en" });
 }
 
 /**
@@ -118,16 +115,6 @@ describe("on a database the pipeline wrote", () => {
       expect(found.topic.clippings).toHaveLength(row.echoCount);
       expect(new Set(found.topic.clippings.map((c) => c.groupId)).size).toBe(row.sourceCount);
     }
-    const summaries = ids("SELECT id FROM summaries WHERE status = 'published'");
-    const record = await q.trackRecord();
-    expect(record.byWriter.reduce((n, w) => n + w.summaries, 0)).toBe(summaries.length);
-    // The pre-1.0 import's summaries are not the record's writers (ADR 0029, decision 2).
-    sqlite.run(
-      `INSERT INTO summaries (id, topic_id, version, status, reason, writer, slot, created_at)
-       VALUES ('spre1', 'tpre1', 1, 'published', 'formed', 'pre-1.0', ?, 0)`,
-      [ticks[0]?.slot ?? ""],
-    );
-    expect((await q.trackRecord()).byWriter.map((w) => w.writer)).not.toContain("pre-1.0");
     expect(probes.groupIds).toHaveLength(20);
     for (const id of probes.groupIds) expect(await q.source(id)).not.toBeNull();
     sqlite.close();
@@ -206,11 +193,7 @@ describe("the source list", () => {
     if (detail === null) throw new Error("no page for a group out of the list");
     expect(SourceDetailSchema.parse(detail)).toEqual(detail);
     expect([detail.group.status.state, detail.group.name]).toEqual(["off", name]);
-    const echoes = await q.echoes();
-    const shown = [
-      ...names([...echoes.single.items, ...(echoes.inWave?.items ?? [])], "devto"),
-      ...names(detail.recentEchoes, "devto"),
-    ];
+    const shown = names(detail.recentEchoes, "devto");
     expect(shown.length).toBeGreaterThan(0);
     expect(new Set(shown)).toEqual(new Set([name]));
     sqlite.close();
@@ -220,6 +203,7 @@ describe("the source list", () => {
     id: "added_group",
     name: "Added group",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "editorial" },
     category: "forum",
     description: { en: "Added", zh: "新加的", "zh-Hant": "新加的", ja: "追加" },
     countsAsOne: false,
@@ -251,15 +235,13 @@ describe("the source list", () => {
           sources: await q.sources(),
           edition: await q.edition(),
           earlier: await q.edition({ slot: earlier }),
-          echoes: await q.echoes(),
           topics: await Promise.all(slugs.map((s) => q.topic(s))),
           dropped: await q.source("lobsters"),
         };
       };
       const before = await read();
-      for (const e of [before.edition, before.earlier]) {
-        expect(e?.classifieds.items.map((i) => i.groupId)).toContain("hackernews");
-      }
+      // The topics show the renamed group's echoes: the check can see a stale name.
+      expect(JSON.stringify(before.topics)).toContain('"groupId":"hackernews"');
 
       // Its first step wrote the list; then it scanned, and did not finish.
       const slot = slotId(now, 60);
@@ -295,13 +277,9 @@ describe("the source list", () => {
       expect(others(groups)).toEqual(others(before.sources.groups));
       expect(after.edition).toEqual(renamed(before.edition, "hackernews", RENAMED));
       expect(after.earlier).toEqual(renamed(before.earlier, "hackernews", RENAMED));
-      expect(after.echoes).toEqual(renamed(before.echoes, "hackernews", RENAMED));
       expect(after.topics).toEqual(renamed(before.topics, "hackernews", RENAMED));
 
-      const dropped = [
-        ...names(after.dropped?.recentEchoes ?? [], "lobsters"),
-        ...names([...after.echoes.single.items, ...(after.echoes.inWave?.items ?? [])], "lobsters"),
-      ];
+      const dropped = names(after.dropped?.recentEchoes ?? [], "lobsters");
       expect(dropped.length).toBeGreaterThan(0);
       expect(new Set(dropped)).toEqual(new Set(["Lobsters hottest"]));
       sqlite.close();
@@ -347,7 +325,7 @@ describe("the pages of a site whose last run is too old to be an edition (editio
     const site = createSite(() => queries);
     const slugs = ["rise", "today", "fall", "gone", "again", "draft", "flat"];
     for (const lang of ["", "/zh-hans", "/ja"]) {
-      for (const path of ["/", "/record", ...slugs.map((s) => `/topic/${s}-slug`)]) {
+      for (const path of ["/", "/waves", ...slugs.map((s) => `/topic/${s}-slug`)]) {
         const res = await site.fetch(new Request(`http://site.example${lang}${path}`));
         expect([lang, path, res.status]).toEqual([lang, path, 200]);
         expect(await res.text()).toEndWith("</html>");
@@ -650,8 +628,7 @@ describe("the layer never writes (invariant 7)", () => {
       q.siteMeta(),
       q.siteMeta(),
       q.edition(),
-      q.changes(),
-      q.echoes(),
+      q.wavesFormed(),
       q.sources(),
       q.source("forum_a"),
       q.search("chip"),
@@ -993,5 +970,199 @@ describe("news images (ADR 0031)", () => {
     const fall = await topicOf(queries, "fall-slug");
     expect(fall.image).toBeNull();
     expect(fall.clippings.every((c) => c.image === null)).toBe(true);
+  });
+});
+
+describe("early signals and lead time (issue 677)", () => {
+  async function world(settings: Record<string, unknown> = {}) {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, {
+      // v2's early band (#677); radar's is tested under "radar's events".
+      settings: {
+        ...WORLD_SETTINGS,
+        waveAlgorithm: "v2",
+        waveThreshold: 3,
+        mediaGroups: ["labs_c"],
+        ...settings,
+      },
+    });
+    const vote = (topic: string, slot: string, vote: number, score: number, participants = 2) =>
+      sqlite.run(
+        `INSERT INTO topic_attention (topic_id, slot, vote, participants, content_type,
+          significance, novelty, credibility, resonance, actionability, score, provider, model, at)
+          VALUES (?1, ?2, ?3, ?4, 'news', 5, 5, 5, 5, 5, ?5, 'p', 'm', 1)`,
+        [topic, slot, vote, participants, score],
+      );
+    const queries = () =>
+      createDatabaseReadQueries({ db, clock: { now: () => NOW }, writerOutsideSettings: false });
+    return { vote, queries };
+  }
+
+  test("a topic not yet a wave whose latest round reached earlyThreshold is shown, unconfirmed", async () => {
+    const { vote, queries } = await world();
+    // pair: two sources, never formed. Its earlier round passed, its latest
+    // one (two votes, mean 71) too.
+    vote("pair", "20261119T0300", 1, 50);
+    vote("pair", "20261119T0400", 1, 64);
+    vote("pair", "20261119T0400", 2, 78);
+    const edition = await queries().edition();
+    expect(edition?.early).toEqual([
+      {
+        id: "pair",
+        sourceHeadline: { lang: "en", text: "Two sources so far" },
+        url: "https://forum-a.example/p1",
+        groupName: "Forum A",
+        firstSeenAt: expect.any(String),
+        sourceCount: 2,
+        echoCount: 2,
+        score: 71,
+        event: null,
+      },
+    ]);
+  });
+
+  test("below the threshold, scored as a wave candidate, formed, stale, after the run, or off: not shown", async () => {
+    const below = await world();
+    below.vote("pair", "20261119T0400", 1, 69);
+    expect((await below.queries().edition())?.early).toEqual([]);
+
+    const candidate = await world();
+    candidate.vote("pair", "20261119T0400", 1, 90, 3);
+    expect((await candidate.queries().edition())?.early).toEqual([]);
+
+    // rise formed long ago: a wave is never an early signal.
+    const formed = await world();
+    formed.vote("rise", "20261119T0400", 1, 90);
+    expect((await formed.queries().edition())?.early).toEqual([]);
+
+    // pair's last echo is two hours before the board's run.
+    const stale = await world({ staleHours: 1 });
+    stale.vote("pair", "20261119T0400", 1, 90);
+    expect((await stale.queries().edition())?.early).toEqual([]);
+
+    // Scored by the running run: not on the board yet.
+    const later = await world();
+    later.vote("pair", "20261119T0600", 1, 90);
+    expect((await later.queries().edition())?.early).toEqual([]);
+
+    for (const off of [{ earlyThreshold: 0 }, { earlyShown: 0 }]) {
+      const w = await world(off);
+      w.vote("pair", "20261119T0400", 1, 90);
+      expect((await w.queries().edition())?.early).toEqual([]);
+    }
+  });
+
+  test("a wave's lead time: from its first echo to forming and to the first media echo", async () => {
+    const { queries } = await world();
+    const found = await queries().topic("rise-slug");
+    if (found?.kind !== "topic") throw new Error("no rise");
+    // First echo o1 at Nov 11 00:00, formed Nov 12 09:00, labs_c's r3 at Nov 19 01:30.
+    expect(found.topic.leadTime).toEqual({ toWave: 33 * 60, toMedia: (8 * 24 + 1) * 60 + 30 });
+    const today = await queries().topic("today-slug");
+    if (today?.kind !== "topic") throw new Error("no today");
+    // t1 at 01:10, formed 02:00; labs_c's t3 at 02:02.
+    expect(today.topic.leadTime).toEqual({ toWave: 50, toMedia: 52 });
+  });
+});
+
+describe("radar's events (ADR 0038, section 7)", () => {
+  async function world(settings: Record<string, unknown> = {}) {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, { settings: { ...WORLD_SETTINGS, waveThreshold: 3, ...settings } });
+    const point = (
+      topic: string,
+      slot: string,
+      state: string,
+      early: number,
+      o: {
+        lead?: number | null;
+        toWave?: number | null;
+        rising?: 0 | 1;
+        participants?: number;
+      } = {},
+    ) =>
+      sqlite.run(
+        `INSERT INTO event_points (slot, topic_id, state, early, heat, peak_heat, wave_at,
+          first_seen_at, lead_hours, to_wave_hours, momentum, rising, participants, revision)
+          VALUES (?1, ?2, ?3, ?4, 12.5, 12.5, NULL, 0, ?5, ?6, 0, ?7, ?8, 1)`,
+        [
+          slot,
+          topic,
+          state,
+          early,
+          o.lead ?? null,
+          o.toWave ?? null,
+          o.rising ?? 0,
+          o.participants ?? 2,
+        ],
+      );
+    const vote = (topic: string, slot: string, score: number) =>
+      sqlite.run(
+        `INSERT INTO topic_attention (topic_id, slot, vote, participants, content_type,
+          significance, novelty, credibility, resonance, actionability, score, provider, model, at)
+          VALUES (?1, ?2, 1, 2, 'news', 5, 5, 5, 5, 5, ?3, 'p', 'm', 1)`,
+        [topic, slot, score],
+      );
+    const queries = () =>
+      createDatabaseReadQueries({ db, clock: { now: () => NOW }, writerOutsideSettings: false });
+    return { point, vote, queries };
+  }
+
+  test("in shadow mode (waveAlgorithm v2) a reader sees no radar result", async () => {
+    const { point, queries } = await world({ waveAlgorithm: "v2" });
+    const board = (await queries().edition())?.slot ?? "";
+    point("rise", board, "wave", 80, { toWave: 33 });
+    point("pair", board, "resonance", 60);
+    const edition = await queries().edition();
+    expect(edition?.ranking.map((r) => r.event)).toEqual(edition?.ranking.map(() => null));
+    expect(edition?.early).toEqual([]);
+    const found = await queries().topic("rise-slug");
+    expect(found?.kind === "topic" && found.topic.event).toBeNull();
+  });
+
+  test("with waveAlgorithm radar: a wave's facts as of the run, and the resonance band", async () => {
+    const { point, vote, queries } = await world({ waveAlgorithm: "radar" });
+    const board = (await queries().edition())?.slot ?? "";
+    point("rise", "20261118T0000", "resonance", 50);
+    point("rise", board, "wave", 80, { lead: 12.5, toWave: 33, rising: 1, participants: 4 });
+    // After the run: not on the board yet.
+    point("rise", "20261119T0600", "ebb", 10);
+    point("pair", board, "resonance", 60);
+    point("today", "20261118T0000", "resonance", 90);
+    vote("pair", board, 72);
+    const edition = await queries().edition();
+    const rise = edition?.ranking.find((r) => r.slug === "rise-slug");
+    expect(rise?.event).toEqual({
+      state: "wave",
+      early: 80,
+      heat: 12.5,
+      leadHours: 12.5,
+      toWaveHours: 33,
+      rising: true,
+    });
+    // Resonances by early score: today (90, no round: score 0), then pair (60).
+    expect(edition?.early.map((e) => [e.id, e.score, e.event?.state, e.event?.early])).toEqual([
+      ["today", 0, "resonance", 90],
+      ["pair", 72, "resonance", 60],
+    ]);
+    const found = await queries().topic("rise-slug");
+    expect(found?.kind === "topic" && found.topic.event?.state).toBe("wave");
+    // The page's lead times are radar's: 33 hours to the wave, 12.5 to mainstream news.
+    expect(found?.kind === "topic" && found.topic.leadTime).toEqual({
+      toWave: 33 * 60,
+      toMedia: 750,
+    });
+  });
+
+  test("the resonance band keeps earlyShown", async () => {
+    const { point, queries } = await world({ waveAlgorithm: "radar", earlyShown: 1 });
+    const board = (await queries().edition())?.slot ?? "";
+    point("pair", board, "resonance", 60);
+    point("today", board, "resonance", 90);
+    expect((await queries().edition())?.early.map((e) => e.id)).toEqual(["today"]);
   });
 });

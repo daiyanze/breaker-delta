@@ -44,14 +44,14 @@ describe("the about page, issue 132", () => {
     const defaults = SettingsSchema.parse({});
     expect(html).toContain(`every hour. When ${defaults.waveThreshold} independent sources`);
     expect(html).toContain(`halves every ${defaults.halfLifeHours} hours.`);
-    expect(html).toContain("14 days later");
+    expect(html).not.toContain("14 days later");
     expect(html).toContain('<a class="Band-link" href="/sources">See every source we read</a>');
     expect(html).toContain(
       '<code class="RunYourOwn-command">bun install &amp;&amp; bun run local</code>',
     );
     const away = [...html.matchAll(/href="(https?:[^"]+)"/g)].map((m) => m[1] ?? "");
     expect(away.length).toBeGreaterThan(0);
-    for (const href of away) expect(href).toStartWith("https://github.com/daiyanze/breaker-delta");
+    for (const href of away) expect(href).toStartWith("https://github.com/daiyanze/breakerdelta");
     expect(html).not.toContain("summarize@");
   });
 

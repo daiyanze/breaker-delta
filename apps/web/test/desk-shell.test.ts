@@ -8,7 +8,8 @@ import { STRINGS } from "../src/core/strings/index.ts";
 const LANGS = ["en", "zh", "ja"] as const;
 type Tables = Record<(typeof LANGS)[number], Readonly<Record<string, string>>>;
 
-/** `design/strings/desk-shell.json`: the desk's approved strings, 102 in each language. */
+/** `design/strings/desk-shell.json`: the desk's approved strings, 82 in each language (the
+ * Verdicts tab's 20 went with it, ADR 0033). */
 const approved: Tables = await Bun.file(
   `${import.meta.dir}/../../../design/strings/desk-shell.json`,
 ).json();
@@ -40,8 +41,8 @@ function drift(tables: Tables): string[] {
 }
 
 describe("the desk's approved strings (#139)", () => {
-  test("all 102 are in each language's table", () => {
-    for (const lang of LANGS) expect(Object.keys(approved[lang]).length).toBe(102);
+  test("all 82 are in each language's table", () => {
+    for (const lang of LANGS) expect(Object.keys(approved[lang]).length).toBe(82);
     expect(drift(STRINGS)).toEqual([]);
   });
 
@@ -51,12 +52,12 @@ describe("the desk's approved strings (#139)", () => {
       drift({
         en,
         zh: { ...STRINGS.zh, "desk.back": "回到网站" },
-        ja: { ...STRINGS.ja, "desk.rvTopic": "{topic}" },
+        ja: { ...STRINGS.ja, "desk.tpT": "{topic}" },
       }),
     ).toEqual([
       "en: no desk.sub",
       'zh: desk.back is "回到网站", approved "回到站点"',
-      'ja: desk.rvTopic is "{topic}", approved "セキュリティ機関がオープンソースの AI ハッキングツールに警告"',
+      'ja: desk.tpT is "{topic}", approved "トピックを修正"',
     ]);
   });
 });
@@ -90,21 +91,14 @@ const methods = (html: string) =>
   );
 
 describe("the desk shell (#139)", () => {
-  test("the top bar, the six tabs with Settings open, and who can open the desk", async () => {
+  test("the top bar, the five tabs with Settings open, and who can open the desk", async () => {
     const res = await site()("/admin");
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html.match(/<header\b/g)?.length).toBe(1);
     expect(html).toContain('<span class="DeskBar-name">Breaker Delta</span>');
     expect(html).toContain("Signed in as this-machine");
-    expect(tabs(html)).toEqual([
-      "Settings (selected)",
-      "Verdicts",
-      "Topics",
-      "Corrections",
-      "Scans",
-      "Mail",
-    ]);
+    expect(tabs(html)).toEqual(["Settings (selected)", "Topics", "Corrections", "Scans", "Mail"]);
     expect(html).toContain(
       '<label class="DeskSetting-name" for="desk-sign-in">Who can open the desk</label>',
     );
@@ -128,14 +122,7 @@ describe("the desk shell (#139)", () => {
 
   test("a tab asked for in the address opens, for a browser without scripts", async () => {
     const html = await (await site()("/admin?tab=topics")).text();
-    expect(tabs(html)).toEqual([
-      "Settings",
-      "Verdicts",
-      "Topics (selected)",
-      "Corrections",
-      "Scans",
-      "Mail",
-    ]);
+    expect(tabs(html)).toEqual(["Settings", "Topics (selected)", "Corrections", "Scans", "Mail"]);
     expect(html).toContain(
       '<section class="DeskTabs-panel" role="tabpanel" id="DeskTabs-panel-settings" aria-labelledby="DeskTabs-tab-settings" hidden>',
     );

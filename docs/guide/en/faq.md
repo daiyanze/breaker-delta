@@ -19,9 +19,6 @@ order: 32
 - **Can a summary change?** A new version is published next to the old
   one, and a correction or withdrawal is shown as such. Nothing is edited
   in place.
-- **What does the hit rate count?** Each wave gets one test when it forms,
-  and the record counts how many tests held up
-  ([The track record](track-record.md)).
 
 ## Running a site
 
@@ -45,6 +42,6 @@ order: 32
 ## The project
 
 - **Is it open source?** Yes, under the Apache License 2.0, at
-  [daiyanze/breaker-delta](https://github.com/daiyanze/breaker-delta).
+  [daiyanze/breakerdelta](https://github.com/daiyanze/breakerdelta).
 - **Where do I report a problem?** In the repository's issues. Say where
   it runs and which release.

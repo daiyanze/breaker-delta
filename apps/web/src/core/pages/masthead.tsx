@@ -26,9 +26,6 @@ import { WAVES_PATH } from "./waves-path.ts";
 export const SECTIONS = [
   { section: "front", path: "/", label: "nav.front" },
   { section: "waves", path: WAVES_PATH, label: "nav.waves" },
-  { section: "changes", path: "/changes", label: "nav.changes" },
-  { section: "echoes", path: "/echoes", label: "nav.echoes" },
-  { section: "record", path: "/record", label: "nav.record" },
   { section: "sources", path: "/sources", label: "nav.sources" },
   { section: "about", path: "/about", label: "nav.about" },
 ] as const satisfies readonly { section: string; path: string; label: StringKey }[];

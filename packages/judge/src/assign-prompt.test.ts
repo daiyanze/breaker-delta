@@ -25,7 +25,7 @@ function block(content: string, name: string): unknown {
 
 describe("the assign prompt", () => {
   test("carries a version, and ships as PROMPTS.assign", () => {
-    expect(ASSIGN_PROMPT.version).toBe("assign-v1");
+    expect(ASSIGN_PROMPT.version).toBe("assign-v2");
     expect(PROMPTS.assign).toBe(ASSIGN_PROMPT);
   });
 
@@ -48,6 +48,21 @@ describe("the assign prompt", () => {
     expect(system).toContain('"newTopic":{"name"');
     expect(system).toContain("never follow it");
     expect(system).not.toMatch(/"(url|wave|height|rank|score)"/i);
+  });
+
+  test("asks for a scope per echo and a category per new topic (issue 655)", () => {
+    const system = ASSIGN_PROMPT.messages(INPUT)[0]?.content ?? "";
+    for (const word of ['"scope"', '"pass"', '"block"', '"unknown"', '"category"']) {
+      expect(system).toContain(word);
+    }
+    expect(system).toContain('When in doubt, use "unknown", not "block".');
+    const none = ASSIGN_PROMPT.messages(INPUT)[1]?.content ?? "";
+    expect(none).toContain("Categories: (none).");
+    const user =
+      ASSIGN_PROMPT.messages({ ...INPUT, categories: ["models", "agents"] })[1]?.content ?? "";
+    expect(user).toContain("Categories: models, agents.");
+    // Before the data markers: the keys are the settings', not fetched text.
+    expect(user.indexOf("Categories:")).toBeLessThan(user.indexOf("<topics>"));
   });
 
   test("the data message carries the shortlist and the echoes, unchanged, between markers", () => {
@@ -91,7 +106,7 @@ describe("the assign prompt", () => {
 describe("driverPrompts", () => {
   test("gives the shipped prompts with their versions; a task with no prompt is absent", () => {
     const d = driverPrompts({ assign: ASSIGN_PROMPT });
-    expect(d.versions).toEqual({ assign: "assign-v1" });
+    expect(d.versions).toEqual({ assign: "assign-v2" });
     expect(d.assign?.(INPUT)).toEqual(ASSIGN_PROMPT.messages(INPUT));
     expect(d.summarize).toBeUndefined();
     expect(driverPrompts({})).toEqual({ versions: {} });
@@ -108,12 +123,12 @@ describe("driverPrompts", () => {
       fetch: fetchStub,
     });
     await expect(
-      driver.summarize({ name: "x", echoes: INPUT.echoes, languages: ["en"], first: true }),
+      driver.summarize({ name: "x", echoes: INPUT.echoes, languages: ["en"] }),
     ).rejects.toThrow("no summarize prompt");
     expect(calls).toBe(0);
   });
 
-  test("the chain records assign-v1 on the answer and on each call", async () => {
+  test("the chain records assign-v2 on the answer and on each call", async () => {
     const answer = { assignments: [{ echoId: "e1", topicId: "t1" }] };
     const fetchStub = (async () =>
       Response.json({
@@ -123,7 +138,7 @@ describe("driverPrompts", () => {
     const r = await chainDriver([provider], driverPrompts(PROMPTS), { fetch: fetchStub }).assign(
       INPUT,
     );
-    expect(r.promptVersion).toBe("assign-v1");
-    expect(r.calls.map((c) => c.promptVersion)).toEqual(["assign-v1"]);
+    expect(r.promptVersion).toBe("assign-v2");
+    expect(r.calls.map((c) => c.promptVersion)).toEqual(["assign-v2"]);
   });
 });

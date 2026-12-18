@@ -145,6 +145,13 @@ publisher offers (its feed's thumbnail or its page's `og:image`), found and
 checked by code, and its size when known. Never the image itself, which the
 site hotlinks. All null when there is none or `newsImages` is off.
 
+Since migration 0021 (#655) an echo has `scope`: the assign model's
+verdict on whether it is within the site's scope, `pass`, `block` (plainly
+unrelated) or `unknown`; null when it was assigned before `assign-v2` or
+the model gave none. A `block` echo stays with its topic but never counts
+toward forming a wave (`inScope` in `@bd/core`), so a topic made only of
+them stays an echo topic, on no public page.
+
 ## echo_metrics
 
 The heat a source reported for an echo at one run; key `(echo_id, slot)`,
@@ -162,8 +169,9 @@ A set of echoes. `slug` is unique and stable. `name` is the assign model's
 proposal, used for the shortlist and never shown. `state` is `echo` (not a
 wave yet), `up` or `flat`, the same words as the read contracts and ADR 0014;
 `formed_at` and `went_flat_at` are set by the compute step (#29,
-`nextTopicStatus` in `@bd/core`): a topic is `up` once its echoes come from
-`waveThreshold` groups (unless all its echoes are older than `calmAfterDays`:
+`nextTopicStatus` in `@bd/core`): a topic is `up` once its echoes, those with
+`scope` `block`, from a `signal` group (`groupRoles`) or stale
+(`staleHours`) left out (#655), come from `waveThreshold` participants (unless all its echoes are older than `calmAfterDays`:
 the step does not look at it then) and never an echo again; it goes `flat` when its latest
 echo (or its forming, if later) is `calmAfterDays` old, and back `up` when its
 latest echo is inside `calmAfterDays` again (a newer echo, or a longer
@@ -179,6 +187,10 @@ not shown). `legacy_slug` is the slug the topic had on the old site, often
 with CJK characters, which a v1 slug never has (unique when set);
 `/topic/<legacy_slug>` answers 301 to the topic's own `slug`.
 
+`category` (migration 0021, #655) is the key from `topicCategories` the
+assign model gave the topic when it created it; null when it gave none or
+one not in the list. It is set once and not shown yet.
+
 ## topic_aliases
 
 Other names a topic is known by, for the assign shortlist (#32).
@@ -189,6 +201,23 @@ The desk's hide and show of a topic's image (ADR 0031, section 6), one row
 per action: `hidden` 1 hides, 0 shows again, `editor` is the desk editor's
 id. Rows are never edited (invariant 4); a topic's latest row decides.
 `image_hides_topic` serves that read. Migration 0019.
+
+## topic_attention
+
+The attention gate's votes (#675, v2 algorithm #679, ADR 0035), one row per
+call of the attend step: `topic_id`, the run's `slot`, `vote` (1, or 2 for
+the second vote of a first score within `attentionBand` of the
+threshold), the topic's forming `participants` when it was scored, the
+`content_type` the model gave (one of seven, `ContentTypeSchema`), the five
+axes it gave, 0 to 10 each (`significance`, `novelty`, `credibility`,
+`resonance`, `actionability`), the `score` code computed from them with
+that run's `attentionWeights` (0 to 100), and the `provider`, `model` and
+`prompt_version` that answered. A round is a topic's rows of one slot; its
+score is the floor of their mean (`roundScore`). The compute step reads a
+topic's latest round at or before its slot (`latestAttention`), so a
+rebuild of an old slot reads the round that slot had. Rows are never
+edited (invariant 4). No text: the data export publishes it. Migration
+0022.
 
 ## topic_edits
 
@@ -249,6 +278,34 @@ recount computes the topics it changed whatever else holds, so a topic's
 latest point always has its current counts, and an up topic has a point at every run it
 was up. The history chart, the newsstand's editions and the 24-hour change
 read up and flat points (ADR 0015).
+`new_participants` (#676, migration 0023) is an up wave's momentum: its
+participants that joined within `momentumHours` after it formed
+(`newParticipants` in `@bd/core`); null for echo and flat points and for
+points written before 0023. The changes step reads it for `wave_rising`.
+
+## event_points
+
+radar's result for a topic at one slot (ADR 0038, migration 0024): what
+`evaluate` in `@breakerdelta/radar` returned, through the compute step
+(`apps/pipeline/src/core/events.ts`). One topic is one radar event.
+`state` is one of radar's five (echo, resonance, wave, ebb, closed);
+`early` the early score (0 to 100), `heat` and `peak_heat` radar's heat,
+`wave_at` when it first became a wave, `first_seen_at` its first forming
+participant's sighting, `lead_hours` to the first mainstream outlet,
+`to_wave_hours` to the wave, `momentum` and `rising` radar's, and
+`revision` radar's revision (`nextRevision`). `WITHOUT ROWID`. A row for
+every topic in resonance, wave, ebb or closed; an echo's only when its
+revision or peak heat moved or the slot already has it (#449). The next
+slot reads a topic's latest row before it as radar's previous result.
+`topics.event_state` is its latest state. Under `waveAlgorithm: v2` (shadow
+mode) nothing else reads it yet.
+
+## event_deliveries
+
+radar's delivery record (ADR 0038, migration 0024): what the morning mail
+carried, per event (topic id) and revision, so a digest carries an event
+again only when its revision moved. Rows are only added. Not the private
+database's `deliveries`, which records mail to readers.
 
 `scripts/d1-writes.ts` runs the pipeline over the fixture sources on a D1
 database in the Workers runtime and prints the rows written per step.
@@ -272,7 +329,7 @@ settings; `model` is that provider's model and `prompt_version` the
 version of the summarize prompt it was sent (ADR 0005, #48), so a summary
 can be traced to its origin. Both are null on rows written before #48, and
 `prompt_version` is null for a writer with no prompt version (the fake
-model); the shipped summarize prompt is `summarize-v3` (#44). The commit step copies all three from the draft, for discarded rows
+model); the shipped summarize prompt is `summarize-v4` (#44, ADR 0033). The commit step copies all three from the draft, for discarded rows
 too. `unverified` is the fact gate's label (ADR 0006, #47), set by the
 commit step from `isUnverified` in `@bd/core`: the version's risk flags
 name a person or company together with an appointment or dismissal, a
@@ -281,6 +338,12 @@ lawsuit, or an accident or casualty, and fewer than
 evidence echoes. Both readings were confirmed by the owner on 2026-11-26
 (`docs/settings.md`, `factGateFirstHandSources`). The model never sets it; the site's wording for it is
 `UNVERIFIED_WORDING` in `@bd/contracts`;
+`facts_not_found` (#659) is set by the commit step when a name or figure in
+the version's texts is in none of its cited echoes' titles, excerpts or the
+pages enrich read for them in that slot (`unsupportedFacts` in
+`@bd/core`); the read layer then gives the version both `unverified` and
+`facts_not_found`, and the site says the second reason. What was missing
+is not stored (it is model text).
 `source_text_read` is false when enrich could not fetch the sources (#45).
 `risk_flags` is the model's flags as JSON.
 The select step (#33, `apps/pipeline/src/core/select.ts`) reads this table
@@ -290,7 +353,7 @@ to pick the waves due a summary: `formed` when a wave has no published row,
 The commit step (#34, `apps/pipeline/src/core/commit.ts`) writes it: a
 published row gets the topic's next `version`, its texts and its evidence
 in one batch; a draft the validate step refused (an echo id it was not
-given, a missing language, a first summary with no criterion, an address
+given, a missing language, an address
 the echoes do not have, markup or a link such as `<a>`, `[x](...)` or
 `javascript:`) gets a discarded row and nothing else. An answer with a key
 outside the contract never becomes a draft: the chain checks it against the
@@ -302,7 +365,9 @@ comes from its slot and topic, so a retried commit writes nothing twice.
 `apps/pipeline/src/core/enrich.ts`) read at least one of the wave's
 evidence pages and summarize gave it to the model; false when every fetch
 failed, the run's page budget was spent, `enrichPagesPerTopic` is 0, or the
-draft predates enrich. The
+draft predates enrich. A first summary (version 1) left without pages by
+the page budget waits instead, and is false only once the wave formed
+`firstSummaryWaitHours` or more before its slot (#663). The
 model's drafts are blobs, `raw/<slot>/summarize/<topic id>.json`, and
 enrich's page texts are `raw/<slot>/enrich/<topic id>.json`, both removed
 with the scan's raw responses after `rawRetentionDays`; the steps pass
@@ -332,12 +397,21 @@ The changes step (#30, `apps/pipeline/src/core/changes.ts`) writes
 `wave_rising` and `went_flat` from `wave_points`, dated at the slot's start:
 `went_flat` when a topic's point is `flat` after an `up` one, `wave_rising`
 when its 24-hour change crosses `risingPercent24h` (`detail` is
-`{ from, to, percent }`). `wave_formed` is the commit step's (#34), see
-`predictions`.
+`{ from, to, percent }`). `wave_formed` is the commit step's (#34), in
+the batch of the first summary.
 `summary_id`, `verdict_id` and `correction_id` point at the row
 the event is about; `detail` is JSON written by code.
+Since ADR 0034 the site has no list of changes: it reads the
+`wave_formed` events for its Atom feed (`wavesFormed` in the read
+contracts) and `went_flat` for a topic page's date. The pipeline still
+writes every type.
 
 ## predictions
+
+**No longer written (ADR 0033).** Predictions, verdicts and the review
+step were removed; the table stays, with the rows already in it, until a
+later release drops it (migrations only add). Purge and retention still
+keep it in mind. What follows is how it was written.
 
 The review criterion: one per topic, written in the same batch as the wave
 forming, with the SHA-256 of its text (invariant 5, #34). For invariant 5,
@@ -351,13 +425,18 @@ withdrawn (ADR 0006). A topic merged into another keeps its prediction row;
 the survivor's page shows the earliest registered among its own and those
 of the topics merged into it (#77, owner's rule of 2026-11-20).
 `lang` is the first of the languages the summary was asked to write. The
-summarize prompt (`summarize-v3`, #44) asks for the criterion in that
+summarize prompt (`summarize-v3`, #44) asked for the criterion in that
 language; nothing checks that the model did.
 `registered_at` is the slot's start and
 `due_at` is `reviewWindowDays` later. The commit step never writes a version 1
 without this row: both, and the `wave_formed` event, are one batch.
 
 ## verdicts
+
+**No longer written (ADR 0033).** Predictions, verdicts and the review
+step were removed; the table stays, with the rows already in it, until a
+later release drops it (migrations only add). Purge and retention still
+keep it in mind. What follows is how it was written.
 
 Only added (ADR 0013). `status` is `proposed` (by the model, with `writer`)
 or `confirmed` (by a desk `editor`). A revision is a new row whose `revises`
@@ -379,6 +458,11 @@ with its `verdict` event and its `desk_audit` row. The proposed row stays.
 
 ## evidence
 
+**No longer written (ADR 0033).** Predictions, verdicts and the review
+step were removed; the table stays, with the rows already in it, until a
+later release drops it (migrations only add). Purge and retention still
+keep it in mind. What follows is how it was written.
+
 Outside evidence the review step fetched for one prediction (#79), from the
 verification adapters (`apps/pipeline/src/sources/verification/`). Never one
 of the system's own echoes: an item whose normalised URL is an echo's is
@@ -395,6 +479,11 @@ echoes (or of an echo at its URL) is left out, since Google News links an
 article under its own URL.
 
 ## review_attempts
+
+**No longer written (ADR 0033).** Predictions, verdicts and the review
+step were removed; the table stays, with the rows already in it, until a
+later release drops it (migrations only add). Purge and retention still
+keep it in mind. What follows is how it was written.
 
 A due prediction the review step tried without writing a verdict (#79):
 every source down, the model call failed, or its answer's reason named an
@@ -427,6 +516,8 @@ for `summary_texts`.
 ## model_calls
 
 One HTTP call a model step (assign or summarize) made in a run (#48): `slot`,
+(the attend step's calls, #675, are recorded under `assign`, whose chain
+they use; their `prompt_version` is `attend-v1`)
 `task`, the `provider` name from settings, its `model`, the
 `prompt_version` (null while unversioned), and `outcome`: `ok` (a valid
 answer), `invalid` (an answer that failed the contract, repaired or not) or

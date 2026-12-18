@@ -765,70 +765,6 @@ describe("the index and the front band (issue 120)", () => {
   });
 });
 
-describe("the classifieds (issue 124)", () => {
-  const own = rules.filter((r) => r.layer === "patterns" && r.selector.includes(".Classified"));
-  const desktop = [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)];
-  const decl = (selector: string, media: string[] = []) =>
-    Object.fromEntries(
-      own
-        .filter((r) => r.selector === selector && r.media.join() === media.join())
-        .flatMap((r) => r.declarations),
-    );
-
-  test("columns by the width: at most two on phones, three on desktop; no box is split", () => {
-    expect(decl(".Classifieds-list").columns).toBe("2 var(--classified-phone-column)");
-    expect(decl(".Classifieds-list", desktop).columns).toBe("3 var(--classified-column)");
-    expect(decl(".Classifieds-item")["break-inside"]).toBe("avoid");
-  });
-
-  test("a box: a thin ink frame, square, not turned, with the title in clip-headline", () => {
-    const box = decl(".ClassifiedAd");
-    expect(box.border).toBe("var(--rule-thin) solid var(--ink)");
-    expect(box["border-radius"]).toBe("var(--radius-none)");
-    expect(box["overflow-wrap"]).toBe("anywhere");
-    expect(box["--classified-ad-title"]).toBe("var(--classified-phone-title)");
-    expect(decl(".ClassifiedAd", desktop)["--classified-ad-title"]).toBe(
-      "var(--type-clip-headline-size)",
-    );
-    expect(decl(".ClassifiedAd-title")["font-weight"]).toBe("var(--type-clip-headline-weight)");
-    for (const r of own.filter((x) => x.selector.includes(".ClassifiedAd"))) {
-      expect(cssValue(r, "transform")).toBeUndefined();
-      expect(cssValue(r, "rotate")).toBeUndefined();
-    }
-  });
-
-  test("the variants: sun with a larger title, the inverse, the dashed frame", () => {
-    expect(decl('.ClassifiedAd[data-variant="sun"]')).toEqual({
-      "border-color": "var(--sun)",
-      background: "var(--sun)",
-      color: "var(--on-sun)",
-    });
-    expect(decl('.ClassifiedAd[data-variant="sun"] > .ClassifiedAd-title')).toEqual({
-      "font-size": "var(--classified-ad-sun-title)",
-      "font-weight": "var(--classified-sun-weight)",
-    });
-    expect(decl(".ClassifiedAd", desktop)["--classified-ad-sun-title"]).toBe(
-      "var(--classified-sun-title)",
-    );
-    expect(decl('.ClassifiedAd[data-variant="inverse"]')).toEqual({
-      background: "var(--ink)",
-      color: "var(--paper)",
-    });
-    expect(decl('.ClassifiedAd[data-variant="own"]')).toEqual({ "border-style": "dashed" });
-  });
-
-  test("the bottle rises and falls only when motion is allowed, and nothing else moves", () => {
-    const moving = own.filter((r) => cssValue(r, "animation") !== undefined);
-    expect(moving.map((r) => [r.selector, r.media, cssValue(r, "animation")])).toEqual([
-      [
-        ".Classifieds-float",
-        ["(prefers-reduced-motion: no-preference)"],
-        "Classifieds-bob var(--classified-bob) ease-in-out infinite",
-      ],
-    ]);
-  });
-});
-
 describe("the CSS reader", () => {
   test("reads statements, nesting with &, media inside a rule, comments and strings", () => {
     const read = cssRules(
@@ -974,26 +910,41 @@ describe("the footer", () => {
     );
   });
 
-  test("the wedge's far end sways in time with the short beam, which turns between the supplement's angles", () => {
+  test("the wedge and the short beam turn together about the lamp, by the supplement's one pair of angles", () => {
+    // Owner, 2026-12-18: both sides of the light move by the same amount.
     const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
     expect(cssValue(footer(".Footer-beam", [MOTION]), "animation")).toBeUndefined();
     expect(cssValue(footer(".Footer-beam", [wide, MOTION]), "animation")).toBe(
-      "Footer-sway var(--footer-beam-sweep) ease-in-out infinite",
-    );
-    const sway = normalize(keyframes("Footer-sway"));
-    expect(sway).toContain("0 var(--footer-scene-beam-top)");
-    expect(sway).toContain(
-      normalize("0 calc(var(--footer-scene-beam-top) - var(--footer-scene-beam-sway))"),
-    );
-    expect(sway).toContain(
-      normalize("0 calc(var(--footer-scene-beam-bottom) - var(--footer-scene-beam-sway))"),
+      "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
     );
     expect(cssValue(footer(".Footer-beam-far", [MOTION]), "animation")).toBe(
       "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
     );
+    // Painted past the left edge, so the turned wedge still reaches it; its content box is
+    // the sky's width, and the wedge and the point it turns about are read against it.
+    const box = footer(".Footer-beam", [wide]);
+    expect(cssValue(box, "inset-inline-start")).toBe(normalize("calc(-1 * var(--space-5))"));
+    expect(cssValue(box, "padding-inline-start")).toBe("var(--space-5)");
+    expect(cssValue(box, "clip-path")).toEndWith("content-box");
+    expect(cssValue(box, "transform-box")).toBe("content-box");
+    expect(cssValue(box, "transform-origin")).toBe(
+      normalize("calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise))"),
+    );
     const sweep = normalize(keyframes("Footer-sweep"));
-    expect(sweep).toContain("rotate(var(--footer-beam-from))");
-    expect(sweep).toContain("rotate(var(--footer-beam-to))");
+    expect(sweep).toContain("rotate(var(--footer-scene-beam-from))");
+    expect(sweep).toContain("rotate(var(--footer-scene-beam-to))");
+  });
+
+  test("the beam is sun by day and the landing hero's darker sun at night, on both sides and under the form", () => {
+    expect(cssValue(footer(".Footer-sea"), "--footer-beam")).toBe(
+      normalize(
+        "light-dark( var(--sun), color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint)) )",
+      ),
+    );
+    const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
+    expect(cssValue(footer(".Footer-beam"), "background")).toBe("var(--footer-beam)");
+    expect(cssValue(footer(".Footer-beam-far", [wide]), "background")).toBe("var(--footer-beam)");
+    expect(cssValue(footer(".Footer-top"), "background")).toBe("var(--footer-beam)");
   });
 
   test("the short beam's box starts at the lamp, and it turns about the point it starts from", () => {
@@ -1048,8 +999,8 @@ describe("the footer", () => {
     expect(phone).toContain("var(--footer-scene-beam-low-lift)");
     const wide = footer(".Footer-beam", [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)]);
     const wedge = cssValue(wide, "clip-path") ?? "";
-    expect(wedge).toContain("0 var(--footer-scene-beam-top)");
-    expect(wedge).toContain("0 var(--footer-scene-beam-bottom)");
+    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-scene-beam-top)"));
+    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-scene-beam-bottom)"));
     expect(cssValue(wide, "mask")).toBe("none");
   });
 

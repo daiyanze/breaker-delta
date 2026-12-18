@@ -21,7 +21,7 @@ It works like this. Every hour it collects echoes, single items from many source
 
 When a wave forms, Breaker Delta locks one test that could prove it wrong. Fourteen days later it checks that test against outside reporting, a person confirms the verdict, and the result goes on the track record (/record), misses included.
 
-The whole thing is open source under Apache 2.0: https://github.com/daiyanze/breaker-delta. You can run the pipeline and the site on your own machine with `bun run local`, no cloud account needed. The About page (/about) explains how it all works.
+The whole thing is open source under Apache 2.0: https://github.com/daiyanze/breakerdelta. You can run the pipeline and the site on your own machine with `bun run local`, no cloud account needed. The About page (/about) explains how it all works.
 
 I would love to hear which sources you would add, and what would make you trust (or distrust) a wave.
 

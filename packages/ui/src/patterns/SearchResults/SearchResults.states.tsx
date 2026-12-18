@@ -41,7 +41,7 @@ const WAVES: SearchSection = {
       kind: "wave",
       href: "/topic/arizona-plant-delayed",
       title: marked("Chipmaker delays its Arizona plant by a year", "chipmaker"),
-      meta: "Went flat on Nov 12. Peaked at 142. Verdict due Nov 26.",
+      meta: "Went flat on Nov 12. Peaked at 142.",
       state: "flat",
       tag: "Went flat",
     },

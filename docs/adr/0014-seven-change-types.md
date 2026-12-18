@@ -1,6 +1,8 @@
 # 0014 Seven change types
 
-Date: 2026-11-21. Status: accepted.
+Date: 2026-11-21. Status: accepted; amended by 0033 (2026-12-15): no
+`verdict` event is written any more; amended by 0034 (2026-12-15): the
+events are still written, but the site has no list of changes.
 
 ## Decision
 

@@ -27,6 +27,10 @@
         "at": "2026-11-19T14:00:00+09:00"
       },
       "wentFlatAt": null,
+      "leadTime": {
+        "toWave": 180,
+        "toMedia": null
+      },
       "image": null,
       "history": {
         "points": [
@@ -220,17 +224,6 @@
           "mergedFrom": null
         }
       ],
-      "prediction": {
-        "id": "q002",
-        "criterion": {
-          "lang": "en",
-          "text": "Independent outlets report a concrete follow-up to: open-weights model."
-        },
-        "hash": "ed0999760dd07a6a26821ebfcda1286b0b20f069a9c16e4f9572398aa21380c5",
-        "registeredAt": "2026-11-19T14:00:00+09:00",
-        "dueAt": "2026-12-03T14:00:00+09:00",
-        "verdicts": []
-      },
       "related": [
         {
           "slug": "super-agent-flash-model",
@@ -255,7 +248,8 @@
           "change24h": -21
         }
       ],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   },
   "super-agent-flash-model": {
@@ -291,6 +285,10 @@
         "at": "2026-11-13T06:00:00+09:00"
       },
       "wentFlatAt": null,
+      "leadTime": {
+        "toWave": 180,
+        "toMedia": null
+      },
       "image": null,
       "history": {
         "points": [
@@ -2145,17 +2143,6 @@
           "mergedFrom": null
         }
       ],
-      "prediction": {
-        "id": "q001",
-        "criterion": {
-          "lang": "en",
-          "text": "At least two independent evaluations of the flash model appear."
-        },
-        "hash": "91cd1cebb8bc913bd58cda2c1360231b3825276cd2a88f6b0f14209af0cd3131",
-        "registeredAt": "2026-11-12T18:00:00+09:00",
-        "dueAt": "2026-11-26T18:00:00+09:00",
-        "verdicts": []
-      },
       "related": [
         {
           "slug": "open-weights-quarter-price",
@@ -2175,7 +2162,8 @@
           "change24h": null
         }
       ],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   }
 }

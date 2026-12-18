@@ -2,9 +2,10 @@
  * Launch source list (M0-07). One entry per fetch group: what a scan needs,
  * and the category, descriptions and member names the site shows (#324).
  *
- * A fetch group is the unit of "independent source": a wave needs echoes from
- * at least `waveThreshold` different groups. A bundle group (`countsAsOne`)
- * counts as one source however many of its members report a story.
+ * Independent sources are counted per participant (invariant 3, #658): one
+ * publisher, company or community counts once across all fetch groups. Each
+ * group names how its echoes are keyed (`participant`); a wave needs echoes
+ * from at least `waveThreshold` participants.
  *
  * Only sources that are free and uncontested to read are listed. Left out on
  * purpose, see `SKIPPED_GROUPS`. Spike 2 (docs/spikes/m0.md) probed every
@@ -12,7 +13,8 @@
  * for launch, `google_news` despite intermittent 503s from Workers.
  */
 
-import type { Language, SourceCategory } from "@bd/contracts";
+import type { GroupLabels, Language, SourceCategory } from "@bd/contracts";
+import type { ParticipantRule } from "@bd/core";
 
 export type SourceTier = "first_hand" | "relaying";
 
@@ -27,7 +29,18 @@ export interface LaunchGroup {
   name: string;
   /** first_hand: where things appear first. relaying: where they spread. */
   tier: SourceTier;
-  /** True for bundles: the whole group is one independent source. */
+  /**
+   * radar's labels (ADR 0038): where the group sits in a story's spread,
+   * the kind of voice it is, and its role, the default that the
+   * `groupRoles` setting overrides. `launch-groups.test.ts` holds them to
+   * `tier`, `datedByPublication` and `groupRoles`.
+   */
+  radar: GroupLabels;
+  /**
+   * True for bundles: a group of several feeds. Counting is by participant
+   * (`participant`, #658), so a bundle of one company's feeds is one source
+   * and a bundle of outlets is one per outlet.
+   */
   countsAsOne: boolean;
   /** 0 = every run. 1440 = at most once a day. */
   minIntervalMinutes: number;
@@ -35,6 +48,18 @@ export interface LaunchGroup {
   probeUrl: string;
   /** The feeds of a bundle group. A group without them has one member, itself. */
   members?: readonly SourceMember[];
+  /**
+   * How its echoes are keyed as participants (`participantOf` in
+   * `@bd/core`, invariant 3, #658). Left out: by the URL's domain.
+   */
+  participant?: ParticipantRule;
+  /**
+   * False when its items' date is when the thing was made (a repository, a
+   * model, an app), not when it was published, so the date says nothing
+   * about news being old: `staleHours` never applies to it (#655).
+   * Left out: the date is a publication date.
+   */
+  datedByPublication?: false;
 }
 
 /** What a scan needs, and the facts the site shows (ADR 0021, section 1). */
@@ -47,14 +72,16 @@ export interface ListedGroup extends LaunchGroup {
 export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   {
     id: "official_blogs",
+    participant: "owner",
     name: "Official blogs",
     tier: "first_hand",
+    radar: { tier: "source", kind: "official", role: "editorial" },
     category: "lab_blog",
     description: {
-      en: "17 feeds from labs and engineering teams, counted as one",
-      zh: "17 个实验室与工程团队的订阅源，算作一个来源",
-      "zh-Hant": "17 個實驗室與工程團隊的訂閱源，算作一個來源",
-      ja: "研究所と開発チームの 17 フィード、一つの情報源として数える",
+      en: "17 feeds from labs and engineering teams, one source per company",
+      zh: "17 个实验室与工程团队的订阅源，每家公司算一个来源",
+      "zh-Hant": "17 個實驗室與工程團隊的訂閱源，每家公司算一個來源",
+      ja: "研究所と開発チームの 17 フィード、会社ごとに一つの情報源として数える",
     },
     countsAsOne: true,
     minIntervalMinutes: 0,
@@ -86,6 +113,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "github",
     name: "GitHub breakout repositories",
     tier: "first_hand",
+    radar: { tier: "source", kind: "hub", role: "editorial" },
     category: "code_host",
     description: {
       en: "Repositories gaining stars fast",
@@ -96,11 +124,14 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://api.github.com/search/repositories?q=stars:%3E500&sort=updated&per_page=1",
+    datedByPublication: false,
   },
   {
     id: "hackernews",
+    participant: "community",
     name: "Hacker News front page and Show HN",
     tier: "first_hand",
+    radar: { tier: "source", kind: "community", role: "editorial" },
     category: "forum",
     description: {
       en: "Front page and Show HN, counted as one",
@@ -123,6 +154,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "huggingface",
     name: "Hugging Face trending models",
     tier: "first_hand",
+    radar: { tier: "source", kind: "hub", role: "editorial" },
     category: "model_hub",
     description: {
       en: "Models on the trending list",
@@ -133,11 +165,13 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://huggingface.co/api/models?sort=trendingScore&direction=-1&limit=1",
+    datedByPublication: false,
   },
   {
     id: "hf_spaces",
     name: "Hugging Face trending Spaces",
     tier: "first_hand",
+    radar: { tier: "source", kind: "hub", role: "editorial" },
     category: "model_hub",
     description: {
       en: "Spaces on the trending list",
@@ -148,11 +182,13 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://huggingface.co/api/spaces?sort=trendingScore&direction=-1&limit=1",
+    datedByPublication: false,
   },
   {
     id: "openrouter",
     name: "OpenRouter new models",
     tier: "first_hand",
+    radar: { tier: "source", kind: "hub", role: "editorial" },
     category: "model_hub",
     description: {
       en: "Models newly listed",
@@ -163,11 +199,13 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 0,
     probeUrl: "https://openrouter.ai/api/v1/models",
+    datedByPublication: false,
   },
   {
     id: "arxiv",
     name: "arXiv cs.AI, cs.CL, cs.LG",
     tier: "first_hand",
+    radar: { tier: "source", kind: "official", role: "editorial" },
     category: "papers",
     description: {
       en: "Newest submissions in cs.AI, cs.CL and cs.LG",
@@ -183,6 +221,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "daily_papers",
     name: "Hugging Face Daily Papers",
     tier: "first_hand",
+    radar: { tier: "source", kind: "community", role: "editorial" },
     category: "papers",
     description: {
       en: "The day's featured papers",
@@ -198,6 +237,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "producthunt",
     name: "Product Hunt public feed",
     tier: "first_hand",
+    radar: { tier: "source", kind: "community", role: "editorial" },
     category: "launches",
     description: {
       en: "Newly launched products",
@@ -213,6 +253,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "gh_releases",
     name: "GitHub releases watch list",
     tier: "first_hand",
+    radar: { tier: "source", kind: "official", role: "editorial" },
     category: "code_host",
     description: {
       en: "Releases of 3 watched repositories, counted as one",
@@ -233,6 +274,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "federal_register",
     name: "US Federal Register",
     tier: "first_hand",
+    radar: { tier: "source", kind: "official", role: "editorial" },
     category: "government",
     description: {
       en: "Newest documents that mention artificial intelligence",
@@ -246,8 +288,10 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "bluesky",
+    participant: "bluesky",
     name: "Bluesky key accounts",
     tier: "first_hand",
+    radar: { tier: "source", kind: "social", role: "editorial" },
     category: "key_accounts",
     description: {
       en: "7 accounts",
@@ -272,12 +316,13 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "tech_media",
     name: "Tech media and independent authors",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "media", role: "editorial" },
     category: "press",
     description: {
-      en: "16 outlets, counted as one",
-      zh: "16 家媒体，算作一个来源",
-      "zh-Hant": "16 家媒體，算作一個來源",
-      ja: "16 媒体、一つの情報源として数える",
+      en: "16 outlets, one source per outlet",
+      zh: "16 家媒体，每家算一个来源",
+      "zh-Hant": "16 家媒體，每家算一個來源",
+      ja: "16 媒体、媒体ごとに一つの情報源として数える",
     },
     countsAsOne: true,
     minIntervalMinutes: 0,
@@ -312,8 +357,10 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "devto",
+    participant: "community",
     name: "DEV.to top posts",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "editorial" },
     category: "forum",
     description: {
       en: "Top posts of the day",
@@ -327,8 +374,10 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
   },
   {
     id: "lobsters",
+    participant: "community",
     name: "Lobsters hottest",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "editorial" },
     category: "forum",
     description: {
       en: "Hottest stories",
@@ -344,6 +393,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "stackexchange",
     name: "Stack Exchange hot questions",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "signal" },
     category: "forum",
     description: {
       en: "Hot questions across the network",
@@ -359,6 +409,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "mastodon",
     name: "Mastodon trending links",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "social", role: "signal" },
     category: "forum",
     description: {
       en: "Links trending on mastodon.social",
@@ -374,6 +425,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "wikipedia",
     name: "Wikipedia most read",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "community", role: "signal" },
     category: "reference",
     description: {
       en: "The previous day's most read articles on English Wikipedia",
@@ -390,6 +442,7 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     id: "app_store",
     name: "App Store charts",
     tier: "relaying",
+    radar: { tier: "diffusion", kind: "hub", role: "signal" },
     category: "charts",
     description: {
       en: "Top free apps in the United States",
@@ -400,11 +453,14 @@ export const LAUNCH_GROUPS: readonly ListedGroup[] = [
     countsAsOne: false,
     minIntervalMinutes: 1440,
     probeUrl: "https://rss.marketingtools.apple.com/api/v2/us/apps/top-free/10/apps.json",
+    datedByPublication: false,
   },
   {
     id: "google_news",
+    participant: "outlet",
     name: "Google News, tech and AI topics",
     tier: "relaying",
+    radar: { tier: "mainstream", kind: "media", role: "relay" },
     category: "search",
     description: {
       en: "A news search for AI",

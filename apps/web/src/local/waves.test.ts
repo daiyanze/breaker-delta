@@ -36,7 +36,7 @@ const showing = (
 describe("the waves page", () => {
   const busy = createFixtureReadQueries("busy");
 
-  test("the whole ranking in its order, every row at every width, and every wave going out", async () => {
+  test("the whole ranking in its order, every row at every width, and no fading notices", async () => {
     const edition = await busy.edition();
     if (edition === null) throw new Error("busy has an edition");
     const html = await page(busy, "/waves");
@@ -47,7 +47,7 @@ describe("the waves page", () => {
     expect(html).toContain('<ol id="index-list" class="Index-list Index-open">');
     expect(html).not.toContain("Index-more");
     expect(html).not.toContain("Index-all");
-    expect(notices(html)).toBe(edition.ebb.notices.length);
+    expect(notices(html)).toBe(0);
   });
 
   test("in the page's language, links included", async () => {
@@ -105,29 +105,74 @@ describe("the latest front page shows the first of each list", () => {
     }
   });
 
-  test("ebbShown notices and a link to the rest; no link when no more are going out", async () => {
-    const edition = await busy.edition();
-    if (edition === null) throw new Error("busy has an edition");
-    const count = edition.ebb.notices.length;
-    expect(count).toBeGreaterThan(1);
-    const one = await page(showing(busy, { ebbShown: 1 }), "/");
-    expect(notices(one)).toBe(1);
-    expect(one).toContain(
-      `<a class="FadingNotices-flat" href="/waves#band-fading">All ${count} waves going out</a>`,
-    );
-    const all = await page(showing(busy, { ebbShown: count }), "/");
-    expect(notices(all)).toBe(count);
-    expect(all).not.toContain("/waves#band-fading");
+  test("no fading notices on the front page (taken off in 2026-12)", async () => {
+    expect(notices(await page(busy, "/"))).toBe(0);
   });
 
-  test("an older edition's page lists every row and every notice", async () => {
+  test("an older edition's page lists every row", async () => {
     // An earlier run of the busy set (`newsstand.test.ts`).
     const older = "20261119T0200";
     const then = await busy.edition({ slot: older });
     if (then === null) throw new Error("busy has that edition");
-    const html = await page(showing(busy, { indexShown: 1, ebbShown: 1 }), `/edition/${older}`);
+    const html = await page(showing(busy, { indexShown: 1 }), `/edition/${older}`);
     expect(rows(html)).toEqual(then.ranking.map((r) => r.slug));
-    expect(notices(html)).toBe(then.ebb.notices.length);
     expect(html).not.toContain("Index-all");
+  });
+});
+
+describe("early signals on the waves page (issue 677)", () => {
+  const busy = createFixtureReadQueries("busy");
+
+  test("above the ranking, unconfirmed, each a link to where it was first seen", async () => {
+    const html = await page(busy, "/waves");
+    const early = html.indexOf('id="band-early"');
+    expect(early).toBeGreaterThan(-1);
+    expect(early).toBeLessThan(html.indexOf('class="IndexRow"'));
+    expect(html).toContain("Unconfirmed");
+    expect(html).toContain('href="https://example.com/blog/speech-3b"');
+    expect(html).toContain("Official blogs · 1 source · attention 78");
+    expect(html).toContain("GitHub breakout repositories · 2 sources · attention 72");
+    const zh = await page(busy, "/zh-hans/waves");
+    expect(zh).toContain("早期信号");
+    expect(zh).toContain("未经证实");
+  });
+
+  test("no section when the edition has none", async () => {
+    const none: ReadQueries = {
+      ...busy,
+      edition: async (opts) => {
+        const e = await busy.edition(opts);
+        return e === null ? null : { ...e, early: [] };
+      },
+    };
+    expect(await page(none, "/waves")).not.toContain('id="band-early"');
+  });
+
+  test("with radar's facts (ADR 0038) the band is radar's resonances, by early score", async () => {
+    const radar: ReadQueries = {
+      ...busy,
+      edition: async (opts) => {
+        const e = await busy.edition(opts);
+        if (e === null) return null;
+        const event = (early: number) => ({
+          state: "resonance" as const,
+          early,
+          heat: 2,
+          leadHours: null,
+          toWaveHours: null,
+          rising: false,
+        });
+        return { ...e, early: e.early.map((s, i) => ({ ...s, event: event(64.6 - i * 10) })) };
+      },
+    };
+    const html = await page(radar, "/waves");
+    expect(html).toContain('id="band-early"');
+    expect(html).toContain("Resonance");
+    expect(html).not.toContain("Unconfirmed");
+    expect(html).toContain("Official blogs · 1 source · early score 65");
+    expect(html).not.toContain("attention 78");
+    const zh = await page(radar, "/zh-hans/waves");
+    expect(zh).toContain("共鸣");
+    expect(zh).toContain("早期分 65");
   });
 });

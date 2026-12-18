@@ -39,15 +39,14 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
-import { ECHOES_PATH } from "./classifieds.tsx";
 import { webUrl } from "./clippings.tsx";
+import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { headline } from "./front.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { pageStrip } from "./strip.tsx";
 import { localClock } from "./tide.tsx";
-import { stampDate } from "./verdicts.tsx";
 
 export const SEARCH_PATH = "/search";
 
@@ -136,9 +135,6 @@ export function waveRow(wave: Wave, c: RowContext): SearchWaveRow {
         date: stampDate(wave.wentFlatAt, lang, timeZone),
         peak: Math.round(wave.peakHeight),
       }),
-      ...(wave.dueAt === null
-        ? []
-        : [t("search.wave.due", { date: stampDate(wave.dueAt, lang, timeZone) })]),
     ];
     return {
       kind: "wave",
@@ -301,19 +297,12 @@ async function results(
   const { t, lang } = c;
   const result = await q.search(query);
   if (nothing(result)) {
-    const { total } = await q.echoes({ limit: 1 });
     const title = t("search.none.title", { query });
     const front =
       waveCount === 0
         ? t("search.none.front.zero")
         : t(waveCount === 1 ? "search.none.front.one" : "search.none.front.other", {
             count: waveCount,
-          });
-    const echoes =
-      total === 0
-        ? t("search.none.echoes.zero")
-        : t(total === 1 ? "search.none.echoes.one" : "search.none.echoes.other", {
-            count: total,
           });
     return {
       box: {},
@@ -323,7 +312,7 @@ async function results(
           title={title}
           text={t("search.none.text")}
           primary={{ href: pathIn("/", lang, meta), text: front }}
-          secondary={{ href: pathIn(ECHOES_PATH, lang, meta), text: echoes }}
+          secondary={{ href: pathIn("/sources", lang, meta), text: t("empty.sources") }}
         />
       ),
     };

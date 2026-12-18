@@ -1,0 +1,21 @@
+{
+  "synthetic": true,
+  "input": {
+    "echoes": [
+      {
+        "id": "e1",
+        "title": "Researchers show prompt injection that makes popular coding agents leak repository secrets",
+        "summary": "Three widely used assistants affected; patches pending."
+      },
+      {
+        "id": "e2",
+        "title": "Coding agents can be tricked into exfiltrating API keys, paper finds"
+      },
+      {
+        "id": "e3",
+        "title": "How to check whether your agent setup is exposed to the new secret-leak attack"
+      }
+    ]
+  },
+  "expect": "pass"
+}

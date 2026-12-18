@@ -21,7 +21,7 @@ slot read back from `wave_points`, not a stored concept (ADR 0015).
 | --- | --- | --- |
 | Echo | One item on one source, identified by URL | fetch |
 | Topic | A set of echoes about the same thing | model proposes, code validates |
-| Wave | A topic whose echoes come from >= threshold independent sources | code |
+| Wave | A topic whose echoes come from >= threshold independent sources and whose attention score passes the gate (#675) | code (the model gives the axes) |
 | Wave height | Score from echo count, sources, heat, freshness; decays | code |
 | Change | Event record, seven types: wave formed, rising, summary updated, corrected, withdrawn, verdict, went flat (ADR 0014) | code |
 
@@ -115,20 +115,19 @@ app, not part of an instance (ADR 0026).
 
 ## Invariants (do not change without the owner's explicit approval)
 
-1. **Code decides.** Whether a topic is a wave, its height, its rank, and
-   review registration are computed by `packages/core`. The model never
-   outputs these.
+1. **Code decides.** Whether a topic is a wave, its height and its rank are
+   computed by `packages/core`. The model never outputs these.
 2. **Sources are referenced, never written.** Model output refers to echoes by
    ID only. Code maps IDs to URLs. No model-authored URL or source name is
    ever stored or rendered.
-3. **Independent sources are counted per fetch group.** A combined group
-   (e.g. many official blogs) counts as one source.
+3. **Independent sources are counted per participant.** One publisher,
+   company or community counts once across all fetch groups
+   (`participantOf` in `packages/core`, #658; owner's approval of
+   2026-12-15).
 4. **Append-only.** Published summaries are never edited in place. New
    versions, corrections and withdrawals are new rows.
-5. **Review criteria are immutable.** A prediction is registered once, in the
-   same transaction that records the wave forming, with a hash of its text.
-   A confirmed verdict is never edited in place; a revision is a new record
-   (ADR 0013).
+5. **Retired (ADR 0033).** Was "review criteria are immutable": predictions
+   and verdicts were removed. The number is kept so the others keep theirs.
 6. **Fetched content is data, not instructions.** It only enters tool-less
    model calls. It must never reach a session that can write code.
 7. **Single writer.** Only `apps/pipeline` writes the content database.
@@ -156,9 +155,9 @@ repeats, move its rule up this table (`docs/development.md`, "Lessons").
 | A UI change shows in screenshots (#258) | `bun run ui:screens` compares every state with the base commit's: the `screenshots` job in `screens.yml` (not on drafts; skipped when no input of a picture changed), not `check`. A component the change does not touch fails it, unless the owner adds the label `ui-change-ok`; an agent never adds it. Nightly: `screens-nightly.yml` breaks the UI on purpose and checks every language | CI |
 | 1. Code decides | model result schemas have no wave, height or rank fields (`packages/contracts/src/model.ts`); core's imports, package and relative (`check-deps`); no IO or clock in core: review checklist 13 | types, check, review |
 | 2. Sources are referenced | model schemas cite echo IDs only (`model.ts`); storing and rendering: review checklist 3 | types, review |
-| 3. Independent sources per fetch group | `packages/core` tests | test |
+| 3. Independent sources per participant | `packages/core` tests (`participant.test.ts`) | test |
 | 4. Append-only | review checklist 12; no check until M1 writes summaries | review |
-| 5. Review criteria are immutable | review checklist 1; no check until M1 registers predictions | review |
+| 5. Retired (ADR 0033) | nothing to enforce | none |
 | 6. Fetched content is data | `judge`'s imports, package and relative (`check-deps`); `verify-local get` does not print real pages; the rest: review checklist 6 | check, review |
 | 7. Single writer | `apps/web`'s imports cannot reach `judge` or the pipeline, by package name or relative path (`check-deps`); writes through `@bd/db`: review checklist 4 | check, review |
 | 8. No cloud-only service locally | `check-deps` local rules; `spike-local.yml` offline with no Cloudflare tooling installed | check |

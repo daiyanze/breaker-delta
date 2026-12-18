@@ -10,7 +10,7 @@
  * everyone at the same moment; then it drains the queue (`queue.ts`), which
  * also retries what an earlier run could not send. An edition is queued
  * once per day whatever the runs do (`sends_edition`).
- * An edition with nothing in it (no wave, no verdict: `Mail.empty`) is
+ * An edition with nothing in it (no wave: `Mail.empty`) is
  * held instead and goes to nobody (#83).
  *
  * An edition's content is the read query layer's (`@bd/queries`, ADR 0024):
@@ -31,6 +31,7 @@ import {
 } from "../mail.ts";
 import type { Step, StepContext } from "../runner.ts";
 import { readSettings } from "../settings.ts";
+import { morningDigest } from "./digest.ts";
 import {
   type DrainResult,
   drain,
@@ -74,6 +75,9 @@ async function renderEdition(
     links: (path: string) => Promise<string>;
     /** A hand-added reader's first email says who added them (#156). */
     addedBy?: AddedBy;
+    /** The morning edition's key: with radar, its digest (`morningDigest`, ADR 0038). */
+    editionKey?: string | null;
+    contentDb?: Database;
   },
 ) {
   const { lang, settings, origin, queries, now, links } = input;
@@ -98,6 +102,10 @@ async function renderEdition(
         now,
         weeklyHref: await links("/subscription/weekly"),
         risingPercent24h: settings.risingPercent24h,
+        carried:
+          input.contentDb && input.editionKey
+            ? await morningDigest(input.contentDb, settings, input.editionKey, now)
+            : null,
       });
 }
 
@@ -203,6 +211,8 @@ export async function drainQueue(
           now: now(),
           links: (path) => readerLink(deps, path, reader),
           ...(addedBy ? { addedBy } : {}),
+          editionKey: send.editionKey,
+          contentDb: deps.contentDb,
         });
       } else {
         if (send.content === null) throw new Error("a hand-written send without its words");
@@ -243,9 +253,20 @@ export function mailStep(deps: MailDeps | null): Step {
       });
       const edition = (
         kind: EditionKind,
+        key: string,
         lang: Language,
         links: (path: string) => Promise<string>,
-      ) => renderEdition(kind, { lang, settings, origin: deps.origin, queries, now, links });
+      ) =>
+        renderEdition(kind, {
+          lang,
+          settings,
+          origin: deps.origin,
+          queries,
+          now,
+          links,
+          editionKey: key,
+          contentDb: deps.contentDb,
+        });
 
       // Each edition is decided once, at the first run at or after the send
       // time: one with nothing in it is held and never sent (#83), even if a
@@ -255,7 +276,7 @@ export function mailStep(deps: MailDeps | null): Step {
       const held: EditionKind[] = [];
       for (const { kind, key } of dueEditions(now, settings)) {
         if (!(await editionDecided(deps.privateDb, kind, key))) {
-          const probe = await edition(kind, "en", async (path) => `${deps.origin}${path}`);
+          const probe = await edition(kind, key, "en", async (path) => `${deps.origin}${path}`);
           if (probe.empty) {
             await holdEmptyEdition(deps.privateDb, kind, key, now);
             held.push(kind);

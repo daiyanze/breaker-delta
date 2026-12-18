@@ -29,10 +29,8 @@ fixture's edition and site meta.
   ("まだ波はありません。", "最初のスキャンは 15:00", `/ja/sources`).
 - `get "/?set=quiet"`: the front band with its two headlines and the index,
   then `<h2 id="band-quiet" class="Band-name">Quiet seas</h2>` and "2 waves
-  are up. The tide table is left out until 2 or more form in a day.", then
-  the fading notices. No tide table band. One sunset on the page, the fading
-  notices' ("The sun setting over a flat sea"): board 19 also draws it under
-  "Quiet seas", but the EmptyState README forbids using a drawing twice.
+  are up. The tide table is left out until 2 or more form in a day.". No
+  tide table band.
 - `get /` on `busy`: no "Quiet seas" band.
 - In a browser, `fresh` at 1440 and 390 wide, light and dark: the title in
   the italic section style, the text in `ink-2`, the button under it, a thin

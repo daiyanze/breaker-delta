@@ -5,7 +5,7 @@
  * describes each table. Times are epoch milliseconds.
  */
 
-import { ChangeTypeSchema, OutcomeSchema, SourceCategorySchema } from "@bd/contracts";
+import { ChangeTypeSchema, SourceCategorySchema } from "@bd/contracts";
 import { sql } from "drizzle-orm";
 import {
   check,
@@ -177,6 +177,12 @@ export const echoes = sqliteTable(
     imageUrl: text("image_url"),
     imageWidth: integer("image_width"),
     imageHeight: integer("image_height"),
+    /**
+     * The scope the assign model gave this echo (#655): `pass`, `block` or
+     * `unknown`; null when it was not asked. A `block` echo never counts
+     * toward forming a wave (`inScope` in `@bd/core`).
+     */
+    scope: text("scope", { enum: ["pass", "block", "unknown"] }),
   },
   (t) => [
     index("echoes_topic").on(t.topicId),
@@ -203,6 +209,9 @@ export const echoMetrics = sqliteTable(
 
 /** echo: not a wave yet; up: a wave; flat: a wave that has gone flat. */
 export const TOPIC_STATES = ["echo", "up", "flat"] as const;
+
+/** radar's event states (ADR 0038). */
+export const EVENT_STATES = ["echo", "resonance", "wave", "ebb", "closed"] as const;
 
 /** A set of echoes about the same thing. State and dates are set by code. */
 export const topics = sqliteTable(
@@ -233,6 +242,16 @@ export const topics = sqliteTable(
      * `slug`. Null for every topic a run made.
      */
     legacySlug: text("legacy_slug"),
+    /**
+     * The category the assign model gave this topic when it created it
+     * (#655): one of `topicCategories`, or null.
+     */
+    category: text("category"),
+    /**
+     * The topic's latest radar state (ADR 0038, migration 0024): echo,
+     * resonance, wave, ebb or closed. Null until radar computed it.
+     */
+    eventState: text("event_state", { enum: EVENT_STATES }),
   },
   (t) => [
     index("topics_state").on(t.state),
@@ -301,6 +320,43 @@ export const imageHides = sqliteTable(
 );
 
 /**
+ * One attention vote on a topic (#675, migration `0022`): the content type
+ * and five axes the model gave, and the score code computed from them with
+ * the slot's `attentionWeights`. A round is a topic's votes in one slot; its
+ * score is the floor of their mean (`roundScore` in `@bd/core`). Rows are
+ * only added (invariant 4).
+ */
+export const topicAttention = sqliteTable(
+  "topic_attention",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    topicId: text("topic_id").notNull(),
+    slot: text("slot").notNull(),
+    /** 1, or 2 for the second vote near the threshold. */
+    vote: integer("vote").notNull(),
+    /** The topic's participants when it was scored; a round is redone when they double. */
+    participants: integer("participants").notNull(),
+    contentType: text("content_type").notNull(),
+    significance: integer("significance").notNull(),
+    novelty: integer("novelty").notNull(),
+    credibility: integer("credibility").notNull(),
+    resonance: integer("resonance").notNull(),
+    actionability: integer("actionability").notNull(),
+    /** Code's weighted sum, 0 to 100 (`attentionScore`). */
+    score: integer("score").notNull(),
+    provider: text("provider").notNull(),
+    model: text("model").notNull(),
+    promptVersion: text("prompt_version"),
+    at: integer("at").notNull(),
+  },
+  (t) => [
+    index("topic_attention_topic").on(t.topicId, t.slot),
+    check("topic_attention_vote", sql`vote IN (1, 2)`),
+    check("topic_attention_score", sql`score BETWEEN 0 AND 100`),
+  ],
+);
+
+/**
  * A topic's state, height and rank at one run, computed by `@bd/core`. A
  * `WITHOUT ROWID` table (migration `0014`, #449), like `echoMetrics`.
  */
@@ -315,11 +371,67 @@ export const wavePoints = sqliteTable(
     rank: integer("rank"),
     sourceCount: integer("source_count").notNull(),
     echoCount: integer("echo_count").notNull(),
+    /** #676: participants that joined within `momentumHours`; null unless up (migration 0023). */
+    newParticipants: integer("new_participants"),
   },
   (t) => [
     primaryKey({ columns: [t.slot, t.topicId] }),
     index("wave_points_topic").on(t.topicId, t.slot),
     check("wave_points_state", oneOf("state", TOPIC_STATES)),
+  ],
+);
+
+/**
+ * radar's result for a topic at one slot (ADR 0038, migration 0024): what
+ * `evaluate` in `@breakerdelta/radar` returned. A `WITHOUT ROWID` table,
+ * which drizzle cannot declare: the migration says it. An echo's row is
+ * written only when its revision moved or the slot already has it (#449).
+ */
+export const eventPoints = sqliteTable(
+  "event_points",
+  {
+    slot: text("slot").notNull(),
+    topicId: text("topic_id").notNull(),
+    state: text("state", { enum: EVENT_STATES }).notNull(),
+    early: real("early").notNull(),
+    heat: real("heat").notNull(),
+    peakHeat: real("peak_heat").notNull(),
+    /** When it first became a wave; null while it never was. */
+    waveAt: integer("wave_at"),
+    /** Its first forming participant's first sighting; 0 with none. */
+    firstSeenAt: integer("first_seen_at").notNull(),
+    /** First sighting to the first mainstream outlet (L2); null until one. */
+    leadHours: real("lead_hours"),
+    /** First sighting to becoming a wave (L1); null while it never was. */
+    toWaveHours: real("to_wave_hours"),
+    momentum: integer("momentum").notNull(),
+    rising: integer("rising", { mode: "boolean" }).notNull(),
+    participants: integer("participants").notNull(),
+    revision: integer("revision").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.slot, t.topicId] }),
+    index("event_points_topic").on(t.topicId, t.slot),
+    check("event_points_state", oneOf("state", EVENT_STATES)),
+  ],
+);
+
+/**
+ * radar's delivery record (ADR 0038): what the morning mail carried, per
+ * event and revision. `WITHOUT ROWID` (migration 0024). Rows are only added.
+ */
+export const eventDeliveries = sqliteTable(
+  "event_deliveries",
+  {
+    eventId: text("event_id").notNull(),
+    revision: integer("revision").notNull(),
+    kind: text("kind", { enum: ["alert", "digest"] }).notNull(),
+    reason: text("reason"),
+    at: integer("at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.revision, t.kind, t.at] }),
+    check("event_deliveries_kind", sql`kind IN ('alert', 'digest')`),
   ],
 );
 
@@ -344,6 +456,11 @@ export const summaries = sqliteTable(
     writer: text("writer").notNull(),
     /** The fact gate's label (ADR 0006). */
     unverified: integer("unverified", { mode: "boolean" }).notNull().default(false),
+    /**
+     * The fact gate's second rule (#659): a name or figure in the texts is in
+     * none of the cited sources. Shown as unverified, with its own note.
+     */
+    factsNotFound: integer("facts_not_found", { mode: "boolean" }).notNull().default(false),
     /** False when enrich could not fetch the sources' text. */
     sourceTextRead: integer("source_text_read", { mode: "boolean" }).notNull().default(true),
     /** JSON array of the model's risk flags. */
@@ -419,8 +536,13 @@ export const events = sqliteTable(
 );
 
 /**
+ * Predictions, verdicts, evidence and review attempts (#79) are no longer
+ * written or read: the feature was removed (ADR 0033). The tables stay, and
+ * cleanup still removes a deleted topic's rows, until a later release drops
+ * them (migrations only add; a drop takes two releases).
+ *
  * The review criterion, registered once in the same write as the wave
- * forming, with a hash of its text (invariant 5). Never edited.
+ * forming, with a hash of its text. Never edited.
  */
 export const predictions = sqliteTable(
   "predictions",
@@ -440,6 +562,7 @@ export const predictions = sqliteTable(
 );
 
 const VERDICT_STATUSES = ["proposed", "confirmed"] as const;
+const OUTCOMES = ["hit", "partial", "miss", "undetermined"] as const;
 
 /** Verdicts are only added; a revision is a new row (ADR 0013). */
 export const verdicts = sqliteTable(
@@ -447,7 +570,7 @@ export const verdicts = sqliteTable(
   {
     id: text("id").primaryKey(),
     predictionId: text("prediction_id").notNull(),
-    outcome: text("outcome", { enum: values(OutcomeSchema.options) }).notNull(),
+    outcome: text("outcome", { enum: OUTCOMES }).notNull(),
     /** proposed: by the model, not confirmed by a person yet. */
     status: text("status", { enum: VERDICT_STATUSES }).notNull(),
     lang: text("lang").notNull(),
@@ -464,7 +587,7 @@ export const verdicts = sqliteTable(
   },
   (t) => [
     index("verdicts_prediction").on(t.predictionId, t.decidedAt),
-    check("verdicts_outcome", oneOf("outcome", OutcomeSchema.options)),
+    check("verdicts_outcome", oneOf("outcome", OUTCOMES)),
     check("verdicts_status", oneOf("status", VERDICT_STATUSES)),
   ],
 );

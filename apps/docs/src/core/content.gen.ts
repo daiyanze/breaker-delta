@@ -8,7 +8,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "The read API.",
     summary: "The JSON every site serves at /api/v1, its feeds, and the limits on reading them.",
-    updated: "2026-12-13",
+    updated: "2026-12-18",
     nav: "Read API",
     group: "reference",
     order: 30,
@@ -36,16 +36,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "The current edition: every wave that is up, tallest first, the waves formed today, those falling, and the tests due and decided",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/changes",
-                      code: true,
-                    },
-                  ],
-                  "The latest changes: waves formed, rising, summaries updated, corrections, withdrawals, verdicts, waves gone flat",
+                  "The current edition: every wave that is up, tallest first, and the waves formed today",
                 ],
                 [
                   [
@@ -54,16 +45,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "One topic: its echoes, its summaries in every language, its wave's history and its test",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/record",
-                      code: true,
-                    },
-                  ],
-                  "The track record: every test, its verdict, and the hit rate",
+                  "One topic: its echoes, its summaries in every language and its wave's history",
                 ],
               ],
             },
@@ -86,11 +68,94 @@ export const PAGES: readonly DocPage[] = [
             "An answer is the read model the pages use, unchanged, so the API and the site never disagree. The shapes are Zod schemas in the repository, in ",
             {
               text: "packages/contracts/src/read.ts",
-              href: "https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts",
+              href: "https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts",
             },
             "; the TypeScript types are inferred from them.",
           ],
           "The API has no language prefix: a summary comes with every language the site writes in. Echo headlines are as their sources published them.",
+          [
+            "A wave on the board, an early signal and a topic carry ",
+            {
+              text: "event",
+              code: true,
+            },
+            ": the topic as a radar event, computed by code. ",
+            {
+              text: "state",
+              code: true,
+            },
+            " is one of ",
+            {
+              text: "echo",
+              code: true,
+            },
+            ", ",
+            {
+              text: "resonance",
+              code: true,
+            },
+            ", ",
+            {
+              text: "wave",
+              code: true,
+            },
+            ", ",
+            {
+              text: "ebb",
+              code: true,
+            },
+            " and ",
+            {
+              text: "closed",
+              code: true,
+            },
+            "; ",
+            {
+              text: "early",
+              code: true,
+            },
+            " is the early score (0 to 100), ",
+            {
+              text: "heat",
+              code: true,
+            },
+            " how loud it is now, ",
+            {
+              text: "leadHours",
+              code: true,
+            },
+            " the hours from the first sighting to the first mainstream outlet, ",
+            {
+              text: "toWaveHours",
+              code: true,
+            },
+            " the hours to becoming a wave, and ",
+            {
+              text: "rising",
+              code: true,
+            },
+            " whether a wave is gaining participants fast. It is ",
+            {
+              text: "null",
+              code: true,
+            },
+            " until the site's ",
+            {
+              text: "waveAlgorithm",
+              code: true,
+            },
+            " setting is ",
+            {
+              text: "radar",
+              code: true,
+            },
+            ". With ",
+            {
+              text: "radar",
+              code: true,
+            },
+            ", the early signals are the topics in resonance, highest early score first.",
+          ],
         ],
       },
       {
@@ -263,7 +328,6 @@ export const PAGES: readonly DocPage[] = [
                   "summarize, validate, commit",
                   "A model drafts summaries and translations; code checks them, then publishes them",
                 ],
-                ["review", "Proposes verdicts on tests that have come due"],
                 [
                   "publish, mail",
                   "Refreshes the pages again, and sends the day's email once mail is on",
@@ -294,7 +358,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "Code decides.",
                   strong: true,
                 },
-                " Whether a topic is a wave, its height, its rank and when its test is due are computed by code. A model never outputs them.",
+                " Whether a topic is a wave, its height and its rank are computed by code. A model never outputs them.",
               ],
               [
                 {
@@ -305,10 +369,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "Independent sources are counted per fetch group.",
+                  text: "Independent sources are counted per participant.",
                   strong: true,
                 },
-                " Many official blogs in one group count as one source.",
+                " One publisher, company or community counts once, whichever fetch groups carry it: The Verge through its own feed, Bluesky and Google News is one source, and two OpenAI posts are one.",
               ],
               [
                 {
@@ -316,13 +380,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " A new summary, a correction or a withdrawal is a new record next to the old one.",
-              ],
-              [
-                {
-                  text: "A test is fixed when the wave forms.",
-                  strong: true,
-                },
-                " Its text is stored once with a hash, and a verdict is never edited in place.",
               ],
               [
                 {
@@ -361,8 +418,8 @@ export const PAGES: readonly DocPage[] = [
           [
             "The code is one repository, ",
             {
-              text: "daiyanze/breaker-delta",
-              href: "https://github.com/daiyanze/breaker-delta",
+              text: "daiyanze/breakerdelta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             ":",
           ],
@@ -524,18 +581,18 @@ export const PAGES: readonly DocPage[] = [
         heading: "1. Get the code and sign in",
         body: [
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -1352,7 +1409,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "en",
     path: "/desk",
     title: "The desk.",
-    summary: "Where you set up an instance, confirm verdicts and correct summaries.",
+    summary: "Where you set up an instance, change its settings and correct summaries.",
     updated: "2026-12-11",
     group: "operating",
     order: 21,
@@ -1560,20 +1617,6 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "verdicts",
-        heading: "Verdicts",
-        body: [
-          [
-            "The tests that came due, with the outcome the model proposed and its evidence. Confirm it, or overrule it and write down why. A confirmed verdict can be revised later: the revision is a new record and the earlier one stays, struck through. See ",
-            {
-              text: "the track record",
-              href: "/track-record",
-            },
-            ".",
-          ],
-        ],
-      },
-      {
         id: "topics-and-corrections",
         heading: "Topics and corrections",
         body: [
@@ -1601,7 +1644,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "Corrections",
                   strong: true,
                 },
-                ": correct or withdraw a published summary. The change is a new record; the reader sees the correction on the topic page and in the list of changes.",
+                ": correct or withdraw a published summary. The change is a new record; the reader sees the correction on the topic page.",
               ],
             ],
           },
@@ -1695,18 +1738,6 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " A new version is published next to the old one, and a correction or withdrawal is shown as such. Nothing is edited in place.",
               ],
-              [
-                {
-                  text: "What does the hit rate count?",
-                  strong: true,
-                },
-                " Each wave gets one test when it forms, and the record counts how many tests held up (",
-                {
-                  text: "The track record",
-                  href: "/track-record",
-                },
-                ").",
-              ],
             ],
           },
         ],
@@ -1794,8 +1825,8 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " Yes, under the Apache License 2.0, at ",
                 {
-                  text: "daiyanze/breaker-delta",
-                  href: "https://github.com/daiyanze/breaker-delta",
+                  text: "daiyanze/breakerdelta",
+                  href: "https://github.com/daiyanze/breakerdelta",
                 },
                 ".",
               ],
@@ -1890,7 +1921,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            " serves the same data the pages show: the board, the changes, each topic and the track record, as JSON. One client may make 60 requests a minute by default (setting ",
+            " serves the same data the pages show: the board and each topic, as JSON. One client may make 60 requests a minute by default (setting ",
             {
               text: "apiRateLimit",
               code: true,
@@ -1967,7 +1998,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "en",
     path: "/front-page",
     title: "The front page and a topic page.",
-    summary: "Wave height, rising waves, waves going flat, and every kind of change.",
+    summary: "Wave height, rising waves, waves going flat, and summary labels.",
     updated: "2026-12-11",
     group: "reading",
     order: 11,
@@ -1997,32 +2028,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 ").",
-              ],
-              [
-                {
-                  text: "Fading notices",
-                  strong: true,
-                },
-                " list waves that are losing height.",
-              ],
-              [
-                {
-                  text: "Were we right?",
-                  strong: true,
-                },
-                " shows tests coming due and verdicts just in. See ",
-                {
-                  text: "the track record",
-                  href: "/track-record",
-                },
-                ".",
-              ],
-              [
-                {
-                  text: "The classifieds",
-                  strong: true,
-                },
-                " are echoes that have only one source so far, each waiting for a second.",
               ],
             ],
           },
@@ -2148,18 +2153,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "Will we be right?",
-                  strong: true,
-                },
-                " is its test. See ",
-                {
-                  text: "the track record",
-                  href: "/track-record",
-                },
-                ".",
-              ],
-              [
-                {
                   text: "Also up right now",
                   strong: true,
                 },
@@ -2191,7 +2184,7 @@ export const PAGES: readonly DocPage[] = [
             },
             "), so a new wave may wait a run or two for its summary.",
           ],
-          "A published summary is never edited. A new version, a correction or a withdrawal is a new record, and the topic page and the list of changes show it. A summary can carry two labels, which code adds, never the model:",
+          "A published summary is never edited. A new version, a correction or a withdrawal is a new record, and the topic page shows it. A summary can carry two labels, which code adds, never the model:",
           {
             list: [
               [
@@ -2204,7 +2197,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                ").",
+                "); or a name or a figure in its headline or text appears in none of the sources it cites. The note under it says which.",
               ],
               [
                 {
@@ -2212,66 +2205,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 ": the summary rests on the sources' titles and descriptions only.",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "what-changed",
-        heading: "What changed",
-        body: [
-          "The list of changes shows what each edition did differently from the one before. There are seven kinds:",
-          {
-            list: [
-              [
-                {
-                  text: "New wave",
-                  strong: true,
-                },
-                ": a topic became a wave.",
-              ],
-              [
-                {
-                  text: "Rising fast",
-                  strong: true,
-                },
-                ": a wave crossed the rising line.",
-              ],
-              [
-                {
-                  text: "Summary updated",
-                  strong: true,
-                },
-                ": a new version of a summary.",
-              ],
-              [
-                {
-                  text: "Correction",
-                  strong: true,
-                },
-                ": a summary was corrected.",
-              ],
-              [
-                {
-                  text: "Withdrawn",
-                  strong: true,
-                },
-                ": a summary was withdrawn.",
-              ],
-              [
-                {
-                  text: "Verdict in",
-                  strong: true,
-                },
-                ": a wave's test was judged.",
-              ],
-              [
-                {
-                  text: "Went flat",
-                  strong: true,
-                },
-                ": a wave went flat.",
               ],
             ],
           },
@@ -2420,7 +2353,7 @@ export const PAGES: readonly DocPage[] = [
             "The code, its issues and the development notes are on ",
             {
               text: "GitHub",
-              href: "https://github.com/daiyanze/breaker-delta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             ".",
           ],
@@ -2441,7 +2374,7 @@ export const PAGES: readonly DocPage[] = [
         id: "what-a-model-does-here",
         heading: "What a model does here",
         body: [
-          "A language model does three jobs, each with its own chain of providers:",
+          "A language model does two jobs, each with its own chain of providers:",
           {
             list: [
               [
@@ -2466,19 +2399,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "): the summary of each wave, its translations and its test.",
-              ],
-              [
-                {
-                  text: "Verdicts",
-                  strong: true,
-                },
-                " (",
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "): the outcome proposed for a test that came due. Empty by default.",
+                "): the summary of each wave and its translations.",
               ],
             ],
           },
@@ -2702,7 +2623,7 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "The local program can start a small bridge that answers each model call by running an agent command line once, with its tools turned off. It costs no API quota and needs no key. For Claude Code:",
           {
-            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breakerdelta',
             parts: [
               {
                 text: "BD_BRIDGE_COMMAND",
@@ -2715,7 +2636,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " ",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -2900,7 +2821,7 @@ export const PAGES: readonly DocPage[] = [
         id: "what-breaker-delta-is",
         heading: "What Breaker Delta is",
         body: [
-          "Breaker Delta reads the places where news tends to start, on a schedule, and keeps only the stories that several independent sources agree on. It then checks, in public, whether what it said about each story held up.",
+          "Breaker Delta reads the places where news tends to start, on a schedule, and keeps only the stories that several independent sources agree on.",
           "The numbers on these pages are an instance's defaults. Whoever runs a site can change them, so each one names the setting it comes from. A site's own About page states the main values it uses.",
         ],
       },
@@ -2939,7 +2860,7 @@ export const PAGES: readonly DocPage[] = [
             "). Code decides this, never the model.",
           ],
           "Sources are read in fetch groups, and a whole group counts as one source, however many outlets or accounts it holds. Ten outlets repeating one wire story are one voice, not ten. The site's Sources page lists every group it reads.",
-          "Once a topic is a wave it stays one. If a later split leaves it fewer sources, its summary and its test stay.",
+          "Once a topic is a wave it stays one. If a later split leaves it fewer sources, its summary stays.",
         ],
       },
       {
@@ -2953,14 +2874,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "A model writes",
                   strong: true,
                 },
-                " the topic's name, the summary and its translations, and the wording of the wave's test.",
+                " the topic's name, the summary and its translations.",
               ],
               [
                 {
                   text: "Code decides",
                   strong: true,
                 },
-                " whether a topic is a wave, its height and its rank, when the test is locked and when it is due, and whether a summary carries a warning label.",
+                " whether a topic is a wave, its height and its rank, and whether a summary carries a warning label.",
               ],
             ],
           },
@@ -2977,14 +2898,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "The front page and a topic page",
                   href: "/front-page",
                 },
-                ": wave height, rising, going flat and the seven kinds of change.",
-              ],
-              [
-                {
-                  text: "The track record",
-                  href: "/track-record",
-                },
-                ": the test each wave gets and how it is judged.",
+                ": wave height, rising, going flat and the summary labels.",
               ],
               [
                 {
@@ -3073,7 +2987,7 @@ export const PAGES: readonly DocPage[] = [
             "Each release on the ",
             {
               text: "Releases page",
-              href: "https://github.com/daiyanze/breaker-delta/releases",
+              href: "https://github.com/daiyanze/breakerdelta/releases",
             },
             " carries one file per system; take the newest. (v1.0.0 and v1.1.0 were recorded after they shipped and carry none.)",
           ],
@@ -3081,21 +2995,21 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "breaker-delta-macos-arm64.tar.gz",
+                  text: "breakerdelta-macos-arm64.tar.gz",
                   code: true,
                 },
                 " for a Mac with Apple silicon;",
               ],
               [
                 {
-                  text: "breaker-delta-linux-x64.tar.gz",
+                  text: "breakerdelta-linux-x64.tar.gz",
                   code: true,
                 },
                 " for Linux;",
               ],
               [
                 {
-                  text: "breaker-delta-windows-x64.tar.gz",
+                  text: "breakerdelta-windows-x64.tar.gz",
                   code: true,
                 },
                 " for Windows.",
@@ -3104,7 +3018,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "Each holds a single program that needs nothing else installed. Unpack it and start it from a terminal:",
           {
-            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            code: "tar -xzf breakerdelta-macos-arm64.tar.gz\n./breakerdelta",
             parts: [
               {
                 text: "tar",
@@ -3115,9 +3029,9 @@ export const PAGES: readonly DocPage[] = [
                 text: "-xzf",
                 kind: "name",
               },
-              " breaker-delta-macos-arm64.tar.gz\n",
+              " breakerdelta-macos-arm64.tar.gz\n",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -3125,7 +3039,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "On Windows the program inside is ",
             {
-              text: "breaker-delta.exe",
+              text: "breakerdelta.exe",
               code: true,
             },
             "; Windows 10 and later have ",
@@ -3138,7 +3052,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "The macOS file is not signed. If macOS refuses to open it after a browser download, clear the quarantine flag once: ",
             {
-              text: "xattr -d com.apple.quarantine ./breaker-delta",
+              text: "xattr -d com.apple.quarantine ./breakerdelta",
               code: true,
             },
             ".",
@@ -3201,31 +3115,44 @@ export const PAGES: readonly DocPage[] = [
               [
                 "macOS: ",
                 {
-                  text: "~/Library/Application Support/breaker-delta",
+                  text: "~/Library/Application Support/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Linux: ",
                 {
-                  text: "$XDG_DATA_HOME/breaker-delta",
+                  text: "$XDG_DATA_HOME/breakerdelta",
                   code: true,
                 },
                 ", else ",
                 {
-                  text: "~/.local/share/breaker-delta",
+                  text: "~/.local/share/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Windows: ",
                 {
-                  text: "%LOCALAPPDATA%\\breaker-delta",
+                  text: "%LOCALAPPDATA%\\breakerdelta",
                   code: true,
                 },
               ],
             ],
           },
+          [
+            "Versions before the rename used a folder called ",
+            {
+              text: "breaker-delta",
+              code: true,
+            },
+            "; if that folder is there and ",
+            {
+              text: "breakerdelta",
+              code: true,
+            },
+            " is not, the program keeps using it.",
+          ],
           [
             "Set ",
             {
@@ -3291,18 +3218,18 @@ export const PAGES: readonly DocPage[] = [
             " and git, the same thing runs from a clone:",
           ],
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun run local",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -3328,7 +3255,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " builds the downloadable program into ",
             {
-              text: "dist/breaker-delta",
+              text: "dist/breakerdelta",
               code: true,
             },
             ".",
@@ -3535,7 +3462,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " Another copy is still running. Stop it, or start with other ports: ",
                 {
-                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta",
+                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta",
                   code: true,
                 },
                 ".",
@@ -3932,18 +3859,18 @@ export const PAGES: readonly DocPage[] = [
           [
             "To keep it running, let the system start it. A systemd unit, with the program in ",
             {
-              text: "/opt/breaker-delta",
+              text: "/opt/breakerdelta",
               code: true,
             },
             " and its data in ",
             {
-              text: "/var/lib/breaker-delta",
+              text: "/var/lib/breakerdelta",
               code: true,
             },
             ":",
           ],
           {
-            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breakerdelta/breakerdelta\nEnvironment=BD_DATA_DIR=/var/lib/breakerdelta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breakerdelta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
             parts: [
               {
                 text: "[Unit]",
@@ -3969,12 +3896,12 @@ export const PAGES: readonly DocPage[] = [
                 text: "ExecStart",
                 kind: "name",
               },
-              "=/opt/breaker-delta/breaker-delta\n",
+              "=/opt/breakerdelta/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
               },
-              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              "=BD_DATA_DIR=/var/lib/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
@@ -3984,7 +3911,7 @@ export const PAGES: readonly DocPage[] = [
                 text: "EnvironmentFile",
                 kind: "name",
               },
-              "=/etc/breaker-delta.env\n",
+              "=/etc/breakerdelta.env\n",
               {
                 text: "Restart",
                 kind: "name",
@@ -4015,7 +3942,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " and the model keys in ",
             {
-              text: "/etc/breaker-delta.env",
+              text: "/etc/breakerdelta.env",
               code: true,
             },
             ", readable by root only. Stopping the service is like Ctrl+C: a run in progress may finish first, for up to ",
@@ -4046,7 +3973,7 @@ export const PAGES: readonly DocPage[] = [
                 " A new release is on the ",
                 {
                   text: "Releases page",
-                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                  href: "https://github.com/daiyanze/breakerdelta/releases",
                 },
                 '. On your computer or a server, follow "Upgrading" in ',
                 {
@@ -4104,14 +4031,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "alertMissedRuns",
                   code: true,
                 },
-                ") or a verdict waits too long for you.",
-              ],
-              [
-                {
-                  text: "Verdicts.",
-                  strong: true,
-                },
-                " Fourteen days after a wave forms, its test comes due and the model proposes a verdict. It is published only when you confirm it on the desk.",
+                ").",
               ],
             ],
           },
@@ -4165,6 +4085,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "): minutes between runs, at least 15.",
+              ],
+              [
+                {
+                  text: "waveAlgorithm",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                "): which rules decide the board. ",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                ": ",
+                {
+                  text: "@breakerdelta/radar",
+                  code: true,
+                },
+                "'s event model decides states, scores, rank and the mail (ADR 0038). ",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                ": the site's earlier topic rules, with radar's event model computed beside them in shadow; removed in the next release.",
+              ],
+              [
+                {
+                  text: "radarParams",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "{}",
+                  code: true,
+                },
+                "): radar parameter names and values that override radar's defaults, for example ",
+                {
+                  text: '{ "ebbHours": 72 }',
+                  code: true,
+                },
+                ". A name radar does not know stops the run's compute step with radar's message.",
               ],
               [
                 {
@@ -4240,6 +4204,87 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default empty): echoes whose titles match one of these words are dropped.",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "models, agents, developer-tools, open-source, research, infrastructure-chips, security, policy-business",
+                  code: true,
+                },
+                "): the categories the assign model may give a new topic. The same call also says whether each echo is within the site's scope; an echo it finds plainly unrelated never counts toward forming a wave.",
+              ],
+              [
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                " (default: ",
+                {
+                  text: "wikipedia",
+                  code: true,
+                },
+                ", ",
+                {
+                  text: "mastodon",
+                  code: true,
+                },
+                ", ",
+                {
+                  text: "stackexchange",
+                  code: true,
+                },
+                " and ",
+                {
+                  text: "app_store",
+                  code: true,
+                },
+                " are ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                ", ",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                " is ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                "): a fetch group's role. A ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " group's echoes add heat but never form a wave or keep one up; ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                " counts like the rest for now.",
+              ],
+              [
+                {
+                  text: "staleHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "): an echo its source dated more than this many hours before it was first seen adds heat but never forms a wave or keeps one up. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns it off.",
+              ],
             ],
           },
         ],
@@ -4261,6 +4306,153 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "): independent sources a topic needs to become a wave.",
+              ],
+              [
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "55",
+                  code: true,
+                },
+                "): the attention score, 0 to 100, a topic also needs to become a wave. A model reads the topic's echoes and gives its content type and five axes (significance, novelty, credibility, resonance, actionability); code weighs them into the score. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns the gate off.",
+              ],
+              [
+                {
+                  text: "attentionBand",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "): a first score this close to ",
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " gets a second vote, and the two are averaged.",
+              ],
+              [
+                {
+                  text: "attentionWeights",
+                  code: true,
+                },
+                " (default: one row per content type, as AIHOT weighs them): how much each axis counts for each content type. Each row adds up to 10.",
+              ],
+              [
+                {
+                  text: "attentionPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "): the most attention calls in one run; the other topics wait for the next.",
+              ],
+              [
+                {
+                  text: "attentionEchoes",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "): the earliest echoes of a topic the scorer reads.",
+              ],
+              [
+                {
+                  text: "earlyThreshold",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "70",
+                  code: true,
+                },
+                "): a topic not yet a wave is an early signal when its attention score is at least this. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " turns early signals off.",
+              ],
+              [
+                {
+                  text: "earlyScoresPerRun",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "): the most attention calls a run spends on early candidates.",
+              ],
+              [
+                {
+                  text: "earlyGroups",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "official_blogs, gh_releases, openrouter",
+                  code: true,
+                },
+                "): groups whose echo makes a topic an early candidate by itself.",
+              ],
+              [
+                {
+                  text: "earlyHeatPercentile",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "80",
+                  code: true,
+                },
+                "): an echo at or above this percentile of its group's recent attention makes a topic an early candidate.",
+              ],
+              [
+                {
+                  text: "mediaGroups",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "tech_media, google_news",
+                  code: true,
+                },
+                '): the groups that stand for "the media had it", for a wave\'s lead time.',
+              ],
+              [
+                {
+                  text: "earlyShown",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "): how many early signals the waves page and the morning email show at most, highest score first. ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " shows none.",
               ],
               [
                 {
@@ -4317,7 +4509,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default ",
                 {
-                  text: "none",
+                  text: "group",
                   code: true,
                 },
                 "): ",
@@ -4346,15 +4538,83 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "heightPerParticipant",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "true",
+                  code: true,
+                },
+                "): each participant (a publisher, company or community) counts only its best echo in a wave's height, so one outlet posting many times does not lift it. ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                ": every echo counts.",
+              ],
+              [
+                {
+                  text: "roleWeights",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "editorial: 1, relay: 0.6, signal: 0.3",
+                  code: true,
+                },
+                "): what an echo weighs in the height by its group's role (",
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                ").",
+              ],
+              [
+                {
                   text: "calmAfterDays",
                   code: true,
                 },
                 " (default ",
                 {
-                  text: "7",
+                  text: "4",
                   code: true,
                 },
-                "): days without a new echo after which a wave goes flat.",
+                "): days without a new echo after which a wave goes flat. Echoes from ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " groups do not count.",
+              ],
+              [
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "): the window in which new participants are counted.",
+              ],
+              [
+                {
+                  text: "risingNewParticipants",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "): a wave is rising when this many new participants joined it within ",
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                ".",
               ],
               [
                 {
@@ -4366,7 +4626,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "50",
                   code: true,
                 },
-                "): the rise over 24 hours, in percent, that makes a wave rising fast.",
+                "): the rise over 24 hours, in percent, that the morning email calls rising or falling.",
               ],
             ],
           },
@@ -4395,7 +4655,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                " (default: the default chains): the model chain that writes summaries and tests.",
+                " (default: the default chains): the model chain that writes summaries.",
               ],
               [
                 {
@@ -4503,7 +4763,24 @@ export const PAGES: readonly DocPage[] = [
                   text: "9",
                   code: true,
                 },
-                "): source pages read per run at most.",
+                "): source pages read per run at most. Keep it at least twice ",
+                {
+                  text: "summariesPerRun",
+                  code: true,
+                },
+                "; the desk warns when it is lower.",
+              ],
+              [
+                {
+                  text: "firstSummaryWaitHours",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "): how long a new wave's first summary waits when the run's page budget ran out before any of its source pages was read; after that it is written from titles only. 0 never waits.",
               ],
               [
                 {
@@ -4552,95 +4829,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "): the site's languages, and the languages summaries are written in.",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "the-track-record",
-        heading: "The track record",
-        body: [
-          {
-            list: [
-              [
-                {
-                  text: "reviewWindowDays",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "14",
-                  code: true,
-                },
-                "): days from a wave forming to its test coming due.",
-              ],
-              [
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                " (default empty): the model chain that proposes verdicts.",
-              ],
-              [
-                {
-                  text: "reviewsPerRun",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "): due tests reviewed per run at most.",
-              ],
-              [
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "1",
-                  code: true,
-                },
-                "): outside evidence a verdict needs; with less, it is undecided.",
-              ],
-              [
-                {
-                  text: "reviewEvidencePerSource",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "10",
-                  code: true,
-                },
-                "): evidence kept per source and test at most.",
-              ],
-              [
-                {
-                  text: "overdueGraceDays",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "): days past its due date after which a test with no confirmed verdict is overdue.",
-              ],
-              [
-                {
-                  text: "stubDays",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "8",
-                  code: true,
-                },
-                "): days around an edition in which a test coming due, or a verdict just confirmed, is shown on the front page.",
               ],
             ],
           },
@@ -4736,35 +4924,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "ebbShown",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "6",
-                  code: true,
-                },
-                '): notices in the front page\'s "Fading notices"; the waves page lists them all.',
-              ],
-              [
-                {
-                  text: "latestChangesShown",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "5",
-                  code: true,
-                },
-                '): changes in the front page\'s "Just changed" list; ',
-                {
-                  text: "0",
-                  code: true,
-                },
-                " leaves the list out.",
-              ],
-              [
-                {
                   text: "newsImages",
                   code: true,
                 },
@@ -4825,18 +4984,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "classifiedsShown",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "11",
-                  code: true,
-                },
-                "): echoes in the front page's classifieds.",
-              ],
-              [
-                {
                   text: "feedLimit",
                   code: true,
                 },
@@ -4845,7 +4992,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "100",
                   code: true,
                 },
-                "): items per page of search results and of the list of changes.",
+                "): items per page of search results.",
               ],
               [
                 {
@@ -4947,7 +5094,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default ",
                 {
-                  text: "https://github.com/daiyanze/breaker-delta",
+                  text: "https://github.com/daiyanze/breakerdelta",
                   code: true,
                 },
                 '): where the footer\'s "GitHub" link goes. If you run changed code, point it at your fork. Empty, the footer has no such link.',
@@ -5320,18 +5467,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "alertVerdictWaitDays",
-                  code: true,
-                },
-                " (default ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "): days a proposed verdict may wait for the desk before there is an alert.",
-              ],
-              [
-                {
                   text: "alertQueueMissMin",
                   code: true,
                 },
@@ -5441,86 +5576,11 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
-    lang: "en",
-    path: "/track-record",
-    title: "The track record.",
-    summary: "The test each wave gets when it forms, and how its verdict is made.",
-    updated: "2026-12-11",
-    group: "reading",
-    order: 12,
-    sections: [
-      {
-        id: "one-test-per-wave",
-        heading: "One test per wave",
-        body: [
-          "The hour a topic becomes a wave, the site locks one test that can fail: a statement that outside reporting can later confirm or refute. A model writes its wording; code registers it in the same step that records the wave forming, with a hash of its text, and the topic page shows that hash.",
-          "The test never changes after that. Rewriting, correcting or withdrawing the summary leaves it as it was.",
-        ],
-      },
-      {
-        id: "when-it-comes-due",
-        heading: "When it comes due",
-        body: [
-          [
-            "A test comes due 14 days after its wave formed, by default (setting ",
-            {
-              text: "reviewWindowDays",
-              code: true,
-            },
-            "). A test with no confirmed verdict 3 days after its due date is shown as overdue, by default (setting ",
-            {
-              text: "overdueGraceDays",
-              code: true,
-            },
-            ").",
-          ],
-        ],
-      },
-      {
-        id: "how-a-verdict-is-made",
-        heading: "How a verdict is made",
-        body: [
-          {
-            ordered: true,
-            list: [
-              "On the due date, code gathers outside evidence, such as independent news reporting. Echoes the site collected itself never count, matched by their URL and by their headline.",
-              [
-                "A model compares the evidence with the test and proposes one of four outcomes: hit, partial, miss or undecided. It may cite only the evidence it was given. When fewer items were found or cited than the minimum, 1 by default (setting ",
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "), the outcome is undecided, whatever the model said.",
-              ],
-              "A person confirms or overrules the proposal, and writes down why when overruling. Until then the test shows as under review.",
-            ],
-          },
-          "A confirmed verdict is never edited. If it is revised, the revision is a new record and the earlier verdict stays visible.",
-        ],
-      },
-      {
-        id: "the-hit-rate",
-        heading: "The hit rate",
-        body: [
-          "The track record page shows every wave so far, oldest first, one mark each, and the share of confirmed verdicts that held up.",
-          {
-            list: [
-              "A hit counts as one and a partial as half.",
-              "Undecided verdicts are left out of the rate, and the page says how many.",
-              "Misses stay on the record. Withdrawing a summary does not remove its test, so the record cannot be improved by deleting things.",
-            ],
-          },
-          "Every summary records which model wrote it, so the page can also show a hit rate per writer.",
-        ],
-      },
-    ],
-  },
-  {
     lang: "zh",
     path: "/api",
     title: "读取 API。",
     summary: "每个站点在 /api/v1 提供的 JSON、它的订阅源，以及读取的限制。",
-    updated: "2026-12-13",
+    updated: "2026-12-18",
     nav: "读取 API",
     group: "reference",
     order: 30,
@@ -5548,16 +5608,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "当前这一期：所有还在的浪（从高到低）、今天形成的浪、正在回落的浪，以及到期和已判定的检验",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/changes",
-                      code: true,
-                    },
-                  ],
-                  "最近的变化：浪形成、上涨、摘要更新、更正、撤回、判定、浪平息",
+                  "当前这一期：所有还在的浪（从高到低）和今天形成的浪",
                 ],
                 [
                   [
@@ -5566,16 +5617,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "一个话题：它的回波、各语言的摘要、浪的历史和它的检验",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/record",
-                      code: true,
-                    },
-                  ],
-                  "战绩：每一项检验、它的判定和命中率",
+                  "一个话题：它的回波、各语言的摘要和浪的历史",
                 ],
               ],
             },
@@ -5598,11 +5640,94 @@ export const PAGES: readonly DocPage[] = [
             "返回的就是页面所用的读取模型，原样不动，所以 API 和站点永远一致。结构是仓库里的 Zod schema，在 ",
             {
               text: "packages/contracts/src/read.ts",
-              href: "https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts",
+              href: "https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts",
             },
             "；TypeScript 类型由它们推导出来。",
           ],
           "API 没有语言前缀：一条摘要会带上站点所写的每一种语言。回波的标题保持来源发布时的样子。",
+          [
+            "榜上的浪、早期信号和话题都带 ",
+            {
+              text: "event",
+              code: true,
+            },
+            " 字段：话题作为 radar 事件的状态，由代码计算。",
+            {
+              text: "state",
+              code: true,
+            },
+            " 是 ",
+            {
+              text: "echo",
+              code: true,
+            },
+            "（回声）、",
+            {
+              text: "resonance",
+              code: true,
+            },
+            "（共鸣）、",
+            {
+              text: "wave",
+              code: true,
+            },
+            "（浪）、",
+            {
+              text: "ebb",
+              code: true,
+            },
+            "（退潮）、",
+            {
+              text: "closed",
+              code: true,
+            },
+            "（关闭）之一；",
+            {
+              text: "early",
+              code: true,
+            },
+            " 是早期分（0 到 100），",
+            {
+              text: "heat",
+              code: true,
+            },
+            " 是当前热度，",
+            {
+              text: "leadHours",
+              code: true,
+            },
+            " 是从首次发现到第一家主流媒体报道的小时数，",
+            {
+              text: "toWaveHours",
+              code: true,
+            },
+            " 是到成浪的小时数，",
+            {
+              text: "rising",
+              code: true,
+            },
+            " 表示浪是否在快速增加参与者。站点设置 ",
+            {
+              text: "waveAlgorithm",
+              code: true,
+            },
+            " 为 ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " 之前，它是 ",
+            {
+              text: "null",
+              code: true,
+            },
+            "。设为 ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " 后，早期信号就是处于共鸣的话题，按早期分从高到低排列。",
+          ],
         ],
       },
       {
@@ -5759,7 +5884,6 @@ export const PAGES: readonly DocPage[] = [
                 ["publish-board、changes", "刷新站点页面，记录发生了什么变化"],
                 ["select、enrich", "在本次运行的预算内挑出该写摘要的浪，并抓取它们的佐证页面"],
                 ["summarize、validate、commit", "模型起草摘要和译文；代码检查后发布"],
-                ["review", "对到期的检验提出判定"],
                 ["publish、mail", "再次刷新页面；开启邮件后发送当天的邮件"],
                 ["forget、retention", "按保留设置删除该删的内容"],
               ],
@@ -5787,7 +5911,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "代码决定。",
                   strong: true,
                 },
-                " 话题是不是浪、浪高、排名、检验何时到期，都由代码计算。模型从不输出这些。",
+                " 话题是不是浪、浪高和排名，都由代码计算。模型从不输出这些。",
               ],
               [
                 {
@@ -5798,10 +5922,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "独立来源按抓取组计数。",
+                  text: "独立来源按参与方计数。",
                   strong: true,
                 },
-                " 一个组里的许多官方博客算作一个来源。",
+                " 同一家媒体、公司或社区，无论出现在哪些抓取组，都只算一个来源：The Verge 从自己的订阅源、Bluesky 和 Google News 来，算一个；OpenAI 的两篇文章也算一个。",
               ],
               [
                 {
@@ -5809,13 +5933,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新摘要、更正或撤回都是旧记录旁边的一条新记录。",
-              ],
-              [
-                {
-                  text: "检验在浪形成时固定。",
-                  strong: true,
-                },
-                " 它的文本只保存一次，附带哈希；判定从不原地修改。",
               ],
               [
                 {
@@ -5854,8 +5971,8 @@ export const PAGES: readonly DocPage[] = [
           [
             "代码在一个仓库里：",
             {
-              text: "daiyanze/breaker-delta",
-              href: "https://github.com/daiyanze/breaker-delta",
+              text: "daiyanze/breakerdelta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             "。",
           ],
@@ -6017,18 +6134,18 @@ export const PAGES: readonly DocPage[] = [
         heading: "1. 获取代码并登录",
         body: [
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -6845,7 +6962,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "zh",
     path: "/desk",
     title: "desk。",
-    summary: "在这里完成站点设置、确认判定、更正摘要。",
+    summary: "在这里完成站点的初次设置、修改设置、更正摘要。",
     updated: "2026-12-11",
     group: "operating",
     order: 21,
@@ -7054,20 +7171,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s4",
-        heading: "判定",
-        body: [
-          [
-            "已经到期的检验，附上模型提出的结果和它的证据。确认它，或者推翻它并写下理由。确认的判定之后还能改判：改判是一条新记录，之前的那条保留并划掉。见",
-            {
-              text: "战绩",
-              href: "/track-record",
-            },
-            "。",
-          ],
-        ],
-      },
-      {
-        id: "s5",
         heading: "话题和更正",
         body: [
           {
@@ -7094,7 +7197,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更正",
                   strong: true,
                 },
-                "：更正或撤回一篇已发布的摘要。修改是一条新记录；读者会在话题页和变化列表里看到更正。",
+                "：更正或撤回一篇已发布的摘要。修改是一条新记录；读者会在话题页上看到更正。",
               ],
             ],
           },
@@ -7102,7 +7205,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s6",
+        id: "s5",
         heading: "扫描",
         body: [
           [
@@ -7116,7 +7219,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "邮件",
         body: [
           [
@@ -7187,18 +7290,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新版本会发布在旧版本旁边，更正或撤回也会标明。没有任何内容被原地修改。",
-              ],
-              [
-                {
-                  text: "命中率算的是什么？",
-                  strong: true,
-                },
-                " 每个浪形成时有一项检验，战绩统计其中有多少成立了（",
-                {
-                  text: "战绩",
-                  href: "/track-record",
-                },
-                "）。",
               ],
             ],
           },
@@ -7287,8 +7378,8 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 开源，使用 Apache License 2.0，在 ",
                 {
-                  text: "daiyanze/breaker-delta",
-                  href: "https://github.com/daiyanze/breaker-delta",
+                  text: "daiyanze/breakerdelta",
+                  href: "https://github.com/daiyanze/breakerdelta",
                 },
                 "。",
               ],
@@ -7383,7 +7474,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            "，以 JSON 提供页面上的同一份数据：头版、变化、各个话题和战绩。默认一个客户端每分钟最多请求 60 次（设置 ",
+            "，以 JSON 提供页面上的同一份数据：头版和各个话题。默认一个客户端每分钟最多请求 60 次（设置 ",
             {
               text: "apiRateLimit",
               code: true,
@@ -7460,7 +7551,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "zh",
     path: "/front-page",
     title: "头版和话题页。",
-    summary: "浪高、快速上升的浪、平息的浪，以及每一种变化。",
+    summary: "浪高、快速上升的浪、平息的浪，以及摘要的标签。",
     updated: "2026-12-11",
     group: "reading",
     order: 11,
@@ -7490,28 +7581,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）。",
-              ],
-              [
-                {
-                  text: "退潮启事",
-                  strong: true,
-                },
-                "列出正在变矮的浪。",
-              ],
-              [
-                "**我们说对了吗？**显示即将到期的检验和刚出炉的判定。见",
-                {
-                  text: "战绩",
-                  href: "/track-record",
-                },
-                "。",
-              ],
-              [
-                {
-                  text: "分类广告",
-                  strong: true,
-                },
-                "是目前只有一个来源的回波，每条都在等第二个来源。",
               ],
             ],
           },
@@ -7636,14 +7705,6 @@ export const PAGES: readonly DocPage[] = [
                 "是它的回波：每一条都链接到站点实际抓取的条目，显示来源自己的标题。第一条标出故事从哪里开始。",
               ],
               [
-                "**我们会说对吗？**是它的检验。见",
-                {
-                  text: "战绩",
-                  href: "/track-record",
-                },
-                "。",
-              ],
-              [
                 {
                   text: "此刻还有这些浪",
                   strong: true,
@@ -7676,7 +7737,7 @@ export const PAGES: readonly DocPage[] = [
             },
             "），所以新浪可能要等一两次运行才有摘要。",
           ],
-          "已发布的摘要从不修改。新版本、更正和撤回都是新记录，话题页和变化列表都会显示。摘要可能带两种标签，都由代码加上，从来不由模型加：",
+          "已发布的摘要从不修改。新版本、更正和撤回都是新记录，话题页会显示。摘要可能带两种标签，都由代码加上，从来不由模型加：",
           {
             list: [
               [
@@ -7689,7 +7750,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                "）。",
+                "）；或者标题、正文里的某个名称或数字在它引用的来源中都找不到。标签下的说明会写明是哪一种。",
               ],
               [
                 {
@@ -7697,66 +7758,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：摘要只依据来源的标题和简介写成。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
-        heading: "有什么变化",
-        body: [
-          "变化列表显示每一期和上一期相比有什么不同。共有七种：",
-          {
-            list: [
-              [
-                {
-                  text: "新浪",
-                  strong: true,
-                },
-                "：一个话题成为浪。",
-              ],
-              [
-                {
-                  text: "快速上升",
-                  strong: true,
-                },
-                "：一个浪越过了上升线。",
-              ],
-              [
-                {
-                  text: "摘要更新",
-                  strong: true,
-                },
-                "：摘要有了新版本。",
-              ],
-              [
-                {
-                  text: "更正",
-                  strong: true,
-                },
-                "：摘要被更正。",
-              ],
-              [
-                {
-                  text: "撤回",
-                  strong: true,
-                },
-                "：摘要被撤回。",
-              ],
-              [
-                {
-                  text: "判定出炉",
-                  strong: true,
-                },
-                "：一个浪的检验有了判定。",
-              ],
-              [
-                {
-                  text: "已平息",
-                  strong: true,
-                },
-                "：一个浪平息了。",
               ],
             ],
           },
@@ -7905,7 +7906,7 @@ export const PAGES: readonly DocPage[] = [
             "代码、issue 和开发笔记在 ",
             {
               text: "GitHub",
-              href: "https://github.com/daiyanze/breaker-delta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             " 上。",
           ],
@@ -7926,7 +7927,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "模型在这里做什么",
         body: [
-          "语言模型做三件事，每件都有自己的提供方链：",
+          "语言模型做两件事，每件都有自己的提供方链：",
           {
             list: [
               [
@@ -7951,19 +7952,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "）：每个浪的摘要、翻译和检验。",
-              ],
-              [
-                {
-                  text: "判定",
-                  strong: true,
-                },
-                "（",
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "）：为到期的检验提出结果。默认为空。",
+                "）：每个浪的摘要和翻译。",
               ],
             ],
           },
@@ -8187,7 +8176,7 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "本地程序可以启动一个小桥接，每次模型调用都运行一次 agent 命令行，并关掉它的工具。不花 API 额度，也不需要密钥。以 Claude Code 为例：",
           {
-            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breakerdelta',
             parts: [
               {
                 text: "BD_BRIDGE_COMMAND",
@@ -8200,7 +8189,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " ",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -8385,7 +8374,7 @@ export const PAGES: readonly DocPage[] = [
         id: "breaker-delta",
         heading: "Breaker Delta 是什么",
         body: [
-          "Breaker Delta 按固定节奏读取新闻通常最先出现的地方，只留下多个独立来源都在报道的故事。之后，它会公开检验自己对每个故事的说法是否站得住。",
+          "Breaker Delta 按固定节奏读取新闻通常最先出现的地方，只留下多个独立来源都在报道的故事。",
           "这些页面里的数字是一个站点的默认值。运营站点的人可以修改它们，所以每个数字都注明了它来自哪个设置。站点自己的“关于”页面会写出它使用的主要数值。",
         ],
       },
@@ -8424,7 +8413,7 @@ export const PAGES: readonly DocPage[] = [
             "）。这由代码判定，从来不由模型判定。",
           ],
           "来源按抓取组读取，一整个组只算一个来源，不论里面有多少家媒体或账号。十家媒体转载同一条通稿是一个声音，不是十个。站点的“来源”页面列出它读取的每一个组。",
-          "一个话题一旦成为浪就一直是浪。即使后来拆分让它的来源变少，它的摘要和检验也会保留。",
+          "一个话题一旦成为浪就一直是浪。即使后来拆分让它的来源变少，它的摘要也会保留。",
         ],
       },
       {
@@ -8438,14 +8427,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "模型写的",
                   strong: true,
                 },
-                "：话题名称、摘要及其翻译，以及浪的检验的措辞。",
+                "：话题名称、摘要及其翻译。",
               ],
               [
                 {
                   text: "代码决定的",
                   strong: true,
                 },
-                "：一个话题是不是浪、它的浪高和排名、检验何时锁定、何时到期，以及摘要是否带警示标签。",
+                "：一个话题是不是浪、它的浪高和排名，以及摘要是否带警示标签。",
               ],
             ],
           },
@@ -8462,14 +8451,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "头版和话题页",
                   href: "/front-page",
                 },
-                "：浪高、上升、平息，以及七种变化。",
-              ],
-              [
-                {
-                  text: "战绩",
-                  href: "/track-record",
-                },
-                "：每个浪得到的检验，以及它怎样被判定。",
+                "：浪高、上升、平息，以及摘要的标签。",
               ],
               [
                 {
@@ -8557,7 +8539,7 @@ export const PAGES: readonly DocPage[] = [
           [
             {
               text: "Releases 页面",
-              href: "https://github.com/daiyanze/breaker-delta/releases",
+              href: "https://github.com/daiyanze/breakerdelta/releases",
             },
             "上的每个版本都为每种系统附带一个文件，下载最新的即可（v1.0.0 和 v1.1.0 是事后补记的，没有附带文件）：",
           ],
@@ -8565,21 +8547,21 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "breaker-delta-macos-arm64.tar.gz",
+                  text: "breakerdelta-macos-arm64.tar.gz",
                   code: true,
                 },
                 "：Apple 芯片的 Mac；",
               ],
               [
                 {
-                  text: "breaker-delta-linux-x64.tar.gz",
+                  text: "breakerdelta-linux-x64.tar.gz",
                   code: true,
                 },
                 "：Linux；",
               ],
               [
                 {
-                  text: "breaker-delta-windows-x64.tar.gz",
+                  text: "breakerdelta-windows-x64.tar.gz",
                   code: true,
                 },
                 "：Windows。",
@@ -8588,7 +8570,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "每个文件里是一个独立的程序，不需要另外安装任何东西。解压后在终端里启动：",
           {
-            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            code: "tar -xzf breakerdelta-macos-arm64.tar.gz\n./breakerdelta",
             parts: [
               {
                 text: "tar",
@@ -8599,9 +8581,9 @@ export const PAGES: readonly DocPage[] = [
                 text: "-xzf",
                 kind: "name",
               },
-              " breaker-delta-macos-arm64.tar.gz\n",
+              " breakerdelta-macos-arm64.tar.gz\n",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -8609,7 +8591,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "Windows 上的程序是 ",
             {
-              text: "breaker-delta.exe",
+              text: "breakerdelta.exe",
               code: true,
             },
             "；Windows 10 及以上的 PowerShell 自带 ",
@@ -8622,7 +8604,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "macOS 版没有签名。如果浏览器下载后 macOS 拒绝打开，清除一次隔离标记即可：",
             {
-              text: "xattr -d com.apple.quarantine ./breaker-delta",
+              text: "xattr -d com.apple.quarantine ./breakerdelta",
               code: true,
             },
             "。",
@@ -8685,31 +8667,44 @@ export const PAGES: readonly DocPage[] = [
               [
                 "macOS：",
                 {
-                  text: "~/Library/Application Support/breaker-delta",
+                  text: "~/Library/Application Support/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Linux：",
                 {
-                  text: "$XDG_DATA_HOME/breaker-delta",
+                  text: "$XDG_DATA_HOME/breakerdelta",
                   code: true,
                 },
                 "，否则 ",
                 {
-                  text: "~/.local/share/breaker-delta",
+                  text: "~/.local/share/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Windows：",
                 {
-                  text: "%LOCALAPPDATA%\\breaker-delta",
+                  text: "%LOCALAPPDATA%\\breakerdelta",
                   code: true,
                 },
               ],
             ],
           },
+          [
+            "改名之前的版本用的目录叫 ",
+            {
+              text: "breaker-delta",
+              code: true,
+            },
+            "；如果这个目录在、",
+            {
+              text: "breakerdelta",
+              code: true,
+            },
+            " 不在，程序会继续用它。",
+          ],
           [
             "设置 ",
             {
@@ -8775,18 +8770,18 @@ export const PAGES: readonly DocPage[] = [
             " 和 git 的话，可以从克隆的仓库运行同样的东西：",
           ],
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun run local",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -8812,7 +8807,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 会把可下载的程序构建到 ",
             {
-              text: "dist/breaker-delta",
+              text: "dist/breakerdelta",
               code: true,
             },
             "。",
@@ -9019,7 +9014,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 另一份副本还在运行。停掉它，或者换端口启动：",
                 {
-                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta",
+                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta",
                   code: true,
                 },
                 "。",
@@ -9416,18 +9411,18 @@ export const PAGES: readonly DocPage[] = [
           [
             "要让它一直运行，交给系统来启动。下面是一个 systemd unit，程序放在 ",
             {
-              text: "/opt/breaker-delta",
+              text: "/opt/breakerdelta",
               code: true,
             },
             "，数据放在 ",
             {
-              text: "/var/lib/breaker-delta",
+              text: "/var/lib/breakerdelta",
               code: true,
             },
             "：",
           ],
           {
-            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breakerdelta/breakerdelta\nEnvironment=BD_DATA_DIR=/var/lib/breakerdelta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breakerdelta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
             parts: [
               {
                 text: "[Unit]",
@@ -9453,12 +9448,12 @@ export const PAGES: readonly DocPage[] = [
                 text: "ExecStart",
                 kind: "name",
               },
-              "=/opt/breaker-delta/breaker-delta\n",
+              "=/opt/breakerdelta/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
               },
-              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              "=BD_DATA_DIR=/var/lib/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
@@ -9468,7 +9463,7 @@ export const PAGES: readonly DocPage[] = [
                 text: "EnvironmentFile",
                 kind: "name",
               },
-              "=/etc/breaker-delta.env\n",
+              "=/etc/breakerdelta.env\n",
               {
                 text: "Restart",
                 kind: "name",
@@ -9499,7 +9494,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 和模型的 key 写进 ",
             {
-              text: "/etc/breaker-delta.env",
+              text: "/etc/breakerdelta.env",
               code: true,
             },
             "，只让 root 可读。停止服务和按 Ctrl+C 一样：正在进行的运行可以先跑完，最多等 ",
@@ -9530,7 +9525,7 @@ export const PAGES: readonly DocPage[] = [
                 " 新版本在 ",
                 {
                   text: "Releases 页面",
-                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                  href: "https://github.com/daiyanze/breakerdelta/releases",
                 },
                 "上。在电脑或服务器上，按",
                 {
@@ -9588,14 +9583,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "alertMissedRuns",
                   code: true,
                 },
-                "）或者判定等你太久时，会给你发邮件。",
-              ],
-              [
-                {
-                  text: "判定。",
-                  strong: true,
-                },
-                " 浪形成 14 天后，它的检验到期，模型提出一个判定。只有你在 desk 里确认后才会发布。",
+                "）时，会给你发邮件。",
               ],
             ],
           },
@@ -9649,6 +9637,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：两次运行之间的分钟数，至少 15。",
+              ],
+              [
+                {
+                  text: "waveAlgorithm",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                "）：由哪套规则决定榜单。",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                "：由 ",
+                {
+                  text: "@breakerdelta/radar",
+                  code: true,
+                },
+                " 的事件模型决定状态、分数、排名和邮件（ADR 0038）。",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "：站点以前的话题规则，radar 的事件模型在旁边并行计算（影子模式），下一个版本删除。",
+              ],
+              [
+                {
+                  text: "radarParams",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "{}",
+                  code: true,
+                },
+                "）：覆盖 radar 默认值的参数名和值，例如 ",
+                {
+                  text: '{ "ebbHours": 72 }',
+                  code: true,
+                },
+                "。radar 不认识的名字会让本次运行的 compute 步骤带着 radar 的报错停下。",
               ],
               [
                 {
@@ -9724,6 +9756,122 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认为空）：标题包含其中某个词的回波会被丢弃。",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "models",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "agents",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "developer-tools",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "open-source",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "research",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "infrastructure-chips",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "security",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "policy-business",
+                  code: true,
+                },
+                "）：归类模型可以给新话题的分类。同一次调用还会判断每条回波是否在本站范围内；被判为明显无关的回波不计入浪的形成。",
+              ],
+              [
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "（默认：",
+                {
+                  text: "wikipedia",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "mastodon",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "stackexchange",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "app_store",
+                  code: true,
+                },
+                " 为 ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                "，",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                " 为 ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                "）：抓取分组的角色。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " 分组的回波只增加热度，既不让浪形成，也不让浪维持。",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                " 目前和其他分组一样计数。",
+              ],
+              [
+                {
+                  text: "staleHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：来源日期比首次发现早超过这么多小时的回波，只增加热度，既不让浪形成，也不让浪维持。设为 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关闭。",
+              ],
             ],
           },
         ],
@@ -9745,6 +9893,168 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：话题成为浪所需的独立来源数。",
+              ],
+              [
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "55",
+                  code: true,
+                },
+                "）：话题成为浪还需要的关注度分数（0 到 100）。模型读话题的回波，给出内容类型和五个维度（重要性、新意、可信度、共鸣、可行动性），由代码加权算出分数。设为 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关闭这道闸门。",
+              ],
+              [
+                {
+                  text: "attentionBand",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：第一次分数离 ",
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " 这么近时，再打一次分，取两次的平均。",
+              ],
+              [
+                {
+                  text: "attentionWeights",
+                  code: true,
+                },
+                "（默认：每种内容类型一行，沿用 AIHOT 的权重）：每个维度在每种内容类型里占多少。每行加起来是 10。",
+              ],
+              [
+                {
+                  text: "attentionPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次运行最多做多少次关注度调用，其余话题等下一次。",
+              ],
+              [
+                {
+                  text: "attentionEchoes",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：打分时读话题最早的多少条回波。",
+              ],
+              [
+                {
+                  text: "earlyThreshold",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "70",
+                  code: true,
+                },
+                "）：还不是浪的话题，关注度分数达到这个值就作为早期信号。设为 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 关闭早期信号。",
+              ],
+              [
+                {
+                  text: "earlyScoresPerRun",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次运行最多为早期候选做多少次关注度调用。",
+              ],
+              [
+                {
+                  text: "earlyGroups",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "official_blogs",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "）：只要有一条来自这些分组的回波，话题就是早期候选。",
+              ],
+              [
+                {
+                  text: "earlyHeatPercentile",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "80",
+                  code: true,
+                },
+                "）：一条回波的关注度达到所在分组近期的这个百分位，话题就是早期候选。",
+              ],
+              [
+                {
+                  text: "mediaGroups",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "tech_media",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                "）：计算领先时间时代表“媒体已报道”的分组。",
+              ],
+              [
+                {
+                  text: "earlyShown",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：全部的浪页面和早报最多显示几条早期信号，分数高的在前。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 不显示。",
               ],
               [
                 {
@@ -9801,7 +10111,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认 ",
                 {
-                  text: "none",
+                  text: "group",
                   code: true,
                 },
                 "）：设为 ",
@@ -9830,15 +10140,93 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "heightPerParticipant",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "true",
+                  code: true,
+                },
+                "）：计算浪高时，每个参与方（一家发布方、公司或社区）只算它最好的一条回波，同一家媒体发很多次也不会把浪抬高。设为 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                " 时每条回波都算。",
+              ],
+              [
+                {
+                  text: "roleWeights",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "editorial: 1",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "relay: 0.6",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "signal: 0.3",
+                  code: true,
+                },
+                "）：按分组角色（",
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "），一条回波在浪高里的权重。",
+              ],
+              [
+                {
                   text: "calmAfterDays",
                   code: true,
                 },
                 "（默认 ",
                 {
-                  text: "7",
+                  text: "4",
                   code: true,
                 },
                 "）：连续多少天没有新回波后，浪平息。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " 分组的回波不算。",
+              ],
+              [
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：统计新参与方的时间窗口（小时）。",
+              ],
+              [
+                {
+                  text: "risingNewParticipants",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：在 ",
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                " 内有这么多新参与方加入，浪就算在上升。",
               ],
               [
                 {
@@ -9850,7 +10238,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "50",
                   code: true,
                 },
-                "）：24 小时内上涨多少百分比算快速上升。",
+                "）：早报里 24 小时变化多少百分比算上升或下降。",
               ],
             ],
           },
@@ -9879,7 +10267,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "（默认：默认模型链）：写摘要和检验的模型链。",
+                "（默认：默认模型链）：写摘要的模型链。",
               ],
               [
                 {
@@ -9987,7 +10375,24 @@ export const PAGES: readonly DocPage[] = [
                   text: "9",
                   code: true,
                 },
-                "）：每次运行最多读取的来源页面数。",
+                "）：每次运行最多读取的来源页面数。至少设为 ",
+                {
+                  text: "summariesPerRun",
+                  code: true,
+                },
+                " 的两倍，低于时管理台会提醒。",
+              ],
+              [
+                {
+                  text: "firstSummaryWaitHours",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：本次运行的页面预算用完、新浪潮一个来源页面都没读到时，它的第一篇摘要最多等几个小时；超过后只根据标题写。0 表示不等。",
               ],
               [
                 {
@@ -10043,95 +10448,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s5",
-        heading: "战绩",
-        body: [
-          {
-            list: [
-              [
-                {
-                  text: "reviewWindowDays",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "14",
-                  code: true,
-                },
-                "）：从浪形成到检验到期的天数。",
-              ],
-              [
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "（默认为空）：提出判定的模型链。",
-              ],
-              [
-                {
-                  text: "reviewsPerRun",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：每次运行最多复核的到期检验数。",
-              ],
-              [
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "1",
-                  code: true,
-                },
-                "）：判定所需的外部证据数；不够时为无法判定。",
-              ],
-              [
-                {
-                  text: "reviewEvidencePerSource",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "10",
-                  code: true,
-                },
-                "）：每个来源、每个检验最多保留的证据数。",
-              ],
-              [
-                {
-                  text: "overdueGraceDays",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：到期后多少天仍没有确认判定，就算逾期。",
-              ],
-              [
-                {
-                  text: "stubDays",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "8",
-                  code: true,
-                },
-                "）：一期前后多少天内即将到期的检验或刚确认的判定会显示在头版上。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
         heading: "站点",
         body: [
           {
@@ -10220,35 +10536,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "ebbShown",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "6",
-                  code: true,
-                },
-                "）：头版“退潮启事”显示的条数；全部在“全部的浪”页面。",
-              ],
-              [
-                {
-                  text: "latestChangesShown",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "5",
-                  code: true,
-                },
-                "）：头版“刚刚变化”显示的条数；",
-                {
-                  text: "0",
-                  code: true,
-                },
-                " 表示不显示这一栏。",
-              ],
-              [
-                {
                   text: "newsImages",
                   code: true,
                 },
@@ -10309,18 +10596,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "classifiedsShown",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "11",
-                  code: true,
-                },
-                "）：头版分类广告里的回波数。",
-              ],
-              [
-                {
                   text: "feedLimit",
                   code: true,
                 },
@@ -10329,7 +10604,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "100",
                   code: true,
                 },
-                "）：搜索结果和变化列表每页的条数。",
+                "）：搜索结果每页的条数。",
               ],
               [
                 {
@@ -10431,7 +10706,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认 ",
                 {
-                  text: "https://github.com/daiyanze/breaker-delta",
+                  text: "https://github.com/daiyanze/breakerdelta",
                   code: true,
                 },
                 "，即项目自己的仓库）：页脚“GitHub”链接指向哪里。如果你运行的是改过的代码，可以指向你的 fork。为空时页脚没有这个链接。",
@@ -10455,7 +10730,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "邮件",
         body: [
           {
@@ -10667,7 +10942,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s8",
+        id: "s7",
         heading: "保留的数据",
         body: [
           {
@@ -10804,18 +11079,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "alertVerdictWaitDays",
-                  code: true,
-                },
-                "（默认 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：提出的判定等 desk 处理超过多少天时发出告警。",
-              ],
-              [
-                {
                   text: "alertQueueMissMin",
                   code: true,
                 },
@@ -10831,7 +11094,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s10",
+        id: "s9",
         heading: "访问统计",
         body: [
           "默认全部关闭。Umami 和 Plausible 不设 cookie；Google Analytics 会设，所以站点会先征求读者同意。",
@@ -10925,86 +11188,11 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
-    lang: "zh",
-    path: "/track-record",
-    title: "战绩。",
-    summary: "每个浪形成时得到的检验，以及它的判定怎样做出。",
-    updated: "2026-12-11",
-    group: "reading",
-    order: 12,
-    sections: [
-      {
-        id: "s1",
-        heading: "每个浪一个检验",
-        body: [
-          "一个话题成为浪的那一刻，站点会锁定一个可能失败的检验：一句之后可以由外部报道证实或推翻的话。措辞由模型写；代码在记录浪形成的同一步里登记它，连同其文本的哈希，话题页会显示这个哈希。",
-          "此后检验不再改变。改写、更正或撤回摘要都不会动它。",
-        ],
-      },
-      {
-        id: "s2",
-        heading: "何时到期",
-        body: [
-          [
-            "默认检验在浪形成 14 天后到期（设置 ",
-            {
-              text: "reviewWindowDays",
-              code: true,
-            },
-            "）。默认到期 3 天后仍没有确认判定的检验显示为逾期（设置 ",
-            {
-              text: "overdueGraceDays",
-              code: true,
-            },
-            "）。",
-          ],
-        ],
-      },
-      {
-        id: "s3",
-        heading: "判定怎样做出",
-        body: [
-          {
-            ordered: true,
-            list: [
-              "到期那天，代码收集外部证据，例如独立的新闻报道。站点自己收集的回波从不算数，按 URL 和标题排除。",
-              [
-                "模型把证据和检验对比，提出四种结果之一：命中、部分命中、未命中或无法判定。它只能引用交给它的证据。找到或引用的证据少于最低数量时（默认 1 条，设置 ",
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "），不管模型怎么说，结果都是无法判定。",
-              ],
-              "由人确认或推翻这个提议，推翻时要写下理由。在此之前，检验显示为复核中。",
-            ],
-          },
-          "确认的判定从不修改。如果改判，改判是一条新记录，之前的判定仍然可见。",
-        ],
-      },
-      {
-        id: "s4",
-        heading: "命中率",
-        body: [
-          "战绩页按时间从早到晚列出至今的每一个浪，每个一个标记，并显示确认的判定中站得住的比例。",
-          {
-            list: [
-              "命中算一个，部分命中算半个。",
-              "无法判定的不计入命中率，页面会写出有多少个。",
-              "未命中一直留在记录里。撤回摘要不会删除它的检验，所以删东西不能让记录变好看。",
-            ],
-          },
-          "每篇摘要都记下是哪个模型写的，所以战绩页也能按写作者显示命中率。",
-        ],
-      },
-    ],
-  },
-  {
     lang: "zh-Hant",
     path: "/api",
     title: "讀取 API。",
     summary: "每個站點在 /api/v1 提供的 JSON、它的訂閱源，以及讀取的限制。",
-    updated: "2026-12-13",
+    updated: "2026-12-18",
     nav: "讀取 API",
     group: "reference",
     order: 30,
@@ -11032,16 +11220,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "當前這一期：所有還在的浪（從高到低）、今天形成的浪、正在回落的浪，以及到期和已判定的檢驗",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/changes",
-                      code: true,
-                    },
-                  ],
-                  "最近的變化：浪形成、上漲、摘要更新、更正、撤回、判定、浪平息",
+                  "當前這一期：所有還在的浪（從高到低）和今天形成的浪",
                 ],
                 [
                   [
@@ -11050,16 +11229,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "一個話題：它的回波、各語言的摘要、浪的歷史和它的檢驗",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/record",
-                      code: true,
-                    },
-                  ],
-                  "戰績：每一項檢驗、它的判定和命中率",
+                  "一個話題：它的回波、各語言的摘要和浪的歷史",
                 ],
               ],
             },
@@ -11082,11 +11252,94 @@ export const PAGES: readonly DocPage[] = [
             "返回的就是頁面所用的讀取模型，原樣不動，所以 API 和站點永遠一致。結構是倉庫裡的 Zod schema，在 ",
             {
               text: "packages/contracts/src/read.ts",
-              href: "https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts",
+              href: "https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts",
             },
             "；TypeScript 型別由它們推匯出來。",
           ],
           "API 沒有語言字首：一條摘要會帶上站點所寫的每一種語言。回波的標題保持來源發布時的樣子。",
+          [
+            "榜上的浪、早期訊號和話題都帶 ",
+            {
+              text: "event",
+              code: true,
+            },
+            " 欄位：話題作為 radar 事件的狀態，由程式碼計算。",
+            {
+              text: "state",
+              code: true,
+            },
+            " 是 ",
+            {
+              text: "echo",
+              code: true,
+            },
+            "（回聲）、",
+            {
+              text: "resonance",
+              code: true,
+            },
+            "（共鳴）、",
+            {
+              text: "wave",
+              code: true,
+            },
+            "（浪）、",
+            {
+              text: "ebb",
+              code: true,
+            },
+            "（退潮）、",
+            {
+              text: "closed",
+              code: true,
+            },
+            "（關閉）之一；",
+            {
+              text: "early",
+              code: true,
+            },
+            " 是早期分（0 到 100），",
+            {
+              text: "heat",
+              code: true,
+            },
+            " 是當前熱度，",
+            {
+              text: "leadHours",
+              code: true,
+            },
+            " 是從首次發現到第一家主流媒體報導的小時數，",
+            {
+              text: "toWaveHours",
+              code: true,
+            },
+            " 是到成浪的小時數，",
+            {
+              text: "rising",
+              code: true,
+            },
+            " 表示浪是否在快速增加參與者。站點設定 ",
+            {
+              text: "waveAlgorithm",
+              code: true,
+            },
+            " 為 ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " 之前，它是 ",
+            {
+              text: "null",
+              code: true,
+            },
+            "。設為 ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " 後，早期訊號就是處於共鳴的話題，按早期分從高到低排列。",
+          ],
         ],
       },
       {
@@ -11243,7 +11496,6 @@ export const PAGES: readonly DocPage[] = [
                 ["publish-board、changes", "重新整理站點頁面，記錄發生了什麼變化"],
                 ["select、enrich", "在本次執行的預算內挑出該寫摘要的浪，並抓取它們的佐證頁面"],
                 ["summarize、validate、commit", "模型起草摘要和譯文；程式碼檢查後發布"],
-                ["review", "對到期的檢驗提出判定"],
                 ["publish、mail", "再次重新整理頁面；開啟郵件後傳送當天的郵件"],
                 ["forget、retention", "按保留設定刪除該刪的內容"],
               ],
@@ -11271,7 +11523,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "程式碼決定。",
                   strong: true,
                 },
-                " 話題是不是浪、浪高、排名、檢驗何時到期，都由程式碼計算。模型從不輸出這些。",
+                " 話題是不是浪、浪高和排名，都由程式碼計算。模型從不輸出這些。",
               ],
               [
                 {
@@ -11282,10 +11534,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "獨立來源按抓取組計數。",
+                  text: "獨立來源按參與方計數。",
                   strong: true,
                 },
-                " 一個組裡的許多官方部落格算作一個來源。",
+                " 同一家媒體、公司或社群，無論出現在哪些抓取組，都只算一個來源：The Verge 從自己的訂閱源、Bluesky 和 Google News 來，算一個；OpenAI 的兩篇文章也算一個。",
               ],
               [
                 {
@@ -11293,13 +11545,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新摘要、更正或撤回都是舊記錄旁邊的一條新記錄。",
-              ],
-              [
-                {
-                  text: "檢驗在浪形成時固定。",
-                  strong: true,
-                },
-                " 它的文本只儲存一次，附帶雜湊；判定從不原地修改。",
               ],
               [
                 {
@@ -11338,8 +11583,8 @@ export const PAGES: readonly DocPage[] = [
           [
             "程式碼在一個倉庫裡：",
             {
-              text: "daiyanze/breaker-delta",
-              href: "https://github.com/daiyanze/breaker-delta",
+              text: "daiyanze/breakerdelta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             "。",
           ],
@@ -11501,18 +11746,18 @@ export const PAGES: readonly DocPage[] = [
         heading: "1. 獲取程式碼並登入",
         body: [
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -12329,7 +12574,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "zh-Hant",
     path: "/desk",
     title: "desk。",
-    summary: "在這裡完成站點設定、確認判定、更正摘要。",
+    summary: "在這裡完成站點的初次設定、修改設定、更正摘要。",
     updated: "2026-12-11",
     group: "operating",
     order: 21,
@@ -12538,20 +12783,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s4",
-        heading: "判定",
-        body: [
-          [
-            "已經到期的檢驗，附上模型提出的結果和它的證據。確認它，或者推翻它並寫下理由。確認的判定之後還能改判：改判是一條新記錄，之前的那條保留並劃掉。見",
-            {
-              text: "戰績",
-              href: "/track-record",
-            },
-            "。",
-          ],
-        ],
-      },
-      {
-        id: "s5",
         heading: "話題和更正",
         body: [
           {
@@ -12578,7 +12809,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "更正",
                   strong: true,
                 },
-                "：更正或撤回一篇已發布的摘要。修改是一條新記錄；讀者會在話題頁和變化列表裡看到更正。",
+                "：更正或撤回一篇已發布的摘要。修改是一條新記錄；讀者會在話題頁上看到更正。",
               ],
             ],
           },
@@ -12586,7 +12817,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s6",
+        id: "s5",
         heading: "掃描",
         body: [
           [
@@ -12600,7 +12831,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "郵件",
         body: [
           [
@@ -12671,18 +12902,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新版本會發布在舊版本旁邊，更正或撤回也會標明。沒有任何內容被原地修改。",
-              ],
-              [
-                {
-                  text: "命中率算的是什麼？",
-                  strong: true,
-                },
-                " 每個浪形成時有一項檢驗，戰績統計其中有多少成立了（",
-                {
-                  text: "戰績",
-                  href: "/track-record",
-                },
-                "）。",
               ],
             ],
           },
@@ -12771,8 +12990,8 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 開源，使用 Apache License 2.0，在 ",
                 {
-                  text: "daiyanze/breaker-delta",
-                  href: "https://github.com/daiyanze/breaker-delta",
+                  text: "daiyanze/breakerdelta",
+                  href: "https://github.com/daiyanze/breakerdelta",
                 },
                 "。",
               ],
@@ -12867,7 +13086,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            "，以 JSON 提供頁面上的同一份資料：頭版、變化、各個話題和戰績。預設一個客戶端每分鐘最多請求 60 次（設定 ",
+            "，以 JSON 提供頁面上的同一份資料：頭版和各個話題。預設一個客戶端每分鐘最多請求 60 次（設定 ",
             {
               text: "apiRateLimit",
               code: true,
@@ -12944,7 +13163,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "zh-Hant",
     path: "/front-page",
     title: "頭版和話題頁。",
-    summary: "浪高、快速上升的浪、平息的浪，以及每一種變化。",
+    summary: "浪高、快速上升的浪、平息的浪，以及摘要的標籤。",
     updated: "2026-12-11",
     group: "reading",
     order: 11,
@@ -12974,28 +13193,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）。",
-              ],
-              [
-                {
-                  text: "退潮啟事",
-                  strong: true,
-                },
-                "列出正在變矮的浪。",
-              ],
-              [
-                "**我們說對了嗎？**顯示即將到期的檢驗和剛出爐的判定。見",
-                {
-                  text: "戰績",
-                  href: "/track-record",
-                },
-                "。",
-              ],
-              [
-                {
-                  text: "分類廣告",
-                  strong: true,
-                },
-                "是目前只有一個來源的回波，每條都在等第二個來源。",
               ],
             ],
           },
@@ -13120,14 +13317,6 @@ export const PAGES: readonly DocPage[] = [
                 "是它的回波：每一條都連結到站點實際抓取的條目，顯示來源自己的標題。第一條標出故事從哪裡開始。",
               ],
               [
-                "**我們會說對嗎？**是它的檢驗。見",
-                {
-                  text: "戰績",
-                  href: "/track-record",
-                },
-                "。",
-              ],
-              [
                 {
                   text: "此刻還有這些浪",
                   strong: true,
@@ -13160,7 +13349,7 @@ export const PAGES: readonly DocPage[] = [
             },
             "），所以新浪可能要等一兩次執行才有摘要。",
           ],
-          "已發布的摘要從不修改。新版本、更正和撤回都是新記錄，話題頁和變化列表都會顯示。摘要可能帶兩種標籤，都由程式碼加上，從來不由模型加：",
+          "已發布的摘要從不修改。新版本、更正和撤回都是新記錄，話題頁會顯示。摘要可能帶兩種標籤，都由程式碼加上，從來不由模型加：",
           {
             list: [
               [
@@ -13173,7 +13362,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                "）。",
+                "）；或者標題、正文裡的某個名稱或數字在它引用的來源中都找不到。標籤下的說明會寫明是哪一種。",
               ],
               [
                 {
@@ -13181,66 +13370,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：摘要只依據來源的標題和簡介寫成。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
-        heading: "有什麼變化",
-        body: [
-          "變化列表顯示每一期和上一期相比有什麼不同。共有七種：",
-          {
-            list: [
-              [
-                {
-                  text: "新浪",
-                  strong: true,
-                },
-                "：一個話題成為浪。",
-              ],
-              [
-                {
-                  text: "快速上升",
-                  strong: true,
-                },
-                "：一個浪越過了上升線。",
-              ],
-              [
-                {
-                  text: "摘要更新",
-                  strong: true,
-                },
-                "：摘要有了新版本。",
-              ],
-              [
-                {
-                  text: "更正",
-                  strong: true,
-                },
-                "：摘要被更正。",
-              ],
-              [
-                {
-                  text: "撤回",
-                  strong: true,
-                },
-                "：摘要被撤回。",
-              ],
-              [
-                {
-                  text: "判定出爐",
-                  strong: true,
-                },
-                "：一個浪的檢驗有了判定。",
-              ],
-              [
-                {
-                  text: "已平息",
-                  strong: true,
-                },
-                "：一個浪平息了。",
               ],
             ],
           },
@@ -13389,7 +13518,7 @@ export const PAGES: readonly DocPage[] = [
             "程式碼、issue 和開發筆記在 ",
             {
               text: "GitHub",
-              href: "https://github.com/daiyanze/breaker-delta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             " 上。",
           ],
@@ -13410,7 +13539,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "模型在這裡做什麼",
         body: [
-          "語言模型做三件事，每件都有自己的提供方鏈：",
+          "語言模型做兩件事，每件都有自己的提供方鏈：",
           {
             list: [
               [
@@ -13435,19 +13564,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "）：每個浪的摘要、翻譯和檢驗。",
-              ],
-              [
-                {
-                  text: "判定",
-                  strong: true,
-                },
-                "（",
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "）：為到期的檢驗提出結果。預設為空。",
+                "）：每個浪的摘要和翻譯。",
               ],
             ],
           },
@@ -13671,7 +13788,7 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "本地程式可以啟動一個小橋接，每次模型呼叫都執行一次 agent 命令列，並關掉它的工具。不花 API 額度，也不需要金鑰。以 Claude Code 為例：",
           {
-            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breakerdelta',
             parts: [
               {
                 text: "BD_BRIDGE_COMMAND",
@@ -13684,7 +13801,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " ",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -13869,7 +13986,7 @@ export const PAGES: readonly DocPage[] = [
         id: "breaker-delta",
         heading: "Breaker Delta 是什麼",
         body: [
-          "Breaker Delta 按固定節奏讀取新聞通常最先出現的地方，只留下多個獨立來源都在報導的故事。之後，它會公開檢驗自己對每個故事的說法是否站得住。",
+          "Breaker Delta 按固定節奏讀取新聞通常最先出現的地方，只留下多個獨立來源都在報導的故事。",
           "這些頁面裡的數字是一個站點的預設值。運營站點的人可以修改它們，所以每個數字都註明了它來自哪個設定。站點自己的“關於”頁面會寫出它使用的主要數值。",
         ],
       },
@@ -13908,7 +14025,7 @@ export const PAGES: readonly DocPage[] = [
             "）。這由程式碼判定，從來不由模型判定。",
           ],
           "來源按抓取組讀取，一整個組只算一個來源，不論裡面有多少家媒體或賬號。十家媒體轉載同一條通稿是一個聲音，不是十個。站點的“來源”頁面列出它讀取的每一個組。",
-          "一個話題一旦成為浪就一直是浪。即使後來拆分讓它的來源變少，它的摘要和檢驗也會保留。",
+          "一個話題一旦成為浪就一直是浪。即使後來拆分讓它的來源變少，它的摘要也會保留。",
         ],
       },
       {
@@ -13922,14 +14039,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "模型寫的",
                   strong: true,
                 },
-                "：話題名稱、摘要及其翻譯，以及浪的檢驗的措辭。",
+                "：話題名稱、摘要及其翻譯。",
               ],
               [
                 {
                   text: "程式碼決定的",
                   strong: true,
                 },
-                "：一個話題是不是浪、它的浪高和排名、檢驗何時鎖定、何時到期，以及摘要是否帶警示標籤。",
+                "：一個話題是不是浪、它的浪高和排名，以及摘要是否帶警示標籤。",
               ],
             ],
           },
@@ -13946,14 +14063,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "頭版和話題頁",
                   href: "/front-page",
                 },
-                "：浪高、上升、平息，以及七種變化。",
-              ],
-              [
-                {
-                  text: "戰績",
-                  href: "/track-record",
-                },
-                "：每個浪得到的檢驗，以及它怎樣被判定。",
+                "：浪高、上升、平息，以及摘要的標籤。",
               ],
               [
                 {
@@ -14041,7 +14151,7 @@ export const PAGES: readonly DocPage[] = [
           [
             {
               text: "Releases 頁面",
-              href: "https://github.com/daiyanze/breaker-delta/releases",
+              href: "https://github.com/daiyanze/breakerdelta/releases",
             },
             "上的每個版本都為每種系統附帶一個檔案，下載最新的即可（v1.0.0 和 v1.1.0 是事後補記的，沒有附帶檔案）：",
           ],
@@ -14049,21 +14159,21 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "breaker-delta-macos-arm64.tar.gz",
+                  text: "breakerdelta-macos-arm64.tar.gz",
                   code: true,
                 },
                 "：Apple 晶片的 Mac；",
               ],
               [
                 {
-                  text: "breaker-delta-linux-x64.tar.gz",
+                  text: "breakerdelta-linux-x64.tar.gz",
                   code: true,
                 },
                 "：Linux；",
               ],
               [
                 {
-                  text: "breaker-delta-windows-x64.tar.gz",
+                  text: "breakerdelta-windows-x64.tar.gz",
                   code: true,
                 },
                 "：Windows。",
@@ -14072,7 +14182,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "每個檔案裡是一個獨立的程式，不需要另外安裝任何東西。解壓後在終端裡啟動：",
           {
-            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            code: "tar -xzf breakerdelta-macos-arm64.tar.gz\n./breakerdelta",
             parts: [
               {
                 text: "tar",
@@ -14083,9 +14193,9 @@ export const PAGES: readonly DocPage[] = [
                 text: "-xzf",
                 kind: "name",
               },
-              " breaker-delta-macos-arm64.tar.gz\n",
+              " breakerdelta-macos-arm64.tar.gz\n",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -14093,7 +14203,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "Windows 上的程式是 ",
             {
-              text: "breaker-delta.exe",
+              text: "breakerdelta.exe",
               code: true,
             },
             "；Windows 10 及以上的 PowerShell 自帶 ",
@@ -14106,7 +14216,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "macOS 版沒有簽名。如果瀏覽器下載後 macOS 拒絕開啟，清除一次隔離標記即可：",
             {
-              text: "xattr -d com.apple.quarantine ./breaker-delta",
+              text: "xattr -d com.apple.quarantine ./breakerdelta",
               code: true,
             },
             "。",
@@ -14169,31 +14279,44 @@ export const PAGES: readonly DocPage[] = [
               [
                 "macOS：",
                 {
-                  text: "~/Library/Application Support/breaker-delta",
+                  text: "~/Library/Application Support/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Linux：",
                 {
-                  text: "$XDG_DATA_HOME/breaker-delta",
+                  text: "$XDG_DATA_HOME/breakerdelta",
                   code: true,
                 },
                 "，否則 ",
                 {
-                  text: "~/.local/share/breaker-delta",
+                  text: "~/.local/share/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Windows：",
                 {
-                  text: "%LOCALAPPDATA%\\breaker-delta",
+                  text: "%LOCALAPPDATA%\\breakerdelta",
                   code: true,
                 },
               ],
             ],
           },
+          [
+            "改名之前的版本用的目錄叫 ",
+            {
+              text: "breaker-delta",
+              code: true,
+            },
+            "；如果這個目錄在、",
+            {
+              text: "breakerdelta",
+              code: true,
+            },
+            " 不在，程式會繼續用它。",
+          ],
           [
             "設定 ",
             {
@@ -14259,18 +14382,18 @@ export const PAGES: readonly DocPage[] = [
             " 和 git 的話，可以從克隆的倉庫運行同樣的東西：",
           ],
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun run local",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -14296,7 +14419,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 會把可下載的程式構建到 ",
             {
-              text: "dist/breaker-delta",
+              text: "dist/breakerdelta",
               code: true,
             },
             "。",
@@ -14503,7 +14626,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 另一份副本還在執行。停掉它，或者換埠啟動：",
                 {
-                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta",
+                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta",
                   code: true,
                 },
                 "。",
@@ -14900,18 +15023,18 @@ export const PAGES: readonly DocPage[] = [
           [
             "要讓它一直執行，交給系統來啟動。下面是一個 systemd unit，程式放在 ",
             {
-              text: "/opt/breaker-delta",
+              text: "/opt/breakerdelta",
               code: true,
             },
             "，資料放在 ",
             {
-              text: "/var/lib/breaker-delta",
+              text: "/var/lib/breakerdelta",
               code: true,
             },
             "：",
           ],
           {
-            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breakerdelta/breakerdelta\nEnvironment=BD_DATA_DIR=/var/lib/breakerdelta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breakerdelta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
             parts: [
               {
                 text: "[Unit]",
@@ -14937,12 +15060,12 @@ export const PAGES: readonly DocPage[] = [
                 text: "ExecStart",
                 kind: "name",
               },
-              "=/opt/breaker-delta/breaker-delta\n",
+              "=/opt/breakerdelta/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
               },
-              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              "=BD_DATA_DIR=/var/lib/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
@@ -14952,7 +15075,7 @@ export const PAGES: readonly DocPage[] = [
                 text: "EnvironmentFile",
                 kind: "name",
               },
-              "=/etc/breaker-delta.env\n",
+              "=/etc/breakerdelta.env\n",
               {
                 text: "Restart",
                 kind: "name",
@@ -14983,7 +15106,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " 和模型的 key 寫進 ",
             {
-              text: "/etc/breaker-delta.env",
+              text: "/etc/breakerdelta.env",
               code: true,
             },
             "，只讓 root 可讀。停止服務和按 Ctrl+C 一樣：正在進行的執行可以先跑完，最多等 ",
@@ -15014,7 +15137,7 @@ export const PAGES: readonly DocPage[] = [
                 " 新版本在 ",
                 {
                   text: "Releases 頁面",
-                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                  href: "https://github.com/daiyanze/breakerdelta/releases",
                 },
                 "上。在電腦或伺服器上，按",
                 {
@@ -15072,14 +15195,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "alertMissedRuns",
                   code: true,
                 },
-                "）或者判定等你太久時，會給你發郵件。",
-              ],
-              [
-                {
-                  text: "判定。",
-                  strong: true,
-                },
-                " 浪形成 14 天後，它的檢驗到期，模型提出一個判定。只有你在 desk 裡確認後才會發布。",
+                "）時，會給你發郵件。",
               ],
             ],
           },
@@ -15133,6 +15249,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：兩次執行之間的分鐘數，至少 15。",
+              ],
+              [
+                {
+                  text: "waveAlgorithm",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                "）：由哪套規則決定榜單。",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                "：由 ",
+                {
+                  text: "@breakerdelta/radar",
+                  code: true,
+                },
+                " 的事件模型決定狀態、分數、排名和郵件（ADR 0038）。",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "：站點以前的話題規則，radar 的事件模型在旁邊平行計算（影子模式），下一個版本刪除。",
+              ],
+              [
+                {
+                  text: "radarParams",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "{}",
+                  code: true,
+                },
+                "）：覆蓋 radar 預設值的引數名和值，例如 ",
+                {
+                  text: '{ "ebbHours": 72 }',
+                  code: true,
+                },
+                "。radar 不認識的名字會讓本次執行的 compute 步驟帶著 radar 的報錯停下。",
               ],
               [
                 {
@@ -15208,6 +15368,122 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（預設為空）：標題包含其中某個詞的回波會被丟棄。",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "models",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "agents",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "developer-tools",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "open-source",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "research",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "infrastructure-chips",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "security",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "policy-business",
+                  code: true,
+                },
+                "）：歸類模型可以給新話題的分類。同一次呼叫還會判斷每條回波是否在本站範圍內；被判為明顯無關的回波不計入浪的形成。",
+              ],
+              [
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "（預設：",
+                {
+                  text: "wikipedia",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "mastodon",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "stackexchange",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "app_store",
+                  code: true,
+                },
+                " 為 ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                "，",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                " 為 ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                "）：抓取分組的角色。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " 分組的回波只增加熱度，既不讓浪形成，也不讓浪維持。",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                " 目前和其他分組一樣計數。",
+              ],
+              [
+                {
+                  text: "staleHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：來源日期比首次發現早超過這麼多小時的回波，只增加熱度，既不讓浪形成，也不讓浪維持。設為 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關閉。",
+              ],
             ],
           },
         ],
@@ -15229,6 +15505,168 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：話題成為浪所需的獨立來源數。",
+              ],
+              [
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "55",
+                  code: true,
+                },
+                "）：話題成為浪還需要的關注度分數（0 到 100）。模型讀話題的回波，給出內容型別和五個維度（重要性、新意、可信度、共鳴、可行動性），由程式碼加權算出分數。設為 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關閉這道閘門。",
+              ],
+              [
+                {
+                  text: "attentionBand",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：第一次分數離 ",
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " 這麼近時，再打一次分，取兩次的平均。",
+              ],
+              [
+                {
+                  text: "attentionWeights",
+                  code: true,
+                },
+                "（預設：每種內容型別一行，沿用 AIHOT 的權重）：每個維度在每種內容型別裡佔多少。每行加起來是 10。",
+              ],
+              [
+                {
+                  text: "attentionPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次執行最多做多少次關注度呼叫，其餘話題等下一次。",
+              ],
+              [
+                {
+                  text: "attentionEchoes",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：打分時讀話題最早的多少條回波。",
+              ],
+              [
+                {
+                  text: "earlyThreshold",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "70",
+                  code: true,
+                },
+                "）：還不是浪的話題，關注度分數達到這個值就作為早期訊號。設為 ",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 關閉早期訊號。",
+              ],
+              [
+                {
+                  text: "earlyScoresPerRun",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一次執行最多為早期候選做多少次關注度呼叫。",
+              ],
+              [
+                {
+                  text: "earlyGroups",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "official_blogs",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "）：只要有一條來自這些分組的回波，話題就是早期候選。",
+              ],
+              [
+                {
+                  text: "earlyHeatPercentile",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "80",
+                  code: true,
+                },
+                "）：一條回波的關注度達到所在分組近期的這個百分位，話題就是早期候選。",
+              ],
+              [
+                {
+                  text: "mediaGroups",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "tech_media",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                "）：計算領先時間時代表“媒體已報導”的分組。",
+              ],
+              [
+                {
+                  text: "earlyShown",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：全部的浪頁面和早報最多顯示幾條早期訊號，分數高的在前。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " 不顯示。",
               ],
               [
                 {
@@ -15285,7 +15723,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（預設 ",
                 {
-                  text: "none",
+                  text: "group",
                   code: true,
                 },
                 "）：設為 ",
@@ -15314,15 +15752,93 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "heightPerParticipant",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "true",
+                  code: true,
+                },
+                "）：計算浪高時，每個參與方（一家發布方、公司或社群）只算它最好的一條回波，同一家媒體發很多次也不會把浪抬高。設為 ",
+                {
+                  text: "false",
+                  code: true,
+                },
+                " 時每條回波都算。",
+              ],
+              [
+                {
+                  text: "roleWeights",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "editorial: 1",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "relay: 0.6",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "signal: 0.3",
+                  code: true,
+                },
+                "）：按分組角色（",
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "），一條回波在浪高裡的權重。",
+              ],
+              [
+                {
                   text: "calmAfterDays",
                   code: true,
                 },
                 "（預設 ",
                 {
-                  text: "7",
+                  text: "4",
                   code: true,
                 },
                 "）：連續多少天沒有新回波後，浪平息。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " 分組的回波不算。",
+              ],
+              [
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：統計新參與方的時間視窗（小時）。",
+              ],
+              [
+                {
+                  text: "risingNewParticipants",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：在 ",
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                " 內有這麼多新參與方加入，浪就算在上升。",
               ],
               [
                 {
@@ -15334,7 +15850,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "50",
                   code: true,
                 },
-                "）：24 小時內上漲多少百分比算快速上升。",
+                "）：早報裡 24 小時變化多少百分比算上升或下降。",
               ],
             ],
           },
@@ -15363,7 +15879,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "（預設：預設模型鏈）：寫摘要和檢驗的模型鏈。",
+                "（預設：預設模型鏈）：寫摘要的模型鏈。",
               ],
               [
                 {
@@ -15471,7 +15987,24 @@ export const PAGES: readonly DocPage[] = [
                   text: "9",
                   code: true,
                 },
-                "）：每次執行最多讀取的來源頁面數。",
+                "）：每次執行最多讀取的來源頁面數。至少設為 ",
+                {
+                  text: "summariesPerRun",
+                  code: true,
+                },
+                " 的兩倍，低於時管理臺會提醒。",
+              ],
+              [
+                {
+                  text: "firstSummaryWaitHours",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：本次執行的頁面預算用完、新浪潮一個來源頁面都沒讀到時，它的第一篇摘要最多等幾個小時；超過後只根據標題寫。0 表示不等。",
               ],
               [
                 {
@@ -15527,95 +16060,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s5",
-        heading: "戰績",
-        body: [
-          {
-            list: [
-              [
-                {
-                  text: "reviewWindowDays",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "14",
-                  code: true,
-                },
-                "）：從浪形成到檢驗到期的天數。",
-              ],
-              [
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "（預設為空）：提出判定的模型鏈。",
-              ],
-              [
-                {
-                  text: "reviewsPerRun",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：每次執行最多複核的到期檢驗數。",
-              ],
-              [
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "1",
-                  code: true,
-                },
-                "）：判定所需的外部證據數；不夠時為無法判定。",
-              ],
-              [
-                {
-                  text: "reviewEvidencePerSource",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "10",
-                  code: true,
-                },
-                "）：每個來源、每個檢驗最多保留的證據數。",
-              ],
-              [
-                {
-                  text: "overdueGraceDays",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：到期後多少天仍沒有確認判定，就算逾期。",
-              ],
-              [
-                {
-                  text: "stubDays",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "8",
-                  code: true,
-                },
-                "）：一期前後多少天內即將到期的檢驗或剛確認的判定會顯示在頭版上。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
         heading: "站點",
         body: [
           {
@@ -15704,35 +16148,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "ebbShown",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "6",
-                  code: true,
-                },
-                "）：頭版“退潮啟事”顯示的條數；全部在“全部的浪”頁面。",
-              ],
-              [
-                {
-                  text: "latestChangesShown",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "5",
-                  code: true,
-                },
-                "）：頭版“剛剛變化”顯示的條數；",
-                {
-                  text: "0",
-                  code: true,
-                },
-                " 表示不顯示這一欄。",
-              ],
-              [
-                {
                   text: "newsImages",
                   code: true,
                 },
@@ -15793,18 +16208,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "classifiedsShown",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "11",
-                  code: true,
-                },
-                "）：頭版分類廣告裡的回波數。",
-              ],
-              [
-                {
                   text: "feedLimit",
                   code: true,
                 },
@@ -15813,7 +16216,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "100",
                   code: true,
                 },
-                "）：搜尋結果和變化列表每頁的條數。",
+                "）：搜尋結果每頁的條數。",
               ],
               [
                 {
@@ -15915,7 +16318,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（預設 ",
                 {
-                  text: "https://github.com/daiyanze/breaker-delta",
+                  text: "https://github.com/daiyanze/breakerdelta",
                   code: true,
                 },
                 "，即專案自己的倉庫）：頁尾“GitHub”連結指向哪裡。如果你執行的是改過的程式碼，可以指向你的 fork。為空時頁尾沒有這個連結。",
@@ -15939,7 +16342,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "郵件",
         body: [
           {
@@ -16151,7 +16554,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s8",
+        id: "s7",
         heading: "保留的資料",
         body: [
           {
@@ -16288,18 +16691,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "alertVerdictWaitDays",
-                  code: true,
-                },
-                "（預設 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：提出的判定等 desk 處理超過多少天時發出告警。",
-              ],
-              [
-                {
                   text: "alertQueueMissMin",
                   code: true,
                 },
@@ -16315,7 +16706,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s10",
+        id: "s9",
         heading: "訪問統計",
         body: [
           "預設全部關閉。Umami 和 Plausible 不設 cookie；Google Analytics 會設，所以站點會先徵求讀者同意。",
@@ -16409,86 +16800,11 @@ export const PAGES: readonly DocPage[] = [
     ],
   },
   {
-    lang: "zh-Hant",
-    path: "/track-record",
-    title: "戰績。",
-    summary: "每個浪形成時得到的檢驗，以及它的判定怎樣做出。",
-    updated: "2026-12-11",
-    group: "reading",
-    order: 12,
-    sections: [
-      {
-        id: "s1",
-        heading: "每個浪一個檢驗",
-        body: [
-          "一個話題成為浪的那一刻，站點會鎖定一個可能失敗的檢驗：一句之後可以由外部報導證實或推翻的話。措辭由模型寫；程式碼在記錄浪形成的同一步裡登記它，連同其文本的雜湊，話題頁會顯示這個雜湊。",
-          "此後檢驗不再改變。改寫、更正或撤回摘要都不會動它。",
-        ],
-      },
-      {
-        id: "s2",
-        heading: "何時到期",
-        body: [
-          [
-            "預設檢驗在浪形成 14 天後到期（設定 ",
-            {
-              text: "reviewWindowDays",
-              code: true,
-            },
-            "）。預設到期 3 天後仍沒有確認判定的檢驗顯示為逾期（設定 ",
-            {
-              text: "overdueGraceDays",
-              code: true,
-            },
-            "）。",
-          ],
-        ],
-      },
-      {
-        id: "s3",
-        heading: "判定怎樣做出",
-        body: [
-          {
-            ordered: true,
-            list: [
-              "到期那天，程式碼收集外部證據，例如獨立的新聞報導。站點自己收集的回波從不算數，按 URL 和標題排除。",
-              [
-                "模型把證據和檢驗對比，提出四種結果之一：命中、部分命中、未命中或無法判定。它只能引用交給它的證據。找到或引用的證據少於最低數量時（預設 1 條，設定 ",
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "），不管模型怎麼說，結果都是無法判定。",
-              ],
-              "由人確認或推翻這個提議，推翻時要寫下理由。在此之前，檢驗顯示為複核中。",
-            ],
-          },
-          "確認的判定從不修改。如果改判，改判是一條新記錄，之前的判定仍然可見。",
-        ],
-      },
-      {
-        id: "s4",
-        heading: "命中率",
-        body: [
-          "戰績頁按時間從早到晚列出至今的每一個浪，每個一個標記，並顯示確認的判定中站得住的比例。",
-          {
-            list: [
-              "命中算一個，部分命中算半個。",
-              "無法判定的不計入命中率，頁面會寫出有多少個。",
-              "未命中一直留在記錄裡。撤回摘要不會刪除它的檢驗，所以刪東西不能讓記錄變好看。",
-            ],
-          },
-          "每篇摘要都記下是哪個模型寫的，所以戰績頁也能按寫作者顯示命中率。",
-        ],
-      },
-    ],
-  },
-  {
     lang: "ja",
     path: "/api",
     title: "読み取り API。",
     summary: "どのサイトも /api/v1 で出している JSON、フィード、読み取りの制限。",
-    updated: "2026-12-13",
+    updated: "2026-12-18",
     nav: "読み取り API",
     group: "reference",
     order: 30,
@@ -16516,16 +16832,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "いまの号：立っているすべての波（高い順）、今日できた波、下がっている波、期限の来た検証と判定済みの検証",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/changes",
-                      code: true,
-                    },
-                  ],
-                  "最近の変化：波の形成、上昇、要約の更新、訂正、取り下げ、判定、波の消失",
+                  "いまの号：立っているすべての波（高い順）、今日できた波",
                 ],
                 [
                   [
@@ -16534,16 +16841,7 @@ export const PAGES: readonly DocPage[] = [
                       code: true,
                     },
                   ],
-                  "一つの話題：エコー、各言語の要約、波の履歴、検証",
-                ],
-                [
-                  [
-                    {
-                      text: "/api/v1/record",
-                      code: true,
-                    },
-                  ],
-                  "的中記録：すべての検証、その判定、的中率",
+                  "一つの話題：エコー、各言語の要約、波の履歴",
                 ],
               ],
             },
@@ -16566,11 +16864,94 @@ export const PAGES: readonly DocPage[] = [
             "答えはページが使う読み取りモデルそのままなので、API とサイトが食い違うことはありません。形はリポジトリの Zod スキーマで、",
             {
               text: "packages/contracts/src/read.ts",
-              href: "https://github.com/daiyanze/breaker-delta/blob/main/packages/contracts/src/read.ts",
+              href: "https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts",
             },
             " にあります。TypeScript の型はそこから推論されます。",
           ],
           "API には言語の接頭辞がありません。要約にはサイトが書くすべての言語が付きます。エコーの見出しは情報源が公開したままです。",
+          [
+            "ボードの波、早期シグナル、トピックには ",
+            {
+              text: "event",
+              code: true,
+            },
+            " が付きます。トピックを radar のイベントとして見たもので、コードが計算します。",
+            {
+              text: "state",
+              code: true,
+            },
+            " は ",
+            {
+              text: "echo",
+              code: true,
+            },
+            "（エコー）、",
+            {
+              text: "resonance",
+              code: true,
+            },
+            "（共鳴）、",
+            {
+              text: "wave",
+              code: true,
+            },
+            "（波）、",
+            {
+              text: "ebb",
+              code: true,
+            },
+            "（引き潮）、",
+            {
+              text: "closed",
+              code: true,
+            },
+            "（終了）のいずれかです。",
+            {
+              text: "early",
+              code: true,
+            },
+            " は早期スコア（0〜100）、",
+            {
+              text: "heat",
+              code: true,
+            },
+            " はいまの熱量、",
+            {
+              text: "leadHours",
+              code: true,
+            },
+            " は最初に見つけてから最初の主要メディアが報じるまでの時間、",
+            {
+              text: "toWaveHours",
+              code: true,
+            },
+            " は波になるまでの時間、",
+            {
+              text: "rising",
+              code: true,
+            },
+            " は波が参加者を速く増やしているかどうかです。サイトの設定 ",
+            {
+              text: "waveAlgorithm",
+              code: true,
+            },
+            " が ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " になるまでは ",
+            {
+              text: "null",
+              code: true,
+            },
+            " です。",
+            {
+              text: "radar",
+              code: true,
+            },
+            " では、早期シグナルは共鳴中のトピックで、早期スコアの高い順に並びます。",
+          ],
         ],
       },
       {
@@ -16736,7 +17117,6 @@ export const PAGES: readonly DocPage[] = [
                   "summarize、validate、commit",
                   "モデルが要約と翻訳の下書きを書き、コードが確かめてから公開する",
                 ],
-                ["review", "期限の来た検証に判定を提案する"],
                 ["publish、mail", "ページをもう一度更新し、メールが有効ならその日のメールを送る"],
                 ["forget、retention", "保存期間の設定に従って消すべきものを消す"],
               ],
@@ -16764,7 +17144,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "コードが決める。",
                   strong: true,
                 },
-                " 話題が波かどうか、高さ、順位、検証の期限はコードが計算します。モデルがそれを出力することはありません。",
+                " 話題が波かどうか、高さ、順位はコードが計算します。モデルがそれを出力することはありません。",
               ],
               [
                 {
@@ -16775,10 +17155,10 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "独立した情報源は取得グループごとに数える。",
+                  text: "独立した情報源は発信元ごとに数える。",
                   strong: true,
                 },
-                " 一つのグループにある多くの公式ブログは一つの情報源です。",
+                " 同じ媒体、会社、コミュニティは、どの取得グループに出ても一つの情報源です。The Verge が自社フィード、Bluesky、Google News から来ても一つ、OpenAI の記事二本も一つです。",
               ],
               [
                 {
@@ -16786,13 +17166,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新しい要約、訂正、取り下げは、古い記録の隣の新しい記録です。",
-              ],
-              [
-                {
-                  text: "検証は波ができたときに固定される。",
-                  strong: true,
-                },
-                " その文はハッシュと一緒に一度だけ保存され、判定がその場で書き換えられることはありません。",
               ],
               [
                 {
@@ -16831,8 +17204,8 @@ export const PAGES: readonly DocPage[] = [
           [
             "コードは一つのリポジトリにあります：",
             {
-              text: "daiyanze/breaker-delta",
-              href: "https://github.com/daiyanze/breaker-delta",
+              text: "daiyanze/breakerdelta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             "。",
           ],
@@ -16994,18 +17367,18 @@ export const PAGES: readonly DocPage[] = [
         heading: "1. コードを取得してサインインする",
         body: [
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun x --bun wrangler login\nbun x --bun wrangler whoami",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -17827,7 +18200,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "ja",
     path: "/desk",
     title: "デスク。",
-    summary: "サイトの設定、判定の確定、要約の訂正をする場所。",
+    summary: "サイトの初期設定、設定の変更、要約の訂正をする場所。",
     updated: "2026-12-11",
     group: "operating",
     order: 21,
@@ -18036,20 +18409,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s4",
-        heading: "判定",
-        body: [
-          [
-            "期限を迎えた検証を、モデルが提案した結果と証拠とともに並べます。確定するか、理由を書いて覆します。確定した判定はあとで改められます。改めた判定は新しい記録になり、前のものは取り消し線付きで残ります。",
-            {
-              text: "的中記録",
-              href: "/track-record",
-            },
-            "を参照してください。",
-          ],
-        ],
-      },
-      {
-        id: "s5",
         heading: "話題と訂正",
         body: [
           {
@@ -18076,7 +18435,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "訂正",
                   strong: true,
                 },
-                "：公開した要約を訂正または撤回します。変更は新しい記録になり、読者は話題のページと変化の一覧で訂正を見ます。",
+                "：公開した要約を訂正または撤回します。変更は新しい記録になり、読者は話題のページで訂正を見ます。",
               ],
             ],
           },
@@ -18084,7 +18443,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s6",
+        id: "s5",
         heading: "スキャン",
         body: [
           [
@@ -18098,7 +18457,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "メール",
         body: [
           [
@@ -18169,18 +18528,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 " 新しい版は古い版の隣に公開され、訂正や取り下げもそれとわかるように示されます。その場で書き換えられるものはありません。",
-              ],
-              [
-                {
-                  text: "的中率は何を数えていますか。",
-                  strong: true,
-                },
-                " 波ができたときにそれぞれ一つの検証があり、的中記録はそのうちいくつが当たったかを数えます（",
-                {
-                  text: "的中記録",
-                  href: "/track-record",
-                },
-                "）。",
               ],
             ],
           },
@@ -18269,8 +18616,8 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " はい。Apache License 2.0 で、",
                 {
-                  text: "daiyanze/breaker-delta",
-                  href: "https://github.com/daiyanze/breaker-delta",
+                  text: "daiyanze/breakerdelta",
+                  href: "https://github.com/daiyanze/breakerdelta",
                 },
                 " にあります。",
               ],
@@ -18365,7 +18712,7 @@ export const PAGES: readonly DocPage[] = [
               text: "/api/v1",
               code: true,
             },
-            " にあり、ページと同じデータを JSON で返します。一面、変化、各話題、的中記録です。既定では一つのクライアントは一分に 60 回までリクエストでき（設定 ",
+            " にあり、ページと同じデータを JSON で返します。一面と各話題です。既定では一つのクライアントは一分に 60 回までリクエストでき（設定 ",
             {
               text: "apiRateLimit",
               code: true,
@@ -18442,7 +18789,7 @@ export const PAGES: readonly DocPage[] = [
     lang: "ja",
     path: "/front-page",
     title: "一面と話題のページ。",
-    summary: "波高、急上昇する波、凪になる波、そしてすべての変化。",
+    summary: "波高、急上昇する波、凪になる波、そして要約のラベル。",
     updated: "2026-12-11",
     group: "reading",
     order: 11,
@@ -18472,28 +18819,6 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）。",
-              ],
-              [
-                {
-                  text: "引き潮のお知らせ",
-                  strong: true,
-                },
-                "には、高さを失いつつある波が載ります。",
-              ],
-              [
-                "**当たったか？**には、期限が近い検証と出たばかりの判定が載ります。",
-                {
-                  text: "的中記録",
-                  href: "/track-record",
-                },
-                "を参照してください。",
-              ],
-              [
-                {
-                  text: "案内広告",
-                  strong: true,
-                },
-                "は、まだソースがひとつしかないエコーです。それぞれ二つ目のソースを待っています。",
               ],
             ],
           },
@@ -18618,14 +18943,6 @@ export const PAGES: readonly DocPage[] = [
                 "はそのエコーです。どれもサイトが実際に取得した項目へのリンクで、ソース自身の見出しが付いています。最初のものが、話の始まった場所です。",
               ],
               [
-                "**当たるか？**はその波の検証です。",
-                {
-                  text: "的中記録",
-                  href: "/track-record",
-                },
-                "を参照してください。",
-              ],
-              [
                 {
                   text: "いま立っているほかの波",
                   strong: true,
@@ -18658,7 +18975,7 @@ export const PAGES: readonly DocPage[] = [
             },
             "）、新しい波は要約が付くまで一、二回の実行を待つことがあります。",
           ],
-          "公開した要約は書き換えません。新しい版、訂正、撤回はどれも新しい記録で、話題のページと変化の一覧に表示されます。要約には二種類のラベルが付くことがあり、付けるのはコードで、モデルではありません。",
+          "公開した要約は書き換えません。新しい版、訂正、撤回はどれも新しい記録で、話題のページに表示されます。要約には二種類のラベルが付くことがあり、付けるのはコードで、モデルではありません。",
           {
             list: [
               [
@@ -18671,7 +18988,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "factGateFirstHandSources",
                   code: true,
                 },
-                "）。",
+                "）。または、見出しや本文の名前や数字が、引用したソースのどれにも見当たらないとき。ラベルの下の説明にどちらかを書きます。",
               ],
               [
                 {
@@ -18679,66 +18996,6 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "：要約がソースの見出しと説明だけをもとに書かれているとき。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
-        heading: "何が変わった？",
-        body: [
-          "変化の一覧は、各版が前の版と比べて何が違うかを示します。七種類あります。",
-          {
-            list: [
-              [
-                {
-                  text: "新しい波",
-                  strong: true,
-                },
-                "：話題が波になった。",
-              ],
-              [
-                {
-                  text: "急上昇",
-                  strong: true,
-                },
-                "：波が上昇の線を越えた。",
-              ],
-              [
-                {
-                  text: "要約の更新",
-                  strong: true,
-                },
-                "：要約の新しい版。",
-              ],
-              [
-                {
-                  text: "訂正",
-                  strong: true,
-                },
-                "：要約が訂正された。",
-              ],
-              [
-                {
-                  text: "撤回",
-                  strong: true,
-                },
-                "：要約が撤回された。",
-              ],
-              [
-                {
-                  text: "判定",
-                  strong: true,
-                },
-                "：波の検証に判定が出た。",
-              ],
-              [
-                {
-                  text: "凪になる",
-                  strong: true,
-                },
-                "：波が凪になった。",
               ],
             ],
           },
@@ -18887,7 +19144,7 @@ export const PAGES: readonly DocPage[] = [
             "コード、issue、開発メモは ",
             {
               text: "GitHub",
-              href: "https://github.com/daiyanze/breaker-delta",
+              href: "https://github.com/daiyanze/breakerdelta",
             },
             " にあります。",
           ],
@@ -18908,7 +19165,7 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "ここでモデルがすること",
         body: [
-          "言語モデルの仕事は三つあり、それぞれにプロバイダーのチェーンがあります。",
+          "言語モデルの仕事は二つあり、それぞれにプロバイダーのチェーンがあります。",
           {
             list: [
               [
@@ -18933,19 +19190,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "）：各波の要約、その翻訳、そして検証。",
-              ],
-              [
-                {
-                  text: "判定",
-                  strong: true,
-                },
-                "（",
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "）：期限を迎えた検証の結果の提案。既定では空です。",
+                "）：各波の要約とその翻訳。",
               ],
             ],
           },
@@ -19169,7 +19414,7 @@ export const PAGES: readonly DocPage[] = [
         body: [
           "ローカルのプログラムは小さなブリッジを起動でき、モデルの呼び出しごとにエージェントのコマンドを、ツールを切った状態で一度動かします。API の枠を使わず、キーも要りません。Claude Code の場合：",
           {
-            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breaker-delta',
+            code: 'BD_BRIDGE_COMMAND=\'["claude","--print","--tools","","--strict-mcp-config","--setting-sources","","--disable-slash-commands","--no-session-persistence"]\' ./breakerdelta',
             parts: [
               {
                 text: "BD_BRIDGE_COMMAND",
@@ -19182,7 +19427,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " ",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -19367,7 +19612,7 @@ export const PAGES: readonly DocPage[] = [
         id: "breaker-delta",
         heading: "Breaker Delta とは",
         body: [
-          "Breaker Delta は、ニュースが最初に現れやすい場所を決まった間隔で読み、複数の独立したソースが取り上げた話題だけを残します。そのうえで、それぞれの話題について自分の見立てが当たったかを公開の場で検証します。",
+          "Breaker Delta は、ニュースが最初に現れやすい場所を決まった間隔で読み、複数の独立したソースが取り上げた話題だけを残します。",
           "このページの数字はサイトの既定値です。サイトを運営する人は変更できるので、数字ごとにどの設定から来ているかを書いています。サイト自身の「概要」ページに、そのサイトが使っている主な値が書かれています。",
         ],
       },
@@ -19406,7 +19651,7 @@ export const PAGES: readonly DocPage[] = [
             "）。これを決めるのはコードで、モデルではありません。",
           ],
           "ソースは取得グループ単位で読まれ、グループ全体でひとつのソースと数えます。中に媒体やアカウントがいくつあっても同じです。同じ配信記事を十の媒体が載せても、声はひとつであり十ではありません。サイトの「ソース」ページに、読んでいるすべてのグループが載っています。",
-          "一度波になった話題は、ずっと波のままです。あとで分割されてソースが減っても、要約と検証は残ります。",
+          "一度波になった話題は、ずっと波のままです。あとで分割されてソースが減っても、要約は残ります。",
         ],
       },
       {
@@ -19420,14 +19665,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "モデルが書くもの",
                   strong: true,
                 },
-                "：話題の名前、要約とその翻訳、波の検証の文言。",
+                "：話題の名前、要約とその翻訳。",
               ],
               [
                 {
                   text: "コードが決めるもの",
                   strong: true,
                 },
-                "：話題が波かどうか、波高と順位、検証を固定する時刻と期限、要約に注意ラベルを付けるかどうか。",
+                "：話題が波かどうか、波高と順位、要約に注意ラベルを付けるかどうか。",
               ],
             ],
           },
@@ -19444,14 +19689,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "一面と話題のページ",
                   href: "/front-page",
                 },
-                "：波高、急上昇、凪、七種類の変化。",
-              ],
-              [
-                {
-                  text: "的中記録",
-                  href: "/track-record",
-                },
-                "：波ごとの検証と、その判定のしかた。",
+                "：波高、急上昇、凪、要約のラベル。",
               ],
               [
                 {
@@ -19539,7 +19777,7 @@ export const PAGES: readonly DocPage[] = [
           [
             {
               text: "Releases ページ",
-              href: "https://github.com/daiyanze/breaker-delta/releases",
+              href: "https://github.com/daiyanze/breakerdelta/releases",
             },
             "の各リリースには、システムごとのファイルが付いています。いちばん新しいものを使ってください（v1.0.0 と v1.1.0 は出したあとで記録したので、ファイルは付いていません）。",
           ],
@@ -19547,21 +19785,21 @@ export const PAGES: readonly DocPage[] = [
             list: [
               [
                 {
-                  text: "breaker-delta-macos-arm64.tar.gz",
+                  text: "breakerdelta-macos-arm64.tar.gz",
                   code: true,
                 },
                 "：Apple シリコンの Mac。",
               ],
               [
                 {
-                  text: "breaker-delta-linux-x64.tar.gz",
+                  text: "breakerdelta-linux-x64.tar.gz",
                   code: true,
                 },
                 "：Linux。",
               ],
               [
                 {
-                  text: "breaker-delta-windows-x64.tar.gz",
+                  text: "breakerdelta-windows-x64.tar.gz",
                   code: true,
                 },
                 "：Windows。",
@@ -19570,7 +19808,7 @@ export const PAGES: readonly DocPage[] = [
           },
           "どれも単独で動くプログラムが一つ入っていて、ほかに何もインストールする必要はありません。展開してターミナルから起動します。",
           {
-            code: "tar -xzf breaker-delta-macos-arm64.tar.gz\n./breaker-delta",
+            code: "tar -xzf breakerdelta-macos-arm64.tar.gz\n./breakerdelta",
             parts: [
               {
                 text: "tar",
@@ -19581,9 +19819,9 @@ export const PAGES: readonly DocPage[] = [
                 text: "-xzf",
                 kind: "name",
               },
-              " breaker-delta-macos-arm64.tar.gz\n",
+              " breakerdelta-macos-arm64.tar.gz\n",
               {
-                text: "./breaker-delta",
+                text: "./breakerdelta",
                 kind: "keyword",
               },
             ],
@@ -19591,7 +19829,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "Windows では中のプログラムは ",
             {
-              text: "breaker-delta.exe",
+              text: "breakerdelta.exe",
               code: true,
             },
             " です。Windows 10 以降の PowerShell には ",
@@ -19604,7 +19842,7 @@ export const PAGES: readonly DocPage[] = [
           [
             "macOS 版には署名がありません。ブラウザーでダウンロードしたあと macOS が開くのを拒んだら、一度だけ隔離フラグを外します：",
             {
-              text: "xattr -d com.apple.quarantine ./breaker-delta",
+              text: "xattr -d com.apple.quarantine ./breakerdelta",
               code: true,
             },
             "。",
@@ -19667,31 +19905,44 @@ export const PAGES: readonly DocPage[] = [
               [
                 "macOS：",
                 {
-                  text: "~/Library/Application Support/breaker-delta",
+                  text: "~/Library/Application Support/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Linux：",
                 {
-                  text: "$XDG_DATA_HOME/breaker-delta",
+                  text: "$XDG_DATA_HOME/breakerdelta",
                   code: true,
                 },
                 "、なければ ",
                 {
-                  text: "~/.local/share/breaker-delta",
+                  text: "~/.local/share/breakerdelta",
                   code: true,
                 },
               ],
               [
                 "Windows：",
                 {
-                  text: "%LOCALAPPDATA%\\breaker-delta",
+                  text: "%LOCALAPPDATA%\\breakerdelta",
                   code: true,
                 },
               ],
             ],
           },
+          [
+            "改名前のバージョンはフォルダー名が ",
+            {
+              text: "breaker-delta",
+              code: true,
+            },
+            " でした。そのフォルダーがあって ",
+            {
+              text: "breakerdelta",
+              code: true,
+            },
+            " がなければ、プログラムはそのまま使い続けます。",
+          ],
           [
             {
               text: "BD_DATA_DIR",
@@ -19755,18 +20006,18 @@ export const PAGES: readonly DocPage[] = [
             " と git があれば、クローンから同じものを動かせます。",
           ],
           {
-            code: "git clone https://github.com/daiyanze/breaker-delta.git\ncd breaker-delta\nbun install\nbun run local",
+            code: "git clone https://github.com/daiyanze/breakerdelta.git\ncd breakerdelta\nbun install\nbun run local",
             parts: [
               {
                 text: "git",
                 kind: "keyword",
               },
-              " clone https://github.com/daiyanze/breaker-delta.git\n",
+              " clone https://github.com/daiyanze/breakerdelta.git\n",
               {
                 text: "cd",
                 kind: "keyword",
               },
-              " breaker-delta\n",
+              " breakerdelta\n",
               {
                 text: "bun",
                 kind: "keyword",
@@ -19792,7 +20043,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " でダウンロード版と同じプログラムが ",
             {
-              text: "dist/breaker-delta",
+              text: "dist/breakerdelta",
               code: true,
             },
             " にできます。",
@@ -19999,7 +20250,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " 別のコピーがまだ動いています。それを止めるか、別のポートで起動します：",
                 {
-                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breaker-delta",
+                  text: "BD_PORT=9787 BD_WEB_PORT=9788 ./breakerdelta",
                   code: true,
                 },
                 "。",
@@ -20395,18 +20646,18 @@ export const PAGES: readonly DocPage[] = [
           [
             "動かし続けるには、システムに起動させます。プログラムを ",
             {
-              text: "/opt/breaker-delta",
+              text: "/opt/breakerdelta",
               code: true,
             },
             " に、データを ",
             {
-              text: "/var/lib/breaker-delta",
+              text: "/var/lib/breakerdelta",
               code: true,
             },
             " に置く systemd の unit です。",
           ],
           {
-            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breaker-delta/breaker-delta\nEnvironment=BD_DATA_DIR=/var/lib/breaker-delta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breaker-delta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
+            code: "[Unit]\nDescription=Breaker Delta\nAfter=network-online.target\n\n[Service]\nExecStart=/opt/breakerdelta/breakerdelta\nEnvironment=BD_DATA_DIR=/var/lib/breakerdelta\nEnvironment=DESK_SIGN_IN=password\nEnvironmentFile=/etc/breakerdelta.env\nRestart=on-failure\nTimeoutStopSec=600\n\n[Install]\nWantedBy=multi-user.target",
             parts: [
               {
                 text: "[Unit]",
@@ -20432,12 +20683,12 @@ export const PAGES: readonly DocPage[] = [
                 text: "ExecStart",
                 kind: "name",
               },
-              "=/opt/breaker-delta/breaker-delta\n",
+              "=/opt/breakerdelta/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
               },
-              "=BD_DATA_DIR=/var/lib/breaker-delta\n",
+              "=BD_DATA_DIR=/var/lib/breakerdelta\n",
               {
                 text: "Environment",
                 kind: "name",
@@ -20447,7 +20698,7 @@ export const PAGES: readonly DocPage[] = [
                 text: "EnvironmentFile",
                 kind: "name",
               },
-              "=/etc/breaker-delta.env\n",
+              "=/etc/breakerdelta.env\n",
               {
                 text: "Restart",
                 kind: "name",
@@ -20477,7 +20728,7 @@ export const PAGES: readonly DocPage[] = [
             },
             " とモデルのキーは ",
             {
-              text: "/etc/breaker-delta.env",
+              text: "/etc/breakerdelta.env",
               code: true,
             },
             " に書き、root だけが読めるようにします。サービスを止めるのは Ctrl+C と同じで、進行中の実行は ",
@@ -20508,7 +20759,7 @@ export const PAGES: readonly DocPage[] = [
                 " 新しい版は ",
                 {
                   text: "Releases ページ",
-                  href: "https://github.com/daiyanze/breaker-delta/releases",
+                  href: "https://github.com/daiyanze/breakerdelta/releases",
                 },
                 "にあります。パソコンやサーバーでは",
                 {
@@ -20566,14 +20817,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "alertMissedRuns",
                   code: true,
                 },
-                "）や判定があなたを長く待っているときにメールが届きます。",
-              ],
-              [
-                {
-                  text: "判定。",
-                  strong: true,
-                },
-                " 波ができて 14 日後に検証の期日が来て、モデルが判定を提案します。デスクで確認したときにだけ公開されます。",
+                "）にメールが届きます。",
               ],
             ],
           },
@@ -20627,6 +20871,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：実行の間隔（分）。15 以上。",
+              ],
+              [
+                {
+                  text: "waveAlgorithm",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                "）：ボードを決めるルール。",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                " では ",
+                {
+                  text: "@breakerdelta/radar",
+                  code: true,
+                },
+                " のイベントモデルが状態、スコア、順位、メールを決める（ADR 0038）。",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                " はサイトの以前の話題ルールで、radar のイベントモデルは並行して計算だけされる（シャドー）。次のリリースで削除する。",
+              ],
+              [
+                {
+                  text: "radarParams",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "{}",
+                  code: true,
+                },
+                "）：radar の既定値を上書きするパラメータ名と値。例：",
+                {
+                  text: '{ "ebbHours": 72 }',
+                  code: true,
+                },
+                "。radar が知らない名前があると、その実行の compute ステップが radar のメッセージで止まる。",
               ],
               [
                 {
@@ -20702,6 +20990,122 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（既定は空）：見出しにこのどれかの語を含むエコーを捨てます。",
               ],
+              [
+                {
+                  text: "topicCategories",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "models",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "agents",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "developer-tools",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "open-source",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "research",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "infrastructure-chips",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "security",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "policy-business",
+                  code: true,
+                },
+                "）：割り当てモデルが新しい話題に付けられるカテゴリー。同じ呼び出しで、エコーごとにサイトの範囲内かどうかも判定します。明らかに無関係と判定されたエコーは、波の成立には数えません。",
+              ],
+              [
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "（既定：",
+                {
+                  text: "wikipedia",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "mastodon",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "stackexchange",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "app_store",
+                  code: true,
+                },
+                " は ",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                " は ",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                "）：取得グループの役割。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " のグループのエコーは熱を足すだけで、波を成立させず、波を保ちもしません。",
+                {
+                  text: "relay",
+                  code: true,
+                },
+                " は今のところ他と同じに数えます。",
+              ],
+              [
+                {
+                  text: "staleHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "48",
+                  code: true,
+                },
+                "）：ソースの日付が最初に見つけた時刻よりこの時間以上前のエコーは、熱を足すだけで、波を成立させず、波を保ちもしません。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で無効。",
+              ],
             ],
           },
         ],
@@ -20723,6 +21127,168 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：話題が波になるのに必要な独立したソースの数。",
+              ],
+              [
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "55",
+                  code: true,
+                },
+                "）：話題が波になるのにさらに必要な注目度スコア（0〜100）。モデルが話題のエコーを読んで内容の種類と五つの軸（重要性、新しさ、確かさ、共感、すぐ使えるか）を答え、コードが重み付けしてスコアにします。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " でこのゲートを無効にします。",
+              ],
+              [
+                {
+                  text: "attentionBand",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：最初のスコアが ",
+                {
+                  text: "attentionThreshold",
+                  code: true,
+                },
+                " にこれだけ近いときはもう一度採点し、二つの平均を取ります。",
+              ],
+              [
+                {
+                  text: "attentionWeights",
+                  code: true,
+                },
+                "（既定：内容の種類ごとに一行、AIHOT の重み）：内容の種類ごとに各軸をどれだけ数えるか。各行の合計は 10。",
+              ],
+              [
+                {
+                  text: "attentionPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一回の実行での注目度の呼び出しの上限。残りの話題は次の実行を待ちます。",
+              ],
+              [
+                {
+                  text: "attentionEchoes",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "12",
+                  code: true,
+                },
+                "）：採点で読む、話題の最も早いエコーの数。",
+              ],
+              [
+                {
+                  text: "earlyThreshold",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "70",
+                  code: true,
+                },
+                "）：まだ波でない話題は、注目度スコアがこれ以上なら早期シグナルになります。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で早期シグナルを無効にします。",
+              ],
+              [
+                {
+                  text: "earlyScoresPerRun",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "20",
+                  code: true,
+                },
+                "）：一回の実行で早期候補に使う注目度の呼び出しの上限。",
+              ],
+              [
+                {
+                  text: "earlyGroups",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "official_blogs",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "gh_releases",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "openrouter",
+                  code: true,
+                },
+                "）：このグループのエコーが一つあれば、話題は早期候補になります。",
+              ],
+              [
+                {
+                  text: "earlyHeatPercentile",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "80",
+                  code: true,
+                },
+                "）：グループの最近の注目度のこのパーセンタイル以上のエコーがあれば、話題は早期候補になります。",
+              ],
+              [
+                {
+                  text: "mediaGroups",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "tech_media",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "google_news",
+                  code: true,
+                },
+                "）：リードタイムで「メディアが報じた」とみなすグループ。",
+              ],
+              [
+                {
+                  text: "earlyShown",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "5",
+                  code: true,
+                },
+                "）：すべての波のページと朝のメールに出す早期シグナルの上限。スコアの高い順。",
+                {
+                  text: "0",
+                  code: true,
+                },
+                " で出さない。",
               ],
               [
                 {
@@ -20779,7 +21345,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（既定 ",
                 {
-                  text: "none",
+                  text: "group",
                   code: true,
                 },
                 "）：",
@@ -20808,15 +21374,93 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "heightPerParticipant",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "true",
+                  code: true,
+                },
+                "）：波の高さでは、参加者（一つの発信元、企業、コミュニティ）ごとに最もよいエコーだけを数えます。同じ媒体が何度も載せても波は高くなりません。",
+                {
+                  text: "false",
+                  code: true,
+                },
+                " ならすべてのエコーを数えます。",
+              ],
+              [
+                {
+                  text: "roleWeights",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "editorial: 1",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "relay: 0.6",
+                  code: true,
+                },
+                "、",
+                {
+                  text: "signal: 0.3",
+                  code: true,
+                },
+                "）：グループの役割（",
+                {
+                  text: "groupRoles",
+                  code: true,
+                },
+                "）ごとの、高さでのエコーの重み。",
+              ],
+              [
+                {
                   text: "calmAfterDays",
                   code: true,
                 },
                 "（既定 ",
                 {
-                  text: "7",
+                  text: "4",
                   code: true,
                 },
                 "）：新しいエコーが何日来なければ波が凪になるか。",
+                {
+                  text: "signal",
+                  code: true,
+                },
+                " のグループのエコーは数えません。",
+              ],
+              [
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "6",
+                  code: true,
+                },
+                "）：新しい参加者を数える時間の幅。",
+              ],
+              [
+                {
+                  text: "risingNewParticipants",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "2",
+                  code: true,
+                },
+                "）：",
+                {
+                  text: "momentumHours",
+                  code: true,
+                },
+                " の間にこれだけの新しい参加者が加われば、波は上昇中です。",
               ],
               [
                 {
@@ -20828,7 +21472,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "50",
                   code: true,
                 },
-                "）：24 時間で何パーセント上がれば急上昇とするか。",
+                "）：朝のメールで、24 時間の変化が何パーセントなら上昇・下降と書くか。",
               ],
             ],
           },
@@ -20857,7 +21501,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "summarizeProviders",
                   code: true,
                 },
-                "（既定：既定のチェーン）：要約と検証を書くモデルチェーン。",
+                "（既定：既定のチェーン）：要約を書くモデルチェーン。",
               ],
               [
                 {
@@ -20966,6 +21610,23 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：一回の実行で読むソースのページの最大数。",
+                {
+                  text: "summariesPerRun",
+                  code: true,
+                },
+                " の 2 倍以上にします。下回るとデスクが警告します。",
+              ],
+              [
+                {
+                  text: "firstSummaryWaitHours",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "3",
+                  code: true,
+                },
+                "）：実行のページ予算が尽きて新しい波のソースのページを一つも読めなかったとき、その最初の要約を待たせる時間。過ぎたら見出しだけで書きます。0 なら待ちません。",
               ],
               [
                 {
@@ -21021,95 +21682,6 @@ export const PAGES: readonly DocPage[] = [
       },
       {
         id: "s5",
-        heading: "的中記録",
-        body: [
-          {
-            list: [
-              [
-                {
-                  text: "reviewWindowDays",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "14",
-                  code: true,
-                },
-                "）：波ができてから検証の期限までの日数。",
-              ],
-              [
-                {
-                  text: "reviewProviders",
-                  code: true,
-                },
-                "（既定は空）：判定を提案するモデルチェーン。",
-              ],
-              [
-                {
-                  text: "reviewsPerRun",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：一回の実行で見直す期限到来の検証の最大数。",
-              ],
-              [
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "1",
-                  code: true,
-                },
-                "）：判定に必要な外部の証拠の数。足りなければ判定不能です。",
-              ],
-              [
-                {
-                  text: "reviewEvidencePerSource",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "10",
-                  code: true,
-                },
-                "）：ソースと検証ごとに残す証拠の最大数。",
-              ],
-              [
-                {
-                  text: "overdueGraceDays",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：期限から何日たっても判定が確定しなければ期限切れとするか。",
-              ],
-              [
-                {
-                  text: "stubDays",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "8",
-                  code: true,
-                },
-                "）：版の前後何日以内に期限を迎える検証や確定したばかりの判定を一面に出すか。",
-              ],
-            ],
-          },
-        ],
-      },
-      {
-        id: "s6",
         heading: "サイト",
         body: [
           {
@@ -21198,35 +21770,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "ebbShown",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "6",
-                  code: true,
-                },
-                "）：一面の「引き潮のお知らせ」に出す数。全部は「波の一覧」ページにあります。",
-              ],
-              [
-                {
-                  text: "latestChangesShown",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "5",
-                  code: true,
-                },
-                "）：一面の「いま変わったこと」に出す数。",
-                {
-                  text: "0",
-                  code: true,
-                },
-                " で欄ごと出しません。",
-              ],
-              [
-                {
                   text: "newsImages",
                   code: true,
                 },
@@ -21287,18 +21830,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "classifiedsShown",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "11",
-                  code: true,
-                },
-                "）：一面の案内広告に出すエコーの数。",
-              ],
-              [
-                {
                   text: "feedLimit",
                   code: true,
                 },
@@ -21307,7 +21838,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "100",
                   code: true,
                 },
-                "）：検索結果と変化の一覧の 1 ページあたりの件数。",
+                "）：検索結果の 1 ページあたりの件数。",
               ],
               [
                 {
@@ -21409,7 +21940,7 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（既定 ",
                 {
-                  text: "https://github.com/daiyanze/breaker-delta",
+                  text: "https://github.com/daiyanze/breakerdelta",
                   code: true,
                 },
                 "、プロジェクトのリポジトリ）：フッターの「GitHub」リンクの行き先。手を加えたコードを動かしているなら、自分の fork を指せます。空ならこのリンクは出ません。",
@@ -21433,7 +21964,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s7",
+        id: "s6",
         heading: "メール",
         body: [
           {
@@ -21645,7 +22176,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s8",
+        id: "s7",
         heading: "残すデータ",
         body: [
           {
@@ -21691,7 +22222,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s9",
+        id: "s8",
         heading: "デスクとアラート",
         body: [
           {
@@ -21782,18 +22313,6 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
-                  text: "alertVerdictWaitDays",
-                  code: true,
-                },
-                "（既定 ",
-                {
-                  text: "3",
-                  code: true,
-                },
-                "）：提案された判定がデスクで何日待たされたらアラートを出すか。",
-              ],
-              [
-                {
                   text: "alertQueueMissMin",
                   code: true,
                 },
@@ -21809,7 +22328,7 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s10",
+        id: "s9",
         heading: "アクセス計測",
         body: [
           "すべて既定でオフです。Umami と Plausible はクッキーを使いません。Google Analytics は使うので、サイトは先に読者の同意を求めます。",
@@ -21898,81 +22417,6 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-        ],
-      },
-    ],
-  },
-  {
-    lang: "ja",
-    path: "/track-record",
-    title: "的中記録。",
-    summary: "波ができたときに固定される検証と、その判定のしかた。",
-    updated: "2026-12-11",
-    group: "reading",
-    order: 12,
-    sections: [
-      {
-        id: "s1",
-        heading: "波ごとにひとつの検証",
-        body: [
-          "話題が波になったその時刻に、サイトは外れうる検証をひとつ固定します。あとで外部の報道によって確かめたり否定したりできる一文です。文言はモデルが書き、コードが波の成立を記録するのと同じ手順で、本文のハッシュとともに登録します。話題のページにはそのハッシュが表示されます。",
-          "検証はそのあと変わりません。要約を書き直しても、訂正しても、撤回しても、そのままです。",
-        ],
-      },
-      {
-        id: "s2",
-        heading: "期限",
-        body: [
-          [
-            "既定では、検証は波ができてから 14 日後に期限を迎えます（設定 ",
-            {
-              text: "reviewWindowDays",
-              code: true,
-            },
-            "）。既定では、期限から 3 日たっても判定が確定していない検証は期限切れと表示されます（設定 ",
-            {
-              text: "overdueGraceDays",
-              code: true,
-            },
-            "）。",
-          ],
-        ],
-      },
-      {
-        id: "s3",
-        heading: "判定のしかた",
-        body: [
-          {
-            ordered: true,
-            list: [
-              "期限の日に、コードが外部の証拠を集めます。たとえば独立したニュース報道です。サイトが自分で集めたエコーは、URL と見出しで照合して、決して数えません。",
-              [
-                "モデルが証拠と検証を比べ、的中、部分的中、外れ、判定不能の四つから一つを提案します。引用できるのは渡された証拠だけです。見つかった、または引用された証拠が最低数（既定で 1 件、設定 ",
-                {
-                  text: "reviewMinEvidence",
-                  code: true,
-                },
-                "）に届かなければ、モデルが何と言っても判定不能になります。",
-              ],
-              "人がその提案を確定するか覆し、覆すときは理由を書き残します。それまで検証は検証中と表示されます。",
-            ],
-          },
-          "確定した判定は書き換えません。改めるときは新しい記録になり、前の判定も見えるまま残ります。",
-        ],
-      },
-      {
-        id: "s4",
-        heading: "的中率",
-        body: [
-          "的中記録のページには、これまでのすべての波が古い順に、一つにつき一つの印で並び、確定した判定のうち当たった割合が表示されます。",
-          {
-            list: [
-              "的中は一、部分的中は半分と数えます。",
-              "判定不能は的中率から除き、その数をページに書きます。",
-              "外れも記録に残ります。要約を撤回してもその検証は消えないので、削除によって記録をよく見せることはできません。",
-            ],
-          },
-          "要約にはどのモデルが書いたかが記録されるので、書き手ごとの的中率も表示できます。",
         ],
       },
     ],

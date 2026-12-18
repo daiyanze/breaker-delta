@@ -87,6 +87,11 @@ export interface MorningInput extends Base {
    * falling only past this 24-hour change. Left out, the setting's default.
    */
   risingPercent24h?: number;
+  /**
+   * With radar (ADR 0038): the events radar's digest chose for this edition
+   * (`morningDigest`). Only they are listed; null or left out, v2's edition.
+   */
+  carried?: { ids: ReadonlySet<string>; slugs: ReadonlySet<string> } | null;
 }
 
 /** The `risingPercent24h` default, from the settings schema. */
@@ -113,9 +118,8 @@ const DAY = 86_400_000;
 export interface Mail extends Rendered {
   subject: string;
   /**
-   * The edition has nothing to tell (#83): no wave up or gone flat, and no
-   * verdict. The mail
-   * step sends no such edition. The same for every language: it reads the
+   * The edition has nothing to tell (#83): no wave up or gone flat. The
+   * mail step sends no such edition. The same for every language: it reads the
    * edition, not the words.
    */
   empty: boolean;
@@ -173,10 +177,6 @@ async function waveName(
   return { title: headline?.text ?? row.sourceHeadline.text, summary: own?.body ?? null };
 }
 
-function counted(one: string, other: string, n: number, lang: Language): string {
-  return new Intl.PluralRules(lang).select(n) === "one" ? fill(one, { n }) : fill(other, { n });
-}
-
 function whole(n: number, lang: Language): string {
   return new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(n);
 }
@@ -205,7 +205,12 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
   const meta = await queries.siteMeta();
   const edition = await queries.edition();
   const href = (path: string) => pageHref(input.origin, meta, lang, path);
-  const ranking = edition?.ranking ?? [];
+  const carried = input.carried ?? null;
+  const ranking = (edition?.ranking ?? []).filter(
+    (row) => carried === null || carried.slugs.has(row.slug),
+  );
+  const early = (edition?.early ?? []).filter((e) => carried === null || carried.ids.has(e.id));
+  const radar = early.some((e) => e.event !== null);
   const top = ranking[0];
   const lead = top ? await waveName(queries, top, lang) : null;
   const n = ranking.length;
@@ -236,14 +241,6 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       href: href(`/topic/${row.slug}`),
     });
   }
-  const today = dayOf(input.now, meta.timeZone);
-  const due = (edition?.verdicts.due ?? []).filter(
-    (d) => dayOf(Date.parse(d.dueAt), meta.timeZone) === today,
-  );
-  const dueLines: string[] = [];
-  for (const d of due)
-    dueLines.push(fill(s.verdictDue, { title: (await waveName(queries, d, lang)).title }));
-  const flat = edition?.ebb.wentFlat24h ?? 0;
 
   const topOfMail = topLine(lang, input);
   const rendered = await renderMorning({
@@ -283,14 +280,28 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
           }
         : null,
     also: also.length ? { title: s.alsoTitle, waves: also } : null,
-    verdicts: dueLines.length
+    // #677: at the end, unconfirmed; each links to where it was first seen.
+    // With radar's facts (ADR 0038), the resonance band, each with its early score.
+    early: early.length
       ? {
-          title: s.verdictsTitle,
-          lines: dueLines,
-          link: { label: s.record, href: href("/record") },
+          title: radar ? s.resonanceTitle : s.earlyTitle,
+          note: radar ? s.resonanceNote : s.earlyNote,
+          signals: early.map((e) => ({
+            title: e.sourceHeadline.text,
+            meta: radar
+              ? fill(e.sourceCount === 1 ? s.resonanceMetaOne : s.resonanceMeta, {
+                  group: e.groupName,
+                  sources: whole(e.sourceCount, lang),
+                  score: whole(e.event?.early ?? 0, lang),
+                })
+              : fill(e.sourceCount === 1 ? s.earlyMetaOne : s.earlyMeta, {
+                  group: e.groupName,
+                  sources: whole(e.sourceCount, lang),
+                }),
+            href: e.url,
+          })),
         }
       : null,
-    ebb: flat > 0 ? counted(s.ebbOne, s.ebb, flat, lang) : null,
     front: { label: s.front, href: href("/") },
     footer: fill(s.footer, { site: new URL(input.origin).host }),
     links: [
@@ -299,7 +310,8 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  return { ...rendered, subject, empty: n === 0 && dueLines.length === 0 && flat === 0 };
+  // With radar a day of resonances only is an edition too; with v2, a wave is needed.
+  return { ...rendered, subject, empty: n === 0 && (carried === null || early.length === 0) };
 }
 
 /** The last printed edition of a day, or null when there is none to read. */
@@ -353,30 +365,7 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
   }
   const roughest = counts.indexOf(Math.max(...counts));
 
-  // Verdicts confirmed on one of the week's seven days, in the site's time
-  // zone, and those due in the next seven days.
   const from = days[0] as number;
-  const week = new Set(days.map((ms) => dayOf(ms, tz)));
-  const recent = new Map<string, Edition["verdicts"]["recent"][number]>();
-  for (const e of editions)
-    for (const v of e?.verdicts.recent ?? []) {
-      if (week.has(dayOf(Date.parse(v.confirmedAt), tz))) recent.set(v.predictionId, v);
-    }
-  const outcome = { hit: s.hit, partial: s.partial, miss: s.miss, undetermined: s.undetermined };
-  const items = [];
-  for (const v of recent.values()) {
-    items.push({
-      title: (await waveName(queries, v, lang)).title,
-      text: v.criterion.lang === lang ? v.criterion.text : "",
-      outcome: outcome[v.outcome],
-    });
-  }
-  const held = [...recent.values()].filter((v) => v.outcome === "hit").length;
-  const nextDue = (latest?.verdicts.due ?? []).filter((d) => {
-    const at = Date.parse(d.dueAt);
-    return at >= input.now && at < input.now + 7 * DAY;
-  }).length;
-
   const range = { from: dateShort(from, lang, tz), to: dateShort(days[6] as number, lang, tz) };
   const subject = fill(s.subject, { formed: whole(formed, lang) });
   const topOfMail = topLine(lang, input);
@@ -404,15 +393,6 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
       })),
     },
     tallest: tallest.length ? { title: s.tallestTitle, waves: tallest } : null,
-    verdicts: {
-      title: s.verdictsTitle,
-      text: recent.size
-        ? fill(s.verdictsText, { n: whole(recent.size, lang), held: whole(held, lang) })
-        : s.verdictsNone,
-      items,
-      next: nextDue > 0 ? fill(s.next, { n: whole(nextDue, lang) }) : null,
-      link: { label: s.record, href: href("/record") },
-    },
     now: { label: s.now, href: href("/") },
     footer: fill(s.footer, { site: new URL(input.origin).host }),
     links: [
@@ -421,7 +401,7 @@ export async function weeklyEmail(input: WeeklyInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  return { ...rendered, subject, empty: waves.size === 0 && recent.size === 0 && nextDue === 0 };
+  return { ...rendered, subject, empty: waves.size === 0 };
 }
 
 // ------------------------------------------------------------- desk emails

@@ -48,8 +48,14 @@ const morning = (): MorningData => ({
   ...frame(),
   lead: { kicker: m(), title: m(), height: m(), summary: m(), meta: m(), link: link() },
   also: { title: m(), waves: [wave(), wave(), wave(), wave()] },
-  verdicts: { title: m(), lines: [m()], link: link() },
-  ebb: m(),
+  early: {
+    title: m(),
+    note: m(),
+    signals: [
+      { title: m(), meta: m(), href: m() },
+      { title: m(), meta: m(), href: m() },
+    ],
+  },
   front: link(),
 });
 const weekly = (): WeeklyData => ({
@@ -60,13 +66,6 @@ const weekly = (): WeeklyData => ({
     days: Array.from({ length: 7 }, (_, i) => ({ name: m(), count: i, label: m() })),
   },
   tallest: { title: m(), waves: Array.from({ length: 7 }, wave) },
-  verdicts: {
-    title: m(),
-    text: m(),
-    items: [{ title: m(), text: m(), outcome: m() }],
-    next: m(),
-    link: link(),
-  },
   now: link(),
 });
 

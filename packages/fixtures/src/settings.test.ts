@@ -11,10 +11,14 @@ describe("settings defaults (#16)", () => {
     expect(d.heightScale).toBe(10);
     expect(d.sourceBonus).toBe(0.5);
     expect(d.maxEchoesPerGroup).toBe(0);
-    expect(d.heatNormalisation).toBe("none");
+    // v2 (#676, owner 2026-12-15): group heat, per participant, calm after 4 days.
+    expect(d.heatNormalisation).toBe("group");
+    expect(d.heightPerParticipant).toBe(true);
+    expect(d.roleWeights).toEqual({ editorial: 1, relay: 0.6, signal: 0.3 });
+    expect(d.calmAfterDays).toBe(4);
+    expect([d.momentumHours, d.risingNewParticipants]).toEqual([6, 2]);
     expect(d.heatReferencePercentile).toBe(90);
     expect(d.summariesPerRun).toBe(3);
-    expect(d.reviewWindowDays).toBe(14);
     // The owner, 2026-11-28 (#303).
     expect(d.tideMinWaves).toBe(2);
     // The agent's proposal (#68), not reviewed.
@@ -98,22 +102,17 @@ describe("display settings (#322, ADR 0021 section 5)", () => {
   const NUMBERS = {
     trendRuns: { default: 8, min: 1, max: 168 },
     relatedWaves: { default: 3, min: 0, max: 20 },
-    classifiedsShown: { default: 11, min: 1, max: 100 },
     indexShown: { default: 10, min: 1, max: 100 },
     indexFillRows: { default: 30, min: 0, max: 100 },
-    ebbShown: { default: 6, min: 1, max: 100 },
-    latestChangesShown: { default: 5, min: 0, max: 20 },
     recentScans: { default: 48, min: 1, max: 500 },
     failingAfterMissed: { default: 3, min: 1, max: 100 },
-    stubDays: { default: 8, min: 1, max: 90 },
-    overdueGraceDays: { default: 3, min: 0, max: 90 },
   };
   const parsed = (settings: Record<string, unknown>): Record<string, unknown> =>
     SettingsSchema.parse(settings);
   const refused = (settings: Record<string, unknown>) =>
     !SettingsSchema.safeParse(settings).success;
 
-  test("display settings: the eight defaults, as docs/settings.md states them", () => {
+  test("display settings: the defaults, as docs/settings.md states them", () => {
     expect(parsed({})).toMatchObject({
       siteName: "Breaker Delta",
       ...Object.fromEntries(Object.entries(NUMBERS).map(([key, n]) => [key, n.default])),
@@ -236,7 +235,7 @@ describe("docsUrl (issue 564)", () => {
 describe("sourceRepository", () => {
   test("the project's own repository by default", () => {
     expect(SettingsSchema.parse({}).sourceRepository).toBe(
-      "https://github.com/daiyanze/breaker-delta",
+      "https://github.com/daiyanze/breakerdelta",
     );
   });
 

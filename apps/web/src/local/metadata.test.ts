@@ -5,7 +5,7 @@ import { siteCardPath } from "../core/card-path.ts";
 import { prefixOf } from "../core/languages.ts";
 // head.tsx before routes.ts: importing routes.ts first meets a cycle through files.ts.
 import { siteCardOf } from "../core/pages/head.tsx";
-import { ROUTES } from "../core/routes.ts";
+import { REMOVED_PATHS, ROUTES } from "../core/routes.ts";
 import { createSite } from "../core/site.ts";
 import { translator } from "../core/strings/index.ts";
 
@@ -62,9 +62,13 @@ function graph(head: string): Node[] {
   return data["@graph"];
 }
 
-/** One path per route, in `lang`. */
+/** The routes of pages, not of the redirects that stand where pages were taken off (2026-12). */
+const removed: ReadonlySet<string> = new Set(REMOVED_PATHS);
+const PAGES = ROUTES.filter((route) => !removed.has(route.pattern.pathname));
+
+/** One path per page route, in `lang`. */
 function paths(lang: (typeof LANGS)[number]): [string, string][] {
-  return ROUTES.map((route) => {
+  return PAGES.map((route) => {
     const path = route.pattern.pathname.replace(/:(\w+)/g, (_, name: string) => {
       const value = VALUES[name];
       if (value === undefined) throw new Error(`no value for :${name}; add one here`);
@@ -117,8 +121,8 @@ describe("every page type, in every language", () => {
         }
       }
       // Each page type is its own page to a search engine.
-      expect(titles.size).toBe(ROUTES.length);
-      expect(descriptions.size).toBe(ROUTES.length);
+      expect(titles.size).toBe(PAGES.length);
+      expect(descriptions.size).toBe(PAGES.length);
     });
   }
 
@@ -142,7 +146,7 @@ describe("each page type's structured data", () => {
     });
     expect(node?.["@type"]).toBe("WebPage");
     // Other pages name the site but not its search.
-    const [other] = graph((await page("/record")).head);
+    const [other] = graph((await page("/waves")).head);
     expect(other?.potentialAction).toBeUndefined();
   });
 
@@ -176,12 +180,10 @@ describe("each page type's structured data", () => {
   test("lists are collection pages, and search a results page", async () => {
     for (const [path, type] of [
       ["/edition/20261119T0500", "CollectionPage"],
-      ["/changes", "CollectionPage"],
-      ["/echoes", "CollectionPage"],
+      ["/waves", "CollectionPage"],
       ["/sources", "CollectionPage"],
       ["/sources/google_news", "CollectionPage"],
       ["/search?q=chip", "SearchResultsPage"],
-      ["/record", "Dataset"],
     ] as const) {
       const [, node] = graph((await page(path)).head);
       expect([path, node?.["@type"]]).toEqual([path, type]);
@@ -189,7 +191,7 @@ describe("each page type's structured data", () => {
   });
 
   test("every page names the site's publisher, one Organization with its repository (issue 647)", async () => {
-    for (const path of ["/", "/zh-hans/about", `/ja/topic/${SLUG}`, "/record"]) {
+    for (const path of ["/", "/zh-hans/about", `/ja/topic/${SLUG}`, "/waves"]) {
       const nodes = graph((await page(path)).head);
       const [site] = nodes;
       expect([path, site?.publisher]).toEqual([path, { "@id": `${ORIGIN}/#organization` }]);
@@ -206,26 +208,10 @@ describe("each page type's structured data", () => {
               ? `${ORIGIN}/ja/`
               : `${ORIGIN}/`,
           logo: `${ORIGIN}/icons/icon-512.png`,
-          sameAs: ["https://github.com/daiyanze/breaker-delta"],
+          sameAs: ["https://github.com/daiyanze/breakerdelta"],
         },
       ]);
     }
-  });
-
-  test("the track record is a dataset, downloadable at the read API (issue 647)", async () => {
-    const [, node] = graph((await page("/record")).head);
-    expect(node).toMatchObject({
-      "@type": "Dataset",
-      creator: { "@id": `${ORIGIN}/#organization` },
-      license: "https://www.apache.org/licenses/LICENSE-2.0",
-      distribution: [
-        {
-          "@type": "DataDownload",
-          encodingFormat: "application/json",
-          contentUrl: `${ORIGIN}/api/v1/record`,
-        },
-      ],
-    });
   });
 
   test("a source page's title and description name its group", async () => {

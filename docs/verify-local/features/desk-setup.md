@@ -33,7 +33,7 @@ tests it.
   sets the assign and summarize chains to the defaults (`setup_steps`
   choice `recommended`). Once the summarize chain can call a model, set
   however, step 2 shows "Set in Settings" with no preset to pick and
-  writes no `setup_steps` row. "Skip summaries" says it empties all three
+  writes no `setup_steps` row. "Skip summaries" says it empties both
   chains. An empty or keyless chain is said on the step
   (`features/settings.md`, "The model chains").
 

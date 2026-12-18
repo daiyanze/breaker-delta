@@ -36,6 +36,9 @@ const PROMPTS: DriverPrompts = {
   versions: { summarize: "summarize-test-1" },
 };
 
+/** No attend prompt above, so the attention gate is off (#675; chains.test runs it). */
+const NO_GATE = { attentionThreshold: 0 };
+
 const provider = (name: string): Provider => ({
   name,
   baseUrl: `https://${name}.test/v1`,
@@ -65,7 +68,7 @@ function modelEndpoint() {
 }
 
 function setup() {
-  const { db, sqlite } = migratedDatabase();
+  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
   const { blobs } = memoryBlobs();
   const now = NOW;
   const read = (file: string) => {
@@ -119,6 +122,7 @@ describe("model usage records", () => {
   test("a summary names its provider, model and prompt version; each call is a row", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW - 1, {
+      ...NO_GATE,
       assignProviders: [provider("assign")],
       summarizeProviders: [provider("down"), provider("summarize")],
     });
@@ -216,6 +220,7 @@ describe("model usage records", () => {
   test("a chain that fails records the calls it made, and the batch waits", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW - 1, {
+      ...NO_GATE,
       assignProviders: [provider("down")],
       summarizeProviders: [],
     });
@@ -249,6 +254,7 @@ describe("model usage records", () => {
   test("a summarize chain that fails records the calls it made, and the wave waits", async () => {
     const t = setup();
     await changeSettings(t.orm, NOW - 1, {
+      ...NO_GATE,
       assignProviders: [provider("assign")],
       summarizeProviders: [provider("down")],
     });
@@ -271,6 +277,7 @@ describe("model usage records", () => {
     test(`a usage row that cannot be written fails the ${task} step, not the model call (L6)`, async () => {
       const t = setup();
       await changeSettings(t.orm, NOW - 1, {
+        ...NO_GATE,
         assignProviders: [provider("assign")],
         summarizeProviders: [provider("summarize")],
       });

@@ -38,9 +38,6 @@ import type {
   DeskSummariesResult,
   DeskSummary,
   DeskTopic,
-  DeskVerdictResult,
-  DeskVerdictRuling,
-  DeskVerdictsView,
   EchoReassign,
   ShareCardRequest,
   ShareCards,
@@ -253,12 +250,6 @@ export class DeskEntrypoint extends WorkerEntrypoint<Env> implements DeskActions
   }
   setTopicImage(editor: DeskEditor, change: TopicImage): Promise<TopicEditResult> {
     return this.actions().setTopicImage(editor, change);
-  }
-  verdicts(): Promise<DeskVerdictsView> {
-    return this.actions().verdicts();
-  }
-  ruleVerdict(editor: DeskEditor, ruling: DeskVerdictRuling): Promise<DeskVerdictResult> {
-    return this.actions().ruleVerdict(editor, ruling);
   }
   withdrawSummary(editor: DeskEditor, fix: SummaryFix): Promise<SummaryFixResult> {
     return this.actions().withdrawSummary(editor, fix);

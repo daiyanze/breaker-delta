@@ -10,10 +10,10 @@
  */
 import type {
   AssignResult,
+  AttentionResult,
   Language,
   ModelLanguage,
   SummarizeResult,
-  VerdictResult,
 } from "@bd/contracts";
 import type { ChainResult } from "./index.ts";
 
@@ -42,6 +42,19 @@ export interface AssignInput {
   echoes: readonly DriverEcho[];
   /** The shortlist. An assignment to any other topic ID is invalid. */
   topics: readonly DriverTopic[];
+  /**
+   * The category keys a new topic may take (`topicCategories`, #655).
+   * Absent or empty: the prompt asks for none.
+   */
+  categories?: readonly string[];
+}
+
+/**
+ * attend (#675): the echoes of one topic, by id, title and excerpt. No
+ * source name, group or count: the scorer must not reward who reported it.
+ */
+export interface AttendInput {
+  echoes: readonly DriverEcho[];
 }
 
 export interface SummarizeInput {
@@ -51,8 +64,6 @@ export interface SummarizeInput {
   echoes: readonly DriverEcho[];
   /** One text per language, in this order (ADR 0032: `zh-Hant` in Taiwan's wording). */
   languages: readonly ModelLanguage[];
-  /** True for the first summary of a topic: it proposes the review criterion. */
-  first: boolean;
 }
 
 /**
@@ -62,40 +73,9 @@ export interface SummarizeInput {
 export interface ModelDriver {
   assign(input: AssignInput): Promise<ChainResult<AssignResult>>;
   summarize(input: SummarizeInput): Promise<ChainResult<SummarizeResult>>;
-}
-
-/**
- * One outside evidence item as the review model sees it (#79). Fetched by
- * code from a verification source, never one of the system's own echoes;
- * the model cites it by `id` only. `title` is fetched text (data, invariant
- * 6); `note` is written by code (pageview counts, for example).
- */
-export interface VerdictEvidence {
-  id: string;
-  kind: "news" | "pageviews";
-  title: string;
-  publisher: string;
-  /** `YYYY-MM-DD`, UTC; null when the source gave no date. */
-  publishedAt: string | null;
-  note: string | null;
-}
-
-export interface VerdictInput {
-  /** The registered review criterion, as it was hashed. */
-  criterion: string;
-  /** The language of the criterion, which a model wrote; the reason is asked for in it. */
-  lang: ModelLanguage;
-  /** The review window, `YYYY-MM-DD` UTC: registration to due date. */
-  from: string;
-  to: string;
-  /** At least `reviewMinEvidence` items; the verdict may cite only these. */
-  evidence: readonly VerdictEvidence[];
-}
-
-/**
- * The review model (#79): proposes a verdict on one due prediction. It has
- * its own chain (`reviewProviders`), so it is apart from `ModelDriver`.
- */
-export interface VerdictDriver {
-  verdict(input: VerdictInput): Promise<ChainResult<VerdictResult>>;
+  /**
+   * The attention scorer (#675). Optional: a driver without it has no
+   * attend model, and the pipeline skips the attend step.
+   */
+  attend?(input: AttendInput): Promise<ChainResult<AttentionResult>>;
 }

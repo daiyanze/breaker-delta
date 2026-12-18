@@ -5,13 +5,11 @@
  */
 import {
   ArchiveSchema,
-  ChangesSchema,
   CorrectionTopicsSchema,
   DeskCorrectionsSchema,
   DeskMailSchema,
   type DeskQueries,
   DeskSettingsSchema,
-  EchoesSchema,
   EditionListSchema,
   EditionSchema,
   type ReadQueries,
@@ -24,8 +22,7 @@ import {
   SourceDetailSchema,
   SourceListSchema,
   TopicLookupSchema,
-  TrackRecordSchema,
-  VerdictQueueSchema,
+  WavesFormedSchema,
 } from "@bd/contracts";
 import { type FixtureSetName, RAW_SETS } from "./sets.ts";
 
@@ -41,10 +38,16 @@ export function seaStateFor(formedToday: number): "calm" | "moderate" | "choppy"
   return "calm";
 }
 
-/** An edition whose sea state follows `seaStateFor`, or no edition. */
+/**
+ * An edition whose sea state follows `seaStateFor` and whose early signals
+ * (#677) are highest score first, or no edition.
+ */
 const EditionWithSea = EditionSchema.refine((e) => e.seaState === seaStateFor(e.formedToday), {
   message: "seaState does not follow the rule for formedToday",
   path: ["seaState"],
+}).refine((e) => e.early.every((s, i) => i === 0 || (e.early[i - 1]?.score ?? 0) >= s.score), {
+  message: "early signals are not highest score first",
+  path: ["early"],
 });
 
 /** The calendar day of an instant in `timeZone`; Swedish writes a date as the contracts do. */
@@ -106,15 +109,12 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
         };
       },
     },
-    { name: "changes()", schema: ChangesSchema, run: () => q.changes() },
+    { name: "wavesFormed()", schema: WavesFormedSchema, run: () => q.wavesFormed() },
     {
-      name: "changes(went_flat)",
-      schema: ChangesSchema,
-      run: () => q.changes({ types: ["went_flat"] }),
+      name: "wavesFormed(limit 1)",
+      schema: WavesFormedSchema.refine((w) => w.waves.length <= 1),
+      run: () => q.wavesFormed({ limit: 1 }),
     },
-    { name: "echoes()", schema: EchoesSchema, run: () => q.echoes() },
-    { name: "echoes(limit 2)", schema: EchoesSchema, run: () => q.echoes({ limit: 2 }) },
-    { name: "trackRecord()", schema: TrackRecordSchema, run: () => q.trackRecord() },
     { name: "sources()", schema: SourceListSchema, run: () => q.sources() },
     { name: "search(no match)", schema: SearchResultSchema, run: () => q.search("zzzz-no-match") },
     { name: "archive()", schema: ArchiveSchema.nullable(), run: () => q.archive() },
@@ -167,7 +167,6 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
 export function deskContractChecks(q: DeskQueries): ContractCheck[] {
   return [
     { name: "desk.settings()", schema: DeskSettingsSchema, run: () => q.settings() },
-    { name: "desk.verdictQueue()", schema: VerdictQueueSchema, run: () => q.verdictQueue() },
     {
       name: "desk.correctionTopics()",
       schema: CorrectionTopicsSchema,

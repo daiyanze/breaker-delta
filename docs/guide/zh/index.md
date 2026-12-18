@@ -34,4 +34,4 @@ Breaker Delta 从很多来源收集回波，把它们归成话题，当足够多
 
 ## 其他地方
 
-代码、issue 和开发笔记在 [GitHub](https://github.com/daiyanze/breaker-delta) 上。
+代码、issue 和开发笔记在 [GitHub](https://github.com/daiyanze/breakerdelta) 上。

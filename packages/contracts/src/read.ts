@@ -19,7 +19,7 @@ import {
   SisterBeatSchema,
   SourceRepositorySchema,
 } from "./model.ts";
-import { type ChangeType, ChangeTypeSchema, EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
+import { EDITION_DAYS_MAX, EventStateSchema, LanguageSchema } from "./shared.ts";
 
 // ---------------------------------------------------------------- primitives
 
@@ -51,8 +51,33 @@ export const OriginalTextSchema = z.object({
 export type OriginalText = z.infer<typeof OriginalTextSchema>;
 
 export const WaveStateSchema = z.enum(["up", "flat"]);
+
+/**
+ * A topic as a radar event (ADR 0038), as computed for one run by
+ * `@breakerdelta/radar`'s `evaluate`: never by a model. Null where the run
+ * computed no radar result (before migration 0024, or an imported topic).
+ *
+ * - `state`: the five states.
+ * - `early`: the early score, 0 to 100: worth seeing before everyone else.
+ * - `heat`: how loud it is now; 0 or more, no upper bound.
+ * - `leadHours`: first sighting to the first mainstream outlet (L2); null
+ *   until one carries it.
+ * - `toWaveHours`: first sighting to becoming a wave (L1); null while it
+ *   never was one.
+ * - `rising`: a wave gaining participants fast.
+ */
+export const EventFactsSchema = z.object({
+  state: EventStateSchema,
+  early: z.number().min(0).max(100),
+  heat: z.number().nonnegative(),
+  leadHours: z.number().nullable(),
+  toWaveHours: z.number().nonnegative().nullable(),
+  rising: z.boolean(),
+});
+export type EventFacts = z.infer<typeof EventFactsSchema>;
+/** Missing in a reply from a site before ADR 0038, so it defaults to null. */
+const EventField = EventFactsSchema.nullable().default(null);
 export const SeaStateSchema = z.enum(["flat", "calm", "moderate", "choppy"]);
-export const OutcomeSchema = z.enum(["hit", "partial", "miss", "undetermined"]);
 
 /**
  * How a topic is named on a page. `headlines` are model-written, one per
@@ -127,8 +152,6 @@ export const SiteMetaSchema = z.object({
   lastSlot: SlotSchema.nullable(),
   nextRunAt: InstantSchema,
   runIntervalMinutes: z.number().int().min(15),
-  /** The `reviewWindowDays` setting: the days the "Were we right?" note names. */
-  reviewWindowDays: z.number().int().positive(),
   /** The `unsubscribedDeleteDays` setting: the days the privacy page says an unsubscribed address is kept (#467). */
   unsubscribedDeleteDays: z.number().int().min(1),
   /** The `pendingDeleteHours` setting: the hours the privacy page says an unconfirmed address is kept (#467). */
@@ -148,10 +171,6 @@ export const SiteMetaSchema = z.object({
   indexShown: z.number().int().min(1).max(100),
   /** The `indexFillRows` setting: the most rows that index shows where its column has room; 0, never more than `indexShown`. */
   indexFillRows: z.number().int().min(0).max(100),
-  /** The `ebbShown` setting: notices in the latest front page's "Fading notices". */
-  ebbShown: z.number().int().min(1).max(100),
-  /** The `latestChangesShown` setting: changes in the latest front page's "Just changed"; 0, none. */
-  latestChangesShown: z.number().int().min(0).max(20),
   /** The `siteCacheSeconds` setting: how long the site serves a cached page without a purge (#70). */
   siteCacheSeconds: z.number().int().min(0).max(60),
   /** The `siteSharedCacheSeconds` setting (ADR 0027): a page's age bound in the shared cache on Cloudflare; 0, none. */
@@ -215,31 +234,42 @@ export const RankRowSchema = z.object({
   trend: z.array(HeightSchema).min(1),
   /** The wave's image, chosen by code (ADR 0031, section 4); null when none, hidden, or `newsImages` is off. */
   image: ImageSchema.nullable(),
+  /** The topic as a radar event at this run (ADR 0038). */
+  event: EventField,
 });
 export type RankRow = z.infer<typeof RankRowSchema>;
-
-export const DueStubSchema = z.object({
-  predictionId: IdSchema,
-  ...TopicNameFields,
-  criterion: LocalizedTextSchema,
-  registeredAt: InstantSchema,
-  dueAt: InstantSchema,
-});
-
-export const VerdictStubSchema = z.object({
-  predictionId: IdSchema,
-  ...TopicNameFields,
-  criterion: LocalizedTextSchema,
-  outcome: OutcomeSchema,
-  confirmedAt: InstantSchema,
-  revised: z.boolean(),
-});
 
 export const TideEntrySchema = z.object({
   slug: SlugSchema,
   formedAt: InstantSchema,
   height: HeightSchema,
 });
+
+/**
+ * An early signal (#677): a topic that is not a wave yet, whose attention
+ * score reached `earlyThreshold`. Unconfirmed: it has no summary and no
+ * model text, so it is named by its first echo's own headline, and links
+ * to that echo (invariant 2: the URL is the echo's, mapped by code).
+ */
+export const EarlySignalSchema = z.object({
+  id: IdSchema,
+  /** The title of the topic's first echo, as `RankRow.sourceHeadline`. */
+  sourceHeadline: OriginalTextSchema,
+  /** That echo's URL. */
+  url: z.url({ protocol: /^https?$/ }),
+  /** The fetch group that echo came from. */
+  groupName: z.string().min(1),
+  /** When Breaker Delta first saw the topic. */
+  firstSeenAt: InstantSchema,
+  /** Independent sources (participants) so far: fewer than `waveThreshold`. */
+  sourceCount: z.number().int().positive(),
+  echoCount: z.number().int().positive(),
+  /** The attention score of its latest round, 0 to 100 (`roundScore`). */
+  score: z.number().int().min(0).max(100),
+  /** The topic as a radar event at this run (ADR 0038). */
+  event: EventField,
+});
+export type EarlySignal = z.infer<typeof EarlySignalSchema>;
 
 /**
  * One run as the UI shows it: an "edition" is a display name for a run's time
@@ -257,30 +287,14 @@ export const EditionSchema = z.object({
   ranking: z.array(RankRowSchema),
   /** Waves formed today, by the time they formed. Each slug is in `ranking`. */
   tideTable: z.array(TideEntrySchema),
-  ebb: z.object({
-    /** Waves still up but falling. */
-    notices: z.array(
-      z.object({
-        ...TopicNameFields,
-        formedAt: InstantSchema,
-        peak: z.object({ height: HeightSchema, at: InstantSchema }),
-        echoCount: z.number().int().positive(),
-        height: HeightSchema,
-        change24h: Change24hSchema,
-      }),
-    ),
-    /** Waves that went flat in the last 24 hours. */
-    wentFlat24h: z.number().int().nonnegative(),
-  }),
-  verdicts: z.object({
-    due: z.array(DueStubSchema),
-    recent: z.array(VerdictStubSchema),
-  }),
-  /** Echoes with one source so far. */
-  classifieds: z.object({
-    total: z.number().int().nonnegative(),
-    items: z.array(EchoItemSchema),
-  }),
+  /**
+   * Early signals as of this run (#677), highest score first, at most
+   * `earlyShown`: topics never a wave, seen within `staleHours`, whose
+   * latest attention round reached `earlyThreshold`. Missing in an
+   * edition from a site before #677 (the landing page reads other beats'),
+   * so it defaults to none.
+   */
+  early: z.array(EarlySignalSchema).max(20).default([]),
 });
 export type Edition = z.infer<typeof EditionSchema>;
 
@@ -313,32 +327,27 @@ export const EditionListSchema = z.object({
 });
 export type EditionList = z.infer<typeof EditionListSchema>;
 
-// ------------------------------------------------------------------- changes
+// -------------------------------------------------------------- waves formed
 
-export const ChangeSchema = z.object({
+/**
+ * A wave forming (the `wave_formed` event, ADR 0014), as the Atom feed lists
+ * it. The Changes page and its read model were removed (ADR 0034); this is
+ * the part of them the feed reads.
+ */
+export const FormedWaveSchema = z.object({
   id: IdSchema,
-  type: ChangeTypeSchema,
   at: InstantSchema,
   topic: TopicRefSchema,
-  /** One line of detail, written by code or by the desk. */
+  /** One line written by code, e.g. "Formed with 4 independent sources." */
   detail: z.array(LocalizedTextSchema).min(1),
 });
-export type Change = z.infer<typeof ChangeSchema>;
+export type FormedWave = z.infer<typeof FormedWaveSchema>;
 
-export const ChangesSchema = z.object({
-  /** Newest run first. */
-  runs: z.array(
-    z.object({
-      slot: SlotSchema,
-      startsAt: InstantSchema,
-      label: z.string().regex(/^\d{2}:\d{2}$/),
-      changes: z.array(ChangeSchema).min(1),
-    }),
-  ),
-  /** Pass as `before` to read older runs; null when there are none. */
-  nextBefore: SlotSchema.nullable(),
+export const WavesFormedSchema = z.object({
+  /** Newest first, at most the `limit` asked for. */
+  waves: z.array(FormedWaveSchema),
 });
-export type Changes = z.infer<typeof ChangesSchema>;
+export type WavesFormed = z.infer<typeof WavesFormedSchema>;
 
 // --------------------------------------------------------------------- topic
 
@@ -348,7 +357,13 @@ export const SummaryTextSchema = z.object({
   body: z.string().min(1),
 });
 
-export const SummaryLabelSchema = z.enum(["unverified", "source_text_not_read"]);
+export const SummaryLabelSchema = z.enum([
+  "unverified",
+  "source_text_not_read",
+  // A name or figure in the summary is in none of its cited sources (#659);
+  // the summary also carries "unverified".
+  "facts_not_found",
+]);
 
 /**
  * The site's own words for the "unverified" label (ADR 0006, #47), one entry
@@ -416,30 +431,6 @@ export const SummarySchema = z.discriminatedUnion("status", [
 ]);
 export type Summary = z.infer<typeof SummarySchema>;
 
-export const VerdictSchema = z.object({
-  id: IdSchema,
-  outcome: OutcomeSchema,
-  /** proposed: the model proposed it and a person has not confirmed it yet. */
-  status: z.enum(["proposed", "confirmed"]),
-  decidedAt: InstantSchema,
-  reason: z.array(LocalizedTextSchema).min(1),
-  /** The verdict this one revises (ADR 0013); null for the first. */
-  revises: IdSchema.nullable(),
-});
-export type Verdict = z.infer<typeof VerdictSchema>;
-
-export const PredictionSchema = z.object({
-  id: IdSchema,
-  /** The locked test, in the language it was written in. */
-  criterion: LocalizedTextSchema,
-  hash: z.string().regex(/^[0-9a-f]{64}$/),
-  registeredAt: InstantSchema,
-  dueAt: InstantSchema,
-  /** Oldest first. The last confirmed one is current; earlier ones are shown struck through. */
-  verdicts: z.array(VerdictSchema),
-});
-export type Prediction = z.infer<typeof PredictionSchema>;
-
 export const HistoryPointSchema = z.object({
   slot: SlotSchema,
   at: InstantSchema,
@@ -459,8 +450,20 @@ export const TopicPageSchema = z.object({
   formedAt: InstantSchema,
   peak: z.object({ height: HeightSchema, at: InstantSchema }),
   wentFlatAt: InstantSchema.nullable(),
+  /**
+   * How early Breaker Delta saw it (#677, `leadTimes` of `@bd/core`), in
+   * whole minutes from the topic's first echo. `toWave`: to forming.
+   * `toMedia`: to the first echo from a `mediaGroups` group; null when none
+   * has it, 0 when the media had it first.
+   */
+  leadTime: z.object({
+    toWave: z.number().int().nonnegative(),
+    toMedia: z.number().int().nonnegative().nullable(),
+  }),
   /** The wave's image, chosen as for its ranking row (ADR 0031); null when none, hidden, or `newsImages` is off. */
   image: ImageSchema.nullable(),
+  /** The topic as a radar event at the latest run (ADR 0038). */
+  event: EventField,
   history: z.object({
     /** One point per run, oldest first. */
     points: z.array(HistoryPointSchema).min(1),
@@ -506,8 +509,6 @@ export const TopicPageSchema = z.object({
       mergedFrom: SlugSchema.nullable(),
     }),
   ),
-  /** Null only when the site writes no summaries. */
-  prediction: PredictionSchema.nullable(),
   related: z.array(TopicRefSchema),
   mergedFrom: z.array(
     z.object({
@@ -601,61 +602,6 @@ export const TopicLookupSchema = z.discriminatedUnion("kind", [
 ]);
 export type TopicLookup = z.infer<typeof TopicLookupSchema>;
 
-// -------------------------------------------------------------------- echoes
-
-export const EchoesSchema = z.object({
-  day: DaySchema,
-  total: z.number().int().nonnegative(),
-  /** Echoes not in a wave, newest first. */
-  single: z.object({ total: z.number().int().nonnegative(), items: z.array(EchoItemSchema) }),
-  /** Echoes already in a wave, newest first; `wave` is set on each. */
-  inWave: z.object({ total: z.number().int().nonnegative(), items: z.array(EchoItemSchema) }),
-});
-export type Echoes = z.infer<typeof EchoesSchema>;
-
-// -------------------------------------------------------------- track record
-
-export const LedgerRowSchema = z.object({
-  ...TopicNameFields,
-  prediction: PredictionSchema,
-  formedAt: InstantSchema,
-});
-
-export const TrackRecordSchema = z.object({
-  score: z.object({
-    /** Hits plus half the partials over confirmed decided verdicts; null with none. */
-    rate: z.number().min(0).max(1).nullable(),
-    confirmed: z.number().int().nonnegative(),
-    hit: z.number().int().nonnegative(),
-    partial: z.number().int().nonnegative(),
-    miss: z.number().int().nonnegative(),
-    undetermined: z.number().int().nonnegative(),
-  }),
-  registered: z.number().int().nonnegative(),
-  /** One mark per registered prediction, oldest first. */
-  marks: z.array(
-    z.object({
-      predictionId: IdSchema,
-      slug: SlugSchema,
-      mark: z.enum(["hit", "partial", "miss", "undetermined", "under_review", "waiting"]),
-      revised: z.boolean(),
-    }),
-  ),
-  ledger: z.array(LedgerRowSchema),
-  /** Verdicts left unconfirmed past their due date plus the grace period. */
-  overdue: z.array(LedgerRowSchema),
-  byWriter: z.array(
-    z.object({
-      writer: z.string().min(1),
-      summaries: z.number().int().nonnegative(),
-      rate: z.number().min(0).max(1).nullable(),
-    }),
-  ),
-  /** The first due date when there is no confirmed verdict yet; null otherwise. */
-  firstDueAt: InstantSchema.nullable(),
-});
-export type TrackRecord = z.infer<typeof TrackRecordSchema>;
-
 // ------------------------------------------------------------------- sources
 
 export const SourceCategorySchema = z.enum([
@@ -740,7 +686,6 @@ export const SearchResultSchema = z.object({
       formedAt: InstantSchema,
       peakHeight: HeightSchema,
       wentFlatAt: InstantSchema.nullable(),
-      dueAt: InstantSchema.nullable(),
       sourceCount: z.number().int().positive(),
       echoCount: z.number().int().positive(),
       matches: z.array(MatchSchema).min(1),
@@ -758,7 +703,7 @@ export const ShareCardKeySchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("topic"), slug: SlugSchema, lang: LanguageSchema }),
   z.object({
     kind: z.literal("site"),
-    card: z.enum(["front", "track_record", "about"]),
+    card: z.enum(["front", "about"]),
     lang: LanguageSchema,
   }),
 ]);
@@ -791,14 +736,6 @@ export const ShareCardDataSchema = z.discriminatedUnion("card", [
     formedToday: z.number().int().nonnegative(),
     top: z.array(CardHeadlineSchema).max(3),
   }),
-  z.object({
-    card: z.literal("track_record"),
-    lang: LanguageSchema,
-    score: TrackRecordSchema.shape.score,
-    marks: z.array(z.enum(["hit", "partial", "miss"])),
-    /** Set while there is no verdict, so the card never reads "0 of 0". */
-    firstDueAt: InstantSchema.nullable(),
-  }),
   z.object({ card: z.literal("about"), lang: LanguageSchema }),
 ]);
 export type ShareCardData = z.infer<typeof ShareCardDataSchema>;
@@ -820,11 +757,9 @@ export interface ReadQueries {
   edition(opts?: { slot?: string }): Promise<Edition | null>;
   /** The latest day when `day` is omitted; null for a day with no list. */
   editionList(opts?: { day?: string }): Promise<EditionList | null>;
-  changes(opts?: { before?: string; types?: readonly ChangeType[] }): Promise<Changes>;
+  /** Waves formed, newest first: at most `limit` (default 100). */
+  wavesFormed(opts?: { limit?: number }): Promise<WavesFormed>;
   topic(slug: string): Promise<TopicLookup | null>;
-  /** `limit` caps each of the two lists; totals are unaffected. */
-  echoes(opts?: { limit?: number }): Promise<Echoes>;
-  trackRecord(): Promise<TrackRecord>;
   sources(): Promise<SourceList>;
   source(groupId: string): Promise<SourceDetail | null>;
   search(query: string): Promise<SearchResult>;

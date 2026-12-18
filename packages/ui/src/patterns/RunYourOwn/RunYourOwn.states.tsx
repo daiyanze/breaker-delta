@@ -7,7 +7,7 @@ import { RunYourOwn } from "./RunYourOwn.tsx";
 // The text's length sets where the links fall, so long text and each
 // language are states (ADR 0020, section 12); so is a way without a
 // command. The hrefs are samples.
-const REPOSITORY = "https://github.com/daiyanze/breaker-delta";
+const REPOSITORY = "https://github.com/daiyanze/breakerdelta";
 
 export default states(RunYourOwn, {
   default: {
