@@ -169,6 +169,10 @@ today), and calls radar's `evaluate`. Heat references are radar's
 - **Revision.** An event's revision moves when its state or its
   participants change: radar's engine rule, exported by radar as a pure
   function.
+- **Now.** radar's `now` is the slot's start, or the latest first sighting
+  of an echo first seen in this slot if later: the scan runs after the slot
+  starts, and radar ignores an observation seen after `now`. Both come from
+  the database, so a retried slot gets the same `now`.
 - **Live topics.** Not closed, and either in resonance, wave or ebb, or
   with an echo first seen within `closeDays`. A closed event is final.
 
@@ -234,7 +238,9 @@ A setting `waveAlgorithm`, `v2` or `radar`:
 ## What changes in results
 
 - Fewer waves made of copies: wire reprints and near duplicates no longer
-  add participants (rules 5 and 6).
+  add participants (rules 5 and 6). Rule 6 compares only items that both
+  have body text (radar 0.4.3): two title-only echoes that share a headline
+  (a project's name on a model hub and on a launch site) stay independent.
 - A wave needs one participant that is not `source` tier: three first-hand
   groups alone (say a lab blog, Hacker News and GitHub) make a resonance,
   not a wave, until a diffusion or mainstream outlet carries it.
@@ -256,7 +262,11 @@ switch.
   those folders free of IO, clock and runtime APIs, so both Workers bundle
   them.
 - radar gains: a `./contracts` export, `rankWaves` and `nextRevision`
-  (0.4.0), and `sourceHeatReferences` over plain rows (0.4.1). Each is a
+  (0.4.0), and `sourceHeatReferences` over plain rows (0.4.1). The shadow
+  run on local fixtures found three radar bugs, fixed there: a signal
+  item seen first made the report it copied a duplicate, and an event with
+  no forming participant closed at once, for good (0.4.2); a shared
+  headline with no body made two items near duplicates (0.4.3). Each is a
   radar release, then a version bump here.
 - Rebuilding a slot computed before the switch recomputes it with the
   algorithm `waveAlgorithm` names now, like any settings change (ADR 0036).
