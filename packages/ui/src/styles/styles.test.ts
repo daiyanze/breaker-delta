@@ -910,26 +910,41 @@ describe("the footer", () => {
     );
   });
 
-  test("the wedge's far end sways in time with the short beam, which turns between the supplement's angles", () => {
+  test("the wedge and the short beam turn together about the lamp, by the supplement's one pair of angles", () => {
+    // Owner, 2026-12-18: both sides of the light move by the same amount.
     const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
     expect(cssValue(footer(".Footer-beam", [MOTION]), "animation")).toBeUndefined();
     expect(cssValue(footer(".Footer-beam", [wide, MOTION]), "animation")).toBe(
-      "Footer-sway var(--footer-beam-sweep) ease-in-out infinite",
-    );
-    const sway = normalize(keyframes("Footer-sway"));
-    expect(sway).toContain("0 var(--footer-scene-beam-top)");
-    expect(sway).toContain(
-      normalize("0 calc(var(--footer-scene-beam-top) - var(--footer-scene-beam-sway))"),
-    );
-    expect(sway).toContain(
-      normalize("0 calc(var(--footer-scene-beam-bottom) - var(--footer-scene-beam-sway))"),
+      "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
     );
     expect(cssValue(footer(".Footer-beam-far", [MOTION]), "animation")).toBe(
       "Footer-sweep var(--footer-beam-sweep) ease-in-out infinite",
     );
+    // Painted past the left edge, so the turned wedge still reaches it; its content box is
+    // the sky's width, and the wedge and the point it turns about are read against it.
+    const box = footer(".Footer-beam", [wide]);
+    expect(cssValue(box, "inset-inline-start")).toBe(normalize("calc(-1 * var(--space-5))"));
+    expect(cssValue(box, "padding-inline-start")).toBe("var(--space-5)");
+    expect(cssValue(box, "clip-path")).toEndWith("content-box");
+    expect(cssValue(box, "transform-box")).toBe("content-box");
+    expect(cssValue(box, "transform-origin")).toBe(
+      normalize("calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise))"),
+    );
     const sweep = normalize(keyframes("Footer-sweep"));
-    expect(sweep).toContain("rotate(var(--footer-beam-from))");
-    expect(sweep).toContain("rotate(var(--footer-beam-to))");
+    expect(sweep).toContain("rotate(var(--footer-scene-beam-from))");
+    expect(sweep).toContain("rotate(var(--footer-scene-beam-to))");
+  });
+
+  test("the beam is sun by day and the landing hero's darker sun at night, on both sides and under the form", () => {
+    expect(cssValue(footer(".Footer-sea"), "--footer-beam")).toBe(
+      normalize(
+        "light-dark( var(--sun), color-mix(in srgb, var(--sun) calc(var(--footer-beam-opacity) * 100%), var(--tint)) )",
+      ),
+    );
+    const wide = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
+    expect(cssValue(footer(".Footer-beam"), "background")).toBe("var(--footer-beam)");
+    expect(cssValue(footer(".Footer-beam-far", [wide]), "background")).toBe("var(--footer-beam)");
+    expect(cssValue(footer(".Footer-top"), "background")).toBe("var(--footer-beam)");
   });
 
   test("the short beam's box starts at the lamp, and it turns about the point it starts from", () => {
@@ -984,8 +999,8 @@ describe("the footer", () => {
     expect(phone).toContain("var(--footer-scene-beam-low-lift)");
     const wide = footer(".Footer-beam", [normalize(`(min-width: ${TWO_COLUMNS_FROM})`)]);
     const wedge = cssValue(wide, "clip-path") ?? "";
-    expect(wedge).toContain("0 var(--footer-scene-beam-top)");
-    expect(wedge).toContain("0 var(--footer-scene-beam-bottom)");
+    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-scene-beam-top)"));
+    expect(wedge).toContain(normalize("calc(-1 * var(--space-5)) var(--footer-scene-beam-bottom)"));
     expect(cssValue(wide, "mask")).toBe("none");
   });
 

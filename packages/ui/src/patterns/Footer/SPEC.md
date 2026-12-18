@@ -30,13 +30,17 @@ motion is CSS only.
 - Where this differs from the boards (owner, 2026-12-13, from the mockups
   the owner chose; no board draws it): no `rule-heavy` rule on top and no
   separate bar. The footer starts with a wave for an edge (`WAVE_EDGE`)
-  and its sky is `tint`. The beam is solid `sun`, not 55%: a wedge from
-  the lamp to the window's left edge with the form on it, in the light
-  scheme's colours in both themes (`on-sun` words on `sun`; the privacy
-  link and an error take `on-sun` too, as `ink-2` and `red` are too close
-  to `sun`). The wedge's far end sways with it (`beamSway`), the form on it
-  stays still and inside it; the short beam on the other side
-  turns 7 seconds there and back. On phones the beam fills the sky above
+  and its sky is `tint`. The beam is solid: `sun` in the light theme, and
+  in the dark theme the landing hero's beam (`sun` at 55% over the sky,
+  mixed solid; owner, 2026-12-18: one beam colour on both sides and on the
+  landing page). It is a wedge from the lamp to the window's left edge with
+  the form on it, its field and button in the light scheme's colours in
+  both themes. Its words are the landing hero title's: `on-sun` by day,
+  the night's light `ink` at night (owner, 2026-12-18); the privacy link and
+  an error take them too, as `ink-2` and `red` are too close to the beam. The wedge and the short beam
+  on the other side turn together about the lamp, by the same angle
+  (`FOOTER_SCENE.beamFrom`, `beamTo`; owner, 2026-12-18), 7 seconds there
+  and back; the form stays still and inside the wedge. On phones the beam fills the sky above
   two rays, under a wave for a top edge. The links are a row in the deep
   water (`solid`), in the light `paper` like the notes. Breaker flies over
   with the letter (`Mascot`, `breaker`, `letter`). The light theme draws
