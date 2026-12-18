@@ -277,6 +277,21 @@ export const zhHant: Table = {
   "early.note": "未經證實：獨立來源暫時還不夠成浪，也沒有摘要。每條都連結到我們最早看到它的地方。",
   "early.row.one": "{group} · 1 個來源 · 關注分 {score}",
   "early.row.other": "{group} · {sources} 個來源 · 關注分 {score}",
+  "resonance.name": "共鳴",
+  "resonance.note":
+    "還不是浪：幾個獨立的一手來源已經互相呼應，但還沒有更大範圍的媒體跟進，也還沒有摘要。每條都連結到我們最早看到它的地方。",
+  "resonance.row.one": "{group} · 1 個來源 · 早期分 {score}",
+  "resonance.row.other": "{group} · {sources} 個來源 · 早期分 {score}",
+  "topic.ebb": "退潮",
+  "topic.closed": "已關閉",
+  "life.event.ebbed": "開始退潮",
+  "topic.ebbed":
+    "這個浪自{date}起退潮：新來源變少，熱度下降。如果有新的獨立來源加入，它還會重新成浪。",
+  "topic.ebbed.undated":
+    "這個浪正在退潮：新來源變少，熱度下降。如果有新的獨立來源加入，它還會重新成浪。",
+  "topic.closedNote": "這件事已經關閉：好幾天沒有新的動靜。本頁留作記錄，不再加入新的回波。",
+  "topic.lead.ebb":
+    "{sources} 個獨立來源報導了這件事，共 {echoes} 條回聲。{name} 在 {formed} 判定它成浪，{flat} 開始退潮。",
   "meta.waves": "{site} 上此刻立著的每一個浪，按浪高排名，以及正在退去的浪。",
   "topic.breadcrumb": "當前位置",
   "topic.copy": "複製連結",

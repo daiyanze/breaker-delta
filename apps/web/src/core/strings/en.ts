@@ -304,6 +304,22 @@ export const en = {
     "Unconfirmed: fewer independent sources than a wave needs so far, and no summary. Each links to where we first saw it.",
   "early.row.one": "{group} · 1 source · attention {score}",
   "early.row.other": "{group} · {sources} sources · attention {score}",
+  "resonance.name": "Resonance",
+  "resonance.note":
+    "Not a wave yet: independent first-hand sources agree, but no wider outlet has picked it up, and there is no summary. Each links to where we first saw it.",
+  "resonance.row.one": "{group} · 1 source · early score {score}",
+  "resonance.row.other": "{group} · {sources} sources · early score {score}",
+  "topic.ebb": "Ebbing",
+  "topic.closed": "Closed",
+  "life.event.ebbed": "began to ebb",
+  "topic.ebbed":
+    "This wave began to ebb on {date}: fewer new sources and less heat. A new independent source can make it a wave again.",
+  "topic.ebbed.undated":
+    "This wave is ebbing: fewer new sources and less heat. A new independent source can make it a wave again.",
+  "topic.closedNote":
+    "This story closed: nothing new joined it for days. The page stays as a record; no new echoes are added to it.",
+  "topic.lead.ebb":
+    "{sources} independent sources reported this story, in {echoes} echoes. {name} called it a wave on {formed}; it began to ebb on {flat}.",
   "meta.waves": "Every wave up on {site} right now, ranked by height, and the ones going out.",
   "topic.breadcrumb": "Breadcrumb",
   "topic.copy": "Copy link",

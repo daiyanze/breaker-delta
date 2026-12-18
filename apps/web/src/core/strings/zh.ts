@@ -277,6 +277,21 @@ export const zh: Table = {
   "early.note": "未经证实：独立来源暂时还不够成浪，也没有摘要。每条都链接到我们最早看到它的地方。",
   "early.row.one": "{group} · 1 个来源 · 关注分 {score}",
   "early.row.other": "{group} · {sources} 个来源 · 关注分 {score}",
+  "resonance.name": "共鸣",
+  "resonance.note":
+    "还不是浪：几个独立的一手来源已经互相呼应，但还没有更大范围的媒体跟进，也还没有摘要。每条都链接到我们最早看到它的地方。",
+  "resonance.row.one": "{group} · 1 个来源 · 早期分 {score}",
+  "resonance.row.other": "{group} · {sources} 个来源 · 早期分 {score}",
+  "topic.ebb": "退潮",
+  "topic.closed": "已关闭",
+  "life.event.ebbed": "开始退潮",
+  "topic.ebbed":
+    "这个浪自{date}起退潮：新来源变少，热度下降。如果有新的独立来源加入，它还会重新成浪。",
+  "topic.ebbed.undated":
+    "这个浪正在退潮：新来源变少，热度下降。如果有新的独立来源加入，它还会重新成浪。",
+  "topic.closedNote": "这件事已经关闭：好几天没有新的动静。本页留作记录，不再加入新的回波。",
+  "topic.lead.ebb":
+    "{sources} 个独立来源报道了这件事，共 {echoes} 条回声。{name} 在 {formed} 判定它成浪，{flat} 开始退潮。",
   "meta.waves": "{site} 上此刻立着的每一个浪，按浪高排名，以及正在退去的浪。",
   "topic.breadcrumb": "当前位置",
   "topic.copy": "复制链接",

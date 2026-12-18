@@ -1,5 +1,5 @@
 /** One topic's page, as of the board. */
-import type { TopicLookup, TopicPage } from "@bd/contracts";
+import type { EventFacts, TopicLookup, TopicPage } from "@bd/contracts";
 import { leadTimes, slotStart } from "@bd/core";
 import { events, runSteps, topicEdits, topics, wavePoints } from "@bd/db";
 import { and, asc, eq, lte, sql } from "drizzle-orm";
@@ -244,7 +244,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     formedAt: time(wave.formedAt),
     peak: { height: peak.height, at: time(peak.at) },
     wentFlatAt: wave.wentFlatAt === null ? null : time(wave.wentFlatAt),
-    leadTime: { toWave: minutes(lead.toWave) ?? 0, toMedia: minutes(lead.toMedia) },
+    leadTime: leadTimeOf(facts.get(wave.id), minutes(lead.toWave) ?? 0, minutes(lead.toMedia)),
     // ADR 0031, section 4: as `waveImages` chooses, from the clippings, which
     // are oldest first and already carry only images that may be shown.
     image:
@@ -274,5 +274,23 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
       .slice(0, relatedWaves)
       .map(topicRef),
     mergedFrom: merged.map((m) => ({ ...m, mergedAt: time(m.mergedAt) })),
+  };
+}
+
+/**
+ * The lead times the page tells: radar's when it has facts (ADR 0038,
+ * section 7: hours to the wave, and to the first mainstream outlet), else
+ * v2's (#677), in minutes.
+ */
+function leadTimeOf(
+  facts: EventFacts | undefined,
+  toWave: number,
+  toMedia: number | null,
+): TopicPage["leadTime"] {
+  if (facts === undefined) return { toWave, toMedia };
+  const minutes = (hours: number) => Math.max(0, Math.floor(hours * 60));
+  return {
+    toWave: facts.toWaveHours === null ? toWave : minutes(facts.toWaveHours),
+    toMedia: facts.leadHours === null ? null : minutes(facts.leadHours),
   };
 }

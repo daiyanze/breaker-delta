@@ -147,4 +147,32 @@ describe("early signals on the waves page (issue 677)", () => {
     };
     expect(await page(none, "/waves")).not.toContain('id="band-early"');
   });
+
+  test("with radar's facts (ADR 0038) the band is radar's resonances, by early score", async () => {
+    const radar: ReadQueries = {
+      ...busy,
+      edition: async (opts) => {
+        const e = await busy.edition(opts);
+        if (e === null) return null;
+        const event = (early: number) => ({
+          state: "resonance" as const,
+          early,
+          heat: 2,
+          leadHours: null,
+          toWaveHours: null,
+          rising: false,
+        });
+        return { ...e, early: e.early.map((s, i) => ({ ...s, event: event(64.6 - i * 10) })) };
+      },
+    };
+    const html = await page(radar, "/waves");
+    expect(html).toContain('id="band-early"');
+    expect(html).toContain("Resonance");
+    expect(html).not.toContain("Unconfirmed");
+    expect(html).toContain("Official blogs · 1 source · early score 65");
+    expect(html).not.toContain("attention 78");
+    const zh = await page(radar, "/zh-hans/waves");
+    expect(zh).toContain("共鸣");
+    expect(zh).toContain("早期分 65");
+  });
 });
