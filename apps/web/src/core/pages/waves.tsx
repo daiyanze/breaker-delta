@@ -27,6 +27,8 @@ import { stripTime } from "./topic.tsx";
  * The early signals of `edition` (#677), at the top of the page: topics not
  * yet a wave whose attention score passed, each a row linking to the echo
  * where it was first seen, labelled unconfirmed. Nothing when there is none.
+ * When the rows carry radar's facts (`waveAlgorithm` `radar`, ADR 0038) the
+ * band is radar's resonances, each with its early score.
  */
 export function earlySignals(edition: Edition, timeZone: string, t: Translate): VNode | null {
   if (edition.early.length === 0) return null;
@@ -41,22 +43,29 @@ export function earlySignals(edition: Edition, timeZone: string, t: Translate): 
     const { hour, minute } = localTime(new Date(at), timeZone);
     return `${pad(hour)}:${pad(minute)}`;
   };
+  const radar = edition.early.some((s) => s.event !== null);
   return (
     <SourceEchoes
       id="early"
-      name={t("early.name")}
-      note={t("early.note")}
+      name={t(radar ? "resonance.name" : "early.name")}
+      note={t(radar ? "resonance.note" : "early.note")}
       empty=""
       echoes={edition.early.map((s) => ({
         id: s.id,
         href: s.url,
         seen: { text: seen(s.firstSeenAt), at: s.firstSeenAt },
         title: s.sourceHeadline,
-        note: t(s.sourceCount === 1 ? "early.row.one" : "early.row.other", {
-          group: s.groupName,
-          sources: s.sourceCount,
-          score: s.score,
-        }),
+        note: radar
+          ? t(s.sourceCount === 1 ? "resonance.row.one" : "resonance.row.other", {
+              group: s.groupName,
+              sources: s.sourceCount,
+              score: Math.round(s.event?.early ?? 0),
+            })
+          : t(s.sourceCount === 1 ? "early.row.one" : "early.row.other", {
+              group: s.groupName,
+              sources: s.sourceCount,
+              score: s.score,
+            }),
       }))}
     />
   );

@@ -291,6 +291,22 @@ export const ja: Table = {
     "未確認です。波になるにはまだ独立したソースが足りず、要約もありません。各行は最初に見つけた記事へのリンクです。",
   "early.row.one": "{group}・ソース 1・注目度 {score}",
   "early.row.other": "{group}・ソース {sources}・注目度 {score}",
+  "resonance.name": "共鳴",
+  "resonance.note":
+    "まだ波ではありません。独立した一次ソースどうしは呼応していますが、広く伝える媒体はまだ取り上げておらず、要約もありません。各行は最初に見つけた記事へのリンクです。",
+  "resonance.row.one": "{group}・ソース 1・早期スコア {score}",
+  "resonance.row.other": "{group}・ソース {sources}・早期スコア {score}",
+  "topic.ebb": "引き潮",
+  "topic.closed": "終了",
+  "life.event.ebbed": "引き潮になる",
+  "topic.ebbed":
+    "この波は{date}から引き潮です。新しいソースが減り、熱も下がっています。新しい独立したソースが加われば、また波になります。",
+  "topic.ebbed.undated":
+    "この波は引き潮です。新しいソースが減り、熱も下がっています。新しい独立したソースが加われば、また波になります。",
+  "topic.closedNote":
+    "この話は終了しました。何日も新しい動きがありませんでした。このページは記録として残り、新しいエコーは加わりません。",
+  "topic.lead.ebb":
+    "{sources} の独立したソースがこの話を報じ、エコーは {echoes} 件です。{name} は {formed} に波と判定し、{flat} から引き潮になりました。",
   "meta.waves": "{site} でいま立っているすべての波を波高順に。引いていく波も載せています。",
   "topic.breadcrumb": "現在の位置",
   "topic.copy": "リンクをコピー",

@@ -234,6 +234,35 @@ describe("a topic later in its life, issue 151", () => {
     expect(lines[1]).toStartWith("Includes “");
   });
 
+  // ADR 0038, section 7: with radar's facts, "went flat" is ebbing or closed.
+  const facts = (state: "ebb" | "closed") => ({
+    state,
+    early: 40,
+    heat: 3,
+    leadHours: 30,
+    toWaveHours: 2.5,
+    rising: false,
+  });
+  const flat = { state: "flat" as const, rank: null, wentFlatAt: "2026-11-18T09:00:00+09:00" };
+
+  test("an ebbing wave (radar): ebbing, not flat, in every place the page said flat", async () => {
+    const html = await changed({ ...flat, event: facts("ebb") });
+    expect(aside(html)[0]).toBe(
+      "This wave began to ebb on Nov 18: fewer new sources and less heat. A new independent source can make it a wave again.",
+    );
+    expect(html).toContain("it began to ebb on");
+    expect(html).not.toContain("went flat");
+    const zh = await changed({ ...flat, event: facts("ebb") }, { path: `/zh-hans/topic/${SLUG}` });
+    expect(aside(zh)[0]).toStartWith("这个浪自11月18日起退潮");
+  });
+
+  test("a closed event (radar): closed, with no date", async () => {
+    const html = await changed({ ...flat, event: facts("closed") });
+    expect(aside(html)[0]).toBe(
+      "This story closed: nothing new joined it for days. The page stays as a record; no new echoes are added to it.",
+    );
+  });
+
   test("a flat topic keeps every section: the life, the summary, the clippings; no call (taken off in 2026-12)", async () => {
     const q = createFixtureReadQueries("busy");
     for (const slug of ["chipmaker-arizona-plant-delay", "browser-ships-local-model"]) {

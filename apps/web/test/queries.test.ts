@@ -1144,6 +1144,11 @@ describe("radar's events (ADR 0038, section 7)", () => {
     ]);
     const found = await queries().topic("rise-slug");
     expect(found?.kind === "topic" && found.topic.event?.state).toBe("wave");
+    // The page's lead times are radar's: 33 hours to the wave, 12.5 to mainstream news.
+    expect(found?.kind === "topic" && found.topic.leadTime).toEqual({
+      toWave: 33 * 60,
+      toMedia: 750,
+    });
   });
 
   test("the resonance band keeps earlyShown", async () => {

@@ -32,7 +32,7 @@ import { topicTag } from "../cache.ts";
 import { cardPath } from "../card-path.ts";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
-import { type Translate, translator } from "../strings/index.ts";
+import { type StringKey, type Translate, translator } from "../strings/index.ts";
 import { allLinked, clippingsBand } from "./clippings.tsx";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
@@ -95,6 +95,36 @@ function sourcesCell(topic: TopicPage, t: Translate): TopicCell {
     note: t("topic.sources.note"),
     ...(dots === undefined ? {} : { dots }),
   };
+}
+
+/** The words v2 uses for a flat topic, and radar's for an ebbing or closed one (ADR 0038). */
+const EBB = {
+  "topic.flat": "topic.ebb",
+  "life.event.went_flat": "life.event.ebbed",
+  "topic.wentFlat": "topic.ebbed",
+  "topic.wentFlat.undated": "topic.ebbed.undated",
+  "topic.lead.flat": "topic.lead.ebb",
+} as const satisfies Partial<Record<StringKey, StringKey>>;
+const CLOSED = {
+  ...EBB,
+  "topic.flat": "topic.closed",
+  "topic.wentFlat": "topic.closedNote",
+  "topic.wentFlat.undated": "topic.closedNote",
+} as const satisfies Partial<Record<StringKey, StringKey>>;
+
+/**
+ * `t` with radar's words where v2 says "flat" (ADR 0038, section 7): an
+ * ebbing wave is 退潮, a closed one is closed. A topic with no radar facts
+ * (`waveAlgorithm` `v2`) keeps v2's words.
+ */
+export function eventWords(topic: Pick<TopicPage, "event">, t: Translate): Translate {
+  const state = topic.event?.state;
+  const words: Partial<Record<StringKey, StringKey>> | null =
+    state === "ebb" ? EBB : state === "closed" ? CLOSED : null;
+  if (words === null) return t;
+  const plain = t as (key: StringKey, ...values: unknown[]) => string;
+  return ((key: StringKey, ...values: unknown[]) =>
+    plain(words[key] ?? key, ...values)) as Translate;
 }
 
 /**
@@ -333,7 +363,7 @@ export async function topicPage(ctx: RouteContext): Promise<RouteResult> {
     );
   }
   const { topic } = lookup;
-  const t = translator(ctx.lang);
+  const t = eventWords(topic, translator(ctx.lang));
   const { slug } = topic;
   // A page names only a card there is: the query layer may have none for it.
   // Without one, the preview image is the About card (`siteCardOf`).
