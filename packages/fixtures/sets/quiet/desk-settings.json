@@ -1,7 +1,7 @@
 {
   "current": {
     "runIntervalMinutes": 30,
-    "waveAlgorithm": "v2",
+    "waveAlgorithm": "radar",
     "radarParams": {},
     "waveThreshold": 2,
     "halfLifeHours": 48,

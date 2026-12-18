@@ -68,7 +68,7 @@ async function compared(opts: { noGate?: boolean } = {}): Promise<{
   stored: SQLite;
   before: Buffer;
 }> {
-  const { sqlite } = migratedDatabase();
+  const { sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
   seed(sqlite);
   const orm = drizzleOver(sqliteDatabase(sqlite));
   for (const slot of [SLOT, NEXT]) {

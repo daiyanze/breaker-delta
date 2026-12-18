@@ -13,7 +13,7 @@ const T = slotStart(SLOT);
 const who: DeskEditor = { id: "a@example.org", method: "access" };
 
 function setup() {
-  const { sqlite, db } = migratedDatabase();
+  const { sqlite, db } = migratedDatabase({ waveAlgorithm: "v2" });
   let now = NOW;
   const desk = createDeskActions(db, { now: () => now });
   const topic = (

@@ -2,16 +2,26 @@
 import { Database as SQLite } from "bun:sqlite";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { SettingsSchema } from "@bd/contracts";
 import { sqliteDatabase } from "@bd/db/bun";
 import type { Blobs } from "@bd/ports";
 
 const MIGRATIONS = join(import.meta.dir, "../../../packages/db/migrations");
 
-export function migratedDatabase() {
+/**
+ * `waveAlgorithm`: stores settings with it, for tests of the v2 rules,
+ * which the default (`radar`, ADR 0038) no longer runs.
+ */
+export function migratedDatabase(opts: { waveAlgorithm?: "v2" | "radar" } = {}) {
   const sqlite = new SQLite(":memory:");
   const files = readdirSync(MIGRATIONS).filter((n) => n.endsWith(".sql"));
   for (const name of files.sort()) {
     sqlite.exec(readFileSync(join(MIGRATIONS, name), "utf8"));
+  }
+  if (opts.waveAlgorithm) {
+    const json = JSON.stringify(SettingsSchema.parse({ waveAlgorithm: opts.waveAlgorithm }));
+    sqlite.run("INSERT INTO settings (id, json, updated_at) VALUES (1, ?1, 0)", [json]);
+    sqlite.run("INSERT INTO settings_history (json, changed_at) VALUES (?1, 0)", [json]);
   }
   return { sqlite, db: sqliteDatabase(sqlite) };
 }

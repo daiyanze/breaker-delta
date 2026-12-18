@@ -68,7 +68,7 @@ function modelEndpoint() {
 }
 
 function setup() {
-  const { db, sqlite } = migratedDatabase();
+  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
   const { blobs } = memoryBlobs();
   const now = NOW;
   const read = (file: string) => {

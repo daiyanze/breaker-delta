@@ -41,7 +41,9 @@ const radar = SettingsSchema.parse({ waveAlgorithm: "radar" });
 describe("morningDigest", () => {
   test("with v2 there is none, and nothing is recorded", async () => {
     const t = setup();
-    expect(await morningDigest(t.db, SettingsSchema.parse({}), "2026-11-20", NOW)).toBeNull();
+    expect(
+      await morningDigest(t.db, SettingsSchema.parse({ waveAlgorithm: "v2" }), "2026-11-20", NOW),
+    ).toBeNull();
     expect(t.rows()).toEqual([]);
   });
 

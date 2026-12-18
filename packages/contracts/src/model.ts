@@ -339,12 +339,12 @@ export type GroupLabels = z.infer<typeof GroupLabelsSchema>;
 export const SettingsSchema = z.object({
   runIntervalMinutes: z.number().int().min(15).default(60),
   /**
-   * Which rules decide the board (ADR 0038). `v2` (default for one
-   * release): the site's topic rules decide, and radar's event model runs
-   * beside them in shadow, writing only its own columns. `radar`: radar's
-   * event model decides.
+   * Which rules decide the board (ADR 0038). `radar` (default, owner's
+   * decision of 2026-12-18 after the comparison report): radar's event
+   * model decides. `v2`: the site's earlier topic rules decide, and radar's
+   * event model runs beside them in shadow; deleted one release later.
    */
-  waveAlgorithm: WaveAlgorithmSchema.default("v2"),
+  waveAlgorithm: WaveAlgorithmSchema.default("radar"),
   /**
    * radar `Params` keys that override radar's defaults and the values the
    * site maps from its own settings (ADR 0038, section 3), for example

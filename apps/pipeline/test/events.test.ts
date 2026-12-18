@@ -15,7 +15,7 @@ const LATER = "20261126T0500";
 const EBB = "20261121T0500";
 
 function setup() {
-  const { db, sqlite } = migratedDatabase();
+  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
   const orm = drizzleOver(db);
   const ctx = (slot = SLOT, now = NOW): StepContext => ({
     slot,

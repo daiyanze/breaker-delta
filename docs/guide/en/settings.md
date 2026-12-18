@@ -21,7 +21,7 @@ set where the instance runs, so that no desk editor can change them. See
 ## Runs
 
 - `runIntervalMinutes` (default `60`): minutes between runs, at least 15.
-- `waveAlgorithm` (default `v2`): which rules decide the board. `v2`: the site's topic rules, with radar's event model computed beside them in shadow. `radar`: `@breakerdelta/radar`'s event model decides states, scores, rank and the mail (ADR 0038).
+- `waveAlgorithm` (default `radar`): which rules decide the board. `radar`: `@breakerdelta/radar`'s event model decides states, scores, rank and the mail (ADR 0038). `v2`: the site's earlier topic rules, with radar's event model computed beside them in shadow; removed in the next release.
 - `radarParams` (default `{}`): radar parameter names and values that override radar's defaults, for example `{ "ebbHours": 72 }`. A name radar does not know stops the run's compute step with radar's message.
 - `stepMaxAttempts` (default `3`): tries of a step before the run is left
   failed.

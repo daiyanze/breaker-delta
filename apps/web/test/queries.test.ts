@@ -979,7 +979,14 @@ describe("early signals and lead time (issue 677)", () => {
     migrate(sqlite);
     const db = sqliteDatabase(sqlite);
     await writeWorld(db, {
-      settings: { ...WORLD_SETTINGS, waveThreshold: 3, mediaGroups: ["labs_c"], ...settings },
+      // v2's early band (#677); radar's is tested under "radar's events".
+      settings: {
+        ...WORLD_SETTINGS,
+        waveAlgorithm: "v2",
+        waveThreshold: 3,
+        mediaGroups: ["labs_c"],
+        ...settings,
+      },
     });
     const vote = (topic: string, slot: string, vote: number, score: number, participants = 2) =>
       sqlite.run(
@@ -1106,7 +1113,7 @@ describe("radar's events (ADR 0038, section 7)", () => {
   }
 
   test("in shadow mode (waveAlgorithm v2) a reader sees no radar result", async () => {
-    const { point, queries } = await world();
+    const { point, queries } = await world({ waveAlgorithm: "v2" });
     const board = (await queries().edition())?.slot ?? "";
     point("rise", board, "wave", 80, { toWave: 33 });
     point("pair", board, "resonance", 60);

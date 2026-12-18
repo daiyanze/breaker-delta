@@ -17,7 +17,7 @@ const DAY_BEFORE = "20261118T0500";
 const DAY_BEFORE_PREV = "20261118T0400";
 
 function setup() {
-  const { db, sqlite } = migratedDatabase();
+  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
   const orm = drizzleOver(db);
   const ctx = (slot = SLOT): StepContext => ({
     slot,

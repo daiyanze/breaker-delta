@@ -37,7 +37,7 @@ function scripted(scores: number[]) {
 }
 
 function setup() {
-  const { db, sqlite } = migratedDatabase();
+  const { db, sqlite } = migratedDatabase({ waveAlgorithm: "v2" });
   const orm = drizzleOver(db);
   const ctx = (slot = SLOT): StepContext => ({
     slot,
