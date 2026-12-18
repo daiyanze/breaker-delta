@@ -184,7 +184,7 @@ columns: `slot`, `topic_id`, `state` (the five states), `early`, `heat`,
 row is written for every topic in resonance, wave or ebb, and for an echo
 only when its revision moved or the slot already has its row. `topics`
 gains `event_state`, the latest, for the pages' filters. A table
-`deliveries` (`event_id`, `revision`, `kind`, `reason`, `at`) records what
+`event_deliveries` (`event_id`, `revision`, `kind`, `reason`, `at`) records what
 the morning mail carried, radar's delivery record.
 
 ### 6. Shadow mode, then the switch
@@ -229,7 +229,7 @@ A setting `waveAlgorithm`, `v2` or `radar`:
 - **Mail:** the morning mail lists radar's digest (waves by heat, then
   resonances by early score, at most `digestMaxItems`), and an event it
   carried comes back only when its revision moved (`digest`). Each carried
-  event is a row in `deliveries`.
+  event is a row in `event_deliveries`.
 
 ## What changes in results
 
