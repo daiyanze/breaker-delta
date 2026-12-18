@@ -96,10 +96,34 @@ async function reset(db: Db): Promise<void> {
   ]);
 }
 
-async function restoreSettings(stored: Db, scratch: Db, at: number): Promise<void> {
-  const json = await settingsAt(stored, at);
+/** What a replay changes: source dates ignored (fixtures), the attention gate off. */
+export interface ReplayOptions {
+  ignoreSourceDates?: boolean;
+  /**
+   * The data predates the attention gate (#675): it has no attention
+   * rounds, so a gated replay forms nothing. Both replay with
+   * `attentionThreshold` 0, as the data was computed (radar's gate is off
+   * at 0, `toParams`); "radar" and "radar, gate open" then agree.
+   */
+  noGate?: boolean;
+}
+
+async function restoreSettings(
+  stored: Db,
+  scratch: Db,
+  at: number,
+  opts: ReplayOptions,
+): Promise<void> {
+  let json = await settingsAt(stored, at);
+  if (json !== null && opts.noGate) {
+    json = JSON.stringify({ ...(JSON.parse(json) as object), attentionThreshold: 0 });
+  }
   if (json !== null) {
     await scratch.run(sql`UPDATE settings SET json = ${json}, updated_at = ${at} WHERE id = 1`);
+  } else if (opts.noGate) {
+    await scratch.run(
+      sql`UPDATE settings SET json = json_set(json, '$.attentionThreshold', 0) WHERE id = 1`,
+    );
   }
 }
 
@@ -112,17 +136,20 @@ export async function replayBoth(
   stored: Db,
   scratch: Db,
   open: Db,
-  opts: { ignoreSourceDates?: boolean } = {},
+  opts: ReplayOptions = {},
 ): Promise<string[]> {
   const slots = await computeSlots(stored);
   await Promise.all([reset(scratch), reset(open)]);
   const step = computeStep(opts.ignoreSourceDates ? { ignoreSourceDates: true } : {});
   for (const { slot, at } of slots) {
-    await restoreSettings(stored, scratch, at);
+    await restoreSettings(stored, scratch, at, opts);
     await step.run({ slot, db: scratch, now: () => at, outputs: new Map() });
-    await restoreSettings(stored, open, at);
+    await restoreSettings(stored, open, at, opts);
     const { settings } = await readSettings(open, at);
-    await computeEvents(open, slot, settings, { ...opts, gateOpen: true });
+    await computeEvents(open, slot, settings, {
+      ignoreSourceDates: opts.ignoreSourceDates === true,
+      gateOpen: true,
+    });
   }
   return slots.map((s) => s.slot);
 }
@@ -274,7 +301,7 @@ export async function compareAlgorithms(
   stored: Db,
   scratch: Db,
   open: Db,
-  opts: { ignoreSourceDates?: boolean } = {},
+  opts: ReplayOptions = {},
 ): Promise<ComparisonReport> {
   const slots = await replayBoth(stored, scratch, open, opts);
   const [facts, v2, radar, gateOpen] = await Promise.all([

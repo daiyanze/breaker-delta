@@ -8,10 +8,10 @@
 import { Database as SQLite } from "bun:sqlite";
 import { drizzleOver } from "@bd/db";
 import { sqliteDatabase } from "@bd/db/bun";
-import { type ComparisonReport, compareAlgorithms } from "../core/compare.ts";
+import { type ComparisonReport, compareAlgorithms, type ReplayOptions } from "../core/compare.ts";
 import { migrate } from "./migrate.ts";
 
-type Opts = { ignoreSourceDates?: boolean };
+type Opts = ReplayOptions;
 
 /** An in-memory copy of a database (a WAL file's header set back to rollback, as `rebuild`). */
 function copyOf(db: SQLite): SQLite {

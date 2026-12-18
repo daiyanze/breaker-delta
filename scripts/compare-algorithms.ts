@@ -10,6 +10,7 @@
  *   bun scripts/compare-algorithms.ts --db path/content.db
  *   bun scripts/compare-algorithms.ts --sql bd-content.sql # `wrangler d1 export bd-content --output bd-content.sql`
  *   bun scripts/compare-algorithms.ts --fixtures           # recorded fixtures: no echo is stale
+ *   bun scripts/compare-algorithms.ts --sql f.sql --no-gate # data from before the attention gate
  *   bun scripts/compare-algorithms.ts --out report.md
  *
  * The input is only read. A database file is copied into memory; an export
@@ -41,6 +42,7 @@ Options:
   --db <file>        a content database file
   --sql <file>       a D1 export (wrangler d1 export bd-content --output <file>)
   --fixtures         the data came from recorded fixtures: ignore source dates
+  --no-gate          the data predates the attention gate (#675): replay both without it
   --out <file>       also write the report to this file
   --help             this text
 `;
@@ -54,6 +56,7 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
       db: { type: "string" },
       sql: { type: "string" },
       fixtures: { type: "boolean" },
+      "no-gate": { type: "boolean" },
       out: { type: "string" },
       help: { type: "boolean" },
     },
@@ -62,7 +65,10 @@ export async function main(argv: readonly string[], io: Io = defaultIo): Promise
     io.out(HELP);
     return 0;
   }
-  const opts = values.fixtures ? { ignoreSourceDates: true } : {};
+  const opts = {
+    ...(values.fixtures ? { ignoreSourceDates: true } : {}),
+    ...(values["no-gate"] ? { noGate: true } : {}),
+  };
   let result: Awaited<ReturnType<typeof compareFile>>;
   if (values.sql) {
     const path = resolve(values.sql);

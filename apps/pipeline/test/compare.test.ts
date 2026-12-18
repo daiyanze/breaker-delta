@@ -63,7 +63,7 @@ function seed(sqlite: SQLite) {
 }
 
 /** Runs compute for both slots on a fresh database, as the pipeline did, and replays it. */
-async function compared(): Promise<{
+async function compared(opts: { noGate?: boolean } = {}): Promise<{
   result: ComparisonReport;
   stored: SQLite;
   before: Buffer;
@@ -85,6 +85,7 @@ async function compared(): Promise<{
     orm,
     drizzleOver(sqliteDatabase(copy())),
     drizzleOver(sqliteDatabase(copy())),
+    opts,
   );
   return { result, stored: sqlite, before };
 }
@@ -105,6 +106,14 @@ describe("compareAlgorithms", () => {
     expect(result.largest.map((d) => [d.id, d.v2, d.radar])).toEqual([
       ["v2only", "up", "resonance"],
     ]);
+  });
+
+  test("noGate: data from before the gate replays v2 without it", async () => {
+    const { result } = await compared({ noGate: true });
+    // The never-attended topic forms under both: neither has a gate.
+    expect(result.summaries.v2.waves).toBe(3);
+    expect(result.summaries.radar.waves).toBe(2);
+    expect(result.summaries.radarGateOpen.waves).toBe(2);
   });
 
   test("writes nothing to the stored database", async () => {
