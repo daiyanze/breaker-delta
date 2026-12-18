@@ -1,5 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import { LanguageSchema, SourceCategorySchema } from "@bd/contracts";
+import {
+  GroupLabelsSchema,
+  LanguageSchema,
+  SettingsSchema,
+  SourceCategorySchema,
+} from "@bd/contracts";
 import { ADAPTERS } from "./adapters/index.ts";
 import { LAUNCH_GROUPS, type ListedGroup } from "./launch-groups.ts";
 
@@ -68,5 +73,64 @@ describe("what is fetched", () => {
     );
     expect(Object.keys(urls)).toHaveLength(20);
     expect(urls).toMatchSnapshot();
+  });
+});
+
+describe("radar's labels (ADR 0038)", () => {
+  const roles = SettingsSchema.parse({}).groupRoles;
+
+  for (const group of LAUNCH_GROUPS) {
+    describe(group.id, () => {
+      test("has a tier, a kind and a role of GroupLabelsSchema", () => {
+        expect(GroupLabelsSchema.parse(group.radar)).toEqual(group.radar);
+      });
+
+      test("a first-hand group is source tier; a relaying one is not", () => {
+        expect(group.radar.tier === "source").toBe(group.tier === "first_hand");
+      });
+
+      test("is a hub exactly when its date is not a publication date (#655)", () => {
+        expect(group.radar.kind === "hub").toBe(group.datedByPublication === false);
+      });
+
+      test("its role is the groupRoles default, editorial when that names none", () => {
+        expect(group.radar.role).toBe(roles[group.id] ?? "editorial");
+      });
+    });
+  }
+
+  test("only Google News is mainstream: lead time L2 counts general outlets", () => {
+    expect(LAUNCH_GROUPS.filter((g) => g.radar.tier === "mainstream").map((g) => g.id)).toEqual([
+      "google_news",
+    ]);
+  });
+
+  test("the table in ADR 0038", () => {
+    expect(
+      Object.fromEntries(
+        LAUNCH_GROUPS.map((g) => [g.id, `${g.radar.tier} ${g.radar.kind} ${g.radar.role}`]),
+      ),
+    ).toEqual({
+      official_blogs: "source official editorial",
+      github: "source hub editorial",
+      hackernews: "source community editorial",
+      huggingface: "source hub editorial",
+      hf_spaces: "source hub editorial",
+      openrouter: "source hub editorial",
+      arxiv: "source official editorial",
+      daily_papers: "source community editorial",
+      producthunt: "source community editorial",
+      gh_releases: "source official editorial",
+      federal_register: "source official editorial",
+      bluesky: "source social editorial",
+      tech_media: "diffusion media editorial",
+      devto: "diffusion community editorial",
+      lobsters: "diffusion community editorial",
+      stackexchange: "diffusion community signal",
+      mastodon: "diffusion social signal",
+      wikipedia: "diffusion community signal",
+      app_store: "diffusion hub signal",
+      google_news: "mainstream media relay",
+    });
   });
 });

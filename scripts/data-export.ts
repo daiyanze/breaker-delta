@@ -55,6 +55,9 @@ export const TABLES = [
   "topic_attention",
   "image_hides",
   "wave_points",
+  // ADR 0038: radar's results and delivery record; numbers and ids, no text.
+  "event_points",
+  "event_deliveries",
   "summaries",
   "summary_texts",
   "summary_evidence",

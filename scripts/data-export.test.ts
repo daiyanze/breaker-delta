@@ -111,6 +111,8 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "legacy_slug",
     // #655: one of the settings' category keys.
     "category",
+    // ADR 0038: radar's latest state.
+    "event_state",
   ],
   topic_aliases: ["topic_id", "alias", "created_at"],
   topic_edits: ["id", "kind", "topic_id", "other_topic_id", "echo_id", "detail", "editor", "at"],
@@ -126,6 +128,24 @@ const REVIEWED_COLUMNS: Record<string, string[]> = {
     "echo_count",
     "new_participants",
   ],
+  // ADR 0038: radar's result per topic and slot, numbers only.
+  event_points: [
+    "slot",
+    "topic_id",
+    "state",
+    "early",
+    "heat",
+    "peak_heat",
+    "wave_at",
+    "first_seen_at",
+    "lead_hours",
+    "to_wave_hours",
+    "momentum",
+    "rising",
+    "participants",
+    "revision",
+  ],
+  event_deliveries: ["event_id", "revision", "kind", "reason", "at"],
   summaries: [
     "id",
     "topic_id",

@@ -24,6 +24,7 @@ const GROUPS: ListedGroup[] = GROUP_IDS.map((id) => ({
   id,
   name: id,
   tier: "first_hand",
+  radar: { tier: "source", kind: "community", role: "editorial" },
   category: "press",
   description: { en: id, zh: id, "zh-Hant": id, ja: id },
   countsAsOne: false,

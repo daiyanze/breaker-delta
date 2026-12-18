@@ -210,6 +210,9 @@ export const echoMetrics = sqliteTable(
 /** echo: not a wave yet; up: a wave; flat: a wave that has gone flat. */
 export const TOPIC_STATES = ["echo", "up", "flat"] as const;
 
+/** radar's event states (ADR 0038). */
+export const EVENT_STATES = ["echo", "resonance", "wave", "ebb", "closed"] as const;
+
 /** A set of echoes about the same thing. State and dates are set by code. */
 export const topics = sqliteTable(
   "topics",
@@ -244,6 +247,11 @@ export const topics = sqliteTable(
      * (#655): one of `topicCategories`, or null.
      */
     category: text("category"),
+    /**
+     * The topic's latest radar state (ADR 0038, migration 0024): echo,
+     * resonance, wave, ebb or closed. Null until radar computed it.
+     */
+    eventState: text("event_state", { enum: EVENT_STATES }),
   },
   (t) => [
     index("topics_state").on(t.state),
@@ -370,6 +378,60 @@ export const wavePoints = sqliteTable(
     primaryKey({ columns: [t.slot, t.topicId] }),
     index("wave_points_topic").on(t.topicId, t.slot),
     check("wave_points_state", oneOf("state", TOPIC_STATES)),
+  ],
+);
+
+/**
+ * radar's result for a topic at one slot (ADR 0038, migration 0024): what
+ * `evaluate` in `@breakerdelta/radar` returned. A `WITHOUT ROWID` table,
+ * which drizzle cannot declare: the migration says it. An echo's row is
+ * written only when its revision moved or the slot already has it (#449).
+ */
+export const eventPoints = sqliteTable(
+  "event_points",
+  {
+    slot: text("slot").notNull(),
+    topicId: text("topic_id").notNull(),
+    state: text("state", { enum: EVENT_STATES }).notNull(),
+    early: real("early").notNull(),
+    heat: real("heat").notNull(),
+    peakHeat: real("peak_heat").notNull(),
+    /** When it first became a wave; null while it never was. */
+    waveAt: integer("wave_at"),
+    /** Its first forming participant's first sighting; 0 with none. */
+    firstSeenAt: integer("first_seen_at").notNull(),
+    /** First sighting to the first mainstream outlet (L2); null until one. */
+    leadHours: real("lead_hours"),
+    /** First sighting to becoming a wave (L1); null while it never was. */
+    toWaveHours: real("to_wave_hours"),
+    momentum: integer("momentum").notNull(),
+    rising: integer("rising", { mode: "boolean" }).notNull(),
+    participants: integer("participants").notNull(),
+    revision: integer("revision").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.slot, t.topicId] }),
+    index("event_points_topic").on(t.topicId, t.slot),
+    check("event_points_state", oneOf("state", EVENT_STATES)),
+  ],
+);
+
+/**
+ * radar's delivery record (ADR 0038): what the morning mail carried, per
+ * event and revision. `WITHOUT ROWID` (migration 0024). Rows are only added.
+ */
+export const eventDeliveries = sqliteTable(
+  "event_deliveries",
+  {
+    eventId: text("event_id").notNull(),
+    revision: integer("revision").notNull(),
+    kind: text("kind", { enum: ["alert", "digest"] }).notNull(),
+    reason: text("reason"),
+    at: integer("at").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.eventId, t.revision, t.kind, t.at] }),
+    check("event_deliveries_kind", sql`kind IN ('alert', 'digest')`),
   ],
 );
 

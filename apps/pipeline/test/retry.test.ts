@@ -42,6 +42,7 @@ function group(id: string, members?: string[]): LaunchGroup {
     id,
     name: id,
     tier: "first_hand",
+    radar: { tier: "source", kind: "community", role: "editorial" },
     countsAsOne: members !== undefined,
     // Due only once a day: a retry fetches a missed group whether or not it is due.
     minIntervalMinutes: 1440,

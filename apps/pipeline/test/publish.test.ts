@@ -116,7 +116,17 @@ describe("publish-board (#70)", () => {
   test("after compute, the site receives the slot and the topics that formed or went flat", async () => {
     const t = setup();
     const { site, calls } = recordingSite(0, 2);
-    const out: ComputeOutput = { topics: 5, up: 3, formed: ["t1", "t2"], wentFlat: ["t2", "t3"] };
+    const out: ComputeOutput = {
+      topics: 5,
+      up: 3,
+      formed: ["t1", "t2"],
+      wentFlat: ["t2", "t3"],
+      events: {
+        topics: 0,
+        states: { echo: 0, resonance: 0, wave: 0, ebb: 0, closed: 0 },
+        written: 0,
+      },
+    };
     const outcome = await t.tick([compute(out), boardPublishStep({ site })]);
     expect(outcome).toMatchObject({ slot: SLOT, status: "done" });
     expect(calls).toEqual([{ slot: SLOT, topicIds: ["t1", "t2", "t3"] }]);
@@ -125,7 +135,17 @@ describe("publish-board (#70)", () => {
   test("the site is called when nothing formed or went flat: the heights moved", async () => {
     const t = setup();
     const { site, calls } = recordingSite();
-    const out: ComputeOutput = { topics: 0, up: 0, formed: [], wentFlat: [] };
+    const out: ComputeOutput = {
+      topics: 0,
+      up: 0,
+      formed: [],
+      wentFlat: [],
+      events: {
+        topics: 0,
+        states: { echo: 0, resonance: 0, wave: 0, ebb: 0, closed: 0 },
+        written: 0,
+      },
+    };
     expect(await t.tick([compute(out), boardPublishStep({ site })])).toMatchObject({
       status: "done",
     });
@@ -135,7 +155,17 @@ describe("publish-board (#70)", () => {
   test("a site that cannot be reached does not fail it: the run goes on to commit", async () => {
     const t = setup(3);
     const { site, calls } = recordingSite(5);
-    const out: ComputeOutput = { topics: 1, up: 1, formed: ["t1"], wentFlat: [] };
+    const out: ComputeOutput = {
+      topics: 1,
+      up: 1,
+      formed: ["t1"],
+      wentFlat: [],
+      events: {
+        topics: 0,
+        states: { echo: 0, resonance: 0, wave: 0, ebb: 0, closed: 0 },
+        written: 0,
+      },
+    };
     const after: Step = { name: "after", run: async () => ({ ran: true }) };
     expect(await t.tick([compute(out), boardPublishStep({ site }), after])).toMatchObject({
       status: "done",
