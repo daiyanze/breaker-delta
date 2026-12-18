@@ -311,3 +311,52 @@ describe("early signals at the end of the morning edition (issue 677)", () => {
     expect(text).not.toContain("Early signals");
   });
 });
+
+describe("with radar's digest (ADR 0038)", () => {
+  const now = Date.parse("2026-11-20T08:00:00Z");
+  const resonance = {
+    id: "s1",
+    sourceHeadline: { lang: "en", text: "A lab posts a small speech model" },
+    url: "https://lab.example/speech",
+    groupName: "Official blogs",
+    firstSeenAt: "2026-11-20T06:40:00Z",
+    sourceCount: 2,
+    echoCount: 2,
+    score: 78,
+    event: {
+      state: "resonance" as const,
+      early: 64.4,
+      heat: 1,
+      leadHours: null,
+      toWaveHours: null,
+      rising: false,
+    },
+  };
+  const run = (carried: { ids: Set<string>; slugs: Set<string> } | null) =>
+    morningEmail({
+      ...BASE,
+      queries: fake({
+        "2026-11-20": edition("2026-11-20", 1, [row("top", 196), row("u", 120)], {
+          early: [resonance],
+        }),
+      }),
+      now,
+      weeklyHref: "https://bd.test/w",
+      carried,
+    });
+
+  test("lists only what the digest carried; the band is the resonance band", async () => {
+    const mail = await run({ ids: new Set(["s1"]), slugs: new Set(["u"]) });
+    expect(mail.text).toContain("Source headline of u");
+    expect(mail.text).not.toContain("Source headline of top");
+    expect(mail.text).toContain("Resonance");
+    expect(mail.text).toContain("Official blogs. 2 sources. Early score 64.");
+    expect(mail.text).not.toContain("Early signals");
+    expect(mail.empty).toBe(false);
+  });
+
+  test("resonances only still make an edition; nothing carried makes none", async () => {
+    expect((await run({ ids: new Set(["s1"]), slugs: new Set() })).empty).toBe(false);
+    expect((await run({ ids: new Set(), slugs: new Set() })).empty).toBe(true);
+  });
+});

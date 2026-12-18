@@ -12,6 +12,9 @@ import { type Obs, type ParticipantRule, participantOf } from "@breakerdelta/rad
 export type { Params } from "@breakerdelta/radar/contracts";
 export {
   DAY,
+  type DeliverableEvent,
+  type Delivered,
+  digest,
   type EventEval,
   type EventInput,
   evaluate,
