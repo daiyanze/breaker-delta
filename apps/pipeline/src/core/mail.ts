@@ -87,6 +87,11 @@ export interface MorningInput extends Base {
    * falling only past this 24-hour change. Left out, the setting's default.
    */
   risingPercent24h?: number;
+  /**
+   * With radar (ADR 0038): the events radar's digest chose for this edition
+   * (`morningDigest`). Only they are listed; null or left out, v2's edition.
+   */
+  carried?: { ids: ReadonlySet<string>; slugs: ReadonlySet<string> } | null;
 }
 
 /** The `risingPercent24h` default, from the settings schema. */
@@ -200,7 +205,12 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
   const meta = await queries.siteMeta();
   const edition = await queries.edition();
   const href = (path: string) => pageHref(input.origin, meta, lang, path);
-  const ranking = edition?.ranking ?? [];
+  const carried = input.carried ?? null;
+  const ranking = (edition?.ranking ?? []).filter(
+    (row) => carried === null || carried.slugs.has(row.slug),
+  );
+  const early = (edition?.early ?? []).filter((e) => carried === null || carried.ids.has(e.id));
+  const radar = early.some((e) => e.event !== null);
   const top = ranking[0];
   const lead = top ? await waveName(queries, top, lang) : null;
   const n = ranking.length;
@@ -271,16 +281,23 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
         : null,
     also: also.length ? { title: s.alsoTitle, waves: also } : null,
     // #677: at the end, unconfirmed; each links to where it was first seen.
-    early: edition?.early.length
+    // With radar's facts (ADR 0038), the resonance band, each with its early score.
+    early: early.length
       ? {
-          title: s.earlyTitle,
-          note: s.earlyNote,
-          signals: edition.early.map((e) => ({
+          title: radar ? s.resonanceTitle : s.earlyTitle,
+          note: radar ? s.resonanceNote : s.earlyNote,
+          signals: early.map((e) => ({
             title: e.sourceHeadline.text,
-            meta: fill(e.sourceCount === 1 ? s.earlyMetaOne : s.earlyMeta, {
-              group: e.groupName,
-              sources: whole(e.sourceCount, lang),
-            }),
+            meta: radar
+              ? fill(e.sourceCount === 1 ? s.resonanceMetaOne : s.resonanceMeta, {
+                  group: e.groupName,
+                  sources: whole(e.sourceCount, lang),
+                  score: whole(e.event?.early ?? 0, lang),
+                })
+              : fill(e.sourceCount === 1 ? s.earlyMetaOne : s.earlyMeta, {
+                  group: e.groupName,
+                  sources: whole(e.sourceCount, lang),
+                }),
             href: e.url,
           })),
         }
@@ -293,7 +310,8 @@ export async function morningEmail(input: MorningInput): Promise<Mail> {
       { label: MAIL_STRINGS[lang].unsubscribe, href: input.unsubscribeHref },
     ],
   });
-  return { ...rendered, subject, empty: n === 0 };
+  // With radar a day of resonances only is an edition too; with v2, a wave is needed.
+  return { ...rendered, subject, empty: n === 0 && (carried === null || early.length === 0) };
 }
 
 /** The last printed edition of a day, or null when there is none to read. */
