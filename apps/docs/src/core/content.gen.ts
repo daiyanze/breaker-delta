@@ -8,7 +8,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "The read API.",
     summary: "The JSON every site serves at /api/v1, its feeds, and the limits on reading them.",
-    updated: "2026-12-13",
+    updated: "2026-12-18",
     nav: "Read API",
     group: "reference",
     order: 30,
@@ -73,6 +73,89 @@ export const PAGES: readonly DocPage[] = [
             "; the TypeScript types are inferred from them.",
           ],
           "The API has no language prefix: a summary comes with every language the site writes in. Echo headlines are as their sources published them.",
+          [
+            "A wave on the board, an early signal and a topic carry ",
+            {
+              text: "event",
+              code: true,
+            },
+            ": the topic as a radar event, computed by code. ",
+            {
+              text: "state",
+              code: true,
+            },
+            " is one of ",
+            {
+              text: "echo",
+              code: true,
+            },
+            ", ",
+            {
+              text: "resonance",
+              code: true,
+            },
+            ", ",
+            {
+              text: "wave",
+              code: true,
+            },
+            ", ",
+            {
+              text: "ebb",
+              code: true,
+            },
+            " and ",
+            {
+              text: "closed",
+              code: true,
+            },
+            "; ",
+            {
+              text: "early",
+              code: true,
+            },
+            " is the early score (0 to 100), ",
+            {
+              text: "heat",
+              code: true,
+            },
+            " how loud it is now, ",
+            {
+              text: "leadHours",
+              code: true,
+            },
+            " the hours from the first sighting to the first mainstream outlet, ",
+            {
+              text: "toWaveHours",
+              code: true,
+            },
+            " the hours to becoming a wave, and ",
+            {
+              text: "rising",
+              code: true,
+            },
+            " whether a wave is gaining participants fast. It is ",
+            {
+              text: "null",
+              code: true,
+            },
+            " until the site's ",
+            {
+              text: "waveAlgorithm",
+              code: true,
+            },
+            " setting is ",
+            {
+              text: "radar",
+              code: true,
+            },
+            ". With ",
+            {
+              text: "radar",
+              code: true,
+            },
+            ", the early signals are the topics in resonance, highest early score first.",
+          ],
         ],
       },
       {
@@ -5497,7 +5580,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "读取 API。",
     summary: "每个站点在 /api/v1 提供的 JSON、它的订阅源，以及读取的限制。",
-    updated: "2026-12-13",
+    updated: "2026-12-18",
     nav: "读取 API",
     group: "reference",
     order: 30,
@@ -5562,6 +5645,89 @@ export const PAGES: readonly DocPage[] = [
             "；TypeScript 类型由它们推导出来。",
           ],
           "API 没有语言前缀：一条摘要会带上站点所写的每一种语言。回波的标题保持来源发布时的样子。",
+          [
+            "榜上的浪、早期信号和话题都带 ",
+            {
+              text: "event",
+              code: true,
+            },
+            " 字段：话题作为 radar 事件的状态，由代码计算。",
+            {
+              text: "state",
+              code: true,
+            },
+            " 是 ",
+            {
+              text: "echo",
+              code: true,
+            },
+            "（回声）、",
+            {
+              text: "resonance",
+              code: true,
+            },
+            "（共鸣）、",
+            {
+              text: "wave",
+              code: true,
+            },
+            "（浪）、",
+            {
+              text: "ebb",
+              code: true,
+            },
+            "（退潮）、",
+            {
+              text: "closed",
+              code: true,
+            },
+            "（关闭）之一；",
+            {
+              text: "early",
+              code: true,
+            },
+            " 是早期分（0 到 100），",
+            {
+              text: "heat",
+              code: true,
+            },
+            " 是当前热度，",
+            {
+              text: "leadHours",
+              code: true,
+            },
+            " 是从首次发现到第一家主流媒体报道的小时数，",
+            {
+              text: "toWaveHours",
+              code: true,
+            },
+            " 是到成浪的小时数，",
+            {
+              text: "rising",
+              code: true,
+            },
+            " 表示浪是否在快速增加参与者。站点设置 ",
+            {
+              text: "waveAlgorithm",
+              code: true,
+            },
+            " 为 ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " 之前，它是 ",
+            {
+              text: "null",
+              code: true,
+            },
+            "。设为 ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " 后，早期信号就是处于共鸣的话题，按早期分从高到低排列。",
+          ],
         ],
       },
       {
@@ -11026,7 +11192,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "讀取 API。",
     summary: "每個站點在 /api/v1 提供的 JSON、它的訂閱源，以及讀取的限制。",
-    updated: "2026-12-13",
+    updated: "2026-12-18",
     nav: "讀取 API",
     group: "reference",
     order: 30,
@@ -11091,6 +11257,89 @@ export const PAGES: readonly DocPage[] = [
             "；TypeScript 型別由它們推匯出來。",
           ],
           "API 沒有語言字首：一條摘要會帶上站點所寫的每一種語言。回波的標題保持來源發布時的樣子。",
+          [
+            "榜上的浪、早期訊號和話題都帶 ",
+            {
+              text: "event",
+              code: true,
+            },
+            " 欄位：話題作為 radar 事件的狀態，由程式碼計算。",
+            {
+              text: "state",
+              code: true,
+            },
+            " 是 ",
+            {
+              text: "echo",
+              code: true,
+            },
+            "（回聲）、",
+            {
+              text: "resonance",
+              code: true,
+            },
+            "（共鳴）、",
+            {
+              text: "wave",
+              code: true,
+            },
+            "（浪）、",
+            {
+              text: "ebb",
+              code: true,
+            },
+            "（退潮）、",
+            {
+              text: "closed",
+              code: true,
+            },
+            "（關閉）之一；",
+            {
+              text: "early",
+              code: true,
+            },
+            " 是早期分（0 到 100），",
+            {
+              text: "heat",
+              code: true,
+            },
+            " 是當前熱度，",
+            {
+              text: "leadHours",
+              code: true,
+            },
+            " 是從首次發現到第一家主流媒體報導的小時數，",
+            {
+              text: "toWaveHours",
+              code: true,
+            },
+            " 是到成浪的小時數，",
+            {
+              text: "rising",
+              code: true,
+            },
+            " 表示浪是否在快速增加參與者。站點設定 ",
+            {
+              text: "waveAlgorithm",
+              code: true,
+            },
+            " 為 ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " 之前，它是 ",
+            {
+              text: "null",
+              code: true,
+            },
+            "。設為 ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " 後，早期訊號就是處於共鳴的話題，按早期分從高到低排列。",
+          ],
         ],
       },
       {
@@ -16555,7 +16804,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "読み取り API。",
     summary: "どのサイトも /api/v1 で出している JSON、フィード、読み取りの制限。",
-    updated: "2026-12-13",
+    updated: "2026-12-18",
     nav: "読み取り API",
     group: "reference",
     order: 30,
@@ -16620,6 +16869,89 @@ export const PAGES: readonly DocPage[] = [
             " にあります。TypeScript の型はそこから推論されます。",
           ],
           "API には言語の接頭辞がありません。要約にはサイトが書くすべての言語が付きます。エコーの見出しは情報源が公開したままです。",
+          [
+            "ボードの波、早期シグナル、トピックには ",
+            {
+              text: "event",
+              code: true,
+            },
+            " が付きます。トピックを radar のイベントとして見たもので、コードが計算します。",
+            {
+              text: "state",
+              code: true,
+            },
+            " は ",
+            {
+              text: "echo",
+              code: true,
+            },
+            "（エコー）、",
+            {
+              text: "resonance",
+              code: true,
+            },
+            "（共鳴）、",
+            {
+              text: "wave",
+              code: true,
+            },
+            "（波）、",
+            {
+              text: "ebb",
+              code: true,
+            },
+            "（引き潮）、",
+            {
+              text: "closed",
+              code: true,
+            },
+            "（終了）のいずれかです。",
+            {
+              text: "early",
+              code: true,
+            },
+            " は早期スコア（0〜100）、",
+            {
+              text: "heat",
+              code: true,
+            },
+            " はいまの熱量、",
+            {
+              text: "leadHours",
+              code: true,
+            },
+            " は最初に見つけてから最初の主要メディアが報じるまでの時間、",
+            {
+              text: "toWaveHours",
+              code: true,
+            },
+            " は波になるまでの時間、",
+            {
+              text: "rising",
+              code: true,
+            },
+            " は波が参加者を速く増やしているかどうかです。サイトの設定 ",
+            {
+              text: "waveAlgorithm",
+              code: true,
+            },
+            " が ",
+            {
+              text: "radar",
+              code: true,
+            },
+            " になるまでは ",
+            {
+              text: "null",
+              code: true,
+            },
+            " です。",
+            {
+              text: "radar",
+              code: true,
+            },
+            " では、早期シグナルは共鳴中のトピックで、早期スコアの高い順に並びます。",
+          ],
         ],
       },
       {

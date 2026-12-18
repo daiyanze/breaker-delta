@@ -1059,3 +1059,98 @@ describe("early signals and lead time (issue 677)", () => {
     expect(today.topic.leadTime).toEqual({ toWave: 50, toMedia: 52 });
   });
 });
+
+describe("radar's events (ADR 0038, section 7)", () => {
+  async function world(settings: Record<string, unknown> = {}) {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, { settings: { ...WORLD_SETTINGS, waveThreshold: 3, ...settings } });
+    const point = (
+      topic: string,
+      slot: string,
+      state: string,
+      early: number,
+      o: {
+        lead?: number | null;
+        toWave?: number | null;
+        rising?: 0 | 1;
+        participants?: number;
+      } = {},
+    ) =>
+      sqlite.run(
+        `INSERT INTO event_points (slot, topic_id, state, early, heat, peak_heat, wave_at,
+          first_seen_at, lead_hours, to_wave_hours, momentum, rising, participants, revision)
+          VALUES (?1, ?2, ?3, ?4, 12.5, 12.5, NULL, 0, ?5, ?6, 0, ?7, ?8, 1)`,
+        [
+          slot,
+          topic,
+          state,
+          early,
+          o.lead ?? null,
+          o.toWave ?? null,
+          o.rising ?? 0,
+          o.participants ?? 2,
+        ],
+      );
+    const vote = (topic: string, slot: string, score: number) =>
+      sqlite.run(
+        `INSERT INTO topic_attention (topic_id, slot, vote, participants, content_type,
+          significance, novelty, credibility, resonance, actionability, score, provider, model, at)
+          VALUES (?1, ?2, 1, 2, 'news', 5, 5, 5, 5, 5, ?3, 'p', 'm', 1)`,
+        [topic, slot, score],
+      );
+    const queries = () =>
+      createDatabaseReadQueries({ db, clock: { now: () => NOW }, writerOutsideSettings: false });
+    return { point, vote, queries };
+  }
+
+  test("in shadow mode (waveAlgorithm v2) a reader sees no radar result", async () => {
+    const { point, queries } = await world();
+    const board = (await queries().edition())?.slot ?? "";
+    point("rise", board, "wave", 80, { toWave: 33 });
+    point("pair", board, "resonance", 60);
+    const edition = await queries().edition();
+    expect(edition?.ranking.map((r) => r.event)).toEqual(edition?.ranking.map(() => null));
+    expect(edition?.early).toEqual([]);
+    const found = await queries().topic("rise-slug");
+    expect(found?.kind === "topic" && found.topic.event).toBeNull();
+  });
+
+  test("with waveAlgorithm radar: a wave's facts as of the run, and the resonance band", async () => {
+    const { point, vote, queries } = await world({ waveAlgorithm: "radar" });
+    const board = (await queries().edition())?.slot ?? "";
+    point("rise", "20261118T0000", "resonance", 50);
+    point("rise", board, "wave", 80, { lead: 12.5, toWave: 33, rising: 1, participants: 4 });
+    // After the run: not on the board yet.
+    point("rise", "20261119T0600", "ebb", 10);
+    point("pair", board, "resonance", 60);
+    point("today", "20261118T0000", "resonance", 90);
+    vote("pair", board, 72);
+    const edition = await queries().edition();
+    const rise = edition?.ranking.find((r) => r.slug === "rise-slug");
+    expect(rise?.event).toEqual({
+      state: "wave",
+      early: 80,
+      heat: 12.5,
+      leadHours: 12.5,
+      toWaveHours: 33,
+      rising: true,
+    });
+    // Resonances by early score: today (90, no round: score 0), then pair (60).
+    expect(edition?.early.map((e) => [e.id, e.score, e.event?.state, e.event?.early])).toEqual([
+      ["today", 0, "resonance", 90],
+      ["pair", 72, "resonance", 60],
+    ]);
+    const found = await queries().topic("rise-slug");
+    expect(found?.kind === "topic" && found.topic.event?.state).toBe("wave");
+  });
+
+  test("the resonance band keeps earlyShown", async () => {
+    const { point, queries } = await world({ waveAlgorithm: "radar", earlyShown: 1 });
+    const board = (await queries().edition())?.slot ?? "";
+    point("pair", board, "resonance", 60);
+    point("today", board, "resonance", 90);
+    expect((await queries().edition())?.early.map((e) => e.id)).toEqual(["today"]);
+  });
+});

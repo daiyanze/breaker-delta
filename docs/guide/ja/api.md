@@ -1,7 +1,7 @@
 ---
 title: 読み取り API。
 summary: どのサイトも /api/v1 で出している JSON、フィード、読み取りの制限。
-updated: 2026-12-13
+updated: 2026-12-18
 nav: 読み取り API
 group: reference
 order: 30
@@ -23,6 +23,8 @@ slug は話題のページのアドレスの最後の部分です：`/topic/<slu
 答えはページが使う読み取りモデルそのままなので、API とサイトが食い違うことはありません。形はリポジトリの Zod スキーマで、[packages/contracts/src/read.ts](https://github.com/daiyanze/breakerdelta/blob/main/packages/contracts/src/read.ts) にあります。TypeScript の型はそこから推論されます。
 
 API には言語の接頭辞がありません。要約にはサイトが書くすべての言語が付きます。エコーの見出しは情報源が公開したままです。
+
+ボードの波、早期シグナル、トピックには `event` が付きます。トピックを radar のイベントとして見たもので、コードが計算します。`state` は `echo`（エコー）、`resonance`（共鳴）、`wave`（波）、`ebb`（引き潮）、`closed`（終了）のいずれかです。`early` は早期スコア（0〜100）、`heat` はいまの熱量、`leadHours` は最初に見つけてから最初の主要メディアが報じるまでの時間、`toWaveHours` は波になるまでの時間、`rising` は波が参加者を速く増やしているかどうかです。サイトの設定 `waveAlgorithm` が `radar` になるまでは `null` です。`radar` では、早期シグナルは共鳴中のトピックで、早期スコアの高い順に並びます。
 
 ## エラーと制限
 
