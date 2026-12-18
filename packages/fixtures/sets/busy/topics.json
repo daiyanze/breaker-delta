@@ -2153,7 +2153,8 @@
           "mergedAt": "2026-11-14T10:00:00+09:00",
           "echoCount": 9
         }
-      ]
+      ],
+      "event": null
     }
   },
   "chipmaker-founder-ousted": {
@@ -2894,7 +2895,8 @@
           "change24h": null
         }
       ],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   },
   "six-banks-offline": {
@@ -3550,7 +3552,8 @@
           "change24h": 63
         }
       ],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   },
   "open-weights-quarter-price": {
@@ -3856,7 +3859,8 @@
           "change24h": -18
         }
       ],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   },
   "retailer-extension-recall": {
@@ -4404,7 +4408,8 @@
           "change24h": -18
         }
       ],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   },
   "chipmaker-arizona-plant-delay": {
@@ -6298,7 +6303,8 @@
           "change24h": 63
         }
       ],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   },
   "browser-ships-local-model": {
@@ -8639,7 +8645,8 @@
         }
       ],
       "related": [],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   },
   "pre-1-0-chip-export-rules": {

@@ -1010,6 +1010,7 @@ describe("early signals and lead time (issue 677)", () => {
         sourceCount: 2,
         echoCount: 2,
         score: 71,
+        event: null,
       },
     ]);
   });

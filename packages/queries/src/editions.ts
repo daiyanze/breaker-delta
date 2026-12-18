@@ -132,6 +132,8 @@ export async function edition(
     formedAt: time(w.formedAt),
     trend: trend.get(w.id) ?? [w.height],
     image: images.get(w.id) ?? null,
+    // ADR 0038: the radar event is read from step 5 on.
+    event: null,
   }));
   const formed = waves
     .filter((w) => dayOf(w.formedAt, timeZone) === today)

@@ -248,7 +248,8 @@
           "change24h": -21
         }
       ],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   },
   "super-agent-flash-model": {
@@ -2161,7 +2162,8 @@
           "change24h": null
         }
       ],
-      "mergedFrom": []
+      "mergedFrom": [],
+      "event": null
     }
   }
 }

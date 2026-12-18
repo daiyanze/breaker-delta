@@ -83,6 +83,8 @@ export async function earlySignals(ctx: QueryContext, slot: string): Promise<Ear
       sourceCount: Math.max(1, r.participants),
       echoCount: n,
       score: r.score,
+      // ADR 0038: the radar event is read from step 5 on.
+      event: null,
       first,
     });
   }

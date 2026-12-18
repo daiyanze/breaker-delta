@@ -4005,6 +4005,50 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "waveAlgorithm",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "): which rules decide the board. ",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                ": the site's topic rules, with radar's event model computed beside them in shadow. ",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                ": ",
+                {
+                  text: "@breakerdelta/radar",
+                  code: true,
+                },
+                "'s event model decides states, scores, rank and the mail (ADR 0038).",
+              ],
+              [
+                {
+                  text: "radarParams",
+                  code: true,
+                },
+                " (default ",
+                {
+                  text: "{}",
+                  code: true,
+                },
+                "): radar parameter names and values that override radar's defaults, for example ",
+                {
+                  text: '{ "ebbHours": 72 }',
+                  code: true,
+                },
+                ". A name radar does not know stops the run's compute step with radar's message.",
+              ],
+              [
+                {
                   text: "stepMaxAttempts",
                   code: true,
                 },
@@ -9427,6 +9471,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：两次运行之间的分钟数，至少 15。",
+              ],
+              [
+                {
+                  text: "waveAlgorithm",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "）：由哪套规则决定榜单。",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "：站点自己的话题规则，radar 的事件模型在旁边并行计算（影子模式）。",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                "：由 ",
+                {
+                  text: "@breakerdelta/radar",
+                  code: true,
+                },
+                " 的事件模型决定状态、分数、排名和邮件（ADR 0038）。",
+              ],
+              [
+                {
+                  text: "radarParams",
+                  code: true,
+                },
+                "（默认 ",
+                {
+                  text: "{}",
+                  code: true,
+                },
+                "）：覆盖 radar 默认值的参数名和值，例如 ",
+                {
+                  text: '{ "ebbHours": 72 }',
+                  code: true,
+                },
+                "。radar 不认识的名字会让本次运行的 compute 步骤带着 radar 的报错停下。",
               ],
               [
                 {
@@ -14912,6 +15000,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：兩次執行之間的分鐘數，至少 15。",
+              ],
+              [
+                {
+                  text: "waveAlgorithm",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "）：由哪套規則決定榜單。",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "：站點自己的話題規則，radar 的事件模型在旁邊平行計算（影子模式）。",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                "：由 ",
+                {
+                  text: "@breakerdelta/radar",
+                  code: true,
+                },
+                " 的事件模型決定狀態、分數、排名和郵件（ADR 0038）。",
+              ],
+              [
+                {
+                  text: "radarParams",
+                  code: true,
+                },
+                "（預設 ",
+                {
+                  text: "{}",
+                  code: true,
+                },
+                "）：覆蓋 radar 預設值的引數名和值，例如 ",
+                {
+                  text: '{ "ebbHours": 72 }',
+                  code: true,
+                },
+                "。radar 不認識的名字會讓本次執行的 compute 步驟帶著 radar 的報錯停下。",
               ],
               [
                 {
@@ -20407,6 +20539,50 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "）：実行の間隔（分）。15 以上。",
+              ],
+              [
+                {
+                  text: "waveAlgorithm",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "）：ボードを決めるルール。",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                " はサイト独自の話題ルールで、radar のイベントモデルは並行して計算だけされる（シャドー）。",
+                {
+                  text: "radar",
+                  code: true,
+                },
+                " では ",
+                {
+                  text: "@breakerdelta/radar",
+                  code: true,
+                },
+                " のイベントモデルが状態、スコア、順位、メールを決める（ADR 0038）。",
+              ],
+              [
+                {
+                  text: "radarParams",
+                  code: true,
+                },
+                "（既定 ",
+                {
+                  text: "{}",
+                  code: true,
+                },
+                "）：radar の既定値を上書きするパラメータ名と値。例：",
+                {
+                  text: '{ "ebbHours": 72 }',
+                  code: true,
+                },
+                "。radar が知らない名前があると、その実行の compute ステップが radar のメッセージで止まる。",
               ],
               [
                 {

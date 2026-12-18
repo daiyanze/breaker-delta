@@ -250,6 +250,8 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
         ...clippings.filter((c) => c.role === "origin"),
         ...clippings.filter((c) => c.role === "pickup"),
       ].find((c) => c.image !== null)?.image ?? null,
+    // ADR 0038: the radar event is read from step 5 on.
+    event: null,
     history: {
       points: points.map((p) => ({
         slot: p.slot,
