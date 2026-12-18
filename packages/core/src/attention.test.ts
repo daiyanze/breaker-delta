@@ -5,10 +5,11 @@ import {
   attentionScore,
   needsAttention,
   needsSecondVote,
+  nextTopicStatus,
   passesAttention,
   roundScore,
-} from "./attention.ts";
-import { nextTopicStatus, type TopicStatus } from "./index.ts";
+  type TopicStatus,
+} from "./index.ts";
 
 const WEIGHTS = SettingsSchema.parse({}).attentionWeights;
 const axes = (s: number, n: number, c: number, r: number, a: number) => ({

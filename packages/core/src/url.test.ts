@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { normaliseUrl } from "./url.ts";
+import { normaliseUrl } from "./index.ts";
 
 /** Each group: one resource written the ways sources write it. */
 const SAME: Record<string, readonly string[]> = {
