@@ -295,14 +295,16 @@
   }
 
   /*
-   * The form, on the beam: the light scheme's colours in both themes, so
-   * its words are `on-sun` and its field `paper`. Its own ground is the
-   * beam's colour too, so a form taller than the wedge (a long answer) stays readable.
-   * `ink-2` and `red` words are too close to `sun`: the privacy link and an
-   * error take `on-sun`.
+   * The form, on the beam: its field and button in the light scheme's
+   * colours in both themes. Its words are the landing hero's title's
+   * (owner, 2026-12-18): `on-sun` by day and the night's light `ink` at
+   * night, set here in the page's scheme and inherited. Its own ground is
+   * the beam's colour too, so a form taller than the wedge (a long answer)
+   * stays readable. `ink-2` and `red` words are too close to the beam: the
+   * privacy link and an error take the form's words' colour.
    */
   .Footer-top {
-    color: var(--on-sun);
+    color: light-dark(var(--on-sun), var(--ink));
     /* In the page's scheme, so at night it is the night beam; the form in it takes the light one. */
     background: var(--footer-beam);
 
@@ -319,7 +321,7 @@
     & .SubscribeForm-privacy,
     & .SubscribeForm-choice-label,
     & .SubscribeForm-message[data-error] {
-      color: var(--on-sun);
+      color: inherit;
     }
   }
 

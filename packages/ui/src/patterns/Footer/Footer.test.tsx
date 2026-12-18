@@ -177,9 +177,10 @@ describe("the picture (owner, 2026-12-13)", () => {
     }
   });
 
-  test("the form lies on the beam in the light scheme, its quiet and its error words `on-sun`", () => {
+  test("the form lies on the beam, its words, quiet and error ones too, the landing title's: `on-sun` by day, light at night", () => {
     const top = css.split("  .Footer-top {")[1]?.split("\n  }\n")[0] ?? "";
-    expect(top).toContain("color: var(--on-sun);");
+    expect(top).toContain("color: light-dark(var(--on-sun), var(--ink));");
+    expect(top).toContain("& .SubscribeForm-message[data-error] {\n      color: inherit;");
     // The box keeps the page's scheme, so its ground is the night beam at night.
     expect(top).toContain("background: var(--footer-beam);");
     expect(top).toContain("& > * {\n      color-scheme: light;");
