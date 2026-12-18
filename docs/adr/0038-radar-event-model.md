@@ -174,12 +174,18 @@ today), and calls radar's `evaluate`. Heat references are radar's
 
 ### 5. What is stored (migration 0024, adds only)
 
-`wave_points` gains `event_state` (the five states), `early`, `heat`,
+A new table `event_points`, one row per topic and slot, beside
+`wave_points` rather than inside it: in shadow mode radar computes topics
+v2 does not (an echo topic with an echo in the last `closeDays`), and a
+`wave_points` row for them would be read by v2's pages as a v2 point. Its
+columns: `slot`, `topic_id`, `state` (the five states), `early`, `heat`,
 `peak_heat`, `wave_at`, `lead_hours`, `to_wave_hours`, `momentum`,
-`rising`, `revision` and `participants`. `topics` gains `event_state` and
-`revision`, the latest, for the pages' filters. A table `deliveries`
-(`event_id`, `revision`, `kind`, `reason`, `at`) records what the morning
-mail carried, radar's delivery record.
+`rising`, `participants` and `revision`. As for `wave_points` (#449), a
+row is written for every topic in resonance, wave or ebb, and for an echo
+only when its revision moved or the slot already has its row. `topics`
+gains `event_state`, the latest, for the pages' filters. A table
+`deliveries` (`event_id`, `revision`, `kind`, `reason`, `at`) records what
+the morning mail carried, radar's delivery record.
 
 ### 6. Shadow mode, then the switch
 
@@ -187,7 +193,10 @@ A setting `waveAlgorithm`, `v2` or `radar`:
 
 1. **Shadow (one release, default `v2`).** Both run every slot. v2 writes
    what it writes today and decides the board, the changes and the mail.
-   radar writes only the new columns. Nothing a reader sees changes.
+   radar writes only `event_points` and `topics.event_state`. Nothing a
+   reader sees changes. The attend step keeps v2's candidates, so radar's
+   gate sees only the rounds v2 asked for; the comparison report also
+   replays radar with the gate open, to show what that hides.
 2. **Compare.** `scripts/compare-algorithms.ts` replays both rules over one
    database (the owner's `wrangler d1 export bd-content`) and reports waves
    formed, time to wave and lead time, and the ten topics that differ most
@@ -246,7 +255,8 @@ switch.
   `@breakerdelta/radar/contracts` besides `/topic`; radar's tests keep
   those folders free of IO, clock and runtime APIs, so both Workers bundle
   them.
-- radar gains: a `./contracts` export, `rankWaves` and `nextRevision`.
-  Each is a radar release, then a version bump here.
+- radar gains: a `./contracts` export, `rankWaves` and `nextRevision`
+  (0.4.0), and `sourceHeatReferences` over plain rows (0.4.1). Each is a
+  radar release, then a version bump here.
 - Rebuilding a slot computed before the switch recomputes it with the
   algorithm `waveAlgorithm` names now, like any settings change (ADR 0036).
