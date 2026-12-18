@@ -107,6 +107,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@bd/contracts": "workspace:*",
+        "@breakerdelta/radar": "0.2.0",
       },
     },
     "packages/db": {
@@ -240,6 +241,8 @@
     "@biomejs/cli-win32-arm64": ["@biomejs/cli-win32-arm64@2.6.10", "", { "os": "win32", "cpu": "arm64" }, "sha512-Fmv2JxQbQRmx7qSMFZslzzcQVbQq4wo6wfXmql0w8AP6oa5EFPDDuh131kiGMjdmeXyxpc5l1JGhWT+tEOqgsQ=="],
 
     "@biomejs/cli-win32-x64": ["@biomejs/cli-win32-x64@2.6.10", "", { "os": "win32", "cpu": "x64" }, "sha512-JxmB7xWbMJxYhuEh/3E3GuVyp0aU1Yzw2RZDF6IstobKAlpXvh3FjBx1F6g66sETvqPuBzE6l2CNGWdptIILPA=="],
+
+    "@breakerdelta/radar": ["@breakerdelta/radar@0.2.0", "", { "dependencies": { "fast-xml-parser": "5.12.1", "zod": "4.6.7" }, "bin": { "radar": "src/cli.ts" } }, "sha512-br9uYx9dv7zSkB1qeWSOnsrr2ID0AncTT5NRFoNiUILOn55mbMwSoH1mGP6WUSCTLipuayfRwiqF9tqmLjw3Rw=="],
 
     "@cloudflare/kv-asset-handler": ["@cloudflare/kv-asset-handler@0.5.1", "", {}, "sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww=="],
 

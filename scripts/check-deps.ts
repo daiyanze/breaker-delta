@@ -58,7 +58,8 @@ export const RULES: Rule[] = [
   { dir: "packages/ports/src", allow: [], why: "ports are interfaces: no imports" },
   {
     dir: "packages/core/src",
-    allow: [/^@bd\/contracts$/, /^bun:test$/],
+    // ADR 0037: the rules come from radar's topic rules, pure as well.
+    allow: [/^@bd\/contracts$/, /^@breakerdelta\/radar\/topic$/, /^bun:test$/],
     why: "core is pure: no IO",
   },
   // ADR 0032: Simplified to Traditional Chinese. Pure, and only OpenCC's
