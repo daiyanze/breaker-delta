@@ -19,7 +19,7 @@ import {
   SisterBeatSchema,
   SourceRepositorySchema,
 } from "./model.ts";
-import { EDITION_DAYS_MAX, LanguageSchema } from "./shared.ts";
+import { EDITION_DAYS_MAX, EventStateSchema, LanguageSchema } from "./shared.ts";
 
 // ---------------------------------------------------------------- primitives
 
@@ -51,6 +51,32 @@ export const OriginalTextSchema = z.object({
 export type OriginalText = z.infer<typeof OriginalTextSchema>;
 
 export const WaveStateSchema = z.enum(["up", "flat"]);
+
+/**
+ * A topic as a radar event (ADR 0038), as computed for one run by
+ * `@breakerdelta/radar`'s `evaluate`: never by a model. Null where the run
+ * computed no radar result (before migration 0024, or an imported topic).
+ *
+ * - `state`: the five states.
+ * - `early`: the early score, 0 to 100: worth seeing before everyone else.
+ * - `heat`: how loud it is now; 0 or more, no upper bound.
+ * - `leadHours`: first sighting to the first mainstream outlet (L2); null
+ *   until one carries it.
+ * - `toWaveHours`: first sighting to becoming a wave (L1); null while it
+ *   never was one.
+ * - `rising`: a wave gaining participants fast.
+ */
+export const EventFactsSchema = z.object({
+  state: EventStateSchema,
+  early: z.number().min(0).max(100),
+  heat: z.number().nonnegative(),
+  leadHours: z.number().nullable(),
+  toWaveHours: z.number().nonnegative().nullable(),
+  rising: z.boolean(),
+});
+export type EventFacts = z.infer<typeof EventFactsSchema>;
+/** Missing in a reply from a site before ADR 0038, so it defaults to null. */
+const EventField = EventFactsSchema.nullable().default(null);
 export const SeaStateSchema = z.enum(["flat", "calm", "moderate", "choppy"]);
 
 /**
@@ -208,6 +234,8 @@ export const RankRowSchema = z.object({
   trend: z.array(HeightSchema).min(1),
   /** The wave's image, chosen by code (ADR 0031, section 4); null when none, hidden, or `newsImages` is off. */
   image: ImageSchema.nullable(),
+  /** The topic as a radar event at this run (ADR 0038). */
+  event: EventField,
 });
 export type RankRow = z.infer<typeof RankRowSchema>;
 
@@ -238,6 +266,8 @@ export const EarlySignalSchema = z.object({
   echoCount: z.number().int().positive(),
   /** The attention score of its latest round, 0 to 100 (`roundScore`). */
   score: z.number().int().min(0).max(100),
+  /** The topic as a radar event at this run (ADR 0038). */
+  event: EventField,
 });
 export type EarlySignal = z.infer<typeof EarlySignalSchema>;
 
@@ -432,6 +462,8 @@ export const TopicPageSchema = z.object({
   }),
   /** The wave's image, chosen as for its ranking row (ADR 0031); null when none, hidden, or `newsImages` is off. */
   image: ImageSchema.nullable(),
+  /** The topic as a radar event at the latest run (ADR 0038). */
+  event: EventField,
   history: z.object({
     /** One point per run, oldest first. */
     points: z.array(HistoryPointSchema).min(1),

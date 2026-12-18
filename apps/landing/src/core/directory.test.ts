@@ -27,6 +27,7 @@ function row(
     formedAt: "2026-12-10T01:00:00Z",
     trend: [height],
     image: null,
+    event: null,
   };
 }
 

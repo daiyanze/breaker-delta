@@ -1,6 +1,11 @@
 /** Model contracts: what a tool-less model call must return (ADR 0003). */
 import { z } from "zod";
-import { EDITION_DAYS_MAX, LanguageSchema, ModelLanguageSchema } from "./shared.ts";
+import {
+  EDITION_DAYS_MAX,
+  LanguageSchema,
+  ModelLanguageSchema,
+  WaveAlgorithmSchema,
+} from "./shared.ts";
 
 /**
  * The base URL of Workers AI reached through the pipeline Worker's `AI`
@@ -305,12 +310,48 @@ export const GroupRoleSchema = z.enum(["editorial", "relay", "signal"]);
 export type GroupRole = z.infer<typeof GroupRoleSchema>;
 
 /**
+ * Where a fetch group sits in a story's spread, as radar's `SourceTier`
+ * (ADR 0038): `source` where things are first said, `diffusion` the
+ * specialist press and forums, `mainstream` general outlets.
+ */
+export const GroupTierSchema = z.enum(["source", "diffusion", "mainstream"]);
+export type GroupTier = z.infer<typeof GroupTierSchema>;
+
+/** The kind of voice a fetch group is, as radar's `SourceKind` (ADR 0038). */
+export const GroupKindSchema = z.enum(["official", "community", "hub", "social", "media"]);
+export type GroupKind = z.infer<typeof GroupKindSchema>;
+
+/**
+ * A fetch group's radar labels (ADR 0038), written beside the group in the
+ * pipeline's source list. `role` is the default the `groupRoles` setting
+ * overrides.
+ */
+export const GroupLabelsSchema = z
+  .object({ tier: GroupTierSchema, kind: GroupKindSchema, role: GroupRoleSchema })
+  .strict();
+export type GroupLabels = z.infer<typeof GroupLabelsSchema>;
+
+/**
  * Everything a user can tune without touching code. docs/settings.md says
  * why each default was chosen and who decided it: the owner, the agent's
  * proposal, or inherited and unreviewed.
  */
 export const SettingsSchema = z.object({
   runIntervalMinutes: z.number().int().min(15).default(60),
+  /**
+   * Which rules decide the board (ADR 0038). `v2` (default for one
+   * release): the site's topic rules decide, and radar's event model runs
+   * beside them in shadow, writing only its own columns. `radar`: radar's
+   * event model decides.
+   */
+  waveAlgorithm: WaveAlgorithmSchema.default("v2"),
+  /**
+   * radar `Params` keys that override radar's defaults and the values the
+   * site maps from its own settings (ADR 0038, section 3), for example
+   * `{ "ebbHours": 72 }`. Checked against radar's schema when a run reads
+   * them (`toParams` in `@bd/core`). Empty: radar's defaults.
+   */
+  radarParams: z.record(z.string().min(1), z.unknown()).default({}),
   waveThreshold: z.number().int().min(2).default(3),
   halfLifeHours: z.number().positive().default(24),
   /** Wave height: multiplies the whole height (#28). */

@@ -29,6 +29,7 @@ const row = (slug: string, height: number, extra: Partial<RankRow> = {}): RankRo
   formedAt: "2026-11-16T00:00:00Z",
   trend: [height],
   image: null,
+  event: null,
   ...extra,
 });
 
@@ -282,6 +283,7 @@ describe("early signals at the end of the morning edition (issue 677)", () => {
     sourceCount: 1,
     echoCount: 2,
     score: 78,
+    event: null,
   };
   const run = (early: Edition["early"]) =>
     morningEmail({

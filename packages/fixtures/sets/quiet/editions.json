@@ -30,7 +30,8 @@
         "trend": [
           126
         ],
-        "image": null
+        "image": null,
+        "event": null
       },
       {
         "slug": "super-agent-flash-model",
@@ -67,7 +68,8 @@
           82,
           80
         ],
-        "image": null
+        "image": null,
+        "event": null
       }
     ],
     "tideTable": [
