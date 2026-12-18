@@ -49,7 +49,7 @@ import { createDeskActions } from "../apps/pipeline/src/core/desk.ts";
 import { fixtureFetch } from "../apps/pipeline/src/core/fixture-sources.ts";
 import { runModel } from "../apps/pipeline/src/core/model.ts";
 import type { Step } from "../apps/pipeline/src/core/runner.ts";
-import { readSettings } from "../apps/pipeline/src/core/settings.ts";
+import { changeSettings, readSettings } from "../apps/pipeline/src/core/settings.ts";
 import { buildSteps, STEP_NAMES } from "../apps/pipeline/src/core/steps.ts";
 import { directoryBlobs } from "../apps/pipeline/src/local/blobs.ts";
 import { blobsDir } from "../apps/pipeline/src/local/cards.ts";
@@ -136,6 +136,11 @@ export async function simulate(options: SimulateOptions): Promise<SimulateResult
   let time = 0;
   const clock = { now: () => time };
   const realNow = options.realNow ?? Date.now();
+  // The fixtures form waves under v2 only (ADR 0038; see the seed's comment):
+  // a fresh folder starts with it; one that already ran keeps its settings.
+  if (sqlite.query("SELECT 1 FROM runs LIMIT 1").get() === null) {
+    await changeSettings(db, realNow, { waveAlgorithm: "v2" });
+  }
   const { settings: initial } = await readSettings(db, realNow);
   const intervalMs = initial.runIntervalMinutes * 60_000;
   const first = sqlite.query("SELECT slot FROM runs ORDER BY slot LIMIT 1").get() as {

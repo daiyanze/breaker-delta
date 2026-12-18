@@ -60,7 +60,7 @@ function heat(sqlite: SQLite, id: string, at: number, value: number) {
  * compute; run 7 changes height settings to group normalisation.
  */
 async function history() {
-  const { sqlite, db } = migratedDatabase();
+  const { sqlite, db } = migratedDatabase({ waveAlgorithm: "v2" });
   const orm = drizzleOver(db);
   const steps = [computeStep(), changesStep()];
   const run = async (at: number) => {

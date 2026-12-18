@@ -4093,15 +4093,10 @@ export const PAGES: readonly DocPage[] = [
                 },
                 " (default ",
                 {
-                  text: "v2",
+                  text: "radar",
                   code: true,
                 },
                 "): which rules decide the board. ",
-                {
-                  text: "v2",
-                  code: true,
-                },
-                ": the site's topic rules, with radar's event model computed beside them in shadow. ",
                 {
                   text: "radar",
                   code: true,
@@ -4111,7 +4106,12 @@ export const PAGES: readonly DocPage[] = [
                   text: "@breakerdelta/radar",
                   code: true,
                 },
-                "'s event model decides states, scores, rank and the mail (ADR 0038).",
+                "'s event model decides states, scores, rank and the mail (ADR 0038). ",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                ": the site's earlier topic rules, with radar's event model computed beside them in shadow; removed in the next release.",
               ],
               [
                 {
@@ -9645,15 +9645,10 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（默认 ",
                 {
-                  text: "v2",
+                  text: "radar",
                   code: true,
                 },
                 "）：由哪套规则决定榜单。",
-                {
-                  text: "v2",
-                  code: true,
-                },
-                "：站点自己的话题规则，radar 的事件模型在旁边并行计算（影子模式）。",
                 {
                   text: "radar",
                   code: true,
@@ -9664,6 +9659,11 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " 的事件模型决定状态、分数、排名和邮件（ADR 0038）。",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "：站点以前的话题规则，radar 的事件模型在旁边并行计算（影子模式），下一个版本删除。",
               ],
               [
                 {
@@ -15257,15 +15257,10 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（預設 ",
                 {
-                  text: "v2",
+                  text: "radar",
                   code: true,
                 },
                 "）：由哪套規則決定榜單。",
-                {
-                  text: "v2",
-                  code: true,
-                },
-                "：站點自己的話題規則，radar 的事件模型在旁邊平行計算（影子模式）。",
                 {
                   text: "radar",
                   code: true,
@@ -15276,6 +15271,11 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " 的事件模型決定狀態、分數、排名和郵件（ADR 0038）。",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                "：站點以前的話題規則，radar 的事件模型在旁邊平行計算（影子模式），下一個版本刪除。",
               ],
               [
                 {
@@ -20879,15 +20879,10 @@ export const PAGES: readonly DocPage[] = [
                 },
                 "（既定 ",
                 {
-                  text: "v2",
+                  text: "radar",
                   code: true,
                 },
                 "）：ボードを決めるルール。",
-                {
-                  text: "v2",
-                  code: true,
-                },
-                " はサイト独自の話題ルールで、radar のイベントモデルは並行して計算だけされる（シャドー）。",
                 {
                   text: "radar",
                   code: true,
@@ -20898,6 +20893,11 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 " のイベントモデルが状態、スコア、順位、メールを決める（ADR 0038）。",
+                {
+                  text: "v2",
+                  code: true,
+                },
+                " はサイトの以前の話題ルールで、radar のイベントモデルは並行して計算だけされる（シャドー）。次のリリースで削除する。",
               ],
               [
                 {

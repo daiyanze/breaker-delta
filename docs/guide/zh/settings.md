@@ -15,7 +15,7 @@ order: 22
 ## 运行
 
 - `runIntervalMinutes`（默认 `60`）：两次运行之间的分钟数，至少 15。
-- `waveAlgorithm`（默认 `v2`）：由哪套规则决定榜单。`v2`：站点自己的话题规则，radar 的事件模型在旁边并行计算（影子模式）。`radar`：由 `@breakerdelta/radar` 的事件模型决定状态、分数、排名和邮件（ADR 0038）。
+- `waveAlgorithm`（默认 `radar`）：由哪套规则决定榜单。`radar`：由 `@breakerdelta/radar` 的事件模型决定状态、分数、排名和邮件（ADR 0038）。`v2`：站点以前的话题规则，radar 的事件模型在旁边并行计算（影子模式），下一个版本删除。
 - `radarParams`（默认 `{}`）：覆盖 radar 默认值的参数名和值，例如 `{ "ebbHours": 72 }`。radar 不认识的名字会让本次运行的 compute 步骤带着 radar 的报错停下。
 - `stepMaxAttempts`（默认 `3`）：一步重试几次后，这次运行算失败。
 - `runLeaseMinutes`（默认 `30`）：被中断的运行占住时段多久，之后别的运行才能接着跑。

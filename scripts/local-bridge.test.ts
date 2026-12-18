@@ -71,6 +71,8 @@ test("a local run assigns and summarizes through the bridge", async () => {
   sqlite.exec("PRAGMA journal_mode = WAL");
   migrate(sqlite);
   const db = sqliteDatabase(sqlite);
+  // The fixtures form waves under v2 only (ADR 0038; see the seed's comment).
+  await changeSettings(drizzleOver(db), Date.now(), { waveAlgorithm: "v2" });
   const clock = { now: () => Date.now() };
   try {
     const provider = { name: "bridge", baseUrl: `${bridge.url}/v1`, model: "local-agent" };
