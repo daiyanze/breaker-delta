@@ -6,6 +6,7 @@ import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { echoItems, echoRows } from "./echoes.ts";
 import { nextSlotStart } from "./editions.ts";
+import { eventFactsAt } from "./events.ts";
 import { importedPage } from "./imported.ts";
 import { summaryHistory } from "./summaries.ts";
 import { instant } from "./time.ts";
@@ -183,6 +184,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     wavesAt(ctx, board, "up"),
     // Merged since the run: its slug now leads to another page, maybe this one.
     survivors(ctx),
+    eventFactsAt(ctx, board, [wave.id]),
   ]);
   // Select only takes waves that are up; read beside the echoes (#513, #514).
   const expectedAt =
@@ -211,7 +213,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
     clippings: new Set(clippings.map((c) => c.id)),
     expectedAt: await expectedAt,
   });
-  const [points, peaks, flat, up, away] = await rest;
+  const [points, peaks, flat, up, away, facts] = await rest;
   const peak = peaks.get(wave.id) ?? {
     height: wave.height,
     at: wave.formedAt,
@@ -250,8 +252,7 @@ async function page(ctx: QueryContext, board: string, wave: Wave): Promise<Topic
         ...clippings.filter((c) => c.role === "origin"),
         ...clippings.filter((c) => c.role === "pickup"),
       ].find((c) => c.image !== null)?.image ?? null,
-    // ADR 0038: the radar event is read from step 5 on.
-    event: null,
+    event: facts.get(wave.id) ?? null,
     history: {
       points: points.map((p) => ({
         slot: p.slot,

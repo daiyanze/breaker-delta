@@ -16,6 +16,7 @@ import { runs, settingsHistory, wavePoints } from "@bd/db";
 import { and, asc, eq, gte, lt, sql } from "drizzle-orm";
 import { among, type QueryContext } from "./context.ts";
 import { earlySignals } from "./early.ts";
+import { eventFactsAt } from "./events.ts";
 import { waveImages } from "./images.ts";
 import { addDays, clockOf, dayOf, dayRange, instant } from "./time.ts";
 import { hasEchoes, namesOf, type Wave, wavesAt } from "./waves.ts";
@@ -110,10 +111,11 @@ export async function edition(
   const time = (ms: number) => instant(ms, timeZone);
   const waves = await wavesAt(ctx, slot, "up");
   const ids = waves.map((w) => w.id);
-  const [trend, images, early] = await Promise.all([
+  const [trend, images, early, facts] = await Promise.all([
     trends(ctx, slot, ids),
     waveImages(ctx, slot, ids),
     earlySignals(ctx, slot),
+    eventFactsAt(ctx, slot, ids),
   ]);
   const named = (w: Wave) => ({
     slug: w.slug,
@@ -132,8 +134,7 @@ export async function edition(
     formedAt: time(w.formedAt),
     trend: trend.get(w.id) ?? [w.height],
     image: images.get(w.id) ?? null,
-    // ADR 0038: the radar event is read from step 5 on.
-    event: null,
+    event: facts.get(w.id) ?? null,
   }));
   const formed = waves
     .filter((w) => dayOf(w.formedAt, timeZone) === today)
