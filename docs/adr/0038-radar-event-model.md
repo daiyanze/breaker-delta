@@ -36,6 +36,8 @@ Marked per lesson L16.
 | The site shows radar's five states: 回声 echo, 共鸣 resonance (replaces the early-signal band), 浪 wave, 退潮 ebb (replaces "flat"), 关闭 closed | owner, 2026-12-18 |
 | Topic grouping unchanged: one assign-model topic is one radar event. Grouping by radar's recall is a later goal | owner, 2026-12-18 |
 | Both algorithms run side by side for one release (shadow mode); the default switches after a comparison report passes | owner, 2026-12-18 |
+| The report (on the production export, replayed without the attention gate, which production predates) passed: the default is `radar` (#704) | owner, 2026-12-18 |
+| Runs on the recorded fixtures, which hold no media echo, keep `v2` until the fixtures carry one: the preview seed, `bun run local`'s check, `simulate` | owner, 2026-12-18 |
 | The labels in the table under "Fetch groups" | agent's proposal |
 | The settings -> `Params` table | agent's proposal |
 | Off-scope echoes are left out of the event; rank by heat; revision rule; digest as the morning mail's dedupe | agent's proposal |
