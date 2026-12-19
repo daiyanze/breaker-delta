@@ -8,7 +8,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "The read API.",
     summary: "The JSON every site serves at /api/v1, its feeds, and the limits on reading them.",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "Read API",
     group: "reference",
     order: 30,
@@ -256,6 +256,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                ": the API's contract, OpenAPI 3.1, made from the same schemas the answers pass.",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                ": an AI Catalog listing these files, for agents.",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -268,6 +282,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "Every page names ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            ", the OpenAPI document and the AI Catalog, in its head and in a ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " header, so an agent that lands on any page finds them.",
+          ],
           [
             "To be told when a wave forms without reading the API, subscribe by email (",
             {
@@ -5622,7 +5649,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "读取 API。",
     summary: "每个站点在 /api/v1 提供的 JSON、它的订阅源，以及读取的限制。",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "读取 API",
     group: "reference",
     order: 30,
@@ -5870,6 +5897,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                "：API 的契约，OpenAPI 3.1，由回应所通过的同一套 schema 生成。",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                "：列出这些文件的 AI Catalog，供 agent 使用。",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -5882,6 +5923,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "每个页面都在 head 和 ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " 响应头里写明 ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            "、OpenAPI 文档和 AI Catalog，agent 落在任何一页都能找到它们。",
+          ],
           [
             "想在浪形成时收到通知而不去读 API，可以用邮件订阅（",
             {
@@ -11276,7 +11330,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "讀取 API。",
     summary: "每個站點在 /api/v1 提供的 JSON、它的訂閱源，以及讀取的限制。",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "讀取 API",
     group: "reference",
     order: 30,
@@ -11524,6 +11578,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                "：API 的契約，OpenAPI 3.1，由回應所通過的同一套 schema 生成。",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                "：列出這些檔案的 AI Catalog，供 agent 使用。",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -11536,6 +11604,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "每個頁面都在 head 和 ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " 響應頭裡寫明 ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            "、OpenAPI 文件和 AI Catalog，agent 落在任何一頁都能找到它們。",
+          ],
           [
             "想在浪形成時收到通知而不去讀 API，可以用郵件訂閱（",
             {
@@ -16930,7 +17011,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "読み取り API。",
     summary: "どのサイトも /api/v1 で出している JSON、フィード、読み取りの制限。",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "読み取り API",
     group: "reference",
     order: 30,
@@ -17178,6 +17259,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                "：API の契約。OpenAPI 3.1 で、答えが通るのと同じスキーマから作られます。",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                "：これらのファイルを並べた AI Catalog。エージェント向けです。",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -17190,6 +17285,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "どのページも head と ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " ヘッダーで ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            "、OpenAPI 文書、AI Catalog を示すので、エージェントはどのページに来てもそれらを見つけられます。",
+          ],
           [
             "API を読まずに波の形成を知りたいなら、メールで購読できます（",
             {

@@ -5,7 +5,7 @@ import { LanguageMenu } from "@bd/ui/patterns";
 import type { JsonLd, JsonValue } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { CARD_SIZE, cardOrigin, type SiteCardName, siteCardPath } from "../card-path.ts";
-import { FEED_PATH } from "../files.ts";
+import { AGENT_LINKS, FEED_PATH } from "../files.ts";
 import { ICON_LINKS } from "../icon.ts";
 import { alternates, locate, pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
@@ -13,7 +13,8 @@ import { LANGUAGE_NAMES, translator } from "../strings/index.ts";
 import { SEARCH_PATH } from "./search.tsx";
 
 /**
- * The robots rule, the icons, then the page in each language. A page is
+ * The robots rule, the icons, the page in each language, then the files
+ * for agents (`AGENT_LINKS`: llms.txt, OpenAPI, AI Catalog). A page is
  * `noindex` unless its caller says it may be indexed (`pageLanguages`: a
  * public page at the `canonicalOrigin` setting's origin): the desk, a
  * placeholder and a page without a page's metadata never are.
@@ -30,6 +31,9 @@ export function siteHead(
       ))}
       {languages.map((l) => (
         <link key={l.hreflang} rel="alternate" hreflang={l.hreflang} href={l.href} />
+      ))}
+      {AGENT_LINKS.map((l) => (
+        <link key={l.href} rel={l.rel} type={l.type} title={l.title} href={l.href} />
       ))}
     </>
   );

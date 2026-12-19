@@ -4,6 +4,7 @@ import { buildClient } from "@bd/ui/build";
 import { CLIENT, cjkFontsHref } from "@bd/ui/runtime";
 import { FONTS, fontLoading, uiCss } from "@bd/ui/styles";
 import { isCjk } from "@bd/ui/tokens";
+import { AGENT_LINKS } from "../core/files.ts";
 import { ICON_LINKS } from "../core/icon.ts";
 import { prefixOf } from "../core/languages.ts";
 import { handle } from "../select.ts";
@@ -96,10 +97,13 @@ describe("every page links the stylesheet (ADR 0020, section 4)", () => {
     }
   });
 
-  test("every head links the icons", async () => {
-    const want = ICON_LINKS.map((l) =>
-      [l.rel, l.href, l.sizes ?? "", l.type ?? ""].join(" ").trim(),
-    );
+  test("every head links the icons and the files for agents", async () => {
+    const want = [
+      ...ICON_LINKS.map((l) => [l.rel, l.href, l.sizes ?? "", l.type ?? ""].join(" ").trim()),
+      ...AGENT_LINKS.filter((l) => l.rel !== "alternate").map((l) =>
+        [l.rel, l.href, "", l.type].join(" ").trim(),
+      ),
+    ];
     for (const { name, html } of await pages()) {
       expect({ name, links: (await head(html)).others }).toEqual({ name, links: want });
     }
