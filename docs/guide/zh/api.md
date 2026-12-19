@@ -42,6 +42,29 @@ API 没有语言前缀：一条摘要会带上站点所写的每一种语言。�
 
 API 不发送 CORS 头，所以别的网站上的页面不能在浏览器里读取它。请从服务器、脚本或 agent 读取。
 
+## MCP
+
+每个站点同时也是一个 MCP 服务器，地址是 `/mcp`：在聊天或 IDE 里的 agent 可以用工具读取，不必抓取页面。它是只读的，不需要密钥，和 API 共用同一个频率限制。
+
+```json
+{
+  "mcpServers": {
+    "breaker-delta": {
+      "type": "http",
+      "url": "https://ai-tech.breakerdelta.com/mcp"
+    }
+  }
+}
+```
+
+| 工具 | 提供什么 |
+| --- | --- |
+| `get_board` | 现在涨起的浪，从高到低，以及早期信号 |
+| `get_topic` | 按 slug 取一个话题：它的摘要和构成它的回波 |
+| `search` | 按词搜索浪、近 14 天的回波和来源组 |
+
+每个工具都接受 `language`，决定标题、摘要和链接的语言。服务器支持 MCP 2026-07-28（无握手：`server/discover`，然后任意请求），也支持以 `initialize` 开始的更早版本。想在连接前了解它的客户端，可以读 `/mcp/server-card` 上的服务器卡片。
+
 ## 订阅源和其他文件
 
 - `/feed.xml`：新浪的 Atom 订阅源，每种语言一个（`/zh-hans/feed.xml`、`/ja/feed.xml`）。

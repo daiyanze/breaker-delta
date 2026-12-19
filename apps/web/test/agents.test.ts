@@ -66,13 +66,14 @@ describe("what an agent finds (AgentReady)", () => {
     expect(TopicLookupSchema.safeParse(topic).success).toBe(true);
   });
 
-  test("the AI Catalog lists the API, llms.txt and the feed by their addresses", async () => {
+  test("the AI Catalog lists the MCP server's card, the API, llms.txt and the feed by their addresses", async () => {
     const res = await get("/.well-known/ai-catalog.json");
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toStartWith("application/ai-catalog+json");
     const catalog = await res.json();
     expect(catalog.specVersion).toBe("1.0");
     expect(catalog.entries.map((e: { url: string }) => e.url)).toEqual([
+      `${BASE}/mcp/server-card`,
       `${BASE}/openapi.json`,
       `${BASE}/llms.txt`,
       `${BASE}/feed.xml`,

@@ -59,6 +59,35 @@ An error is JSON with one field, `error`:
 The API sends no CORS headers, so a page on another site cannot read it
 from the browser. Read it from a server, a script or an agent.
 
+## MCP
+
+Every site is also an MCP server, at `/mcp`: an agent in a chat or an
+IDE can read it with tools instead of fetching pages. It is read-only
+and needs no key, and it counts against the same limit as the API.
+
+```json
+{
+  "mcpServers": {
+    "breaker-delta": {
+      "type": "http",
+      "url": "https://ai-tech.breakerdelta.com/mcp"
+    }
+  }
+}
+```
+
+| Tool | What it gives |
+| --- | --- |
+| `get_board` | The waves up now, tallest first, and the early signals |
+| `get_topic` | One topic by its slug: its summary and the echoes it is built from |
+| `search` | Waves, the last 14 days of echoes and source groups matching some words |
+
+Each tool takes `language` for its headlines, summaries and links. The
+server speaks MCP 2026-07-28 (no handshake: `server/discover`, then any
+request) and the earlier revisions that begin with `initialize`. Its
+card, for a client that wants to know it before connecting, is at
+`/mcp/server-card`.
+
 ## Feeds and other files
 
 - `/feed.xml`: an Atom feed of new waves, one per language (`/zh-hans/feed.xml`,
