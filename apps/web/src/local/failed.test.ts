@@ -144,13 +144,15 @@ describe("a page whose own read fails (issue 138)", () => {
 });
 
 describe("a section whose own read fails (issue 138)", () => {
+  const EDITION = "/edition/20261119T0500";
   const CASES: readonly [keyof ReadQueries, string, string][] = [
     ["editionList", "The earlier editions did not load.", 'class="Newsstand"'],
   ];
   for (const [read, title, gone] of CASES) {
     test(`${read} failing: only that section is replaced, the page answers 200`, async () => {
-      const good = main(await (await get(createFixtureReadQueries("busy"), "/")).text());
-      const res = await quiet(() => get(failing(read), "/"));
+      // The newsstand closes an edition's own page (2026-12).
+      const good = main(await (await get(createFixtureReadQueries("busy"), EDITION)).text());
+      const res = await quiet(() => get(failing(read), EDITION));
       expect(res.status).toBe(200);
       const bad = main(await res.text());
       expect(good).toContain(gone);

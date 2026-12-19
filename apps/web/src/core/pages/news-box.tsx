@@ -17,7 +17,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { type FooterAnswer, subscribeForm } from "./footer.tsx";
-import { lastRuns, NEWSSTAND_ANCHOR, nextEdition, paperOf } from "./newsstand.tsx";
+import { editionPath, lastRuns, NEWSSTAND_ANCHOR, nextEdition, paperOf } from "./newsstand.tsx";
 
 /** Papers in the box's rack. */
 export const NEWS_BOX_PAPERS = 3;
@@ -34,6 +34,8 @@ export async function newsBox(
   t: Translate,
   queries: Pick<ReadQueries, "editionList">,
   answer?: FooterAnswer,
+  /** Whether this page ends with the newsstand: an edition's own page does, the latest front page does not. */
+  stand = true,
 ): Promise<VNode> {
   // One more than the rack holds: the page's own edition is left out.
   const runs = await lastRuns(queries, NEWS_BOX_PAPERS + 1);
@@ -77,7 +79,14 @@ export async function newsBox(
       rackLabel={t("newsstand.papers")}
       papers={papers}
       next={nextEdition(meta, t)}
-      earlier={{ href: `#${NEWSSTAND_ANCHOR}`, text: t("newsbox.earlier") }}
+      // The newsstand closes an edition's own page; the latest front page has
+      // none (2026-12-19), so from there the link opens that edition's page.
+      earlier={{
+        href: !stand
+          ? `${pathIn(editionPath(edition.slot), lang, meta)}#${NEWSSTAND_ANCHOR}`
+          : `#${NEWSSTAND_ANCHOR}`,
+        text: t("newsbox.earlier"),
+      }}
     />
   );
 }

@@ -150,10 +150,10 @@ describe("switching language lands on the same page in the other language", () =
     // Every link in the page's content: the topics and the waves page.
     const { topics } = await read(await (await visit("/zh-hans/")).text());
     expect(topics.length).toBeGreaterThan(0);
-    // Topic pages, the waves page, and the newsstand's editions (issue 116)
-    // and the Back issues drawer's days (#117).
+    // Topic pages, the waves page, and the box's editions and its way to the
+    // newsstand on the edition's own page (issue 116).
     const page =
-      /^\/(?:edition\/\d{8}T\d{4}|\?day=\d{4}-\d{2}-\d{2}#back-issues|topic\/[a-z0-9-]+|waves|privacy|(?:\?tide=(?:24h|7d))?#tide|about#own)$/;
+      /^\/(?:edition\/\d{8}T\d{4}(?:#newsstand)?|\?day=\d{4}-\d{2}-\d{2}#back-issues|topic\/[a-z0-9-]+|waves|privacy|about#own)$/;
     expect(topics).toContain("/zh-hans/waves");
     for (const href of topics) expect(href.replace(/^\/zh-hans\//, "/")).toMatch(page);
     for (const href of topics) expect(href).toStartWith("/zh-hans/");

@@ -15,6 +15,7 @@ import { pathIn } from "./languages.ts";
 import { headline } from "./pages/front.tsx";
 import { SEARCH_PATH } from "./pages/search.tsx";
 import { SOURCES_PATH, sourcePath } from "./pages/sources.tsx";
+import { TIDE_PATH } from "./pages/tide.tsx";
 import { topicPath } from "./pages/topic.tsx";
 import { WAVES_PATH } from "./pages/waves-path.ts";
 import { translator } from "./strings/index.ts";
@@ -35,7 +36,7 @@ export const isRootFile = (path: string) =>
 export const FEED_ENTRIES = 100;
 
 /** Sections every language has, listed in the sitemap. */
-const SECTIONS = ["/", WAVES_PATH, SOURCES_PATH];
+const SECTIONS = ["/", WAVES_PATH, TIDE_PATH, SOURCES_PATH];
 
 /**
  * Text for XML content and attribute values. Characters outside XML 1.0's
@@ -205,6 +206,7 @@ export function serveLlms(url: URL, meta: SiteMeta): Response {
     "",
     `- [Front page](${at("/")}): the tallest waves up now`,
     `- [All waves](${at(WAVES_PATH)}): every wave up now, ranked by height`,
+    `- [Tide table](${at(TIDE_PATH)}): when today's waves formed`,
     `- [Sources](${at(SOURCES_PATH)}): the source groups; outlets in one group count as one source`,
     "",
     "## Feeds",

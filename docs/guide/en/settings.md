@@ -154,7 +154,7 @@ set where the instance runs, so that no desk editor can change them. See
 - `editionDays` (default `7`): days of editions the site offers, today
   included.
 - `tideMinWaves` (default `2`): new waves in a day below which the tide
-  table is left out.
+  table page draws no chart for today.
 - `indexShown` (default `10`): rows in the front page's index; the
   waves page lists the whole ranking.
 - `indexFillRows` (default `30`): the most rows that index shows on a

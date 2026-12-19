@@ -26,6 +26,14 @@ async function front(q: ReadQueries | null, lang?: string): Promise<string> {
   ).text();
 }
 
+/** The tide page (`/tide`), where the tide table is since 2026-12. */
+async function tide(q: ReadQueries, lang?: string): Promise<string> {
+  const pre = lang === undefined || lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
+  return (
+    await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${pre}/tide`))
+  ).text();
+}
+
 /** The page after its `<head>`, which holds the document's own two scripts (#272). */
 const body = (html: string) => html.slice(html.indexOf("</head>"));
 
@@ -61,7 +69,11 @@ describe("every page uses the band", () => {
     expect(placeholder).toContain("2.0 scaffold. The site arrives in milestone M3.");
     expect(busy).toContain('aria-labelledby="band-front"');
     expect(busy).toContain('<h2 id="band-front" class="Band-name">Front page</h2>');
-    expect(busy).toContain('<h2 id="band-tide" class="Band-name">Tide table</h2>');
+    // The tide table has its own page (2026-12).
+    expect(busy).not.toContain('id="band-tide"');
+    expect(await tide(createFixtureReadQueries("busy"))).toContain(
+      '<h2 id="band-tide" class="Band-name">Tide table</h2>',
+    );
     expect(busy).toContain("edition. Sea state");
     expect(busy).toContain("16 waves up");
     // Before the first scan the page's content is the empty state (#137),
@@ -275,6 +287,7 @@ describe("the footer", () => {
     const all = (pre: string) => [
       `${pre}/`,
       `${pre}/waves`,
+      `${pre}/tide`,
       `${pre}/sources`,
       "#subscribe",
       `${pre}/feed.xml`,
@@ -536,9 +549,9 @@ describe("model text renders as text", () => {
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     // The site's own links: topics, the changes that went flat (#122), the
     // track record (#123), the echoes and the site's own ad (#124), and the
-    // newsstand's editions (#116) and the Back issues drawer's days (#117).
+    // box's editions (#116).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/waves"|\/privacy"|#newsstand"|\/(?:\?tide=(?:24h|7d))?#tide"|\/about#own")/,
+      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}(?:#newsstand)?"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/waves"|\/privacy"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");
@@ -568,10 +581,11 @@ describe("the renderer escapes fixture text", () => {
 
 // #121: the tide table, from the edition's `tideTable` and the site's time zone.
 describe("the tide table", () => {
-  test("the busy front page has it after the front band, one dot and one link per wave", async () => {
-    const html = await front(createFixtureReadQueries("busy"));
+  test("the tide page is the band alone, one dot and one link per wave", async () => {
+    const html = await tide(createFixtureReadQueries("busy"));
     const main = html.slice(html.indexOf("<main"));
-    expect(main.indexOf('id="band-front"')).toBeLessThan(main.indexOf('id="band-tide"'));
+    expect(main).not.toContain('<section class="Newsstand"');
+    expect(main).not.toContain('id="band-front"');
     // The fading notices, "Were we right?" and the classifieds were taken off in 2026-12.
     for (const gone of ["band-fading", "band-verdicts", "band-classifieds"]) {
       expect(main).not.toContain(`id="${gone}"`);
@@ -587,7 +601,7 @@ describe("the tide table", () => {
   });
 
   test("in Chinese, its text and links are the page's language", async () => {
-    const html = await front(createFixtureReadQueries("busy"), "zh");
+    const html = await tide(createFixtureReadQueries("busy"), "zh");
     expect(html).toContain('<h2 id="band-tide" class="Band-name">潮汐表</h2>');
     expect(html).toContain('aria-label="今天有 5 个故事成了浪，时间在 08:00 到 14:00 之间。"');
     expect(html).toContain(
@@ -596,8 +610,14 @@ describe("the tide table", () => {
     expect(html).toContain(">满潮 09:30</text>");
   });
 
-  test("left out with one new wave (board 19) and on a flat sea", async () => {
-    for (const set of ["quiet", "fresh"] as const) {
+  test("no chart with one new wave (board 19): the band says why; none on a flat sea or on the front page", async () => {
+    const quiet = await tide(createFixtureReadQueries("quiet"));
+    expect(quiet).not.toContain("TideTable");
+    expect(quiet).toContain(
+      '<p class="Band-note">Fewer than 2 stories became waves today, so there is no tide to draw yet. The other ranges show the waves still up.</p>',
+    );
+    expect(await tide(createFixtureReadQueries("fresh"))).not.toContain('id="band-tide"');
+    for (const set of ["busy", "quiet", "fresh"] as const) {
       expect(await front(createFixtureReadQueries(set))).not.toContain("TideTable");
     }
   });
@@ -610,10 +630,11 @@ describe("the tide table", () => {
       siteMeta: async () => ({ ...(await q.siteMeta()), tideMinWaves }),
     });
     // Busy has five waves formed today, quiet one.
-    expect(await front(needing(busy, 5))).toContain("TideTable");
-    expect(await front(needing(busy, 6))).not.toContain("TideTable");
-    expect(await front(quiet)).not.toContain("TideTable");
-    expect(await front(needing(quiet, 1))).toContain('<h2 id="band-tide"');
+    expect(await tide(needing(busy, 5))).toContain("TideTable");
+    expect(await tide(needing(busy, 6))).not.toContain("TideTable");
+    expect(await tide(needing(busy, 6))).toContain("Fewer than 6 stories became waves today");
+    expect(await tide(quiet)).not.toContain("TideTable");
+    expect(await tide(needing(quiet, 1))).toContain("TideTable");
   });
 
   test("a formation time is read in the site's time zone", () => {

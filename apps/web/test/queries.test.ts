@@ -381,7 +381,7 @@ describe("the newsstand on the database", () => {
       const site = createSite(() => queries);
       const get = async (path: string) =>
         (await site.fetch(new Request(`http://site.example${path}`))).text();
-      const front = await get("/");
+      const front = await get(`/edition/${runs.at(-1)}`);
       // The stand's own papers: the newspaper box before it has a rack too.
       const onStand = front.slice(
         front.indexOf('<section class="Newsstand"'),
@@ -454,13 +454,19 @@ describe("the newsstand on the database", () => {
         writerOutsideSettings: false,
       });
       const site = createSite(() => queries);
-      const front = await (await site.fetch(new Request("http://site.example/"))).text();
+      // The latest edition's own page, which ends with the newsstand (2026-12).
+      const { lastSlot } = await queries.siteMeta();
+      const front = await (
+        await site.fetch(new Request(`http://site.example/edition/${lastSlot}`))
+      ).text();
       const drawer = front.slice(front.indexOf('<details class="BackIssues"'));
       const kinds = [
         ...drawer.matchAll(/<li class="BackIssues-place"><(a|span) class="(\w+)(?:-(\w+))?"/g),
       ].map((m) => (m[1] === "a" ? "printed" : m[3]));
       const days = [
-        ...drawer.matchAll(/<a class="Filters-item" href="\/\?day=([\d-]+)#back-issues"/g),
+        ...drawer.matchAll(
+          /<a class="Filters-item" href="\/edition\/\d{8}T\d{4}\?day=([\d-]+)#back-issues"/g,
+        ),
       ].map((m) => m[1]);
       const list = await queries.editionList();
       expect(days).toEqual((list?.days ?? []).filter((d) => d.exists).map((d) => d.day));

@@ -21,12 +21,14 @@ import { siteAnalytics } from "./analytics.tsx";
 import { type Beats, beatMenu } from "./beats.ts";
 import { SUBSCRIBE_ANCHOR } from "./footer.tsx";
 import type { PageStrip } from "./strip.tsx";
+import { TIDE_PATH } from "./tide.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
 
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
   { section: "front", path: "/", label: "nav.front" },
   { section: "waves", path: WAVES_PATH, label: "nav.waves" },
+  { section: "tide", path: TIDE_PATH, label: "nav.tide" },
   { section: "sources", path: "/sources", label: "nav.sources" },
   { section: "about", path: "/about", label: "nav.about" },
 ] as const satisfies readonly { section: string; path: string; label: StringKey }[];

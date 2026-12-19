@@ -13,22 +13,23 @@
  * page (`waves.tsx`) for the whole ranking (and up to `indexFillRows`
  * rows where the index's column has room, which the browser finds), and every wave on an older
  * edition's page, which that page does not cover. The tide table
- * (#121) follows the front band. The fading notices, "Were we right?", the
+ * (#121) and the newsstand follow the front band on an older edition's
+ * page only: for the latest edition they are on the tide page since
+ * 2026-12-19 (`tide-page.tsx`). The fading notices, "Were we right?", the
  * classifieds and "Just changed" were taken off the page in 2026-12, with
  * the Changes, Echoes and track record pages.
  *
  * Since the front page redesign (2026-12) the newsstand (#116,
  * `newsstand.tsx`) no longer opens the page: the newspaper box
  * (`news-box.tsx`) stands at the top of the right rail, above the index,
- * with the edition, the subscribe form and the last few editions, and the
- * whole newsstand closes the page, where the box's "Earlier editions"
- * lands.
+ * with the edition, the subscribe form and the last few editions; its
+ * "Earlier editions" goes to the whole newsstand, on the tide page for the
+ * latest edition and at the page's end on an older edition's.
  *
  * With nothing to show (#137, boards 17 to 19), the page says so with the
  * `EmptyState`: before the first scan (with the sunrise of boards 17 and
  * 18), when the site has stopped, and in place of the front band for an
- * edition with no wave. On a calm day the
- * "Quiet seas" band stands where the tide table was left out.
+ * edition with no wave.
  *
  * The same page at `/edition/<slot>` shows that run's edition instead of the
  * latest one; a slot with no edition is a 404.
@@ -294,23 +295,6 @@ export function noEdition(meta: SiteMeta, lang: Language, t: Translate): VNode {
 }
 
 /**
- * "Quiet seas" (#137, board 19): on a calm day with a wave or two up, the
- * tide table is left out (`tideMinWaves`), and this band says so in its
- * place, so the page has no gap and no silent omission. Null on any other
- * day, and when the tide table shows.
- */
-function quietBand(edition: Edition, meta: SiteMeta, t: Translate): VNode | null {
-  const count = edition.ranking.length;
-  if (count === 0 || edition.seaState !== "calm") return null;
-  const min = meta.tideMinWaves;
-  return (
-    <Band id="quiet" name={t("quiet.name")}>
-      <p>{count === 1 ? t("quiet.one", { min }) : t("quiet.other", { count, min })}</p>
-    </Band>
-  );
-}
-
-/**
  * "No summaries" (#90): when this site writes no summaries (no model
  * outside settings, and the last summarize step had no model, or before
  * any, no summarize chain), the front page says so, so a reader does not
@@ -383,29 +367,39 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     edition === null
       ? [null, null]
       : await Promise.all([
-          section("newsstand", t, () =>
-            newsstand(edition, meta, ctx.lang, t, lists, {
-              path: slot === undefined ? "/" : editionPath(slot),
-              day: ctx.url.searchParams.get("day"),
-            }),
-          ),
+          // The latest front page has no newsstand: it is on the tide page.
+          slot === undefined
+            ? null
+            : section("newsstand", t, () =>
+                newsstand(edition, meta, ctx.lang, t, lists, {
+                  path: editionPath(slot),
+                  day: ctx.url.searchParams.get("day"),
+                }),
+              ),
           // The box stands in the front band, so only with a wave up. When its
           // read fails it is left out: the newsstand, which shares the read,
           // says what is missing (#138).
           top === undefined
             ? null
-            : newsBox(edition, headline(top, ctx.lang), meta, ctx.lang, t, lists, ctx.answer).catch(
-                (error: unknown) => {
-                  console.error("the front page's newspaper box did not load", error);
-                  return null;
-                },
-              ),
+            : newsBox(
+                edition,
+                headline(top, ctx.lang),
+                meta,
+                ctx.lang,
+                t,
+                lists,
+                ctx.answer,
+                slot !== undefined,
+              ).catch((error: unknown) => {
+                console.error("the front page's newspaper box did not load", error);
+                return null;
+              }),
         ]);
   // The box shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;
   const footerCtx = box !== null && meta.mail.enabled ? resting : ctx;
   const tide =
-    edition === null
+    edition === null || slot === undefined
       ? null
       : tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang), ctx.url);
   const bands =
@@ -452,7 +446,7 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           </Band>
         )}
         {noWriterBand(meta, t)}
-        {tide ?? quietBand(edition, meta, t)}
+        {tide}
         {stand}
       </>
     );

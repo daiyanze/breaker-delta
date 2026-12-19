@@ -16,6 +16,8 @@ import { editionPath } from "./pages/newsstand.tsx";
 import { SEARCH_PATH, searchPage } from "./pages/search.tsx";
 import { SOURCES_PATH, sourcePage, sourcesPage } from "./pages/sources.tsx";
 import { PRIVACY_PATH, privacyPage, TERMS_PATH, termsPage } from "./pages/text.tsx";
+import { TIDE_PATH } from "./pages/tide.tsx";
+import { tidePage } from "./pages/tide-page.tsx";
 import { topicPage } from "./pages/topic.tsx";
 import { wavesPage } from "./pages/waves.tsx";
 import { WAVES_PATH } from "./pages/waves-path.ts";
@@ -64,6 +66,7 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: SOURCES_PATH }), handle: sourcesPage },
   { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
   { pattern: new URLPattern({ pathname: WAVES_PATH }), handle: wavesPage },
+  { pattern: new URLPattern({ pathname: TIDE_PATH }), handle: tidePage },
   { pattern: new URLPattern({ pathname: ABOUT_PATH }), handle: aboutPage },
   { pattern: new URLPattern({ pathname: PRIVACY_PATH }), handle: privacyPage },
   { pattern: new URLPattern({ pathname: TERMS_PATH }), handle: termsPage },

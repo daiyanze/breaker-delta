@@ -14,9 +14,11 @@ waves are up and how many formed today.
 
 - **The headlines** are the tallest waves, in three sizes. The index beside
   them lists every wave up now, by height.
-- **The tide table** shows what became a wave today, at the hour it formed.
-  It is left out on a day with fewer than 2 new waves (setting
-  `tideMinWaves`).
+
+The **tide table** has its own page, "Tide table" in the navigation. It
+shows what became a wave today, at the hour it formed, or the waves still
+up from the last 24 hours or 7 days. On a day with fewer than 2 new waves
+(setting `tideMinWaves`) it draws no chart for today and says so.
 
 The sea state is calm with fewer than 2 waves formed today, moderate with 2
 or 3, and choppy with 4 or more. It is a fixed rule of the design, not a
