@@ -60,6 +60,16 @@ describe("the front page's ranking block (owner, 2026-12-19)", () => {
     expect(out).toContain('<span class="Ranking-name" lang="zh-Hans">');
   });
 
+  test("a report's links come in order at the heading's end; with none and no whole ranking, no link", () => {
+    const out = html(state("report"));
+    expect(out).toContain(
+      '</p><a class="Ranking-all" href="/reports/weekly/2026-11-09">Earlier: Nov 9 to 15</a>' +
+        '<a class="Ranking-all" href="/reports/weekly/2026-11-23">Later: Nov 23 to 29</a></div>',
+    );
+    const { links: _links, ...bare } = state("report");
+    expect(html(bare)).not.toContain("Ranking-all");
+  });
+
   test("text is rendered as text", () => {
     const out = html({
       ...state("one"),

@@ -360,6 +360,63 @@ export const WavesFormedSchema = z.object({
 });
 export type WavesFormed = z.infer<typeof WavesFormedSchema>;
 
+// -------------------------------------------------------------------- report
+
+/** A report's kind (owner, 2026-12-20): a day's, a week's or a month's. */
+export const ReportKindSchema = z.enum(["daily", "weekly", "monthly"]);
+export type ReportKind = z.infer<typeof ReportKindSchema>;
+
+/**
+ * A report's period in the site's time zone: a daily report's day
+ * ("2026-12-19"), a weekly report's Monday ("2026-12-14") or a monthly
+ * report's month ("2026-12").
+ */
+export const ReportPeriodSchema = z.union([DaySchema, z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/)]);
+
+/** The most waves a report lists. */
+export const REPORT_WAVES_MAX = 50;
+
+/** A wave in a report: the topic as it is named now, and its peak in the period. */
+export const ReportWaveSchema = z.object({
+  ...TopicNameFields,
+  /** The tallest it stood at a run in the period. */
+  peak: HeightSchema,
+  /** That run's start; the first when it stood so tall at several. */
+  peakAt: InstantSchema,
+  /** Whether it formed in the period. */
+  formed: z.boolean(),
+  /** The topic's category (#655), as `RankRow.category`. */
+  category: CategoryKeySchema.nullable(),
+});
+export type ReportWave = z.infer<typeof ReportWaveSchema>;
+
+/**
+ * A report (owner, 2026-12-20, "先出规则汇总版"): what code can say of a
+ * period from the runs' own records, with no model text. Every figure is
+ * read from `wave_points` and `topics`; nothing is decided here
+ * (invariant 1).
+ */
+export const ReportSchema = z.object({
+  kind: ReportKindSchema,
+  period: ReportPeriodSchema,
+  /** The period's first instant, and the first instant after it. */
+  from: InstantSchema,
+  to: InstantSchema,
+  /** Whether the period is over as of the latest run. */
+  complete: z.boolean(),
+  /** Topics that were up at a run in the period. */
+  waveCount: z.number().int().nonnegative(),
+  /** Of them, those that formed in the period. */
+  formedCount: z.number().int().nonnegative(),
+  /** The tallest by peak, at most the limit asked for. */
+  waves: z.array(ReportWaveSchema).max(REPORT_WAVES_MAX),
+  /** The nearest period before with a wave up in it; null when none. */
+  earlier: ReportPeriodSchema.nullable(),
+  /** The nearest period after with a wave up in it, as of the latest run; null when none. */
+  later: ReportPeriodSchema.nullable(),
+});
+export type Report = z.infer<typeof ReportSchema>;
+
 // --------------------------------------------------------------------- topic
 
 export const SummaryTextSchema = z.object({
@@ -781,4 +838,12 @@ export interface ReadQueries {
    * edition.
    */
   archive(opts?: { day?: string }): Promise<Archive | null>;
+  /**
+   * A period's report: the period of the latest run when `period` is
+   * omitted. Null before the first run, for a period that does not match
+   * `kind` (a weekly report's day must be a Monday) or has not begun, and
+   * for one with no wave up at any run. `limit` (default 10, at most
+   * `REPORT_WAVES_MAX`) is the most waves it lists.
+   */
+  report(opts: { kind: ReportKind; period?: string; limit?: number }): Promise<Report | null>;
 }

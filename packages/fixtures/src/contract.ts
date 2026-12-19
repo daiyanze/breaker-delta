@@ -13,6 +13,8 @@ import {
   EditionListSchema,
   EditionSchema,
   type ReadQueries,
+  ReportKindSchema,
+  ReportSchema,
   ScanLogSchema,
   SearchResultSchema,
   ShareCardDataSchema,
@@ -64,6 +66,50 @@ const NotOlderThanOffered = {
     const { day, days } = value as { day: string | null; days: string[] };
     if (day !== null && days.every((offered) => day < offered)) {
       throw new Error(`edition() is of ${day}: older than the days editionList() offers`);
+    }
+    return value;
+  },
+};
+
+/**
+ * The report of the latest run's period, or none: its waves are tallest
+ * first, no more than it counts; the latest edition's tallest wave is in
+ * it, so it peaks at least that high; a limit is kept; and asking for its
+ * period by name gives the same report.
+ */
+const ReportOfLatest = {
+  parse(value: unknown): unknown {
+    const { kind, latest, report, again, named } = value as {
+      kind: string;
+      latest: unknown;
+      report: unknown;
+      again: unknown;
+      named: unknown;
+    };
+    const edition = EditionSchema.nullable().parse(latest);
+    const r = ReportSchema.nullable().parse(report);
+    const one = ReportSchema.nullable().parse(again);
+    const top = edition?.ranking[0];
+    const fail = (why: string) => {
+      throw new Error(`report(${kind}): ${why}`);
+    };
+    if (r === null) {
+      if (top !== undefined) fail("none, though the latest edition has a wave");
+      return value;
+    }
+    if (r.kind !== kind) fail(`is of kind ${r.kind}`);
+    if (Date.parse(r.from) >= Date.parse(r.to)) fail("ends before it begins");
+    if (r.waves.length > r.waveCount || r.formedCount > r.waveCount)
+      fail("lists more than it counts");
+    if (r.waves.some((w, i) => i > 0 && (r.waves[i - 1]?.peak ?? 0) < w.peak)) {
+      fail("is not tallest first");
+    }
+    if (top !== undefined && (r.waves[0]?.peak ?? -1) < top.height) {
+      fail("peaks lower than the latest edition's tallest wave");
+    }
+    if ((one?.waves.length ?? 0) > 1) fail("lists more than the limit of 1");
+    if (JSON.stringify(ReportSchema.nullable().parse(named)) !== JSON.stringify(r)) {
+      fail("differs when its period is named");
     }
     return value;
   },
@@ -125,6 +171,39 @@ export function readContractChecks(q: ReadQueries, probes: ReadProbes): Contract
         const latest = await q.archive();
         return Promise.all((latest?.days ?? []).map((d) => q.archive({ day: d.day })));
       },
+    },
+    ...ReportKindSchema.options.map((kind) => ({
+      name: `report(${kind})`,
+      schema: ReportOfLatest,
+      async run() {
+        const [latest, report, again] = await Promise.all([
+          q.edition(),
+          q.report({ kind }),
+          q.report({ kind, limit: 1 }),
+        ]);
+        const named = report === null ? null : await q.report({ kind, period: report.period });
+        return { kind, latest, report, again, named };
+      },
+    })),
+    {
+      name: "report(a period that is none of its kind)",
+      schema: {
+        parse(value: unknown): unknown {
+          if (!Array.isArray(value) || value.some((r) => r !== null)) {
+            throw new Error("a report for a period that is none of its kind");
+          }
+          return value;
+        },
+      },
+      run: () =>
+        Promise.all([
+          q.report({ kind: "daily", period: "2026-12" }),
+          q.report({ kind: "monthly", period: "2026-12-19" }),
+          q.report({ kind: "monthly", period: "2026-13" }),
+          // 2026-12-15 is a Tuesday.
+          q.report({ kind: "weekly", period: "2026-12-15" }),
+          q.report({ kind: "daily", period: "2999-01-01" }),
+        ]),
     },
   ];
   for (const slot of probes.slots) {

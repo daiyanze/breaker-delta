@@ -13,6 +13,7 @@ import { ARCHIVE_PATH, archivePage } from "./pages/archive.tsx";
 import type { FooterAnswer } from "./pages/footer.tsx";
 import { frontPage } from "./pages/front.tsx";
 import { editionPath } from "./pages/newsstand.tsx";
+import { REPORTS_PATH, reportPage, reportsPage } from "./pages/reports.tsx";
 import { SEARCH_PATH, searchPage } from "./pages/search.tsx";
 import { SOURCES_PATH, sourcePage, sourcesPage } from "./pages/sources.tsx";
 import { PRIVACY_PATH, privacyPage, TERMS_PATH, termsPage } from "./pages/text.tsx";
@@ -67,6 +68,9 @@ export const ROUTES: readonly Route[] = [
   { pattern: new URLPattern({ pathname: `${SOURCES_PATH}/:group` }), handle: sourcePage },
   { pattern: new URLPattern({ pathname: WAVES_PATH }), handle: wavesPage },
   { pattern: new URLPattern({ pathname: TIDE_PATH }), handle: tidePage },
+  { pattern: new URLPattern({ pathname: REPORTS_PATH }), handle: reportsPage },
+  { pattern: new URLPattern({ pathname: `${REPORTS_PATH}/:kind` }), handle: reportPage },
+  { pattern: new URLPattern({ pathname: `${REPORTS_PATH}/:kind/:period` }), handle: reportPage },
   { pattern: new URLPattern({ pathname: ABOUT_PATH }), handle: aboutPage },
   { pattern: new URLPattern({ pathname: PRIVACY_PATH }), handle: privacyPage },
   { pattern: new URLPattern({ pathname: TERMS_PATH }), handle: termsPage },

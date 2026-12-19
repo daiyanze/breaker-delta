@@ -153,7 +153,7 @@ describe("switching language lands on the same page in the other language", () =
     // Topic pages, the waves page, and the box's editions and its way to the
     // newsstand on the edition's own page (issue 116).
     const page =
-      /^\/(?:edition\/\d{8}T\d{4}(?:#newsstand)?|\?day=\d{4}-\d{2}-\d{2}#back-issues|topic\/[a-z0-9-]+|waves|privacy|about#own)$/;
+      /^\/(?:edition\/\d{8}T\d{4}(?:#newsstand)?|\?day=\d{4}-\d{2}-\d{2}#back-issues|topic\/[a-z0-9-]+|reports\/(?:daily|weekly|monthly)\/[\d-]+|waves|privacy|about#own)$/;
     expect(topics).toContain("/zh-hans/waves");
     for (const href of topics) expect(href.replace(/^\/zh-hans\//, "/")).toMatch(page);
     for (const href of topics) expect(href).toStartWith("/zh-hans/");

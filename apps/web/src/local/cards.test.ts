@@ -324,6 +324,9 @@ describe("the site's own cards", () => {
       group: "google_news",
       // A day of the busy set's imported topic (ADR 0029, item 9).
       day: "2026-11-12",
+      // A report of the busy set's day.
+      kind: "daily",
+      period: "2026-11-19",
     };
     const { get } = site();
     // The pages taken off in 2026-12 only redirect.

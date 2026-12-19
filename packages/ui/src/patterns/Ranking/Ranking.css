@@ -44,7 +44,6 @@
     display: inline-flex;
     align-items: center;
     min-block-size: var(--control-min-height);
-    margin-inline-start: auto;
     color: inherit;
     font-size: var(--type-small-size);
     font-weight: var(--type-label-weight);
@@ -54,6 +53,11 @@
     &:hover {
       color: var(--blue);
     }
+  }
+
+  /* The first link takes the row's free space, so the links sit at its end. */
+  .Ranking-note + .Ranking-all {
+    margin-inline-start: auto;
   }
 
   .Ranking-list {

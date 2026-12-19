@@ -851,6 +851,102 @@ describe("a ranking row's category (#655)", () => {
   });
 });
 
+describe("a period's report (owner, 2026-12-20)", () => {
+  async function world() {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, { settings: WORLD_SETTINGS });
+    const queries = () =>
+      createDatabaseReadQueries({ db, clock: { now: () => NOW }, writerOutsideSettings: false });
+    return { sqlite, queries };
+  }
+
+  test("each wave by its tallest point at the period's runs, tallest first, named as on the board", async () => {
+    const { queries } = await world();
+    const [edition, daily] = await Promise.all([
+      queries().edition(),
+      queries().report({ kind: "daily", limit: 50 }),
+    ]);
+    if (edition === null || daily === null) throw new Error("the world has a report");
+    expect(daily.period).toBe(edition.startsAt.slice(0, 10));
+    expect(daily.complete).toBe(false);
+    expect(daily.later).toBeNull();
+    // Every wave up on the board is in the day's report, at no less than its height now.
+    const peaks = new Map(daily.waves.map((w) => [w.slug, w.peak]));
+    for (const row of edition.ranking) {
+      expect([row.slug, (peaks.get(row.slug) ?? -1) >= row.height]).toEqual([row.slug, true]);
+    }
+    expect(daily.waves.map((w) => w.peak)).toEqual(
+      daily.waves.map((w) => w.peak).sort((a, b) => b - a),
+    );
+    expect(daily.waveCount).toBe(daily.waves.length);
+    expect(daily.formedCount).toBe(daily.waves.filter((w) => w.formed).length);
+  });
+
+  test("a week is from its Monday, a month from its 1st; the limit cuts the list, not the counts", async () => {
+    const { queries } = await world();
+    const [weekly, monthly, one] = await Promise.all([
+      queries().report({ kind: "weekly" }),
+      queries().report({ kind: "monthly" }),
+      queries().report({ kind: "monthly", limit: 1 }),
+    ]);
+    if (weekly === null || monthly === null || one === null) throw new Error("no report");
+    expect(new Date(`${weekly.period}T00:00:00Z`).getUTCDay()).toBe(1);
+    expect(Date.parse(weekly.to) - Date.parse(weekly.from)).toBe(7 * 86_400_000);
+    expect(monthly.from.slice(0, 10)).toBe(`${monthly.period}-01`);
+    expect(monthly.waveCount).toBeGreaterThanOrEqual(weekly.waveCount);
+    expect(one.waves).toHaveLength(1);
+    expect(one.waveCount).toBe(monthly.waveCount);
+    expect(one.waves[0]).toEqual(monthly.waves[0] as (typeof monthly.waves)[0]);
+  });
+
+  test("a point at an earlier run counts in its own period, which the next one links back to", async () => {
+    const { sqlite, queries } = await world();
+    const now = await queries().report({ kind: "monthly" });
+    const top = now?.waves[0];
+    if (now === null || top === undefined) throw new Error("no report");
+    const id = (
+      sqlite.query("SELECT id FROM topics WHERE slug = ?1").get(top.slug) as { id: string }
+    ).id;
+    // The same topic stood taller on the 15th of the month before.
+    const [year, month] = now.period.split("-").map(Number) as [number, number];
+    const before = month === 1 ? `${year - 1}-12` : `${year}-${String(month - 1).padStart(2, "0")}`;
+    const slot = `${before.replace("-", "")}15T0300`;
+    sqlite.run(
+      `INSERT INTO wave_points (slot, topic_id, state, height, rank, source_count, echo_count)
+        VALUES (?1, ?2, 'up', ?3, 1, 3, 5)`,
+      [slot, id, top.peak + 40],
+    );
+    const again = await queries().report({ kind: "monthly" });
+    expect(again?.waves[0]?.peak).toBe(top.peak);
+    expect(again?.earlier).toBe(before);
+    const earlier = await queries().report({ kind: "monthly", period: before });
+    expect(earlier?.waves.map((w) => [w.slug, w.peak])).toEqual([[top.slug, top.peak + 40]]);
+    expect(earlier?.complete).toBe(true);
+    expect(earlier?.later).toBe(now.period);
+    expect(earlier?.earlier).toBeNull();
+    // A flat point is no wave up: a period with only that has no report.
+    sqlite.run("UPDATE wave_points SET state = 'flat' WHERE slot = ?1", [slot]);
+    expect(await queries().report({ kind: "monthly", period: before })).toBeNull();
+  });
+
+  test("none: a period that is none of its kind, one that has not begun, and before the first run", async () => {
+    const { queries } = await world();
+    expect(await queries().report({ kind: "weekly", period: "2026-11-17" })).toBeNull();
+    expect(await queries().report({ kind: "daily", period: "2026-02-30" })).toBeNull();
+    expect(await queries().report({ kind: "monthly", period: "2999-01" })).toBeNull();
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const empty = createDatabaseReadQueries({
+      db: sqliteDatabase(sqlite),
+      clock: { now: () => NOW },
+      writerOutsideSettings: false,
+    });
+    expect(await empty.report({ kind: "daily" })).toBeNull();
+  });
+});
+
 describe("news images (ADR 0031)", () => {
   async function world(settings: Record<string, unknown>) {
     const sqlite = new SQLite(":memory:");

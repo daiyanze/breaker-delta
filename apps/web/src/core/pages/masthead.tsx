@@ -20,6 +20,7 @@ import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
 import { type Beats, beatMenu } from "./beats.ts";
 import { SUBSCRIBE_ANCHOR } from "./footer.tsx";
+import { REPORTS_PATH } from "./reports-path.ts";
 import type { PageStrip } from "./strip.tsx";
 import { TIDE_PATH } from "./tide.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
@@ -27,6 +28,7 @@ import { WAVES_PATH } from "./waves-path.ts";
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
   { section: "front", path: "/", label: "nav.front" },
+  { section: "reports", path: REPORTS_PATH, label: "nav.reports" },
   { section: "waves", path: WAVES_PATH, label: "nav.waves" },
   { section: "tide", path: TIDE_PATH, label: "nav.tide" },
   { section: "sources", path: "/sources", label: "nav.sources" },

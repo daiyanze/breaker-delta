@@ -25,6 +25,7 @@ import {
   TopicLookupSchema,
   WavesFormedSchema,
 } from "@bd/contracts";
+import { fixtureReport } from "./report.ts";
 import { FIXTURE_SET_NAMES, type FixtureSetName, RAW_SETS } from "./sets.ts";
 
 export type { FixtureSetName };
@@ -105,6 +106,15 @@ export function createFixtureReadQueries(name: FixtureSetName = DEFAULT_FIXTURE_
         Object.values(topics).map((raw) => TopicLookupSchema.parse(raw)),
         SiteMetaSchema.parse(set.siteMeta).timeZone,
         opts?.day,
+      );
+    },
+    async report(opts) {
+      const { lastSlot } = set.siteMeta;
+      const latest = lastSlot === null ? undefined : entry(editions, lastSlot);
+      return fixtureReport(
+        Object.values(editions).map((raw) => EditionSchema.parse(raw)),
+        latest === undefined ? null : EditionSchema.parse(latest),
+        opts,
       );
     },
   };
