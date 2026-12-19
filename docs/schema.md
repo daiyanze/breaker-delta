@@ -189,7 +189,8 @@ with CJK characters, which a v1 slug never has (unique when set);
 
 `category` (migration 0021, #655) is the key from `topicCategories` the
 assign model gave the topic when it created it; null when it gave none or
-one not in the list. It is set once and not shown yet.
+one not in the list. It is set once. The read contracts carry it on a ranking
+row (`RankRow.category`), and the latest front page groups its waves by it.
 
 ## topic_aliases
 

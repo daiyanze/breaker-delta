@@ -135,6 +135,7 @@ export async function edition(
     trend: trend.get(w.id) ?? [w.height],
     image: images.get(w.id) ?? null,
     event: facts.get(w.id) ?? null,
+    category: w.category,
   }));
   const formed = waves
     .filter((w) => dayOf(w.formedAt, timeZone) === today)

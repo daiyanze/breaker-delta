@@ -1,0 +1,152 @@
+/*
+ * The front page's categories block (owner, 2026-12-19, design "B2";
+ * `design/system/components/Categories`). A heading row, then one item
+ * per category on a grid of columns at least `--mosaic-more-column` wide
+ * (the list under the mosaic has the same columns). An item: the
+ * category's name as a small `ink` tag with the count beside it, its
+ * tallest wave as a headline with the height at the right, and up to two
+ * more waves as rows. No rule, frame, ground or shadow on an item; items
+ * are told apart by space. The markup is `Categories.tsx`.
+ */
+@layer patterns {
+  .Categories {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+    /* A section of its own under the mosaic, told apart by space alone. */
+    margin-block-start: var(--space-8);
+  }
+
+  .Categories-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+  }
+
+  .Categories-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-2-size);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--type-headline-2-line);
+  }
+
+  .Categories-note {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .Categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--mosaic-more-column)), 1fr));
+    gap: var(--space-7) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .Categories-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .Categories-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+  }
+
+  .Categories-name {
+    padding: 0 var(--space-2);
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: var(--type-label-weight);
+  }
+
+  .Categories-count {
+    color: var(--ink-2);
+  }
+
+  .Categories-lead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--mosaic-small-title);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--type-headline-3-line);
+  }
+
+  .Categories-link {
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .Categories-number {
+    flex: none;
+    font-size: var(--mosaic-small-number);
+    font-weight: var(--type-wave-number-weight);
+    line-height: 1;
+
+    &[data-new] {
+      color: var(--red);
+    }
+  }
+
+  .Categories-more {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The whole row is the link. */
+  .Categories-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    min-width: 0;
+    min-block-size: var(--control-min-height);
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .Categories-row-title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .Categories-row-number {
+    flex: none;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-weight: var(--type-wave-number-weight);
+
+    &[data-new] {
+      color: var(--red);
+    }
+  }
+}
