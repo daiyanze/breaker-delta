@@ -15,7 +15,8 @@
  * mosaic: the six tallest waves as headlines in three tiers (#119, boards
  * 01 and 02), the lead with the echo stack (#114); beside them the index
  * (#120) of every wave, under the newspaper box (`news-box.tsx`); then
- * the tide table (#121) and the newsstand (#116, `newsstand.tsx`).
+ * the tide table (#121). The newsstand is off every page for now (owner,
+ * 2026-12-19).
  *
  * With nothing to show (#137, boards 17 to 19), the page says so with the
  * `EmptyState`: before the first scan (with the sunrise of boards 17 and
@@ -40,14 +41,13 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
 import { stampDate } from "./dates.ts";
-import { sectionFailed } from "./failed.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { mosaic } from "./mosaic.tsx";
 import { newsBox } from "./news-box.tsx";
 import { newsImage } from "./news-image.ts";
-import { editionDay, editionPath, newsstand, readOnce } from "./newsstand.tsx";
+import { editionDay, editionPath } from "./newsstand.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
 import { whatItIs } from "./what-it-is.ts";
@@ -286,24 +286,6 @@ function noWriterBand(meta: SiteMeta, t: Translate): VNode | null {
   );
 }
 
-/**
- * A section built from its own read; when that read fails, the section is
- * replaced in its place by what is missing and what to do (#138), and the
- * rest of the page renders.
- */
-async function section(
-  name: "newsstand",
-  t: Translate,
-  build: () => Promise<VNode | null>,
-): Promise<VNode | null> {
-  try {
-    return await build();
-  } catch (error) {
-    console.error(`the front page's ${name} did not load`, error);
-    return sectionFailed(name, t);
-  }
-}
-
 /** The front page of the run in the path, or of the latest one. */
 export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
   const { slot } = ctx.params;
@@ -336,40 +318,30 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     href,
     newsImages: meta.newsImages,
   });
-  // The box and the stand read the same lists of runs: each list is read once.
-  const lists = readOnce(ctx.queries);
   const top = edition?.ranking[0];
-  // The sections each read on their own, so they read together (#514).
-  const [stand, box] =
-    edition === null
-      ? [null, null]
-      : await Promise.all([
-          // The latest front page has no newsstand: it is on the tide page.
-          slot === undefined
-            ? null
-            : section("newsstand", t, () =>
-                newsstand(edition, meta, ctx.lang, t, lists, {
-                  path: editionPath(slot),
-                  day: ctx.url.searchParams.get("day"),
-                }),
-              ),
-          // The box stands in the front band, so only with a wave up. When its
-          // read fails it is left out: the newsstand, which shares the read,
-          // says what is missing (#138). The latest front page is the mosaic
-          // (2026-12-19), which has the form and the editions as tiles.
-          top === undefined || slot === undefined
-            ? null
-            : newsBox(edition, headline(top, ctx.lang), meta, ctx.lang, t, lists, ctx.answer).catch(
-                (error: unknown) => {
-                  console.error("the front page's newspaper box did not load", error);
-                  return null;
-                },
-              ),
-        ]);
+  // The box stands in the front band, so only with a wave up, and on an
+  // edition's own page: the latest front page is the mosaic (2026-12-19),
+  // which has the form and the editions as tiles. When its read fails it is
+  // left out and the rest of the page renders.
+  const box =
+    edition === null || top === undefined || slot === undefined
+      ? null
+      : await newsBox(
+          edition,
+          headline(top, ctx.lang),
+          meta,
+          ctx.lang,
+          t,
+          ctx.queries,
+          ctx.answer,
+        ).catch((error: unknown) => {
+          console.error("the front page's newspaper box did not load", error);
+          return null;
+        });
   const tiles =
     edition === null || slot !== undefined
       ? null
-      : await mosaic(edition, meta, ctx.lang, t, lists, href, ctx.answer);
+      : await mosaic(edition, meta, ctx.lang, t, ctx.queries, href, ctx.answer);
   // The box, or the mosaic's tile, shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;
   const footerCtx = (box !== null || tiles !== null) && meta.mail.enabled ? resting : ctx;
@@ -412,7 +384,6 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         )}
         {noWriterBand(meta, t)}
         {tide}
-        {stand}
       </>
     );
   return {

@@ -30,57 +30,18 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
 - `get /zh/` on `busy`: the strip reads "2026年11月19日 星期四" and
   "第 323 期。海况：有浪。"; `/ja/`: "2026年11月19日（木）" and
   "第323号。海況：波あり。".
-- The newsstand (#116), the first thing in `<main>` on `busy`: `<section
-  class="Newsstand">` with the sign "The 14:00 edition", 12 papers newest
-  first in the markup (14:00 to 02:00, no 03:00, which was missed), each
-  `<a class="EditionPaper" href="/edition/<slot>">` with the bars of that
-  run's three tallest waves, and the `NextEdition` island with "15:00".
+- The newsstand (#116), its Back issues drawer (#117) and the cat on its
+  roof (#118) are on no page for now (owner, 2026-12-19): no page has
+  `class="Newsstand`, `BackIssues` or a link to `#newsstand`, and `?day=`
+  changes nothing. The components stay in `@bd/ui` (`/_catalog`).
   `get /edition/20261119T0200`: the front page of 11:00 ("The 11:00
-  edition", "scanned 11:00"), that paper with `aria-current`, and "Back to
-  the latest edition" to `/`; `/zh/edition/20261119T0200` the same in
-  Chinese, back to `/zh/`. `/edition/20261119T0500` is the latest: no way
-  back. The set holds only those two editions: any other paper, and `get
-  /edition/nope`, is a 404. `?set=fresh`: no newsstand. On a database an
-  edition's page answers while its day is among the last `editionDays` days,
-  then 404. In a browser: the countdown counts by the browser's clock
-  ("due now" once the time has come, as with the sets' dates in the past)
-  and is absent with JavaScript off; 12 papers show at 1440, 11 at 1280, 8
-  at 768, 7 at 960, 3 at 390, 2 at 375 and 320 (the Earlier pile takes the
-  row's left end, #117), the oldest hidden first and no two boxes meeting,
-  the pile's included; a hovered paper rises 5px; no horizontal
-  scrollbar.
-- The Earlier pile and the Back issues drawer (#117), after the counter:
-  `<details class="BackIssues">`, closed, its pile "Earlier" and "7 days".
-  Inside, the days that have an edition among the offered ones (`busy`:
-  "Today", "Wed 18" ... "Fri 13", each `/?day=<day>#back-issues`, "Today"
-  current) and one place per slot of the day: 14 papers (`<a
-  class="EditionPaper">`, 14:00 with `aria-current`), the missed 03:00 an
-  empty place ("03:00", "not printed" read out) and 15:00 to 23:00 dashed
-  "not yet". `get "/?day=2026-11-19"`: the same drawer `open`; a day that
-  is not offered, or that the set has no list for (`busy` has only Nov
-  19's), leaves it closed on the day of the edition shown. On
-  `/edition/<slot>` the days link to that page with `?day=`. In a browser:
-  the pile opens and shuts the drawer with a slide (none with reduced
-  motion), by click and by Enter; Escape and Close shut it and the focus is
-  on the pile again; with JavaScript off it opens and shuts by the pile, its
-  days and papers are links, and there is no Close button. Five places to a
-  row below 960 wide, twelve at 1280 and 1440; no horizontal scrollbar.
-- Delta the cat on the newsstand's roof (#118), in `<div
-  class="Newsstand-cat">` after the sign (and the way back): `<bd-island
-  name="NewsstandCat">` around `<span class="NewsstandCat"
-  data-state="asleep" aria-hidden="true">` with three Mascot drawings
-  (`napping`, `half-awake`, `standing`), no link, button or tab stop. In a
-  browser: lying with its eyes shut, its tail flicking every 7 s; a click
-  half opens its eyes and wags the tail for 1.8 s; a double click (or a
-  double tap) stands it up and it jumps behind the awning, gone (no pixel of
-  it in the roof, measured against the page with the cat removed), and
-  back 5 s after the double click, lying asleep again. With reduced motion
-  nothing in its box changes, clicks included; with JavaScript off it lies
-  there, its tail flicking (CSS). It is drawn only where the roof has room
-  for all of it beside the sign: in English from 390 wide on `/` and from
-  768 on an older edition (where "Latest" stands beside the sign), in
-  Chinese and Japanese from 320 on `/` and 375 on an older edition. The
-  sign stays on one line and the paper counts above do not change.
+  edition", "scanned 11:00") in the old layout, its newspaper box with
+  "Back to the latest edition" to `/` and a rack of the three newest other
+  runs, each `<a class="EditionPaper" href="/edition/<slot>">`;
+  `/zh/edition/20261119T0200` the same in Chinese, back to `/zh/`.
+  `/edition/20261119T0500` is the latest: no way back. `get /edition/nope`
+  is a 404. On a database an edition's page answers while its day is among
+  the last `editionDays` days, then 404.
 - The fading notices and the classifieds were taken off the front page
   (2026-12, ADR 0034): no `Notice` band, no `ClassifiedAd` box.
 - `get /ja/` on `busy`: `<html lang="ja">`, Japanese headlines where

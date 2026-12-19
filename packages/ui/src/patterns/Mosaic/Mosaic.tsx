@@ -51,8 +51,8 @@ export interface MosaicEditions {
   /** The last few editions, newest first: the time shown, and the link's name, "Open the 13:00 edition, 15 up". */
   papers: readonly { href: string; time: string; label: string }[];
   next: NextEditionProps;
-  /** The link to all of them. */
-  all: { href: string; text: string };
+  /** A link to all of them; left out while the site has no such page. */
+  all?: { href: string; text: string };
 }
 
 export interface MosaicMore {
@@ -152,11 +152,13 @@ export function Mosaic(props: MosaicProps): VNode {
                   </a>
                 </li>
               ))}
-              <li>
-                <a class="Mosaic-all" href={editions.all.href}>
-                  {editions.all.text}
-                </a>
-              </li>
+              {editions.all === undefined ? null : (
+                <li>
+                  <a class="Mosaic-all" href={editions.all.href}>
+                    {editions.all.text}
+                  </a>
+                </li>
+              )}
             </ul>
             <NextEdition {...editions.next} />
             <div class="Mosaic-cat" aria-hidden="true">

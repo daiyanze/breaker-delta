@@ -5,8 +5,7 @@
  * index. Its window names the edition the page shows, with the tallest
  * wave's headline; its slot is the subscribe form, the footer's own texts
  * and fields with the box's button, shown only when the site sends email;
- * its rack holds the newest runs other than the page's, the next run, and
- * the link to the whole newsstand at the foot of the page.
+ * its rack holds the newest runs other than the page's and the next run.
  *
  * On the page that answers a post of the subscribe form (#81), the box
  * shows the answer, not the footer: it is where a reader looks first.
@@ -17,7 +16,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { type FooterAnswer, subscribeForm } from "./footer.tsx";
-import { lastRuns, NEWSSTAND_ANCHOR, nextEdition, paperOf } from "./newsstand.tsx";
+import { lastRuns, nextEdition, paperOf } from "./newsstand.tsx";
 
 /** Papers in the box's rack. */
 export const NEWS_BOX_PAPERS = 3;
@@ -77,12 +76,6 @@ export async function newsBox(
       rackLabel={t("newsstand.papers")}
       papers={papers}
       next={nextEdition(meta, t)}
-      // The newsstand closes the page: the box stands on an edition's own
-      // page only (the latest front page is the mosaic, 2026-12-19).
-      earlier={{
-        href: `#${NEWSSTAND_ANCHOR}`,
-        text: t("newsbox.earlier"),
-      }}
     />
   );
 }

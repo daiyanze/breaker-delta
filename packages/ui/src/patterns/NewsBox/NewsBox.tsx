@@ -41,8 +41,8 @@ export interface NewsBoxProps {
   /** The rack's papers, newest first. */
   papers: readonly EditionPaperProps[];
   next: NextEditionProps;
-  /** The link to the whole newsstand, "Earlier editions". */
-  earlier: { href: string; text: string };
+  /** A link to a page with every earlier edition; left out while the site has none. */
+  earlier?: { href: string; text: string };
 }
 
 export function NewsBox(props: NewsBoxProps): VNode {
@@ -82,9 +82,11 @@ export function NewsBox(props: NewsBoxProps): VNode {
             ))}
           </ol>
           <NextEdition {...props.next} />
-          <a class="NewsBox-earlier" href={props.earlier.href}>
-            {props.earlier.text}
-          </a>
+          {props.earlier === undefined ? null : (
+            <a class="NewsBox-earlier" href={props.earlier.href}>
+              {props.earlier.text}
+            </a>
+          )}
         </div>
       </div>
     </section>
