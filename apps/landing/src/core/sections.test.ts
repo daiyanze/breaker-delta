@@ -19,20 +19,13 @@ describe("the landing page's middle sections (issue 486)", () => {
     }
   });
 
-  test("no rule between the sections: every other one lies on the sea, the rest have none above (owner, 2026-12-12)", async () => {
+  test("no rule, strip or wave between the sections: all of them in the page's one column (owner, 2026-12-19)", async () => {
     const html = await page("/");
-    for (const anchor of ["how", "run"]) {
-      expect(html).toContain(
-        `<div class="Band-sea"><div class="page"><section class="Band" id="${anchor}" aria-labelledby`,
-      );
-    }
     // The track record's band was taken off in 2026-12.
     expect(html).not.toContain('id="record"');
-    for (const anchor of ["beats"]) {
-      expect(html).toContain(
-        `<div class="page"><section class="Band" id="${anchor}" aria-labelledby`,
-      );
-    }
+    expect(html).toContain('<div class="page"><section class="Band" id="beats" aria-labelledby');
+    expect(html).not.toContain("Band-sea");
+    expect(html.match(/<div class="page">/g)?.length).toBe(1);
     expect(html).not.toContain("data-rule");
   });
 
