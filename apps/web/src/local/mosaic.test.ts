@@ -130,7 +130,7 @@ describe("the latest front page is the mosaic", () => {
     expect(zh).toContain(
       '<strong class="Mosaic-flag">头条</strong><span>14:00 版此刻最高的浪</span>',
     );
-    expect(zh).toContain('<a class="Mosaic-all" href="/zh-hans/waves">看完整排名</a>');
+    expect(zh).toContain('<a class="Ranking-all" href="/zh-hans/waves">看完整排名</a>');
     const ja = main(await page(busy, "/ja/"));
     expect(ja).toContain('<strong class="Mosaic-flag">トップ</strong>');
     expect(ja).toContain('href="/ja/topic/');

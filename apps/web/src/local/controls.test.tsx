@@ -107,6 +107,8 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "NewsImage-source",
       "Newsstand-back",
       "NotFound-link",
+      "Ranking-all",
+      "Ranking-row",
       "RunYourOwn-link",
       "SearchBox-field",
       "SearchNone-link",

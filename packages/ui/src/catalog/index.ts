@@ -57,6 +57,7 @@ import newsstandCatStates from "../patterns/NewsstandCat/NewsstandCat.states.tsx
 import nextEditionStates from "../patterns/NextEdition/NextEdition.states.tsx";
 import notFoundStates from "../patterns/NotFound/NotFound.states.tsx";
 import pageHeroStates from "../patterns/PageHero/PageHero.states.tsx";
+import rankingStates from "../patterns/Ranking/Ranking.states.tsx";
 import relatedWavesStates from "../patterns/RelatedWaves/RelatedWaves.states.tsx";
 import runYourOwnStates from "../patterns/RunYourOwn/RunYourOwn.states.tsx";
 import scanHistoryStates from "../patterns/ScanHistory/ScanHistory.states.tsx";
@@ -158,6 +159,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("NewsImage", "patterns", newsImageStates),
   entry("WaveArt", "patterns", waveArtStates),
   entry("Mosaic", "patterns", mosaicStates),
+  entry("Ranking", "patterns", rankingStates),
   entry("NewsBox", "patterns", newsBoxStates),
   entry("Newsstand", "patterns", newsstandStates),
   entry("NewsstandCat", "patterns", newsstandCatStates),

@@ -18,8 +18,10 @@ and how many formed today.
   neither.
 - **Two tiles are not waves**: the subscribe form (when the site sends
   email) and the earlier editions.
-- **More waves** under the tiles lists the next ones by height, with a
-  link to the whole ranking.
+- **More waves** under the tiles lists the next ones by height.
+- **Wave ranking** shows the ten tallest waves as rows. Each bar is as
+  long as the wave's height against the tallest, and a red number formed
+  today. Its link opens the whole ranking.
 
 An earlier edition's own page shows that run in the same tiles. Its lead
 names the edition and its day, the "Earlier editions" tile has the way back

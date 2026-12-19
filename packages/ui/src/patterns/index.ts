@@ -166,6 +166,7 @@ export {
 } from "./NextEdition/NextEdition.island.tsx";
 export { NotFound, type NotFoundProps } from "./NotFound/NotFound.tsx";
 export { PageHero, type PageHeroProps } from "./PageHero/PageHero.tsx";
+export { Ranking, type RankingProps, type RankingRow } from "./Ranking/Ranking.tsx";
 export {
   type RelatedWave,
   RelatedWaves,
