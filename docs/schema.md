@@ -525,7 +525,12 @@ answer), `invalid` (an answer that failed the contract, repaired or not) or
 when an earlier provider of the same chain call had failed, so a run's
 provider fallbacks are the rows with it set. `prompt_tokens`,
 `completion_tokens` and `total_tokens` come from the response's `usage`, each
-null when the response did not give it. `at` is when the step recorded it.
+null when the response did not give it. For an `error` row, `failure` is
+why no answer came, one of the judge's `FAILURE_KINDS` (`http-429`,
+`http-4xx`, `http-5xx`, `timeout`, `network`, `empty`, `other`), and
+`http_status` the status when the provider answered with an error status;
+both null otherwise, and on rows written before migration 0025. `at` is
+when the step recorded it.
 A failed chain call's calls are recorded too, and a retried step attempt's
 calls are new rows: each was a real call. The row holds no key, no message
 and no error text (`apps/pipeline/src/core/usage.ts`). The fake driver
