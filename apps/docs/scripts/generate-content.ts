@@ -235,7 +235,9 @@ function code(n: Code, file: string): TextBlock {
     );
   const text = lang === "json" ? prettyJson(n.value, () => where(file, n)) : n.value;
   const parts = highlight(text, lang);
-  return parts === undefined ? { code: text } : { code: text, parts };
+  // The fence's language goes with the block, so the page can mark it (`language-sh`).
+  const tagged = n.lang === null || n.lang === undefined ? {} : { lang: n.lang };
+  return parts === undefined ? { code: text, ...tagged } : { code: text, parts, ...tagged };
 }
 
 /**

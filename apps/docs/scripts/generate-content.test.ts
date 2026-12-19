@@ -63,6 +63,7 @@ describe("a page", () => {
     expect(p.sections[0]?.body).toEqual([
       {
         code: "bun install\nbun run local",
+        lang: "sh",
         parts: [
           { text: "bun", kind: "keyword" },
           " install\n",

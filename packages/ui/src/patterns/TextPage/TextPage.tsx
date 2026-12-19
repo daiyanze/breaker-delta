@@ -52,7 +52,7 @@ export type CodePart = string | { text: string; kind: CodeKind };
 export type TextBlock =
   | TextLine
   | { list: readonly TextLine[]; ordered?: boolean }
-  | { code: string; parts?: readonly CodePart[] }
+  | { code: string; parts?: readonly CodePart[]; lang?: string }
   | { table: TextTable }
   | { note: readonly TextLine[]; tone?: "warning" };
 
@@ -110,7 +110,7 @@ function line(l: TextLine): VNode | string | (VNode | string)[] {
 const isList = (b: TextBlock): b is { list: readonly TextLine[]; ordered?: boolean } =>
   typeof b === "object" && !Array.isArray(b) && "list" in b;
 
-const isCode = (b: TextBlock): b is { code: string; parts?: readonly CodePart[] } =>
+const isCode = (b: TextBlock): b is { code: string; parts?: readonly CodePart[]; lang?: string } =>
   typeof b === "object" && !Array.isArray(b) && "code" in b;
 
 const isTable = (b: TextBlock): b is { table: TextTable } =>
@@ -190,7 +190,8 @@ export function textBlock(b: TextBlock, i: number, copy?: CopyWords): VNode {
   if (isCode(b)) {
     const pre = (
       <pre key={i} class="TextPage-pre" tabindex={0}>
-        <code>
+        {/* The fence's language, as Markdown renderers mark it, for a reader that lifts the code (AgentReady AR-READ-05). */}
+        <code class={b.lang === undefined ? undefined : `language-${b.lang}`}>
           {b.parts === undefined
             ? b.code
             : b.parts.map((p, j) =>

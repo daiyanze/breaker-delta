@@ -26,11 +26,17 @@ export const BASELINE_HEADERS: Readonly<Record<string, string>> = {
   "content-security-policy": CONTENT_SECURITY_POLICY,
 };
 
-/** `res` with every baseline header it does not set itself. */
+/** `llms.txt` named on every page, for an agent that reads headers (AgentReady AR-READ-06). */
+export const AGENT_LINK_HEADER = '</llms.txt>; rel="alternate"; type="text/markdown"';
+
+/** `res` with every baseline header it does not set itself, and on a page the agents' link. */
 export function withBaseline(res: Response): Response {
   const headers = new Headers(res.headers);
   for (const [name, value] of Object.entries(BASELINE_HEADERS)) {
     if (!headers.has(name)) headers.set(name, value);
+  }
+  if (headers.get("content-type")?.startsWith("text/html") === true && !headers.has("link")) {
+    headers.set("link", AGENT_LINK_HEADER);
   }
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }

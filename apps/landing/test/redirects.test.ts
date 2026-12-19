@@ -19,6 +19,8 @@ const NOT_SECTIONS = new Set([
   "client",
   "sitemap.xml",
   "robots.txt",
+  // The landing page's own (AgentReady): what Breaker Delta is, and each beat's.
+  "llms.txt",
 ]);
 
 /**

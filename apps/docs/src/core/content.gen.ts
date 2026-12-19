@@ -185,6 +185,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -271,6 +272,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n    }\n  }\n}",
             ],
+            lang: "json",
           },
           {
             table: {
@@ -753,6 +755,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler whoami",
             ],
+            lang: "sh",
           },
           [
             "Fork the repository first if you want to keep your changes or deploy from GitHub Actions. On a machine with no browser, create an account API token with Workers Admin, D1 Edit, Workers R2 Storage Edit and Account Settings Read, and set ",
@@ -832,6 +835,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " scripts/use-database.ts",
             ],
+            lang: "sh",
           },
           [
             {
@@ -906,6 +910,7 @@ export const PAGES: readonly DocPage[] = [
               },
               ")",
             ],
+            lang: "sh",
           },
         ],
       },
@@ -986,6 +991,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "The stand-in is needed once per account. The pipeline checks every 15 minutes whether a run is due, so the first run starts within 15 minutes. Check it at ",
@@ -1042,6 +1048,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put DESK_PASSWORD)",
             ],
+            lang: "sh",
           },
           [
             "Type ",
@@ -1088,6 +1095,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GEMINI_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             {
@@ -1212,6 +1220,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put ALERT_EMAIL",
             ],
+            lang: "sh",
           },
           "Then:",
           {
@@ -1346,6 +1355,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "Migrations only add tables, columns and indexes, so applying them before deploying the new code leaves the running Workers working. If ",
@@ -2620,6 +2630,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -2760,6 +2771,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GROQ_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "A key goes only to its own provider's address, so a desk editor cannot send it elsewhere by changing a chain. To use a provider other than the four above, set ",
@@ -2804,6 +2816,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "The program refuses a ",
@@ -2853,6 +2866,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n  }\n]",
             ],
+            lang: "json",
           },
           [
             "A bridge call running longer than 120 seconds is stopped (",
@@ -3199,6 +3213,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "On Windows the program inside is ",
@@ -3405,6 +3420,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " run local",
             ],
+            lang: "sh",
           },
           [
             "Run from source, the data stays in ",
@@ -4001,6 +4017,7 @@ export const PAGES: readonly DocPage[] = [
           "The downloaded program listens on 127.0.0.1 only. To let others read the site, run it on the server and put a web server in front of the site's port, 8788. Do not expose the pipeline's port, 8787. With Caddy, which also gets the certificate:",
           {
             code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+            lang: "text",
           },
           [
             "The desk's default sign-in, this machine only, refuses requests that come through the web server. Set a password before you start it: ",
@@ -4097,6 +4114,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "=multi-user.target",
             ],
+            lang: "ini",
           },
           [
             "Put ",
@@ -5933,6 +5951,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -6019,6 +6038,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n    }\n  }\n}",
             ],
+            lang: "json",
           },
           {
             table: {
@@ -6482,6 +6502,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler whoami",
             ],
+            lang: "sh",
           },
           [
             "如果想保留你的修改或从 GitHub Actions 部署，先 fork 仓库。在没有浏览器的机器上，创建一个有 Workers Admin、D1 Edit、Workers R2 Storage Edit 和 Account Settings Read 权限的账号 API 令牌，设置 ",
@@ -6561,6 +6582,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " scripts/use-database.ts",
             ],
+            lang: "sh",
           },
           [
             {
@@ -6635,6 +6657,7 @@ export const PAGES: readonly DocPage[] = [
               },
               ")",
             ],
+            lang: "sh",
           },
         ],
       },
@@ -6715,6 +6738,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "每个账号只需要放一次占位站点。流水线每 15 分钟检查一次是否该运行，所以第一次运行会在 15 分钟内开始。在 ",
@@ -6771,6 +6795,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put DESK_PASSWORD)",
             ],
+            lang: "sh",
           },
           [
             "第一个提示输入 ",
@@ -6817,6 +6842,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GEMINI_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             {
@@ -6941,6 +6967,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put ALERT_EMAIL",
             ],
+            lang: "sh",
           },
           "然后：",
           {
@@ -7075,6 +7102,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "迁移只会添加表、列和索引，所以在部署新代码之前先应用迁移，正在运行的 Worker 照常工作。如果 ",
@@ -8349,6 +8377,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -8489,6 +8518,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GROQ_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "密钥只会发往它自己提供方的地址，所以 desk 的编辑改了模型链也没法把它发到别处。要使用上面四个以外的提供方，在站点运行的地方设置 ",
@@ -8533,6 +8563,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "程序会拒绝缺少这些参数的 ",
@@ -8582,6 +8613,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n  }\n]",
             ],
+            lang: "json",
           },
           [
             "桥接调用超过 120 秒会被停止（",
@@ -8927,6 +8959,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "Windows 上的程序是 ",
@@ -9133,6 +9166,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " run local",
             ],
+            lang: "sh",
           },
           [
             "从源码运行时，数据存在启动目录下的 ",
@@ -9729,6 +9763,7 @@ export const PAGES: readonly DocPage[] = [
           "下载的程序只监听 127.0.0.1。要让别人看到站点，就在服务器上运行它，并在站点端口 8788 前面放一个 Web 服务器。不要暴露流水线的端口 8787。用 Caddy 的话，它还会自动申请证书：",
           {
             code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+            lang: "text",
           },
           [
             "desk 的默认登录方式“仅本机”会拒绝经过 Web 服务器来的请求。启动之前先设密码：",
@@ -9825,6 +9860,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "=multi-user.target",
             ],
+            lang: "ini",
           },
           [
             "把 ",
@@ -11721,6 +11757,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -11807,6 +11844,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n    }\n  }\n}",
             ],
+            lang: "json",
           },
           {
             table: {
@@ -12270,6 +12308,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler whoami",
             ],
+            lang: "sh",
           },
           [
             "如果想保留你的修改或從 GitHub Actions 部署，先 fork 倉庫。在沒有瀏覽器的機器上，建立一個有 Workers Admin、D1 Edit、Workers R2 Storage Edit 和 Account Settings Read 許可權的賬號 API 令牌，設定 ",
@@ -12349,6 +12388,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " scripts/use-database.ts",
             ],
+            lang: "sh",
           },
           [
             {
@@ -12423,6 +12463,7 @@ export const PAGES: readonly DocPage[] = [
               },
               ")",
             ],
+            lang: "sh",
           },
         ],
       },
@@ -12503,6 +12544,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "每個賬號只需要放一次佔位站點。流水線每 15 分鐘檢查一次是否該執行，所以第一次執行會在 15 分鐘內開始。在 ",
@@ -12559,6 +12601,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put DESK_PASSWORD)",
             ],
+            lang: "sh",
           },
           [
             "第一個提示輸入 ",
@@ -12605,6 +12648,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GEMINI_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             {
@@ -12729,6 +12773,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put ALERT_EMAIL",
             ],
+            lang: "sh",
           },
           "然後：",
           {
@@ -12863,6 +12908,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "遷移只會新增表、列和索引，所以在部署新程式碼之前先應用遷移，正在執行的 Worker 照常工作。如果 ",
@@ -14137,6 +14183,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -14277,6 +14324,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GROQ_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "金鑰只會發往它自己提供方的地址，所以 desk 的編輯改了模型鏈也沒法把它發到別處。要使用上面四個以外的提供方，在站點執行的地方設定 ",
@@ -14321,6 +14369,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "程式會拒絕缺少這些引數的 ",
@@ -14370,6 +14419,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n  }\n]",
             ],
+            lang: "json",
           },
           [
             "橋接呼叫超過 120 秒會被停止（",
@@ -14715,6 +14765,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "Windows 上的程式是 ",
@@ -14921,6 +14972,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " run local",
             ],
+            lang: "sh",
           },
           [
             "從原始碼執行時，資料存在啟動目錄下的 ",
@@ -15517,6 +15569,7 @@ export const PAGES: readonly DocPage[] = [
           "下載的程式只監聽 127.0.0.1。要讓別人看到站點，就在伺服器上執行它，並在站點埠 8788 前面放一個 Web 伺服器。不要暴露流水線的埠 8787。用 Caddy 的話，它還會自動申請證書：",
           {
             code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+            lang: "text",
           },
           [
             "desk 的預設登入方式“僅本機”會拒絕經過 Web 伺服器來的請求。啟動之前先設密碼：",
@@ -15613,6 +15666,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "=multi-user.target",
             ],
+            lang: "ini",
           },
           [
             "把 ",
@@ -17509,6 +17563,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -17595,6 +17650,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n    }\n  }\n}",
             ],
+            lang: "json",
           },
           {
             table: {
@@ -18067,6 +18123,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler whoami",
             ],
+            lang: "sh",
           },
           [
             "変更を残したい、または GitHub Actions からデプロイしたいなら、先にリポジトリをフォークします。ブラウザーのないマシンでは、Workers Admin、D1 Edit、Workers R2 Storage Edit、Account Settings Read の権限を持つアカウント API トークンを作り、",
@@ -18146,6 +18203,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " scripts/use-database.ts",
             ],
+            lang: "sh",
           },
           [
             {
@@ -18225,6 +18283,7 @@ export const PAGES: readonly DocPage[] = [
               },
               ")",
             ],
+            lang: "sh",
           },
         ],
       },
@@ -18305,6 +18364,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "仮のサイトはアカウントごとに一度だけ必要です。パイプラインは 15 分ごとに実行の時刻かを確かめるので、最初の実行は 15 分以内に始まります。",
@@ -18361,6 +18421,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put DESK_PASSWORD)",
             ],
+            lang: "sh",
           },
           [
             "最初のプロンプトに ",
@@ -18407,6 +18468,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GEMINI_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "チェーンとほかのキーは",
@@ -18531,6 +18593,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put ALERT_EMAIL",
             ],
+            lang: "sh",
           },
           "それから：",
           {
@@ -18665,6 +18728,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler deploy)",
             ],
+            lang: "sh",
           },
           [
             "マイグレーションはテーブル、列、インデックスを足すだけなので、新しいコードをデプロイする前に適用しても、動いている Worker はそのまま働きます。",
@@ -19939,6 +20003,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n}",
             ],
+            lang: "json",
           },
           {
             list: [
@@ -20079,6 +20144,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " wrangler secret put GROQ_API_KEY)",
             ],
+            lang: "sh",
           },
           [
             "キーは自分のプロバイダーのアドレスにしか送られないので、デスクの編集者がチェーンを変えてもほかへは送れません。上の四つ以外のプロバイダーを使うには、サイトを動かしている場所で ",
@@ -20123,6 +20189,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "これらのフラグのない ",
@@ -20172,6 +20239,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "\n  }\n]",
             ],
+            lang: "json",
           },
           [
             "120 秒を超えたブリッジの呼び出しは止められます（",
@@ -20517,6 +20585,7 @@ export const PAGES: readonly DocPage[] = [
                 kind: "keyword",
               },
             ],
+            lang: "sh",
           },
           [
             "Windows では中のプログラムは ",
@@ -20721,6 +20790,7 @@ export const PAGES: readonly DocPage[] = [
               },
               " run local",
             ],
+            lang: "sh",
           },
           [
             "ソースから動かすと、データは起動したフォルダーの ",
@@ -21316,6 +21386,7 @@ export const PAGES: readonly DocPage[] = [
           "ダウンロードしたプログラムは 127.0.0.1 でしか待ち受けません。ほかの人にサイトを見せるには、サーバーで動かし、サイトのポート 8788 の前に Web サーバーを置きます。パイプラインのポート 8787 は公開しません。Caddy なら証明書も取ってくれます。",
           {
             code: "news.example.com {\n\treverse_proxy 127.0.0.1:8788\n}",
+            lang: "text",
           },
           [
             "デスクの既定のサインイン「このマシンだけ」は、Web サーバーを通ってきたリクエストを断ります。起動する前にパスワードを設定します：",
@@ -21412,6 +21483,7 @@ export const PAGES: readonly DocPage[] = [
               },
               "=multi-user.target",
             ],
+            lang: "ini",
           },
           [
             {
