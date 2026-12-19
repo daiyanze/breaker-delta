@@ -28,6 +28,7 @@ import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
 import { type Translate, translator } from "../strings/index.ts";
+import { categories } from "./categories.tsx";
 import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
@@ -236,8 +237,13 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         ) : (
           <>
             {tiles}
-            {/* The ranking block: the latest edition only, as an earlier one has no ranking page. */}
-            {edition.slot === meta.lastSlot ? ranking(edition, meta, ctx.lang, t, href) : null}
+            {/* The categories and the ranking block: the latest edition only, as an earlier one has no ranking page. */}
+            {edition.slot === meta.lastSlot ? (
+              <>
+                {categories(edition, meta, ctx.lang, t, href)}
+                {ranking(edition, meta, ctx.lang, t, href)}
+              </>
+            ) : null}
             {ctx.fixtures ? fixtureNote(t) : null}
           </>
         )}

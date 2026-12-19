@@ -13,6 +13,7 @@ import band from "../patterns/Band/Band.css" with { type: "text" };
 import beatCard from "../patterns/BeatCard/BeatCard.css" with { type: "text" };
 import beatDirectory from "../patterns/BeatDirectory/BeatDirectory.css" with { type: "text" };
 import beatTile from "../patterns/BeatTile/BeatTile.css" with { type: "text" };
+import categories from "../patterns/Categories/Categories.css" with { type: "text" };
 import changeRow from "../patterns/ChangeRow/ChangeRow.css" with { type: "text" };
 import changeRows from "../patterns/ChangeRows/ChangeRows.css" with { type: "text" };
 import clipping from "../patterns/Clipping/Clipping.css" with { type: "text" };
@@ -153,6 +154,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
   // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
   { path: "patterns/Mosaic/Mosaic.css", layer: "patterns", text: mosaic },
+  { path: "patterns/Categories/Categories.css", layer: "patterns", text: categories },
   { path: "patterns/Ranking/Ranking.css", layer: "patterns", text: ranking },
   { path: "patterns/NewsBox/NewsBox.css", layer: "patterns", text: newsBox },
   // After the change row's: in the rail its rows are laid out as on phones.

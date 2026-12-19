@@ -14,6 +14,7 @@ import { z } from "zod";
 import {
   BeatsDirectorySchema,
   CanonicalOriginSchema,
+  CategoryKeySchema,
   ContactEmailSchema,
   DocsUrlSchema,
   SisterBeatSchema,
@@ -239,6 +240,13 @@ export const RankRowSchema = z.object({
   image: ImageSchema.nullable(),
   /** The topic as a radar event at this run (ADR 0038). */
   event: EventField,
+  /**
+   * The topic's category (#655): the key the assign model gave it when the
+   * topic was made, one of `topicCategories` then; null when it has none.
+   * Missing in an edition from a site before this field, so it defaults
+   * to null.
+   */
+  category: CategoryKeySchema.nullable().default(null),
 });
 export type RankRow = z.infer<typeof RankRowSchema>;
 

@@ -59,7 +59,8 @@
           175
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "infrastructure-chips"
       },
       {
         "slug": "ai-lab-sued-over-agents",
@@ -108,7 +109,8 @@
           165
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "policy-business"
       },
       {
         "slug": "frontier-model-backlash",
@@ -162,7 +164,8 @@
           154
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "models"
       },
       {
         "slug": "six-banks-offline",
@@ -210,7 +213,8 @@
           140
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "security"
       },
       {
         "slug": "ai-hacking-tool-warning",
@@ -260,7 +264,8 @@
           140
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "security"
       },
       {
         "slug": "assistant-wallet",
@@ -314,7 +319,8 @@
           134
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "agents"
       },
       {
         "slug": "airline-bans-booking-agents",
@@ -368,7 +374,8 @@
           108
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "agents"
       },
       {
         "slug": "decoy-discounts",
@@ -415,7 +422,8 @@
           96
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "policy-business"
       },
       {
         "slug": "super-agent-flash-model",
@@ -469,7 +477,8 @@
           88
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "models"
       },
       {
         "slug": "browser-agent-permissions",
@@ -507,7 +516,8 @@
           74
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "developer-tools"
       },
       {
         "slug": "cloud-outage-postmortem",
@@ -545,7 +555,8 @@
           68
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "infrastructure-chips"
       },
       {
         "slug": "robotaxi-permit-expands",
@@ -583,7 +594,8 @@
           63
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": null
       },
       {
         "slug": "retailer-extension-recall",
@@ -621,7 +633,8 @@
           57
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "security"
       },
       {
         "slug": "context-registry-opens",
@@ -659,7 +672,8 @@
           49
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "open-source"
       },
       {
         "slug": "quantum-error-rate-claim",
@@ -697,7 +711,8 @@
           44
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "research"
       }
     ],
     "tideTable": [
@@ -784,7 +799,8 @@
           196
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "infrastructure-chips"
       },
       {
         "slug": "ai-lab-sued-over-agents",
@@ -836,7 +852,8 @@
           181
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "policy-business"
       },
       {
         "slug": "six-banks-offline",
@@ -887,7 +904,8 @@
           171
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "security"
       },
       {
         "slug": "ai-hacking-tool-warning",
@@ -940,7 +958,8 @@
           151
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "security"
       },
       {
         "slug": "frontier-model-backlash",
@@ -994,7 +1013,8 @@
           144
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "models"
       },
       {
         "slug": "decoy-discounts",
@@ -1044,7 +1064,8 @@
           131
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "policy-business"
       },
       {
         "slug": "open-weights-quarter-price",
@@ -1070,7 +1091,8 @@
           126
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "open-source"
       },
       {
         "slug": "assistant-wallet",
@@ -1124,7 +1146,8 @@
           124
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "agents"
       },
       {
         "slug": "airline-bans-booking-agents",
@@ -1178,7 +1201,8 @@
           99
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "agents"
       },
       {
         "slug": "super-agent-flash-model",
@@ -1232,7 +1256,8 @@
           80
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "models"
       },
       {
         "slug": "browser-agent-permissions",
@@ -1270,7 +1295,8 @@
           74
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "developer-tools"
       },
       {
         "slug": "cloud-outage-postmortem",
@@ -1308,7 +1334,8 @@
           68
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "infrastructure-chips"
       },
       {
         "slug": "robotaxi-permit-expands",
@@ -1346,7 +1373,8 @@
           63
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": null
       },
       {
         "slug": "retailer-extension-recall",
@@ -1384,7 +1412,8 @@
           57
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "security"
       },
       {
         "slug": "context-registry-opens",
@@ -1422,7 +1451,8 @@
           49
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "open-source"
       },
       {
         "slug": "quantum-error-rate-claim",
@@ -1460,7 +1490,8 @@
           44
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "research"
       }
     ],
     "tideTable": [

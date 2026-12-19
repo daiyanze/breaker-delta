@@ -19,6 +19,9 @@ and how many formed today.
 - **Two tiles are not waves**: the subscribe form (when the site sends
   email) and the earlier editions.
 - **More waves** under the tiles lists the next ones by height.
+- **Sections** groups the waves by category, one item per category that
+  has a wave now, in the order of their tallest wave: the tallest as a
+  headline, up to two more under it. A wave with no category is in none.
 - **Wave ranking** shows the ten tallest waves as rows. Each bar is as
   long as the wave's height against the tallest, and a red number formed
   today. Its link opens the whole ranking.
