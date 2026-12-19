@@ -19,6 +19,13 @@ export {
 } from "./BeatCard/BeatCard.tsx";
 export { BeatDirectory, type BeatDirectoryProps } from "./BeatDirectory/BeatDirectory.tsx";
 export { BeatTile, type BeatTileProps } from "./BeatTile/BeatTile.tsx";
+export {
+  CATEGORY_MORE,
+  Categories,
+  type CategoriesProps,
+  type Category,
+  type CategoryWave,
+} from "./Categories/Categories.tsx";
 export { CHANGE_KINDS, ChangeRow, type ChangeRowProps } from "./ChangeRow/ChangeRow.tsx";
 export {
   ChangeRows,

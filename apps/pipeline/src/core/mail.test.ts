@@ -30,6 +30,7 @@ const row = (slug: string, height: number, extra: Partial<RankRow> = {}): RankRo
   trend: [height],
   image: null,
   event: null,
+  category: null,
   ...extra,
 });
 

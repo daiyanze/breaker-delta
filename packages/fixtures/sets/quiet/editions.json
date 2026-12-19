@@ -31,7 +31,8 @@
           126
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "open-source"
       },
       {
         "slug": "super-agent-flash-model",
@@ -69,7 +70,8 @@
           80
         ],
         "image": null,
-        "event": null
+        "event": null,
+        "category": "models"
       }
     ],
     "tideTable": [

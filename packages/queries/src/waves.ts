@@ -38,6 +38,8 @@ export interface Wave extends Names {
   echoCount: number;
   formedAt: number;
   wentFlatAt: number | null;
+  /** The topic's category key (#655), or null. */
+  category: string | null;
 }
 
 /** Whether a summary has been withdrawn; `summaries` is the outer row. */
@@ -168,6 +170,7 @@ export async function wavesAt(
     .select({
       id: topics.id,
       slug: topics.slug,
+      category: topics.category,
       formedAt: topics.formedAt,
       wentFlatAt: topics.wentFlatAt,
       slot: wavePoints.slot,
@@ -215,6 +218,7 @@ export async function wavesAt(
       sourceCount: r.sourceCount,
       echoCount: r.echoCount,
       formedAt: r.formedAt,
+      category: r.category,
       // A flat wave's last point is the one that turned it flat; a run still
       // going may already have brought the topic's own row back up.
       wentFlatAt: up ? null : (r.wentFlatAt ?? slotStart(r.slot)),

@@ -37,6 +37,8 @@ export async function recordCalls(
       promptTokens: c.usage.promptTokens ?? null,
       completionTokens: c.usage.completionTokens ?? null,
       totalTokens: c.usage.totalTokens ?? null,
+      failure: c.failure ?? null,
+      httpStatus: c.status ?? null,
       at,
     }),
   );

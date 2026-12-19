@@ -689,6 +689,10 @@ export const modelCalls = sqliteTable(
     promptTokens: integer("prompt_tokens"),
     completionTokens: integer("completion_tokens"),
     totalTokens: integer("total_tokens"),
+    /** For an `error` row: the judge's `FailureKind` (migration 0025); null otherwise and before it. */
+    failure: text("failure"),
+    /** For an `error` row the provider answered with an error status: that status. */
+    httpStatus: integer("http_status"),
     at: integer("at").notNull(),
   },
   (t) => [

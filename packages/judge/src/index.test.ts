@@ -157,6 +157,18 @@ describe("callChain records its calls (#48)", () => {
     ]);
   });
 
+  test("an error call carries its failure kind and status, an answered one neither", async () => {
+    const C = { ...B, name: "c", baseUrl: "https://c.test/v1" };
+    const f = fakeFetch({ "a.test": [429], "b.test": [503], "c.test": ['{"n":1}'] });
+    const r = await callChain([A, B, C], messages, validate, { fetch: f.fetch });
+    expect(r.calls.map((c) => [c.provider, c.failure, c.status])).toEqual([
+      ["a", "http-429", 429],
+      ["b", "http-5xx", 503],
+      ["c", undefined, undefined],
+    ]);
+    expect("failure" in (r.calls[2] ?? {})).toBe(false);
+  });
+
   test("callsOf any other error is empty", () => {
     expect(callsOf(new Error("no model"))).toEqual([]);
     expect(callsOf("x")).toEqual([]);

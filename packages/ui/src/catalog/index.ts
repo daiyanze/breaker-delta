@@ -17,6 +17,7 @@ import bandStates from "../patterns/Band/Band.states.tsx";
 import beatCardStates from "../patterns/BeatCard/BeatCard.states.tsx";
 import beatDirectoryStates from "../patterns/BeatDirectory/BeatDirectory.states.tsx";
 import beatTileStates from "../patterns/BeatTile/BeatTile.states.tsx";
+import categoriesStates from "../patterns/Categories/Categories.states.tsx";
 import changeRowStates from "../patterns/ChangeRow/ChangeRow.states.tsx";
 import changeRowsStates from "../patterns/ChangeRows/ChangeRows.states.tsx";
 import clippingStates from "../patterns/Clipping/Clipping.states.tsx";
@@ -159,6 +160,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("NewsImage", "patterns", newsImageStates),
   entry("WaveArt", "patterns", waveArtStates),
   entry("Mosaic", "patterns", mosaicStates),
+  entry("Categories", "patterns", categoriesStates),
   entry("Ranking", "patterns", rankingStates),
   entry("NewsBox", "patterns", newsBoxStates),
   entry("Newsstand", "patterns", newsstandStates),

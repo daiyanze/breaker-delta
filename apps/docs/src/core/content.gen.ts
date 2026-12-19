@@ -2060,6 +2060,13 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "Sections",
+                  strong: true,
+                },
+                " groups the waves by category, one item per category that has a wave now, in the order of their tallest wave: the tallest as a headline, up to two more under it. A wave with no category is in none.",
+              ],
+              [
+                {
                   text: "Wave ranking",
                   strong: true,
                 },
@@ -7673,6 +7680,13 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "按浪高列出接下来的浪。",
+              ],
+              [
+                {
+                  text: "板块",
+                  strong: true,
+                },
+                "按分类把浪分组：现在有浪的分类各占一格，按各自最高的浪排序，最高的浪是标题，下面最多再列两个。没有分类的浪不在任何一格里。",
               ],
               [
                 {
@@ -13347,6 +13361,13 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "按浪高列出接下來的浪。",
+              ],
+              [
+                {
+                  text: "板塊",
+                  strong: true,
+                },
+                "按分類把浪分組：現在有浪的分類各佔一格，按各自最高的浪排序，最高的浪是標題，下面最多再列兩個。沒有分類的浪不在任何一格里。",
               ],
               [
                 {
@@ -19035,6 +19056,13 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "には、続く波が波高順に並びます。",
+              ],
+              [
+                {
+                  text: "セクション",
+                  strong: true,
+                },
+                "は波をカテゴリーごとにまとめます。いま波のあるカテゴリーが 1 つずつ、最も高い波の順に並び、最も高い波が見出し、その下に 2 件まで続きます。カテゴリーのない波はどこにも入りません。",
               ],
               [
                 {
