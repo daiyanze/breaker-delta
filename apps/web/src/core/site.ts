@@ -22,7 +22,7 @@ import { type ApiOptions, createRateLimiter, isApiPath, overLimit, serveApi } fr
 import { BOARD_TAG, type PageCache } from "./cache.ts";
 import { isCardPath, serveCard } from "./cards.ts";
 import { type Connection, type DeskOptions, isDeskPath, serveDesk } from "./desk/serve.ts";
-import { isRootFile, serveFile } from "./files.ts";
+import { AGENT_LINK_HEADER, isRootFile, serveFile } from "./files.ts";
 import {
   hasLanguage,
   isArrival,
@@ -32,6 +32,7 @@ import {
   preferredLanguage,
   VARY,
 } from "./languages.ts";
+import { MCP_PATH, SERVER_CARD_PATH, serveMcp, serveServerCard } from "./mcp.ts";
 import { oldAddress } from "./old-addresses.ts";
 import {
   type FailedContext,
@@ -307,6 +308,11 @@ export function withBaseline(res: Response): Response {
   for (const [name, value] of Object.entries(BASELINE_HEADERS)) {
     if (!headers.has(name)) headers.set(name, value);
   }
+  // The files for agents, for one that reads headers and not the page
+  // (AgentReady AR-READ-06).
+  if (isHtml(res) && !headers.has("link")) {
+    headers.set("link", AGENT_LINK_HEADER);
+  }
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }
 
@@ -358,6 +364,15 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       }
       // The API (#68) has no language and no page route: served before the 404 for such paths.
       if (isApiPath(url.pathname)) return serveApi(request, url, queries(request), api);
+      // The MCP server (AgentReady AR-ACT-10) and its card: no language, like the API.
+      if (url.pathname === MCP_PATH) return serveMcp(request, url, queries(request), api);
+      if (url.pathname === SERVER_CARD_PATH) {
+        const q = queries(request);
+        if (q === null || (request.method !== "GET" && request.method !== "HEAD")) {
+          return notFound();
+        }
+        return serveServerCard(url, await q.siteMeta());
+      }
       const bare: FailedContext = { url, lang: "en", meta: null };
       if (isNowhere(url)) return respond(notFoundPage(bare));
       const q = queries(request);

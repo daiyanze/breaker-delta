@@ -8,7 +8,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "The read API.",
     summary: "The JSON every site serves at /api/v1, its feeds, and the limits on reading them.",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "Read API",
     group: "reference",
     order: 30,
@@ -225,6 +225,113 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
+        id: "mcp",
+        heading: "MCP",
+        body: [
+          [
+            "Every site is also an MCP server, at ",
+            {
+              text: "/mcp",
+              code: true,
+            },
+            ": an agent in a chat or an IDE can read it with tools instead of fetching pages. It is read-only and needs no key, and it counts against the same limit as the API.",
+          ],
+          {
+            code: '{\n  "mcpServers": {\n    "breaker-delta": {\n      "type": "http",\n      "url": "https://ai-tech.breakerdelta.com/mcp"\n    }\n  }\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"mcpServers"',
+                kind: "name",
+              },
+              ": {\n    ",
+              {
+                text: '"breaker-delta"',
+                kind: "name",
+              },
+              ": {\n      ",
+              {
+                text: '"type"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http"',
+                kind: "string",
+              },
+              ",\n      ",
+              {
+                text: '"url"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://ai-tech.breakerdelta.com/mcp"',
+                kind: "string",
+              },
+              "\n    }\n  }\n}",
+            ],
+          },
+          {
+            table: {
+              head: ["Tool", "What it gives"],
+              rows: [
+                [
+                  [
+                    {
+                      text: "get_board",
+                      code: true,
+                    },
+                  ],
+                  "The waves up now, tallest first, and the early signals",
+                ],
+                [
+                  [
+                    {
+                      text: "get_topic",
+                      code: true,
+                    },
+                  ],
+                  "One topic by its slug: its summary and the echoes it is built from",
+                ],
+                [
+                  [
+                    {
+                      text: "search",
+                      code: true,
+                    },
+                  ],
+                  "Waves, the last 14 days of echoes and source groups matching some words",
+                ],
+              ],
+            },
+          },
+          [
+            "Each tool takes ",
+            {
+              text: "language",
+              code: true,
+            },
+            " for its headlines, summaries and links. The server speaks MCP 2026-07-28 (no handshake: ",
+            {
+              text: "server/discover",
+              code: true,
+            },
+            ", then any request) and the earlier revisions that begin with ",
+            {
+              text: "initialize",
+              code: true,
+            },
+            ". Its card, for a client that wants to know it before connecting, is at ",
+            {
+              text: "/mcp/server-card",
+              code: true,
+            },
+            ".",
+          ],
+        ],
+      },
+      {
         id: "feeds-and-other-files",
         heading: "Feeds and other files",
         body: [
@@ -256,6 +363,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                ": the API's contract, OpenAPI 3.1, made from the same schemas the answers pass.",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                ": an AI Catalog listing these files, for agents.",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -268,6 +389,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "Every page names ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            ", the OpenAPI document and the AI Catalog, in its head and in a ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " header, so an agent that lands on any page finds them.",
+          ],
           [
             "To be told when a wave forms without reading the API, subscribe by email (",
             {
@@ -5634,7 +5768,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "读取 API。",
     summary: "每个站点在 /api/v1 提供的 JSON、它的订阅源，以及读取的限制。",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "读取 API",
     group: "reference",
     order: 30,
@@ -5851,7 +5985,114 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s4",
+        id: "mcp",
+        heading: "MCP",
+        body: [
+          [
+            "每个站点同时也是一个 MCP 服务器，地址是 ",
+            {
+              text: "/mcp",
+              code: true,
+            },
+            "：在聊天或 IDE 里的 agent 可以用工具读取，不必抓取页面。它是只读的，不需要密钥，和 API 共用同一个频率限制。",
+          ],
+          {
+            code: '{\n  "mcpServers": {\n    "breaker-delta": {\n      "type": "http",\n      "url": "https://ai-tech.breakerdelta.com/mcp"\n    }\n  }\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"mcpServers"',
+                kind: "name",
+              },
+              ": {\n    ",
+              {
+                text: '"breaker-delta"',
+                kind: "name",
+              },
+              ": {\n      ",
+              {
+                text: '"type"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http"',
+                kind: "string",
+              },
+              ",\n      ",
+              {
+                text: '"url"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://ai-tech.breakerdelta.com/mcp"',
+                kind: "string",
+              },
+              "\n    }\n  }\n}",
+            ],
+          },
+          {
+            table: {
+              head: ["工具", "提供什么"],
+              rows: [
+                [
+                  [
+                    {
+                      text: "get_board",
+                      code: true,
+                    },
+                  ],
+                  "现在涨起的浪，从高到低，以及早期信号",
+                ],
+                [
+                  [
+                    {
+                      text: "get_topic",
+                      code: true,
+                    },
+                  ],
+                  "按 slug 取一个话题：它的摘要和构成它的回波",
+                ],
+                [
+                  [
+                    {
+                      text: "search",
+                      code: true,
+                    },
+                  ],
+                  "按词搜索浪、近 14 天的回波和来源组",
+                ],
+              ],
+            },
+          },
+          [
+            "每个工具都接受 ",
+            {
+              text: "language",
+              code: true,
+            },
+            "，决定标题、摘要和链接的语言。服务器支持 MCP 2026-07-28（无握手：",
+            {
+              text: "server/discover",
+              code: true,
+            },
+            "，然后任意请求），也支持以 ",
+            {
+              text: "initialize",
+              code: true,
+            },
+            " 开始的更早版本。想在连接前了解它的客户端，可以读 ",
+            {
+              text: "/mcp/server-card",
+              code: true,
+            },
+            " 上的服务器卡片。",
+          ],
+        ],
+      },
+      {
+        id: "s5",
         heading: "订阅源和其他文件",
         body: [
           {
@@ -5882,6 +6123,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                "：API 的契约，OpenAPI 3.1，由回应所通过的同一套 schema 生成。",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                "：列出这些文件的 AI Catalog，供 agent 使用。",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -5894,6 +6149,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "每个页面都在 head 和 ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " 响应头里写明 ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            "、OpenAPI 文档和 AI Catalog，agent 落在任何一页都能找到它们。",
+          ],
           [
             "想在浪形成时收到通知而不去读 API，可以用邮件订阅（",
             {
@@ -11300,7 +11568,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "讀取 API。",
     summary: "每個站點在 /api/v1 提供的 JSON、它的訂閱源，以及讀取的限制。",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "讀取 API",
     group: "reference",
     order: 30,
@@ -11517,7 +11785,114 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s4",
+        id: "mcp",
+        heading: "MCP",
+        body: [
+          [
+            "每個站點同時也是一個 MCP 伺服器，地址是 ",
+            {
+              text: "/mcp",
+              code: true,
+            },
+            "：在聊天或 IDE 裡的 agent 可以用工具讀取，不必抓取頁面。它是隻讀的，不需要金鑰，和 API 共用同一個頻率限制。",
+          ],
+          {
+            code: '{\n  "mcpServers": {\n    "breaker-delta": {\n      "type": "http",\n      "url": "https://ai-tech.breakerdelta.com/mcp"\n    }\n  }\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"mcpServers"',
+                kind: "name",
+              },
+              ": {\n    ",
+              {
+                text: '"breaker-delta"',
+                kind: "name",
+              },
+              ": {\n      ",
+              {
+                text: '"type"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http"',
+                kind: "string",
+              },
+              ",\n      ",
+              {
+                text: '"url"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://ai-tech.breakerdelta.com/mcp"',
+                kind: "string",
+              },
+              "\n    }\n  }\n}",
+            ],
+          },
+          {
+            table: {
+              head: ["工具", "提供什麼"],
+              rows: [
+                [
+                  [
+                    {
+                      text: "get_board",
+                      code: true,
+                    },
+                  ],
+                  "現在漲起的浪，從高到低，以及早期訊號",
+                ],
+                [
+                  [
+                    {
+                      text: "get_topic",
+                      code: true,
+                    },
+                  ],
+                  "按 slug 取一個話題：它的摘要和構成它的回波",
+                ],
+                [
+                  [
+                    {
+                      text: "search",
+                      code: true,
+                    },
+                  ],
+                  "按詞搜尋浪、近 14 天的回波和來源組",
+                ],
+              ],
+            },
+          },
+          [
+            "每個工具都接受 ",
+            {
+              text: "language",
+              code: true,
+            },
+            "，決定標題、摘要和連結的語言。伺服器支援 MCP 2026-07-28（無握手：",
+            {
+              text: "server/discover",
+              code: true,
+            },
+            "，然後任意請求），也支援以 ",
+            {
+              text: "initialize",
+              code: true,
+            },
+            " 開始的更早版本。想在連線前瞭解它的客戶端，可以讀 ",
+            {
+              text: "/mcp/server-card",
+              code: true,
+            },
+            " 上的伺服器卡片。",
+          ],
+        ],
+      },
+      {
+        id: "s5",
         heading: "訂閱源和其他檔案",
         body: [
           {
@@ -11548,6 +11923,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                "：API 的契約，OpenAPI 3.1，由回應所通過的同一套 schema 生成。",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                "：列出這些檔案的 AI Catalog，供 agent 使用。",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -11560,6 +11949,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "每個頁面都在 head 和 ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " 響應頭裡寫明 ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            "、OpenAPI 文件和 AI Catalog，agent 落在任何一頁都能找到它們。",
+          ],
           [
             "想在浪形成時收到通知而不去讀 API，可以用郵件訂閱（",
             {
@@ -16966,7 +17368,7 @@ export const PAGES: readonly DocPage[] = [
     path: "/api",
     title: "読み取り API。",
     summary: "どのサイトも /api/v1 で出している JSON、フィード、読み取りの制限。",
-    updated: "2026-12-18",
+    updated: "2026-12-19",
     nav: "読み取り API",
     group: "reference",
     order: 30,
@@ -17183,7 +17585,114 @@ export const PAGES: readonly DocPage[] = [
         ],
       },
       {
-        id: "s4",
+        id: "mcp",
+        heading: "MCP",
+        body: [
+          [
+            "どのサイトも ",
+            {
+              text: "/mcp",
+              code: true,
+            },
+            " で MCP サーバーとしても動きます。チャットや IDE のエージェントは、ページを取得する代わりにツールで読めます。読み取り専用でキーは不要、API と同じ制限に数えられます。",
+          ],
+          {
+            code: '{\n  "mcpServers": {\n    "breaker-delta": {\n      "type": "http",\n      "url": "https://ai-tech.breakerdelta.com/mcp"\n    }\n  }\n}',
+            parts: [
+              "{\n  ",
+              {
+                text: '"mcpServers"',
+                kind: "name",
+              },
+              ": {\n    ",
+              {
+                text: '"breaker-delta"',
+                kind: "name",
+              },
+              ": {\n      ",
+              {
+                text: '"type"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"http"',
+                kind: "string",
+              },
+              ",\n      ",
+              {
+                text: '"url"',
+                kind: "name",
+              },
+              ": ",
+              {
+                text: '"https://ai-tech.breakerdelta.com/mcp"',
+                kind: "string",
+              },
+              "\n    }\n  }\n}",
+            ],
+          },
+          {
+            table: {
+              head: ["ツール", "返すもの"],
+              rows: [
+                [
+                  [
+                    {
+                      text: "get_board",
+                      code: true,
+                    },
+                  ],
+                  "いま立っている波（高い順）と早期シグナル",
+                ],
+                [
+                  [
+                    {
+                      text: "get_topic",
+                      code: true,
+                    },
+                  ],
+                  "slug で一つのトピック：要約と、それを作るエコー",
+                ],
+                [
+                  [
+                    {
+                      text: "search",
+                      code: true,
+                    },
+                  ],
+                  "言葉に合う波、直近 14 日のエコー、ソースグループ",
+                ],
+              ],
+            },
+          },
+          [
+            "どのツールも ",
+            {
+              text: "language",
+              code: true,
+            },
+            " を受け取り、見出し、要約、リンクの言語を決めます。サーバーは MCP 2026-07-28（ハンドシェイクなし：",
+            {
+              text: "server/discover",
+              code: true,
+            },
+            " のあと任意のリクエスト）と、",
+            {
+              text: "initialize",
+              code: true,
+            },
+            " で始まる以前の版の両方を話します。接続前に知りたいクライアント向けのサーバーカードは ",
+            {
+              text: "/mcp/server-card",
+              code: true,
+            },
+            " にあります。",
+          ],
+        ],
+      },
+      {
+        id: "s5",
         heading: "フィードとそのほかのファイル",
         body: [
           {
@@ -17214,6 +17723,20 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "/openapi.json",
+                  code: true,
+                },
+                "：API の契約。OpenAPI 3.1 で、答えが通るのと同じスキーマから作られます。",
+              ],
+              [
+                {
+                  text: "/.well-known/ai-catalog.json",
+                  code: true,
+                },
+                "：これらのファイルを並べた AI Catalog。エージェント向けです。",
+              ],
+              [
+                {
                   text: "/sitemap.xml",
                   code: true,
                 },
@@ -17226,6 +17749,19 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
+          [
+            "どのページも head と ",
+            {
+              text: "Link",
+              code: true,
+            },
+            " ヘッダーで ",
+            {
+              text: "llms.txt",
+              code: true,
+            },
+            "、OpenAPI 文書、AI Catalog を示すので、エージェントはどのページに来てもそれらを見つけられます。",
+          ],
           [
             "API を読まずに波の形成を知りたいなら、メールで購読できます（",
             {

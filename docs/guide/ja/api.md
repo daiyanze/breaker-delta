@@ -1,7 +1,7 @@
 ---
 title: 読み取り API。
 summary: どのサイトも /api/v1 で出している JSON、フィード、読み取りの制限。
-updated: 2026-12-18
+updated: 2026-12-19
 nav: 読み取り API
 group: reference
 order: 30
@@ -42,10 +42,37 @@ API には言語の接頭辞がありません。要約にはサイトが書く�
 
 API は CORS ヘッダーを送らないので、ほかのサイトのページからブラウザで読むことはできません。サーバー、スクリプト、エージェントから読んでください。
 
+## MCP
+
+どのサイトも `/mcp` で MCP サーバーとしても動きます。チャットや IDE のエージェントは、ページを取得する代わりにツールで読めます。読み取り専用でキーは不要、API と同じ制限に数えられます。
+
+```json
+{
+  "mcpServers": {
+    "breaker-delta": {
+      "type": "http",
+      "url": "https://ai-tech.breakerdelta.com/mcp"
+    }
+  }
+}
+```
+
+| ツール | 返すもの |
+| --- | --- |
+| `get_board` | いま立っている波（高い順）と早期シグナル |
+| `get_topic` | slug で一つのトピック：要約と、それを作るエコー |
+| `search` | 言葉に合う波、直近 14 日のエコー、ソースグループ |
+
+どのツールも `language` を受け取り、見出し、要約、リンクの言語を決めます。サーバーは MCP 2026-07-28（ハンドシェイクなし：`server/discover` のあと任意のリクエスト）と、`initialize` で始まる以前の版の両方を話します。接続前に知りたいクライアント向けのサーバーカードは `/mcp/server-card` にあります。
+
 ## フィードとそのほかのファイル
 
 - `/feed.xml`：新しい波の Atom フィード。言語ごとに一つ（`/zh-hans/feed.xml`、`/ja/feed.xml`）。
 - `/llms.txt`：言語モデル向けに、サイトが何で各部分がどこにあるかを書いたもの。
+- `/openapi.json`：API の契約。OpenAPI 3.1 で、答えが通るのと同じスキーマから作られます。
+- `/.well-known/ai-catalog.json`：これらのファイルを並べた AI Catalog。エージェント向けです。
 - `/sitemap.xml` と `/robots.txt`。
+
+どのページも head と `Link` ヘッダーで `llms.txt`、OpenAPI 文書、AI Catalog を示すので、エージェントはどのページに来てもそれらを見つけられます。
 
 API を読まずに波の形成を知りたいなら、メールで購読できます（[追いかける](following.md#the-email)）。

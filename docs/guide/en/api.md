@@ -1,7 +1,7 @@
 ---
 title: The read API.
 summary: The JSON every site serves at /api/v1, its feeds, and the limits on reading them.
-updated: 2026-12-18
+updated: 2026-12-19
 nav: Read API
 group: reference
 order: 30
@@ -59,13 +59,50 @@ An error is JSON with one field, `error`:
 The API sends no CORS headers, so a page on another site cannot read it
 from the browser. Read it from a server, a script or an agent.
 
+## MCP
+
+Every site is also an MCP server, at `/mcp`: an agent in a chat or an
+IDE can read it with tools instead of fetching pages. It is read-only
+and needs no key, and it counts against the same limit as the API.
+
+```json
+{
+  "mcpServers": {
+    "breaker-delta": {
+      "type": "http",
+      "url": "https://ai-tech.breakerdelta.com/mcp"
+    }
+  }
+}
+```
+
+| Tool | What it gives |
+| --- | --- |
+| `get_board` | The waves up now, tallest first, and the early signals |
+| `get_topic` | One topic by its slug: its summary and the echoes it is built from |
+| `search` | Waves, the last 14 days of echoes and source groups matching some words |
+
+Each tool takes `language` for its headlines, summaries and links. The
+server speaks MCP 2026-07-28 (no handshake: `server/discover`, then any
+request) and the earlier revisions that begin with `initialize`. Its
+card, for a client that wants to know it before connecting, is at
+`/mcp/server-card`.
+
 ## Feeds and other files
 
 - `/feed.xml`: an Atom feed of new waves, one per language (`/zh-hans/feed.xml`,
   `/ja/feed.xml`).
 - `/llms.txt`: what the site is and where its parts are, for language
   models.
+- `/openapi.json`: the API's contract, OpenAPI 3.1, made from the same
+  schemas the answers pass.
+- `/.well-known/ai-catalog.json`: an AI Catalog listing these files, for
+  agents.
 - `/sitemap.xml` and `/robots.txt`.
+
+Every page names `llms.txt`, the OpenAPI document and the AI Catalog, in
+its head and in a `Link` header, so an agent that lands on any page finds
+them.
 
 To be told when a wave forms without reading the API, subscribe by email
 ([Following along](following.md#the-email)).

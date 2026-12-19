@@ -1,6 +1,7 @@
 /**
  * The site's machine-readable files (#67): the Atom feed of waves formed,
- * the sitemap, `robots.txt` and `llms.txt`. Each is a `Response` built from
+ * the sitemap, `robots.txt` and `llms.txt`, and for agents (AgentReady)
+ * the API's OpenAPI document and the AI Catalog. Each is a `Response` built from
  * the read contracts, like a page, but none is HTML, so none goes through
  * `renderDocument`: the feed and the sitemap are XML text, escaped here.
  *
@@ -11,7 +12,12 @@
  * fetches the address it was given.
  */
 import { LANGUAGE_TAGS, type Language, type ReadQueries, type SiteMeta } from "@bd/contracts";
+import { API_PREFIX } from "./api.ts";
 import { pathIn } from "./languages.ts";
+import { MCP_PATH, SERVER_CARD_PATH } from "./mcp.ts";
+import { OPENAPI_PATH, OPENAPI_TYPE, serveOpenApi } from "./openapi.ts";
+import { ABOUT_PATH } from "./pages/about.tsx";
+import { ARCHIVE_PATH } from "./pages/archive-path.ts";
 import { headline } from "./pages/front.tsx";
 import { REPORTS_PATH } from "./pages/reports-path.ts";
 import { SEARCH_PATH } from "./pages/search.tsx";
@@ -25,10 +31,36 @@ export const FEED_PATH = "/feed.xml";
 export const SITEMAP_PATH = "/sitemap.xml";
 export const ROBOTS_PATH = "/robots.txt";
 export const LLMS_PATH = "/llms.txt";
+/** The AI Catalog (AgentReady AR-FIND-04): every file this site has for agents. */
+export const AI_CATALOG_PATH = "/.well-known/ai-catalog.json";
+
+const ROOT_FILES: ReadonlySet<string> = new Set([
+  FEED_PATH,
+  SITEMAP_PATH,
+  ROBOTS_PATH,
+  LLMS_PATH,
+  OPENAPI_PATH,
+  AI_CATALOG_PATH,
+]);
 
 /** The files at the root, with no language prefix. */
-export const isRootFile = (path: string) =>
-  path === FEED_PATH || path === SITEMAP_PATH || path === ROBOTS_PATH || path === LLMS_PATH;
+export const isRootFile = (path: string) => ROOT_FILES.has(path);
+
+/**
+ * The files agents look for, named on every page (AgentReady AR-READ-06):
+ * as `<link>`s in the head (`pageLanguages`) and as one `Link` header
+ * (RFC 8288) on every HTML answer (`site.ts`), for an agent that reads
+ * headers and not the page. Paths, so each names the address it was read at.
+ */
+export const AGENT_LINKS: readonly { rel: string; href: string; type: string; title?: string }[] = [
+  { rel: "alternate", href: LLMS_PATH, type: "text/markdown", title: "llms.txt" },
+  { rel: "service-desc", href: OPENAPI_PATH, type: OPENAPI_TYPE },
+  { rel: "ai-catalog", href: AI_CATALOG_PATH, type: "application/ai-catalog+json" },
+];
+
+export const AGENT_LINK_HEADER = AGENT_LINKS.map(
+  (l) => `<${l.href}>; rel="${l.rel}"; type="${l.type}"`,
+).join(", ");
 
 /**
  * Entries the feed holds at most: the newest waves formed. A display size
@@ -190,18 +222,19 @@ export function serveRobots(url: URL, meta: SiteMeta): Response {
 }
 
 /**
- * `llms.txt` (llmstxt.org): what the site is and where its parts are, in
- * Markdown, for a model reading the site. In English, the language this
- * format's readers expect.
+ * `llms.txt` (llmstxt.org, AgentReady AR-READ-07): what the site is and
+ * where its parts are, in Markdown, for a model reading the site. In
+ * English, the language this format's readers expect.
  */
 export function serveLlms(url: URL, meta: SiteMeta): Response {
   const at = (path: string) => url.origin + path;
+  const other = meta.languages.find((l) => l !== meta.defaultLanguage) ?? meta.defaultLanguage;
   const body = [
     `# ${meta.siteName}`,
     "",
     "> Collects echoes (items) from many sources, groups them into topics, and flags a topic as a wave when enough independent sources agree. Wave detection, height and rank are computed by code; summaries cite sources by their own items.",
     "",
-    `Runs every ${meta.runIntervalMinutes} minutes. Languages: ${meta.languages.join(", ")}. Pages in a language other than ${meta.defaultLanguage} have the language as a path prefix, for example /${meta.languages.find((l) => l !== meta.defaultLanguage) ?? meta.defaultLanguage}/.`,
+    `Runs every ${meta.runIntervalMinutes} minutes. Languages: ${meta.languages.join(", ")}. Pages in a language other than ${meta.defaultLanguage} have the language as a path prefix, for example ${pathIn("/", other, meta)}. Every page is plain HTML from the server; no script is needed to read it.`,
     "",
     "## Pages",
     "",
@@ -210,14 +243,84 @@ export function serveLlms(url: URL, meta: SiteMeta): Response {
     `- [All waves](${at(WAVES_PATH)}): every wave up now, ranked by height`,
     `- [Tide table](${at(TIDE_PATH)}): when today's waves formed`,
     `- [Sources](${at(SOURCES_PATH)}): the source groups; outlets in one group count as one source`,
+    `- [Archive](${at(ARCHIVE_PATH)}): earlier days' editions`,
+    `- [About](${at(ABOUT_PATH)}): what the site is and how a wave is decided`,
+    `- Topic pages: ${at("/topic/<slug>")}, one topic with its echoes, summary and history`,
+    "",
+    "## API",
+    "",
+    `- [OpenAPI](${at(OPENAPI_PATH)}): the read API's contract, JSON, no key; ${meta.apiRateLimit} requests a minute per client`,
+    `- [Board](${at(`${API_PREFIX}/board`)}): the current edition as JSON`,
+    `- Topic: ${at(`${API_PREFIX}/topics/<slug>`)}, one topic as JSON, summaries in every language`,
+    "",
+    "## MCP",
+    "",
+    `- MCP server: ${at(MCP_PATH)}, Streamable HTTP, read-only, no key. Tools: get_board, get_topic, search`,
+    `- [Server card](${at(SERVER_CARD_PATH)}): what a client needs before it connects`,
     "",
     "## Feeds",
     "",
     `- [Atom feed](${at(FEED_PATH)}): waves formed, newest first`,
     `- [Sitemap](${at(SITEMAP_PATH)}): every page in every language`,
+    `- [AI Catalog](${at(AI_CATALOG_PATH)}): these files, for agents`,
+    ...(meta.docsUrl === ""
+      ? []
+      : [
+          "",
+          "## Docs",
+          "",
+          `- [Docs](${meta.docsUrl}): reading the site, the API, running your own`,
+        ]),
     "",
   ].join("\n");
   return text(body, "text/markdown");
+}
+
+/**
+ * The AI Catalog (Agent-Card/ai-catalog 1.0, AgentReady AR-FIND-04): the
+ * files this site has for agents, by their media types.
+ */
+export function serveAiCatalog(url: URL, meta: SiteMeta): Response {
+  const id = (name: string) => `urn:air:${url.hostname}:${name}`;
+  const at = (path: string) => url.origin + path;
+  const catalog = {
+    specVersion: "1.0",
+    host: {
+      displayName: meta.siteName,
+      ...(meta.docsUrl === "" ? {} : { documentationUrl: meta.docsUrl }),
+    },
+    entries: [
+      {
+        identifier: id("mcp:news"),
+        displayName: `${meta.siteName} MCP server`,
+        type: "application/mcp-server-card+json",
+        url: at(SERVER_CARD_PATH),
+        description: "Read-only tools: the board, one topic, search. No key.",
+      },
+      {
+        identifier: id("api:read"),
+        displayName: `${meta.siteName} read API`,
+        type: OPENAPI_TYPE,
+        url: at(OPENAPI_PATH),
+        description: "The board and every topic as JSON. Read-only, no key.",
+      },
+      {
+        identifier: id("docs:llms"),
+        displayName: "llms.txt",
+        type: "text/markdown",
+        url: at(LLMS_PATH),
+        description: "What the site is and where its parts are.",
+      },
+      {
+        identifier: id("feed:waves"),
+        displayName: "Waves formed",
+        type: "application/atom+xml",
+        url: at(FEED_PATH),
+        description: "An Atom feed of new waves, newest first.",
+      },
+    ],
+  };
+  return text(`${JSON.stringify(catalog, null, 2)}\n`, "application/ai-catalog+json");
 }
 
 /**
@@ -238,5 +341,7 @@ export function serveFile(
   if (path === SITEMAP_PATH) return serveSitemap(url, queries, meta);
   if (path === ROBOTS_PATH) return Promise.resolve(serveRobots(url, meta));
   if (path === LLMS_PATH) return Promise.resolve(serveLlms(url, meta));
+  if (path === OPENAPI_PATH) return Promise.resolve(serveOpenApi(url, meta));
+  if (path === AI_CATALOG_PATH) return Promise.resolve(serveAiCatalog(url, meta));
   return null;
 }
