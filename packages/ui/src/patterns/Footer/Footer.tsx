@@ -1,7 +1,7 @@
 /** @jsxImportSource preact */
 /**
  * The footer every public page ends with (#111), as one picture (owner,
- * 2026-12-13): a strip of sea that starts with a wave for an edge, no rule.
+ * 2026-12-13): a strip of sea with a straight top edge (2026-12-19), no rule.
  * In its sky the lighthouse throws a solid beam across the window and the
  * subscribe form is printed on the beam; Breaker flies over with a letter.
  * Under the sky three waves drift with a sailboat on them, and in the deep

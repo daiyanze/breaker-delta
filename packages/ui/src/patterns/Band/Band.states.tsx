@@ -79,14 +79,6 @@ export default states(Band, {
     ),
     children: <p>The headlines, on the left. The section's name is read out, not shown.</p>,
   },
-  // The landing page lays its bands out itself, every other one on the sea (owner, 2026-12-12).
-  sea: {
-    id: "sea",
-    name: "How a wave forms",
-    note: "Three steps, every story the same way.",
-    tone: "sea",
-    children: <p>A strip of tint as wide as the page, a wave for its top and bottom edge.</p>,
-  },
   // No rail: the heading above, the content across the width (the tide table).
   wide: {
     id: "wide",

@@ -69,13 +69,6 @@ export interface BandProps {
    * moves below the content on phones (board 02).
    */
   link?: { href: string; text: string };
-  /**
-   * `sea`: the band on a `tint` strip as wide as the window, with a wave
-   * for its top and bottom edge (the landing page). The strip
-   * then holds the page's column itself (`page`), so the page gives it the
-   * window's full width.
-   */
-  tone?: "sea";
   children?: ComponentChildren;
 }
 
@@ -92,8 +85,7 @@ export function Band(props: BandProps): VNode {
       {props.rail}
     </>
   );
-  const sea = props.tone === "sea";
-  const band = (
+  return (
     <section
       class="Band"
       id={props.anchor}
@@ -118,12 +110,5 @@ export function Band(props: BandProps): VNode {
         </a>
       )}
     </section>
-  );
-  return sea ? (
-    <div class="Band-sea">
-      <div class="page">{band}</div>
-    </div>
-  ) : (
-    band
   );
 }
