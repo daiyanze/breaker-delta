@@ -53,8 +53,9 @@ import { handle, type SiteVars } from "../select.ts";
 // is the clock's, so `render` writes it as `© <year>`. #517 changed it on
 // purpose: `/echoes` has only the rows it shows and a link to the next
 // batch, no `<details>`. The tide page (2026-12) changed it on purpose: the
-// tide table and the newsstand left the latest front page for `/tide`,
-// which is a page in every set and language, and "Quiet seas" is gone.
+// tide table left the latest front page for `/tide`, a page in every set and
+// language; the newsstand stays on an edition's own page only, and "Quiet
+// seas" is gone.
 // Update with
 // `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.

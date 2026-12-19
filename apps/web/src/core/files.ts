@@ -206,7 +206,7 @@ export function serveLlms(url: URL, meta: SiteMeta): Response {
     "",
     `- [Front page](${at("/")}): the tallest waves up now`,
     `- [All waves](${at(WAVES_PATH)}): every wave up now, ranked by height`,
-    `- [Tide table](${at(TIDE_PATH)}): when today's waves formed, and the earlier editions`,
+    `- [Tide table](${at(TIDE_PATH)}): when today's waves formed`,
     `- [Sources](${at(SOURCES_PATH)}): the source groups; outlets in one group count as one source`,
     "",
     "## Feeds",

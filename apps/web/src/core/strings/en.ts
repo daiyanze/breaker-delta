@@ -319,7 +319,7 @@ export const en = {
   "topic.lead.ebb":
     "{sources} independent sources reported this story, in {echoes} echoes. {name} called it a wave on {formed}; it began to ebb on {flat}.",
   "meta.waves": "Every wave up on {site} right now, ranked by height, and the ones going out.",
-  "meta.tide": "When today's waves formed on {site}, hour by hour, and the earlier editions.",
+  "meta.tide": "When today's waves formed on {site}, hour by hour.",
   "topic.breadcrumb": "Breadcrumb",
   "topic.copy": "Copy link",
   "topic.copied": "Copied",

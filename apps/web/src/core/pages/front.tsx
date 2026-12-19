@@ -381,12 +381,19 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
           // says what is missing (#138).
           top === undefined
             ? null
-            : newsBox(edition, headline(top, ctx.lang), meta, ctx.lang, t, lists, ctx.answer).catch(
-                (error: unknown) => {
-                  console.error("the front page's newspaper box did not load", error);
-                  return null;
-                },
-              ),
+            : newsBox(
+                edition,
+                headline(top, ctx.lang),
+                meta,
+                ctx.lang,
+                t,
+                lists,
+                ctx.answer,
+                slot !== undefined,
+              ).catch((error: unknown) => {
+                console.error("the front page's newspaper box did not load", error);
+                return null;
+              }),
         ]);
   // The box shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;

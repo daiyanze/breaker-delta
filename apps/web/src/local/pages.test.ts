@@ -26,7 +26,7 @@ async function front(q: ReadQueries | null, lang?: string): Promise<string> {
   ).text();
 }
 
-/** The tide page (`/tide`), where the tide table and the newsstand are since 2026-12. */
+/** The tide page (`/tide`), where the tide table is since 2026-12. */
 async function tide(q: ReadQueries, lang?: string): Promise<string> {
   const pre = lang === undefined || lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
   return (
@@ -549,9 +549,9 @@ describe("model text renders as text", () => {
     const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
     // The site's own links: topics, the changes that went flat (#122), the
     // track record (#123), the echoes and the site's own ad (#124), and the
-    // box's way to the newsstand on the tide page (#116).
+    // box's editions (#116).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/waves"|\/privacy"|\/tide#newsstand"|\/about#own")/,
+      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}(?:#newsstand)?"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/waves"|\/privacy"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");
@@ -581,10 +581,10 @@ describe("the renderer escapes fixture text", () => {
 
 // #121: the tide table, from the edition's `tideTable` and the site's time zone.
 describe("the tide table", () => {
-  test("the tide page opens with it, before the newsstand, one dot and one link per wave", async () => {
+  test("the tide page is the band alone, one dot and one link per wave", async () => {
     const html = await tide(createFixtureReadQueries("busy"));
     const main = html.slice(html.indexOf("<main"));
-    expect(main.indexOf('id="band-tide"')).toBeLessThan(main.indexOf('<section class="Newsstand"'));
+    expect(main).not.toContain('<section class="Newsstand"');
     expect(main).not.toContain('id="band-front"');
     // The fading notices, "Were we right?" and the classifieds were taken off in 2026-12.
     for (const gone of ["band-fading", "band-verdicts", "band-classifieds"]) {

@@ -20,7 +20,16 @@ const OLDER = "20261119T0200";
 
 const visit = (q: ReadQueries, path: string) =>
   createSite(() => q).fetch(new Request(`http://x${path}`));
-const html = async (q: ReadQueries, path = "/tide") => (await visit(q, path)).text();
+/**
+ * A page's HTML. With no path, or only a query, the page is the latest
+ * edition's own (`/edition/<slot>`), which ends with the newsstand; the
+ * latest front page and the tide page have none (2026-12).
+ */
+const html = async (q: ReadQueries, path = "") => {
+  if (path !== "" && !path.startsWith("?")) return (await visit(q, path)).text();
+  const { lastSlot } = await q.siteMeta();
+  return (await visit(q, `/edition/${lastSlot}${path}`)).text();
+};
 
 const text = (s: string) => s.replaceAll("&quot;", '"').replaceAll("&amp;", "&");
 
@@ -113,7 +122,7 @@ async function every(interval: number, count: number, last: string): Promise<Rea
   };
 }
 
-describe("the newsstand closes the tide page (/tide, 2026-12)", () => {
+describe("the newsstand closes an edition's page (front page redesign, 2026-12)", () => {
   test("it is the last thing in the page's content, where the box's link lands, with the latest edition on its sign", async () => {
     const page = await html(busy);
     expect(page).toContain('<section class="Newsstand" id="newsstand" aria-label="Newsstand">');
@@ -125,8 +134,10 @@ describe("the newsstand closes the tide page (/tide, 2026-12)", () => {
     const front = await html(busy, "/");
     expect(front).not.toContain('<section class="Newsstand"');
     expect(front).toContain(
-      '<a class="NewsBox-earlier" href="/tide#newsstand">Earlier editions</a>',
+      `<a class="NewsBox-earlier" href="/edition/${LATEST}#newsstand">Earlier editions</a>`,
     );
+    expect(await html(busy, "/tide")).not.toContain('<section class="Newsstand"');
+    expect(main).toContain('<a class="NewsBox-earlier" href="#newsstand">Earlier editions</a>');
     expect(stand(page).sign).toBe("The 14:00 edition");
   });
 
@@ -172,7 +183,7 @@ describe("the newsstand closes the tide page (/tide, 2026-12)", () => {
   });
 
   test("in each language", async () => {
-    const zh = stand(await html(busy, "/zh-hans/tide"));
+    const zh = stand(await html(busy, `/zh-hans/edition/${LATEST}`));
     expect(zh.sign).toBe("14:00 版");
     expect(zh.papers.at(-1)).toMatchObject({
       href: `/zh-hans/edition/${LATEST}`,
@@ -357,7 +368,7 @@ describe("the Back issues drawer (issue 117)", () => {
       "Fri 13",
     ]);
     expect(d.days.map((x) => x.href)).toEqual(
-      (list?.days ?? []).map((x) => `/tide?day=${x.day}#back-issues`),
+      (list?.days ?? []).map((x) => `/edition/${LATEST}?day=${x.day}#back-issues`),
     );
     expect(d.days.filter((x) => x.current).map((x) => x.label)).toEqual(["Today"]);
   });
@@ -402,10 +413,10 @@ describe("the Back issues drawer (issue 117)", () => {
   });
 
   test("a day in the URL opens the drawer on it; one not offered or with no list does not", async () => {
-    const open = drawer(await html(busy, "/tide?day=2026-11-19"));
+    const open = drawer(await html(busy, "?day=2026-11-19"));
     expect([open.open, open.list]).toEqual([true, "The editions of Nov 19"]);
     for (const day of ["2026-11-18", "2026-11-01", "nope", ""]) {
-      const d = drawer(await html(busy, `/tide?day=${day}`));
+      const d = drawer(await html(busy, `?day=${day}`));
       expect([day, d.open, d.list]).toEqual([day, false, "The editions of Nov 19"]);
     }
   });
@@ -435,7 +446,7 @@ describe("the Back issues drawer (issue 117)", () => {
 
   test("an older day by its URL, every 3 hours: its 8 runs", async () => {
     const q = await every(180, 30, "2026-11-19T06:00:00Z");
-    const d = drawer(await html(q, "/tide?day=2026-11-18"));
+    const d = drawer(await html(q, "?day=2026-11-18"));
     expect([d.open, d.list, d.places.map((p) => p.time).join(" ")]).toEqual([
       true,
       "The editions of Nov 18",
@@ -468,8 +479,8 @@ describe("the Back issues drawer (issue 117)", () => {
     // The pile counts the days the row offers, not the days the setting names.
     expect(d.pile.text).toEqual(["Earlier", "2 days"]);
     expect(d.days.map((x) => x.label)).toEqual(["Today", "Tue 17"]);
-    expect(drawer(await html(q, "/tide?day=2026-11-18")).open).toBe(false);
-    expect(drawer(await html(q, "/tide?day=2026-11-17")).open).toBe(true);
+    expect(drawer(await html(q, "?day=2026-11-18")).open).toBe(false);
+    expect(drawer(await html(q, "?day=2026-11-17")).open).toBe(true);
   });
 
   test("a young site, one day with an edition: the pile says one day, as its row has", async () => {

@@ -291,7 +291,7 @@ export const zhHant: Table = {
   "topic.lead.ebb":
     "{sources} 個獨立來源報導了這件事，共 {echoes} 條回聲。{name} 在 {formed} 判定它成浪，{flat} 開始退潮。",
   "meta.waves": "{site} 上此刻立著的每一個浪，按浪高排名，以及正在退去的浪。",
-  "meta.tide": "{site} 今天的浪是幾點成形的，逐小時畫出來，還有往期各版。",
+  "meta.tide": "{site} 今天的浪是幾點成形的，逐小時畫出來。",
   "topic.breadcrumb": "當前位置",
   "topic.copy": "複製連結",
   "topic.copied": "已複製",

@@ -307,7 +307,7 @@ export const ja: Table = {
   "topic.lead.ebb":
     "{sources} の独立したソースがこの話を報じ、エコーは {echoes} 件です。{name} は {formed} に波と判定し、{flat} から引き潮になりました。",
   "meta.waves": "{site} でいま立っているすべての波を波高順に。引いていく波も載せています。",
-  "meta.tide": "{site} のきょうの波がいつ立ったかを時刻ごとに。これまでの版もここに。",
+  "meta.tide": "{site} のきょうの波がいつ立ったかを時刻ごとに。",
   "topic.breadcrumb": "現在の位置",
   "topic.copy": "リンクをコピー",
   "topic.copied": "コピー済み",
