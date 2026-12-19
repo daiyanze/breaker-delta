@@ -118,7 +118,20 @@ starts higher (front page redesign, owner, 2026-12-12).
   navigation is a row on the next line that scrolls sideways when its
   labels do not fit (items at `control-min-height`, no scrollbar drawn),
   with `action` after it on the same line. `sectionsLabel` and `open` are
-  unused. `tagline` stays under the row.
+  unused. `tagline` stays under the row. The page it is on is a filled
+  block (`paper` on `ink`), not a line under the word, and no rule stands
+  between the navigation and the tools (owner, 2026-12-19).
+- `edition`: what the date strip said, in the `bar` row after the wordmark
+  (owner, 2026-12-19, from the front page mockup the owner chose, so the
+  header is one row): `tag`, the edition's time on a `sun` tag turned as
+  the strip's was (left out when the site has no edition yet), then `date`
+  (a `<time>` with `dateTime`) and `line` in the small type, `ink-2`. It
+  gives way first: its text is cut with an ellipsis when the row is full.
+  With it the tools show their icons alone on every width (the language
+  menu without its name, the search entry without its label, both still
+  read out). Below the two-column breakpoint the wordmark has the first
+  line, the edition and the tools share the second, and the navigation and
+  the action the third.
 - `action`: one link at the end of a `bar` or `compact` masthead's box,
   after the tools: `href` and `label` ("Subscribe"). `paper` text on `red`
   in a `control-outline` frame, `ink` on hover. The site points it at the
@@ -146,6 +159,9 @@ starts higher (front page redesign, owner, 2026-12-12).
   masthead with the subscribe action, as the front page's heading with its
   line, with long labels (the navigation's wrapping on wide screens and its
   scrolling on phones), in Chinese and Japanese, and with the beat menu.
+- `barEdition`, `barEditionNone`, `barEditionZh`: the site's pages' row
+  with the edition and the three tools; with no edition yet (no tag); in
+  Chinese.
 - `barNoLinks`: the docs site's one-row masthead (ADR 0028, amendment of
   2026-12-13): no navigation and no divider, only the wordmark and the
   tools, since the docs list their pages beside the text.

@@ -11,8 +11,11 @@
  * only when motion is allowed. Styles: `Masthead.css`.
  *
  * The site's pages use the `bar` masthead (front page redesign, 2026-12):
- * one row with the wordmark, the navigation, the tools and one action (the
- * subscribe link), and no wave band or rule under it (owner, 2026-12-13). On phones its
+ * one row with the wordmark, the edition (a yellow tag with the edition's
+ * time, then the date and the wave count; owner, 2026-12-19, in place of
+ * the date strip that stood above), the navigation, the tools and one
+ * action (the subscribe link), and no wave band or rule under it (owner,
+ * 2026-12-13). On phones its
  * navigation is a row that scrolls sideways, not a disclosure. The landing
  * page's `compact` masthead has no wave band either (owner, 2026-12-14).
  */
@@ -55,6 +58,21 @@ export interface MastheadBeats {
   all?: { href: string; label: string };
   /** Starts open. Only the catalog sets it; pages leave it out. */
   open?: boolean;
+}
+
+/**
+ * The edition the page shows, after the wordmark in a `bar` masthead: what
+ * the date strip said, in one line.
+ */
+export interface MastheadEdition {
+  /** The yellow tag: the edition's time ("14:00 edition"). Left out when the site has no edition. */
+  tag?: string;
+  /** The edition's day, short ("Saturday, Dec 19"). */
+  date: string;
+  /** That day as `YYYY-MM-DD`, for `<time datetime>`. */
+  dateTime: string;
+  /** What follows the date in the same sentence (", 16 waves up, 5 new today"). */
+  line: string;
 }
 
 export interface MastheadProps {
@@ -115,6 +133,11 @@ export interface MastheadProps {
    * then unused).
    */
   bar?: boolean;
+  /**
+   * The edition, after the wordmark. Drawn in a `bar` masthead, whose tools
+   * then show their icons alone, to leave the row to it.
+   */
+  edition?: MastheadEdition;
   /**
    * The one thing the masthead asks for, at the row's end after the tools:
    * the subscribe link. Drawn in a `compact` or `bar` masthead.
@@ -300,6 +323,7 @@ export function Masthead(props: MastheadProps): VNode {
       class="Masthead"
       {...(compact ? { "data-compact": "" } : {})}
       {...(bar ? { "data-bar": "" } : {})}
+      {...(bar && props.edition !== undefined ? { "data-edition": "" } : {})}
     >
       {compact ? null : tools}
       <div class="Masthead-row">
@@ -322,6 +346,17 @@ export function Masthead(props: MastheadProps): VNode {
           </a>
         </Title>
         {props.beats === undefined ? null : <BeatMenu {...props.beats} />}
+        {!bar || props.edition === undefined ? null : (
+          <p class="Masthead-edition">
+            {props.edition.tag === undefined ? null : (
+              <strong class="Masthead-edition-tag">{props.edition.tag}</strong>
+            )}
+            <span class="Masthead-edition-text">
+              <time datetime={props.edition.dateTime}>{props.edition.date}</time>
+              {props.edition.line}
+            </span>
+          </p>
+        )}
         {compact ? (
           // One box, as on the boards, so the three wrap together.
           <div class="Masthead-end">

@@ -20,6 +20,7 @@ import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
 import { type Beats, beatMenu } from "./beats.ts";
 import { SUBSCRIBE_ANCHOR } from "./footer.tsx";
+import type { PageStrip } from "./strip.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
 
 /** The site's sections, in the masthead's order. */
@@ -63,8 +64,11 @@ export interface MastheadOptions {
    * each control is on the page once.
    */
   tools?: ComponentChildren;
-  /** The date strip (#109), above the masthead in the same header. */
-  strip?: ComponentChildren;
+  /**
+   * The edition and the tools (`pageStrip`): in the masthead's row since
+   * 2026-12-19, where the date strip (#109) stood above it before.
+   */
+  strip?: PageStrip;
 }
 
 export function pageMasthead(o: MastheadOptions): VNode {
@@ -80,7 +84,6 @@ export function pageMasthead(o: MastheadOptions): VNode {
     <>
       {counters}
       <header class="page">
-        {o.strip}
         <Masthead
           home={path("/")}
           name={o.name}
@@ -94,7 +97,8 @@ export function pageMasthead(o: MastheadOptions): VNode {
           }))}
           heading={o.heading === true}
           {...(o.heading === true ? { tagline: o.tagline ?? t("masthead.tagline") } : {})}
-          tools={o.tools}
+          tools={o.strip?.tools ?? o.tools}
+          {...(o.strip === undefined ? {} : { edition: o.strip.edition })}
           bar
           {...(o.site?.mail?.enabled === true
             ? { action: { href: `#${SUBSCRIBE_ANCHOR}`, label: t("masthead.subscribe") } }

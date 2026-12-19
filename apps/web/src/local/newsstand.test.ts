@@ -193,7 +193,7 @@ describe("an edition has its own URL", () => {
     expect(res.status).toBe(200);
     const page = await res.text();
     expect(page).toContain("<title>The 11:00 edition, Nov 19 · Breaker Delta</title>");
-    expect(page).toContain("scanned 11:00");
+    expect(page).toContain('<strong class="Masthead-edition-tag">11:00 edition</strong>');
     expect(page).toContain("The 11:00 edition. Sea state:");
     const older = stand(page);
     expect(older.sign).toBe("The 11:00 edition");
