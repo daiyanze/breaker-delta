@@ -695,8 +695,8 @@ async function check(head: Side, options: Options, temp: string): Promise<number
           ? []
           : [
               options.allow
-                ? "Allowed by the label."
-                : `Not expected: ${surprises.join(", ")}. Fix it, or, when it is meant, the owner adds the label ui-change-ok.`,
+                ? "Allowed (--allow-surprises)."
+                : `Not expected: ${surprises.join(", ")}. Fix it, or, when it is meant, the owner allows it (--allow-surprises).`,
             ]),
       ].join("\n"),
     );
