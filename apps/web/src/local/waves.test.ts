@@ -84,7 +84,7 @@ describe("the latest front page shows the first of each list", () => {
     expect(tiles(front)).toEqual(slugs.slice(0, 10));
     expect(more(front)).toEqual(slugs.slice(10));
     expect(front).toContain('<p class="Mosaic-more-note">Ranks 11 to 16 of 16, by height.</p>');
-    expect(front).toContain('<a class="Mosaic-all" href="/waves">The whole ranking</a>');
+    expect(front).toContain('<a class="Ranking-all" href="/waves">The whole ranking</a>');
     // The limit cuts them.
     const twelve = await page(showing(busy, { indexFillRows: 12 }), "/");
     expect(more(twelve)).toEqual(slugs.slice(10, 12));

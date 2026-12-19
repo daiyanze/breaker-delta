@@ -32,7 +32,7 @@ import { stampDate } from "./dates.ts";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
-import { mosaic } from "./mosaic.tsx";
+import { mosaic, ranking } from "./mosaic.tsx";
 import { editionDay, editionPath } from "./newsstand.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 
@@ -236,6 +236,8 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
         ) : (
           <>
             {tiles}
+            {/* The ranking block: the latest edition only, as an earlier one has no ranking page. */}
+            {edition.slot === meta.lastSlot ? ranking(edition, meta, ctx.lang, t, href) : null}
             {ctx.fixtures ? fixtureNote(t) : null}
           </>
         )}

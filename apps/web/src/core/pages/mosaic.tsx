@@ -16,6 +16,7 @@ import {
   type MosaicEditions,
   type MosaicStory,
   type MosaicTone,
+  Ranking,
 } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
@@ -164,11 +165,48 @@ export async function mosaic(
                 const { meta: _meta, ...s } = story(row);
                 return { ...s, title: shortTitle(row, lang) };
               }),
-              ...(latest
-                ? { all: { href: pathIn(WAVES_PATH, lang, meta), text: t("mosaic.more.all") } }
-                : {}),
             },
           })}
+    />
+  );
+}
+
+/** Rows the front page's ranking block shows. */
+export const RANKING_ROWS = 10;
+
+/**
+ * The latest front page's ranking block (owner, 2026-12-20; `Ranking` in
+ * `@bd/ui`): the edition's tallest waves by rank, each bar the wave's
+ * height against the tallest's. The order and the heights are the
+ * edition's own; null with no wave.
+ */
+export function ranking(
+  edition: Edition,
+  meta: SiteMeta,
+  lang: Language,
+  t: Translate,
+  href: (row: RankRow) => string,
+): VNode | null {
+  const rows = edition.ranking.slice(0, RANKING_ROWS);
+  const top = rows[0];
+  if (top === undefined) return null;
+  const count = edition.ranking.length;
+  return (
+    <Ranking
+      title={t("ranking.title")}
+      note={
+        count > rows.length
+          ? t("ranking.note.top", { shown: rows.length, count })
+          : t(count === 1 ? "ranking.note.one" : "ranking.note.all", { count })
+      }
+      rows={rows.map((row) => ({
+        href: href(row),
+        title: shortTitle(row, lang),
+        height: row.height,
+        isNew: told(row, edition, meta.timeZone).tone === "new",
+        share: top.height > 0 ? Math.round((row.height / top.height) * 100) : 0,
+      }))}
+      all={{ href: pathIn(WAVES_PATH, lang, meta), text: t("mosaic.more.all") }}
     />
   );
 }

@@ -2029,7 +2029,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "More waves",
                   strong: true,
                 },
-                " under the tiles lists the next ones by height, with a link to the whole ranking.",
+                " under the tiles lists the next ones by height.",
+              ],
+              [
+                {
+                  text: "Wave ranking",
+                  strong: true,
+                },
+                " shows the ten tallest waves as rows. Each bar is as long as the wave's height against the tallest, and a red number formed today. Its link opens the whole ranking.",
               ],
             ],
           },
@@ -7611,7 +7618,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下来的浪，并有通往完整排名的链接。",
+                "按浪高列出接下来的浪。",
+              ],
+              [
+                {
+                  text: "海浪排名",
+                  strong: true,
+                },
+                "把最高的十个浪排成行：每行色条的长度是它的浪高和最高那个浪的比，红色数字是今天新成的浪，旁边的链接通往完整排名。",
               ],
             ],
           },
@@ -13251,7 +13265,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "更多的浪",
                   strong: true,
                 },
-                "按浪高列出接下來的浪，並有通往完整排名的連結。",
+                "按浪高列出接下來的浪。",
+              ],
+              [
+                {
+                  text: "海浪排名",
+                  strong: true,
+                },
+                "把最高的十個浪排成行：每行色條的長度是它的浪高和最高那個浪的比，紅色數字是今天新成的浪，旁邊的連結通往完整排名。",
               ],
             ],
           },
@@ -18905,7 +18926,14 @@ export const PAGES: readonly DocPage[] = [
                   text: "ほかの波",
                   strong: true,
                 },
-                "には、続く波が波高順に並び、すべての順位へのリンクがあります。",
+                "には、続く波が波高順に並びます。",
+              ],
+              [
+                {
+                  text: "波のランキング",
+                  strong: true,
+                },
+                "は上位 10 件を行で示します。帯の長さは最も高い波に対する波高の割合で、赤い数字は今日できた波です。横のリンクからすべての順位を見られます。",
               ],
             ],
           },
