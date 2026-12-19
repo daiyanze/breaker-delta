@@ -42,6 +42,7 @@ export const ja = {
   "footer.col.about": "このサイトについて",
   "nav.front": "一面",
   "nav.waves": "ランキング",
+  "nav.tide": "潮汐表",
   "nav.sources": "ソース",
   "footer.github": "GitHub",
   "footer.docs": "ドキュメント",

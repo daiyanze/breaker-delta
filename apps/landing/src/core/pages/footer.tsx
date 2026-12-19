@@ -58,6 +58,7 @@ export function landingFooter(ctx: FooterContext): VNode {
           links: [
             { href: on("/"), label: t("nav.front") },
             { href: on("/waves"), label: t("nav.waves") },
+            { href: on("/tide"), label: t("nav.tide") },
             { href: on("/sources"), label: t("nav.sources") },
           ],
         },

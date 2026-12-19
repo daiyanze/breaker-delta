@@ -18,6 +18,7 @@ import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { type FooterAnswer, subscribeForm } from "./footer.tsx";
 import { lastRuns, NEWSSTAND_ANCHOR, nextEdition, paperOf } from "./newsstand.tsx";
+import { TIDE_PATH } from "./tide.tsx";
 
 /** Papers in the box's rack. */
 export const NEWS_BOX_PAPERS = 3;
@@ -77,7 +78,15 @@ export async function newsBox(
       rackLabel={t("newsstand.papers")}
       papers={papers}
       next={nextEdition(meta, t)}
-      earlier={{ href: `#${NEWSSTAND_ANCHOR}`, text: t("newsbox.earlier") }}
+      // The newsstand: on the tide page for the latest edition (2026-12-19),
+      // at this page's end on an older edition's.
+      earlier={{
+        href:
+          edition.slot === meta.lastSlot
+            ? `${pathIn(TIDE_PATH, lang, meta)}#${NEWSSTAND_ANCHOR}`
+            : `#${NEWSSTAND_ANCHOR}`,
+        text: t("newsbox.earlier"),
+      }}
     />
   );
 }

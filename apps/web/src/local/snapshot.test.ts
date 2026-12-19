@@ -52,7 +52,10 @@ import { handle, type SiteVars } from "../select.ts";
 // it on purpose: the footer bar starts with the copyright line, whose year
 // is the clock's, so `render` writes it as `© <year>`. #517 changed it on
 // purpose: `/echoes` has only the rows it shows and a link to the next
-// batch, no `<details>`. Update with
+// batch, no `<details>`. The tide page (2026-12) changed it on purpose: the
+// tide table and the newsstand left the latest front page for `/tide`,
+// which is a page in every set and language, and "Quiet seas" is gone.
+// Update with
 // `bun test --update-snapshots`
 // only when a change to the output is intended, and say so in the PR.
 
@@ -83,6 +86,7 @@ describe("rendered output", () => {
       const paths = ["/", ...languages.map((l) => `/${prefixOf(l)}/`), "/nope"];
       paths.push("/record", ...languages.map((l) => `/${prefixOf(l)}/record`));
       paths.push("/echoes", ...languages.map((l) => `/${prefixOf(l)}/echoes`));
+      paths.push("/tide", ...languages.map((l) => `/${prefixOf(l)}/tide`));
       for (const path of paths) {
         expect(await render(path, vars)).toMatchSnapshot(`${set} ${path}`);
       }

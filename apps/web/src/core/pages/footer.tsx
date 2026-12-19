@@ -30,6 +30,7 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
 import { type Beats, footerBeats } from "./beats.ts";
+import { TIDE_PATH } from "./tide.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
 
 /** The project's name, before the footer's columns. */
@@ -122,6 +123,7 @@ export function siteFooter(
           links: [
             { href: at("/"), label: t("nav.front") },
             { href: at(WAVES_PATH), label: t("nav.waves") },
+            { href: at(TIDE_PATH), label: t("nav.tide") },
             { href: at("/sources"), label: t("nav.sources") },
           ],
         },

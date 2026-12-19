@@ -37,6 +37,7 @@ export const zhHant: Table = {
   "footer.col.about": "關於",
   "nav.front": "頭版",
   "nav.waves": "排名",
+  "nav.tide": "潮汐表",
   "nav.sources": "來源",
   "footer.github": "GitHub",
   "footer.docs": "文件",

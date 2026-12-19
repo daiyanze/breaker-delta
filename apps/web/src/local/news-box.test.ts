@@ -79,9 +79,16 @@ describe("the newspaper box on the front page", () => {
       "/edition/20261119T0200",
     ]);
     expect(box(html)).toContain(
+      '<a class="NewsBox-earlier" href="/tide#newsstand">Earlier editions</a>',
+    );
+    // The stand is on the tide page (2026-12); an older edition's page keeps its own.
+    expect(html).not.toContain('<section class="Newsstand"');
+    expect(await page(busy, "/tide")).toContain('<section class="Newsstand" id="newsstand"');
+    const older = await page(busy, `/edition/${OLDER}`);
+    expect(box(older)).toContain(
       '<a class="NewsBox-earlier" href="#newsstand">Earlier editions</a>',
     );
-    expect(html).toContain('<section class="Newsstand" id="newsstand"');
+    expect(older).toContain('<section class="Newsstand" id="newsstand"');
   });
 
   test("an older edition's page: the way back in the window, and the rack leaves that edition out", async () => {

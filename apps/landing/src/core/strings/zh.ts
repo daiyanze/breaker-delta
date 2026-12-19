@@ -41,6 +41,7 @@ export const zh = {
   "footer.col.about": "关于",
   "nav.front": "头版",
   "nav.waves": "排名",
+  "nav.tide": "潮汐表",
   "nav.sources": "来源",
   "footer.github": "GitHub",
   "footer.docs": "文档",

@@ -149,15 +149,16 @@ describe("a section whose own read fails (issue 138)", () => {
   ];
   for (const [read, title, gone] of CASES) {
     test(`${read} failing: only that section is replaced, the page answers 200`, async () => {
-      const good = main(await (await get(createFixtureReadQueries("busy"), "/")).text());
-      const res = await quiet(() => get(failing(read), "/"));
+      // The newsstand is on the tide page (2026-12).
+      const good = main(await (await get(createFixtureReadQueries("busy"), "/tide")).text());
+      const res = await quiet(() => get(failing(read), "/tide"));
       expect(res.status).toBe(200);
       const bad = main(await res.text());
       expect(good).toContain(gone);
       expect(bad).not.toContain(gone);
       expect(bad).toContain(title);
-      // Everything else stays: the headlines and the tide table.
-      for (const kept of ['class="Headline', 'class="TideTable']) {
+      // Everything else stays: the tide table.
+      for (const kept of ['class="TideTable']) {
         expect(good).toContain(kept);
         expect(bad).toContain(kept);
       }

@@ -38,6 +38,7 @@ export const en = {
   "footer.col.about": "About",
   "nav.front": "Front page",
   "nav.waves": "Ranking",
+  "nav.tide": "Tide table",
   "nav.sources": "Sources",
   "footer.github": "GitHub",
   "footer.docs": "Docs",

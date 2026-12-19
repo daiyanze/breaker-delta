@@ -44,10 +44,6 @@ export const en = {
   "noWriter.name": "No summaries",
   "noWriter.text":
     "This site does not write summaries. Each wave shows its sources' own headlines.",
-  "quiet.name": "Quiet seas",
-  "quiet.one": "One wave is up. The tide table is left out until {min} or more form in a day.",
-  "quiet.other":
-    "{count} waves are up. The tide table is left out until {min} or more form in a day.",
   "newsstand.name": "Newsstand",
   "newsstand.title": "The {label} edition",
   "newsstand.page": "The {label} edition, {day}",
@@ -96,6 +92,8 @@ export const en = {
   "tide.summary.24h": "Waves still up that formed in the last 24 hours: {count}.",
   "tide.summary.7d": "Waves still up that formed in the last 7 days: {count}.",
   "tide.none": "No wave that is still up formed in this range.",
+  "tide.few":
+    "Fewer than {min} stories became waves today, so there is no tide to draw yet. The other ranges show the waves still up.",
   "fixture.note": "Fixture data.",
   "sea.flat": "flat",
   "sea.calm": "calm",
@@ -209,6 +207,7 @@ export const en = {
   "nav.sections": "Sections",
   "nav.front": "Front page",
   "nav.waves": "Ranking",
+  "nav.tide": "Tide table",
   "nav.sources": "Sources",
   "nav.about": "About",
   "source.started": "Source where the story started",
@@ -320,6 +319,7 @@ export const en = {
   "topic.lead.ebb":
     "{sources} independent sources reported this story, in {echoes} echoes. {name} called it a wave on {formed}; it began to ebb on {flat}.",
   "meta.waves": "Every wave up on {site} right now, ranked by height, and the ones going out.",
+  "meta.tide": "When today's waves formed on {site}, hour by hour, and the earlier editions.",
   "topic.breadcrumb": "Breadcrumb",
   "topic.copy": "Copy link",
   "topic.copied": "Copied",
