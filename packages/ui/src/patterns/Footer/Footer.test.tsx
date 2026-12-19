@@ -48,13 +48,46 @@ describe("footer markup", () => {
     expect(html).toContain('<span class="Footer-note">Breaker Delta is open source.</span>');
   });
 
-  test("a link with a short label has both, one shown per width; one without has its label alone", () => {
+  test("the links stand in titled columns, each a list read downwards (owner, 2026-12-19)", () => {
     const html = body(<Footer {...props} />);
     expect(html).toContain(
-      '<a class="Footer-link" href="/about#height"><span class="Footer-long">How wave height is scored</span><span class="Footer-short">How it is scored</span></a>',
+      '<div class="Footer-brand"><p class="Footer-brand-name">Breaker Delta</p>' +
+        '<p class="Footer-brand-line">News that independent sources agree on.</p></div>',
+    );
+    const titles = [...html.matchAll(/<h2 class="Footer-group-title" id="([^"]+)">([^<]+)<\/h2>/g)];
+    expect(titles.map((m) => m[2])).toEqual(["Read", "Subscribe", "Data and open source", "About"]);
+    // Each list is named by its title.
+    for (const m of titles) expect(html).toContain(`aria-labelledby="${m[1]}"`);
+    expect(html).toContain(
+      '<ul class="Footer-group-list"><li><a class="Footer-link" href="/">Front page</a></li>' +
+        '<li><a class="Footer-link" href="/waves">Ranking</a></li>',
     );
     expect(html).toContain(
       '<a class="Footer-link" href="https://github.com/daiyanze/breakerdelta">GitHub</a>',
+    );
+  });
+
+  test("a column with no link is left out, and with no brand the columns stand alone", () => {
+    const html = body(<Footer {...state("bare")} />);
+    expect(html).not.toContain("Footer-brand");
+    expect(html).not.toContain(">Subscribe</h2>");
+    expect(html.match(/class="Footer-group"/g)).toHaveLength(3);
+  });
+
+  test("a link's rel is written when it has one", () => {
+    const html = body(
+      <Footer
+        {...state("no-form")}
+        columns={[
+          {
+            title: "Follow",
+            links: [{ href: "https://social.example/@bd", label: "Mastodon", rel: "me" }],
+          },
+        ]}
+      />,
+    );
+    expect(html).toContain(
+      '<a class="Footer-link" href="https://social.example/@bd" rel="me">Mastodon</a>',
     );
   });
 
@@ -72,13 +105,12 @@ describe("footer markup", () => {
     expect(body(<Footer {...state("default")} />)).toContain('<div class="Footer-top">');
   });
 
-  test("links in the bar come after the notes, each a link with its label (issue 150)", () => {
-    const html = body(<Footer {...state("links")} />);
+  test("a link in the bar comes after the notes, a link with its label (issue 155)", () => {
+    const html = body(<Footer {...state("bar-link")} />);
     expect(html).toContain(
       '<div class="Footer-notes"><span class="Footer-note">© 2026 Breaker Delta</span>' +
         '<span class="Footer-note">Breaker Delta is open source.</span>' +
-        '<a class="Footer-bar-link Footer-note" href="/privacy">Privacy</a>' +
-        '<a class="Footer-bar-link Footer-note" href="/terms">Terms</a></div>',
+        '<a class="Footer-bar-link Footer-note" href="#cookie-choice">Cookie choice</a></div>',
     );
     expect(body(<Footer {...props} />)).not.toContain("Footer-bar-link");
   });

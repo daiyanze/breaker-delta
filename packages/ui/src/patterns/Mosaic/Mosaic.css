@@ -1,0 +1,513 @@
+/*
+ * The front page's mosaic (owner, 2026-12-19, design "B2";
+ * `design/system/components/Mosaic`). One grid for every tile; the values
+ * are the `--mosaic-*` variables (`src/tokens/supplement.ts`).
+ *
+ * Under the two-column breakpoint the tiles are one column, in the order
+ * of the markup: the lead, the subscribe form, the waves by rank, the
+ * editions. From it they are four columns (the lead a row of its own, the
+ * wide tiles two columns, the single ones one), and from the three-column
+ * breakpoint the six columns of the design: the lead three columns by two
+ * rows, two wide tiles beside it and the subscribe tile at the right edge.
+ * A row is at least `--mosaic-row` high and grows with a long headline;
+ * nothing is cut.
+ *
+ * No rule, frame or shadow (owner, 2026-12-13 and 2026-12-19): a tile is
+ * its ground, and every headline is `ink` on it. A wave formed today is
+ * `paper` warmed with `red`, a wave going out `paper` greyed with `ink`,
+ * every other wave `tint`; the lead
+ * is `tint` with the wave height on a quarter of the `sun`. The whole tile
+ * is the headline's link. The markup is `Mosaic.tsx`.
+ */
+@layer patterns {
+  .Mosaic {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    min-width: 0;
+    --mosaic-new: color-mix(in srgb, var(--red) var(--mosaic-new-tone), var(--paper));
+    --mosaic-fading: color-mix(in srgb, var(--ink) var(--mosaic-fading-tone), var(--paper));
+  }
+
+  .Mosaic-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--mosaic-gap);
+
+    @media (min-width: 960px) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-rows: minmax(var(--mosaic-row), auto);
+      grid-auto-flow: row dense;
+    }
+
+    @media (min-width: 1200px) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  /* ------------------------------------------------------------ a tile */
+
+  .Mosaic-lead,
+  .Mosaic-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--tint);
+
+    &[data-tone="new"] {
+      background: var(--mosaic-new);
+    }
+
+    &[data-tone="fading"] {
+      background: var(--mosaic-fading);
+    }
+  }
+
+  .Mosaic-tile {
+    @media (min-width: 960px) {
+      &[data-size="wide"] {
+        grid-column: span 2;
+        padding: var(--space-5);
+      }
+    }
+  }
+
+  /* With no subscribe tile, the two wide tiles beside the lead reach the edge. */
+  @media (min-width: 1200px) {
+    .Mosaic-grid:not([data-subscribe]) > .Mosaic-tile[data-top] {
+      grid-column: span 3;
+    }
+  }
+
+  .Mosaic-figures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+  }
+
+  .Mosaic-number {
+    font-family: var(--font-display);
+    font-size: var(--mosaic-small-number);
+    font-weight: var(--type-wave-number-weight);
+    line-height: 1;
+
+    &[data-new] {
+      color: var(--red);
+    }
+  }
+
+  .Mosaic-tile[data-size="wide"] .Mosaic-number {
+    font-size: var(--mosaic-wide-number);
+  }
+
+  .Mosaic-delta {
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+  }
+
+  .Mosaic-tile[data-tone="new"] .Mosaic-delta {
+    color: var(--red);
+  }
+
+  .Mosaic-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--mosaic-small-title);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--type-headline-3-line);
+    letter-spacing: var(--type-headline-3-tracking);
+    overflow-wrap: anywhere;
+  }
+
+  .Mosaic-tile[data-size="wide"] .Mosaic-title {
+    font-size: var(--mosaic-wide-title);
+  }
+
+  .Mosaic-link {
+    color: inherit;
+    text-decoration: none;
+
+    /* The whole tile is the link. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    &:hover {
+      text-decoration: underline;
+      text-decoration-color: var(--red);
+    }
+  }
+
+  .Mosaic-meta,
+  .Mosaic-lead-meta {
+    margin: 0;
+    margin-block-start: auto;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  /* ------------------------------------------------------------ the lead */
+
+  .Mosaic-lead {
+    gap: var(--space-3);
+    padding: var(--space-5);
+    overflow: clip;
+    /* Room for the sun under the words. */
+    padding-block-end: calc(var(--mosaic-sun-phone) * 0.62);
+
+    @media (min-width: 960px) {
+      grid-column: 1 / -1;
+      padding-block-end: var(--space-5);
+      /* The words keep clear of the sun at the right. */
+      padding-inline-end: calc(var(--mosaic-sun) * 0.9);
+    }
+
+    @media (min-width: 1200px) {
+      grid-column: 1 / span 3;
+      grid-row: 1 / span 2;
+      padding-inline-end: var(--space-5);
+    }
+  }
+
+  .Mosaic-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+    font-size: var(--type-small-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-small-line);
+  }
+
+  .Mosaic-flag {
+    padding: var(--space-1) var(--space-2);
+    background: var(--red);
+    color: var(--paper);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+  }
+
+  .Mosaic-lead-title {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--mosaic-lead-title-phone);
+    font-weight: var(--type-headline-lead-weight);
+    line-height: var(--type-headline-2-line);
+    letter-spacing: var(--type-headline-2-tracking);
+    overflow-wrap: anywhere;
+
+    @media (min-width: 960px) {
+      font-size: var(--mosaic-lead-title);
+    }
+  }
+
+  .Mosaic-lead-meta {
+    position: relative;
+    z-index: 1;
+
+    @media (min-width: 1200px) {
+      /* Beside the sun, not on it. */
+      max-inline-size: calc(100% - var(--mosaic-sun) * 0.8);
+    }
+  }
+
+  /* A quarter of the sun in the tile's corner, the wave height printed on it. */
+  .Mosaic-sun {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: var(--space-1);
+    box-sizing: border-box;
+    inline-size: var(--mosaic-sun-phone);
+    block-size: var(--mosaic-sun-phone);
+    max-inline-size: 70%;
+    margin: 0;
+    padding: var(--space-4);
+    border-start-start-radius: 100%;
+    background: var(--sun);
+    color: var(--on-sun);
+    /* The link covers the tile; the sun is part of it. */
+    pointer-events: none;
+
+    @media (min-width: 960px) {
+      inline-size: var(--mosaic-sun);
+      block-size: var(--mosaic-sun);
+      padding: var(--space-5);
+    }
+  }
+
+  .Mosaic-sun-number {
+    font-family: var(--font-display);
+    font-size: var(--mosaic-lead-number-phone);
+    font-weight: var(--type-wave-number-weight);
+    line-height: var(--type-wave-number-line);
+    letter-spacing: var(--type-wave-number-tracking);
+
+    @media (min-width: 960px) {
+      font-size: var(--mosaic-lead-number);
+    }
+  }
+
+  .Mosaic-sun-note {
+    font-size: var(--type-label-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-label-line);
+    text-align: end;
+  }
+
+  /* ------------------------------------------------- the subscribe tile */
+
+  /* On `sun`, the form in the light scheme's colours in both themes. */
+  .Mosaic-subscribe {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--sun);
+    color: var(--on-sun);
+
+    & > * {
+      color-scheme: light;
+    }
+
+    @media (min-width: 960px) {
+      grid-column: span 2;
+    }
+
+    @media (min-width: 1200px) {
+      grid-column: 6;
+      grid-row: 1 / span 2;
+    }
+
+    /* The tile is narrow: the field and the button each take a row. */
+    & .SubscribeForm-field,
+    & .SubscribeForm-submit {
+      flex: 1 1 100%;
+    }
+
+    /* Breaker flies above the heading line, not beside it. */
+    & .SubscribeForm-heading {
+      flex-direction: column-reverse;
+      align-items: flex-start;
+    }
+
+    & .SubscribeForm-label {
+      font-size: var(--type-clip-headline-size);
+      line-height: var(--type-clip-headline-line);
+      font-weight: var(--type-clip-headline-weight);
+    }
+
+    /* `ink-2` and `red` words are too close to the sun. */
+    & .SubscribeForm-privacy,
+    & .SubscribeForm-choice-label,
+    & .SubscribeForm-message[data-error] {
+      color: inherit;
+    }
+  }
+
+  /* -------------------------------------------------- the editions tile */
+
+  .Mosaic-editions {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: var(--space-4);
+    /* Room for the cat on its pile, at the tile's foot. */
+    padding-inline-end: calc(var(--mosaic-cat) + var(--space-5));
+    background: var(--tint);
+
+    @media (min-width: 960px) {
+      grid-column: span 2;
+    }
+  }
+
+  .Mosaic-editions-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--mosaic-wide-title);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--type-headline-3-line);
+  }
+
+  /* The editions as small papers in a row, then the link to all of them. */
+  .Mosaic-papers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .Mosaic-paper,
+  .Mosaic-all {
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    font-size: var(--type-small-size);
+    font-weight: var(--type-label-weight);
+    line-height: var(--type-small-line);
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .Mosaic-paper {
+    min-block-size: var(--control-min-height);
+    padding-inline: var(--space-3);
+    background: var(--paper);
+    font-family: var(--font-display);
+    text-decoration: none;
+  }
+
+  .Mosaic-all {
+    min-block-size: var(--control-min-height);
+    text-decoration-color: var(--red);
+  }
+
+  /* Delta naps on a pile of papers that stands on the tile's bottom edge. */
+  .Mosaic-cat {
+    position: absolute;
+    inset-block-end: var(--space-4);
+    inset-inline-end: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: var(--mosaic-cat);
+    pointer-events: none;
+
+    & .Mascot {
+      inline-size: 100%;
+    }
+  }
+
+  .Mosaic-pile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--control-outline);
+    inline-size: 100%;
+  }
+
+  .Mosaic-sheet {
+    block-size: var(--mosaic-sheet);
+    border: var(--control-outline) solid var(--ink);
+    background: var(--paper);
+  }
+
+  /* ----------------------------------------------- the waves after them */
+
+  .Mosaic-more {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .Mosaic-more-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+
+    & .Mosaic-all {
+      margin-inline-start: auto;
+    }
+  }
+
+  .Mosaic-more-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--mosaic-wide-title);
+    font-weight: var(--mosaic-title-weight);
+    line-height: var(--type-headline-3-line);
+  }
+
+  .Mosaic-more-note {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .Mosaic-more-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--mosaic-more-column)), 1fr));
+    gap: var(--space-1) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The whole row is the link. */
+  .Mosaic-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    min-width: 0;
+    min-block-size: var(--control-min-height);
+    padding-block: var(--space-1);
+    box-sizing: border-box;
+    color: inherit;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--blue);
+    }
+  }
+
+  .Mosaic-row-number {
+    flex: none;
+    min-inline-size: var(--index-number-column);
+    font-family: var(--font-display);
+    font-size: var(--index-number-size);
+    font-weight: var(--type-wave-number-weight);
+    line-height: 1;
+
+    &[data-new] {
+      color: var(--red);
+    }
+  }
+
+  .Mosaic-row-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: var(--index-title-weight);
+    overflow-wrap: anywhere;
+  }
+
+  .Mosaic-row-delta {
+    flex: none;
+    color: var(--ink-2);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-line);
+
+    &[data-tone="new"] {
+      color: var(--red);
+      font-weight: var(--type-label-weight);
+    }
+  }
+}

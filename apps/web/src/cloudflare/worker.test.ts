@@ -55,7 +55,7 @@ describe("bd-web", () => {
 
   test("renders the front page from fixtures, with no database", async () => {
     const body = await (await get("/", { READ_SOURCE: "fixtures" })).text();
-    expect(body).toContain("The 14:00 edition");
+    expect(body).toContain("Tallest wave of the 14:00 edition");
     expect(body).toContain("Chipmaker board rules out bringing back its founder CEO");
     expect(body).toContain("Fixture data.");
   });

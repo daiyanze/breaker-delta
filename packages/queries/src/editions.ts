@@ -384,6 +384,7 @@ export async function siteMeta(ctx: QueryContext): Promise<SiteMeta> {
     beatsDirectory: s.beatsDirectory,
     docsUrl: s.docsUrl,
     sourceRepository: s.sourceRepository,
+    socialX: s.socialX,
     privacyEmail: s.privacyEmail,
     correctionsEmail: s.correctionsEmail,
     canonicalOrigin: s.canonicalOrigin,

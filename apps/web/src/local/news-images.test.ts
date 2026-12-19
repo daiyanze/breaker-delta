@@ -53,10 +53,11 @@ async function fetchPage(q: ReadQueries, path = "/"): Promise<Response> {
   return res;
 }
 
+const EDITION = "/edition/20261119T0200";
 const page = async (q: ReadQueries, path = "/") => (await fetchPage(q, path)).text();
 const frames = (html: string) => html.match(/<figure class="NewsImage">/g)?.length ?? 0;
 
-describe("news images on the front page (ADR 0031, section 4)", () => {
+describe("news images and the front page (ADR 0031, section 4)", () => {
   test("off: no frame, no picture, and the baseline policy", async () => {
     const res = await fetchPage(withImages(busy, false));
     const html = await res.text();
@@ -65,34 +66,15 @@ describe("news images on the front page (ADR 0031, section 4)", () => {
     expect(res.headers.get("content-security-policy")).not.toContain("https:;");
   });
 
-  test("on: the lead and the two second-tier stories, each in its frame; images from any https: host", async () => {
-    const res = await fetchPage(withImages(busy));
-    const html = await res.text();
-    expect(frames(html)).toBe(3);
-    const top = (await busy.edition())?.ranking[0];
-    expect(html).toContain(
-      `<img class="NewsImage-image" src="https://img.example.com/${top?.slug}.jpg" alt width="1200" height="675" loading="eager"`,
-    );
-    expect(html).toContain(
-      `<a class="NewsImage-source" href="https://press.example.com/${top?.slug}">Image: press.example.com</a>`,
-    );
-    // The third wave has no image: its own picture, and a line that says so.
-    expect(html).toContain(
-      `<figcaption class="NewsImage-credit">Our own picture, not the source's</figcaption>`,
-    );
-    expect(res.headers.get("content-security-policy")).toContain("img-src 'self' data: https:");
-  });
-
-  test("never in the index, the third tier or the rail", async () => {
-    const html = await page(withImages(busy));
-    const thirdTier = html.indexOf('<div class="Headline-columns Headline-columns-third">');
-    expect(thirdTier).toBeGreaterThan(-1);
-    expect(html.indexOf('<figure class="NewsImage">', thirdTier)).toBe(-1);
-  });
-
-  test("in the page's language", async () => {
-    const html = await page(withImages(busy), "/zh-hans/");
-    expect(html).toContain(">图片：press.example.com</a>");
+  // The mosaic (2026-12-19) has no design for a picture yet: the latest
+  // front page and an edition's own page show none, on or off.
+  test("on: the mosaic has none, on the latest front page or an edition's", async () => {
+    for (const path of ["/", EDITION, `/zh-hans${EDITION}`]) {
+      expect({ path, frames: frames(await page(withImages(busy), path)) }).toEqual({
+        path,
+        frames: 0,
+      });
+    }
   });
 });
 

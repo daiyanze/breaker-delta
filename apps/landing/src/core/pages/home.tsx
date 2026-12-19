@@ -7,9 +7,8 @@
  * figures and top waves from its board, or without them when the board did
  * not answer (ADR 0026, section 4); then how a wave forms and running your
  * own (#486; the track record's band was taken off in 2026-12), each a band at the masthead's anchor. The
- * hero and every other band (`tone="sea"`) are as wide as the window; the
- * bands between keep the page's column and have no rule above them (owner,
- * 2026-12-12). Then
+ * hero is as wide as the window; the bands keep the page's column, on
+ * `paper`, with no rule, strip or wave between them (owner, 2026-12-19). Then
  * the footer (#487), with the subscribe form's answer when the page answers
  * a post of it.
  */
@@ -97,35 +96,23 @@ export function homePage(ctx: HomeContext): VNode {
               ]}
             />
           </Band>
+          <Band id="how" anchor="how" name={t("landing.cta.how")} note={t("landing.how.lede")}>
+            <WaveSteps
+              steps={[
+                { title: t("landing.how.echo"), text: t("landing.how.echo.text") },
+                { title: t("landing.how.wave"), text: t("landing.how.wave.text") },
+              ]}
+            />
+          </Band>
+          <Band id="run" anchor="run" name={t("landing.run.title")} note={t("landing.run.lede")}>
+            <LandingCall
+              text={t("landing.run.text")}
+              command={RUN_COMMAND}
+              commandLabel={t("landing.run.command")}
+              link={{ href: REPOSITORY, label: t("landing.run.link") }}
+            />
+          </Band>
         </div>
-        <Band
-          id="how"
-          anchor="how"
-          name={t("landing.cta.how")}
-          note={t("landing.how.lede")}
-          tone="sea"
-        >
-          <WaveSteps
-            steps={[
-              { title: t("landing.how.echo"), text: t("landing.how.echo.text") },
-              { title: t("landing.how.wave"), text: t("landing.how.wave.text") },
-            ]}
-          />
-        </Band>
-        <Band
-          id="run"
-          anchor="run"
-          name={t("landing.run.title")}
-          note={t("landing.run.lede")}
-          tone="sea"
-        >
-          <LandingCall
-            text={t("landing.run.text")}
-            command={RUN_COMMAND}
-            commandLabel={t("landing.run.command")}
-            link={{ href: REPOSITORY, label: t("landing.run.link") }}
-          />
-        </Band>
       </main>
       {landingFooter({
         lang,

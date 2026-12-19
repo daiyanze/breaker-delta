@@ -20,12 +20,15 @@ import { LOCAL_NAMES, type StringKey, translator } from "../strings/index.ts";
 import { siteAnalytics } from "./analytics.tsx";
 import { type Beats, beatMenu } from "./beats.ts";
 import { SUBSCRIBE_ANCHOR } from "./footer.tsx";
+import type { PageStrip } from "./strip.tsx";
+import { TIDE_PATH } from "./tide.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
 
 /** The site's sections, in the masthead's order. */
 export const SECTIONS = [
   { section: "front", path: "/", label: "nav.front" },
   { section: "waves", path: WAVES_PATH, label: "nav.waves" },
+  { section: "tide", path: TIDE_PATH, label: "nav.tide" },
   { section: "sources", path: "/sources", label: "nav.sources" },
   { section: "about", path: "/about", label: "nav.about" },
 ] as const satisfies readonly { section: string; path: string; label: StringKey }[];
@@ -50,21 +53,23 @@ export interface MastheadOptions {
   current: Section | null;
   /** The wordmark: the site's name. */
   name: string;
-  /** The wordmark is the page's heading: the front page's. It also gets the line saying what the site is (#66). */
-  heading?: boolean;
   /**
-   * That line, with this site's numbers (`whatItIs`, #647); left out, the
-   * general one (the placeholder, which has no settings).
+   * The wordmark is the page's heading: the front page's. No line under it
+   * says what the site is any more (owner, 2026-12-19): the about page and
+   * the page's description do.
    */
-  tagline?: string;
+  heading?: boolean;
   /**
    * The language menu and the theme switch, for a page without the date
    * strip. A page with the strip passes them to it and leaves this out, so
    * each control is on the page once.
    */
   tools?: ComponentChildren;
-  /** The date strip (#109), above the masthead in the same header. */
-  strip?: ComponentChildren;
+  /**
+   * The edition and the tools (`pageStrip`): in the masthead's row since
+   * 2026-12-19, where the date strip (#109) stood above it before.
+   */
+  strip?: PageStrip;
 }
 
 export function pageMasthead(o: MastheadOptions): VNode {
@@ -80,7 +85,6 @@ export function pageMasthead(o: MastheadOptions): VNode {
     <>
       {counters}
       <header class="page">
-        {o.strip}
         <Masthead
           home={path("/")}
           name={o.name}
@@ -93,8 +97,8 @@ export function pageMasthead(o: MastheadOptions): VNode {
             current: s.section === o.current,
           }))}
           heading={o.heading === true}
-          {...(o.heading === true ? { tagline: o.tagline ?? t("masthead.tagline") } : {})}
-          tools={o.tools}
+          tools={o.strip?.tools ?? o.tools}
+          {...(o.strip === undefined ? {} : { edition: o.strip.edition })}
           bar
           {...(o.site?.mail?.enabled === true
             ? { action: { href: `#${SUBSCRIBE_ANCHOR}`, label: t("masthead.subscribe") } }

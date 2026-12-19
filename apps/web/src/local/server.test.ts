@@ -29,7 +29,9 @@ describe("the local site server", () => {
 
   test("serves the same site core as Cloudflare", async () => {
     expect(await (await fetch(`${placeholder.url}/`)).text()).toContain("2.0 scaffold");
-    expect(await (await fetch(`${fixtures.url}/`)).text()).toContain("The 14:00 edition");
+    expect(await (await fetch(`${fixtures.url}/`)).text()).toContain(
+      "Tallest wave of the 14:00 edition",
+    );
     expect((await fetch(`${fixtures.url}/health`)).status).toBe(200);
   });
 });
@@ -136,7 +138,7 @@ describe("before the pipeline", () => {
       if (withFile) migrated(join(dir, "content.db"));
       const site = startSite({ port: 0, vars: { READ_SOURCE: "fixtures" }, dataDir: dir });
       try {
-        expect((await page(site.url, "/")).body).toContain("The 14:00 edition");
+        expect((await page(site.url, "/")).body).toContain("Tallest wave of the 14:00 edition");
         expect((await page(site.url, "/")).body).toContain(NOTES[0] as string);
         expect((await page(site.url, "/zh-hans/")).body).toContain(NOTES[1] as string);
         expect((await page(site.url, "/ja/")).body).toContain(NOTES[2] as string);

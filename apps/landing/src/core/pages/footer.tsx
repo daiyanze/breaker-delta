@@ -1,9 +1,10 @@
 /** @jsxImportSource preact */
 /**
  * The landing page's footer (ADR 0026, section 9; #487): the site's footer
- * (`apps/web/src/core/pages/footer.tsx`), with its links written as
- * absolute addresses on the first live beat: the about page's `#height`,
- * `#own` and `#open`, the repository, and in the bar Privacy and Terms. The
+ * (`apps/web/src/core/pages/footer.tsx`), with its columns of links
+ * written as absolute addresses on the first live beat (its front page,
+ * ranking, sources and feed, the about page and its sections, Privacy and
+ * Terms), and the docs and the repository. The
  * bar starts with "© {year} Breaker Delta", the year in UTC from the clock
  * at render time, then "Breaker Delta is open source.".
  *
@@ -17,9 +18,10 @@ import { Footer, type FooterSubscribe } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import type { Beat } from "../beats.ts";
 import { pathIn } from "../languages.ts";
-import { beatPath, docsIn, REPOSITORY } from "../links.ts";
+import { beatPath, docsIn, REPOSITORY, X_ACCOUNT } from "../links.ts";
 import { translator } from "../strings/index.ts";
 import { mailBeats, SIGNUP_PATH, type SignupResult } from "../subscribe.ts";
+import { NAME } from "./masthead.tsx";
 
 /** The beat's text pages the bar links to (`apps/web/src/core/pages/footer.tsx`). */
 export const PRIVACY_PATH = "/privacy";
@@ -49,19 +51,46 @@ export function landingFooter(ctx: FooterContext): VNode {
     <Footer
       {...(subscribe === null ? {} : { subscribe })}
       navLabel={t("footer.nav")}
-      links={[
-        { href: about("height"), label: t("footer.scoring"), short: t("footer.scoring.short") },
-        { href: about("own"), label: t("footer.own"), short: t("footer.own.short") },
-        { href: about("open"), label: t("footer.data"), short: t("footer.data.short") },
-        { href: docsIn(lang), label: t("footer.docs") },
-        { href: REPOSITORY, label: t("footer.github") },
+      brand={{ name: NAME, line: t("landing.tagline") }}
+      columns={[
+        {
+          title: t("footer.col.read"),
+          links: [
+            { href: on("/"), label: t("nav.front") },
+            { href: on("/waves"), label: t("nav.waves") },
+            { href: on("/tide"), label: t("nav.tide") },
+            { href: on("/sources"), label: t("nav.sources") },
+          ],
+        },
+        {
+          title: t("footer.col.subscribe"),
+          links: [{ href: on("/feed.xml"), label: t("footer.feed") }],
+        },
+        {
+          title: t("footer.col.data"),
+          links: [
+            { href: about("open"), label: t("footer.api") },
+            { href: about("own"), label: t("footer.own") },
+            { href: docsIn(lang), label: t("footer.docs") },
+            { href: REPOSITORY, label: t("footer.github") },
+          ],
+        },
+        {
+          title: t("footer.col.about"),
+          links: [
+            { href: on(ABOUT_PATH), label: t("footer.about") },
+            { href: about("height"), label: t("footer.scoring") },
+            { href: on(PRIVACY_PATH), label: t("footer.privacy") },
+            { href: on(TERMS_PATH), label: t("footer.terms") },
+          ],
+        },
+        {
+          title: t("footer.col.follow"),
+          links: [{ href: X_ACCOUNT, label: t("footer.x") }],
+        },
       ]}
       art={t("footer.art")}
       notes={[t("landing.copyright", { year }), t("footer.open")]}
-      barLinks={[
-        { href: on(PRIVACY_PATH), label: t("footer.privacy") },
-        { href: on(TERMS_PATH), label: t("footer.terms") },
-      ]}
     />
   );
 }

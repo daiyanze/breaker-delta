@@ -17,6 +17,7 @@ import {
   ContactEmailSchema,
   DocsUrlSchema,
   SisterBeatSchema,
+  SocialLinkSchema,
   SourceRepositorySchema,
 } from "./model.ts";
 import { EDITION_DAYS_MAX, EventStateSchema, LanguageSchema } from "./shared.ts";
@@ -190,6 +191,8 @@ export const SiteMetaSchema = z.object({
   docsUrl: DocsUrlSchema,
   /** The `sourceRepository` setting: where the footer's "GitHub" link goes; empty, no such link. */
   sourceRepository: SourceRepositorySchema,
+  /** The `socialX` setting: the account on X the footer links to; empty, no such link. */
+  socialX: SocialLinkSchema,
   /** The `privacyEmail` setting: the address the privacy page names; empty, none. */
   privacyEmail: ContactEmailSchema,
   /** The `correctionsEmail` setting: the address the terms page names; empty, none. */

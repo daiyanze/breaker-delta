@@ -42,9 +42,10 @@ Landing page（breakerdelta.com）" (#477).
   masthead and the copy, with an island (the lighthouse, the newspaper box
   with Delta on top, a pier), Breaker flying across and the beam moving up
   and down (`packages/ui/src/patterns/LandingHero/SPEC.md`); the sea ends
-  in surf, and "How a wave forms" and "Run your own" lie on `tint` strips
-  with waves for edges (`Band`, `tone="sea"`). The steps and the footer
-  have no rule above them either.
+  in surf. "How a wave forms" and "Run your own" lay on `tint` strips
+  with waves for edges until 2026-12-19; since then every band lies on
+  `paper` with space between (owner). The steps and the footer have no
+  rule above them either.
 - **The dashed "[Beat name]" cards** in the directory are placeholders for
   beats not yet live. They are not built: only live beats are shown
   (owner, 2026-12-09; ADR 0026, section 3).

@@ -90,9 +90,9 @@ export function fontLoading(
 }
 
 const WIDE = normalize(`(min-width: ${TWO_COLUMNS_FROM})`);
-/** The front band's three columns (front page redesign, 2026-12) and the docs page's (ADR 0028, amendment of 2026-12-13): the only other width, in their rules only. */
+/** The front band's three columns (front page redesign, 2026-12) the docs page's (ADR 0028, amendment of 2026-12-13) and the mosaic's six columns (owner, 2026-12-19): the only other width, in their rules only. */
 const WIDER = normalize(`(min-width: ${THREE_COLUMNS_FROM})`);
-const THREE_COLUMN_RULE = /^\.Band-start$|:has\(> \.Band-start\)|^\.DocsPage/;
+const THREE_COLUMN_RULE = /^\.Band-start$|:has\(> \.Band-start\)|^\.DocsPage|^\.Mosaic/;
 
 /**
  * The band: one column on phones with a static rail; two columns, the

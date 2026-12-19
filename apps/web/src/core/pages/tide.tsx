@@ -1,6 +1,7 @@
 /** @jsxImportSource preact */
 /**
- * The front page's tide table band (#121): the edition's waves formed
+ * The tide table band (#121), on the tide page since 2026-12-19 (owner: the
+ * tide table is a page of its own; `tide-page.tsx`): the edition's waves formed
  * today, placed at the hour each formed in the site's time zone. Board 19
  * leaves the band out with too few ("the tide table needs more than one new
  * wave"); how few is the `tideMinWaves` setting, read from `SiteMeta` (#303).
@@ -49,6 +50,8 @@ export type TideRange = (typeof TIDE_RANGES)[number];
 /** The query parameter that names the range, and the band's id for the links. */
 export const TIDE_PARAM = "tide";
 export const TIDE_ANCHOR = "tide";
+/** The tide page (`tide-page.tsx`). Here, so a module that only links to it imports no page. */
+export const TIDE_PATH = "/tide";
 /** How many real hours each range before the edition covers. */
 const RANGE_HOURS = { "24h": 24, "7d": 168 } as const;
 
@@ -116,8 +119,10 @@ function rangeHref(url: URL, range: TideRange): string {
 }
 
 /**
- * The band. Today's range, the one a page shows unasked, is left out (null)
- * when fewer than `meta.tideMinWaves` waves formed today; with `?tide=`
+ * The band. Today's range, the one a page shows unasked, has no chart
+ * when fewer than `meta.tideMinWaves` waves formed today: left out (null),
+ * or with `always` (the tide page, which is nothing without it) the band
+ * with a note that says so and the other ranges' links. With `?tide=`
  * naming another range the band always shows, so its links never lead to
  * a page without it.
  */
@@ -128,6 +133,7 @@ export function tideBand(
   t: Translate,
   headline: (row: RankRow) => { lang: string; text: string },
   url: URL,
+  always = false,
 ): VNode | null {
   const range = tideRange(url.searchParams.get(TIDE_PARAM));
   const rows = new Map(edition.ranking.map((row) => [row.slug, row]));
@@ -159,7 +165,19 @@ export function tideBand(
       const { formedAt, ...rest } = wave(row, entry.formedAt, entry.height);
       waves.push({ ...localClock(formedAt, meta.timeZone), ...rest });
     }
-    if (waves.length < meta.tideMinWaves) return null;
+    if (waves.length < meta.tideMinWaves) {
+      if (!always) return null;
+      return (
+        <Band
+          id="tide"
+          anchor={TIDE_ANCHOR}
+          name={t("tide.name")}
+          note={t("tide.few", { min: meta.tideMinWaves })}
+          rail={filters}
+          wide
+        />
+      );
+    }
     const times = waves.map((w) => w.at).sort();
     return (
       <Band

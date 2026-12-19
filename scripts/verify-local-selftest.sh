@@ -17,8 +17,9 @@ v up --fixtures busy
 v doctor
 
 front="$(v get /)"
-# The date strip (#109) opens the page with the edition's day, sea state and counts.
-if ! grep -q "No. 323. Sea state: choppy." <<<"$front"; then fail "front page has no date strip line"; fi
+# The front page's lead tile names the edition (the mosaic, 2026-12-19; the
+# date strip of #109 and then the front band's first line said it before).
+if ! grep -q "Tallest wave of the 14:00 edition" <<<"$front"; then fail "front page has no edition line"; fi
 
 v tick
 # The instance's own timer may have started this slot first: the tick then

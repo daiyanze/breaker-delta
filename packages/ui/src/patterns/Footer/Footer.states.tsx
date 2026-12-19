@@ -12,17 +12,47 @@ const EN: FooterProps = {
     invalid: "That is not a complete email address. Check the part after the @.",
   },
   navLabel: "Footer",
-  links: [
-    { href: "/about#height", label: "How wave height is scored", short: "How it is scored" },
-    { href: "/about#own", label: "Run your own radar", short: "Run your own" },
-    { href: "/about#open", label: "Atom feed, API and open data", short: "Feed, API, data" },
-    { href: "https://github.com/daiyanze/breakerdelta", label: "GitHub" },
+  brand: { name: "Breaker Delta", line: "News that independent sources agree on." },
+  columns: [
+    {
+      title: "Read",
+      links: [
+        { href: "/", label: "Front page" },
+        { href: "/waves", label: "Ranking" },
+        { href: "/sources", label: "Sources" },
+      ],
+    },
+    {
+      title: "Subscribe",
+      links: [
+        { href: "#subscribe", label: "Daily email" },
+        { href: "/feed.xml", label: "Atom feed" },
+      ],
+    },
+    {
+      title: "Data and open source",
+      links: [
+        { href: "/about#open", label: "API and open data" },
+        { href: "/about#own", label: "Run your own radar" },
+        { href: "https://github.com/daiyanze/breakerdelta", label: "GitHub" },
+      ],
+    },
+    {
+      title: "About",
+      links: [
+        { href: "/about", label: "About Breaker Delta" },
+        { href: "/about#height", label: "How wave height is scored" },
+        { href: "/privacy", label: "Privacy" },
+        { href: "/terms", label: "Terms" },
+      ],
+    },
   ],
   art: "A lighthouse on a rock sweeps its beam over rolling waves and a small sailboat",
   notes: ["© 2026 Breaker Delta", "Breaker Delta is open source."],
 };
 
 const { subscribe: _form, ...NO_FORM } = EN;
+const { brand: _brand, ...NO_BRAND } = NO_FORM;
 
 /** The "Sister beats" sample (#491), in each language. */
 function sisters(lang: "en" | "zh" | "ja"): FooterBeats {
@@ -68,17 +98,19 @@ function sisters(lang: "en" | "zh" | "ja"): FooterBeats {
 // The form's heading line and the links wrap with their text, so long text
 // and each language's own text are states (ADR 0020, section 12). The form
 // is hidden when the site sends no email (#81): `no-form`. The form's
-// answers are `SubscribeForm`'s states (#145). Links in the bar (board 48,
-// #150) are `links`.
+// answers are `SubscribeForm`'s states (#145).
 export default states(Footer, {
   default: EN,
   "no-form": NO_FORM,
-  links: {
+  // A link after the notes (#155): the cookie choice.
+  "bar-link": {
     ...EN,
-    barLinks: [
-      { href: "/privacy", label: "Privacy" },
-      { href: "/terms", label: "Terms" },
-    ],
+    barLinks: [{ href: "#cookie-choice", label: "Cookie choice" }],
+  },
+  // No name before the columns, and a column with no link, which is left out.
+  bare: {
+    ...NO_BRAND,
+    columns: [...EN.columns.slice(0, 1), { title: "Subscribe", links: [] }, ...EN.columns.slice(2)],
   },
   long: {
     ...EN,
@@ -91,13 +123,22 @@ export default states(Footer, {
       sending: "Sending…",
       invalid: "That is not a complete email address. Check the part after the @.",
     },
-    links: [
+    brand: {
+      name: "Breaker Delta",
+      line: "News that several independent sources agree on, read every hour and measured as waves.",
+    },
+    columns: [
+      ...EN.columns.slice(0, 3),
       {
-        href: "/about#height",
-        label: "How wave height is scored, from echoes, sources, heat and freshness",
-        short: "How wave height is scored, step by step",
+        title: "About this site and how it works",
+        links: [
+          {
+            href: "/about#height",
+            label: "How wave height is scored, from echoes, sources, heat and freshness",
+          },
+          ...(EN.columns[3]?.links.slice(2) ?? []),
+        ],
       },
-      ...EN.links.slice(1),
     ],
     notes: [
       "Breaker Delta is open source, and anyone can run their own copy of it.",
@@ -114,11 +155,40 @@ export default states(Footer, {
       invalid: "这不是完整的邮箱地址。请检查 @ 后面的部分。",
     },
     navLabel: "页脚",
-    links: [
-      { href: "/zh/about#height", label: "浪高是怎么算的", short: "浪高怎么算" },
-      { href: "/zh/about#own", label: "自己架一台雷达", short: "自己架一台" },
-      { href: "/zh/about#open", label: "Atom 订阅源、API 和开放数据", short: "订阅源、API、数据" },
-      { href: "https://github.com/daiyanze/breakerdelta", label: "GitHub" },
+    brand: { name: "Breaker Delta", line: "多个独立来源都在报道的新闻。" },
+    columns: [
+      {
+        title: "阅读",
+        links: [
+          { href: "/zh/", label: "头版" },
+          { href: "/zh/waves", label: "排名" },
+          { href: "/zh/sources", label: "来源" },
+        ],
+      },
+      {
+        title: "订阅",
+        links: [
+          { href: "#subscribe", label: "每日邮件" },
+          { href: "/zh/feed.xml", label: "Atom 订阅源" },
+        ],
+      },
+      {
+        title: "数据与开源",
+        links: [
+          { href: "/zh/about#open", label: "API 和开放数据" },
+          { href: "/zh/about#own", label: "自己架一台雷达" },
+          { href: "https://github.com/daiyanze/breakerdelta", label: "GitHub" },
+        ],
+      },
+      {
+        title: "关于",
+        links: [
+          { href: "/zh/about", label: "关于 Breaker Delta" },
+          { href: "/zh/about#height", label: "浪高是怎么算的" },
+          { href: "/zh/privacy", label: "隐私" },
+          { href: "/zh/terms", label: "条款" },
+        ],
+      },
     ],
     art: "礁石上的灯塔把光束扫过起伏的海浪和一艘小帆船",
     notes: ["© 2026 Breaker Delta", "Breaker Delta 是开源项目。"],
@@ -133,15 +203,40 @@ export default states(Footer, {
       invalid: "メールアドレスが最後までありません。@ のあとを確かめてください。",
     },
     navLabel: "フッター",
-    links: [
-      { href: "/ja/about#height", label: "波の高さの決め方", short: "高さの決め方" },
-      { href: "/ja/about#own", label: "自分のレーダーを動かす", short: "自分で動かす" },
+    brand: { name: "Breaker Delta", line: "複数の独立したソースが取り上げたニュース。" },
+    columns: [
       {
-        href: "/ja/about#open",
-        label: "Atom フィード、API、オープンデータ",
-        short: "フィード・API・データ",
+        title: "読む",
+        links: [
+          { href: "/ja/", label: "一面" },
+          { href: "/ja/waves", label: "ランキング" },
+          { href: "/ja/sources", label: "ソース" },
+        ],
       },
-      { href: "https://github.com/daiyanze/breakerdelta", label: "GitHub" },
+      {
+        title: "購読",
+        links: [
+          { href: "#subscribe", label: "毎日のメール" },
+          { href: "/ja/feed.xml", label: "Atom フィード" },
+        ],
+      },
+      {
+        title: "データとオープンソース",
+        links: [
+          { href: "/ja/about#open", label: "API とオープンデータ" },
+          { href: "/ja/about#own", label: "自分のレーダーを動かす" },
+          { href: "https://github.com/daiyanze/breakerdelta", label: "GitHub" },
+        ],
+      },
+      {
+        title: "このサイトについて",
+        links: [
+          { href: "/ja/about", label: "Breaker Delta について" },
+          { href: "/ja/about#height", label: "波の高さの決め方" },
+          { href: "/ja/privacy", label: "プライバシー" },
+          { href: "/ja/terms", label: "利用規約" },
+        ],
+      },
     ],
     art: "岩の上の灯台が、うねる波と小さな帆船の上に光を走らせています",
     notes: ["© 2026 Breaker Delta", "Breaker Delta はオープンソースです。"],

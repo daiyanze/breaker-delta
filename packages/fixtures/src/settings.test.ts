@@ -232,6 +232,27 @@ describe("docsUrl (issue 564)", () => {
   });
 });
 
+describe("socialX (owner, 2026-12-19)", () => {
+  test("empty by default, so a self-hosted instance names no account", () => {
+    expect(SettingsSchema.parse({}).socialX).toBe("");
+  });
+
+  test("an https address, or http on this machine", () => {
+    for (const ok of ["", "https://x.com/daiyanze", "http://localhost:8787/x"]) {
+      expect(SettingsSchema.parse({ socialX: ok }).socialX).toBe(ok);
+    }
+    for (const bad of [
+      "daiyanze",
+      "@daiyanze",
+      "http://x.com/daiyanze",
+      "javascript:alert(1)",
+      `https://x.com/${"x".repeat(200)}`,
+    ]) {
+      expect(SettingsSchema.safeParse({ socialX: bad }).success).toBe(false);
+    }
+  });
+});
+
 describe("sourceRepository", () => {
   test("the project's own repository by default", () => {
     expect(SettingsSchema.parse({}).sourceRepository).toBe(

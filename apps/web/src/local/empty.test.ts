@@ -23,11 +23,11 @@ const main = (html: string) =>
   );
 
 /** The date strip's tag and line. */
-const strip = (html: string) =>
-  html.slice(
-    html.indexOf('<div class="DateStrip-when">'),
-    html.indexOf('<div class="DateStrip-controls">'),
-  );
+// The edition in the masthead's row (the date strip's place until 2026-12-19).
+const strip = (html: string) => {
+  const at = html.indexOf('<p class="Masthead-edition">');
+  return at === -1 ? "" : html.slice(at, html.indexOf("</p>", at) + 4);
+};
 
 /** What a reader sees between the strip and the footer, tags removed. */
 const visible = (html: string) =>
@@ -148,9 +148,8 @@ describe("a scan that found no wave", () => {
         '<p class="EmptyState-text">No story in the 14:00 edition has enough independent sources yet to be a wave. The next scan runs at 14:30.</p></div></section>',
     );
     expect(main(html)).not.toContain('id="band-front"');
-    expect(strip(html)).toContain(">No waves up<");
-    expect(strip(html)).toContain(">scanned 14:00<");
-    expect(main(html)).toContain(">none up<");
+    expect(strip(html)).toContain(">14:00 edition<");
+    expect(strip(html)).toContain("</time>, No waves up<");
     const text = visible(html);
     const at = ZERO.exec(text)?.index;
     expect(at === undefined ? null : text.slice(at - 60, at + 20)).toBeNull();
@@ -166,22 +165,24 @@ describe("a scan that found no wave", () => {
 });
 
 describe("a quiet day (board 19)", () => {
-  test("two waves: the front band as usual, and Quiet seas where the tide table is left out", async () => {
+  // Quiet seas, the band that stood in for the tide table on the front page,
+  // went with the table's move to its own page (2026-12): that page's band
+  // says why it draws nothing.
+  test("two waves: the mosaic as usual and nothing about the tide; the tide page says why it draws none", async () => {
     const html = main(await page(createFixtureReadQueries("quiet")));
-    expect(html).toContain('aria-labelledby="band-front"');
+    expect(html).toContain('<section class="Mosaic" aria-label="Front page">');
+    expect(html.match(/<a class="Mosaic-link"/g)).toHaveLength(2);
+    expect(html).not.toContain("Mosaic-more");
     expect(html).not.toContain('aria-labelledby="band-tide"');
-    expect(html).toContain(
-      '<h2 id="band-quiet" class="Band-name">Quiet seas</h2></div><div class="Band-body"><p>2 waves are up. The tide table is left out until 2 or more form in a day.</p></div>',
+    expect(html).not.toContain('id="band-quiet"');
+    const tide = main(await page(createFixtureReadQueries("quiet"), "/tide"));
+    expect(tide).toContain(
+      '<h2 id="band-tide" class="Band-name">Tide table</h2><p class="Band-note">Fewer than 2 stories became waves today, so there is no tide to draw yet. The other ranges show the waves still up.</p>',
     );
-    // No drawing of its own (board 19's sunset was the fading notices', taken off in 2026-12).
-    expect(html).not.toContain(
-      '<div class="Band-rail" data-art><div class="Band-heading"><h2 id="band-quiet"',
-    );
-    // In the board's place: after the front band.
-    expect(html.indexOf('id="band-front"')).toBeLessThan(html.indexOf('id="band-quiet"'));
+    expect(tide).not.toContain("TideTable");
   });
 
-  test("one wave reads in the singular; the tideMinWaves setting is the number named", async () => {
+  test("the tideMinWaves setting is the number named", async () => {
     const base = quietWith((e) => ({ ...e, ranking: e.ranking.slice(0, 1), waveCount: 1 }));
     const q: ReadQueries = {
       ...base,
@@ -189,13 +190,10 @@ describe("a quiet day (board 19)", () => {
         return { ...(await base.siteMeta()), tideMinWaves: 3 };
       },
     };
-    expect(main(await page(q))).toContain(
-      "<p>One wave is up. The tide table is left out until 3 or more form in a day.</p>",
-    );
+    expect(main(await page(q, "/tide"))).toContain("Fewer than 3 stories became waves today");
   });
 
-  test("a busy day, and a calm day whose tide table shows, have no Quiet seas", async () => {
-    expect(main(await page(createFixtureReadQueries("busy")))).not.toContain('id="band-quiet"');
+  test("a calm day whose tide table shows has no such note", async () => {
     const base = createFixtureReadQueries("quiet");
     const shows: ReadQueries = {
       ...base,
@@ -203,9 +201,10 @@ describe("a quiet day (board 19)", () => {
         return { ...(await base.siteMeta()), tideMinWaves: 1 };
       },
     };
-    const html = main(await page(shows));
+    const html = main(await page(shows, "/tide"));
     expect(html).toContain('aria-labelledby="band-tide"');
-    expect(html).not.toContain('id="band-quiet"');
+    expect(html).toContain("TideTable");
+    expect(html).not.toContain("there is no tide to draw yet");
   });
 });
 
@@ -244,9 +243,8 @@ describe("a site stopped longer than it keeps editions (issue 330)", () => {
   test("the strip is the last scan's day, with no sea state, no 0 and the last scan's time", async () => {
     const html = await page(stopped());
     expect(strip(html)).toContain('datetime="2026-11-12"');
-    expect(strip(html)).toContain("No. 316. The last edition.");
-    expect(strip(html)).toContain(">No new edition<");
-    expect(strip(html)).toContain("last scan at 14:02");
+    expect(strip(html)).not.toContain("Masthead-edition-tag");
+    expect(strip(html)).toContain("</time>, No new edition, last scan at 14:02<");
     expect(ZERO.test(visible(html))).toBe(false);
     const ja = await page(stopped(), "/ja/");
     expect(strip(ja)).toContain("最終スキャン 14:02");

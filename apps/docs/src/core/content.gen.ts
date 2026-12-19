@@ -1865,7 +1865,7 @@ export const PAGES: readonly DocPage[] = [
             ").",
           ],
           [
-            "The newsstand at the top of the front page lists the latest editions, and its back issues show every edition of a day, each with its three tallest waves. An empty place is a run that did not finish. The site offers the editions of the last 7 days, today included, by default (setting ",
+            'The "Earlier editions" tile on the front page lists the three latest editions before the one shown, and an edition\'s own page lists three more. The site offers the editions of the last 7 days, today included, by default (setting ',
             {
               text: "editionDays",
               code: true,
@@ -2007,30 +2007,46 @@ export const PAGES: readonly DocPage[] = [
         id: "the-front-page",
         heading: "The front page",
         body: [
-          "The front page is the latest edition: what the site saw at its last run. Its line under the masthead gives the edition, the sea state, how many waves are up and how many formed today.",
+          "The front page is the latest edition: what the site saw at its last run. The line beside the site's name gives the edition, how many waves are up and how many formed today.",
           {
             list: [
               [
                 {
-                  text: "The headlines",
+                  text: "The tiles",
                   strong: true,
                 },
-                " are the tallest waves, in three sizes. The index beside them lists every wave up now, by height.",
+                " are the ten tallest waves, read left to right and top to bottom by height. The largest is the lead, with its wave height on the sun. A warm tile formed today, a grey one is going out, a blue one is neither.",
               ],
               [
                 {
-                  text: "The tide table",
+                  text: "Two tiles are not waves",
                   strong: true,
                 },
-                " shows what became a wave today, at the hour it formed. It is left out on a day with fewer than 2 new waves (setting ",
+                ": the subscribe form (when the site sends email) and the earlier editions.",
+              ],
+              [
                 {
-                  text: "tideMinWaves",
-                  code: true,
+                  text: "More waves",
+                  strong: true,
                 },
-                ").",
+                " under the tiles lists the next ones by height, with a link to the whole ranking.",
               ],
             ],
           },
+          'An earlier edition\'s own page shows that run in the same tiles. Its lead names the edition and its day, the "Earlier editions" tile has the way back to the latest edition, and the list under the tiles holds every other wave of that run.',
+          [
+            "The ",
+            {
+              text: "tide table",
+              strong: true,
+            },
+            ' has its own page, "Tide table" in the navigation. It shows what became a wave today, at the hour it formed, or the waves still up from the last 24 hours or 7 days. On a day with fewer than 2 new waves (setting ',
+            {
+              text: "tideMinWaves",
+              code: true,
+            },
+            ") it draws no chart for today and says so.",
+          ],
           "The sea state is calm with fewer than 2 waves formed today, moderate with 2 or 3, and choppy with 4 or more. It is a fixed rule of the design, not a setting.",
         ],
       },
@@ -4886,7 +4902,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "2",
                   code: true,
                 },
-                "): new waves in a day below which the tide table is left out.",
+                "): new waves in a day below which the tide table page draws no chart for today.",
               ],
               [
                 {
@@ -4898,7 +4914,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "10",
                   code: true,
                 },
-                "): rows in the front page's index; the waves page lists the whole ranking.",
+                '): the least waves the front page shows. Its tiles always hold the first ten, so only a value above 10 adds rows to "More waves"; the waves page lists the whole ranking.',
               ],
               [
                 {
@@ -4910,17 +4926,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "): the most rows that index shows on a wide screen, where its column has room for more than ",
-                {
-                  text: "indexShown",
-                  code: true,
-                },
-                "; ",
+                '): the most waves the front page shows: the first ten as tiles, the rest in "More waves". ',
                 {
                   text: "0",
                   code: true,
                 },
-                " never shows more.",
+                " never shows more than ",
+                {
+                  text: "indexShown",
+                  code: true,
+                },
+                ".",
               ],
               [
                 {
@@ -4932,7 +4948,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "): news images. The publisher's own preview image, loaded from the publisher, on the front page's first three stories, the topic page and its clippings; with none, a picture of the sea. Turning it on is the operator's call: read ADR 0031 first.",
+                "): news images. The publisher's own preview image, loaded from the publisher, on the topic page and its clippings (the front page's tiles show none yet); with none, a picture of the sea. Turning it on is the operator's call: read ADR 0031 first.",
               ],
               [
                 {
@@ -5098,6 +5114,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 '): where the footer\'s "GitHub" link goes. If you run changed code, point it at your fork. Empty, the footer has no such link.',
+              ],
+              [
+                {
+                  text: "socialX",
+                  code: true,
+                },
+                ' (default empty): the account on X the footer\'s "Follow" column links to, as a full address such as ',
+                {
+                  text: "https://x.com/yourname",
+                  code: true,
+                },
+                ". Empty, the footer has no such column.",
               ],
               [
                 {
@@ -7418,7 +7446,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "头版顶部的报摊列出最近几期，往期里能看到一天中的每一期，各附最高的三个浪。空位表示那次运行没有完成。默认站点提供最近 7 天（含今天）的期次（设置 ",
+            "头版上“更早的版”那一块列出当前这一期之前最近的三期，每一期自己的页面上也列出另外三期。默认站点提供最近 7 天（含今天）的期次（设置 ",
             {
               text: "editionDays",
               code: true,
@@ -7560,30 +7588,46 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "头版",
         body: [
-          "头版是最新一期：站点上一次运行时看到的内容。报头下面的一行写出这一期、海况、现在有多少个浪，以及今天新形成了多少个。",
+          "头版是最新一期：站点上一次运行时看到的内容。站名旁边的一行写出这一期、现在有多少个浪，以及今天新形成了多少个。",
           {
             list: [
               [
                 {
-                  text: "头条",
+                  text: "方块",
                   strong: true,
                 },
-                "是最高的几个浪，分三种大小。旁边的索引按浪高列出现在所有的浪。",
+                "是最高的十个浪，按浪高从左到右、从上到下排。最大的一块是头条，浪高印在太阳上。暖色的方块是今天新成的浪，灰色的是正在退的浪，蓝色的两者都不是。",
               ],
               [
                 {
-                  text: "潮汐表",
+                  text: "有两块不是浪",
                   strong: true,
                 },
-                "显示今天形成的浪，以及各自形成的时刻。当天新浪少于 2 个时不显示（设置 ",
+                "：订阅表单（站点发邮件时才有）和更早的各版。",
+              ],
+              [
+                "方块下面的",
                 {
-                  text: "tideMinWaves",
-                  code: true,
+                  text: "更多的浪",
+                  strong: true,
                 },
-                "）。",
+                "按浪高列出接下来的浪，并有通往完整排名的链接。",
               ],
             ],
           },
+          "更早某一期自己的页面用同样的方块显示那次运行：头条上写明是哪一天的哪一版，“更早的版”那一块里有回到最新一版的链接，方块下面的列表列出那次运行其余所有的浪。",
+          [
+            {
+              text: "潮汐表",
+              strong: true,
+            },
+            "有自己的页面，在导航里的“潮汐表”。它显示今天形成的浪和各自形成的时刻，也可以看最近 24 小时或 7 天里形成、现在还在的浪。当天新浪少于 2 个时（设置 ",
+            {
+              text: "tideMinWaves",
+              code: true,
+            },
+            "），今天的图不画，并写明原因。",
+          ],
           "今天形成的浪少于 2 个时海况为“平静”，2 或 3 个为“微浪”，4 个及以上为“有浪”。这是设计里的固定规则，不是设置。",
         ],
       },
@@ -10498,7 +10542,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "2",
                   code: true,
                 },
-                "）：一天的新浪少于这个数时不显示潮汐表。",
+                "）：一天的新浪少于这个数时，潮汐表页面不画今天的图。",
               ],
               [
                 {
@@ -10510,7 +10554,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "10",
                   code: true,
                 },
-                "）：头版索引显示的行数；完整排名在“全部的浪”页面。",
+                "）：头版至少显示多少个浪。头版的方块固定放前十个，所以只有大于 10 时才会在“更多的浪”里多列几行；完整排名在“全部的浪”页面。",
               ],
               [
                 {
@@ -10522,7 +10566,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：宽屏下索引一栏还有空位时，最多补到多少行；",
+                "）：头版最多显示多少个浪：前十个是方块，其余列在“更多的浪”里；",
                 {
                   text: "0",
                   code: true,
@@ -10544,7 +10588,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：新闻图片。热链原站自己提供的预览图，显示在头版前三条、话题页和剪报上；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。",
+                "）：新闻图片。热链原站自己提供的预览图，显示在话题页和剪报上（头版的方块暂时不显示图片）；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。",
               ],
               [
                 {
@@ -10710,6 +10754,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "，即项目自己的仓库）：页脚“GitHub”链接指向哪里。如果你运行的是改过的代码，可以指向你的 fork。为空时页脚没有这个链接。",
+              ],
+              [
+                {
+                  text: "socialX",
+                  code: true,
+                },
+                "（默认为空）：页脚“关注我们”一栏链接到的 X 账号，写完整地址，例如 ",
+                {
+                  text: "https://x.com/yourname",
+                  code: true,
+                },
+                "。为空时页脚没有这一栏。",
               ],
               [
                 {
@@ -13030,7 +13086,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "頭版頂部的報攤列出最近幾期，往期裡能看到一天中的每一期，各附最高的三個浪。空位表示那次執行沒有完成。預設站點提供最近 7 天（含今天）的期次（設定 ",
+            "頭版上“更早的版”那一塊列出當前這一期之前最近的三期，每一期自己的頁面上也列出另外三期。預設站點提供最近 7 天（含今天）的期次（設定 ",
             {
               text: "editionDays",
               code: true,
@@ -13172,30 +13228,46 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "頭版",
         body: [
-          "頭版是最新一期：站點上一次執行時看到的內容。報頭下面的一行寫出這一期、海況、現在有多少個浪，以及今天新形成了多少個。",
+          "頭版是最新一期：站點上一次執行時看到的內容。站名旁邊的一行寫出這一期、現在有多少個浪，以及今天新形成了多少個。",
           {
             list: [
               [
                 {
-                  text: "頭條",
+                  text: "方塊",
                   strong: true,
                 },
-                "是最高的幾個浪，分三種大小。旁邊的索引按浪高列出現在所有的浪。",
+                "是最高的十個浪，按浪高從左到右、從上到下排。最大的一塊是頭條，浪高印在太陽上。暖色的方塊是今天新成的浪，灰色的是正在退的浪，藍色的兩者都不是。",
               ],
               [
                 {
-                  text: "潮汐表",
+                  text: "有兩塊不是浪",
                   strong: true,
                 },
-                "顯示今天形成的浪，以及各自形成的時刻。當天新浪少於 2 個時不顯示（設定 ",
+                "：訂閱表單（站點發郵件時才有）和更早的各版。",
+              ],
+              [
+                "方塊下面的",
                 {
-                  text: "tideMinWaves",
-                  code: true,
+                  text: "更多的浪",
+                  strong: true,
                 },
-                "）。",
+                "按浪高列出接下來的浪，並有通往完整排名的連結。",
               ],
             ],
           },
+          "更早某一期自己的頁面用同樣的方塊顯示那次執行：頭條上寫明是哪一天的哪一版，“更早的版”那一塊裡有回到最新一版的連結，方塊下面的列表列出那次執行其餘所有的浪。",
+          [
+            {
+              text: "潮汐表",
+              strong: true,
+            },
+            "有自己的頁面，在導航裡的“潮汐表”。它顯示今天形成的浪和各自形成的時刻，也可以看最近 24 小時或 7 天裡形成、現在還在的浪。當天新浪少於 2 個時（設定 ",
+            {
+              text: "tideMinWaves",
+              code: true,
+            },
+            "），今天的圖不畫，並寫明原因。",
+          ],
           "今天形成的浪少於 2 個時海況為“平靜”，2 或 3 個為“微浪”，4 個及以上為“有浪”。這是設計裡的固定規則，不是設定。",
         ],
       },
@@ -16110,7 +16182,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "2",
                   code: true,
                 },
-                "）：一天的新浪少於這個數時不顯示潮汐表。",
+                "）：一天的新浪少於這個數時，潮汐表頁面不畫今天的圖。",
               ],
               [
                 {
@@ -16122,7 +16194,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "10",
                   code: true,
                 },
-                "）：頭版索引顯示的行數；完整排名在“全部的浪”頁面。",
+                "）：頭版至少顯示多少個浪。頭版的方塊固定放前十個，所以只有大於 10 時才會在“更多的浪”裡多列幾行；完整排名在“全部的浪”頁面。",
               ],
               [
                 {
@@ -16134,7 +16206,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：寬屏下索引一欄還有空位時，最多補到多少行；",
+                "）：頭版最多顯示多少個浪：前十個是方塊，其餘列在“更多的浪”裡；",
                 {
                   text: "0",
                   code: true,
@@ -16156,7 +16228,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在頭版前三條、話題頁和剪報上；沒有圖時顯示一張海浪插圖。是否開啟由站點運營者決定，請先讀 ADR 0031。",
+                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在話題頁和剪報上（頭版的方塊暫時不顯示圖片）；沒有圖時顯示一張海浪插圖。是否開啟由站點運營者決定，請先讀 ADR 0031。",
               ],
               [
                 {
@@ -16322,6 +16394,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "，即專案自己的倉庫）：頁尾“GitHub”連結指向哪裡。如果你執行的是改過的程式碼，可以指向你的 fork。為空時頁尾沒有這個連結。",
+              ],
+              [
+                {
+                  text: "socialX",
+                  code: true,
+                },
+                "（預設為空）：頁尾“關注我們”一欄連結到的 X 賬號，寫完整地址，例如 ",
+                {
+                  text: "https://x.com/yourname",
+                  code: true,
+                },
+                "。為空時頁尾沒有這一欄。",
               ],
               [
                 {
@@ -18656,7 +18740,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "一面の上にある新聞スタンドには最新の版が並び、バックナンバーではその日のすべての版を、それぞれ高い三つの波とともに見られます。空いている場所は、終わらなかった実行です。既定では、きょうを含む直近 7 日の版を見られます（設定 ",
+            "一面の「これまでの版」のタイルには、表示中の版より前の最新の三つの版が並び、各版のページにもほかの三つの版が並びます。既定では、きょうを含む直近 7 日の版を見られます（設定 ",
             {
               text: "editionDays",
               code: true,
@@ -18798,30 +18882,46 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "一面",
         body: [
-          "一面は最新の版です。サイトが前回の実行で見たものです。題字の下の一行に、版、海の状態、いま立っている波の数、きょうできた波の数が書かれています。",
+          "一面は最新の版です。サイトが前回の実行で見たものです。サイト名の横の一行に、版、いま立っている波の数、きょうできた波の数が書かれています。",
           {
             list: [
               [
                 {
-                  text: "見出し",
+                  text: "タイル",
                   strong: true,
                 },
-                "は高い波から順に、三段階の大きさで並びます。横の索引には、いま立っているすべての波が波高順に載っています。",
+                "は波高の高い十の波で、左から右、上から下へ波高順に並びます。いちばん大きいタイルがトップで、波高は太陽の上に書かれています。暖色のタイルはきょうできた波、灰色は引いていく波、青はそのどちらでもない波です。",
               ],
               [
                 {
-                  text: "潮汐表",
+                  text: "波ではないタイルが二つ",
                   strong: true,
                 },
-                "は、きょう波になったものを、できた時刻とともに示します。その日の新しい波が 2 つ未満なら表示しません（設定 ",
+                "あります。購読フォーム（サイトがメールを送る場合のみ）と、これまでの版です。",
+              ],
+              [
+                "タイルの下の",
                 {
-                  text: "tideMinWaves",
-                  code: true,
+                  text: "ほかの波",
+                  strong: true,
                 },
-                "）。",
+                "には、続く波が波高順に並び、すべての順位へのリンクがあります。",
               ],
             ],
           },
+          "過去の版それぞれのページも、その実行を同じタイルで示します。トップのタイルにはどの日のどの版かが書かれ、「これまでの版」のタイルに最新の版へ戻るリンクがあり、タイルの下のリストにはその実行の残りの波がすべて並びます。",
+          [
+            {
+              text: "潮汐表",
+              strong: true,
+            },
+            "は独立したページで、ナビゲーションの「潮汐表」から開きます。きょう波になったものをできた時刻とともに示し、直近 24 時間または 7 日間にできていまも立っている波も見られます。その日の新しい波が 2 つ未満なら（設定 ",
+            {
+              text: "tideMinWaves",
+              code: true,
+            },
+            "）、きょうの図は描かず、その理由を書きます。",
+          ],
           "海の状態は、きょうできた波が 2 つ未満なら「穏やか」、2 つか 3 つなら「やや波あり」、4 つ以上なら「波あり」です。これはデザインの固定の決まりで、設定ではありません。",
         ],
       },
@@ -21732,7 +21832,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "2",
                   code: true,
                 },
-                "）：一日の新しい波がこれより少なければ潮汐表を出しません。",
+                "）：一日の新しい波がこれより少なければ、潮汐表のページはきょうの図を描きません。",
               ],
               [
                 {
@@ -21744,7 +21844,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "10",
                   code: true,
                 },
-                "）：一面の索引に出す行の数。全部の順位は「波の一覧」ページにあります。",
+                "）：一面に少なくとも出す波の数。一面のタイルは上位十に決まっているので、10 より大きいときだけ「ほかの波」に行が増えます。全部の順位は「波の一覧」ページにあります。",
               ],
               [
                 {
@@ -21756,7 +21856,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：広い画面で索引の欄に余白があるとき、最大で何行まで出すか。",
+                "）：一面に最大でいくつの波を出すか。上位十はタイル、残りは「ほかの波」に並びます。",
                 {
                   text: "0",
                   code: true,
@@ -21778,7 +21878,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：ニュース画像。配信元が用意したプレビュー画像を配信元から直接読み込み、一面の上位三本、話題ページ、切り抜きに出します。画像がないときは海の絵を出します。オンにするかは運営者が決めます。先に ADR 0031 を読んでください。",
+                "）：ニュース画像。配信元が用意したプレビュー画像を配信元から直接読み込み、話題ページと切り抜きに出します（一面のタイルにはまだ出ません）。画像がないときは海の絵を出します。オンにするかは運営者が決めます。先に ADR 0031 を読んでください。",
               ],
               [
                 {
@@ -21944,6 +22044,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "、プロジェクトのリポジトリ）：フッターの「GitHub」リンクの行き先。手を加えたコードを動かしているなら、自分の fork を指せます。空ならこのリンクは出ません。",
+              ],
+              [
+                {
+                  text: "socialX",
+                  code: true,
+                },
+                "（既定は空）：フッターの「フォロー」欄からリンクする X のアカウント。",
+                {
+                  text: "https://x.com/yourname",
+                  code: true,
+                },
+                " のように完全なアドレスで書きます。空ならこの欄は出ません。",
               ],
               [
                 {

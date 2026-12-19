@@ -602,15 +602,22 @@
     }
 
     & .Masthead-tools {
+      order: 2;
       margin-inline-start: auto;
 
       @media (min-width: 960px) {
+        order: 0;
         margin-inline-start: 0;
       }
     }
 
+    /* No drawn rule between the navigation and the tools (owner, 2026-12-19). */
+    & .Masthead-divider {
+      display: none;
+    }
+
     & .Masthead-nav {
-      order: 1;
+      order: 3;
       display: flex;
       flex: 1 0 60%;
       flex-wrap: nowrap;
@@ -638,7 +645,7 @@
     }
 
     & .Masthead-action {
-      order: 2;
+      order: 4;
       min-height: var(--control-min-height);
 
       @media (min-width: 960px) {
@@ -646,5 +653,108 @@
         min-height: var(--control-height);
       }
     }
+
+    /*
+     * The page this masthead is on is a filled block, not a line under the
+     * word (owner, 2026-12-19: no drawn line on the page).
+     */
+    & .Masthead-link[aria-current] {
+      background: var(--ink);
+      color: var(--paper);
+      box-shadow: none;
+    }
+  }
+
+  /* With the edition in the row (the site's pages; the docs site has none). */
+  .Masthead[data-bar][data-edition] {
+    /*
+     * Below the breakpoint the wordmark has the first line to itself (a
+     * beat menu may share it), the edition and the tools share the second,
+     * and the navigation and the action the third.
+     */
+    & .Masthead-title {
+      flex: 1 0 100%;
+
+      &:has(+ .Masthead-beats) {
+        flex: 0 1 auto;
+      }
+
+      @media (min-width: 960px) {
+        flex: none;
+      }
+    }
+
+    /*
+     * The row holds the edition and the navigation too, so the tools show
+     * their icons alone on every width, as they do on phones: the language
+     * menu's button without its name and chevron, the search entry without
+     * its label (still read out).
+     */
+    & .LanguageMenu {
+      padding-block: 0;
+    }
+
+    & .LanguageMenu-button {
+      padding-inline: 0;
+    }
+
+    & .LanguageMenu-current,
+    & .LanguageMenu-chevron {
+      display: none;
+    }
+
+    & .SearchEntry .Button {
+      inline-size: var(--control-min-height);
+      padding-inline: 0;
+    }
+
+    & .SearchEntry-label {
+      position: absolute;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  /*
+   * The edition, after the wordmark (owner, 2026-12-19): the yellow tag,
+   * turned a little as the date strip's was, then the date and the count in
+   * the small type. On phones it shares the line under the wordmark with
+   * the tools; from the two-column breakpoint it is in the row. It gives
+   * way first, its text cut with an ellipsis when the line is full.
+   */
+  .Masthead-edition {
+    order: 1;
+    /* A third of the line at least, so the navigation never joins this line. */
+    flex: 1 0 34%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    margin: 0;
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+
+    @media (min-width: 960px) {
+      order: 0;
+      flex: 1 1 0;
+    }
+  }
+
+  .Masthead-edition-tag {
+    flex: none;
+    padding: var(--space-1) var(--space-2);
+    background: var(--sun);
+    color: var(--on-sun);
+    font-weight: var(--type-button-weight);
+    transform: rotate(-2deg);
+  }
+
+  .Masthead-edition-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink-2);
   }
 }

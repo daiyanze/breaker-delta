@@ -154,15 +154,16 @@ set where the instance runs, so that no desk editor can change them. See
 - `editionDays` (default `7`): days of editions the site offers, today
   included.
 - `tideMinWaves` (default `2`): new waves in a day below which the tide
-  table is left out.
-- `indexShown` (default `10`): rows in the front page's index; the
-  waves page lists the whole ranking.
-- `indexFillRows` (default `30`): the most rows that index shows on a
-  wide screen, where its column has room for more than `indexShown`;
-  `0` never shows more.
+  table page draws no chart for today.
+- `indexShown` (default `10`): the least waves the front page shows. Its
+  tiles always hold the first ten, so only a value above 10 adds rows to
+  "More waves"; the waves page lists the whole ranking.
+- `indexFillRows` (default `30`): the most waves the front page shows: the
+  first ten as tiles, the rest in "More waves". `0` never shows more than
+  `indexShown`.
 - `newsImages` (default `false`): news images. The publisher's own preview
-  image, loaded from the publisher, on the front page's first three
-  stories, the topic page and its clippings; with none, a picture of the
+  image, loaded from the publisher, on the topic page and its
+  clippings (the front page's tiles show none yet); with none, a picture of the
   sea. Turning it on is the operator's call: read ADR 0031 first.
 - `newsImagesOffGroups` (default empty): fetch groups whose images are
   never used.
@@ -196,6 +197,9 @@ set where the instance runs, so that no desk editor can change them. See
 - `sourceRepository` (default `https://github.com/daiyanze/breakerdelta`): where the
   footer's "GitHub" link goes. If you run changed code, point it at your
   fork. Empty, the footer has no such link.
+- `socialX` (default empty): the account on X the footer's "Follow" column
+  links to, as a full address such as `https://x.com/yourname`. Empty, the
+  footer has no such column.
 - `privacyEmail` (default empty): the address the privacy page gives for
   deleting or copying a reader's data. Empty, the page names no address.
 - `correctionsEmail` (default empty): the address the terms page gives for

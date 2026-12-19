@@ -1,12 +1,14 @@
 /** @jsxImportSource preact */
 /**
  * The footer every public page ends with (#111), as one picture (owner,
- * 2026-12-13): a strip of sea that starts with a wave for an edge, no rule.
+ * 2026-12-13): a strip of sea with a straight top edge (2026-12-19), no rule.
  * In its sky the lighthouse throws a solid beam across the window and the
  * subscribe form is printed on the beam; Breaker flies over with a letter.
  * Under the sky three waves drift with a sailboat on them, and in the deep
- * water under the waves lie the links, then the short notes and, after
- * them, links such as the privacy policy and the terms (board 48). The
+ * water under the waves lie the site's name with one line about it and the
+ * links, in columns by subject, each a titled list read downwards (owner,
+ * 2026-12-19); then the short notes and, after them, links that belong to
+ * no column (the cookie choice). The
  * light theme draws the day (a cloud), the dark theme the night (the moon,
  * stars, the lamp's light on the water). The form is left
  * out when the page passes none: the site hides it when no delivery method
@@ -22,8 +24,22 @@ export interface FooterLink {
   href: string;
   /** The link's text, in the page's language. */
   label: string;
-  /** A shorter text for phones, where two links share a row; `label` when left out. */
-  short?: string;
+  /** The link's `rel`, for one that leaves the site: `me` on the project's own account elsewhere. */
+  rel?: string;
+}
+
+/** One subject's links in the deep water: a title and the list under it. */
+export interface FooterColumn {
+  /** The column's title: "Read", "Subscribe", "About". */
+  title: string;
+  /** Its links, read downwards. A column with none is left out. */
+  links: readonly FooterLink[];
+}
+
+/** The site's name and one line about it, before the columns. */
+export interface FooterBrand {
+  name: string;
+  line: string;
 }
 
 /**
@@ -66,7 +82,10 @@ export interface FooterProps {
   anchor?: string;
   /** The links' landmark name: "Footer". */
   navLabel: string;
-  links: readonly FooterLink[];
+  /** The site's name and its line, before the columns; left out, the columns take the row. */
+  brand?: FooterBrand;
+  /** The links, in columns by subject. */
+  columns: readonly FooterColumn[];
   /** The illustration's accessible name. */
   art: string;
   /**
@@ -74,7 +93,7 @@ export interface FooterProps {
    * after it, by the links: "© 2026 Breaker Delta", "Breaker Delta is open source." (#519).
    */
   notes: readonly string[];
-  /** Links after the notes: Privacy, Terms (board 48). */
+  /** Links after the notes that belong to no column: the cookie choice (#155). */
   barLinks?: readonly FooterLink[];
   /** The "Sister beats" list above the picture (#491); left out on a site with none. */
   beats?: FooterBeats;
@@ -252,6 +271,8 @@ export function Footer(props: FooterProps): VNode {
   const id = useId();
   const fieldId = `footer-email-${id}`;
   const beatsId = `footer-beats-${id}`;
+  const groupId = `footer-group-${id}`;
+  const columns = props.columns.filter((c) => c.links.length > 0);
   return (
     <footer class="Footer">
       {props.beats === undefined ? null : <SisterBeats id={beatsId} {...props.beats} />}
@@ -280,20 +301,36 @@ export function Footer(props: FooterProps): VNode {
           <div class="Footer-wave Footer-wave-front" />
         </div>
         <div class="Footer-bar">
-          <nav class="Footer-nav" aria-label={props.navLabel}>
-            {props.links.map((l) => (
-              <a key={l.href} class="Footer-link" href={l.href}>
-                {l.short === undefined || l.short === l.label ? (
-                  l.label
-                ) : (
-                  <>
-                    <span class="Footer-long">{l.label}</span>
-                    <span class="Footer-short">{l.short}</span>
-                  </>
-                )}
-              </a>
-            ))}
-          </nav>
+          <div class="Footer-columns" {...(props.brand === undefined ? { "data-bare": true } : {})}>
+            {props.brand === undefined ? null : (
+              <div class="Footer-brand">
+                <p class="Footer-brand-name">{props.brand.name}</p>
+                <p class="Footer-brand-line">{props.brand.line}</p>
+              </div>
+            )}
+            <nav class="Footer-nav" aria-label={props.navLabel}>
+              {columns.map((c, i) => (
+                <section key={c.title} class="Footer-group" aria-labelledby={`${groupId}-${i}`}>
+                  <h2 class="Footer-group-title" id={`${groupId}-${i}`}>
+                    {c.title}
+                  </h2>
+                  <ul class="Footer-group-list">
+                    {c.links.map((l) => (
+                      <li key={l.href}>
+                        <a
+                          class="Footer-link"
+                          href={l.href}
+                          {...(l.rel === undefined ? {} : { rel: l.rel })}
+                        >
+                          {l.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </nav>
+          </div>
           <div class="Footer-notes">
             {props.notes.map((n) => (
               <span key={n} class="Footer-note">

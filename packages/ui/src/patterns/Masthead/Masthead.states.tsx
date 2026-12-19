@@ -1,4 +1,6 @@
 /** @jsxImportSource preact */
+
+import { SearchEntry } from "../../primitives/SearchEntry/SearchEntry.tsx";
 import ThemeSwitch from "../../primitives/ThemeSwitch/ThemeSwitch.island.tsx";
 import { states } from "../../runtime/index.ts";
 import { LanguageMenu } from "../LanguageMenu/LanguageMenu.tsx";
@@ -102,6 +104,14 @@ const TOOLS = (
       ]}
     />
     <ThemeSwitch toDark="Switch to dark mode" toLight="Switch to light mode" />
+  </>
+);
+
+/** The site's tools: the language menu, the theme switch and the search entry. */
+const SITE_TOOLS = (
+  <>
+    {TOOLS}
+    <SearchEntry href="/search" label="Search" />
   </>
 );
 
@@ -214,6 +224,51 @@ export default states(Masthead, {
     heading: true,
     tagline: "News that independent sources agree on, checked again later in public.",
     action: { href: "#subscribe", label: "Subscribe" },
+  },
+  // With the edition in the row (owner, 2026-12-19), as the site's pages
+  // fill it: the tag, the date and the count, the tools as icons and the
+  // search entry among them; with no edition yet (no tag); in Chinese.
+  barEdition: {
+    ...en,
+    links: nav(EN.slice(0, 4)),
+    bar: true,
+    heading: true,
+    edition: {
+      tag: "14:00 edition",
+      date: "Thursday, Nov 19",
+      dateTime: "2026-11-19",
+      line: ", 16 waves up, 5 new today",
+    },
+    tools: SITE_TOOLS,
+    action: { href: "#subscribe", label: "Subscribe" },
+  },
+  barEditionNone: {
+    ...en,
+    links: nav(EN.slice(0, 4)),
+    bar: true,
+    edition: {
+      date: "Thursday, Nov 19",
+      dateTime: "2026-11-19",
+      line: ", No waves yet, first scan at 16:00",
+    },
+    tools: SITE_TOOLS,
+  },
+  barEditionZh: {
+    home: "/zh/",
+    name: "Breaker Delta",
+    navLabel: "主导航",
+    sectionsLabel: "栏目",
+    localName: { text: "浪尖" },
+    links: nav(ZH.slice(0, 4)),
+    bar: true,
+    edition: {
+      tag: "14:00 版",
+      date: "11月19日 星期四",
+      dateTime: "2026-11-19",
+      line: "，16 个浪，今天新成 5 个",
+    },
+    tools: SITE_TOOLS,
+    action: { href: "#subscribe", label: "订阅" },
   },
   barLong: {
     ...en,

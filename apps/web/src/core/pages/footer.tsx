@@ -7,14 +7,17 @@
  * the post passes the answer in `ctx.answer`. The form carries the bot
  * check's two fields (#81): a trap field a person never sees and the time
  * the page was rendered (`since`), and links to the privacy policy in the
- * page's language (#87, folded into #81). Three links go to sections of the about
- * page (board 09: `#height`, `#own`, `#open`), then the docs when the
- * `docsUrl` setting names them (#564), and last the source.
+ * page's language (#87, folded into #81). The links stand in four columns
+ * by subject (owner, 2026-12-19): what to read, how to subscribe, the data
+ * and the source (the about page's `#open` and `#own`, the docs when the
+ * `docsUrl` setting names them, #564, and the repository), and about the
+ * site (the about page, its `#height`, the privacy policy and the terms,
+ * #150), then where to follow the site: its account on X, when the
+ * `socialX` setting names one. A column with no link is left out.
  * The bar starts with the copyright line, "© {year} Breaker Delta" (#519,
  * the year in the site's time zone from the clock at render time, as on the
- * landing page, #487), then the open-source note, and ends with links to
- * the privacy policy and the terms (#150, board 48), in the page's
- * language, and with Google Analytics on, the "Cookie choice" link (#155).
+ * landing page, #487), then the open-source note, and with Google
+ * Analytics on, the "Cookie choice" link (#155).
  */
 import { type SiteMeta, UPSTREAM_REPOSITORY } from "@bd/contracts";
 import {
@@ -28,6 +31,11 @@ import { pathIn } from "../languages.ts";
 import type { RouteContext } from "../routes.ts";
 import { translator } from "../strings/index.ts";
 import { type Beats, footerBeats } from "./beats.ts";
+import { TIDE_PATH } from "./tide.tsx";
+import { WAVES_PATH } from "./waves-path.ts";
+
+/** The project's name, before the footer's columns. */
+const BRAND = "Breaker Delta";
 
 /**
  * Where Breaker Delta's source is: the project's own repository. The about
@@ -92,12 +100,13 @@ export function siteFooter(
   ctx: Pick<RouteContext, "lang"> & { answer?: FooterAnswer; url?: URL },
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone"> &
     Partial<Beats> &
-    Partial<Pick<SiteMeta, "docsUrl" | "sourceRepository">>,
+    Partial<Pick<SiteMeta, "docsUrl" | "sourceRepository" | "socialX">>,
 ): VNode {
   const t = translator(ctx.lang);
   // The project's other beats (#491), this site's own left out by its origin.
   const beats = footerBeats(ctx.lang, meta, ctx.url?.origin);
-  const about = (section: string) => `${pathIn("/about", ctx.lang, meta)}#${section}`;
+  const at = (path: string) => pathIn(path, ctx.lang, meta);
+  const about = (section: string) => `${at("/about")}#${section}`;
   const form = subscribeForm(ctx.lang, meta);
   return (
     <Footer
@@ -108,30 +117,67 @@ export function siteFooter(
             subscribe: { ...form, ...(ctx.answer === undefined ? {} : ctx.answer) },
           })}
       navLabel={t("footer.nav")}
-      links={[
-        { href: about("height"), label: t("footer.scoring"), short: t("footer.scoring.short") },
-        { href: about("own"), label: t("footer.own"), short: t("footer.own.short") },
-        { href: about("open"), label: t("footer.data"), short: t("footer.data.short") },
-        // The docs, where the `docsUrl` setting names them (ADR 0028, section 8; #564).
-        ...(meta.docsUrl === undefined || meta.docsUrl === ""
-          ? []
-          : [{ href: meta.docsUrl, label: t("footer.docs") }]),
-        // The source, where `sourceRepository` names it; left out, the project's own.
-        ...(meta.sourceRepository === ""
-          ? []
-          : [{ href: meta.sourceRepository ?? REPOSITORY, label: t("footer.github") }]),
+      brand={{ name: BRAND, line: t("masthead.tagline") }}
+      columns={[
+        {
+          title: t("footer.col.read"),
+          links: [
+            { href: at("/"), label: t("nav.front") },
+            { href: at(WAVES_PATH), label: t("nav.waves") },
+            { href: at(TIDE_PATH), label: t("nav.tide") },
+            { href: at("/sources"), label: t("nav.sources") },
+          ],
+        },
+        {
+          title: t("footer.col.subscribe"),
+          links: [
+            // The form above, where the site sends email.
+            ...(form === undefined
+              ? []
+              : [{ href: `#${SUBSCRIBE_ANCHOR}`, label: t("footer.mail") }]),
+            { href: at("/feed.xml"), label: t("footer.feed") },
+          ],
+        },
+        {
+          title: t("footer.col.data"),
+          links: [
+            { href: about("open"), label: t("footer.api") },
+            { href: about("own"), label: t("footer.own") },
+            // The docs, where the `docsUrl` setting names them (ADR 0028, section 8; #564).
+            ...(meta.docsUrl === undefined || meta.docsUrl === ""
+              ? []
+              : [{ href: meta.docsUrl, label: t("footer.docs") }]),
+            // The source, where `sourceRepository` names it; left out, the project's own.
+            ...(meta.sourceRepository === ""
+              ? []
+              : [{ href: meta.sourceRepository ?? REPOSITORY, label: t("footer.github") }]),
+          ],
+        },
+        {
+          title: t("footer.col.about"),
+          links: [
+            { href: at("/about"), label: t("footer.about") },
+            { href: about("height"), label: t("footer.scoring") },
+            { href: at(PRIVACY_PATH), label: t("footer.privacy") },
+            { href: at(TERMS_PATH), label: t("footer.terms") },
+          ],
+        },
+        // The site's accounts elsewhere, where a setting names one (`socialX`).
+        {
+          title: t("footer.col.follow"),
+          links:
+            meta.socialX === undefined || meta.socialX === ""
+              ? []
+              : [{ href: meta.socialX, label: t("footer.x") }],
+        },
       ]}
       art={t("footer.art")}
       notes={[t("footer.copyright", { year: yearIn(meta.timeZone) }), t("footer.open")]}
-      barLinks={[
-        { href: pathIn(PRIVACY_PATH, ctx.lang, meta), label: t("footer.privacy") },
-        { href: pathIn(TERMS_PATH, ctx.lang, meta), label: t("footer.terms") },
-        // With Google Analytics on, the cookie choice bar's link (#155): it
-        // names the answer and brings the bar back (`ConsentBar`).
-        ...(meta.analytics.googleAnalytics === null
-          ? []
-          : [{ href: CHOICE_HREF, label: t("consent.link.ask") }]),
-      ]}
+      // With Google Analytics on, the cookie choice bar's link (#155): it
+      // names the answer and brings the bar back (`ConsentBar`).
+      {...(meta.analytics.googleAnalytics === null
+        ? {}
+        : { barLinks: [{ href: CHOICE_HREF, label: t("consent.link.ask") }] })}
       {...(beats === undefined ? {} : { beats })}
     />
   );

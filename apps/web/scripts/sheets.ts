@@ -81,6 +81,7 @@ export const LANGUAGE_DEPENDENT: ReadonlySet<string> = new Set([
   "LanguageMenu",
   "MailAnswer",
   "Masthead",
+  "Mosaic",
   "NewsBox",
   "NewsImage",
   "Newsstand",

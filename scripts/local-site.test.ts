@@ -66,9 +66,6 @@ async function urls(stdout: ReadableStream<Uint8Array>) {
   }
 }
 
-/** The index's rows shown at once (the spare rows, `data-spare`, left out). */
-const indexRows = (html: string) => html.split('<li class="Index-item"><a').length - 1;
-
 test("the launcher's site shows the first run from content.db, and reads its settings per request", async () => {
   const timeZone = dayZone();
   const dataDir = mkdtempSync(join(tmpdir(), "bd-local-site-"));
@@ -181,14 +178,12 @@ test("the launcher's site shows the first run from content.db, and reads its set
     }
 
     // The settings are read per request: the next `/` follows them.
-    const before = indexRows(html);
-    expect(before).toBeGreaterThan(1);
+    // The site's name is: the front page's tiles (the mosaic, 2026-12-19) hold
+    // the first ten waves whatever `indexShown` says.
     const writer = new SQLite(file);
     try {
       writer.exec("PRAGMA busy_timeout = 10000");
       const db = drizzleOver(sqliteDatabase(writer));
-      await changeSettings(db, Date.now(), { indexShown: 1 });
-      expect(indexRows(await (await get("/")).text())).toBe(1);
       await changeSettings(db, Date.now(), { siteName: "Local Site Check" });
       const titled = await (await get("/")).text();
       expect(titled.match(/<title>([^<]*)<\/title>/)?.[1]).toContain("Local Site Check");

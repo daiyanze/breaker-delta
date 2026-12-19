@@ -1,7 +1,7 @@
 /*
  * The footer (#111), one picture (owner, 2026-12-13): a strip of sea as wide
- * as the window. No rule: it starts with a wave for an edge
- * (`--wave-edge-*`), as the bands on the sea do. The sky is `tint`. The
+ * as the window. No rule and no wave above it: its top edge is straight,
+ * as every section's is (owner, 2026-12-19). The sky is `tint`. The
  * beam is `sun` by day and the landing hero's darker `sun` at night, a wedge from the lamp to the window's left edge, and the
  * subscribe form lies on it in the light scheme's colours (`on-sun` words),
  * in both themes. Under the sky three waves (`sky`, `blue`, `solid`) and
@@ -15,8 +15,8 @@
  * are `clip-path` polygons that start there. From the two-column breakpoint
  * (`TWO_COLUMNS_FROM`) the wedge runs to the left edge and the form sits
  * inside it; the room above and below the form and the form's greatest
- * width keep it there. On phones the beam fills the sky above two rays, its
- * top edge a wave, the form at the top and the lighthouse under it.
+ * width keep it there. On phones the beam fills the sky above two rays, from
+ * the sky's straight top edge, the form at the top and the lighthouse under it.
  *
  * Day and night: `light-dark()` shows the cloud in the light theme and the
  * moon, the stars and the lamp's light on the water in the
@@ -124,22 +124,11 @@
     );
 
     position: relative;
-    margin-block-start: calc(var(--wave-edge-height) + var(--space-6));
+    margin-block-start: var(--space-6);
     background: var(--tint);
 
     @media (min-width: 960px) {
       --footer-light-end: max(var(--page-gutter), calc((100% - var(--content)) / 2));
-    }
-
-    /* The wave the sea starts with, above its top edge. */
-    &::before {
-      content: "";
-      position: absolute;
-      inset-inline: 0;
-      inset-block-end: 100%;
-      block-size: var(--wave-edge-height);
-      background: var(--tint);
-      mask: var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height);
     }
   }
 
@@ -147,8 +136,7 @@
     position: relative;
     /* The short beam is drawn past the window's edge; what is past it is cut, not scrolled to. */
     overflow-x: clip;
-    padding-block: calc(var(--space-5) + var(--wave-edge-height) + var(--space-5))
-      var(--footer-scene-sky-bottom-phone);
+    padding-block: var(--space-7) var(--footer-scene-sky-bottom-phone);
 
     @media (min-width: 960px) {
       box-sizing: border-box;
@@ -164,8 +152,7 @@
    */
   .Footer-beam {
     position: absolute;
-    inset-inline: 0;
-    inset-block: var(--space-5) 0;
+    inset: 0;
     background: var(--footer-beam);
     clip-path: polygon(
       calc(100% - var(--footer-lamp-end)) calc(100% - var(--footer-scene-lamp-rise)),
@@ -174,10 +161,6 @@
       100% 0,
       100% calc(100% - var(--footer-scene-lamp-rise) - var(--footer-scene-beam-high-lift))
     );
-    mask:
-      var(--wave-edge-mask) repeat-x 0 0 / var(--wave-edge-period) var(--wave-edge-height),
-      linear-gradient(var(--ink), var(--ink)) no-repeat bottom / 100%
-      calc(100% - var(--wave-edge-height) * 3 / 4);
 
     @media (min-width: 960px) {
       /*
@@ -195,7 +178,6 @@
           calc(-1 * var(--space-5)) var(--footer-scene-beam-bottom)
         )
         content-box;
-      mask: none;
       transform-box: content-box;
       transform-origin: calc(100% - var(--footer-lamp-end))
         calc(100% - var(--footer-scene-lamp-rise));
@@ -467,7 +449,7 @@
     background: var(--solid);
   }
 
-  .Footer-nav,
+  .Footer-columns,
   .Footer-notes {
     color-scheme: light;
     color: var(--paper);
@@ -477,44 +459,88 @@
     padding-inline: var(--page-gutter);
   }
 
-  /* Two links to a row on phones, with their short texts; one row from the two-column breakpoint. */
-  .Footer-nav {
+  /*
+   * The site's name and the links' columns (owner, 2026-12-19): the name
+   * first, then the columns, two to a row on phones; from the two-column
+   * breakpoint one row, the name's block beside the columns.
+   */
+  .Footer-columns {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-block: var(--space-6) var(--space-7);
 
     @media (min-width: 960px) {
-      display: flex;
-      flex-wrap: wrap;
+      grid-template-columns:
+        minmax(0, var(--footer-scene-brand-share))
+        minmax(0, var(--footer-scene-nav-share));
       column-gap: var(--space-7);
+      padding-block: var(--space-7) var(--space-8);
     }
   }
 
+  /* With no name before them, the columns take the whole row. */
+  .Footer-columns[data-bare] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .Footer-brand-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--type-headline-3-size);
+    font-weight: var(--type-headline-3-weight);
+    line-height: var(--type-headline-3-line);
+  }
+
+  .Footer-brand-line {
+    margin: var(--space-3) 0 0;
+    max-width: var(--footer-scene-brand-measure);
+    font-size: var(--type-small-size);
+    line-height: var(--type-small-line);
+  }
+
+  .Footer-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6) var(--space-4);
+
+    @media (min-width: 960px) {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-template-columns: none;
+      column-gap: var(--space-6);
+    }
+  }
+
+  /* A column's title is the lamp's yellow, so it reads as a title and not as one more link. */
+  .Footer-group-title {
+    margin: 0 0 var(--space-2);
+    font-family: inherit;
+    font-size: var(--type-small-size);
+    font-weight: var(--footer-scene-title-weight);
+    line-height: var(--type-small-line);
+    color: var(--sun);
+  }
+
+  .Footer-group-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* As tall as a control, so a finger can hit one link and not its neighbour. */
   .Footer-link {
     display: flex;
     align-items: center;
-    min-height: var(--control-height);
+    min-height: var(--control-min-height);
     color: inherit;
     text-decoration: none;
     font-weight: var(--footer-link-weight);
+    overflow-wrap: anywhere;
 
     &:hover {
       text-decoration: underline;
       text-underline-offset: var(--space-1);
-    }
-  }
-
-  .Footer-long {
-    display: none;
-
-    @media (min-width: 960px) {
-      display: inline;
-    }
-  }
-
-  .Footer-short {
-    @media (min-width: 960px) {
-      display: none;
     }
   }
 

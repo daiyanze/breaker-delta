@@ -337,7 +337,7 @@ describe("the pages of a site whose last run is too old to be an edition (editio
 
 // #116, on the database the pages will read: a paper is a run whatever the
 // interval, and what it says is what its page says.
-describe("the newsstand on the database", () => {
+describe("the papers of an edition's page on the database", () => {
   const HOUR = 60 * 60_000;
   const end = Date.UTC(2026, 10, 19, 6);
   /** A finished run every `minutes`, `count` of them up to `to`. */
@@ -357,7 +357,7 @@ describe("the newsstand on the database", () => {
     },
   ];
   for (const { name, minutes, runs, intervals } of worlds) {
-    test(`${name}: the last 12 runs, each paper's bars its own page's three tallest`, async () => {
+    test(`${name}: the tile's three runs, each opening its own page with that run's heights`, async () => {
       const sqlite = new SQLite(":memory:");
       migrate(sqlite);
       const db = d1Limited(sqliteDatabase(sqlite));
@@ -381,97 +381,33 @@ describe("the newsstand on the database", () => {
       const site = createSite(() => queries);
       const get = async (path: string) =>
         (await site.fetch(new Request(`http://site.example${path}`))).text();
-      const front = await get("/");
-      // The stand's own papers: the newspaper box before it has a rack too.
-      const onStand = front.slice(
-        front.indexOf('<section class="Newsstand"'),
-        front.indexOf('<div class="Newsstand-issues">'),
+      const front = await get(`/edition/${runs.at(-1)}`);
+      // The newsstand is on no page for now (owner, 2026-12-19): the papers
+      // are the mosaic's editions tile, the newest runs other than the page's.
+      expect(front).not.toContain('class="Newsstand');
+      expect(front).not.toContain("BackIssues");
+      const papers = [...front.matchAll(/<a class="Mosaic-paper" href="([^"]+)"/g)].map(
+        (m) => m[1] ?? "",
       );
-      const papers = [...onStand.matchAll(/<a class="EditionPaper" href="([^"]+)"[\s\S]*?<\/a>/g)];
-      expect(papers.map((m) => m[1])).toEqual(
+      expect(papers).toEqual(
         runs
-          .slice(-12)
+          .slice(-4, -1)
           .reverse()
           .map((slot) => `/edition/${slot}`),
       );
-      // The drawer (#117): a place per slot of the day the list has, whatever
-      // the interval and its change, a paper only for a run that printed.
-      const today = await queries.editionList();
-      const drawer = front.slice(front.indexOf('<details class="BackIssues"'));
-      const places = [
-        ...drawer.matchAll(/<li class="BackIssues-place"><(a|span) class="(\w+)(?:-(\w+))?"/g),
-      ];
-      expect(places.map((m) => (m[1] === "a" ? "printed" : m[3]))).toEqual(
-        (today?.slots ?? []).map(
-          (s) => ({ printed: "printed", upcoming: "later", missed: "missed" })[s.status],
-        ),
-      );
-      expect(places.length).toBeGreaterThan(0);
       const next = new Date(end + minutes * 60_000).toISOString().slice(0, 16);
       expect(front).toContain(`<time class="NextEdition-time" datetime="${next}:00+00:00">`);
-      for (const [paper, href = ""] of papers) {
-        const bars = [...paper.matchAll(/<rect width="([\d.]+)%"/g)].map((m) => Number(m[1]));
+      expect(front).not.toContain('class="Mosaic-all" href="/"');
+      for (const href of papers) {
         const page = await get(href);
-        const heights = [...page.matchAll(/class="IndexRow-number" value="(\d+)"/g)].map((m) =>
-          Number(m[1]),
-        );
-        expect(heights).toHaveLength(4);
-        expect([href, bars]).toEqual([href, heights.slice(0, 3).map((h) => h / 2)]);
+        // Each page shows its own run's heights: a wave was one lower each run.
+        const at = runs.indexOf(href.slice("/edition/".length));
+        const heights = [
+          ...page.matchAll(/class="Mosaic-(?:sun-)?number"(?: data-new="true")?>(\d+)</g),
+        ].map((m) => Number(m[1]));
+        expect([href, heights]).toEqual([href, [190, 150, 110, 70].map((base) => base - at)]);
         // The way back is on every page but the latest edition's.
-        const back = page.includes("Newsstand-back");
-        expect([href, back]).toEqual([href, href !== papers[0]?.[1]]);
-      }
-    });
-  }
-
-  // #117: the drawer's days and places when a run is a day, and a failed run
-  // and a slot with no run, each an empty place.
-  for (const [name, minutes, gaps] of [
-    ["once a day", 1440, []],
-    ["hourly, a run failed and a slot with none", 60, ["fail", "none"]],
-  ] as const) {
-    test(`the drawer, ${name}: a place per slot, its days the offered ones`, async () => {
-      const sqlite = new SQLite(":memory:");
-      migrate(sqlite);
-      const db = d1Limited(sqliteDatabase(sqlite));
-      // A daily run at midnight, its slot's start.
-      const all = minutes === 1440 ? slots(minutes, 10, end - 6 * HOUR) : slots(minutes, 10);
-      const failed = gaps.length > 0 ? all.at(-3) : undefined;
-      const none = gaps.length > 0 ? all.at(-5) : undefined;
-      await writeRuns(db, {
-        settings: { runIntervalMinutes: minutes, timeZone: "UTC" },
-        runs: all
-          .filter((slot) => slot !== none)
-          .map((slot) => ({
-            slot,
-            status: slot === failed ? ("failed" as const) : ("done" as const),
-          })),
-        waves: { w: { formedAt: end - 100 * HOUR, height: () => 100 } },
-      });
-      const queries = createDatabaseReadQueries({
-        db,
-        clock: { now: () => end + 10 * 60_000 },
-        writerOutsideSettings: false,
-      });
-      const site = createSite(() => queries);
-      const front = await (await site.fetch(new Request("http://site.example/"))).text();
-      const drawer = front.slice(front.indexOf('<details class="BackIssues"'));
-      const kinds = [
-        ...drawer.matchAll(/<li class="BackIssues-place"><(a|span) class="(\w+)(?:-(\w+))?"/g),
-      ].map((m) => (m[1] === "a" ? "printed" : m[3]));
-      const days = [
-        ...drawer.matchAll(/<a class="Filters-item" href="\/\?day=([\d-]+)#back-issues"/g),
-      ].map((m) => m[1]);
-      const list = await queries.editionList();
-      expect(days).toEqual((list?.days ?? []).filter((d) => d.exists).map((d) => d.day));
-      if (minutes === 1440) {
-        expect(kinds).toEqual(["printed"]);
-        expect(days).toHaveLength(7);
-      } else {
-        expect(kinds.filter((k) => k === "missed")).toHaveLength(2);
-        expect(kinds.filter((k) => k === "printed")).toHaveLength(5);
-        expect(kinds.filter((k) => k === "later")).toHaveLength(17);
-        expect(kinds).toHaveLength(24);
+        expect([href, page.includes('class="Mosaic-all" href="/"')]).toEqual([href, true]);
       }
     });
   }
@@ -805,7 +741,10 @@ describe("an imported topic (ADR 0029)", () => {
     expect(html).toContain("It appeared in 2 editions on Nov 12.");
     expect(html).toContain("One page the old texts linked to");
     // No source count, no started-or-later roles (ADR 0029, decision 8).
-    expect(html).not.toContain("independent source");
+    // The footer's line about the site speaks of independent sources on
+    // every page, so the page's own part is what is read.
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    expect(main).not.toContain("independent source");
     expect(html).not.toContain(en["source.started"]);
     expect(html).not.toContain(en["source.later"]);
     const old = await get(`/topic/${encodeURIComponent("old-旧话题")}`);

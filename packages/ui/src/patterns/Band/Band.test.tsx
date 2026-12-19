@@ -178,13 +178,11 @@ describe("band markup", () => {
 describe("band states", () => {
   test("every state renders a band", () => {
     for (const props of Object.values(bandStates.states)) {
-      expect(renderToString(<Band {...props} />)).toMatch(
-        /^(<div class="Band-sea"><div class="page">)?<section class="Band"/,
-      );
+      expect(renderToString(<Band {...props} />)).toStartWith('<section class="Band"');
     }
   });
 
-  test("no band has a rule above it; in a page column every second one lies on the sea", async () => {
+  test("no band has a rule above it, a strip of another colour behind it or a wave for an edge (owner, 2026-12-19)", async () => {
     const html = renderToString(
       <Band id="beats" anchor="beats" name="Beats">
         <p>x</p>
@@ -193,19 +191,9 @@ describe("band states", () => {
     expect(html).toStartWith('<section class="Band" id="beats" aria-labelledby="band-beats">');
     const css = await Bun.file(`${import.meta.dir}/Band.css`).text();
     expect(css).not.toContain("border-top");
-    expect(css).toContain(".page > .Band:nth-child(even of .Band) {");
-  });
-
-  test("on the sea by name, the band is inside its strip and the page's column", () => {
-    const html = renderToString(
-      <Band id="how" anchor="how" name="How" tone="sea">
-        <p>x</p>
-      </Band>,
-    );
-    expect(html).toStartWith(
-      '<div class="Band-sea"><div class="page"><section class="Band" id="how" aria-labelledby="band-how">',
-    );
-    expect(html).toEndWith("</section></div></div>");
+    expect(css).not.toContain("Band-sea");
+    expect(css).not.toContain("wave-edge");
+    expect(css).not.toContain("nth-child");
   });
 
   test("a state with a prop the band does not take is a compile error", () => {

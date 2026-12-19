@@ -10,7 +10,7 @@ import { createSite } from "../core/site.ts";
 const busy = createFixtureReadQueries("busy");
 const quiet = createFixtureReadQueries("quiet");
 
-async function page(q: ReadQueries, path = "/"): Promise<string> {
+async function page(q: ReadQueries, path = "/tide"): Promise<string> {
   const res = await createSite(() => q).fetch(new Request(`http://x${path}`));
   expect({ path, status: res.status }).toEqual({ path, status: 200 });
   return res.text();
@@ -42,23 +42,23 @@ describe("the tide table's ranges", () => {
 
   test("three links at the band, each a URL of this page; today is the page with no parameter", async () => {
     expect(filters(await page(busy))).toEqual([
-      { href: "/#tide", current: true, label: "Today" },
-      { href: "/?tide=24h#tide", current: false, label: "24 hours" },
-      { href: "/?tide=7d#tide", current: false, label: "7 days" },
+      { href: "/tide#tide", current: true, label: "Today" },
+      { href: "/tide?tide=24h#tide", current: false, label: "24 hours" },
+      { href: "/tide?tide=7d#tide", current: false, label: "7 days" },
     ]);
-    expect(filters(await page(busy, "/zh-hans/?tide=7d"))).toEqual([
-      { href: "/zh-hans/#tide", current: false, label: "今天" },
-      { href: "/zh-hans/?tide=24h#tide", current: false, label: "24 小时" },
-      { href: "/zh-hans/?tide=7d#tide", current: true, label: "7 天" },
+    expect(filters(await page(busy, "/zh-hans/tide?tide=7d"))).toEqual([
+      { href: "/zh-hans/tide#tide", current: false, label: "今天" },
+      { href: "/zh-hans/tide?tide=24h#tide", current: false, label: "24 小时" },
+      { href: "/zh-hans/tide?tide=7d#tide", current: true, label: "7 天" },
     ]);
   });
 
   test("the links keep the page's other parameters", async () => {
-    const html = await page(busy, "/?day=2026-11-18&tide=24h");
+    const html = await page(busy, "/tide?day=2026-11-18&tide=24h");
     expect(filters(html).map((f) => f.href)).toEqual([
-      "/?day=2026-11-18#tide",
-      "/?day=2026-11-18&amp;tide=24h#tide",
-      "/?day=2026-11-18&amp;tide=7d#tide",
+      "/tide?day=2026-11-18#tide",
+      "/tide?day=2026-11-18&amp;tide=24h#tide",
+      "/tide?day=2026-11-18&amp;tide=7d#tide",
     ]);
   });
 
@@ -72,13 +72,13 @@ describe("the tide table's ranges", () => {
         return formed > end - hours * 3_600_000 && formed <= end;
       }).length;
     expect(within(168)).toBeGreaterThan(within(24));
-    expect(listed(await page(busy, "/?tide=24h"))).toBe(within(24));
-    expect(listed(await page(busy, "/?tide=7d"))).toBe(within(168));
+    expect(listed(await page(busy, "/tide?tide=24h"))).toBe(within(24));
+    expect(listed(await page(busy, "/tide?tide=7d"))).toBe(within(168));
     expect(listed(await page(busy))).toBe(edition.tideTable.length);
   });
 
   test("7 days: a date at each midnight under the chart, and each wave's day in the list", async () => {
-    const html = band(await page(busy, "/?tide=7d"));
+    const html = band(await page(busy, "/tide?tide=7d"));
     const labels = [...html.matchAll(/<text class="TideTable-hour[^"]*"[^>]*>([^<]+)</g)].map(
       (m) => m[1],
     );
@@ -93,7 +93,7 @@ describe("the tide table's ranges", () => {
   test("24 hours: clock times from the edition's hour yesterday to the same hour today", async () => {
     const edition = await busy.edition();
     if (edition === null) throw new Error("the busy set has an edition");
-    const html = band(await page(busy, "/?tide=24h"));
+    const html = band(await page(busy, "/tide?tide=24h"));
     const labels = [...html.matchAll(/<text class="TideTable-hour[^"]*"[^>]*>([^<]+)</g)].map(
       (m) => m[1],
     );
@@ -102,10 +102,12 @@ describe("the tide table's ranges", () => {
     expect(labels.at(-1)).toBe(edition.label);
   });
 
-  test("unasked, a quiet day has no band; asked for a range, the band shows whatever it holds", async () => {
-    const plain = await page(quiet);
-    expect(plain).not.toContain('id="band-tide"');
-    const asked = await page(quiet, "/?tide=7d");
+  test("unasked, a quiet day's band says why it draws no tide; asked for a range, it shows whatever it holds", async () => {
+    const plain = band(await page(quiet));
+    expect(plain).toContain("there is no tide to draw yet");
+    expect(plain).not.toContain("TideTable");
+    expect(filters(await page(quiet)).find((f) => f.current)?.label).toBe("Today");
+    const asked = await page(quiet, "/tide?tide=7d");
     expect(asked).toContain('id="band-tide"');
     expect(filters(asked).find((f) => f.current)?.label).toBe("7 days");
   });

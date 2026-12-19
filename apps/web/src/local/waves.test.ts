@@ -68,41 +68,37 @@ describe("the waves page", () => {
 describe("the latest front page shows the first of each list", () => {
   const busy = createFixtureReadQueries("busy");
 
-  test("indexShown rows and a link to the waves page; no link when the ranking is no longer", async () => {
-    const edition = await busy.edition();
-    if (edition === null) throw new Error("busy has an edition");
-    const three = await page(showing(busy, { indexShown: 3 }), "/");
-    expect(rows(three)).toEqual(edition.ranking.slice(0, 3).map((r) => r.slug));
-    expect(three).toContain('<a class="Index-all" href="/waves">All 16 waves</a>');
-    const all = await page(showing(busy, { indexShown: 16 }), "/");
-    expect(rows(all)).toHaveLength(16);
-    expect(all).not.toContain("Index-all");
-    // With no link, the phone button is back.
-    expect(all).toContain(">Show all 16 waves</button>");
-  });
+  /** The waves the mosaic lists after its tiles. */
+  const more = (html: string) =>
+    [...html.matchAll(/<a class="Mosaic-row" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
+  /** The waves on its tiles, the lead first. */
+  const tiles = (html: string) =>
+    [...html.matchAll(/<a class="Mosaic-link" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
 
-  test("past indexShown, up to indexFillRows rows are sent as spare ones, for a column with room", async () => {
+  test("the mosaic: ten tiles by rank, then the waves after them up to indexFillRows, and a link to the waves page", async () => {
     const edition = await busy.edition();
     if (edition === null) throw new Error("busy has an edition");
-    const spare = (html: string) =>
-      (html.match(SPARE) ?? []).map((li) => /href="\/topic\/([^"]+)"/.exec(li)?.[1]);
     const slugs = edition.ranking.map((r) => r.slug);
-    // The default: 10 show, and the ranking's other 6 are under the limit of 30.
+    // The default: ten tiles, and the ranking's other 6 are under the limit of 30.
     const front = await page(busy, "/");
-    expect(rows(front)).toEqual(slugs.slice(0, 10));
-    expect(spare(front)).toEqual(slugs.slice(10));
-    expect(front).toContain("&quot;first&quot;:10");
-    expect(front).toContain('<a class="Index-all" href="/waves">All 16 waves</a>');
+    expect(tiles(front)).toEqual(slugs.slice(0, 10));
+    expect(more(front)).toEqual(slugs.slice(10));
+    expect(front).toContain('<p class="Mosaic-more-note">Ranks 11 to 16 of 16, by height.</p>');
+    expect(front).toContain('<a class="Mosaic-all" href="/waves">The whole ranking</a>');
     // The limit cuts them.
     const twelve = await page(showing(busy, { indexFillRows: 12 }), "/");
-    expect(spare(twelve)).toEqual(slugs.slice(10, 12));
-    // 0, or a limit not above indexShown: none, and the index is not told to fill.
+    expect(more(twelve)).toEqual(slugs.slice(10, 12));
+    // The larger of the two settings counts.
+    const fourteen = await page(showing(busy, { indexShown: 14, indexFillRows: 0 }), "/");
+    expect(more(fourteen)).toEqual(slugs.slice(10, 14));
+    // Neither above the ten tiles: no list, and the tiles stay ten.
     for (const indexFillRows of [0, 10]) {
       const none = await page(showing(busy, { indexFillRows }), "/");
-      expect(rows(none)).toEqual(slugs.slice(0, 10));
-      expect(spare(none)).toEqual([]);
-      expect(none).not.toContain("&quot;first&quot;");
+      expect(tiles(none)).toEqual(slugs.slice(0, 10));
+      expect(more(none)).toEqual([]);
+      expect(none).not.toContain("Mosaic-more");
     }
+    expect(tiles(await page(showing(busy, { indexShown: 3 }), "/"))).toHaveLength(10);
   });
 
   test("no fading notices on the front page (taken off in 2026-12)", async () => {
@@ -114,9 +110,16 @@ describe("the latest front page shows the first of each list", () => {
     const older = "20261119T0200";
     const then = await busy.edition({ slot: older });
     if (then === null) throw new Error("busy has that edition");
-    const html = await page(showing(busy, { indexShown: 1 }), `/edition/${older}`);
-    expect(rows(html)).toEqual(then.ranking.map((r) => r.slug));
-    expect(html).not.toContain("Index-all");
+    const html = await page(
+      showing(busy, { indexShown: 1, indexFillRows: 1 }),
+      `/edition/${older}`,
+    );
+    // It has no ranking page of its own: the tiles, then every other wave in the list.
+    const all = [...html.matchAll(/<a class="Mosaic-(?:link|row)" href="\/topic\/([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    expect(all).toEqual(then.ranking.map((r) => r.slug));
+    expect(html).not.toContain('href="/waves">See the whole ranking');
   });
 });
 
