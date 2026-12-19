@@ -179,6 +179,13 @@ export {
   RelatedWaves,
   type RelatedWavesProps,
 } from "./RelatedWaves/RelatedWaves.tsx";
+export {
+  REPORT_LINES,
+  type ReportLine,
+  Reports,
+  type ReportsProps,
+  type ReportTile,
+} from "./Reports/Reports.tsx";
 export { type RunWay, RunYourOwn, type RunYourOwnProps } from "./RunYourOwn/RunYourOwn.tsx";
 export {
   SCANS_PER_ROW,

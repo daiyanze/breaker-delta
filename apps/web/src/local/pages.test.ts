@@ -297,6 +297,7 @@ describe("the footer", () => {
     const repo = "https://github.com/daiyanze/breakerdelta";
     const all = (pre: string) => [
       `${pre}/`,
+      `${pre}/reports`,
       `${pre}/waves`,
       `${pre}/tide`,
       `${pre}/sources`,
@@ -417,7 +418,7 @@ describe("model text renders as text", () => {
     // track record (#123), the echoes and the site's own ad (#124), and the
     // box's editions (#116).
     expect(main).not.toMatch(
-      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}(?:#newsstand)?"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/waves"|\/privacy"|\/about#own")/,
+      /href="(?!\/topic\/|\/\?day=\d{4}-\d{2}-\d{2}#back-issues"|\/edition\/\d{8}T\d{4}(?:#newsstand)?"|https:\/\/|\/changes\?type=went_flat"|\/changes"|\/record"|\/echoes"|\/reports\/(?:daily|weekly|monthly)\/[\d-]+"|\/waves"|\/privacy"|\/about#own")/,
     );
     expect(html).not.toContain('" onmouseover');
     expect(html).toContain("&lt;img src=x onerror=alert(1)>");

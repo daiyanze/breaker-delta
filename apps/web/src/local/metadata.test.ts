@@ -20,6 +20,9 @@ const VALUES: Record<string, string> = {
   group: "google_news",
   // A day of the busy set's imported topic (ADR 0029, item 9).
   day: "2026-11-12",
+  // A report of the busy set's day.
+  kind: "daily",
+  period: "2026-11-19",
 };
 const LANGS = ["en", "zh", "ja"] as const;
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);

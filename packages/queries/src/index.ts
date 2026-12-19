@@ -11,6 +11,7 @@ import { archive } from "./archive.ts";
 import { shareCard } from "./cards.ts";
 import { type QueryContext, type QueryDeps, queryContext } from "./context.ts";
 import { edition, editionList, siteMeta } from "./editions.ts";
+import { report } from "./report.ts";
 import { search } from "./search.ts";
 import { source, sources } from "./sources.ts";
 import { topic } from "./topic.ts";
@@ -62,5 +63,6 @@ function readQueriesOver(ctx: QueryContext): ReadQueries {
     search: (query) => search(ctx, query),
     shareCard: (key) => shareCard(ctx, key),
     archive: (opts) => archive(ctx, opts),
+    report: (opts) => report(ctx, opts),
   };
 }

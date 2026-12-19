@@ -2177,6 +2177,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "Daily, weekly, monthly",
+                  strong: true,
+                },
+                " are three reports: the tallest waves of the day, the week (from Monday) and the month, each by the tallest it stood at a run in that period, with how many waves were up and how many of them formed in it. Code compiles them from each run's wave heights; nothing in them is written by a model. A tile opens its report, where you can move to the period before or after. All three are also under ",
+                {
+                  text: "Reports",
+                  strong: true,
+                },
+                " in the navigation.",
+              ],
+              [
+                {
                   text: "Sections",
                   strong: true,
                 },
@@ -7922,6 +7934,18 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "按浪高列出接下来的浪。",
+              ],
+              [
+                {
+                  text: "日报、周报、月报",
+                  strong: true,
+                },
+                "是三份报告：一天、一周（从周一起）、一个月里最高的浪，按每个浪在这一期各版里的峰值排，并写明这一期有多少个浪立起过、其中多少个是新成的。报告由代码按每一版的浪高汇总，没有模型写的文字。点一格打开那份报告，在里面可以翻到上一期和下一期。导航里的",
+                {
+                  text: "报告",
+                  strong: true,
+                },
+                "也能找到这三份。",
               ],
               [
                 {
@@ -13728,6 +13752,18 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "按浪高列出接下來的浪。",
+              ],
+              [
+                {
+                  text: "日報、週報、月報",
+                  strong: true,
+                },
+                "是三份報告：一天、一週（從週一起）、一個月裡最高的浪，按每個浪在這一期各版裡的峰值排，並寫明這一期有多少個浪立起過、其中多少個是新成的。報告由程式碼按每一版的浪高彙總，沒有模型寫的文字。點一格開啟那份報告，在裡面可以翻到上一期和下一期。導航裡的",
+                {
+                  text: "報告",
+                  strong: true,
+                },
+                "也能找到這三份。",
               ],
               [
                 {
@@ -19548,6 +19584,18 @@ export const PAGES: readonly DocPage[] = [
                   strong: true,
                 },
                 "には、続く波が波高順に並びます。",
+              ],
+              [
+                {
+                  text: "日報・週報・月報",
+                  strong: true,
+                },
+                "は 3 つのレポートです。1 日、1 週間（月曜から）、1 か月で最も高かった波を、その期間の各版でのピーク順に並べ、立った波の数と新しくできた波の数を示します。各版の波高からコードが集計し、モデルが書いた文章はありません。タイルを開くとそのレポートになり、前後の期間へ移れます。ナビゲーションの",
+                {
+                  text: "レポート",
+                  strong: true,
+                },
+                "からも開けます。",
               ],
               [
                 {

@@ -24,8 +24,10 @@ export interface RankingProps {
   note: string;
   /** The rows, tallest first; the list numbers them. */
   rows: RankingRow[];
-  /** The link to the whole ranking. */
-  all: { href: string; text: string };
+  /** Links at the heading's end, in order: a report's earlier and later periods. */
+  links?: readonly { href: string; text: string }[];
+  /** The link to the whole ranking, after them. */
+  all?: { href: string; text: string };
 }
 
 /** The bar is a picture's attribute, not a style: 100 units wide, drawn to the row's width. */
@@ -37,9 +39,11 @@ export function Ranking(props: RankingProps): VNode {
       <div class="Ranking-head">
         <h2 class="Ranking-title">{props.title}</h2>
         <p class="Ranking-note">{props.note}</p>
-        <a class="Ranking-all" href={props.all.href}>
-          {props.all.text}
-        </a>
+        {[...(props.links ?? []), ...(props.all === undefined ? [] : [props.all])].map((link) => (
+          <a class="Ranking-all" href={link.href} key={link.href}>
+            {link.text}
+          </a>
+        ))}
       </div>
       <ol class="Ranking-list">
         {props.rows.map((row, i) => (

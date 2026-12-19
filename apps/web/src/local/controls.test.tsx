@@ -111,6 +111,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "NotFound-link",
       "Ranking-all",
       "Ranking-row",
+      "Reports-link",
       "RunYourOwn-link",
       "SearchBox-field",
       "SearchNone-link",

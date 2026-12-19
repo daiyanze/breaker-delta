@@ -59,6 +59,16 @@ export default states(Ranking, {
         : r,
     ),
   },
+  // A report's page: the earlier and the later period, no whole ranking.
+  report: {
+    title: "Tallest waves of the week",
+    note: "By each wave's peak, the 10 tallest of 27.",
+    rows: ROWS,
+    links: [
+      { href: "/reports/weekly/2026-11-09", text: "Earlier: Nov 9 to 15" },
+      { href: "/reports/weekly/2026-11-23", text: "Later: Nov 23 to 29" },
+    ],
+  },
   zh: {
     title: "海浪排名",
     note: "按浪高排，27 个浪里最高的十个。",
