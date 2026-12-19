@@ -35,9 +35,11 @@ page: `/` is English, `/zh/` and `/ja/` the others (`languages.md`).
   `class="Newsstand`, `BackIssues` or a link to `#newsstand`, and `?day=`
   changes nothing. The components stay in `@bd/ui` (`/_catalog`).
   `get /edition/20261119T0200`: the front page of 11:00 ("The 11:00
-  edition", "scanned 11:00") in the old layout, its newspaper box with
-  "Back to the latest edition" to `/` and a rack of the three newest other
-  runs, each `<a class="EditionPaper" href="/edition/<slot>">`;
+  edition", "scanned 11:00") as the mosaic (owner, 2026-12-19), its lead
+  "Tallest wave of the 11:00 edition, Nov 19", its editions tile with
+  "Back to the latest edition" to `/` and the three newest other runs, each
+  `<a class="Mosaic-paper" href="/edition/<slot>">`, and every other wave
+  of that run in the list under the tiles;
   `/zh/edition/20261119T0200` the same in Chinese, back to `/zh/`.
   `/edition/20261119T0500` is the latest: no way back. `get /edition/nope`
   is a 404. On a database an edition's page answers while its day is among

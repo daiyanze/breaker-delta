@@ -162,8 +162,8 @@ set where the instance runs, so that no desk editor can change them. See
   first ten as tiles, the rest in "More waves". `0` never shows more than
   `indexShown`.
 - `newsImages` (default `false`): news images. The publisher's own preview
-  image, loaded from the publisher, on the front page's first three
-  stories, the topic page and its clippings; with none, a picture of the
+  image, loaded from the publisher, on the topic page and its
+  clippings (the front page's tiles show none yet); with none, a picture of the
   sea. Turning it on is the operator's call: read ADR 0031 first.
 - `newsImagesOffGroups` (default empty): fetch groups whose images are
   never used.

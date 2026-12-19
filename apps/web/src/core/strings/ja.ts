@@ -3,7 +3,6 @@ import type { Table } from "./en.ts";
 
 export const ja: Table = {
   "front.name": "一面",
-  "front.edition": "{label} 版。海況：{sea}。波は{waves}、きょう新たに{formed}。",
   "empty.title": "まだ波はありません。",
   "empty.first":
     "二つ目の独立したソースが取り上げると、話題は波になります。最初のスキャンは {time} です。",
@@ -35,10 +34,8 @@ export const ja: Table = {
   "notFound.lifebuoy": "海に浮かぶ赤と白の浮き輪",
   "noWriter.name": "要約なし",
   "noWriter.text": "このサイトは要約を書きません。それぞれの波には情報源自身の見出しが載ります。",
-  "newsstand.title": "{label} 版",
   "newsstand.page": "{day} {label} 版",
   "newsstand.day": "{month}{day}日",
-  "newsstand.papers": "最近の版",
   "newsstand.open": "{label} 版を開く、{up}",
   "newsstand.open.day": "{day} {label} 版を開く、{up}",
   "newsstand.up": "{count} 波",
@@ -69,10 +66,6 @@ export const ja: Table = {
   "tide.few":
     "きょう波になった話題は {min} 件未満で、まだ潮汐を描けません。ほかの範囲では、いまも立っている波を見られます。",
   "fixture.note": "サンプルデータです。",
-  "sea.flat": "凪",
-  "sea.calm": "穏やか",
-  "sea.moderate": "やや波あり",
-  "sea.choppy": "波あり",
   "month.1": "1",
   "month.2": "2",
   "month.3": "3",
@@ -243,7 +236,6 @@ export const ja: Table = {
   "headline.level": "24 時間で横ばい。",
   "headline.meta": "独立した情報源 {sources}、エコー {echoes}。",
   "headline.trend": "いちばん高い記事の {time} までの波高",
-  "headline.key": "見出しの大きさは波高に比例。赤はきょうできた波、薄い墨は引いていく波。",
   "index.name": "索引",
   "index.order": "波高順",
   "index.key": "赤い数字はきょうできた波。変化は 24 時間の値。",
@@ -256,6 +248,7 @@ export const ja: Table = {
   "newsImage.ours": "当サイトの絵（出典の画像ではありません）",
   "mosaic.flag": "トップ",
   "mosaic.kicker": "{label} 版でいちばん高い波",
+  "mosaic.kicker.past": "{day} {label} 版でいちばん高い波",
   "mosaic.height": "波高",
   "mosaic.height.new": "波高、きょう新しくできた波",
   "mosaic.height.up": "波高、24 時間で {percent}% 上昇",
@@ -269,12 +262,7 @@ export const ja: Table = {
   "mosaic.more": "ほかの波",
   "mosaic.more.note": "波高順、{count} 件中 {from} 位から {to} 位。",
   "mosaic.more.all": "すべての順位を見る",
-  "newsbox.name": "新聞の自動販売箱",
-  "newsbox.sign": "ご自由にお取りください",
-  "newsbox.facts": "海況：{sea}。波は{waves}、きょう新たに{formed}。",
-  "newsbox.button": "受け取る（購読）",
   "newsbox.art": "手紙をくわえたカモメの Breaker",
-  "index.all": "{count} の波をすべて見る",
   "waves.name": "波の一覧",
   "waves.title": "すべての波。",
   "waves.text":

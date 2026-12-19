@@ -44,12 +44,17 @@ describe("string tables", () => {
     const { "front.name": _dropped, ...rest } = STRINGS.zh;
     const planted = {
       zh: rest,
-      ja: { ...STRINGS.ja, "front.extra": "x", "fixture.note": " ", "front.edition": "{label}" },
+      ja: {
+        ...STRINGS.ja,
+        "front.extra": "x",
+        "fixture.note": " ",
+        "mosaic.kicker.past": "{label}",
+      },
     };
     expect(problems(planted)).toEqual([
       "zh: missing front.name",
-      "ja: front.edition has {label}, not {formed,label,sea,waves}",
       "ja: fixture.note is empty",
+      "ja: mosaic.kicker.past has {label}, not {day,label}",
       "ja: front.extra is not an English key",
     ]);
   });

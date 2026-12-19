@@ -10,13 +10,11 @@
  * the earlier editions as two tiles among them, and the waves after them
  * as a list. The tide table is on its own page (`tide-page.tsx`).
  *
- * The same page at `/edition/<slot>` shows that run's edition; a slot with
- * no edition is a 404. It keeps the layout the front page had before the
- * mosaic: the six tallest waves as headlines in three tiers (#119, boards
- * 01 and 02), the lead with the echo stack (#114); beside them the index
- * (#120) of every wave, under the newspaper box (`news-box.tsx`); then
- * the tide table (#121). The newsstand is off every page for now (owner,
- * 2026-12-19).
+ * The same page at `/edition/<slot>` shows that run's edition in the same
+ * layout (owner, 2026-12-19): its lead names the edition and its day, its
+ * editions tile has the way back to the latest edition, and the list under
+ * the tiles holds every other wave of that run. A slot with no edition is
+ * a 404. The newsstand is off every page for now (owner, 2026-12-19).
  *
  * With nothing to show (#137, boards 17 to 19), the page says so with the
  * `EmptyState`: before the first scan (with the sunrise of boards 17 and
@@ -24,18 +22,8 @@
  * edition with no wave.
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
-import {
-  Band,
-  EmptyState,
-  echoStackLayers,
-  Headline,
-  type HeadlineLead,
-  type HeadlineStory,
-  Index,
-  type IndexRowProps,
-} from "@bd/ui/patterns";
+import { Band, EmptyState, type IndexRowProps } from "@bd/ui/patterns";
 import { Document, MAIN_ID } from "@bd/ui/runtime";
-import { INDEX_PHONE_ROWS } from "@bd/ui/tokens";
 import type { VNode } from "preact";
 import { pathIn } from "../languages.ts";
 import type { RouteContext, RouteResult } from "../routes.ts";
@@ -45,11 +33,8 @@ import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
 import { mosaic } from "./mosaic.tsx";
-import { newsBox } from "./news-box.tsx";
-import { newsImage } from "./news-image.ts";
 import { editionDay, editionPath } from "./newsstand.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
-import { tideBand } from "./tide.tsx";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
 export function headline(row: Pick<RankRow, "headlines" | "sourceHeadline">, lang: Language) {
@@ -67,11 +52,6 @@ export function shortTitle(row: RankRow, lang: Language) {
   return row.shortTitles.find((h) => h.lang === lang) ?? headline(row, lang);
 }
 
-/** Ranks 2 and 3 are the second tier, 4 to 6 the third; the index lists every rank. */
-const SECOND_FROM = 1;
-const THIRD_FROM = 3;
-const TIERS_TO = 6;
-
 export interface Tiers {
   edition: Edition;
   t: Translate;
@@ -79,8 +59,6 @@ export interface Tiers {
   /** The site's IANA time zone, for calendar days. */
   timeZone: string;
   href: (row: RankRow) => string;
-  /** News images are on (`SiteMeta.newsImages`, ADR 0031): the lead and the second tier get frames. */
-  newsImages?: boolean;
 }
 
 /** The calendar day of `instant` in `timeZone`, as "2026-11-19". */
@@ -130,65 +108,6 @@ export function change(
 }
 
 /**
- * One ranked wave as a headline. Formed today: `formedAt` falls on the
- * edition's day in the site's time zone. Going out: down over 24 hours
- * (`design/system/components/Headline`).
- */
-function story(row: RankRow, { edition, t, lang, timeZone, href }: Tiers): HeadlineStory {
-  const today = dayIn(edition.startsAt, timeZone);
-  const day = dayIn(row.formedAt, timeZone);
-  const formed = day === today ? "today" : day === dayBefore(today) ? "yesterday" : "earlier";
-  const { delta, fading } = change(row, formed, t);
-  return {
-    href: href(row),
-    title: headline(row, lang),
-    height: row.height,
-    formedToday: formed === "today",
-    fading,
-    delta,
-    meta: t("headline.meta", { sources: row.sourceCount, echoes: row.echoCount }),
-  };
-}
-
-function lead(row: RankRow, tiers: Tiers): HeadlineLead {
-  const { t, edition } = tiers;
-  const s = story(row, tiers);
-  return {
-    ...s,
-    // NOTE: an older edition (`/edition/<slot>`) also says "Tallest wave right
-    // now", though its "now" is past. Accepted for now by the owner,
-    // 2026-12-02 (#116), and meant to be easy to change: give older editions
-    // a string of their own here, in all three languages.
-    kicker: t(s.formedToday ? "headline.kicker.formed" : "headline.kicker.tallest"),
-    stackLabel: t("echoStack.label", { layers: echoStackLayers(row.height) }),
-    trend: row.trend,
-    trendLabel: t("headline.trend", { time: edition.label }),
-  };
-}
-
-/** A story with its news image while news images are on (ADR 0031, section 4); the lead's loads at once. */
-function framed<S extends HeadlineStory>(s: S, row: RankRow, tiers: Tiers, eager: boolean): S {
-  return tiers.newsImages === true ? { ...s, image: newsImage(row, tiers.t, eager) } : s;
-}
-
-function headlines(tiers: Tiers): VNode | null {
-  const { ranking } = tiers.edition;
-  const top = ranking[0];
-  if (top === undefined) return null;
-  return (
-    <Headline
-      lead={framed(lead(top, tiers), top, tiers, true)}
-      second={ranking
-        .slice(SECOND_FROM, THIRD_FROM)
-        .map((r) => framed(story(r, tiers), r, tiers, false))}
-      third={ranking.slice(THIRD_FROM, TIERS_TO).map((r) => story(r, tiers))}
-      note={tiers.t("headline.key")}
-      column
-    />
-  );
-}
-
-/**
  * One wave as an index row. The change is the 24-hour change rounded, as
  * the headlines word it: "new" for a wave formed today (it was not up 24
  * hours ago), nothing for a level wave, and nothing for a null change on a
@@ -217,22 +136,6 @@ export function indexRow(row: RankRow, tiers: Tiers): IndexRowProps {
     formedToday,
     change,
   };
-}
-
-/** The index of an edition's own page: every wave, by rank. */
-function index(tiers: Tiers): VNode {
-  const { t, edition } = tiers;
-  return (
-    <Index
-      id="index"
-      name={t("index.name")}
-      order={t("index.order")}
-      rows={edition.ranking.map((r) => indexRow(r, tiers))}
-      note={t("index.key")}
-      showAll={t("index.showAll", { count: edition.ranking.length })}
-      showFewer={t("index.showFewer", { count: INDEX_PHONE_ROWS })}
-    />
-  );
 }
 
 /** An instant's local clock time in the site's time zone: "15:00". */
@@ -309,45 +212,13 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
     ...(slot === undefined ? {} : { node: { "@type": "CollectionPage" } }),
   });
   const href = (row: RankRow) => pathIn(`/topic/${row.slug}`, ctx.lang, meta);
-  const tiers = (e: Edition): Tiers => ({
-    edition: e,
-    t,
-    lang: ctx.lang,
-    timeZone: meta.timeZone,
-    href,
-    newsImages: meta.newsImages,
-  });
-  const top = edition?.ranking[0];
-  // The box stands in the front band, so only with a wave up, and on an
-  // edition's own page: the latest front page is the mosaic (2026-12-19),
-  // which has the form and the editions as tiles. When its read fails it is
-  // left out and the rest of the page renders.
-  const box =
-    edition === null || top === undefined || slot === undefined
-      ? null
-      : await newsBox(
-          edition,
-          headline(top, ctx.lang),
-          meta,
-          ctx.lang,
-          t,
-          ctx.queries,
-          ctx.answer,
-        ).catch((error: unknown) => {
-          console.error("the front page's newspaper box did not load", error);
-          return null;
-        });
   const tiles =
-    edition === null || slot !== undefined
+    edition === null
       ? null
       : await mosaic(edition, meta, ctx.lang, t, ctx.queries, href, ctx.answer);
-  // The box, or the mosaic's tile, shows the subscribe form's answer when it is on the page; the footer's form then rests.
+  // The mosaic's tile shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;
-  const footerCtx = (box !== null || tiles !== null) && meta.mail.enabled ? resting : ctx;
-  const tide =
-    edition === null || slot === undefined
-      ? null
-      : tideBand(edition, meta, ctx.lang, t, (row) => headline(row, ctx.lang), ctx.url);
+  const footerCtx = tiles !== null && meta.mail.enabled ? resting : ctx;
   const bands =
     edition === null ? (
       <>
@@ -362,27 +233,13 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             title={t("empty.title")}
             text={t("empty.none", { label: edition.label, time: clock(meta.nextRunAt, meta) })}
           />
-        ) : tiles !== null ? (
+        ) : (
           <>
             {tiles}
             {ctx.fixtures ? fixtureNote(t) : null}
           </>
-        ) : (
-          <Band id="front" name={t("front.name")} aside={box} start={index(tiers(edition))}>
-            <p>
-              {t("front.edition", {
-                label: edition.label,
-                sea: t(`sea.${edition.seaState}`),
-                waves: edition.waveCount,
-                formed: edition.formedToday,
-              })}
-            </p>
-            {headlines(tiers(edition))}
-            {ctx.fixtures ? fixtureNote(t) : null}
-          </Band>
         )}
         {noWriterBand(meta, t)}
-        {tide}
       </>
     );
   return {

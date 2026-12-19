@@ -357,7 +357,7 @@ describe("the papers of an edition's page on the database", () => {
     },
   ];
   for (const { name, minutes, runs, intervals } of worlds) {
-    test(`${name}: the rack's three runs, each paper's bars its own page's three tallest`, async () => {
+    test(`${name}: the tile's three runs, each opening its own page with that run's heights`, async () => {
       const sqlite = new SQLite(":memory:");
       migrate(sqlite);
       const db = d1Limited(sqliteDatabase(sqlite));
@@ -383,15 +383,13 @@ describe("the papers of an edition's page on the database", () => {
         (await site.fetch(new Request(`http://site.example${path}`))).text();
       const front = await get(`/edition/${runs.at(-1)}`);
       // The newsstand is on no page for now (owner, 2026-12-19): the papers
-      // are the newspaper box's rack, the newest runs other than the page's.
+      // are the mosaic's editions tile, the newest runs other than the page's.
       expect(front).not.toContain('class="Newsstand');
       expect(front).not.toContain("BackIssues");
-      const papers = [
-        ...front.matchAll(
-          /<li class="NewsBox-paper">(<a class="EditionPaper" href="([^"]+)"[\s\S]*?<\/a>)/g,
-        ),
-      ].map((m) => [m[1] ?? "", m[2] ?? ""] as const);
-      expect(papers.map(([, href]) => href)).toEqual(
+      const papers = [...front.matchAll(/<a class="Mosaic-paper" href="([^"]+)"/g)].map(
+        (m) => m[1] ?? "",
+      );
+      expect(papers).toEqual(
         runs
           .slice(-4, -1)
           .reverse()
@@ -399,17 +397,17 @@ describe("the papers of an edition's page on the database", () => {
       );
       const next = new Date(end + minutes * 60_000).toISOString().slice(0, 16);
       expect(front).toContain(`<time class="NextEdition-time" datetime="${next}:00+00:00">`);
-      expect(front).not.toContain("NewsBox-back");
-      for (const [paper, href] of papers) {
-        const bars = [...paper.matchAll(/<rect width="([\d.]+)%"/g)].map((m) => Number(m[1]));
+      expect(front).not.toContain('class="Mosaic-all" href="/"');
+      for (const href of papers) {
         const page = await get(href);
-        const heights = [...page.matchAll(/class="IndexRow-number" value="(\d+)"/g)].map((m) =>
-          Number(m[1]),
-        );
-        expect(heights).toHaveLength(4);
-        expect([href, bars]).toEqual([href, heights.slice(0, 3).map((h) => h / 2)]);
+        // Each page shows its own run's heights: a wave was one lower each run.
+        const at = runs.indexOf(href.slice("/edition/".length));
+        const heights = [
+          ...page.matchAll(/class="Mosaic-(?:sun-)?number"(?: data-new="true")?>(\d+)</g),
+        ].map((m) => Number(m[1]));
+        expect([href, heights]).toEqual([href, [190, 150, 110, 70].map((base) => base - at)]);
         // The way back is on every page but the latest edition's.
-        expect([href, page.includes("NewsBox-back")]).toEqual([href, true]);
+        expect([href, page.includes('class="Mosaic-all" href="/"')]).toEqual([href, true]);
       }
     });
   }
