@@ -14,6 +14,7 @@
 import { LANGUAGE_TAGS, type Language, type ReadQueries, type SiteMeta } from "@bd/contracts";
 import { API_PREFIX } from "./api.ts";
 import { pathIn } from "./languages.ts";
+import { MCP_PATH, SERVER_CARD_PATH } from "./mcp.ts";
 import { OPENAPI_PATH, OPENAPI_TYPE, serveOpenApi } from "./openapi.ts";
 import { ABOUT_PATH } from "./pages/about.tsx";
 import { ARCHIVE_PATH } from "./pages/archive-path.ts";
@@ -250,6 +251,11 @@ export function serveLlms(url: URL, meta: SiteMeta): Response {
     `- [Board](${at(`${API_PREFIX}/board`)}): the current edition as JSON`,
     `- Topic: ${at(`${API_PREFIX}/topics/<slug>`)}, one topic as JSON, summaries in every language`,
     "",
+    "## MCP",
+    "",
+    `- MCP server: ${at(MCP_PATH)}, Streamable HTTP, read-only, no key. Tools: get_board, get_topic, search`,
+    `- [Server card](${at(SERVER_CARD_PATH)}): what a client needs before it connects`,
+    "",
     "## Feeds",
     "",
     `- [Atom feed](${at(FEED_PATH)}): waves formed, newest first`,
@@ -282,6 +288,13 @@ export function serveAiCatalog(url: URL, meta: SiteMeta): Response {
       ...(meta.docsUrl === "" ? {} : { documentationUrl: meta.docsUrl }),
     },
     entries: [
+      {
+        identifier: id("mcp:news"),
+        displayName: `${meta.siteName} MCP server`,
+        type: "application/mcp-server-card+json",
+        url: at(SERVER_CARD_PATH),
+        description: "Read-only tools: the board, one topic, search. No key.",
+      },
       {
         identifier: id("api:read"),
         displayName: `${meta.siteName} read API`,

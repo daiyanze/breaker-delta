@@ -32,6 +32,7 @@ import {
   preferredLanguage,
   VARY,
 } from "./languages.ts";
+import { MCP_PATH, SERVER_CARD_PATH, serveMcp, serveServerCard } from "./mcp.ts";
 import { oldAddress } from "./old-addresses.ts";
 import {
   type FailedContext,
@@ -363,6 +364,15 @@ function createBareSite(queries: QueryLayer, options: SiteOptions): Site {
       }
       // The API (#68) has no language and no page route: served before the 404 for such paths.
       if (isApiPath(url.pathname)) return serveApi(request, url, queries(request), api);
+      // The MCP server (AgentReady AR-ACT-10) and its card: no language, like the API.
+      if (url.pathname === MCP_PATH) return serveMcp(request, url, queries(request), api);
+      if (url.pathname === SERVER_CARD_PATH) {
+        const q = queries(request);
+        if (q === null || (request.method !== "GET" && request.method !== "HEAD")) {
+          return notFound();
+        }
+        return serveServerCard(url, await q.siteMeta());
+      }
       const bare: FailedContext = { url, lang: "en", meta: null };
       if (isNowhere(url)) return respond(notFoundPage(bare));
       const q = queries(request);
