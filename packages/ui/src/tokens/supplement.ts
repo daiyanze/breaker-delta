@@ -373,6 +373,42 @@ export const HEADLINE = {
 } as const;
 
 /**
+ * The front page's mosaic (`Mosaic`, `design/system/components/Mosaic`;
+ * owner, 2026-12-19, design "B2"): square tiles on one grid, no board.
+ * `row` is a tile's height on the six-column grid, `gap` the space between
+ * tiles. The lead tile's headline is `leadTitle` (`leadTitlePhone` under
+ * the two-column breakpoint), its wave height `leadNumber` on a quarter of
+ * a `sun` disc of radius `sun` (`sunPhone`); a wide tile's headline and
+ * number are `wideTitle` and `wideNumber`, a single tile's `smallTitle`
+ * and `smallNumber`. A tile's ground says its state without a line: `paper`
+ * mixed with `newTone` of `red` for a wave formed today, with `fadingTone`
+ * of `ink` for one going out, and `tint` for the rest. `cat` is Delta's
+ * width on the editions tile, `sheet` the height of one paper of the pile
+ * it lies on, `moreColumn` the least width of a column of the list under
+ * the tiles. All the agent's choice from the mockups the owner accepted.
+ */
+export const MOSAIC = {
+  row: "192px",
+  gap: "8px",
+  leadTitle: "48px",
+  leadTitlePhone: "30px",
+  leadNumber: "104px",
+  leadNumberPhone: "72px",
+  sun: "300px",
+  sunPhone: "200px",
+  wideTitle: "22px",
+  wideNumber: "34px",
+  smallTitle: "17px",
+  smallNumber: "26px",
+  titleWeight: "800",
+  newTone: "14%",
+  fadingTone: "8%",
+  cat: "120px",
+  sheet: "10px",
+  moreColumn: "280px",
+} as const;
+
+/**
  * The index beside the headlines (#120,
  * `design/system/components/IndexRow/README.md`): "短标题 600 字重" (the
  * short title at weight 600), "2px `hair` 点线" (a 2px dotted leader) and
@@ -858,8 +894,9 @@ export const TWO_COLUMNS_FROM = "960px";
  * with the index at 4/5 of `rail`, the rail at `rail` and two `space-7`
  * gaps, the headlines keep about 430px. The docs page (`DocsPage`, ADR 0028
  * amendment of 2026-12-13) shows its third column, the page's own contents,
- * from the same width. The only other width a query may name; every other
- * component keeps to `TWO_COLUMNS_FROM`.
+ * from the same width, and the front page's mosaic (`Mosaic`, owner
+ * 2026-12-19) is six columns from it, four below. The only other width a
+ * query may name; every other component keeps to `TWO_COLUMNS_FROM`.
  */
 export const THREE_COLUMNS_FROM = "1200px";
 

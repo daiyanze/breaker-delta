@@ -47,6 +47,7 @@ import languageMenu from "../patterns/LanguageMenu/LanguageMenu.css" with { type
 import mailAnswer from "../patterns/MailAnswer/MailAnswer.css" with { type: "text" };
 import mascot from "../patterns/Mascot/Mascot.css" with { type: "text" };
 import masthead from "../patterns/Masthead/Masthead.css" with { type: "text" };
+import mosaic from "../patterns/Mosaic/Mosaic.css" with { type: "text" };
 import newsBox from "../patterns/NewsBox/NewsBox.css" with { type: "text" };
 import newsImage from "../patterns/NewsImage/NewsImage.css" with { type: "text" };
 import newsstand from "../patterns/Newsstand/Newsstand.css" with { type: "text" };
@@ -150,6 +151,7 @@ export const CSS_FILES: readonly { path: string; layer: Layer; text: string }[] 
   { path: "patterns/ConsentBar/ConsentBar.css", layer: "patterns", text: consentBar },
   { path: "patterns/NextEdition/NextEdition.css", layer: "patterns", text: nextEdition },
   // After the Mascot's, the papers' and the next edition's: the box sets them in its rack.
+  { path: "patterns/Mosaic/Mosaic.css", layer: "patterns", text: mosaic },
   { path: "patterns/NewsBox/NewsBox.css", layer: "patterns", text: newsBox },
   // After the change row's: in the rail its rows are laid out as on phones.
   { path: "patterns/NewsImage/NewsImage.css", layer: "patterns", text: newsImage },

@@ -9,11 +9,21 @@ order: 11
 ## The front page
 
 The front page is the latest edition: what the site saw at its last run.
-Its line under the masthead gives the edition, the sea state, how many
-waves are up and how many formed today.
+The line beside the site's name gives the edition, how many waves are up
+and how many formed today.
 
-- **The headlines** are the tallest waves, in three sizes. The index beside
-  them lists every wave up now, by height.
+- **The tiles** are the ten tallest waves, read left to right and top to
+  bottom by height. The largest is the lead, with its wave height on the
+  sun. A warm tile formed today, a grey one is going out, a blue one is
+  neither.
+- **Two tiles are not waves**: the subscribe form (when the site sends
+  email) and the earlier editions.
+- **More waves** under the tiles lists the next ones by height, with a
+  link to the whole ranking.
+
+An earlier edition's own page shows that run as three sizes of headlines
+with an index of every wave beside them, its sea state, its tide table and
+the newsstand.
 
 The **tide table** has its own page, "Tide table" in the navigation. It
 shows what became a wave today, at the hour it formed, or the waves still

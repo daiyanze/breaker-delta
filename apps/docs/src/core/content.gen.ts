@@ -2007,18 +2007,33 @@ export const PAGES: readonly DocPage[] = [
         id: "the-front-page",
         heading: "The front page",
         body: [
-          "The front page is the latest edition: what the site saw at its last run. Its line under the masthead gives the edition, the sea state, how many waves are up and how many formed today.",
+          "The front page is the latest edition: what the site saw at its last run. The line beside the site's name gives the edition, how many waves are up and how many formed today.",
           {
             list: [
               [
                 {
-                  text: "The headlines",
+                  text: "The tiles",
                   strong: true,
                 },
-                " are the tallest waves, in three sizes. The index beside them lists every wave up now, by height.",
+                " are the ten tallest waves, read left to right and top to bottom by height. The largest is the lead, with its wave height on the sun. A warm tile formed today, a grey one is going out, a blue one is neither.",
+              ],
+              [
+                {
+                  text: "Two tiles are not waves",
+                  strong: true,
+                },
+                ": the subscribe form (when the site sends email) and the earlier editions.",
+              ],
+              [
+                {
+                  text: "More waves",
+                  strong: true,
+                },
+                " under the tiles lists the next ones by height, with a link to the whole ranking.",
               ],
             ],
           },
+          "An earlier edition's own page shows that run as three sizes of headlines with an index of every wave beside them, its sea state, its tide table and the newsstand.",
           [
             "The ",
             {
@@ -4899,7 +4914,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "10",
                   code: true,
                 },
-                "): rows in the front page's index; the waves page lists the whole ranking.",
+                '): the least waves the front page shows. Its tiles always hold the first ten, so only a value above 10 adds rows to "More waves"; the waves page lists the whole ranking.',
               ],
               [
                 {
@@ -4911,17 +4926,17 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "): the most rows that index shows on a wide screen, where its column has room for more than ",
-                {
-                  text: "indexShown",
-                  code: true,
-                },
-                "; ",
+                '): the most waves the front page shows: the first ten as tiles, the rest in "More waves". ',
                 {
                   text: "0",
                   code: true,
                 },
-                " never shows more.",
+                " never shows more than ",
+                {
+                  text: "indexShown",
+                  code: true,
+                },
+                ".",
               ],
               [
                 {
@@ -7561,18 +7576,34 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "头版",
         body: [
-          "头版是最新一期：站点上一次运行时看到的内容。报头下面的一行写出这一期、海况、现在有多少个浪，以及今天新形成了多少个。",
+          "头版是最新一期：站点上一次运行时看到的内容。站名旁边的一行写出这一期、现在有多少个浪，以及今天新形成了多少个。",
           {
             list: [
               [
                 {
-                  text: "头条",
+                  text: "方块",
                   strong: true,
                 },
-                "是最高的几个浪，分三种大小。旁边的索引按浪高列出现在所有的浪。",
+                "是最高的十个浪，按浪高从左到右、从上到下排。最大的一块是头条，浪高印在太阳上。暖色的方块是今天新成的浪，灰色的是正在退的浪，蓝色的两者都不是。",
+              ],
+              [
+                {
+                  text: "有两块不是浪",
+                  strong: true,
+                },
+                "：订阅表单（站点发邮件时才有）和更早的各版。",
+              ],
+              [
+                "方块下面的",
+                {
+                  text: "更多的浪",
+                  strong: true,
+                },
+                "按浪高列出接下来的浪，并有通往完整排名的链接。",
               ],
             ],
           },
+          "更早某一期自己的页面，用三种大小的标题加一份列出所有浪的索引来显示那次运行，并带有海况、潮汐表和报摊。",
           [
             {
               text: "潮汐表",
@@ -10511,7 +10542,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "10",
                   code: true,
                 },
-                "）：头版索引显示的行数；完整排名在“全部的浪”页面。",
+                "）：头版至少显示多少个浪。头版的方块固定放前十个，所以只有大于 10 时才会在“更多的浪”里多列几行；完整排名在“全部的浪”页面。",
               ],
               [
                 {
@@ -10523,7 +10554,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：宽屏下索引一栏还有空位时，最多补到多少行；",
+                "）：头版最多显示多少个浪：前十个是方块，其余列在“更多的浪”里；",
                 {
                   text: "0",
                   code: true,
@@ -13173,18 +13204,34 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "頭版",
         body: [
-          "頭版是最新一期：站點上一次執行時看到的內容。報頭下面的一行寫出這一期、海況、現在有多少個浪，以及今天新形成了多少個。",
+          "頭版是最新一期：站點上一次執行時看到的內容。站名旁邊的一行寫出這一期、現在有多少個浪，以及今天新形成了多少個。",
           {
             list: [
               [
                 {
-                  text: "頭條",
+                  text: "方塊",
                   strong: true,
                 },
-                "是最高的幾個浪，分三種大小。旁邊的索引按浪高列出現在所有的浪。",
+                "是最高的十個浪，按浪高從左到右、從上到下排。最大的一塊是頭條，浪高印在太陽上。暖色的方塊是今天新成的浪，灰色的是正在退的浪，藍色的兩者都不是。",
+              ],
+              [
+                {
+                  text: "有兩塊不是浪",
+                  strong: true,
+                },
+                "：訂閱表單（站點發郵件時才有）和更早的各版。",
+              ],
+              [
+                "方塊下面的",
+                {
+                  text: "更多的浪",
+                  strong: true,
+                },
+                "按浪高列出接下來的浪，並有通往完整排名的連結。",
               ],
             ],
           },
+          "更早某一期自己的頁面，用三種大小的標題加一份列出所有浪的索引來顯示那次執行，並帶有海況、潮汐表和報攤。",
           [
             {
               text: "潮汐表",
@@ -16123,7 +16170,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "10",
                   code: true,
                 },
-                "）：頭版索引顯示的行數；完整排名在“全部的浪”頁面。",
+                "）：頭版至少顯示多少個浪。頭版的方塊固定放前十個，所以只有大於 10 時才會在“更多的浪”裡多列幾行；完整排名在“全部的浪”頁面。",
               ],
               [
                 {
@@ -16135,7 +16182,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：寬屏下索引一欄還有空位時，最多補到多少行；",
+                "）：頭版最多顯示多少個浪：前十個是方塊，其餘列在“更多的浪”裡；",
                 {
                   text: "0",
                   code: true,
@@ -18799,18 +18846,34 @@ export const PAGES: readonly DocPage[] = [
         id: "s1",
         heading: "一面",
         body: [
-          "一面は最新の版です。サイトが前回の実行で見たものです。題字の下の一行に、版、海の状態、いま立っている波の数、きょうできた波の数が書かれています。",
+          "一面は最新の版です。サイトが前回の実行で見たものです。サイト名の横の一行に、版、いま立っている波の数、きょうできた波の数が書かれています。",
           {
             list: [
               [
                 {
-                  text: "見出し",
+                  text: "タイル",
                   strong: true,
                 },
-                "は高い波から順に、三段階の大きさで並びます。横の索引には、いま立っているすべての波が波高順に載っています。",
+                "は波高の高い十の波で、左から右、上から下へ波高順に並びます。いちばん大きいタイルがトップで、波高は太陽の上に書かれています。暖色のタイルはきょうできた波、灰色は引いていく波、青はそのどちらでもない波です。",
+              ],
+              [
+                {
+                  text: "波ではないタイルが二つ",
+                  strong: true,
+                },
+                "あります。購読フォーム（サイトがメールを送る場合のみ）と、これまでの版です。",
+              ],
+              [
+                "タイルの下の",
+                {
+                  text: "ほかの波",
+                  strong: true,
+                },
+                "には、続く波が波高順に並び、すべての順位へのリンクがあります。",
               ],
             ],
           },
+          "過去の版それぞれのページでは、その実行を三段階の大きさの見出しと、すべての波を載せた索引で示し、海の状態、潮汐表、新聞スタンドも載ります。",
           [
             {
               text: "潮汐表",
@@ -21745,7 +21808,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "10",
                   code: true,
                 },
-                "）：一面の索引に出す行の数。全部の順位は「波の一覧」ページにあります。",
+                "）：一面に少なくとも出す波の数。一面のタイルは上位十に決まっているので、10 より大きいときだけ「ほかの波」に行が増えます。全部の順位は「波の一覧」ページにあります。",
               ],
               [
                 {
@@ -21757,7 +21820,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "30",
                   code: true,
                 },
-                "）：広い画面で索引の欄に余白があるとき、最大で何行まで出すか。",
+                "）：一面に最大でいくつの波を出すか。上位十はタイル、残りは「ほかの波」に並びます。",
                 {
                   text: "0",
                   code: true,

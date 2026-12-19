@@ -49,6 +49,7 @@ import languageMenuStates from "../patterns/LanguageMenu/LanguageMenu.states.tsx
 import mailAnswerStates from "../patterns/MailAnswer/MailAnswer.states.tsx";
 import mascotStates from "../patterns/Mascot/Mascot.states.tsx";
 import mastheadStates from "../patterns/Masthead/Masthead.states.tsx";
+import mosaicStates from "../patterns/Mosaic/Mosaic.states.tsx";
 import newsBoxStates from "../patterns/NewsBox/NewsBox.states.tsx";
 import newsImageStates from "../patterns/NewsImage/NewsImage.states.tsx";
 import newsstandStates from "../patterns/Newsstand/Newsstand.states.tsx";
@@ -156,6 +157,7 @@ export const CATALOG: readonly CatalogEntry[] = [
   entry("Masthead", "patterns", mastheadStates),
   entry("NewsImage", "patterns", newsImageStates),
   entry("WaveArt", "patterns", waveArtStates),
+  entry("Mosaic", "patterns", mosaicStates),
   entry("NewsBox", "patterns", newsBoxStates),
   entry("Newsstand", "patterns", newsstandStates),
   entry("NewsstandCat", "patterns", newsstandCatStates),

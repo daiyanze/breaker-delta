@@ -171,9 +171,11 @@ describe("a quiet day (board 19)", () => {
   // Quiet seas, the band that stood in for the tide table on the front page,
   // went with the table's move to its own page (2026-12): that page's band
   // says why it draws nothing.
-  test("two waves: the front band as usual and nothing about the tide; the tide page says why it draws none", async () => {
+  test("two waves: the mosaic as usual and nothing about the tide; the tide page says why it draws none", async () => {
     const html = main(await page(createFixtureReadQueries("quiet")));
-    expect(html).toContain('aria-labelledby="band-front"');
+    expect(html).toContain('<section class="Mosaic" aria-label="Front page">');
+    expect(html.match(/<a class="Mosaic-link"/g)).toHaveLength(2);
+    expect(html).not.toContain("Mosaic-more");
     expect(html).not.toContain('aria-labelledby="band-tide"');
     expect(html).not.toContain('id="band-quiet"');
     const tide = main(await page(createFixtureReadQueries("quiet"), "/tide"));

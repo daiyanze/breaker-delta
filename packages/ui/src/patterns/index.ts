@@ -142,6 +142,17 @@ export {
   type MastheadLink,
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";
+export {
+  MOSAIC_TILES,
+  MOSAIC_WIDE,
+  Mosaic,
+  type MosaicEditions,
+  type MosaicLead,
+  type MosaicMore,
+  type MosaicProps,
+  type MosaicStory,
+  type MosaicTone,
+} from "./Mosaic/Mosaic.tsx";
 export { NewsBox, type NewsBoxProps } from "./NewsBox/NewsBox.tsx";
 export {
   NewsImage,
