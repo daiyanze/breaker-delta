@@ -53,13 +53,12 @@ export interface MastheadOptions {
   current: Section | null;
   /** The wordmark: the site's name. */
   name: string;
-  /** The wordmark is the page's heading: the front page's. It also gets the line saying what the site is (#66). */
-  heading?: boolean;
   /**
-   * That line, with this site's numbers (`whatItIs`, #647); left out, the
-   * general one (the placeholder, which has no settings).
+   * The wordmark is the page's heading: the front page's. No line under it
+   * says what the site is any more (owner, 2026-12-19): the about page and
+   * the page's description do.
    */
-  tagline?: string;
+  heading?: boolean;
   /**
    * The language menu and the theme switch, for a page without the date
    * strip. A page with the strip passes them to it and leaves this out, so
@@ -98,7 +97,6 @@ export function pageMasthead(o: MastheadOptions): VNode {
             current: s.section === o.current,
           }))}
           heading={o.heading === true}
-          {...(o.heading === true ? { tagline: o.tagline ?? t("masthead.tagline") } : {})}
           tools={o.strip?.tools ?? o.tools}
           {...(o.strip === undefined ? {} : { edition: o.strip.edition })}
           bar
