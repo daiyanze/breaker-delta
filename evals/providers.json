@@ -76,6 +76,16 @@
       "model": "deepseek-flash",
       "apiKeyRef": "DEEPSEEK_API_KEY",
       "thinking": "off"
+    },
+    {
+      "name": "workers-ai",
+      "baseUrl": "workers-ai://binding",
+      "model": "@cf/zai-org/glm-4.7-flash"
+    },
+    {
+      "name": "workers-ai",
+      "baseUrl": "workers-ai://binding",
+      "model": "@cf/google/gemma-4-26b-a4b-it"
     }
   ],
   "review": [
