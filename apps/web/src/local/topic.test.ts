@@ -89,7 +89,7 @@ describe("the topic page, issue 125", () => {
     // no section of the masthead is the current page.
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain('<a class="Masthead-link" href="/">Front page</a>');
-    expect(html).toContain('<div class="DateStrip">');
+    expect(html).toContain('<p class="Masthead-edition">');
     expect(html).toContain('<footer class="Footer">');
   });
 

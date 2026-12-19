@@ -42,7 +42,7 @@ describe("every page uses the band", () => {
       const outside = body
         .replace(SKIP_LINK, "")
         .replace(
-          /^<header class="page">(?:<div class="DateStrip">[\s\S]*?<\/a><\/span><\/div><\/div>)?<div class="Masthead" data-compact data-bar>[\s\S]*?<\/header>/,
+          /^<header class="page"><div class="Masthead" data-compact data-bar[\s\S]*?<\/header>/,
           "",
         )
         .replace(
@@ -113,46 +113,43 @@ describe("every page uses the band", () => {
 });
 
 // #109: the date strip, from the edition's fields in the site's time zone.
-describe("the date strip", () => {
-  /** The strip's left part: the calendar, the date and the tag. */
-  const when = (html: string) =>
-    html.slice(
-      html.indexOf('<div class="DateStrip-when">'),
-      html.indexOf('<div class="DateStrip-controls">'),
-    );
+// The date strip (#109) stood above the masthead until 2026-12-19; since
+// then the masthead's row says the edition (`Masthead`'s `edition`).
+describe("the edition in the masthead's row", () => {
+  /** The edition's paragraph. */
+  const when = (html: string) => {
+    const at = html.indexOf('<p class="Masthead-edition">');
+    return at === -1 ? "" : html.slice(at, html.indexOf("</p>", at) + 4);
+  };
 
-  test("the busy edition: its day, issue number, sea state and counts", async () => {
+  test("the busy edition: its time on the tag, its day and its counts", async () => {
     const html = await front(createFixtureReadQueries("busy"));
     expect(when(html)).toBe(
-      '<div class="DateStrip-when"><span class="DateStrip-calendar" aria-hidden="true"><span class="DateStrip-month">Nov</span><span class="DateStrip-day">19</span></span><span class="DateStrip-text"><time class="DateStrip-date" datetime="2026-11-19">Thursday, November 19, 2026</time><span class="DateStrip-line">No. 323. Sea state: choppy.</span></span><span class="DateStrip-tag"><strong class="DateStrip-count">16 waves up</strong><span class="DateStrip-note">5 new today, scanned 14:00</span><span class="DateStrip-short">5 new today</span></span></div>',
+      '<p class="Masthead-edition"><strong class="Masthead-edition-tag">14:00 edition</strong><span class="Masthead-edition-text"><time datetime="2026-11-19">Thursday, Nov 19</time>, 16 waves up, 5 new today</span></p>',
     );
+    expect(html).not.toContain("DateStrip");
   });
 
-  test("the counts and the sea state come from the edition", async () => {
+  test("the counts come from the edition", async () => {
     const base = createFixtureReadQueries("quiet");
     const plain = await base.edition();
     if (plain === null) throw new Error("quiet has an edition");
     const html = await front(base);
-    expect(when(html)).toContain("Sea state: calm.");
-    expect(when(html)).toContain(">2 waves up<");
-    expect(when(html)).toContain(">1 new today, scanned 14:00<");
-    const one = { ...plain, waveCount: 1, formedToday: 3, seaState: "moderate" as const };
+    expect(when(html)).toContain("</time>, 2 waves up, 1 new today<");
+    const one = { ...plain, waveCount: 1, formedToday: 3 };
     const changed = await front({ ...base, edition: async () => one });
-    expect(when(changed)).toContain("Sea state: moderate.");
-    expect(when(changed)).toContain(">1 wave up<");
-    expect(when(changed)).toContain(">3 new today<");
+    expect(when(changed)).toContain("</time>, 1 wave up, 3 new today<");
+    // None formed today: the count alone, the tag has the time.
+    const none = await front({ ...base, edition: async () => ({ ...plain, formedToday: 0 }) });
+    expect(when(none)).toContain("</time>, 2 waves up<");
   });
 
-  test("before the first scan: the next run's day, a flat sea, no waves, the first scan's time", async () => {
+  test("before the first scan: the next run's day, no tag, no waves, the first scan's time", async () => {
     const html = await front(createFixtureReadQueries("fresh"), "zh");
-    expect(when(html)).toContain('<span class="DateStrip-month">11月</span>');
-    expect(when(html)).toContain('datetime="2026-11-19"');
-    expect(when(html)).toContain(">2026年11月19日 星期四</time>");
-    expect(when(html)).toContain("第 323 期。海况：无浪。");
+    expect(when(html)).not.toContain("Masthead-edition-tag");
     // Words, not a 0 (#137).
-    expect(when(html)).toContain(">还没有浪<");
     expect(when(html)).toContain(
-      '<span class="DateStrip-note">15:00 首次扫描</span><span class="DateStrip-short">15:00 首次扫描</span>',
+      '<time datetime="2026-11-19">11月19日 星期四</time>，还没有浪，15:00 首次扫描<',
     );
   });
 
@@ -162,24 +159,19 @@ describe("the date strip", () => {
     if (plain === null) throw new Error("busy has an edition");
     const late = { ...plain, startsAt: "2026-12-31T15:30:00Z", label: "00:30" };
     const html = await front({ ...base, edition: async () => late }, "ja");
-    expect(when(html)).toContain('datetime="2027-01-01"');
-    expect(when(html)).toContain(
-      '<span class="DateStrip-month">1月</span><span class="DateStrip-day">1</span>',
-    );
-    expect(when(html)).toContain(">2027年1月1日（金）</time>");
-    expect(when(html)).toContain("第1号。");
+    expect(when(html)).toContain('<strong class="Masthead-edition-tag">00:30 版</strong>');
+    expect(when(html)).toContain('<time datetime="2027-01-01">1月1日（金）</time>');
   });
 
-  test("it holds the language menu, the theme switch and the search link in the page's language", async () => {
+  test("the row's tools are the language menu, the theme switch and the search link in the page's language", async () => {
     const html = await front(createFixtureReadQueries("busy"), "ja");
-    const controls = html.slice(html.indexOf('<div class="DateStrip-controls">'));
-    expect(controls).toStartWith('<div class="DateStrip-controls"><div class="LanguageMenu">');
-    expect(controls).toContain('</details></div><bd-island name="ThemeSwitch"');
-    expect(controls).toContain('</bd-island><span class="SearchEntry"><a class="Button');
-    expect(controls).toContain('href="/ja/search"');
-    expect(controls).toContain(
-      '<span class="SearchEntry-label">検索</span></a></span></div></div><div class="Masthead" data-compact data-bar>',
-    );
+    const at = html.indexOf('<div class="Masthead-tools">');
+    const tools = html.slice(at, html.indexOf("</header>", at));
+    expect(tools).toStartWith('<div class="Masthead-tools"><div class="LanguageMenu">');
+    expect(tools).toContain('</details></div><bd-island name="ThemeSwitch"');
+    expect(tools).toContain('</bd-island><span class="SearchEntry"><a class="Button');
+    expect(tools).toContain('href="/ja/search"');
+    expect(tools).toContain('<span class="SearchEntry-label">検索</span></a></span></div>');
   });
 });
 
@@ -187,7 +179,7 @@ describe("the date strip", () => {
 describe("every page has the masthead", () => {
   const masthead = (html: string) => {
     // In the page's header, after the skip link (#377) and the date strip where the page has one (#109).
-    const at = html.indexOf('<div class="Masthead" data-compact data-bar>');
+    const at = html.indexOf('<div class="Masthead" data-compact data-bar');
     const body = html.slice(html.indexOf("<body>") + 6).replace(SKIP_LINK, "");
     return body.startsWith('<header class="page">') && at !== -1
       ? html.slice(at, html.indexOf("</header>", at))
@@ -212,7 +204,7 @@ describe("every page has the masthead", () => {
         expect(m).not.toContain(`class="Masthead-link" href="${gone}"`);
       }
       // The one-row masthead: one navigation, no "Sections" disclosure, no wave band.
-      expect(m).toContain('<div class="Masthead" data-compact data-bar>');
+      expect(m).toContain('<div class="Masthead" data-compact data-bar');
       expect(m).not.toContain("Masthead-sections");
       expect(m).not.toContain("Masthead-wave");
       expect(m.match(/aria-current="page"/g)?.length).toBe(1);

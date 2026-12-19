@@ -23,11 +23,11 @@ const main = (html: string) =>
   );
 
 /** The date strip's tag and line. */
-const strip = (html: string) =>
-  html.slice(
-    html.indexOf('<div class="DateStrip-when">'),
-    html.indexOf('<div class="DateStrip-controls">'),
-  );
+// The edition in the masthead's row (the date strip's place until 2026-12-19).
+const strip = (html: string) => {
+  const at = html.indexOf('<p class="Masthead-edition">');
+  return at === -1 ? "" : html.slice(at, html.indexOf("</p>", at) + 4);
+};
 
 /** What a reader sees between the strip and the footer, tags removed. */
 const visible = (html: string) =>
@@ -148,8 +148,8 @@ describe("a scan that found no wave", () => {
         '<p class="EmptyState-text">No story in the 14:00 edition has enough independent sources yet to be a wave. The next scan runs at 14:30.</p></div></section>',
     );
     expect(main(html)).not.toContain('id="band-front"');
-    expect(strip(html)).toContain(">No waves up<");
-    expect(strip(html)).toContain(">scanned 14:00<");
+    expect(strip(html)).toContain(">14:00 edition<");
+    expect(strip(html)).toContain("</time>, No waves up<");
     expect(main(html)).toContain(">none up<");
     const text = visible(html);
     const at = ZERO.exec(text)?.index;
@@ -244,9 +244,8 @@ describe("a site stopped longer than it keeps editions (issue 330)", () => {
   test("the strip is the last scan's day, with no sea state, no 0 and the last scan's time", async () => {
     const html = await page(stopped());
     expect(strip(html)).toContain('datetime="2026-11-12"');
-    expect(strip(html)).toContain("No. 316. The last edition.");
-    expect(strip(html)).toContain(">No new edition<");
-    expect(strip(html)).toContain("last scan at 14:02");
+    expect(strip(html)).not.toContain("Masthead-edition-tag");
+    expect(strip(html)).toContain("</time>, No new edition, last scan at 14:02<");
     expect(ZERO.test(visible(html))).toBe(false);
     const ja = await page(stopped(), "/ja/");
     expect(strip(ja)).toContain("最終スキャン 14:02");

@@ -138,6 +138,7 @@ export {
   Masthead,
   type MastheadBeat,
   type MastheadBeats,
+  type MastheadEdition,
   type MastheadLink,
   type MastheadProps,
 } from "./Masthead/Masthead.tsx";

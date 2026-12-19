@@ -57,7 +57,12 @@ describe("the masthead's stylesheet", () => {
 
   test("a site name too long for a line wraps, so nothing scrolls sideways", () => {
     const wraps = (p: string) => rules.flatMap((r) => r.declarations.filter(([q]) => q === p));
-    expect(wraps("white-space")).toEqual([]);
+    // Only the edition's line (cut with an ellipsis) and the search entry's
+    // hidden label keep to one line; the name and the navigation wrap.
+    expect(
+      rules.filter((r) => r.declarations.some(([q]) => q === "white-space")).map((r) => r.selector),
+    ).toEqual([".Masthead[data-bar][data-edition] .SearchEntry-label", ".Masthead-edition-text"]);
+    expect(wraps("white-space").map(([, v]) => v)).toEqual(["nowrap", "nowrap"]);
     expect(decls(".Masthead-name")).toEqual({ "min-width": "0", "overflow-wrap": "anywhere" });
   });
 
@@ -65,7 +70,7 @@ describe("the masthead's stylesheet", () => {
     const nav = ".Masthead[data-bar] .Masthead-nav";
     expect(decls(nav)).toMatchObject({
       display: "flex",
-      order: "1",
+      order: "3",
       flex: "1 0 60%",
       "flex-wrap": "nowrap",
       "overflow-x": "auto",
@@ -73,7 +78,7 @@ describe("the masthead's stylesheet", () => {
     expect(decls(nav, WIDE)).toMatchObject({ order: "0", "overflow-x": "visible" });
     // The action follows the navigation on its line, a touch target there.
     expect(decls(".Masthead[data-bar] .Masthead-action")).toEqual({
-      order: "2",
+      order: "4",
       "min-height": "var(--control-min-height)",
     });
     expect(decls(".Masthead[data-bar] .Masthead-action", WIDE).order).toBe("0");
