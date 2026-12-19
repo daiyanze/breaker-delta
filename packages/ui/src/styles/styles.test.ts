@@ -1026,7 +1026,7 @@ describe("the footer", () => {
 
   test("the deep water's text is the light paper in both themes, on the page's solid", () => {
     expect(cssValue(footer(".Footer-bar"), "background")).toBe("var(--solid)");
-    const notes = footer(".Footer-nav, .Footer-notes");
+    const notes = footer(".Footer-columns, .Footer-notes");
     expect(cssValue(notes, "color-scheme")).toBe("light");
     expect(cssValue(notes, "color")).toBe("var(--paper)");
     // The bar's links (#150) take the notes' colour, not the page's link blue.

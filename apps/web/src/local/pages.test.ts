@@ -270,24 +270,35 @@ describe("the footer", () => {
     expect(zh).toContain('action="/zh-hans/subscribe"');
     expect(zh).toContain(">每天一封邮件，带来新成的浪。</label>");
     expect(zh).toContain('<nav class="Footer-nav" aria-label="页脚">');
-    expect(zh).toContain(
-      '<a class="Footer-link" href="/zh-hans/about#height"><span class="Footer-long">浪高是怎么算的</span><span class="Footer-short">浪高怎么算</span></a>',
-    );
+    expect(zh).toContain('<a class="Footer-link" href="/zh-hans/about#height">浪高是怎么算的</a>');
+    // The columns' titles, in order (owner, 2026-12-19).
+    expect(
+      [...zh.matchAll(/<h2 class="Footer-group-title" id="[^"]+">([^<]+)<\/h2>/g)].map((m) => m[1]),
+    ).toEqual(["阅读", "订阅", "数据与开源", "关于"]);
     expect(zh).toContain('<span class="Footer-note">Breaker Delta 是开源项目。</span>');
-    // Every link: the three about sections in the page's language, then the repository.
+    // Every link, column by column, in the page's language; the repository ends the third.
     const links = (html: string) =>
       [...html.matchAll(/<a class="Footer-link" href="([^"]+)"/g)].map((m) => m[1]);
     const repo = "https://github.com/daiyanze/breakerdelta";
-    expect(links(zh)).toEqual([
-      "/zh-hans/about#height",
-      "/zh-hans/about#own",
-      "/zh-hans/about#open",
+    const all = (pre: string) => [
+      `${pre}/`,
+      `${pre}/waves`,
+      `${pre}/sources`,
+      "#subscribe",
+      `${pre}/feed.xml`,
+      `${pre}/about#open`,
+      `${pre}/about#own`,
       repo,
-    ]);
+      `${pre}/about`,
+      `${pre}/about#height`,
+      `${pre}/privacy`,
+      `${pre}/terms`,
+    ];
+    expect(links(zh)).toEqual(all("/zh-hans"));
     const ja = await front(createFixtureReadQueries("busy"), "ja");
-    expect(links(ja)).toEqual(["/ja/about#height", "/ja/about#own", "/ja/about#open", repo]);
+    expect(links(ja)).toEqual(all("/ja"));
     const en = await front(createFixtureReadQueries("busy"));
-    expect(links(en)).toEqual(["/about#height", "/about#own", "/about#open", repo]);
+    expect(links(en)).toEqual(all(""));
     expect(en).toContain(
       '<a class="Footer-link" href="https://github.com/daiyanze/breakerdelta">GitHub</a>',
     );
