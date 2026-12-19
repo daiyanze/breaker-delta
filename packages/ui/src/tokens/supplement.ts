@@ -173,6 +173,15 @@ export const FOOTER_SCENE = {
   boatLift: "58px",
   shimmerWidth: "80px",
   shimmerDrop: "14px",
+  /**
+   * The deep water's columns (owner, 2026-12-19, from the mockup the owner
+   * chose): the name's block against the columns of links, the greatest
+   * width of the line under the name, and the weight of a column's title.
+   */
+  brandShare: "1fr",
+  navShare: "3fr",
+  brandMeasure: "18em",
+  titleWeight: "700",
 } as const;
 
 /**

@@ -805,7 +805,10 @@ describe("an imported topic (ADR 0029)", () => {
     expect(html).toContain("It appeared in 2 editions on Nov 12.");
     expect(html).toContain("One page the old texts linked to");
     // No source count, no started-or-later roles (ADR 0029, decision 8).
-    expect(html).not.toContain("independent source");
+    // The footer's line about the site speaks of independent sources on
+    // every page, so the page's own part is what is read.
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    expect(main).not.toContain("independent source");
     expect(html).not.toContain(en["source.started"]);
     expect(html).not.toContain(en["source.later"]);
     const old = await get(`/topic/${encodeURIComponent("old-旧话题")}`);
