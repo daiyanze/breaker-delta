@@ -150,9 +150,6 @@ describe("a scan that found no wave", () => {
     expect(main(html)).not.toContain('id="band-front"');
     expect(strip(html)).toContain(">14:00 edition<");
     expect(strip(html)).toContain("</time>, No waves up<");
-    // The stand is on the edition's own page (2026-12): a paper with no wave says so in words.
-    const { lastSlot } = await none().siteMeta();
-    expect(main(await page(none(), `/edition/${lastSlot}`))).toContain(">none up<");
     const text = visible(html);
     const at = ZERO.exec(text)?.index;
     expect(at === undefined ? null : text.slice(at - 60, at + 20)).toBeNull();

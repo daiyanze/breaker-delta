@@ -16,9 +16,6 @@
  *   one paragraph saying how long to wait, and a retry of the same search
  *   (`EmptyState`). Never cached.
  *
- * A section whose own read fails while the page's does not is replaced in
- * its place on that page (`sectionFailed`); the rest renders.
- *
  * Neither page reads more than it must: with no site settings (the query
  * layer is missing or its first read failed) the page is English with no
  * language menu, as the placeholder is. The not-found page shows the date
@@ -164,14 +161,4 @@ export function tooManySearchesPage(ctx: FailedContext, retryAfter: string): Rou
     status: 429,
     headers: { "cache-control": "no-store", "retry-after": retryAfter },
   };
-}
-
-type Failing = "newsstand";
-
-/**
- * A section whose read failed, in its place: what is missing, that the
- * rest of the page is whole, and that loading the page again brings it.
- */
-export function sectionFailed(section: Failing, t: Translate): VNode {
-  return <EmptyState title={t(`failed.${section}.title`)} text={t(`failed.${section}.text`)} />;
 }

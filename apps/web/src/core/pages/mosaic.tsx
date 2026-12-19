@@ -22,7 +22,7 @@ import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { type FooterAnswer, subscribeForm } from "./footer.tsx";
 import { dayIn, headline, shortTitle } from "./front.tsx";
-import { editionPath, lastRuns, NEWSSTAND_ANCHOR, nextEdition, paperOf } from "./newsstand.tsx";
+import { lastRuns, nextEdition, paperOf } from "./newsstand.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
 
 /** The subscribe tile's field. */
@@ -82,11 +82,6 @@ async function editions(
     title: t("mosaic.editions"),
     papers,
     next: nextEdition(meta, t),
-    // The newsstand closes an edition's own page.
-    all: {
-      href: `${pathIn(editionPath(edition.slot), lang, meta)}#${NEWSSTAND_ANCHOR}`,
-      text: t("mosaic.editions.all"),
-    },
   };
 }
 

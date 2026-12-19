@@ -93,7 +93,7 @@ describe("the latest front page is the mosaic", () => {
     expect(none).not.toContain('<form class="SubscribeForm-form"');
   });
 
-  test("the editions tile: the three newest runs other than this one, and the way to the newsstand", async () => {
+  test("the editions tile: the three newest runs other than this one", async () => {
     const html = main(await page(busy));
     const papers = [
       ...html.matchAll(/<a class="Mosaic-paper" href="([^"]+)" aria-label="([^"]+)">([^<]+)</g),
@@ -104,9 +104,8 @@ describe("the latest front page is the mosaic", () => {
       "/edition/20261119T0200",
     ]);
     expect(papers[0]?.slice(2)).toEqual(["Open the 13:00 edition, 15 up", "13:00"]);
-    expect(html).toContain(
-      '<a class="Mosaic-all" href="/edition/20261119T0500#newsstand">All editions</a>',
-    );
+    // The newsstand is on no page for now (owner, 2026-12-19): no link to it.
+    expect(html).not.toContain("#newsstand");
     // When the list of runs cannot be read the tile is left out and the page still answers.
     const failing: ReadQueries = {
       ...busy,

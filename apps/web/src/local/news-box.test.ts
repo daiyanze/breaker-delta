@@ -73,28 +73,23 @@ describe("the newspaper box on an edition's page", () => {
     expect(html).not.toContain('<form class="SubscribeForm-form"');
   });
 
-  test("the rack: the three newest runs other than the page's, newest first, and the link to the stand", async () => {
+  test("the rack: the three newest runs other than the page's, newest first, and no link to a newsstand", async () => {
     const html = await page(busy);
     expect(rack(html)).toEqual([
       "/edition/20261119T0400",
       "/edition/20261119T0300",
       "/edition/20261119T0200",
     ]);
-    expect(box(html)).toContain(
-      '<a class="NewsBox-earlier" href="#newsstand">Earlier editions</a>',
-    );
-    expect(html).toContain('<section class="Newsstand" id="newsstand"');
-    // The latest front page has neither the box nor the stand (2026-12), nor has the tide page.
-    for (const path of ["/", "/tide"]) {
-      const other = await page(busy, path);
-      expect(other).not.toContain('<section class="Newsstand"');
-      expect(other).not.toContain('<section class="NewsBox"');
+    // The newsstand is on no page for now (owner, 2026-12-19).
+    for (const path of ["", `/edition/${OLDER}`]) {
+      const edition = path === "" ? html : await page(busy, path);
+      expect(box(edition)).not.toContain("NewsBox-earlier");
+      expect(edition).not.toContain('class="Newsstand');
     }
-    const older = await page(busy, `/edition/${OLDER}`);
-    expect(box(older)).toContain(
-      '<a class="NewsBox-earlier" href="#newsstand">Earlier editions</a>',
-    );
-    expect(older).toContain('<section class="Newsstand" id="newsstand"');
+    // The latest front page and the tide page have no box either.
+    for (const path of ["/", "/tide"]) {
+      expect(await page(busy, path)).not.toContain('<section class="NewsBox"');
+    }
   });
 
   test("an older edition's page: the way back in the window, and the rack leaves that edition out", async () => {

@@ -1865,7 +1865,7 @@ export const PAGES: readonly DocPage[] = [
             ").",
           ],
           [
-            "The newsstand at the top of the front page lists the latest editions, and its back issues show every edition of a day, each with its three tallest waves. An empty place is a run that did not finish. The site offers the editions of the last 7 days, today included, by default (setting ",
+            'The "Earlier editions" tile on the front page lists the three latest editions before the one shown, and an edition\'s own page lists three more. The site offers the editions of the last 7 days, today included, by default (setting ',
             {
               text: "editionDays",
               code: true,
@@ -2033,7 +2033,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "An earlier edition's own page shows that run as three sizes of headlines with an index of every wave beside them, its sea state, its tide table and the newsstand.",
+          "An earlier edition's own page shows that run as three sizes of headlines with an index of every wave beside them, its sea state and its tide table.",
           [
             "The ",
             {
@@ -7434,7 +7434,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "头版顶部的报摊列出最近几期，往期里能看到一天中的每一期，各附最高的三个浪。空位表示那次运行没有完成。默认站点提供最近 7 天（含今天）的期次（设置 ",
+            "头版上“更早的版”那一块列出当前这一期之前最近的三期，每一期自己的页面上也列出另外三期。默认站点提供最近 7 天（含今天）的期次（设置 ",
             {
               text: "editionDays",
               code: true,
@@ -7603,7 +7603,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "更早某一期自己的页面，用三种大小的标题加一份列出所有浪的索引来显示那次运行，并带有海况、潮汐表和报摊。",
+          "更早某一期自己的页面，用三种大小的标题加一份列出所有浪的索引来显示那次运行，并带有海况和潮汐表。",
           [
             {
               text: "潮汐表",
@@ -13062,7 +13062,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "頭版頂部的報攤列出最近幾期，往期裡能看到一天中的每一期，各附最高的三個浪。空位表示那次執行沒有完成。預設站點提供最近 7 天（含今天）的期次（設定 ",
+            "頭版上“更早的版”那一塊列出當前這一期之前最近的三期，每一期自己的頁面上也列出另外三期。預設站點提供最近 7 天（含今天）的期次（設定 ",
             {
               text: "editionDays",
               code: true,
@@ -13231,7 +13231,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "更早某一期自己的頁面，用三種大小的標題加一份列出所有浪的索引來顯示那次執行，並帶有海況、潮汐表和報攤。",
+          "更早某一期自己的頁面，用三種大小的標題加一份列出所有浪的索引來顯示那次執行，並帶有海況和潮汐表。",
           [
             {
               text: "潮汐表",
@@ -18704,7 +18704,7 @@ export const PAGES: readonly DocPage[] = [
             "）。",
           ],
           [
-            "一面の上にある新聞スタンドには最新の版が並び、バックナンバーではその日のすべての版を、それぞれ高い三つの波とともに見られます。空いている場所は、終わらなかった実行です。既定では、きょうを含む直近 7 日の版を見られます（設定 ",
+            "一面の「これまでの版」のタイルには、表示中の版より前の最新の三つの版が並び、各版のページにもほかの三つの版が並びます。既定では、きょうを含む直近 7 日の版を見られます（設定 ",
             {
               text: "editionDays",
               code: true,
@@ -18873,7 +18873,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "過去の版それぞれのページでは、その実行を三段階の大きさの見出しと、すべての波を載せた索引で示し、海の状態、潮汐表、新聞スタンドも載ります。",
+          "過去の版それぞれのページでは、その実行を三段階の大きさの見出しと、すべての波を載せた索引で示し、海の状態と潮汐表も載ります。",
           [
             {
               text: "潮汐表",
