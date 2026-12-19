@@ -5117,6 +5117,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "socialX",
+                  code: true,
+                },
+                ' (default empty): the account on X the footer\'s "Follow" column links to, as a full address such as ',
+                {
+                  text: "https://x.com/yourname",
+                  code: true,
+                },
+                ". Empty, the footer has no such column.",
+              ],
+              [
+                {
                   text: "privacyEmail",
                   code: true,
                 },
@@ -10745,6 +10757,18 @@ export const PAGES: readonly DocPage[] = [
               ],
               [
                 {
+                  text: "socialX",
+                  code: true,
+                },
+                "（默认为空）：页脚“关注我们”一栏链接到的 X 账号，写完整地址，例如 ",
+                {
+                  text: "https://x.com/yourname",
+                  code: true,
+                },
+                "。为空时页脚没有这一栏。",
+              ],
+              [
+                {
                   text: "privacyEmail",
                   code: true,
                 },
@@ -16370,6 +16394,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "，即專案自己的倉庫）：頁尾“GitHub”連結指向哪裡。如果你執行的是改過的程式碼，可以指向你的 fork。為空時頁尾沒有這個連結。",
+              ],
+              [
+                {
+                  text: "socialX",
+                  code: true,
+                },
+                "（預設為空）：頁尾“關注我們”一欄連結到的 X 賬號，寫完整地址，例如 ",
+                {
+                  text: "https://x.com/yourname",
+                  code: true,
+                },
+                "。為空時頁尾沒有這一欄。",
               ],
               [
                 {
@@ -22008,6 +22044,18 @@ export const PAGES: readonly DocPage[] = [
                   code: true,
                 },
                 "、プロジェクトのリポジトリ）：フッターの「GitHub」リンクの行き先。手を加えたコードを動かしているなら、自分の fork を指せます。空ならこのリンクは出ません。",
+              ],
+              [
+                {
+                  text: "socialX",
+                  code: true,
+                },
+                "（既定は空）：フッターの「フォロー」欄からリンクする X のアカウント。",
+                {
+                  text: "https://x.com/yourname",
+                  code: true,
+                },
+                " のように完全なアドレスで書きます。空ならこの欄は出ません。",
               ],
               [
                 {

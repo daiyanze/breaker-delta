@@ -12,7 +12,8 @@
  * and the source (the about page's `#open` and `#own`, the docs when the
  * `docsUrl` setting names them, #564, and the repository), and about the
  * site (the about page, its `#height`, the privacy policy and the terms,
- * #150). A column with no link is left out.
+ * #150), then where to follow the site: its account on X, when the
+ * `socialX` setting names one. A column with no link is left out.
  * The bar starts with the copyright line, "© {year} Breaker Delta" (#519,
  * the year in the site's time zone from the clock at render time, as on the
  * landing page, #487), then the open-source note, and with Google
@@ -99,7 +100,7 @@ export function siteFooter(
   ctx: Pick<RouteContext, "lang"> & { answer?: FooterAnswer; url?: URL },
   meta: Pick<SiteMeta, "languages" | "defaultLanguage" | "mail" | "analytics" | "timeZone"> &
     Partial<Beats> &
-    Partial<Pick<SiteMeta, "docsUrl" | "sourceRepository">>,
+    Partial<Pick<SiteMeta, "docsUrl" | "sourceRepository" | "socialX">>,
 ): VNode {
   const t = translator(ctx.lang);
   // The project's other beats (#491), this site's own left out by its origin.
@@ -160,6 +161,14 @@ export function siteFooter(
             { href: at(PRIVACY_PATH), label: t("footer.privacy") },
             { href: at(TERMS_PATH), label: t("footer.terms") },
           ],
+        },
+        // The site's accounts elsewhere, where a setting names one (`socialX`).
+        {
+          title: t("footer.col.follow"),
+          links:
+            meta.socialX === undefined || meta.socialX === ""
+              ? []
+              : [{ href: meta.socialX, label: t("footer.x") }],
         },
       ]}
       art={t("footer.art")}

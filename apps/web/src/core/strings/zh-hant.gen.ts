@@ -444,6 +444,8 @@ export const zhHant: Table = {
   "footer.col.subscribe": "訂閱",
   "footer.col.data": "資料與開源",
   "footer.col.about": "關於",
+  "footer.col.follow": "關注我們",
+  "footer.x": "X",
   "footer.mail": "每日郵件",
   "footer.github": "GitHub",
   "footer.docs": "文件",

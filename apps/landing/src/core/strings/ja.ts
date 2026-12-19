@@ -40,6 +40,8 @@ export const ja = {
   "footer.col.subscribe": "購読",
   "footer.col.data": "データとオープンソース",
   "footer.col.about": "このサイトについて",
+  "footer.col.follow": "フォロー",
+  "footer.x": "X",
   "nav.front": "一面",
   "nav.waves": "ランキング",
   "nav.tide": "潮汐表",

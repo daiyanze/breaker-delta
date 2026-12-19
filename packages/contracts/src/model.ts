@@ -112,6 +112,15 @@ export const DocsUrlSchema = z.union([
   z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
 ]);
 
+/**
+ * Where the footer's "X" link goes, the site's account on X (owner,
+ * 2026-12-19): empty (no link), or an address as `httpsOrLocal` allows.
+ */
+export const SocialLinkSchema = z.union([
+  z.literal(""),
+  z.string().max(200).refine(httpsOrLocal, "https, or http on localhost, with no user or password"),
+]);
+
 /** The project's source repository, the `sourceRepository` setting's default. */
 export const UPSTREAM_REPOSITORY = "https://github.com/daiyanze/breakerdelta";
 
@@ -759,6 +768,12 @@ export const SettingsSchema = z.object({
    * at their fork. Empty: no such link.
    */
   sourceRepository: SourceRepositorySchema.default(UPSTREAM_REPOSITORY),
+  /**
+   * The account on X the footer's "Follow" column links to (owner,
+   * 2026-12-19). Empty by default, so a self-hosted instance never names
+   * another operator's account; empty, the footer has no such column.
+   */
+  socialX: SocialLinkSchema.default(""),
   /**
    * Where the privacy page tells readers to write to have their data
    * deleted or copied. Empty by default, so a self-hosted instance never

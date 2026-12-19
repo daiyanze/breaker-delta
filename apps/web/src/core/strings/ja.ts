@@ -471,6 +471,8 @@ export const ja: Table = {
   "footer.col.subscribe": "購読",
   "footer.col.data": "データとオープンソース",
   "footer.col.about": "このサイトについて",
+  "footer.col.follow": "フォロー",
+  "footer.x": "X",
   "footer.mail": "毎日のメール",
   "footer.github": "GitHub",
   "footer.docs": "ドキュメント",

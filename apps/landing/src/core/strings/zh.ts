@@ -39,6 +39,8 @@ export const zh = {
   "footer.col.subscribe": "订阅",
   "footer.col.data": "数据与开源",
   "footer.col.about": "关于",
+  "footer.col.follow": "关注我们",
+  "footer.x": "X",
   "nav.front": "头版",
   "nav.waves": "排名",
   "nav.tide": "潮汐表",

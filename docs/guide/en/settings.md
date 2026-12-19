@@ -197,6 +197,9 @@ set where the instance runs, so that no desk editor can change them. See
 - `sourceRepository` (default `https://github.com/daiyanze/breakerdelta`): where the
   footer's "GitHub" link goes. If you run changed code, point it at your
   fork. Empty, the footer has no such link.
+- `socialX` (default empty): the account on X the footer's "Follow" column
+  links to, as a full address such as `https://x.com/yourname`. Empty, the
+  footer has no such column.
 - `privacyEmail` (default empty): the address the privacy page gives for
   deleting or copying a reader's data. Empty, the page names no address.
 - `correctionsEmail` (default empty): the address the terms page gives for
