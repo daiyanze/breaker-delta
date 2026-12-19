@@ -475,6 +475,10 @@ export function buildClient(): Promise<readonly ClientFile[]>;
   differs although the change does not touch it fails the run, unless the
   owner labels the pull request `ui-change-ok`. Hover and focus are forced CSS
   states: what pointer events do is for an island's tests.
+  Amendment (owner, 2026-12-19): the check runs by hand only, locally or
+  from the Actions tab; it no longer runs on every pull request or push,
+  and the nightly run is gone. The owner allows surprises with the job's
+  `allow_surprises` input instead of the label.
 - `check-deps` holds the layer rules. A `check-ui` script (#259) fails on:
   a literal colour or size in a `.css` file outside `tokens` (a listed
   breakpoint in a query excepted); `document` or `window` outside a

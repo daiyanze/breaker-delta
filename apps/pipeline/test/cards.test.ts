@@ -295,12 +295,19 @@ describe("long text", () => {
       .trim();
   /** 160: the longest model title; 500: the longest echo title (`model.ts`). The read contract sets no limit: 5000. */
   const LENGTHS = [1, 20, 60, 160, 500, 5000];
+  /**
+   * The long-text walk draws a dozen cards per language, the slowest test in
+   * `check`. One Latin and one CJK language cover both line breakers (owner,
+   * 2026-12-19); every language still gets its short and 500-character card
+   * below, and Chinese its ellipsis.
+   */
+  const LONG_TEXT_LANGUAGES: Language[] = ["en", "ja"];
 
   for (const orientation of ORIENTATIONS) {
     const format = SHARE_CARD[orientation];
     const width = "textWidth" in format ? format.textWidth : format.width - 2 * format.side;
 
-    for (const lang of LANGUAGES) {
+    for (const lang of LONG_TEXT_LANGUAGES) {
       test(`${orientation}, ${lang}: a headline of any length stays in its box`, async () => {
         const empty = await pixels(titled(lang, orientation, " .".trim()));
         let previous = Number.POSITIVE_INFINITY;

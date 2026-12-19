@@ -63,10 +63,12 @@ bun run ui:screens      # this checkout against where the branch left develop
 No picture is committed: the run takes both commits' pictures on the same
 machine, compares every state, and prints one line per component that
 differs. Before, after and a diff of each state are in `.ui-screens/`, and in
-the `ui-screens` artifact of the `screenshots` job. A component the change
+the `ui-screens` artifact of the `screenshots` job, which runs only when
+started by hand from the Actions tab (`screens.yml`). A component the change
 touches may differ, and a new state has nothing to compare with; a component
-it does not touch fails the run. When that is meant, the owner adds the label
-`ui-change-ok` to the pull request. An agent does not add it.
+it does not touch fails the run. When that is meant, the owner says so (the
+job's `allow_surprises` input, or `--allow-surprises` locally). An agent
+does not.
 
 ## Evidence
 
