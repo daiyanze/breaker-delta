@@ -22,7 +22,7 @@ import { pathIn } from "../languages.ts";
 import type { Translate } from "../strings/index.ts";
 import { type FooterAnswer, subscribeForm } from "./footer.tsx";
 import { dayIn, headline, shortTitle } from "./front.tsx";
-import { lastRuns, nextEdition, paperOf } from "./newsstand.tsx";
+import { editionDay, lastRuns, nextEdition, paperOf } from "./newsstand.tsx";
 import { WAVES_PATH } from "./waves-path.ts";
 
 /** The subscribe tile's field. */
@@ -82,6 +82,10 @@ async function editions(
     title: t("mosaic.editions"),
     papers,
     next: nextEdition(meta, t),
+    // On an earlier edition's page: the way back to the latest one.
+    ...(edition.slot === meta.lastSlot
+      ? {}
+      : { all: { href: pathIn("/", lang, meta), text: t("newsstand.back") } }),
   };
 }
 
@@ -112,8 +116,12 @@ export async function mosaic(
     console.error("the front page's editions tile did not load", error);
     return undefined;
   });
-  // After the tiles: up to the rows the index setting allows, by rank.
-  const shown = Math.max(meta.indexShown, meta.indexFillRows, MOSAIC_TILES);
+  const latest = edition.slot === meta.lastSlot;
+  // After the tiles: up to the rows the index setting allows, by rank. An
+  // earlier edition has no ranking page, so its list holds every other wave.
+  const shown = latest
+    ? Math.max(meta.indexShown, meta.indexFillRows, MOSAIC_TILES)
+    : edition.ranking.length;
   const after = edition.ranking.slice(MOSAIC_TILES, shown);
   return (
     <Mosaic
@@ -121,7 +129,12 @@ export async function mosaic(
       lead={{
         ...story(top),
         flag: t("mosaic.flag"),
-        kicker: t("mosaic.kicker", { label: edition.label }),
+        kicker: latest
+          ? t("mosaic.kicker", { label: edition.label })
+          : t("mosaic.kicker.past", {
+              label: edition.label,
+              day: editionDay(edition.startsAt, meta.timeZone, t),
+            }),
         heightLabel: heightLabel(told(top, edition, meta.timeZone), t),
       }}
       stories={rest.slice(0, MOSAIC_TILES - 1).map(story)}
@@ -151,7 +164,9 @@ export async function mosaic(
                 const { meta: _meta, ...s } = story(row);
                 return { ...s, title: shortTitle(row, lang) };
               }),
-              all: { href: pathIn(WAVES_PATH, lang, meta), text: t("mosaic.more.all") },
+              ...(latest
+                ? { all: { href: pathIn(WAVES_PATH, lang, meta), text: t("mosaic.more.all") } }
+                : {}),
             },
           })}
     />

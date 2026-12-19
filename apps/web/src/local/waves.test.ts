@@ -110,9 +110,16 @@ describe("the latest front page shows the first of each list", () => {
     const older = "20261119T0200";
     const then = await busy.edition({ slot: older });
     if (then === null) throw new Error("busy has that edition");
-    const html = await page(showing(busy, { indexShown: 1 }), `/edition/${older}`);
-    expect(rows(html)).toEqual(then.ranking.map((r) => r.slug));
-    expect(html).not.toContain("Index-all");
+    const html = await page(
+      showing(busy, { indexShown: 1, indexFillRows: 1 }),
+      `/edition/${older}`,
+    );
+    // It has no ranking page of its own: the tiles, then every other wave in the list.
+    const all = [...html.matchAll(/<a class="Mosaic-(?:link|row)" href="\/topic\/([^"]+)"/g)].map(
+      (m) => m[1],
+    );
+    expect(all).toEqual(then.ranking.map((r) => r.slug));
+    expect(html).not.toContain('href="/waves">See the whole ranking');
   });
 });
 

@@ -136,10 +136,33 @@ describe("the latest front page is the mosaic", () => {
     expect(ja).toContain('href="/ja/topic/');
   });
 
-  test("no wave up: the empty state, no mosaic; an older edition's page keeps the front band", async () => {
+  test("no wave up: the empty state, no mosaic", async () => {
     expect(await page(createFixtureReadQueries("fresh"))).not.toContain("Mosaic");
-    const older = await page(busy, "/edition/20261119T0200");
-    expect(older).not.toContain('class="Mosaic"');
-    expect(older).toContain('aria-labelledby="band-front"');
+  });
+
+  test("an edition's own page is the mosaic too: its day on the lead, the way back, every other wave in the list", async () => {
+    const slot = "20261119T0200";
+    const then = await busy.edition({ slot });
+    if (then === null) throw new Error("busy has that edition");
+    const older = main(await page(busy, `/edition/${slot}`));
+    expect(older).toContain('<section class="Mosaic" aria-label="Front page">');
+    expect(older).not.toContain('aria-labelledby="band-front"');
+    for (const gone of ["NewsBox", "Headline", 'class="Index"', "TideTable"]) {
+      expect({ gone, there: older.includes(gone) }).toEqual({ gone, there: false });
+    }
+    expect(older).toContain("Tallest wave of the 11:00 edition, Nov 19");
+    expect(older).toContain('<a class="Mosaic-all" href="/">Back to the latest edition</a>');
+    // The tiles and the list hold that run's waves, all of them, and no link to the ranking of the latest.
+    const slugs = [...older.matchAll(/href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
+    expect(slugs).toEqual(then.ranking.map((r) => r.slug));
+    expect(older).not.toContain('href="/waves"');
+    // In its language, the way back stays in it.
+    const zh = main(await page(busy, `/zh-hans/edition/${slot}`));
+    expect(zh).toContain("11月19日 11:00 版最高的浪");
+    expect(zh).toContain('<a class="Mosaic-all" href="/zh-hans/">回到最新一版</a>');
+    // The latest edition's own page has no way back and links to the ranking.
+    const latest = main(await page(busy, "/edition/20261119T0500"));
+    expect(latest).not.toContain("Back to the latest edition");
+    expect(latest).toContain("Tallest wave of the 14:00 edition<");
   });
 });

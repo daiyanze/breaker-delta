@@ -18,14 +18,10 @@ const visit = (q: ReadQueries, path: string) =>
   createSite(() => q).fetch(new Request(`http://x${path}`));
 const html = async (q: ReadQueries, path: string) => (await visit(q, path)).text();
 
-/** The papers in the newspaper box's rack of an edition's page, newest first. */
+/** The papers on the mosaic's editions tile, newest first. */
 const rack = (page: string) =>
-  [...page.matchAll(/<li class="NewsBox-paper"><a class="EditionPaper"([\s\S]*?)<\/a>/g)].map(
-    ([, a = ""]) => ({
-      href: /href="([^"]+)"/.exec(a)?.[1],
-      label: /aria-label="([^"]+)"/.exec(a)?.[1],
-      time: /EditionPaper-time">([^<]+)</.exec(a)?.[1],
-    }),
+  [...page.matchAll(/<a class="Mosaic-paper" href="([^"]+)" aria-label="([^"]+)">([^<]+)</g)].map(
+    ([, href, label, time]) => ({ href, label, time }),
   );
 
 describe("the newsstand is on no page (owner, 2026-12-19)", () => {
@@ -54,29 +50,27 @@ describe("an edition has its own URL", () => {
     const page = await res.text();
     expect(page).toContain("<title>The 11:00 edition, Nov 19 · Breaker Delta</title>");
     expect(page).toContain('<strong class="Masthead-edition-tag">11:00 edition</strong>');
-    expect(page).toContain("The 11:00 edition. Sea state:");
-    expect(page).toContain('<a class="NewsBox-back" href="/">Back to the latest edition</a>');
+    expect(page).toContain("Tallest wave of the 11:00 edition, Nov 19");
+    expect(page).toContain('<a class="Mosaic-all" href="/">Back to the latest edition</a>');
     // The whole page is that edition's: its waves, not the latest ones.
     const then = (await busy.edition({ slot: OLDER }))?.ranking.map((r) => r.slug) ?? [];
     const now = (await busy.edition())?.ranking.map((r) => r.slug) ?? [];
-    // Not the spare rows (`indexFillRows`), which show only where the column has room.
-    const index = (p: string) =>
-      [
-        ...p
-          .replace(/<li class="Index-item" data-spare>[\s\S]*?<\/li>/g, "")
-          .matchAll(/<a class="IndexRow" href="\/topic\/([^"]+)"/g),
-      ].map((m) => m[1]);
-    expect(index(page)).toEqual(then);
-    // The latest edition's own page lists its own.
-    expect(index(await html(busy, `/edition/${LATEST}`))).toEqual(now);
+    // The tiles, then the list under them.
+    const waves = (p: string) =>
+      [...p.matchAll(/<a class="Mosaic-(?:link|row)" href="\/topic\/([^"]+)"/g)].map((m) => m[1]);
+    expect(waves(page)).toEqual(then);
+    // The latest edition's own page shows its own.
+    expect(waves(await html(busy, `/edition/${LATEST}`))).toEqual(
+      now.slice(0, waves(await html(busy, "/")).length),
+    );
     expect(then).not.toEqual(now);
   });
 
   test("the way back is not on the latest edition's own page", async () => {
-    expect(await html(busy, `/edition/${LATEST}`)).not.toContain("NewsBox-back");
+    expect(await html(busy, `/edition/${LATEST}`)).not.toContain("Back to the latest edition");
   });
 
-  test("the rack's papers each open their own edition", async () => {
+  test("the tile's papers each open their own edition", async () => {
     const papers = rack(await html(busy, `/edition/${LATEST}`));
     expect(papers.length).toBe(3);
     expect(new Set(papers.map((p) => p.href)).size).toBe(3);
@@ -179,7 +173,7 @@ describe("papers are runs, not clock hours", () => {
     expect((await lastRuns(queries, 12)).map((r) => r.slot)).toEqual(runs.slice(-12));
     // The days it takes, no more.
     expect(asked).toEqual(["2026-11-19", "2026-11-18", "2026-11-17"]);
-    // On the page of the first run of a day, the rack names the day before.
+    // On the page of the first run of a day, the tile names the day before.
     const site = await every(180, 30, "2026-11-19T06:00:00Z");
     const papers = rack(await html(site, `/edition/${runs.at(-1)}`));
     expect(papers.map((p) => p.time).join(" ")).toBe("03:00 00:00 21:00");

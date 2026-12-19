@@ -8,7 +8,6 @@
  */
 export const en = {
   "front.name": "Front page",
-  "front.edition": "The {label} edition. Sea state: {sea}. {waves} waves up, {formed} new today.",
   "empty.title": "No waves yet.",
   "empty.first":
     "A story becomes a wave when a second independent source picks it up. The first scan runs at {time}.",
@@ -41,10 +40,8 @@ export const en = {
   "noWriter.name": "No summaries",
   "noWriter.text":
     "This site does not write summaries. Each wave shows its sources' own headlines.",
-  "newsstand.title": "The {label} edition",
   "newsstand.page": "The {label} edition, {day}",
   "newsstand.day": "{month} {day}",
-  "newsstand.papers": "The latest editions",
   "newsstand.open": "Open the {label} edition, {up}",
   "newsstand.open.day": "Open the {label} edition of {day}, {up}",
   "newsstand.up": "{count} up",
@@ -77,10 +74,6 @@ export const en = {
   "tide.few":
     "Fewer than {min} stories became waves today, so there is no tide to draw yet. The other ranges show the waves still up.",
   "fixture.note": "Fixture data.",
-  "sea.flat": "flat",
-  "sea.calm": "calm",
-  "sea.moderate": "moderate",
-  "sea.choppy": "choppy",
   "month.1": "January",
   "month.2": "February",
   "month.3": "March",
@@ -255,7 +248,6 @@ export const en = {
   "headline.level": "Level over 24 hours.",
   "headline.meta": "{sources} independent sources, {echoes} echoes.",
   "headline.trend": "Wave height of the tallest story up to {time}",
-  "headline.key": "Headline size follows wave height. Red formed today. Lighter ink is fading.",
   "index.name": "The index",
   "index.order": "by height",
   "index.key": "Red numbers formed today. The change is over 24 hours.",
@@ -268,6 +260,7 @@ export const en = {
   "newsImage.ours": "Our own picture, not the source's",
   "mosaic.flag": "Lead",
   "mosaic.kicker": "Tallest wave of the {label} edition",
+  "mosaic.kicker.past": "Tallest wave of the {label} edition, {day}",
   "mosaic.height": "Wave height",
   "mosaic.height.new": "Wave height, new today",
   "mosaic.height.up": "Wave height, up {percent}% in 24 hours",
@@ -281,12 +274,7 @@ export const en = {
   "mosaic.more": "More waves",
   "mosaic.more.note": "Ranks {from} to {to} of {count}, by height.",
   "mosaic.more.all": "The whole ranking",
-  "newsbox.name": "Newspaper box",
-  "newsbox.sign": "Self-service papers",
-  "newsbox.facts": "Sea state: {sea}. {waves} waves up, {formed} new today.",
-  "newsbox.button": "Take a paper (subscribe)",
   "newsbox.art": "Breaker the gull, carrying a letter",
-  "index.all": "All {count} waves",
   "waves.name": "All waves",
   "waves.title": "Every wave.",
   "waves.text":

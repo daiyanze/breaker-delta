@@ -21,8 +21,10 @@ and how many formed today.
 - **More waves** under the tiles lists the next ones by height, with a
   link to the whole ranking.
 
-An earlier edition's own page shows that run as three sizes of headlines
-with an index of every wave beside them, its sea state and its tide table.
+An earlier edition's own page shows that run in the same tiles. Its lead
+names the edition and its day, the "Earlier editions" tile has the way back
+to the latest edition, and the list under the tiles holds every other wave
+of that run.
 
 The **tide table** has its own page, "Tide table" in the navigation. It
 shows what became a wave today, at the hour it formed, or the waves still

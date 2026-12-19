@@ -2033,7 +2033,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "An earlier edition's own page shows that run as three sizes of headlines with an index of every wave beside them, its sea state and its tide table.",
+          'An earlier edition\'s own page shows that run in the same tiles. Its lead names the edition and its day, the "Earlier editions" tile has the way back to the latest edition, and the list under the tiles holds every other wave of that run.',
           [
             "The ",
             {
@@ -4948,7 +4948,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "): news images. The publisher's own preview image, loaded from the publisher, on the front page's first three stories, the topic page and its clippings; with none, a picture of the sea. Turning it on is the operator's call: read ADR 0031 first.",
+                "): news images. The publisher's own preview image, loaded from the publisher, on the topic page and its clippings (the front page's tiles show none yet); with none, a picture of the sea. Turning it on is the operator's call: read ADR 0031 first.",
               ],
               [
                 {
@@ -7615,7 +7615,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "更早某一期自己的页面，用三种大小的标题加一份列出所有浪的索引来显示那次运行，并带有海况和潮汐表。",
+          "更早某一期自己的页面用同样的方块显示那次运行：头条上写明是哪一天的哪一版，“更早的版”那一块里有回到最新一版的链接，方块下面的列表列出那次运行其余所有的浪。",
           [
             {
               text: "潮汐表",
@@ -10588,7 +10588,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：新闻图片。热链原站自己提供的预览图，显示在头版前三条、话题页和剪报上；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。",
+                "）：新闻图片。热链原站自己提供的预览图，显示在话题页和剪报上（头版的方块暂时不显示图片）；没有图时显示一张海浪插图。是否打开由站点运营者决定，请先读 ADR 0031。",
               ],
               [
                 {
@@ -13255,7 +13255,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "更早某一期自己的頁面，用三種大小的標題加一份列出所有浪的索引來顯示那次執行，並帶有海況和潮汐表。",
+          "更早某一期自己的頁面用同樣的方塊顯示那次執行：頭條上寫明是哪一天的哪一版，“更早的版”那一塊裡有回到最新一版的連結，方塊下面的列表列出那次執行其餘所有的浪。",
           [
             {
               text: "潮汐表",
@@ -16228,7 +16228,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在頭版前三條、話題頁和剪報上；沒有圖時顯示一張海浪插圖。是否開啟由站點運營者決定，請先讀 ADR 0031。",
+                "）：新聞圖片。熱鏈原站自己提供的預覽圖，顯示在話題頁和剪報上（頭版的方塊暫時不顯示圖片）；沒有圖時顯示一張海浪插圖。是否開啟由站點運營者決定，請先讀 ADR 0031。",
               ],
               [
                 {
@@ -18909,7 +18909,7 @@ export const PAGES: readonly DocPage[] = [
               ],
             ],
           },
-          "過去の版それぞれのページでは、その実行を三段階の大きさの見出しと、すべての波を載せた索引で示し、海の状態と潮汐表も載ります。",
+          "過去の版それぞれのページも、その実行を同じタイルで示します。トップのタイルにはどの日のどの版かが書かれ、「これまでの版」のタイルに最新の版へ戻るリンクがあり、タイルの下のリストにはその実行の残りの波がすべて並びます。",
           [
             {
               text: "潮汐表",
@@ -21878,7 +21878,7 @@ export const PAGES: readonly DocPage[] = [
                   text: "false",
                   code: true,
                 },
-                "）：ニュース画像。配信元が用意したプレビュー画像を配信元から直接読み込み、一面の上位三本、話題ページ、切り抜きに出します。画像がないときは海の絵を出します。オンにするかは運営者が決めます。先に ADR 0031 を読んでください。",
+                "）：ニュース画像。配信元が用意したプレビュー画像を配信元から直接読み込み、話題ページと切り抜きに出します（一面のタイルにはまだ出ません）。画像がないときは海の絵を出します。オンにするかは運営者が決めます。先に ADR 0031 を読んでください。",
               ],
               [
                 {
