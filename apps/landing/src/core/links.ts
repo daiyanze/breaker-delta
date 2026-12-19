@@ -32,6 +32,13 @@ export const DOCS = "https://docs.breakerdelta.com";
  */
 export const LANDING = "https://breakerdelta.com";
 
+/**
+ * The project's account on X (owner, 2026-12-19), the footer's "Follow"
+ * column. A constant for the same reason as `DOCS`; a beat names its own
+ * through its `socialX` setting.
+ */
+export const X_ACCOUNT = "https://x.com/daiyanze";
+
 /** The docs' first page in `lang`: the docs use the same language paths as this page. */
 export const docsIn = (lang: Language): string => DOCS + pathIn("/", lang);
 

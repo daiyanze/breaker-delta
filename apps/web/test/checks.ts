@@ -182,6 +182,7 @@ export function queryChecks(open: () => Promise<Database>): QueryCheck[] {
       beatsDirectory: "",
       docsUrl: "",
       sourceRepository: "https://github.com/daiyanze/breakerdelta",
+      socialX: "",
       privacyEmail: "",
       correctionsEmail: "",
       canonicalOrigin: "",

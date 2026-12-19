@@ -35,6 +35,8 @@ export const zhHant: Table = {
   "footer.col.subscribe": "訂閱",
   "footer.col.data": "資料與開源",
   "footer.col.about": "關於",
+  "footer.col.follow": "關注我們",
+  "footer.x": "X",
   "nav.front": "頭版",
   "nav.waves": "排名",
   "nav.tide": "潮汐表",

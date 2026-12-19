@@ -36,6 +36,8 @@ export const en = {
   "footer.col.subscribe": "Subscribe",
   "footer.col.data": "Data and open source",
   "footer.col.about": "About",
+  "footer.col.follow": "Follow",
+  "footer.x": "X",
   "nav.front": "Front page",
   "nav.waves": "Ranking",
   "nav.tide": "Tide table",

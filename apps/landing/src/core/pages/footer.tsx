@@ -18,7 +18,7 @@ import { Footer, type FooterSubscribe } from "@bd/ui/patterns";
 import type { VNode } from "preact";
 import type { Beat } from "../beats.ts";
 import { pathIn } from "../languages.ts";
-import { beatPath, docsIn, REPOSITORY } from "../links.ts";
+import { beatPath, docsIn, REPOSITORY, X_ACCOUNT } from "../links.ts";
 import { translator } from "../strings/index.ts";
 import { mailBeats, SIGNUP_PATH, type SignupResult } from "../subscribe.ts";
 import { NAME } from "./masthead.tsx";
@@ -83,6 +83,10 @@ export function landingFooter(ctx: FooterContext): VNode {
             { href: on(PRIVACY_PATH), label: t("footer.privacy") },
             { href: on(TERMS_PATH), label: t("footer.terms") },
           ],
+        },
+        {
+          title: t("footer.col.follow"),
+          links: [{ href: X_ACCOUNT, label: t("footer.x") }],
         },
       ]}
       art={t("footer.art")}
