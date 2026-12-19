@@ -130,11 +130,11 @@ describe("the newsstand closes an edition's page (front page redesign, 2026-12)"
     expect(main.lastIndexOf('<section class="Band"')).toBeLessThan(
       main.indexOf('<section class="Newsstand"'),
     );
-    // The box is on the front page, and its link lands here.
+    // The latest front page has none: its editions tile links here.
     const front = await html(busy, "/");
     expect(front).not.toContain('<section class="Newsstand"');
     expect(front).toContain(
-      `<a class="NewsBox-earlier" href="/edition/${LATEST}#newsstand">Earlier editions</a>`,
+      `<a class="Mosaic-all" href="/edition/${LATEST}#newsstand">All editions</a>`,
     );
     expect(await html(busy, "/tide")).not.toContain('<section class="Newsstand"');
     expect(main).toContain('<a class="NewsBox-earlier" href="#newsstand">Earlier editions</a>');
@@ -226,8 +226,8 @@ describe("an edition has its own URL", () => {
           .matchAll(/<a class="IndexRow" href="\/topic\/([^"]+)"/g),
       ].map((m) => m[1]);
     expect(index(page)).toEqual(then);
-    // The latest front page lists the first ten (`indexShown`); an older edition's lists them all.
-    expect(index(await html(busy, "/"))).toEqual(now.slice(0, 10));
+    // The latest edition's own page lists its own.
+    expect(index(await html(busy))).toEqual(now);
     expect(then).not.toEqual(now);
   });
 

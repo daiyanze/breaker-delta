@@ -1,0 +1,164 @@
+/** @jsxImportSource preact */
+/**
+ * The latest front page's mosaic (owner, 2026-12-19, design "B2"; `Mosaic`
+ * in `@bd/ui`): the edition's ten tallest waves as tiles, the subscribe
+ * form and the earlier editions as two tiles among them, and the waves
+ * after them as a list. Every figure is the edition's own (`RankRow`): a
+ * tile's ground follows `formedAt` and `change24h`, nothing is decided
+ * here. The form is the footer's, with the tile's own heading and Breaker
+ * carrying the letter; it shows the answer to a post (#81), and the
+ * footer's form then rests.
+ */
+import type { Edition, Language, RankRow, ReadQueries, SiteMeta } from "@bd/contracts";
+import {
+  MOSAIC_TILES,
+  Mosaic,
+  type MosaicEditions,
+  type MosaicStory,
+  type MosaicTone,
+} from "@bd/ui/patterns";
+import type { VNode } from "preact";
+import { pathIn } from "../languages.ts";
+import type { Translate } from "../strings/index.ts";
+import { type FooterAnswer, subscribeForm } from "./footer.tsx";
+import { dayIn, headline, shortTitle } from "./front.tsx";
+import { editionPath, lastRuns, NEWSSTAND_ANCHOR, nextEdition, paperOf } from "./newsstand.tsx";
+import { WAVES_PATH } from "./waves-path.ts";
+
+/** The subscribe tile's field. */
+export const MOSAIC_FIELD = "mosaic-email";
+/** Earlier editions the editions tile names. */
+export const MOSAIC_PAPERS = 3;
+
+interface Told {
+  tone: MosaicTone;
+  /** The rounded 24-hour change; null for a wave that was not up 24 hours ago. */
+  percent: number | null;
+}
+
+/** Formed today (in the site's time zone): new. Down over 24 hours, as shown rounded: fading. */
+function told(row: RankRow, edition: Edition, timeZone: string): Told {
+  const percent = row.change24h === null ? null : Math.round(row.change24h);
+  if (dayIn(row.formedAt, timeZone) === dayIn(edition.startsAt, timeZone)) {
+    return { tone: "new", percent };
+  }
+  return { tone: percent !== null && percent < 0 ? "fading" : "up", percent };
+}
+
+function delta({ tone, percent }: Told, t: Translate): string {
+  if (tone === "new") return t("mosaic.new");
+  if (percent === null || percent === 0) return "";
+  return percent > 0 ? t("mosaic.up", { percent }) : t("mosaic.down", { percent: -percent });
+}
+
+function heightLabel({ tone, percent }: Told, t: Translate): string {
+  if (tone === "new") return t("mosaic.height.new");
+  if (percent === null || percent === 0) return t("mosaic.height");
+  return percent > 0
+    ? t("mosaic.height.up", { percent })
+    : t("mosaic.height.down", { percent: -percent });
+}
+
+/** The tile's earlier editions; undefined when there is none, or the list cannot be read. */
+async function editions(
+  edition: Edition,
+  meta: SiteMeta,
+  lang: Language,
+  t: Translate,
+  queries: Pick<ReadQueries, "editionList">,
+): Promise<MosaicEditions | undefined> {
+  // One more than the tile names: the page's own edition is left out.
+  const runs = await lastRuns(queries, MOSAIC_PAPERS + 1);
+  const newest = runs.at(-1);
+  if (newest === undefined) return undefined;
+  const papers = runs
+    .filter((run) => run.slot !== edition.slot)
+    .slice(-MOSAIC_PAPERS)
+    .reverse()
+    .map((run) => paperOf(run, newest, edition.slot, meta, lang, t))
+    .map((paper) => ({ href: paper.href, time: paper.time, label: paper.label }));
+  if (papers.length === 0) return undefined;
+  return {
+    title: t("mosaic.editions"),
+    papers,
+    next: nextEdition(meta, t),
+    // The newsstand closes an edition's own page.
+    all: {
+      href: `${pathIn(editionPath(edition.slot), lang, meta)}#${NEWSSTAND_ANCHOR}`,
+      text: t("mosaic.editions.all"),
+    },
+  };
+}
+
+export async function mosaic(
+  edition: Edition,
+  meta: SiteMeta,
+  lang: Language,
+  t: Translate,
+  queries: Pick<ReadQueries, "editionList">,
+  href: (row: RankRow) => string,
+  answer?: FooterAnswer,
+): Promise<VNode | null> {
+  const [top, ...rest] = edition.ranking;
+  if (top === undefined) return null;
+  const story = (row: RankRow): MosaicStory => {
+    const is = told(row, edition, meta.timeZone);
+    return {
+      href: href(row),
+      title: headline(row, lang),
+      height: row.height,
+      tone: is.tone,
+      delta: delta(is, t),
+      meta: t("mosaic.meta", { sources: row.sourceCount, echoes: row.echoCount }),
+    };
+  };
+  const form = subscribeForm(lang, meta);
+  const papers = await editions(edition, meta, lang, t, queries).catch((error: unknown) => {
+    console.error("the front page's editions tile did not load", error);
+    return undefined;
+  });
+  // After the tiles: up to the rows the index setting allows, by rank.
+  const shown = Math.max(meta.indexShown, meta.indexFillRows, MOSAIC_TILES);
+  const after = edition.ranking.slice(MOSAIC_TILES, shown);
+  return (
+    <Mosaic
+      name={t("front.name")}
+      lead={{
+        ...story(top),
+        flag: t("mosaic.flag"),
+        kicker: t("mosaic.kicker", { label: edition.label }),
+        heightLabel: heightLabel(told(top, edition, meta.timeZone), t),
+      }}
+      stories={rest.slice(0, MOSAIC_TILES - 1).map(story)}
+      {...(form === undefined
+        ? {}
+        : {
+            subscribe: {
+              ...form,
+              id: MOSAIC_FIELD,
+              label: t("mosaic.subscribe"),
+              art: t("newsbox.art"),
+              ...(answer === undefined ? {} : answer),
+            },
+          })}
+      {...(papers === undefined ? {} : { editions: papers })}
+      {...(after.length === 0
+        ? {}
+        : {
+            more: {
+              title: t("mosaic.more"),
+              note: t("mosaic.more.note", {
+                from: MOSAIC_TILES + 1,
+                to: MOSAIC_TILES + after.length,
+                count: edition.ranking.length,
+              }),
+              rows: after.map((row) => {
+                const { meta: _meta, ...s } = story(row);
+                return { ...s, title: shortTitle(row, lang) };
+              }),
+              all: { href: pathIn(WAVES_PATH, lang, meta), text: t("mosaic.more.all") },
+            },
+          })}
+    />
+  );
+}

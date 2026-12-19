@@ -26,6 +26,20 @@ async function front(q: ReadQueries | null, lang?: string): Promise<string> {
   ).text();
 }
 
+/**
+ * The latest edition's own page (`/edition/<slot>`): the three tiers of
+ * headlines, the index and the newspaper box, which the latest front page
+ * showed until the mosaic (2026-12-19). Before the first run, the front page.
+ */
+async function editionPage(q: ReadQueries, lang?: string): Promise<string> {
+  const pre = lang === undefined || lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
+  const { lastSlot } = await q.siteMeta();
+  const path = lastSlot === null ? `${pre}/` : `${pre}/edition/${lastSlot}`;
+  return (
+    await createSite(() => q, { fixtures: true }).fetch(new Request(`http://x${path}`))
+  ).text();
+}
+
 /** The tide page (`/tide`), where the tide table is since 2026-12. */
 async function tide(q: ReadQueries, lang?: string): Promise<string> {
   const pre = lang === undefined || lang === "en" ? "" : `/${prefixOf(lang as Language)}`;
@@ -54,7 +68,7 @@ describe("every page uses the band", () => {
           "",
         )
         .replace(
-          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState)"[\s\S]*?<\/section>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
+          /^<main class="page" id="main" tabindex="-1">(?:<section class="Newsstand"[\s\S]*?<\/section>)?(?:<section class="(?:Band|EmptyState|Mosaic)"[\s\S]*?<\/section>|<p><small>[^<]*<\/small><\/p>)+<\/main>(?:<footer class="Footer">[\s\S]*<\/footer>)?$/,
           "",
         );
       expect({ name, outside }).toEqual({ name, outside: "" });
@@ -67,14 +81,16 @@ describe("every page uses the band", () => {
     expect(placeholder).toContain('<span class="Masthead-name">Breaker Delta</span></a></h1>');
     expect(placeholder).toContain('aria-labelledby="band-scaffold"');
     expect(placeholder).toContain("2.0 scaffold. The site arrives in milestone M3.");
-    expect(busy).toContain('aria-labelledby="band-front"');
-    expect(busy).toContain('<h2 id="band-front" class="Band-name">Front page</h2>');
+    // The latest front page is the mosaic (2026-12-19), its lead the page's first heading after the masthead.
+    expect(busy).toContain('<section class="Mosaic" aria-label="Front page">');
+    expect(busy).toContain('<h2 class="Mosaic-lead-title">');
+    expect(busy).not.toContain('aria-labelledby="band-front"');
     // The tide table has its own page (2026-12).
     expect(busy).not.toContain('id="band-tide"');
     expect(await tide(createFixtureReadQueries("busy"))).toContain(
       '<h2 id="band-tide" class="Band-name">Tide table</h2>',
     );
-    expect(busy).toContain("edition. Sea state");
+    expect(busy).toContain("Tallest wave of the 14:00 edition");
     expect(busy).toContain("16 waves up");
     // Before the first scan the page's content is the empty state (#137),
     // and, as the fresh set writes no summaries, the one band that says so (#90).
@@ -93,7 +109,7 @@ describe("every page uses the band", () => {
       },
     };
     const html = await front(none);
-    expect(html).toContain('aria-labelledby="band-front"');
+    expect(html).toContain('<section class="Mosaic" aria-label="Front page">');
     expect(html).toContain('<h2 id="band-no-writer" class="Band-name">No summaries</h2>');
     expect(html).toContain("This site does not write summaries.");
   });
@@ -337,7 +353,7 @@ describe("the echo stack, issue 114", () => {
     const top = edition?.ranking[0];
     if (top === undefined) throw new Error("the busy set has a ranking");
     const layers = echoStackLayers(top.height);
-    const en = await front(q);
+    const en = await editionPage(q);
     expect(en.match(/<svg class="EchoStack"/g)).toHaveLength(1);
     expect(en).toContain(
       `<svg class="EchoStack" viewBox="0 0 120 220" role="img" aria-label="Echoes stacking into a wave, ${layers} layers high">`,
@@ -348,12 +364,14 @@ describe("the echo stack, issue 114", () => {
     // It sits in the lead story, under its headline and before its height (#119).
     expect(en.indexOf('<svg class="EchoStack"')).toBeGreaterThan(en.indexOf("Headline-title-lead"));
     expect(en.indexOf('<svg class="EchoStack"')).toBeLessThan(en.indexOf("Headline-number-lead"));
-    expect(await front(q, "zh")).toContain(`aria-label="回波叠成浪，高 ${layers} 层"`);
-    expect(await front(q, "ja")).toContain(`aria-label="エコーが重なって波に、${layers} 層の高さ"`);
+    expect(await editionPage(q, "zh")).toContain(`aria-label="回波叠成浪，高 ${layers} 层"`);
+    expect(await editionPage(q, "ja")).toContain(
+      `aria-label="エコーが重なって波に、${layers} 層の高さ"`,
+    );
   });
 
   test("a flat sea has none", async () => {
-    expect(await front(createFixtureReadQueries("fresh"))).not.toContain("EchoStack");
+    expect(await editionPage(createFixtureReadQueries("fresh"))).not.toContain("EchoStack");
   });
 });
 
@@ -372,7 +390,7 @@ describe("the three tiers of headlines, issue 119", () => {
     const q = createFixtureReadQueries("busy");
     const edition = await q.edition();
     if (edition === null) throw new Error("busy has an edition");
-    const en = await front(q);
+    const en = await editionPage(q);
     const slugs = edition.ranking.map((r) => `/topic/${r.slug}`);
     const digits = (h: number) => String(Math.min(200, Math.round(h))).padStart(3, "0");
     const at = (k: number) => [digits(edition.ranking[k]?.height ?? 0), slugs[k]];
@@ -381,7 +399,7 @@ describe("the three tiers of headlines, issue 119", () => {
     expect(titles(en, "third")).toEqual([at(3), at(4), at(5)]);
     expect(en).not.toContain("<ol start=");
     // In the front band, a headline links each of the six tallest waves and
-    // the index (#120) links the first ten (`indexShown`) once. A falling wave is linked again
+    // the index (#120) links every wave once. A falling wave is linked again
     // from its fading notice further down (issue 122), and a wave formed
     // today from the tide table (#121), and some from their ticket stubs in
     // "Were we right?" (#123), all outside this band: the slice
@@ -392,13 +410,14 @@ describe("the three tiers of headlines, issue 119", () => {
       // The index's spare rows (`indexFillRows`) show only where its column has room.
       .replace(/<li class="Index-item" data-spare>[\s\S]*?<\/li>/g, "");
     slugs.forEach((s, k) => {
-      expect([s, band.split(`href="${s}"`).length - 1]).toEqual([s, k < 6 ? 2 : k < 10 ? 1 : 0]);
+      // An edition's own page lists every wave in its index.
+      expect([s, band.split(`href="${s}"`).length - 1]).toEqual([s, k < 6 ? 2 : 1]);
     });
   });
 
   test("formed today (by formedAt, in the site time zone) is red; down over 24 hours is fading; the kicker says which", async () => {
     const q = createFixtureReadQueries("busy");
-    const en = await front(q);
+    const en = await editionPage(q);
     // Ranks 2 and 3 formed today; rank 5 (frontier-model-backlash) is down 18%.
     expect(en).toContain(
       '<data class="Headline-number Headline-number-second Headline-new" value="181">181</data>',
@@ -415,7 +434,7 @@ describe("the three tiers of headlines, issue 119", () => {
     expect(en).toContain('<p class="Headline-note">Down 18% in 24 hours.</p>');
     expect(en).toContain('aria-label="Wave height of the tallest story up to 14:00"');
     // The quiet set's tallest wave formed this run.
-    const quiet = await front(createFixtureReadQueries("quiet"));
+    const quiet = await editionPage(createFixtureReadQueries("quiet"));
     expect(quiet).toContain('<p class="Headline-kicker">Formed today, already the tallest</p>');
     expect(quiet).toContain("<strong>New today.</strong>");
     expect(quiet).toContain('<path class="Headline-chart-line" pathLength="1" d="M4,60 L516,60">');
@@ -423,18 +442,18 @@ describe("the three tiers of headlines, issue 119", () => {
 
   test("the text follows the page's language; the headline keeps its own", async () => {
     const q = createFixtureReadQueries("busy");
-    const zh = await front(q, "zh");
+    const zh = await editionPage(q, "zh");
     expect(zh).toContain('<p class="Headline-kicker">此刻最高的浪</p>');
     expect(zh).toContain("<strong>24 小时内上涨 63%。</strong> 6 个独立来源，31 条回波。");
     expect(zh).toMatch(
       /Headline-title-lead" data-height="196"><a class="Headline-link" href="\/zh-hans\/topic\/[^"]+" lang="zh">/,
     );
-    const ja = await front(q, "ja");
+    const ja = await editionPage(q, "ja");
     expect(ja).toContain('<p class="Headline-kicker">いまいちばん高い波</p>');
   });
 
   test("a flat sea has no headlines", async () => {
-    expect(await front(createFixtureReadQueries("fresh"))).not.toContain("Headline");
+    expect(await editionPage(createFixtureReadQueries("fresh"))).not.toContain("Headline");
   });
 });
 
@@ -454,7 +473,7 @@ describe("the line under a headline, issue 119", () => {
     const ranking = plain.ranking.map((r, i) =>
       i === 4 ? RankRowSchema.parse({ ...r, ...change }) : r,
     );
-    const html = await front({ ...base, edition: async () => ({ ...plain, ranking }) }, lang);
+    const html = await editionPage({ ...base, edition: async () => ({ ...plain, ranking }) }, lang);
     const start = html.indexOf(`/topic/${plain.ranking[4]?.slug}"`);
     const article = html.slice(
       html.lastIndexOf("<article", start),
@@ -661,11 +680,11 @@ describe("the index, issue 120", () => {
       number: Number(m[9]),
     }));
 
-  test("the first indexShown waves, tallest first, each linking to its topic page, in the front band's right rail", async () => {
+  test("every wave, tallest first, each linking to its topic page, in the front band's right rail", async () => {
     const q = createFixtureReadQueries("busy");
     const edition = await q.edition();
     if (edition === null) throw new Error("busy has an edition");
-    const en = await front(q);
+    const en = await editionPage(q);
     expect(en).toContain(
       '<section class="Band" data-variant="front" aria-labelledby="band-front">',
     );
@@ -678,9 +697,9 @@ describe("the index, issue 120", () => {
     );
     // Without the spare rows (`indexFillRows`), which show only where the column has room.
     const rows = rowsOf(en.replace(/<li class="Index-item" data-spare>[\s\S]*?<\/li>/g, ""));
-    const top = edition.ranking.slice(0, 10);
-    expect(edition.ranking).toHaveLength(16);
-    expect(rows).toHaveLength(10);
+    // An edition's own page lists every wave.
+    const top = edition.ranking;
+    expect(rows).toHaveLength(16);
     expect(rows.map((r) => r.href)).toEqual(top.map((r) => `/topic/${r.slug}`));
     expect(rows.map((r) => r.rank)).toEqual(top.map((r) => r.rank));
     expect(rows.map((r) => r.number)).toEqual(top.map((r) => Math.round(r.height)));
@@ -691,7 +710,7 @@ describe("the index, issue 120", () => {
   });
 
   test("the change: new (red) for a wave formed today, the rounded percent otherwise, nothing when level", async () => {
-    const en = rowsOf(await front(createFixtureReadQueries("busy")));
+    const en = rowsOf(await editionPage(createFixtureReadQueries("busy")));
     const at = (rank: number) => en[rank - 1];
     expect(at(1)).toMatchObject({ change: "+63%", red: false });
     expect(at(2)).toMatchObject({ change: "new", red: true });
@@ -708,7 +727,9 @@ describe("the index, issue 120", () => {
     const ranking = plain.ranking.map((r, i) =>
       i === 7 ? RankRowSchema.parse({ ...r, ...yesterday }) : r,
     );
-    const rows = rowsOf(await front({ ...base, edition: async () => ({ ...plain, ranking }) }));
+    const rows = rowsOf(
+      await editionPage({ ...base, edition: async () => ({ ...plain, ranking }) }),
+    );
     expect(rows[7]).toMatchObject({ change: "", red: false });
   });
 
@@ -727,37 +748,35 @@ describe("the index, issue 120", () => {
       const change24h = changes.get(i);
       return change24h === undefined ? r : RankRowSchema.parse({ ...r, change24h });
     });
-    const rows = rowsOf(await front({ ...base, edition: async () => ({ ...plain, ranking }) }));
+    const rows = rowsOf(
+      await editionPage({ ...base, edition: async () => ({ ...plain, ranking }) }),
+    );
     expect([0, 4, 7, 8].map((i) => rows[i]?.change)).toEqual(["+13%", "−13%", "", ""]);
   });
 
-  test("a link leads to all sixteen; the text follows the page's language, the titles keep theirs", async () => {
+  test("the text follows the page's language, the titles keep theirs", async () => {
     const q = createFixtureReadQueries("busy");
-    const en = indexOf(await front(q));
+    const en = indexOf(await editionPage(q));
     expect(en).toContain('<h2 id="index-name" class="Index-name">The index</h2>');
-    expect(en).toContain('<a class="Index-all" href="/waves">All 16 waves</a>');
-    expect(en).not.toContain("<button");
+    expect(en).not.toContain("Index-all");
     expect(en).toContain(
       '<p class="Index-note">Red numbers formed today. The change is over 24 hours.</p>',
     );
-    const zhHtml = await front(q, "zh");
+    const zhHtml = await editionPage(q, "zh");
     const zh = rowsOf(zhHtml);
     expect(zh[0]).toMatchObject({ lang: "zh", title: "创始人 CEO 出局", change: "+63%" });
     expect(zh[1]).toMatchObject({ change: "新", red: true });
     // Rank 7 has no Chinese short title or headline: its title keeps its own language.
     expect(zh[6]?.lang).not.toBe("zh");
-    expect(indexOf(zhHtml)).toContain(
-      '<a class="Index-all" href="/zh-hans/waves">查看全部 16 个浪</a>',
-    );
-    expect(indexOf(await front(q, "ja"))).toContain(
-      '<a class="Index-all" href="/ja/waves">16 の波をすべて見る</a>',
+    expect(indexOf(await editionPage(q, "ja"))).toContain(
+      '<h2 id="index-name" class="Index-name">索引</h2>',
     );
   });
 
   test("a quiet sea's two waves: no button; a flat sea: no index", async () => {
-    const quiet = indexOf(await front(createFixtureReadQueries("quiet")));
+    const quiet = indexOf(await editionPage(createFixtureReadQueries("quiet")));
     expect(rowsOf(quiet)).toHaveLength(2);
     expect(quiet).not.toContain("<button");
-    expect(await front(createFixtureReadQueries("fresh"))).not.toContain("Index");
+    expect(await editionPage(createFixtureReadQueries("fresh"))).not.toContain("Index");
   });
 });

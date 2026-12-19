@@ -1,38 +1,26 @@
 /** @jsxImportSource preact */
 /**
- * A bare front page: enough to prove a page renders from the read contracts
- * alone. Every piece of text is a plain string; the renderer escapes it.
- * Interface text comes from the string tables in the page's language (#107).
- * The header is the date strip (#109) above the masthead (#110); the strip
- * holds the language menu and the theme switch, the page's one island
- * (#105), so the masthead has no row of tools of its own. The six tallest
- * waves are the headlines in three tiers (#119, boards 01 and 02), the lead
- * with the echo stack (#114). Beside them, the index (#120) lists the
- * tallest waves, the six included, in the front band's right rail: the
- * first `indexShown` on the latest front page, with a link to the waves
- * page (`waves.tsx`) for the whole ranking (and up to `indexFillRows`
- * rows where the index's column has room, which the browser finds), and every wave on an older
- * edition's page, which that page does not cover. The tide table
- * (#121) and the newsstand follow the front band on an older edition's
- * page only: for the latest edition they are on the tide page since
- * 2026-12-19 (`tide-page.tsx`). The fading notices, "Were we right?", the
- * classifieds and "Just changed" were taken off the page in 2026-12, with
- * the Changes, Echoes and track record pages.
+ * The front page. Every piece of text is a plain string; the renderer
+ * escapes it. Interface text comes from the string tables in the page's
+ * language (#107). The header is the masthead with the edition in its row
+ * (`strip.tsx`).
  *
- * Since the front page redesign (2026-12) the newsstand (#116,
- * `newsstand.tsx`) no longer opens the page: the newspaper box
- * (`news-box.tsx`) stands at the top of the right rail, above the index,
- * with the edition, the subscribe form and the last few editions; its
- * "Earlier editions" goes to the whole newsstand, on the tide page for the
- * latest edition and at the page's end on an older edition's.
+ * The latest front page (`/`) is the mosaic (owner, 2026-12-19;
+ * `mosaic.tsx`): the ten tallest waves as tiles, the subscribe form and
+ * the earlier editions as two tiles among them, and the waves after them
+ * as a list. The tide table is on its own page (`tide-page.tsx`).
+ *
+ * The same page at `/edition/<slot>` shows that run's edition; a slot with
+ * no edition is a 404. It keeps the layout the front page had before the
+ * mosaic: the six tallest waves as headlines in three tiers (#119, boards
+ * 01 and 02), the lead with the echo stack (#114); beside them the index
+ * (#120) of every wave, under the newspaper box (`news-box.tsx`); then
+ * the tide table (#121) and the newsstand (#116, `newsstand.tsx`).
  *
  * With nothing to show (#137, boards 17 to 19), the page says so with the
  * `EmptyState`: before the first scan (with the sunrise of boards 17 and
- * 18), when the site has stopped, and in place of the front band for an
+ * 18), when the site has stopped, and in place of the tiles for an
  * edition with no wave.
- *
- * The same page at `/edition/<slot>` shows that run's edition instead of the
- * latest one; a slot with no edition is a 404.
  */
 import type { Edition, Language, RankRow, SiteMeta } from "@bd/contracts";
 import {
@@ -56,12 +44,12 @@ import { sectionFailed } from "./failed.tsx";
 import { siteFooter } from "./footer.tsx";
 import { pageLanguages } from "./head.tsx";
 import { pageMasthead } from "./masthead.tsx";
+import { mosaic } from "./mosaic.tsx";
 import { newsBox } from "./news-box.tsx";
 import { newsImage } from "./news-image.ts";
 import { editionDay, editionPath, newsstand, readOnce } from "./newsstand.tsx";
 import { clockOf, localTime, pageStrip } from "./strip.tsx";
 import { tideBand } from "./tide.tsx";
-import { WAVES_PATH } from "./waves-path.ts";
 import { whatItIs } from "./what-it-is.ts";
 
 /** The model headline in `lang` when there is one, else the source's own headline. */
@@ -76,7 +64,7 @@ const fixtureNote = (t: Translate) => (
 );
 
 /** The short title in `lang` when there is one, else the headline (`headline`). */
-function shortTitle(row: RankRow, lang: Language) {
+export function shortTitle(row: RankRow, lang: Language) {
   return row.shortTitles.find((h) => h.lang === lang) ?? headline(row, lang);
 }
 
@@ -232,29 +220,18 @@ export function indexRow(row: RankRow, tiers: Tiers): IndexRowProps {
   };
 }
 
-/**
- * The index. With `all`, the first `all.shown` rows and, when the ranking
- * is longer, the link to the waves page; without, every row.
- */
-function index(tiers: Tiers, all?: { shown: number; upTo: number; href: string }): VNode {
+/** The index of an edition's own page: every wave, by rank. */
+function index(tiers: Tiers): VNode {
   const { t, edition } = tiers;
-  const cut = all !== undefined && edition.ranking.length > all.shown;
-  // The rows past `shown`, up to `upTo`, are spare: the browser shows them where the column has room.
-  const rows = cut ? edition.ranking.slice(0, Math.max(all.shown, all.upTo)) : edition.ranking;
-  const spare = cut && rows.length > all.shown;
   return (
     <Index
       id="index"
       name={t("index.name")}
       order={t("index.order")}
-      rows={rows.map((r) => indexRow(r, tiers))}
+      rows={edition.ranking.map((r) => indexRow(r, tiers))}
       note={t("index.key")}
       showAll={t("index.showAll", { count: edition.ranking.length })}
       showFewer={t("index.showFewer", { count: INDEX_PHONE_ROWS })}
-      {...(cut
-        ? { all: { href: all.href, text: t("index.all", { count: edition.ranking.length }) } }
-        : {})}
-      {...(spare ? { first: all.shown } : {})}
     />
   );
 }
@@ -378,26 +355,24 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
               ),
           // The box stands in the front band, so only with a wave up. When its
           // read fails it is left out: the newsstand, which shares the read,
-          // says what is missing (#138).
-          top === undefined
+          // says what is missing (#138). The latest front page is the mosaic
+          // (2026-12-19), which has the form and the editions as tiles.
+          top === undefined || slot === undefined
             ? null
-            : newsBox(
-                edition,
-                headline(top, ctx.lang),
-                meta,
-                ctx.lang,
-                t,
-                lists,
-                ctx.answer,
-                slot !== undefined,
-              ).catch((error: unknown) => {
-                console.error("the front page's newspaper box did not load", error);
-                return null;
-              }),
+            : newsBox(edition, headline(top, ctx.lang), meta, ctx.lang, t, lists, ctx.answer).catch(
+                (error: unknown) => {
+                  console.error("the front page's newspaper box did not load", error);
+                  return null;
+                },
+              ),
         ]);
-  // The box shows the subscribe form's answer when it is on the page; the footer's form then rests.
+  const tiles =
+    edition === null || slot !== undefined
+      ? null
+      : await mosaic(edition, meta, ctx.lang, t, lists, href, ctx.answer);
+  // The box, or the mosaic's tile, shows the subscribe form's answer when it is on the page; the footer's form then rests.
   const { answer: _shown, ...resting } = ctx;
-  const footerCtx = box !== null && meta.mail.enabled ? resting : ctx;
+  const footerCtx = (box !== null || tiles !== null) && meta.mail.enabled ? resting : ctx;
   const tide =
     edition === null || slot === undefined
       ? null
@@ -416,23 +391,13 @@ export async function frontPage(ctx: RouteContext): Promise<RouteResult> {
             title={t("empty.title")}
             text={t("empty.none", { label: edition.label, time: clock(meta.nextRunAt, meta) })}
           />
+        ) : tiles !== null ? (
+          <>
+            {tiles}
+            {ctx.fixtures ? fixtureNote(t) : null}
+          </>
         ) : (
-          <Band
-            id="front"
-            name={t("front.name")}
-            aside={box}
-            start={index(
-              tiers(edition),
-              // An older edition lists every wave: the waves page shows the latest only.
-              slot === undefined
-                ? {
-                    shown: meta.indexShown,
-                    upTo: meta.indexFillRows,
-                    href: pathIn(WAVES_PATH, ctx.lang, meta),
-                  }
-                : undefined,
-            )}
-          >
+          <Band id="front" name={t("front.name")} aside={box} start={index(tiers(edition))}>
             <p>
               {t("front.edition", {
                 label: edition.label,

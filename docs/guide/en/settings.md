@@ -155,11 +155,12 @@ set where the instance runs, so that no desk editor can change them. See
   included.
 - `tideMinWaves` (default `2`): new waves in a day below which the tide
   table page draws no chart for today.
-- `indexShown` (default `10`): rows in the front page's index; the
-  waves page lists the whole ranking.
-- `indexFillRows` (default `30`): the most rows that index shows on a
-  wide screen, where its column has room for more than `indexShown`;
-  `0` never shows more.
+- `indexShown` (default `10`): the least waves the front page shows. Its
+  tiles always hold the first ten, so only a value above 10 adds rows to
+  "More waves"; the waves page lists the whole ranking.
+- `indexFillRows` (default `30`): the most waves the front page shows: the
+  first ten as tiles, the rest in "More waves". `0` never shows more than
+  `indexShown`.
 - `newsImages` (default `false`): news images. The publisher's own preview
   image, loaded from the publisher, on the front page's first three
   stories, the topic page and its clippings; with none, a picture of the

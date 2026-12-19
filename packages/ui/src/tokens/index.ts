@@ -45,6 +45,7 @@ import {
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
+  MOSAIC,
   NEWSSTAND,
   NEWSSTAND_CAT,
   NOT_FOUND,
@@ -136,6 +137,7 @@ export {
   MASCOT_COLORS,
   MASCOT_WIDTH,
   MASTHEAD,
+  MOSAIC,
   NEWSSTAND,
   NEWSSTAND_CAT,
   NEWSSTAND_PAPERS,
@@ -283,6 +285,7 @@ function staticVars(): string {
   }
   for (const [name, v] of Object.entries(HEADLINE)) out.push(decl(`headline-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(INDEX)) out.push(decl(`index-${kebab(name)}`, v));
+  for (const [name, v] of Object.entries(MOSAIC)) out.push(decl(`mosaic-${kebab(name)}`, v));
   for (const [name, v] of Object.entries(CLASSIFIED)) {
     out.push(decl(`classified-${kebab(name)}`, v));
   }

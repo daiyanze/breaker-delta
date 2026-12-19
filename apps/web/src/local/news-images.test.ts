@@ -53,10 +53,12 @@ async function fetchPage(q: ReadQueries, path = "/"): Promise<Response> {
   return res;
 }
 
-const page = async (q: ReadQueries, path = "/") => (await fetchPage(q, path)).text();
+/** The latest edition's own page: the three tiers of headlines, where the front page's images are. */
+const EDITION = "/edition/20261119T0500";
+const page = async (q: ReadQueries, path = EDITION) => (await fetchPage(q, path)).text();
 const frames = (html: string) => html.match(/<figure class="NewsImage">/g)?.length ?? 0;
 
-describe("news images on the front page (ADR 0031, section 4)", () => {
+describe("news images on an edition's page (ADR 0031, section 4)", () => {
   test("off: no frame, no picture, and the baseline policy", async () => {
     const res = await fetchPage(withImages(busy, false));
     const html = await res.text();
@@ -66,7 +68,7 @@ describe("news images on the front page (ADR 0031, section 4)", () => {
   });
 
   test("on: the lead and the two second-tier stories, each in its frame; images from any https: host", async () => {
-    const res = await fetchPage(withImages(busy));
+    const res = await fetchPage(withImages(busy), EDITION);
     const html = await res.text();
     expect(frames(html)).toBe(3);
     const top = (await busy.edition())?.ranking[0];
@@ -83,6 +85,11 @@ describe("news images on the front page (ADR 0031, section 4)", () => {
     expect(res.headers.get("content-security-policy")).toContain("img-src 'self' data: https:");
   });
 
+  // The mosaic (2026-12-19) has no design for a picture yet.
+  test("the latest front page's mosaic has none", async () => {
+    expect(frames(await page(withImages(busy), "/"))).toBe(0);
+  });
+
   test("never in the index, the third tier or the rail", async () => {
     const html = await page(withImages(busy));
     const thirdTier = html.indexOf('<div class="Headline-columns Headline-columns-third">');
@@ -91,7 +98,7 @@ describe("news images on the front page (ADR 0031, section 4)", () => {
   });
 
   test("in the page's language", async () => {
-    const html = await page(withImages(busy), "/zh-hans/");
+    const html = await page(withImages(busy), `/zh-hans${EDITION}`);
     expect(html).toContain(">图片：press.example.com</a>");
   });
 });

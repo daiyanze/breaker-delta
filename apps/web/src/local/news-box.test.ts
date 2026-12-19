@@ -4,14 +4,16 @@ import { createFixtureReadQueries } from "@bd/fixtures";
 import { createSite } from "../core/site.ts";
 import { handle } from "../select.ts";
 
-// The front page's newspaper box (front page redesign, 2026-12), as the
-// site serves it. The site core cannot import fixtures (check-deps), so it
+// The newspaper box (front page redesign, 2026-12), as the site serves it:
+// on an edition's own page since the latest front page became the mosaic
+// (2026-12-19). The site core cannot import fixtures (check-deps), so it
 // is checked here. Every address is under example.org.
 
 const busy = createFixtureReadQueries("busy");
+const LATEST = "20261119T0500";
 const OLDER = "20261119T0200";
 
-async function page(q: ReadQueries, path = "/"): Promise<string> {
+async function page(q: ReadQueries, path = `/edition/${LATEST}`): Promise<string> {
   const res = await createSite(() => q).fetch(new Request(`http://x${path}`));
   expect({ path, status: res.status }).toEqual({ path, status: 200 });
   return res.text();
@@ -29,7 +31,7 @@ const rack = (html: string) =>
     (m) => m[1],
   );
 
-describe("the newspaper box on the front page", () => {
+describe("the newspaper box on an edition's page", () => {
   test("at the top of the front band's rail: the edition, the tallest wave's headline, the facts", async () => {
     const edition = await busy.edition();
     if (edition === null) throw new Error("busy has an edition");
@@ -50,7 +52,7 @@ describe("the newspaper box on the front page", () => {
   });
 
   test("the slot is the subscribe form with its own field and button; the footer keeps its form", async () => {
-    const html = await page(busy, "/zh-hans/");
+    const html = await page(busy, `/zh-hans/edition/${LATEST}`);
     const slot = box(html);
     expect(slot).toContain('<div class="NewsBox-slot"><bd-island name="SubscribeForm"');
     expect(slot).toContain('action="/zh-hans/subscribe"');
@@ -79,15 +81,15 @@ describe("the newspaper box on the front page", () => {
       "/edition/20261119T0200",
     ]);
     expect(box(html)).toContain(
-      '<a class="NewsBox-earlier" href="/edition/20261119T0500#newsstand">Earlier editions</a>',
+      '<a class="NewsBox-earlier" href="#newsstand">Earlier editions</a>',
     );
-    // The latest front page has no stand (2026-12), nor has the tide page;
-    // an edition's own page ends with it.
-    expect(html).not.toContain('<section class="Newsstand"');
-    expect(await page(busy, "/tide")).not.toContain('<section class="Newsstand"');
-    expect(await page(busy, "/edition/20261119T0500")).toContain(
-      '<section class="Newsstand" id="newsstand"',
-    );
+    expect(html).toContain('<section class="Newsstand" id="newsstand"');
+    // The latest front page has neither the box nor the stand (2026-12), nor has the tide page.
+    for (const path of ["/", "/tide"]) {
+      const other = await page(busy, path);
+      expect(other).not.toContain('<section class="Newsstand"');
+      expect(other).not.toContain('<section class="NewsBox"');
+    }
     const older = await page(busy, `/edition/${OLDER}`);
     expect(box(older)).toContain(
       '<a class="NewsBox-earlier" href="#newsstand">Earlier editions</a>',
@@ -107,11 +109,11 @@ describe("the newspaper box on the front page", () => {
   });
 
   test("no wave up: no front band, so no box", async () => {
-    expect(await page(createFixtureReadQueries("fresh"))).not.toContain("NewsBox");
+    expect(await page(createFixtureReadQueries("fresh"), "/")).not.toContain("NewsBox");
   });
 });
 
-describe("the answer to a post of the subscribe form shows in the box", () => {
+describe("the answer to a post of the subscribe form shows in the mosaic's tile", () => {
   const post = async () => {
     const res = await handle(
       new Request("http://site/subscribe", {
@@ -134,10 +136,12 @@ describe("the answer to a post of the subscribe form shows in the box", () => {
     return res.text();
   };
 
-  test("with the box on the page, the box answers and the footer's form rests", async () => {
+  test("with the tile on the page, the tile answers and the footer's form rests", async () => {
     const html = await post();
     expect(html.match(/data-state="sent"/g)).toHaveLength(1);
-    expect(box(html)).toContain('<div class="SubscribeForm" data-state="sent">');
+    expect(html).toContain(
+      '<div class="Mosaic-subscribe"><div class="SubscribeForm" data-state="sent">',
+    );
     const footer = html.slice(html.indexOf("<footer"));
     expect(footer).toContain('<form class="SubscribeForm-form"');
     expect(footer).not.toContain("reader@example.org");
