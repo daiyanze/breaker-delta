@@ -60,6 +60,10 @@ export interface ModelCall {
   /** True when an earlier provider of the same chain call had failed. */
   fallback: boolean;
   usage: Usage;
+  /** For an `error` call: why no answer came (`failureKind`). Never error text. */
+  failure?: FailureKind;
+  /** For an `error` call the provider answered with an error status: that status. */
+  status?: number;
 }
 
 export interface ChainResult<T> {
@@ -194,6 +198,18 @@ export async function callChain<T>(
         fallback,
         usage,
       });
+    // A call that got no answer, with its kind and status: no error text (#48).
+    const recordError = (err: unknown) =>
+      calls.push({
+        provider: provider.name,
+        model: provider.model,
+        promptVersion,
+        outcome: "error",
+        fallback,
+        usage: {},
+        failure: failureKind(err),
+        ...(err instanceof HttpStatusError ? { status: err.status } : {}),
+      });
     const done = (value: T, repaired: boolean): ChainResult<T> => ({
       value,
       provider: provider.name,
@@ -204,7 +220,7 @@ export async function callChain<T>(
     });
     try {
       const first = await complete(provider, messages, options).catch((err: unknown) => {
-        record("error");
+        recordError(err);
         throw err;
       });
       const v1 = validate(parseJson(first.content));
@@ -219,7 +235,7 @@ export async function callChain<T>(
         },
       ];
       const second = await complete(provider, retry, options).catch((err: unknown) => {
-        record("error");
+        recordError(err);
         throw err;
       });
       const json2 = parseJson(second.content);
