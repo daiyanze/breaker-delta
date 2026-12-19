@@ -28,6 +28,7 @@ function row(
     trend: [height],
     image: null,
     event: null,
+    category: null,
   };
 }
 

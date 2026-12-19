@@ -36,6 +36,7 @@ function controlClasses(): string[] {
 const TEXT_LINKS: Readonly<Record<string, string>> = {
   "ConsentBar-privacy":
     "the privacy link at the end of the cookie choice bar's sentence (issue 155)",
+  "Categories-link": "a category's tallest wave, a headline (Categories, 2026-12-20)",
   "ChangeRow-title": "the topic's title in a change row (ChangeRow, issue 134)",
   "Headline-link": "a headline's title (Headline, issue 119; RelatedWaves, issue 128)",
   "Mosaic-link": "a tile's headline; its link covers the whole tile (Mosaic, 2026-12-19)",
@@ -55,6 +56,7 @@ describe("no control is shorter than 44px (issue 112)", () => {
       "BeatCard-front",
       "BeatTile-link",
       "Button",
+      "Categories-row",
       "Clipping",
       "DataLinks-item",
       "DeskBar-button",

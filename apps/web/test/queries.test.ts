@@ -831,6 +831,26 @@ describe("an imported topic (ADR 0029)", () => {
   });
 });
 
+describe("a ranking row's category (#655)", () => {
+  test("the topic's own key; null for a topic that was given none", async () => {
+    const sqlite = new SQLite(":memory:");
+    migrate(sqlite);
+    const db = sqliteDatabase(sqlite);
+    await writeWorld(db, { settings: WORLD_SETTINGS });
+    const queries = () =>
+      createDatabaseReadQueries({ db, clock: { now: () => NOW }, writerOutsideSettings: false });
+    const before = await queries().edition();
+    expect(before?.ranking.length).toBeGreaterThan(0);
+    expect(before?.ranking.map((r) => r.category)).toEqual(before?.ranking.map(() => null));
+    sqlite.run("UPDATE topics SET category = 'security' WHERE slug = 'rise-slug'");
+    const after = await queries().edition();
+    expect(after?.ranking.map((r) => [r.slug, r.category])).toEqual(
+      after?.ranking.map((r) => [r.slug, r.slug === "rise-slug" ? "security" : null]),
+    );
+    expect(after?.ranking.some((r) => r.category === "security")).toBe(true);
+  });
+});
+
 describe("news images (ADR 0031)", () => {
   async function world(settings: Record<string, unknown>) {
     const sqlite = new SQLite(":memory:");

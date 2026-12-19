@@ -44,6 +44,9 @@ import m0022 from "../../../../packages/db/migrations/0022_topic_attention.sql" 
 };
 import m0023 from "../../../../packages/db/migrations/0023_wave_momentum.sql" with { type: "text" };
 import m0024 from "../../../../packages/db/migrations/0024_event_points.sql" with { type: "text" };
+import m0025 from "../../../../packages/db/migrations/0025_model_call_failure.sql" with {
+  type: "text",
+};
 import p0000 from "../../../../packages/private-db/migrations/0000_subscribers.sql" with {
   type: "text",
 };
@@ -91,6 +94,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { name: "0022_topic_attention.sql", sql: m0022 },
   { name: "0023_wave_momentum.sql", sql: m0023 },
   { name: "0024_event_points.sql", sql: m0024 },
+  { name: "0025_model_call_failure.sql", sql: m0025 },
 ];
 
 /** The private database's migrations (`packages/private-db/migrations`), applied to its own file. */
