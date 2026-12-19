@@ -40,7 +40,6 @@ export const BEAT_SECTIONS: readonly string[] = [
   "confirm",
   "admin",
   "feed.xml",
-  "llms.txt",
   "openapi.json",
   "mcp",
   // Before 1.0 (ADR 0029).

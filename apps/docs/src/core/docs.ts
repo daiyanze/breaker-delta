@@ -10,6 +10,14 @@ import { allPaths, type DocPage, findPage } from "./content.ts";
 import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
 import { withBaseline } from "./headers.ts";
 import { locate } from "./languages.ts";
+import {
+  LLMS_FULL_PATH,
+  LLMS_PATH,
+  pagePathOf,
+  serveLlms,
+  serveLlmsFull,
+  serveMarkdown,
+} from "./markdown.ts";
 import { docPage, notFoundPage, searchPage } from "./pages.tsx";
 import { SEARCH_PATH } from "./search.ts";
 
@@ -30,6 +38,12 @@ export function createDocs(pages: readonly DocPage[] = PAGES): Docs {
   };
 }
 
+/** `res` kept as long as a page (`PAGE_CACHE`). */
+function cached(res: Response): Response {
+  res.headers.set("cache-control", PAGE_CACHE);
+  return res;
+}
+
 const html = (document: VNode, status: number, cache: string) =>
   new Response(renderDocument(document), {
     status,
@@ -47,9 +61,18 @@ function answer(request: Request, pages: readonly DocPage[]): Response {
   if (url.pathname === "/health") return Response.json({ ok: true });
   if (url.pathname === SITEMAP_PATH) return serveSitemap(url, allPaths(pages));
   if (url.pathname === ROBOTS_PATH) return serveRobots(url);
+  if (url.pathname === LLMS_PATH) return cached(serveLlms(url, pages));
+  if (url.pathname === LLMS_FULL_PATH) return cached(serveLlmsFull(url, pages));
   const at = locate(url.pathname);
   if (at.kind === "redirect") {
     return new Response(null, { status: 301, headers: { location: at.location + url.search } });
+  }
+  // A page's Markdown (AgentReady AR-READ-09): its address with `.md`.
+  const md = pagePathOf(at.path);
+  if (md !== null) {
+    const found = findPage(at.lang, md, pages);
+    if (found === null) return html(notFoundPage(at.lang), 404, "no-cache");
+    return cached(serveMarkdown(found.page, at.lang, url.origin));
   }
   if (at.path === SEARCH_PATH) {
     // A query longer than this is no one's search; it is cut, not refused.

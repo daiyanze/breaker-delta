@@ -6,9 +6,11 @@
  * product's icons. The page may be indexed only when it is served at
  * `LANDING`, so `workers.dev`, a preview and local mode stay `noindex`.
  */
+
 import { LANGUAGE_TAGS, type Language } from "@bd/contracts";
 import type { JsonLd } from "@bd/ui/runtime";
 import type { VNode } from "preact";
+import { AI_CATALOG_PATH, LLMS_PATH } from "../files.ts";
 import { alternates, pathIn } from "../languages.ts";
 import { LANDING } from "../links.ts";
 
@@ -53,6 +55,9 @@ export function landingHead(
       {alternates(path, LANDING).map((l) => (
         <link key={l.hreflang} rel="alternate" hreflang={l.hreflang} href={l.href} />
       ))}
+      {/* For agents (AgentReady AR-READ-06): llms.txt and the AI Catalog. */}
+      <link rel="alternate" type="text/markdown" title="llms.txt" href={LLMS_PATH} />
+      <link rel="ai-catalog" type="application/ai-catalog+json" href={AI_CATALOG_PATH} />
     </>
   );
 }

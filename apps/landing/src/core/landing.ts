@@ -7,7 +7,16 @@ import type { Language } from "@bd/contracts";
 import { renderDocument } from "@bd/ui/runtime";
 import type { VNode } from "preact";
 import { type Beat, liveBeats } from "./beats.ts";
-import { ROBOTS_PATH, SITEMAP_PATH, serveRobots, serveSitemap } from "./files.ts";
+import {
+  AI_CATALOG_PATH,
+  LLMS_PATH,
+  ROBOTS_PATH,
+  SITEMAP_PATH,
+  serveAiCatalog,
+  serveLlms,
+  serveRobots,
+  serveSitemap,
+} from "./files.ts";
 import { withBaseline } from "./headers.ts";
 import { locate } from "./languages.ts";
 import type { Background, BoardReader } from "./live.ts";
@@ -100,6 +109,8 @@ async function answer(
     return text("method not allowed\n", 405);
   if (url.pathname === SITEMAP_PATH) return serveSitemap(url);
   if (url.pathname === ROBOTS_PATH) return serveRobots(url);
+  if (url.pathname === LLMS_PATH) return serveLlms(url, site.beats);
+  if (url.pathname === AI_CATALOG_PATH) return serveAiCatalog(url, site.beats);
   const at = locate(url.pathname);
   if (at.kind === "redirect") {
     return new Response(null, { status: 301, headers: { location: at.location + url.search } });

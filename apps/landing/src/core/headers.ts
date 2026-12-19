@@ -3,7 +3,9 @@
  * (`apps/web/src/core/site.ts`, #411), without the visit counters' hosts:
  * the landing page loads nothing from another origin (ADR 0026).
  */
+
 import { THEME_SCRIPT_HASH } from "@bd/ui/runtime";
+import { AGENT_LINK_HEADER } from "./files.ts";
 
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
@@ -31,6 +33,9 @@ export function withBaseline(res: Response): Response {
   const headers = new Headers(res.headers);
   for (const [name, value] of Object.entries(BASELINE_HEADERS)) {
     if (!headers.has(name)) headers.set(name, value);
+  }
+  if (headers.get("content-type")?.startsWith("text/html") === true && !headers.has("link")) {
+    headers.set("link", AGENT_LINK_HEADER);
   }
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }

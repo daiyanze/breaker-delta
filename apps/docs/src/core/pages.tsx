@@ -24,6 +24,7 @@ import type { VNode } from "preact";
 import { PAGES } from "./content.gen.ts";
 import { type DocPage, findPage, neighbours, pageGroups, pageLabel } from "./content.ts";
 import { alternates, LANGUAGES, pathIn } from "./languages.ts";
+import { LLMS_PATH, markdownPath } from "./markdown.ts";
 import { SEARCH_PATH, searchDocs } from "./search.ts";
 import { LANGUAGE_NAMES, LOCAL_NAMES, t } from "./strings.ts";
 
@@ -253,6 +254,11 @@ function frame(
           {alternates(path, DOCS_ORIGIN).map((l) => (
             <link key={l.hreflang} rel="alternate" hreflang={l.hreflang} href={l.href} />
           ))}
+          {/* For agents (AgentReady AR-READ-06, AR-READ-09): the page as Markdown, and llms.txt. */}
+          {seo.index ? (
+            <link rel="alternate" type="text/markdown" href={pathIn(markdownPath(path), lang)} />
+          ) : null}
+          <link rel="alternate" type="text/markdown" title="llms.txt" href={LLMS_PATH} />
         </>
       }
     >

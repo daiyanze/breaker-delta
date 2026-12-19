@@ -101,7 +101,7 @@ site, run it on the server and put a web server in front of the site's
 port, 8788. Do not expose the pipeline's port, 8787. With Caddy, which
 also gets the certificate:
 
-```
+```text
 news.example.com {
 	reverse_proxy 127.0.0.1:8788
 }
