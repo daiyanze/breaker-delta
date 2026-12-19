@@ -1,7 +1,7 @@
 ---
 title: 読み取り API。
 summary: どのサイトも /api/v1 で出している JSON、フィード、読み取りの制限。
-updated: 2026-12-18
+updated: 2026-12-19
 nav: 読み取り API
 group: reference
 order: 30
@@ -46,6 +46,10 @@ API は CORS ヘッダーを送らないので、ほかのサイトのページ�
 
 - `/feed.xml`：新しい波の Atom フィード。言語ごとに一つ（`/zh-hans/feed.xml`、`/ja/feed.xml`）。
 - `/llms.txt`：言語モデル向けに、サイトが何で各部分がどこにあるかを書いたもの。
+- `/openapi.json`：API の契約。OpenAPI 3.1 で、答えが通るのと同じスキーマから作られます。
+- `/.well-known/ai-catalog.json`：これらのファイルを並べた AI Catalog。エージェント向けです。
 - `/sitemap.xml` と `/robots.txt`。
+
+どのページも head と `Link` ヘッダーで `llms.txt`、OpenAPI 文書、AI Catalog を示すので、エージェントはどのページに来てもそれらを見つけられます。
 
 API を読まずに波の形成を知りたいなら、メールで購読できます（[追いかける](following.md#the-email)）。

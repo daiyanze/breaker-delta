@@ -1,7 +1,7 @@
 ---
 title: The read API.
 summary: The JSON every site serves at /api/v1, its feeds, and the limits on reading them.
-updated: 2026-12-18
+updated: 2026-12-19
 nav: Read API
 group: reference
 order: 30
@@ -65,7 +65,15 @@ from the browser. Read it from a server, a script or an agent.
   `/ja/feed.xml`).
 - `/llms.txt`: what the site is and where its parts are, for language
   models.
+- `/openapi.json`: the API's contract, OpenAPI 3.1, made from the same
+  schemas the answers pass.
+- `/.well-known/ai-catalog.json`: an AI Catalog listing these files, for
+  agents.
 - `/sitemap.xml` and `/robots.txt`.
+
+Every page names `llms.txt`, the OpenAPI document and the AI Catalog, in
+its head and in a `Link` header, so an agent that lands on any page finds
+them.
 
 To be told when a wave forms without reading the API, subscribe by email
 ([Following along](following.md#the-email)).

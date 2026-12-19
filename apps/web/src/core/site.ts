@@ -22,7 +22,7 @@ import { type ApiOptions, createRateLimiter, isApiPath, overLimit, serveApi } fr
 import { BOARD_TAG, type PageCache } from "./cache.ts";
 import { isCardPath, serveCard } from "./cards.ts";
 import { type Connection, type DeskOptions, isDeskPath, serveDesk } from "./desk/serve.ts";
-import { isRootFile, serveFile } from "./files.ts";
+import { AGENT_LINK_HEADER, isRootFile, serveFile } from "./files.ts";
 import {
   hasLanguage,
   isArrival,
@@ -306,6 +306,11 @@ export function withBaseline(res: Response): Response {
   const headers = new Headers(res.headers);
   for (const [name, value] of Object.entries(BASELINE_HEADERS)) {
     if (!headers.has(name)) headers.set(name, value);
+  }
+  // The files for agents, for one that reads headers and not the page
+  // (AgentReady AR-READ-06).
+  if (isHtml(res) && !headers.has("link")) {
+    headers.set("link", AGENT_LINK_HEADER);
   }
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }

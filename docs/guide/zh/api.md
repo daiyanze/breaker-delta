@@ -1,7 +1,7 @@
 ---
 title: 读取 API。
 summary: 每个站点在 /api/v1 提供的 JSON、它的订阅源，以及读取的限制。
-updated: 2026-12-18
+updated: 2026-12-19
 nav: 读取 API
 group: reference
 order: 30
@@ -46,6 +46,10 @@ API 不发送 CORS 头，所以别的网站上的页面不能在浏览器里读�
 
 - `/feed.xml`：新浪的 Atom 订阅源，每种语言一个（`/zh-hans/feed.xml`、`/ja/feed.xml`）。
 - `/llms.txt`：写给语言模型的说明：站点是什么、各部分在哪里。
+- `/openapi.json`：API 的契约，OpenAPI 3.1，由回应所通过的同一套 schema 生成。
+- `/.well-known/ai-catalog.json`：列出这些文件的 AI Catalog，供 agent 使用。
 - `/sitemap.xml` 和 `/robots.txt`。
+
+每个页面都在 head 和 `Link` 响应头里写明 `llms.txt`、OpenAPI 文档和 AI Catalog，agent 落在任何一页都能找到它们。
 
 想在浪形成时收到通知而不去读 API，可以用邮件订阅（[持续关注](following.md#the-email)）。
